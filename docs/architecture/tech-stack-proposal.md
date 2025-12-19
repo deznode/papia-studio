@@ -1,6 +1,8 @@
 # Tech Stack Proposal
 
-This technology stack proposal is designed for a **solo technical founder**. It prioritizes **development speed**, **cross-platform compatibility**, and **offline privacy**, while minimizing the "DevOps tax" (complex infrastructure management).
+> **Updated December 2025**: This proposal has been updated to reflect research-backed best practices for Apple Silicon Macs, including `mlx-whisper` for inference and `uv` for Python package management.
+
+This technology stack proposal is designed for a **solo technical founder**. It prioritizes **development speed**, **macOS-first deployment** (M4 MacBook), and **offline privacy**, while minimizing the "DevOps tax" (complex infrastructure management).
 
 The architecture follows a **"Local-First AI"** pattern: the heavy lifting happens on the user's device, not in the cloud.
 
@@ -16,19 +18,24 @@ Instead of embedding the AI directly into the application logic, we separate the
 
 This is the most critical decision. We need a model that is accurate for Kriolu but light enough to run on a MacBook Air or a standard Windows laptop.
 
-**Recommendation:** `faster-whisper` (CTranslate2)
+**Recommendation (macOS/Apple Silicon):** `mlx-whisper`
 
-This is a reimplementation of OpenAI's Whisper using CTranslate2, a fast inference engine for Transformer models.
+For Apple Silicon Macs (M1/M2/M3/M4), `mlx-whisper` is significantly faster than `faster-whisper` or `insanely-fast-whisper`. It uses Apple's MLX framework, optimized for M-series chips.
 
 | Feature | Why this choice? | Pros | Cons |
 | --- | --- | --- | --- |
 | Base Model | Whisper Large-v3 | Built-in multilingual support handles Kriolu/Portuguese code-switching natively. | Prone to "hallucinations" (outputting translation instead of transcription) if not tuned. |
-| Engine | CTranslate2 | 4x faster than standard PyTorch. Supports 8-bit quantization with minimal accuracy loss. | Requires converting the model weights to a specific format (one-time step). |
-| Quantization | INT8 | Reduces VRAM usage from ~10GB to ~3GB, making it runnable on most modern consumer hardware. | Slight theoretical drop in accuracy, though usually negligible for speech tasks. |
+| Engine | MLX (Apple Silicon) | Native Metal acceleration, ~2-3x faster than CTranslate2 on M-series. | macOS-only (requires Apple Silicon). |
+| Quantization | INT8/INT4 | Reduces memory usage significantly, making Large-v3 runnable on 8GB M-series Macs. | Slight theoretical drop in accuracy, though usually negligible for speech tasks. |
 
-**Alternative Considered:** `whisper.cpp`
+**Sources:**
+- [Modal.com: Choosing between Whisper variants](https://modal.com/blog/choosing-whisper-variants) (Nov 2025)
+- [mlx-whisper on PyPI](https://pypi.org/project/mlx-whisper/)
+- [Mac M4 Whisper Benchmarks](https://dev.to/theinsyeds/whisper-speech-recognition-on-mac-m4-performance-analysis-and-benchmarks-2dlp)
 
-- *Why we rejected it for MVP:* While lighter, its Python bindings can be clunky for a Python-centric developer, and it lacks some of the rich ecosystem features (like easy VAD integration) available in the Python `faster-whisper` wrapper. It is, however, the target for the **Mobile** phase.
+**Fallback (Windows/Linux):** `faster-whisper` (CTranslate2)
+
+For non-Mac platforms, `faster-whisper` remains the best choice. It uses CTranslate2, a fast inference engine for Transformer models that supports 8-bit quantization.
 
 ## The Application Framework (Desktop)
 
@@ -43,13 +50,13 @@ This is a reimplementation of OpenAI's Whisper using CTranslate2, a fast inferen
 1. User clicks "Record" in Electron.
 2. Electron captures raw audio bytes.
 3. Electron sends audio chunks via ZMQ to the hidden Python process.
-4. Python runs the audio through `faster-whisper`.
+4. Python runs the audio through `mlx-whisper` (macOS) or `faster-whisper` (fallback).
 5. Python sends text back to Electron to display.
 
 **Pros:**
 
 - **Python Power:** You can use the entire Python data science ecosystem (Pandas, NumPy, Torch) without rewriting ML logic in JavaScript/C++.
-- **Cross-Platform:** One codebase covers macOS, Windows, and Linux.
+- **macOS-First:** Optimized for Apple Silicon with `mlx-whisper`, with future Windows/Linux support via `faster-whisper`.
 - **Solo-Founder Friendly:** No need to learn Swift (macOS) or C# (Windows) deep native APIs.
 
 **Cons:**
@@ -61,16 +68,36 @@ This is a reimplementation of OpenAI's Whisper using CTranslate2, a fast inferen
 
 This runs on your development machine (or a cloud GPU rental), not the user's device.
 
-**Recommendation:** Hugging Face Transformers + PEFT (LoRA)
+**Recommendation:** Hugging Face Transformers + PEFT (Optuna-LoRA)
 
-- **Technique:** LoRA (Low-Rank Adaptation). Instead of retraining the whole model, you train tiny "adapter" layers.
-- **Hardware Req:** Fits on a single NVIDIA RTX 3090/4090 (24GB VRAM). No need for expensive H100 clusters.
+- **Technique:** Optuna-LoRA. Combines LoRA (Low-Rank Adaptation) with Optuna hyperparameter optimization for better results on low-resource languages.
+- **Hardware Req:** Fits on a single NVIDIA RTX 3090/4090 (24GB VRAM) or cloud GPU (RunPod A10G ~$0.50/hr). No need for expensive H100 clusters.
 - **Tracking:** Weights & Biases (W&B) (Free for individuals). Essential to visualize loss curves and ensure the model isn't overfitting to the Brava dialect.
+
+**Research Sources:**
+- [Optuna-LoRA for Low-Resource ASR](https://www.mdpi.com/2076-3417/15/24/13090) (MDPI Dec 2025)
+- [Scottish Gaelic Practitioner's Guide](https://www.isca-archive.org/interspeech_2025/klejch25_interspeech.pdf) (Interspeech 2025)
+
+**Optuna-LoRA Configuration:**
+```python
+lora_config:
+  r: 32  # Rank (Optuna can tune this: 8-64)
+  lora_alpha: 64
+  target_modules: ["q_proj", "v_proj"]  # Research-validated
+  dropout: 0.05
+
+training:
+  optimizer: "adamw"
+  learning_rate: 1e-4  # Research-recommended starting point
+  use_optuna: true     # Hyperparameter optimization
+  optuna_trials: 20    # Tune lr, rank, dropout
+```
 
 **Pros:**
 
 - **Cost:** Fine-tuning costs pennies per hour on rental clouds (e.g., Lambda Labs, RunPod).
 - **Modularity:** You can train different "adapters" for different dialects (e.g., `brava_adapter.bin`, `santiago_adapter.bin`) and let the user switch between them in the app without downloading a new 3GB base model.
+- **Optimized:** Optuna automatically finds the best hyperparameters for your specific dataset.
 
 ## Data Processing Stack
 
@@ -92,11 +119,13 @@ Before training, you need to clean and align data.
 | Component | Technology | Role |
 | --- | --- | --- |
 | Frontend UI | Electron (React) | The visual interface and audio capture. |
-| App Backend | Python (`PyInstaller`) | The hidden worker that runs the AI. |
+| App Backend | Python (packaged with `PyInstaller`) | The hidden worker that runs the AI. |
+| Package Manager | `uv` (Python), `pnpm` (Node) | Fast, modern package management. |
 | IPC Bridge | ZeroMQ | Fast communication between UI and Python. |
-| Inference | `faster-whisper` | The actual speech-to-text engine. |
-| Model Format | CTranslate2 (INT8) | Optimized model weights for consumer hardware. |
-| Training | PyTorch + LoRA | Fine-tuning the model on Brava data. |
+| Inference (macOS) | `mlx-whisper` | Apple Silicon optimized speech-to-text. |
+| Inference (fallback) | `faster-whisper` | CTranslate2-based for Windows/Linux. |
+| Model Format | MLX / CTranslate2 (INT8) | Optimized model weights for consumer hardware. |
+| Training | PyTorch + Optuna-LoRA | Hyperparameter-optimized fine-tuning on Brava data. |
 | Database | SQLite (Local) | Storing user transcripts and history locally. |
 
 ## Risk Mitigation: The "Update" Problem

@@ -1,0 +1,165 @@
+# =============================================================================
+# Papia ASR - Gitignore
+# Kriolu Speech Recognition for Brava Dialect
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Python
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.uv/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+*.whl
+*.manifest
+*.spec
+
+# Unit test / coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+coverage.xml
+*.cover
+
+# mypy / type checking
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# -----------------------------------------------------------------------------
+# Node.js / JavaScript
+# -----------------------------------------------------------------------------
+node_modules/
+.pnpm-store/
+.npm/
+*.tsbuildinfo
+.eslintcache
+
+# -----------------------------------------------------------------------------
+# Electron
+# -----------------------------------------------------------------------------
+# Build outputs
+packages/desktop/out/
+packages/desktop/dist/
+release/
+
+# Installers
+*.dmg
+*.exe
+*.AppImage
+*.snap
+*.deb
+*.rpm
+
+# -----------------------------------------------------------------------------
+# ML / AI Models & Data
+# -----------------------------------------------------------------------------
+# Training data (large files)
+data/
+!data/.gitkeep
+
+# Model artifacts
+models/
+!models/.gitkeep
+
+# Model weight files
+*.bin
+*.pt
+*.pth
+*.onnx
+*.mlx
+*.gguf
+*.safetensors
+
+# Hugging Face cache
+.huggingface/
+.cache/huggingface/
+
+# MLX cache
+.mlx_cache/
+
+# -----------------------------------------------------------------------------
+# Audio/Video Test Files
+# -----------------------------------------------------------------------------
+# Keep test fixtures, ignore generated test audio
+data/test/*.wav
+data/test/*.mp3
+data/test/*.aiff
+data/test/*.flac
+!data/test/.gitkeep
+
+# -----------------------------------------------------------------------------
+# IDE and Editors
+# -----------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+
+# -----------------------------------------------------------------------------
+# OS Generated
+# -----------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# -----------------------------------------------------------------------------
+# Environment & Secrets
+# -----------------------------------------------------------------------------
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+*.pem
+*.key
+secrets/
+
+# -----------------------------------------------------------------------------
+# Logs and Temp Files
+# -----------------------------------------------------------------------------
+*.log
+logs/
+tmp/
+temp/
+.cache/
+
+# -----------------------------------------------------------------------------
+# Jupyter Notebooks
+# -----------------------------------------------------------------------------
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# -----------------------------------------------------------------------------
+# PyInstaller
+# -----------------------------------------------------------------------------
+dist-pyinstaller/
+
+# -----------------------------------------------------------------------------
+# Lock files (keep these - they ensure reproducible builds)
+# -----------------------------------------------------------------------------
+# Note: pnpm-lock.yaml and uv.lock ARE tracked (not ignored)

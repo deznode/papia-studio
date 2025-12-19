@@ -1,5 +1,7 @@
 # Blueprint for a Brava-First ASR Engine for Cape Verdean Kriolu
 
+> **Updated December 2025**: This research has been updated to reflect the latest best practices, including `mlx-whisper` for Apple Silicon inference, `uv` for Python package management, and Optuna-LoRA for training optimization.
+
 ## Executive Summary and Strategic Alignment
 
 The initiative to develop an Automatic Speech Recognition (ASR) system for Cape Verdean Creole (Kriolu), with a beachhead focus on the Brava dialect, represents a technically complex but strategically viable venture for a solo technical founder. This report serves as a comprehensive technical and strategic manual, analyzing the intersection of low-resource computational linguistics, edge computing, and sociolinguistic sensitivity required to execute this project.
@@ -8,7 +10,13 @@ The current landscape of ASR is dominated by hyperscale models that perform exce
 
 A "Brava-First" strategy is not merely a constraint to reduce scope; it is a tactical advantage. The Brava dialect (Bravense), belonging to the Sotavento group, exhibits a phonological stability that makes it an ideal starting point for acoustic modeling before expanding to the more phonetically reductive dialects of Santiago or the variable Barlavento varieties.3 By focusing on a specific, coherent dialect, a solo founder can achieve high accuracy with a smaller dataset, creating a "minimum viable model" that can then be iteratively expanded.
 
-This report argues for a system architecture that prioritizes **local, offline inference** using quantized models (specifically `faster-whisper` or `whisper.cpp`) wrapped in a cross-platform desktop environment. The training strategy relies on **Low-Rank Adaptation (LoRA)** to fine-tune massive foundational models on consumer-grade hardware, mitigating the need for expensive H100 clusters. Furthermore, the data strategy moves beyond simple collection to "data alchemy"—using weak supervision, synthetic data generation from existing lexicons, and forced alignment of religious texts to bootstrap a training corpus from near zero.
+This report argues for a system architecture that prioritizes **local, offline inference** using quantized models. For Apple Silicon Macs (the primary target), we use `mlx-whisper` which leverages Apple's MLX framework for optimal performance. The training strategy relies on **Optuna-LoRA (Low-Rank Adaptation with hyperparameter optimization)** to fine-tune massive foundational models on consumer-grade hardware or affordable cloud GPUs (RunPod ~$0.50/hr), mitigating the need for expensive H100 clusters. Furthermore, the data strategy moves beyond simple collection to "data alchemy"—using weak supervision, synthetic data generation from existing lexicons, and forced alignment of religious texts to bootstrap a training corpus from near zero.
+
+**Key Technology Decisions (December 2025):**
+- **Inference:** `mlx-whisper` for Apple Silicon (2-3x faster than alternatives)
+- **Training:** Optuna-LoRA for hyperparameter-optimized fine-tuning
+- **Package Manager:** `uv` (10-100x faster than pip)
+- **Platform:** macOS-first (M4 MacBook), with future Windows/Linux support
 
 The following sections detail the linguistic parameters of Bravense, the mathematical and architectural decisions for the machine learning pipeline, and the ethical framework required to build trust within the Cape Verdean diaspora.
 
@@ -183,16 +191,29 @@ Wav2Vec 2.0 (specifically the XLS-R variant) uses a Contrastive Predictive Codin
 
 The core challenge is fine-tuning a massive model (Whisper Large = 1.55B parameters) on a consumer GPU without overfitting to the small dataset.
 
-### Parameter-Efficient Fine-Tuning (PEFT) with LoRA
+### Parameter-Efficient Fine-Tuning (PEFT) with Optuna-LoRA
 
-Full fine-tuning is impossible on typical hardware (requires ~48-80GB VRAM). We use **LoRA (Low-Rank Adaptation)**.
+Full fine-tuning is impossible on typical hardware (requires ~48-80GB VRAM). We use **Optuna-LoRA**, which combines LoRA (Low-Rank Adaptation) with Optuna hyperparameter optimization for better results on low-resource languages.
 
 - **Mathematics:** LoRA freezes the pre-trained weights W₀ ∈ ℝ^(d×k) and injects trainable rank decomposition matrices A ∈ ℝ^(d×r) and B ∈ ℝ^(r×k), where r ≪ min(d, k). The forward pass becomes h = W₀x + BAx.
-- **Configuration:**
-  - **Target Modules:** `q_proj`, `v_proj` (Query and Value projections in the Attention mechanism).
-  - **Rank (r):** 32 or 64. (Higher rank needed for dialect adaptation compared to simple tasks).
-  - **Alpha:** 64 or 128 (Scaling factor).
-- **Result:** Reduces trainable parameters to < 1% of the total, allowing training on a 24GB RTX 3090/4090.30
+- **Optuna-LoRA Configuration:**
+  ```python
+  lora_config:
+    r: 32  # Rank (Optuna can tune this: 8-64)
+    lora_alpha: 64
+    target_modules: ["q_proj", "v_proj"]  # Research-validated
+    dropout: 0.05
+
+  training:
+    optimizer: "adamw"
+    learning_rate: 1e-4  # Research-recommended starting point
+    use_optuna: true
+    optuna_trials: 20
+  ```
+- **Research Sources:**
+  - [Optuna-LoRA for Low-Resource ASR](https://www.mdpi.com/2076-3417/15/24/13090) (MDPI Dec 2025)
+  - [Scottish Gaelic Practitioner's Guide](https://www.isca-archive.org/interspeech_2025/klejch25_interspeech.pdf) (Interspeech 2025)
+- **Result:** Reduces trainable parameters to < 1% of the total, allowing training on a 24GB RTX 3090/4090 or cloud GPU (RunPod A10G ~$0.50/hr).30
 
 ### Hyperparameters and Training Dynamics
 
@@ -222,13 +243,18 @@ The target user profile suggests a need for privacy, offline capability, and zer
 
 - **Frontend:** Electron.
   - *Role:* Provides the GUI, manages audio recording devices, handles file system access (drag-and-drop audio files), and displays the real-time transcript.
-  - *Tech:* React.js for the view layer, IPC Main/Renderer for communication.34
+  - *Tech:* React.js for the view layer, IPC Main/Renderer for communication.
+  - *Package Manager:* `pnpm` (fast, efficient).34
 - **Backend:** Python Sidecar.
   - *Role:* Loads the ML model, processes audio, handles VAD.
+  - *Package Manager:* `uv` (10-100x faster than pip, better dependency resolution).
   - *Packaging:* Compiled with `PyInstaller` into a single binary/folder included in the Electron app bundle.
   - *Communication:* ZeroMQ (ZMQ) REQ/REP pattern over a local TCP port or named pipes. This is more robust than parsing stdout.35
-- **Inference Engine:** `faster-whisper` (CTranslate2).
-  - *Why:* CTranslate2 is a custom C++ inference engine for Transformer models. It supports weight quantization and layer fusion. It is significantly faster and lighter than the `transformers` library.36
+- **Inference Engine (macOS):** `mlx-whisper`.
+  - *Why:* For Apple Silicon Macs (M1/M2/M3/M4), `mlx-whisper` uses Apple's MLX framework for significantly faster inference (2-3x) than alternatives. It leverages Metal acceleration and is optimized for M-series chips.
+  - *Sources:* [Modal.com: Choosing Whisper variants](https://modal.com/blog/choosing-whisper-variants), [mlx-whisper PyPI](https://pypi.org/project/mlx-whisper/)
+- **Inference Engine (fallback):** `faster-whisper` (CTranslate2).
+  - *Why:* For Windows/Linux, CTranslate2 remains the best choice. It is a custom C++ inference engine for Transformer models supporting weight quantization and layer fusion.36
 
 ### Inference Optimization (Quantization)
 
@@ -246,7 +272,7 @@ To run on a typical MacBook Air or Windows laptop:
 1. **Audio Input:** Captured by Electron at 16kHz mono.
 2. **VAD Gate:** Silero VAD (running in Python or ONNX in JS) filters out silence. This prevents Whisper from hallucinating during quiet periods.
 3. **Buffer:** Audio is buffered into 30-second chunks (Whisper's native window).
-4. **Inference:** `faster-whisper` processes the chunk.
+4. **Inference:** `mlx-whisper` (macOS) or `faster-whisper` (Windows/Linux) processes the chunk.
 5. **Stream Handling:** Partial results are emitted for UI responsiveness, then replaced by the final "committed" transcript.
 
 ## Risks, Constraints, and Ethical Framework
@@ -290,20 +316,20 @@ This roadmap assumes a 6-month timeline for a solo founder.
 
 - **Week 9-10:** Baseline. Fine-tune `whisper-small` (LoRA, r=32) on Gold Data. Evaluate CER.
 - **Week 11-12:** Pseudo-Labeling. Transcribe Radio Brava with Baseline. Filter high-confidence clips.
-- **Week 13-14:** Scale Up. Fine-tune `whisper-large-v3` (LoRA, r=64) on Gold + Synthetic + Pseudo-labeled data.
-- **Week 15-16:** Optimization. Convert model to CTranslate2 format. Test quantization (INT8) impact on CER.
+- **Week 13-14:** Scale Up. Fine-tune `whisper-large-v3` (Optuna-LoRA) on Gold + Synthetic + Pseudo-labeled data.
+- **Week 15-16:** Optimization. Convert model to MLX format (macOS) and CTranslate2 format (fallback). Test quantization (INT8) impact on CER.
 
 ### Phase 3: Application Development (Weeks 17-22)
 
-- **Week 17-18:** Backend. Build the Python sidecar with `faster-whisper` and Silero VAD. Implement ZMQ interface.
+- **Week 17-18:** Backend. Build the Python sidecar with `mlx-whisper` (macOS) / `faster-whisper` (fallback) and Silero VAD. Implement ZMQ interface.
 - **Week 19-20:** Frontend. Build Electron UI. Implement audio visualizer and settings menu (Model size selection).
-- **Week 21-22:** Packaging. Build installers for Windows (`.exe`) and macOS (`.dmg`).
+- **Week 21-22:** Packaging. Build installer for macOS (`.dmg`) first. Windows/Linux as future expansion.
 
 ### Phase 4: Release & Community Loop (Week 23+)
 
 - **Week 23:** Beta Launch. Release to a closed group of Brava speakers.
 - **Week 24:** Data Flywheel. Implement a "Correct & Submit" feature in the app. Users correct transcripts and opt-in to send data back.
-- **Week 25:** Open Source. Release the LoRA weights on Hugging Face and the App code on GitHub.
+- **Week 25:** Open Source. Release the Optuna-LoRA weights on Hugging Face and the App code on GitHub.
 
 ## Conclusion
 
@@ -418,29 +444,33 @@ Kriolu is a "Portuguese-Lexified" language. This is a massive advantage.
 - **Cons:** Ecosystem is less mature than Whisper's. Less optimized for consumer hardware inference.
 - **Verdict:** Backup option if Whisper fails.
 
-### The "Brava-First" Tuning Strategy: LoRA
+### The "Brava-First" Tuning Strategy: Optuna-LoRA
 
-We cannot retrain the full Whisper model (1.5 billion params). We use **LoRA (Low-Rank Adaptation)**.
+We cannot retrain the full Whisper model (1.5 billion params). We use **Optuna-LoRA (Low-Rank Adaptation with hyperparameter optimization)**.
 
-- **Concept:** Instead of updating the massive weight matrix W, we learn two tiny matrices A and B such that ΔW = A × B.
-- **Application:** We apply LoRA adapters to the query and value projection layers of the Attention mechanism in Whisper.
-- **Hardware:** This allows fine-tuning `whisper-large-v3` on a single 24GB GPU (RTX 3090/4090) with a batch size of roughly 8-16.
-- **Data Requirement:** With LoRA, ~10 hours of high-quality data (Bible) + ~50 hours of pseudo-labeled data (Radio) can yield a usable model.30
+- **Concept:** Instead of updating the massive weight matrix W, we learn two tiny matrices A and B such that ΔW = A × B. Optuna automatically finds optimal hyperparameters.
+- **Application:** We apply LoRA adapters to the query and value projection layers (`q_proj`, `v_proj`) of the Attention mechanism in Whisper.
+- **Hardware:** This allows fine-tuning `whisper-large-v3` on a single 24GB GPU (RTX 3090/4090) or cloud GPU (RunPod A10G ~$0.50/hr) with a batch size of roughly 8-16.
+- **Data Requirement:** With Optuna-LoRA, ~10 hours of high-quality data (Bible) + ~50 hours of pseudo-labeled data (Radio) can yield a usable model.30
 
 ## System Architecture (Extended)
 
-The target is a **Desktop Application** (macOS/Windows) for a "Solo Technical Founder" to distribute. It must be **local** (privacy/cost) and **easy to install**.
+The target is a **Desktop Application** (macOS-first, with future Windows/Linux support) for a "Solo Technical Founder" to distribute. It must be **local** (privacy/cost) and **easy to install**.
 
 ### The Stack
 
 - **UI Framework:** Electron.
   - Why: Allows building a sleek UI with React/Tailwind. Manages cross-platform windowing and audio permissions easily.
 - **Inference Backend:** Python executable (`PyInstaller`).
+  - Package Manager: `uv` (10-100x faster than pip).
   - Why: ML libraries are Python-native.
   - Communication: The Electron app spawns the Python script as a sidecar process. They communicate via **ZeroMQ** or standard stdin/stdout (JSON-RPC).35
-- **Inference Engine:** `faster-whisper` (CTranslate2).
-  - *Performance:* `faster-whisper` implements the Whisper model in C++ (CTranslate2) with a Python wrapper. It is 4x faster than the original OpenAI PyTorch implementation and uses significantly less VRAM.37
-  - *Quantization:* Supports on-the-fly 8-bit quantization (int8_float16). This allows the "Large" model to run on ~3-4GB of VRAM (or roughly 8GB of system RAM on CPU), making it viable for most modern laptops.36
+- **Inference Engine (macOS):** `mlx-whisper`.
+  - *Performance:* For Apple Silicon Macs (M1/M2/M3/M4), `mlx-whisper` is 2-3x faster than alternatives, using Apple's MLX framework with Metal acceleration.
+  - *Quantization:* Supports INT8/INT4 quantization, allowing Whisper Large-v3 to run efficiently on 8GB M-series Macs.
+- **Inference Engine (fallback):** `faster-whisper` (CTranslate2).
+  - *Performance:* For Windows/Linux, `faster-whisper` implements the Whisper model in C++ (CTranslate2) with a Python wrapper. It is 4x faster than the original OpenAI PyTorch implementation.37
+  - *Quantization:* Supports on-the-fly 8-bit quantization (int8_float16). This allows the "Large" model to run on ~3-4GB of VRAM.36
 
 ### Offline Capability & Privacy
 
@@ -501,7 +531,7 @@ If the model is trained on "noisy" web text, it might learn to output inconsiste
 
 1. **Wrapper Construction:**
    - Build the Electron shell.
-   - Integrate `faster-whisper` Python backend.
+   - Integrate `mlx-whisper` (macOS) / `faster-whisper` (fallback) Python backend.
    - Implement "quantization selection" (allow user to choose Speed vs. Accuracy).
 2. **UI/UX:**
    - Add a simple "Editor" interface where users can correct the text.

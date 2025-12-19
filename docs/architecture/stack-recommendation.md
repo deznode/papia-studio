@@ -1,5 +1,7 @@
 # Stack Recommendation
 
+> **Updated December 2025**: This recommendation has been updated to reflect research-backed best practices, including `mlx-whisper` for Apple Silicon inference, `uv` for Python package management, and Optuna-LoRA for training optimization.
+
 Based on the deep research into both the **Electron/Python** (original proposal) and **Kotlin Multiplatform (KMP)** stacks, I strongly recommend the **Electron + Python** stack for your Minimum Viable Product (MVP).
 
 While KMP is architecturally superior for *mobile* code sharing, the **Electron + Python** stack is significantly better suited for an **AI-heavy, desktop-first** application built by a **solo founder**.
@@ -18,7 +20,8 @@ Kotlin Multiplatform is excellent for sharing *business logic* (networking, data
 
 ### Why Electron + Python? (The "Solo Founder" Advantage)
 
-- **Native ML Support:** You can run `faster-whisper` (Python) directly. This library is currently the "sweet spot" for performance and ease of use, supporting INT8 quantization (low memory) out of the box.
+- **Native ML Support:** You can run `mlx-whisper` (for Apple Silicon) or `faster-whisper` (for other platforms) directly. These libraries are the "sweet spot" for performance and ease of use, supporting INT8 quantization (low memory) out of the box.
+- **Apple Silicon Optimization:** For your M4 MacBook, `mlx-whisper` uses Apple's MLX framework for significantly faster inference than any other option.
 - **Rich UI:** Electron allows you to build a modern, reactive interface (React/Vue) that looks professional with minimal effort compared to the stricter layout rules of Compose Desktop.
 - **Community Blueprints:** There are thousands of open-source examples of "Electron wrappers for Python AI scripts." You are walking a well-trodden path.
 
@@ -38,12 +41,14 @@ This architecture separates your UI from your AI, preventing the heavy ML model 
 
 ### The Backend (The AI Engine)
 
-- **Language:** Python 3.10+
-- **Packaging:** `PyInstaller`. This compiles your Python script and all dependencies (Torch, Whisper) into a single executable file included in your installer.
+- **Language:** Python 3.11+
+- **Package Manager:** `uv` (10-100x faster than pip, better dependency resolution)
+- **Packaging:** `PyInstaller`. This compiles your Python script and all dependencies into a single executable file included in your installer.
 - **Core Libraries:**
-  - `faster-whisper`: For the actual inference (faster and lighter than OpenAI's standard implementation)
+  - `mlx-whisper`: For inference on Apple Silicon (primary target)
+  - `faster-whisper`: For inference on Windows/Linux (fallback)
   - `sounddevice`: For handling audio streams
-  - `webrtcvad` or `silero-vad`: To detect when the user stops speaking (Voice Activity Detection)
+  - `silero-vad`: To detect when the user stops speaking (Voice Activity Detection)
 
 ### The Bridge (IPC)
 
@@ -58,9 +63,9 @@ This architecture separates your UI from your AI, preventing the heavy ML model 
 - **Goal:** A "Hello World" app where you click a button, speak, and see text.
 - **Tasks:**
   - Set up an Electron boilerplate
-  - Write a Python script that runs `faster-whisper` on a dummy audio file
+  - Write a Python script that runs `mlx-whisper` (macOS) on a dummy audio file
   - Spawn the Python script from Electron using `child_process.spawn`
-- **Crucial Step:** Ensure `PyInstaller` can successfully package `faster-whisper` and `CTranslate2` (these often require hidden import hooks).
+- **Crucial Step:** Ensure `PyInstaller` can successfully package `mlx-whisper` and its MLX dependencies (test early on clean machine).
 
 ### Phase 2: The Data Pipeline
 
@@ -69,7 +74,7 @@ This architecture separates your UI from your AI, preventing the heavy ML model 
   - **Data Scrape:** Download Audio Bibles (GRN) and Radio Brava streams
   - **Normalization:** Write a Python script to convert Portuguese-style spelling to ALUPEC (e.g., `coração` -> `kurason`)
   - **Alignment:** Use Montreal Forced Aligner (Python) to chop long radio audio into 10-second sentence chunks mapped to text
-  - **Fine-Tuning:** Use LoRA (Low-Rank Adaptation) on the `whisper-small` model. You can do this on a rented cloud GPU (e.g., Lambda Labs) for ~$10.
+  - **Fine-Tuning:** Use Optuna-LoRA on the `whisper-small` model. Optuna automatically finds optimal hyperparameters (learning rate, rank, dropout). You can do this on a rented cloud GPU (e.g., RunPod A10G at ~$0.50/hr) for ~$10-20 total.
 
 ### Phase 3: The "Local" Optimization
 

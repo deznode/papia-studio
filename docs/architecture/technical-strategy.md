@@ -1,5 +1,7 @@
 # Technical Strategy for Cape Verdean Kriolu ASR
 
+> **Updated December 2025**: This strategy has been updated to reflect research-backed best practices, including `mlx-whisper` for Apple Silicon inference, `uv` for Python package management, and Optuna-LoRA for training optimization.
+
 ## Executive Summary and Strategic Alignment
 
 The initiative to develop an Automatic Speech Recognition (ASR) system for Cape Verdean Creole (Kriolu), with a beachhead focus on the Brava dialect, represents a technically complex but strategically viable venture for a solo technical founder. This report serves as a comprehensive technical and strategic manual, analyzing the intersection of low-resource computational linguistics, edge computing, and sociolinguistic sensitivity required to execute this project.
@@ -9,6 +11,12 @@ The current landscape of ASR is dominated by hyperscale models that perform exce
 A "Brava-First" strategy is not merely a constraint to reduce scope; it is a tactical advantage. The Brava dialect (Bravense) exhibits a phonological stability that makes it an ideal starting point for acoustic modeling before expanding to the more phonetically reductive dialects of Santiago or the variable Barlavento varieties. By focusing on a specific, coherent dialect, a solo founder can achieve high accuracy with a smaller dataset, creating a "minimum viable model" that can then be iteratively expanded.
 
 This report evaluates two distinct architectural paths for a **desktop-first** application: the industry-standard **Electron + Python** stack and the emerging **Kotlin Multiplatform (KMP)** ecosystem. While KMP offers superior long-term mobile portability, this research concludes that **Electron + Python** remains the optimal choice for a solo founder focusing on AI-heavy desktop functionality due to the maturity of the Python ML ecosystem.
+
+**Key Technology Decisions (December 2025 Update):**
+- **Inference Engine:** `mlx-whisper` for Apple Silicon Macs (significantly faster than alternatives)
+- **Package Manager:** `uv` instead of `pip` (10-100x faster, better dependency resolution)
+- **Training:** Optuna-LoRA for hyperparameter-optimized fine-tuning
+- **Platform Focus:** macOS-first (M4 MacBook), with Windows/Linux as future expansion
 
 ## Linguistic and Dialectal Analysis: The Brava Specifics
 
@@ -76,14 +84,18 @@ This section evaluates two distinct technology stacks for building the desktop a
 
 - **Frontend:** Electron (React/TypeScript).
 - **Backend:** Python executable (packaged via `PyInstaller`).
-- **AI Engine:** `faster-whisper` (Python wrapper for CTranslate2).
+- **Package Manager:** `uv` (Python), `pnpm` (Node).
+- **AI Engine (macOS):** `mlx-whisper` (Apple MLX framework, optimized for M-series chips).
+- **AI Engine (fallback):** `faster-whisper` (Python wrapper for CTranslate2, for Windows/Linux).
 - **Inter-Process Communication (IPC):** ZeroMQ or HTTP (`FastAPI`) over localhost.15
 
 **Pros:**
 
 - **Native AI Ecosystem:** Python is the first-class citizen for PyTorch, Hugging Face, and data processing. No "bridge" code is needed for model logic.
-- **Mature Audio Libraries:** Libraries like `sounddevice` and `webrtcvad` are battle-tested and cross-platform.
+- **Apple Silicon Optimization:** `mlx-whisper` is 2-3x faster than CTranslate2 on M-series Macs.
+- **Mature Audio Libraries:** Libraries like `sounddevice` and `silero-vad` are battle-tested and cross-platform.
 - **Speed of Iteration:** A solo founder can prototype, train, and deploy using a single language (Python) for the core logic.
+- **Modern Tooling:** `uv` provides 10-100x faster package installation than pip with better dependency resolution.
 
 **Cons:**
 
@@ -113,11 +125,33 @@ This section evaluates two distinct technology stacks for building the desktop a
 
 **Go with Option A (Electron + Python) for the MVP.** The friction of managing C++ bindings and native audio drivers in KMP will slow down the primary goal: shipping a working ASR model. KMP is excellent for the future mobile app, but for a desktop-first AI tool, the Python ecosystem provides unbeatable velocity[15].
 
+**Note:** The KMP analysis has been moved to `docs/archive/kotlin-kmp-analysis.md` for reference.
+
 ## Training & Adaptation Strategy
 
 The core challenge is fine-tuning a 1.5B parameter model (Whisper Large) on consumer hardware.
 
-1. **Technique:** LoRA (Low-Rank Adaptation). Freezes the main model weights and trains tiny adapter layers. Reduces VRAM requirement from ~48GB to ~10GB, allowing training on a single RTX 3090/4090.18
+1. **Technique:** Optuna-LoRA (Low-Rank Adaptation with hyperparameter optimization). Freezes the main model weights and trains tiny adapter layers. Optuna automatically finds optimal hyperparameters (learning rate, rank, dropout). Reduces VRAM requirement from ~48GB to ~10GB, allowing training on a single RTX 3090/4090 or cloud GPU (RunPod A10G ~$0.50/hr).18
+
+   **Optuna-LoRA Configuration:**
+   ```python
+   lora_config:
+     r: 32  # Rank (Optuna can tune this: 8-64)
+     lora_alpha: 64
+     target_modules: ["q_proj", "v_proj"]  # Research-validated
+     dropout: 0.05
+
+   training:
+     optimizer: "adamw"
+     learning_rate: 1e-4  # Research-recommended starting point
+     use_optuna: true
+     optuna_trials: 20
+   ```
+
+   **Research Sources:**
+   - [Optuna-LoRA for Low-Resource ASR](https://www.mdpi.com/2076-3417/15/24/13090) (MDPI Dec 2025)
+   - [Scottish Gaelic Practitioner's Guide](https://www.isca-archive.org/interspeech_2025/klejch25_interspeech.pdf) (Interspeech 2025)
+
 2. **Quantization:** Use INT8 quantization for the inference model. This reduces the model size by 4x with negligible accuracy loss, making it runnable on standard laptops.
 3. **Evaluation:** Do not rely solely on Word Error Rate (WER). Use Character Error Rate (CER) to account for spelling variations and conduct qualitative testing with native speakers.20
 
@@ -144,8 +178,8 @@ The core challenge is fine-tuning a 1.5B parameter model (Whisper Large) on cons
 ### Phase 3: Desktop App MVP
 
 - Build the Electron shell.
-- Implement the Python sidecar with `faster-whisper`.
-- Package and code-sign for Windows/macOS.
+- Implement the Python sidecar with `mlx-whisper` (macOS) / `faster-whisper` (fallback).
+- Package and code-sign for macOS first (Windows as future expansion).
 
 ### Phase 4: Release & Feedback
 

@@ -1,8 +1,16 @@
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback, ReactElement } from 'react';
+import {
+  Header,
+  Footer,
+  RecordButton,
+  TranscriptPanel,
+  WaveformPlaceholder,
+  ErrorBanner,
+} from './components';
 
 type TranscriptionState = 'idle' | 'recording' | 'transcribing';
 
-export default function App(): React.ReactElement {
+export default function App(): ReactElement {
   const [state, setState] = useState<TranscriptionState>('idle');
   const [transcript, setTranscript] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
@@ -23,38 +31,27 @@ export default function App(): React.ReactElement {
   }, [state]);
 
   return (
-    <div className="app">
-      <header className="header">
-        <h1>Papia ASR</h1>
-        <p>Cape Verdean Kriolu Speech Recognition</p>
-      </header>
+    <div className="min-h-screen flex flex-col">
+      <Header />
 
-      <main className="main">
-        <div className="controls">
-          <button
-            className={`record-button ${state}`}
-            onClick={handleRecord}
-            disabled={state === 'transcribing'}
-          >
-            {state === 'idle' && '🎤 Start Recording'}
-            {state === 'recording' && '⏹ Stop Recording'}
-            {state === 'transcribing' && '⏳ Transcribing...'}
-          </button>
-        </div>
+      <main className="flex-1 flex flex-col items-center gap-8 px-8 py-4">
+        <RecordButton
+          state={state}
+          onClick={handleRecord}
+          disabled={state === 'transcribing'}
+        />
 
-        {error && <div className="error">{error}</div>}
+        <WaveformPlaceholder
+          isRecording={state === 'recording'}
+          isActive={state !== 'idle'}
+        />
 
-        <div className="transcript">
-          <h2>Transcript</h2>
-          <div className="transcript-text">
-            {transcript || 'Record audio to see transcription here.'}
-          </div>
-        </div>
+        <ErrorBanner error={error} onDismiss={() => setError(null)} />
+
+        <TranscriptPanel transcript={transcript} />
       </main>
 
-      <footer className="footer">
-        <p>Brava dialect • mlx-whisper on Apple Silicon</p>
-      </footer>
+      <Footer />
     </div>
   );
 }

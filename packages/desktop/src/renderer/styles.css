@@ -1,3 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #4fc3f7;
+  --color-primary-dark: #29b6f6;
+  --color-navy-dark: #1a1a2e;
+  --color-navy-light: #16213e;
+  --color-recording: #ef5350;
+  --color-recording-dark: #e53935;
+  --color-transcribing: #ffb74d;
+  --color-transcribing-dark: #ffa726;
+  --color-text-primary: #e0e0e0;
+  --color-text-muted: #90a4ae;
+  --color-text-footer: #607d8b;
+  --color-error: #ef5350;
+  --color-glass: rgb(255 255 255 / 0.05);
+  --color-glass-border: rgb(255 255 255 / 0.1);
+}
+
+@utility drag-region {
+  -webkit-app-region: drag;
+}
+
+@utility no-drag {
+  -webkit-app-region: no-drag;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -6,79 +33,9 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  color: #e0e0e0;
+  background: linear-gradient(135deg, var(--color-navy-dark) 0%, var(--color-navy-light) 100%);
+  color: var(--color-text-primary);
   min-height: 100vh;
-}
-
-.app {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  padding: 2rem;
-}
-
-.header {
-  text-align: center;
-  margin-bottom: 2rem;
-  -webkit-app-region: drag;
-  padding-top: 1rem;
-}
-
-.header h1 {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: #4fc3f7;
-  margin-bottom: 0.5rem;
-}
-
-.header p {
-  color: #90a4ae;
-  font-size: 1.1rem;
-}
-
-.main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-}
-
-.controls {
-  display: flex;
-  justify-content: center;
-}
-
-.record-button {
-  padding: 1.5rem 3rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  border: none;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
-  color: #0d1b2a;
-}
-
-.record-button:hover:not(:disabled) {
-  transform: scale(1.05);
-  box-shadow: 0 8px 25px rgba(79, 195, 247, 0.4);
-}
-
-.record-button.recording {
-  background: linear-gradient(135deg, #ef5350 0%, #e53935 100%);
-  animation: pulse 1.5s infinite;
-}
-
-.record-button.transcribing {
-  background: linear-gradient(135deg, #ffb74d 0%, #ffa726 100%);
-  cursor: wait;
-}
-
-.record-button:disabled {
-  opacity: 0.7;
 }
 
 @keyframes pulse {
@@ -90,42 +47,22 @@ body {
   }
 }
 
-.error {
-  background: rgba(239, 83, 80, 0.2);
-  border: 1px solid #ef5350;
-  color: #ef5350;
-  padding: 1rem 2rem;
-  border-radius: 8px;
-  max-width: 600px;
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.transcript {
-  width: 100%;
-  max-width: 800px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  padding: 1.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.transcript h2 {
-  font-size: 1.1rem;
-  color: #4fc3f7;
-  margin-bottom: 1rem;
-  font-weight: 500;
-}
-
-.transcript-text {
-  font-size: 1.1rem;
-  line-height: 1.8;
-  color: #e0e0e0;
-  white-space: pre-wrap;
-  min-height: 200px;
-}
-
-.footer {
-  text-align: center;
-  padding-top: 2rem;
-  color: #607d8b;
-  font-size: 0.9rem;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

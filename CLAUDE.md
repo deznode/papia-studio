@@ -1,0 +1,81 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project Overview
+
+Papia ASR is an offline speech recognition system for Cape Verdean Kriolu (Brava dialect). It uses a monorepo architecture with a hybrid pnpm (JavaScript) + uv (Python) workspace setup.
+
+## Development Commands
+
+```bash
+# Install all dependencies
+pnpm install
+uv sync
+
+# Development
+pnpm dev                    # Start Electron app in dev mode
+
+# Building
+pnpm build                  # Build production app
+
+# Linting
+pnpm lint                   # Run ESLint + Ruff on all packages
+
+# Testing
+pnpm test                   # Run pytest on Python packages
+
+# Run Python inference server standalone
+cd packages/inference && uv run python -m src.server --port 5555
+```
+
+## Architecture
+
+### Monorepo Structure
+
+The project uses two package managers:
+- **pnpm**: Manages the desktop package (defined in `pnpm-workspace.yaml`)
+- **uv**: Manages Python packages as a workspace (defined in root `pyproject.toml`)
+
+### Communication Flow
+
+```
+React UI <--IPC--> Electron Main <--ZeroMQ TCP:5555--> Python Inference Server
+```
+
+The Electron main process spawns the Python server as a child process and communicates via ZeroMQ request-reply pattern.
+
+### Key Packages
+
+1. **packages/desktop** - Electron + React UI
+   - `src/main/index.ts`: Electron main process, spawns Python sidecar
+   - `src/preload/index.ts`: IPC bridge exposing `window.api`
+   - `src/renderer/`: React app with Vite + Tailwind CSS 4
+   - Uses `electron-vite` for build tooling
+
+2. **packages/inference** - Python ASR server
+   - `src/server.py`: ZeroMQ REP server handling transcription requests
+   - `src/transcriber.py`: Platform-aware wrapper (mlx-whisper on Apple Silicon, faster-whisper elsewhere)
+   - Default model: `mlx-community/whisper-large-v3-mlx`
+   - Uses Portuguese (`pt`) as language token (closest to Kriolu)
+
+3. **packages/training** - LoRA fine-tuning (scaffold)
+   - PyTorch + PEFT for Whisper fine-tuning
+   - Optuna for hyperparameter optimization
+   - Weights & Biases for experiment tracking
+
+4. **packages/data-pipeline** - Data collection (scaffold)
+   - yt-dlp for audio extraction
+   - librosa/soundfile for audio processing
+   - Montreal Forced Aligner for alignment
+
+### Platform-Specific Notes
+
+- **macOS PATH**: The Electron main process uses `fix-path` to fix PATH when launched from Finder/Dock
+- **uv path**: Development assumes Homebrew location `/opt/homebrew/bin/uv` on Apple Silicon
+- **Python backend toggle**: Set `ENABLE_PYTHON_BACKEND = true` in `packages/desktop/src/main/index.ts` to enable the Python sidecar
+
+## Code Style
+
+- **Python**: Ruff with rules E, F, I, UP, B, SIM. Line length 100. Python 3.11+. Strict mypy.
+- **TypeScript**: ESLint. React 19 with TypeScript strict mode.

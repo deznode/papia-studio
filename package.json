@@ -7,7 +7,10 @@
   "license": "MIT",
   "scripts": {
     "dev": "pnpm --filter desktop dev",
+    "dev:web": "pnpm --filter @papia-asr/skrebe-web dev",
     "build": "pnpm --filter desktop build",
+    "build:web": "pnpm --filter @papia-asr/skrebe-web build",
+    "build:core": "pnpm --filter @papia-asr/text-core build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test"
   },

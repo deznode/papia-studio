@@ -1,10 +1,24 @@
-# Papia ASR
+# Papia (Monorepo)
 
-**Cape Verdean Kriolu (Brava dialect) Automatic Speech Recognition**
+Tools for Cabo Verde Kriolu — offline ASR and Markdown-first writing/translation.
 
-`[MVP/Prototype]`
+## Products
 
-## About
+### Papia ASR
+Offline speech recognition for Cape Verdean Kriolu (starting with Brava dialect).
+[Details below](#papia-asr-1)
+
+### Skrebe
+Markdown translation editor for drafting and polishing English → Kriolu in ALUPEC orthography.
+[README-SKREBE.md](README-SKREBE.md) | [docs/skrebe/](docs/skrebe/)
+
+---
+
+## Papia ASR
+
+**Cape Verdean Kriolu (Brava dialect) Automatic Speech Recognition** `[MVP/Prototype]`
+
+### About
 
 Papia ASR is an offline speech recognition system for Cape Verdean Kriolu, starting with the Brava (Bravense) dialect. The name "papia" means "speech" in Kriolu.
 
@@ -20,7 +34,7 @@ Standard multilingual ASR models like Whisper struggle with creole languages, of
 
 All transcription runs locally on your machine using mlx-whisper (Apple Silicon) or faster-whisper (Windows/Linux). No cloud APIs, no data leaving your device.
 
-## Architecture
+### Architecture
 
 ```mermaid
 graph TB
@@ -46,7 +60,7 @@ graph TB
     Training -.->|Model weights| Transcriber
 ```
 
-## Tech Stack
+### Tech Stack
 
 | Layer | Technologies |
 |-------|--------------|
@@ -55,7 +69,7 @@ graph TB
 | Training | PyTorch, LoRA/PEFT, Optuna, Weights & Biases |
 | Data | yt-dlp, librosa, soundfile, Montreal Forced Aligner |
 
-## Prerequisites
+### Prerequisites
 
 - Node.js >= 20.0.0
 - pnpm >= 9.0.0
@@ -63,7 +77,7 @@ graph TB
 - [uv](https://docs.astral.sh/uv/) (Astral's Python package manager)
 - macOS with Apple Silicon (recommended for mlx-whisper)
 
-## Quick Start
+### Quick Start
 
 ```bash
 # Install dependencies
@@ -77,22 +91,24 @@ pnpm dev
 pnpm build
 ```
 
-## Project Structure
+### Project Structure
 
 ```
 papia-asr/
 ├── packages/
-│   ├── desktop/         # Electron + React UI
+│   ├── desktop/         # Electron + React UI (ASR)
 │   ├── inference/       # Python ASR server (mlx-whisper)
 │   ├── training/        # LoRA fine-tuning scripts
-│   └── data-pipeline/   # Data collection & preparation
+│   ├── data-pipeline/   # Data collection & preparation
+│   ├── skrebe-web/      # Next.js web app (Skrebe)
+│   └── text-core/       # Shared text utilities
 ├── docs/                # Research & architecture docs
 ├── data/                # Audio files (gitignored)
 ├── package.json         # Root monorepo config (pnpm)
 └── pyproject.toml       # Root Python config (uv workspace)
 ```
 
-## Development Commands
+### Development Commands
 
 | Command | Description |
 |---------|-------------|
@@ -101,19 +117,20 @@ papia-asr/
 | `pnpm lint` | Run ESLint (TS) + Ruff (Python) |
 | `pnpm test` | Run pytest on Python packages |
 
-### Running the Python server standalone
+#### Running the Python server standalone
 
 ```bash
 cd packages/inference
 uv run python -m src.server --port 5555
 ```
 
-## Documentation
+### Documentation
 
 - [Kriolu ASR Research](docs/research/kriolu-asr-research.md) - Linguistic analysis, model evaluation, training strategy
 - [Technical Strategy](docs/architecture/technical-strategy.md) - Architecture decisions, risk management
+- [Skrebe Docs](docs/skrebe/) - Skrebe product specs, roadmap, architecture
 
-## Status
+### Status
 
 - [x] Monorepo scaffold (pnpm + uv workspaces)
 - [x] Electron + React UI shell
@@ -124,6 +141,8 @@ uv run python -m src.server --port 5555
 - [ ] Data collection pipeline
 - [ ] Model fine-tuning (LoRA + Optuna)
 - [ ] Production packaging (PyInstaller)
+
+---
 
 ## License
 

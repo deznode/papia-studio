@@ -1,0 +1,43 @@
+# Skrebe MVP Next Steps
+
+Actionable checklist for building the Skrebe MVP. Complete in order.
+
+## Phase 0: Bundle + Editor (2-4 days)
+
+- [ ] Create `packages/skrebe-web` Next.js scaffold
+- [ ] Define `DocumentBundle` TypeScript schema in `packages/text-core`
+- [ ] Implement Dexie IndexedDB wrapper with CRUD operations
+- [ ] Wire CodeMirror 6 editor to `bundle.target` with autosave
+- [ ] Build split-view layout (source | target)
+- [ ] Add export/import for `.papia.json` files
+
+## Phase 1: Trust Guards (1-2 weeks)
+
+- [ ] Implement ALUPEC linter (basic orthography checks)
+- [ ] Add glossary enforcement (term consistency)
+- [ ] Build basic preservation checks (numbers, links, formatting)
+- [ ] Add version history UI (bundle versions array)
+
+## Phase 2: Intelligence (2-4 weeks)
+
+- [ ] Add "Translate" button (English → Kriolu draft via LLM)
+- [ ] Implement suggestions interface (2-3 alternatives per span)
+- [ ] Build review log (track edits, approvals, rejections)
+- [ ] Add annotation display (highlights for issues)
+
+---
+
+## Quick Reference
+
+| Task | Package | Key File |
+|------|---------|----------|
+| Bundle schema | `text-core` | `src/bundle.ts` |
+| IndexedDB | `skrebe-web` | `src/lib/db.ts` |
+| Editor | `skrebe-web` | `src/components/Editor.tsx` |
+| ALUPEC lint | `text-core` | `src/lint/alupec.ts` |
+
+## Related Documents
+
+- [phase0.md](./phase0.md) — Detailed Phase 0 spec
+- [requirements.md](./requirements.md) — Non-negotiable constraints
+- [project-structure.md](../20-architecture/project-structure.md) — Where to put code

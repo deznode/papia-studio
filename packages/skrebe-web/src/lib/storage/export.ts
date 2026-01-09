@@ -1,5 +1,5 @@
 import type { DocumentBundle } from '@papia-asr/text-core';
-import { migrateBundle } from '@papia-asr/text-core';
+import { validateBundle } from '@papia-asr/text-core';
 
 /**
  * Export bundle as downloadable .papia.json file
@@ -30,8 +30,8 @@ export async function parseImportedBundle(file: File): Promise<DocumentBundle> {
   const text = await file.text();
   const data = JSON.parse(text);
 
-  // Migrate if needed (handles v0.1 → v0.2)
-  const bundle = migrateBundle(data);
+  // Validate bundle format (v0.2 required)
+  const bundle = validateBundle(data);
 
   return bundle;
 }

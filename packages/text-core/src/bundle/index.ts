@@ -19,5 +19,5 @@ export type {
 // Constants
 export { BUNDLE_VERSION, LANGUAGE } from './constants';
 
-// Migration
-export { migrateBundle } from './migrate';
+// Validation
+export { validateBundle } from './validate';

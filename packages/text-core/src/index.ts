@@ -16,7 +16,7 @@ export type {
   Version,
 } from './bundle';
 
-export { BUNDLE_VERSION, LANGUAGE, migrateBundle } from './bundle';
+export { BUNDLE_VERSION, LANGUAGE, validateBundle } from './bundle';
 
 // Annotation types
 export type {

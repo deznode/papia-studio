@@ -1,0 +1,138 @@
+/**
+ * Document Bundle types for .papia.json format (v0.2)
+ */
+
+import type { Annotation } from '../annotations';
+import type { GlossaryEntry } from '../glossary';
+
+/**
+ * DocumentBundle v0.2 - Bilingual document with source/target split
+ */
+export interface DocumentBundle {
+  /** Bundle format version */
+  version: string;
+
+  /** Bundle metadata */
+  meta: BundleMeta;
+
+  /** Source document content (e.g., English) */
+  source: DocumentContent;
+
+  /** Target document content (e.g., Kriolu) */
+  target: DocumentContent;
+
+  /** Review event log for approval workflow */
+  reviewLog: ReviewEvent[];
+
+  /** Saved versions/snapshots */
+  versions: Version[];
+
+  /** Annotations attached to the document */
+  annotations?: Annotation[];
+
+  /** Glossary entries for this bundle */
+  glossary?: GlossaryEntry[];
+}
+
+export interface BundleMeta {
+  /** Unique bundle identifier */
+  id: string;
+
+  /** Human-readable title */
+  title: string;
+
+  /** Creation timestamp (ISO 8601) */
+  createdAt: string;
+
+  /** Last modification timestamp (ISO 8601) */
+  updatedAt: string;
+
+  /** Source of the content (e.g., "asr", "manual") */
+  source?: string;
+
+  /** Source language code (e.g., "en") */
+  sourceLanguage?: string;
+
+  /** Target language code (e.g., "kea") */
+  targetLanguage?: string;
+}
+
+export interface DocumentContent {
+  /** Plain text content */
+  text: string;
+
+  /** Optional structured segments (for ASR output or sentence-level editing) */
+  segments?: Segment[];
+}
+
+export interface Segment {
+  /** Unique segment identifier (required for tracking changes) */
+  id: string;
+
+  /** Segment text */
+  text: string;
+
+  /** Start time in seconds (for audio-aligned content) */
+  start?: number;
+
+  /** End time in seconds */
+  end?: number;
+
+  /** Confidence score (0-1) */
+  confidence?: number;
+
+  /** Approval status for review workflow */
+  status?: SegmentStatus;
+}
+
+/** Segment approval status */
+export type SegmentStatus = 'draft' | 'edited' | 'approved';
+
+/**
+ * Review event for tracking changes and approvals
+ */
+export interface ReviewEvent {
+  /** Unique event identifier */
+  id: string;
+
+  /** Event type */
+  type: ReviewEventType;
+
+  /** Event timestamp (ISO 8601) */
+  timestamp: string;
+
+  /** Related segment ID (if applicable) */
+  segmentId?: string;
+
+  /** Additional event data */
+  data?: Record<string, unknown>;
+}
+
+/** Review event types */
+export type ReviewEventType =
+  | 'created'
+  | 'generated'
+  | 'edited'
+  | 'accepted'
+  | 'rejected'
+  | 'approved';
+
+/**
+ * Saved version/snapshot
+ */
+export interface Version {
+  /** Unique version identifier */
+  id: string;
+
+  /** Version timestamp (ISO 8601) */
+  timestamp: string;
+
+  /** Snapshot of source and target text at this version */
+  snapshot: {
+    source: string;
+    target: string;
+  };
+
+  /** Optional version message */
+  message?: string;
+}

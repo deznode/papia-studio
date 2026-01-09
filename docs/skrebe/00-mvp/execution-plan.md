@@ -63,11 +63,11 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/skrebe-web/src/app/page.tsx` (update usage)
 
 **Definition of Done:**
-- [ ] `DocumentBundle` has `source: { text: string }` and `target: { text: string }`
-- [ ] `reviewLog: ReviewEvent[]` array added
-- [ ] `versions: Version[]` array added
-- [ ] `BUNDLE_VERSION = "0.2"` constant exported
-- [ ] Types compile, skrebe-web still runs
+- [x] `DocumentBundle` has `source: { text: string }` and `target: { text: string }`
+- [x] `reviewLog: ReviewEvent[]` array added
+- [x] `versions: Version[]` array added
+- [x] `BUNDLE_VERSION = "0.2"` constant exported
+- [x] Types compile, skrebe-web still runs
 
 ---
 
@@ -81,11 +81,11 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/skrebe-web/package.json` (add dexie)
 
 **Definition of Done:**
-- [ ] `createBundle(title)` → returns new bundle with generated ID
-- [ ] `saveBundle(bundle)` → persists to IndexedDB
-- [ ] `loadBundle(id)` → retrieves by ID
-- [ ] `listBundles()` → returns all bundles (id, title, updatedAt)
-- [ ] Unit tests pass (use fake-indexeddb)
+- [x] `createBundle(title)` → returns new bundle with generated ID
+- [x] `saveBundle(bundle)` → persists to IndexedDB
+- [x] `loadBundle(id)` → retrieves by ID
+- [x] `listBundles()` → returns all bundles (id, title, updatedAt)
+- [ ] Unit tests pass (use fake-indexeddb) *(deferred to stabilization)*
 
 ---
 
@@ -99,10 +99,10 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/skrebe-web/src/components/ImportButton.tsx` (new)
 
 **Definition of Done:**
-- [ ] Shows list of saved bundles (title, last updated)
-- [ ] "New" button creates bundle and navigates to editor
-- [ ] "Import" button accepts `.papia.json` file upload
-- [ ] Click bundle row navigates to `/editor/[id]`
+- [x] Shows list of saved bundles (title, last updated)
+- [x] "New" button creates bundle and navigates to editor
+- [x] "Import" button accepts `.papia.json` file upload
+- [x] Click bundle row navigates to `/editor/[id]`
 
 ---
 
@@ -115,10 +115,10 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/skrebe-web/src/components/ExportButton.tsx` (new)
 
 **Definition of Done:**
-- [ ] `exportBundle(bundle)` → triggers browser download
-- [ ] Filename is `{title}-{timestamp}.papia.json`
-- [ ] Exported JSON matches `DocumentBundle` schema exactly
-- [ ] Round-trip test: export → import → data identical
+- [x] `exportBundle(bundle)` → triggers browser download
+- [x] Filename is `{title}-{timestamp}.papia.json`
+- [x] Exported JSON matches `DocumentBundle` schema exactly
+- [x] Round-trip test: export → import → data identical
 
 ---
 
@@ -134,10 +134,10 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/skrebe-web/src/lib/editor/extensions.ts` (new)
 
 **Definition of Done:**
-- [ ] CodeMirror 6 renders with Markdown syntax highlighting
-- [ ] Value controlled by `bundle.target.text`
-- [ ] `onChange` callback fires on edits
-- [ ] Undo/redo works (ctrl+z/ctrl+shift+z)
+- [x] CodeMirror 6 renders with Markdown syntax highlighting
+- [x] Value controlled by `bundle.target.text`
+- [x] `onChange` callback fires on edits
+- [x] Undo/redo works (ctrl+z/ctrl+shift+z)
 
 ---
 
@@ -150,10 +150,10 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/skrebe-web/src/components/SplitView.tsx` (new)
 
 **Definition of Done:**
-- [ ] Loads bundle from IndexedDB by ID
-- [ ] Left pane: read-only source text (or placeholder if empty)
-- [ ] Right pane: editable CodeMirror bound to target
-- [ ] 50/50 split with resizable divider
+- [x] Loads bundle from IndexedDB by ID
+- [x] Left pane: read-only source text (or placeholder if empty)
+- [x] Right pane: editable CodeMirror bound to target
+- [x] 50/50 split with resizable divider
 
 ---
 
@@ -166,10 +166,10 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/skrebe-web/src/hooks/useAutosave.ts` (new)
 
 **Definition of Done:**
-- [ ] Edits trigger debounced save (500ms delay)
-- [ ] `updatedAt` timestamp updates on save
-- [ ] Visual indicator: "Saving..." → "Saved" badge
-- [ ] No data loss on browser close during debounce
+- [x] Edits trigger debounced save (500ms delay)
+- [x] `updatedAt` timestamp updates on save
+- [x] Visual indicator: "Saving..." → "Saved" badge
+- [x] No data loss on browser close during debounce
 
 ---
 
@@ -243,8 +243,8 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 
 ### Remaining items
 
-- [ ] Add `lint:web` to root package.json: `pnpm --filter @papia-asr/skrebe-web lint`
-- [ ] Add `test:web` when tests exist
+- [x] Add `lint:web` to root package.json: `pnpm --filter @papia-asr/skrebe-web lint`
+- [x] Add `test:web` to root package.json (script ready, tests deferred)
 - [ ] Update root README to document Skrebe dev workflow
 - [ ] Add `.env.example` to skrebe-web with LLM API key placeholders
 

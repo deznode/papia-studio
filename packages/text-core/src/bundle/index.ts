@@ -1,0 +1,23 @@
+/**
+ * Document Bundle module
+ *
+ * Re-exports all bundle types, constants, and utilities
+ */
+
+// Types
+export type {
+  DocumentBundle,
+  BundleMeta,
+  DocumentContent,
+  Segment,
+  SegmentStatus,
+  ReviewEvent,
+  ReviewEventType,
+  Version,
+} from './types';
+
+// Constants
+export { BUNDLE_VERSION, LANGUAGE } from './constants';
+
+// Migration
+export { migrateBundle } from './migrate';

@@ -12,7 +12,9 @@
     "build:web": "pnpm --filter @papia-asr/skrebe-web build",
     "build:core": "pnpm --filter @papia-asr/text-core build",
     "lint": "pnpm -r lint",
-    "test": "pnpm -r test"
+    "lint:web": "pnpm --filter @papia-asr/skrebe-web lint",
+    "test": "pnpm -r test",
+    "test:web": "pnpm --filter @papia-asr/skrebe-web test"
   },
   "engines": {
     "node": ">=20.0.0",

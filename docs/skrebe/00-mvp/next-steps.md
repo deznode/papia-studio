@@ -2,14 +2,14 @@
 
 Actionable checklist for building the Skrebe MVP. Complete in order.
 
-## Phase 0: Bundle + Editor (2-4 days)
+## Phase 0: Bundle + Editor (2-4 days) ✅ COMPLETE
 
-- [ ] Create `packages/skrebe-web` Next.js scaffold
-- [ ] Define `DocumentBundle` TypeScript schema in `packages/text-core`
-- [ ] Implement Dexie IndexedDB wrapper with CRUD operations
-- [ ] Wire CodeMirror 6 editor to `bundle.target` with autosave
-- [ ] Build split-view layout (source | target)
-- [ ] Add export/import for `.papia.json` files
+- [x] Create `packages/skrebe-web` Next.js scaffold
+- [x] Define `DocumentBundle` TypeScript schema in `packages/text-core`
+- [x] Implement Dexie IndexedDB wrapper with CRUD operations
+- [x] Wire CodeMirror 6 editor to `bundle.target` with autosave
+- [x] Build split-view layout (source | target)
+- [x] Add export/import for `.papia.json` files
 
 ## Phase 1: Trust Guards (1-2 weeks)
 
@@ -31,10 +31,10 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 
 | Task | Package | Key File |
 |------|---------|----------|
-| Bundle schema | `text-core` | `src/bundle.ts` |
-| IndexedDB | `skrebe-web` | `src/lib/db.ts` |
+| Bundle schema | `text-core` | `src/bundle/types.ts` |
+| IndexedDB | `skrebe-web` | `src/lib/storage/db.ts` |
 | Editor | `skrebe-web` | `src/components/Editor.tsx` |
-| ALUPEC lint | `text-core` | `src/lint/alupec.ts` |
+| ALUPEC lint | `text-core` | `src/alupec/` *(Phase 1)* |
 
 ## Related Documents
 

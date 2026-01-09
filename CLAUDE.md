@@ -15,9 +15,12 @@ uv sync
 
 # Development
 pnpm dev                    # Start Electron app in dev mode
+pnpm dev:web                # Start Skrebe web app (Next.js on port 3001)
 
 # Building
-pnpm build                  # Build production app
+pnpm build                  # Build production Electron app
+pnpm build:web              # Build Skrebe web app
+pnpm build:core             # Build text-core shared package
 
 # Linting
 pnpm lint                   # Run ESLint + Ruff on all packages
@@ -34,7 +37,7 @@ cd packages/inference && uv run python -m src.server --port 5555
 ### Monorepo Structure
 
 The project uses two package managers:
-- **pnpm**: Manages the desktop package (defined in `pnpm-workspace.yaml`)
+- **pnpm**: Manages JS/TS packages (defined in `pnpm-workspace.yaml`)
 - **uv**: Manages Python packages as a workspace (defined in root `pyproject.toml`)
 
 ### Communication Flow
@@ -59,12 +62,21 @@ The Electron main process spawns the Python server as a child process and commun
    - Default model: `mlx-community/whisper-large-v3-mlx`
    - Uses Portuguese (`pt`) as language token (closest to Kriolu)
 
-3. **packages/training** - LoRA fine-tuning (scaffold)
+3. **packages/skrebe-web** - Next.js web app
+   - Markdown translation editor for English → Kriolu
+   - Depends on `@papia-asr/text-core` shared package
+   - Runs on port 3001 in development
+
+4. **packages/text-core** - Shared TypeScript utilities
+   - Text processing utilities shared between apps
+   - Must be built (`pnpm build:core`) before dependent packages
+
+5. **packages/training** - LoRA fine-tuning (scaffold)
    - PyTorch + PEFT for Whisper fine-tuning
    - Optuna for hyperparameter optimization
    - Weights & Biases for experiment tracking
 
-4. **packages/data-pipeline** - Data collection (scaffold)
+6. **packages/data-pipeline** - Data collection (scaffold)
    - yt-dlp for audio extraction
    - librosa/soundfile for audio processing
    - Montreal Forced Aligner for alignment

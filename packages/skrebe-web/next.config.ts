@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  output: 'export',
+  // Removed: output: 'export' - enables dynamic routes
   images: {
     unoptimized: true,
   },

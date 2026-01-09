@@ -4,13 +4,19 @@
  * Shared types and utilities for Papia document bundles
  */
 
-// Bundle types
+// Bundle types, constants, and utilities
 export type {
   DocumentBundle,
   BundleMeta,
   DocumentContent,
   Segment,
+  SegmentStatus,
+  ReviewEvent,
+  ReviewEventType,
+  Version,
 } from './bundle';
+
+export { BUNDLE_VERSION, LANGUAGE, migrateBundle } from './bundle';
 
 // Annotation types
 export type {

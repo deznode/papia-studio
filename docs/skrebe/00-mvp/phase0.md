@@ -66,12 +66,12 @@ Once the editor loop exists, add intelligence without destabilizing anything:
 * Click highlight → show 2–3 alternatives + “Apply”
 * Log accept/reject events
 
-## Your “today” task list (copy/paste)
+## Your "today" task list (copy/paste)
 
-* [ ] Create Next.js repo + Tailwind
-* [ ] Add `DocumentBundle` types + version constant
-* [ ] Add Dexie store + create/save/load/list
-* [ ] Build Drafts screen (New/Open/Import/Export)
-* [ ] Build Editor screen with CodeMirror bound to `bundle.target.text`
+* [x] Create Next.js repo + Tailwind
+* [x] Add `DocumentBundle` types + version constant
+* [x] Add Dexie store + create/save/load/list
+* [x] Build Drafts screen (New/Open/Import/Export)
+* [x] Build Editor screen with CodeMirror bound to `bundle.target.text`
 
 If you want, I can turn this into a **file-by-file starter repo layout** (folders + filenames + what each file contains) so you can implement it in a straight line with minimal thrash.

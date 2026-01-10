@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document defines the collaboration expectations between human developers and AI assistants working on the Papia ASR project.
+This document defines the collaboration expectations between human developers and AI assistants working on the Papia Studio project.
 
 ---
 

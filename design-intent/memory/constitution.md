@@ -2,11 +2,13 @@
 
 ## Preamble
 
-This constitution establishes the core principles guiding all development on the Papia ASR project. These principles ensure consistency, quality, and maintainability across the monorepo.
+This constitution establishes the core principles guiding all development on the Papia Studio project. These principles ensure consistency, quality, and maintainability across the monorepo.
 
-**Products:**
-- **Papia** — Offline speech recognition for Cape Verdean Kriolu
-- **Skrebe** — English → Kriolu translation editor ("Write Kriolu.")
+**Suite:** Papia Studio — Tools for Cape Verdean Kriolu language preservation
+
+**Modules:**
+- **Papia ASR** — "Speak Kriolu. Get text." (Offline speech recognition)
+- **Skrebe** — "Write Kriolu." (English → Kriolu Markdown translation editor)
 
 ---
 
@@ -310,3 +312,4 @@ This constitution may be amended as the project evolves. Document significant ch
 |------|-----------|
 | 2026-01-09 | Initial constitution established |
 | 2026-01-09 | Added Skrebe design system (OKLCH, Tailwind v4), product priorities, and community-friendly copy guidelines |
+| 2026-01-10 | Updated branding to reflect Papia Studio suite structure |

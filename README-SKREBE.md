@@ -1,12 +1,11 @@
-````md
 # Skrebe
 
 **Skrebe** is a community-friendly writing tool for **Cabo Verde Kriolu (ALUPEC)**.  
 It starts with **English → Kriolu draft generation**, then lets you **edit and polish the result in a Markdown editor** with helpful highlights and alternatives.
 
-Skrebe is part of the broader **Papia** ecosystem:
-- **Papia (ASR)** helps you *talk* → get text
-- **Skrebe** helps you *write* → refine → export/share
+Skrebe is part of the **Papia Studio** suite:
+- **Papia ASR** helps you *talk* → get text ("Speak Kriolu. Get text.")
+- **Skrebe** helps you *write* → refine → export/share ("Write Kriolu.")
 
 ---
 
@@ -78,7 +77,7 @@ From repo root:
 ```bash
 pnpm install
 pnpm -C packages/skrebe-web dev
-````
+```
 
 Then open the local URL printed by Next.js.
 
@@ -128,7 +127,3 @@ Long-term: both can converge into a “Studio” experience, but Skrebe is desig
 
 Skrebe is intended to be respectful of community language norms and data ownership.
 MVP is local-first; syncing or cloud features (if added) should be opt-in and privacy-forward.
-
-```
-::contentReference[oaicite:0]{index=0}
-```

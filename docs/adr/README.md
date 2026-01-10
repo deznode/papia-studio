@@ -14,6 +14,7 @@ An ADR is a short document that captures an important architectural decision alo
 | [0002](./0002-codemirror-6-editor.md) | CodeMirror 6 for Skrebe editor | Accepted | 2025-01 |
 | [0003](./0003-zeromq-ipc.md) | ZeroMQ for Electron-Python IPC | Accepted | 2025-01 |
 | [0004](./0004-local-first-indexeddb.md) | Local-first with IndexedDB | Accepted | 2025-01 |
+| [0005](./0005-skrebe-four-primitives-architecture.md) | Skrebe Four Primitives Architecture | Accepted | 2026-01 |
 
 ## Template
 

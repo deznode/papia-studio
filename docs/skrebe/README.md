@@ -1,6 +1,6 @@
 # Skrebe Documentation
 
-**Skrebe** (from Kriolu "skrebe" = to write) is a Markdown translation editor for English→Kriolu (ALUPEC orthography). It's part of the Papia ecosystem alongside Papia ASR (speech recognition). The MVP is a single-user, local-first web app with IndexedDB storage and `.papia.json` bundle export/import.
+**Skrebe** (from Kriolu "skrebe" = to write) is a Markdown translation editor for English→Kriolu (ALUPEC orthography). It's part of the **Papia Studio** suite alongside Papia ASR (speech recognition). The MVP is a single-user, local-first web app with IndexedDB storage and `.papia.json` bundle export/import.
 
 ## Quick Start
 

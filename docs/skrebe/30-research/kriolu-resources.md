@@ -1,4 +1,3 @@
-```markdown
 ## Deconstruct
 - **Goal:** Ground an LLM to translate **English → Cabo Verde Kriolu** using **ALUPEC**, with a **preference** (not a hard constraint) for **Brava** usage when available.
 - **Success criteria:** Consistent ALUPEC spelling, idiomatic Kriolu (not English calques), minimal dialect-mixing inside a single output.
@@ -87,6 +86,3 @@ Style/Glossary: <<<...>>>
 2) Convert the **Peace Corps dictionary PDF** into a searchable glossary for RAG + “must-use term” constraints. :contentReference[oaicite:10]{index=10}
 3) Use **APiCS Brava** as your “preference oracle” for constructions you want to sound Brava-leaning, without forcing it everywhere. :contentReference[oaicite:11]{index=11}
 4) Evaluate with **FLORES+/FLORES-200 kea** for regression tests (even if mixed-dialect). :contentReference[oaicite:12]{index=12}
-```
-
-If you want, paste 10–20 lines of **your preferred ALUPEC Brava-ish writing** (or a short sample you like), and I’ll turn it into a compact “house style” section you can drop into the system prompt to make outputs noticeably more consistent.

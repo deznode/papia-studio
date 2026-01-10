@@ -2,6 +2,8 @@
 
 import type { DocumentBundle } from '@papia-asr/text-core';
 import { exportBundle } from '@/lib/storage/export';
+import { Button } from '@/components/ui/Button';
+import { Download } from 'lucide-react';
 
 interface ExportButtonProps {
   bundle: DocumentBundle;
@@ -10,11 +12,13 @@ interface ExportButtonProps {
 
 export function ExportButton({ bundle, className }: ExportButtonProps) {
   return (
-    <button
+    <Button
+      variant="secondary"
       onClick={() => exportBundle(bundle)}
-      className={className ?? 'px-4 py-2 bg-secondary text-secondary-foreground border border-border rounded-md hover:bg-background-tertiary font-medium transition-colors'}
+      className={className}
     >
+      <Download className="w-4 h-4 mr-2" />
       Export
-    </button>
+    </Button>
   );
 }

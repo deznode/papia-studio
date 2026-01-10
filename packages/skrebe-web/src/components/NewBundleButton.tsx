@@ -3,6 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createBundle } from '@/lib/storage/bundles';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Card } from '@/components/ui/Card';
 
 export function NewBundleButton() {
   const router = useRouter();
@@ -31,48 +34,44 @@ export function NewBundleButton() {
 
   if (!showDialog) {
     return (
-      <button
-        onClick={() => setShowDialog(true)}
-        className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary-hover font-medium transition-colors"
-      >
-        New Bundle
-      </button>
+      <Button onClick={() => setShowDialog(true)}>
+        New Document
+      </Button>
     );
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-      <div className="bg-card text-card-foreground p-6 rounded-xl shadow-lg max-w-md w-full mx-4 border border-border">
-        <h2 className="text-xl font-bold mb-4">Create New Bundle</h2>
-        <input
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-in fade-in duration-200">
+      <Card className="p-6 w-full max-w-md mx-4 shadow-lg border-border">
+        <h2 className="text-xl font-bold mb-4 text-foreground">Create New Document</h2>
+        <Input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Enter bundle title..."
-          className="w-full px-4 py-2 bg-background border border-border-muted rounded-md mb-4 focus:outline-none focus:ring-2 focus:ring-ring text-foreground placeholder:text-foreground-faint"
+          placeholder="Enter document title..."
+          className="mb-6"
           autoFocus
         />
         <div className="flex gap-2 justify-end">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => {
               setShowDialog(false);
               setTitle('');
             }}
-            className="px-4 py-2 text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded-md font-medium transition-colors"
             disabled={isCreating}
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={handleCreate}
             disabled={!title.trim() || isCreating}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary-hover disabled:opacity-50 transition-colors font-medium"
           >
             {isCreating ? 'Creating...' : 'Create'}
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { FileText, Clock, Trash2 } from 'lucide-react';
 import { listBundles, deleteBundle } from '@/lib/storage/bundles';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 
 interface BundleItem {
   id: string;
@@ -35,66 +38,69 @@ export function BundleList() {
   };
 
   if (loading) {
-    return <div className="text-foreground-muted">Loading...</div>;
+    return <div className="text-foreground-muted animate-pulse">Loading documents...</div>;
   }
 
   if (bundles.length === 0) {
+    // Empty state is handled by the parent page based on the wireframe design 
+    // where the empty state is a full screen center component.
+    // However, since BundleList is just the list part, I should probably render
+    // the empty state here if it's responsible for the list.
+    // The prompt "Screen: Home / My Drafts" says:
+    // "Empty state when no documents: centered message..."
+    
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <div className="text-foreground-faint mb-4">
-          <svg
-            className="w-12 h-12"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={1.5}
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-            />
-          </svg>
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <div className="bg-background-secondary p-4 rounded-full mb-4">
+          <FileText className="w-8 h-8 text-foreground-muted" />
         </div>
-        <h3 className="text-lg font-medium text-foreground-muted">No documents yet</h3>
-        <p className="text-sm text-foreground-faint mt-1">
-          Create your first Kriolu translation
+        <h3 className="text-lg font-medium text-foreground mb-1">No documents yet</h3>
+        <p className="text-sm text-foreground-muted max-w-xs mx-auto">
+          Create your first Kriolu translation to get started.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="grid gap-3">
       {bundles.map(bundle => (
-        <button
+        <Card
           key={bundle.id}
           onClick={() => router.push(`/editor/${bundle.id}`)}
-          className="w-full flex items-center justify-between p-4 bg-card border border-border rounded-lg hover:bg-background-secondary cursor-pointer transition-colors text-left focus:outline-none focus:ring-2 focus:ring-ring"
+          className="group relative flex items-center justify-between p-4 cursor-pointer hover:shadow-md transition-all hover:border-primary/20 bg-card hover:bg-background-tertiary/50"
         >
           <div>
-            <h3 className="font-semibold text-foreground">{bundle.title}</h3>
-            <p className="text-sm text-foreground-muted">
-              {new Date(bundle.updatedAt).toLocaleString()}
-            </p>
+             <div className="flex items-center gap-2 mb-1">
+               <FileText className="w-4 h-4 text-primary" />
+               <h3 className="font-semibold text-foreground text-base group-hover:text-primary transition-colors">
+                 {bundle.title}
+               </h3>
+             </div>
+             <div className="flex items-center gap-4 text-xs text-foreground-muted">
+               <span className="flex items-center gap-1">
+                 <Clock className="w-3 h-3" />
+                 {new Date(bundle.updatedAt).toLocaleDateString(undefined, {
+                   month: 'short', 
+                   day: 'numeric',
+                   hour: '2-digit',
+                   minute: '2-digit'
+                 })}
+               </span>
+               <span className="text-foreground-faint">English → Kriolu</span>
+             </div>
           </div>
-          <span
-            role="button"
-            tabIndex={0}
+          
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={(e) => handleDelete(bundle.id, e)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleDelete(bundle.id, e as unknown as React.MouseEvent);
-              }
-            }}
-            className="px-4 py-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-destructive hover:bg-destructive/10 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-ring"
-            aria-label={`Delete ${bundle.title}`}
+            className="text-foreground-muted hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity focus:opacity-100"
+            title="Delete document"
           >
-            Delete
-          </span>
-        </button>
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </Card>
       ))}
     </div>
   );

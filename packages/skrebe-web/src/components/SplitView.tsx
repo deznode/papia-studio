@@ -69,24 +69,25 @@ export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
       {/* Source Pane (Read-only) */}
       <div
         style={{ width: `${dividerPosition}%` }}
-        className="flex flex-col min-w-0 bg-background-secondary"
+        className="flex flex-col min-w-0 bg-background-secondary border-r border-border"
       >
-        <div className="px-4 py-2 border-b border-border bg-background-secondary font-medium text-sm flex items-center gap-2">
-          <span className="text-xs uppercase tracking-wider text-foreground-muted">Source</span>
-          <span className="text-xs uppercase tracking-wider text-foreground-faint">
-            {bundle.meta.sourceLanguage || 'en'}
-          </span>
+        <div className="h-9 px-4 border-b border-border bg-background-secondary flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-foreground-muted">Source</span>
+            <span className="text-[11px] uppercase tracking-wider text-foreground-faint bg-background-tertiary px-1.5 py-0.5 rounded">
+              {bundle.meta.sourceLanguage || 'EN'}
+            </span>
+          </div>
         </div>
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 overflow-hidden relative group">
           {bundle.source.text ? (
             <Editor
               value={bundle.source.text}
               readOnly
             />
           ) : (
-            <div className="h-full flex items-center justify-center text-foreground-faint text-center px-8">
-              No source text yet.<br />
-              Use Translate to generate from English.
+            <div className="absolute inset-0 flex items-center justify-center text-foreground-faint text-sm italic px-8 text-center bg-background-secondary/50">
+              Paste or type your English source text here
             </div>
           )}
         </div>
@@ -103,7 +104,7 @@ export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
         tabIndex={0}
         onMouseDown={handleMouseDown}
         onKeyDown={handleKeyDown}
-        className="w-1 bg-border hover:bg-primary cursor-col-resize transition-colors flex-shrink-0 focus:outline-none focus:bg-primary"
+        className="w-1 hover:w-1.5 -ml-0.5 z-10 hover:ml-[-2px] bg-transparent hover:bg-primary/50 active:bg-primary cursor-col-resize transition-all flex-shrink-0 focus:outline-none focus:bg-primary"
       />
 
       {/* Target Pane (Editable) */}
@@ -111,11 +112,13 @@ export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
         style={{ width: `${100 - dividerPosition}%` }}
         className="flex flex-col min-w-0 bg-background"
       >
-        <div className="px-4 py-2 border-b border-border bg-background font-medium text-sm flex items-center gap-2">
-          <span className="text-xs uppercase tracking-wider text-foreground-muted">Target</span>
-          <span className="text-xs uppercase tracking-wider text-foreground-faint">
-            {bundle.meta.targetLanguage || 'kea'}
-          </span>
+        <div className="h-9 px-4 border-b border-border bg-background flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-foreground-muted">Target</span>
+            <span className="text-[11px] uppercase tracking-wider text-primary bg-primary-muted px-1.5 py-0.5 rounded">
+              {bundle.meta.targetLanguage || 'KEA'}
+            </span>
+          </div>
         </div>
         <div className="flex-1 overflow-hidden">
           <Editor

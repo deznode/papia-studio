@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import type { DocumentBundle } from '@papia-asr/text-core';
 import { parseImportedBundle } from '@/lib/storage/export';
+import { Button } from '@/components/ui/Button';
 
 interface ImportButtonProps {
   onImport: (bundle: DocumentBundle) => void;
@@ -41,12 +42,13 @@ export function ImportButton({ onImport, className }: ImportButtonProps) {
         onChange={handleFileChange}
         className="hidden"
       />
-      <button
+      <Button
+        variant="secondary"
         onClick={() => fileInputRef.current?.click()}
-        className={className ?? 'px-4 py-2 bg-secondary text-secondary-foreground border border-border rounded-md hover:bg-background-tertiary font-medium transition-colors'}
+        className={className}
       >
         Import
-      </button>
+      </Button>
       {error && (
         <p className="text-destructive text-sm mt-1">{error}</p>
       )}

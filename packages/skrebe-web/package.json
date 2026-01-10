@@ -14,6 +14,7 @@
     "@codemirror/language": "^6.12.1",
     "@codemirror/state": "^6.5.3",
     "@codemirror/view": "^6.39.9",
+    "@google/genai": "^1.35.0",
     "@lezer/highlight": "^1.2.3",
     "@papia-asr/text-core": "workspace:*",
     "@radix-ui/react-slot": "^1.2.4",

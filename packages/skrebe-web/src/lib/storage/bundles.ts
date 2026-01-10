@@ -74,6 +74,28 @@ export async function deleteBundle(id: string): Promise<void> {
   await db.bundles.delete(id);
 }
 
+// List all bundles with source preview for card display
+export async function listBundlesWithPreview(): Promise<Array<{
+  id: string;
+  title: string;
+  updatedAt: string;
+  sourcePreview?: string;
+}>> {
+  const bundles = await db.bundles.toArray();
+  return bundles
+    .map(b => ({
+      id: b.meta.id,
+      title: b.meta.title,
+      updatedAt: b.meta.updatedAt,
+      sourcePreview: b.source.text
+        ? b.source.text.replace(/[#*`]/g, '').slice(0, 100)
+        : undefined,
+    }))
+    .sort((a, b) =>
+      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
+}
+
 // Helper to add a review event immutably
 export function addReviewEvent(
   bundle: DocumentBundle,

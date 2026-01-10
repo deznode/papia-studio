@@ -6,10 +6,13 @@ import { Editor } from './Editor';
 
 interface SplitViewProps {
   bundle: DocumentBundle;
+  onSourceChange?: (text: string) => void;
   onTargetChange: (text: string) => void;
+  targetHeaderActions?: React.ReactNode;
+  variant?: 'Sotavento' | 'Barlavento';
 }
 
-export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
+export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
@@ -73,17 +76,21 @@ export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
       >
         <div className="h-9 px-4 border-b border-border bg-background-secondary flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-foreground-muted">Source</span>
-            <span className="text-[11px] uppercase tracking-wider text-foreground-faint bg-background-tertiary px-1.5 py-0.5 rounded">
-              {bundle.meta.sourceLanguage || 'EN'}
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-faint">Source Content</span>
+            <span className="px-1.5 py-0.5 rounded bg-background border border-border text-foreground-faint text-[9px] font-bold">
+              EN/PT
             </span>
           </div>
+          <span className="text-[9px] text-foreground-faint font-mono font-bold tracking-widest">
+            READ_ONLY_REF
+          </span>
         </div>
         <div className="flex-1 overflow-hidden relative group">
-          {bundle.source.text ? (
+          {bundle.source.text || onSourceChange ? (
             <Editor
               value={bundle.source.text}
-              readOnly
+              onChange={onSourceChange}
+              readOnly={!onSourceChange}
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center text-foreground-faint text-sm italic px-8 text-center bg-background-secondary/50">
@@ -113,12 +120,14 @@ export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
         className="flex flex-col min-w-0 bg-background"
       >
         <div className="h-9 px-4 border-b border-border bg-background flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-foreground-muted">Target</span>
-            <span className="text-[11px] uppercase tracking-wider text-primary bg-primary-muted px-1.5 py-0.5 rounded">
-              {bundle.meta.targetLanguage || 'KEA'}
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Kriolu Translation</span>
+            <div className="h-3 w-px bg-border"></div>
+            <span className="px-1.5 py-0.5 rounded-md bg-primary/5 text-primary text-[9px] font-black border border-primary/10 tracking-wider">
+              {variant?.toUpperCase() || 'SOTAVENTO'}
             </span>
           </div>
+          {targetHeaderActions}
         </div>
         <div className="flex-1 overflow-hidden">
           <Editor

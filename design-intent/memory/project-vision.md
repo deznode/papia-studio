@@ -1,152 +1,145 @@
 # Project Vision
 
 **Author:** Joaquim Costa
-**Created:** 2025-12-21
-**Last Updated:** 2025-12-21
+**Date:** 2026-01-09
+**Last Updated:** 2026-01-09
 
 ---
 
 ## Overview
 
-**Papia ASR** is an offline speech recognition system for Cape Verdean Kriolu, focusing initially on the Brava dialect. The project enables Kriolu speakers to transcribe speech locally without relying on cloud services, preserving privacy and enabling use in low-connectivity environments.
+Papia ASR is an offline speech recognition system for Cape Verdean Kriolu (Brava dialect). The project aims to preserve and make accessible the Kriolu language through modern speech recognition and translation tools.
 
 ---
 
-## Problem Statement
+## Products
 
-Cape Verdean Kriolu is a minority language with limited support in mainstream speech recognition systems. Existing ASR solutions:
-- Don't support Kriolu at all
-- Require internet connectivity
-- Send voice data to external servers (privacy concerns)
-- Use Portuguese models that poorly match Kriolu phonetics
+### Papia — "Speak Kriolu. Get text."
+Offline speech recognition for Kriolu audio.
 
----
+### Skrebe — "Write Kriolu."
+English → Kriolu translation editor with Markdown support. Community-friendly, warm and approachable.
 
-## Solution
-
-A desktop application that:
-1. **Runs completely offline** - No cloud APIs, no data leaving the device
-2. **Uses fine-tuned Whisper** - Adapted for Kriolu through LoRA training
-3. **Leverages local hardware** - MLX on Apple Silicon, faster-whisper elsewhere
-4. **Provides simple UX** - Record, transcribe, done
+**Taglines:**
+- "Skrebe — English in, Kriolu out. You stay in control."
+- "Skrebe — Draft • Fix • Share"
 
 ---
 
 ## Target Users
 
-### Primary: Kriolu Speakers
-- Cape Verdean diaspora wanting to transcribe voice notes
-- Researchers documenting oral histories
-- Content creators producing Kriolu media
-- Anyone needing accurate Kriolu transcription
+### Primary Users
+- **Linguists and Researchers** - Studying Cape Verdean Kriolu, needing accurate transcription tools
+- **Kriolu Speakers** - Creating written content from spoken Kriolu
+- **Translators** - Converting between English and Kriolu using the Skrebe editor
 
-### User Characteristics
-- May not be technical users
-- Value privacy (voice is personal)
-- Need accuracy for their specific dialect
-- Appreciate simple, beautiful tools
+### Secondary Users
+- **Language Learners** - Using transcriptions as learning aids
+- **Content Creators** - Producing Kriolu media content
 
 ---
 
-## Key Features
+## Core Applications
 
-### MVP (Current Phase)
-- [ ] Audio recording with visual feedback
-- [ ] Real-time transcription display
-- [ ] Copy/export transcription text
-- [ ] Dark theme UI
+### Papia Desktop (packages/desktop)
+**Purpose:** Offline speech-to-text for Kriolu audio
 
-### Future
-- [ ] Multiple dialect support (Santiago, Santo Antão, etc.)
-- [ ] Custom vocabulary/corrections
-- [ ] Batch file transcription
-- [ ] Integration with productivity tools
+**Key Features:**
+- Record or import audio files
+- Real-time transcription using local ML models
+- No internet connection required
+- Platform-aware inference (mlx-whisper on Apple Silicon)
 
----
+**Technical Stack:**
+- Electron + React 19 + Vite
+- Python inference server via ZeroMQ
+- mlx-community/whisper-large-v3-mlx model
 
-## Technical Architecture
+### Skrebe Web (packages/skrebe-web)
+**Purpose:** Markdown translation editor for English → Kriolu
 
-```
-┌─────────────────────────────────────────────┐
-│              Electron App                    │
-│  ┌───────────────────────────────────────┐  │
-│  │         React UI (Renderer)           │  │
-│  │  • Recording controls                 │  │
-│  │  • Transcription display              │  │
-│  │  • Settings                           │  │
-│  └───────────────────────────────────────┘  │
-│                    │ IPC                     │
-│  ┌───────────────────────────────────────┐  │
-│  │         Main Process                  │  │
-│  │  • Window management                  │  │
-│  │  • Python sidecar lifecycle           │  │
-│  └───────────────────────────────────────┘  │
-└─────────────────────────────────────────────┘
-                     │ ZeroMQ (TCP:5555)
-┌─────────────────────────────────────────────┐
-│           Python Inference Server            │
-│  • mlx-whisper (Apple Silicon)              │
-│  • faster-whisper (Windows/Linux)           │
-│  • Portuguese language token (≈ Kriolu)     │
-└─────────────────────────────────────────────┘
-```
+**Design Philosophy:** Obsidian Light + Linear — minimal, distraction-free, content-first.
+
+**Key Features:**
+- Split view: English source on left, Kriolu Markdown on right
+- CodeMirror-based markdown editing (AST-safe)
+- ALUPEC orthography linter + auto-fix
+- Glossary enforcement (must-use / avoid terms)
+- Local-first storage (IndexedDB via Dexie)
+- Export to Markdown or `.papia.json` bundles
+- Light/dark theme switching
+
+**Technical Stack:**
+- Next.js 15 + React 19
+- CodeMirror 6 for editing
+- Tailwind CSS 4 with OKLCH color system
+- Inter + JetBrains Mono fonts
 
 ---
 
-## Design Principles
+## Language Context
 
-1. **Privacy First** - All processing happens locally
-2. **Simplicity** - One-click recording, minimal configuration
-3. **Performance** - Leverage hardware acceleration (Metal, CUDA)
-4. **Accessibility** - Usable by non-technical speakers
-5. **Beauty** - Polished, modern UI that respects the user
+### Cape Verdean Kriolu
+- Creole language spoken in Cape Verde and diaspora
+- Multiple dialects (this project focuses on Brava dialect)
+- No standard ASR models exist - using Portuguese as closest approximation
+- ALUPEC (Alfabeto Unificado para a Escrita do Cabo-verdiano) orthography
+
+### Technical Challenges
+- Limited training data for Kriolu
+- Portuguese language token as proxy for Kriolu
+- Need for custom fine-tuning (packages/training scaffold)
+
+---
+
+## Project Goals
+
+### Short-term
+- [x] Working Electron app with transcription UI
+- [x] Python inference server with mlx-whisper
+- [x] Skrebe MVP with editor and local storage
+- [ ] End-to-end transcription workflow
+
+### Medium-term
+- [ ] LoRA fine-tuning for Kriolu accuracy
+- [ ] Data pipeline for collecting training samples
+- [ ] Skrebe checks pipeline for translation quality
+
+### Long-term
+- [ ] Kriolu-specific acoustic model
+- [ ] Community contribution platform for training data
+- [ ] Mobile applications
+
+---
+
+## Architecture Principles
+
+### Offline-First
+All core functionality must work without internet. Cloud features are additive, not required.
+
+### Local Data Ownership
+User data stays on device. Export formats must be open and portable.
+
+### Platform Optimization
+Use platform-specific optimizations (mlx on Apple Silicon, faster-whisper elsewhere).
+
+### Monorepo Structure
+Shared code in `text-core`, clear package boundaries, dual package managers (pnpm + uv).
 
 ---
 
 ## Success Metrics
 
-- **Accuracy:** Word Error Rate competitive with Portuguese models
-- **Speed:** Transcription completes within 2x real-time
-- **Usability:** Users complete first transcription without help
-- **Adoption:** Active users across Cape Verdean communities
+- Transcription accuracy on Kriolu test set
+- Time from audio to exportable text
+- User satisfaction with Skrebe editor workflow
+- Community adoption of data contribution
 
 ---
 
-## Roadmap
+## Related Documentation
 
-### Phase 1: Foundation (Current)
-- Electron + React app scaffold
-- Python inference server integration
-- Basic recording and transcription UI
-
-### Phase 2: Model Training
-- Data pipeline for Kriolu audio collection
-- LoRA fine-tuning on Whisper
-- Model evaluation and iteration
-
-### Phase 3: Polish
-- UI/UX refinement based on user feedback
-- Performance optimization
-- Distribution packaging
-
-### Phase 4: Expansion
-- Additional dialects
-- Windows/Linux builds
-- Community features
-
----
-
-## Open Questions
-
-- How to source quality Kriolu training data?
-- What dialect variations need dedicated models?
-- How to handle code-switching (Kriolu ↔ Portuguese)?
-- Distribution strategy for reaching Kriolu speakers?
-
----
-
-## References
-
-- [Whisper](https://github.com/openai/whisper) - Base ASR model
-- [MLX](https://github.com/ml-explore/mlx) - Apple Silicon ML framework
-- [faster-whisper](https://github.com/guillaumekln/faster-whisper) - CTranslate2 Whisper implementation
+- [README.md](/README.md) - Project setup and development
+- [README-SKREBE.md](/README-SKREBE.md) - Skrebe design document
+- [CLAUDE.md](/CLAUDE.md) - AI assistant guidance
+- [design-intent/memory/constitution.md](./constitution.md) - Development principles

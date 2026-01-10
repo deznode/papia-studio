@@ -172,3 +172,8 @@ dist-pyinstaller/
 # Lock files (keep these - they ensure reproducible builds)
 # -----------------------------------------------------------------------------
 # Note: pnpm-lock.yaml and uv.lock ARE tracked (not ignored)
+
+
+# prototypes
+design-intent/google-stitch/**/code.html
+skrebe-ideate

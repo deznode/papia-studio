@@ -21,6 +21,8 @@ export function createEditorExtensions(options: { readOnly?: boolean } = {}) {
       '&': {
         fontSize: '14px',
         height: '100%',
+        backgroundColor: 'var(--background)',
+        color: 'var(--foreground)',
       },
       '.cm-scroller': {
         fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
@@ -33,11 +35,15 @@ export function createEditorExtensions(options: { readOnly?: boolean } = {}) {
         padding: '0 12px',
       },
       '.cm-gutters': {
-        backgroundColor: '#f8f9fa',
-        borderRight: '1px solid #e5e7eb',
+        backgroundColor: 'var(--background-secondary)',
+        borderRight: '1px solid var(--border)',
+        color: 'var(--foreground-muted)',
       },
       '.cm-activeLineGutter': {
-        backgroundColor: '#e5e7eb',
+        backgroundColor: 'var(--background-tertiary)',
+      },
+      '.cm-activeLine': {
+        backgroundColor: 'transparent',
       },
       '&.cm-focused': {
         outline: 'none',

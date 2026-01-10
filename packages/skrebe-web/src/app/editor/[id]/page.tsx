@@ -8,6 +8,9 @@ import { SplitView } from '@/components/SplitView';
 import { ExportButton } from '@/components/ExportButton';
 import { SaveIndicator } from '@/components/SaveIndicator';
 import { useAutosave } from '@/hooks/useAutosave';
+import { Button } from '@/components/ui/Button';
+import { ArrowLeft } from 'lucide-react';
+import { Spinner } from '@/components/ui/Spinner';
 
 export default function EditorPage() {
   const params = useParams();
@@ -71,8 +74,8 @@ export default function EditorPage() {
   // Loading state
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center">
-        <p className="text-gray-500">Loading...</p>
+      <div className="h-screen flex items-center justify-center bg-background">
+        <Spinner className="w-6 h-6" />
       </div>
     );
   }
@@ -80,35 +83,43 @@ export default function EditorPage() {
   // Error state
   if (error || !bundle) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center gap-4">
-        <p className="text-red-600">{error || 'Bundle not found'}</p>
-        <button
+      <div className="h-screen flex flex-col items-center justify-center gap-4 bg-background">
+        <p className="text-destructive font-medium">{error || 'Bundle not found'}</p>
+        <Button
+          variant="secondary"
           onClick={() => router.push('/')}
-          className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
         >
           Back to Home
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-screen flex flex-col bg-background">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b bg-white">
+      <header className="h-14 flex items-center justify-between px-4 border-b border-border bg-background shrink-0 z-10">
         <div className="flex items-center gap-4">
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => router.push('/')}
-            className="text-gray-600 hover:text-gray-900 transition-colors"
+            title="Back to Documents"
           >
-            ← Back
-          </button>
-          <h1 className="text-lg font-semibold truncate max-w-md">
-            {bundle.meta.title}
-          </h1>
+            <ArrowLeft className="w-5 h-5 text-foreground-muted" />
+          </Button>
+          <div className="flex flex-col">
+            <h1 className="text-sm font-semibold text-foreground truncate max-w-md">
+              {bundle.meta.title}
+            </h1>
+            <span className="text-xs text-foreground-muted">
+              Last edited {new Date(bundle.meta.updatedAt).toLocaleTimeString()}
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <SaveIndicator status={saveStatus} />
+          <div className="h-4 w-px bg-border" />
           <ExportButton bundle={bundle} />
         </div>
       </header>

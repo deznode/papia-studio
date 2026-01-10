@@ -78,8 +78,7 @@ export function Editor({
   return (
     <div
       ref={containerRef}
-      className={`h-full overflow-hidden border rounded ${className}`}
-      data-placeholder={placeholder}
+      className={`h-full overflow-hidden ${className}`}
     />
   );
 }

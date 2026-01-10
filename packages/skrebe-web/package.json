@@ -14,13 +14,18 @@
     "@codemirror/language": "^6.12.1",
     "@codemirror/state": "^6.5.3",
     "@codemirror/view": "^6.39.9",
+    "@google/genai": "^1.35.0",
     "@lezer/highlight": "^1.2.3",
     "@papia-asr/text-core": "workspace:*",
+    "@radix-ui/react-slot": "^1.2.4",
+    "clsx": "^2.1.1",
     "dexie": "^4.2.1",
+    "lucide-react": "^0.562.0",
     "nanoid": "^5.1.6",
     "next": "^15.1.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

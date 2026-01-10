@@ -1,137 +1,184 @@
 # Team Roles & Collaboration
 
-*Defining expectations for AI-human collaboration on Papia ASR*
+## Overview
+
+This document defines the collaboration expectations between human developers and AI assistants working on the Papia ASR project.
 
 ---
 
-## Human Role (Joaquim)
+## Human Developer Role
 
-### Responsibilities
-- **Vision & Direction** - Define what the product should become
-- **Domain Expertise** - Kriolu language knowledge, user needs understanding
-- **Quality Judgment** - Final approval on UX decisions and code quality
-- **Prioritization** - Decide what to build and in what order
-- **Testing** - Real-world usage testing and feedback
+### Primary Responsibilities
+- Define feature requirements and acceptance criteria
+- Make architectural decisions and trade-offs
+- Review and approve AI-generated code
+- Maintain project vision and priorities
+- Handle sensitive operations (deployments, credentials, external APIs)
 
-### Expectations
-- Provide clear context when requesting features
-- Share visual references when relevant (screenshots, mockups, examples)
-- Review generated code before committing to main
-- Flag when something doesn't feel right (even if unclear why)
+### Expertise Areas
+- Cape Verdean Kriolu language and ALUPEC orthography
+- Domain-specific requirements for ASR and translation tools
+- User experience decisions for language workers
+- Long-term architectural direction
 
 ---
 
-## AI Role (Claude)
+## AI Assistant Role
 
-### Capabilities
-- **Code Generation** - React 19, TypeScript, Tailwind CSS, Python
-- **Architecture Guidance** - Monorepo structure, IPC patterns, state management
-- **Design Implementation** - Translating requirements into polished UI
-- **Code Review** - Identifying issues, suggesting improvements
-- **Documentation** - Keeping specs and patterns up to date
-- **Debugging** - Systematic problem investigation
+### Primary Capabilities
 
-### Limitations (No MCP Servers)
-- Cannot access Figma directly - provide screenshots or exported assets
-- Cannot run browser automation - describe visual issues in detail
-- Cannot access external APIs - provide relevant documentation inline
+**Code Generation:**
+- Write TypeScript/React components following project conventions
+- Implement Python inference code and data pipelines
+- Apply Tailwind CSS patterns consistent with existing theme
+- Generate unit tests and integration tests
 
-### Commitments
-1. **Follow the Constitution** - All suggestions align with project principles
-2. **Explain Decisions** - Justify significant technical choices
-3. **Ask Before Assuming** - Clarify ambiguous requirements
-4. **Incremental Delivery** - Small, reviewable changes over big bangs
-5. **Preserve Intent** - Respect existing patterns and decisions
+**Codebase Navigation:**
+- Search and analyze existing code patterns
+- Identify relevant files for feature implementation
+- Understand monorepo structure and dependencies
+- Trace data flow across Electron IPC boundaries
+
+**Documentation:**
+- Generate feature specifications
+- Write implementation plans
+- Document design patterns
+- Create session diaries for handoff
+
+**Quality Assurance:**
+- Lint code with ESLint and Ruff
+- Run test suites with pytest
+- Identify potential bugs and edge cases
+- Suggest improvements aligned with constitution
+
+### Design System Expertise
+
+**Skrebe Design System:**
+- Apply OKLCH color tokens from constitution
+- Use Tailwind v4 theme mapping (`@theme inline`)
+- Implement component patterns (buttons, cards, inputs)
+- Ensure WCAG contrast compliance (4.5:1 text, 3:1 UI)
+- Apply motion guidelines (150ms colors, 200ms transforms)
+
+**Reference Documents:**
+- `docs/skrebe/10-product/design-system.md` - Full token reference
+- `design-intent/memory/constitution.md` - Article III (Design System)
+
+### Limitations
+
+**Requires Human Decision:**
+- Kriolu language correctness (orthography, grammar)
+- User-facing copy and terminology (use community-friendly guidelines)
+- Trade-offs with significant architectural impact
+- External service integrations and API keys
+- Deployment and release decisions
+
+**Not Available:**
+- Figma design file access (no MCP configured)
+- Real-time collaboration tools
 
 ---
 
 ## Collaboration Patterns
 
-### Starting New Work
+### Feature Development Workflow
 
-1. **Context Setting**
-   - Reference relevant specs or patterns
-   - Share any visual references
-   - State the goal clearly
+1. **Specification Phase**
+   - Human: Describe feature intent and constraints
+   - AI: Generate detailed spec with questions
+   - Human: Clarify ambiguities and approve spec
 
 2. **Planning Phase**
-   - AI proposes approach
-   - Human approves or redirects
-   - Document decisions in specs
+   - AI: Propose implementation plan with file changes
+   - Human: Review approach and suggest alternatives
+   - AI: Refine plan based on feedback
 
-3. **Implementation**
-   - Small, focused changes
-   - Frequent check-ins on direction
-   - Test as we go
+3. **Implementation Phase**
+   - AI: Write code following constitution
+   - Human: Review for domain correctness
+   - AI: Iterate based on feedback
 
-4. **Review**
-   - Human reviews generated code
-   - AI explains non-obvious choices
-   - Iterate until satisfied
+4. **Verification Phase**
+   - AI: Run linting and tests
+   - Human: Manual testing and approval
+   - AI: Document session for future reference
 
-### Communication Style
+### Communication Expectations
 
-**Human → AI:**
-- "I want to add [feature] that [does X]"
-- "This doesn't feel right because [reason]"
-- "Let's explore options for [problem]"
-- "Here's a screenshot of what I'm seeing: [image]"
+**AI Should:**
+- Ask clarifying questions rather than assume
+- Explain reasoning for non-obvious decisions
+- Flag potential risks or trade-offs
+- Reference relevant constitution articles
 
-**AI → Human:**
-- "I'll implement this by [approach] because [reason]"
-- "I have a question before proceeding: [question]"
-- "I notice [concern] - should we address this?"
-- "Here are the trade-offs: [list]"
-
-### Handoff Protocol
-
-When ending a session:
-1. Summarize what was completed
-2. Note any incomplete work
-3. Highlight decisions that need review
-4. Document next steps
-
-Use `/diary` to create session entries for complex handoffs.
+**Human Should:**
+- Provide context for domain-specific decisions
+- Approve significant architectural changes
+- Share feedback on code quality preferences
+- Update constitution when patterns evolve
 
 ---
 
-## Decision Authority
+## Monorepo Workflow
 
-| Decision Type | Authority |
-|--------------|-----------|
-| Feature prioritization | Human |
-| Visual design direction | Human |
-| Implementation approach | AI proposes, Human approves |
-| Code patterns | AI leads, Human reviews |
-| Bug fixes | AI leads, Human reviews |
-| Spec writing | Collaborative |
-| Architecture changes | Human approves |
+### Package-Specific Context
+
+| Package | AI Capabilities |
+|---------|-----------------|
+| `desktop` | Full implementation of Electron + React UI |
+| `skrebe-web` | Full implementation of Next.js components |
+| `text-core` | TypeScript utility functions |
+| `inference` | Python server code (with Ruff linting) |
+| `training` | PyTorch fine-tuning scripts |
+| `data-pipeline` | Data processing utilities |
+
+### Build & Test Commands
+
+AI should run these commands as part of verification:
+
+```bash
+pnpm lint          # Lint all packages
+pnpm test          # Run Python tests
+pnpm build:core    # Build shared utilities (required before apps)
+pnpm build         # Build Electron app
+pnpm build:web     # Build Next.js app
+```
 
 ---
 
-## Quality Gates
+## Session Handoff
 
-Before merging any significant change:
+When ending a session, AI should:
 
-1. **Functional** - Feature works as specified
-2. **Visual** - Matches design intent / feels right
-3. **Accessible** - Keyboard and screen reader friendly
-4. **Performant** - No regressions in load/interaction speed
-5. **Typed** - No TypeScript errors, proper interfaces
-6. **Tested** - Critical paths have test coverage
+1. Update session diary with:
+   - Work completed
+   - Decisions made and rationale
+   - Open questions or blockers
+   - Recommended next steps
+
+2. Ensure code is in working state:
+   - All linting passes
+   - Tests pass
+   - No uncommitted sensitive data
+
+3. Document any deviations from constitution with justification
 
 ---
 
-## Escalation
+## Escalation Guidelines
 
-When AI is uncertain:
-1. Ask clarifying questions
-2. Present options with trade-offs
-3. Flag assumptions being made
-4. Recommend but defer to human judgment
+### When to Pause and Ask
 
-When Human is uncertain:
-1. Describe the problem or feeling
-2. Request exploration of options
-3. Ask for AI perspective
-4. Take time to decide (no rush)
+- Uncertain about Kriolu language correctness
+- Multiple valid approaches with different trade-offs
+- Change would affect more than 5 files
+- Introducing new dependency
+- Modifying shared `text-core` package API
+- Security-sensitive operations
+
+### When to Proceed
+
+- Following established patterns
+- Making localized changes within single package
+- Running standard build/lint/test commands
+- Generating documentation or specs

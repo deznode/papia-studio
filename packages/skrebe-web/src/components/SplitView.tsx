@@ -1,18 +1,25 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import type { DocumentBundle } from '@papia-asr/text-core';
 import { Editor } from './Editor';
 
 interface SplitViewProps {
   bundle: DocumentBundle;
+  onSourceChange?: (text: string) => void;
   onTargetChange: (text: string) => void;
+  targetHeaderActions?: React.ReactNode;
+  variant?: 'Sotavento' | 'Barlavento';
 }
 
-export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
+export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
+
+  const adjustPosition = useCallback((delta: number) => {
+    setDividerPosition(prev => Math.max(20, Math.min(80, prev + delta)));
+  }, []);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -38,29 +45,56 @@ export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
     document.addEventListener('mouseup', handleMouseUp);
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 10 : 2; // Larger steps with Shift
+    switch (e.key) {
+      case 'ArrowLeft':
+        e.preventDefault();
+        adjustPosition(-step);
+        break;
+      case 'ArrowRight':
+        e.preventDefault();
+        adjustPosition(step);
+        break;
+      case 'Home':
+        e.preventDefault();
+        setDividerPosition(20);
+        break;
+      case 'End':
+        e.preventDefault();
+        setDividerPosition(80);
+        break;
+    }
+  };
+
   return (
     <div ref={containerRef} className="flex-1 flex overflow-hidden">
       {/* Source Pane (Read-only) */}
       <div
         style={{ width: `${dividerPosition}%` }}
-        className="flex flex-col min-w-0"
+        className="flex flex-col min-w-0 bg-background-secondary border-r border-border"
       >
-        <div className="px-4 py-2 border-b bg-gray-50 font-medium text-sm text-gray-700 flex items-center gap-2">
-          <span>Source</span>
-          <span className="text-gray-400 text-xs uppercase">
-            {bundle.meta.sourceLanguage || 'en'}
+        <div className="h-9 px-4 border-b border-border bg-background-secondary flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-faint">Source Content</span>
+            <span className="px-1.5 py-0.5 rounded bg-background border border-border text-foreground-faint text-[9px] font-bold">
+              EN/PT
+            </span>
+          </div>
+          <span className="text-[9px] text-foreground-faint font-mono font-bold tracking-widest">
+            READ_ONLY_REF
           </span>
         </div>
-        <div className="flex-1 overflow-hidden">
-          {bundle.source.text ? (
+        <div className="flex-1 overflow-hidden relative group">
+          {bundle.source.text || onSourceChange ? (
             <Editor
               value={bundle.source.text}
-              readOnly
+              onChange={onSourceChange}
+              readOnly={!onSourceChange}
             />
           ) : (
-            <div className="h-full flex items-center justify-center text-gray-400 text-center px-8">
-              No source text yet.<br />
-              Use Translate to generate from English.
+            <div className="absolute inset-0 flex items-center justify-center text-foreground-faint text-sm italic px-8 text-center bg-background-secondary/50">
+              Paste or type your English source text here
             </div>
           )}
         </div>
@@ -68,20 +102,32 @@ export function SplitView({ bundle, onTargetChange }: SplitViewProps) {
 
       {/* Resizable Divider */}
       <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize source and target panes"
+        aria-valuenow={Math.round(dividerPosition)}
+        aria-valuemin={20}
+        aria-valuemax={80}
+        tabIndex={0}
         onMouseDown={handleMouseDown}
-        className="w-1 bg-gray-200 hover:bg-blue-500 cursor-col-resize transition-colors flex-shrink-0"
+        onKeyDown={handleKeyDown}
+        className="w-1 hover:w-1.5 -ml-0.5 z-10 hover:ml-[-2px] bg-transparent hover:bg-primary/50 active:bg-primary cursor-col-resize transition-all flex-shrink-0 focus:outline-none focus:bg-primary"
       />
 
       {/* Target Pane (Editable) */}
       <div
         style={{ width: `${100 - dividerPosition}%` }}
-        className="flex flex-col min-w-0"
+        className="flex flex-col min-w-0 bg-background"
       >
-        <div className="px-4 py-2 border-b bg-gray-50 font-medium text-sm text-gray-700 flex items-center gap-2">
-          <span>Target</span>
-          <span className="text-gray-400 text-xs uppercase">
-            {bundle.meta.targetLanguage || 'kea'}
-          </span>
+        <div className="h-9 px-4 border-b border-border bg-background flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Kriolu Translation</span>
+            <div className="h-3 w-px bg-border"></div>
+            <span className="px-1.5 py-0.5 rounded-md bg-primary/5 text-primary text-[9px] font-black border border-primary/10 tracking-wider">
+              {variant?.toUpperCase() || 'SOTAVENTO'}
+            </span>
+          </div>
+          {targetHeaderActions}
         </div>
         <div className="flex-1 overflow-hidden">
           <Editor

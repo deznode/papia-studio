@@ -16,11 +16,11 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen p-8 max-w-4xl mx-auto">
+    <main className="min-h-screen bg-background p-8 max-w-4xl mx-auto">
       <header className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Skrebe</h1>
-        <p className="text-gray-600">
-          Cape Verdean Kriolu writing and transcription tool
+        <h1 className="text-3xl font-bold text-foreground mb-2">Skrebe</h1>
+        <p className="text-foreground-muted">
+          Kriolu Translation Editor
         </p>
       </header>
 
@@ -30,7 +30,7 @@ export default function Home() {
       </div>
 
       <section>
-        <h2 className="text-xl font-semibold mb-4">Your Bundles</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-4">Your Bundles</h2>
         <BundleList />
       </section>
     </main>

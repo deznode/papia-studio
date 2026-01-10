@@ -43,12 +43,12 @@ export function ImportButton({ onImport, className }: ImportButtonProps) {
       />
       <button
         onClick={() => fileInputRef.current?.click()}
-        className={className ?? 'px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-semibold transition-colors'}
+        className={className ?? 'px-4 py-2 bg-secondary text-secondary-foreground border border-border rounded-md hover:bg-background-tertiary font-medium transition-colors'}
       >
         Import
       </button>
       {error && (
-        <p className="text-red-600 text-sm mt-1">{error}</p>
+        <p className="text-destructive text-sm mt-1">{error}</p>
       )}
     </div>
   );

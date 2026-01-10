@@ -12,7 +12,7 @@ export function ExportButton({ bundle, className }: ExportButtonProps) {
   return (
     <button
       onClick={() => exportBundle(bundle)}
-      className={className ?? 'px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700'}
+      className={className ?? 'px-4 py-2 bg-secondary text-secondary-foreground border border-border rounded-md hover:bg-background-tertiary font-medium transition-colors'}
     >
       Export
     </button>

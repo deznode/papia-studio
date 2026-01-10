@@ -71,8 +71,8 @@ export default function EditorPage() {
   // Loading state
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center">
-        <p className="text-gray-500">Loading...</p>
+      <div className="h-screen flex items-center justify-center bg-background">
+        <p className="text-foreground-muted">Loading...</p>
       </div>
     );
   }
@@ -80,11 +80,11 @@ export default function EditorPage() {
   // Error state
   if (error || !bundle) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center gap-4">
-        <p className="text-red-600">{error || 'Bundle not found'}</p>
+      <div className="h-screen flex flex-col items-center justify-center gap-4 bg-background">
+        <p className="text-destructive">{error || 'Bundle not found'}</p>
         <button
           onClick={() => router.push('/')}
-          className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+          className="px-4 py-2 bg-secondary text-secondary-foreground border border-border rounded-md hover:bg-background-tertiary font-medium transition-colors"
         >
           Back to Home
         </button>
@@ -93,17 +93,17 @@ export default function EditorPage() {
   }
 
   return (
-    <div className="h-screen flex flex-col">
+    <div className="h-screen flex flex-col bg-background">
       {/* Header */}
-      <header className="flex items-center justify-between px-4 py-3 border-b bg-white">
+      <header className="h-14 flex items-center justify-between px-4 border-b border-border bg-background">
         <div className="flex items-center gap-4">
           <button
             onClick={() => router.push('/')}
-            className="text-gray-600 hover:text-gray-900 transition-colors"
+            className="text-foreground-muted hover:text-foreground transition-colors"
           >
             ← Back
           </button>
-          <h1 className="text-lg font-semibold truncate max-w-md">
+          <h1 className="text-lg font-semibold text-foreground truncate max-w-md">
             {bundle.meta.title}
           </h1>
         </div>

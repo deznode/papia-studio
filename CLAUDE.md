@@ -62,8 +62,12 @@ The Electron main process spawns the Python server as a child process and commun
    - Default model: `mlx-community/whisper-large-v3-mlx`
    - Uses Portuguese (`pt`) as language token (closest to Kriolu)
 
-3. **packages/skrebe-web** - Next.js web app
+3. **packages/skrebe-web** - Next.js web app (Skrebe)
    - Markdown translation editor for English → Kriolu
+   - Split-view editor: source (English) left, target (Kriolu) right
+   - Uses CodeMirror 6 for editing
+   - Local-first with IndexedDB (Dexie) storage
+   - Document format: `.papia.json` bundles containing source, target, segments, annotations, glossary
    - Depends on `@papia-asr/text-core` shared package
    - Runs on port 3001 in development
 
@@ -91,3 +95,45 @@ The Electron main process spawns the Python server as a child process and commun
 
 - **Python**: Ruff with rules E, F, I, UP, B, SIM. Line length 100. Python 3.11+. Strict mypy.
 - **TypeScript**: ESLint. React 19 with TypeScript strict mode.
+
+## Skrebe Design System
+
+Skrebe follows an **Obsidian Light + Linear** design philosophy: minimal, distraction-free, content-first UI.
+
+### Key Principles
+- Content-first (UI fades into background)
+- Keyboard-native (every action via keyboard)
+- Minimal chrome (fewer borders, subtle shadows)
+
+### Color System
+Uses `oklch()` for perceptual uniformity with light/dark mode support via `.dark` class.
+
+Key semantic tokens (defined in `globals.css`):
+- `--background`, `--background-secondary`, `--background-tertiary` — surface hierarchy
+- `--foreground`, `--foreground-muted`, `--foreground-faint` — text hierarchy
+- `--primary`, `--primary-hover`, `--primary-foreground` — blue accent for buttons/links
+- `--success`, `--warning`, `--destructive` — semantic states
+- `--border`, `--ring` — borders and focus indicators
+
+### Typography
+- Sans: Inter (fallback: system fonts)
+- Mono: JetBrains Mono (fallback: SF Mono, Monaco)
+
+### Component Patterns
+```html
+<!-- Primary button -->
+<button class="bg-primary text-primary-foreground hover:bg-primary-hover px-4 py-2 rounded-md font-medium">
+
+<!-- Card -->
+<div class="bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm">
+
+<!-- Input -->
+<input class="bg-background border border-border-muted rounded-md px-3 py-2 focus:ring-2 focus:ring-ring">
+```
+
+### Skrebe Quality Features
+- **ALUPEC linter**: Flags orthography violations for Cape Verdean Kriolu
+- **Glossary enforcement**: Consistent terminology across translations
+- **AST-safe editing**: Never breaks Markdown formatting
+
+See `docs/skrebe/10-product/design-system.md` for complete token reference.

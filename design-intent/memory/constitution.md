@@ -1,158 +1,312 @@
 # Development Constitution
 
-*Core principles guiding all development decisions for Papia ASR*
+## Preamble
+
+This constitution establishes the core principles guiding all development on the Papia ASR project. These principles ensure consistency, quality, and maintainability across the monorepo.
+
+**Products:**
+- **Papia** — Offline speech recognition for Cape Verdean Kriolu
+- **Skrebe** — English → Kriolu translation editor ("Write Kriolu.")
 
 ---
 
-## Article I: Simplicity First
+## Article I: Simplicity
 
-**Consumer Application Priority:** Visual appeal, breathing room, and accessibility take precedence over feature density.
+**The right amount of complexity is the minimum needed for the current task.**
 
-1. **Progressive Disclosure** - Show only what users need, when they need it
-2. **Breathing Room** - Generous spacing creates calm, focused interfaces
-3. **One Primary Action** - Each screen has one clear thing the user should do
-4. **Reduce Cognitive Load** - Minimize choices; smart defaults over configuration
-5. **Delete Before Abstracting** - Remove unused code rather than generalizing it
+### Design Philosophy
 
-### Decision Framework
-When facing complexity:
-1. Can we remove this feature entirely?
-2. Can we hide it behind progressive disclosure?
-3. Can we simplify the interaction model?
-4. Only then: implement with minimal complexity
+**Obsidian Light + Linear** — A minimal, distraction-free editor that feels native to markdown workflows.
 
----
+| Principle | Description |
+|-----------|-------------|
+| **Content-first** | UI fades into background; text is the hero |
+| **Keyboard-native** | Every action accessible via keyboard |
+| **Minimal chrome** | Reduce visual noise; fewer borders, subtle shadows |
+| **Density control** | Hierarchy through spacing, not decoration |
+| **Cohesive transitions** | Smooth, purposeful animations |
 
-## Article II: Framework Patterns
+### Priorities
 
-**Stack:** React 19 + TypeScript (strict mode) + Tailwind CSS 4
+1. **Content-first, utility over novelty** - Every feature serves a clear purpose; text is the hero
+2. **Keyboard navigation** - Power users expect fast, keyboard-driven interactions
+3. **Consistent patterns** - Use established patterns that team members recognize
+4. **Progressive complexity** - Simple tasks should be simple; advanced features available but not intrusive
 
-### React 19 Guidelines
-- **Functional Components Only** - No class components
-- **Hooks for State** - useState, useCallback, useMemo as needed
-- **Composition Over Inheritance** - Build complex UIs from simple pieces
-- **Colocation** - Keep related code together (component + styles + tests)
+### Prohibited Practices
 
-### TypeScript Standards
-- **Strict Mode Always** - No `any` types, explicit return types on exports
-- **Interface Over Type** - For object shapes that may be extended
-- **Props Typing** - All components have typed props interfaces
-- **Discriminated Unions** - For complex state machines
-
-### Tailwind CSS Approach
-- **Utility-First** - Compose styles from utilities, not custom CSS
-- **Consistent Spacing** - Use the spacing scale (4, 8, 12, 16, 24, 32, 48, 64)
-- **Design Tokens** - Colors from the palette, not arbitrary values
-- **Responsive Mobile-First** - Base styles for mobile, then `md:`, `lg:` breakpoints
-- **Dark Mode Native** - Design for dark theme (current app theme)
+- Adding features not explicitly requested
+- Refactoring code adjacent to changes
+- Creating abstractions for single-use cases
+- Adding "just in case" error handling for impossible scenarios
+- Over-documenting obvious code
 
 ---
 
-## Article III: Code Quality
+## Article II: Framework Standards
 
-1. **Readable Over Clever** - Future maintainers should understand immediately
-2. **Small Functions** - Each function does one thing
-3. **Explicit Over Implicit** - Name things clearly, avoid magic
-4. **Test Behavior, Not Implementation** - Tests describe what, not how
-5. **Refactor When Needed** - Boy Scout Rule applies within scope
+### React 19 + TypeScript
 
-### Naming Conventions
-- **Components:** PascalCase (`TranscriptionPanel`)
-- **Hooks:** camelCase with `use` prefix (`useAudioRecorder`)
-- **Utilities:** camelCase (`formatTimestamp`)
-- **Constants:** SCREAMING_SNAKE_CASE (`MAX_RECORDING_DURATION`)
-- **Files:** Match export name (`TranscriptionPanel.tsx`)
+**Components:**
+- Functional components with hooks only
+- Hooks for state: `useState`, `useCallback`, `useEffect`, `useMemo`
+- TypeScript strict mode enabled - no `any` types without explicit justification
+- Props interfaces defined for all components
 
----
+**Patterns:**
+```typescript
+// Preferred: Named exports with explicit typing
+export function TranscriptionPanel({ audioPath }: TranscriptionPanelProps) {
+  const [state, setState] = useState<TranscriptionState>('idle');
+  // ...
+}
 
-## Article IV: Performance
+// Avoid: Default exports, implicit any
+export default function(props) { ... }
+```
 
-1. **Measure First** - Profile before optimizing
-2. **Lazy Load** - Split code at route boundaries
-3. **Memoize Expensive Renders** - React.memo, useMemo for computed values
-4. **Batch Updates** - Avoid cascading state updates
-5. **Native Over Polyfill** - Use platform capabilities
+### Electron Desktop (packages/desktop)
 
-### Consumer App Considerations
-- **Perceived Performance** - Show feedback immediately (optimistic UI)
-- **Skeleton States** - Never show blank screens during loading
-- **Animations** - 60fps, use CSS transforms over layout changes
-- **Bundle Size** - Monitor and minimize dependencies
+- IPC communication via `window.api` bridge (defined in preload)
+- Main process spawns Python sidecar for inference
+- Use `electron-vite` build tooling
+- Platform-aware code guarded by `process.platform`
 
----
+### Next.js 15 Web (packages/skrebe-web)
 
-## Article V: Accessibility
+- `'use client'` directive for interactive components
+- Server components for data fetching and static content
+- App Router patterns (`app/` directory)
+- Path alias: `@/*` maps to `src/*`
 
-**Non-negotiable for consumer applications.**
+### Shared Code (packages/text-core)
 
-1. **Keyboard Navigation** - All interactions work without mouse
-2. **Focus Management** - Visible focus indicators, logical tab order
-3. **Screen Reader Support** - Semantic HTML, ARIA when needed
-4. **Color Contrast** - WCAG AA minimum (4.5:1 for text)
-5. **Motion Preferences** - Respect `prefers-reduced-motion`
-
-### Testing Checklist
-- [ ] Tab through entire interface
-- [ ] Use with VoiceOver/NVDA
-- [ ] Check contrast ratios
-- [ ] Test at 200% zoom
+- Pure TypeScript utilities (no React, no DOM)
+- Must build (`pnpm build:core`) before dependent packages
+- Export types and functions for cross-package use
 
 ---
 
-## Article VI: UI Quality
+## Article III: Design System
 
-**Consumer Application Focus:** Delight through polish and attention to detail.
+### Skrebe Design System
 
-### Visual Hierarchy
-1. **Size** - Larger = more important
-2. **Color** - Accent color draws attention
-3. **Space** - Proximity groups related elements
-4. **Contrast** - Important items stand out
+Based on **Obsidian Light + Linear** aesthetic. Uses `oklch()` colors for perceptual uniformity. Supports runtime light/dark theme switching.
 
-### Microinteractions
-- **State Feedback** - Buttons respond to hover/active/disabled
-- **Transitions** - Smooth, purposeful (150-300ms)
-- **Loading States** - Meaningful indicators, not spinners
-- **Success/Error** - Clear, helpful feedback
+**Reference:** Full design system at `docs/skrebe/10-product/design-system.md`
 
-### Current Design Language
-- **Theme:** Dark mode with gradient background (#1a1a2e → #16213e)
-- **Accent:** Cyan blue (#4fc3f7)
-- **Style:** Glassmorphism (transparent with borders)
-- **Animation:** Subtle pulse for active states
+### Color System (OKLCH)
+
+Colors use `oklch()` for perceptual uniformity. Each semantic color has a paired foreground for accessible contrast.
+
+**Core Tokens:**
+| Token | Light | Dark | Usage |
+|-------|-------|------|-------|
+| `--background` | white | near-black | Main content area |
+| `--background-secondary` | #fafafa | #2a2a2a | Sidebar, panels |
+| `--foreground` | near-black | near-white | Primary text |
+| `--foreground-muted` | #6b7280 | #a3a3a3 | Secondary text |
+| `--primary` | #2563eb | #3b82f6 | Buttons, links, accents |
+| `--primary-muted` | #dbeafe | dark blue | Tag backgrounds |
+| `--border` | #e5e7eb | #3a3a3a | Card borders, dividers |
+| `--ring` | blue | blue | Focus indicators |
+
+**Semantic Colors:**
+| Token | Usage |
+|-------|-------|
+| `--success` | Saved state, success messages |
+| `--warning` | Caution states |
+| `--destructive` | Errors, delete actions |
+
+### Typography
+
+**Font Stacks:**
+```css
+--font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+--font-mono: "JetBrains Mono", "SF Mono", Monaco, "Cascadia Code", monospace;
+```
+
+**Type Scale:**
+| Token | Size | Weight | Usage |
+|-------|------|--------|-------|
+| `--text-xs` | 12px | 400 | Labels, metadata |
+| `--text-sm` | 14px | 400 | Secondary text |
+| `--text-base` | 16px | 400 | Body text |
+| `--text-lg` | 18px | 500 | Section titles |
+| `--text-xl` | 20px | 600 | Page titles |
+
+### Spacing
+
+4px unit scale for precise alignment:
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--space-2` | 8px | Button padding-y, inline gaps |
+| `--space-3` | 12px | Button padding-x, list gaps |
+| `--space-4` | 16px | Card padding, section gaps |
+| `--space-6` | 24px | Page padding |
+
+### Component Patterns
+
+**Button (Primary):**
+```html
+<button class="bg-primary text-primary-foreground hover:bg-primary-hover
+               px-4 py-2 rounded-md font-medium transition-colors">
+```
+
+**Button (Secondary):**
+```html
+<button class="bg-secondary text-secondary-foreground border border-border
+               hover:bg-background-tertiary px-4 py-2 rounded-md font-medium">
+```
+
+**Card:**
+```html
+<div class="bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm">
+```
+
+**Focus States:**
+```css
+:focus-visible {
+  @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+}
+```
+
+### Motion
+
+| Property | Duration | Easing |
+|----------|----------|--------|
+| Colors | 150ms | ease |
+| Transform | 200ms | ease-out |
+| Opacity | 200ms | ease |
+
+### Accessibility
+
+- **Contrast:** Normal text 4.5:1, Large text 3:1, UI components 3:1
+- **Focus:** All interactive elements must have visible focus states
+- **Keyboard:** Tab order follows visual flow; Escape closes modals
+- **Semantic HTML:** Use `button`, `nav`, `main`, `article`; add `aria-label` to icon-only buttons
+
+### Papia Desktop (Legacy Theme)
+
+The desktop app uses a dark-only glass-morphism theme:
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--color-primary` | `#4fc3f7` | Interactive elements |
+| `--color-navy-dark` | `#1a1a2e` | Background base |
+| `--color-recording` | `#ef5350` | Recording state |
+| `--color-transcribing` | `#ffb74d` | Transcribing state |
+| `--color-glass` | `rgba(255,255,255,0.05)` | Glass backgrounds |
+
+### Icons
+- Inline SVG elements (no icon library)
+- Match text color using `currentColor`
 
 ---
 
-## Article VII: Error Handling
+## Article IV: Code Quality
 
-1. **Fail Gracefully** - Never crash the UI
-2. **User-Friendly Messages** - Technical details in console, human language in UI
-3. **Recovery Options** - Always offer a way forward
-4. **Log for Debugging** - Structured logging with context
+### TypeScript
+- Strict mode enabled in all packages
+- No implicit `any` - use explicit types
+- Prefer interfaces over type aliases for object shapes
+- Use discriminated unions for state machines
 
----
+### Linting
+- ESLint for TypeScript/JavaScript
+- Ruff for Python (rules: E, F, I, UP, B, SIM)
+- Run `pnpm lint` before committing
 
-## Article VIII: Security
-
-1. **Validate Input** - Never trust user input
-2. **Sanitize Output** - Prevent XSS in rendered content
-3. **Minimal Permissions** - Request only what's needed
-4. **Secure Defaults** - Opt-in to risky features, not opt-out
-
----
-
-## Article IX: Documentation
-
-1. **Self-Documenting Code** - Names explain intent
-2. **Comments for Why** - Not what (code shows what)
-3. **README Updates** - Keep project docs current
-4. **Design Intent Patterns** - Capture decisions for consistency
+### Testing
+- pytest for Python packages
+- Run `pnpm test` to execute test suite
 
 ---
 
-## Amendment Process
+## Article V: Monorepo Workflow
 
-This constitution evolves with the project. To propose changes:
-1. Document the problem with current guidance
-2. Propose specific amendments
-3. Update this document with consensus
+### Package Managers
+- **pnpm**: JavaScript/TypeScript packages
+- **uv**: Python packages (workspace in root `pyproject.toml`)
+
+### Build Order
+1. `pnpm build:core` - Build shared TypeScript utilities
+2. `pnpm build` or `pnpm build:web` - Build applications
+
+### Development
+```bash
+pnpm dev      # Electron desktop app
+pnpm dev:web  # Next.js web app (port 3001)
+```
+
+---
+
+## Article VI: Communication Flow
+
+```
+React UI <--IPC--> Electron Main <--ZeroMQ TCP:5555--> Python Inference Server
+```
+
+- Electron main process manages Python sidecar lifecycle
+- ZeroMQ request-reply pattern for transcription requests
+- Portuguese (`pt`) language token for Kriolu (closest available)
+
+---
+
+## Article VII: Security
+
+- Never commit secrets or credentials
+- Validate user input at system boundaries
+- Sanitize file paths in Electron IPC handlers
+- Use HTTPS for any external API calls
+
+---
+
+## Article VIII: Skrebe Product Priorities
+
+**The Markdown Editor is the center of the workflow.**
+
+### Priority Framework
+
+**Priority 0: Unblock the workflow**
+- Paste/import English → generate Kriolu → edit Markdown → export
+- If this loop isn't frictionless, nothing else matters
+
+**Priority 1: Prevent costly errors**
+- Markdown safety (AST-based so suggestions don't break formatting)
+- Numbers / links / names preservation checks
+
+**Priority 2: Consistency (ALUPEC + terminology)**
+- ALUPEC linter + auto-fix
+- Glossary enforcement (must-use / avoid)
+
+**Priority 3: Make review faster**
+- Segment approvals
+- Diffs / history
+- Quick alternatives (2–3 candidates max)
+
+**Priority 4: Measurement + learning loop**
+- Save (English, draft, edits, approved) + error tags
+- Minimal eval harness
+
+### Community-Friendly Copy
+
+Use warm, simple words in UI:
+- "Translate" → **"Make a draft"**
+- "Regenerate" → **"Try another version"**
+- "Run checks" → **"Check my Kriolu"**
+- "Export" → **"Save & share"**
+- "Glossary" → **"Word list"**
+
+Avoid enterprise words: compliance, workflow, governance.
+
+---
+
+## Amendments
+
+This constitution may be amended as the project evolves. Document significant changes here with date and rationale.
+
+| Date | Amendment |
+|------|-----------|
+| 2026-01-09 | Initial constitution established |
+| 2026-01-09 | Added Skrebe design system (OKLCH, Tailwind v4), product priorities, and community-friendly copy guidelines |

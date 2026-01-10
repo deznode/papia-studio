@@ -23,7 +23,7 @@ Cosmetic and UX improvements to the Electron/React desktop UI. **No API contract
 
 ## Roadmap Alignment
 
-From `docs/architecture/technical-strategy.md` Phase 3 (Weeks 17-22):
+From `docs/papia-asr/20-architecture/technical-strategy.md` Phase 3:
 - **Audio visualizer** - Adding wavesurfer.js placeholder
 - **Electron UI** - Improving existing implementation
 - **macOS-first** - Preserving `-webkit-app-region: drag`

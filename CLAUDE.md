@@ -4,7 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Papia ASR is an offline speech recognition system for Cape Verdean Kriolu (Brava dialect). It uses a monorepo architecture with a hybrid pnpm (JavaScript) + uv (Python) workspace setup.
+**Papia Studio** is a suite of tools for Cape Verdean Kriolu language preservation:
+- **Papia ASR**: Offline speech recognition for Kriolu (Brava dialect)
+- **Skrebe**: Markdown translation editor for English → Kriolu (ALUPEC)
+
+The project uses a monorepo architecture with a hybrid pnpm (JavaScript) + uv (Python) workspace setup.
 
 ## Development Commands
 
@@ -95,6 +99,29 @@ The Electron main process spawns the Python server as a child process and commun
 
 - **Python**: Ruff with rules E, F, I, UP, B, SIM. Line length 100. Python 3.11+. Strict mypy.
 - **TypeScript**: ESLint. React 19 with TypeScript strict mode.
+
+## Documentation
+
+Documentation lives in `docs/` and uses the [Johnny.Decimal](https://johnnydecimal.com/) numbering convention:
+
+```
+docs/
+├── README.md           # Landing page
+├── glossary.md         # Kriolu terminology
+├── adr/                # Architecture Decision Records
+├── papia-asr/          # ASR product docs
+│   ├── 20-architecture/
+│   ├── 30-research/
+│   └── 90-archive/
+└── skrebe/             # Skrebe product docs
+    ├── 00-mvp/
+    ├── 10-product/
+    ├── 20-architecture/
+    ├── 30-research/
+    └── 90-archive/
+```
+
+Folder prefixes: `00-` getting started, `10-` product, `20-` architecture, `30-` research, `90-` archive.
 
 ## Skrebe Design System
 

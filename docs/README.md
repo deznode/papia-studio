@@ -1,11 +1,40 @@
-# Docs
+# Papia Studio Documentation
 
-This repo contains two product doc sets:
+**Papia Studio** is a suite of tools for Cape Verdean Kriolu language preservation and processing.
 
-- **Papia ASR** (speech → text): [`docs/papia-asr/`](./papia-asr/)
-- **Skrebe** (write/edit/translate in Kriolu ALUPEC): [`docs/skrebe/`](./skrebe/)
+## Products
 
-If you're building the Skrebe MVP, start at:
-- [`docs/skrebe/00-mvp/requirements.md`](./skrebe/00-mvp/requirements.md)
-- [`docs/skrebe/00-mvp/next-steps.md`](./skrebe/00-mvp/next-steps.md)
-- [`docs/skrebe/README.md`](./skrebe/README.md)
+| Product | Description | Docs |
+|---------|-------------|------|
+| **Papia ASR** | Offline speech recognition for Kriolu (Brava dialect) | [`papia-asr/`](./papia-asr/) |
+| **Skrebe** | Markdown translation editor for English → Kriolu (ALUPEC) | [`skrebe/`](./skrebe/) |
+
+## Quick Start
+
+**Building Skrebe?** Start here:
+- [`skrebe/00-mvp/requirements.md`](./skrebe/00-mvp/requirements.md) — Core requirements
+- [`skrebe/00-mvp/phase0.md`](./skrebe/00-mvp/phase0.md) — 3-step checklist
+- [`skrebe/README.md`](./skrebe/README.md) — Full navigation
+
+**Building Papia ASR?** Start here:
+- [`papia-asr/20-architecture/`](./papia-asr/20-architecture/) — Tech stack and strategy
+- [`papia-asr/README.md`](./papia-asr/README.md) — Full navigation
+
+## Shared Resources
+
+- [`glossary.md`](./glossary.md) — Kriolu terminology and technical terms
+- [`adr/`](./adr/) — Architecture Decision Records
+
+## Folder Convention
+
+Documentation uses the [Johnny.Decimal](https://johnnydecimal.com/) numbering system:
+
+| Prefix | Purpose |
+|--------|---------|
+| `00-` | Getting started, MVP, immediate work |
+| `10-` | Product decisions (branding, features, priorities) |
+| `20-` | Architecture (tech stack, structure, integration) |
+| `30-` | Research (linguistic resources, alternatives) |
+| `90-` | Archive (historical docs for context) |
+
+This convention provides consistent sorting and helps developers and LLMs quickly locate documentation.

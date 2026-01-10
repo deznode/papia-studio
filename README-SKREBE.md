@@ -88,12 +88,12 @@ Then open the local URL printed by Next.js.
 
 ## Docs to read first
 
-If you’re building the MVP, start here (paths relative to repo root):
+If you're building the MVP, start here (paths relative to repo root):
 
-* `docs/skrebe/phase0.md` — Phase 0 implementation notes
-* `docs/skrebe/roadmap.md` — milestones and sequencing
-* `docs/skrebe/markdown-priority.md` — what to build first and why
-* `docs/architecture/technical-strategy.md` — shared platform/architecture notes
+* `docs/skrebe/00-mvp/phase0.md` — Phase 0 implementation notes
+* `docs/skrebe/00-mvp/roadmap.md` — milestones and sequencing
+* `docs/skrebe/10-product/priority-framework.md` — what to build first and why
+* `docs/papia-asr/20-architecture/technical-strategy.md` — shared platform/architecture notes
 
 ---
 

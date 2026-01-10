@@ -525,8 +525,8 @@ Before computing metrics, normalize text to ALUPEC standard:
 - Optuna: https://optuna.readthedocs.io
 
 ### Project Documentation
-- Linguistic Analysis: `docs/research/kriolu-asr-research.md`
-- Technical Strategy: `docs/architecture/technical-strategy.md`
+- Linguistic Analysis: `docs/papia-asr/30-research/kriolu-asr-research.md`
+- Technical Strategy: `docs/papia-asr/20-architecture/technical-strategy.md`
 
 ---
 

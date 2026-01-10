@@ -1,6 +1,6 @@
-# Papia (Monorepo)
+# Papia Studio
 
-Tools for Cabo Verde Kriolu — offline ASR and Markdown-first writing/translation.
+Tools for Cape Verdean Kriolu language preservation — offline ASR and Markdown-first translation.
 
 ## Products
 
@@ -126,8 +126,8 @@ uv run python -m src.server --port 5555
 
 ### Documentation
 
-- [Kriolu ASR Research](docs/papia-asr/research/kriolu-asr-research.md) - Linguistic analysis, model evaluation, training strategy
-- [Technical Strategy](docs/papia-asr/architecture/technical-strategy.md) - Architecture decisions, risk management
+- [Kriolu ASR Research](docs/papia-asr/30-research/kriolu-asr-research.md) - Linguistic analysis, model evaluation, training strategy
+- [Technical Strategy](docs/papia-asr/20-architecture/technical-strategy.md) - Architecture decisions, risk management
 - [Skrebe Docs](docs/skrebe/) - Skrebe product specs, roadmap, architecture
 - [All Docs](docs/) - Top-level docs index
 

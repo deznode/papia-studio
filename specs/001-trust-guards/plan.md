@@ -56,7 +56,7 @@ packages/text-core/src/
 │   ├── index.ts                 # Re-exports
 │   ├── types.ts                 # Check, CheckResult, CheckContext
 │   ├── pipeline.ts              # CheckPipeline orchestrator
-│   ├── preservation.ts          # Numbers, URLs, emails check
+│   ├── preservation.ts          # Numbers, URLs, emails, dates, IDs check
 │   └── glossary.ts              # Must/should/avoid enforcement
 ├── alupec/                      # ALUPEC linting module
 │   ├── index.ts                 # Re-exports
@@ -65,7 +65,8 @@ packages/text-core/src/
 │   └── rules/                   # Individual rule files
 │       ├── forbidden-chars.ts   # ç, ã, õ detection
 │       ├── digraphs.ts          # dj, nh, lh, tx enforcement
-│       └── calques.ts           # mas→ma, porkê→pamodi
+│       ├── calques.ts           # mas→ma, porkê→pamodi
+│       └── function-words.ts    # e/i, pa/pra, na/n', ku/k', di/d'
 └── annotations.ts               # Extended annotation types (modify existing)
 
 packages/skrebe-web/src/
@@ -233,6 +234,8 @@ UI components reference wireframes in `design-intent/google-stitch/skrebe-trust-
 - `packages/text-core/src/alupec/rules/forbidden-chars.ts`
 - `packages/text-core/src/alupec/rules/digraphs.ts`
 - `packages/text-core/src/alupec/rules/calques.ts`
+- `packages/text-core/src/alupec/rules/function-words.ts`
+- `packages/text-core/src/__fixtures__/test-violations.md`
 - `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
 - `packages/skrebe-web/src/components/IssuesPanel.tsx`
 - `packages/skrebe-web/src/components/IssueRow.tsx`

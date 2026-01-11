@@ -139,12 +139,26 @@ const annotationTooltip = hoverTooltip((view, pos) => {
 | `ALUPEC_CALQUE_PORKE` | `porkê`, `porque` | `pamodi`, `pabia` | "because" |
 | `ALUPEC_CALQUE_NAO` | `não`, `nao` | `ka` | negation marker |
 
+#### Category 4: Function Words (Warning)
+
+*Source: `phase1-context-prime.md` Section 2.3*
+
+| Rule ID | Found | Preferred | Usage |
+|---------|-------|-----------|-------|
+| `ALUPEC_FUNC_I` | `i` | `e` | "and" conjunction |
+| `ALUPEC_FUNC_PRA` | `pra`, `p'` | `pa` | "for/to" preposition |
+| `ALUPEC_FUNC_N_APOSTROPHE` | `n'` | `na` | "in the" |
+| `ALUPEC_FUNC_K_APOSTROPHE` | `k'`, `co` | `ku` | "with" |
+| `ALUPEC_FUNC_D_APOSTROPHE` | `d'` | `di` | "of" |
+
+**Implementation note:** These rules flag Portuguese-influenced contractions and alternative spellings. Word-boundary matching required.
+
 ### Rule Data Structure
 
 ```typescript
 interface ALUPECRule {
   id: string;
-  category: 'forbidden-char' | 'digraph' | 'calque' | 'tma';
+  category: 'forbidden-char' | 'digraph' | 'calque' | 'function-word' | 'tma';
   severity: 'error' | 'warning';
   pattern: RegExp;
   message: string;
@@ -177,6 +191,8 @@ const PATTERNS = {
   url: /https?:\/\/[^\s)]+/g,
   email: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
   handle: /@\w+/g,
+  date: /\d{4}-\d{2}-\d{2}|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}\b/gi,
+  id: /\b[A-Z]+-\d+\b|#\d+/g,
 };
 ```
 

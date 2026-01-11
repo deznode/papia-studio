@@ -2,6 +2,7 @@
 
 **Input**: Design documents from `/specs/001-trust-guards/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, quickstart.md
+**Context**: `docs/skrebe/00-mvp/phase1-context-prime.md` (ALUPEC rules reference, glossary schema, preservation patterns)
 
 **Tests**: Manual testing for MVP (prototype-first per constitution). No automated tests in this phase.
 
@@ -44,7 +45,8 @@
 - [ ] T009 [P] Create forbidden-chars rules in `packages/text-core/src/alupec/rules/forbidden-chars.ts`
 - [ ] T010 [P] Create digraph rules in `packages/text-core/src/alupec/rules/digraphs.ts`
 - [ ] T011 [P] Create calque rules in `packages/text-core/src/alupec/rules/calques.ts`
-- [ ] T012 [P] Implement PreservationCheck (numbers, URLs, emails) in `packages/text-core/src/qc/preservation.ts`
+- [ ] T011a [P] Create function-word rules in `packages/text-core/src/alupec/rules/function-words.ts` (e/i, pa/pra/p', na/n', ku/k'/co, di/d')
+- [ ] T012 [P] Implement PreservationCheck (numbers, URLs, emails, dates, IDs) in `packages/text-core/src/qc/preservation.ts`
 - [ ] T013 Create ALUPEC module exports in `packages/text-core/src/alupec/index.ts`
 - [ ] T014 Create QC module exports in `packages/text-core/src/qc/index.ts`
 - [ ] T015 Update text-core main exports in `packages/text-core/src/index.ts`
@@ -149,9 +151,10 @@
 
 - [ ] T041 [P] Add keyboard shortcut (Cmd/Ctrl+Shift+K) for "Check my Kriolu" in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 - [ ] T042 [P] Verify all keyboard shortcuts documented in quickstart.md
-- [ ] T043 Run lint check: `pnpm lint`
-- [ ] T044 Build full project: `pnpm build:web`
-- [ ] T045 Manual verification using quickstart.md test scenarios
+- [ ] T043 [P] Create test fixture file with known violations in `packages/text-core/src/__fixtures__/test-violations.md`
+- [ ] T044 Run lint check: `pnpm lint`
+- [ ] T045 Build full project: `pnpm build:web`
+- [ ] T046 Manual verification using quickstart.md test scenarios
 
 ---
 
@@ -190,7 +193,7 @@ Foundational ─┬─► US1 (P1) ─► US2 (P2) ─► US3 (P2)
 - T002 and T003 can run in parallel (different directories)
 
 **Phase 2 (Foundational):**
-- T008, T009, T010, T011, T012 can run in parallel (different files)
+- T008, T009, T010, T011, T011a, T012 can run in parallel (different files)
 
 **Phase 6 (US4):**
 - T030 and T031 can run in parallel (different components)
@@ -204,6 +207,7 @@ Foundational ─┬─► US1 (P1) ─► US2 (P2) ─► US3 (P2)
 Task: "Create forbidden-chars rules in packages/text-core/src/alupec/rules/forbidden-chars.ts"
 Task: "Create digraph rules in packages/text-core/src/alupec/rules/digraphs.ts"
 Task: "Create calque rules in packages/text-core/src/alupec/rules/calques.ts"
+Task: "Create function-word rules in packages/text-core/src/alupec/rules/function-words.ts"
 Task: "Implement PreservationCheck in packages/text-core/src/qc/preservation.ts"
 ```
 
@@ -264,14 +268,14 @@ With multiple developers after Foundational:
 | Phase | Tasks | Parallel |
 |-------|-------|----------|
 | 1. Setup | 6 | 2 |
-| 2. Foundational | 10 | 5 |
+| 2. Foundational | 11 | 6 |
 | 3. US1 - Inline Highlights (P1) | 5 | 0 |
 | 4. US2 - Hover Tooltip (P2) | 4 | 0 |
 | 5. US3 - One-Click Fix (P2) | 4 | 0 |
 | 6. US4 - Issues Sidebar (P3) | 8 | 2 |
 | 7. US5 - Glossary (P3) | 3 | 0 |
-| 8. Polish | 5 | 2 |
-| **Total** | **45** | **11** |
+| 8. Polish | 6 | 3 |
+| **Total** | **47** | **13** |
 
 ---
 
@@ -285,3 +289,17 @@ With multiple developers after Foundational:
 - Stop at any checkpoint to validate story independently
 - Wireframes available in `design-intent/google-stitch/skrebe-trust-guards/` for UI reference
 - All keyboard shortcuts follow VS Code conventions for familiarity
+
+---
+
+## Deferred to Phase 1b
+
+The following features require more complex implementation and are deferred to a subsequent phase:
+
+- **TMA marker consistency checking** (ta/sta/sa mixing detection)
+  - Requires document-level state tracking to detect inconsistent usage
+  - Reference: `phase1-context-prime.md` Section 2.4
+
+- **Advanced negation syntax** (ka-before-verb validation)
+  - Requires syntactic analysis beyond simple pattern matching
+  - Reference: `phase1-context-prime.md` Section 2.5

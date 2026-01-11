@@ -164,3 +164,10 @@ Key semantic tokens (defined in `globals.css`):
 - **AST-safe editing**: Never breaks Markdown formatting
 
 See `docs/skrebe/10-product/design-system.md` for complete token reference.
+
+## Active Technologies
+- TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia-asr/text-core, Dexie (IndexedDB) (001-trust-guards)
+- IndexedDB via Dexie (annotations are ephemeral, not persisted) (001-trust-guards)
+
+## Recent Changes
+- 001-trust-guards: Added TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia-asr/text-core, Dexie (IndexedDB)

@@ -1,11 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { DocumentBundle } from '@papia-asr/text-core';
+import type { DocumentBundle, Annotation } from '@papia-asr/text-core';
+import { EditorSelection } from '@codemirror/state';
+import { EditorView as CMEditorView } from '@codemirror/view';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { EditorView } from '@/components/EditorView';
+import { IssuesPanel, IssuesPanelToggle } from '@/components/IssuesPanel';
+import type { EditorHandle } from '@/components/Editor';
 import {
   listBundlesWithPreview,
   loadBundle,
@@ -29,6 +33,14 @@ export default function EditorPage() {
   const [isDark, setIsDark] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Issues panel state
+  const [isIssuesPanelExpanded, setIsIssuesPanelExpanded] = useState(false);
+  const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
+  const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
+
+  // Ref to target editor for scroll-to-position
+  const targetEditorRef = useRef<EditorHandle | null>(null);
 
   // Load bundle list for sidebar
   const refreshBundleList = useCallback(async () => {
@@ -148,6 +160,91 @@ export default function EditorPage() {
     setIsDark(!isDark);
   };
 
+  // Navigate to a specific annotation in the editor (T034)
+  const handleNavigateToIssue = useCallback((annotation: Annotation) => {
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+
+    const { start, end } = annotation.range;
+
+    // Validate range is within document bounds
+    if (start < 0 || end > view.state.doc.length) return;
+
+    // Select the text and scroll it into view
+    view.dispatch({
+      selection: EditorSelection.range(start, end),
+      effects: CMEditorView.scrollIntoView(EditorSelection.range(start, end), {
+        y: 'center',
+      }),
+    });
+
+    // Focus the editor
+    view.focus();
+
+    // Update active annotation
+    setActiveAnnotationId(annotation.id);
+
+    // Update current index for F8 navigation
+    const index = annotations.findIndex((a) => a.id === annotation.id);
+    if (index !== -1) {
+      setCurrentIssueIndex(index);
+    }
+  }, [annotations]);
+
+  // Navigate to next/previous issue (T036)
+  const navigateToNextIssue = useCallback(() => {
+    if (annotations.length === 0) return;
+
+    const nextIndex = currentIssueIndex < annotations.length - 1
+      ? currentIssueIndex + 1
+      : 0; // Wrap around to beginning
+
+    const annotation = annotations[nextIndex];
+    if (annotation) {
+      handleNavigateToIssue(annotation);
+    }
+  }, [annotations, currentIssueIndex, handleNavigateToIssue]);
+
+  const navigateToPreviousIssue = useCallback(() => {
+    if (annotations.length === 0) return;
+
+    const prevIndex = currentIssueIndex > 0
+      ? currentIssueIndex - 1
+      : annotations.length - 1; // Wrap around to end
+
+    const annotation = annotations[prevIndex];
+    if (annotation) {
+      handleNavigateToIssue(annotation);
+    }
+  }, [annotations, currentIssueIndex, handleNavigateToIssue]);
+
+  // Keyboard shortcuts (T036, T037)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // F8: Navigate to next issue
+      // Shift+F8: Navigate to previous issue
+      if (e.key === 'F8') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          navigateToPreviousIssue();
+        } else {
+          navigateToNextIssue();
+        }
+        return;
+      }
+
+      // Cmd/Ctrl+Shift+M: Toggle issues panel
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        setIsIssuesPanelExpanded((prev) => !prev);
+        return;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [navigateToNextIssue, navigateToPreviousIssue]);
+
   // Loading state
   if (loading) {
     return (
@@ -204,13 +301,24 @@ export default function EditorPage() {
           isChecking={isChecking}
           checkSummary={checkSummary}
         />
-        <EditorView
-          bundle={bundle}
-          onSourceChange={handleSourceChange}
-          onTargetChange={handleTargetChange}
-          variant={variant}
-          annotations={annotations}
-        />
+        <div className="flex-1 flex overflow-hidden">
+          <EditorView
+            bundle={bundle}
+            onSourceChange={handleSourceChange}
+            onTargetChange={handleTargetChange}
+            variant={variant}
+            annotations={annotations}
+            targetEditorRef={targetEditorRef}
+          />
+          <IssuesPanel
+            annotations={annotations}
+            summary={checkSummary}
+            isExpanded={isIssuesPanelExpanded}
+            onToggleExpanded={() => setIsIssuesPanelExpanded(!isIssuesPanelExpanded)}
+            onNavigateToIssue={handleNavigateToIssue}
+            activeAnnotationId={activeAnnotationId}
+          />
+        </div>
         <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">
           <div className="flex items-center gap-4 text-[10px] text-foreground-muted font-medium">
             <span className="flex items-center gap-1.5 uppercase tracking-wider">
@@ -237,6 +345,13 @@ export default function EditorPage() {
           </div>
         </footer>
       </main>
+
+      {/* Floating toggle button when panel is collapsed */}
+      <IssuesPanelToggle
+        summary={checkSummary}
+        isExpanded={isIssuesPanelExpanded}
+        onToggleExpanded={() => setIsIssuesPanelExpanded(true)}
+      />
     </div>
   );
 }

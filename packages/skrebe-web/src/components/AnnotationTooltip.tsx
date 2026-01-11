@@ -88,8 +88,14 @@ export function AnnotationTooltip({
  * This function creates a vanilla DOM element that can be used
  * in CodeMirror's hoverTooltip extension. It mirrors the React
  * component structure but uses direct DOM manipulation.
+ *
+ * @param annotation - The annotation to display
+ * @param onApplyFix - Optional callback to apply the fix (called when button clicked)
  */
-export function createTooltipDOM(annotation: Annotation): HTMLElement {
+export function createTooltipDOM(
+  annotation: Annotation,
+  onApplyFix?: () => void
+): HTMLElement {
   const { severity, rule_id, message, data } = annotation;
   const suggestion = data?.expected ?? data?.suggestion;
 
@@ -131,8 +137,25 @@ export function createTooltipDOM(annotation: Annotation): HTMLElement {
     container.appendChild(suggestionEl);
   }
 
-  // Note: Apply fix button will be added in Phase 5 (T026-T029)
-  // The button needs EditorView context to dispatch changes
+  // Apply fix button (Phase 5: T026)
+  // Only show when there's an expected fix value AND a callback is provided
+  if (data?.expected && onApplyFix) {
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'cm-lint-tooltip-actions';
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cm-lint-tooltip-fix-btn';
+    button.textContent = 'Apply fix';
+    button.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onApplyFix();
+    });
+
+    actionsEl.appendChild(button);
+    container.appendChild(actionsEl);
+  }
 
   return container;
 }

@@ -89,7 +89,7 @@
 
 ---
 
-## Phase 5: User Story 3 - Apply One-Click Fix (Priority: P2)
+## Phase 5: User Story 3 - Apply One-Click Fix (Priority: P2) ✅ COMPLETE
 
 **Goal**: Translators can fix issues with a single click or keyboard shortcut from the tooltip
 
@@ -97,16 +97,16 @@
 
 ### Implementation for User Story 3
 
-- [ ] T026 [US3] Add applyFix callback to AnnotationTooltip in `packages/skrebe-web/src/components/AnnotationTooltip.tsx`
-- [ ] T027 [US3] Implement text replacement via EditorView dispatch in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
-- [ ] T028 [US3] Wire fix action through useAnnotations hook in `packages/skrebe-web/src/hooks/useAnnotations.ts`
-- [ ] T029 [US3] Add keyboard shortcut (Cmd/Ctrl+.) to apply fix from tooltip in `packages/skrebe-web/src/components/AnnotationTooltip.tsx`
+- [x] T026 [US3] Add applyFix callback to AnnotationTooltip in `packages/skrebe-web/src/components/AnnotationTooltip.tsx`
+- [x] T027 [US3] Implement text replacement via EditorView dispatch in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
+- [x] T028 [US3] Wire fix action through hoverTooltip in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
+- [x] T029 [US3] Add keyboard shortcut (Cmd/Ctrl+.) to apply fix in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
 
 **Checkpoint**: User Story 3 complete - one-click and keyboard autofix working
 
 ---
 
-## Phase 6: User Story 4 - Browse Issues in Sidebar (Priority: P3)
+## Phase 6: User Story 4 - Browse Issues in Sidebar (Priority: P3) ✅ COMPLETE
 
 **Goal**: Translators see all issues in a collapsible sidebar panel for systematic review
 
@@ -114,14 +114,14 @@
 
 ### Implementation for User Story 4
 
-- [ ] T030 [P] [US4] Create IssuesBadge component in `packages/skrebe-web/src/components/IssuesBadge.tsx`
-- [ ] T031 [P] [US4] Create IssueRow component in `packages/skrebe-web/src/components/IssueRow.tsx`
-- [ ] T032 [US4] Create IssuesPanel component with filters in `packages/skrebe-web/src/components/IssuesPanel.tsx`
-- [ ] T033 [US4] Add IssuesPanel to editor layout in `packages/skrebe-web/src/components/SplitView.tsx`
-- [ ] T034 [US4] Implement click-to-navigate from issue row to editor position in `packages/skrebe-web/src/components/IssuesPanel.tsx`
-- [ ] T035 [US4] Add empty state "No issues found" to IssuesPanel in `packages/skrebe-web/src/components/IssuesPanel.tsx`
-- [ ] T036 [US4] Add keyboard shortcuts (F8/Shift+F8) for next/previous issue in `packages/skrebe-web/src/components/IssuesPanel.tsx`
-- [ ] T037 [US4] Add keyboard shortcut (Cmd/Ctrl+Shift+M) to toggle panel in `packages/skrebe-web/src/components/IssuesPanel.tsx`
+- [x] T030 [P] [US4] Create IssuesBadge component in `packages/skrebe-web/src/components/IssuesBadge.tsx`
+- [x] T031 [P] [US4] Create IssueRow component in `packages/skrebe-web/src/components/IssueRow.tsx`
+- [x] T032 [US4] Create IssuesPanel component with filters in `packages/skrebe-web/src/components/IssuesPanel.tsx`
+- [x] T033 [US4] Add IssuesPanel to editor layout in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
+- [x] T034 [US4] Implement click-to-navigate from issue row to editor position in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
+- [x] T035 [US4] Add empty state "No issues found" to IssuesPanel in `packages/skrebe-web/src/components/IssuesPanel.tsx`
+- [x] T036 [US4] Add keyboard shortcuts (F8/Shift+F8) for next/previous issue in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
+- [x] T037 [US4] Add keyboard shortcut (Cmd/Ctrl+Shift+M) to toggle panel in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 **Checkpoint**: User Story 4 complete - sidebar panel shows all issues with filtering and keyboard navigation
 

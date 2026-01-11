@@ -6,8 +6,8 @@
  * annotation details.
  */
 
-import { StateField, StateEffect, RangeSetBuilder } from '@codemirror/state';
-import { Decoration, DecorationSet, EditorView, hoverTooltip } from '@codemirror/view';
+import { StateField, StateEffect, RangeSetBuilder, Prec } from '@codemirror/state';
+import { Decoration, DecorationSet, EditorView, hoverTooltip, keymap } from '@codemirror/view';
 import type { Annotation } from '@papia-asr/text-core';
 import { createTooltipDOM } from '../../components/AnnotationTooltip';
 
@@ -101,6 +101,47 @@ export const annotationsField = StateField.define<Annotation[]>({
 });
 
 /**
+ * Apply a fix for an annotation in the editor (Phase 5: T027)
+ *
+ * Replaces the text at the annotation's range with the expected value.
+ * Returns true if the fix was applied, false otherwise.
+ */
+export function applyFixInEditor(
+  view: EditorView,
+  annotation: Annotation
+): boolean {
+  // Must have expected value to apply fix
+  if (!annotation.data?.expected) {
+    return false;
+  }
+
+  const { start, end } = annotation.range;
+
+  // Validate range is within document bounds
+  if (start < 0 || end > view.state.doc.length || start >= end) {
+    return false;
+  }
+
+  const currentText = view.state.doc.sliceString(start, end);
+
+  // Verify text hasn't changed since annotation was created
+  // This prevents applying stale fixes after user edits
+  if (annotation.data.found && currentText !== annotation.data.found) {
+    return false;
+  }
+
+  view.dispatch({
+    changes: {
+      from: start,
+      to: end,
+      insert: annotation.data.expected,
+    },
+  });
+
+  return true;
+}
+
+/**
  * Find annotation at a given document position
  */
 function findAnnotationAtPosition(
@@ -121,6 +162,8 @@ function findAnnotationAtPosition(
  * Shows annotation details when hovering over decorated text.
  * Auto-dismisses when user starts typing (handled by CodeMirror's
  * built-in tooltip behavior - tooltips close on document changes).
+ *
+ * Phase 5 (T028): Now includes "Apply fix" button that applies the fix.
  */
 export const lintTooltip = hoverTooltip(
   (view, pos) => {
@@ -138,7 +181,14 @@ export const lintTooltip = hoverTooltip(
       create: () => {
         const dom = document.createElement('div');
         dom.className = 'cm-tooltip cm-lint-tooltip';
-        dom.appendChild(createTooltipDOM(annotation));
+
+        // Create onApplyFix callback for this annotation (Phase 5: T028)
+        // Only provide callback if annotation has an expected fix value
+        const onApplyFix = annotation.data?.expected
+          ? () => applyFixInEditor(view, annotation)
+          : undefined;
+
+        dom.appendChild(createTooltipDOM(annotation, onApplyFix));
         return { dom };
       },
     };
@@ -203,3 +253,33 @@ export function clearAnnotations(view: EditorView): void {
     effects: setAnnotations.of([]),
   });
 }
+
+/**
+ * Keymap extension for lint fix shortcut (Phase 5: T029)
+ *
+ * Cmd/Ctrl+. applies the fix for the annotation at the cursor position.
+ * This follows VS Code's "Quick Fix" convention.
+ */
+export const lintKeymap = Prec.high(
+  keymap.of([
+    {
+      key: 'Mod-.',
+      run: (view) => {
+        // Get cursor position
+        const pos = view.state.selection.main.head;
+
+        // Find annotation at cursor
+        const annotations = view.state.field(annotationsField);
+        const annotation = findAnnotationAtPosition(annotations, pos);
+
+        // Apply fix if available
+        if (annotation?.data?.expected) {
+          return applyFixInEditor(view, annotation);
+        }
+
+        // Let other handlers try
+        return false;
+      },
+    },
+  ])
+);

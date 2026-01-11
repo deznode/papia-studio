@@ -3,7 +3,7 @@ import { EditorState } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { markdown } from '@codemirror/lang-markdown';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
-import { lintField } from './lint-decorations';
+import { lintField, annotationsField, lintTooltip } from './lint-decorations';
 
 interface EditorExtensionOptions {
   /** Make editor read-only */
@@ -65,7 +65,12 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
   }
 
   if (options.linting) {
+    // Lint decorations (underlines/highlights)
     extensions.push(lintField);
+    // Annotations storage for position lookup
+    extensions.push(annotationsField);
+    // Hover tooltips showing annotation details
+    extensions.push(lintTooltip);
   }
 
   return extensions;

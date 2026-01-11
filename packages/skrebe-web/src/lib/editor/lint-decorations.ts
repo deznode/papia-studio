@@ -2,13 +2,14 @@
  * Lint Decorations Extension for CodeMirror
  *
  * Provides inline highlighting for quality annotations (ALUPEC violations,
- * preservation issues, glossary warnings).
+ * preservation issues, glossary warnings) and hover tooltips showing
+ * annotation details.
  */
 
-import { StateField, StateEffect } from '@codemirror/state';
-import { Decoration, DecorationSet, EditorView } from '@codemirror/view';
-import { RangeSetBuilder } from '@codemirror/state';
+import { StateField, StateEffect, RangeSetBuilder } from '@codemirror/state';
+import { Decoration, DecorationSet, EditorView, hoverTooltip } from '@codemirror/view';
 import type { Annotation } from '@papia-asr/text-core';
+import { createTooltipDOM } from '../../components/AnnotationTooltip';
 
 /**
  * StateEffect to update annotations in the editor
@@ -68,6 +69,87 @@ export const lintField = StateField.define<DecorationSet>({
 
   provide: (field) => EditorView.decorations.from(field),
 });
+
+/**
+ * StateField that stores annotations for position-based lookup
+ *
+ * Used by hoverTooltip to find annotation at cursor position.
+ * Stores the raw Annotation array (filtered to target-side only).
+ */
+export const annotationsField = StateField.define<Annotation[]>({
+  create() {
+    return [];
+  },
+
+  update(annotations, transaction) {
+    // Check for setAnnotations effect
+    for (const effect of transaction.effects) {
+      if (effect.is(setAnnotations)) {
+        // Filter to target-side annotations only
+        return effect.value.filter((ann) => ann.range.side === 'target');
+      }
+    }
+
+    // On document change, clear annotations (they'll be recalculated)
+    // This prevents stale position data after edits
+    if (transaction.docChanged) {
+      return [];
+    }
+
+    return annotations;
+  },
+});
+
+/**
+ * Find annotation at a given document position
+ */
+function findAnnotationAtPosition(
+  annotations: Annotation[],
+  pos: number
+): Annotation | null {
+  // Find annotation where start <= pos < end
+  return (
+    annotations.find(
+      (ann) => ann.range.start <= pos && pos < ann.range.end
+    ) ?? null
+  );
+}
+
+/**
+ * Hover tooltip extension for lint annotations
+ *
+ * Shows annotation details when hovering over decorated text.
+ * Auto-dismisses when user starts typing (handled by CodeMirror's
+ * built-in tooltip behavior - tooltips close on document changes).
+ */
+export const lintTooltip = hoverTooltip(
+  (view, pos) => {
+    const annotations = view.state.field(annotationsField);
+    const annotation = findAnnotationAtPosition(annotations, pos);
+
+    if (!annotation) {
+      return null;
+    }
+
+    return {
+      pos: annotation.range.start,
+      end: annotation.range.end,
+      above: true,
+      create: () => {
+        const dom = document.createElement('div');
+        dom.className = 'cm-tooltip cm-lint-tooltip';
+        dom.appendChild(createTooltipDOM(annotation));
+        return { dom };
+      },
+    };
+  },
+  {
+    // Delay before showing tooltip (ms)
+    hoverTime: 300,
+    // Hide when mouse leaves the range
+    hideOnChange: true,
+  }
+);
 
 /**
  * Build decoration set from annotations

@@ -72,7 +72,7 @@
 
 ---
 
-## Phase 4: User Story 2 - View Issue Details on Hover (Priority: P2)
+## Phase 4: User Story 2 - View Issue Details on Hover (Priority: P2) ✅ COMPLETE
 
 **Goal**: Translators can hover over highlighted text to see rule details, explanation, and suggested fix
 
@@ -80,10 +80,10 @@
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Create AnnotationTooltip component in `packages/skrebe-web/src/components/AnnotationTooltip.tsx`
-- [ ] T023 [US2] Add hoverTooltip extension to lint-decorations in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
-- [ ] T024 [US2] Add tooltip styles to CSS in `packages/skrebe-web/src/globals.css`
-- [ ] T025 [US2] Implement auto-dismiss tooltip on typing in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
+- [x] T022 [US2] Create AnnotationTooltip component in `packages/skrebe-web/src/components/AnnotationTooltip.tsx`
+- [x] T023 [US2] Add hoverTooltip extension to lint-decorations in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
+- [x] T024 [US2] Add tooltip styles to CSS in `packages/skrebe-web/src/app/globals.css`
+- [x] T025 [US2] Implement auto-dismiss tooltip on typing in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
 
 **Checkpoint**: User Story 2 complete - tooltip shows rule details on hover, auto-dismisses on typing
 

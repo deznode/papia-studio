@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { DocumentBundle } from '@papia-asr/text-core';
+import type { DocumentBundle, Annotation } from '@papia-asr/text-core';
 import { SplitView } from './SplitView';
 import { getKrioluTranslation } from '@/services/geminiService';
 import type { Variant } from '@/types';
@@ -11,9 +11,11 @@ interface EditorViewProps {
   onSourceChange: (text: string) => void;
   onTargetChange: (text: string) => void;
   variant: Variant;
+  /** Annotations to display on target editor */
+  annotations?: Annotation[];
 }
 
-export function EditorView({ bundle, onSourceChange, onTargetChange, variant }: EditorViewProps) {
+export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
   const handleAutoTranslate = async () => {
@@ -85,6 +87,7 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant }: 
       onTargetChange={onTargetChange}
       targetHeaderActions={translateButton}
       variant={variant}
+      annotations={annotations}
     />
   );
 }

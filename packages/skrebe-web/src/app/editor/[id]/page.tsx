@@ -1,88 +1,164 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import type { DocumentBundle } from '@papia-asr/text-core';
-import { loadBundle, saveBundle } from '@/lib/storage/bundles';
-import { SplitView } from '@/components/SplitView';
-import { ExportButton } from '@/components/ExportButton';
-import { SaveIndicator } from '@/components/SaveIndicator';
+import { Sidebar } from '@/components/Sidebar';
+import { Header } from '@/components/Header';
+import { EditorView } from '@/components/EditorView';
+import {
+  listBundlesWithPreview,
+  loadBundle,
+  saveBundle,
+  createBundle,
+} from '@/lib/storage/bundles';
+import { exportBundle } from '@/lib/storage/export';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useAnnotations } from '@/hooks/useAnnotations';
-import { Button } from '@/components/ui/Button';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
-import { Spinner } from '@/components/ui/Spinner';
+import type { Variant, BundleListItem } from '@/types';
 
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
+  const bundleId = params.id as string;
+
+  // State
+  const [bundles, setBundles] = useState<BundleListItem[]>([]);
   const [bundle, setBundle] = useState<DocumentBundle | null>(null);
+  const [variant, setVariant] = useState<Variant>('Sotavento');
+  const [isDark, setIsDark] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Load bundle on mount
+  // Load bundle list for sidebar
+  const refreshBundleList = useCallback(async () => {
+    const list = await listBundlesWithPreview();
+    setBundles(list);
+  }, []);
+
+  // Load bundle list on mount
+  useEffect(() => {
+    refreshBundleList();
+  }, [refreshBundleList]);
+
+  // Load active bundle when ID changes
   useEffect(() => {
     const load = async () => {
-      const id = params.id as string;
-
+      setLoading(true);
+      setError(null);
       try {
-        const loaded = await loadBundle(id);
-
+        const loaded = await loadBundle(bundleId);
         if (!loaded) {
-          setError('Bundle not found');
-          setLoading(false);
-          return;
+          setError('Document not found');
+          setBundle(null);
+        } else {
+          setBundle(loaded);
         }
-
-        setBundle(loaded);
       } catch (err) {
         console.error('Failed to load bundle:', err);
-        setError('Failed to load bundle');
+        setError('Failed to load document');
       } finally {
         setLoading(false);
       }
     };
-
     load();
-  }, [params.id]);
+  }, [bundleId]);
+
+  // Apply dark mode class
+  useEffect(() => {
+    if (isDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [isDark]);
 
   // Autosave hook
-  const { status: saveStatus } = useAutosave({
+  const { status: saveStatus, save: triggerSave } = useAutosave({
     data: bundle,
     onSave: async (data) => {
       if (data) {
         await saveBundle(data);
+        await refreshBundleList();
       }
     },
-    delay: 500,
     enabled: bundle !== null,
   });
 
-  // Handle target text changes
-  const handleTargetChange = useCallback((text: string) => {
-    setBundle(prev => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        target: {
-          ...prev.target,
-          text,
-        },
-      };
-    });
-  }, []);
-
-  // Quality checks with annotations
-  const { annotations, summary, isChecking, runChecks } = useAnnotations(
+  // Quality checks (ALUPEC linting + preservation)
+  const {
+    annotations,
+    summary: checkSummary,
+    isChecking,
+    runChecks,
+  } = useAnnotations(
     bundle?.source.text ?? '',
     bundle?.target.text ?? ''
   );
 
+  // Handlers
+  const handleNewBundle = async () => {
+    const newBundle = await createBundle('Untitled Document');
+    await refreshBundleList();
+    router.push(`/editor/${newBundle.meta.id}`);
+  };
+
+  const handleSelectBundle = (id: string) => {
+    router.push(`/editor/${id}`);
+  };
+
+  const handleGoHome = () => {
+    router.push('/');
+  };
+
+  const handleExport = () => {
+    if (bundle) {
+      exportBundle(bundle);
+    }
+  };
+
+  const handleTitleChange = (title: string) => {
+    if (bundle) {
+      setBundle({
+        ...bundle,
+        meta: { ...bundle.meta, title },
+      });
+    }
+  };
+
+  const handleSourceChange = (text: string) => {
+    if (bundle) {
+      setBundle({
+        ...bundle,
+        source: { ...bundle.source, text },
+      });
+    }
+  };
+
+  const handleTargetChange = (text: string) => {
+    if (bundle) {
+      setBundle({
+        ...bundle,
+        target: { ...bundle.target, text },
+      });
+    }
+  };
+
+  const handleToggleTheme = () => {
+    setIsDark(!isDark);
+  };
+
   // Loading state
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-background">
-        <Spinner className="w-6 h-6" />
+      <div className="flex h-screen w-screen items-center justify-center bg-background">
+        <div className="flex items-center gap-3 text-foreground-muted">
+          <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+          Loading...
+        </div>
       </div>
     );
   }
@@ -90,81 +166,77 @@ export default function EditorPage() {
   // Error state
   if (error || !bundle) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center gap-4 bg-background">
-        <p className="text-destructive font-medium">{error || 'Bundle not found'}</p>
-        <Button
-          variant="secondary"
-          onClick={() => router.push('/')}
+      <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background">
+        <p className="text-destructive font-medium">{error || 'Document not found'}</p>
+        <button
+          onClick={handleGoHome}
+          className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-md hover:bg-primary-hover transition-colors"
         >
-          Back to Home
-        </Button>
+          Back to Dashboard
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="h-screen flex flex-col bg-background">
-      {/* Header */}
-      <header className="h-14 flex items-center justify-between px-4 border-b border-border bg-background shrink-0 z-10">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => router.push('/')}
-            title="Back to Documents"
-          >
-            <ArrowLeft className="w-5 h-5 text-foreground-muted" />
-          </Button>
-          <div className="flex flex-col">
-            <h1 className="text-sm font-semibold text-foreground truncate max-w-md">
-              {bundle.meta.title}
-            </h1>
-            <span className="text-xs text-foreground-muted">
-              Last edited {new Date(bundle.meta.updatedAt).toLocaleTimeString()}
+    <div className="flex h-screen w-screen overflow-hidden bg-background">
+      <Sidebar
+        bundles={bundles}
+        activeBundleId={bundleId}
+        onSelectBundle={handleSelectBundle}
+        onNewBundle={handleNewBundle}
+        onToggleTheme={handleToggleTheme}
+        onGoHome={handleGoHome}
+        isDark={isDark}
+      />
+
+      <main className="flex-1 flex flex-col min-w-0">
+        <Header
+          bundle={bundle}
+          onTitleChange={handleTitleChange}
+          onSave={triggerSave}
+          onExport={handleExport}
+          variant={variant}
+          onVariantChange={setVariant}
+          saveStatus={saveStatus}
+          onBack={handleGoHome}
+          onRunChecks={runChecks}
+          isChecking={isChecking}
+          checkSummary={checkSummary}
+        />
+        <EditorView
+          bundle={bundle}
+          onSourceChange={handleSourceChange}
+          onTargetChange={handleTargetChange}
+          variant={variant}
+          annotations={annotations}
+        />
+        <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">
+          <div className="flex items-center gap-4 text-[10px] text-foreground-muted font-medium">
+            <span className="flex items-center gap-1.5 uppercase tracking-wider">
+              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Modified {new Date(bundle.meta.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            </span>
+            <span className="w-px h-3 bg-border"></span>
+            <span className="flex items-center gap-1.5 uppercase tracking-wider">
+              {bundle.source.text.length} chars
+            </span>
+            <span className="flex items-center gap-1.5 text-primary uppercase tracking-wider font-bold">
+              {bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words
             </span>
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <SaveIndicator status={saveStatus} />
-          <div className="h-4 w-px bg-border" />
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={runChecks}
-            disabled={isChecking}
-            className="gap-2"
-          >
-            {isChecking ? (
-              <Spinner className="w-4 h-4" />
-            ) : (
-              <CheckCircle2 className="w-4 h-4" />
-            )}
-            <span>Check my Kriolu</span>
-            {summary && summary.total > 0 && (
-              <span
-                className={`ml-1 px-1.5 py-0.5 rounded-full text-xs font-medium ${
-                  summary.errors > 0
-                    ? 'bg-destructive/10 text-destructive'
-                    : summary.warnings > 0
-                    ? 'bg-warning/10 text-warning-foreground'
-                    : 'bg-primary/10 text-primary'
-                }`}
-              >
-                {summary.total}
-              </span>
-            )}
-          </Button>
-          <div className="h-4 w-px bg-border" />
-          <ExportButton bundle={bundle} />
-        </div>
-      </header>
-
-      {/* Split View Editor */}
-      <SplitView
-        bundle={bundle}
-        onTargetChange={handleTargetChange}
-        annotations={annotations}
-      />
+          <div className="flex items-center gap-2">
+            <div className="text-[9px] text-foreground-faint px-1.5 py-0.5 rounded font-mono border border-border">
+              Markdown
+            </div>
+            <div className="text-[9px] text-foreground-faint px-1.5 py-0.5 rounded font-mono border border-border">
+              ALUPEC
+            </div>
+          </div>
+        </footer>
+      </main>
     </div>
   );
 }

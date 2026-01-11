@@ -1,6 +1,6 @@
 'use client';
 
-import type { DocumentBundle } from '@papia-asr/text-core';
+import type { DocumentBundle, CheckSummary } from '@papia-asr/text-core';
 import type { Variant } from '@/types';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
@@ -14,6 +14,12 @@ interface HeaderProps {
   onVariantChange: (v: Variant) => void;
   saveStatus: SaveStatus;
   onBack: () => void;
+  /** Handler to manually trigger quality checks */
+  onRunChecks?: () => void;
+  /** Whether quality checks are currently running */
+  isChecking?: boolean;
+  /** Summary of quality check results */
+  checkSummary?: CheckSummary | null;
 }
 
 export function Header({
@@ -24,7 +30,10 @@ export function Header({
   variant,
   onVariantChange,
   saveStatus,
-  onBack
+  onBack,
+  onRunChecks,
+  isChecking,
+  checkSummary,
 }: HeaderProps) {
   return (
     <header className="h-14 border-b border-border flex items-center justify-between px-6 bg-background shrink-0 select-none">
@@ -76,6 +85,47 @@ export function Header({
       </div>
 
       <div className="flex items-center gap-3">
+        {/* Check my Kriolu button with summary badge */}
+        {onRunChecks && (
+          <button
+            onClick={onRunChecks}
+            disabled={isChecking}
+            className={`flex items-center gap-2 px-3 py-1.5 text-[11px] font-bold rounded-md transition-all border ${
+              isChecking
+                ? 'text-foreground-faint bg-background-tertiary border-border cursor-not-allowed'
+                : 'text-foreground-muted hover:text-foreground hover:bg-background-tertiary border-border'
+            }`}
+          >
+            {isChecking ? (
+              <>
+                <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                </svg>
+                Checking...
+              </>
+            ) : (
+              <>
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Check my Kriolu
+                {checkSummary && checkSummary.total > 0 && (
+                  <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${
+                    checkSummary.errors > 0
+                      ? 'bg-destructive/10 text-destructive'
+                      : checkSummary.warnings > 0
+                      ? 'bg-warning/10 text-warning'
+                      : 'bg-primary/10 text-primary'
+                  }`}>
+                    {checkSummary.total}
+                  </span>
+                )}
+              </>
+            )}
+          </button>
+        )}
+
         {saveStatus === 'saving' && (
           <div className="flex items-center gap-2 px-3 py-1 bg-foreground-faint/10 text-foreground-muted rounded-full text-[10px] font-bold border border-border">
             <svg className="w-3 h-3 animate-spin" viewBox="0 0 24 24">

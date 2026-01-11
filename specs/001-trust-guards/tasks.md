@@ -66,7 +66,7 @@
 - [x] T018 [US1] Implement useAnnotations hook with debounce in `packages/skrebe-web/src/hooks/useAnnotations.ts`
 - [x] T019 [US1] Integrate lintField into editor extensions in `packages/skrebe-web/src/lib/editor/extensions.ts`
 - [x] T020 [US1] Wire useAnnotations to target editor in `packages/skrebe-web/src/components/SplitView.tsx`
-- [x] T021 [US1] Add "Check my Kriolu" button to editor header in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
+- [x] T021 [US1] Add "Check my Kriolu" button to editor header in `packages/skrebe-web/src/components/Header.tsx` (wired in editor page)
 
 **Checkpoint**: User Story 1 complete - inline highlights visible for ALUPEC violations and preservation issues
 
@@ -152,7 +152,7 @@
 - [ ] T043 [P] Create test fixture file with known violations in `packages/text-core/src/__fixtures__/test-violations.md`
 - [ ] T044 Run lint check: `pnpm lint`
 - [ ] T045 Build full project: `pnpm build:web`
-- [ ] T046 Manual verification using quickstart.md test scenarios
+- [ ] T046 Manual verification using quickstart.md test scenarios (include FR-010: verify zero network requests via DevTools Network tab)
 
 ---
 
@@ -274,6 +274,8 @@ With multiple developers after Foundational:
 | 7. US5 - Glossary (P3) | 3 | 0 |
 | 8. Polish | 6 | 3 |
 | **Total** | **47** | **13** |
+
+*Note: Task IDs T001–T046 + T011a = 47 tasks total. T011a was added post-planning for function-word rules.*
 
 ---
 

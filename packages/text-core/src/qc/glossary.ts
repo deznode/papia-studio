@@ -1,0 +1,204 @@
+/**
+ * GlossaryCheck - Enforces glossary terminology policies
+ *
+ * Validates that translations respect glossary rules:
+ * - must: Source term requires specific target translation
+ * - should: Preferred translation, warns on alternatives
+ * - avoid: Forbidden terms that should not appear
+ */
+
+import { nanoid } from 'nanoid';
+import type { Check, CheckContext } from './types';
+import type { Annotation } from '../annotations';
+import type { GlossaryEntry } from '../glossary';
+
+/**
+ * Escape special regex characters in a string
+ */
+function escapeRegex(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * GlossaryCheck implementation
+ *
+ * Checks source/target text against glossary entries and enforces
+ * terminology policies (must/should/avoid).
+ */
+export class GlossaryCheck implements Check {
+  readonly id = 'glossary';
+  readonly name = 'Glossary Check';
+
+  /**
+   * Run the glossary check
+   */
+  run(context: CheckContext): Annotation[] {
+    const { source, target, glossary } = context;
+
+    // Skip if no glossary provided
+    if (!glossary || glossary.length === 0) {
+      return [];
+    }
+
+    const annotations: Annotation[] = [];
+
+    for (const entry of glossary) {
+      const entryAnnotations = this.checkEntry(entry, source, target);
+      annotations.push(...entryAnnotations);
+    }
+
+    return annotations;
+  }
+
+  /**
+   * Check a single glossary entry against source/target text
+   */
+  private checkEntry(
+    entry: GlossaryEntry,
+    source: string,
+    target: string
+  ): Annotation[] {
+    const annotations: Annotation[] = [];
+
+    if (entry.policy === 'avoid') {
+      // For 'avoid' policy, check if avoided terms appear in target
+      annotations.push(...this.checkAvoidPolicy(entry, target));
+    } else {
+      // For 'must' and 'should' policies, check if source term is present
+      // and target has appropriate translation
+      annotations.push(...this.checkTranslationPolicy(entry, source, target));
+    }
+
+    return annotations;
+  }
+
+  /**
+   * Check 'avoid' policy - flag any usage of avoided terms in target
+   */
+  private checkAvoidPolicy(
+    entry: GlossaryEntry,
+    target: string
+  ): Annotation[] {
+    const annotations: Annotation[] = [];
+
+    for (const avoidedTerm of entry.targets) {
+      const avoidRegex = new RegExp(
+        `\\b${escapeRegex(avoidedTerm)}\\b`,
+        'gi'
+      );
+      let match;
+
+      while ((match = avoidRegex.exec(target)) !== null) {
+        annotations.push({
+          id: nanoid(),
+          type: 'glossary',
+          severity: 'error',
+          range: {
+            side: 'target',
+            start: match.index,
+            end: match.index + match[0].length,
+          },
+          message: `Avoid "${avoidedTerm}"${entry.notes ? ` — ${entry.notes}` : ''}`,
+          rule_id: `GLOSSARY_AVOID_${entry.id}`,
+          data: {
+            found: match[0],
+            expected: undefined,
+          },
+          createdAt: new Date().toISOString(),
+        });
+
+        // Prevent infinite loop on zero-length matches
+        if (match[0].length === 0) {
+          avoidRegex.lastIndex++;
+        }
+      }
+    }
+
+    return annotations;
+  }
+
+  /**
+   * Check 'must' and 'should' policies
+   */
+  private checkTranslationPolicy(
+    entry: GlossaryEntry,
+    source: string,
+    target: string
+  ): Annotation[] {
+    const annotations: Annotation[] = [];
+
+    // Check if source term is present in source text
+    const sourceRegex = new RegExp(
+      `\\b${escapeRegex(entry.source)}\\b`,
+      'gi'
+    );
+
+    if (!sourceRegex.test(source)) {
+      // Source term not present, no need to check
+      return [];
+    }
+
+    // Check if any target term is present
+    const hasAnyTarget = entry.targets.some((t) => {
+      const targetRegex = new RegExp(`\\b${escapeRegex(t)}\\b`, 'i');
+      return targetRegex.test(target);
+    });
+
+    // Check if preferred (first) target is present
+    const preferredTarget = entry.targets[0];
+    const hasPreferred = preferredTarget
+      ? new RegExp(`\\b${escapeRegex(preferredTarget)}\\b`, 'i').test(target)
+      : false;
+
+    if (entry.policy === 'must' && !hasAnyTarget) {
+      // Error: required translation missing
+      annotations.push({
+        id: nanoid(),
+        type: 'glossary',
+        severity: 'error',
+        range: {
+          side: 'target',
+          // Position at end of target since we can't determine exact location
+          start: target.length,
+          end: target.length,
+        },
+        message: `Must translate "${entry.source}" as "${preferredTarget}"`,
+        rule_id: `GLOSSARY_MUST_${entry.id}`,
+        data: {
+          found: undefined,
+          expected: preferredTarget,
+          candidates: entry.targets.slice(1),
+        },
+        createdAt: new Date().toISOString(),
+      });
+    } else if (entry.policy === 'should' && hasAnyTarget && !hasPreferred) {
+      // Warning: non-preferred translation used
+      annotations.push({
+        id: nanoid(),
+        type: 'glossary',
+        severity: 'warning',
+        range: {
+          side: 'target',
+          start: target.length,
+          end: target.length,
+        },
+        message: `Prefer "${preferredTarget}" for "${entry.source}"`,
+        rule_id: `GLOSSARY_SHOULD_${entry.id}`,
+        data: {
+          expected: preferredTarget,
+          candidates: entry.targets.slice(1),
+        },
+        createdAt: new Date().toISOString(),
+      });
+    }
+
+    return annotations;
+  }
+}
+
+/**
+ * Create a new GlossaryCheck instance
+ */
+export function createGlossaryCheck(): GlossaryCheck {
+  return new GlossaryCheck();
+}

@@ -97,7 +97,7 @@ export default function EditorPage() {
     enabled: bundle !== null,
   });
 
-  // Quality checks (ALUPEC linting + preservation)
+  // Quality checks (ALUPEC linting + preservation + glossary enforcement)
   const {
     annotations,
     summary: checkSummary,
@@ -105,7 +105,8 @@ export default function EditorPage() {
     runChecks,
   } = useAnnotations(
     bundle?.source.text ?? '',
-    bundle?.target.text ?? ''
+    bundle?.target.text ?? '',
+    { glossary: bundle?.glossary }
   );
 
   // Handlers

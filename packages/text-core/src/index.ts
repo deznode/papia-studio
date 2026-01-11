@@ -30,6 +30,8 @@ export type {
 // Glossary types
 export type {
   GlossaryEntry,
+  GlossaryPolicy,
+  DictionaryEntry,
   PartOfSpeech,
   GlossaryExample,
 } from './glossary';
@@ -38,6 +40,7 @@ export type {
 export type { Check, CheckContext, CheckSummary } from './qc';
 export { CheckPipeline, createPipeline } from './qc';
 export { PreservationCheck, createPreservationCheck } from './qc';
+export { GlossaryCheck, createGlossaryCheck } from './qc';
 
 // ALUPEC linting module
 export type {

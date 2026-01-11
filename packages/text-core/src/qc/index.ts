@@ -12,3 +12,4 @@ export { CheckPipeline, createPipeline } from './pipeline';
 
 // Checks
 export { PreservationCheck, createPreservationCheck } from './preservation';
+export { GlossaryCheck, createGlossaryCheck } from './glossary';

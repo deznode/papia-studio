@@ -135,9 +135,9 @@
 
 ### Implementation for User Story 5
 
-- [ ] T038 [US5] Implement GlossaryCheck in `packages/text-core/src/qc/glossary.ts`
-- [ ] T039 [US5] Register glossary check in pipeline in `packages/text-core/src/qc/pipeline.ts`
-- [ ] T040 [US5] Pass glossary from bundle to CheckContext in `packages/skrebe-web/src/hooks/useAnnotations.ts`
+- [x] T038 [US5] Implement GlossaryCheck in `packages/text-core/src/qc/glossary.ts`
+- [x] T039 [US5] Register glossary check in pipeline in `packages/text-core/src/qc/index.ts`
+- [x] T040 [US5] Pass glossary from bundle to CheckContext in `packages/skrebe-web/src/hooks/useAnnotations.ts`
 
 **Checkpoint**: User Story 5 complete - glossary enforcement active
 

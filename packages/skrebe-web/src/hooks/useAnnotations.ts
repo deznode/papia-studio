@@ -11,8 +11,10 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   type Annotation,
   type CheckSummary,
+  type GlossaryEntry,
   createPipeline,
   createPreservationCheck,
+  createGlossaryCheck,
   createLinter,
   ALL_ALUPEC_RULES,
 } from '@papia-asr/text-core';
@@ -22,6 +24,8 @@ interface UseAnnotationsOptions {
   debounceMs?: number;
   /** Whether to run checks automatically on text change (default: true) */
   autoRun?: boolean;
+  /** Optional glossary for terminology enforcement */
+  glossary?: GlossaryEntry[];
 }
 
 interface UseAnnotationsResult {
@@ -49,7 +53,7 @@ export function useAnnotations(
   target: string,
   options: UseAnnotationsOptions = {}
 ): UseAnnotationsResult {
-  const { debounceMs = 300, autoRun = true } = options;
+  const { debounceMs = 300, autoRun = true, glossary } = options;
 
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [summary, setSummary] = useState<CheckSummary | null>(null);
@@ -66,6 +70,9 @@ export function useAnnotations(
 
     // Register preservation check
     pipeline.register(createPreservationCheck());
+
+    // Register glossary check
+    pipeline.register(createGlossaryCheck());
 
     // Register all ALUPEC rules
     linter.registerAll(ALL_ALUPEC_RULES);
@@ -91,15 +98,15 @@ export function useAnnotations(
     // Use requestIdleCallback for non-blocking execution
     const runChecksInternal = () => {
       try {
-        // Run preservation checks (source → target)
-        const preservationResult = pipeline.run({ source, target });
+        // Run preservation and glossary checks (source → target)
+        const pipelineResult = pipeline.run({ source, target, glossary });
 
         // Run ALUPEC linter on target text
         const alupecAnnotations = linter.lint(target);
 
         // Combine all annotations
         const allAnnotations = [
-          ...preservationResult.annotations,
+          ...pipelineResult.annotations,
           ...alupecAnnotations,
         ];
 
@@ -130,7 +137,7 @@ export function useAnnotations(
     } else {
       setTimeout(runChecksInternal, 0);
     }
-  }, [source, target]);
+  }, [source, target, glossary]);
 
   // Clear annotations
   const clearAnnotations = useCallback(() => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback } from 'react';
-import type { DocumentBundle } from '@papia-asr/text-core';
+import type { DocumentBundle, Annotation } from '@papia-asr/text-core';
 import { Editor } from './Editor';
 
 interface SplitViewProps {
@@ -10,9 +10,11 @@ interface SplitViewProps {
   onTargetChange: (text: string) => void;
   targetHeaderActions?: React.ReactNode;
   variant?: 'Sotavento' | 'Barlavento';
+  /** Annotations to display on target editor */
+  annotations?: Annotation[];
 }
 
-export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant }: SplitViewProps) {
+export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant, annotations }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
@@ -133,6 +135,8 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
           <Editor
             value={bundle.target.text}
             onChange={onTargetChange}
+            linting={true}
+            annotations={annotations}
           />
         </div>
       </div>

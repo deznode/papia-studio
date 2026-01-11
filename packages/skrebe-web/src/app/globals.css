@@ -165,3 +165,36 @@
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 }
+
+/* ============================================
+   LINT DECORATION STYLES
+   For Trust Guards quality annotations
+   ============================================ */
+
+/* Error: ALUPEC violations, glossary "must" policy violations */
+.cm-lint-error {
+  text-decoration: underline wavy var(--destructive);
+  text-decoration-skip-ink: none;
+  background: oklch(0.577 0.245 27 / 0.05);
+}
+
+/* Warning: Preferred term suggestions, "should" policy */
+.cm-lint-warning {
+  text-decoration: underline wavy var(--warning);
+  text-decoration-skip-ink: none;
+  background: oklch(0.679 0.181 68 / 0.05);
+}
+
+/* Info: Missing preserved content (numbers, URLs, emails) */
+.cm-lint-info {
+  border-bottom: 2px dotted var(--primary);
+}
+
+/* Dark mode adjustments */
+.dark .cm-lint-error {
+  background: oklch(0.577 0.245 27 / 0.1);
+}
+
+.dark .cm-lint-warning {
+  background: oklch(0.679 0.181 68 / 0.1);
+}

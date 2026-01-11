@@ -1,0 +1,123 @@
+/**
+ * Lint Decorations Extension for CodeMirror
+ *
+ * Provides inline highlighting for quality annotations (ALUPEC violations,
+ * preservation issues, glossary warnings).
+ */
+
+import { StateField, StateEffect } from '@codemirror/state';
+import { Decoration, DecorationSet, EditorView } from '@codemirror/view';
+import { RangeSetBuilder } from '@codemirror/state';
+import type { Annotation } from '@papia-asr/text-core';
+
+/**
+ * StateEffect to update annotations in the editor
+ */
+export const setAnnotations = StateEffect.define<Annotation[]>();
+
+/**
+ * Decoration marks by severity level
+ */
+const errorMark = Decoration.mark({ class: 'cm-lint-error' });
+const warningMark = Decoration.mark({ class: 'cm-lint-warning' });
+const infoMark = Decoration.mark({ class: 'cm-lint-info' });
+
+/**
+ * Get the appropriate decoration mark for an annotation
+ */
+function getMarkForSeverity(severity: Annotation['severity']): Decoration {
+  switch (severity) {
+    case 'error':
+      return errorMark;
+    case 'warning':
+      return warningMark;
+    case 'info':
+      return infoMark;
+    default:
+      return infoMark;
+  }
+}
+
+/**
+ * StateField that tracks lint decorations
+ *
+ * Updates decorations when:
+ * - setAnnotations effect is dispatched
+ * - Document changes (maps existing decorations to new positions)
+ */
+export const lintField = StateField.define<DecorationSet>({
+  create() {
+    return Decoration.none;
+  },
+
+  update(decorations, transaction) {
+    // Check for setAnnotations effect
+    for (const effect of transaction.effects) {
+      if (effect.is(setAnnotations)) {
+        return buildDecorations(effect.value, transaction.state.doc.length);
+      }
+    }
+
+    // Map existing decorations through document changes
+    if (transaction.docChanged) {
+      return decorations.map(transaction.changes);
+    }
+
+    return decorations;
+  },
+
+  provide: (field) => EditorView.decorations.from(field),
+});
+
+/**
+ * Build decoration set from annotations
+ */
+function buildDecorations(annotations: Annotation[], docLength: number): DecorationSet {
+  // Filter to target-side annotations only and validate ranges
+  const validAnnotations = annotations
+    .filter((ann) => {
+      // Only process target-side annotations
+      if (ann.range.side !== 'target') return false;
+
+      // Validate range is within document bounds
+      if (ann.range.start < 0 || ann.range.end > docLength) return false;
+      if (ann.range.start >= ann.range.end) return false;
+
+      return true;
+    })
+    // Sort by start position (required for RangeSetBuilder)
+    .sort((a, b) => a.range.start - b.range.start);
+
+  // Build decoration set
+  const builder = new RangeSetBuilder<Decoration>();
+
+  for (const ann of validAnnotations) {
+    const mark = getMarkForSeverity(ann.severity);
+    builder.add(ann.range.start, ann.range.end, mark);
+  }
+
+  return builder.finish();
+}
+
+/**
+ * Update annotations in an EditorView
+ *
+ * Call this from React when annotations change.
+ */
+export function updateAnnotations(
+  view: EditorView,
+  annotations: Annotation[]
+): void {
+  view.dispatch({
+    effects: setAnnotations.of(annotations),
+  });
+}
+
+/**
+ * Clear all annotations from an EditorView
+ */
+export function clearAnnotations(view: EditorView): void {
+  view.dispatch({
+    effects: setAnnotations.of([]),
+  });
+}

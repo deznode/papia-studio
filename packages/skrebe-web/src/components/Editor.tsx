@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { createEditorExtensions } from '@/lib/editor/extensions';
+import { updateAnnotations } from '@/lib/editor/lint-decorations';
+import type { Annotation } from '@papia-asr/text-core';
 
 interface EditorProps {
   value: string;
@@ -11,15 +13,32 @@ interface EditorProps {
   readOnly?: boolean;
   className?: string;
   placeholder?: string;
+  /** Enable lint decorations */
+  linting?: boolean;
+  /** Annotations to display (requires linting=true) */
+  annotations?: Annotation[];
 }
 
-export function Editor({
-  value,
-  onChange,
-  readOnly = false,
-  className = '',
-  placeholder,
-}: EditorProps) {
+/**
+ * Ref handle exposed by the Editor component
+ */
+export interface EditorHandle {
+  /** Get the underlying CodeMirror EditorView */
+  getView: () => EditorView | null;
+}
+
+export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
+  {
+    value,
+    onChange,
+    readOnly = false,
+    className = '',
+    placeholder,
+    linting = false,
+    annotations,
+  },
+  ref
+) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -27,12 +46,17 @@ export function Editor({
   // Keep onChange ref up to date
   onChangeRef.current = onChange;
 
+  // Expose EditorView via ref
+  useImperativeHandle(ref, () => ({
+    getView: () => viewRef.current,
+  }));
+
   // Create editor on mount
   useEffect(() => {
     if (!containerRef.current) return;
 
     const extensions = [
-      ...createEditorExtensions({ readOnly }),
+      ...createEditorExtensions({ readOnly, linting }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
           onChangeRef.current(update.state.doc.toString());
@@ -56,7 +80,7 @@ export function Editor({
       view.destroy();
       viewRef.current = null;
     };
-  }, [readOnly]); // Only recreate if readOnly changes
+  }, [readOnly, linting]); // Recreate if readOnly or linting changes
 
   // Sync value from props when it changes externally
   useEffect(() => {
@@ -75,10 +99,18 @@ export function Editor({
     }
   }, [value]);
 
+  // Update annotations when they change
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !linting) return;
+
+    updateAnnotations(view, annotations ?? []);
+  }, [annotations, linting]);
+
   return (
     <div
       ref={containerRef}
       className={`h-full overflow-hidden ${className}`}
     />
   );
-}
+});

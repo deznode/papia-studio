@@ -8,8 +8,9 @@ import { SplitView } from '@/components/SplitView';
 import { ExportButton } from '@/components/ExportButton';
 import { SaveIndicator } from '@/components/SaveIndicator';
 import { useAutosave } from '@/hooks/useAutosave';
+import { useAnnotations } from '@/hooks/useAnnotations';
 import { Button } from '@/components/ui/Button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { Spinner } from '@/components/ui/Spinner';
 
 export default function EditorPage() {
@@ -71,6 +72,12 @@ export default function EditorPage() {
     });
   }, []);
 
+  // Quality checks with annotations
+  const { annotations, summary, isChecking, runChecks } = useAnnotations(
+    bundle?.source.text ?? '',
+    bundle?.target.text ?? ''
+  );
+
   // Loading state
   if (loading) {
     return (
@@ -120,6 +127,34 @@ export default function EditorPage() {
         <div className="flex items-center gap-4">
           <SaveIndicator status={saveStatus} />
           <div className="h-4 w-px bg-border" />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={runChecks}
+            disabled={isChecking}
+            className="gap-2"
+          >
+            {isChecking ? (
+              <Spinner className="w-4 h-4" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4" />
+            )}
+            <span>Check my Kriolu</span>
+            {summary && summary.total > 0 && (
+              <span
+                className={`ml-1 px-1.5 py-0.5 rounded-full text-xs font-medium ${
+                  summary.errors > 0
+                    ? 'bg-destructive/10 text-destructive'
+                    : summary.warnings > 0
+                    ? 'bg-warning/10 text-warning-foreground'
+                    : 'bg-primary/10 text-primary'
+                }`}
+              >
+                {summary.total}
+              </span>
+            )}
+          </Button>
+          <div className="h-4 w-px bg-border" />
           <ExportButton bundle={bundle} />
         </div>
       </header>
@@ -128,6 +163,7 @@ export default function EditorPage() {
       <SplitView
         bundle={bundle}
         onTargetChange={handleTargetChange}
+        annotations={annotations}
       />
     </div>
   );

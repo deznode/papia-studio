@@ -21,42 +21,40 @@
 
 ---
 
-## Phase 1: Setup (Shared Infrastructure)
+## Phase 1: Setup (Shared Infrastructure) ✅ COMPLETE
 
 **Purpose**: Extend existing text-core package with annotation and QC types
 
-- [ ] T001 Extend Annotation types with severity, rule_id, range in `packages/text-core/src/annotations.ts`
-- [ ] T002 [P] Create QC module directory structure: `packages/text-core/src/qc/`
-- [ ] T003 [P] Create ALUPEC module directory structure: `packages/text-core/src/alupec/`
-- [ ] T004 Create Check and CheckContext types in `packages/text-core/src/qc/types.ts`
-- [ ] T005 Create ALUPEC Rule types in `packages/text-core/src/alupec/types.ts`
-- [ ] T006 Add lint decoration CSS classes to `packages/skrebe-web/src/globals.css`
+- [x] T001 Extend Annotation types with severity, rule_id, range in `packages/text-core/src/annotations.ts`
+- [x] T002 [P] Create QC module directory structure: `packages/text-core/src/qc/`
+- [x] T003 [P] Create ALUPEC module directory structure: `packages/text-core/src/alupec/`
+- [x] T004 Create Check and CheckContext types in `packages/text-core/src/qc/types.ts`
+- [x] T005 Create ALUPEC Rule types in `packages/text-core/src/alupec/types.ts`
+- [x] T006 Add lint decoration CSS classes to `packages/skrebe-web/src/globals.css`
 
 ---
 
-## Phase 2: Foundational (Blocking Prerequisites)
+## Phase 2: Foundational (Blocking Prerequisites) ✅ COMPLETE
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 
-**CRITICAL**: No user story work can begin until this phase is complete
-
-- [ ] T007 Implement CheckPipeline class in `packages/text-core/src/qc/pipeline.ts`
-- [ ] T008 [P] Implement ALUPECLinter class in `packages/text-core/src/alupec/linter.ts`
-- [ ] T009 [P] Create forbidden-chars rules in `packages/text-core/src/alupec/rules/forbidden-chars.ts`
-- [ ] T010 [P] Create digraph rules in `packages/text-core/src/alupec/rules/digraphs.ts`
-- [ ] T011 [P] Create calque rules in `packages/text-core/src/alupec/rules/calques.ts`
-- [ ] T011a [P] Create function-word rules in `packages/text-core/src/alupec/rules/function-words.ts` (e/i, pa/pra/p', na/n', ku/k'/co, di/d')
-- [ ] T012 [P] Implement PreservationCheck (numbers, URLs, emails, dates, IDs) in `packages/text-core/src/qc/preservation.ts`
-- [ ] T013 Create ALUPEC module exports in `packages/text-core/src/alupec/index.ts`
-- [ ] T014 Create QC module exports in `packages/text-core/src/qc/index.ts`
-- [ ] T015 Update text-core main exports in `packages/text-core/src/index.ts`
-- [ ] T016 Build text-core package: `pnpm build:core`
+- [x] T007 Implement CheckPipeline class in `packages/text-core/src/qc/pipeline.ts`
+- [x] T008 [P] Implement ALUPECLinter class in `packages/text-core/src/alupec/linter.ts`
+- [x] T009 [P] Create forbidden-chars rules in `packages/text-core/src/alupec/rules/forbidden-chars.ts`
+- [x] T010 [P] Create digraph rules in `packages/text-core/src/alupec/rules/digraphs.ts` (ch→tx only per scoping decision)
+- [x] T011 [P] Create calque rules in `packages/text-core/src/alupec/rules/calques.ts`
+- [x] T011a [P] Create function-word rules in `packages/text-core/src/alupec/rules/function-words.ts` (pra/p', n', k'/co, d' - i→e deferred)
+- [x] T012 [P] Implement PreservationCheck (numbers, URLs, emails, dates, IDs) in `packages/text-core/src/qc/preservation.ts`
+- [x] T013 Create ALUPEC module exports in `packages/text-core/src/alupec/index.ts`
+- [x] T014 Create QC module exports in `packages/text-core/src/qc/index.ts`
+- [x] T015 Update text-core main exports in `packages/text-core/src/index.ts`
+- [x] T016 Build text-core package: `pnpm build:core`
 
 **Checkpoint**: Foundation ready - user story implementation can now begin
 
 ---
 
-## Phase 3: User Story 1 - View Inline Quality Highlights (Priority: P1) MVP
+## Phase 3: User Story 1 - View Inline Quality Highlights (Priority: P1) MVP ✅ COMPLETE
 
 **Goal**: Translators see orthography violations and preservation issues highlighted directly in text with colored underlines
 
@@ -64,11 +62,11 @@
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Create lint-decorations StateField extension in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
-- [ ] T018 [US1] Implement useAnnotations hook with debounce in `packages/skrebe-web/src/hooks/useAnnotations.ts`
-- [ ] T019 [US1] Integrate lintField into editor extensions in `packages/skrebe-web/src/lib/editor/extensions.ts`
-- [ ] T020 [US1] Wire useAnnotations to target editor in `packages/skrebe-web/src/components/SplitView.tsx`
-- [ ] T021 [US1] Add "Check my Kriolu" button to editor header in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
+- [x] T017 [US1] Create lint-decorations StateField extension in `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
+- [x] T018 [US1] Implement useAnnotations hook with debounce in `packages/skrebe-web/src/hooks/useAnnotations.ts`
+- [x] T019 [US1] Integrate lintField into editor extensions in `packages/skrebe-web/src/lib/editor/extensions.ts`
+- [x] T020 [US1] Wire useAnnotations to target editor in `packages/skrebe-web/src/components/SplitView.tsx`
+- [x] T021 [US1] Add "Check my Kriolu" button to editor header in `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 **Checkpoint**: User Story 1 complete - inline highlights visible for ALUPEC violations and preservation issues
 
@@ -294,12 +292,70 @@ With multiple developers after Foundational:
 
 ## Deferred to Phase 1b
 
-The following features require more complex implementation and are deferred to a subsequent phase:
+The following features require more complex implementation and are deferred to a subsequent phase.
 
-- **TMA marker consistency checking** (ta/sta/sa mixing detection)
-  - Requires document-level state tracking to detect inconsistent usage
-  - Reference: `phase1-context-prime.md` Section 2.4
+### Scoping Decision (2026-01-11)
 
-- **Advanced negation syntax** (ka-before-verb validation)
-  - Requires syntactic analysis beyond simple pattern matching
-  - Reference: `phase1-context-prime.md` Section 2.5
+**Rationale**: Align with "prototype-first" constitution. Implement high-confidence rules that won't produce false positives. Defer rules that need word lists or context-aware matching. Refine based on real user feedback.
+
+**What we ARE implementing in Phase 2:**
+- Forbidden chars: `ç`→`s`, `õ`→`on`, `ã` (warn only)
+- Digraphs: `ch`+vowel→`tx` only (e.g., "chiga"→"txiga")
+- Calques: `mas`→`ma`, `porque`/`porkê`→`pamodi`, `não`/`nao`→`ka`
+- Function words: `pra`/`p'`→`pa`, `n'`→`na`, `k'`/`co`→`ku`, `d'`→`di`
+
+---
+
+### Deferred Digraph Rules (High False Positive Risk)
+
+| Rule | Pattern | Why Deferred | Prerequisite |
+|------|---------|--------------|--------------|
+| `ALUPEC_DIGRAPH_DJ` | `j` → `dj` | Not every `j` should be `dj`; only when representing /dʒ/ sound | ALUPEC word list |
+| `ALUPEC_DIGRAPH_LH` | `li`/`ly` → `lh` | Many valid words contain `li` that shouldn't change | ALUPEC word list |
+| `ALUPEC_DIGRAPH_NH` | Various → `nh` | Needs word context to avoid false positives | ALUPEC word list |
+
+**Required**: Process Peace Corps Dictionary to create word list of valid ALUPEC spellings.
+
+---
+
+### Deferred Function Word Rules (Context-Dependent)
+
+| Rule | Pattern | Why Deferred | Prerequisite |
+|------|---------|--------------|--------------|
+| `ALUPEC_FUNC_I` | `i` → `e` | Only valid for "and" conjunction; `i` appears in many contexts | Context-aware matching |
+
+**Required**: Develop heuristics to detect conjunction usage vs. other word occurrences.
+
+---
+
+### Deferred TMA Marker Consistency
+
+| Rule | Description | Why Deferred | Prerequisite |
+|------|-------------|--------------|--------------|
+| `ALUPEC_TMA_INCONSISTENT` | Flag mixing `ta`/`sta`/`sa` | Requires tracking usage across entire document | Document-level state |
+
+**Required**: Document-scope analysis, not single-pattern matching.
+**Reference**: `phase1-context-prime.md` Section 2.4
+
+---
+
+### Deferred Advanced Negation
+
+| Rule | Description | Why Deferred | Prerequisite |
+|------|-------------|--------------|--------------|
+| `ALUPEC_NEGATION_KA` | Validate `ka` before verb | Requires syntactic analysis | Part-of-speech awareness |
+
+**Required**: Verb list or basic POS tagging.
+**Reference**: `phase1-context-prime.md` Section 2.5
+
+---
+
+### Phase 1b Implementation Checklist
+
+When ready to implement deferred rules:
+
+1. [ ] Process Peace Corps Dictionary → `data/alupec-wordlist.json`
+2. [ ] Create word-based digraph rules using word list lookup
+3. [ ] Develop `i`→`e` heuristics (preceding punctuation, sentence start)
+4. [ ] Implement document-level TMA tracking
+5. [ ] Build basic verb detection for negation validation

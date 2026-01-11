@@ -413,3 +413,13 @@ pipeline.register(myCustomCheck);
 1. Verify rule has `autofix` defined
 2. Check that `expected` is set in annotation data
 3. Ensure range.start/end are accurate
+
+## Keyboard Shortcuts
+
+| Action | Shortcut | Description |
+|--------|----------|-------------|
+| Check my Kriolu | `Cmd/Ctrl+Shift+K` | Run quality checks on demand |
+| Apply Fix | `Cmd/Ctrl+.` | Apply autofix at cursor position |
+| Next Issue | `F8` | Navigate to next issue |
+| Previous Issue | `Shift+F8` | Navigate to previous issue |
+| Toggle Issues Panel | `Cmd/Ctrl+Shift+M` | Show/hide the issues sidebar |

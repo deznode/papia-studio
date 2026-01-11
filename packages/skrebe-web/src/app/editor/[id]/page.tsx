@@ -240,11 +240,18 @@ export default function EditorPage() {
         setIsIssuesPanelExpanded((prev) => !prev);
         return;
       }
+
+      // Cmd/Ctrl+Shift+K: Check my Kriolu (T041)
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        runChecks();
+        return;
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue]);
+  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks]);
 
   // Loading state
   if (loading) {

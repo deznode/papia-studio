@@ -125,7 +125,7 @@ This section evaluates two distinct technology stacks for building the desktop a
 
 **Go with Option A (Electron + Python) for the MVP.** The friction of managing C++ bindings and native audio drivers in KMP will slow down the primary goal: shipping a working ASR model. KMP is excellent for the future mobile app, but for a desktop-first AI tool, the Python ecosystem provides unbeatable velocity[15].
 
-**Note:** The KMP analysis has been moved to `docs/archive/kotlin-kmp-analysis.md` for reference.
+**Note:** The KMP analysis has been moved to `docs/papia-asr/90-archive/kotlin-kmp-analysis.md` for reference.
 
 ## Training & Adaptation Strategy
 

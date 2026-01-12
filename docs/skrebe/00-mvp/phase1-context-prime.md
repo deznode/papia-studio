@@ -33,7 +33,7 @@ Context document consolidating all research and specifications for Phase 1 imple
 | Document | Location | Content |
 |----------|----------|---------|
 | **Kriolu Resources** | `docs/skrebe/30-research/kriolu-resources.md` | ALUPEC grounding, APiCS Brava references, Peace Corps dictionary, FLORES eval |
-| **ASR Research** | `docs/papia-asr/research/kriolu-asr-research.md` | Deep linguistic analysis: phonology, orthography (ALUPEC vs etymological), TMA markers, dialectal features |
+| **ASR Research** | `docs/papia-asr/30-research/kriolu-asr-research.md` | Deep linguistic analysis: phonology, orthography (ALUPEC vs etymological), TMA markers, dialectal features |
 | **Editor Features** | `docs/skrebe/10-product/editor-features.md` | Quality overlay vision: heatmap highlighting, orthography linter, glossary enforcement, dialect warnings |
 
 ### Implementation References

@@ -1,0 +1,55 @@
+# Architecture Decision Records
+
+This directory contains Architecture Decision Records (ADRs) for Papia Studio.
+
+## What is an ADR?
+
+An ADR is a short document that captures an important architectural decision along with its context and consequences. ADRs help current and future team members understand why the codebase is structured the way it is.
+
+## Index
+
+| ID | Title | Status | Date |
+|----|-------|--------|------|
+| [0001](./0001-monorepo-pnpm-uv.md) | Hybrid pnpm + uv monorepo | Accepted | 2025-01 |
+| [0002](./0002-codemirror-6-editor.md) | CodeMirror 6 for Skrebe editor | Accepted | 2025-01 |
+| [0003](./0003-zeromq-ipc.md) | ZeroMQ for Electron-Python IPC | Accepted | 2025-01 |
+| [0004](./0004-local-first-indexeddb.md) | Local-first with IndexedDB | Accepted | 2025-01 |
+
+## Template
+
+When creating a new ADR, use this template:
+
+```markdown
+# ADR-XXXX: Title
+
+## Status
+
+Proposed | Accepted | Deprecated | Superseded by [ADR-XXXX](./XXXX-title.md)
+
+## Context
+
+What is the issue that we're seeing that is motivating this decision?
+
+## Decision
+
+What is the change that we're proposing or have decided to do?
+
+## Consequences
+
+What becomes easier or more difficult because of this decision?
+
+### Positive
+- ...
+
+### Negative
+- ...
+
+### Neutral
+- ...
+```
+
+## Naming Convention
+
+- Files: `XXXX-short-title.md` (4-digit zero-padded number)
+- Numbers are sequential and never reused
+- Use lowercase and hyphens in filenames

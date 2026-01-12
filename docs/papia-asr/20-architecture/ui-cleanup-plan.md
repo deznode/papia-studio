@@ -23,7 +23,7 @@ Cosmetic and UX improvements to the Electron/React desktop UI. **No API contract
 
 ## Roadmap Alignment
 
-From `docs/architecture/technical-strategy.md` Phase 3 (Weeks 17-22):
+From `docs/papia-asr/20-architecture/technical-strategy.md` Phase 3:
 - **Audio visualizer** - Adding wavesurfer.js placeholder
 - **Electron UI** - Improving existing implementation
 - **macOS-first** - Preserving `-webkit-app-region: drag`
@@ -38,14 +38,14 @@ Wireframes generated via Google Stitch are available for visual guidance:
 
 | Component | Wireframe | Description |
 |-----------|-----------|-------------|
-| Layout | [layout.png](../../.google-stitch/papia-asr/wireframes/layout.png) | Full-height dark gradient, centered vertical layout |
-| Header | [header.png](../../.google-stitch/papia-asr/wireframes/header.png) | App title "Papia ASR" with subtitle, drag region |
-| Record Button | [buttons.png](../../.google-stitch/papia-asr/wireframes/buttons.png) | Three visual states (idle, recording, transcribing) |
-| Waveform | [waveform.png](../../.google-stitch/papia-asr/wireframes/waveform.png) | Audio visualization container with glass effect |
-| Transcript | [transcript.png](../../.google-stitch/papia-asr/wireframes/transcript.png) | Transcript display panel with glassmorphism |
-| Error Banner | [error-notification-banner.png](../../.google-stitch/papia-asr/wireframes/error-notification-banner.png) | Dismissible error notification |
+| Layout | [layout.png](../../design-intent/google-stitch/papia-asr/wireframes/layout.png) | Full-height dark gradient, centered vertical layout |
+| Header | [header.png](../../design-intent/google-stitch/papia-asr/wireframes/header.png) | App title "Papia ASR" with subtitle, drag region |
+| Record Button | [buttons.png](../../design-intent/google-stitch/papia-asr/wireframes/buttons.png) | Three visual states (idle, recording, transcribing) |
+| Waveform | [waveform.png](../../design-intent/google-stitch/papia-asr/wireframes/waveform.png) | Audio visualization container with glass effect |
+| Transcript | [transcript.png](../../design-intent/google-stitch/papia-asr/wireframes/transcript.png) | Transcript display panel with glassmorphism |
+| Error Banner | [error-notification-banner.png](../../design-intent/google-stitch/papia-asr/wireframes/error-notification-banner.png) | Dismissible error notification |
 
-**Design Prompt:** [`.google-stitch/papia-asr/prompt-v1.md`](../../.google-stitch/papia-asr/prompt-v1.md)
+**Design Prompt:** [`design-intent/google-stitch/papia-asr/prompt-v1.md`](../../design-intent/google-stitch/papia-asr/prompt-v1.md)
 
 ---
 

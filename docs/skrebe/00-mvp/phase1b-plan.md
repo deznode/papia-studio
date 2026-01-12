@@ -52,11 +52,14 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 #### P1: ALUPEC Word List Infrastructure
 
 **Why Needed**: The digraph rules (j→dj, li→lh, nh) cannot use simple pattern matching because:
+
 - Not every `j` should be `dj` (e.g., "ja" is valid)
 - Many valid words contain `li` that shouldn't change
 - `nh` has complex contextual rules
 
 **Deliverable**: `data/alupec-wordlist.json` with 2000+ verified entries
+
+> **Detailed Strategy**: See [dictionary-extraction-strategy.md](./dictionary-extraction-strategy.md) for the complete extraction plan using Docling (IBM Research), including Pydantic schemas, TypeScript integration, and RAG considerations.
 
 ---
 
@@ -559,9 +562,11 @@ export function getCorrectSpelling(variant: string): string | undefined;
 ## 10. References
 
 ### Internal Documents
+
 - `specs/001-trust-guards/tasks.md` - Original task list with deferred items
 - `docs/skrebe/00-mvp/phase1-context-prime.md` - ALUPEC rules reference
 - `docs/skrebe/00-mvp/roadmap.md` - Product roadmap
+- **[dictionary-extraction-strategy.md](./dictionary-extraction-strategy.md)** - Detailed extraction plan using Docling (IBM Research)
 
 ### External Resources
 - Peace Corps Kriolu-English Dictionary

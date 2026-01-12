@@ -23,9 +23,10 @@ export const PRA_RULE: ALUPECRule = {
   category: 'function-word',
   severity: 'warning',
   message: "Use 'pa' instead of 'pra' or 'p'' for 'for/to' in Kriolu",
-  pattern: /\b(pra|p')\b/gi,
+  // Use lookahead/lookbehind instead of \b for apostrophe patterns
+  pattern: /(?<=^|\s)(pra|p')(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(pra|p')/gi,
+    search: /(?<=^|\s)(pra|p')(?=\s|$|[.,!?:;])/gi,
     replace: 'pa',
   },
 };
@@ -41,9 +42,10 @@ export const N_APOSTROPHE_RULE: ALUPECRule = {
   category: 'function-word',
   severity: 'warning',
   message: "Use 'na' instead of 'n'' for 'in the' in Kriolu",
-  pattern: /\bn'\b/gi,
+  // Use lookahead/lookbehind instead of \b for apostrophe patterns
+  pattern: /(?<=^|\s)n'(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /n'/gi,
+    search: /(?<=^|\s)n'(?=\s|$|[.,!?:;])/gi,
     replace: 'na',
   },
 };
@@ -60,9 +62,10 @@ export const K_APOSTROPHE_RULE: ALUPECRule = {
   category: 'function-word',
   severity: 'warning',
   message: "Use 'ku' instead of 'k'' or 'co' for 'with' in Kriolu",
-  pattern: /\b(k'|co)\b/gi,
+  // Use lookahead/lookbehind instead of \b for apostrophe patterns
+  pattern: /(?<=^|\s)(k'|co)(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(k'|co)/gi,
+    search: /(?<=^|\s)(k'|co)(?=\s|$|[.,!?:;])/gi,
     replace: 'ku',
   },
 };
@@ -78,9 +81,10 @@ export const D_APOSTROPHE_RULE: ALUPECRule = {
   category: 'function-word',
   severity: 'warning',
   message: "Use 'di' instead of 'd'' for 'of' in Kriolu",
-  pattern: /\bd'\b/gi,
+  // Use lookahead/lookbehind instead of \b for apostrophe patterns
+  pattern: /(?<=^|\s)d'(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /d'/gi,
+    search: /(?<=^|\s)d'(?=\s|$|[.,!?:;])/gi,
     replace: 'di',
   },
 };

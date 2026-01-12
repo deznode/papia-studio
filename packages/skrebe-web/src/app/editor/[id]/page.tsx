@@ -325,6 +325,7 @@ export default function EditorPage() {
             onToggleExpanded={() => setIsIssuesPanelExpanded(!isIssuesPanelExpanded)}
             onNavigateToIssue={handleNavigateToIssue}
             activeAnnotationId={activeAnnotationId}
+            targetText={bundle.target.text}
           />
         </div>
         <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">

@@ -20,6 +20,8 @@ interface IssuesPanelProps {
   onNavigateToIssue: (annotation: Annotation) => void;
   /** Currently active/selected annotation ID */
   activeAnnotationId?: string;
+  /** Target text for line number calculation */
+  targetText: string;
 }
 
 /**
@@ -46,6 +48,7 @@ export function IssuesPanel({
   onToggleExpanded,
   onNavigateToIssue,
   activeAnnotationId,
+  targetText,
 }: IssuesPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>('all');
 
@@ -134,7 +137,7 @@ export function IssuesPanel({
               annotation={annotation}
               onClick={() => onNavigateToIssue(annotation)}
               isActive={annotation.id === activeAnnotationId}
-              lineNumber={getLineNumber('', annotation.range.start)} // Line calculation happens in parent
+              lineNumber={getLineNumber(targetText, annotation.range.start)}
             />
           ))
         )}

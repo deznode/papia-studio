@@ -1,10 +1,44 @@
 /**
- * Glossary types for Kriolu vocabulary
- *
- * TODO: Fill in from external spec
+ * Glossary types for Kriolu vocabulary and terminology enforcement
  */
 
+/**
+ * Glossary enforcement policy
+ * - must: Source term MUST be translated with one of the target terms (error if not)
+ * - should: Preferred translation, but alternatives allowed (warning if non-preferred)
+ * - avoid: Term should NOT be used in target (error if found)
+ */
+export type GlossaryPolicy = 'must' | 'should' | 'avoid';
+
+/**
+ * Glossary entry for terminology enforcement
+ * Used by GlossaryCheck to validate translation consistency
+ */
 export interface GlossaryEntry {
+  /** Unique entry identifier */
+  id: string;
+
+  /** Source term (English) - matched case-insensitively with word boundaries */
+  source: string;
+
+  /** Target translations (Kriolu), first is preferred */
+  targets: string[];
+
+  /** Enforcement policy */
+  policy: GlossaryPolicy;
+
+  /** Optional context (e.g., "legal", "medical") */
+  context?: string;
+
+  /** Notes for translators */
+  notes?: string;
+}
+
+/**
+ * Legacy glossary entry for dictionary/vocabulary use
+ * @deprecated Use GlossaryEntry with enforcement fields instead
+ */
+export interface DictionaryEntry {
   /** Unique entry identifier */
   id: string;
 

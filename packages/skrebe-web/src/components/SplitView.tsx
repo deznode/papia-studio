@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
-import type { DocumentBundle } from '@papia-asr/text-core';
-import { Editor } from './Editor';
+import { useState, useRef, useCallback, type RefObject } from 'react';
+import type { DocumentBundle, Annotation } from '@papia-asr/text-core';
+import { Editor, type EditorHandle } from './Editor';
 
 interface SplitViewProps {
   bundle: DocumentBundle;
@@ -10,9 +10,13 @@ interface SplitViewProps {
   onTargetChange: (text: string) => void;
   targetHeaderActions?: React.ReactNode;
   variant?: 'Sotavento' | 'Barlavento';
+  /** Annotations to display on target editor */
+  annotations?: Annotation[];
+  /** Ref to the target editor for external access (e.g., scroll to position) */
+  targetEditorRef?: RefObject<EditorHandle | null>;
 }
 
-export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant }: SplitViewProps) {
+export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant, annotations, targetEditorRef }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
@@ -131,8 +135,11 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
         </div>
         <div className="flex-1 overflow-hidden">
           <Editor
+            ref={targetEditorRef}
             value={bundle.target.text}
             onChange={onTargetChange}
+            linting={true}
+            annotations={annotations}
           />
         </div>
       </div>

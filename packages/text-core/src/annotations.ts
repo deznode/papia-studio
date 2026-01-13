@@ -1,31 +1,30 @@
 /**
  * Annotation types for document markup
  *
- * TODO: Fill in from external spec
+ * Annotations represent quality issues identified in the document.
+ * They are ephemeral - regenerated on document load, not persisted.
  */
 
-export interface Annotation {
-  /** Unique annotation identifier */
-  id: string;
+/**
+ * Severity levels for quality annotations
+ */
+export type Severity = 'error' | 'warning' | 'info';
 
-  /** Annotation type (e.g., "comment", "correction", "highlight") */
-  type: AnnotationType;
+/**
+ * Types of quality checks that produce annotations
+ */
+export type AnnotationType =
+  | 'alupec' // ALUPEC orthography violation
+  | 'glossary' // Glossary policy violation
+  | 'preservation' // Missing preserved content
+  | 'comment' // User comment (existing)
+  | 'correction' // Suggested correction (existing)
+  | 'highlight' // Manual highlight (existing)
+  | 'link'; // External link (existing)
 
-  /** Character offset where annotation starts */
-  start: number;
-
-  /** Character offset where annotation ends */
-  end: number;
-
-  /** Annotation payload (type-specific) */
-  data?: AnnotationData;
-
-  /** Creation timestamp (ISO 8601) */
-  createdAt: string;
-}
-
-export type AnnotationType = 'comment' | 'correction' | 'highlight' | 'link' | string;
-
+/**
+ * Extended annotation data for autofix support
+ */
 export interface AnnotationData {
   /** Comment text */
   comment?: string;
@@ -36,6 +35,61 @@ export interface AnnotationData {
   /** Link URL */
   href?: string;
 
+  /** The expected/correct value (for autofix) */
+  expected?: string;
+
+  /** The found/incorrect value */
+  found?: string;
+
+  /** Alternative suggestions (beyond primary autofix) */
+  candidates?: string[];
+
   /** Additional metadata */
   [key: string]: unknown;
+}
+
+/**
+ * Range specification for annotation position
+ */
+export interface AnnotationRange {
+  /** Which text pane the annotation applies to */
+  side: 'source' | 'target';
+
+  /** Start character offset (0-indexed) */
+  start: number;
+
+  /** End character offset (exclusive) */
+  end: number;
+}
+
+/**
+ * A quality issue identified in the document
+ *
+ * Annotations are ephemeral - regenerated on document load, not persisted.
+ * They represent linting results, not user-created content.
+ */
+export interface Annotation {
+  /** Unique identifier (nanoid) */
+  id: string;
+
+  /** Category of the annotation */
+  type: AnnotationType;
+
+  /** Severity level for visual styling and filtering */
+  severity: Severity;
+
+  /** Position in the document */
+  range: AnnotationRange;
+
+  /** Human-readable explanation */
+  message: string;
+
+  /** Rule identifier for tracing (e.g., "ALUPEC_DIGRAPH_DJ") */
+  rule_id: string;
+
+  /** Additional data for autofix and display */
+  data?: AnnotationData;
+
+  /** ISO 8601 timestamp when annotation was created */
+  createdAt: string;
 }

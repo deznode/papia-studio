@@ -1,7 +1,45 @@
 import { nanoid } from 'nanoid';
 import { db } from './db';
 import { BUNDLE_VERSION, LANGUAGE } from '@papia-asr/text-core';
-import type { DocumentBundle, ReviewEvent } from '@papia-asr/text-core';
+import type { DocumentBundle, GlossaryEntry, ReviewEvent } from '@papia-asr/text-core';
+
+/**
+ * Sample glossary for testing and demonstration purposes.
+ *
+ * This glossary is included in new bundles to demonstrate the glossary
+ * enforcement feature (Phase 7 - User Story 5). It shows how the three
+ * glossary policies work:
+ *
+ * - `must`: Error if required translation is missing (hello → oi)
+ * - `should`: Warning if non-preferred translation used (but → ma preferred over mas)
+ * - `avoid`: Error if forbidden term appears in target (proibido)
+ *
+ * TODO: Replace with user-managed glossary when Glossary Management UI is built.
+ * See: specs/001-trust-guards/spec.md (User Story 5)
+ */
+const SAMPLE_GLOSSARY: GlossaryEntry[] = [
+  {
+    id: 'sample-must-hello',
+    source: 'hello',
+    targets: ['oi'],
+    policy: 'must',
+    notes: 'Standard greeting - must use "oi" in Kriolu',
+  },
+  {
+    id: 'sample-should-but',
+    source: 'but',
+    targets: ['ma', 'mas'],
+    policy: 'should',
+    notes: 'Prefer "ma" (Sotavento) over "mas" (Portuguese influence)',
+  },
+  {
+    id: 'sample-avoid-proibido',
+    source: '',
+    targets: ['proibido'],
+    policy: 'avoid',
+    notes: 'Avoid Portuguese "proibido", use Kriolu alternatives',
+  },
+];
 
 // Create a new bundle with generated ID
 export async function createBundle(title: string): Promise<DocumentBundle> {
@@ -28,6 +66,9 @@ export async function createBundle(title: string): Promise<DocumentBundle> {
       },
     ],
     versions: [],
+    // Include sample glossary for testing glossary enforcement feature
+    // See SAMPLE_GLOSSARY definition above for policy explanations
+    glossary: SAMPLE_GLOSSARY,
   };
 
   await db.bundles.add(bundle);

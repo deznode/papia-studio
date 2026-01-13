@@ -1,15 +1,14 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
+Version change: 1.1.0 → 1.2.0
 
 Modified sections:
-- Principle III: Technology Stack Lock (added Skrebe stack: Next.js, CodeMirror 6, Dexie, oklch tokens)
+- Title: "Papia ASR Constitution" → "Papia Studio Constitution"
+- Governance: Updated project reference to "Papia Studio"
+- Added suite/product framing after title
 
-Added sections:
-- Principle VI: UI/UX Design Philosophy (Obsidian Light + Linear, keyboard-native, content-first)
-- Principle VII: Community-First Voice (warm language, avoid enterprise terms, reassure ownership)
-- Principle VIII: Translation Quality Standards (ALUPEC linting, glossary, AST-safe, segment approvals)
+Added sections: None
 
 Removed sections: None
 
@@ -21,10 +20,19 @@ Templates verified:
 Follow-up TODOs: None
 
 Prior versions:
+- 1.1.0 (2026-01-09): Added Skrebe stack, UI/UX, Community-First Voice, Translation Quality Standards
 - 1.0.0 (2026-01-09): Initial creation with 5 core principles
 -->
 
-# Papia ASR Constitution
+# Papia Studio Constitution
+
+**Suite:** Papia Studio — Tools for Cape Verdean Kriolu language preservation
+
+**Modules:**
+- **Papia ASR** — "Speak Kriolu. Get text." (Offline speech recognition)
+- **Skrebe** — "Write Kriolu." (English → Kriolu Markdown translation editor)
+
+---
 
 ## Core Principles
 
@@ -195,7 +203,7 @@ Manual review is required for:
 
 ## Governance
 
-This constitution defines non-negotiable standards for the Papia ASR project:
+This constitution defines non-negotiable standards for the Papia Studio project:
 
 - **Amendments**: Changes to this document require a PR with clear rationale, impact assessment,
   and must update the version number following semantic versioning
@@ -208,4 +216,4 @@ This constitution defines non-negotiable standards for the Papia ASR project:
 
 For day-to-day development guidance, see `CLAUDE.md` at the repository root.
 
-**Version**: 1.1.0 | **Ratified**: 2026-01-09 | **Last Amended**: 2026-01-09
+**Version**: 1.2.0 | **Ratified**: 2026-01-09 | **Last Amended**: 2026-01-10

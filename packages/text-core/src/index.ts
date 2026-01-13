@@ -23,11 +23,36 @@ export type {
   Annotation,
   AnnotationType,
   AnnotationData,
+  AnnotationRange,
+  Severity,
 } from './annotations';
 
 // Glossary types
 export type {
   GlossaryEntry,
+  GlossaryPolicy,
+  DictionaryEntry,
   PartOfSpeech,
   GlossaryExample,
 } from './glossary';
+
+// Quality Checks (QC) module
+export type { Check, CheckContext, CheckSummary } from './qc';
+export { CheckPipeline, createPipeline } from './qc';
+export { PreservationCheck, createPreservationCheck } from './qc';
+export { GlossaryCheck, createGlossaryCheck } from './qc';
+
+// ALUPEC linting module
+export type {
+  ALUPECRule,
+  RuleCategory,
+  RuleMatch,
+  RuleResult,
+} from './alupec';
+export { ALUPECLinter, createLinter, ALL_ALUPEC_RULES } from './alupec';
+export {
+  FORBIDDEN_CHAR_RULES,
+  DIGRAPH_RULES,
+  CALQUE_RULES,
+  FUNCTION_WORD_RULES,
+} from './alupec';

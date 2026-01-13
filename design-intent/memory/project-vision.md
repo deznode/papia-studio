@@ -2,19 +2,25 @@
 
 **Author:** Joaquim Costa
 **Date:** 2026-01-09
-**Last Updated:** 2026-01-09
+**Last Updated:** 2026-01-10
 
 ---
 
 ## Overview
 
-Papia ASR is an offline speech recognition system for Cape Verdean Kriolu (Brava dialect). The project aims to preserve and make accessible the Kriolu language through modern speech recognition and translation tools.
+Papia Studio is a suite of tools for Cape Verdean Kriolu language preservation. The project aims to preserve and make accessible the Kriolu language through modern speech recognition and translation tools.
+
+**Suite:** Papia Studio — Tools for Cape Verdean Kriolu language preservation
+
+**Modules:**
+- **Papia ASR** — "Speak Kriolu. Get text." (Offline speech recognition, Brava dialect)
+- **Skrebe** — "Write Kriolu." (English → Kriolu Markdown translation editor)
 
 ---
 
 ## Products
 
-### Papia — "Speak Kriolu. Get text."
+### Papia ASR — "Speak Kriolu. Get text."
 Offline speech recognition for Kriolu audio.
 
 ### Skrebe — "Write Kriolu."

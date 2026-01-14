@@ -15,6 +15,7 @@ An ADR is a short document that captures an important architectural decision alo
 | [0003](./0003-zeromq-ipc.md) | ZeroMQ for Electron-Python IPC | Accepted | 2025-01 |
 | [0004](./0004-local-first-indexeddb.md) | Local-first with IndexedDB | Accepted | 2025-01 |
 | [0005](./0005-skrebe-four-primitives-architecture.md) | Skrebe Four Primitives Architecture | Accepted | 2026-01 |
+| [0006](./0006-word-list-validation.md) | Word List Validation for ALUPEC Rules | Accepted | 2026-01 |
 
 ## Template
 

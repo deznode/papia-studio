@@ -96,6 +96,62 @@ const result = pipeline.run({
 // Annotation: "Must translate 'hello' as 'oi'"
 ```
 
+## Phase 1b: Word List and Advanced Rules
+
+Phase 1b added advanced ALUPEC rules powered by a word list extracted from the Peace Corps Dictionary.
+
+### Word List
+
+The ALUPEC word list contains **3653 entries** with:
+
+- Verified Kriolu spellings
+- Portuguese/English variants
+- Part-of-speech tags
+- Dialect information (Badiu/Sotavento)
+
+The word list enables context-aware rules that reduce false positives.
+
+### New Digraph Rules (Phase 1b)
+
+These rules use word list validation to only flag words with known correct forms:
+
+#### `ALUPEC_DIGRAPH_DJ` - j → dj
+
+Flags Portuguese-influenced "j" that should be "dj" for /dʒ/ sound.
+
+Examples:
+
+- `janta` → `djanta` (dinner)
+- `jinela` → `djinela` (window)
+- `ja` stays `ja` (already - no dj form in word list)
+
+#### `ALUPEC_DIGRAPH_LH` - li/ly → lh
+
+Flags "li" or "ly" patterns that should be "lh" for /ʎ/ sound.
+
+Examples:
+
+- `familia` → `familha` (family)
+- `filio` → `filhu` (son)
+- `lista` stays `lista` (list - no lh form in word list)
+
+#### `ALUPEC_DIGRAPH_NH` - ni/ny → nh
+
+Flags patterns that should use "nh" for /ɲ/ sound.
+
+### New Function Word Rule (Phase 1b)
+
+#### `ALUPEC_FUNC_I_TO_E` - i → e (conjunction)
+
+Flags standalone "i" used as "and" conjunction (should be "e").
+
+Examples:
+
+- `pai i mae` → `pai e mae` (father and mother)
+- `mininu` not flagged (i is inside word)
+
+Uses word boundary heuristics to avoid false positives.
+
 ## Adding ALUPEC Rules
 
 ### Rule Structure
@@ -122,8 +178,9 @@ const myRule: ALUPECRule = {
 | Category | Description | Severity |
 |----------|-------------|----------|
 | `forbidden-char` | Disallowed characters (ç, ã, õ) | `error` |
-| `digraph` | Digraph consistency (dj, nh, lh, tx) | `error` |
+| `digraph` | Digraph consistency (dj, nh, lh, tx) | `error` or `warning` |
 | `calque` | Portuguese/English calques | `warning` |
+| `function-word` | Function word corrections | `warning` |
 | `tma` | Tense-mood-aspect markers | `error` |
 | `negation` | Negation patterns | `error` |
 

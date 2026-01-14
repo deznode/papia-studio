@@ -14,13 +14,16 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "lint": "eslint src --ext .ts"
+    "lint": "eslint src --ext .ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "nanoid": "^5.0.9"
   },
   "devDependencies": {
+    "eslint": "^9.16.0",
     "typescript": "^5.7.2",
-    "eslint": "^9.16.0"
+    "vitest": "^4.0.17"
   }
 }

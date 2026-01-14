@@ -12,6 +12,8 @@ dependencies = [
     "soundfile>=0.12",
     "pydub>=0.25",
     "tqdm>=4.66",
+    "docling>=2.0",
+    "pydantic>=2.0",
 ]
 
 [project.optional-dependencies]

@@ -2,11 +2,21 @@
  * ALUPECLinter - ALUPEC orthography linter
  *
  * Validates Kriolu text against ALUPEC rules and produces annotations.
+ *
+ * Phase 1b adds word-list-aware filtering for digraph rules to
+ * reduce false positives.
  */
 
 import { nanoid } from 'nanoid';
 import type { ALUPECRule, RuleResult, RuleMatch } from './types';
 import type { Annotation } from '../annotations';
+import {
+  WORDLIST_DIGRAPH_RULES,
+  validateDigraphMatch,
+} from './rules/digraphs';
+
+/** IDs of rules that require word list validation */
+const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
 
 /**
  * ALUPEC orthography linter
@@ -106,30 +116,56 @@ export class ALUPECLinter {
    */
   private runRule(rule: ALUPECRule, text: string): RuleResult {
     const matches: RuleMatch[] = [];
+    const requiresWordList = WORDLIST_RULE_IDS.has(rule.id);
 
     // Create a fresh regex to reset lastIndex
     const pattern = new RegExp(rule.pattern.source, rule.pattern.flags);
 
     let match;
     while ((match = pattern.exec(text)) !== null) {
-      const ruleMatch: RuleMatch = {
-        start: match.index,
-        end: match.index + match[0].length,
-        found: match[0],
-      };
+      const matchedWord = match[0];
 
-      // Calculate expected value if autofix is available
-      if (rule.autofix) {
-        ruleMatch.expected = match[0].replace(
-          rule.autofix.search,
-          rule.autofix.replace
-        );
+      // For word-list-aware rules, validate against word list
+      if (requiresWordList) {
+        const correctedForm = validateDigraphMatch(matchedWord, rule.id);
+
+        // Skip if no correction found (not a false positive)
+        if (!correctedForm) {
+          // Prevent infinite loop on zero-length matches
+          if (matchedWord.length === 0) {
+            pattern.lastIndex++;
+          }
+          continue;
+        }
+
+        // Add match with the validated correction
+        matches.push({
+          start: match.index,
+          end: match.index + matchedWord.length,
+          found: matchedWord,
+          expected: correctedForm,
+        });
+      } else {
+        // Standard rule processing
+        const ruleMatch: RuleMatch = {
+          start: match.index,
+          end: match.index + matchedWord.length,
+          found: matchedWord,
+        };
+
+        // Calculate expected value if autofix is available
+        if (rule.autofix) {
+          ruleMatch.expected = matchedWord.replace(
+            rule.autofix.search,
+            rule.autofix.replace
+          );
+        }
+
+        matches.push(ruleMatch);
       }
 
-      matches.push(ruleMatch);
-
       // Prevent infinite loop on zero-length matches
-      if (match[0].length === 0) {
+      if (matchedWord.length === 0) {
         pattern.lastIndex++;
       }
     }

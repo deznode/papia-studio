@@ -23,7 +23,15 @@ export {
   TILDE_A_RULE,
 } from './rules/forbidden-chars';
 
-export { DIGRAPH_RULES, CH_TO_TX_RULE } from './rules/digraphs';
+export {
+  DIGRAPH_RULES,
+  CH_TO_TX_RULE,
+  J_TO_DJ_RULE,
+  LI_TO_LH_RULE,
+  NI_TO_NH_RULE,
+  WORDLIST_DIGRAPH_RULES,
+  validateDigraphMatch,
+} from './rules/digraphs';
 
 export {
   CALQUE_RULES,
@@ -38,7 +46,37 @@ export {
   N_APOSTROPHE_RULE,
   K_APOSTROPHE_RULE,
   D_APOSTROPHE_RULE,
+  I_TO_E_RULE,
 } from './rules/function-words';
+
+// Word list utilities
+export {
+  getWordList,
+  getEntries,
+  hasWord,
+  getEntry,
+  isVariant,
+  getCorrectSpelling,
+  getVariants,
+  hasDigraph,
+  getWordsWithDigraph,
+  isVerb,
+  isNoun,
+  getWordsByPos,
+  searchByPrefix,
+  findDjForm,
+  findLhForm,
+  findNhForm,
+  getStats,
+} from './wordlist';
+
+export type {
+  WordEntry,
+  WordList,
+  WordListStats,
+  PartOfSpeech,
+  Dialect,
+} from './wordlist';
 
 /**
  * All ALUPEC rules combined

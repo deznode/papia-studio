@@ -125,11 +125,7 @@ describe('i → e Conjunction Rule', () => {
 
     expect(iAnnotation).toBeDefined();
     expect(iAnnotation?.data?.found).toBe('i');
-    // Note: The autofix pattern uses lookarounds which don't work on isolated match
-    // The expected value is computed by replacing on the matched word alone
-    // Since "i" without context doesn't match /(?<=\s)i(?=\s)/gi, expected = found
-    // This is a known limitation - the fix must be applied using applyFix() with full text
-    expect(iAnnotation?.data?.expected).toBe('i');
+    expect(iAnnotation?.data?.expected).toBe('e');
     expect(iAnnotation?.severity).toBe('warning');
   });
 

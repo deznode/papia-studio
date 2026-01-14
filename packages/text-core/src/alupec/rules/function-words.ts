@@ -24,7 +24,7 @@ export const PRA_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   pattern: /(?<=^|\s)(pra|p')(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(?<=^|\s)(pra|p')(?=\s|$|[.,!?:;])/gi,
+    search: /(pra|p')/gi,
     replace: 'pa',
   },
 };
@@ -43,7 +43,7 @@ export const N_APOSTROPHE_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   pattern: /(?<=^|\s)n'(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(?<=^|\s)n'(?=\s|$|[.,!?:;])/gi,
+    search: /n'/gi,
     replace: 'na',
   },
 };
@@ -63,7 +63,7 @@ export const K_APOSTROPHE_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   pattern: /(?<=^|\s)(k'|co)(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(?<=^|\s)(k'|co)(?=\s|$|[.,!?:;])/gi,
+    search: /(k'|co)/gi,
     replace: 'ku',
   },
 };
@@ -82,7 +82,7 @@ export const D_APOSTROPHE_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   pattern: /(?<=^|\s)d'(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(?<=^|\s)d'(?=\s|$|[.,!?:;])/gi,
+    search: /d'/gi,
     replace: 'di',
   },
 };
@@ -114,7 +114,7 @@ export const I_TO_E_RULE: ALUPECRule = {
   // Uses lookbehind for space/punctuation and lookahead for space/punctuation
   pattern: /(?<=\s)i(?=\s)/gi,
   autofix: {
-    search: /(?<=\s)i(?=\s)/gi,
+    search: /i/gi,
     replace: 'e',
   },
 };

@@ -207,6 +207,8 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - [ ] Creates `ReviewEvent` of type `generated`
 - [ ] Error toast on failure
 
+> **Note (2026-01):** A Gemini-based AI translation exists in `packages/skrebe-web/src/services/geminiService.ts` but has not been fully tested or reviewed. This implementation should be evaluated before marking Tasks 8-9 as complete. The current implementation uses Google Gemini 3 Flash Preview. The provider abstraction (Claude + OpenAI adapters) from the original plan has not been implemented.
+
 ---
 
 ### Task 10: Build checks pipeline foundation
@@ -225,10 +227,10 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - `packages/text-core/src/qc/glossary.ts` (new, per Appendix B)
 
 **Definition of Done:**
-- [ ] `Check` interface: `run(text, context) → Annotation[]`
-- [ ] `CheckPipeline` class: registers checks, runs all, merges annotations
-- [ ] Preservation check: flags missing numbers/URLs from source
-- [ ] Unit tests for preservation check
+- [x] `Check` interface: `run(text, context) → Annotation[]`
+- [x] `CheckPipeline` class: registers checks, runs all, merges annotations
+- [x] Preservation check: flags missing numbers/URLs from source
+- [ ] Unit tests for preservation check *(deferred to stabilization)*
 
 ---
 

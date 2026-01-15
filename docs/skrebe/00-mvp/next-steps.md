@@ -13,9 +13,9 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 
 ## Phase 1: Trust Guards (1-2 weeks)
 
-- [ ] Implement ALUPEC linter (basic orthography checks)
-- [ ] Add glossary enforcement (term consistency)
-- [ ] Build basic preservation checks (numbers, links, formatting)
+- [x] Implement ALUPEC linter (basic orthography checks) — PR #3, #4
+- [x] Add glossary enforcement (term consistency) — GlossaryCheck in qc/glossary.ts
+- [x] Build basic preservation checks (numbers, links, formatting) — PreservationCheck in qc/preservation.ts
 - [ ] Add version history UI (bundle versions array)
 
 ## Phase 2: Intelligence (2-4 weeks)

@@ -27,14 +27,14 @@ import type {
   Severity,
   AnnotationType,
   AnnotationRange,
-} from '@papia-asr/text-core';
+} from '@papia/text-core';
 
 import {
   CheckPipeline,
   PreservationCheck,
   GlossaryCheck,
   ALUPECLinter,
-} from '@papia-asr/text-core';
+} from '@papia/text-core';
 ```
 
 ## Running Quality Checks
@@ -42,8 +42,8 @@ import {
 ### Basic Usage
 
 ```typescript
-import { CheckPipeline, PreservationCheck, ALUPECLinter } from '@papia-asr/text-core';
-import { forbiddenCharRules, digraphRules, calqueRules } from '@papia-asr/text-core/alupec';
+import { CheckPipeline, PreservationCheck, ALUPECLinter } from '@papia/text-core';
+import { forbiddenCharRules, digraphRules, calqueRules } from '@papia/text-core/alupec';
 
 // Create linter with rules
 const linter = new ALUPECLinter();
@@ -157,7 +157,7 @@ Uses word boundary heuristics to avoid false positives.
 ### Rule Structure
 
 ```typescript
-import type { ALUPECRule } from '@papia-asr/text-core/alupec';
+import type { ALUPECRule } from '@papia/text-core/alupec';
 
 const myRule: ALUPECRule = {
   id: 'ALUPEC_CALQUE_EXAMPLE',
@@ -204,7 +204,7 @@ linter.registerAll([rule1, rule2, rule3]);
 // packages/skrebe-web/src/lib/editor/lint-decorations.ts
 import { StateField, StateEffect } from '@codemirror/state';
 import { Decoration, DecorationSet, EditorView } from '@codemirror/view';
-import type { Annotation } from '@papia-asr/text-core';
+import type { Annotation } from '@papia/text-core';
 
 // Effect to update annotations
 export const setAnnotations = StateEffect.define<Annotation[]>();
@@ -279,8 +279,8 @@ function Editor({ value, annotations, onChange }) {
 ```typescript
 // packages/skrebe-web/src/hooks/useAnnotations.ts
 import { useState, useEffect, useRef } from 'react';
-import { CheckPipeline } from '@papia-asr/text-core';
-import type { Annotation } from '@papia-asr/text-core';
+import { CheckPipeline } from '@papia/text-core';
+import type { Annotation } from '@papia/text-core';
 
 export function useAnnotations(
   source: string,
@@ -417,8 +417,8 @@ const pipeline = new CheckPipeline({ debug: true });
 ### Custom Check
 
 ```typescript
-import type { Check, CheckContext } from '@papia-asr/text-core';
-import type { Annotation } from '@papia-asr/text-core';
+import type { Check, CheckContext } from '@papia/text-core';
+import type { Annotation } from '@papia/text-core';
 import { nanoid } from 'nanoid';
 
 const myCustomCheck: Check = {

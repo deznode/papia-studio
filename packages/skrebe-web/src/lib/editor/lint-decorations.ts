@@ -8,7 +8,7 @@
 
 import { StateField, StateEffect, RangeSetBuilder, Prec } from '@codemirror/state';
 import { Decoration, DecorationSet, EditorView, hoverTooltip, keymap } from '@codemirror/view';
-import type { Annotation } from '@papia-asr/text-core';
+import type { Annotation } from '@papia/text-core';
 import { createTooltipDOM } from '../../components/AnnotationTooltip';
 
 /**

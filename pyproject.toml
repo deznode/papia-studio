@@ -1,5 +1,5 @@
 [project]
-name = "papia-asr"
+name = "papia-studio"
 version = "0.1.0"
 description = "Cape Verdean Kriolu (Brava dialect) Automatic Speech Recognition"
 readme = "README.md"

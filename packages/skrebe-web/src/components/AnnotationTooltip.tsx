@@ -7,7 +7,7 @@
  * Used by CodeMirror hoverTooltip extension (see lint-decorations.ts).
  */
 
-import type { Annotation } from '@papia-asr/text-core';
+import type { Annotation } from '@papia/text-core';
 
 interface AnnotationTooltipProps {
   annotation: Annotation;

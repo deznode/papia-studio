@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback, type RefObject } from 'react';
-import type { DocumentBundle, Annotation } from '@papia-asr/text-core';
+import type { DocumentBundle, Annotation } from '@papia/text-core';
 import { Editor, type EditorHandle } from './Editor';
 
 interface SplitViewProps {

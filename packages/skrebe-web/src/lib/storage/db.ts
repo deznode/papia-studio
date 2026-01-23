@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DocumentBundle } from '@papia-asr/text-core';
+import type { DocumentBundle } from '@papia/text-core';
 
 export interface BundleRecord extends DocumentBundle {}
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { DocumentBundle, Annotation } from '@papia-asr/text-core';
+import type { DocumentBundle, Annotation } from '@papia/text-core';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView as CMEditorView } from '@codemirror/view';
 import { Sidebar } from '@/components/Sidebar';

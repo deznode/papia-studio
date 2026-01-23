@@ -1,7 +1,7 @@
 import { nanoid } from 'nanoid';
 import { db } from './db';
-import { BUNDLE_VERSION, LANGUAGE } from '@papia-asr/text-core';
-import type { DocumentBundle, GlossaryEntry, ReviewEvent } from '@papia-asr/text-core';
+import { BUNDLE_VERSION, LANGUAGE } from '@papia/text-core';
+import type { DocumentBundle, GlossaryEntry, ReviewEvent } from '@papia/text-core';
 
 /**
  * Sample glossary for testing and demonstration purposes.

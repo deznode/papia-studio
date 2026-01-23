@@ -1,5 +1,5 @@
-import type { DocumentBundle } from '@papia-asr/text-core';
-import { validateBundle } from '@papia-asr/text-core';
+import type { DocumentBundle } from '@papia/text-core';
+import { validateBundle } from '@papia/text-core';
 
 /**
  * Export bundle as downloadable .papia.json file

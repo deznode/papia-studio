@@ -1,5 +1,5 @@
 {
-  "name": "@papia-asr/desktop",
+  "name": "@papia/desktop",
   "version": "0.1.0",
   "private": true,
   "description": "Papia ASR Desktop Application",
@@ -35,7 +35,7 @@
     "vite": "^6.0.3"
   },
   "build": {
-    "appId": "com.papia-asr.desktop",
+    "appId": "com.papia.desktop",
     "productName": "Papia ASR",
     "mac": {
       "category": "public.app-category.productivity",

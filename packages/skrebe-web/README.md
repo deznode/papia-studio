@@ -19,7 +19,7 @@ Opens at http://localhost:3001
 - React 19
 - TypeScript 5.7
 - Tailwind CSS 4
-- @papia-asr/text-core (workspace dependency)
+- @papia/text-core (workspace dependency)
 
 ## Scripts
 

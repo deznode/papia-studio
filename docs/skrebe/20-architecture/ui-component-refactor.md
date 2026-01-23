@@ -20,7 +20,7 @@ We needed to unify these into a single production implementation that combined t
 |----------|----------|
 | Editor component | Keep CodeMirror 6 (line numbers, syntax highlighting, better UX) |
 | Storage layer | Keep IndexedDB via Dexie (local-first, offline-capable) |
-| Document format | Keep DocumentBundle v0.2 from `@papia-asr/text-core` |
+| Document format | Keep DocumentBundle v0.2 from `@papia/text-core` |
 | AI integration | Keep Gemini API for English→Kriolu translation |
 | Visual design | Adopt skrebe-ideate patterns (Obsidian Light + Linear) |
 

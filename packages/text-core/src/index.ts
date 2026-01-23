@@ -1,5 +1,5 @@
 /**
- * @papia-asr/text-core
+ * @papia/text-core
  *
  * Shared types and utilities for Papia document bundles
  */

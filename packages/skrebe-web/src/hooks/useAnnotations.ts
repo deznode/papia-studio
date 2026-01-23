@@ -17,7 +17,7 @@ import {
   createGlossaryCheck,
   createLinter,
   ALL_ALUPEC_RULES,
-} from '@papia-asr/text-core';
+} from '@papia/text-core';
 
 interface UseAnnotationsOptions {
   /** Debounce delay in milliseconds (default: 300) */

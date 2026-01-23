@@ -1,5 +1,5 @@
 {
-  "name": "@papia-asr/skrebe-web",
+  "name": "@papia/skrebe-web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -16,7 +16,7 @@
     "@codemirror/view": "^6.39.9",
     "@google/genai": "^1.35.0",
     "@lezer/highlight": "^1.2.3",
-    "@papia-asr/text-core": "workspace:*",
+    "@papia/text-core": "workspace:*",
     "@radix-ui/react-slot": "^1.2.4",
     "clsx": "^2.1.1",
     "dexie": "^4.2.1",

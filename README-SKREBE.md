@@ -1,11 +1,13 @@
 # Skrebe
 
-**Skrebe** is a community-friendly writing tool for **Cabo Verde Kriolu (ALUPEC)**.  
+**"Skrebe Kriolu."**
+
+**Skrebe** is a community-friendly writing tool for **Cape Verdean Kriolu (ALUPEC)**.
 It starts with **English → Kriolu draft generation**, then lets you **edit and polish the result in a Markdown editor** with helpful highlights and alternatives.
 
-Skrebe is part of the **Papia Studio** suite:
-- **Papia ASR** helps you *talk* → get text ("Speak Kriolu. Get text.")
-- **Skrebe** helps you *write* → refine → export/share ("Write Kriolu.")
+Skrebe is part of the [Papia Studio](README.md) suite:
+- **[Papia ASR](README-PAPIA-ASR.md)** — "Bu ta papia. Nu ta skrebe." — Offline speech recognition
+- **Skrebe** — "Skrebe Kriolu." — Markdown translation editor
 
 ---
 

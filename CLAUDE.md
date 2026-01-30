@@ -72,7 +72,7 @@ The Electron main process spawns the Python server as a child process and commun
    - Uses CodeMirror 6 for editing
    - Local-first with IndexedDB (Dexie) storage
    - Document format: `.papia.json` bundles containing source, target, segments, annotations, glossary
-   - Depends on `@papia-asr/text-core` shared package
+   - Depends on `@papia/text-core` shared package
    - Runs on port 3001 in development
 
 4. **packages/text-core** - Shared TypeScript utilities
@@ -166,8 +166,8 @@ Key semantic tokens (defined in `globals.css`):
 See `docs/skrebe/10-product/design-system.md` for complete token reference.
 
 ## Active Technologies
-- TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia-asr/text-core, Dexie (IndexedDB) (001-trust-guards)
+- TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia/text-core, Dexie (IndexedDB) (001-trust-guards)
 - IndexedDB via Dexie (annotations are ephemeral, not persisted) (001-trust-guards)
 
 ## Recent Changes
-- 001-trust-guards: Added TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia-asr/text-core, Dexie (IndexedDB)
+- 001-trust-guards: Added TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia/text-core, Dexie (IndexedDB)

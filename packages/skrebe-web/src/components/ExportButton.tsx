@@ -1,6 +1,6 @@
 'use client';
 
-import type { DocumentBundle } from '@papia-asr/text-core';
+import type { DocumentBundle } from '@papia/text-core';
 import { exportBundle } from '@/lib/storage/export';
 import { Button } from '@/components/ui/Button';
 import { Download } from 'lucide-react';

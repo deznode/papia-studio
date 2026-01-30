@@ -108,7 +108,7 @@ function stopPythonBackend(): void {
 }
 
 app.whenReady().then(async () => {
-  electronApp.setAppUserModelId('com.papia-asr.desktop');
+  electronApp.setAppUserModelId('com.papia.desktop');
 
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window);

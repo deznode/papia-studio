@@ -1,315 +1,162 @@
-# Development Constitution
+# Constitution — Papia Studio
+
+The governing principles for all design and development work across the Papia Studio suite.
+
+---
 
 ## Preamble
 
-This constitution establishes the core principles guiding all development on the Papia Studio project. These principles ensure consistency, quality, and maintainability across the monorepo.
+Papia Studio is a suite of tools for Cape Verdean Kriolu language preservation:
 
-**Suite:** Papia Studio — Tools for Cape Verdean Kriolu language preservation
+- **Papia ASR** — Offline speech recognition for Kriolu (Brava dialect)
+- **Skrebe** — Markdown translation editor for English → Kriolu (ALUPEC)
 
-**Modules:**
-- **Papia ASR** — "Speak Kriolu. Get text." (Offline speech recognition)
-- **Skrebe** — "Write Kriolu." (English → Kriolu Markdown translation editor)
-
----
-
-## Article I: Simplicity
-
-**The right amount of complexity is the minimum needed for the current task.**
-
-### Design Philosophy
-
-**Obsidian Light + Linear** — A minimal, distraction-free editor that feels native to markdown workflows.
-
-| Principle | Description |
-|-----------|-------------|
-| **Content-first** | UI fades into background; text is the hero |
-| **Keyboard-native** | Every action accessible via keyboard |
-| **Minimal chrome** | Reduce visual noise; fewer borders, subtle shadows |
-| **Density control** | Hierarchy through spacing, not decoration |
-| **Cohesive transitions** | Smooth, purposeful animations |
-
-### Priorities
-
-1. **Content-first, utility over novelty** - Every feature serves a clear purpose; text is the hero
-2. **Keyboard navigation** - Power users expect fast, keyboard-driven interactions
-3. **Consistent patterns** - Use established patterns that team members recognize
-4. **Progressive complexity** - Simple tasks should be simple; advanced features available but not intrusive
-
-### Prohibited Practices
-
-- Adding features not explicitly requested
-- Refactoring code adjacent to changes
-- Creating abstractions for single-use cases
-- Adding "just in case" error handling for impossible scenarios
-- Over-documenting obvious code
+Every decision — code, design, copy — serves a single mission: **help people speak, write, fix, and share Kriolu text.**
 
 ---
 
-## Article II: Framework Standards
+## Article I — Simplicity
 
-### React 19 + TypeScript
-
-**Components:**
-- Functional components with hooks only
-- Hooks for state: `useState`, `useCallback`, `useEffect`, `useMemo`
-- TypeScript strict mode enabled - no `any` types without explicit justification
-- Props interfaces defined for all components
-
-**Patterns:**
-```typescript
-// Preferred: Named exports with explicit typing
-export function TranscriptionPanel({ audioPath }: TranscriptionPanelProps) {
-  const [state, setState] = useState<TranscriptionState>('idle');
-  // ...
-}
-
-// Avoid: Default exports, implicit any
-export default function(props) { ... }
-```
-
-### Electron Desktop (packages/desktop)
-
-- IPC communication via `window.api` bridge (defined in preload)
-- Main process spawns Python sidecar for inference
-- Use `electron-vite` build tooling
-- Platform-aware code guarded by `process.platform`
-
-### Next.js 15 Web (packages/skrebe-web)
-
-- `'use client'` directive for interactive components
-- Server components for data fetching and static content
-- App Router patterns (`app/` directory)
-- Path alias: `@/*` maps to `src/*`
-
-### Shared Code (packages/text-core)
-
-- Pure TypeScript utilities (no React, no DOM)
-- Must build (`pnpm build:core`) before dependent packages
-- Export types and functions for cross-package use
+1. **Content-first.** The UI fades into the background; text is the hero.
+2. **Keyboard-native.** Every action must be accessible via keyboard.
+3. **Minimal chrome.** Reduce visual noise — fewer borders, subtle shadows, generous whitespace.
+4. **Language preservation lens.** Before adding any UI element, ask: _"Does this help someone write, fix, or share Kriolu text?"_ If not, don't build it.
+5. **No over-engineering.** Three similar lines of code are better than a premature abstraction. Build for the current task, not hypothetical futures.
 
 ---
 
-## Article III: Design System
+## Article II — Framework Standards
 
-### Skrebe Design System
-
-Based on **Obsidian Light + Linear** aesthetic. Uses `oklch()` colors for perceptual uniformity. Supports runtime light/dark theme switching.
-
-**Reference:** Full design system at `docs/skrebe/10-product/design-system.md`
-
-### Color System (OKLCH)
-
-Colors use `oklch()` for perceptual uniformity. Each semantic color has a paired foreground for accessible contrast.
-
-**Core Tokens:**
-| Token | Light | Dark | Usage |
-|-------|-------|------|-------|
-| `--background` | white | near-black | Main content area |
-| `--background-secondary` | #fafafa | #2a2a2a | Sidebar, panels |
-| `--foreground` | near-black | near-white | Primary text |
-| `--foreground-muted` | #6b7280 | #a3a3a3 | Secondary text |
-| `--primary` | #2563eb | #3b82f6 | Buttons, links, accents |
-| `--primary-muted` | #dbeafe | dark blue | Tag backgrounds |
-| `--border` | #e5e7eb | #3a3a3a | Card borders, dividers |
-| `--ring` | blue | blue | Focus indicators |
-
-**Semantic Colors:**
-| Token | Usage |
-|-------|-------|
-| `--success` | Saved state, success messages |
-| `--warning` | Caution states |
-| `--destructive` | Errors, delete actions |
-
-### Typography
-
-**Font Stacks:**
-```css
---font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
---font-mono: "JetBrains Mono", "SF Mono", Monaco, "Cascadia Code", monospace;
-```
-
-**Type Scale:**
-| Token | Size | Weight | Usage |
-|-------|------|--------|-------|
-| `--text-xs` | 12px | 400 | Labels, metadata |
-| `--text-sm` | 14px | 400 | Secondary text |
-| `--text-base` | 16px | 400 | Body text |
-| `--text-lg` | 18px | 500 | Section titles |
-| `--text-xl` | 20px | 600 | Page titles |
-
-### Spacing
-
-4px unit scale for precise alignment:
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-2` | 8px | Button padding-y, inline gaps |
-| `--space-3` | 12px | Button padding-x, list gaps |
-| `--space-4` | 16px | Card padding, section gaps |
-| `--space-6` | 24px | Page padding |
-
-### Component Patterns
-
-**Button (Primary):**
-```html
-<button class="bg-primary text-primary-foreground hover:bg-primary-hover
-               px-4 py-2 rounded-md font-medium transition-colors">
-```
-
-**Button (Secondary):**
-```html
-<button class="bg-secondary text-secondary-foreground border border-border
-               hover:bg-background-tertiary px-4 py-2 rounded-md font-medium">
-```
-
-**Card:**
-```html
-<div class="bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm">
-```
-
-**Focus States:**
-```css
-:focus-visible {
-  @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
-}
-```
-
-### Motion
-
-| Property | Duration | Easing |
-|----------|----------|--------|
-| Colors | 150ms | ease |
-| Transform | 200ms | ease-out |
-| Opacity | 200ms | ease |
-
-### Accessibility
-
-- **Contrast:** Normal text 4.5:1, Large text 3:1, UI components 3:1
-- **Focus:** All interactive elements must have visible focus states
-- **Keyboard:** Tab order follows visual flow; Escape closes modals
-- **Semantic HTML:** Use `button`, `nav`, `main`, `article`; add `aria-label` to icon-only buttons
-
-### Papia Desktop (Legacy Theme)
-
-The desktop app uses a dark-only glass-morphism theme:
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--color-primary` | `#4fc3f7` | Interactive elements |
-| `--color-navy-dark` | `#1a1a2e` | Background base |
-| `--color-recording` | `#ef5350` | Recording state |
-| `--color-transcribing` | `#ffb74d` | Transcribing state |
-| `--color-glass` | `rgba(255,255,255,0.05)` | Glass backgrounds |
-
-### Icons
-- Inline SVG elements (no icon library)
-- Match text color using `currentColor`
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| Frontend | Next.js 15 (App Router) | `packages/skrebe-web` |
+| UI | React 19 (strict mode) | TypeScript strict, `@/*` path alias |
+| Styling | Tailwind CSS v4 | `oklch()` tokens, `@theme inline`, `@custom-variant dark` |
+| Editor | CodeMirror 6 | Extensions, decorations, tooltips |
+| Shared | `@papia/text-core` | Build first: `pnpm build:core` |
+| Storage | Dexie (IndexedDB) | Local-first, `.papia.json` bundles |
+| Desktop | Electron + electron-vite | Papia ASR only |
+| Backend | Python 3.11+ (uv) | ZeroMQ inference server |
 
 ---
 
-## Article IV: Code Quality
+## Article III — Design System
 
-### TypeScript
-- Strict mode enabled in all packages
-- No implicit `any` - use explicit types
-- Prefer interfaces over type aliases for object shapes
-- Use discriminated unions for state machines
+> Full specification: [`docs/skrebe/10-product/design-system.md`](../../docs/skrebe/10-product/design-system.md)
 
-### Linting
-- ESLint for TypeScript/JavaScript
-- Ruff for Python (rules: E, F, I, UP, B, SIM)
-- Run `pnpm lint` before committing
+**Philosophy:** Obsidian Light + Linear — minimal, distraction-free, content-first.
 
-### Testing
-- pytest for Python packages
-- Run `pnpm test` to execute test suite
+**Color system:** `oklch()` for perceptual uniformity. Semantic tokens (`--primary`, `--success`, `--warning`, `--destructive`) with paired foreground values. Light/dark mode via `.dark` class.
+
+**Typography:** Inter (sans), JetBrains Mono (mono). 4px spacing scale.
+
+### Existing UI Components
+
+| Component | Variants | Location |
+|-----------|----------|----------|
+| `Button` | Primary, Secondary, Ghost | `packages/skrebe-web` |
+| `Card` | Default | `packages/skrebe-web` |
+| `Input` | Default | `packages/skrebe-web` |
+| `Badge` | Default (pill) | `packages/skrebe-web` |
+| `Spinner` | Default (animate-spin) | `packages/skrebe-web` |
+| `SearchInput` | Default | `packages/skrebe-web` |
+
+All new UI must use existing tokens. Never introduce raw color values — always reference `var(--token)` or Tailwind utility classes mapped via `@theme inline`.
 
 ---
 
-## Article V: Monorepo Workflow
+## Article IV — Code Quality
 
-### Package Managers
-- **pnpm**: JavaScript/TypeScript packages
-- **uv**: Python packages (workspace in root `pyproject.toml`)
+| Domain | Tool | Config |
+|--------|------|--------|
+| TypeScript | ESLint | Strict mode, React 19 rules |
+| Python | Ruff | Rules: E, F, I, UP, B, SIM. Line length 100 |
+| Python types | mypy | Strict |
+| Components | PascalCase | File and export names |
+| Hooks | camelCase | `use` prefix |
 
-### Build Order
-1. `pnpm build:core` - Build shared TypeScript utilities
-2. `pnpm build` or `pnpm build:web` - Build applications
+---
 
-### Development
+## Article V — Monorepo Workflow
+
+**Package managers:** pnpm (JS/TS) + uv (Python)
+
+**Build order:** Always build shared packages first:
 ```bash
-pnpm dev      # Electron desktop app
-pnpm dev:web  # Next.js web app (port 3001)
+pnpm build:core    # text-core — required before skrebe-web
+```
+
+**Key commands:**
+```bash
+pnpm dev           # Electron app (Papia ASR)
+pnpm dev:web       # Next.js app (Skrebe) — port 3001
+pnpm lint          # ESLint + Ruff
+pnpm test          # pytest
 ```
 
 ---
 
-## Article VI: Communication Flow
+## Article VI — UI Quality
 
-```
-React UI <--IPC--> Electron Main <--ZeroMQ TCP:5555--> Python Inference Server
-```
-
-- Electron main process manages Python sidecar lifecycle
-- ZeroMQ request-reply pattern for transcription requests
-- Portuguese (`pt`) language token for Kriolu (closest available)
-
----
-
-## Article VII: Security
-
-- Never commit secrets or credentials
-- Validate user input at system boundaries
-- Sanitize file paths in Electron IPC handlers
-- Use HTTPS for any external API calls
+1. **Obsidian Light + Linear aesthetic.** Clean, professional, markdown-native feel.
+2. **oklch() required.** All colors use `oklch()` for perceptual uniformity.
+3. **Dark mode via `.dark` class.** Every component must work in both modes.
+4. **Keyboard navigation.** Tab order follows visual flow. All actions keyboard-accessible.
+5. **Accessibility.** WCAG 2.1 AA minimum. 4.5:1 contrast for text, 3:1 for UI components.
+6. **Motion.** Purposeful transitions (150ms colors, 200ms transforms). No gratuitous animation.
 
 ---
 
-## Article VIII: Skrebe Product Priorities
+## Article VII — Security
 
-**The Markdown Editor is the center of the workflow.**
+1. **No secrets in commits.** Never commit `.env`, API keys, or credentials.
+2. **Sanitize IPC paths.** All Electron IPC file paths must be validated and sandboxed.
+3. **Local-first by default.** User data stays on the device unless explicitly exported.
+4. **Validate at boundaries.** Trust internal code; validate user input, external APIs, and file imports.
 
-### Priority Framework
+---
 
-**Priority 0: Unblock the workflow**
-- Paste/import English → generate Kriolu → edit Markdown → export
-- If this loop isn't frictionless, nothing else matters
+## Article VIII — Skrebe Priorities
 
-**Priority 1: Prevent costly errors**
-- Markdown safety (AST-based so suggestions don't break formatting)
-- Numbers / links / names preservation checks
+| Priority | Focus |
+|----------|-------|
+| **P0** | Editor works — paste English, translate, edit Kriolu, export |
+| **P1** | ALUPEC linting + glossary enforcement (Trust Guards) |
+| **P2** | Suggestions engine + version snapshots |
+| **P3** | Segment approvals + translation memory |
+| **P4** | Community features, collaboration, accounts |
 
-**Priority 2: Consistency (ALUPEC + terminology)**
-- ALUPEC linter + auto-fix
-- Glossary enforcement (must-use / avoid)
+**Copy guidelines:** Community-friendly tone per [`docs/skrebe/10-product/branding.md`](../../docs/skrebe/10-product/branding.md).
+- Short verbs: Talk, Write, Fix, Share
+- Avoid enterprise words: compliance, workflow, governance
+- Reassure: "Your text stays yours"
+- ALUPEC is stewardship, not enforcement — frame as "Check my Kriolu" not "Run compliance"
 
-**Priority 3: Make review faster**
-- Segment approvals
-- Diffs / history
-- Quick alternatives (2–3 candidates max)
+---
 
-**Priority 4: Measurement + learning loop**
-- Save (English, draft, edits, approved) + error tags
-- Minimal eval harness
+## Article IX — Papia ASR Priorities
 
-### Community-Friendly Copy
-
-Use warm, simple words in UI:
-- "Translate" → **"Make a draft"**
-- "Regenerate" → **"Try another version"**
-- "Run checks" → **"Check my Kriolu"**
-- "Export" → **"Save & share"**
-- "Glossary" → **"Word list"**
-
-Avoid enterprise words: compliance, workflow, governance.
+| Priority | Focus |
+|----------|-------|
+| **P0** | Record audio → transcribe to text |
+| **P1** | Offline-first (mlx-whisper on Apple Silicon) |
+| **P2** | Edit/correct transcription output |
+| **P3** | Platform optimization (faster-whisper fallback, model selection) |
 
 ---
 
 ## Amendments
 
-This constitution may be amended as the project evolves. Document significant changes here with date and rationale.
+| # | Date | Change | Rationale |
+|---|------|--------|-----------|
+| — | — | — | — |
 
-| Date | Amendment |
-|------|-----------|
-| 2026-01-09 | Initial constitution established |
-| 2026-01-09 | Added Skrebe design system (OKLCH, Tailwind v4), product priorities, and community-friendly copy guidelines |
-| 2026-01-10 | Updated branding to reflect Papia Studio suite structure |
+_To propose an amendment, add a row with the date, change description, and rationale._
+
+---
+
+**Cross-references:**
+- Design system: [`docs/skrebe/10-product/design-system.md`](../../docs/skrebe/10-product/design-system.md)
+- Branding: [`docs/skrebe/10-product/branding.md`](../../docs/skrebe/10-product/branding.md)
+- Glossary: [`docs/glossary.md`](../../docs/glossary.md)
+- Dev guide: [`CLAUDE.md`](../../CLAUDE.md)

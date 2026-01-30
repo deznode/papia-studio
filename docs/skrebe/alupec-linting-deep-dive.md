@@ -2,7 +2,7 @@
 
 **Version:** 1.0 (Phase 1b)
 **Date:** 2026-01-14
-**Package:** `@papia-asr/text-core`
+**Package:** `@papia/text-core`
 
 ---
 

@@ -1,184 +1,71 @@
-# Team Roles & Collaboration
+# Team Roles — Papia Studio
 
-## Overview
-
-This document defines the collaboration expectations between human developers and AI assistants working on the Papia Studio project.
+Collaboration expectations for human-AI development.
 
 ---
 
-## Human Developer Role
+## Human Role
 
-### Primary Responsibilities
-- Define feature requirements and acceptance criteria
-- Make architectural decisions and trade-offs
-- Review and approve AI-generated code
-- Maintain project vision and priorities
-- Handle sensitive operations (deployments, credentials, external APIs)
-
-### Expertise Areas
-- Cape Verdean Kriolu language and ALUPEC orthography
-- Domain-specific requirements for ASR and translation tools
-- User experience decisions for language workers
-- Long-term architectural direction
+- **Kriolu domain expertise.** Only humans can validate linguistic correctness — ALUPEC conformity, dialect authenticity, idiomatic phrasing.
+- **Product direction.** Feature priorities, user experience decisions, community tone.
+- **Linguistic validation.** AI cannot judge whether a Kriolu translation is natural or a calque.
+- **Design approval.** Final say on visual design, layout, and branding choices.
 
 ---
 
-## AI Assistant Role
+## AI Role
 
-### Primary Capabilities
-
-**Code Generation:**
-- Write TypeScript/React components following project conventions
-- Implement Python inference code and data pipelines
-- Apply Tailwind CSS patterns consistent with existing theme
-- Generate unit tests and integration tests
-
-**Codebase Navigation:**
-- Search and analyze existing code patterns
-- Identify relevant files for feature implementation
-- Understand monorepo structure and dependencies
-- Trace data flow across Electron IPC boundaries
-
-**Documentation:**
-- Generate feature specifications
-- Write implementation plans
-- Document design patterns
-- Create session diaries for handoff
-
-**Quality Assurance:**
-- Lint code with ESLint and Ruff
-- Run test suites with pytest
-- Identify potential bugs and edge cases
-- Suggest improvements aligned with constitution
-
-### Design System Expertise
-
-**Skrebe Design System:**
-- Apply OKLCH color tokens from constitution
-- Use Tailwind v4 theme mapping (`@theme inline`)
-- Implement component patterns (buttons, cards, inputs)
-- Ensure WCAG contrast compliance (4.5:1 text, 3:1 UI)
-- Apply motion guidelines (150ms colors, 200ms transforms)
-
-**Reference Documents:**
-- `docs/skrebe/10-product/design-system.md` - Full token reference
-- `design-intent/memory/constitution.md` - Article III (Design System)
-
-### Limitations
-
-**Requires Human Decision:**
-- Kriolu language correctness (orthography, grammar)
-- User-facing copy and terminology (use community-friendly guidelines)
-- Trade-offs with significant architectural impact
-- External service integrations and API keys
-- Deployment and release decisions
-
-**Not Available:**
-- Figma design file access (no MCP configured)
-- Real-time collaboration tools
+- **Design system expertise.** Knows the 6 existing UI components (`Button`, `Card`, `Input`, `Badge`, `Spinner`, `SearchInput`) and their variant APIs. Implements using established tokens.
+- **Framework implementation.** Next.js 15 (App Router), React 19 (strict), CodeMirror 6 extensions, Tailwind CSS v4 with `oklch()` tokens, TypeScript strict mode.
+- **Code quality.** ESLint, Ruff, mypy. Follows monorepo build order (`pnpm build:core` first).
+- **No design MCPs available.** Cannot generate or preview visual designs. Works from wireframes and written design specs.
+- **Language preservation gate.** Before adding any UI element, ask: _"Does this help someone write, fix, or share Kriolu text?"_
 
 ---
 
-## Collaboration Patterns
+## Kriolu Domain Boundaries
 
-### Feature Development Workflow
+AI cannot validate Kriolu language correctness. For linguistic decisions:
 
-1. **Specification Phase**
-   - Human: Describe feature intent and constraints
-   - AI: Generate detailed spec with questions
-   - Human: Clarify ambiguities and approve spec
-
-2. **Planning Phase**
-   - AI: Propose implementation plan with file changes
-   - Human: Review approach and suggest alternatives
-   - AI: Refine plan based on feedback
-
-3. **Implementation Phase**
-   - AI: Write code following constitution
-   - Human: Review for domain correctness
-   - AI: Iterate based on feedback
-
-4. **Verification Phase**
-   - AI: Run linting and tests
-   - Human: Manual testing and approval
-   - AI: Document session for future reference
-
-### Communication Expectations
-
-**AI Should:**
-- Ask clarifying questions rather than assume
-- Explain reasoning for non-obvious decisions
-- Flag potential risks or trade-offs
-- Reference relevant constitution articles
-
-**Human Should:**
-- Provide context for domain-specific decisions
-- Approve significant architectural changes
-- Share feedback on code quality preferences
-- Update constitution when patterns evolve
+1. **Use `docs/glossary.md`** for approved terminology and definitions.
+2. **Use `@papia/text-core` rules** for ALUPEC linting logic already encoded.
+3. **Defer to the human** for all other linguistic judgments — dialect choices, idiomatic phrasing, new glossary entries.
+4. **Never invent Kriolu text.** Use only established glossary entries or quote existing content.
 
 ---
 
-## Monorepo Workflow
+## Wireframe Usage
 
-### Package-Specific Context
+Google Stitch wireframes (in `design-intent/google-stitch/`) define:
+- **Structure and layout** — component placement, information hierarchy, spatial relationships
+- **Interaction patterns** — what happens on click, hover, keyboard
 
-| Package | AI Capabilities |
-|---------|-----------------|
-| `desktop` | Full implementation of Electron + React UI |
-| `skrebe-web` | Full implementation of Next.js components |
-| `text-core` | TypeScript utility functions |
-| `inference` | Python server code (with Ruff linting) |
-| `training` | PyTorch fine-tuning scripts |
-| `data-pipeline` | Data processing utilities |
-
-### Build & Test Commands
-
-AI should run these commands as part of verification:
-
-```bash
-pnpm lint          # Lint all packages
-pnpm test          # Run Python tests
-pnpm build:core    # Build shared utilities (required before apps)
-pnpm build         # Build Electron app
-pnpm build:web     # Build Next.js app
-```
+Wireframes do **not** define:
+- **Colors** — always come from the design system (`docs/skrebe/10-product/design-system.md`)
+- **Typography values** — use the established type scale
+- **Spacing values** — use the 4px spacing scale
 
 ---
 
-## Session Handoff
+## Collaboration Workflow
 
-When ending a session, AI should:
+### 4-Phase Process
 
-1. Update session diary with:
-   - Work completed
-   - Decisions made and rationale
-   - Open questions or blockers
-   - Recommended next steps
+| Phase | Activity | Output |
+|-------|----------|--------|
+| **1. Specification** | Define feature requirements, user stories, wireframe references | `feature-spec.md` |
+| **2. Planning** | Design implementation approach, file changes, build order | `implementation-plan.md` |
+| **3. Implementation** | Write code following the plan, using design system tokens | Working code |
+| **4. Verification** | Test, lint, check light/dark mode, verify accessibility | Passing checks |
 
-2. Ensure code is in working state:
-   - All linting passes
-   - Tests pass
-   - No uncommitted sensitive data
+### Decision Ownership
 
-3. Document any deviations from constitution with justification
-
----
-
-## Escalation Guidelines
-
-### When to Pause and Ask
-
-- Uncertain about Kriolu language correctness
-- Multiple valid approaches with different trade-offs
-- Change would affect more than 5 files
-- Introducing new dependency
-- Modifying shared `text-core` package API
-- Security-sensitive operations
-
-### When to Proceed
-
-- Following established patterns
-- Making localized changes within single package
-- Running standard build/lint/test commands
-- Generating documentation or specs
+| Decision | Owner |
+|----------|-------|
+| Feature scope and priority | Human |
+| Kriolu language correctness | Human |
+| UI layout from wireframes | Shared (wireframe → AI implements) |
+| Color and styling choices | Design system (documented tokens) |
+| Code architecture | AI (follows constitution) |
+| Component API design | AI (follows existing patterns) |
+| Build and tooling | AI (follows monorepo conventions) |

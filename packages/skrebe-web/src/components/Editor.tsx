@@ -5,7 +5,7 @@ import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { createEditorExtensions } from '@/lib/editor/extensions';
 import { updateAnnotations } from '@/lib/editor/lint-decorations';
-import type { Annotation } from '@papia-asr/text-core';
+import type { Annotation } from '@papia/text-core';
 
 interface EditorProps {
   value: string;

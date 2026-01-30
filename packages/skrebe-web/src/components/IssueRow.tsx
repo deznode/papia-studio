@@ -1,6 +1,6 @@
 'use client';
 
-import type { Annotation } from '@papia-asr/text-core';
+import type { Annotation } from '@papia/text-core';
 
 interface IssueRowProps {
   /** The annotation to display */

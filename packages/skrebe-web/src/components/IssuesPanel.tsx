@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import type { Annotation, CheckSummary } from '@papia-asr/text-core';
+import type { Annotation, CheckSummary } from '@papia/text-core';
 import { IssuesBadge } from './IssuesBadge';
 import { IssueRow } from './IssueRow';
 

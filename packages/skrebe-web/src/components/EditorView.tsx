@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type RefObject } from 'react';
-import type { DocumentBundle, Annotation } from '@papia-asr/text-core';
+import type { DocumentBundle, Annotation } from '@papia/text-core';
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
 import { getKrioluTranslation } from '@/services/geminiService';

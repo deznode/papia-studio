@@ -1,24 +1,28 @@
 {
-  "name": "papia-asr",
+  "name": "papia-studio",
   "version": "0.1.0",
   "private": true,
   "description": "Cape Verdean Kriolu (Brava dialect) Automatic Speech Recognition",
   "author": "João Costa",
   "license": "MIT",
   "scripts": {
+    "postinstall": "pnpm build:core",
     "dev": "pnpm --filter desktop dev",
-    "dev:web": "pnpm --filter @papia-asr/skrebe-web dev",
+    "dev:web": "pnpm --filter @papia/skrebe-web dev",
     "build": "pnpm --filter desktop build",
-    "build:web": "pnpm --filter @papia-asr/skrebe-web build",
-    "build:core": "pnpm --filter @papia-asr/text-core build",
+    "build:web": "pnpm --filter @papia/skrebe-web build",
+    "build:core": "pnpm --filter @papia/text-core build",
     "lint": "pnpm -r lint",
-    "lint:web": "pnpm --filter @papia-asr/skrebe-web lint",
+    "lint:web": "pnpm --filter @papia/skrebe-web lint",
     "test": "pnpm -r test",
-    "test:core": "pnpm --filter @papia-asr/text-core test",
-    "test:web": "pnpm --filter @papia-asr/skrebe-web test"
+    "test:core": "pnpm --filter @papia/text-core test",
+    "test:web": "pnpm --filter @papia/skrebe-web test"
   },
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=9.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["electron", "esbuild", "zeromq", "sharp"]
   }
 }

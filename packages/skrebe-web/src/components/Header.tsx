@@ -1,6 +1,6 @@
 'use client';
 
-import type { DocumentBundle, CheckSummary } from '@papia-asr/text-core';
+import type { DocumentBundle, CheckSummary } from '@papia/text-core';
 import type { Variant } from '@/types';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';

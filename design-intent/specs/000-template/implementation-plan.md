@@ -1,15 +1,12 @@
 # Implementation Plan: [Feature Name]
 
-**Spec Reference:** [Link to feature-spec.md]
-**Author:** [Name]
-**Date:** [YYYY-MM-DD]
-**Estimated Effort:** [Small | Medium | Large]
+## Metadata
 
----
-
-## Overview
-
-[Brief summary of implementation approach]
+| Field | Value |
+|-------|-------|
+| **Spec** | `design-intent/specs/NNN-slug/feature-spec.md` |
+| **Date** | YYYY-MM-DD |
+| **Status** | Draft / Approved / In Progress / Complete |
 
 ---
 
@@ -17,186 +14,129 @@
 
 ### New Files
 
-| File Path | Purpose |
-|-----------|---------|
-| `packages/[pkg]/src/[path]` | [Description] |
+| File | Package | Purpose |
+|------|---------|---------|
+| | `packages/skrebe-web` | |
 
 ### Modified Files
 
-| File Path | Changes |
-|-----------|---------|
-| `packages/[pkg]/src/[path]` | [What changes] |
+| File | Package | Change |
+|------|---------|--------|
+| | | |
 
 ### Deleted Files
 
-| File Path | Reason |
-|-----------|--------|
-| `packages/[pkg]/src/[path]` | [Why removing] |
+| File | Package | Reason |
+|------|---------|--------|
+| | | |
 
 ---
 
-## Implementation Steps
+## Implementation Phases
 
 ### Phase 1: [Name]
 
-**Goal:** [What this phase achieves]
+_Description of what this phase accomplishes._
 
-1. [ ] **Step 1.1** - [Description]
-   - File: `path/to/file`
-   - Details: [Implementation notes]
-
-2. [ ] **Step 1.2** - [Description]
-   - File: `path/to/file`
-   - Details: [Implementation notes]
-
-**Checkpoint:** [How to verify phase is complete]
+1. [ ] Step
+2. [ ] Step
+3. [ ] Step
 
 ### Phase 2: [Name]
 
-**Goal:** [What this phase achieves]
-
-1. [ ] **Step 2.1** - [Description]
-2. [ ] **Step 2.2** - [Description]
-
-**Checkpoint:** [How to verify phase is complete]
-
-### Phase 3: [Name]
-
-**Goal:** [What this phase achieves]
-
-1. [ ] **Step 3.1** - [Description]
-2. [ ] **Step 3.2** - [Description]
-
-**Checkpoint:** [How to verify phase is complete]
+1. [ ] Step
+2. [ ] Step
 
 ---
 
-## Code Snippets
+## Tailwind v4 Tokens Used
 
-### Key Implementation: [Component/Function Name]
+_All styling must reference tokens from `@theme inline` in `globals.css`._
 
-```typescript
-// packages/[pkg]/src/[path]
+| Token | Usage in This Feature |
+|-------|-----------------------|
+| `--color-background` | |
+| `--color-foreground` | |
+| `--color-primary` | |
+| `--color-border` | |
 
-export function featureFunction() {
-  // Implementation approach
-}
-```
+### Dark Mode Verification
 
-### State Management
-
-```typescript
-// State shape
-interface FeatureState {
-  // ...
-}
-
-// Hook usage
-const [state, setState] = useState<FeatureState>(initialState);
-```
-
-### Tailwind Styling (Skrebe Design System)
-
-```tsx
-// Primary button
-<button className="bg-primary text-primary-foreground hover:bg-primary-hover
-                   px-4 py-2 rounded-md font-medium transition-colors">
-  Make a draft
-</button>
-
-// Secondary button
-<button className="bg-secondary text-secondary-foreground border border-border
-                   hover:bg-background-tertiary px-4 py-2 rounded-md font-medium">
-  Cancel
-</button>
-
-// Card
-<div className="bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm">
-  {/* Content */}
-</div>
-
-// Focus states are automatic via :focus-visible in globals.css
-```
-
-**Reference:** `docs/skrebe/10-product/design-system.md`
+- [ ] All new components render correctly with `.dark` class
+- [ ] No hardcoded `oklch()` values — all via CSS custom properties
+- [ ] Contrast ratios verified in both modes
 
 ---
 
-## Dependencies
+## Dependencies & Build Order
 
-### Build Order
+_Check all that apply._
 
-1. `pnpm build:core` - If modifying text-core
-2. Package-specific build
+- [ ] `pnpm build:core` required (text-core changes)
+- [ ] New npm dependency: `package@version`
+- [ ] New Python dependency (add to `pyproject.toml`)
+- [ ] Database migration (IndexedDB/Dexie schema change)
 
-### New Dependencies
+**Build sequence:**
+```bash
+# If text-core modified:
+pnpm build:core
 
-| Package | Reason | npm/pip |
-|---------|--------|---------|
-| [name] | [why needed] | npm |
+# Then:
+pnpm dev:web    # or pnpm dev for Electron
+```
 
 ---
 
 ## Testing Plan
 
-### Unit Tests
+### Automated
 
-| Test | File | Description |
-|------|------|-------------|
-| [Test name] | `path/to/test` | [What it verifies] |
-
-### Integration Tests
-
-| Scenario | Steps |
-|----------|-------|
-| [Scenario name] | 1. [Step] 2. [Step] 3. [Expected] |
+| Test | Type | Command |
+|------|------|---------|
+| | Unit (pytest) | `pnpm test` |
+| | Lint | `pnpm lint` |
 
 ### Manual Verification
 
-1. [ ] Start dev server: `pnpm dev` or `pnpm dev:web`
-2. [ ] [Manual test step 1]
-3. [ ] [Manual test step 2]
-4. [ ] Verify: [Expected behavior]
+- [ ] Feature works as specified in feature-spec.md
+- [ ] Light mode rendering correct
+- [ ] Dark mode rendering correct
+- [ ] Keyboard navigation works
+- [ ] CodeMirror decorations render (if applicable)
+- [ ] No console errors
 
 ---
 
-## Rollback Plan
+## Copy Review
 
-[How to revert if issues arise]
+_Per `docs/skrebe/10-product/branding.md`:_
 
-1. `git revert [commit]`
-2. [Additional rollback steps if needed]
-
----
-
-## Risk Assessment
-
-| Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| [Risk 1] | Low/Medium/High | Low/Medium/High | [How to mitigate] |
+- [ ] All user-facing text uses community-friendly tone
+- [ ] Short verbs: Talk, Write, Fix, Share
+- [ ] No enterprise language: compliance, workflow, governance
+- [ ] ALUPEC framed as stewardship ("Check my Kriolu"), not enforcement
 
 ---
 
 ## Constitution Compliance
 
-- [ ] **Article I (Simplicity):** No unnecessary complexity; content-first design
-- [ ] **Article II (Framework):** Follows React 19/TypeScript/Next.js 15 patterns
-- [ ] **Article III (Design System):** Uses OKLCH tokens, Tailwind v4 theme
-- [ ] **Article IV (Code Quality):** TypeScript strict, linting passes
-- [ ] **Article V (Monorepo):** Build order respected
-- [ ] **Article VIII (Skrebe Priorities):** Follows priority framework; uses community-friendly copy
+- [ ] **Art. I (Simplicity):** No over-engineering. Builds for current task only.
+- [ ] **Art. II (Frameworks):** Uses approved stack (Next.js 15, React 19, Tailwind v4, CodeMirror 6)
+- [ ] **Art. III (Design System):** All components use existing tokens
+- [ ] **Art. IV (Code Quality):** Passes lint and type checks
+- [ ] **Art. V (Monorepo):** Correct build order followed
+- [ ] **Art. VI (UI Quality):** Light/dark mode, keyboard, accessibility
+- [ ] **Art. VII (Security):** No secrets, IPC paths sanitized
 
 ---
 
-## Post-Implementation
+## Rollback Plan
 
-### Documentation Updates
+_How to revert if something goes wrong._
 
-- [ ] Update README if needed
-- [ ] Add inline comments for complex logic
-- [ ] Update design-intent patterns if new pattern established
+---
 
-### Session Diary
+## Notes
 
-- [ ] Create diary entry documenting decisions made
-- [ ] Note any deviations from plan and rationale
+_Any additional context for the implementer._

@@ -1,137 +1,105 @@
-# Session Diary: [Date] - [Brief Title]
+# Session Diary: YYYY-MM-DD
 
-**Date:** [YYYY-MM-DD]
-**Duration:** [Approximate time spent]
-**Focus Area:** [Package or feature worked on]
+## Session Info
+
+| Field | Value |
+|-------|-------|
+| **Date** | YYYY-MM-DD |
+| **Feature/Spec** | `design-intent/specs/NNN-slug/` |
+| **Branch** | |
 
 ---
 
 ## Goals
 
-What was planned for this session:
+_What was planned for this session._
 
-- [ ] [Goal 1]
-- [ ] [Goal 2]
-- [ ] [Goal 3]
+- [ ] Goal 1
+- [ ] Goal 2
 
 ---
 
 ## Completed
 
-What was actually accomplished:
+_What was actually accomplished._
 
-- [x] [Completed item 1]
-- [x] [Completed item 2]
-- [ ] [Incomplete item - carried over]
+- Accomplishment 1
+- Accomplishment 2
 
 ---
 
 ## Decisions Made
 
-### Decision 1: [Title]
+| Decision | Rationale | Impact |
+|----------|-----------|--------|
+| | | |
 
-**Context:** [Why this decision was needed]
+---
 
-**Options Considered:**
-1. [Option A] - [Pros/Cons]
-2. [Option B] - [Pros/Cons]
+## Kriolu-Specific Decisions
 
-**Chosen:** [Which option and why]
+_Language rules, ALUPEC choices, glossary updates, dialect considerations._
 
-**Constitution Reference:** [Relevant article if applicable]
-
-### Decision 2: [Title]
-
-**Context:** [Why this decision was needed]
-
-**Chosen:** [Decision and rationale]
+| Decision | Context | Reference |
+|----------|---------|-----------|
+| | | `docs/glossary.md` / `@papia/text-core` |
 
 ---
 
 ## Code Changes
 
-### Files Created
-
-| File | Purpose |
-|------|---------|
-| `path/to/file` | [What it does] |
-
-### Files Modified
-
-| File | Change Summary |
-|------|----------------|
-| `path/to/file` | [What changed] |
-
-### Commits
-
-- `[hash]` - [Commit message]
-- `[hash]` - [Commit message]
-
----
-
-## Issues Encountered
-
-### Issue 1: [Title]
-
-**Problem:** [Description]
-
-**Resolution:** [How it was solved or workaround]
-
-**Future Consideration:** [Any follow-up needed]
-
----
-
-## Learnings
-
-- [Insight about the codebase]
-- [Pattern discovered]
-- [Tool/technique learned]
-
----
-
-## Open Questions
-
-Questions that arose but weren't answered:
-
-- [ ] [Question 1]
-- [ ] [Question 2]
-
----
-
-## Next Steps
-
-Recommended continuation for next session:
-
-1. [High priority task]
-2. [Medium priority task]
-3. [Low priority / nice to have]
-
----
-
-## Handoff Notes
-
-Important context for the next person (human or AI) working on this:
-
-- [Critical context 1]
-- [Watch out for...]
-- [Depends on...]
+| File | Change | Package |
+|------|--------|---------|
+| | | |
 
 ---
 
 ## Quality Checklist
 
-Before ending session:
-
-- [ ] All code changes lint-clean (`pnpm lint`)
-- [ ] Tests pass (`pnpm test`)
-- [ ] No uncommitted sensitive data
-- [ ] Work in progress clearly marked (TODO comments or incomplete features)
-- [ ] Constitution compliance verified
+- [ ] `pnpm build:core` (if text-core modified)
+- [ ] `pnpm lint` passes
+- [ ] `pnpm test` passes
+- [ ] CodeMirror decorations render correctly (if applicable)
+- [ ] Light mode verified
+- [ ] Dark mode verified
+- [ ] Keyboard navigation works
+- [ ] Community-friendly copy reviewed
 
 ---
 
-## Links
+## Issues Encountered
 
-- [Related spec](/design-intent/specs/[feature]/feature-spec.md)
-- [Implementation plan](/design-intent/specs/[feature]/implementation-plan.md)
-- [External resource URL]
+| Issue | Resolution | Status |
+|-------|-----------|--------|
+| | | Resolved / Open |
+
+---
+
+## Learnings
+
+_Technical insights, Kriolu language learnings, or process improvements._
+
+-
+
+---
+
+## Open Questions
+
+1. _Question?_
+
+---
+
+## Next Steps
+
+_What should happen in the next session._
+
+- [ ] Next step 1
+- [ ] Next step 2
+
+---
+
+## Handoff Notes
+
+_Context for the next person (or AI) picking up this work. Include anything that isn't obvious from the code._
+
+-

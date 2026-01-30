@@ -10,7 +10,7 @@ Add quality enforcement to Skrebe through lint-driven inline highlights and anno
 ## Technical Context
 
 **Language/Version**: TypeScript (strict mode), Next.js (latest)
-**Primary Dependencies**: CodeMirror 6, @papia-asr/text-core, Dexie (IndexedDB)
+**Primary Dependencies**: CodeMirror 6, @papia/text-core, Dexie (IndexedDB)
 **Storage**: IndexedDB via Dexie (annotations are ephemeral, not persisted)
 **Testing**: Manual testing for MVP (prototype-first per constitution)
 **Target Platform**: Web browser (desktop viewport 1440x900)

@@ -239,13 +239,13 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 ### Already done
 
 - [x] `pnpm-workspace.yaml` uses `packages/*` glob (includes skrebe-web)
-- [x] Package named `@papia-asr/skrebe-web` (matches namespace)
-- [x] Depends on `@papia-asr/text-core` via `workspace:*`
+- [x] Package named `@papia/skrebe-web` (matches namespace)
+- [x] Depends on `@papia/text-core` via `workspace:*`
 - [x] Root scripts: `dev:web`, `build:web`
 
 ### Remaining items
 
-- [x] Add `lint:web` to root package.json: `pnpm --filter @papia-asr/skrebe-web lint`
+- [x] Add `lint:web` to root package.json: `pnpm --filter @papia/skrebe-web lint`
 - [x] Add `test:web` to root package.json (script ready, tests deferred)
 - [ ] Update root README to document Skrebe dev workflow
 - [ ] Add `.env.example` to skrebe-web with LLM API key placeholders
@@ -256,8 +256,8 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 {
   "scripts": {
     "dev:all": "pnpm -r --parallel dev",
-    "lint:web": "pnpm --filter @papia-asr/skrebe-web lint",
-    "test:web": "pnpm --filter @papia-asr/skrebe-web test"
+    "lint:web": "pnpm --filter @papia/skrebe-web lint",
+    "test:web": "pnpm --filter @papia/skrebe-web test"
   }
 }
 ```
@@ -677,7 +677,7 @@ export * from './suggest';
 
 When ASR needs ALUPEC lint:
 1. Move `src/alupec/` → `packages/alupec/src/`
-2. Update imports in `text-core` to use `@papia-asr/alupec`
-3. Both `skrebe-web` and `desktop` depend on `@papia-asr/alupec`
+2. Update imports in `text-core` to use `@papia/alupec`
+3. Both `skrebe-web` and `desktop` depend on `@papia/alupec`
 
 **No code changes needed** — just package boundary moves.

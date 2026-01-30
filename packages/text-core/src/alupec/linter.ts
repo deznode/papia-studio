@@ -18,47 +18,27 @@ import {
 /** IDs of rules that require word list validation */
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
 
-/**
- * ALUPEC orthography linter
- *
- * Validates Kriolu text against ALUPEC rules and produces annotations.
- */
 export class ALUPECLinter {
   private rules: ALUPECRule[] = [];
 
-  /**
-   * Register a rule
-   */
   register(rule: ALUPECRule): this {
     this.rules.push(rule);
     return this;
   }
 
-  /**
-   * Register multiple rules
-   */
   registerAll(rules: ALUPECRule[]): this {
     this.rules.push(...rules);
     return this;
   }
 
-  /**
-   * Get all registered rules
-   */
   getRules(): readonly ALUPECRule[] {
     return this.rules;
   }
 
-  /**
-   * Clear all registered rules
-   */
   clear(): void {
     this.rules = [];
   }
 
-  /**
-   * Run all rules against text and return annotations
-   */
   lint(text: string): Annotation[] {
     const annotations: Annotation[] = [];
 
@@ -88,21 +68,13 @@ export class ALUPECLinter {
     return annotations;
   }
 
-  /**
-   * Apply autofix for a specific annotation
-   *
-   * Returns the modified text, or the original text if no fix is available.
-   */
   applyFix(text: string, annotation: Annotation): string {
-    // Must have expected value to apply fix
     if (!annotation.data?.expected) {
       return text;
     }
 
-    // Verify the found text still matches
     const currentText = text.slice(annotation.range.start, annotation.range.end);
     if (currentText !== annotation.data.found) {
-      // Text has changed since annotation was created
       return text;
     }
 
@@ -111,49 +83,41 @@ export class ALUPECLinter {
     return before + annotation.data.expected + after;
   }
 
-  /**
-   * Run a single rule against text
-   */
   private runRule(rule: ALUPECRule, text: string): RuleResult {
+    if (rule.validate) {
+      return { rule, matches: rule.validate(text) };
+    }
+
+    if (!rule.pattern) {
+      return { rule, matches: [] };
+    }
+
     const matches: RuleMatch[] = [];
     const requiresWordList = WORDLIST_RULE_IDS.has(rule.id);
 
-    // Create a fresh regex to reset lastIndex
     const pattern = new RegExp(rule.pattern.source, rule.pattern.flags);
 
     let match;
     while ((match = pattern.exec(text)) !== null) {
       const matchedWord = match[0];
 
-      // For word-list-aware rules, validate against word list
       if (requiresWordList) {
         const correctedForm = validateDigraphMatch(matchedWord, rule.id);
-
-        // Skip if no correction found (not a false positive)
-        if (!correctedForm) {
-          // Prevent infinite loop on zero-length matches
-          if (matchedWord.length === 0) {
-            pattern.lastIndex++;
-          }
-          continue;
+        if (correctedForm) {
+          matches.push({
+            start: match.index,
+            end: match.index + matchedWord.length,
+            found: matchedWord,
+            expected: correctedForm,
+          });
         }
-
-        // Add match with the validated correction
-        matches.push({
-          start: match.index,
-          end: match.index + matchedWord.length,
-          found: matchedWord,
-          expected: correctedForm,
-        });
       } else {
-        // Standard rule processing
         const ruleMatch: RuleMatch = {
           start: match.index,
           end: match.index + matchedWord.length,
           found: matchedWord,
         };
 
-        // Calculate expected value if autofix is available
         if (rule.autofix) {
           ruleMatch.expected = matchedWord.replace(
             rule.autofix.search,
@@ -174,9 +138,6 @@ export class ALUPECLinter {
   }
 }
 
-/**
- * Create a new ALUPECLinter instance
- */
 export function createLinter(): ALUPECLinter {
   return new ALUPECLinter();
 }

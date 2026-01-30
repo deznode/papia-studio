@@ -4,6 +4,14 @@
  * Provides ALUPEC orthography validation for Kriolu text.
  */
 
+import type { ALUPECRule } from './types';
+import { FORBIDDEN_CHAR_RULES } from './rules/forbidden-chars';
+import { DIGRAPH_RULES } from './rules/digraphs';
+import { CALQUE_RULES } from './rules/calques';
+import { FUNCTION_WORD_RULES } from './rules/function-words';
+import { TMA_RULES } from './rules/tma-consistency';
+import { NEGATION_RULES } from './rules/ka-negation';
+
 // Types
 export type {
   ALUPECRule,
@@ -49,6 +57,17 @@ export {
   I_TO_E_RULE,
 } from './rules/function-words';
 
+export {
+  TMA_RULES,
+  TMA_CONSISTENCY_RULE,
+} from './rules/tma-consistency';
+
+export {
+  NEGATION_RULES,
+  NPI_CONCORD_RULE,
+  KA_POSITION_RULE,
+} from './rules/ka-negation';
+
 // Word list utilities
 export {
   getWordList,
@@ -68,6 +87,8 @@ export {
   findLhForm,
   findNhForm,
   getStats,
+  getVerbSet,
+  getNonVerbSet,
 } from './wordlist';
 
 export type {
@@ -78,23 +99,12 @@ export type {
   Dialect,
 } from './wordlist';
 
-/**
- * All ALUPEC rules combined
- *
- * Use this to register all rules at once:
- * ```ts
- * const linter = createLinter();
- * linter.registerAll(ALL_ALUPEC_RULES);
- * ```
- */
-import { FORBIDDEN_CHAR_RULES } from './rules/forbidden-chars';
-import { DIGRAPH_RULES } from './rules/digraphs';
-import { CALQUE_RULES } from './rules/calques';
-import { FUNCTION_WORD_RULES } from './rules/function-words';
-
-export const ALL_ALUPEC_RULES: import('./types').ALUPECRule[] = [
+/** All ALUPEC rules combined */
+export const ALL_ALUPEC_RULES: ALUPECRule[] = [
   ...FORBIDDEN_CHAR_RULES,
   ...DIGRAPH_RULES,
   ...CALQUE_RULES,
   ...FUNCTION_WORD_RULES,
+  ...TMA_RULES,
+  ...NEGATION_RULES,
 ];

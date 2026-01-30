@@ -49,6 +49,17 @@ export {
   I_TO_E_RULE,
 } from './rules/function-words';
 
+export {
+  TMA_RULES,
+  TMA_CONSISTENCY_RULE,
+} from './rules/tma-consistency';
+
+export {
+  NEGATION_RULES,
+  NPI_CONCORD_RULE,
+  KA_POSITION_RULE,
+} from './rules/ka-negation';
+
 // Word list utilities
 export {
   getWordList,
@@ -68,6 +79,8 @@ export {
   findLhForm,
   findNhForm,
   getStats,
+  getVerbSet,
+  getNonVerbSet,
 } from './wordlist';
 
 export type {
@@ -91,10 +104,14 @@ import { FORBIDDEN_CHAR_RULES } from './rules/forbidden-chars';
 import { DIGRAPH_RULES } from './rules/digraphs';
 import { CALQUE_RULES } from './rules/calques';
 import { FUNCTION_WORD_RULES } from './rules/function-words';
+import { TMA_RULES } from './rules/tma-consistency';
+import { NEGATION_RULES } from './rules/ka-negation';
 
 export const ALL_ALUPEC_RULES: import('./types').ALUPECRule[] = [
   ...FORBIDDEN_CHAR_RULES,
   ...DIGRAPH_RULES,
   ...CALQUE_RULES,
   ...FUNCTION_WORD_RULES,
+  ...TMA_RULES,
+  ...NEGATION_RULES,
 ];

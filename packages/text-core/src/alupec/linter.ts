@@ -115,6 +115,16 @@ export class ALUPECLinter {
    * Run a single rule against text
    */
   private runRule(rule: ALUPECRule, text: string): RuleResult {
+    // Document-level rules with custom validation
+    if (rule.validate) {
+      return { rule, matches: rule.validate(text) };
+    }
+
+    // Guard: no pattern means no matches
+    if (!rule.pattern) {
+      return { rule, matches: [] };
+    }
+
     const matches: RuleMatch[] = [];
     const requiresWordList = WORDLIST_RULE_IDS.has(rule.id);
 

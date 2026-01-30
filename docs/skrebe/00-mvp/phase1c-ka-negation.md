@@ -30,16 +30,16 @@ In Kriolu, `ka` is the standard negation marker and must appear **before the ver
 
 According to Pratas (2018), Cape Verdean Creole is a **strict Negative Concord (NC) language**. This means:
 
-1. **N-words** (ningen "no one", nada "nothing", nunka "never") **always co-occur** with sentential negation (`ka`)
-2. N-words are prohibited in all non-negative clauses, including modal contexts
-3. N-words behave as **weak Negative Polarity Items (NPIs)**
+1. **NPIs** (ningen "no one", nada "nothing", nunka "never") **always co-occur** with sentential negation (`ka`)
+2. NPIs are prohibited in all non-negative clauses, including modal contexts
+3. NPIs behave as **weak Negative Polarity Items (NPIs)**
 
 ```kriolu
-# Correct: N-word + ka
+# Correct: NPI + ka
 Ningen ka ben.        (No one came)
 N ka kume nada.       (I didn't eat anything)
 
-# Incorrect: N-word without ka
+# Incorrect: NPI without ka
 *Ningen ben.          (No one came) - UNGRAMMATICAL
 *N kume nada.         (I ate nothing) - UNGRAMMATICAL
 ```
@@ -67,7 +67,7 @@ Subject + ka + (TMA) + Verb + (Complement)
 | S + ka + V | N ka kume | I don't eat | ✅ |
 | S + ka + TMA + V | N ka ta kume | I'm not eating | ✅ |
 | S + ka + V + O | N ka kume pes | I don't eat fish | ✅ |
-| N-word + ka + V | Ningen ka ben | No one came | ✅ |
+| NPI + ka + V | Ningen ka ben | No one came | ✅ |
 | ka + Adj | Ka bon | Not good | ⚠️ Colloquial |
 | ka alone | Ka! | No! | ✅ Interjection |
 
@@ -80,11 +80,11 @@ Common errors from Portuguese influence:
 | N não kume | N ka kume | "não" instead of "ka" |
 | N kume não | N ka kume | Post-verbal negation |
 | Não ten | Ka ten | Missing subject allowance |
-| N nada kume | N ka kume nada | N-word before ka |
+| N nada kume | N ka kume nada | NPI before ka |
 
-### 2.5 N-Words (Negative Polarity Items)
+### 2.5 NPIs (Negative Polarity Items)
 
-| N-word | Meaning | Must co-occur with ka |
+| NPI | Meaning | Must co-occur with ka |
 |--------|---------|----------------------|
 | ningen | no one, nobody | Yes |
 | nada | nothing | Yes |
@@ -241,30 +241,30 @@ export const KA_NEGATION_RULE: ALUPECRule = {
 };
 ```
 
-### 4.3 Phase 3: N-Word Co-occurrence Check
+### 4.3 Phase 3: NPI Co-occurrence Check
 
 ```typescript
-// packages/text-core/src/alupec/rules/n-word-concord.ts
+// packages/text-core/src/alupec/rules/NPI-concord.ts
 
-const N_WORDS = ['ningen', 'nada', 'nunka', 'ninhun'];
+const NPI_WORDS = ['ningen', 'nada', 'nunka', 'ninhun'];
 
-export const N_WORD_CONCORD_RULE: ALUPECDocumentRule = {
-  id: 'ALUPEC_NWORD_CONCORD',
-  name: 'N-word Negative Concord',
+export const NPI_CONCORD_RULE: ALUPECDocumentRule = {
+  id: 'ALUPEC_NPI_CONCORD',
+  name: 'NPI Negative Concord',
   category: 'grammar',
   severity: 'error',
   scope: 'sentence',
-  message: "N-words like '{found}' require the negation marker 'ka' in the same clause",
+  message: "NPIs like '{found}' require the negation marker 'ka' in the same clause",
 
   check: (sentence: string) => {
-    const hasNWord = N_WORDS.some(nw => sentence.toLowerCase().includes(nw));
+    const hasNpi = NPI_WORDS.some(nw => sentence.toLowerCase().includes(nw));
     const hasKa = /\bka\b/i.test(sentence);
 
-    if (hasNWord && !hasKa) {
-      const nWord = N_WORDS.find(nw => sentence.toLowerCase().includes(nw));
+    if (hasNpi && !hasKa) {
+      const npiWord = NPI_WORDS.find(nw => sentence.toLowerCase().includes(nw));
       return [{
-        found: nWord,
-        message: `N-word '${nWord}' requires 'ka' in the same sentence`,
+        found: npiWord,
+        message: `NPI '${npiWord}' requires 'ka' in the same sentence`,
       }];
     }
 
@@ -325,7 +325,7 @@ N ka kume.                    # I don't eat
 El ka ta traba.               # He's not working
 Nos ka ben oji.               # We didn't come today
 
-# N-word with ka (correct concord)
+# NPI with ka (correct concord)
 Ningen ka ben.                # No one came
 N ka kume nada.               # I didn't eat anything
 El nunka ka faze es koza.     # He never did this thing
@@ -341,7 +341,7 @@ Ka!                           # No!
 N não kume.                   # → N ka kume
 El nao ten.                   # → El ka ten
 
-# N-word without ka
+# NPI without ka
 Ningen ben.                   # → Ningen ka ben (missing ka)
 N kume nada.                  # → N ka kume nada (missing ka)
 
@@ -378,7 +378,7 @@ N ka want es.                 # Mixed - defer to user
 
 ### Primary Sources
 
-1. **Pratas, F. (2018)**. "Elements of denial in Capeverdean: the negator ka and the properties of n-words." In Déprez & Henri (eds) *Negation and Negative Dependencies in Creole Languages*. John Benjamins.
+1. **Pratas, F. (2018)**. "Elements of denial in Capeverdean: the negator ka and the properties of NPIs." In Déprez & Henri (eds) *Negation and Negative Dependencies in Creole Languages*. John Benjamins.
    - URL: https://www.clul.ulisboa.pt/files/fernanda_pratas/Pratas_2018_negation_in_Capeverdean.pdf
    - Key insight: Cape Verdean is a strict Negative Concord language
 
@@ -393,7 +393,7 @@ N ka want es.                 # Mixed - defer to user
 ### Secondary Sources
 
 4. **Laka, I. (1990)**. "Negation in Syntax: On the Nature of Functional Categories and Projections." MIT PhD dissertation.
-   - Original definition of n-words
+   - Original definition of NPIs
 
 5. **Rodríguez Riccelli, A. (2020)**. "The Subject Domain in Cabo-Verdean Creole."
    - URL: https://www.academia.edu/41685718/
@@ -418,7 +418,7 @@ When implementing this feature:
 - [ ] Extract verb set from word list (`getVerbs()`)
 - [ ] Extract non-verb set for high-confidence flagging
 - [ ] Implement `KA_NEGATION_RULE` with hybrid validation
-- [ ] Implement `N_WORD_CONCORD_RULE` for n-word checking
+- [ ] Implement `NPI_CONCORD_RULE` for NPI checking
 - [ ] Create test fixtures for negation scenarios
 - [ ] Measure false positive rate on sample translations
 - [ ] Consider adding manual verb list for common verbs
@@ -438,8 +438,8 @@ If false positive rate is too high with heuristics:
 
 ### v2: Clause-level Analysis
 
-For more accurate n-word concord checking:
+For more accurate NPI concord checking:
 
 1. **Sentence segmentation**: Split document into clauses
 2. **Dependency parsing**: Identify clause boundaries
-3. **Scope tracking**: Ensure ka and n-word are in same scope
+3. **Scope tracking**: Ensure ka and NPI are in same scope

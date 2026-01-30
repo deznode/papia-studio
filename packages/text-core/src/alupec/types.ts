@@ -54,8 +54,17 @@ export interface ALUPECRule {
   /** Explanation shown in tooltip */
   message: string;
 
-  /** Pattern to match (executed against target text) */
-  pattern: RegExp;
+  /**
+   * Pattern to match (executed against target text).
+   * Optional for document-level rules that use validate instead.
+   */
+  pattern?: RegExp;
+
+  /**
+   * Custom validation function for document-level rules.
+   * When present, takes precedence over pattern matching.
+   */
+  validate?: (text: string) => RuleMatch[];
 
   /**
    * Optional autofix definition

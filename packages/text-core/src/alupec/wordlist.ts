@@ -307,6 +307,43 @@ export function findNhForm(word: string): string | undefined {
   return undefined;
 }
 
+// Lazy-initialized POS sets for O(1) lookup
+let _verbSet: Set<string> | null = null;
+let _nonVerbSet: Set<string> | null = null;
+
+/**
+ * Get all verbs as a Set for O(1) lookup.
+ * Lazy-initialized and cached on first call.
+ */
+export function getVerbSet(): Set<string> {
+  if (!_verbSet) {
+    _verbSet = new Set<string>();
+    for (const entry of wordlist.entries) {
+      if (entry.pos === 'verb') {
+        _verbSet.add(entry.word.toLowerCase());
+      }
+    }
+  }
+  return _verbSet;
+}
+
+/**
+ * Get all non-verbs with known POS as a Set for O(1) lookup.
+ * Includes nouns, adjectives, adverbs, etc. Excludes 'unknown' and null POS.
+ * Lazy-initialized and cached on first call.
+ */
+export function getNonVerbSet(): Set<string> {
+  if (!_nonVerbSet) {
+    _nonVerbSet = new Set<string>();
+    for (const entry of wordlist.entries) {
+      if (entry.pos && entry.pos !== 'verb' && entry.pos !== 'unknown') {
+        _nonVerbSet.add(entry.word.toLowerCase());
+      }
+    }
+  }
+  return _nonVerbSet;
+}
+
 /**
  * Word list statistics
  */

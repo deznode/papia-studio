@@ -1,38 +1,21 @@
 /**
  * TMA Consistency Rule
  *
- * Detects when a document mixes dialectal progressive markers (ta/sta/sa)
- * which indicates inconsistent dialect usage.
- *
- * Algorithm:
- * 1. Collect all TMA progressive markers in preverbal position
- * 2. Determine dominant marker (highest count)
- * 3. Flag non-dominant markers if confidence >= threshold
- *
- * Edge cases:
- * - Don't flag if fewer than 3 total markers
- * - Don't flag if no clear dominant (equal distribution)
- * - Match sta before ta to avoid counting sta positions as ta
+ * Detects when a document mixes dialectal progressive markers (ta/sta/sa).
+ * Collects markers, determines the dominant one, and flags non-dominant
+ * markers when confidence >= threshold and total >= minimum.
+ * Matches sta before ta to avoid double-counting.
  */
 
 import type { ALUPECRule, RuleMatch } from '../types';
 
-/** TMA markers in order of specificity (sta before ta) */
+/** Ordered by specificity: sta before ta to avoid double-counting */
 const TMA_MARKERS = ['sta', 'sa', 'ta'] as const;
 type TMAMarker = (typeof TMA_MARKERS)[number];
 
-/** Minimum total occurrences before flagging inconsistency */
 const MIN_OCCURRENCES = 3;
-
-/** Dominant marker must represent at least this fraction of total */
 const CONFIDENCE_THRESHOLD = 0.7;
 
-/**
- * Collect all TMA marker occurrences with position deduplication.
- *
- * Matches sta before ta so that positions already claimed by sta
- * are not double-counted as ta.
- */
 function collectTMAMarkers(
   text: string
 ): Map<TMAMarker, Array<{ index: number; length: number }>> {
@@ -62,10 +45,6 @@ function collectTMAMarkers(
   return occurrences;
 }
 
-/**
- * Determine the dominant marker and its confidence.
- * Returns null if insufficient data or no clear dominant.
- */
 function determineDominant(
   occurrences: Map<TMAMarker, Array<{ index: number; length: number }>>
 ): { marker: TMAMarker; confidence: number } | null {
@@ -94,9 +73,6 @@ function determineDominant(
   return { marker: dominant, confidence };
 }
 
-/**
- * Validate TMA consistency across a document.
- */
 function validateTMAConsistency(text: string): RuleMatch[] {
   const occurrences = collectTMAMarkers(text);
   const dominant = determineDominant(occurrences);
@@ -123,11 +99,6 @@ function validateTMAConsistency(text: string): RuleMatch[] {
   return matches;
 }
 
-/**
- * TMA Consistency Rule
- *
- * Flags inconsistent use of dialectal progressive markers (ta/sta/sa).
- */
 export const TMA_CONSISTENCY_RULE: ALUPECRule = {
   id: 'ALUPEC_TMA_INCONSISTENT',
   name: 'TMA Marker Consistency',
@@ -138,5 +109,4 @@ export const TMA_CONSISTENCY_RULE: ALUPECRule = {
   validate: validateTMAConsistency,
 };
 
-/** All TMA rules */
 export const TMA_RULES: ALUPECRule[] = [TMA_CONSISTENCY_RULE];

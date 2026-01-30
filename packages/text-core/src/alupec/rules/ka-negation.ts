@@ -17,20 +17,15 @@ const TMA_MARKERS = new Set(['ta', 'sta', 'sa', 'ba', 'al', 'a', 'dja']);
 /** Negative polarity items that require ka (strict negative concord) */
 const NPI_WORDS = ['ningen', 'nada', 'nunka', 'ninhun'];
 
-/**
- * Split text into sentence segments.
- * Returns each segment with its absolute start offset.
- */
+/** Split text into sentence segments with absolute start offsets. */
 function splitSentences(text: string): Array<{ text: string; start: number }> {
   const sentences: Array<{ text: string; start: number }> = [];
-  // Match sentences ending with punctuation
   const pattern = /[^.!?]+[.!?]*/g;
   let match: RegExpExecArray | null;
 
   while ((match = pattern.exec(text)) !== null) {
     const trimmed = match[0].trim();
     if (trimmed) {
-      // Find the actual start (skip leading whitespace in the match)
       const leadingSpaces = match[0].length - match[0].trimStart().length;
       sentences.push({
         text: trimmed,
@@ -42,9 +37,6 @@ function splitSentences(text: string): Array<{ text: string; start: number }> {
   return sentences;
 }
 
-/**
- * Extract the next word after a given position in text.
- */
 function nextWord(text: string, afterPos: number): string | null {
   const rest = text.slice(afterPos);
   const m = rest.match(/^\s+([a-záéíóúàèìòùâêîôû']+)/i);
@@ -53,29 +45,23 @@ function nextWord(text: string, afterPos: number): string | null {
 
 // ── Rule A: NPI Negative Concord ─────────────────────────────────
 
-/**
- * Flag NPIs that appear in a sentence without ka.
- */
 function validateNpiConcord(text: string): RuleMatch[] {
   const matches: RuleMatch[] = [];
-  const sentences = splitSentences(text);
 
-  for (const sentence of sentences) {
-    const hasKa = /\bka\b/i.test(sentence.text);
+  for (const sentence of splitSentences(text)) {
+    if (/\bka\b/i.test(sentence.text)) continue;
 
     for (const npi of NPI_WORDS) {
-      const nPattern = new RegExp(`\\b${npi}\\b`, 'gi');
+      const pattern = new RegExp(`\\b${npi}\\b`, 'gi');
       let m: RegExpExecArray | null;
 
-      while ((m = nPattern.exec(sentence.text)) !== null) {
-        if (!hasKa) {
-          const absStart = sentence.start + m.index;
-          matches.push({
-            start: absStart,
-            end: absStart + m[0].length,
-            found: m[0],
-          });
-        }
+      while ((m = pattern.exec(sentence.text)) !== null) {
+        const absStart = sentence.start + m.index;
+        matches.push({
+          start: absStart,
+          end: absStart + m[0].length,
+          found: m[0],
+        });
       }
     }
   }
@@ -142,9 +128,6 @@ export const KA_POSITION_RULE: ALUPECRule = {
   validate: validateKaPosition,
 };
 
-// ── Exports ──────────────────────────────────────────────────────
-
-/** All negation rules */
 export const NEGATION_RULES: ALUPECRule[] = [
   NPI_CONCORD_RULE,
   KA_POSITION_RULE,

@@ -1,7 +1,3 @@
-/**
- * ka Negation Rules Tests
- */
-
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createLinter, ALUPECLinter } from './linter';
 import {
@@ -9,8 +5,6 @@ import {
   KA_POSITION_RULE,
   NEGATION_RULES,
 } from './rules/ka-negation';
-
-// ── NPI Concord Rule ─────────────────────────────────────────────
 
 describe('NPI_CONCORD Rule', () => {
   let linter: ALUPECLinter;
@@ -99,8 +93,6 @@ describe('NPI_CONCORD Rule', () => {
   });
 });
 
-// ── ka Position Rule ─────────────────────────────────────────────
-
 describe('KA_POSITION Rule', () => {
   let linter: ALUPECLinter;
 
@@ -171,8 +163,6 @@ describe('KA_POSITION Rule', () => {
     });
   });
 });
-
-// ── Integration ──────────────────────────────────────────────────
 
 describe('All Negation Rules', () => {
   let linter: ALUPECLinter;

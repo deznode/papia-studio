@@ -1,10 +1,3 @@
-/**
- * TMA Consistency Rule Tests
- *
- * Threshold: >= 3 total markers, dominant confidence >= 0.7
- * This means at minimum 4 markers with a 3:1 split (0.75) to trigger.
- */
-
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createLinter, ALUPECLinter } from './linter';
 import { TMA_CONSISTENCY_RULE } from './rules/tma-consistency';
@@ -47,21 +40,6 @@ describe('TMA Consistency Rule', () => {
       expect(anns).toHaveLength(1);
       expect(anns[0].data?.found).toBe('sa');
       expect(anns[0].data?.expected).toBe('ta');
-    });
-
-    it('should flag multiple minority markers (4 sta + 1 ta + 1 sa)', () => {
-      const text =
-        'N sta kume. El sta bebe. Bu sta kanta. Es sta papia. Nos ta traba. Bo sa bai.';
-      const anns = tmaAnnotations(text);
-
-      // sta: 4, ta: 1, sa: 1 → total: 6, dominant: sta at 4/6 = 0.667 < 0.7 — still below!
-      // Actually 4/6 = 0.667 < 0.7. Need 5 sta.
-      // Let me recalculate: 5 sta + 1 ta = 6 total, 5/6 = 0.833 ✓
-      // For this test I have 4 sta + 1 ta + 1 sa = 6 total, 4/6 = 0.667 < 0.7
-      // That won't flag. Let me count: we need dominant to be >= 0.7
-      // With 6 total, need 5+ (5/6=0.83). With 5 total, need 4+ (4/5=0.8). With 4 total, need 3+ (3/4=0.75).
-      // So this test needs adjustment — I'll check the actual result
-      expect(anns).toHaveLength(0); // 4/6 = 0.667 < 0.7
     });
 
     it('should flag with strong dominance (5 sta + 1 ta)', () => {
@@ -110,6 +88,13 @@ describe('TMA Consistency Rule', () => {
     it('should not flag 2:1 split (below 0.7 threshold)', () => {
       // 2/3 = 0.667 < 0.7
       const text = 'N sta kume. El sta bebe. Nos ta traba.';
+      expect(tmaAnnotations(text)).toHaveLength(0);
+    });
+
+    it('should not flag when no marker reaches 0.7 (4 sta + 1 ta + 1 sa)', () => {
+      // 4/6 = 0.667 < 0.7
+      const text =
+        'N sta kume. El sta bebe. Bu sta kanta. Es sta papia. Nos ta traba. Bo sa bai.';
       expect(tmaAnnotations(text)).toHaveLength(0);
     });
 

@@ -1,151 +1,111 @@
-# Project Vision
-
-**Author:** Joaquim Costa
-**Date:** 2026-01-09
-**Last Updated:** 2026-01-10
+# Project Vision — Papia Studio
 
 ---
 
 ## Overview
 
-Papia Studio is a suite of tools for Cape Verdean Kriolu language preservation. The project aims to preserve and make accessible the Kriolu language through modern speech recognition and translation tools.
+**Papia Studio** is a suite of tools for Cape Verdean Kriolu language preservation. The name combines two Kriolu words: _papia_ (speak/talk) and _skrebe_ (write).
 
-**Suite:** Papia Studio — Tools for Cape Verdean Kriolu language preservation
-
-**Modules:**
-- **Papia ASR** — "Speak Kriolu. Get text." (Offline speech recognition, Brava dialect)
-- **Skrebe** — "Write Kriolu." (English → Kriolu Markdown translation editor)
+**Mission:** Help people speak, write, fix, and share Kriolu text.
 
 ---
 
 ## Products
 
-### Papia ASR — "Speak Kriolu. Get text."
-Offline speech recognition for Kriolu audio.
+### Papia ASR
 
-### Skrebe — "Write Kriolu."
-English → Kriolu translation editor with Markdown support. Community-friendly, warm and approachable.
+**"Bu ta papia. Nu ta skrebe."** — _You speak. We write._
 
-**Taglines:**
-- "Skrebe — English in, Kriolu out. You stay in control."
-- "Skrebe — Draft • Fix • Share"
+Offline speech recognition for Cape Verdean Kriolu (Brava dialect).
+
+- **Platform:** Electron desktop app (macOS-first, Apple Silicon optimized)
+- **Engine:** mlx-whisper (Apple Silicon) / faster-whisper (fallback)
+- **Model:** `mlx-community/whisper-large-v3-mlx` with Portuguese (`pt`) language token
+- **Architecture:** React UI → Electron IPC → ZeroMQ → Python inference server
+
+### Skrebe
+
+**"Skrebe Kriolu."** — _Write Kriolu._
+
+Markdown translation editor for English → Kriolu (ALUPEC).
+
+- **Platform:** Next.js 15 web app (local-first, runs on port 3001)
+- **Editor:** CodeMirror 6 with markdown mode, decorations, and tooltips
+- **Storage:** IndexedDB via Dexie, `.papia.json` document bundles
+- **Quality:** ALUPEC linting, glossary enforcement, preservation checks
+- **Shared:** `@papia/text-core` for text processing utilities
 
 ---
 
 ## Target Users
 
-### Primary Users
-- **Linguists and Researchers** - Studying Cape Verdean Kriolu, needing accurate transcription tools
-- **Kriolu Speakers** - Creating written content from spoken Kriolu
-- **Translators** - Converting between English and Kriolu using the Skrebe editor
-
-### Secondary Users
-- **Language Learners** - Using transcriptions as learning aids
-- **Content Creators** - Producing Kriolu media content
+| User | Need |
+|------|------|
+| **Diaspora speakers** | Write Kriolu correctly, share with family |
+| **Language preservationists** | Document and standardize Kriolu text |
+| **Translators** | English → Kriolu with quality assurance |
+| **Linguists & researchers** | Corpus building, dialect documentation |
+| **Community members** | Access Kriolu content in their preferred dialect |
 
 ---
 
-## Core Applications
+## Architecture
 
-### Papia Desktop (packages/desktop)
-**Purpose:** Offline speech-to-text for Kriolu audio
+```
+┌─────────────────────────────────────────────────────────────┐
+│                       Papia Studio                          │
+├─────────────────────────────┬───────────────────────────────┤
+│         Papia ASR           │           Skrebe              │
+│                             │                               │
+│  ┌───────────────────────┐  │  ┌─────────────────────────┐  │
+│  │ Electron Desktop App  │  │  │   Next.js Web App       │  │
+│  └───────────┬───────────┘  │  └───────────┬─────────────┘  │
+│              │ ZeroMQ       │              │                │
+│  ┌───────────▼───────────┐  │  ┌───────────▼─────────────┐  │
+│  │ Python Inference      │  │  │   text-core utilities   │  │
+│  └───────────────────────┘  │  └─────────────────────────┘  │
+└─────────────────────────────┴───────────────────────────────┘
+              │                              │
+              └──── future: transcript ──────┘
+                       handoff
+```
 
-**Key Features:**
-- Record or import audio files
-- Real-time transcription using local ML models
-- No internet connection required
-- Platform-aware inference (mlx-whisper on Apple Silicon)
+Both products share:
+- **Monorepo structure** (pnpm + uv workspaces)
+- **Shared utilities** (`@papia/text-core`)
+- **ALUPEC-first design** for consistent Kriolu orthography
 
-**Technical Stack:**
-- Electron + React 19 + Vite
-- Python inference server via ZeroMQ
-- mlx-community/whisper-large-v3-mlx model
-
-### Skrebe Web (packages/skrebe-web)
-**Purpose:** Markdown translation editor for English → Kriolu
-
-**Design Philosophy:** Obsidian Light + Linear — minimal, distraction-free, content-first.
-
-**Key Features:**
-- Split view: English source on left, Kriolu Markdown on right
-- CodeMirror-based markdown editing (AST-safe)
-- ALUPEC orthography linter + auto-fix
-- Glossary enforcement (must-use / avoid terms)
-- Local-first storage (IndexedDB via Dexie)
-- Export to Markdown or `.papia.json` bundles
-- Light/dark theme switching
-
-**Technical Stack:**
-- Next.js 15 + React 19
-- CodeMirror 6 for editing
-- Tailwind CSS 4 with OKLCH color system
-- Inter + JetBrains Mono fonts
+> Full architecture details: [`CLAUDE.md`](../../CLAUDE.md)
 
 ---
 
 ## Language Context
 
-### Cape Verdean Kriolu
-- Creole language spoken in Cape Verde and diaspora
-- Multiple dialects (this project focuses on Brava dialect)
-- No standard ASR models exist - using Portuguese as closest approximation
-- ALUPEC (Alfabeto Unificado para a Escrita do Cabo-verdiano) orthography
+**Kriolu** (Kabuverdianu) is the Cape Verdean Creole language (ISO 639-3: `kea`).
 
-### Technical Challenges
-- Limited training data for Kriolu
-- Portuguese language token as proxy for Kriolu
-- Need for custom fine-tuning (packages/training scaffold)
+**ALUPEC** (Alfabeto Unificado para a Escrita do Caboverdiano) is the unified alphabet for writing Kriolu, officially recognized by Resolução n.º 48/2005.
 
----
+**Challenges:**
+- Low-resource language — limited digital tools and training data
+- Multiple dialects across islands (Brava, Badiu, Sampadjudu)
+- Portuguese influence creates calque risk in translations
+- Community needs tools that respect linguistic diversity
 
-## Project Goals
-
-### Short-term
-- [x] Working Electron app with transcription UI
-- [x] Python inference server with mlx-whisper
-- [x] Skrebe MVP with editor and local storage
-- [ ] End-to-end transcription workflow
-
-### Medium-term
-- [ ] LoRA fine-tuning for Kriolu accuracy
-- [ ] Data pipeline for collecting training samples
-- [ ] Skrebe checks pipeline for translation quality
-
-### Long-term
-- [ ] Kriolu-specific acoustic model
-- [ ] Community contribution platform for training data
-- [ ] Mobile applications
+> Full terminology: [`docs/glossary.md`](../../docs/glossary.md)
 
 ---
 
-## Architecture Principles
+## Roadmap
 
-### Offline-First
-All core functionality must work without internet. Cloud features are additive, not required.
+> Detailed roadmap: [`docs/skrebe/00-mvp/roadmap.md`](../../docs/skrebe/00-mvp/roadmap.md)
 
-### Local Data Ownership
-User data stays on device. Export formats must be open and portable.
+### Current State
 
-### Platform Optimization
-Use platform-specific optimizations (mlx on Apple Silicon, faster-whisper elsewhere).
+- **Phase 1 (Trust Guards): Complete** — ALUPEC linting, glossary enforcement, preservation checks
+- Skrebe editor functional with split-view, local storage, and quality highlighting
 
-### Monorepo Structure
-Shared code in `text-core`, clear package boundaries, dual package managers (pnpm + uv).
+### Upcoming
 
----
-
-## Success Metrics
-
-- Transcription accuracy on Kriolu test set
-- Time from audio to exportable text
-- User satisfaction with Skrebe editor workflow
-- Community adoption of data contribution
-
----
-
-## Related Documentation
-
-- [README.md](/README.md) - Project setup and development
-- [README-SKREBE.md](/README-SKREBE.md) - Skrebe design document
-- [CLAUDE.md](/CLAUDE.md) - AI assistant guidance
-- [design-intent/memory/constitution.md](./constitution.md) - Development principles
+- Phase 2: Suggestions engine + version snapshots
+- Phase 3: Segment approvals + translation memory
+- Future: Community features, Papia ASR → Skrebe transcript handoff

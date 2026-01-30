@@ -1,182 +1,150 @@
-# Design Pattern: [Pattern Name]
+# Pattern: [Pattern Name]
 
-**Category:** Component | State | Styling | IPC | Data | Animation
-**Date Added:** [YYYY-MM-DD]
-**Status:** Established | Experimental | Deprecated
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Category** | Component / State / Styling / IPC / Data / Animation / CodeMirror Extension |
+| **Date** | YYYY-MM-DD |
+| **Status** | Proposed / Adopted / Deprecated |
+| **Used In** | _List of features or files using this pattern_ |
 
 ---
 
-## Intent
+## Problem
 
-[What problem does this pattern solve? When should it be used?]
+_What problem does this pattern solve? Why is it needed?_
 
 ---
 
 ## Structure
 
-### Visual Representation
-
 ```
-[ASCII diagram or description of structure]
-```
-
-### Code Structure
-
-```typescript
-// Key interfaces/types
-
-// Pattern implementation
+┌─────────────────────────────────────┐
+│                                     │
+│    ASCII diagram of the pattern     │
+│                                     │
+└─────────────────────────────────────┘
 ```
 
 ---
 
-## Implementation
-
-### Basic Example
+## Code
 
 ```typescript
-// Minimal working example
-```
-
-### Complete Example
-
-```typescript
-// Full example with all variations
+// Example implementation
+// Reference actual file paths: packages/skrebe-web/src/...
 ```
 
 ---
 
-## Usage Guidelines
+## Tailwind Integration
 
-### When to Use
+_How this pattern uses the design system tokens._
 
-- [Scenario 1]
-- [Scenario 2]
+| Token | Purpose |
+|-------|---------|
+| `--color-background` | |
+| `--color-foreground` | |
 
-### When NOT to Use
+### oklch Notes
 
-- [Anti-pattern scenario 1]
-- [Anti-pattern scenario 2]
-
----
-
-## Variations
-
-### Variation 1: [Name]
-
-```typescript
-// Variation implementation
-```
-
-**Use when:** [Scenario]
-
-### Variation 2: [Name]
-
-```typescript
-// Variation implementation
-```
-
-**Use when:** [Scenario]
-
----
-
-## Tailwind Integration (Skrebe Design System)
-
-### Required Theme Tokens (OKLCH)
+All color values come from CSS custom properties defined in `globals.css` using `oklch()`. Never use raw color values in components.
 
 ```css
-/* Colors - use oklch() for perceptual uniformity */
---background: oklch(1 0 0);           /* Main content */
---background-secondary: oklch(0.985 0 0);  /* Panels */
---foreground: oklch(0.145 0 0);       /* Primary text */
---primary: oklch(0.546 0.245 264);    /* Blue accent */
---border: oklch(0.922 0 0);           /* Subtle borders */
---ring: oklch(0.546 0.245 264);       /* Focus ring */
+/* Correct: reference token */
+background-color: var(--background);
+
+/* Correct: Tailwind utility */
+class="bg-background"
+
+/* Incorrect: raw value */
+background-color: oklch(1 0 0);
 ```
 
-**Full reference:** `docs/skrebe/10-product/design-system.md`
+### Dark Mode
 
-### Component Classes
+Uses `@custom-variant dark (&:is(.dark *))` from Tailwind v4. Test both modes.
 
-```tsx
-// Button (Primary)
-<button className="bg-primary text-primary-foreground hover:bg-primary-hover
-                   px-4 py-2 rounded-md font-medium transition-colors">
+```html
+<!-- Automatic via tokens — no extra classes needed -->
+<div class="bg-background text-foreground">
+  Adapts to light/dark automatically
+</div>
 
-// Button (Secondary)
-<button className="bg-secondary text-secondary-foreground border border-border
-                   hover:bg-background-tertiary px-4 py-2 rounded-md font-medium">
-
-// Card
-<div className="bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm">
-
-// State variations
-className={cn(
-  "bg-background text-foreground",
-  state === 'active' && "bg-primary text-primary-foreground",
-  state === 'disabled' && "opacity-50 cursor-not-allowed"
-)}
+<!-- Manual dark override (use sparingly) -->
+<div class="bg-background dark:bg-background-secondary">
+  Different surface in dark mode
+</div>
 ```
 
-### Motion
+---
 
-| Property | Duration | Usage |
-|----------|----------|-------|
-| Colors | 150ms | `transition-colors` |
-| Transform | 200ms | `transition-transform` |
-| Opacity | 200ms | `transition-opacity` |
+## CodeMirror Patterns
+
+_Include this section only for editor-related patterns._
+
+### StateField
+
+```typescript
+import { StateField, StateEffect } from "@codemirror/state";
+
+const exampleField = StateField.define<ExampleState>({
+  create() { return initialState; },
+  update(value, tr) { /* ... */ },
+});
+```
+
+### ViewPlugin
+
+```typescript
+import { ViewPlugin, ViewUpdate } from "@codemirror/view";
+
+const examplePlugin = ViewPlugin.fromClass(
+  class {
+    update(update: ViewUpdate) { /* ... */ }
+  }
+);
+```
+
+### Decoration
+
+```typescript
+import { Decoration, DecorationSet } from "@codemirror/view";
+
+const mark = Decoration.mark({ class: "cm-example" });
+```
 
 ---
 
 ## Accessibility
 
-**WCAG Requirements:**
-- Normal text: 4.5:1 contrast ratio
-- Large text (18px+): 3:1 contrast ratio
-- UI components: 3:1 contrast ratio
-
-| Requirement | Implementation |
-|-------------|----------------|
-| Keyboard | Tab order follows visual flow; Escape closes modals |
-| Screen Reader | Use semantic HTML; add `aria-label` to icon-only buttons |
-| Focus | Ring-based via `:focus-visible { ring-2 ring-ring ring-offset-2 }` |
+| Criterion | Requirement | How Satisfied |
+|-----------|-------------|---------------|
+| Color contrast | 4.5:1 (text), 3:1 (UI) | Uses design system tokens |
+| Keyboard | All actions reachable | |
+| Screen reader | Semantic HTML + ARIA | |
+| Focus indicator | Visible ring | `focus:ring-2 focus:ring-ring` |
+| Motion | Respects prefers-reduced-motion | |
 
 ---
 
-## Testing
+## Examples
 
-### Unit Test Pattern
+_Reference actual implementations in the repo._
 
-```typescript
-// How to test this pattern
-describe('[PatternName]', () => {
-  it('should [expected behavior]', () => {
-    // Test implementation
-  });
-});
-```
+| Example | File |
+|---------|------|
+| | `packages/skrebe-web/src/...` |
 
 ---
 
 ## Related Patterns
 
-- [Related Pattern 1] - [Relationship description]
-- [Related Pattern 2] - [Relationship description]
+- _Link to related patterns in `design-intent/patterns/`_
 
 ---
 
-## Examples in Codebase
+## Notes
 
-| Location | Usage |
-|----------|-------|
-| `packages/desktop/src/renderer/App.tsx` | [How it's used] |
-| `packages/skrebe-web/src/components/[...]` | [How it's used] |
-
----
-
-## History
-
-| Date | Change |
-|------|--------|
-| [YYYY-MM-DD] | Pattern established |
-| [YYYY-MM-DD] | [Modification description] |
+_Additional context, trade-offs, or known limitations._

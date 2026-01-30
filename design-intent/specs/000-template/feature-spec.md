@@ -1,24 +1,27 @@
-# Feature Specification: [Feature Name]
+# Feature Spec: [Feature Name]
 
-**Author:** [Name]
-**Date:** [YYYY-MM-DD]
-**Status:** Draft | In Review | Approved | Implemented
-**Package:** desktop | skrebe-web | text-core | inference | training | data-pipeline
+## Metadata
+
+| Field | Value |
+|-------|-------|
+| **Author** | |
+| **Date** | YYYY-MM-DD |
+| **Status** | Draft / In Review / Approved / Implemented |
+| **Package** | `packages/skrebe-web` / `packages/desktop` / `packages/text-core` |
+| **Spec ID** | NNN (matches `design-intent/specs/NNN-slug/`) |
 
 ---
 
 ## Summary
 
-[One paragraph describing what this feature does and why it's needed]
+_One paragraph describing what this feature does and why it matters for Kriolu language preservation._
 
 ---
 
 ## User Stories
 
-### Primary User Story
-> As a [user type], I want to [action] so that [benefit].
+_Use community-friendly language per `docs/skrebe/10-product/branding.md`._
 
-### Additional Stories
 - As a [user type], I want to [action] so that [benefit].
 - As a [user type], I want to [action] so that [benefit].
 
@@ -26,156 +29,119 @@
 
 ## Requirements
 
-### Functional Requirements
-
-| ID | Requirement | Priority |
-|----|-------------|----------|
-| FR-1 | [Description] | Must Have |
-| FR-2 | [Description] | Should Have |
-| FR-3 | [Description] | Nice to Have |
-
-### Non-Functional Requirements
-
-| ID | Requirement | Constraint |
-|----|-------------|------------|
-| NFR-1 | Performance | [e.g., < 200ms response time] |
-| NFR-2 | Accessibility | [e.g., keyboard navigable] |
-| NFR-3 | Offline Support | [e.g., must work without network] |
+| ID | Requirement | Priority | Notes |
+|----|------------|----------|-------|
+| R1 | | Must | |
+| R2 | | Must | |
+| R3 | | Should | |
+| R4 | | Nice | |
 
 ---
 
-## User Interface
+## UI Design
 
-### Wireframe/Mockup
+### Wireframe Reference
 
-[Description of UI layout or link to design]
+| Screen / Component | Wireframe Path |
+|-------------------|----------------|
+| | `design-intent/google-stitch/[product]/wireframes/...` |
 
-### UI Components
+### Component Inventory
 
-| Component | Description | State Variations |
-|-----------|-------------|------------------|
-| [Component] | [Purpose] | idle, active, disabled, error |
+_List all UI components needed, noting which already exist._
 
-### Styling Notes
+| Component | Status | Variants Used | Notes |
+|-----------|--------|---------------|-------|
+| `Button` | Existing | Primary, Ghost | |
+| `Card` | Existing | Default | |
+| `Input` | Existing | Default | |
+| `Badge` | Existing | Default | |
+| `Spinner` | Existing | Default | |
+| `SearchInput` | Existing | Default | |
+| `[NewComponent]` | New | | _Describe purpose_ |
 
-**Design System Reference:** `docs/skrebe/10-product/design-system.md`
+### Styling Tokens
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `bg-background` | oklch(1 0 0) / oklch(0.145 0 0) | Main content area |
-| `text-foreground` | Primary text | Body copy |
-| `bg-primary` | Blue accent | Buttons, links |
-| `border-border` | Subtle gray | Card borders |
+_Reference tokens from `docs/skrebe/10-product/design-system.md`._
 
-**Animations:** Use `transition-colors duration-150` for interactive elements.
+| Element | Token | Value |
+|---------|-------|-------|
+| Background | `--background` | Main surface |
+| Text | `--foreground` | Primary text |
+| Accent | `--primary` | Buttons, links |
+| Border | `--border` | Dividers |
 
 ---
 
 ## Data Model
 
-### New Types/Interfaces
+_TypeScript interfaces. Follow `.papia.json` bundle schema where applicable._
 
 ```typescript
-interface FeatureName {
+interface Example {
   id: string;
   // ...
 }
 ```
 
-### State Management
+---
 
-[How state is managed - React hooks, context, etc.]
+## API / IPC Contract
 
-### Persistence
+_Depending on the package:_
 
-[Where data is stored - IndexedDB, file system, memory]
+### Next.js Routes (Skrebe)
+
+| Method | Route | Request | Response |
+|--------|-------|---------|----------|
+| | | | |
+
+### Electron IPC (Papia ASR)
+
+| Channel | Direction | Payload | Response |
+|---------|-----------|---------|----------|
+| | | | |
+
+### Python ZeroMQ (Inference)
+
+| Message Type | Request | Response |
+|-------------|---------|----------|
+| | | |
 
 ---
 
-## API/IPC Contract
+## CodeMirror Integration
 
-### Electron IPC (if applicable)
+_If this feature touches the editor._
 
-```typescript
-// Main → Renderer
-window.api.featureName.action(params): Promise<Result>
-
-// Renderer → Main
-ipcRenderer.invoke('feature:action', params)
-```
-
-### Python Server (if applicable)
-
-```python
-# ZeroMQ request format
-{
-    "type": "feature_action",
-    "payload": { ... }
-}
-
-# Response format
-{
-    "status": "success" | "error",
-    "data": { ... }
-}
-```
+| Aspect | Detail |
+|--------|--------|
+| **Extension type** | StateField / ViewPlugin / Facet |
+| **Decoration classes** | |
+| **Tooltip styling** | |
+| **Keyboard shortcuts** | |
 
 ---
 
 ## Edge Cases
 
-| Scenario | Expected Behavior |
-|----------|-------------------|
-| [Edge case 1] | [How to handle] |
-| [Edge case 2] | [How to handle] |
+- [ ] _What happens when...?_
+- [ ] _What if the user...?_
 
 ---
 
-## Dependencies
+## Constitution Compliance
 
-### Internal
-- [ ] Depends on `text-core` package
-- [ ] Requires changes to [other feature]
-
-### External
-- [ ] New npm package: [package name]
-- [ ] New Python package: [package name]
-
----
-
-## Testing Strategy
-
-### Unit Tests
-- [ ] [Component/function to test]
-- [ ] [Component/function to test]
-
-### Integration Tests
-- [ ] [End-to-end scenario]
-
-### Manual Testing
-- [ ] [User flow to verify]
+- [ ] **Art. I (Simplicity):** Does this help someone write, fix, or share Kriolu text?
+- [ ] **Art. III (Design System):** Uses only existing tokens — no raw color values
+- [ ] **Art. VI (UI Quality):** Works in both light and dark mode
+- [ ] **Art. VI (UI Quality):** Keyboard accessible
+- [ ] **Art. VI (UI Quality):** WCAG 2.1 AA contrast ratios
+- [ ] **Art. VIII/IX (Priorities):** Aligns with current priority level
+- [ ] **Branding:** Community-friendly copy (per `docs/skrebe/10-product/branding.md`)
 
 ---
 
 ## Open Questions
 
-- [ ] [Question 1]
-- [ ] [Question 2]
-
----
-
-## Acceptance Criteria
-
-- [ ] [Criterion 1]
-- [ ] [Criterion 2]
-- [ ] [Criterion 3]
-- [ ] Linting passes (`pnpm lint`)
-- [ ] Tests pass (`pnpm test`)
-- [ ] Follows constitution guidelines
-
----
-
-## References
-
-- [Related spec or document]
-- [External documentation]
+1. _Question?_

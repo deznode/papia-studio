@@ -1,7 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { DocumentBundle } from '@papia/text-core';
 
-export interface BundleRecord extends DocumentBundle {}
+export type BundleRecord = DocumentBundle;
 
 export class BundleDatabase extends Dexie {
   bundles!: Table<BundleRecord, string>;

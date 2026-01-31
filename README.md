@@ -26,6 +26,8 @@ Markdown translation editor for English → Kriolu (ALUPEC).
 
 ## Architecture
 
+Per [ADR-0007](docs/adr/0007-asr-web-first-hybrid.md), both products are web-first:
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                       Papia Studio                          │
@@ -33,11 +35,11 @@ Markdown translation editor for English → Kriolu (ALUPEC).
 │         Papia ASR           │           Skrebe              │
 │                             │                               │
 │  ┌───────────────────────┐  │  ┌─────────────────────────┐  │
-│  │ Electron Desktop App  │  │  │   Next.js Web App       │  │
+│  │ Next.js /papia route  │  │  │   Next.js Web App       │  │
 │  └───────────┬───────────┘  │  └───────────┬─────────────┘  │
-│              │ ZeroMQ       │              │                │
+│              │ HTTP         │              │                │
 │  ┌───────────▼───────────┐  │  ┌───────────▼─────────────┐  │
-│  │ Python Inference      │  │  │   text-core utilities   │  │
+│  │ FastAPI / Modal Cloud │  │  │   text-core utilities   │  │
 │  └───────────────────────┘  │  └─────────────────────────┘  │
 └─────────────────────────────┴───────────────────────────────┘
               │                              │
@@ -69,10 +71,7 @@ Both products share:
 pnpm install
 uv sync
 
-# Run Papia ASR (Electron desktop)
-pnpm dev
-
-# Run Skrebe (Next.js web app)
+# Run Skrebe + Papia ASR (Next.js web app)
 pnpm dev:web
 ```
 
@@ -83,7 +82,7 @@ pnpm dev:web
 ```
 papia-studio/
 ├── packages/
-│   ├── desktop/         # Electron + React UI (Papia ASR)
+│   ├── desktop/         # Electron app (scaffolding, deprioritized)
 │   ├── inference/       # Python ASR server
 │   ├── training/        # LoRA fine-tuning scripts
 │   ├── data-pipeline/   # Data collection & preparation

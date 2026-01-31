@@ -16,9 +16,14 @@ Standard multilingual ASR models like Whisper struggle with creole languages, of
 
 ---
 
-## Why Local Inference?
+## Web-First Hybrid Architecture
 
-All transcription runs locally on your machine using mlx-whisper (Apple Silicon) or faster-whisper (Windows/Linux). No cloud APIs, no data leaving your device.
+Per [ADR-0007](docs/adr/0007-asr-web-first-hybrid.md), Papia ASR uses a **web-first hybrid architecture**:
+
+- **Local mode**: Run FastAPI server on your machine with mlx-whisper (Apple Silicon) or faster-whisper (CUDA/CPU). No data leaves your device.
+- **Cloud mode**: Use Modal serverless GPU for frictionless access — no local setup required.
+
+The Electron desktop app is scaffolding-only and deprioritized.
 
 ---
 
@@ -26,25 +31,29 @@ All transcription runs locally on your machine using mlx-whisper (Apple Silicon)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        Desktop App                          │
-│  ┌─────────────────┐      IPC      ┌─────────────────────┐  │
-│  │    React UI     │◄────────────►│   Electron Main     │  │
-│  └─────────────────┘               └──────────┬──────────┘  │
-└───────────────────────────────────────────────┼─────────────┘
-                                                │ TCP
-┌───────────────────────────────────────────────▼─────────────┐
-│                      Python Backend                         │
-│  ┌─────────────────────────┐    ┌─────────────────────────┐ │
-│  │   ZeroMQ Server :5555   │───►│  mlx-whisper /          │ │
-│  └─────────────────────────┘    │  faster-whisper         │ │
-│                                 └─────────────▲───────────┘ │
-└───────────────────────────────────────────────┼─────────────┘
-                                                │ model weights
-┌───────────────────────────────────────────────┼─────────────┐
-│                       ML Pipeline             │             │
-│  ┌─────────────────────────┐    ┌─────────────┴───────────┐ │
-│  │     Data Pipeline       │───►│    LoRA Fine-tuning     │ │
-│  └─────────────────────────┘    └─────────────────────────┘ │
+│                     Web App (skrebe-web)                    │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │              /papia route (ASR UI)                  │    │
+│  │   useAudioRecorder ─── MediaRecorder API            │    │
+│  │   useTranscribe ────── fetch to backend             │    │
+│  └───────────────────────────┬─────────────────────────┘    │
+└──────────────────────────────┼──────────────────────────────┘
+                               │ HTTP
+           ┌───────────────────┴───────────────────┐
+           │                                       │
+           ▼                                       ▼
+┌─────────────────────────┐          ┌─────────────────────────┐
+│      Local Mode         │          │      Cloud Mode         │
+│  FastAPI localhost:8000 │          │   Modal HTTPS endpoint  │
+│  mlx-whisper /          │          │   faster-whisper (GPU)  │
+│  faster-whisper         │          │                         │
+└─────────────────────────┘          └─────────────────────────┘
+           │ model weights
+┌──────────┴──────────────────────────────────────────────────┐
+│                       ML Pipeline                            │
+│  ┌─────────────────────────┐    ┌─────────────────────────┐  │
+│  │     Data Pipeline       │───►│    LoRA Fine-tuning     │  │
+│  └─────────────────────────┘    └─────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -54,8 +63,9 @@ All transcription runs locally on your machine using mlx-whisper (Apple Silicon)
 
 | Layer | Technologies |
 |-------|--------------|
-| UI | Electron, React 19, TypeScript, Tailwind CSS 4, Vite |
-| Backend | Python 3.11+, mlx-whisper, faster-whisper, ZeroMQ |
+| UI | Next.js, React 19, TypeScript, Tailwind CSS 4 |
+| Local Backend | Python 3.11+, FastAPI, mlx-whisper, faster-whisper |
+| Cloud Backend | Modal, faster-whisper (GPU) |
 | Training | PyTorch, LoRA/PEFT, Optuna, Weights & Biases |
 | Data | yt-dlp, librosa, soundfile, Montreal Forced Aligner |
 
@@ -78,11 +88,12 @@ All transcription runs locally on your machine using mlx-whisper (Apple Silicon)
 pnpm install
 uv sync
 
-# Start development
-pnpm dev
+# Start web app (includes /papia ASR route)
+pnpm dev:web
 
-# Build for production
-pnpm build
+# (Optional) Start local inference server
+cd packages/inference
+uv run python -m src.http_server --port 8000
 ```
 
 ---
@@ -92,7 +103,7 @@ pnpm build
 ```
 papia-studio/
 ├── packages/
-│   ├── desktop/         # Electron + React UI (ASR)
+│   ├── desktop/         # Electron app (scaffolding, deprioritized)
 │   ├── inference/       # Python ASR server (mlx-whisper)
 │   ├── training/        # LoRA fine-tuning scripts
 │   ├── data-pipeline/   # Data collection & preparation
@@ -110,24 +121,27 @@ papia-studio/
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Start Electron in dev mode |
-| `pnpm build` | Build production app |
+| `pnpm dev:web` | Start Next.js web app (includes /papia) |
+| `pnpm build:web` | Build production web app |
 | `pnpm lint` | Run ESLint (TS) + Ruff (Python) |
 | `pnpm test` | Run pytest on Python packages |
 
-### Running the Python server standalone
+### Running the local inference server
 
 ```bash
 cd packages/inference
-uv run python -m src.server --port 5555
+uv run python -m src.http_server --port 8000
 ```
+
+Note: The FastAPI HTTP server (`http_server.py`) is planned per ADR-0007 but not yet implemented. The legacy ZeroMQ server (`server.py`) remains for potential Electron revival.
 
 ---
 
 ## Documentation
 
-- [Kriolu ASR Research](docs/papia-asr/30-research/kriolu-asr-research.md) — Linguistic analysis, model evaluation, training strategy
-- [Technical Strategy](docs/papia-asr/20-architecture/technical-strategy.md) — Architecture decisions, risk management
+- [Web-First Plan](docs/papia-asr/20-architecture/web-first-plan.md) — Implementation plan for web-first ASR
+- [ADR-0007](docs/adr/0007-asr-web-first-hybrid.md) — Web-first hybrid architecture decision
+- [Kriolu ASR Research](docs/papia-asr/30-research/kriolu-asr-research.md) — Linguistic analysis, model evaluation
 - [All Docs](docs/) — Top-level docs index
 
 ---
@@ -135,14 +149,14 @@ uv run python -m src.server --port 5555
 ## Status
 
 - [x] Monorepo scaffold (pnpm + uv workspaces)
-- [x] Electron + React UI shell
-- [x] Python inference server (mlx-whisper)
-- [x] ZeroMQ IPC integration
-- [ ] Audio recording in React
-- [ ] Full UI <-> backend integration
+- [x] Web-first architecture decision (ADR-0007)
+- [x] Python transcriber (mlx-whisper / faster-whisper)
+- [ ] FastAPI HTTP server (local mode)
+- [ ] Modal cloud endpoint (cloud mode)
+- [ ] /papia route in skrebe-web
+- [ ] Audio recording hooks (useAudioRecorder)
 - [ ] Data collection pipeline
 - [ ] Model fine-tuning (LoRA + Optuna)
-- [ ] Production packaging (PyInstaller)
 
 ---
 

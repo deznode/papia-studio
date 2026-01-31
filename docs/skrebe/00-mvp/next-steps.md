@@ -16,7 +16,7 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 - [x] Implement ALUPEC linter (basic orthography checks) — PR #3, #4
 - [x] Add glossary enforcement (term consistency) — GlossaryCheck in qc/glossary.ts
 - [x] Build basic preservation checks (numbers, links, formatting) — PreservationCheck in qc/preservation.ts
-- [ ] Add version history UI (bundle versions array)
+- [x] Add version history UI — commit 2fa521a
 
 ## Phase 2: Intelligence (2-4 weeks)
 

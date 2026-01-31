@@ -46,28 +46,40 @@ The project uses two package managers:
 
 ### Communication Flow
 
+**Skrebe (Translation Editor):**
 ```
-React UI <--IPC--> Electron Main <--ZeroMQ TCP:5555--> Python Inference Server
+Browser <---> Next.js API Routes <---> IndexedDB (Dexie)
 ```
 
-The Electron main process spawns the Python server as a child process and communicates via ZeroMQ request-reply pattern.
+**Papia ASR (Speech Recognition):**
+Per [ADR-0007](docs/adr/0007-asr-web-first-hybrid.md), ASR uses a web-first hybrid architecture:
+```
+Browser (/papia) ─┬─[local]─> FastAPI localhost:8000
+                  │           └── mlx-whisper / faster-whisper
+                  └─[cloud]─> Modal HTTPS endpoint
+                              └── faster-whisper (GPU)
+```
+
+The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioritized.
 
 ### Key Packages
 
-1. **packages/desktop** - Electron + React UI
+1. **packages/desktop** - Electron + React UI *(scaffolding-only, deprioritized per ADR-0007)*
    - `src/main/index.ts`: Electron main process, spawns Python sidecar
    - `src/preload/index.ts`: IPC bridge exposing `window.api`
    - `src/renderer/`: React app with Vite + Tailwind CSS 4
    - Uses `electron-vite` for build tooling
 
 2. **packages/inference** - Python ASR server
-   - `src/server.py`: ZeroMQ REP server handling transcription requests
+   - `src/server.py`: ZeroMQ server (legacy, for potential Electron revival)
    - `src/transcriber.py`: Platform-aware wrapper (mlx-whisper on Apple Silicon, faster-whisper elsewhere)
+   - FastAPI HTTP server planned per ADR-0007 (not yet implemented)
    - Default model: `mlx-community/whisper-large-v3-mlx`
    - Uses Portuguese (`pt`) as language token (closest to Kriolu)
 
-3. **packages/skrebe-web** - Next.js web app (Skrebe)
-   - Markdown translation editor for English → Kriolu
+3. **packages/skrebe-web** - Next.js web app (Skrebe + Papia ASR)
+   - Markdown translation editor for English → Kriolu (main route)
+   - `/papia` route: ASR interface for speech-to-text (per ADR-0007)
    - Split-view editor: source (English) left, target (Kriolu) right
    - Uses CodeMirror 6 for editing
    - Local-first with IndexedDB (Dexie) storage

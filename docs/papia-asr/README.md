@@ -12,18 +12,25 @@ Offline speech recognition for Cape Verdean Kriolu (Brava dialect).
 
 ## Start Here
 
-- [`20-architecture/technical-strategy.md`](./20-architecture/technical-strategy.md) — Overall technical approach
-- [`20-architecture/stack-recommendation.md`](./20-architecture/stack-recommendation.md) — Technology recommendations
+- [`20-architecture/web-first-plan.md`](./20-architecture/web-first-plan.md) — Implementation plan for web-first ASR
 - [`30-research/kriolu-asr-research.md`](./30-research/kriolu-asr-research.md) — Kriolu ASR research
+- [ADR-0007](../adr/0007-asr-web-first-hybrid.md) — Web-first hybrid architecture decision
 
 ## Key Architecture
 
+Per [ADR-0007](../adr/0007-asr-web-first-hybrid.md), Papia ASR uses a **web-first hybrid architecture**:
+
 ```
-React UI <--IPC--> Electron Main <--ZeroMQ TCP:5555--> Python Inference Server
+Browser (skrebe-web /papia) ─┬─[local]─> FastAPI localhost:8000
+                             │           └── mlx-whisper / faster-whisper
+                             └─[cloud]─> Modal HTTPS endpoint
+                                         └── faster-whisper (GPU)
 ```
 
-- **Desktop app**: Electron + React (packages/desktop)
-- **Inference**: Python + mlx-whisper/faster-whisper (packages/inference)
-- **Communication**: ZeroMQ request-reply pattern
+- **Web UI**: Next.js route at `/papia` inside `skrebe-web`
+- **Local mode**: FastAPI + mlx-whisper (Apple Silicon) or faster-whisper (CUDA/CPU)
+- **Cloud mode**: Modal serverless GPU inference
+
+The Electron desktop app (`packages/desktop`) is deprioritized — see ADR-0007 for rationale.
 
 See [`20-architecture/`](./20-architecture/) for detailed documentation.

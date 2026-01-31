@@ -177,4 +177,5 @@ dist-pyinstaller/
 # prototypes
 design-intent/google-stitch/**/code.html
 skrebe-ideate
-docs/english-kriolu-dictionary.pdf
+*.pdf
+.scratch

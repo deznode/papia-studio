@@ -9,6 +9,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { EditorView } from '@/components/EditorView';
 import { IssuesPanel, IssuesPanelToggle } from '@/components/IssuesPanel';
+import { VersionHistoryPanel, VersionHistoryToggle } from '@/components/VersionHistoryPanel';
 import type { EditorHandle } from '@/components/Editor';
 import {
   listBundlesWithPreview,
@@ -16,10 +17,14 @@ import {
   saveBundle,
   createBundle,
 } from '@/lib/storage/bundles';
+import { pruneVersions } from '@/lib/storage/versions';
 import { exportBundle } from '@/lib/storage/export';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useAnnotations } from '@/hooks/useAnnotations';
+import { useVersionHistory } from '@/hooks/useVersionHistory';
 import type { Variant, BundleListItem } from '@/types';
+
+type RightPanel = 'none' | 'issues' | 'history';
 
 export default function EditorPage() {
   const params = useParams();
@@ -34,8 +39,10 @@ export default function EditorPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Issues panel state
-  const [isIssuesPanelExpanded, setIsIssuesPanelExpanded] = useState(false);
+  // Right panel state (mutual exclusivity)
+  const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>('none');
+  const isIssuesPanelExpanded = activeRightPanel === 'issues';
+  const isVersionHistoryExpanded = activeRightPanel === 'history';
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
   const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
 
@@ -64,7 +71,12 @@ export default function EditorPage() {
           setError('Document not found');
           setBundle(null);
         } else {
-          setBundle(loaded);
+          // Prune old unnamed versions on load
+          const pruned = pruneVersions(loaded);
+          if (pruned !== loaded) {
+            await saveBundle(pruned);
+          }
+          setBundle(pruned);
         }
       } catch (err) {
         console.error('Failed to load bundle:', err);
@@ -109,6 +121,19 @@ export default function EditorPage() {
     { glossary: bundle?.glossary }
   );
 
+  // Version history
+  const {
+    versions,
+    selectedVersionId,
+    targetDiff,
+    sourceDiff,
+    createSnapshot,
+    renameVersion,
+    restoreVersion,
+    deleteVersion,
+    selectVersion,
+  } = useVersionHistory({ bundle, onBundleChange: setBundle });
+
   // Handlers
   const handleNewBundle = async () => {
     const newBundle = await createBundle('Untitled Document');
@@ -123,6 +148,11 @@ export default function EditorPage() {
   const handleGoHome = () => {
     router.push('/');
   };
+
+  const handleSaveWithSnapshot = useCallback(() => {
+    createSnapshot();
+    triggerSave();
+  }, [createSnapshot, triggerSave]);
 
   const handleExport = () => {
     if (bundle) {
@@ -237,7 +267,14 @@ export default function EditorPage() {
       // Cmd/Ctrl+Shift+M: Toggle issues panel
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
         e.preventDefault();
-        setIsIssuesPanelExpanded((prev) => !prev);
+        setActiveRightPanel((prev) => prev === 'issues' ? 'none' : 'issues');
+        return;
+      }
+
+      // Cmd/Ctrl+Shift+H: Toggle version history panel
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        setActiveRightPanel((prev) => prev === 'history' ? 'none' : 'history');
         return;
       }
 
@@ -247,11 +284,18 @@ export default function EditorPage() {
         runChecks();
         return;
       }
+
+      // Cmd/Ctrl+S: Save with version snapshot
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSaveWithSnapshot();
+        return;
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks]);
+  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot]);
 
   // Loading state
   if (loading) {
@@ -299,7 +343,7 @@ export default function EditorPage() {
         <Header
           bundle={bundle}
           onTitleChange={handleTitleChange}
-          onSave={triggerSave}
+          onSave={handleSaveWithSnapshot}
           onExport={handleExport}
           variant={variant}
           onVariantChange={setVariant}
@@ -308,6 +352,7 @@ export default function EditorPage() {
           onRunChecks={runChecks}
           isChecking={isChecking}
           checkSummary={checkSummary}
+          onToggleHistory={() => setActiveRightPanel((prev) => prev === 'history' ? 'none' : 'history')}
         />
         <div className="flex-1 flex overflow-hidden">
           <EditorView
@@ -322,10 +367,23 @@ export default function EditorPage() {
             annotations={annotations}
             summary={checkSummary}
             isExpanded={isIssuesPanelExpanded}
-            onToggleExpanded={() => setIsIssuesPanelExpanded(!isIssuesPanelExpanded)}
+            onToggleExpanded={() => setActiveRightPanel((prev) => prev === 'issues' ? 'none' : 'issues')}
             onNavigateToIssue={handleNavigateToIssue}
             activeAnnotationId={activeAnnotationId}
             targetText={bundle.target.text}
+          />
+          <VersionHistoryPanel
+            versions={versions}
+            selectedVersionId={selectedVersionId}
+            targetDiff={targetDiff}
+            sourceDiff={sourceDiff}
+            isExpanded={isVersionHistoryExpanded}
+            onToggleExpanded={() => setActiveRightPanel((prev) => prev === 'history' ? 'none' : 'history')}
+            onSelectVersion={selectVersion}
+            onCreateSnapshot={() => createSnapshot()}
+            onRenameVersion={renameVersion}
+            onRestoreVersion={restoreVersion}
+            onDeleteVersion={deleteVersion}
           />
         </div>
         <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">
@@ -355,11 +413,16 @@ export default function EditorPage() {
         </footer>
       </main>
 
-      {/* Floating toggle button when panel is collapsed */}
+      {/* Floating toggle buttons when panels are collapsed */}
       <IssuesPanelToggle
         summary={checkSummary}
         isExpanded={isIssuesPanelExpanded}
-        onToggleExpanded={() => setIsIssuesPanelExpanded(true)}
+        onToggleExpanded={() => setActiveRightPanel('issues')}
+      />
+      <VersionHistoryToggle
+        versionCount={versions.length}
+        isExpanded={isVersionHistoryExpanded}
+        onToggleExpanded={() => setActiveRightPanel('history')}
       />
     </div>
   );

@@ -20,6 +20,8 @@ interface HeaderProps {
   isChecking?: boolean;
   /** Summary of quality check results */
   checkSummary?: CheckSummary | null;
+  /** Handler to toggle version history panel */
+  onToggleHistory?: () => void;
 }
 
 export function Header({
@@ -34,6 +36,7 @@ export function Header({
   onRunChecks,
   isChecking,
   checkSummary,
+  onToggleHistory,
 }: HeaderProps) {
   return (
     <header className="h-14 border-b border-border flex items-center justify-between px-6 bg-background shrink-0 select-none">
@@ -123,6 +126,20 @@ export function Header({
                 )}
               </>
             )}
+          </button>
+        )}
+
+        {/* Version history toggle */}
+        {onToggleHistory && (
+          <button
+            onClick={onToggleHistory}
+            className="flex items-center gap-2 px-3 py-1.5 text-[11px] font-bold text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded-md transition-all border border-border"
+            title="Version History (Cmd+Shift+H)"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            History
           </button>
         )}
 

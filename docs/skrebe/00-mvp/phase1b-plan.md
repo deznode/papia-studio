@@ -1,13 +1,11 @@
 # Phase 1b: Advanced ALUPEC Rules Implementation Plan
 
-**Status**: P1-P3 COMPLETE | P4-P5 Deferred to Phase 1c
+**Status**: P1-P5 COMPLETE (P4-P5 implemented in Phase 1c, PR #6)
 **Predecessor**: Phase 1 (Trust Guards) - COMPLETE
 **Date**: 2026-01-11
 **Completed**: 2026-01-14 (PR #4)
 
-> **Implementation Summary**: P1-P3 completed with 3,653 dictionary entries extracted, 3 digraph rules (DJ, LH, NH), i→e conjunction rule, and 44 unit tests. P4-P5 deferred with research documents created.
->
-> **Deferred Features**: See [phase1c-tma-consistency.md](./phase1c-tma-consistency.md) and [phase1c-ka-negation.md](./phase1c-ka-negation.md) for implementation context.
+> **Implementation Summary**: P1-P5 completed. P1-P3 (dictionary + digraph rules) in PR #4. P4-P5 (TMA consistency + ka negation) in PR #6. Total: 3,653 dictionary entries, 5 ALUPEC rules, 87+ unit tests.
 
 ---
 
@@ -599,9 +597,9 @@ export function getCorrectSpelling(variant: string): string | undefined;
 ### Function Word Rules (P3)
 - [x] Implement `ALUPEC_FUNC_I_TO_E` (i → e conjunction)
 
-### Deferred to Phase 1c
-- [ ] Implement `ALUPEC_TMA_INCONSISTENT` (TMA tracking) → [phase1c-tma-consistency.md](./phase1c-tma-consistency.md)
-- [ ] Implement `ALUPEC_NEGATION_KA` (ka validation) → [phase1c-ka-negation.md](./phase1c-ka-negation.md)
+### Phase 1c Rules (P4-P5, PR #6)
+- [x] Implement `ALUPEC_TMA_INCONSISTENT` (TMA tracking) → [phase1c-tma-consistency.md](./phase1c-tma-consistency.md)
+- [x] Implement `ALUPEC_NEGATION_KA` (ka validation) → [phase1c-ka-negation.md](./phase1c-ka-negation.md)
 
 ### Polish
 - [x] Update `quickstart.md` with new rules

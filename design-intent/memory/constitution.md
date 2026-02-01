@@ -29,14 +29,16 @@ Every decision — code, design, copy — serves a single mission: **help people
 
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| Frontend | Next.js 15 (App Router) | `packages/skrebe-web` |
-| UI | React 19 (strict mode) | TypeScript strict, `@/*` path alias |
-| Styling | Tailwind CSS v4 | `oklch()` tokens, `@theme inline`, `@custom-variant dark` |
-| Editor | CodeMirror 6 | Extensions, decorations, tooltips |
+| Frontend | Next.js 15.1 (App Router) | `packages/skrebe-web` |
+| UI | React 19 (strict mode) | TypeScript 5.7, `@/*` path alias |
+| Styling | Tailwind CSS v4.0 | `oklch()` tokens, `@theme inline`, `@custom-variant dark` |
+| Editor | CodeMirror 6 | Extensions, decorations, tooltips, lint marks |
+| Icons | Lucide React | SVG icon library |
 | Shared | `@papia/text-core` | Build first: `pnpm build:core` |
-| Storage | Dexie (IndexedDB) | Local-first, `.papia.json` bundles |
-| Desktop | Electron + electron-vite | Papia ASR only |
-| Backend | Python 3.11+ (uv) | ZeroMQ inference server |
+| Storage | Dexie 4.2 (IndexedDB) | Local-first, `.papia.json` bundles |
+| AI | Gemini API | `@google/genai`, translation service |
+| Desktop | Electron + electron-vite | Deprioritized per ADR-0007 |
+| Backend | Python 3.11+ (uv) | FastAPI (planned), mlx-whisper |
 
 ---
 
@@ -54,12 +56,25 @@ Every decision — code, design, copy — serves a single mission: **help people
 
 | Component | Variants | Location |
 |-----------|----------|----------|
-| `Button` | Primary, Secondary, Ghost | `packages/skrebe-web` |
-| `Card` | Default | `packages/skrebe-web` |
-| `Input` | Default | `packages/skrebe-web` |
-| `Badge` | Default (pill) | `packages/skrebe-web` |
-| `Spinner` | Default (animate-spin) | `packages/skrebe-web` |
-| `SearchInput` | Default | `packages/skrebe-web` |
+| `Button` | Primary, Secondary, Ghost, Destructive | `components/ui/` |
+| `Card` | Default | `components/ui/` |
+| `Input` | Default | `components/ui/` |
+| `Badge` | Default, Secondary, Outline, Destructive, Success, Warning | `components/ui/` |
+| `Spinner` | Default | `components/ui/` |
+| `SearchInput` | Default | `components/ui/` |
+| `Header` | — | `components/` |
+| `Sidebar` | — | `components/` |
+| `SplitView` | — | `components/` |
+| `EditorView` | — | `components/` |
+| `IssuesPanel` | — | `components/` |
+| `IssueRow` | — | `components/` |
+| `IssuesBadge` | Error, Warning, Info, Success | `components/` |
+| `VersionHistoryPanel` | — | `components/` |
+| `VersionRow` | — | `components/` |
+| `InlineDiff` | — | `components/` |
+| `RestoreDialog` | — | `components/` |
+| `SaveIndicator` | Saving, Saved, Error | `components/` |
+| `AnnotationTooltip` | — | `components/` |
 
 All new UI must use existing tokens. Never introduce raw color values — always reference `var(--token)` or Tailwind utility classes mapped via `@theme inline`.
 
@@ -118,13 +133,16 @@ pnpm test          # pytest
 
 ## Article VIII — Skrebe Priorities
 
-| Priority | Focus |
-|----------|-------|
-| **P0** | Editor works — paste English, translate, edit Kriolu, export |
-| **P1** | ALUPEC linting + glossary enforcement (Trust Guards) |
-| **P2** | Suggestions engine + version snapshots |
-| **P3** | Segment approvals + translation memory |
-| **P4** | Community features, collaboration, accounts |
+| Priority | Focus | Status |
+|----------|-------|--------|
+| **P0** | Editor works — paste English, translate, edit Kriolu, export | ✅ Complete |
+| **P1** | ALUPEC linting + glossary enforcement (Trust Guards) | ✅ Complete |
+| **P1** | Version history with snapshots and restore | ✅ Complete |
+| **P2** | Translation UI integration (Gemini) | 🔄 In Progress |
+| **P2** | Suggestions engine (2-3 alternatives per span) | ⏳ Planned |
+| **P3** | Review log + edit tracking | ⏳ Planned |
+| **P3** | Segment approvals + translation memory | ⏳ Planned |
+| **P4** | Community features, collaboration, accounts | ⏳ Future |
 
 **Copy guidelines:** Community-friendly tone per [`docs/skrebe/10-product/branding.md`](../../docs/skrebe/10-product/branding.md).
 - Short verbs: Talk, Write, Fix, Share
@@ -136,12 +154,16 @@ pnpm test          # pytest
 
 ## Article IX — Papia ASR Priorities
 
-| Priority | Focus |
-|----------|-------|
-| **P0** | Record audio → transcribe to text |
-| **P1** | Offline-first (mlx-whisper on Apple Silicon) |
-| **P2** | Edit/correct transcription output |
-| **P3** | Platform optimization (faster-whisper fallback, model selection) |
+> **Architecture Note:** Per [ADR-0007](../../docs/adr/0007-asr-web-first-hybrid.md), Papia ASR is now a route within Skrebe (`/papia`), not a separate Electron app. The desktop package is scaffolding-only.
+
+| Priority | Focus | Status |
+|----------|-------|--------|
+| **P0** | FastAPI HTTP server for transcription | ⏳ Planned |
+| **P0** | `/papia` route in Skrebe web app | ⏳ Planned |
+| **P1** | Audio recording UI (MediaRecorder API) | ⏳ Planned |
+| **P1** | Local backend (mlx-whisper on Apple Silicon) | ⏳ Planned |
+| **P2** | Cloud backend (Modal GPU) | ⏳ Planned |
+| **P3** | Transcript → Skrebe handoff | ⏳ Future |
 
 ---
 
@@ -149,7 +171,7 @@ pnpm test          # pytest
 
 | # | Date | Change | Rationale |
 |---|------|--------|-----------|
-| — | — | — | — |
+| 1 | 2026-01-31 | Updated framework versions (Next.js 15.1, TS 5.7, Dexie 4.2), added Gemini/Lucide, expanded component list to 18, added status tracking to priorities, updated ASR to reflect ADR-0007 web-first pivot | Align constitution with actual implementation after Phase 1 completion |
 
 _To propose an amendment, add a row with the date, change description, and rationale._
 

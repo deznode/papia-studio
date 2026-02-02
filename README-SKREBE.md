@@ -62,21 +62,23 @@ Skrebe validates Kriolu text against ALUPEC orthography rules using a **3,653-wo
 ### Data Flow
 
 ```mermaid
-graph LR
-    subgraph "One-time Extraction"
-        A[("📄 PDF<br/>Peace Corps Dictionary")] --> B["🐍 Python + Docling<br/>extract_dictionary.py"]
-        B --> C[("📦 JSON<br/>alupec-wordlist.json")]
+graph TB
+    subgraph extraction["🔧 One-time Extraction"]
+        direction LR
+        A[("📄 PDF")] --> B["🐍 Docling"] --> C[("📦 JSON")]
     end
 
-    subgraph "Build Time"
-        C --> D["📘 TypeScript<br/>wordlist.ts"]
-        D --> E["📦 Bundle<br/>Next.js build"]
+    subgraph build["🏗️ Build Time"]
+        direction LR
+        D["📘 wordlist.ts"] --> E["📦 Next.js Bundle"]
     end
 
-    subgraph "Runtime"
-        E --> F["✅ ALUPECLinter<br/>useAnnotations()"]
-        F --> G["🎨 Inline Highlights"]
+    subgraph runtime["⚡ Runtime"]
+        direction LR
+        F["✅ ALUPECLinter"] --> G["🎨 Highlights"]
     end
+
+    extraction --> build --> runtime
 
     style A fill:#f9f,stroke:#333
     style C fill:#ff9,stroke:#333
@@ -165,7 +167,9 @@ Long-term: both can converge into a “Studio” experience, but Skrebe is desig
 ## Status
 
 * ✅ Ideation + architecture spine captured in `docs/skrebe/`
-* ⏳ Web app implementation (Next.js + Markdown editor) in progress
+* ✅ ALUPEC linter with 3,653-word dictionary
+* ✅ Split-view Markdown editor with trust guards
+* ⏳ Glossary enforcement and suggestions UI
 
 ---
 

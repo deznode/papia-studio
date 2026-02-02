@@ -129,9 +129,10 @@ papia-studio/
 - [x] Web-first architecture decision (ADR-0007)
 - [x] Python transcriber (mlx-whisper / faster-whisper)
 - [x] FastAPI HTTP server (local mode)
-- [ ] Modal cloud endpoint (cloud mode)
 - [x] /papia route in skrebe-web
 - [x] Audio recording hooks (useAudioRecorder)
+- [x] Voice recording UI with Kriolu localization
+- [ ] Modal cloud endpoint (cloud mode)
 - [ ] Data collection pipeline
 - [ ] Model fine-tuning (LoRA + Optuna)
 

@@ -1,6 +1,11 @@
-"""ZeroMQ server for Electron IPC communication."""
+"""ZeroMQ server for Electron IPC communication.
 
-import json
+DEPRECATED: This server is legacy, kept for potential Electron desktop revival.
+For the active web-first architecture (ADR-0007), use http_server.py instead:
+
+    uv run python -m src.http_server
+"""
+
 import logging
 import sys
 from pathlib import Path

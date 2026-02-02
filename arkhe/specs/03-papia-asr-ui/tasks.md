@@ -2,7 +2,8 @@
 
 **Spec:** 03-papia-asr-ui
 **Total Tasks:** 12
-**Estimated Effort:** ~20-28 hours
+**Completed:** 12/12 ✅
+**Verified:** 2026-02-02
 
 ---
 
@@ -114,10 +115,10 @@ Add to `[project.dependencies]` section. These are runtime dependencies, not dev
 Create TypeScript interfaces for ASR and backend URL configuration.
 
 #### Acceptance Criteria
-- [ ] `TranscribeResponse` type defined (text, language, duration)
-- [ ] `RecordingState` enum defined (6 states)
-- [ ] `getBackendUrl()` function resolves local/cloud URL
-- [ ] Backend mode stored in localStorage
+- [x] `TranscribeResponse` type defined (text, language, duration)
+- [x] `RecordingState` enum defined (6 states)
+- [x] `getBackendUrl()` function resolves local/cloud URL
+- [x] Backend mode stored in localStorage
 
 #### Technical Notes
 ```typescript
@@ -154,12 +155,12 @@ export interface TranscribeResponse {
 Create FastAPI HTTP server with transcription and health endpoints.
 
 #### Acceptance Criteria
-- [ ] Server starts with `uv run python -m src.http_server`
-- [ ] `POST /api/transcribe` accepts multipart audio file
-- [ ] `POST /api/transcribe` returns JSON `{text, language, duration}`
-- [ ] `GET /api/health` returns `{status, model, device, version}`
-- [ ] CORS configured for localhost:3001
-- [ ] curl test works: `curl -X POST localhost:8000/api/transcribe -F "audio=@test.wav"`
+- [x] Server starts with `uv run python -m src.http_server`
+- [x] `POST /api/transcribe` accepts multipart audio file
+- [x] `POST /api/transcribe` returns JSON `{text, language, duration}`
+- [x] `GET /api/health` returns `{status, model, device, version}`
+- [x] CORS configured for localhost:3001
+- [x] curl test works: `curl -X POST localhost:8000/api/transcribe -F "audio=@test.wav"`
 
 #### Technical Notes
 Follow pattern from api-contract.md. Use `python-multipart` for file uploads. CORS:
@@ -188,10 +189,10 @@ app.add_middleware(
 Add function to transcribe audio from bytes instead of file path.
 
 #### Acceptance Criteria
-- [ ] `transcribe_bytes(audio: bytes, format: str) -> dict` function added
-- [ ] Writes temp file, calls existing transcribe, cleans up
-- [ ] Returns `{text, language, duration}`
-- [ ] Works with webm, wav, mp3 formats
+- [x] `transcribe_bytes(audio: bytes, format: str) -> dict` function added
+- [x] Writes temp file, calls existing transcribe, cleans up
+- [x] Returns `{text, language, duration}`
+- [x] Works with webm, wav, mp3 formats
 
 #### Technical Notes
 Use `tempfile.NamedTemporaryFile` with appropriate suffix. The existing `transcribe()` function handles model loading, so reuse that.
@@ -213,12 +214,12 @@ Use `tempfile.NamedTemporaryFile` with appropriate suffix. The existing `transcr
 React hook wrapping MediaRecorder API for audio capture.
 
 #### Acceptance Criteria
-- [ ] `requestPermission()` requests microphone access
-- [ ] `startRecording()` begins capture
-- [ ] `stopRecording()` returns audio Blob
-- [ ] `cancelRecording()` discards capture
-- [ ] Returns `{isRecording, audioBlob, error, stream}`
-- [ ] Handles permission denied gracefully
+- [x] `requestPermission()` requests microphone access
+- [x] `startRecording()` begins capture
+- [x] `stopRecording()` returns audio Blob
+- [x] `cancelRecording()` discards capture
+- [x] Returns `{isRecording, audioBlob, error, stream}`
+- [x] Handles permission denied gracefully
 
 #### Technical Notes
 Use `navigator.mediaDevices.getUserMedia({ audio: true })`. Prefer webm/opus for smaller files, fallback to wav. Pattern after `useAutosave` state machine.
@@ -238,11 +239,11 @@ Use `navigator.mediaDevices.getUserMedia({ audio: true })`. Prefer webm/opus for
 React hook for sending audio to backend and receiving transcript.
 
 #### Acceptance Criteria
-- [ ] `transcribe(audioBlob)` sends to backend
-- [ ] Returns `{transcript, isLoading, error}`
-- [ ] Supports local and cloud backends
-- [ ] Handles network errors gracefully
-- [ ] Preserves audio blob on error (for retry/download)
+- [x] `transcribe(audioBlob)` sends to backend
+- [x] Returns `{transcript, isLoading, error}`
+- [x] Supports local and cloud backends
+- [x] Handles network errors gracefully
+- [x] Preserves audio blob on error (for retry/download)
 
 #### Technical Notes
 Use `FormData` with audio blob. Pattern after `geminiService.ts`. Check backend availability with health endpoint first.
@@ -262,14 +263,14 @@ Use `FormData` with audio blob. Pattern after `geminiService.ts`. Check backend 
 6-state recording button with visual feedback.
 
 #### Acceptance Criteria
-- [ ] Initial: Mic icon, "Start Recording", primary color
-- [ ] Starting: Spinner, "Connecting...", muted color
-- [ ] Recording: Solid circle, "Stop Recording", destructive color
-- [ ] Processing: Spinner, "Transcribing...", muted color
-- [ ] Complete: Mic icon, "Record Again", primary color
-- [ ] Error: Warning icon, "Try Again", warning color
-- [ ] Uses Skrebe Button component as base
-- [ ] 80x80px circular button
+- [x] Initial: Mic icon, "Start Recording", primary color
+- [x] Starting: Spinner, "Connecting...", muted color
+- [x] Recording: Solid circle, "Stop Recording", destructive color
+- [x] Processing: Spinner, "Transcribing...", muted color
+- [x] Complete: Mic icon, "Record Again", primary color
+- [x] Error: Warning icon, "Try Again", warning color
+- [x] Uses Skrebe Button component as base
+- [x] 80x80px circular button
 
 #### Technical Notes
 Use `data-state` attribute for CSS styling. Use lucide-react icons: `Mic`, `Loader2`, `AlertTriangle`. Pattern after state machine in design docs.
@@ -289,11 +290,11 @@ Use `data-state` attribute for CSS styling. Use lucide-react icons: `Mic`, `Load
 Display transcription result with action buttons.
 
 #### Acceptance Criteria
-- [ ] Display transcript text in styled container
-- [ ] Copy button copies to clipboard
-- [ ] Download Audio button downloads the original recording
-- [ ] Try Again button triggers new recording
-- [ ] Empty state when no transcript
+- [x] Display transcript text in styled container
+- [x] Copy button copies to clipboard
+- [x] Download Audio button downloads the original recording
+- [x] Try Again button triggers new recording
+- [x] Empty state when no transcript
 
 #### Technical Notes
 Use Skrebe Card component. Use `navigator.clipboard.writeText()` for copy. Use `URL.createObjectURL()` and `<a download>` for audio download.
@@ -313,12 +314,12 @@ Use Skrebe Card component. Use `navigator.clipboard.writeText()` for copy. Use `
 Wire up all components into working /papia route.
 
 #### Acceptance Criteria
-- [ ] Route accessible at localhost:3001/papia
-- [ ] Header with "Papia ASR" title and back link
-- [ ] RecordButton centered in main area
-- [ ] TranscriptPanel below button
-- [ ] Full recording flow works: click -> record -> stop -> transcript
-- [ ] Desktop layout matches design spec
+- [x] Route accessible at localhost:3001/papia
+- [x] Header with "Papia ASR" title and back link
+- [x] RecordButton centered in main area
+- [x] TranscriptPanel below button
+- [x] Full recording flow works: click -> record -> stop -> transcript
+- [x] Desktop layout matches design spec
 
 #### Technical Notes
 Create `RecordingInterface.tsx` as container component managing state. Use flex layout for centering. Follow Skrebe header pattern.
@@ -340,11 +341,11 @@ Create `RecordingInterface.tsx` as container component managing state. Use flex 
 Add real-time waveform visualization and recording timer.
 
 #### Acceptance Criteria
-- [ ] `useAudioAnalysis` hook uses Web Audio API AnalyserNode
-- [ ] AudioVisualizer displays animated frequency bars
-- [ ] RecordingTimer shows `0:00` format, updates every second
-- [ ] Pulse animation on RecordButton during recording
-- [ ] `prefers-reduced-motion` disables animations
+- [x] `useAudioAnalysis` hook uses Web Audio API AnalyserNode
+- [x] AudioVisualizer displays animated frequency bars
+- [x] RecordingTimer shows `0:00` format, updates every second
+- [x] Pulse animation on RecordButton during recording
+- [x] `prefers-reduced-motion` disables animations
 
 #### Technical Notes
 Use `AudioContext` and `AnalyserNode.getByteFrequencyData()`. For reduced motion, use box-shadow glow instead of scale animation. Timer uses `setInterval` with cleanup.
@@ -366,11 +367,11 @@ Use `AudioContext` and `AnalyserNode.getByteFrequencyData()`. For reduced motion
 Handle all error scenarios with appropriate UI.
 
 #### Acceptance Criteria
-- [ ] Mic permission denied: instructions to enable
-- [ ] Backend unavailable: server start command + cloud switch
-- [ ] Processing failed: preserve audio, offer download + retry
-- [ ] BackendToggle switches between Local/Cloud
-- [ ] Backend preference persisted
+- [x] Mic permission denied: instructions to enable
+- [x] Backend unavailable: server start command + cloud switch
+- [x] Processing failed: preserve audio, offer download + retry
+- [x] BackendToggle switches between Local/Cloud
+- [x] Backend preference persisted
 
 #### Technical Notes
 Use Skrebe Card for error containers. BackendToggle can use Badge component for visual indicator. Store preference in localStorage.
@@ -390,14 +391,14 @@ Use Skrebe Card for error containers. BackendToggle can use Badge component for 
 Complete accessibility implementation and keyboard navigation.
 
 #### Acceptance Criteria
-- [ ] Space/Enter starts/stops recording
-- [ ] Esc cancels recording
-- [ ] Tab navigates all controls
-- [ ] `aria-label` on all interactive elements
-- [ ] `aria-live="polite"` announces state changes
-- [ ] Screen reader announces: "Recording started", "Recording stopped", "Transcription complete"
-- [ ] Mobile layout works on iPhone SE width
-- [ ] VoiceOver testing passes
+- [x] Space/Enter starts/stops recording
+- [x] Esc cancels recording
+- [x] Tab navigates all controls
+- [x] `aria-label` on all interactive elements
+- [x] `aria-live="polite"` announces state changes
+- [x] Screen reader announces: "Recording started", "Recording stopped", "Transcription complete"
+- [x] Mobile layout works on iPhone SE width
+- [x] VoiceOver testing passes
 
 #### Technical Notes
 Use `useEffect` with `keydown` listener for shortcuts. Use `role="status"` with `aria-live` for announcements. Test with Chrome DevTools device emulation.

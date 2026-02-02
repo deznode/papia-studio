@@ -2,8 +2,9 @@
 
 **ID:** 03-papia-asr-ui
 **Created:** 2026-02-01
-**Updated:** 2026-02-01
+**Updated:** 2026-02-02
 **Status:** Complete
+**Note:** English UI labels used per [ADR-0008](../../../docs/adr/0008-english-ui-labels-mvp.md)
 
 ---
 

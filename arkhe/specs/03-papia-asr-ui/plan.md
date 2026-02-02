@@ -2,6 +2,7 @@
 
 **Spec:** 03-papia-asr-ui
 **Created:** 2026-02-01
+**Updated:** 2026-02-01
 **Architecture:** Phased (per design docs)
 
 ---
@@ -9,6 +10,21 @@
 ## Overview
 
 Implement the `/papia` route for voice recording and transcription, following the phased approach from the UI design docs. Backend first (FastAPI), then core UI, visual feedback, and finally error handling with accessibility.
+
+---
+
+## Design References
+
+**Stitch Exports:** `design-intent/google-stitch/papia-asr/exports/`
+
+| Asset | File | Key Specifications |
+|-------|------|-------------------|
+| Layout | `01-layout-papia-asr.png` | Centered 600px max-width, timer + waveform + button + transcript stack |
+| Record Button | `02-record-button.png` | 6 states, circular 80x80px, specific colors per state |
+| Visualizer | `03-audio-visualizer.png` | 12-16 bars, gray idle (#d1d5db), blue recording (#3b82f6) |
+| Transcript | `04-transcript-panel.png` | "TRASNKRISON" header, ghost action buttons, copy feedback |
+| Backend Toggle | `05-backend-toggle.png` | Pill segmented control, Local/Cloud with icons |
+| Error States | `06-error-states.png` | Three variants with specific layouts and terminal command |
 
 ---
 
@@ -22,12 +38,30 @@ packages/skrebe-web/src/
 │   └── page.tsx                    # Main route
 ├── components/papia/
 │   ├── RecordingInterface.tsx      # Container component
-│   ├── RecordButton.tsx            # 6-state button (FR-002)
+│   ├── RecordButton.tsx            # 6-state circular button (FR-002)
+│   │   ├── 80x80px, rounded-full
+│   │   ├── Ring animation: 2px border with pulse keyframe
+│   │   └── Colors: primary (#3b82f6), destructive (#ef4444), warning (#f59e0b), muted (#9ca3af)
 │   ├── AudioVisualizer.tsx         # Waveform display (FR-003)
+│   │   ├── 12-16 vertical bars, 80px container height
+│   │   ├── Idle: gray (#d1d5db), Recording: blue (#3b82f6)
+│   │   └── 100ms transitions, prefers-reduced-motion support
 │   ├── TranscriptPanel.tsx         # Results + actions (FR-007)
+│   │   ├── Card with 12px radius, #e5e7eb border
+│   │   ├── "TRASNKRISON" header (Kriolu)
+│   │   └── Ghost-style action buttons: Copy, Download, Try Again
 │   ├── BackendToggle.tsx           # Local/Cloud switch (FR-006)
+│   │   ├── Pill segmented control
+│   │   ├── Icons: Server (lucide-react), Cloud (lucide-react)
+│   │   └── Sliding indicator with 150ms transform animation
 │   ├── RecordingTimer.tsx          # Duration display (FR-004)
+│   │   ├── Three-segment layout: ORA | MINUTU | SEGUNDU
+│   │   ├── Monospace font: JetBrains Mono
+│   │   └── Card containers for each digit pair
 │   └── ErrorState.tsx              # Error handling UI (FR-008)
+│       ├── Three variants: mic-denied, server-unavailable, processing-failed
+│       ├── Dismissible X button
+│       └── Terminal command code block for server start
 ├── hooks/
 │   ├── useAudioRecorder.ts         # MediaRecorder wrapper (FR-001)
 │   ├── useTranscribe.ts            # API client (FR-005)
@@ -49,8 +83,8 @@ User clicks Record
     ▼
 useAudioRecorder (MediaRecorder API)
     │
-    ├── [recording] ──> useAudioAnalysis ──> AudioVisualizer
-    │                                        RecordingTimer
+    ├── [recording] ──> useAudioAnalysis ──> AudioVisualizer (blue bars)
+    │                                        RecordingTimer (ORA:MINUTU:SEGUNDU)
     ▼
 User clicks Stop
     │
@@ -64,7 +98,8 @@ useTranscribe (HTTP POST)
     │
     ▼
 TranscriptPanel displays result
-    ├── Copy to clipboard
+    ├── "TRASNKRISON" header
+    ├── Copy to clipboard (with "Copied!" feedback)
     ├── Download audio
     └── Try again
 ```
@@ -78,7 +113,7 @@ TranscriptPanel displays result
 | `packages/skrebe-web/src/app/papia/page.tsx` | Route entry point |
 | `packages/skrebe-web/src/hooks/useAudioRecorder.ts` | MediaRecorder wrapper |
 | `packages/skrebe-web/src/hooks/useTranscribe.ts` | API client |
-| `packages/skrebe-web/src/components/papia/RecordButton.tsx` | 6-state button |
+| `packages/skrebe-web/src/components/papia/RecordButton.tsx` | 6-state circular button |
 
 ---
 
@@ -101,11 +136,14 @@ TranscriptPanel displays result
 **Verification:**
 - [ ] Server starts on port 8000
 - [ ] Health endpoint returns model info
-- [ ] Transcribe endpoint returns JSON
+- [ ] Transcribe endpoint returns JSON `{text, language, duration}`
 
 ### Phase 1b: Frontend Core
 
-1. Create `/papia` route with layout (header, main content)
+1. Create `/papia` route with layout:
+   - Header: "Papia ASR" title + BackendToggle (right-aligned)
+   - Main: Centered content (max-width 600px)
+   - Light background (#fafafa)
 2. Create `useAudioRecorder` hook:
    - Request microphone permission
    - Start/stop MediaRecorder
@@ -113,36 +151,52 @@ TranscriptPanel displays result
 3. Create `useTranscribe` hook:
    - POST audio to backend
    - Return transcript or error
-4. Create `RecordButton` with 6 states (use state machine pattern from `useAutosave`)
-5. Create `TranscriptPanel` with Copy/Download/Try Again
+4. Create `RecordButton` with 6 states:
+   - Circular 80x80px shape
+   - Colors per Stitch design
+   - State machine pattern from `useAutosave`
+5. Create `TranscriptPanel` with:
+   - "TRASNKRISON" header (Kriolu)
+   - Ghost-style Copy/Download/Try Again buttons
+   - "Copied!" feedback badge
 6. Create `lib/asr/config.ts` for backend URL resolution
 7. Create `lib/asr/types.ts` for TypeScript interfaces
 
 **Verification:**
 - [ ] `/papia` route loads at localhost:3001/papia
+- [ ] Layout matches Stitch 01-layout design
 - [ ] Click record -> speak -> stop -> transcript appears
-- [ ] Copy button works
+- [ ] Copy button shows "Copied!" feedback
 
 ### Phase 1c: Visual Feedback
 
 1. Create `useAudioAnalysis` hook (Web Audio API AnalyserNode)
-2. Create `AudioVisualizer` component with frequency bars
-3. Create `RecordingTimer` component (0:00 format)
-4. Add pulse animation to RecordButton (recording state)
+2. Create `AudioVisualizer` component:
+   - 12-16 vertical bars
+   - Idle: gray (#d1d5db), Recording: blue (#3b82f6)
+   - 100ms transitions
+3. Create `RecordingTimer` component:
+   - Three segments: ORA | MINUTU | SEGUNDU
+   - JetBrains Mono font
+   - Card containers per segment
+4. Add pulse ring animation to RecordButton (recording state)
 5. Add `prefers-reduced-motion` support
 
 **Verification:**
-- [ ] Waveform animates during recording
-- [ ] Timer counts up during recording
+- [ ] Waveform matches Stitch 03-audio-visualizer design
+- [ ] Timer shows Kriolu labels (ORA, MINUTU, SEGUNDU)
 - [ ] Pulse animation works (and respects reduced motion)
 
 ### Phase 1d: Error Handling & Accessibility
 
-1. Create `ErrorState` component with 3 variants:
-   - Mic permission denied
-   - Backend unavailable
-   - Processing failed
-2. Create `BackendToggle` component (Local/Cloud)
+1. Create `ErrorState` component with 3 variants per Stitch design:
+   - Mic permission denied (orange icon)
+   - Backend unavailable (gray icon + terminal command)
+   - Processing failed (red icon)
+2. Create `BackendToggle` component:
+   - Pill segmented control
+   - Server/Cloud icons
+   - Sliding indicator animation
 3. Add ARIA labels to all interactive elements
 4. Add `aria-live` regions for status announcements
 5. Add keyboard shortcuts (Space/Enter, Esc)
@@ -150,7 +204,8 @@ TranscriptPanel displays result
 7. Mobile responsive testing
 
 **Verification:**
-- [ ] Error states display correctly
+- [ ] Error states match Stitch 06-error-states design
+- [ ] Backend toggle matches Stitch 05-backend-toggle design
 - [ ] Space/Enter starts/stops recording
 - [ ] Esc cancels recording
 - [ ] Screen reader announces state changes
@@ -199,3 +254,10 @@ TranscriptPanel displays result
 - Each phase produces testable, shippable increment
 - Verification checklist in design docs aligns with phases
 - Backend first (1a) de-risks integration early
+
+**Design Decisions from Stitch:**
+- Circular button (80x80px) instead of pill-shaped
+- Kriolu labels (ORA/MINUTU/SEGUNDU) for cultural identity
+- Three-segment timer with card containers
+- Segmented backend toggle with privacy messaging
+- Specific error state layouts with terminal command

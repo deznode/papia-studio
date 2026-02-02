@@ -91,10 +91,10 @@ graph TD
 Add FastAPI, uvicorn, and python-multipart dependencies for HTTP server.
 
 #### Acceptance Criteria
-- [ ] `fastapi>=0.115.0` added to dependencies
-- [ ] `uvicorn[standard]>=0.34.0` added to dependencies
-- [ ] `python-multipart>=0.0.20` added to dependencies
-- [ ] `uv sync` runs successfully
+- [x] `fastapi>=0.115.0` added to dependencies
+- [x] `uvicorn[standard]>=0.34.0` added to dependencies
+- [x] `python-multipart>=0.0.20` added to dependencies
+- [x] `uv sync` runs successfully
 
 #### Technical Notes
 Add to `[project.dependencies]` section. These are runtime dependencies, not dev.

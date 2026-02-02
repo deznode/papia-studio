@@ -1,0 +1,120 @@
+'use client';
+
+import * as React from 'react';
+import { Mic, Square, Loader2, AlertTriangle } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
+import type { RecordingState } from '@/lib/asr';
+
+interface RecordButtonProps {
+  state: RecordingState;
+  onClick: () => void;
+  disabled?: boolean;
+  className?: string;
+}
+
+/**
+ * 6-state recording button following Stitch design spec.
+ *
+ * States:
+ * - initial: Mic icon, "Kumesa grava", primary color
+ * - starting: Spinner, "Konektandu...", muted color
+ * - recording: Stop icon (square), "Para grava", destructive color, pulse animation
+ * - processing: Spinner, "Traskrevend...", muted color
+ * - complete: Mic icon, "Grava di novu", primary color
+ * - error: Warning icon, "Tenta di novu", warning color
+ */
+export function RecordButton({
+  state,
+  onClick,
+  disabled = false,
+  className,
+}: RecordButtonProps) {
+  const config: Record<
+    RecordingState,
+    {
+      icon: React.ReactNode;
+      label: string;
+      ariaLabel: string;
+      colorClass: string;
+    }
+  > = {
+    initial: {
+      icon: <Mic className="h-8 w-8" />,
+      label: 'Kumesa grava',
+      ariaLabel: 'Start recording',
+      colorClass: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+    },
+    starting: {
+      icon: <Loader2 className="h-8 w-8 animate-spin" />,
+      label: 'Konektandu...',
+      ariaLabel: 'Connecting to microphone',
+      colorClass: 'bg-muted text-muted-foreground cursor-wait',
+    },
+    recording: {
+      icon: <Square className="h-6 w-6 fill-current" />,
+      label: 'Para grava',
+      ariaLabel: 'Stop recording',
+      colorClass: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+    },
+    processing: {
+      icon: <Loader2 className="h-8 w-8 animate-spin" />,
+      label: 'Traskrevend...',
+      ariaLabel: 'Transcribing audio',
+      colorClass: 'bg-muted text-muted-foreground cursor-wait',
+    },
+    complete: {
+      icon: <Mic className="h-8 w-8" />,
+      label: 'Grava di novu',
+      ariaLabel: 'Record again',
+      colorClass: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+    },
+    error: {
+      icon: <AlertTriangle className="h-8 w-8" />,
+      label: 'Tenta di novu',
+      ariaLabel: 'Try again',
+      colorClass: 'bg-warning text-warning-foreground hover:bg-warning/90',
+    },
+  };
+
+  const { icon, label, ariaLabel, colorClass } = config[state];
+  const isInteractive =
+    state === 'initial' || state === 'recording' || state === 'complete' || state === 'error';
+
+  return (
+    <div className={cn('flex flex-col items-center gap-3', className)}>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled || !isInteractive}
+        aria-label={ariaLabel}
+        aria-pressed={state === 'recording'}
+        aria-busy={state === 'starting' || state === 'processing'}
+        data-state={state}
+        className={cn(
+          // Base styles - 80x80px circular button
+          'h-20 w-20 rounded-full',
+          'flex items-center justify-center',
+          'transition-all duration-200',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+          'disabled:pointer-events-none disabled:opacity-50',
+          'shadow-lg',
+          // State colors
+          colorClass,
+          // Pulse animation for recording state
+          state === 'recording' && 'animate-recording-pulse'
+        )}
+      >
+        {icon}
+      </button>
+      <span
+        className={cn(
+          'text-sm font-medium text-foreground-muted',
+          state === 'recording' && 'text-destructive'
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}

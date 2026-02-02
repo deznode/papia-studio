@@ -339,3 +339,32 @@
 .dark .cm-tooltip.cm-lint-tooltip {
   box-shadow: 0 4px 12px oklch(0 0 0 / 0.3);
 }
+
+/* ============================================
+   PAPIA ASR ANIMATIONS
+   Recording button pulse effect
+   ============================================ */
+
+@keyframes recording-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 10px 25px -5px oklch(0.577 0.245 27 / 0.3);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px -5px oklch(0.577 0.245 27 / 0.5);
+  }
+}
+
+.animate-recording-pulse {
+  animation: recording-pulse 2s ease-in-out infinite;
+}
+
+/* Respect user preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-recording-pulse {
+    animation: none;
+    /* Use box-shadow glow instead of scale animation */
+    box-shadow: 0 0 0 4px oklch(0.577 0.245 27 / 0.3);
+  }
+}

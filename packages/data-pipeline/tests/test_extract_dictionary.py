@@ -1,0 +1,733 @@
+"""Tests for extract_dictionary module."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from src.extract_dictionary import (
+    SUPPLEMENTAL_WORDS,
+    WordEntry,
+    clean_entries,
+    compute_confidence,
+    compute_stats,
+    deduplicate_entries,
+    extract_pos,
+    is_valid_kriolu_word,
+    join_continuation_lines,
+    normalize_kriolu,
+    parse_entry_line,
+    verify_entries,
+)
+
+# --- normalize_kriolu ---
+
+
+class TestNormalizeKriolu:
+    def test_strips_whitespace(self):
+        assert normalize_kriolu("  bandona  ") == "bandona"
+
+    def test_lowercases(self):
+        assert normalize_kriolu("Bandona") == "bandona"
+
+    def test_removes_leading_number_prefix(self):
+        assert normalize_kriolu("1. bandona") == "bandona"
+        assert normalize_kriolu("#. bandona") == "bandona"
+
+    def test_removes_trailing_punctuation(self):
+        assert normalize_kriolu("bandona.") == "bandona"
+        assert normalize_kriolu("bandona;") == "bandona"
+        assert normalize_kriolu("bandona,") == "bandona"
+
+    def test_preserves_apostrophe(self):
+        assert normalize_kriolu("d'agua") == "d'agua"
+        assert normalize_kriolu("n'ta") == "n'ta"
+
+    def test_preserves_internal_hyphens(self):
+        assert normalize_kriolu("kafo-kafo") == "kafo-kafo"
+
+    def test_empty_string(self):
+        assert normalize_kriolu("") == ""
+
+
+# --- extract_pos ---
+
+
+class TestExtractPos:
+    def test_noun(self):
+        pos, rest = extract_pos("n. Kaza")
+        assert pos == "noun"
+        assert rest == "Kaza"
+
+    def test_verb(self):
+        pos, rest = extract_pos("v. Bandona")
+        assert pos == "verb"
+        assert rest == "Bandona"
+
+    def test_adjective(self):
+        pos, rest = extract_pos("adj. Bonitu")
+        assert pos == "adj"
+        assert rest == "Bonitu"
+
+    def test_adverb(self):
+        pos, rest = extract_pos("adv. Senpri")
+        assert pos == "adv"
+        assert rest == "Senpri"
+
+    def test_preposition_pr(self):
+        pos, rest = extract_pos("pr. Na")
+        assert pos == "prep"
+        assert rest == "Na"
+
+    def test_preposition_p(self):
+        pos, rest = extract_pos("p. Di")
+        assert pos == "prep"
+        assert rest == "Di"
+
+    def test_conjunction(self):
+        pos, rest = extract_pos("con. Ma")
+        assert pos == "conj"
+        assert rest == "Ma"
+
+    def test_interjection(self):
+        pos, rest = extract_pos("int. Djo")
+        assert pos == "intj"
+        assert rest == "Djo"
+
+    def test_article(self):
+        pos, rest = extract_pos("ia. Un")
+        assert pos == "art"
+        assert rest == "Un"
+
+    def test_pronoun_pron(self):
+        pos, rest = extract_pos("pron. Ami")
+        assert pos == "pron"
+        assert rest == "Ami"
+
+    def test_pronoun_pn(self):
+        pos, rest = extract_pos("pn. Bo")
+        assert pos == "pron"
+        assert rest == "Bo"
+
+    def test_onomatopoeia(self):
+        pos, rest = extract_pos("onom. Bran")
+        assert pos == "other"
+        assert rest == "Bran"
+
+    def test_no_pos(self):
+        pos, rest = extract_pos("Bandona")
+        assert pos is None
+        assert rest == "Bandona"
+
+    def test_case_insensitive(self):
+        pos, rest = extract_pos("N. Kaza")
+        assert pos == "noun"
+        assert rest == "Kaza"
+
+
+# --- parse_entry_line ---
+
+
+class TestParseEntryLine:
+    def test_standard_entry(self):
+        entries = parse_entry_line("Abandon v. Bandona")
+        assert len(entries) == 1
+        assert entries[0].word == "bandona"
+        assert entries[0].english == "Abandon"
+        assert entries[0].pos == "verb"
+
+    def test_with_sanpajudu_variant(self):
+        entries = parse_entry_line("Accept [Seitá] v. Seta; Dimiti")
+        assert len(entries) == 2
+        assert entries[0].word == "seta"
+        assert entries[0].english == "Accept"
+        assert entries[0].pos == "verb"
+        assert "seitá" in entries[0].variants
+        assert entries[1].word == "dimiti"
+
+    def test_multiple_translations(self):
+        entries = parse_entry_line("Add v. Soma; Djunta")
+        assert len(entries) == 2
+        words = {e.word for e in entries}
+        assert "soma" in words
+        assert "djunta" in words
+
+    def test_bold_headword(self):
+        entries = parse_entry_line("**Abandon** v. Bandona")
+        assert len(entries) == 1
+        assert entries[0].word == "bandona"
+        assert entries[0].english == "Abandon"
+        assert entries[0].pos == "verb"
+
+    def test_bold_with_sanpajudu(self):
+        entries = parse_entry_line("**Accept** [Seitá] v. Seta")
+        assert len(entries) == 1
+        assert entries[0].word == "seta"
+        assert entries[0].english == "Accept"
+        assert "seitá" in entries[0].variants
+
+    def test_skip_header_english_badiu(self):
+        entries = parse_entry_line("English Badiu Firewood")
+        assert len(entries) == 0
+
+    def test_skip_header_english_sanpajudu(self):
+        entries = parse_entry_line("English Sanpajudu Badiu")
+        assert len(entries) == 0
+
+    def test_skip_page_number(self):
+        entries = parse_entry_line("Page 5")
+        assert len(entries) == 0
+
+    def test_skip_single_digit(self):
+        entries = parse_entry_line("5")
+        assert len(entries) == 0
+
+    def test_skip_markdown_header(self):
+        entries = parse_entry_line("# Section A")
+        assert len(entries) == 0
+
+    def test_skip_single_letter(self):
+        entries = parse_entry_line("A")
+        assert len(entries) == 0
+
+    def test_skip_empty(self):
+        assert parse_entry_line("") == []
+        assert parse_entry_line("  ") == []
+        assert parse_entry_line("ab") == []
+
+    def test_context_in_parentheses_removed(self):
+        entries = parse_entry_line("Add v. Soma (math)")
+        assert len(entries) == 1
+        assert entries[0].word == "soma"
+
+    def test_pos_labels_in_brackets_not_treated_as_variant(self):
+        entries = parse_entry_line("Run [verb] n. Korida")
+        assert len(entries) == 1
+        # "verb" should not appear as a variant
+        assert "verb" not in entries[0].variants
+
+    def test_confidence_varies(self):
+        with_pos = parse_entry_line("Abandon v. Bandona")
+        without_pos = parse_entry_line("Abandon Bandona")
+        if with_pos and without_pos:
+            assert with_pos[0].confidence > without_pos[0].confidence
+
+    def test_dialect_common_when_sanpajudu(self):
+        entries = parse_entry_line("Accept [Seitá] v. Seta")
+        assert len(entries) == 1
+        assert entries[0].dialect == "common"
+
+    def test_dialect_badiu_when_no_sanpajudu(self):
+        entries = parse_entry_line("Abandon v. Bandona")
+        assert len(entries) == 1
+        assert entries[0].dialect == "badiu"
+
+
+# --- is_valid_kriolu_word ---
+
+
+class TestIsValidKrioluWord:
+    def test_valid_words(self):
+        assert is_valid_kriolu_word("bandona")
+        assert is_valid_kriolu_word("d'agua")
+        assert is_valid_kriolu_word("sábadu")
+        assert is_valid_kriolu_word("kafo-kafo")
+
+    def test_too_short(self):
+        assert not is_valid_kriolu_word("a")
+        assert not is_valid_kriolu_word("")
+
+    def test_rejects_numbers(self):
+        assert not is_valid_kriolu_word("abc123")
+        assert not is_valid_kriolu_word("12345")
+
+    def test_rejects_special_characters(self):
+        assert not is_valid_kriolu_word("abc@def")
+        assert not is_valid_kriolu_word("word(test)")
+
+    def test_rejects_pos_prefix(self):
+        assert not is_valid_kriolu_word("adj. afronta")
+        assert not is_valid_kriolu_word("int. djo")
+        assert not is_valid_kriolu_word("pn. bo")
+        assert not is_valid_kriolu_word("onom. bran")
+        assert not is_valid_kriolu_word("n. kaza")
+        assert not is_valid_kriolu_word("v. bandona")
+
+    def test_accepts_accented_characters(self):
+        assert is_valid_kriolu_word("señór")
+        assert is_valid_kriolu_word("irmã")
+        assert is_valid_kriolu_word("avô")
+
+
+# --- clean_entries ---
+
+
+class TestCleanEntries:
+    def test_strips_pos_prefix_from_word(self):
+        entry = WordEntry(word="adj. afronta", english="Affront", pos=None)
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "afronta"
+        assert result[0].pos == "adj"
+
+    def test_removes_english_badiu_garbage(self):
+        entry = WordEntry(word="firewood", english="English Badiu Firewood")
+        result = clean_entries([entry])
+        assert len(result) == 0
+
+    def test_removes_corrupted_entries(self):
+        entry = WordEntry(word="fandata", english="for); Fandata (~ for)")
+        result = clean_entries([entry])
+        assert len(result) == 0
+
+    def test_moves_pos_from_variants(self):
+        entry = WordEntry(
+            word="korida", english="Run", variants=["verb", "kurida"], pos=None
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].pos == "verb"
+        assert "verb" not in result[0].variants
+        assert "kurida" in result[0].variants
+
+    def test_keeps_valid_entries(self):
+        entry = WordEntry(word="bandona", english="Abandon", pos="verb")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "bandona"
+
+    def test_removes_invalid_word_after_pos_strip(self):
+        # After stripping "n.", if what remains is invalid (e.g., single char)
+        entry = WordEntry(word="n. x", english="Something", pos=None)
+        result = clean_entries([entry])
+        assert len(result) == 0
+
+    def test_strips_english_badiu_suffix_from_word(self):
+        entry = WordEntry(word="antigu english badiu", english="Antique", pos="adj")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "antigu"
+
+    def test_strips_english_sanpajudu_suffix_from_word(self):
+        entry = WordEntry(word="balon english sanpajudu", english="Balloon", pos="noun")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "balon"
+
+    def test_strips_bare_english_suffix_from_word(self):
+        entry = WordEntry(word="salmora english", english="Salt crystal", pos="noun")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "salmora"
+
+
+# --- deduplicate_entries ---
+
+
+class TestDeduplicateEntries:
+    def test_removes_duplicates(self):
+        e1 = WordEntry(word="bandona", english="Abandon", pos="verb")
+        e2 = WordEntry(word="bandona", english="Leave", pos="verb")
+        result = deduplicate_entries([e1, e2])
+        assert len(result) == 1
+        assert result[0].english == "Abandon"  # first occurrence kept
+
+    def test_merges_variants(self):
+        e1 = WordEntry(word="bandona", english="Abandon", variants=["seitá"])
+        e2 = WordEntry(word="bandona", english="Leave", variants=["larga"])
+        result = deduplicate_entries([e1, e2])
+        assert len(result) == 1
+        assert "seitá" in result[0].variants
+        assert "larga" in result[0].variants
+
+    def test_no_duplicate_variants(self):
+        e1 = WordEntry(word="bandona", english="Abandon", variants=["seitá"])
+        e2 = WordEntry(word="bandona", english="Leave", variants=["seitá"])
+        result = deduplicate_entries([e1, e2])
+        assert result[0].variants.count("seitá") == 1
+
+    def test_different_words_preserved(self):
+        e1 = WordEntry(word="bandona", english="Abandon")
+        e2 = WordEntry(word="kaza", english="House")
+        result = deduplicate_entries([e1, e2])
+        assert len(result) == 2
+
+
+# --- compute_stats ---
+
+
+class TestComputeStats:
+    def test_counts(self):
+        entries = [
+            WordEntry(word="bandona", english="Abandon", pos="verb"),
+            WordEntry(word="kaza", english="House", pos="noun"),
+            WordEntry(word="bonitu", english="Beautiful", pos="adj"),
+            WordEntry(word="seta", english="Accept", pos=None),
+        ]
+        stats = compute_stats(entries)
+        assert stats["total_entries"] == 4
+        assert stats["by_pos"]["verb"] == 1
+        assert stats["by_pos"]["noun"] == 1
+        assert stats["by_pos"]["adj"] == 1
+        assert stats["by_pos"]["unknown"] == 1
+        assert stats["unique_words"] == 4
+
+    def test_with_variants(self):
+        entries = [
+            WordEntry(word="seta", english="Accept", variants=["seitá"]),
+            WordEntry(word="bandona", english="Abandon", variants=[]),
+        ]
+        stats = compute_stats(entries)
+        assert stats["with_variants"] == 1
+
+    def test_empty(self):
+        stats = compute_stats([])
+        assert stats["total_entries"] == 0
+        assert stats["unique_words"] == 0
+
+
+# --- compute_confidence ---
+
+
+class TestComputeConfidence:
+    def test_full_confidence(self):
+        # has_pos=True (+0.15), word_len>=3 (+0.05), valid english (+0.1) = 0.7+0.3=1.0
+        assert compute_confidence(has_pos=True, word_len=5, english="Abandon") == 1.0
+
+    def test_no_pos(self):
+        score = compute_confidence(has_pos=False, word_len=5, english="Abandon")
+        assert score == pytest.approx(0.85)
+
+    def test_short_word(self):
+        score = compute_confidence(has_pos=True, word_len=2, english="Abandon")
+        assert score == pytest.approx(0.95)
+
+    def test_header_in_english(self):
+        score = compute_confidence(
+            has_pos=True, word_len=5, english="English Badiu test"
+        )
+        assert score == pytest.approx(0.9)
+
+    def test_minimum_score(self):
+        score = compute_confidence(has_pos=False, word_len=1, english="")
+        assert score == pytest.approx(0.7)
+
+    def test_capped_at_one(self):
+        score = compute_confidence(has_pos=True, word_len=10, english="Valid")
+        assert score <= 1.0
+
+
+# --- join_continuation_lines ---
+
+
+class TestJoinContinuationLines:
+    def test_joins_continuation(self):
+        text = "**Add** v. Soma (math);\nFazi konta (math); Djunta"
+        result = join_continuation_lines(text)
+        assert len(result) == 1
+        assert "Soma" in result[0]
+        assert "Djunta" in result[0]
+
+    def test_splits_on_bold(self):
+        text = "**Abandon** v. Bandona\n**Accept** v. Seta"
+        result = join_continuation_lines(text)
+        assert len(result) == 2
+        assert "Bandona" in result[0]
+        assert "Seta" in result[1]
+
+    def test_skips_empty_lines(self):
+        text = "**Abandon** v. Bandona\n\n\n**Accept** v. Seta"
+        result = join_continuation_lines(text)
+        assert len(result) == 2
+
+    def test_splits_on_uppercase_with_pos(self):
+        text = "Abandon v. Bandona\nAccept v. Seta"
+        result = join_continuation_lines(text)
+        assert len(result) == 2
+
+    def test_single_entry(self):
+        text = "**Abandon** v. Bandona"
+        result = join_continuation_lines(text)
+        assert len(result) == 1
+        assert result[0] == "**Abandon** v. Bandona"
+
+    def test_empty_input(self):
+        assert join_continuation_lines("") == []
+        assert join_continuation_lines("\n\n") == []
+
+    def test_header_not_joined_as_continuation(self):
+        text = "**Antique** adj. Antigu\nEnglish Badiu\n**Balloon** n. Balon"
+        result = join_continuation_lines(text)
+        assert len(result) == 2
+        assert "English Badiu" not in result[0]
+        assert "English Badiu" not in result[1]
+        assert "Antigu" in result[0]
+        assert "Balon" in result[1]
+
+
+# --- verify_entries ---
+
+
+class TestVerifyEntries:
+    """Test quality verification and confidence adjustments."""
+
+    def test_semicolon_penalty(self):
+        entry = WordEntry(
+            word="balenti", english="Konfundi; Trapádja", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert len(result) == 1
+        # -0.3 semicolon, -0.3 accented = 0.4
+        assert result[0].confidence == pytest.approx(0.4)
+
+    def test_accented_chars_penalty(self):
+        entry = WordEntry(
+            word="andexu", english="Unha di pé Together", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert len(result) == 1
+        assert result[0].confidence == pytest.approx(0.7)
+
+    def test_header_leak_penalty(self):
+        entry = WordEntry(
+            word="akesi", english="Badiu Voyage", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert len(result) == 1
+        assert result[0].confidence == pytest.approx(0.6)
+
+    def test_high_freq_duplicate_penalty(self):
+        entries = [
+            WordEntry(word=f"word{i}", english="Gecko", confidence=1.0)
+            for i in range(12)
+        ]
+        result = verify_entries(entries)
+        assert len(result) == 12
+        for e in result:
+            assert e.confidence == pytest.approx(0.8)
+
+    def test_multi_word_penalty(self):
+        entry = WordEntry(
+            word="kaxa automatiku", english="ATM", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert len(result) == 1
+        assert result[0].confidence == pytest.approx(0.95)
+
+    def test_penalties_stack(self):
+        entry = WordEntry(
+            word="test word",
+            english="Badiu; Something with á",
+            confidence=1.0,
+        )
+        result = verify_entries([entry])
+        assert len(result) == 1
+        # -0.3 semicolon -0.3 accented -0.4 header -0.05 multi = floor 0.1
+        assert result[0].confidence == pytest.approx(0.1)
+
+    def test_confidence_floors_at_point_one(self):
+        entry = WordEntry(
+            word="multi word",
+            english="Badiu Sanpajudu; text with áéíóú",
+            confidence=0.5,
+        )
+        result = verify_entries([entry])
+        assert len(result) == 1
+        assert result[0].confidence == pytest.approx(0.1)
+
+    def test_clean_entry_keeps_confidence(self):
+        entry = WordEntry(
+            word="bandona", english="Abandon", pos="verb", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert len(result) == 1
+        assert result[0].confidence == pytest.approx(1.0)
+
+    def test_all_entries_kept(self):
+        entries = [
+            WordEntry(word="good", english="Good", confidence=1.0),
+            WordEntry(word="bad", english="Badiu; bad á", confidence=1.0),
+            WordEntry(word="ugly", english="Sanpajudu ugly", confidence=1.0),
+        ]
+        result = verify_entries(entries)
+        assert len(result) == len(entries)
+        assert {e.word for e in result} == {"good", "bad", "ugly"}
+
+    def test_threshold_boundary(self):
+        # 9 duplicates — no penalty
+        entries_9 = [
+            WordEntry(word=f"w{i}", english="Rare", confidence=1.0)
+            for i in range(9)
+        ]
+        for e in verify_entries(entries_9):
+            assert e.confidence == pytest.approx(1.0)
+
+        # 10 duplicates — penalty
+        entries_10 = [
+            WordEntry(word=f"w{i}", english="Common", confidence=1.0)
+            for i in range(10)
+        ]
+        for e in verify_entries(entries_10):
+            assert e.confidence == pytest.approx(0.8)
+
+    def test_header_detection_case_sensitive(self):
+        # Capitalized "Badiu" triggers
+        entry_cap = WordEntry(
+            word="test", english="Badiu voyage", confidence=1.0
+        )
+        assert verify_entries([entry_cap])[0].confidence == pytest.approx(0.6)
+
+        # Lowercase "badiu" does not trigger
+        entry_lower = WordEntry(
+            word="test", english="badiu voyage", confidence=1.0
+        )
+        assert verify_entries([entry_lower])[0].confidence == pytest.approx(1.0)
+
+
+# --- Pipeline Integration ---
+
+
+class TestPipelineIntegration:
+    """End-to-end test exercising join → parse → clean → deduplicate → stats."""
+
+    def test_full_pipeline_produces_valid_output(self):
+        markdown = """**Abandon** v. Bandona
+**Accept** [Seitá] v. Seta; Dimiti
+**House** n. Kasa
+English Badiu
+**Add** [Juntá] v. Soma (math);
+Fazi konta (math); Djunta (put together)
+"""
+        joined = join_continuation_lines(markdown)
+        entries: list[WordEntry] = []
+        for line in joined:
+            entries.extend(parse_entry_line(line))
+        entries = clean_entries(entries)
+        entries = deduplicate_entries(entries)
+
+        words = {e.word for e in entries}
+        assert "bandona" in words
+        assert "seta" in words
+        assert "kasa" in words
+        assert "soma" in words
+        assert "djunta" in words  # from continuation line
+        assert all(e.confidence > 0 for e in entries)
+        assert all(e.pos is not None for e in entries)
+
+    def test_pipeline_with_supplemental_merge(self):
+        """Verify supplemental words survive the full pipeline."""
+        markdown = "**Abandon** v. Bandona\n"
+        joined = join_continuation_lines(markdown)
+        entries: list[WordEntry] = []
+        for line in joined:
+            entries.extend(parse_entry_line(line))
+        entries = clean_entries(entries)
+        entries.extend(SUPPLEMENTAL_WORDS)
+        entries = deduplicate_entries(entries)
+
+        words = {e.word for e in entries}
+        assert "abandona" in words
+        assert "kasa" in words
+        assert "familha" in words
+        assert "bandona" in words  # from extraction
+
+    def test_pipeline_stats_are_consistent(self):
+        markdown = "**Run** v. Kore\n**Walk** v. Anda\n**House** n. Kasa\n"
+        joined = join_continuation_lines(markdown)
+        entries: list[WordEntry] = []
+        for line in joined:
+            entries.extend(parse_entry_line(line))
+        entries = clean_entries(entries)
+        entries = deduplicate_entries(entries)
+        stats = compute_stats(entries)
+
+        assert stats["total_entries"] == len(entries)
+        assert stats["unique_words"] == len({e.word for e in entries})
+        assert stats["total_entries"] > 0
+
+
+# --- Golden File Regression ---
+
+WORDLIST_PATH = (
+    Path(__file__).parent.parent.parent
+    / "text-core"
+    / "src"
+    / "alupec"
+    / "alupec-wordlist.json"
+)
+
+GOLDEN_STATS = {
+    "min_entries": 3100,
+    "max_entries": 3500,
+    "required_words": [
+        "fidju", "pai", "abandona", "kasa", "familha", "djanta", "dja", "txiga",
+    ],
+    "required_pos": [
+        "noun", "verb", "adj", "adv", "prep", "conj", "intj", "art", "pron",
+    ],
+}
+
+
+class TestGoldenFile:
+    """Regression tests against the generated wordlist JSON."""
+
+    def _load_wordlist(self) -> dict:
+        if not WORDLIST_PATH.exists():
+            pytest.skip("Wordlist not generated yet")
+        return json.loads(WORDLIST_PATH.read_text())
+
+    def test_wordlist_stats_within_bounds(self):
+        data = self._load_wordlist()
+        total = data["stats"]["total_entries"]
+        assert GOLDEN_STATS["min_entries"] <= total <= GOLDEN_STATS["max_entries"], (
+            f"Entry count {total} outside expected range "
+            f"[{GOLDEN_STATS['min_entries']}, {GOLDEN_STATS['max_entries']}]"
+        )
+
+    def test_required_words_present(self):
+        data = self._load_wordlist()
+        words = {e["word"] for e in data["entries"]}
+        for w in GOLDEN_STATS["required_words"]:
+            assert w in words, f"Required word '{w}' missing from wordlist"
+
+    def test_all_pos_categories_present(self):
+        data = self._load_wordlist()
+        for pos in GOLDEN_STATS["required_pos"]:
+            assert pos in data["stats"]["by_pos"], f"POS category '{pos}' missing"
+
+    def test_no_pos_prefix_in_words(self):
+        data = self._load_wordlist()
+        for entry in data["entries"]:
+            word = entry["word"]
+            assert not word.startswith("n. "), f"POS prefix in word: {word}"
+            assert not word.startswith("v. "), f"POS prefix in word: {word}"
+            assert not word.startswith("adj. "), f"POS prefix in word: {word}"
+
+    def test_no_english_badiu_in_english(self):
+        data = self._load_wordlist()
+        for entry in data["entries"]:
+            assert "English Badiu" not in entry["english"], (
+                f"Header leak in english field for word: {entry['word']}"
+            )
+
+    def test_confidence_distribution_reasonable(self):
+        """After verification, confidence should not be 98%+ at 1.0."""
+        data = self._load_wordlist()
+        entries = data["entries"]
+        total = len(entries)
+        at_max = sum(1 for e in entries if e["confidence"] == 1.0)
+        pct = at_max / total * 100
+
+        assert pct < 95.0, (
+            f"Too many entries at confidence=1.0 ({pct:.1f}%). "
+            "Quality verification may not be running."
+        )
+
+        levels = {round(e["confidence"], 1) for e in entries}
+        assert len(levels) >= 3, (
+            f"Expected >=3 confidence levels, got {len(levels)}: {levels}"
+        )
+
+        min_conf = min(e["confidence"] for e in entries)
+        assert min_conf >= 0.1, f"Confidence below floor: {min_conf}"

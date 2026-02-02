@@ -12,12 +12,12 @@ interface RecordingTimerProps {
 }
 
 /**
- * Recording duration timer with Kriolu labels.
+ * Recording duration timer.
  *
  * Three-segment display:
- * - ORA (hours): 00
- * - MINUTU (minutes): 00
- * - SEGUNDU (seconds): 00
+ * - HR (hours): 00
+ * - MIN (minutes): 00
+ * - SEC (seconds): 00
  *
  * Uses JetBrains Mono for digits.
  */
@@ -63,8 +63,8 @@ export function RecordingTimer({ isRecording, className }: RecordingTimerProps) 
     >
       {/* Hours */}
       <div className="flex flex-col items-center">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted mb-1">
-          ORA
+        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
+          HR
         </span>
         <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
           <span className="font-mono text-lg font-bold text-foreground">
@@ -77,8 +77,8 @@ export function RecordingTimer({ isRecording, className }: RecordingTimerProps) 
 
       {/* Minutes */}
       <div className="flex flex-col items-center">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted mb-1">
-          MINUTU
+        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
+          MIN
         </span>
         <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
           <span className="font-mono text-lg font-bold text-foreground">
@@ -91,8 +91,8 @@ export function RecordingTimer({ isRecording, className }: RecordingTimerProps) 
 
       {/* Seconds */}
       <div className="flex flex-col items-center">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-muted mb-1">
-          SEGUNDU
+        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
+          SEC
         </span>
         <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
           <span

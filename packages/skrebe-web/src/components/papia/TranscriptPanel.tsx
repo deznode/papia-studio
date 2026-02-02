@@ -20,11 +20,11 @@ interface TranscriptPanelProps {
 }
 
 /**
- * Transcript display panel with Kriolu labels.
+ * Transcript display panel.
  *
  * Features:
- * - "TRASNKRISON" header (Kriolu for "Transcription")
- * - Empty state with Kriolu placeholder
+ * - "TRANSCRIPT" header with Skrebe design system styling
+ * - Empty state placeholder
  * - Copy to clipboard with feedback
  * - Download audio file
  * - Try again button
@@ -71,20 +71,20 @@ export function TranscriptPanel({
 
   return (
     <Card
-      className={cn('w-full max-w-[600px] rounded-xl border-[#e5e7eb] p-4', className)}
+      className={cn('w-full max-w-[600px] rounded-lg border-border bg-card shadow-sm p-4', className)}
       role="region"
       aria-label="Transcript"
       aria-live="polite"
     >
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-foreground-muted">
-          TRASNKRISON
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-faint">
+          TRANSCRIPT
         </h2>
         {copied && (
           <span className="flex items-center gap-1 text-xs font-medium text-success animate-in fade-in zoom-in duration-200">
             <Check className="h-3 w-3" />
-            Kopiadu!
+            Copied!
           </span>
         )}
       </div>
@@ -95,7 +95,7 @@ export function TranscriptPanel({
           <p className="text-[15px]">{transcript}</p>
         ) : (
           <p className="text-foreground-faint italic">
-            Kumesa papia pa odja trasnkrison...
+            Start speaking to see transcript...
           </p>
         )}
       </div>
@@ -115,7 +115,7 @@ export function TranscriptPanel({
             ) : (
               <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
             )}
-            {copied ? 'Kopiadu' : 'Kopia'}
+            {copied ? 'Copied' : 'Copy'}
           </Button>
 
           {audioBlob && (
@@ -126,7 +126,7 @@ export function TranscriptPanel({
               aria-label="Download audio recording"
             >
               <Download className="mr-2 h-4 w-4" aria-hidden="true" />
-              Báxa Audio
+              Download Audio
             </Button>
           )}
 
@@ -137,7 +137,7 @@ export function TranscriptPanel({
             aria-label="Record again"
           >
             <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
-            Tenta di novu
+            Try again
           </Button>
         </div>
       )}

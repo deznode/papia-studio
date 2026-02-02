@@ -17,8 +17,8 @@ interface AudioVisualizerProps {
  * Audio frequency visualizer with animated bars.
  *
  * Displays 12-16 vertical bars that respond to audio frequency:
- * - Idle: Gray bars (#d1d5db), uniform height
- * - Recording: Blue bars (#3b82f6), height varies with amplitude
+ * - Idle: Gray bars (bg-border-muted), uniform height
+ * - Recording: Blue bars (bg-primary), height varies with amplitude
  *
  * Respects `prefers-reduced-motion` by showing static bars.
  */
@@ -55,7 +55,7 @@ export function AudioVisualizer({
               // Reduce motion: no height animation
               'motion-reduce:transition-none',
               // Colors based on state
-              isRecording ? 'bg-primary' : 'bg-[#d1d5db]'
+              isRecording ? 'bg-primary' : 'bg-border-muted'
             )}
             style={{
               height: `${heightPercent}%`,

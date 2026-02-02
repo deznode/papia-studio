@@ -117,7 +117,7 @@ export function ErrorState({
           </div>
 
           {/* Terminal command */}
-          <div className="bg-foreground/5 rounded-md p-3 font-mono text-sm mt-3">
+          <div className="bg-background-tertiary border border-border rounded-md p-3 font-mono text-sm mt-3">
             <code className="text-foreground">$ uv run python -m src.http_server</code>
           </div>
 

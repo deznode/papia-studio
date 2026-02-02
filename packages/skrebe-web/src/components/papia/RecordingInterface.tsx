@@ -161,7 +161,7 @@ export function RecordingInterface() {
   }, [recordingState, recorderError, transcribeError]);
 
   return (
-    <div className="flex flex-col items-center gap-6 py-12 px-4">
+    <div className="flex flex-col items-center gap-6 py-12 px-6">
       {/* Screen reader announcements */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
@@ -195,8 +195,8 @@ export function RecordingInterface() {
       {(recordingState === 'initial' || recordingState === 'recording') && (
         <p className="text-xs text-foreground-faint text-center">
           {recordingState === 'recording'
-            ? 'Perta Space o Enter pa para • Esc pa kansela'
-            : 'Perta Space o Enter pa kumesa grava'}
+            ? 'Press Space or Enter to stop • Esc to cancel'
+            : 'Press Space or Enter to start recording'}
         </p>
       )}
 

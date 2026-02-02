@@ -17,12 +17,12 @@ interface RecordButtonProps {
  * 6-state recording button following Stitch design spec.
  *
  * States:
- * - initial: Mic icon, "Kumesa grava", primary color
- * - starting: Spinner, "Konektandu...", muted color
- * - recording: Stop icon (square), "Para grava", destructive color, pulse animation
- * - processing: Spinner, "Traskrevend...", muted color
- * - complete: Mic icon, "Grava di novu", primary color
- * - error: Warning icon, "Tenta di novu", warning color
+ * - initial: Mic icon, "Start recording", primary color
+ * - starting: Spinner, "Connecting...", muted color
+ * - recording: Stop icon (square), "Stop recording", destructive color, pulse animation
+ * - processing: Spinner, "Transcribing...", muted color
+ * - complete: Mic icon, "Record again", primary color
+ * - error: Warning icon, "Try again", warning color
  */
 export function RecordButton({
   state,
@@ -41,37 +41,37 @@ export function RecordButton({
   > = {
     initial: {
       icon: <Mic className="h-8 w-8" />,
-      label: 'Kumesa grava',
+      label: 'Start recording',
       ariaLabel: 'Start recording',
       colorClass: 'bg-primary text-primary-foreground hover:bg-primary-hover',
     },
     starting: {
       icon: <Loader2 className="h-8 w-8 animate-spin" />,
-      label: 'Konektandu...',
+      label: 'Connecting...',
       ariaLabel: 'Connecting to microphone',
       colorClass: 'bg-muted text-muted-foreground cursor-wait',
     },
     recording: {
       icon: <Square className="h-6 w-6 fill-current" />,
-      label: 'Para grava',
+      label: 'Stop recording',
       ariaLabel: 'Stop recording',
       colorClass: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
     },
     processing: {
       icon: <Loader2 className="h-8 w-8 animate-spin" />,
-      label: 'Traskrevend...',
+      label: 'Transcribing...',
       ariaLabel: 'Transcribing audio',
       colorClass: 'bg-muted text-muted-foreground cursor-wait',
     },
     complete: {
       icon: <Mic className="h-8 w-8" />,
-      label: 'Grava di novu',
+      label: 'Record again',
       ariaLabel: 'Record again',
       colorClass: 'bg-primary text-primary-foreground hover:bg-primary-hover',
     },
     error: {
       icon: <AlertTriangle className="h-8 w-8" />,
-      label: 'Tenta di novu',
+      label: 'Try again',
       ariaLabel: 'Try again',
       colorClass: 'bg-warning text-warning-foreground hover:bg-warning/90',
     },

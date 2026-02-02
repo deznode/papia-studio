@@ -8,17 +8,17 @@ import { RecordingInterface } from '@/components/papia/RecordingInterface';
 
 export default function PapiaPage() {
   return (
-    <div className="min-h-screen bg-[#fafafa]">
+    <div className="min-h-screen bg-background-secondary">
       {/* Header */}
-      <header className="h-14 border-b border-border flex items-center justify-between px-6 bg-background">
+      <header className="h-14 border-b border-border flex items-center justify-between px-6 bg-background shrink-0 select-none">
         <div className="flex items-center gap-4">
           <Link
             href="/"
             className="flex items-center gap-2 p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
-            title="Volta pa Skrebe"
+            title="Back to Skrebe"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span className="text-xs font-medium hidden sm:inline">Volta</span>
+            <span className="text-xs font-medium hidden sm:inline">Back</span>
           </Link>
           <div className="h-4 w-px bg-border" />
           <div className="flex items-center gap-2">

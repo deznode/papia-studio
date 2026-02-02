@@ -38,7 +38,7 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
   return (
     <div
       className={cn(
-        'relative flex p-1 bg-background-tertiary rounded-full border border-border',
+        'relative flex p-1 bg-background-tertiary rounded-lg border border-border',
         className
       )}
       role="radiogroup"
@@ -47,7 +47,7 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
       {/* Sliding indicator */}
       <div
         className={cn(
-          'absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] bg-primary rounded-full transition-all duration-150 shadow-sm',
+          'absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] bg-primary rounded-md transition-all duration-150 shadow-sm',
           mode === 'local' ? 'left-1' : 'left-[calc(50%+2px)]'
         )}
         aria-hidden="true"
@@ -60,7 +60,7 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
         aria-checked={mode === 'local'}
         onClick={() => handleModeChange('local')}
         className={cn(
-          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors',
+          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors',
           mode === 'local' ? 'text-primary-foreground' : 'text-foreground-faint hover:text-foreground'
         )}
       >
@@ -75,7 +75,7 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
         aria-checked={mode === 'cloud'}
         onClick={() => handleModeChange('cloud')}
         className={cn(
-          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors',
+          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors',
           mode === 'cloud' ? 'text-primary-foreground' : 'text-foreground-faint hover:text-foreground'
         )}
       >

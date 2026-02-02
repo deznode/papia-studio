@@ -5,15 +5,27 @@ import * as React from 'react';
 import { useAudioRecorder } from '@/hooks/useAudioRecorder';
 import { useAudioAnalysis } from '@/hooks/useAudioAnalysis';
 import { useTranscribe } from '@/hooks/useTranscribe';
-import type { RecordingState } from '@/lib/asr';
-
-import { setBackendMode, type ASRErrorType } from '@/lib/asr';
+import { setBackendMode, type ASRErrorType, type RecordingState } from '@/lib/asr';
 
 import { AudioVisualizer } from './AudioVisualizer';
 import { ErrorState } from './ErrorState';
 import { RecordButton } from './RecordButton';
 import { RecordingTimer } from './RecordingTimer';
 import { TranscriptPanel } from './TranscriptPanel';
+
+/** Screen reader announcements for each recording state */
+const ANNOUNCEMENTS: Partial<Record<RecordingState, string>> = {
+  recording: 'Recording started',
+  processing: 'Recording stopped, transcribing audio',
+  complete: 'Transcription complete',
+};
+
+/** Error-specific announcements */
+const ERROR_ANNOUNCEMENTS: Record<ASRErrorType, string> = {
+  'mic-denied': 'Error: microphone access denied',
+  'server-unavailable': 'Error: transcription service unavailable',
+  'processing-failed': 'Error: transcription failed',
+};
 
 /**
  * Main recording interface for Papia ASR.
@@ -22,7 +34,7 @@ import { TranscriptPanel } from './TranscriptPanel';
  * initial -> starting -> recording -> processing -> complete
  *                                 \-> error
  */
-export function RecordingInterface() {
+export function RecordingInterface(): React.JSX.Element {
   const {
     isRecording,
     audioBlob,
@@ -49,8 +61,14 @@ export function RecordingInterface() {
   const [isStarting, setIsStarting] = React.useState(false);
   const [showError, setShowError] = React.useState(false);
 
-  // Determine current error type
   const currentError: ASRErrorType | null = recorderError || transcribeError || null;
+
+  /** Reset all state for a fresh recording session */
+  const resetState = React.useCallback(() => {
+    setShowError(false);
+    clearAudio();
+    clearTranscript();
+  }, [clearAudio, clearTranscript]);
 
   // Show error panel when error occurs
   React.useEffect(() => {
@@ -138,27 +156,13 @@ export function RecordingInterface() {
   const [announcement, setAnnouncement] = React.useState('');
 
   React.useEffect(() => {
-    switch (recordingState) {
-      case 'recording':
-        setAnnouncement('Recording started');
-        break;
-      case 'processing':
-        setAnnouncement('Recording stopped, transcribing audio');
-        break;
-      case 'complete':
-        setAnnouncement('Transcription complete');
-        break;
-      case 'error':
-        if (recorderError === 'mic-denied') {
-          setAnnouncement('Error: microphone access denied');
-        } else if (transcribeError === 'server-unavailable') {
-          setAnnouncement('Error: transcription service unavailable');
-        } else {
-          setAnnouncement('Error: transcription failed');
-        }
-        break;
+    if (recordingState === 'error' && currentError) {
+      setAnnouncement(ERROR_ANNOUNCEMENTS[currentError]);
+    } else {
+      const message = ANNOUNCEMENTS[recordingState];
+      if (message) setAnnouncement(message);
     }
-  }, [recordingState, recorderError, transcribeError]);
+  }, [recordingState, currentError]);
 
   return (
     <div className="flex flex-col items-center gap-6 py-12 px-6">
@@ -205,24 +209,13 @@ export function RecordingInterface() {
         <ErrorState
           errorType={currentError}
           audioBlob={audioBlob}
-          onRetry={() => {
-            setShowError(false);
-            clearAudio();
-            clearTranscript();
-          }}
+          onRetry={resetState}
           onSwitchToCloud={() => {
             setBackendMode('cloud');
-            setShowError(false);
-            clearAudio();
-            clearTranscript();
-            // Reload to pick up new backend
+            resetState();
             window.location.reload();
           }}
-          onDismiss={() => {
-            setShowError(false);
-            clearAudio();
-            clearTranscript();
-          }}
+          onDismiss={resetState}
         />
       )}
 

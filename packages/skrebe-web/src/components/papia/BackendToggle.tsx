@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Server, Cloud } from 'lucide-react';
+import { Server, Cloud, type LucideIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { getBackendMode, setBackendMode, type BackendMode } from '@/lib/asr';
@@ -13,6 +13,17 @@ interface BackendToggleProps {
   className?: string;
 }
 
+interface BackendOption {
+  mode: BackendMode;
+  label: string;
+  Icon: LucideIcon;
+}
+
+const BACKEND_OPTIONS: BackendOption[] = [
+  { mode: 'local', label: 'Local', Icon: Server },
+  { mode: 'cloud', label: 'Cloud', Icon: Cloud },
+];
+
 /**
  * Segmented control to switch between Local and Cloud inference.
  *
@@ -21,19 +32,18 @@ interface BackendToggleProps {
  * - Persists preference to localStorage
  * - Sliding indicator animation
  */
-export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
+export function BackendToggle({ onModeChange, className }: BackendToggleProps): React.JSX.Element {
   const [mode, setMode] = React.useState<BackendMode>('local');
 
-  // Load saved preference on mount
   React.useEffect(() => {
     setMode(getBackendMode());
   }, []);
 
-  const handleModeChange = (newMode: BackendMode) => {
+  function handleModeChange(newMode: BackendMode): void {
     setMode(newMode);
     setBackendMode(newMode);
     onModeChange?.(newMode);
-  };
+  }
 
   return (
     <div
@@ -53,35 +63,24 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
         aria-hidden="true"
       />
 
-      {/* Local option */}
-      <button
-        type="button"
-        role="radio"
-        aria-checked={mode === 'local'}
-        onClick={() => handleModeChange('local')}
-        className={cn(
-          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors',
-          mode === 'local' ? 'text-primary-foreground' : 'text-foreground-faint hover:text-foreground'
-        )}
-      >
-        <Server className="h-3.5 w-3.5" />
-        <span>Local</span>
-      </button>
-
-      {/* Cloud option */}
-      <button
-        type="button"
-        role="radio"
-        aria-checked={mode === 'cloud'}
-        onClick={() => handleModeChange('cloud')}
-        className={cn(
-          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors',
-          mode === 'cloud' ? 'text-primary-foreground' : 'text-foreground-faint hover:text-foreground'
-        )}
-      >
-        <Cloud className="h-3.5 w-3.5" />
-        <span>Cloud</span>
-      </button>
+      {BACKEND_OPTIONS.map(({ mode: optionMode, label, Icon }) => (
+        <button
+          key={optionMode}
+          type="button"
+          role="radio"
+          aria-checked={mode === optionMode}
+          onClick={() => handleModeChange(optionMode)}
+          className={cn(
+            'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors',
+            mode === optionMode
+              ? 'text-primary-foreground'
+              : 'text-foreground-faint hover:text-foreground'
+          )}
+        >
+          <Icon className="h-3.5 w-3.5" />
+          <span>{label}</span>
+        </button>
+      ))}
     </div>
   );
 }

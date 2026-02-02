@@ -11,23 +11,47 @@ interface RecordingTimerProps {
   className?: string;
 }
 
+interface TimerSegmentProps {
+  label: string;
+  value: string;
+  highlight?: boolean;
+}
+
+/**
+ * Individual timer segment with label and value display.
+ */
+function TimerSegment({ label, value, highlight = false }: TimerSegmentProps): React.JSX.Element {
+  return (
+    <div className="flex flex-col items-center">
+      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
+        {label}
+      </span>
+      <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
+        <span
+          className={cn(
+            'font-mono text-lg font-bold',
+            highlight ? 'text-destructive' : 'text-foreground'
+          )}
+        >
+          {value}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Recording duration timer.
  *
- * Three-segment display:
- * - HR (hours): 00
- * - MIN (minutes): 00
- * - SEC (seconds): 00
- *
+ * Three-segment display: HR (hours), MIN (minutes), SEC (seconds).
  * Uses JetBrains Mono for digits.
  */
-export function RecordingTimer({ isRecording, className }: RecordingTimerProps) {
+export function RecordingTimer({ isRecording, className }: RecordingTimerProps): React.JSX.Element {
   const [elapsedSeconds, setElapsedSeconds] = React.useState(0);
   const startTimeRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
     if (isRecording) {
-      // Start timer
       startTimeRef.current = Date.now();
       setElapsedSeconds(0);
 
@@ -38,22 +62,16 @@ export function RecordingTimer({ isRecording, className }: RecordingTimerProps) 
         }
       }, 1000);
 
-      return () => {
-        clearInterval(interval);
-      };
-    } else {
-      // Reset on stop
-      startTimeRef.current = null;
+      return () => clearInterval(interval);
     }
+    startTimeRef.current = null;
   }, [isRecording]);
 
-  // Calculate hours, minutes, seconds
   const hours = Math.floor(elapsedSeconds / 3600);
   const minutes = Math.floor((elapsedSeconds % 3600) / 60);
   const seconds = elapsedSeconds % 60;
 
-  // Format with leading zeros
-  const formatNumber = (n: number) => n.toString().padStart(2, '0');
+  const format = (n: number): string => n.toString().padStart(2, '0');
 
   return (
     <div
@@ -61,50 +79,11 @@ export function RecordingTimer({ isRecording, className }: RecordingTimerProps) 
       role="timer"
       aria-label={`Recording time: ${hours} hours, ${minutes} minutes, ${seconds} seconds`}
     >
-      {/* Hours */}
-      <div className="flex flex-col items-center">
-        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
-          HR
-        </span>
-        <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
-          <span className="font-mono text-lg font-bold text-foreground">
-            {formatNumber(hours)}
-          </span>
-        </div>
-      </div>
-
+      <TimerSegment label="HR" value={format(hours)} />
       <span className="text-foreground-faint font-bold mt-5">:</span>
-
-      {/* Minutes */}
-      <div className="flex flex-col items-center">
-        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
-          MIN
-        </span>
-        <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
-          <span className="font-mono text-lg font-bold text-foreground">
-            {formatNumber(minutes)}
-          </span>
-        </div>
-      </div>
-
+      <TimerSegment label="MIN" value={format(minutes)} />
       <span className="text-foreground-faint font-bold mt-5">:</span>
-
-      {/* Seconds */}
-      <div className="flex flex-col items-center">
-        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
-          SEC
-        </span>
-        <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
-          <span
-            className={cn(
-              'font-mono text-lg font-bold',
-              isRecording ? 'text-destructive' : 'text-foreground'
-            )}
-          >
-            {formatNumber(seconds)}
-          </span>
-        </div>
-      </div>
+      <TimerSegment label="SEC" value={format(seconds)} highlight={isRecording} />
     </div>
   );
 }

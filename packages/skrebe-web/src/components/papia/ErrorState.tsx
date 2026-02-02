@@ -1,9 +1,8 @@
 'use client';
 
-import * as React from 'react';
 import { AlertTriangle, Server, X, ExternalLink } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
+import { cn, downloadBlob, getRecordingFilename } from '@/lib/utils';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import type { ASRErrorType } from '@/lib/asr';
@@ -38,19 +37,11 @@ export function ErrorState({
   onSwitchToCloud,
   onDismiss,
   className,
-}: ErrorStateProps) {
-  const handleDownload = () => {
+}: ErrorStateProps): React.JSX.Element {
+  function handleDownload(): void {
     if (!audioBlob) return;
-
-    const url = URL.createObjectURL(audioBlob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `recording-${new Date().toISOString().slice(0, 10)}.webm`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
+    downloadBlob(audioBlob, getRecordingFilename());
+  }
 
   return (
     <Card

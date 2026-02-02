@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Copy, Download, RotateCcw, Check } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
+import { cn, downloadBlob, getRecordingFilename } from '@/lib/utils';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
@@ -35,10 +35,10 @@ export function TranscriptPanel({
   onTryAgain,
   isEmpty = false,
   className,
-}: TranscriptPanelProps) {
+}: TranscriptPanelProps): React.JSX.Element | null {
   const [copied, setCopied] = React.useState(false);
 
-  const handleCopy = async () => {
+  async function handleCopy(): Promise<void> {
     if (!transcript) return;
 
     try {
@@ -48,20 +48,12 @@ export function TranscriptPanel({
     } catch (err) {
       console.error('Failed to copy:', err);
     }
-  };
+  }
 
-  const handleDownload = () => {
+  function handleDownload(): void {
     if (!audioBlob) return;
-
-    const url = URL.createObjectURL(audioBlob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `recording-${new Date().toISOString().slice(0, 10)}.webm`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
+    downloadBlob(audioBlob, getRecordingFilename());
+  }
 
   const showContent = transcript || isEmpty;
 

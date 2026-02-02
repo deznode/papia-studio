@@ -17,6 +17,7 @@ An ADR is a short document that captures an important architectural decision alo
 | [0005](./0005-skrebe-four-primitives-architecture.md) | Skrebe Four Primitives Architecture | Accepted | 2026-01 |
 | [0006](./0006-word-list-validation.md) | Word List Validation for ALUPEC Rules | Accepted | 2026-01 |
 | [0007](./0007-asr-web-first-hybrid.md) | Web-First Hybrid Architecture for ASR | Accepted | 2026-01 |
+| [0008](./0008-english-ui-labels-mvp.md) | English UI Labels for MVP | Accepted | 2026-02 |
 
 ## Template
 

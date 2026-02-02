@@ -79,6 +79,11 @@ _pos_abbrs = sorted(POS_MAP.keys(), key=len, reverse=True)
 _pos_escaped = [re.escape(a) for a in _pos_abbrs]
 POS_PATTERN = re.compile(r"\b(" + "|".join(_pos_escaped) + r")\s*", re.IGNORECASE)
 
+# Matches an uppercase headword followed by a POS abbreviation (entry boundary)
+_HEADWORD_POS_PATTERN = re.compile(
+    r"^[A-Z][a-z].*\b(" + "|".join(_pos_escaped) + r")"
+)
+
 
 def normalize_kriolu(word: str) -> str:
     """Normalize a Kriolu word to lowercase, stripped, removing artifacts."""
@@ -125,16 +130,14 @@ def compute_confidence(has_pos: bool, word_len: int, english: str) -> float:
 def _is_header_or_noise(line: str) -> bool:
     """Return True if the line is a column header, page marker, or noise."""
     stripped = line.strip()
+    # Catches empty strings, single letters (alphabet headers), and two-char fragments
     if not stripped or len(stripped) < 3:
         return True
     if stripped.startswith("Page ") or stripped.isdigit():
         return True
     if "English Badiu" in stripped or "English Sanpajudu" in stripped:
         return True
-    if stripped.startswith("#"):
-        return True
-    # Single letter = alphabet section header (e.g., "A", "B")
-    return bool(re.match(r"^[A-Z]$", stripped))
+    return stripped.startswith("#")
 
 
 def join_continuation_lines(text: str) -> list[str]:
@@ -160,10 +163,7 @@ def join_continuation_lines(text: str) -> list[str]:
             continue
 
         # New entry starts with bold headword (**prefix) or uppercase word + POS
-        if re.match(r"^\*\*\w", stripped) or re.match(
-            r"^[A-Z][a-z].*\b(n\.|v\.|adj\.|adv\.|pr\.|p\.|con\.|int\.|ia\.|pron\.|pn\.|onom\.)",
-            stripped,
-        ):
+        if re.match(r"^\*\*\w", stripped) or _HEADWORD_POS_PATTERN.match(stripped):
             if current:
                 joined.append(current)
             current = stripped
@@ -514,15 +514,12 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
 
 def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     """Compute statistics for the word list."""
-    pos_counts: dict[str, int] = {}
-    for entry in entries:
-        pos = entry.pos or "unknown"
-        pos_counts[pos] = pos_counts.get(pos, 0) + 1
+    pos_counts = Counter(e.pos or "unknown" for e in entries)
 
     return {
         "total_entries": len(entries),
         "with_variants": sum(1 for e in entries if e.variants),
-        "by_pos": pos_counts,
+        "by_pos": dict(pos_counts),
         "unique_words": len(set(e.word for e in entries)),
     }
 

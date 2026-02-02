@@ -175,7 +175,7 @@ dist-pyinstaller/
 
 
 # prototypes
-design-intent/google-stitch/**/code.html
+design-intent/google-stitch/**/*.html
 skrebe-ideate
 *.pdf
 .scratch

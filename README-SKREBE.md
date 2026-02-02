@@ -55,6 +55,59 @@ This design lets us add **Translation Memory**, **RAG**, **fine-tuning**, **coll
 
 ---
 
+## ALUPEC Linting & Dictionary
+
+Skrebe validates Kriolu text against ALUPEC orthography rules using a **3,653-word dictionary** extracted from the Peace Corps English-Kriolu Dictionary.
+
+### Data Flow
+
+```mermaid
+graph LR
+    subgraph "One-time Extraction"
+        A[("📄 PDF<br/>Peace Corps Dictionary")] --> B["🐍 Python + Docling<br/>extract_dictionary.py"]
+        B --> C[("📦 JSON<br/>alupec-wordlist.json")]
+    end
+
+    subgraph "Build Time"
+        C --> D["📘 TypeScript<br/>wordlist.ts"]
+        D --> E["📦 Bundle<br/>Next.js build"]
+    end
+
+    subgraph "Runtime"
+        E --> F["✅ ALUPECLinter<br/>useAnnotations()"]
+        F --> G["🎨 Inline Highlights"]
+    end
+
+    style A fill:#f9f,stroke:#333
+    style C fill:#ff9,stroke:#333
+    style G fill:#9f9,stroke:#333
+```
+
+### Key Points
+
+| Aspect | Detail |
+|--------|--------|
+| **Extraction** | One-time Python script using Docling (IBM Research) |
+| **Storage** | `alupec-wordlist.json` committed to git (745KB, 3,653 entries) |
+| **Integration** | TypeScript imports JSON at build time — no Python at runtime |
+| **Linting rules** | Digraph validation (dj, lh, nh, tx), forbidden characters, calques |
+
+### Re-extracting the Dictionary
+
+Only needed if the source PDF is updated:
+
+```bash
+cd packages/data-pipeline
+uv run python -m src.extract_dictionary
+```
+
+### Related Documentation
+
+- [ADR-0006: Word List Validation](docs/adr/0006-word-list-validation.md)
+- [Dictionary Extraction Strategy](docs/skrebe/00-mvp/dictionary-extraction-strategy.md)
+
+---
+
 ## Repository map
 Skrebe docs live here:
 
@@ -73,15 +126,15 @@ Related Papia components:
 
 ---
 
-## Getting started (once `packages/skrebe-web` exists)
-From repo root:
+## Getting Started
 
+For installation and running instructions, see [Quick Start](README.md#quick-start) in the root README.
+
+**TL;DR:**
 ```bash
 pnpm install
-pnpm -C packages/skrebe-web dev
+pnpm dev:web   # Opens at http://localhost:3001
 ```
-
-Then open the local URL printed by Next.js.
 
 > MVP is single-user and local-first (no accounts). Drafts are stored in the browser (IndexedDB) and exportable as files.
 

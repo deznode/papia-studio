@@ -71,29 +71,15 @@ The Electron desktop app is scaffolding-only and deprioritized.
 
 ---
 
-## Prerequisites
-
-- Node.js >= 20.0.0
-- pnpm >= 9.0.0
-- Python >= 3.11
-- [uv](https://docs.astral.sh/uv/) (Astral's Python package manager)
-- macOS with Apple Silicon (recommended for mlx-whisper)
-
----
-
 ## Quick Start
 
+For installation and running instructions, see [Quick Start](README.md#quick-start) in the root README.
+
+**TL;DR:**
 ```bash
-# Install dependencies
-pnpm install
-uv sync
-
-# Start web app (includes /papia ASR route)
-pnpm dev:web
-
-# (Optional) Start local inference server
-cd packages/inference
-uv run python -m src.http_server --port 8000
+pnpm install && uv sync
+pnpm dev:web        # Web UI on port 3001
+pnpm dev:inference  # Local ASR on port 8000 (separate terminal)
 ```
 
 ---
@@ -125,19 +111,6 @@ papia-studio/
 | `pnpm build:web` | Build production web app |
 | `pnpm lint` | Run ESLint (TS) + Ruff (Python) |
 | `pnpm test` | Run pytest on Python packages |
-
-### Running the local inference server
-
-```bash
-# Option 1: From root with pnpm script
-pnpm dev:inference
-
-# Option 2: Directly from packages/inference
-cd packages/inference
-uv run python -m src.http_server
-```
-
-The FastAPI server runs on port 8000 by default. The legacy ZeroMQ server (`server.py`) remains for potential Electron revival.
 
 ---
 

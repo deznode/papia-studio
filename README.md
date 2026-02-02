@@ -60,20 +60,33 @@ Both products share:
 
 - Node.js >= 20.0.0
 - pnpm >= 9.0.0
-- Python >= 3.11 (for Papia ASR)
-- [uv](https://docs.astral.sh/uv/) (for Papia ASR)
+- Python >= 3.11 (for Papia ASR local inference)
+- [uv](https://docs.astral.sh/uv/) (for Papia ASR local inference)
 - macOS with Apple Silicon recommended (for mlx-whisper)
 
-### Install & Run
+### Install
 
 ```bash
-# Install all dependencies
-pnpm install
-uv sync
-
-# Run Skrebe + Papia ASR (Next.js web app)
-pnpm dev:web
+pnpm install    # JS dependencies
+uv sync         # Python dependencies (skip if not using local ASR)
 ```
+
+### Run
+
+```bash
+# Skrebe + Papia ASR web app (port 3001)
+pnpm dev:web
+
+# Local ASR inference server (port 8000) — run in separate terminal
+pnpm dev:inference
+```
+
+| Command | What it runs | Port |
+|---------|--------------|------|
+| `pnpm dev:web` | Next.js web app (Skrebe + Papia ASR UI) | 3001 |
+| `pnpm dev:inference` | FastAPI ASR server (local mode) | 8000 |
+
+> **Note:** `pnpm dev:inference` is only needed for Papia ASR with "Local" backend. Skrebe works without it.
 
 ---
 

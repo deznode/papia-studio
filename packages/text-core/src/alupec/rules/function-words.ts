@@ -22,9 +22,10 @@ export const PRA_RULE: ALUPECRule = {
   severity: 'warning',
   message: "Use 'pa' instead of 'pra' or 'p'' for 'for/to' in Kriolu",
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
-  pattern: /(?<=^|\s)(pra|p')(?=\s|$|[.,!?:;])/gi,
+  // Also match after punctuation
+  pattern: /(?<=^|\s|[.,!?:;])(pra|p')(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(pra|p')/gi,
+    search: /^(pra|p')$/i,
     replace: 'pa',
   },
 };
@@ -41,9 +42,10 @@ export const N_APOSTROPHE_RULE: ALUPECRule = {
   severity: 'warning',
   message: "Use 'na' instead of 'n'' for 'in the' in Kriolu",
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
-  pattern: /(?<=^|\s)n'(?=\s|$|[.,!?:;])/gi,
+  // Also match after punctuation (e.g., "kaza. n' kasa")
+  pattern: /(?<=^|\s|[.,!?:;])n'(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /n'/gi,
+    search: /^n'$/i,
     replace: 'na',
   },
 };
@@ -61,9 +63,10 @@ export const K_APOSTROPHE_RULE: ALUPECRule = {
   severity: 'warning',
   message: "Use 'ku' instead of 'k'' or 'co' for 'with' in Kriolu",
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
-  pattern: /(?<=^|\s)(k'|co)(?=\s|$|[.,!?:;])/gi,
+  // Also match after punctuation
+  pattern: /(?<=^|\s|[.,!?:;])(k'|co)(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /(k'|co)/gi,
+    search: /^(k'|co)$/i,
     replace: 'ku',
   },
 };
@@ -80,9 +83,10 @@ export const D_APOSTROPHE_RULE: ALUPECRule = {
   severity: 'warning',
   message: "Use 'di' instead of 'd'' for 'of' in Kriolu",
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
-  pattern: /(?<=^|\s)d'(?=\s|$|[.,!?:;])/gi,
+  // Also match after punctuation
+  pattern: /(?<=^|\s|[.,!?:;])d'(?=\s|$|[.,!?:;])/gi,
   autofix: {
-    search: /d'/gi,
+    search: /^d'$/i,
     replace: 'di',
   },
 };
@@ -110,11 +114,11 @@ export const I_TO_E_RULE: ALUPECRule = {
   category: 'function-word',
   severity: 'warning',
   message: "Use 'e' instead of 'i' for 'and' conjunction in Kriolu",
-  // Match standalone "i" not at start of text (likely conjunction)
-  // Uses lookbehind for space/punctuation and lookahead for space/punctuation
-  pattern: /(?<=\s)i(?=\s)/gi,
+  // Match standalone "i" as conjunction, including at line start (multiline)
+  // Uses lookbehind for whitespace or line start, lookahead for whitespace
+  pattern: /(?<=\s|^)i(?=\s)/gim,
   autofix: {
-    search: /i/gi,
+    search: /^i$/i,
     replace: 'e',
   },
 };

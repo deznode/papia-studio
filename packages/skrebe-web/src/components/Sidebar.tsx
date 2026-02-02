@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useMemo } from 'react';
 import type { BundleListItem } from '@/types';
 
 interface SidebarProps {
@@ -21,6 +22,16 @@ export function Sidebar({
   onGoHome,
   isDark
 }: SidebarProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredBundles = useMemo(() => {
+    if (!searchQuery.trim()) return bundles;
+    const query = searchQuery.toLowerCase();
+    return bundles.filter((b) =>
+      (b.title || 'Untitled').toLowerCase().includes(query)
+    );
+  }, [bundles, searchQuery]);
+
   return (
     <aside className="w-64 h-full bg-background-secondary border-r border-border flex flex-col select-none">
       {/* App Branding */}
@@ -38,6 +49,7 @@ export function Sidebar({
           onClick={onNewBundle}
           className="p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted transition-colors border border-transparent hover:border-border"
           title="New Document (Ctrl+N)"
+          aria-label="New Document"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -54,6 +66,8 @@ export function Sidebar({
           <input
             type="text"
             placeholder="Find translation..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-background-tertiary border border-border rounded-md py-1.5 pl-9 pr-3 text-xs text-foreground placeholder-foreground-faint focus:ring-1 focus:ring-primary/20 focus:border-primary/40 outline-none transition-all"
           />
         </div>
@@ -87,10 +101,10 @@ export function Sidebar({
         <div className="px-3">
           <div className="flex items-center justify-between px-2 mb-2">
             <h3 className="text-[10px] font-bold text-foreground-faint uppercase tracking-[0.15em]">Drafts</h3>
-            <span className="text-[9px] font-bold text-foreground-faint bg-background-tertiary px-1 rounded">{bundles.length}</span>
+            <span className="text-[9px] font-bold text-foreground-faint bg-background-tertiary px-1 rounded">{filteredBundles.length}</span>
           </div>
           <nav className="space-y-0.5">
-            {bundles.map((bundle) => (
+            {filteredBundles.map((bundle) => (
               <button
                 key={bundle.id}
                 onClick={() => onSelectBundle(bundle.id)}
@@ -131,6 +145,7 @@ export function Sidebar({
              onClick={onToggleTheme}
              className="p-1.5 hover:bg-background-tertiary rounded-md text-foreground-faint hover:text-foreground transition-all border border-transparent hover:border-border"
              title="Toggle Theme"
+             aria-label="Toggle Theme"
            >
              {isDark ? (
                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -55,6 +55,9 @@ export interface BundleMeta {
 
   /** Target language code (e.g., "kea") */
   targetLanguage?: string;
+
+  /** Kriolu dialect preference for linting (sotavento, barlavento, or general) */
+  dialect_preference?: 'sotavento' | 'barlavento' | 'general';
 }
 
 export interface DocumentContent {

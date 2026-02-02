@@ -25,10 +25,13 @@ interface IssuesPanelProps {
 }
 
 /**
- * Calculate line number from character position in text
+ * Calculate line number from character position in text.
+ * Returns 0 for document-level annotations (start === 0, end === 0).
  */
-function getLineNumber(text: string, position: number): number {
-  const lines = text.slice(0, position).split('\n');
+function getLineNumber(text: string, start: number, end: number): number {
+  // Document-level sentinel: zero-length at position 0
+  if (start === 0 && end === 0) return 0;
+  const lines = text.slice(0, start).split('\n');
   return lines.length;
 }
 
@@ -93,6 +96,7 @@ export function IssuesPanel({
           onClick={onToggleExpanded}
           className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
           title="Collapse panel"
+          aria-label="Collapse panel"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -137,7 +141,7 @@ export function IssuesPanel({
               annotation={annotation}
               onClick={() => onNavigateToIssue(annotation)}
               isActive={annotation.id === activeAnnotationId}
-              lineNumber={getLineNumber(targetText, annotation.range.start)}
+              lineNumber={getLineNumber(targetText, annotation.range.start, annotation.range.end)}
             />
           ))
         )}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { DocumentBundle, Annotation } from '@papia/text-core';
+import type { DocumentBundle, Annotation, DialectPreference, GlossaryEntry } from '@papia/text-core';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView as CMEditorView } from '@codemirror/view';
 import { Sidebar } from '@/components/Sidebar';
@@ -10,6 +10,8 @@ import { Header } from '@/components/Header';
 import { EditorView } from '@/components/EditorView';
 import { IssuesPanel, IssuesPanelToggle } from '@/components/IssuesPanel';
 import { VersionHistoryPanel, VersionHistoryToggle } from '@/components/VersionHistoryPanel';
+import { GlossaryPanel, GlossaryPanelToggle } from '@/components/GlossaryPanel';
+import { GlossaryEntryForm } from '@/components/GlossaryEntryForm';
 import type { EditorHandle } from '@/components/Editor';
 import {
   listBundlesWithPreview,
@@ -24,7 +26,12 @@ import { useAnnotations } from '@/hooks/useAnnotations';
 import { useVersionHistory } from '@/hooks/useVersionHistory';
 import type { Variant, BundleListItem } from '@/types';
 
-type RightPanel = 'none' | 'issues' | 'history';
+type RightPanel = 'none' | 'issues' | 'history' | 'glossary';
+
+/** Map UI variant name to DialectPreference */
+function variantToDialect(variant: Variant): DialectPreference {
+  return variant === 'Sotavento' ? 'sotavento' : 'barlavento';
+}
 
 export default function EditorPage() {
   const params = useParams();
@@ -43,11 +50,21 @@ export default function EditorPage() {
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>('none');
   const isIssuesPanelExpanded = activeRightPanel === 'issues';
   const isVersionHistoryExpanded = activeRightPanel === 'history';
+  const isGlossaryExpanded = activeRightPanel === 'glossary';
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
   const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
 
+  // Glossary form state
+  const [glossaryFormEntry, setGlossaryFormEntry] = useState<GlossaryEntry | undefined>();
+  const [isGlossaryFormOpen, setIsGlossaryFormOpen] = useState(false);
+
   // Ref to target editor for scroll-to-position
   const targetEditorRef = useRef<EditorHandle | null>(null);
+
+  // Dirty state tracking: snapshot text at last save
+  const lastSavedSourceRef = useRef<string>('');
+  const lastSavedTargetRef = useRef<string>('');
+  const [isDirty, setIsDirty] = useState(false);
 
   // Load bundle list for sidebar
   const refreshBundleList = useCallback(async () => {
@@ -77,6 +94,14 @@ export default function EditorPage() {
             await saveBundle(pruned);
           }
           setBundle(pruned);
+          // Initialize last-saved snapshot
+          lastSavedSourceRef.current = pruned.source.text;
+          lastSavedTargetRef.current = pruned.target.text;
+          setIsDirty(false);
+          // Restore dialect preference from bundle
+          if (pruned.meta.dialect_preference) {
+            setVariant(pruned.meta.dialect_preference === 'barlavento' ? 'Barlavento' : 'Sotavento');
+          }
         }
       } catch (err) {
         console.error('Failed to load bundle:', err);
@@ -87,6 +112,16 @@ export default function EditorPage() {
     };
     load();
   }, [bundleId]);
+
+  // Warn before unload when dirty
+  useEffect(() => {
+    if (!isDirty) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty]);
 
   // Apply dark mode class
   useEffect(() => {
@@ -104,6 +139,10 @@ export default function EditorPage() {
       if (data) {
         await saveBundle(data);
         await refreshBundleList();
+        // Update last-saved snapshot to clear dirty state
+        lastSavedSourceRef.current = data.source.text;
+        lastSavedTargetRef.current = data.target.text;
+        setIsDirty(false);
       }
     },
     enabled: bundle !== null,
@@ -118,7 +157,7 @@ export default function EditorPage() {
   } = useAnnotations(
     bundle?.source.text ?? '',
     bundle?.target.text ?? '',
-    { glossary: bundle?.glossary }
+    { glossary: bundle?.glossary, dialect: variantToDialect(variant) }
   );
 
   // Version history
@@ -175,6 +214,10 @@ export default function EditorPage() {
         ...bundle,
         source: { ...bundle.source, text },
       });
+      setIsDirty(
+        text !== lastSavedSourceRef.current ||
+        bundle.target.text !== lastSavedTargetRef.current
+      );
     }
   };
 
@@ -184,8 +227,52 @@ export default function EditorPage() {
         ...bundle,
         target: { ...bundle.target, text },
       });
+      setIsDirty(
+        bundle.source.text !== lastSavedSourceRef.current ||
+        text !== lastSavedTargetRef.current
+      );
     }
   };
+
+  const handleVariantChange = useCallback((v: Variant) => {
+    setVariant(v);
+    if (bundle) {
+      setBundle({
+        ...bundle,
+        meta: { ...bundle.meta, dialect_preference: variantToDialect(v) },
+      });
+    }
+  }, [bundle]);
+
+  // Glossary CRUD handlers
+  const handleGlossaryAdd = useCallback(() => {
+    setGlossaryFormEntry(undefined);
+    setIsGlossaryFormOpen(true);
+  }, []);
+
+  const handleGlossaryEdit = useCallback((entry: GlossaryEntry) => {
+    setGlossaryFormEntry(entry);
+    setIsGlossaryFormOpen(true);
+  }, []);
+
+  const handleGlossarySave = useCallback((entry: GlossaryEntry) => {
+    if (!bundle) return;
+    const existing = bundle.glossary?.find((e) => e.id === entry.id);
+    const newGlossary = existing
+      ? (bundle.glossary ?? []).map((e) => (e.id === entry.id ? entry : e))
+      : [...(bundle.glossary ?? []), entry];
+    setBundle({ ...bundle, glossary: newGlossary });
+    setIsGlossaryFormOpen(false);
+    setGlossaryFormEntry(undefined);
+  }, [bundle]);
+
+  const handleGlossaryDelete = useCallback((entryId: string) => {
+    if (!bundle) return;
+    setBundle({
+      ...bundle,
+      glossary: (bundle.glossary ?? []).filter((e) => e.id !== entryId),
+    });
+  }, [bundle]);
 
   const handleToggleTheme = () => {
     setIsDark(!isDark);
@@ -198,13 +285,17 @@ export default function EditorPage() {
 
     const { start, end } = annotation.range;
 
+    // Document-level sentinel: scroll to start of document
+    const effectiveStart = start === 0 && end === 0 ? 0 : start;
+    const effectiveEnd = start === 0 && end === 0 ? 0 : end;
+
     // Validate range is within document bounds
-    if (start < 0 || end > view.state.doc.length) return;
+    if (effectiveStart < 0 || effectiveEnd > view.state.doc.length) return;
 
     // Select the text and scroll it into view
     view.dispatch({
-      selection: EditorSelection.range(start, end),
-      effects: CMEditorView.scrollIntoView(EditorSelection.range(start, end), {
+      selection: EditorSelection.range(effectiveStart, effectiveEnd),
+      effects: CMEditorView.scrollIntoView(EditorSelection.range(effectiveStart, effectiveEnd), {
         y: 'center',
       }),
     });
@@ -278,6 +369,32 @@ export default function EditorPage() {
         return;
       }
 
+      // Cmd/Ctrl+Shift+G: Toggle glossary panel
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        setActiveRightPanel((prev) => prev === 'glossary' ? 'none' : 'glossary');
+        return;
+      }
+
+      // Cmd/Ctrl+K: Add selection to glossary
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const view = targetEditorRef.current?.getView();
+        if (view) {
+          const sel = view.state.sliceDoc(
+            view.state.selection.main.from,
+            view.state.selection.main.to
+          );
+          if (sel.trim()) {
+            setGlossaryFormEntry(undefined);
+            setIsGlossaryFormOpen(true);
+            // Pre-fill will be handled by form defaults — open glossary panel too
+            setActiveRightPanel('glossary');
+          }
+        }
+        return;
+      }
+
       // Cmd/Ctrl+Shift+K: Check my Kriolu (T041)
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -346,13 +463,15 @@ export default function EditorPage() {
           onSave={handleSaveWithSnapshot}
           onExport={handleExport}
           variant={variant}
-          onVariantChange={setVariant}
+          onVariantChange={handleVariantChange}
           saveStatus={saveStatus}
           onBack={handleGoHome}
           onRunChecks={runChecks}
           isChecking={isChecking}
           checkSummary={checkSummary}
           onToggleHistory={() => setActiveRightPanel((prev) => prev === 'history' ? 'none' : 'history')}
+          onToggleGlossary={() => setActiveRightPanel((prev) => prev === 'glossary' ? 'none' : 'glossary')}
+          isDirty={isDirty}
         />
         <div className="flex-1 flex overflow-hidden">
           <EditorView
@@ -384,6 +503,46 @@ export default function EditorPage() {
             onRenameVersion={renameVersion}
             onRestoreVersion={restoreVersion}
             onDeleteVersion={deleteVersion}
+          />
+          <GlossaryPanel
+            glossary={bundle.glossary ?? []}
+            isExpanded={isGlossaryExpanded}
+            onToggleExpanded={() => setActiveRightPanel((prev) => prev === 'glossary' ? 'none' : 'glossary')}
+            onAdd={handleGlossaryAdd}
+            onEdit={handleGlossaryEdit}
+            onDelete={handleGlossaryDelete}
+            onImport={() => {
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = '.csv,.json';
+              input.onchange = async (e) => {
+                const file = (e.target as HTMLInputElement).files?.[0];
+                if (!file || !bundle) return;
+                try {
+                  const { importGlossaryCSV, importGlossaryJSON } = await import('@/lib/storage/glossary-io');
+                  const text = await file.text();
+                  const entries = file.name.endsWith('.json')
+                    ? importGlossaryJSON(text)
+                    : importGlossaryCSV(text);
+                  setBundle({ ...bundle, glossary: [...(bundle.glossary ?? []), ...entries] });
+                } catch (err) {
+                  alert(`Failed to import: ${err instanceof Error ? err.message : 'Unknown error'}`);
+                }
+              };
+              input.click();
+            }}
+            onExport={async () => {
+              if (!bundle) return;
+              const { exportGlossaryCSV } = await import('@/lib/storage/glossary-io');
+              const csv = exportGlossaryCSV(bundle.glossary ?? []);
+              const blob = new Blob([csv], { type: 'text/csv' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${bundle.meta.title || 'glossary'}.glossary.csv`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
           />
         </div>
         <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">
@@ -424,6 +583,20 @@ export default function EditorPage() {
         isExpanded={isVersionHistoryExpanded}
         onToggleExpanded={() => setActiveRightPanel('history')}
       />
+      <GlossaryPanelToggle
+        entryCount={(bundle.glossary ?? []).length}
+        isExpanded={isGlossaryExpanded}
+        onToggleExpanded={() => setActiveRightPanel('glossary')}
+      />
+
+      {/* Glossary entry form dialog */}
+      {isGlossaryFormOpen && (
+        <GlossaryEntryForm
+          entry={glossaryFormEntry}
+          onSave={handleGlossarySave}
+          onCancel={() => { setIsGlossaryFormOpen(false); setGlossaryFormEntry(undefined); }}
+        />
+      )}
     </div>
   );
 }

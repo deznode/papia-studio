@@ -53,7 +53,8 @@ export default function App() {
       router.push(`/editor/${imported.meta.id}`);
     } catch (err) {
       console.error('Import failed:', err);
-      alert('Failed to import file. Please ensure it is a valid .papia.json file.');
+      const message = err instanceof Error ? err.message : 'Unknown error';
+      alert(`Failed to import file: ${message}`);
     }
   };
 

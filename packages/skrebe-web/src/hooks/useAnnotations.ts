@@ -11,6 +11,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   type Annotation,
   type CheckSummary,
+  type DialectPreference,
   type GlossaryEntry,
   createPipeline,
   createPreservationCheck,
@@ -26,6 +27,8 @@ interface UseAnnotationsOptions {
   autoRun?: boolean;
   /** Optional glossary for terminology enforcement */
   glossary?: GlossaryEntry[];
+  /** Dialect preference for linting */
+  dialect?: DialectPreference;
 }
 
 interface UseAnnotationsResult {
@@ -53,7 +56,7 @@ export function useAnnotations(
   target: string,
   options: UseAnnotationsOptions = {}
 ): UseAnnotationsResult {
-  const { debounceMs = 300, autoRun = true, glossary } = options;
+  const { debounceMs = 300, autoRun = true, glossary, dialect } = options;
 
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [summary, setSummary] = useState<CheckSummary | null>(null);
@@ -101,8 +104,8 @@ export function useAnnotations(
         // Run preservation and glossary checks (source → target)
         const pipelineResult = pipeline.run({ source, target, glossary });
 
-        // Run ALUPEC linter on target text
-        const alupecAnnotations = linter.lint(target);
+        // Run ALUPEC linter on target text with dialect preference
+        const alupecAnnotations = linter.lint(target, { dialect });
 
         // Combine all annotations
         const allAnnotations = [
@@ -137,7 +140,7 @@ export function useAnnotations(
     } else {
       setTimeout(runChecksInternal, 0);
     }
-  }, [source, target, glossary]);
+  }, [source, target, glossary, dialect]);
 
   // Clear annotations
   const clearAnnotations = useCallback(() => {

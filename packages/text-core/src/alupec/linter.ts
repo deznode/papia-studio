@@ -8,7 +8,7 @@
  */
 
 import { nanoid } from 'nanoid';
-import type { ALUPECRule, RuleResult, RuleMatch } from './types';
+import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference } from './types';
 import type { Annotation } from '../annotations';
 import {
   WORDLIST_DIGRAPH_RULES,
@@ -39,11 +39,17 @@ export class ALUPECLinter {
     this.rules = [];
   }
 
-  lint(text: string): Annotation[] {
+  lint(text: string, options?: { dialect?: DialectPreference }): Annotation[] {
+    const dialect = options?.dialect;
     const annotations: Annotation[] = [];
 
     for (const rule of this.rules) {
-      const result = this.runRule(rule, text);
+      // Skip rules that don't match the selected dialect
+      if (dialect && dialect !== 'general' && rule.dialect && rule.dialect !== dialect) {
+        continue;
+      }
+
+      const result = this.runRule(rule, text, dialect);
       for (const match of result.matches) {
         annotations.push({
           id: nanoid(),
@@ -83,9 +89,9 @@ export class ALUPECLinter {
     return before + annotation.data.expected + after;
   }
 
-  private runRule(rule: ALUPECRule, text: string): RuleResult {
+  private runRule(rule: ALUPECRule, text: string, dialect?: DialectPreference): RuleResult {
     if (rule.validate) {
-      return { rule, matches: rule.validate(text) };
+      return { rule, matches: rule.validate(text, dialect) };
     }
 
     if (!rule.pattern) {

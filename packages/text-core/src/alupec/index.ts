@@ -15,6 +15,7 @@ import { NEGATION_RULES } from './rules/ka-negation';
 // Types
 export type {
   ALUPECRule,
+  DialectPreference,
   RuleCategory,
   RuleMatch,
   RuleResult,

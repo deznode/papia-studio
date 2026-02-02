@@ -87,17 +87,15 @@ describe('DJ Digraph Rule', () => {
     }
   });
 
-  it('should flag ja because dja exists in word list', () => {
-    // "ja" WILL be flagged because "dja" exists in the word list
-    // This is correct behavior - the rule validates against the dictionary
+  it('should NOT flag ja because it is a known exception', () => {
+    // "ja" (already) is a known false positive — it should not be
+    // suggested as "dja" even though "dja" exists in the word list
     const annotations = linter.lint('N ja kume.');
     const djAnnotation = annotations.find((a) =>
       a.data?.found === 'ja' && a.rule_id === 'ALUPEC_DIGRAPH_DJ'
     );
 
-    // Should have annotation for "ja" -> "dja"
-    expect(djAnnotation).toBeDefined();
-    expect(djAnnotation?.data?.expected).toBe('dja');
+    expect(djAnnotation).toBeUndefined();
   });
 
   it('should not flag already correct dj-words', () => {

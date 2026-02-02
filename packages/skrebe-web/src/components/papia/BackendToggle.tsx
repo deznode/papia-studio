@@ -38,12 +38,21 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
   return (
     <div
       className={cn(
-        'flex items-center gap-0.5 bg-background-tertiary p-1 rounded-lg border border-border',
+        'relative flex p-1 bg-background-tertiary rounded-full border border-border',
         className
       )}
       role="radiogroup"
       aria-label="Backend selection"
     >
+      {/* Sliding indicator */}
+      <div
+        className={cn(
+          'absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] bg-primary rounded-full transition-all duration-150 shadow-sm',
+          mode === 'local' ? 'left-1' : 'left-[calc(50%+2px)]'
+        )}
+        aria-hidden="true"
+      />
+
       {/* Local option */}
       <button
         type="button"
@@ -51,10 +60,8 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
         aria-checked={mode === 'local'}
         onClick={() => handleModeChange('local')}
         className={cn(
-          'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all',
-          mode === 'local'
-            ? 'bg-background text-primary shadow-sm border border-border'
-            : 'text-foreground-faint hover:text-foreground'
+          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors',
+          mode === 'local' ? 'text-primary-foreground' : 'text-foreground-faint hover:text-foreground'
         )}
       >
         <Server className="h-3.5 w-3.5" />
@@ -68,10 +75,8 @@ export function BackendToggle({ onModeChange, className }: BackendToggleProps) {
         aria-checked={mode === 'cloud'}
         onClick={() => handleModeChange('cloud')}
         className={cn(
-          'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-bold transition-all',
-          mode === 'cloud'
-            ? 'bg-background text-primary shadow-sm border border-border'
-            : 'text-foreground-faint hover:text-foreground'
+          'relative z-10 flex flex-1 items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-colors',
+          mode === 'cloud' ? 'text-primary-foreground' : 'text-foreground-faint hover:text-foreground'
         )}
       >
         <Cloud className="h-3.5 w-3.5" />

@@ -342,22 +342,26 @@
 
 /* ============================================
    PAPIA ASR ANIMATIONS
-   Recording button pulse effect
+   Recording button pulse effect (Stitch aligned)
    ============================================ */
 
 @keyframes recording-pulse {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 10px 25px -5px oklch(0.577 0.245 27 / 0.3);
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 oklch(0.577 0.245 27 / 0.7);
   }
-  50% {
-    transform: scale(1.05);
-    box-shadow: 0 10px 25px -5px oklch(0.577 0.245 27 / 0.5);
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px oklch(0.577 0.245 27 / 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 oklch(0.577 0.245 27 / 0);
   }
 }
 
 .animate-recording-pulse {
-  animation: recording-pulse 2s ease-in-out infinite;
+  animation: recording-pulse 2s infinite;
 }
 
 /* Respect user preference for reduced motion */

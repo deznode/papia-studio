@@ -83,30 +83,40 @@ export function RecordButton({
 
   return (
     <div className={cn('flex flex-col items-center gap-3', className)}>
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={disabled || !isInteractive}
-        aria-label={ariaLabel}
-        aria-pressed={state === 'recording'}
-        aria-busy={state === 'starting' || state === 'processing'}
-        data-state={state}
-        className={cn(
-          // Base styles - 80x80px circular button
-          'h-20 w-20 rounded-full',
-          'flex items-center justify-center',
-          'transition-all duration-200',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-          'disabled:pointer-events-none disabled:opacity-50',
-          'shadow-lg',
-          // State colors
-          colorClass,
-          // Pulse animation for recording state
-          state === 'recording' && 'animate-recording-pulse'
+      {/* Button wrapper with decorative ring */}
+      <div className="relative">
+        <button
+          type="button"
+          onClick={onClick}
+          disabled={disabled || !isInteractive}
+          aria-label={ariaLabel}
+          aria-pressed={state === 'recording'}
+          aria-busy={state === 'starting' || state === 'processing'}
+          data-state={state}
+          className={cn(
+            // Base styles - 80x80px circular button
+            'h-20 w-20 rounded-full',
+            'flex items-center justify-center',
+            'transition-all duration-200',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+            'disabled:pointer-events-none disabled:opacity-50',
+            'shadow-lg',
+            // State colors
+            colorClass,
+            // Pulse animation for recording state
+            state === 'recording' && 'animate-recording-pulse'
+          )}
+        >
+          {icon}
+        </button>
+        {/* Decorative outer ring - visible during recording */}
+        {state === 'recording' && (
+          <div
+            className="absolute inset-0 rounded-full border-4 border-destructive/20 scale-125 pointer-events-none"
+            aria-hidden="true"
+          />
         )}
-      >
-        {icon}
-      </button>
+      </div>
       <span
         className={cn(
           'text-sm font-medium text-foreground-muted',

@@ -32,8 +32,8 @@ pnpm lint                   # Run ESLint + Ruff on all packages
 # Testing
 pnpm test                   # Run pytest on Python packages
 
-# Run Python inference server standalone
-cd packages/inference && uv run python -m src.server --port 5555
+# Run Python inference server (FastAPI on port 8000)
+cd packages/inference && uv run python -m src.http_server
 ```
 
 ## Architecture
@@ -71,9 +71,9 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
    - Uses `electron-vite` for build tooling
 
 2. **packages/inference** - Python ASR server
+   - `src/http_server.py`: FastAPI server for web-first ASR (port 8000)
    - `src/server.py`: ZeroMQ server (legacy, for potential Electron revival)
    - `src/transcriber.py`: Platform-aware wrapper (mlx-whisper on Apple Silicon, faster-whisper elsewhere)
-   - FastAPI HTTP server planned per ADR-0007 (not yet implemented)
    - Default model: `mlx-community/whisper-large-v3-mlx`
    - Uses Portuguese (`pt`) as language token (closest to Kriolu)
 

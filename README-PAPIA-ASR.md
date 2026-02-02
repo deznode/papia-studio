@@ -129,11 +129,15 @@ papia-studio/
 ### Running the local inference server
 
 ```bash
+# Option 1: From root with pnpm script
+pnpm dev:inference
+
+# Option 2: Directly from packages/inference
 cd packages/inference
-uv run python -m src.http_server --port 8000
+uv run python -m src.http_server
 ```
 
-Note: The FastAPI HTTP server (`http_server.py`) is planned per ADR-0007 but not yet implemented. The legacy ZeroMQ server (`server.py`) remains for potential Electron revival.
+The FastAPI server runs on port 8000 by default. The legacy ZeroMQ server (`server.py`) remains for potential Electron revival.
 
 ---
 
@@ -151,10 +155,10 @@ Note: The FastAPI HTTP server (`http_server.py`) is planned per ADR-0007 but not
 - [x] Monorepo scaffold (pnpm + uv workspaces)
 - [x] Web-first architecture decision (ADR-0007)
 - [x] Python transcriber (mlx-whisper / faster-whisper)
-- [ ] FastAPI HTTP server (local mode)
+- [x] FastAPI HTTP server (local mode)
 - [ ] Modal cloud endpoint (cloud mode)
-- [ ] /papia route in skrebe-web
-- [ ] Audio recording hooks (useAudioRecorder)
+- [x] /papia route in skrebe-web
+- [x] Audio recording hooks (useAudioRecorder)
 - [ ] Data collection pipeline
 - [ ] Model fine-tuning (LoRA + Optuna)
 
@@ -162,4 +166,4 @@ Note: The FastAPI HTTP server (`http_server.py`) is planned per ADR-0007 but not
 
 ## License
 
-MIT
+TBD

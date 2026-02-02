@@ -33,6 +33,14 @@ function variantToDialect(variant: Variant): DialectPreference {
   return variant === 'Sotavento' ? 'sotavento' : 'barlavento';
 }
 
+/** Create a toggle function for a specific panel */
+function createPanelToggle(
+  panel: Exclude<RightPanel, 'none'>,
+  setter: React.Dispatch<React.SetStateAction<RightPanel>>
+): () => void {
+  return () => setter((prev) => (prev === panel ? 'none' : panel));
+}
+
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
@@ -278,6 +286,20 @@ export default function EditorPage() {
     setIsDark(!isDark);
   };
 
+  // Panel toggle handlers
+  const toggleIssuesPanel = useCallback(
+    () => createPanelToggle('issues', setActiveRightPanel)(),
+    []
+  );
+  const toggleHistoryPanel = useCallback(
+    () => createPanelToggle('history', setActiveRightPanel)(),
+    []
+  );
+  const toggleGlossaryPanel = useCallback(
+    () => createPanelToggle('glossary', setActiveRightPanel)(),
+    []
+  );
+
   // Navigate to a specific annotation in the editor (T034)
   const handleNavigateToIssue = useCallback((annotation: Annotation) => {
     const view = targetEditorRef.current?.getView();
@@ -358,21 +380,21 @@ export default function EditorPage() {
       // Cmd/Ctrl+Shift+M: Toggle issues panel
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
         e.preventDefault();
-        setActiveRightPanel((prev) => prev === 'issues' ? 'none' : 'issues');
+        toggleIssuesPanel();
         return;
       }
 
       // Cmd/Ctrl+Shift+H: Toggle version history panel
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'h') {
         e.preventDefault();
-        setActiveRightPanel((prev) => prev === 'history' ? 'none' : 'history');
+        toggleHistoryPanel();
         return;
       }
 
       // Cmd/Ctrl+Shift+G: Toggle glossary panel
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'g') {
         e.preventDefault();
-        setActiveRightPanel((prev) => prev === 'glossary' ? 'none' : 'glossary');
+        toggleGlossaryPanel();
         return;
       }
 
@@ -412,7 +434,7 @@ export default function EditorPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot]);
+  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel]);
 
   // Loading state
   if (loading) {
@@ -469,8 +491,8 @@ export default function EditorPage() {
           onRunChecks={runChecks}
           isChecking={isChecking}
           checkSummary={checkSummary}
-          onToggleHistory={() => setActiveRightPanel((prev) => prev === 'history' ? 'none' : 'history')}
-          onToggleGlossary={() => setActiveRightPanel((prev) => prev === 'glossary' ? 'none' : 'glossary')}
+          onToggleHistory={toggleHistoryPanel}
+          onToggleGlossary={toggleGlossaryPanel}
           isDirty={isDirty}
         />
         <div className="flex-1 flex overflow-hidden">
@@ -486,7 +508,7 @@ export default function EditorPage() {
             annotations={annotations}
             summary={checkSummary}
             isExpanded={isIssuesPanelExpanded}
-            onToggleExpanded={() => setActiveRightPanel((prev) => prev === 'issues' ? 'none' : 'issues')}
+            onToggleExpanded={toggleIssuesPanel}
             onNavigateToIssue={handleNavigateToIssue}
             activeAnnotationId={activeAnnotationId}
             targetText={bundle.target.text}
@@ -497,7 +519,7 @@ export default function EditorPage() {
             targetDiff={targetDiff}
             sourceDiff={sourceDiff}
             isExpanded={isVersionHistoryExpanded}
-            onToggleExpanded={() => setActiveRightPanel((prev) => prev === 'history' ? 'none' : 'history')}
+            onToggleExpanded={toggleHistoryPanel}
             onSelectVersion={selectVersion}
             onCreateSnapshot={() => createSnapshot()}
             onRenameVersion={renameVersion}
@@ -507,7 +529,7 @@ export default function EditorPage() {
           <GlossaryPanel
             glossary={bundle.glossary ?? []}
             isExpanded={isGlossaryExpanded}
-            onToggleExpanded={() => setActiveRightPanel((prev) => prev === 'glossary' ? 'none' : 'glossary')}
+            onToggleExpanded={toggleGlossaryPanel}
             onAdd={handleGlossaryAdd}
             onEdit={handleGlossaryEdit}
             onDelete={handleGlossaryDelete}

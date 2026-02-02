@@ -89,11 +89,7 @@ export class PreservationCheck implements Check {
 
       for (const match of sourceMatches) {
         if (!targetMatches.has(match)) {
-          annotations.push(this.createMissingAnnotation(
-            type as PreservationType,
-            match,
-            target.length
-          ));
+          annotations.push(this.createMissingAnnotation(type as PreservationType, match));
         }
       }
     }
@@ -106,8 +102,7 @@ export class PreservationCheck implements Check {
    */
   private createMissingAnnotation(
     type: PreservationType,
-    value: string,
-    _targetLength: number
+    value: string
   ): Annotation {
     const typeName = TYPE_NAMES[type];
 

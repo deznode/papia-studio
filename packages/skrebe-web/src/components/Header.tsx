@@ -5,6 +5,21 @@ import type { Variant } from '@/types';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
+/** Get badge styling based on check summary severity */
+function getCheckBadgeStyle(summary: CheckSummary): string {
+  if (summary.errors > 0) return 'bg-destructive/10 text-destructive';
+  if (summary.warnings > 0) return 'bg-warning/10 text-warning';
+  return 'bg-primary/10 text-primary';
+}
+
+function CheckSummaryBadge({ summary }: { summary: CheckSummary }) {
+  return (
+    <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${getCheckBadgeStyle(summary)}`}>
+      {summary.total}
+    </span>
+  );
+}
+
 interface HeaderProps {
   bundle: DocumentBundle;
   onTitleChange: (val: string) => void;
@@ -124,15 +139,7 @@ export function Header({
                 </svg>
                 Check my Kriolu
                 {checkSummary && checkSummary.total > 0 && (
-                  <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${
-                    checkSummary.errors > 0
-                      ? 'bg-destructive/10 text-destructive'
-                      : checkSummary.warnings > 0
-                      ? 'bg-warning/10 text-warning'
-                      : 'bg-primary/10 text-primary'
-                  }`}>
-                    {checkSummary.total}
-                  </span>
+                  <CheckSummaryBadge summary={checkSummary} />
                 )}
               </>
             )}

@@ -116,12 +116,20 @@ export function useAnnotations(
         // Sort by position
         allAnnotations.sort((a, b) => a.range.start - b.range.start);
 
-        // Calculate summary
+        // Calculate summary with single pass
+        const counts = allAnnotations.reduce(
+          (acc, a) => {
+            acc[a.severity]++;
+            return acc;
+          },
+          { error: 0, warning: 0, info: 0 } as Record<string, number>
+        );
+
         const newSummary: CheckSummary = {
           total: allAnnotations.length,
-          errors: allAnnotations.filter((a) => a.severity === 'error').length,
-          warnings: allAnnotations.filter((a) => a.severity === 'warning').length,
-          info: allAnnotations.filter((a) => a.severity === 'info').length,
+          errors: counts.error,
+          warnings: counts.warning,
+          info: counts.info,
           annotations: allAnnotations,
         };
 

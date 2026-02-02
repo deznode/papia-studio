@@ -65,6 +65,17 @@ export function importGlossaryCSV(text: string): GlossaryEntry[] {
   return entries;
 }
 
+/** Type guard for valid glossary entry shape */
+function isValidGlossaryEntry(e: unknown): e is { targets: string[]; policy: GlossaryPolicy; source?: unknown; notes?: unknown } {
+  if (typeof e !== 'object' || e === null) return false;
+  const obj = e as Record<string, unknown>;
+  return (
+    Array.isArray(obj.targets) &&
+    obj.targets.length > 0 &&
+    VALID_POLICIES.includes(obj.policy as GlossaryPolicy)
+  );
+}
+
 /**
  * Import glossary entries from JSON text.
  * Assigns new IDs to all imported entries.
@@ -76,20 +87,13 @@ export function importGlossaryJSON(text: string): GlossaryEntry[] {
     throw new Error('Expected a JSON array of glossary entries');
   }
 
-  return parsed
-    .filter(
-      (e: Record<string, unknown>) =>
-        Array.isArray(e.targets) &&
-        e.targets.length > 0 &&
-        VALID_POLICIES.includes(e.policy as GlossaryPolicy)
-    )
-    .map((e: Record<string, unknown>) => ({
-      id: nanoid(),
-      source: String(e.source ?? ''),
-      targets: (e.targets as string[]).map(String),
-      policy: e.policy as GlossaryPolicy,
-      notes: e.notes ? String(e.notes) : undefined,
-    }));
+  return parsed.filter(isValidGlossaryEntry).map((e) => ({
+    id: nanoid(),
+    source: String(e.source ?? ''),
+    targets: e.targets.map(String),
+    policy: e.policy,
+    notes: e.notes ? String(e.notes) : undefined,
+  }));
 }
 
 /** Escape a value for CSV (wrap in quotes if it contains comma, quote, or newline) */

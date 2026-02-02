@@ -9,11 +9,10 @@
 
 import type { ALUPECRule, RuleMatch, DialectPreference } from '../types';
 
-/** All TMA markers, ordered by specificity: longer before shorter */
-const ALL_TMA_MARKERS = ['sata', 'tita', 'sta', 'sa', 'ta'] as const;
-type TMAMarker = (typeof ALL_TMA_MARKERS)[number];
+/** TMA marker type: progressive aspect markers */
+type TMAMarker = 'sata' | 'tita' | 'sta' | 'sa' | 'ta';
 
-/** Dialect-specific marker sets */
+/** Dialect-specific marker sets, ordered by specificity (longer before shorter) */
 const DIALECT_MARKERS: Record<string, readonly TMAMarker[]> = {
   sotavento: ['sta', 'sa', 'ta'],
   barlavento: ['sata', 'tita', 'ta'],
@@ -82,7 +81,7 @@ function determineDominant(
 }
 
 function validateTMAConsistency(text: string, dialect?: DialectPreference): RuleMatch[] {
-  const markers = DIALECT_MARKERS[dialect ?? 'general'] ?? DIALECT_MARKERS.general;
+  const markers = (dialect && DIALECT_MARKERS[dialect]) || DIALECT_MARKERS.general;
   const occurrences = collectTMAMarkers(text, markers);
   const dominant = determineDominant(occurrences);
 

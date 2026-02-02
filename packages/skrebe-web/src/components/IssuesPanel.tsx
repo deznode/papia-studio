@@ -6,6 +6,15 @@ import { IssuesBadge } from './IssuesBadge';
 import { IssueRow } from './IssueRow';
 
 type SeverityFilter = 'all' | 'error' | 'warning' | 'info';
+type BadgeSeverity = 'success' | 'error' | 'warning' | 'info';
+
+/** Determine badge severity based on check summary */
+function getBadgeSeverity(summary: CheckSummary | null): BadgeSeverity {
+  if (!summary || summary.total === 0) return 'success';
+  if (summary.errors > 0) return 'error';
+  if (summary.warnings > 0) return 'warning';
+  return 'info';
+}
 
 interface IssuesPanelProps {
   /** All annotations from quality checks */
@@ -61,13 +70,7 @@ export function IssuesPanel({
     return annotations.filter((ann) => ann.severity === filter);
   }, [annotations, filter]);
 
-  // Determine badge severity based on highest priority issue
-  const badgeSeverity = useMemo(() => {
-    if (!summary || summary.total === 0) return 'success';
-    if (summary.errors > 0) return 'error';
-    if (summary.warnings > 0) return 'warning';
-    return 'info';
-  }, [summary]);
+  const badgeSeverity = useMemo(() => getBadgeSeverity(summary), [summary]);
 
   const filterOptions: { value: SeverityFilter; label: string; count?: number }[] = [
     { value: 'all', label: 'All', count: summary?.total ?? 0 },
@@ -219,12 +222,7 @@ export function IssuesPanelToggle({
 }) {
   if (isExpanded) return null;
 
-  const badgeSeverity = (() => {
-    if (!summary || summary.total === 0) return 'success';
-    if (summary.errors > 0) return 'error';
-    if (summary.warnings > 0) return 'warning';
-    return 'info';
-  })();
+  const badgeSeverity = getBadgeSeverity(summary);
 
   return (
     <button

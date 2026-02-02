@@ -92,17 +92,19 @@ for (const entry of wordlist.entries) {
 }
 
 // Build digraph-specific sets for fast lookup
-const djWords = new Set<string>();
-const lhWords = new Set<string>();
-const nhWords = new Set<string>();
-const txWords = new Set<string>();
+type Digraph = 'dj' | 'lh' | 'nh' | 'tx';
+const DIGRAPHS: Digraph[] = ['dj', 'lh', 'nh', 'tx'];
+const digraphSets = new Map<Digraph, Set<string>>(
+  DIGRAPHS.map((d) => [d, new Set<string>()])
+);
 
 for (const entry of wordlist.entries) {
   const word = entry.word.toLowerCase();
-  if (word.includes('dj')) djWords.add(word);
-  if (word.includes('lh')) lhWords.add(word);
-  if (word.includes('nh')) nhWords.add(word);
-  if (word.includes('tx')) txWords.add(word);
+  for (const digraph of DIGRAPHS) {
+    if (word.includes(digraph)) {
+      digraphSets.get(digraph)!.add(word);
+    }
+  }
 }
 
 /**
@@ -159,39 +161,15 @@ export function getVariants(word: string): string[] {
 /**
  * Check if a word contains a specific digraph
  */
-export function hasDigraph(
-  word: string,
-  digraph: 'dj' | 'lh' | 'nh' | 'tx'
-): boolean {
-  const lowerWord = word.toLowerCase();
-  switch (digraph) {
-    case 'dj':
-      return djWords.has(lowerWord);
-    case 'lh':
-      return lhWords.has(lowerWord);
-    case 'nh':
-      return nhWords.has(lowerWord);
-    case 'tx':
-      return txWords.has(lowerWord);
-  }
+export function hasDigraph(word: string, digraph: Digraph): boolean {
+  return digraphSets.get(digraph)!.has(word.toLowerCase());
 }
 
 /**
  * Get all words containing a specific digraph
  */
-export function getWordsWithDigraph(
-  digraph: 'dj' | 'lh' | 'nh' | 'tx'
-): string[] {
-  switch (digraph) {
-    case 'dj':
-      return Array.from(djWords);
-    case 'lh':
-      return Array.from(lhWords);
-    case 'nh':
-      return Array.from(nhWords);
-    case 'tx':
-      return Array.from(txWords);
-  }
+export function getWordsWithDigraph(digraph: Digraph): string[] {
+  return Array.from(digraphSets.get(digraph)!);
 }
 
 /**

@@ -45,6 +45,7 @@ export { GlossaryCheck, createGlossaryCheck } from './qc';
 // ALUPEC linting module
 export type {
   ALUPECRule,
+  DialectPreference,
   RuleCategory,
   RuleMatch,
   RuleResult,

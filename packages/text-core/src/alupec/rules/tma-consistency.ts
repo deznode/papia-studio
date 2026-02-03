@@ -7,27 +7,34 @@
  * Matches sta before ta to avoid double-counting.
  */
 
-import type { ALUPECRule, RuleMatch } from '../types';
+import type { ALUPECRule, RuleMatch, DialectPreference } from '../types';
 
-/** Ordered by specificity: sta before ta to avoid double-counting */
-const TMA_MARKERS = ['sta', 'sa', 'ta'] as const;
-type TMAMarker = (typeof TMA_MARKERS)[number];
+/** TMA marker type: progressive aspect markers */
+type TMAMarker = 'sata' | 'tita' | 'sta' | 'sa' | 'ta';
 
-const MIN_OCCURRENCES = 3;
+/** Dialect-specific marker sets, ordered by specificity (longer before shorter) */
+const DIALECT_MARKERS: Record<string, readonly TMAMarker[]> = {
+  sotavento: ['sta', 'sa', 'ta'],
+  barlavento: ['sata', 'tita', 'ta'],
+  general: ['sata', 'tita', 'sta', 'sa', 'ta'],
+};
+
+const MIN_OCCURRENCES = 2;
 const CONFIDENCE_THRESHOLD = 0.7;
 
 function collectTMAMarkers(
-  text: string
+  text: string,
+  markers: readonly TMAMarker[] = DIALECT_MARKERS.general
 ): Map<TMAMarker, Array<{ index: number; length: number }>> {
   const occurrences = new Map<TMAMarker, Array<{ index: number; length: number }>>();
-  for (const m of TMA_MARKERS) {
+  for (const m of markers) {
     occurrences.set(m, []);
   }
 
   // Track positions already claimed by a longer marker
   const claimed = new Set<number>();
 
-  for (const marker of TMA_MARKERS) {
+  for (const marker of markers) {
     const pattern = new RegExp(`\\b${marker}\\b`, 'gi');
     let match: RegExpExecArray | null;
 
@@ -73,8 +80,9 @@ function determineDominant(
   return { marker: dominant, confidence };
 }
 
-function validateTMAConsistency(text: string): RuleMatch[] {
-  const occurrences = collectTMAMarkers(text);
+function validateTMAConsistency(text: string, dialect?: DialectPreference): RuleMatch[] {
+  const markers = (dialect && DIALECT_MARKERS[dialect]) || DIALECT_MARKERS.general;
+  const occurrences = collectTMAMarkers(text, markers);
   const dominant = determineDominant(occurrences);
 
   if (!dominant) {

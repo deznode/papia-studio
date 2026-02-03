@@ -92,17 +92,19 @@ for (const entry of wordlist.entries) {
 }
 
 // Build digraph-specific sets for fast lookup
-const djWords = new Set<string>();
-const lhWords = new Set<string>();
-const nhWords = new Set<string>();
-const txWords = new Set<string>();
+type Digraph = 'dj' | 'lh' | 'nh' | 'tx';
+const DIGRAPHS: Digraph[] = ['dj', 'lh', 'nh', 'tx'];
+const digraphSets = new Map<Digraph, Set<string>>(
+  DIGRAPHS.map((d) => [d, new Set<string>()])
+);
 
 for (const entry of wordlist.entries) {
   const word = entry.word.toLowerCase();
-  if (word.includes('dj')) djWords.add(word);
-  if (word.includes('lh')) lhWords.add(word);
-  if (word.includes('nh')) nhWords.add(word);
-  if (word.includes('tx')) txWords.add(word);
+  for (const digraph of DIGRAPHS) {
+    if (word.includes(digraph)) {
+      digraphSets.get(digraph)!.add(word);
+    }
+  }
 }
 
 /**
@@ -159,39 +161,15 @@ export function getVariants(word: string): string[] {
 /**
  * Check if a word contains a specific digraph
  */
-export function hasDigraph(
-  word: string,
-  digraph: 'dj' | 'lh' | 'nh' | 'tx'
-): boolean {
-  const lowerWord = word.toLowerCase();
-  switch (digraph) {
-    case 'dj':
-      return djWords.has(lowerWord);
-    case 'lh':
-      return lhWords.has(lowerWord);
-    case 'nh':
-      return nhWords.has(lowerWord);
-    case 'tx':
-      return txWords.has(lowerWord);
-  }
+export function hasDigraph(word: string, digraph: Digraph): boolean {
+  return digraphSets.get(digraph)!.has(word.toLowerCase());
 }
 
 /**
  * Get all words containing a specific digraph
  */
-export function getWordsWithDigraph(
-  digraph: 'dj' | 'lh' | 'nh' | 'tx'
-): string[] {
-  switch (digraph) {
-    case 'dj':
-      return Array.from(djWords);
-    case 'lh':
-      return Array.from(lhWords);
-    case 'nh':
-      return Array.from(nhWords);
-    case 'tx':
-      return Array.from(txWords);
-  }
+export function getWordsWithDigraph(digraph: Digraph): string[] {
+  return Array.from(digraphSets.get(digraph)!);
 }
 
 /**
@@ -227,24 +205,45 @@ export function searchByPrefix(prefix: string): WordEntry[] {
   );
 }
 
+/** Minimum confidence to use an entry as a suggestion */
+const MIN_SUGGESTION_CONFIDENCE = 0.5;
+
+/** Known false positives for digraph suggestions */
+const DJ_EXCEPTIONS = new Set(['ja', 'ju', 'je']);
+const LH_EXCEPTIONS = new Set<string>();
+const NH_EXCEPTIONS = new Set<string>();
+
+/**
+ * Check if an entry meets the confidence threshold for suggestions
+ */
+function meetsConfidence(word: string): boolean {
+  const entry = getEntry(word);
+  return entry !== undefined && entry.confidence >= MIN_SUGGESTION_CONFIDENCE;
+}
+
 /**
  * Find the DJ-form of a word if it exists
  * e.g., "janta" -> "djanta" if "djanta" is in word list
+ *
+ * Skips known exceptions and low-confidence entries.
  */
 export function findDjForm(word: string): string | undefined {
   const lowerWord = word.toLowerCase();
 
+  // Skip known exceptions
+  if (DJ_EXCEPTIONS.has(lowerWord)) return undefined;
+
   // If word starts with 'j', try replacing with 'dj'
   if (lowerWord.startsWith('j')) {
     const djForm = 'dj' + lowerWord.slice(1);
-    if (hasWord(djForm)) {
+    if (hasWord(djForm) && meetsConfidence(djForm)) {
       return djForm;
     }
   }
 
   // Check if the word itself is in variants pointing to a dj-word
   const correct = getCorrectSpelling(lowerWord);
-  if (correct && correct.includes('dj')) {
+  if (correct && correct.includes('dj') && meetsConfidence(correct)) {
     return correct;
   }
 
@@ -254,15 +253,19 @@ export function findDjForm(word: string): string | undefined {
 /**
  * Find the LH-form of a word if it exists
  * e.g., "familia" -> "familha" if "familha" is in word list
+ *
+ * Skips known exceptions and low-confidence entries.
  */
 export function findLhForm(word: string): string | undefined {
   const lowerWord = word.toLowerCase();
+
+  if (LH_EXCEPTIONS.has(lowerWord)) return undefined;
 
   // Try replacing 'li' with 'lh' at various positions
   const liIndex = lowerWord.indexOf('li');
   if (liIndex !== -1) {
     const lhForm = lowerWord.slice(0, liIndex) + 'lh' + lowerWord.slice(liIndex + 2);
-    if (hasWord(lhForm)) {
+    if (hasWord(lhForm) && meetsConfidence(lhForm)) {
       return lhForm;
     }
   }
@@ -271,7 +274,7 @@ export function findLhForm(word: string): string | undefined {
   const lyIndex = lowerWord.indexOf('ly');
   if (lyIndex !== -1) {
     const lhForm = lowerWord.slice(0, lyIndex) + 'lh' + lowerWord.slice(lyIndex + 2);
-    if (hasWord(lhForm)) {
+    if (hasWord(lhForm) && meetsConfidence(lhForm)) {
       return lhForm;
     }
   }
@@ -282,15 +285,19 @@ export function findLhForm(word: string): string | undefined {
 /**
  * Find the NH-form of a word if it exists
  * e.g., "nino" -> "ninho" if patterns suggest it
+ *
+ * Skips known exceptions and low-confidence entries.
  */
 export function findNhForm(word: string): string | undefined {
   const lowerWord = word.toLowerCase();
+
+  if (NH_EXCEPTIONS.has(lowerWord)) return undefined;
 
   // Try replacing 'ni' with 'nh' at various positions
   const niIndex = lowerWord.indexOf('ni');
   if (niIndex !== -1) {
     const nhForm = lowerWord.slice(0, niIndex) + 'nh' + lowerWord.slice(niIndex + 2);
-    if (hasWord(nhForm)) {
+    if (hasWord(nhForm) && meetsConfidence(nhForm)) {
       return nhForm;
     }
   }
@@ -299,7 +306,7 @@ export function findNhForm(word: string): string | undefined {
   const nyIndex = lowerWord.indexOf('ny');
   if (nyIndex !== -1) {
     const nhForm = lowerWord.slice(0, nyIndex) + 'nh' + lowerWord.slice(nyIndex + 2);
-    if (hasWord(nhForm)) {
+    if (hasWord(nhForm) && meetsConfidence(nhForm)) {
       return nhForm;
     }
   }

@@ -89,11 +89,7 @@ export class PreservationCheck implements Check {
 
       for (const match of sourceMatches) {
         if (!targetMatches.has(match)) {
-          annotations.push(this.createMissingAnnotation(
-            type as PreservationType,
-            match,
-            target.length
-          ));
+          annotations.push(this.createMissingAnnotation(type as PreservationType, match));
         }
       }
     }
@@ -106,8 +102,7 @@ export class PreservationCheck implements Check {
    */
   private createMissingAnnotation(
     type: PreservationType,
-    value: string,
-    targetLength: number
+    value: string
   ): Annotation {
     const typeName = TYPE_NAMES[type];
 
@@ -117,9 +112,9 @@ export class PreservationCheck implements Check {
       severity: 'info',
       range: {
         side: 'target',
-        // Position at end of target since we can't determine exact location
-        start: targetLength,
-        end: targetLength,
+        // Document-level sentinel: position 0 indicates a whole-document issue
+        start: 0,
+        end: 0,
       },
       message: `Missing ${typeName} from source: ${value}`,
       rule_id: `PRESERVATION_${type.toUpperCase()}`,

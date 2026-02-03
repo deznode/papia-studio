@@ -15,6 +15,9 @@ export interface RuleMatch {
   expected?: string;
 }
 
+/** Dialect variant for rule filtering */
+export type DialectPreference = 'sotavento' | 'barlavento' | 'general';
+
 export interface ALUPECRule {
   id: string;
   name: string;
@@ -24,11 +27,13 @@ export interface ALUPECRule {
   /** Optional for document-level rules that use validate instead. */
   pattern?: RegExp;
   /** Document-level validation. Takes precedence over pattern matching. */
-  validate?: (text: string) => RuleMatch[];
+  validate?: (text: string, dialect?: DialectPreference) => RuleMatch[];
   autofix?: {
     search: RegExp;
     replace: string;
   };
+  /** Dialect this rule applies to. Omitted means all dialects. */
+  dialect?: DialectPreference;
 }
 
 export interface RuleResult {

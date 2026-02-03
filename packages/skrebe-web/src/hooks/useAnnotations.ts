@@ -11,6 +11,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   type Annotation,
   type CheckSummary,
+  type DialectPreference,
   type GlossaryEntry,
   createPipeline,
   createPreservationCheck,
@@ -26,6 +27,8 @@ interface UseAnnotationsOptions {
   autoRun?: boolean;
   /** Optional glossary for terminology enforcement */
   glossary?: GlossaryEntry[];
+  /** Dialect preference for linting */
+  dialect?: DialectPreference;
 }
 
 interface UseAnnotationsResult {
@@ -53,7 +56,7 @@ export function useAnnotations(
   target: string,
   options: UseAnnotationsOptions = {}
 ): UseAnnotationsResult {
-  const { debounceMs = 300, autoRun = true, glossary } = options;
+  const { debounceMs = 300, autoRun = true, glossary, dialect } = options;
 
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [summary, setSummary] = useState<CheckSummary | null>(null);
@@ -101,8 +104,8 @@ export function useAnnotations(
         // Run preservation and glossary checks (source → target)
         const pipelineResult = pipeline.run({ source, target, glossary });
 
-        // Run ALUPEC linter on target text
-        const alupecAnnotations = linter.lint(target);
+        // Run ALUPEC linter on target text with dialect preference
+        const alupecAnnotations = linter.lint(target, { dialect });
 
         // Combine all annotations
         const allAnnotations = [
@@ -113,12 +116,20 @@ export function useAnnotations(
         // Sort by position
         allAnnotations.sort((a, b) => a.range.start - b.range.start);
 
-        // Calculate summary
+        // Calculate summary with single pass
+        const counts = allAnnotations.reduce(
+          (acc, a) => {
+            acc[a.severity]++;
+            return acc;
+          },
+          { error: 0, warning: 0, info: 0 } as Record<string, number>
+        );
+
         const newSummary: CheckSummary = {
           total: allAnnotations.length,
-          errors: allAnnotations.filter((a) => a.severity === 'error').length,
-          warnings: allAnnotations.filter((a) => a.severity === 'warning').length,
-          info: allAnnotations.filter((a) => a.severity === 'info').length,
+          errors: counts.error,
+          warnings: counts.warning,
+          info: counts.info,
           annotations: allAnnotations,
         };
 
@@ -137,7 +148,7 @@ export function useAnnotations(
     } else {
       setTimeout(runChecksInternal, 0);
     }
-  }, [source, target, glossary]);
+  }, [source, target, glossary, dialect]);
 
   // Clear annotations
   const clearAnnotations = useCallback(() => {

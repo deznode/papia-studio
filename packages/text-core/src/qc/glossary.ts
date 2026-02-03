@@ -151,16 +151,15 @@ export class GlossaryCheck implements Check {
       : false;
 
     if (entry.policy === 'must' && !hasAnyTarget) {
-      // Error: required translation missing
+      // Error: required translation missing — document-level sentinel
       annotations.push({
         id: nanoid(),
         type: 'glossary',
         severity: 'error',
         range: {
           side: 'target',
-          // Position at end of target since we can't determine exact location
-          start: target.length,
-          end: target.length,
+          start: 0,
+          end: 0,
         },
         message: `Must translate "${entry.source}" as "${preferredTarget}"`,
         rule_id: `GLOSSARY_MUST_${entry.id}`,
@@ -172,24 +171,39 @@ export class GlossaryCheck implements Check {
         createdAt: new Date().toISOString(),
       });
     } else if (entry.policy === 'should' && hasAnyTarget && !hasPreferred) {
-      // Warning: non-preferred translation used
-      annotations.push({
-        id: nanoid(),
-        type: 'glossary',
-        severity: 'warning',
-        range: {
-          side: 'target',
-          start: target.length,
-          end: target.length,
-        },
-        message: `Prefer "${preferredTarget}" for "${entry.source}"`,
-        rule_id: `GLOSSARY_SHOULD_${entry.id}`,
-        data: {
-          expected: preferredTarget,
-          candidates: entry.targets.slice(1),
-        },
-        createdAt: new Date().toISOString(),
-      });
+      // Warning: locate the non-preferred term in the target text
+      for (const altTarget of entry.targets.slice(1)) {
+        const altRegex = new RegExp(
+          `\\b${escapeRegex(altTarget)}\\b`,
+          'gi'
+        );
+        let match;
+
+        while ((match = altRegex.exec(target)) !== null) {
+          annotations.push({
+            id: nanoid(),
+            type: 'glossary',
+            severity: 'warning',
+            range: {
+              side: 'target',
+              start: match.index,
+              end: match.index + match[0].length,
+            },
+            message: `Prefer "${preferredTarget}" for "${entry.source}"`,
+            rule_id: `GLOSSARY_SHOULD_${entry.id}`,
+            data: {
+              found: match[0],
+              expected: preferredTarget,
+              candidates: entry.targets.slice(1),
+            },
+            createdAt: new Date().toISOString(),
+          });
+
+          if (match[0].length === 0) {
+            altRegex.lastIndex++;
+          }
+        }
+      }
     }
 
     return annotations;

@@ -31,12 +31,6 @@ function formatRuleId(ruleId: string): string {
  * Clickable for navigation to issue location in editor.
  */
 export function IssueRow({ annotation, onClick, isActive = false, lineNumber }: IssueRowProps) {
-  const severityDotStyles: Record<Annotation['severity'], string> = {
-    error: 'bg-destructive shadow-[0_0_8px_rgba(239,68,68,0.4)]',
-    warning: 'bg-warning shadow-[0_0_8px_rgba(245,158,11,0.4)]',
-    info: 'bg-primary shadow-[0_0_8px_rgba(36,99,235,0.4)]',
-  };
-
   return (
     <div
       role="button"
@@ -54,9 +48,9 @@ export function IssueRow({ annotation, onClick, isActive = false, lineNumber }: 
           : 'hover:bg-background-secondary'
       }`}
     >
-      {/* Severity dot */}
-      <div className="shrink-0 mt-3">
-        <div className={`size-2 rounded-full ${severityDotStyles[annotation.severity]}`} />
+      {/* Severity shape: circle=error, triangle=warning, square=info */}
+      <div className="shrink-0 mt-3" aria-label={`${annotation.severity} severity`}>
+        <SeverityIcon severity={annotation.severity} />
       </div>
 
       {/* Message and rule name */}
@@ -73,10 +67,39 @@ export function IssueRow({ annotation, onClick, isActive = false, lineNumber }: 
       {lineNumber !== undefined && (
         <div className="shrink-0 flex items-center h-full">
           <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-background-tertiary text-foreground-muted text-[10px] font-mono group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-            L{lineNumber}
+            {lineNumber === 0 ? 'Doc' : `L${lineNumber}`}
           </span>
         </div>
       )}
     </div>
   );
+}
+
+/**
+ * Severity shape icons for accessibility:
+ * - error: filled circle (red)
+ * - warning: filled triangle (amber)
+ * - info: filled square (blue)
+ */
+function SeverityIcon({ severity }: { severity: Annotation['severity'] }) {
+  switch (severity) {
+    case 'error':
+      return (
+        <svg className="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true">
+          <circle cx="5" cy="5" r="5" className="fill-destructive" />
+        </svg>
+      );
+    case 'warning':
+      return (
+        <svg className="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true">
+          <polygon points="5,0 10,10 0,10" className="fill-warning" />
+        </svg>
+      );
+    case 'info':
+      return (
+        <svg className="w-2.5 h-2.5" viewBox="0 0 10 10" aria-hidden="true">
+          <rect x="0" y="0" width="10" height="10" className="fill-primary" />
+        </svg>
+      );
+  }
 }

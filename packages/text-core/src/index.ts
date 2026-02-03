@@ -57,3 +57,17 @@ export {
   CALQUE_RULES,
   FUNCTION_WORD_RULES,
 } from './alupec';
+
+// Merged word list for combining bundled + user words
+export { MergedWordList, createMergedWordList } from './alupec';
+export type { UserWordEntry, MergedWordEntry } from './alupec';
+
+// Dialect mapping utilities
+export type { DialectVariant, Dialect } from './dialect/mapping';
+export {
+  variantToPreference,
+  preferenceToVariant,
+  preferenceToWordlistDialects,
+  isDialectCompatible,
+  filterByDialect,
+} from './dialect/mapping';

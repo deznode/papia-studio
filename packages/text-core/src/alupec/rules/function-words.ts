@@ -24,10 +24,6 @@ export const PRA_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   // Also match after punctuation
   pattern: /(?<=^|\s|[.,!?:;])(pra|p')(?=\s|$|[.,!?:;])/gi,
-  autofix: {
-    search: /^(pra|p')$/i,
-    replace: 'pa',
-  },
 };
 
 /**
@@ -44,10 +40,6 @@ export const N_APOSTROPHE_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   // Also match after punctuation (e.g., "kaza. n' kasa")
   pattern: /(?<=^|\s|[.,!?:;])n'(?=\s|$|[.,!?:;])/gi,
-  autofix: {
-    search: /^n'$/i,
-    replace: 'na',
-  },
 };
 
 /**
@@ -65,10 +57,6 @@ export const K_APOSTROPHE_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   // Also match after punctuation
   pattern: /(?<=^|\s|[.,!?:;])(k'|co)(?=\s|$|[.,!?:;])/gi,
-  autofix: {
-    search: /^(k'|co)$/i,
-    replace: 'ku',
-  },
 };
 
 /**
@@ -85,10 +73,6 @@ export const D_APOSTROPHE_RULE: ALUPECRule = {
   // Use lookahead/lookbehind instead of \b for apostrophe patterns
   // Also match after punctuation
   pattern: /(?<=^|\s|[.,!?:;])d'(?=\s|$|[.,!?:;])/gi,
-  autofix: {
-    search: /^d'$/i,
-    replace: 'di',
-  },
 };
 
 /**
@@ -117,10 +101,6 @@ export const I_TO_E_RULE: ALUPECRule = {
   // Match standalone "i" as conjunction, including at line start (multiline)
   // Uses lookbehind for whitespace or line start, lookahead for whitespace
   pattern: /(?<=\s|^)i(?=\s)/gim,
-  autofix: {
-    search: /^i$/i,
-    replace: 'e',
-  },
 };
 
 /**

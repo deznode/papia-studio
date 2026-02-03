@@ -20,10 +20,6 @@ export const CEDILLA_RULE: ALUPECRule = {
   severity: 'error',
   message: "Use 's' instead of 'ç' in ALUPEC",
   pattern: /ç/gi,
-  autofix: {
-    search: /ç/gi,
-    replace: 's',
-  },
 };
 
 /**
@@ -38,10 +34,6 @@ export const TILDE_O_RULE: ALUPECRule = {
   severity: 'error',
   message: "Use 'on' instead of 'õ' in ALUPEC",
   pattern: /õ/gi,
-  autofix: {
-    search: /õ/gi,
-    replace: 'on',
-  },
 };
 
 /**

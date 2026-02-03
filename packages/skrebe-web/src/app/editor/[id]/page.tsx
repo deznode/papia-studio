@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { DocumentBundle, Annotation, DialectPreference, GlossaryEntry } from '@papia/text-core';
+import type { DocumentBundle, Annotation, GlossaryEntry } from '@papia/text-core';
+import { variantToPreference } from '@papia/text-core';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView as CMEditorView } from '@codemirror/view';
 import { Sidebar } from '@/components/Sidebar';
@@ -12,6 +13,10 @@ import { IssuesPanel, IssuesPanelToggle } from '@/components/IssuesPanel';
 import { VersionHistoryPanel, VersionHistoryToggle } from '@/components/VersionHistoryPanel';
 import { GlossaryPanel, GlossaryPanelToggle } from '@/components/GlossaryPanel';
 import { GlossaryEntryForm } from '@/components/GlossaryEntryForm';
+import { WordListPanel, WordListPanelToggle } from '@/components/WordListPanel';
+import { UserWordForm } from '@/components/UserWordForm';
+import type { UserWord } from '@/lib/storage/db';
+import { UserWordService } from '@/lib/storage/user-words';
 import type { EditorHandle } from '@/components/Editor';
 import {
   listBundlesWithPreview,
@@ -26,20 +31,7 @@ import { useAnnotations } from '@/hooks/useAnnotations';
 import { useVersionHistory } from '@/hooks/useVersionHistory';
 import type { Variant, BundleListItem } from '@/types';
 
-type RightPanel = 'none' | 'issues' | 'history' | 'glossary';
-
-/** Map UI variant name to DialectPreference */
-function variantToDialect(variant: Variant): DialectPreference {
-  return variant === 'Sotavento' ? 'sotavento' : 'barlavento';
-}
-
-/** Create a toggle function for a specific panel */
-function createPanelToggle(
-  panel: Exclude<RightPanel, 'none'>,
-  setter: React.Dispatch<React.SetStateAction<RightPanel>>
-): () => void {
-  return () => setter((prev) => (prev === panel ? 'none' : panel));
-}
+type RightPanel = 'none' | 'issues' | 'history' | 'glossary' | 'wordlist';
 
 export default function EditorPage() {
   const params = useParams();
@@ -59,12 +51,19 @@ export default function EditorPage() {
   const isIssuesPanelExpanded = activeRightPanel === 'issues';
   const isVersionHistoryExpanded = activeRightPanel === 'history';
   const isGlossaryExpanded = activeRightPanel === 'glossary';
+  const isWordListExpanded = activeRightPanel === 'wordlist';
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
   const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
 
   // Glossary form state
   const [glossaryFormEntry, setGlossaryFormEntry] = useState<GlossaryEntry | undefined>();
   const [isGlossaryFormOpen, setIsGlossaryFormOpen] = useState(false);
+
+  // User word list state (global, persisted in IndexedDB)
+  const [userWords, setUserWords] = useState<UserWord[]>([]);
+  const [userWordFormEntry, setUserWordFormEntry] = useState<UserWord | undefined>();
+  const [userWordInitialText, setUserWordInitialText] = useState<string | undefined>();
+  const [isUserWordFormOpen, setIsUserWordFormOpen] = useState(false);
 
   // Ref to target editor for scroll-to-position
   const targetEditorRef = useRef<EditorHandle | null>(null);
@@ -80,10 +79,17 @@ export default function EditorPage() {
     setBundles(list);
   }, []);
 
-  // Load bundle list on mount
+  // Load user words from IndexedDB
+  const refreshUserWords = useCallback(async () => {
+    const words = await UserWordService.getAll();
+    setUserWords(words);
+  }, []);
+
+  // Load bundle list and user words on mount
   useEffect(() => {
     refreshBundleList();
-  }, [refreshBundleList]);
+    refreshUserWords();
+  }, [refreshBundleList, refreshUserWords]);
 
   // Load active bundle when ID changes
   useEffect(() => {
@@ -126,6 +132,7 @@ export default function EditorPage() {
     if (!isDirty) return;
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
+      e.returnValue = '';
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -165,7 +172,11 @@ export default function EditorPage() {
   } = useAnnotations(
     bundle?.source.text ?? '',
     bundle?.target.text ?? '',
-    { glossary: bundle?.glossary, dialect: variantToDialect(variant) }
+    {
+      glossary: bundle?.glossary,
+      dialect: variantToPreference(variant),
+      userWords,  // User words suppress false positives for words the user has added
+    }
   );
 
   // Version history
@@ -247,7 +258,7 @@ export default function EditorPage() {
     if (bundle) {
       setBundle({
         ...bundle,
-        meta: { ...bundle.meta, dialect_preference: variantToDialect(v) },
+        meta: { ...bundle.meta, dialect_preference: variantToPreference(v) },
       });
     }
   }, [bundle]);
@@ -282,21 +293,56 @@ export default function EditorPage() {
     });
   }, [bundle]);
 
+  // User word list CRUD handlers (global, persisted in IndexedDB)
+  const handleUserWordAdd = useCallback((initialWord?: string) => {
+    setUserWordFormEntry(undefined);
+    setUserWordInitialText(initialWord);
+    setIsUserWordFormOpen(true);
+  }, []);
+
+  const handleUserWordEdit = useCallback((word: UserWord) => {
+    setUserWordFormEntry(word);
+    setUserWordInitialText(undefined);
+    setIsUserWordFormOpen(true);
+  }, []);
+
+  const handleUserWordSave = useCallback(async (word: UserWord) => {
+    const existing = userWords.find((w) => w.id === word.id);
+    if (existing) {
+      await UserWordService.update(word.id, word);
+    } else {
+      await UserWordService.create(word);
+    }
+    await refreshUserWords();
+    setIsUserWordFormOpen(false);
+    setUserWordFormEntry(undefined);
+    setUserWordInitialText(undefined);
+  }, [userWords, refreshUserWords]);
+
+  const handleUserWordDelete = useCallback(async (wordId: string) => {
+    await UserWordService.delete(wordId);
+    await refreshUserWords();
+  }, [refreshUserWords]);
+
   const handleToggleTheme = () => {
     setIsDark(!isDark);
   };
 
   // Panel toggle handlers
   const toggleIssuesPanel = useCallback(
-    () => createPanelToggle('issues', setActiveRightPanel)(),
+    () => setActiveRightPanel((prev) => (prev === 'issues' ? 'none' : 'issues')),
     []
   );
   const toggleHistoryPanel = useCallback(
-    () => createPanelToggle('history', setActiveRightPanel)(),
+    () => setActiveRightPanel((prev) => (prev === 'history' ? 'none' : 'history')),
     []
   );
   const toggleGlossaryPanel = useCallback(
-    () => createPanelToggle('glossary', setActiveRightPanel)(),
+    () => setActiveRightPanel((prev) => (prev === 'glossary' ? 'none' : 'glossary')),
+    []
+  );
+  const toggleWordListPanel = useCallback(
+    () => setActiveRightPanel((prev) => (prev === 'wordlist' ? 'none' : 'wordlist')),
     []
   );
 
@@ -398,7 +444,7 @@ export default function EditorPage() {
         return;
       }
 
-      // Cmd/Ctrl+K: Add selection to glossary
+      // Cmd/Ctrl+K: Add selection to word list
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         const view = targetEditorRef.current?.getView();
@@ -407,12 +453,8 @@ export default function EditorPage() {
             view.state.selection.main.from,
             view.state.selection.main.to
           );
-          if (sel.trim()) {
-            setGlossaryFormEntry(undefined);
-            setIsGlossaryFormOpen(true);
-            // Pre-fill will be handled by form defaults — open glossary panel too
-            setActiveRightPanel('glossary');
-          }
+          handleUserWordAdd(sel.trim() || undefined);
+          setActiveRightPanel('wordlist');
         }
         return;
       }
@@ -434,7 +476,7 @@ export default function EditorPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel]);
+  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, handleUserWordAdd]);
 
   // Loading state
   if (loading) {
@@ -566,6 +608,42 @@ export default function EditorPage() {
               URL.revokeObjectURL(url);
             }}
           />
+          <WordListPanel
+            words={userWords}
+            isExpanded={isWordListExpanded}
+            onToggleExpanded={toggleWordListPanel}
+            onAdd={() => handleUserWordAdd()}
+            onEdit={handleUserWordEdit}
+            onDelete={handleUserWordDelete}
+            onImport={async () => {
+              const input = document.createElement('input');
+              input.type = 'file';
+              input.accept = '.json';
+              input.onchange = async (e) => {
+                const file = (e.target as HTMLInputElement).files?.[0];
+                if (!file) return;
+                try {
+                  const text = await file.text();
+                  const count = await UserWordService.importJSON(text);
+                  await refreshUserWords();
+                  alert(`Imported ${count} word(s)`);
+                } catch (err) {
+                  alert(`Failed to import: ${err instanceof Error ? err.message : 'Unknown error'}`);
+                }
+              };
+              input.click();
+            }}
+            onExport={async () => {
+              const json = await UserWordService.exportJSON();
+              const blob = new Blob([json], { type: 'application/json' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'skrebe-wordlist.json';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          />
         </div>
         <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">
           <div className="flex items-center gap-4 text-[10px] text-foreground-muted font-medium">
@@ -610,6 +688,11 @@ export default function EditorPage() {
         isExpanded={isGlossaryExpanded}
         onToggleExpanded={() => setActiveRightPanel('glossary')}
       />
+      <WordListPanelToggle
+        wordCount={userWords.length}
+        isExpanded={isWordListExpanded}
+        onToggleExpanded={() => setActiveRightPanel('wordlist')}
+      />
 
       {/* Glossary entry form dialog */}
       {isGlossaryFormOpen && (
@@ -617,6 +700,16 @@ export default function EditorPage() {
           entry={glossaryFormEntry}
           onSave={handleGlossarySave}
           onCancel={() => { setIsGlossaryFormOpen(false); setGlossaryFormEntry(undefined); }}
+        />
+      )}
+
+      {/* User word form dialog */}
+      {isUserWordFormOpen && (
+        <UserWordForm
+          word={userWordFormEntry}
+          initialWord={userWordInitialText}
+          onSave={handleUserWordSave}
+          onCancel={() => { setIsUserWordFormOpen(false); setUserWordFormEntry(undefined); setUserWordInitialText(undefined); }}
         />
       )}
     </div>

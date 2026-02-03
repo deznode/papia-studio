@@ -1,16 +1,17 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import Link from 'next/link';
+import { Mic } from 'lucide-react';
 import type { BundleListItem } from '@/types';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface SidebarProps {
   bundles: BundleListItem[];
   activeBundleId: string | null;
   onSelectBundle: (id: string) => void;
   onNewBundle: () => void;
-  onToggleTheme: () => void;
   onGoHome: () => void;
-  isDark: boolean;
   isCollapsed: boolean;
   onToggleCollapse: () => void;
 }
@@ -20,9 +21,7 @@ export function Sidebar({
   activeBundleId,
   onSelectBundle,
   onNewBundle,
-  onToggleTheme,
   onGoHome,
-  isDark,
   isCollapsed,
   onToggleCollapse
 }: SidebarProps) {
@@ -106,6 +105,15 @@ export function Sidebar({
             </svg>
           </button>
 
+          {/* Papia ASR button (collapsed) */}
+          <Link
+            href="/papia"
+            className="p-2 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
+            title="Papia ASR"
+          >
+            <Mic className="w-4 h-4" />
+          </Link>
+
           {/* Active document indicator */}
           {hasActiveDocument && (
             <div className="flex items-center justify-center p-2">
@@ -153,6 +161,14 @@ export function Sidebar({
                   </svg>
                   Recent Tasks
                 </button>
+                {/* Papia ASR link */}
+                <Link
+                  href="/papia"
+                  className="w-full flex items-center gap-2.5 px-2 py-1.5 text-xs font-medium text-foreground-muted hover:bg-background-tertiary hover:text-foreground rounded-md transition-all group"
+                >
+                  <Mic className="w-4 h-4 text-foreground-faint group-hover:text-primary transition-colors" />
+                  Papia ASR
+                </Link>
               </nav>
             </div>
 
@@ -215,22 +231,7 @@ export function Sidebar({
           )}
 
           {/* Theme toggle */}
-          <button
-            onClick={onToggleTheme}
-            className="p-1.5 hover:bg-background-tertiary rounded-md text-foreground-faint hover:text-foreground transition-all border border-transparent hover:border-border"
-            title="Toggle Theme"
-            aria-label="Toggle Theme"
-          >
-            {isDark ? (
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            ) : (
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            )}
-          </button>
+          <ThemeToggle className="p-1.5" />
 
           {/* Collapse/Expand toggle */}
           <button

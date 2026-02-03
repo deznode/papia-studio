@@ -5,16 +5,18 @@ import { ArrowLeft } from 'lucide-react';
 
 import { BackendToggle } from '@/components/papia/BackendToggle';
 import { RecordingInterface } from '@/components/papia/RecordingInterface';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function PapiaPage() {
   return (
     <div className="min-h-screen bg-background-secondary">
-      {/* Header */}
-      <header className="h-14 border-b border-border flex items-center justify-between px-6 bg-background shrink-0 select-none">
-        <div className="flex items-center gap-4">
+      {/* Header - matches editor header style */}
+      <header className="h-14 border-b border-border flex items-center justify-between px-4 bg-background shrink-0 select-none">
+        {/* Left section: Back + Branding */}
+        <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="flex items-center gap-2 p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
+            className="flex items-center gap-1.5 p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
             title="Back to Skrebe"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -39,8 +41,11 @@ export default function PapiaPage() {
           </div>
         </div>
 
-        {/* Backend toggle */}
-        <BackendToggle />
+        {/* Right section: Theme toggle + Backend toggle */}
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <BackendToggle />
+        </div>
       </header>
 
       {/* Main content */}

@@ -22,10 +22,6 @@ export const MAS_RULE: ALUPECRule = {
   severity: 'warning',
   message: "Use 'ma' instead of 'mas' for 'but' in Kriolu",
   pattern: /\bmas\b/gi,
-  autofix: {
-    search: /mas/gi,
-    replace: 'ma',
-  },
 };
 
 /**
@@ -41,10 +37,6 @@ export const PORQUE_RULE: ALUPECRule = {
   severity: 'warning',
   message: "Use 'pamodi' or 'pabia' instead of 'porque/porkê' for 'because' in Kriolu",
   pattern: /\b(porque|porkê)\b/gi,
-  autofix: {
-    search: /(porque|porkê)/gi,
-    replace: 'pamodi',
-  },
 };
 
 /**
@@ -63,10 +55,6 @@ export const NAO_RULE: ALUPECRule = {
   severity: 'warning',
   message: "Use 'ka' instead of 'não/nao' for negation in Kriolu",
   pattern: /\b(não|nao)\b/gi,
-  autofix: {
-    search: /(não|nao)/gi,
-    replace: 'ka',
-  },
 };
 
 /**

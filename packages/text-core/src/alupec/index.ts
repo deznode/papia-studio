@@ -100,6 +100,17 @@ export type {
   Dialect,
 } from './wordlist';
 
+// Merged word list (bundled + user words)
+export {
+  MergedWordList,
+  createMergedWordList,
+} from './wordlist-merged';
+
+export type {
+  UserWordEntry,
+  MergedWordEntry,
+} from './wordlist-merged';
+
 /** All ALUPEC rules combined */
 export const ALL_ALUPEC_RULES: ALUPECRule[] = [
   ...FORBIDDEN_CHAR_RULES,

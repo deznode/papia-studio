@@ -607,5 +607,44 @@ describe('Safe Autofix - Position-Based Replacement', () => {
       expect(annotations.some((a) => a.rule_id === 'ALUPEC_CALQUE_MAS')).toBe(false);
       expect(annotations.some((a) => a.rule_id === 'ALUPEC_CALQUE_PORQUE')).toBe(true);
     });
+
+    it('should suppress partial matches by full word in user dictionary', () => {
+      // DIGRAPH_TX rule matches only "ch" (partial), but user adds full word "chachado"
+      // The suppression should work by expanding the match to the full word
+      const text = 'chachado';
+      const userWords = [
+        {
+          id: 'test-1',
+          word: 'chachado', // Full word, not just "ch"
+          createdAt: new Date().toISOString(),
+          source: 'user' as const,
+        },
+      ];
+
+      // Without user words, should flag the "ch" at word start
+      const annotationsWithout = linter.lint(text);
+      expect(annotationsWithout.some((a) => a.rule_id === 'ALUPEC_DIGRAPH_TX')).toBe(true);
+
+      // With user words containing full word, should NOT flag
+      const annotationsWith = linter.lint(text, { userWords });
+      expect(annotationsWith.some((a) => a.rule_id === 'ALUPEC_DIGRAPH_TX')).toBe(false);
+    });
+
+    it('should not suppress if different word contains same partial match', () => {
+      // User adds "chachado" but text contains "chora" - should still flag "chora"
+      const text = 'chora';
+      const userWords = [
+        {
+          id: 'test-1',
+          word: 'chachado',
+          createdAt: new Date().toISOString(),
+          source: 'user' as const,
+        },
+      ];
+
+      // "chora" is NOT in user list, only "chachado" is
+      const annotations = linter.lint(text, { userWords });
+      expect(annotations.some((a) => a.rule_id === 'ALUPEC_DIGRAPH_TX')).toBe(true);
+    });
   });
 });

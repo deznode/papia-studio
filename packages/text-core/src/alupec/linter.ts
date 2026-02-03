@@ -20,6 +20,19 @@ import type { UserWordEntry } from './wordlist-merged';
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
 
 /**
+ * Extract the full word containing a match position.
+ * Expands from match boundaries to word boundaries (\w characters).
+ * Used to check user dictionary against full words, not partial matches.
+ */
+function getFullWord(text: string, start: number, end: number): string {
+  let wordStart = start;
+  let wordEnd = end;
+  while (wordStart > 0 && /\w/.test(text[wordStart - 1])) wordStart--;
+  while (wordEnd < text.length && /\w/.test(text[wordEnd])) wordEnd++;
+  return text.slice(wordStart, wordEnd);
+}
+
+/**
  * Preserve the case pattern of the source word when replacing with target.
  * Handles ALL CAPS, Title Case, and lowercase patterns.
  * Single uppercase letters are treated as Title Case, not ALL CAPS.
@@ -124,9 +137,11 @@ export class ALUPECLinter {
 
       const result = this.runRule(rule, text, dialect);
       for (const match of result.matches) {
-        // Skip if the matched word is in user's custom dictionary
-        // This allows users to suppress false positives by adding words
-        if (userWordSet.has(match.found.toLowerCase())) {
+        // Skip if the full word containing the match is in user's dictionary.
+        // Some rules (e.g., DIGRAPH_TX) only match a fragment like "ch", but users
+        // add full words like "chachado". Expand to word boundaries before checking.
+        const fullWord = getFullWord(text, match.start, match.end);
+        if (userWordSet.has(fullWord.toLowerCase())) {
           continue;
         }
 

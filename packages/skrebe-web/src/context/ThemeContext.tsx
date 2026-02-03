@@ -6,6 +6,7 @@ import {
   useState,
   useEffect,
   useLayoutEffect,
+  useCallback,
   useMemo,
   type ReactNode,
 } from 'react';
@@ -22,40 +23,18 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const STORAGE_KEY = 'skrebe-theme';
 
-/**
- * Get initial theme from localStorage or system preference.
- * Returns 'light' on server (SSR-safe).
- */
 function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') {
-    return 'light';
-  }
+  if (typeof window === 'undefined') return 'light';
 
-  // Check localStorage first
   const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored === 'light' || stored === 'dark') {
-    return stored;
-  }
+  if (stored === 'light' || stored === 'dark') return stored;
 
-  // Fall back to system preference
-  if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    return 'dark';
-  }
-
-  return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-/**
- * Apply theme class to document element.
- */
 function applyTheme(theme: Theme): void {
   if (typeof document === 'undefined') return;
-
-  if (theme === 'dark') {
-    document.documentElement.classList.add('dark');
-  } else {
-    document.documentElement.classList.remove('dark');
-  }
+  document.documentElement.classList.toggle('dark', theme === 'dark');
 }
 
 interface ThemeProviderProps {
@@ -64,36 +43,26 @@ interface ThemeProviderProps {
 
 /**
  * Theme provider that manages global dark/light mode.
- *
- * Features:
- * - Persists to localStorage (key: 'skrebe-theme')
- * - Falls back to system preference
- * - Applies .dark class to <html> element
+ * Persists to localStorage and falls back to system preference.
  */
-export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
+export function ThemeProvider({ children }: ThemeProviderProps): React.ReactNode {
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
-  // Apply theme on initial mount (useLayoutEffect to avoid flash)
   useLayoutEffect(() => {
     applyTheme(theme);
   }, [theme]);
 
-  // Sync with localStorage when theme changes
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-  };
-
-  const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+  }, []);
 
   const value = useMemo(
     () => ({ theme, setTheme, toggleTheme }),
-    [theme]
+    [theme, toggleTheme]
   );
 
   return (
@@ -103,18 +72,10 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   );
 }
 
-/**
- * Hook to access theme context.
- *
- * @returns { theme, setTheme, toggleTheme }
- * @throws Error if used outside ThemeProvider
- */
 export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
-
   if (!context) {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
-
   return context;
 }

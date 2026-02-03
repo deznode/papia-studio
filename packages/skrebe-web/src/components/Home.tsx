@@ -1,7 +1,10 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import Link from 'next/link';
+import { Mic } from 'lucide-react';
 import type { BundleListItem } from '@/types';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface HomeProps {
   bundles: BundleListItem[];
@@ -49,7 +52,7 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
               <h1 className="text-4xl font-bold text-foreground tracking-tight">Skrebe</h1>
               <div className="absolute -bottom-1 left-0 w-1/3 h-1 bg-primary rounded-full"></div>
             </div>
-            <p className="text-[#6b7280] text-sm font-medium mt-2">Kriolu Translation Editor</p>
+            <p className="text-foreground-muted text-sm font-medium mt-2">Kriolu Translation Editor</p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -60,6 +63,16 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
               onChange={handleFileChange}
               className="hidden"
             />
+            {/* Theme toggle */}
+            <ThemeToggle />
+            {/* Papia ASR button */}
+            <Link
+              href="/papia"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all"
+            >
+              <Mic className="w-4 h-4" />
+              Papia ASR
+            </Link>
             <button
               onClick={handleImportClick}
               className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all"

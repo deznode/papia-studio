@@ -43,7 +43,6 @@ export default function EditorPage() {
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
   const [bundle, setBundle] = useState<DocumentBundle | null>(null);
   const [variant, setVariant] = useState<Variant>('Sotavento');
-  const [isDark, setIsDark] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -144,15 +143,6 @@ export default function EditorPage() {
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
-
-  // Apply dark mode class
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDark]);
 
   // Autosave hook
   const { status: saveStatus, save: triggerSave } = useAutosave({
@@ -330,10 +320,6 @@ export default function EditorPage() {
     await UserWordService.delete(wordId);
     await refreshUserWords();
   }, [refreshUserWords]);
-
-  const handleToggleTheme = () => {
-    setIsDark(!isDark);
-  };
 
   // Sidebar collapse toggle
   const toggleSidebar = useCallback(() => {
@@ -538,9 +524,7 @@ export default function EditorPage() {
         activeBundleId={bundleId}
         onSelectBundle={handleSelectBundle}
         onNewBundle={handleNewBundle}
-        onToggleTheme={handleToggleTheme}
         onGoHome={handleGoHome}
-        isDark={isDark}
         isCollapsed={sidebarCollapsed}
         onToggleCollapse={toggleSidebar}
       />

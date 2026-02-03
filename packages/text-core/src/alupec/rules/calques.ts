@@ -45,8 +45,8 @@ export const PORQUE_RULE: ALUPECRule = {
  * Portuguese "não" or "nao" (no/not) should be Kriolu "ka".
  * The negation marker in Kriolu is "ka" placed before the verb.
  *
- * NOTE: This is a simplified rule. Full negation syntax
- * (ka-before-verb validation) is deferred to Phase 1b.
+ * NOTE: Full negation syntax (ka-before-verb validation) is implemented
+ * in ka-negation.ts (KA_POSITION_RULE and NPI_CONCORD_RULE).
  */
 export const NAO_RULE: ALUPECRule = {
   id: 'ALUPEC_CALQUE_NAO',

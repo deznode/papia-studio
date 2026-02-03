@@ -22,9 +22,12 @@ const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
 /**
  * Preserve the case pattern of the source word when replacing with target.
  * Handles ALL CAPS, Title Case, and lowercase patterns.
+ * Single uppercase letters are treated as Title Case, not ALL CAPS.
  */
 function preserveCase(source: string, target: string): string {
-  const isAllCaps = source === source.toUpperCase();
+  // Only treat as ALL CAPS if at least 2 uppercase letters
+  const uppercaseCount = (source.match(/[A-Z]/g) || []).length;
+  const isAllCaps = uppercaseCount >= 2 && source === source.toUpperCase();
   if (isAllCaps) return target.toUpperCase();
 
   const isTitleCase = source[0] === source[0].toUpperCase();
@@ -48,7 +51,9 @@ function computeExpected(ruleId: string, matchedWord: string): string | undefine
 
     // Digraph TX - anchored to word start to avoid corrupting multi-ch words
     case 'ALUPEC_DIGRAPH_TX':
-      return matchedWord.replace(/^ch/i, (m) => (m === 'Ch' || m === 'CH' ? 'Tx' : 'tx'));
+      return matchedWord.replace(/^ch/i, (m) =>
+        m === 'CH' ? 'TX' : m === 'Ch' ? 'Tx' : 'tx'
+      );
 
     // Calques - whole word replacement with case preservation
     case 'ALUPEC_CALQUE_MAS':

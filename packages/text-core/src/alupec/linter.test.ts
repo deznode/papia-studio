@@ -352,12 +352,10 @@ describe('Safe Autofix - Position-Based Replacement', () => {
 
       expect(txAnnotation).toBeDefined();
       if (txAnnotation) {
-        // "CH" → The computeExpected checks if first char is uppercase
-        // Since 'C' is uppercase, it returns title case 'Tx'
-        // This is a known limitation - for full uppercase support,
-        // computeExpected would need to check if ALL chars are uppercase
         expect(txAnnotation.data?.found).toBe('CH');
-        expect(txAnnotation.data?.expected).toBe('Tx');
+        expect(txAnnotation.data?.expected).toBe('TX');
+        const fixed = linter.applyFix(text, txAnnotation);
+        expect(fixed).toBe('TXAMA');
       }
     });
   });
@@ -462,7 +460,7 @@ describe('Safe Autofix - Position-Based Replacement', () => {
       const text = 'pra kaza';
       const annotations = linter.lint(text);
       const praAnnotation = annotations.find(
-        (a) => a.rule_id === 'ALUPEC_FUNCTION_PRA'
+        (a) => a.rule_id === 'ALUPEC_FUNC_PRA'
       );
 
       if (praAnnotation) {
@@ -476,7 +474,7 @@ describe('Safe Autofix - Position-Based Replacement', () => {
       const text = "n' kasa";
       const annotations = linter.lint(text);
       const nAnnotation = annotations.find(
-        (a) => a.rule_id === 'ALUPEC_FUNCTION_N_APOSTROPHE'
+        (a) => a.rule_id === 'ALUPEC_FUNC_N_APOSTROPHE'
       );
 
       if (nAnnotation) {

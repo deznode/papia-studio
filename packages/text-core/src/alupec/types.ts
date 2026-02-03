@@ -28,10 +28,6 @@ export interface ALUPECRule {
   pattern?: RegExp;
   /** Document-level validation. Takes precedence over pattern matching. */
   validate?: (text: string, dialect?: DialectPreference) => RuleMatch[];
-  autofix?: {
-    search: RegExp;
-    replace: string;
-  };
   /** Dialect this rule applies to. Omitted means all dialects. */
   dialect?: DialectPreference;
 }

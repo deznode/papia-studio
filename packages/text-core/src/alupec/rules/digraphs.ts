@@ -35,10 +35,6 @@ export const CH_TO_TX_RULE: ALUPECRule = {
   severity: 'error',
   message: "Use 'tx' instead of 'ch' for /tʃ/ sound in ALUPEC",
   pattern: /\bch(?=[aeiouáéíóú])/gi,
-  autofix: {
-    search: /ch/gi,
-    replace: 'tx',
-  },
 };
 
 /**

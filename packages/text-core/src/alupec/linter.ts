@@ -14,9 +14,84 @@ import {
   WORDLIST_DIGRAPH_RULES,
   validateDigraphMatch,
 } from './rules/digraphs';
+import type { UserWordEntry } from './wordlist-merged';
 
 /** IDs of rules that require word list validation */
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
+
+/**
+ * Extract the full word containing a match position.
+ * Expands from match boundaries to word boundaries (\w characters).
+ * Used to check user dictionary against full words, not partial matches.
+ */
+function getFullWord(text: string, start: number, end: number): string {
+  let wordStart = start;
+  let wordEnd = end;
+  while (wordStart > 0 && /\w/.test(text[wordStart - 1])) wordStart--;
+  while (wordEnd < text.length && /\w/.test(text[wordEnd])) wordEnd++;
+  return text.slice(wordStart, wordEnd);
+}
+
+/**
+ * Preserve the case pattern of the source word when replacing with target.
+ * Handles ALL CAPS, Title Case, and lowercase patterns.
+ * Single uppercase letters are treated as Title Case, not ALL CAPS.
+ */
+function preserveCase(source: string, target: string): string {
+  // Only treat as ALL CAPS if at least 2 uppercase letters
+  const uppercaseCount = (source.match(/[A-Z]/g) || []).length;
+  const isAllCaps = uppercaseCount >= 2 && source === source.toUpperCase();
+  if (isAllCaps) return target.toUpperCase();
+
+  const isTitleCase = source[0] === source[0].toUpperCase();
+  if (isTitleCase) return target[0].toUpperCase() + target.slice(1);
+
+  return target;
+}
+
+/**
+ * Compute the expected correction for a matched word based on rule ID.
+ * Uses position-aware, rule-specific logic instead of generic regex replacement.
+ * Returns undefined if no autofix is available for the rule.
+ */
+function computeExpected(ruleId: string, matchedWord: string): string | undefined {
+  switch (ruleId) {
+    // Forbidden chars - character-level replacement
+    case 'ALUPEC_CHAR_CEDILLA':
+      return matchedWord.replace(/ç/gi, 's');
+    case 'ALUPEC_CHAR_TILDE_O':
+      return matchedWord.replace(/õ/gi, 'on');
+
+    // Digraph TX - anchored to word start to avoid corrupting multi-ch words
+    case 'ALUPEC_DIGRAPH_TX':
+      return matchedWord.replace(/^ch/i, (m) =>
+        m === 'CH' ? 'TX' : m === 'Ch' ? 'Tx' : 'tx'
+      );
+
+    // Calques - whole word replacement with case preservation
+    case 'ALUPEC_CALQUE_MAS':
+      return preserveCase(matchedWord, 'ma');
+    case 'ALUPEC_CALQUE_PORQUE':
+      return preserveCase(matchedWord, 'pamodi');
+    case 'ALUPEC_CALQUE_NAO':
+      return preserveCase(matchedWord, 'ka');
+
+    // Function words - exact replacement
+    case 'ALUPEC_FUNC_PRA':
+      return 'pa';
+    case 'ALUPEC_FUNC_N_APOSTROPHE':
+      return 'na';
+    case 'ALUPEC_FUNC_K_APOSTROPHE':
+      return 'ku';
+    case 'ALUPEC_FUNC_D_APOSTROPHE':
+      return 'di';
+    case 'ALUPEC_FUNC_I_TO_E':
+      return 'e';
+
+    default:
+      return undefined;
+  }
+}
 
 export class ALUPECLinter {
   private rules: ALUPECRule[] = [];
@@ -39,9 +114,20 @@ export class ALUPECLinter {
     this.rules = [];
   }
 
-  lint(text: string, options?: { dialect?: DialectPreference }): Annotation[] {
+  lint(
+    text: string,
+    options?: { dialect?: DialectPreference; userWords?: UserWordEntry[] }
+  ): Annotation[] {
     const dialect = options?.dialect;
     const annotations: Annotation[] = [];
+
+    // Build user word set for O(1) lookup - user words suppress violations
+    const userWordSet = new Set<string>();
+    if (options?.userWords) {
+      for (const entry of options.userWords) {
+        userWordSet.add(entry.word.toLowerCase());
+      }
+    }
 
     for (const rule of this.rules) {
       // Skip rules that don't match the selected dialect
@@ -51,6 +137,14 @@ export class ALUPECLinter {
 
       const result = this.runRule(rule, text, dialect);
       for (const match of result.matches) {
+        // Skip if the full word containing the match is in user's dictionary.
+        // Some rules (e.g., DIGRAPH_TX) only match a fragment like "ch", but users
+        // add full words like "chachado". Expand to word boundaries before checking.
+        const fullWord = getFullWord(text, match.start, match.end);
+        if (userWordSet.has(fullWord.toLowerCase())) {
+          continue;
+        }
+
         annotations.push({
           id: nanoid(),
           type: 'alupec',
@@ -122,14 +216,8 @@ export class ALUPECLinter {
           start: match.index,
           end: match.index + matchedWord.length,
           found: matchedWord,
+          expected: computeExpected(rule.id, matchedWord),
         };
-
-        if (rule.autofix) {
-          ruleMatch.expected = matchedWord.replace(
-            rule.autofix.search,
-            rule.autofix.replace
-          );
-        }
 
         matches.push(ruleMatch);
       }

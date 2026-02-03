@@ -118,7 +118,142 @@ Negation in Sotaventu and Santiago varieties uses the preverbal marker *ka*.
 
 ---
 
-## 4. Open Questions / Dúvidas Abertas
+## 4. TMA (Tense-Mood-Aspect) Markers / Markadoris TMA
+
+TMA markers are grammatical particles that indicate tense, mood, and aspect. Kriolu relies heavily on these markers rather than verb conjugation.
+
+### Progressive Aspect by Dialect
+
+Research-corrected values based on Baptista (2002), Lang (2012), and Swolkien:
+
+| Dialect | Progressive Markers | Notes |
+|---------|-------------------|-------|
+| **Sotavento (Badiu)** | sa, sa ta, sata, ata, sta ta, sta na, sta | Multi-word forms common |
+| **Barlavento (Sanpadjudu)** | ta, ti ta, sata | Simpler marker system |
+| **Common** | ta | Valid in both dialects |
+
+> **Critical Note:** Modern research confirms that `ta` marks **BOTH habitual AND progressive** aspect, contrary to some traditional literature that classified it as habitual-only.
+
+### TMA Combination Patterns
+
+Valid combinations documented in the literature:
+
+| Pattern | Meaning | Example |
+|---------|---------|---------|
+| ta + V | Habitual/Progressive | "N ta kume" (I eat / I am eating) |
+| sta ta + V | Progressive (Sotavento) | "N sta ta kume" (I am eating) |
+| dja + subject + sata + V | Perfect progressive | "Dja N sata kume" |
+| al + ta + V | Future | "N al ta kume" (I will eat) |
+
+### Linter Implications
+
+- Do **NOT** flag `ta` as incorrect in any dialect (valid in both)
+- Use dialect-specific marker sets when preference is set
+- Flag mixing of markers only within a document (consistency check)
+- Multi-word markers must be matched before single-word (e.g., "sta ta" before "sta")
+
+> **Evidence / Evidénsia:**
+> Baptista (2002) provides extensive documentation of TMA systems in Sotavento varieties. See S3 for syntactic examples.
+
+---
+
+## 5. Dialect Differences / Diferensas Dialetal
+
+### Overview
+
+Cape Verdean Kriolu has two major dialect groups based on geography:
+
+| UI Term | Linguistic Term | Islands | Cultural Orientation |
+|---------|-----------------|---------|---------------------|
+| **Sotavento** | Badiu | Santiago, Fogo, Brava, Maio | African heritage, basilectal |
+| **Barlavento** | Sanpadjudu | São Vicente, Santo Antão, Sal, Boa Vista, São Nicolau | Portuguese heritage, acrolectal |
+
+### Phonological Differences
+
+| Feature | Sotavento (Badiu) | Barlavento (Sanpadjudu) |
+|---------|-------------------|-------------------------|
+| First-person pronoun | [ñ] | [m] |
+| Palato-alveolar fricative [š] | Absent | Present |
+| Verb stress (Santiago) | *kánta* (penultimate) | *kantá* (final) |
+
+### Type System Mapping
+
+The codebase uses three separate type systems that must be mapped:
+
+| Layer | Type | Values |
+|-------|------|--------|
+| UI | `DialectVariant` | `'Sotavento'` \| `'Barlavento'` |
+| Linter | `DialectPreference` | `'sotavento'` \| `'barlavento'` \| `'general'` |
+| Wordlist | `Dialect` | `'badiu'` \| `'sanpajudu'` \| `'common'` |
+
+See `packages/text-core/src/dialect/mapping.ts` for conversion utilities.
+
+---
+
+## 6. Spelling Variation Strategy / Estratégia di Variason
+
+### MVP Approach (Option C: Permissive)
+
+Documented spelling variations should be **accepted** without error. The linter focuses on clear errors rather than stylistic preferences.
+
+| Variation | Treatment |
+|-----------|-----------|
+| sempri / senpri | Accept both, no warning |
+| nel / n-el | Accept both, no warning |
+| Accents/stress markers | Accept (unstandardized per Decreto-Lei 8/2009) |
+| Tilde beyond nasalization | Accept (unstandardized) |
+
+### Future Enhancement (Option A: Consistency)
+
+A future consistency checker could:
+- Detect when a document mixes variants (e.g., uses both "sempri" and "senpri")
+- Suggest standardizing to the dominant form
+- Never auto-correct, only suggest
+
+### Unstandardized Features
+
+Per Decreto-Lei n.º 8/2009, these features require further study ("aprofundamentu"):
+- Accents (acentuason)
+- Tilde usage beyond nasalization
+- Status of Ñ, Y, LH
+
+**Linter guidance:** Be **conservative** about flagging these as errors.
+
+---
+
+## 7. Additional Sources / Fontis Adisional
+
+### S4 — Lang: *A Grammar of Santiago Creole*
+
+| Field | Value |
+|-------|-------|
+| **Title** | Lang, Jürgen — *A Grammar of Santiago Creole (Cape Verde)* |
+| **Type** | Academic reference grammar |
+| **Confidence** | **Altú** (High) |
+| **Year** | 2012 |
+| **Provides** | Comprehensive Santiago (Sotavento) grammar including TMA system |
+
+### S5 — Swolkien: *São Vicente Grammar*
+
+| Field | Value |
+|-------|-------|
+| **Title** | Swolkien — *Grammar of São Vicente Creole* |
+| **Type** | Academic reference grammar |
+| **Confidence** | **Altú** (High) |
+| **Provides** | Barlavento dialect documentation |
+
+### S6 — Veiga Dictionary (Forthcoming)
+
+| Field | Value |
+|-------|-------|
+| **Title** | Veiga, Manuel — *Disionáriu Kabuverdianu* |
+| **Type** | Dictionary (17,000+ entries) |
+| **Status** | Referenced in literature, awaiting publication |
+| **Provides** | Comprehensive vocabulary with dialect annotations |
+
+---
+
+## 8. Open Questions / Dúvidas Abertas
 
 These dialect-sensitive questions are flagged for future linguistic review. No authoritative resolution exists in current sources.
 
@@ -156,7 +291,7 @@ These dialect-sensitive questions are flagged for future linguistic review. No a
 
 ---
 
-## 5. Methodology Notes / Notas di Metodologia
+## 9. Methodology Notes / Notas di Metodologia
 
 These principles guided the extraction of this archive from proofreading work.
 
@@ -177,3 +312,7 @@ Changes to prose require clear source support. When a point depends on dialect o
 |------|--------|
 | 2026-01-31 | Initial archive created from `.scratch/Kriolu Tutorial Proofreading.md` |
 | 2026-01-31 | Downloaded local copies of S1 and S3 PDFs to `sources/` |
+| 2026-02-02 | Added TMA markers section with dialect-specific forms |
+| 2026-02-02 | Added dialect differences section (Sotavento/Barlavento) |
+| 2026-02-02 | Added spelling variation strategy (permissive MVP) |
+| 2026-02-02 | Added additional sources (Lang, Swolkien, Veiga) |

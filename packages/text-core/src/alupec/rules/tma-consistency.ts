@@ -9,14 +9,36 @@
 
 import type { ALUPECRule, RuleMatch, DialectPreference } from '../types';
 
-/** TMA marker type: progressive aspect markers */
-type TMAMarker = 'sata' | 'tita' | 'sta' | 'sa' | 'ta';
+/**
+ * TMA marker type: progressive aspect markers
+ *
+ * Research-corrected values (2026-02-02):
+ * - Sotavento (Badiu): sa ta, sata, ata, sta ta, sta na, sta, sa, ta
+ * - Barlavento (Sanpadjudu): sata, tita, ta
+ * - Note: 'ta' marks BOTH habitual AND progressive (modern research)
+ */
+type TMAMarker =
+  | 'sta ta'
+  | 'sta na'
+  | 'sa ta'
+  | 'sata'
+  | 'tita'
+  | 'sta'
+  | 'ata'
+  | 'sa'
+  | 'ta';
 
-/** Dialect-specific marker sets, ordered by specificity (longer before shorter) */
+/**
+ * Dialect-specific marker sets, ordered by length (longest first)
+ * to ensure correct matching with the claimed-position algorithm.
+ */
 const DIALECT_MARKERS: Record<string, readonly TMAMarker[]> = {
-  sotavento: ['sta', 'sa', 'ta'],
+  // Sotavento markers include multi-word forms
+  sotavento: ['sta ta', 'sta na', 'sa ta', 'sata', 'sta', 'ata', 'sa', 'ta'],
+  // Barlavento uses different forms
   barlavento: ['sata', 'tita', 'ta'],
-  general: ['sata', 'tita', 'sta', 'sa', 'ta'],
+  // General includes all markers from both dialects
+  general: ['sta ta', 'sta na', 'sa ta', 'sata', 'tita', 'sta', 'ata', 'sa', 'ta'],
 };
 
 const MIN_OCCURRENCES = 2;
@@ -35,14 +57,18 @@ function collectTMAMarkers(
   const claimed = new Set<number>();
 
   for (const marker of markers) {
-    const pattern = new RegExp(`\\b${marker}\\b`, 'gi');
+    // Escape spaces in multi-word markers for regex
+    // Use \s+ to match one or more whitespace chars between words
+    const escapedMarker = marker.replace(/ /g, '\\s+');
+    const pattern = new RegExp(`\\b${escapedMarker}\\b`, 'gi');
     let match: RegExpExecArray | null;
 
     while ((match = pattern.exec(text)) !== null) {
       if (!claimed.has(match.index)) {
-        occurrences.get(marker)!.push({ index: match.index, length: marker.length });
+        const matchLength = match[0].length;
+        occurrences.get(marker)!.push({ index: match.index, length: matchLength });
         // Claim all character positions so shorter markers won't rematch
-        for (let i = match.index; i < match.index + marker.length; i++) {
+        for (let i = match.index; i < match.index + matchLength; i++) {
           claimed.add(i);
         }
       }
@@ -68,16 +94,12 @@ function determineDominant(
     }
   }
 
-  if (total < MIN_OCCURRENCES || dominant === null) {
+  if (total < MIN_OCCURRENCES || !dominant) {
     return null;
   }
 
   const confidence = maxCount / total;
-  if (confidence < CONFIDENCE_THRESHOLD) {
-    return null;
-  }
-
-  return { marker: dominant, confidence };
+  return confidence >= CONFIDENCE_THRESHOLD ? { marker: dominant, confidence } : null;
 }
 
 function validateTMAConsistency(text: string, dialect?: DialectPreference): RuleMatch[] {

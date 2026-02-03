@@ -263,3 +263,388 @@ describe('Annotation Structure', () => {
     expect(uniqueIds.size).toBe(ids.length);
   });
 });
+
+describe('Safe Autofix - Position-Based Replacement', () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.registerAll(ALL_ALUPEC_RULES);
+  });
+
+  describe('DIGRAPH_TX Rule (Critical Bug Fix)', () => {
+    /**
+     * CRITICAL: The CH_TO_TX_RULE pattern matches only the 2-character
+     * prefix "ch" (using lookahead for vowels). The replacement is thus
+     * 2 characters "tx" that replace the matched "ch" at exact position.
+     *
+     * The old approach with `autofix: { search: /ch/gi, replace: 'tx' }`
+     * was dangerous because if it had been applied to the full word,
+     * it would replace ALL occurrences of "ch".
+     *
+     * The current safe approach:
+     * - Pattern matches only word-initial "ch" (2 chars)
+     * - computeExpected() returns "tx" (2 chars)
+     * - applyFix() replaces at exact position, preserving rest of word
+     *
+     * Result: "chachado" → "txachado" (correct - only first "ch" replaced)
+     */
+    it('should fix only word-initial ch, not internal ch (chachado → txachado)', () => {
+      const text = 'chachado';
+      const annotations = linter.lint(text);
+      const txAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_DIGRAPH_TX'
+      );
+
+      expect(txAnnotation).toBeDefined();
+      if (txAnnotation) {
+        // Pattern matches only "ch" at word start
+        expect(txAnnotation.data?.found).toBe('ch');
+        expect(txAnnotation.data?.expected).toBe('tx');
+        expect(txAnnotation.range.start).toBe(0);
+        expect(txAnnotation.range.end).toBe(2);
+
+        const fixed = linter.applyFix(text, txAnnotation);
+        expect(fixed).toBe('txachado');
+        expect(fixed).not.toBe('txatxado'); // CRITICAL: must NOT corrupt internal "ch"
+      }
+    });
+
+    it('should handle simple ch-word (chama → txama)', () => {
+      const text = 'chama';
+      const annotations = linter.lint(text);
+      const txAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_DIGRAPH_TX'
+      );
+
+      expect(txAnnotation).toBeDefined();
+      if (txAnnotation) {
+        expect(txAnnotation.data?.found).toBe('ch');
+        expect(txAnnotation.data?.expected).toBe('tx');
+        const fixed = linter.applyFix(text, txAnnotation);
+        expect(fixed).toBe('txama');
+      }
+    });
+
+    it('should preserve case: Chama → Txama', () => {
+      const text = 'Chama';
+      const annotations = linter.lint(text);
+      const txAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_DIGRAPH_TX'
+      );
+
+      expect(txAnnotation).toBeDefined();
+      if (txAnnotation) {
+        // "Ch" → "Tx" (preserve title case)
+        expect(txAnnotation.data?.found).toBe('Ch');
+        expect(txAnnotation.data?.expected).toBe('Tx');
+        const fixed = linter.applyFix(text, txAnnotation);
+        expect(fixed).toBe('Txama');
+      }
+    });
+
+    it('should handle uppercase: CHAMA → TXAMA', () => {
+      const text = 'CHAMA';
+      const annotations = linter.lint(text);
+      const txAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_DIGRAPH_TX'
+      );
+
+      expect(txAnnotation).toBeDefined();
+      if (txAnnotation) {
+        expect(txAnnotation.data?.found).toBe('CH');
+        expect(txAnnotation.data?.expected).toBe('TX');
+        const fixed = linter.applyFix(text, txAnnotation);
+        expect(fixed).toBe('TXAMA');
+      }
+    });
+  });
+
+  describe('Cedilla Rule', () => {
+    /**
+     * The cedilla pattern matches individual ç characters.
+     * Each ç gets its own annotation with 's' as expected value.
+     * Applying all fixes results in full word correction.
+     */
+    it('should replace ç with s at character level', () => {
+      // Use simple word without other diacritics to avoid multi-byte complexity
+      const text = 'caça';
+      const annotations = linter.lint(text);
+      const cedillaAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_CHAR_CEDILLA'
+      );
+
+      expect(cedillaAnnotation).toBeDefined();
+      expect(cedillaAnnotation?.data?.found).toBe('ç');
+      expect(cedillaAnnotation?.data?.expected).toBe('s');
+
+      // Applying fix replaces only the matched character
+      if (cedillaAnnotation) {
+        const fixed = linter.applyFix(text, cedillaAnnotation);
+        expect(fixed).toBe('casa');
+      }
+    });
+
+    it('should handle multiple ç in same word', () => {
+      const text = 'caçaça';
+      const annotations = linter.lint(text);
+      const cedillaAnnotations = annotations.filter(
+        (a) => a.rule_id === 'ALUPEC_CHAR_CEDILLA'
+      );
+
+      // Each ç generates a separate annotation
+      expect(cedillaAnnotations).toHaveLength(2);
+
+      // Apply fixes from end to start
+      let fixed = text;
+      const sorted = [...cedillaAnnotations].sort((a, b) => b.range.start - a.range.start);
+      for (const annotation of sorted) {
+        fixed = linter.applyFix(fixed, annotation);
+      }
+      expect(fixed).toBe('casasa');
+    });
+  });
+
+  describe('Calque Rules - Case Preservation', () => {
+    it('should preserve lowercase: mas → ma', () => {
+      const text = 'mas';
+      const annotations = linter.lint(text);
+      const masAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_CALQUE_MAS'
+      );
+
+      if (masAnnotation) {
+        expect(masAnnotation.data?.expected).toBe('ma');
+      }
+    });
+
+    it('should preserve title case: Mas → Ma', () => {
+      const text = 'Mas';
+      const annotations = linter.lint(text);
+      const masAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_CALQUE_MAS'
+      );
+
+      if (masAnnotation) {
+        expect(masAnnotation.data?.expected).toBe('Ma');
+      }
+    });
+
+    it('should preserve uppercase: MAS → MA', () => {
+      const text = 'MAS';
+      const annotations = linter.lint(text);
+      const masAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_CALQUE_MAS'
+      );
+
+      if (masAnnotation) {
+        expect(masAnnotation.data?.expected).toBe('MA');
+      }
+    });
+
+    it('should handle porque → pamodi with case preservation', () => {
+      const text = 'Porque';
+      const annotations = linter.lint(text);
+      const porqueAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_CALQUE_PORQUE'
+      );
+
+      if (porqueAnnotation) {
+        expect(porqueAnnotation.data?.expected).toBe('Pamodi');
+      }
+    });
+  });
+
+  describe('Function Word Rules - Exact Replacement', () => {
+    it("should fix pra → pa", () => {
+      const text = 'pra kaza';
+      const annotations = linter.lint(text);
+      const praAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_FUNC_PRA'
+      );
+
+      if (praAnnotation) {
+        expect(praAnnotation.data?.expected).toBe('pa');
+        const fixed = linter.applyFix(text, praAnnotation);
+        expect(fixed).toBe('pa kaza');
+      }
+    });
+
+    it("should fix n' → na", () => {
+      const text = "n' kasa";
+      const annotations = linter.lint(text);
+      const nAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_FUNC_N_APOSTROPHE'
+      );
+
+      if (nAnnotation) {
+        expect(nAnnotation.data?.expected).toBe('na');
+      }
+    });
+  });
+
+  describe('Position Accuracy', () => {
+    it('should provide accurate start/end positions for fixes', () => {
+      const text = 'N kume pan i kafe i leiti';
+      const annotations = linter.lint(text);
+      const iAnnotations = annotations.filter(
+        (a) => a.rule_id === 'ALUPEC_FUNC_I_TO_E'
+      );
+
+      expect(iAnnotations).toHaveLength(2);
+
+      // First "i" at position 11
+      expect(text.slice(iAnnotations[0].range.start, iAnnotations[0].range.end)).toBe('i');
+
+      // Second "i" at position 18
+      expect(text.slice(iAnnotations[1].range.start, iAnnotations[1].range.end)).toBe('i');
+    });
+
+    it('should handle multi-byte characters correctly', () => {
+      const text = 'coração e maçã';
+      const annotations = linter.lint(text);
+
+      // Each annotation's range should accurately slice the target character
+      for (const annotation of annotations) {
+        const found = text.slice(annotation.range.start, annotation.range.end);
+        expect(found).toBe(annotation.data?.found);
+      }
+    });
+  });
+
+  describe('Batch Fix Safety', () => {
+    it('should allow sequential fixes without corruption', () => {
+      let text = 'N kume pan i kafe i leiti';
+      const annotations = linter.lint(text);
+      const iAnnotations = annotations
+        .filter((a) => a.rule_id === 'ALUPEC_FUNC_I_TO_E')
+        .sort((a, b) => b.range.start - a.range.start); // Sort descending for safe replacement
+
+      expect(iAnnotations.length).toBeGreaterThanOrEqual(2);
+
+      // Apply fixes from end to start to preserve positions
+      for (const annotation of iAnnotations) {
+        text = linter.applyFix(text, annotation);
+      }
+
+      expect(text).toBe('N kume pan e kafe e leiti');
+    });
+
+    it('should preserve earlier positions when fixing from end', () => {
+      const original = 'pai i mae i fidju';
+      const annotations = linter.lint(original);
+      const iAnnotations = annotations
+        .filter((a) => a.rule_id === 'ALUPEC_FUNC_I_TO_E')
+        .sort((a, b) => b.range.start - a.range.start);
+
+      // Verify positions before fixing
+      expect(iAnnotations[0].range.start).toBeGreaterThan(iAnnotations[1].range.start);
+
+      // First fix (second "i" in original text)
+      let text = linter.applyFix(original, iAnnotations[0]);
+      // Second fix - position should still be valid
+      text = linter.applyFix(text, iAnnotations[1]);
+
+      expect(text).toBe('pai e mae e fidju');
+    });
+  });
+
+  describe('User Word Suppression', () => {
+    /**
+     * User words should suppress violations for words explicitly added
+     * by the user to their custom dictionary. This prevents false positives
+     * when the user knows a word is valid.
+     */
+    it('should not flag words in user word list', () => {
+      const text = 'mas';
+      const userWords = [
+        {
+          id: 'test-1',
+          word: 'mas',
+          createdAt: new Date().toISOString(),
+          source: 'user' as const,
+        },
+      ];
+
+      // Without user words, should flag
+      const annotationsWithout = linter.lint(text);
+      expect(annotationsWithout.some((a) => a.rule_id === 'ALUPEC_CALQUE_MAS')).toBe(true);
+
+      // With user words, should NOT flag
+      const annotationsWith = linter.lint(text, { userWords });
+      expect(annotationsWith.some((a) => a.rule_id === 'ALUPEC_CALQUE_MAS')).toBe(false);
+    });
+
+    it('should be case-insensitive when checking user words', () => {
+      const text = 'MAS';
+      const userWords = [
+        {
+          id: 'test-1',
+          word: 'mas', // lowercase
+          createdAt: new Date().toISOString(),
+          source: 'user' as const,
+        },
+      ];
+
+      // User word "mas" should suppress "MAS" (case-insensitive)
+      const annotations = linter.lint(text, { userWords });
+      expect(annotations.some((a) => a.rule_id === 'ALUPEC_CALQUE_MAS')).toBe(false);
+    });
+
+    it('should still flag words not in user list', () => {
+      const text = 'mas porque';
+      const userWords = [
+        {
+          id: 'test-1',
+          word: 'mas',
+          createdAt: new Date().toISOString(),
+          source: 'user' as const,
+        },
+      ];
+
+      // "mas" is in user list (suppressed), but "porque" is not (should flag)
+      const annotations = linter.lint(text, { userWords });
+      expect(annotations.some((a) => a.rule_id === 'ALUPEC_CALQUE_MAS')).toBe(false);
+      expect(annotations.some((a) => a.rule_id === 'ALUPEC_CALQUE_PORQUE')).toBe(true);
+    });
+
+    it('should suppress partial matches by full word in user dictionary', () => {
+      // DIGRAPH_TX rule matches only "ch" (partial), but user adds full word "chachado"
+      // The suppression should work by expanding the match to the full word
+      const text = 'chachado';
+      const userWords = [
+        {
+          id: 'test-1',
+          word: 'chachado', // Full word, not just "ch"
+          createdAt: new Date().toISOString(),
+          source: 'user' as const,
+        },
+      ];
+
+      // Without user words, should flag the "ch" at word start
+      const annotationsWithout = linter.lint(text);
+      expect(annotationsWithout.some((a) => a.rule_id === 'ALUPEC_DIGRAPH_TX')).toBe(true);
+
+      // With user words containing full word, should NOT flag
+      const annotationsWith = linter.lint(text, { userWords });
+      expect(annotationsWith.some((a) => a.rule_id === 'ALUPEC_DIGRAPH_TX')).toBe(false);
+    });
+
+    it('should not suppress if different word contains same partial match', () => {
+      // User adds "chachado" but text contains "chora" - should still flag "chora"
+      const text = 'chora';
+      const userWords = [
+        {
+          id: 'test-1',
+          word: 'chachado',
+          createdAt: new Date().toISOString(),
+          source: 'user' as const,
+        },
+      ];
+
+      // "chora" is NOT in user list, only "chachado" is
+      const annotations = linter.lint(text, { userWords });
+      expect(annotations.some((a) => a.rule_id === 'ALUPEC_DIGRAPH_TX')).toBe(true);
+    });
+  });
+});

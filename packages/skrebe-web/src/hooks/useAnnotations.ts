@@ -13,6 +13,7 @@ import {
   type CheckSummary,
   type DialectPreference,
   type GlossaryEntry,
+  type UserWordEntry,
   createPipeline,
   createPreservationCheck,
   createGlossaryCheck,
@@ -29,6 +30,8 @@ interface UseAnnotationsOptions {
   glossary?: GlossaryEntry[];
   /** Dialect preference for linting */
   dialect?: DialectPreference;
+  /** User-added words that suppress ALUPEC violations */
+  userWords?: UserWordEntry[];
 }
 
 interface UseAnnotationsResult {
@@ -56,7 +59,7 @@ export function useAnnotations(
   target: string,
   options: UseAnnotationsOptions = {}
 ): UseAnnotationsResult {
-  const { debounceMs = 300, autoRun = true, glossary, dialect } = options;
+  const { debounceMs = 300, autoRun = true, glossary, dialect, userWords } = options;
 
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [summary, setSummary] = useState<CheckSummary | null>(null);
@@ -104,8 +107,9 @@ export function useAnnotations(
         // Run preservation and glossary checks (source → target)
         const pipelineResult = pipeline.run({ source, target, glossary });
 
-        // Run ALUPEC linter on target text with dialect preference
-        const alupecAnnotations = linter.lint(target, { dialect });
+        // Run ALUPEC linter on target text with dialect preference and user words
+        // User words suppress false positives for words the user has explicitly added
+        const alupecAnnotations = linter.lint(target, { dialect, userWords });
 
         // Combine all annotations
         const allAnnotations = [
@@ -148,7 +152,7 @@ export function useAnnotations(
     } else {
       setTimeout(runChecksInternal, 0);
     }
-  }, [source, target, glossary, dialect]);
+  }, [source, target, glossary, dialect, userWords]);
 
   // Clear annotations
   const clearAnnotations = useCallback(() => {

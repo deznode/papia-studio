@@ -26,6 +26,7 @@ import {
 } from '@/lib/storage/bundles';
 import { pruneVersions } from '@/lib/storage/versions';
 import { exportBundle } from '@/lib/storage/export';
+import { getSidebarCollapsed, setSidebarCollapsed } from '@/lib/sidebar-config';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useAnnotations } from '@/hooks/useAnnotations';
 import { useVersionHistory } from '@/hooks/useVersionHistory';
@@ -43,6 +44,7 @@ export default function EditorPage() {
   const [bundle, setBundle] = useState<DocumentBundle | null>(null);
   const [variant, setVariant] = useState<Variant>('Sotavento');
   const [isDark, setIsDark] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsedState] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -90,6 +92,11 @@ export default function EditorPage() {
     refreshBundleList();
     refreshUserWords();
   }, [refreshBundleList, refreshUserWords]);
+
+  // Initialize sidebar collapsed state from localStorage
+  useEffect(() => {
+    setSidebarCollapsedState(getSidebarCollapsed());
+  }, []);
 
   // Load active bundle when ID changes
   useEffect(() => {
@@ -328,6 +335,15 @@ export default function EditorPage() {
     setIsDark(!isDark);
   };
 
+  // Sidebar collapse toggle
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsedState((prev) => {
+      const newValue = !prev;
+      setSidebarCollapsed(newValue);
+      return newValue;
+    });
+  }, []);
+
   // Panel toggle handlers
   const toggleIssuesPanel = useCallback(
     () => setActiveRightPanel((prev) => (prev === 'issues' ? 'none' : 'issues')),
@@ -472,11 +488,18 @@ export default function EditorPage() {
         handleSaveWithSnapshot();
         return;
       }
+
+      // Cmd/Ctrl+\: Toggle sidebar
+      if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+        e.preventDefault();
+        toggleSidebar();
+        return;
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, handleUserWordAdd]);
+  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, handleUserWordAdd, toggleSidebar]);
 
   // Loading state
   if (loading) {
@@ -518,6 +541,8 @@ export default function EditorPage() {
         onToggleTheme={handleToggleTheme}
         onGoHome={handleGoHome}
         isDark={isDark}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebar}
       />
 
       <main className="flex-1 flex flex-col min-w-0">
@@ -529,7 +554,6 @@ export default function EditorPage() {
           variant={variant}
           onVariantChange={handleVariantChange}
           saveStatus={saveStatus}
-          onBack={handleGoHome}
           onRunChecks={runChecks}
           isChecking={isChecking}
           checkSummary={checkSummary}

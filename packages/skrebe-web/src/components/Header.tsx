@@ -28,7 +28,6 @@ interface HeaderProps {
   variant: Variant;
   onVariantChange: (v: Variant) => void;
   saveStatus: SaveStatus;
-  onBack: () => void;
   /** Handler to manually trigger quality checks */
   onRunChecks?: () => void;
   /** Whether quality checks are currently running */
@@ -51,7 +50,6 @@ export function Header({
   variant,
   onVariantChange,
   saveStatus,
-  onBack,
   onRunChecks,
   isChecking,
   checkSummary,
@@ -62,17 +60,6 @@ export function Header({
   return (
     <header className="h-14 border-b border-border flex items-center justify-between px-6 bg-background shrink-0 select-none">
       <div className="flex items-center gap-4">
-        <button
-          onClick={onBack}
-          className="p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
-          title="Back to Dashboard"
-          aria-label="Back to Dashboard"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-        </button>
-        <div className="h-4 w-px bg-border"></div>
         <div className="flex items-center gap-3">
           <svg className="w-4 h-4 text-foreground-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

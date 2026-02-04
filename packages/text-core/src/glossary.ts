@@ -52,7 +52,7 @@ export interface DictionaryEntry {
   english?: string[];
 
   /** Part of speech */
-  pos?: PartOfSpeech;
+  pos?: LegacyPartOfSpeech;
 
   /** Usage examples */
   examples?: GlossaryExample[];
@@ -64,7 +64,11 @@ export interface DictionaryEntry {
   notes?: string;
 }
 
-export type PartOfSpeech =
+/**
+ * Part of speech for legacy DictionaryEntry
+ * @deprecated Use PartOfSpeech from '@papia/text-core' (exported from alupec/wordlist)
+ */
+type LegacyPartOfSpeech =
   | 'noun'
   | 'verb'
   | 'adjective'

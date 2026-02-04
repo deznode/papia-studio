@@ -32,6 +32,10 @@ interface UseAnnotationsOptions {
   dialect?: DialectPreference;
   /** User-added words that suppress ALUPEC violations */
   userWords?: UserWordEntry[];
+  /** Whether ALUPEC linting is enabled (default: true) */
+  alupecEnabled?: boolean;
+  /** Whether glossary enforcement is enabled (default: true) */
+  glossaryEnabled?: boolean;
 }
 
 interface UseAnnotationsResult {
@@ -59,7 +63,15 @@ export function useAnnotations(
   target: string,
   options: UseAnnotationsOptions = {}
 ): UseAnnotationsResult {
-  const { debounceMs = 300, autoRun = true, glossary, dialect, userWords } = options;
+  const {
+    debounceMs = 300,
+    autoRun = true,
+    glossary,
+    dialect,
+    userWords,
+    alupecEnabled = true,
+    glossaryEnabled = true,
+  } = options;
 
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [summary, setSummary] = useState<CheckSummary | null>(null);
@@ -105,15 +117,27 @@ export function useAnnotations(
     const runChecksInternal = () => {
       try {
         // Run preservation and glossary checks (source → target)
-        const pipelineResult = pipeline.run({ source, target, glossary });
+        // Pass glossaryEnabled flag to control glossary check inclusion
+        const pipelineResult = pipeline.run({
+          source,
+          target,
+          glossary: glossaryEnabled ? glossary : undefined,
+        });
+
+        // Filter out glossary annotations if glossary enforcement is disabled
+        const pipelineAnnotations = glossaryEnabled
+          ? pipelineResult.annotations
+          : pipelineResult.annotations.filter((a) => a.type !== 'glossary');
 
         // Run ALUPEC linter on target text with dialect preference and user words
-        // User words suppress false positives for words the user has explicitly added
-        const alupecAnnotations = linter.lint(target, { dialect, userWords });
+        // Only run if ALUPEC linting is enabled
+        const alupecAnnotations = alupecEnabled
+          ? linter.lint(target, { dialect, userWords })
+          : [];
 
         // Combine all annotations
         const allAnnotations = [
-          ...pipelineResult.annotations,
+          ...pipelineAnnotations,
           ...alupecAnnotations,
         ];
 
@@ -152,7 +176,7 @@ export function useAnnotations(
     } else {
       setTimeout(runChecksInternal, 0);
     }
-  }, [source, target, glossary, dialect, userWords]);
+  }, [source, target, glossary, dialect, userWords, alupecEnabled, glossaryEnabled]);
 
   // Clear annotations
   const clearAnnotations = useCallback(() => {

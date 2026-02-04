@@ -162,7 +162,7 @@ export default function EditorPage() {
       }
     },
     enabled: bundle !== null && settings.autosaveInterval > 0,
-    delay: settings.autosaveInterval || 500, // Fallback to 500ms if somehow 0 but enabled
+    delay: settings.autosaveInterval,
   });
 
   // Quality checks (ALUPEC linting + preservation + glossary enforcement)

@@ -1,12 +1,5 @@
 'use client';
 
-/**
- * useAnnotations Hook
- *
- * Runs quality checks on translation text and returns annotations.
- * Debounces checks to avoid blocking the editor during typing.
- */
-
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   type Annotation,
@@ -77,22 +70,15 @@ export function useAnnotations(
   const [summary, setSummary] = useState<CheckSummary | null>(null);
   const [isChecking, setIsChecking] = useState(false);
 
-  // Refs to avoid recreating pipeline on every render
   const pipelineRef = useRef<ReturnType<typeof createPipeline> | null>(null);
   const linterRef = useRef<ReturnType<typeof createLinter> | null>(null);
 
-  // Initialize pipeline and linter once
   useEffect(() => {
     const pipeline = createPipeline();
     const linter = createLinter();
 
-    // Register preservation check
     pipeline.register(createPreservationCheck());
-
-    // Register glossary check
     pipeline.register(createGlossaryCheck());
-
-    // Register all ALUPEC rules
     linter.registerAll(ALL_ALUPEC_RULES);
 
     pipelineRef.current = pipeline;
@@ -104,7 +90,6 @@ export function useAnnotations(
     };
   }, []);
 
-  // Run checks function
   const runChecks = useCallback(() => {
     const pipeline = pipelineRef.current;
     const linter = linterRef.current;
@@ -113,38 +98,23 @@ export function useAnnotations(
 
     setIsChecking(true);
 
-    // Use requestIdleCallback for non-blocking execution
     const runChecksInternal = () => {
       try {
-        // Run preservation and glossary checks (source → target)
-        // Pass glossaryEnabled flag to control glossary check inclusion
         const pipelineResult = pipeline.run({
           source,
           target,
           glossary: glossaryEnabled ? glossary : undefined,
         });
 
-        // Filter out glossary annotations if glossary enforcement is disabled
-        const pipelineAnnotations = glossaryEnabled
-          ? pipelineResult.annotations
-          : pipelineResult.annotations.filter((a) => a.type !== 'glossary');
-
-        // Run ALUPEC linter on target text with dialect preference and user words
-        // Only run if ALUPEC linting is enabled
         const alupecAnnotations = alupecEnabled
           ? linter.lint(target, { dialect, userWords })
           : [];
 
-        // Combine all annotations
         const allAnnotations = [
-          ...pipelineAnnotations,
+          ...pipelineResult.annotations,
           ...alupecAnnotations,
-        ];
+        ].sort((a, b) => a.range.start - b.range.start);
 
-        // Sort by position
-        allAnnotations.sort((a, b) => a.range.start - b.range.start);
-
-        // Calculate summary with single pass
         const counts = allAnnotations.reduce(
           (acc, a) => {
             acc[a.severity]++;
@@ -170,7 +140,6 @@ export function useAnnotations(
       }
     };
 
-    // Use requestIdleCallback if available, otherwise setTimeout
     if (typeof requestIdleCallback !== 'undefined') {
       requestIdleCallback(runChecksInternal, { timeout: 1000 });
     } else {
@@ -178,13 +147,11 @@ export function useAnnotations(
     }
   }, [source, target, glossary, dialect, userWords, alupecEnabled, glossaryEnabled]);
 
-  // Clear annotations
   const clearAnnotations = useCallback(() => {
     setAnnotations([]);
     setSummary(null);
   }, []);
 
-  // Debounced auto-run effect
   useEffect(() => {
     if (!autoRun) return;
 

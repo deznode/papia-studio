@@ -14,70 +14,45 @@ import {
 import type { DialectPreference } from '@papia/text-core';
 import { type AppSettings, STORAGE_KEYS, DEFAULT_SETTINGS } from '@/lib/settings';
 
-/**
- * Context value interface with settings state and setters.
- */
 interface SettingsContextValue {
-  /** Current settings values */
   settings: AppSettings;
-  /** Update the default dialect preference */
   setDefaultDialect: (dialect: DialectPreference) => void;
-  /** Update the autosave interval */
   setAutosaveInterval: (interval: number) => void;
-  /** Update ALUPEC linting enabled state */
   setAlupecEnabled: (enabled: boolean) => void;
-  /** Update glossary enforcement enabled state */
   setGlossaryEnabled: (enabled: boolean) => void;
-  /** Whether settings have been hydrated from localStorage */
   isHydrated: boolean;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
-/**
- * Load a setting from localStorage with type safety.
- */
-function loadSetting<K extends keyof AppSettings>(
-  key: K,
-  storageKey: string,
-  defaultValue: AppSettings[K]
-): AppSettings[K] {
+function loadSetting<T>(storageKey: string, defaultValue: T): T {
   if (typeof window === 'undefined') return defaultValue;
 
   const stored = localStorage.getItem(storageKey);
   if (stored === null) return defaultValue;
 
-  // Handle boolean settings
   if (typeof defaultValue === 'boolean') {
-    return (stored === 'true') as AppSettings[K];
+    return (stored === 'true') as T;
   }
 
-  // Handle number settings
   if (typeof defaultValue === 'number') {
     const parsed = parseInt(stored, 10);
-    return (isNaN(parsed) ? defaultValue : parsed) as AppSettings[K];
+    return (isNaN(parsed) ? defaultValue : parsed) as T;
   }
 
-  // Handle string settings (dialect, theme)
-  return stored as AppSettings[K];
+  return stored as T;
 }
 
-/**
- * Load all settings from localStorage.
- */
 function loadAllSettings(): AppSettings {
   return {
-    theme: loadSetting('theme', STORAGE_KEYS.theme, DEFAULT_SETTINGS.theme),
-    defaultDialect: loadSetting('defaultDialect', STORAGE_KEYS.defaultDialect, DEFAULT_SETTINGS.defaultDialect),
-    autosaveInterval: loadSetting('autosaveInterval', STORAGE_KEYS.autosaveInterval, DEFAULT_SETTINGS.autosaveInterval),
-    alupecEnabled: loadSetting('alupecEnabled', STORAGE_KEYS.alupecEnabled, DEFAULT_SETTINGS.alupecEnabled),
-    glossaryEnabled: loadSetting('glossaryEnabled', STORAGE_KEYS.glossaryEnabled, DEFAULT_SETTINGS.glossaryEnabled),
+    theme: loadSetting(STORAGE_KEYS.theme, DEFAULT_SETTINGS.theme),
+    defaultDialect: loadSetting(STORAGE_KEYS.defaultDialect, DEFAULT_SETTINGS.defaultDialect),
+    autosaveInterval: loadSetting(STORAGE_KEYS.autosaveInterval, DEFAULT_SETTINGS.autosaveInterval),
+    alupecEnabled: loadSetting(STORAGE_KEYS.alupecEnabled, DEFAULT_SETTINGS.alupecEnabled),
+    glossaryEnabled: loadSetting(STORAGE_KEYS.glossaryEnabled, DEFAULT_SETTINGS.glossaryEnabled),
   };
 }
 
-/**
- * Save a setting to localStorage.
- */
 function saveSetting(storageKey: string, value: string | number | boolean): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(storageKey, String(value));
@@ -87,25 +62,15 @@ interface SettingsProviderProps {
   children: ReactNode;
 }
 
-/**
- * Settings provider that manages global application preferences.
- * Persists to localStorage and provides reactive state updates.
- *
- * Note: Theme is managed separately by ThemeContext for historical reasons,
- * but we include it here for completeness. Use useTheme() for theme changes.
- */
 export function SettingsProvider({ children }: SettingsProviderProps): React.ReactNode {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Hydrate settings from localStorage on mount
   useLayoutEffect(() => {
-    const loaded = loadAllSettings();
-    setSettings(loaded);
+    setSettings(loadAllSettings());
     setIsHydrated(true);
   }, []);
 
-  // Individual setters that update state and persist to localStorage
   const setDefaultDialect = useCallback((dialect: DialectPreference) => {
     setSettings((prev) => ({ ...prev, defaultDialect: dialect }));
     saveSetting(STORAGE_KEYS.defaultDialect, dialect);
@@ -126,10 +91,7 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
     saveSetting(STORAGE_KEYS.glossaryEnabled, enabled);
   }, []);
 
-  // Sync theme from ThemeContext to settings state (listen for changes)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-
     function handleStorageChange(e: StorageEvent): void {
       if (e.key === STORAGE_KEYS.theme && e.newValue) {
         setSettings((prev) => ({
@@ -162,10 +124,6 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
   );
 }
 
-/**
- * Hook to access settings context.
- * Must be used within a SettingsProvider.
- */
 export function useSettings(): SettingsContextValue {
   const context = useContext(SettingsContext);
   if (!context) {

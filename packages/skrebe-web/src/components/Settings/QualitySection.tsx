@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { SpellCheck, BookText } from 'lucide-react';
 
 import { useSettings } from '@/context/SettingsContext';
@@ -11,14 +11,10 @@ interface QualitySectionProps {
   onSettingChange: () => void;
 }
 
-/**
- * Quality Checks settings section.
- * Controls ALUPEC linting and glossary enforcement.
- */
-export function QualitySection({ onSettingChange }: QualitySectionProps): React.ReactNode {
+export function QualitySection({ onSettingChange }: QualitySectionProps): ReactNode {
   const { settings, setAlupecEnabled, setGlossaryEnabled } = useSettings();
 
-  const handleAlupecToggle = React.useCallback(
+  const handleAlupecToggle = useCallback(
     (checked: boolean) => {
       setAlupecEnabled(checked);
       onSettingChange();
@@ -26,7 +22,7 @@ export function QualitySection({ onSettingChange }: QualitySectionProps): React.
     [setAlupecEnabled, onSettingChange]
   );
 
-  const handleGlossaryToggle = React.useCallback(
+  const handleGlossaryToggle = useCallback(
     (checked: boolean) => {
       setGlossaryEnabled(checked);
       onSettingChange();
@@ -36,7 +32,6 @@ export function QualitySection({ onSettingChange }: QualitySectionProps): React.
 
   return (
     <SettingsCard title="Quality Checks">
-      {/* ALUPEC Linting */}
       <SettingsRow
         icon={SpellCheck}
         label="ALUPEC Linting"
@@ -48,8 +43,6 @@ export function QualitySection({ onSettingChange }: QualitySectionProps): React.
           aria-label="Toggle ALUPEC linting"
         />
       </SettingsRow>
-
-      {/* Glossary Enforcement */}
       <SettingsRow
         icon={BookText}
         label="Glossary Enforcement"

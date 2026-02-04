@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useState, useRef, useCallback, useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 
@@ -9,21 +9,12 @@ import { AppearanceSection } from './AppearanceSection';
 import { EditorSection } from './EditorSection';
 import { QualitySection } from './QualitySection';
 
-/**
- * Main settings page component.
- *
- * Features:
- * - Card-based section layout
- * - Auto-save with "Saved" indicator
- * - Back navigation
- */
-export function SettingsPage(): React.ReactNode {
+export function SettingsPage(): ReactNode {
   const router = useRouter();
-  const [showSaved, setShowSaved] = React.useState(false);
-  const savedTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const [showSaved, setShowSaved] = useState(false);
+  const savedTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Show "Saved" indicator briefly when settings change
-  const handleSettingChange = React.useCallback(() => {
+  const handleSettingChange = useCallback(() => {
     setShowSaved(true);
 
     if (savedTimeoutRef.current) {
@@ -35,8 +26,7 @@ export function SettingsPage(): React.ReactNode {
     }, 2000);
   }, []);
 
-  // Clean up timeout on unmount
-  React.useEffect(() => {
+  useEffect(() => {
     return () => {
       if (savedTimeoutRef.current) {
         clearTimeout(savedTimeoutRef.current);

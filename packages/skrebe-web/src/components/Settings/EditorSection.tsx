@@ -1,27 +1,22 @@
 'use client';
 
-import * as React from 'react';
+import { useCallback, type ReactNode, type ChangeEvent } from 'react';
 import { Languages, Clock } from 'lucide-react';
+import type { DialectPreference } from '@papia/text-core';
 
 import { useSettings } from '@/context/SettingsContext';
 import { AUTOSAVE_OPTIONS } from '@/lib/settings';
 import { SettingsCard, SettingsRow } from './SettingsCard';
 import { cn } from '@/lib/utils';
 
-import type { DialectPreference } from '@papia/text-core';
-
 interface EditorSectionProps {
   onSettingChange: () => void;
 }
 
-/**
- * Editor settings section.
- * Controls default dialect and autosave interval.
- */
-export function EditorSection({ onSettingChange }: EditorSectionProps): React.ReactNode {
+export function EditorSection({ onSettingChange }: EditorSectionProps): ReactNode {
   const { settings, setDefaultDialect, setAutosaveInterval } = useSettings();
 
-  const handleDialectChange = React.useCallback(
+  const handleDialectChange = useCallback(
     (dialect: DialectPreference) => {
       setDefaultDialect(dialect);
       onSettingChange();
@@ -29,10 +24,9 @@ export function EditorSection({ onSettingChange }: EditorSectionProps): React.Re
     [setDefaultDialect, onSettingChange]
   );
 
-  const handleAutosaveChange = React.useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement>) => {
-      const value = parseInt(e.target.value, 10);
-      setAutosaveInterval(value);
+  const handleAutosaveChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>) => {
+      setAutosaveInterval(parseInt(e.target.value, 10));
       onSettingChange();
     },
     [setAutosaveInterval, onSettingChange]
@@ -40,7 +34,6 @@ export function EditorSection({ onSettingChange }: EditorSectionProps): React.Re
 
   return (
     <SettingsCard title="Editor">
-      {/* Default Dialect */}
       <SettingsRow
         icon={Languages}
         label="Default Dialect"
@@ -51,8 +44,6 @@ export function EditorSection({ onSettingChange }: EditorSectionProps): React.Re
           onChange={handleDialectChange}
         />
       </SettingsRow>
-
-      {/* Autosave Interval */}
       <SettingsRow
         icon={Clock}
         label="Autosave Interval"
@@ -74,21 +65,17 @@ export function EditorSection({ onSettingChange }: EditorSectionProps): React.Re
   );
 }
 
+const DIALECT_OPTIONS: { value: DialectPreference; label: string }[] = [
+  { value: 'sotavento', label: 'Sotavento' },
+  { value: 'barlavento', label: 'Barlavento' },
+];
+
 interface DialectToggleProps {
   value: DialectPreference;
   onChange: (dialect: DialectPreference) => void;
 }
 
-/**
- * Segmented control for dialect selection.
- * Matches the pattern used in Header.tsx.
- */
-function DialectToggle({ value, onChange }: DialectToggleProps): React.ReactNode {
-  const options: { value: DialectPreference; label: string }[] = [
-    { value: 'sotavento', label: 'Sotavento' },
-    { value: 'barlavento', label: 'Barlavento' },
-  ];
-
+function DialectToggle({ value, onChange }: DialectToggleProps): ReactNode {
   return (
     <div
       className="relative flex p-1 bg-background-tertiary rounded-lg border border-border"
@@ -104,7 +91,7 @@ function DialectToggle({ value, onChange }: DialectToggleProps): React.ReactNode
         aria-hidden="true"
       />
 
-      {options.map((option) => (
+      {DIALECT_OPTIONS.map((option) => (
         <button
           key={option.value}
           type="button"

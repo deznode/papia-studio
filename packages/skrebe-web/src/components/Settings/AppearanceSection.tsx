@@ -1,6 +1,6 @@
 'use client';
 
-import * as React from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
 import { useTheme } from '@/context/ThemeContext';
@@ -11,14 +11,10 @@ interface AppearanceSectionProps {
   onSettingChange: () => void;
 }
 
-/**
- * Appearance settings section.
- * Controls theme (light/dark mode).
- */
-export function AppearanceSection({ onSettingChange }: AppearanceSectionProps): React.ReactNode {
+export function AppearanceSection({ onSettingChange }: AppearanceSectionProps): ReactNode {
   const { theme, setTheme } = useTheme();
 
-  const handleThemeToggle = React.useCallback(
+  const handleThemeToggle = useCallback(
     (checked: boolean) => {
       setTheme(checked ? 'dark' : 'light');
       onSettingChange();

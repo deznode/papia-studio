@@ -1,20 +1,17 @@
 'use client';
 
-import * as React from 'react';
+import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
 interface SettingsCardProps {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }
 
-/**
- * Card container for a settings section.
- */
-export function SettingsCard({ title, children, className }: SettingsCardProps): React.ReactNode {
+export function SettingsCard({ title, children, className }: SettingsCardProps): ReactNode {
   return (
     <section className={cn('space-y-1', className)}>
       <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.15em] text-foreground-muted">
@@ -31,21 +28,18 @@ interface SettingsRowProps {
   icon?: LucideIcon;
   label: string;
   description?: string;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }
 
-/**
- * Individual setting row within a SettingsCard.
- */
 export function SettingsRow({
   icon: Icon,
   label,
   description,
   children,
   className,
-}: SettingsRowProps): React.ReactNode {
-  const id = React.useId();
+}: SettingsRowProps): ReactNode {
+  const id = useId();
 
   return (
     <div
@@ -70,8 +64,8 @@ export function SettingsRow({
         </div>
       </div>
       <div className="shrink-0">
-        {React.isValidElement(children)
-          ? React.cloneElement(children as React.ReactElement<{ id?: string }>, { id })
+        {isValidElement(children)
+          ? cloneElement(children as ReactElement<{ id?: string }>, { id })
           : children}
       </div>
     </div>

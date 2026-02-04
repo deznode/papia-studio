@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { DocumentBundle, Annotation, GlossaryEntry } from '@papia/text-core';
+import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent } from '@papia/text-core';
 import { variantToPreference } from '@papia/text-core';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView as CMEditorView } from '@codemirror/view';
@@ -23,6 +23,7 @@ import {
   loadBundle,
   saveBundle,
   createBundle,
+  addReviewEvent,
 } from '@/lib/storage/bundles';
 import { pruneVersions } from '@/lib/storage/versions';
 import { exportBundle } from '@/lib/storage/export';
@@ -265,6 +266,13 @@ export default function EditorPage() {
         ...bundle,
         meta: { ...bundle.meta, dialect_preference: variantToPreference(v) },
       });
+    }
+  }, [bundle]);
+
+  const handleReviewEvent = useCallback((event: Omit<ReviewEvent, 'id' | 'timestamp'>) => {
+    if (bundle) {
+      const updatedBundle = addReviewEvent(bundle, event);
+      setBundle(updatedBundle);
     }
   }, [bundle]);
 
@@ -561,6 +569,7 @@ export default function EditorPage() {
             variant={variant}
             annotations={annotations}
             targetEditorRef={targetEditorRef}
+            onReviewEvent={handleReviewEvent}
           />
           <IssuesPanel
             annotations={annotations}

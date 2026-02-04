@@ -9,15 +9,16 @@
     "lint": "eslint ."
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.21",
     "@codemirror/commands": "^6.10.1",
     "@codemirror/lang-markdown": "^6.5.0",
     "@codemirror/language": "^6.12.1",
     "@codemirror/state": "^6.5.3",
     "@codemirror/view": "^6.39.9",
-    "@google/genai": "^1.35.0",
     "@lezer/highlight": "^1.2.3",
     "@papia/text-core": "workspace:*",
     "@radix-ui/react-slot": "^1.2.4",
+    "ai": "^6.0.70",
     "clsx": "^2.1.1",
     "dexie": "^4.2.1",
     "fast-diff": "^1.3.0",

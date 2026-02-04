@@ -4,7 +4,8 @@ import { useState, type RefObject } from 'react';
 import type { DocumentBundle, Annotation } from '@papia/text-core';
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
-import { getKrioluTranslation } from '@/services/geminiService';
+import { translateToKriolu } from '@/services/translationService';
+import type { ReviewEvent } from '@papia/text-core';
 import type { Variant } from '@/types';
 
 interface EditorViewProps {
@@ -16,17 +17,27 @@ interface EditorViewProps {
   annotations?: Annotation[];
   /** Ref to the target editor for external access (e.g., scroll to position) */
   targetEditorRef?: RefObject<EditorHandle | null>;
+  /** Callback for review events (e.g., AI translation generated) */
+  onReviewEvent?: (event: Omit<ReviewEvent, 'id' | 'timestamp'>) => void;
 }
 
-export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef }: EditorViewProps) {
+export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef, onReviewEvent }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
   const handleAutoTranslate = async () => {
     if (!bundle.source.text.trim()) return;
     setIsTranslating(true);
     try {
-      const translation = await getKrioluTranslation(bundle.source.text, variant);
-      onTargetChange(translation);
+      const result = await translateToKriolu(bundle.source.text, variant);
+      onTargetChange(result.translation);
+      onReviewEvent?.({
+        type: 'generated',
+        data: {
+          model: 'gemini-2.0-flash',
+          variant,
+          provider: result.provider,
+        },
+      });
     } finally {
       setIsTranslating(false);
     }

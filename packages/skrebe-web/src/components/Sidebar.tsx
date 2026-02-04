@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Mic } from 'lucide-react';
+import { Mic, Settings } from 'lucide-react';
 import type { BundleListItem } from '@/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -232,6 +232,16 @@ export function Sidebar({
 
           {/* Theme toggle */}
           <ThemeToggle className="p-1.5" />
+
+          {/* Settings link */}
+          <Link
+            href="/settings"
+            className="p-1.5 hover:bg-background-tertiary rounded-md text-foreground-faint hover:text-foreground transition-all border border-transparent hover:border-border"
+            title="Settings"
+            aria-label="Settings"
+          >
+            <Settings className="w-3.5 h-3.5" />
+          </Link>
 
           {/* Collapse/Expand toggle */}
           <button

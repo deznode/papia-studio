@@ -30,6 +30,7 @@ import { getSidebarCollapsed, setSidebarCollapsed } from '@/lib/sidebar-config';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useAnnotations } from '@/hooks/useAnnotations';
 import { useVersionHistory } from '@/hooks/useVersionHistory';
+import { useSettings } from '@/context/SettingsContext';
 import type { Variant, BundleListItem } from '@/types';
 
 type RightPanel = 'none' | 'issues' | 'history' | 'glossary' | 'wordlist';
@@ -38,6 +39,9 @@ export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
   const bundleId = params.id as string;
+
+  // Settings from context
+  const { settings } = useSettings();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -144,7 +148,7 @@ export default function EditorPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isDirty]);
 
-  // Autosave hook
+  // Autosave hook - uses interval from settings (0 = disabled)
   const { status: saveStatus, save: triggerSave } = useAutosave({
     data: bundle,
     onSave: async (data) => {
@@ -157,10 +161,12 @@ export default function EditorPage() {
         setIsDirty(false);
       }
     },
-    enabled: bundle !== null,
+    enabled: bundle !== null && settings.autosaveInterval > 0,
+    delay: settings.autosaveInterval,
   });
 
   // Quality checks (ALUPEC linting + preservation + glossary enforcement)
+  // Respects user settings for enabling/disabling checks
   const {
     annotations,
     summary: checkSummary,
@@ -173,6 +179,8 @@ export default function EditorPage() {
       glossary: bundle?.glossary,
       dialect: variantToPreference(variant),
       userWords,  // User words suppress false positives for words the user has added
+      alupecEnabled: settings.alupecEnabled,
+      glossaryEnabled: settings.glossaryEnabled,
     }
   );
 

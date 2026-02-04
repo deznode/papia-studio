@@ -32,9 +32,11 @@ export type {
   GlossaryEntry,
   GlossaryPolicy,
   DictionaryEntry,
-  PartOfSpeech,
   GlossaryExample,
 } from './glossary';
+
+// Part of speech (canonical type from wordlist)
+export type { PartOfSpeech } from './alupec/wordlist';
 
 // Quality Checks (QC) module
 export type { Check, CheckContext, CheckSummary } from './qc';

@@ -28,10 +28,10 @@ export async function translateToKriolu(
 }
 
 /** @deprecated Use `translateToKriolu` instead */
-export const getKrioluTranslation = async (
+export async function getKrioluTranslation(
   text: string,
   variant: Variant = "Sotavento"
-): Promise<string> => {
+): Promise<string> {
   const result = await translateToKriolu(text, variant);
   return result.translation;
-};
+}

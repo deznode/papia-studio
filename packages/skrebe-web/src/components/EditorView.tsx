@@ -24,8 +24,11 @@ interface EditorViewProps {
 export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef, onReviewEvent }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
-  const handleAutoTranslate = async () => {
-    if (!bundle.source.text.trim()) return;
+  const hasSourceText = bundle.source.text.trim().length > 0;
+  const isDisabled = isTranslating || !hasSourceText;
+
+  async function handleAutoTranslate(): Promise<void> {
+    if (!hasSourceText) return;
     setIsTranslating(true);
     try {
       const result = await translateToKriolu(bundle.source.text, variant);
@@ -41,14 +44,14 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
     } finally {
       setIsTranslating(false);
     }
-  };
+  }
 
   const translateButton = (
     <button
       onClick={handleAutoTranslate}
-      disabled={isTranslating || !bundle.source.text.trim()}
+      disabled={isDisabled}
       className={`flex items-center gap-2 px-3 py-1 rounded-md text-[10px] font-bold transition-all border ${
-        isTranslating || !bundle.source.text.trim()
+        isDisabled
           ? "text-foreground-faint bg-background-tertiary border-border cursor-not-allowed"
           : "text-primary bg-primary/5 border-primary/20 hover:bg-primary/10 hover:border-primary/40"
       }`}

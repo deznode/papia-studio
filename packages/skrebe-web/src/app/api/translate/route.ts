@@ -4,12 +4,13 @@ import { NextRequest, NextResponse } from "next/server";
 
 import type { Variant } from "@/types";
 
-const getSystemPrompt = (variant: Variant) =>
-  `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
+function getSystemPrompt(variant: Variant): string {
+  return `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
 Translate the provided English/Portuguese text into ${variant} Kriolu.
 Follow the ALUPEC orthography standards where applicable.
 Maintain the markdown formatting of the original text.
 Only provide the translation, no extra commentary.`;
+}
 
 export async function POST(request: NextRequest) {
   try {

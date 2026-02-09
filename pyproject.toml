@@ -1,14 +1,12 @@
 [project]
 name = "papia-studio"
 version = "0.1.0"
-description = "Cape Verdean Kriolu (Brava dialect) Automatic Speech Recognition"
+description = "Suite of tools for Cape Verdean Kriolu language preservation"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
-authors = [{ name = "João Costa" }]
-dependencies = [
-    "mlx-whisper>=0.4.3",
-]
+license = { text = "TBD" }
+authors = [{ name = "Joaquim Costa" }]
+dependencies = []
 
 [dependency-groups]
 dev = [

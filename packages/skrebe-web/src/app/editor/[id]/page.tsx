@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { DocumentBundle, Annotation, GlossaryEntry } from '@papia/text-core';
+import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent } from '@papia/text-core';
 import { variantToPreference } from '@papia/text-core';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView as CMEditorView } from '@codemirror/view';
@@ -23,6 +23,7 @@ import {
   loadBundle,
   saveBundle,
   createBundle,
+  addReviewEvent,
 } from '@/lib/storage/bundles';
 import { pruneVersions } from '@/lib/storage/versions';
 import { exportBundle } from '@/lib/storage/export';
@@ -232,31 +233,21 @@ export default function EditorPage() {
     }
   };
 
-  const handleSourceChange = (text: string) => {
-    if (bundle) {
-      setBundle({
-        ...bundle,
-        source: { ...bundle.source, text },
-      });
-      setIsDirty(
-        text !== lastSavedSourceRef.current ||
-        bundle.target.text !== lastSavedTargetRef.current
-      );
-    }
-  };
+  const handleSourceChange = useCallback((text: string) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, source: { ...prev.source, text } };
+    });
+    setIsDirty(true);
+  }, []);
 
-  const handleTargetChange = (text: string) => {
-    if (bundle) {
-      setBundle({
-        ...bundle,
-        target: { ...bundle.target, text },
-      });
-      setIsDirty(
-        bundle.source.text !== lastSavedSourceRef.current ||
-        text !== lastSavedTargetRef.current
-      );
-    }
-  };
+  const handleTargetChange = useCallback((text: string) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, target: { ...prev.target, text } };
+    });
+    setIsDirty(true);
+  }, []);
 
   const handleVariantChange = useCallback((v: Variant) => {
     setVariant(v);
@@ -267,6 +258,13 @@ export default function EditorPage() {
       });
     }
   }, [bundle]);
+
+  const handleReviewEvent = useCallback((event: Omit<ReviewEvent, 'id' | 'timestamp'>) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return addReviewEvent(prev, event);
+    });
+  }, []);
 
   // Glossary CRUD handlers
   const handleGlossaryAdd = useCallback(() => {
@@ -561,6 +559,7 @@ export default function EditorPage() {
             variant={variant}
             annotations={annotations}
             targetEditorRef={targetEditorRef}
+            onReviewEvent={handleReviewEvent}
           />
           <IssuesPanel
             annotations={annotations}

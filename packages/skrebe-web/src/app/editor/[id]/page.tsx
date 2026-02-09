@@ -233,31 +233,21 @@ export default function EditorPage() {
     }
   };
 
-  const handleSourceChange = (text: string) => {
-    if (bundle) {
-      setBundle({
-        ...bundle,
-        source: { ...bundle.source, text },
-      });
-      setIsDirty(
-        text !== lastSavedSourceRef.current ||
-        bundle.target.text !== lastSavedTargetRef.current
-      );
-    }
-  };
+  const handleSourceChange = useCallback((text: string) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, source: { ...prev.source, text } };
+    });
+    setIsDirty(true);
+  }, []);
 
-  const handleTargetChange = (text: string) => {
-    if (bundle) {
-      setBundle({
-        ...bundle,
-        target: { ...bundle.target, text },
-      });
-      setIsDirty(
-        bundle.source.text !== lastSavedSourceRef.current ||
-        text !== lastSavedTargetRef.current
-      );
-    }
-  };
+  const handleTargetChange = useCallback((text: string) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, target: { ...prev.target, text } };
+    });
+    setIsDirty(true);
+  }, []);
 
   const handleVariantChange = useCallback((v: Variant) => {
     setVariant(v);
@@ -270,11 +260,11 @@ export default function EditorPage() {
   }, [bundle]);
 
   const handleReviewEvent = useCallback((event: Omit<ReviewEvent, 'id' | 'timestamp'>) => {
-    if (bundle) {
-      const updatedBundle = addReviewEvent(bundle, event);
-      setBundle(updatedBundle);
-    }
-  }, [bundle]);
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return addReviewEvent(prev, event);
+    });
+  }, []);
 
   // Glossary CRUD handlers
   const handleGlossaryAdd = useCallback(() => {

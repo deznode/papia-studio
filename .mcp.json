@@ -1,17 +1,19 @@
 {
   "mcpServers": {
-    "playwright": {
-      "command": "npx",
-      "args": ["@playwright/mcp@latest"]
-    },
     "sequential-thinking": {
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ]
     },
     "stitch": {
       "type": "stdio",
       "command": "npx",
-      "args": ["@_davideast/stitch-mcp", "proxy"],
+      "args": [
+        "@_davideast/stitch-mcp",
+        "proxy"
+      ],
       "env": {
         "STITCH_PROJECT_ID": "papia-studio"
       }

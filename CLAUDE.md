@@ -177,6 +177,13 @@ Key semantic tokens (defined in `globals.css`):
 
 See `docs/skrebe/10-product/design-system.md` for complete token reference.
 
+## Browser Automation
+
+For visual verification, UI testing, and browser interaction:
+- **Use the `playwright:playwright-cli` skill** — invoked via `/playwright-cli` or the Skill tool
+- The skill uses Playwright CLI via shell commands — no MCP server configuration needed
+- Skrebe dev server runs on `localhost:3001` (`pnpm dev:web`)
+
 ## Active Technologies
 - TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia/text-core, Dexie (IndexedDB) (001-trust-guards)
 - IndexedDB via Dexie (annotations are ephemeral, not persisted) (001-trust-guards)

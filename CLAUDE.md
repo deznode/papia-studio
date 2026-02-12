@@ -30,10 +30,12 @@ pnpm build:core             # Build text-core shared package
 pnpm lint                   # Run ESLint + Ruff on all packages
 
 # Testing
-pnpm test                   # Run pytest on Python packages
+pnpm test                   # Run all tests (Vitest + pytest)
+pnpm test:core              # Run text-core unit tests (Vitest)
+pnpm test:web               # Run skrebe-web tests
 
 # Run Python inference server (FastAPI on port 8000)
-cd packages/inference && uv run python -m src.http_server
+pnpm dev:inference              # Start FastAPI inference server (port 8000)
 ```
 
 ## Architecture
@@ -48,7 +50,8 @@ The project uses two package managers:
 
 **Skrebe (Translation Editor):**
 ```
-Browser <---> Next.js API Routes <---> IndexedDB (Dexie)
+Browser <──> Next.js API Routes <──> Vercel AI SDK (Google Gemini)
+         └──> IndexedDB (Dexie) for local storage
 ```
 
 **Papia ASR (Speech Recognition):**
@@ -79,7 +82,10 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 
 3. **packages/skrebe-web** - Next.js web app (Skrebe + Papia ASR)
    - Markdown translation editor for English → Kriolu (main route)
+   - `/editor/[id]` route: Document editor with split-view
    - `/papia` route: ASR interface for speech-to-text (per ADR-0007)
+   - `/settings` route: User preferences (theme, language model)
+   - `api/translate` route: Server-side translation via Vercel AI SDK + Google Gemini
    - Split-view editor: source (English) left, target (Kriolu) right
    - Uses CodeMirror 6 for editing
    - Local-first with IndexedDB (Dexie) storage
@@ -106,6 +112,7 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 - **macOS PATH**: The Electron main process uses `fix-path` to fix PATH when launched from Finder/Dock
 - **uv path**: Development assumes Homebrew location `/opt/homebrew/bin/uv` on Apple Silicon
 - **Python backend toggle**: Set `ENABLE_PYTHON_BACKEND = true` in `packages/desktop/src/main/index.ts` to enable the Python sidecar
+- **WATCHPACK_POLLING**: Must be set at the process level (`WATCHPACK_POLLING=true` in the npm script), NOT in `.env.local`. Prevents `EMFILE: too many open files` on macOS.
 
 ## Code Style
 
@@ -184,9 +191,3 @@ For visual verification, UI testing, and browser interaction:
 - The skill uses Playwright CLI via shell commands — no MCP server configuration needed
 - Skrebe dev server runs on `localhost:3001` (`pnpm dev:web`)
 
-## Active Technologies
-- TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia/text-core, Dexie (IndexedDB) (001-trust-guards)
-- IndexedDB via Dexie (annotations are ephemeral, not persisted) (001-trust-guards)
-
-## Recent Changes
-- 001-trust-guards: Added TypeScript (strict mode), Next.js (latest) + CodeMirror 6, @papia/text-core, Dexie (IndexedDB)

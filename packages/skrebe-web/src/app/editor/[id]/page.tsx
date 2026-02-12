@@ -26,7 +26,7 @@ import {
   addReviewEvent,
 } from '@/lib/storage/bundles';
 import { pruneVersions } from '@/lib/storage/versions';
-import { exportBundle } from '@/lib/storage/export';
+import { exportMarkdown } from '@/lib/storage/export';
 import { getSidebarCollapsed, setSidebarCollapsed } from '@/lib/sidebar-config';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useAnnotations } from '@/hooks/useAnnotations';
@@ -201,7 +201,6 @@ export default function EditorPage() {
   // Handlers
   const handleNewBundle = async () => {
     const newBundle = await createBundle('Untitled Document');
-    await refreshBundleList();
     router.push(`/editor/${newBundle.meta.id}`);
   };
 
@@ -220,7 +219,7 @@ export default function EditorPage() {
 
   const handleExport = () => {
     if (bundle) {
-      exportBundle(bundle);
+      exportMarkdown(bundle);
     }
   };
 

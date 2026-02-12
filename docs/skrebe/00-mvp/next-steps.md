@@ -29,12 +29,21 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 - [x] Snapshot creation on explicit save (Cmd+S)
 - [x] Version naming and restoration
 
+### Phase 1e: UX & Settings Sprint — PRs #8–#12
+
+- [x] MVP enhancement sprint: sidebar navigation, document management — PR #8
+- [x] Safe autofix + user dictionary for ALUPEC linter — PR #9
+- [x] Sidebar collapse toggle — PR #10
+- [x] Theme toggle (light/dark mode) — PR #11
+- [x] Settings page (autosave interval, check toggles, model config) — PR #12
+
 ## Phase 2: Intelligence (2-4 weeks)
 
-- [ ] Add "Translate" button (English → Kriolu draft via LLM)
+- [x] Add "Translate" button (English → Kriolu draft via Vercel AI SDK + Google Gemini) — PR #13
+- [x] Add annotation display (inline highlights + issues panel with navigation)
 - [ ] Implement suggestions interface (2-3 alternatives per span)
 - [ ] Build review log (track edits, approvals, rejections)
-- [ ] Add annotation display (highlights for issues)
+- [ ] Add segment-level approvals (per-segment accept/reject workflow)
 
 ---
 

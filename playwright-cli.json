@@ -1,5 +1,0 @@
-{
-  "browserName": "chromium",
-  "headless": false,
-  "outputDir": ".playwright-cli"
-}

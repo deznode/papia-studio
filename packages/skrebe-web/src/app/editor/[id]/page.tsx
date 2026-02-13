@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent } from '@papia/text-core';
+import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent, SuggestionCandidate } from '@papia/text-core';
 import { variantToPreference } from '@papia/text-core';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView as CMEditorView } from '@codemirror/view';
@@ -26,11 +26,13 @@ import {
   addReviewEvent,
 } from '@/lib/storage/bundles';
 import { pruneVersions } from '@/lib/storage/versions';
-import { exportBundle } from '@/lib/storage/export';
+import { exportMarkdown } from '@/lib/storage/export';
 import { getSidebarCollapsed, setSidebarCollapsed } from '@/lib/sidebar-config';
 import { useAutosave } from '@/hooks/useAutosave';
 import { useAnnotations } from '@/hooks/useAnnotations';
+import { useSuggestions } from '@/hooks/useSuggestions';
 import { useVersionHistory } from '@/hooks/useVersionHistory';
+import { applyCandidateInEditor, suggestionBridge } from '@/lib/editor/lint-decorations';
 import { useSettings } from '@/context/SettingsContext';
 import type { Variant, BundleListItem } from '@/types';
 
@@ -185,6 +187,19 @@ export default function EditorPage() {
     }
   );
 
+  // Suggestion candidates (ALUPEC, glossary, AI)
+  const {
+    getCandidates,
+    requestAISuggestions,
+    isLoading: isSuggestionLoading,
+    hasFetchedAI,
+  } = useSuggestions({
+    annotations,
+    sourceText: bundle?.source.text ?? '',
+    targetText: bundle?.target.text ?? '',
+    variant,
+  });
+
   // Version history
   const {
     versions,
@@ -201,7 +216,6 @@ export default function EditorPage() {
   // Handlers
   const handleNewBundle = async () => {
     const newBundle = await createBundle('Untitled Document');
-    await refreshBundleList();
     router.push(`/editor/${newBundle.meta.id}`);
   };
 
@@ -220,7 +234,7 @@ export default function EditorPage() {
 
   const handleExport = () => {
     if (bundle) {
-      exportBundle(bundle);
+      exportMarkdown(bundle);
     }
   };
 
@@ -265,6 +279,33 @@ export default function EditorPage() {
       return addReviewEvent(prev, event);
     });
   }, []);
+
+  // Apply a suggestion candidate to the editor and log a review event
+  const handleApplyCandidate = useCallback(
+    (annotation: Annotation, candidate: SuggestionCandidate) => {
+      const view = targetEditorRef.current?.getView();
+      if (!view) return;
+
+      const applied = applyCandidateInEditor(view, annotation, candidate.text);
+      if (applied) {
+        handleReviewEvent({
+          type: 'accepted',
+          data: {
+            ruleId: annotation.rule_id,
+            original: annotation.data?.found ?? view.state.doc.sliceString(annotation.range.start, annotation.range.end),
+            replacement: candidate.text,
+            source: candidate.source,
+          },
+        });
+      }
+    },
+    [handleReviewEvent]
+  );
+
+  // Wire suggestionBridge.applyCandidate to handleApplyCandidate
+  useEffect(() => {
+    suggestionBridge.applyCandidate = handleApplyCandidate;
+  }, [handleApplyCandidate]);
 
   // Glossary CRUD handlers
   const handleGlossaryAdd = useCallback(() => {
@@ -569,6 +610,11 @@ export default function EditorPage() {
             onNavigateToIssue={handleNavigateToIssue}
             activeAnnotationId={activeAnnotationId}
             targetText={bundle.target.text}
+            getCandidates={getCandidates}
+            isLoadingAI={isSuggestionLoading}
+            hasFetchedAI={hasFetchedAI}
+            onRequestAISuggestions={requestAISuggestions}
+            onApplyCandidate={handleApplyCandidate}
           />
           <VersionHistoryPanel
             versions={versions}

@@ -157,6 +157,8 @@ playwright/.cache/
 **/e2e/screenshots/
 .playwright-mcp
 .playwright-cli
+.playwright/*
+!.playwright/cli.config.json
 
 # -----------------------------------------------------------------------------
 # Jupyter Notebooks

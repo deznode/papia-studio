@@ -8,7 +8,7 @@
 
 import { StateField, StateEffect, RangeSetBuilder, Prec } from '@codemirror/state';
 import { Decoration, DecorationSet, EditorView, hoverTooltip, keymap } from '@codemirror/view';
-import type { Annotation } from '@papia/text-core';
+import type { Annotation, SuggestionCandidate } from '@papia/text-core';
 import { createTooltipDOM } from '../../components/AnnotationTooltip';
 
 /**
@@ -101,45 +101,63 @@ export const annotationsField = StateField.define<Annotation[]>({
 });
 
 /**
- * Apply a fix for an annotation in the editor (Phase 5: T027)
+ * Apply a candidate replacement for an annotation in the editor.
  *
- * Replaces the text at the annotation's range with the expected value.
- * Returns true if the fix was applied, false otherwise.
+ * Validates the range is within bounds and that the text has not changed
+ * since the annotation was created (stale check). Returns true if the
+ * replacement was applied, false otherwise.
  */
-export function applyFixInEditor(
+export function applyCandidateInEditor(
   view: EditorView,
-  annotation: Annotation
+  annotation: Annotation,
+  replacementText: string
 ): boolean {
-  // Must have expected value to apply fix
-  if (!annotation.data?.expected) {
-    return false;
-  }
-
   const { start, end } = annotation.range;
 
-  // Validate range is within document bounds
   if (start < 0 || end > view.state.doc.length || start >= end) {
     return false;
   }
 
   const currentText = view.state.doc.sliceString(start, end);
-
-  // Verify text hasn't changed since annotation was created
-  // This prevents applying stale fixes after user edits
-  if (annotation.data.found && currentText !== annotation.data.found) {
+  if (annotation.data?.found && currentText !== annotation.data.found) {
     return false;
   }
 
   view.dispatch({
-    changes: {
-      from: start,
-      to: end,
-      insert: annotation.data.expected,
-    },
+    changes: { from: start, to: end, insert: replacementText },
   });
 
   return true;
 }
+
+/**
+ * Apply the primary fix (data.expected) for an annotation in the editor.
+ *
+ * Delegates to applyCandidateInEditor with the expected replacement text.
+ */
+export function applyFixInEditor(
+  view: EditorView,
+  annotation: Annotation
+): boolean {
+  if (!annotation.data?.expected) {
+    return false;
+  }
+  return applyCandidateInEditor(view, annotation, annotation.data.expected);
+}
+
+/**
+ * Bridge object connecting React suggestion state to CodeMirror vanilla DOM tooltips.
+ *
+ * Methods are no-ops by default. The useSuggestions hook overwrites them via useEffect
+ * on every state change, enabling the tooltip DOM to call into React-managed state.
+ */
+export const suggestionBridge = {
+  getCandidates: (_annotationId: string): SuggestionCandidate[] => [],
+  requestAISuggestions: (_annotationId: string): Promise<void> => Promise.resolve(),
+  isLoading: (_annotationId: string): boolean => false,
+  hasFetchedAI: (_annotationId: string): boolean => false,
+  applyCandidate: (_annotation: Annotation, _candidate: SuggestionCandidate): void => {},
+};
 
 /**
  * Find annotation at a given document position

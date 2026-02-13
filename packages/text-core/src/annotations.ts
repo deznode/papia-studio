@@ -93,3 +93,22 @@ export interface Annotation {
   /** ISO 8601 timestamp when annotation was created */
   createdAt: string;
 }
+
+/**
+ * Source provenance for a suggestion candidate
+ */
+export type SuggestionSource = 'alupec' | 'glossary' | 'ai';
+
+/**
+ * A suggestion candidate for an annotation fix
+ */
+export interface SuggestionCandidate {
+  /** The suggested replacement text */
+  text: string;
+
+  /** Where this suggestion came from */
+  source: SuggestionSource;
+
+  /** Optional confidence score (0-1) */
+  confidence?: number;
+}

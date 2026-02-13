@@ -24,6 +24,27 @@ export function exportBundle(bundle: DocumentBundle): void {
 }
 
 /**
+ * Export the target (Kriolu) text as a downloadable .md file
+ */
+export function exportMarkdown(bundle: DocumentBundle): void {
+  const blob = new Blob([bundle.target.text], { type: 'text/markdown' });
+  const url = URL.createObjectURL(blob);
+
+  const timestamp = new Date()
+    .toISOString()
+    .replace(/[:.]/g, '-')
+    .slice(0, 19);
+  const filename = `${sanitizeFilename(bundle.meta.title)}-${timestamp}.md`;
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+/**
  * Parse and validate imported bundle file
  */
 export async function parseImportedBundle(file: File): Promise<DocumentBundle> {

@@ -114,10 +114,19 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
         {filteredBundles.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredBundles.map((bundle) => (
-              <button
+              <div
                 key={bundle.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectBundle(bundle.id)}
-                className="group flex flex-col text-left p-6 bg-card border border-border rounded-xl hover:bg-background-secondary hover:border-primary/30 transition-all shadow-lig-sm hover:shadow-lig-md relative overflow-hidden"
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectBundle(bundle.id);
+                  }
+                }}
+                className="group flex flex-col text-left p-6 bg-card border border-border rounded-xl hover:bg-background-secondary hover:border-primary/30 transition-all shadow-lig-sm hover:shadow-lig-md relative overflow-hidden cursor-pointer"
               >
                 <div className="flex justify-between items-start mb-3">
                   <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors truncate pr-4">
@@ -149,7 +158,7 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
                     {bundle.sourcePreview?.length || 0} chars
                   </div>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
         ) : (

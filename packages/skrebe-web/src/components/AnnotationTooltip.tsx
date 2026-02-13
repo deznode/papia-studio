@@ -2,12 +2,13 @@
  * AnnotationTooltip Component
  *
  * Renders tooltip content for lint annotations. Shows rule name,
- * message, and optional suggestion/fix.
+ * message, optional suggestion/fix, and alternative candidates.
  *
  * Used by CodeMirror hoverTooltip extension (see lint-decorations.ts).
  */
 
-import type { Annotation } from '@papia/text-core';
+import type { Annotation, SuggestionCandidate } from '@papia/text-core';
+import { suggestionBridge } from '@/lib/editor/lint-decorations';
 
 interface AnnotationTooltipProps {
   annotation: Annotation;
@@ -31,6 +32,13 @@ function formatRuleName(ruleId: string): string {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
     .join(': ');
 }
+
+/** Badge label for each source type */
+const SOURCE_LABELS: Record<SuggestionCandidate['source'], string> = {
+  alupec: 'ALUPEC',
+  glossary: 'Glossary',
+  ai: 'AI',
+};
 
 /**
  * AnnotationTooltip - React component for tooltip display
@@ -88,6 +96,8 @@ export function AnnotationTooltip({
  * This function creates a vanilla DOM element that can be used
  * in CodeMirror's hoverTooltip extension. It mirrors the React
  * component structure but uses direct DOM manipulation.
+ *
+ * Includes a candidates section that reads from suggestionBridge.
  *
  * @param annotation - The annotation to display
  * @param onApplyFix - Optional callback to apply the fix (called when button clicked)
@@ -157,5 +167,117 @@ export function createTooltipDOM(
     container.appendChild(actionsEl);
   }
 
+  // Candidates section (suggestion alternatives)
+  appendCandidatesSection(container, annotation);
+
   return container;
+}
+
+/**
+ * Append the candidates section to a tooltip container.
+ *
+ * Reads current candidates from suggestionBridge, renders them as rows,
+ * and adds a "Get AI alternatives" button for on-demand LLM fetch.
+ */
+function appendCandidatesSection(
+  container: HTMLElement,
+  annotation: Annotation
+): void {
+  const candidates = suggestionBridge.getCandidates(annotation.id);
+  const fetched = suggestionBridge.hasFetchedAI(annotation.id);
+  const loading = suggestionBridge.isLoading(annotation.id);
+
+  const hasCandidates = candidates.length > 0;
+  const showAIButton = !fetched && !loading;
+  const showSection = hasCandidates || showAIButton || loading;
+
+  if (!showSection) return;
+
+  const section = document.createElement('div');
+  section.className = 'cm-lint-tooltip-candidates';
+
+  // Title
+  if (hasCandidates) {
+    const title = document.createElement('div');
+    title.className = 'cm-lint-tooltip-candidates-title';
+    title.textContent = 'Alternatives';
+    section.appendChild(title);
+  }
+
+  // Candidate rows
+  for (const candidate of candidates) {
+    section.appendChild(createCandidateRow(candidate, annotation));
+  }
+
+  // "Get AI alternatives" button or loading indicator
+  if (loading) {
+    const loadingBtn = document.createElement('button');
+    loadingBtn.type = 'button';
+    loadingBtn.className = 'cm-lint-tooltip-ai-btn';
+    loadingBtn.disabled = true;
+    loadingBtn.textContent = 'Loading suggestions\u2026';
+    section.appendChild(loadingBtn);
+  } else if (showAIButton) {
+    const aiBtn = document.createElement('button');
+    aiBtn.type = 'button';
+    aiBtn.className = 'cm-lint-tooltip-ai-btn';
+    aiBtn.textContent = 'Get AI alternatives';
+    aiBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+
+      // Disable and show loading
+      aiBtn.disabled = true;
+      aiBtn.textContent = 'Loading suggestions\u2026';
+
+      suggestionBridge.requestAISuggestions(annotation.id).then(() => {
+        // After fetch, re-render candidates if tooltip is still in the DOM
+        if (!container.isConnected) return;
+
+        // Remove old candidates section and re-append with new data
+        section.remove();
+        appendCandidatesSection(container, annotation);
+      });
+    });
+    section.appendChild(aiBtn);
+  }
+
+  container.appendChild(section);
+}
+
+/**
+ * Create a single candidate row element.
+ */
+function createCandidateRow(
+  candidate: SuggestionCandidate,
+  annotation: Annotation
+): HTMLElement {
+  const row = document.createElement('div');
+  row.className = 'cm-lint-tooltip-candidate-row';
+
+  // Source badge
+  const badge = document.createElement('span');
+  badge.className = `cm-lint-tooltip-candidate-badge cm-lint-tooltip-candidate-badge-${candidate.source}`;
+  badge.textContent = SOURCE_LABELS[candidate.source];
+  row.appendChild(badge);
+
+  // Candidate text
+  const text = document.createElement('span');
+  text.className = 'cm-lint-tooltip-candidate-text';
+  text.textContent = candidate.text;
+  row.appendChild(text);
+
+  // Apply button
+  const applyBtn = document.createElement('button');
+  applyBtn.type = 'button';
+  applyBtn.className = 'cm-lint-tooltip-candidate-apply';
+  applyBtn.textContent = 'Apply';
+  applyBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    suggestionBridge.applyCandidate(annotation, candidate);
+  });
+  row.appendChild(applyBtn);
+
+  return row;
 }

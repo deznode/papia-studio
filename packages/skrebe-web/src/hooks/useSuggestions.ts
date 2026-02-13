@@ -32,8 +32,8 @@ const SOURCE_PRIORITY: Record<SuggestionSource, number> = {
 /**
  * Extract static candidates from an annotation's data fields.
  *
- * - `data.expected` → source based on annotation type (alupec or glossary)
- * - `data.candidates` → plain strings mapped to the annotation's source type
+ * - `data.expected` maps to a source based on annotation type (alupec or glossary)
+ * - `data.candidates` maps plain strings to the annotation's source type
  */
 export function extractStaticCandidates(annotation: Annotation): SuggestionCandidate[] {
   const candidates: SuggestionCandidate[] = [];
@@ -41,10 +41,7 @@ export function extractStaticCandidates(annotation: Annotation): SuggestionCandi
     annotation.type === 'glossary' ? 'glossary' : 'alupec';
 
   if (annotation.data?.expected) {
-    candidates.push({
-      text: annotation.data.expected,
-      source,
-    });
+    candidates.push({ text: annotation.data.expected, source });
   }
 
   if (annotation.data?.candidates) {
@@ -89,23 +86,20 @@ export function useSuggestions({
   targetText,
   variant,
 }: UseSuggestionsOptions): UseSuggestionsResult {
-  // AI candidate cache: annotationId → candidates
   const aiCacheRef = useRef<Map<string, SuggestionCandidate[]>>(new Map());
-
-  // Track which annotation IDs are currently loading
-  const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
-
-  // Track which annotation IDs have been fetched (even if empty result)
   const fetchedIdsRef = useRef<Set<string>>(new Set());
-
-  // Track annotations identity to clear cache when checks re-run
+  const loadingIdsRef = useRef<Set<string>>(new Set());
   const prevAnnotationsRef = useRef<Annotation[]>(annotations);
+
+  // State for triggering re-renders when loading status changes
+  const [loadingIds, setLoadingIds] = useState<Set<string>>(new Set());
 
   // Clear AI cache when annotations array reference changes (text was edited, checks re-ran)
   useEffect(() => {
     if (prevAnnotationsRef.current !== annotations) {
       aiCacheRef.current = new Map();
       fetchedIdsRef.current = new Set();
+      loadingIdsRef.current = new Set();
       setLoadingIds(new Set());
       prevAnnotationsRef.current = annotations;
     }
@@ -131,43 +125,40 @@ export function useSuggestions({
 
       return deduplicateCandidates([...staticCandidates, ...aiCandidates]);
     },
-    [] // stable — reads from refs
+    []
   );
 
   const requestAISuggestions = useCallback(
     async (annotationId: string): Promise<void> => {
-      // Already fetched or currently loading
       if (fetchedIdsRef.current.has(annotationId)) return;
-      if (loadingIds.has(annotationId)) return;
+      if (loadingIdsRef.current.has(annotationId)) return;
 
       const annotation = annotationMapRef.current.get(annotationId);
       if (!annotation) return;
 
-      // Mark loading
+      loadingIdsRef.current.add(annotationId);
       setLoadingIds((prev) => new Set(prev).add(annotationId));
 
       try {
-        // Extract ~100 chars of context around the annotation
         const contextStart = Math.max(0, annotation.range.start - 100);
         const contextEnd = Math.min(targetText.length, annotation.range.end + 100);
-        const context = targetText.slice(contextStart, contextEnd);
 
         const candidates = await fetchAISuggestions({
           text: targetText.slice(annotation.range.start, annotation.range.end),
-          context,
+          context: targetText.slice(contextStart, contextEnd),
           sourceText,
           message: annotation.message,
           ruleId: annotation.rule_id,
           variant,
         });
 
-        // Cache result
         aiCacheRef.current.set(annotationId, candidates);
         fetchedIdsRef.current.add(annotationId);
       } catch {
-        // On error, still mark as fetched (with empty result) to prevent retries
+        // Mark as fetched (with empty result) to prevent retries
         fetchedIdsRef.current.add(annotationId);
       } finally {
+        loadingIdsRef.current.delete(annotationId);
         setLoadingIds((prev) => {
           const next = new Set(prev);
           next.delete(annotationId);
@@ -175,7 +166,7 @@ export function useSuggestions({
         });
       }
     },
-    [loadingIds, sourceText, targetText, variant]
+    [sourceText, targetText, variant]
   );
 
   const isLoading = useCallback(
@@ -185,7 +176,7 @@ export function useSuggestions({
 
   const hasFetchedAI = useCallback(
     (annotationId: string): boolean => fetchedIdsRef.current.has(annotationId),
-    [] // reads from ref — re-evaluates each call
+    []
   );
 
   // Update the module-level bridge so CodeMirror tooltips can call into React state

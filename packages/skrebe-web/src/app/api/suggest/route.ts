@@ -1,8 +1,8 @@
-import { google } from "@ai-sdk/google";
-import { generateText } from "ai";
-import { NextRequest, NextResponse } from "next/server";
+import { google } from '@ai-sdk/google';
+import { generateText } from 'ai';
+import { NextRequest, NextResponse } from 'next/server';
 
-import type { Variant } from "@/types";
+import type { Variant } from '@/types';
 
 interface SuggestRequestBody {
   text?: string;
@@ -11,6 +11,11 @@ interface SuggestRequestBody {
   message?: string;
   ruleId?: string;
   variant?: Variant;
+}
+
+interface RawCandidate {
+  text: string;
+  confidence?: number;
 }
 
 function getSystemPrompt(variant: Variant): string {
@@ -26,27 +31,47 @@ Example: [{"text": "txeu", "confidence": 0.95}, {"text": "txeiu", "confidence": 
 Do NOT include any explanation, markdown, or text outside the JSON array.`;
 }
 
-export async function POST(request: NextRequest) {
+/**
+ * Parse the LLM response into validated candidates.
+ * Returns an empty array if the response is not valid JSON or not an array.
+ */
+function parseCandidates(llmResponse: string): RawCandidate[] {
+  try {
+    const parsed = JSON.parse(llmResponse.trim());
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .map((c: { text?: string; confidence?: number }) => ({
+        text: String(c.text ?? ''),
+        confidence: typeof c.confidence === 'number' ? c.confidence : undefined,
+      }))
+      .filter((c) => c.text.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const body = (await request.json()) as SuggestRequestBody;
-    const { text, context, sourceText, message, ruleId, variant = "Sotavento" } = body;
+    const { text, context, sourceText, message, ruleId, variant = 'Sotavento' } = body;
 
     if (!text || !context || !sourceText || !message || !ruleId) {
       return NextResponse.json(
-        { error: "Missing required fields: text, context, sourceText, message, ruleId" },
+        { error: 'Missing required fields: text, context, sourceText, message, ruleId' },
         { status: 400 }
       );
     }
 
     if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return NextResponse.json(
-        { error: "API key not configured" },
+        { error: 'API key not configured' },
         { status: 500 }
       );
     }
 
     const { text: llmResponse } = await generateText({
-      model: google("gemini-2.0-flash"),
+      model: google('gemini-2.0-flash'),
       system: getSystemPrompt(variant),
       prompt: `Flagged text: "${text}"
 Context: "${context}"
@@ -57,21 +82,9 @@ Suggest 2-3 ALUPEC-compliant alternatives:`,
       temperature: 0.5,
     });
 
-    try {
-      const parsed = JSON.parse(llmResponse.trim());
-      const candidates = Array.isArray(parsed)
-        ? parsed.map((c: { text?: string; confidence?: number }) => ({
-            text: String(c.text ?? ""),
-            confidence: typeof c.confidence === "number" ? c.confidence : undefined,
-          })).filter((c) => c.text.length > 0)
-        : [];
-
-      return NextResponse.json({ candidates });
-    } catch {
-      return NextResponse.json({ candidates: [] });
-    }
+    return NextResponse.json({ candidates: parseCandidates(llmResponse) });
   } catch (error) {
-    console.error("Suggest API error:", error);
-    return NextResponse.json({ error: "Suggestion generation failed" }, { status: 500 });
+    console.error('Suggest API error:', error);
+    return NextResponse.json({ error: 'Suggestion generation failed' }, { status: 500 });
   }
 }

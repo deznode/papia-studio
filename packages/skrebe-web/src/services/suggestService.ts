@@ -1,5 +1,5 @@
-import type { SuggestionCandidate } from "@papia/text-core";
-import type { Variant } from "@/types";
+import type { SuggestionCandidate } from '@papia/text-core';
+import type { Variant } from '@/types';
 
 export interface SuggestRequest {
   text: string;
@@ -18,9 +18,9 @@ export async function fetchAISuggestions(
   request: SuggestRequest
 ): Promise<SuggestionCandidate[]> {
   try {
-    const response = await fetch("/api/suggest", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const response = await fetch('/api/suggest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(request),
     });
 
@@ -32,7 +32,7 @@ export async function fetchAISuggestions(
 
     return (data.candidates ?? []).map((c) => ({
       text: c.text,
-      source: "ai" as const,
+      source: 'ai' as const,
       confidence: c.confidence,
     }));
   } catch {

@@ -275,7 +275,7 @@ function createCandidateRow(
   applyBtn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    suggestionBridge.applyCandidate(annotation, candidate.text);
+    suggestionBridge.applyCandidate(annotation, candidate);
   });
   row.appendChild(applyBtn);
 

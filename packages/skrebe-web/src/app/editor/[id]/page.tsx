@@ -304,9 +304,7 @@ export default function EditorPage() {
 
   // Wire suggestionBridge.applyCandidate to handleApplyCandidate
   useEffect(() => {
-    suggestionBridge.applyCandidate = (annotation: Annotation, replacementText: string) => {
-      handleApplyCandidate(annotation, { text: replacementText, source: 'ai' });
-    };
+    suggestionBridge.applyCandidate = handleApplyCandidate;
   }, [handleApplyCandidate]);
 
   // Glossary CRUD handlers

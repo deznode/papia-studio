@@ -101,51 +101,11 @@ export const annotationsField = StateField.define<Annotation[]>({
 });
 
 /**
- * Apply a fix for an annotation in the editor (Phase 5: T027)
+ * Apply a candidate replacement for an annotation in the editor.
  *
- * Replaces the text at the annotation's range with the expected value.
- * Returns true if the fix was applied, false otherwise.
- */
-export function applyFixInEditor(
-  view: EditorView,
-  annotation: Annotation
-): boolean {
-  // Must have expected value to apply fix
-  if (!annotation.data?.expected) {
-    return false;
-  }
-
-  const { start, end } = annotation.range;
-
-  // Validate range is within document bounds
-  if (start < 0 || end > view.state.doc.length || start >= end) {
-    return false;
-  }
-
-  const currentText = view.state.doc.sliceString(start, end);
-
-  // Verify text hasn't changed since annotation was created
-  // This prevents applying stale fixes after user edits
-  if (annotation.data.found && currentText !== annotation.data.found) {
-    return false;
-  }
-
-  view.dispatch({
-    changes: {
-      from: start,
-      to: end,
-      insert: annotation.data.expected,
-    },
-  });
-
-  return true;
-}
-
-/**
- * Apply a candidate replacement for an annotation in the editor
- *
- * Like applyFixInEditor but accepts arbitrary replacement text (not just data.expected).
- * Returns true if the replacement was applied, false otherwise.
+ * Validates the range is within bounds and that the text has not changed
+ * since the annotation was created (stale check). Returns true if the
+ * replacement was applied, false otherwise.
  */
 export function applyCandidateInEditor(
   view: EditorView,
@@ -154,27 +114,35 @@ export function applyCandidateInEditor(
 ): boolean {
   const { start, end } = annotation.range;
 
-  // Validate range is within document bounds
   if (start < 0 || end > view.state.doc.length || start >= end) {
     return false;
   }
 
   const currentText = view.state.doc.sliceString(start, end);
-
-  // Detect stale annotation (text changed since check ran)
   if (annotation.data?.found && currentText !== annotation.data.found) {
     return false;
   }
 
   view.dispatch({
-    changes: {
-      from: start,
-      to: end,
-      insert: replacementText,
-    },
+    changes: { from: start, to: end, insert: replacementText },
   });
 
   return true;
+}
+
+/**
+ * Apply the primary fix (data.expected) for an annotation in the editor.
+ *
+ * Delegates to applyCandidateInEditor with the expected replacement text.
+ */
+export function applyFixInEditor(
+  view: EditorView,
+  annotation: Annotation
+): boolean {
+  if (!annotation.data?.expected) {
+    return false;
+  }
+  return applyCandidateInEditor(view, annotation, annotation.data.expected);
 }
 
 /**
@@ -188,7 +156,7 @@ export const suggestionBridge = {
   requestAISuggestions: (_annotationId: string): Promise<void> => Promise.resolve(),
   isLoading: (_annotationId: string): boolean => false,
   hasFetchedAI: (_annotationId: string): boolean => false,
-  applyCandidate: (_annotation: Annotation, _replacementText: string): void => {},
+  applyCandidate: (_annotation: Annotation, _candidate: SuggestionCandidate): void => {},
 };
 
 /**

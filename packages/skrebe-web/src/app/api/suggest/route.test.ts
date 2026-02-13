@@ -1,0 +1,86 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { NextRequest } from 'next/server';
+
+vi.mock('ai', () => ({
+  generateText: vi.fn(),
+}));
+
+vi.mock('@ai-sdk/google', () => ({
+  google: vi.fn(() => 'mock-model'),
+}));
+
+import { POST } from './route';
+import { generateText } from 'ai';
+
+const validBody = {
+  text: 'tch',
+  context: 'e tchu di kel',
+  sourceText: 'he said that',
+  message: 'Use ALUPEC digraph "tx" instead of "tch"',
+  ruleId: 'ALUPEC_DIGRAPH_TX',
+  variant: 'Sotavento',
+};
+
+function makeRequest(body: Record<string, unknown>): NextRequest {
+  return new NextRequest('http://localhost:3001/api/suggest', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+describe('POST /api/suggest', () => {
+  const originalEnv = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+
+  beforeEach(() => {
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY = 'test-key';
+    vi.mocked(generateText).mockReset();
+  });
+
+  afterEach(() => {
+    if (originalEnv !== undefined) {
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY = originalEnv;
+    } else {
+      delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    }
+  });
+
+  it('returns 400 when required fields are missing', async () => {
+    const res = await POST(makeRequest({ text: 'tch' }));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.error).toBeDefined();
+  });
+
+  it('returns 500 when API key is not configured', async () => {
+    delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    const res = await POST(makeRequest(validBody));
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.error).toMatch(/API key/i);
+  });
+
+  it('returns candidates on valid request', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: '[{"text":"txeu","confidence":0.95},{"text":"txeiu","confidence":0.7}]',
+    } as never);
+
+    const res = await POST(makeRequest(validBody));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.candidates).toHaveLength(2);
+    expect(body.candidates[0].text).toBe('txeu');
+    expect(body.candidates[1].text).toBe('txeiu');
+  });
+
+  it('returns empty candidates when LLM response is not valid JSON', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: 'Sorry, I cannot parse that.',
+    } as never);
+
+    const res = await POST(makeRequest(validBody));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.candidates).toEqual([]);
+  });
+});

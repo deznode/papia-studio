@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import type { Annotation, CheckSummary } from '@papia/text-core';
+import type { Annotation, CheckSummary, SuggestionCandidate } from '@papia/text-core';
 import { IssuesBadge } from './IssuesBadge';
 import { IssueRow } from './IssueRow';
 
@@ -31,6 +31,16 @@ interface IssuesPanelProps {
   activeAnnotationId?: string;
   /** Target text for line number calculation */
   targetText: string;
+  /** Get suggestion candidates for an annotation */
+  getCandidates?: (annotationId: string) => SuggestionCandidate[];
+  /** Check if AI suggestions are loading for an annotation */
+  isLoadingAI?: (annotationId: string) => boolean;
+  /** Check if AI suggestions have been fetched for an annotation */
+  hasFetchedAI?: (annotationId: string) => boolean;
+  /** Request AI suggestions for an annotation */
+  onRequestAISuggestions?: (annotationId: string) => void;
+  /** Apply a candidate replacement for an annotation */
+  onApplyCandidate?: (annotation: Annotation, candidate: SuggestionCandidate) => void;
 }
 
 /**
@@ -61,6 +71,11 @@ export function IssuesPanel({
   onNavigateToIssue,
   activeAnnotationId,
   targetText,
+  getCandidates,
+  isLoadingAI,
+  hasFetchedAI,
+  onRequestAISuggestions,
+  onApplyCandidate,
 }: IssuesPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>('all');
 
@@ -145,6 +160,11 @@ export function IssuesPanel({
               onClick={() => onNavigateToIssue(annotation)}
               isActive={annotation.id === activeAnnotationId}
               lineNumber={getLineNumber(targetText, annotation.range.start, annotation.range.end)}
+              candidates={getCandidates?.(annotation.id)}
+              isLoadingAI={isLoadingAI?.(annotation.id)}
+              hasFetchedAI={hasFetchedAI?.(annotation.id)}
+              onRequestAI={onRequestAISuggestions ? () => onRequestAISuggestions(annotation.id) : undefined}
+              onApplyCandidate={onApplyCandidate ? (candidate) => onApplyCandidate(annotation, candidate) : undefined}
             />
           ))
         )}

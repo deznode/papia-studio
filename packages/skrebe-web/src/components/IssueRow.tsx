@@ -1,6 +1,21 @@
 'use client';
 
-import type { Annotation } from '@papia/text-core';
+import { useState } from 'react';
+import type { Annotation, SuggestionCandidate } from '@papia/text-core';
+
+/** Badge label for each source type */
+const SOURCE_LABELS: Record<SuggestionCandidate['source'], string> = {
+  alupec: 'ALUPEC',
+  glossary: 'Glossary',
+  ai: 'AI',
+};
+
+/** Tailwind classes for source badges */
+const BADGE_CLASSES: Record<SuggestionCandidate['source'], string> = {
+  alupec: 'bg-destructive/15 text-destructive',
+  glossary: 'bg-warning/15 text-warning',
+  ai: 'bg-primary/15 text-primary',
+};
 
 interface IssueRowProps {
   /** The annotation to display */
@@ -11,6 +26,16 @@ interface IssueRowProps {
   isActive?: boolean;
   /** Line number for display (optional) */
   lineNumber?: number;
+  /** Suggestion candidates for this annotation */
+  candidates?: SuggestionCandidate[];
+  /** Whether AI suggestions are currently loading */
+  isLoadingAI?: boolean;
+  /** Whether AI suggestions have been fetched */
+  hasFetchedAI?: boolean;
+  /** Request AI suggestions for this annotation */
+  onRequestAI?: () => void;
+  /** Apply a candidate replacement */
+  onApplyCandidate?: (candidate: SuggestionCandidate) => void;
 }
 
 /**
@@ -25,50 +50,152 @@ function formatRuleId(ruleId: string): string {
 }
 
 /**
- * IssueRow - Single issue list item (40px height)
+ * IssueRow - Single issue list item
  *
- * Displays severity dot, message, and optional line number.
- * Clickable for navigation to issue location in editor.
+ * Displays severity dot, message, optional line number, and expandable
+ * candidate suggestions. Click row to navigate; click chevron to expand.
  */
-export function IssueRow({ annotation, onClick, isActive = false, lineNumber }: IssueRowProps) {
+export function IssueRow({
+  annotation,
+  onClick,
+  isActive = false,
+  lineNumber,
+  candidates = [],
+  isLoadingAI = false,
+  hasFetchedAI = false,
+  onRequestAI,
+  onApplyCandidate,
+}: IssueRowProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+
+  const hasExpansion = candidates.length > 0 || (!hasFetchedAI && !!onRequestAI);
+
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      onClick={onClick}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-      className={`group flex items-start gap-3 h-10 px-3 cursor-pointer transition-colors border-b border-border/50 last:border-0 ${
-        isActive
-          ? 'bg-primary/5'
-          : 'hover:bg-background-secondary'
-      }`}
-    >
-      {/* Severity shape: circle=error, triangle=warning, square=info */}
-      <div className="shrink-0 mt-3" aria-label={`${annotation.severity} severity`}>
-        <SeverityIcon severity={annotation.severity} />
+    <div className={`border-b border-border/50 last:border-0 ${isActive ? 'bg-primary/5' : ''}`}>
+      {/* Main row — click navigates to issue */}
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={onClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onClick();
+          }
+        }}
+        className={`group flex items-start gap-3 h-10 px-3 cursor-pointer transition-colors ${
+          !isActive ? 'hover:bg-background-secondary' : ''
+        }`}
+      >
+        {/* Severity shape: circle=error, triangle=warning, square=info */}
+        <div className="shrink-0 mt-3" aria-label={`${annotation.severity} severity`}>
+          <SeverityIcon severity={annotation.severity} />
+        </div>
+
+        {/* Message and rule name */}
+        <div className="flex-1 min-w-0 flex flex-col justify-center h-full py-1.5">
+          <p className="text-[13px] font-medium leading-tight text-foreground truncate">
+            {annotation.message}
+          </p>
+          <p className="text-[10px] text-foreground-faint truncate mt-0.5">
+            {formatRuleId(annotation.rule_id)}
+          </p>
+        </div>
+
+        {/* Candidate count badge */}
+        {candidates.length > 0 && (
+          <div className="shrink-0 flex items-center h-full">
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+              {candidates.length}
+            </span>
+          </div>
+        )}
+
+        {/* Line number pill */}
+        {lineNumber !== undefined && (
+          <div className="shrink-0 flex items-center h-full">
+            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-background-tertiary text-foreground-muted text-[10px] font-mono group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+              {lineNumber === 0 ? 'Doc' : `L${lineNumber}`}
+            </span>
+          </div>
+        )}
+
+        {/* Expand/collapse chevron */}
+        {hasExpansion && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsExpanded((prev) => !prev);
+            }}
+            className="shrink-0 flex items-center h-full p-1 text-foreground-muted hover:text-foreground transition-colors"
+            aria-label={isExpanded ? 'Collapse suggestions' : 'Expand suggestions'}
+          >
+            <svg
+              className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        )}
       </div>
 
-      {/* Message and rule name */}
-      <div className="flex-1 min-w-0 flex flex-col justify-center h-full py-1.5">
-        <p className="text-[13px] font-medium leading-tight text-foreground truncate">
-          {annotation.message}
-        </p>
-        <p className="text-[10px] text-foreground-faint truncate mt-0.5">
-          {formatRuleId(annotation.rule_id)}
-        </p>
-      </div>
+      {/* Expanded candidate list */}
+      {isExpanded && (
+        <div className="px-3 pb-2 pt-1 bg-background-secondary/30">
+          {candidates.map((candidate, i) => (
+            <div
+              key={`${candidate.source}-${candidate.text}-${i}`}
+              className="flex items-center gap-2 py-1"
+            >
+              <span className={`shrink-0 inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${BADGE_CLASSES[candidate.source]}`}>
+                {SOURCE_LABELS[candidate.source]}
+              </span>
+              <span className="flex-1 min-w-0 text-[12px] font-mono text-foreground truncate">
+                {candidate.text}
+              </span>
+              {onApplyCandidate && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onApplyCandidate(candidate);
+                  }}
+                  className="shrink-0 px-2 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/10 rounded transition-colors"
+                >
+                  Apply
+                </button>
+              )}
+            </div>
+          ))}
 
-      {/* Line number pill */}
-      {lineNumber !== undefined && (
-        <div className="shrink-0 flex items-center h-full">
-          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-background-tertiary text-foreground-muted text-[10px] font-mono group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-            {lineNumber === 0 ? 'Doc' : `L${lineNumber}`}
-          </span>
+          {/* Get AI suggestions button */}
+          {!hasFetchedAI && !isLoadingAI && onRequestAI && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onRequestAI();
+              }}
+              className="w-full mt-1 py-1.5 text-[11px] font-medium text-primary hover:bg-primary/10 rounded transition-colors text-center"
+            >
+              Get AI suggestions
+            </button>
+          )}
+
+          {/* Loading state */}
+          {isLoadingAI && (
+            <div className="flex items-center justify-center gap-2 py-1.5 text-[11px] text-foreground-muted">
+              <svg className="w-3 h-3 animate-spin" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              </svg>
+              Loading suggestions…
+            </div>
+          )}
         </div>
       )}
     </div>

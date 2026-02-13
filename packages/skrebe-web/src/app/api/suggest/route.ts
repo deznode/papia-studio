@@ -1,0 +1,77 @@
+import { google } from "@ai-sdk/google";
+import { generateText } from "ai";
+import { NextRequest, NextResponse } from "next/server";
+
+import type { Variant } from "@/types";
+
+interface SuggestRequestBody {
+  text?: string;
+  context?: string;
+  sourceText?: string;
+  message?: string;
+  ruleId?: string;
+  variant?: Variant;
+}
+
+function getSystemPrompt(variant: Variant): string {
+  return `You are an expert in Cape Verdean Kriolu (Kabverdianu) with deep knowledge of ALUPEC orthography.
+Your task: given a flagged text span, its context, and the quality issue, suggest 2-3 alternative translations that fix the issue.
+
+Dialect: ${variant}
+Follow ALUPEC orthography rules strictly.
+
+Respond ONLY with a JSON array of objects, each with "text" (the alternative) and "confidence" (0.0-1.0).
+Example: [{"text": "txeu", "confidence": 0.95}, {"text": "txeiu", "confidence": 0.7}]
+
+Do NOT include any explanation, markdown, or text outside the JSON array.`;
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = (await request.json()) as SuggestRequestBody;
+    const { text, context, sourceText, message, ruleId, variant = "Sotavento" } = body;
+
+    if (!text || !context || !sourceText || !message || !ruleId) {
+      return NextResponse.json(
+        { error: "Missing required fields: text, context, sourceText, message, ruleId" },
+        { status: 400 }
+      );
+    }
+
+    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+      return NextResponse.json(
+        { error: "API key not configured" },
+        { status: 500 }
+      );
+    }
+
+    const { text: llmResponse } = await generateText({
+      model: google("gemini-2.0-flash"),
+      system: getSystemPrompt(variant),
+      prompt: `Flagged text: "${text}"
+Context: "${context}"
+Source (English): "${sourceText}"
+Issue: ${message} (rule: ${ruleId})
+
+Suggest 2-3 ALUPEC-compliant alternatives:`,
+      temperature: 0.5,
+    });
+
+    try {
+      const parsed = JSON.parse(llmResponse.trim());
+      const candidates = Array.isArray(parsed)
+        ? parsed.map((c: { text?: string; confidence?: number }) => ({
+            text: String(c.text ?? ""),
+            confidence: typeof c.confidence === "number" ? c.confidence : undefined,
+          })).filter((c) => c.text.length > 0)
+        : [];
+
+      return NextResponse.json({ candidates });
+    } catch {
+      return NextResponse.json({ candidates: [] });
+    }
+  } catch (error) {
+    console.error("Suggest API error:", error);
+    return NextResponse.json({ error: "Suggestion generation failed" }, { status: 500 });
+  }
+}

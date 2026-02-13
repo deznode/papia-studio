@@ -25,6 +25,8 @@ export type {
   AnnotationData,
   AnnotationRange,
   Severity,
+  SuggestionCandidate,
+  SuggestionSource,
 } from './annotations';
 
 // Glossary types

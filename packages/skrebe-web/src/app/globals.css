@@ -335,9 +335,125 @@
   color: var(--primary-foreground);
 }
 
+/* Candidates section (suggestion alternatives) */
+.cm-lint-tooltip-candidates {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.cm-lint-tooltip-candidates-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--foreground-faint);
+  margin-bottom: 6px;
+}
+
+.cm-lint-tooltip-candidate-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.cm-lint-tooltip-candidate-badge {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.cm-lint-tooltip-candidate-badge-alupec {
+  background: oklch(from var(--destructive) l c h / 0.12);
+  color: var(--destructive);
+}
+
+.cm-lint-tooltip-candidate-badge-glossary {
+  background: oklch(from var(--warning) l c h / 0.12);
+  color: var(--warning);
+}
+
+.cm-lint-tooltip-candidate-badge-ai {
+  background: oklch(from var(--primary) l c h / 0.12);
+  color: var(--primary);
+}
+
+.cm-lint-tooltip-candidate-text {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--foreground);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cm-lint-tooltip-candidate-apply {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  transition: background 150ms ease;
+}
+
+.cm-lint-tooltip-candidate-apply:hover {
+  background: oklch(from var(--primary) l c h / 0.1);
+}
+
+.cm-lint-tooltip-ai-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--foreground-muted);
+  background: var(--background-secondary);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.cm-lint-tooltip-ai-btn:hover {
+  background: var(--background-tertiary);
+  color: var(--foreground);
+}
+
+.cm-lint-tooltip-ai-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* Dark mode adjustments for tooltip */
 .dark .cm-tooltip.cm-lint-tooltip {
   box-shadow: 0 4px 12px oklch(0 0 0 / 0.3);
+}
+
+.dark .cm-lint-tooltip-candidate-badge-alupec {
+  background: oklch(from var(--destructive) l c h / 0.2);
+}
+
+.dark .cm-lint-tooltip-candidate-badge-glossary {
+  background: oklch(from var(--warning) l c h / 0.2);
+}
+
+.dark .cm-lint-tooltip-candidate-badge-ai {
+  background: oklch(from var(--primary) l c h / 0.2);
 }
 
 /* ============================================

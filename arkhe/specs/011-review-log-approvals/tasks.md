@@ -461,7 +461,7 @@ Use `getSegmentAtPosition(view.state.selection.main.head)` for cursor-based appr
 **Type**: test
 **Priority**: P2 (medium)
 **Effort**: S (1-2h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-03]
 **Wave**: 5
 **Files**: `packages/skrebe-web/src/hooks/useReviewLog.test.ts`

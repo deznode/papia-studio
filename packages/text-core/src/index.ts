@@ -17,6 +17,8 @@ export type {
 } from './bundle';
 
 export { BUNDLE_VERSION, LANGUAGE, validateBundle } from './bundle';
+export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './bundle';
+export { deriveSegments, reconcileSegments } from './bundle';
 
 // Annotation types
 export type {

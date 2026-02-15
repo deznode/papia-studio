@@ -21,3 +21,7 @@ export { BUNDLE_VERSION, LANGUAGE } from './constants';
 
 // Validation
 export { validateBundle } from './validate';
+
+// Segment utilities
+export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './segments';
+export { deriveSegments, reconcileSegments } from './segments';

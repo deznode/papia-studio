@@ -396,7 +396,7 @@ X button position: in the hover actions area, before the expand chevron. Use an 
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: M (2-4h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-07, T-13]
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/app/editor/[id]/page.tsx`
@@ -428,7 +428,7 @@ Follow existing panel integration patterns (lines 39, 57-62, 460-535, 619-631, 7
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: L (4-8h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-08, T-11, T-12]
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/app/editor/[id]/page.tsx`

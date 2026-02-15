@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent, SuggestionCandidate } from '@papia/text-core';
 import { variantToPreference } from '@papia/text-core';
@@ -10,6 +10,7 @@ import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { EditorView } from '@/components/EditorView';
 import { IssuesPanel, IssuesPanelToggle } from '@/components/IssuesPanel';
+import { ReviewLogPanel, ReviewLogPanelToggle } from '@/components/ReviewLogPanel';
 import { VersionHistoryPanel, VersionHistoryToggle } from '@/components/VersionHistoryPanel';
 import { GlossaryPanel, GlossaryPanelToggle } from '@/components/GlossaryPanel';
 import { GlossaryEntryForm } from '@/components/GlossaryEntryForm';
@@ -32,11 +33,14 @@ import { useAutosave } from '@/hooks/useAutosave';
 import { useAnnotations } from '@/hooks/useAnnotations';
 import { useSuggestions } from '@/hooks/useSuggestions';
 import { useVersionHistory } from '@/hooks/useVersionHistory';
+import { useReviewLog } from '@/hooks/useReviewLog';
+import { useSegments } from '@/hooks/useSegments';
+import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import { applyCandidateInEditor, suggestionBridge } from '@/lib/editor/lint-decorations';
 import { useSettings } from '@/context/SettingsContext';
 import type { Variant, BundleListItem } from '@/types';
 
-type RightPanel = 'none' | 'issues' | 'history' | 'glossary' | 'wordlist';
+type RightPanel = 'none' | 'issues' | 'history' | 'glossary' | 'wordlist' | 'reviewlog';
 
 export default function EditorPage() {
   const params = useParams();
@@ -60,6 +64,7 @@ export default function EditorPage() {
   const isVersionHistoryExpanded = activeRightPanel === 'history';
   const isGlossaryExpanded = activeRightPanel === 'glossary';
   const isWordListExpanded = activeRightPanel === 'wordlist';
+  const isReviewLogExpanded = activeRightPanel === 'reviewlog';
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
   const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
 
@@ -213,6 +218,14 @@ export default function EditorPage() {
     selectVersion,
   } = useVersionHistory({ bundle, onBundleChange: setBundle });
 
+  // Review log
+  const {
+    events: reviewLogEvents,
+    filter: reviewLogFilter,
+    setFilter: setReviewLogFilter,
+    stats: reviewLogStats,
+  } = useReviewLog({ reviewLog: bundle?.reviewLog ?? [] });
+
   // Handlers
   const handleNewBundle = async () => {
     const newBundle = await createBundle('Untitled Document');
@@ -279,6 +292,34 @@ export default function EditorPage() {
       return addReviewEvent(prev, event);
     });
   }, []);
+
+  // Functional bundle updater for useSegments (filters null)
+  const handleBundleUpdate = useCallback(
+    (updater: (prev: DocumentBundle) => DocumentBundle) => {
+      setBundle((prev) => (prev ? updater(prev) : prev));
+    },
+    []
+  );
+
+  // Segments (paragraph-level approval tracking)
+  const {
+    segments,
+    approveSegment,
+    unapproveSegment,
+    approvedCount,
+    totalCount,
+    getSegmentAtPosition,
+  } = useSegments({
+    bundle,
+    onBundleChange: handleBundleUpdate,
+    onReviewEvent: handleReviewEvent,
+  });
+
+  // Compute segment decoration data for the editor
+  const segmentData = useMemo<SegmentDecoration[]>(
+    () => segments.map((s) => ({ start: s.start, end: s.end, status: s.status ?? 'draft' })),
+    [segments]
+  );
 
   // Apply a suggestion candidate to the editor and log a review event
   const handleApplyCandidate = useCallback(
@@ -394,6 +435,24 @@ export default function EditorPage() {
     () => setActiveRightPanel((prev) => (prev === 'wordlist' ? 'none' : 'wordlist')),
     []
   );
+  const toggleReviewLogPanel = useCallback(
+    () => setActiveRightPanel((prev) => (prev === 'reviewlog' ? 'none' : 'reviewlog')),
+    []
+  );
+
+  // Dismiss an annotation and log a 'rejected' review event
+  const handleDismissAnnotation = useCallback(
+    (annotation: Annotation) => {
+      handleReviewEvent({
+        type: 'rejected',
+        data: {
+          ruleId: annotation.rule_id,
+          message: annotation.message,
+        },
+      });
+    },
+    [handleReviewEvent]
+  );
 
   // Navigate to a specific annotation in the editor (T034)
   const handleNavigateToIssue = useCallback((annotation: Annotation) => {
@@ -508,6 +567,30 @@ export default function EditorPage() {
         return;
       }
 
+      // Cmd/Ctrl+Shift+A: Toggle approval of paragraph at cursor
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        const view = targetEditorRef.current?.getView();
+        if (view) {
+          const seg = getSegmentAtPosition(view.state.selection.main.head);
+          if (seg) {
+            if (seg.status === 'approved') {
+              unapproveSegment(seg.id);
+            } else {
+              approveSegment(seg.id);
+            }
+          }
+        }
+        return;
+      }
+
+      // Cmd/Ctrl+Shift+R: Toggle review log panel
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        toggleReviewLogPanel();
+        return;
+      }
+
       // Cmd/Ctrl+Shift+K: Check my Kriolu (T041)
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -532,7 +615,7 @@ export default function EditorPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, handleUserWordAdd, toggleSidebar]);
+  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, toggleReviewLogPanel, handleUserWordAdd, toggleSidebar, approveSegment, unapproveSegment, getSegmentAtPosition]);
 
   // Loading state
   if (loading) {
@@ -601,6 +684,7 @@ export default function EditorPage() {
             annotations={annotations}
             targetEditorRef={targetEditorRef}
             onReviewEvent={handleReviewEvent}
+            segmentData={segmentData}
           />
           <IssuesPanel
             annotations={annotations}
@@ -615,6 +699,7 @@ export default function EditorPage() {
             hasFetchedAI={hasFetchedAI}
             onRequestAISuggestions={requestAISuggestions}
             onApplyCandidate={handleApplyCandidate}
+            onDismissAnnotation={handleDismissAnnotation}
           />
           <VersionHistoryPanel
             versions={versions}
@@ -628,6 +713,14 @@ export default function EditorPage() {
             onRenameVersion={renameVersion}
             onRestoreVersion={restoreVersion}
             onDeleteVersion={deleteVersion}
+          />
+          <ReviewLogPanel
+            events={reviewLogEvents}
+            filter={reviewLogFilter}
+            onFilterChange={setReviewLogFilter}
+            stats={reviewLogStats}
+            isExpanded={isReviewLogExpanded}
+            onToggleExpanded={toggleReviewLogPanel}
           />
           <GlossaryPanel
             glossary={bundle.glossary ?? []}
@@ -721,6 +814,14 @@ export default function EditorPage() {
             <span className="flex items-center gap-1.5 text-primary uppercase tracking-wider font-bold">
               {bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words
             </span>
+            {totalCount > 0 && (
+              <>
+                <span className="w-px h-3 bg-border"></span>
+                <span className={`flex items-center gap-1.5 uppercase tracking-wider font-bold ${approvedCount === totalCount ? 'text-success' : ''}`}>
+                  {approvedCount}/{totalCount} approved
+                </span>
+              </>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <div className="text-[9px] text-foreground-faint px-1.5 py-0.5 rounded font-mono border border-border">
@@ -743,6 +844,11 @@ export default function EditorPage() {
         versionCount={versions.length}
         isExpanded={isVersionHistoryExpanded}
         onToggleExpanded={() => setActiveRightPanel('history')}
+      />
+      <ReviewLogPanelToggle
+        eventCount={reviewLogStats.total}
+        isExpanded={isReviewLogExpanded}
+        onToggleExpanded={() => setActiveRightPanel('reviewlog')}
       />
       <GlossaryPanelToggle
         entryCount={(bundle.glossary ?? []).length}

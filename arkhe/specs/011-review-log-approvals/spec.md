@@ -2,7 +2,7 @@
 
 **ID:** 011-review-log-approvals
 **Created:** 2026-02-15
-**Status:** In Progress
+**Status:** Complete
 
 ---
 
@@ -112,3 +112,13 @@ Complete Skrebe Phase 2 by adding a Review Log panel (the fourth permanent primi
 - `fast-diff` — already in project (for potential diff display in review events)
 - `nanoid` — already in project (for segment IDs)
 - No new dependencies required
+
+---
+
+## Known Issues
+
+### KI-001: Cmd+Shift+A conflicts with Chrome "Open Extensions"
+**Severity:** Low (UX polish)
+**Description:** The `Cmd+Shift+A` keyboard shortcut for toggling segment approval is intercepted by Chrome's built-in "Open Extensions" shortcut. The browser captures the event before it reaches the page's `keydown` handler.
+**Impact:** Segment approval via keyboard does not work in Chrome. The underlying `approveSegment` / `unapproveSegment` functions work correctly (verified by unit tests). The shortcut will work in non-Chrome browsers and in Electron.
+**Workaround:** Consider rebinding to an unoccupied shortcut (e.g., `Cmd+Shift+Enter`, `Cmd+Shift+Y`, or `Cmd+'`) in a follow-up iteration.

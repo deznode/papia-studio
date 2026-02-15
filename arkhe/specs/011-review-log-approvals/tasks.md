@@ -24,15 +24,15 @@ Create pure functions for paragraph segmentation and reconciliation. `deriveSegm
 
 #### Acceptance Criteria
 
-- [ ] `deriveSegments(text)` returns `ParagraphInfo[]` with `{ index, text, start, end }` for each paragraph
-- [ ] Splits on `\n\n` (blank lines), skips empty/whitespace-only paragraphs
-- [ ] Handles edge cases: empty text, single paragraph, trailing newlines, triple+ newlines
-- [ ] `reconcileSegments()` matches by exact normalized content first
-- [ ] Unchanged paragraphs retain their status; new paragraphs get `draft`
-- [ ] Approved paragraphs with changed content transition to `edited`
-- [ ] Returns `{ segments: Segment[], transitions: SegmentTransition[] }` for event logging
-- [ ] All functions are pure (no side effects)
-- [ ] Types exported: `ParagraphInfo`, `SegmentTransition`
+- [x] `deriveSegments(text)` returns `ParagraphInfo[]` with `{ index, text, start, end }` for each paragraph
+- [x] Splits on `\n\n` (blank lines), skips empty/whitespace-only paragraphs
+- [x] Handles edge cases: empty text, single paragraph, trailing newlines, triple+ newlines
+- [x] `reconcileSegments()` matches by exact normalized content first
+- [x] Unchanged paragraphs retain their status; new paragraphs get `draft`
+- [x] Approved paragraphs with changed content transition to `edited`
+- [x] Returns `{ segments: Segment[], transitions: SegmentTransition[] }` for event logging
+- [x] All functions are pure (no side effects)
+- [x] Types exported: `ParagraphInfo`, `SegmentTransition`
 
 #### Technical Notes
 
@@ -56,16 +56,16 @@ Write comprehensive unit tests for `deriveSegments` and `reconcileSegments`.
 
 #### Acceptance Criteria
 
-- [ ] `deriveSegments`: empty string → empty array
-- [ ] `deriveSegments`: single paragraph → one segment with correct offsets
-- [ ] `deriveSegments`: two paragraphs separated by `\n\n` → correct start/end
-- [ ] `deriveSegments`: trailing newlines, triple+ newlines handled
-- [ ] `reconcileSegments`: first run (no stored) → all draft
-- [ ] `reconcileSegments`: unchanged content retains status
-- [ ] `reconcileSegments`: approved → edited on content change
-- [ ] `reconcileSegments`: new paragraph inserted → draft
-- [ ] `reconcileSegments`: deleted paragraph → dropped
-- [ ] All tests pass with `pnpm test:core`
+- [x] `deriveSegments`: empty string → empty array
+- [x] `deriveSegments`: single paragraph → one segment with correct offsets
+- [x] `deriveSegments`: two paragraphs separated by `\n\n` → correct start/end
+- [x] `deriveSegments`: trailing newlines, triple+ newlines handled
+- [x] `reconcileSegments`: first run (no stored) → all draft
+- [x] `reconcileSegments`: unchanged content retains status
+- [x] `reconcileSegments`: approved → edited on content change
+- [x] `reconcileSegments`: new paragraph inserted → draft
+- [x] `reconcileSegments`: deleted paragraph → dropped
+- [x] All tests pass with `pnpm test:core`
 
 #### Technical Notes
 
@@ -89,11 +89,11 @@ Create a hook that manages review log state for the panel: filtering by event ty
 
 #### Acceptance Criteria
 
-- [ ] Takes `{ reviewLog: ReviewEvent[] }` as input
-- [ ] Returns `{ events, filter, setFilter, stats }` where events are sorted newest-first
-- [ ] `filter` supports `'all' | ReviewEventType` values
-- [ ] `stats` includes `{ total, byType: Record<ReviewEventType, number> }`
-- [ ] Events are memoized and only recompute when reviewLog or filter changes
+- [x] Takes `{ reviewLog: ReviewEvent[] }` as input
+- [x] Returns `{ events, filter, setFilter, stats }` where events are sorted newest-first
+- [x] `filter` supports `'all' | ReviewEventType` values
+- [x] `stats` includes `{ total, byType: Record<ReviewEventType, number> }`
+- [x] Events are memoized and only recompute when reviewLog or filter changes
 
 #### Technical Notes
 
@@ -117,12 +117,12 @@ Individual row component for a review event in the panel list. Shows type-colore
 
 #### Acceptance Criteria
 
-- [ ] Props: `{ event: ReviewEvent }`
-- [ ] Left: colored dot based on type (green=approved, blue=generated, amber=edited, red=rejected, gray=created/accepted)
-- [ ] Center: event type label + description from `event.data` (ruleId, model, etc.)
-- [ ] Right: relative timestamp (reuse `formatRelativeTime` pattern from VersionRow)
-- [ ] Shows `segmentId` if present
-- [ ] Follows VersionRow styling pattern (group hover, min-h-10, px-3)
+- [x] Props: `{ event: ReviewEvent }`
+- [x] Left: colored dot based on type (green=approved, blue=generated, amber=edited, red=rejected, gray=created/accepted)
+- [x] Center: event type label + description from `event.data` (ruleId, model, etc.)
+- [x] Right: relative timestamp (reuse `formatRelativeTime` pattern from VersionRow)
+- [x] Shows `segmentId` if present
+- [x] Follows VersionRow styling pattern (group hover, min-h-10, px-3)
 
 #### Technical Notes
 
@@ -146,12 +146,12 @@ CodeMirror StateField that renders left-border line decorations per paragraph ba
 
 #### Acceptance Criteria
 
-- [ ] `setSegmentDecorations` StateEffect for updating segment positions/statuses
-- [ ] `segmentField` StateField builds `Decoration.line` decorations per line in segment ranges
-- [ ] CSS classes: `cm-segment-approved` (green border), `cm-segment-edited` (amber border)
-- [ ] Draft segments have no visible decoration (transparent border for consistent padding)
-- [ ] `updateSegmentDecorations(view, segments)` dispatches the effect
-- [ ] Decorations map through document changes (no stale positions)
+- [x] `setSegmentDecorations` StateEffect for updating segment positions/statuses
+- [x] `segmentField` StateField builds `Decoration.line` decorations per line in segment ranges
+- [x] CSS classes: `cm-segment-approved` (green border), `cm-segment-edited` (amber border)
+- [x] Draft segments have no visible decoration (transparent border for consistent padding)
+- [x] `updateSegmentDecorations(view, segments)` dispatches the effect
+- [x] Decorations map through document changes (no stale positions)
 
 #### Technical Notes
 
@@ -177,10 +177,10 @@ Add exports for the new segment utilities so they can be imported by skrebe-web.
 
 #### Acceptance Criteria
 
-- [ ] `deriveSegments`, `reconcileSegments` exported from `@papia/text-core`
-- [ ] `ParagraphInfo`, `SegmentTransition` types exported
-- [ ] `pnpm build:core` succeeds
-- [ ] Existing tests pass (`pnpm test:core`)
+- [x] `deriveSegments`, `reconcileSegments` exported from `@papia/text-core`
+- [x] `ParagraphInfo`, `SegmentTransition` types exported
+- [x] `pnpm build:core` succeeds
+- [x] Existing tests pass (`pnpm test:core`)
 
 #### Technical Notes
 
@@ -204,13 +204,13 @@ Panel component following the VersionHistoryPanel pattern. Includes toggle butto
 
 #### Acceptance Criteria
 
-- [ ] Aside element: w-80 expanded, w-0 collapsed with transition
-- [ ] Header: "Review Log" title + event count badge + close button
-- [ ] Filter bar: clickable type tabs (All, Created, Generated, Edited, Accepted, Rejected, Approved)
-- [ ] Scrollable event list using ReviewEventRow, newest-first
-- [ ] Empty state message when no events match filter
-- [ ] Footer: event count + keyboard shortcut hint (Cmd+Shift+R)
-- [ ] `ReviewLogPanelToggle`: floating button with event count badge when collapsed
+- [x] Aside element: w-80 expanded, w-0 collapsed with transition
+- [x] Header: "Review Log" title + event count badge + close button
+- [x] Filter bar: clickable type tabs (All, Created, Generated, Edited, Accepted, Rejected, Approved)
+- [x] Scrollable event list using ReviewEventRow, newest-first
+- [x] Empty state message when no events match filter
+- [x] Footer: event count + keyboard shortcut hint (Cmd+Shift+R)
+- [x] `ReviewLogPanelToggle`: floating button with event count badge when collapsed
 
 #### Technical Notes
 
@@ -234,15 +234,15 @@ Core hook managing segment lifecycle: derives paragraphs from text, reconciles w
 
 #### Acceptance Criteria
 
-- [ ] Takes `{ bundle, onBundleChange, onReviewEvent, debounceMs? }` as input
-- [ ] Returns `{ segments, approveSegment, unapproveSegment, approvedCount, totalCount, getSegmentAtPosition }`
-- [ ] Watches `bundle.target.text` with debounce (default 500ms)
-- [ ] On text change: derives paragraphs, reconciles with stored, updates `bundle.target.segments`
-- [ ] Status transitions (approved→edited) emit ReviewEvents with `segmentId`
-- [ ] `approveSegment(id)` sets status='approved' + logs 'approved' ReviewEvent
-- [ ] `unapproveSegment(id)` sets status='edited' (no event)
-- [ ] `getSegmentAtPosition(pos)` finds segment whose range contains the cursor position
-- [ ] `SegmentWithPosition` extends Segment with `paragraphIndex`, `start`, `end` character offsets
+- [x] Takes `{ bundle, onBundleChange, onReviewEvent, debounceMs? }` as input
+- [x] Returns `{ segments, approveSegment, unapproveSegment, approvedCount, totalCount, getSegmentAtPosition }`
+- [x] Watches `bundle.target.text` with debounce (default 500ms)
+- [x] On text change: derives paragraphs, reconciles with stored, updates `bundle.target.segments`
+- [x] Status transitions (approved→edited) emit ReviewEvents with `segmentId`
+- [x] `approveSegment(id)` sets status='approved' + logs 'approved' ReviewEvent
+- [x] `unapproveSegment(id)` sets status='edited' (no event)
+- [x] `getSegmentAtPosition(pos)` finds segment whose range contains the cursor position
+- [x] `SegmentWithPosition` extends Segment with `paragraphIndex`, `start`, `end` character offsets
 
 #### Technical Notes
 
@@ -268,9 +268,9 @@ Add `segments` option to `createEditorExtensions` that pushes `segmentField` whe
 
 #### Acceptance Criteria
 
-- [ ] New option `segments?: boolean` in `EditorExtensionOptions`
-- [ ] When `segments=true`, pushes `segmentField` to extensions array
-- [ ] Existing linting and readOnly behavior unchanged
+- [x] New option `segments?: boolean` in `EditorExtensionOptions`
+- [x] When `segments=true`, pushes `segmentField` to extensions array
+- [x] Existing linting and readOnly behavior unchanged
 
 #### Technical Notes
 
@@ -294,11 +294,11 @@ Add `segments` and `segmentData` props to the Editor component. Wire decoration 
 
 #### Acceptance Criteria
 
-- [ ] New props: `segments?: boolean`, `segmentData?: SegmentDecoration[]`
-- [ ] `segments` passed to `createEditorExtensions({ readOnly, linting, segments })`
-- [ ] `segments` added to useEffect dependency array (recreates editor when changed)
-- [ ] New useEffect calls `updateSegmentDecorations(view, segmentData)` when segmentData changes
-- [ ] Existing annotations/linting behavior unchanged
+- [x] New props: `segments?: boolean`, `segmentData?: SegmentDecoration[]`
+- [x] `segments` passed to `createEditorExtensions({ readOnly, linting, segments })`
+- [x] `segments` added to useEffect dependency array (recreates editor when changed)
+- [x] New useEffect calls `updateSegmentDecorations(view, segmentData)` when segmentData changes
+- [x] Existing annotations/linting behavior unchanged
 
 #### Technical Notes
 
@@ -322,10 +322,10 @@ Thread `segmentData` prop from EditorView through SplitView to the target Editor
 
 #### Acceptance Criteria
 
-- [ ] EditorView accepts `segmentData` prop and passes to SplitView
-- [ ] SplitView passes `segments={true}` and `segmentData={segmentData}` to target Editor only
-- [ ] Source (read-only) Editor is not affected
-- [ ] Existing props and behavior unchanged
+- [x] EditorView accepts `segmentData` prop and passes to SplitView
+- [x] SplitView passes `segments={true}` and `segmentData={segmentData}` to target Editor only
+- [x] Source (read-only) Editor is not affected
+- [x] Existing props and behavior unchanged
 
 #### Technical Notes
 
@@ -349,10 +349,10 @@ Add CSS classes for segment status left-border indicators.
 
 #### Acceptance Criteria
 
-- [ ] `.cm-segment-approved` class: `border-left: 2px solid var(--success)`
-- [ ] `.cm-segment-edited` class: `border-left: 2px solid var(--warning)`
-- [ ] Works in both light and dark mode (uses design system tokens)
-- [ ] Placed after existing CodeMirror lint styles
+- [x] `.cm-segment-approved` class: `border-left: 2px solid var(--success)`
+- [x] `.cm-segment-edited` class: `border-left: 2px solid var(--warning)`
+- [x] Works in both light and dark mode (uses design system tokens)
+- [x] Placed after existing CodeMirror lint styles
 
 #### Technical Notes
 
@@ -376,12 +376,12 @@ Add a dismiss/reject button to IssueRow that allows users to dismiss annotations
 
 #### Acceptance Criteria
 
-- [ ] IssueRow: new `onDismiss?: () => void` prop
-- [ ] Small X button appears on row hover (right side)
-- [ ] Styled: `text-foreground-faint hover:text-destructive`, `p-1`
-- [ ] IssuesPanel: new `onDismissAnnotation?: (annotation: Annotation) => void` prop
-- [ ] Panel passes `onDismiss={() => onDismissAnnotation?.(annotation)}` to each IssueRow
-- [ ] Both props are optional (backward compatible)
+- [x] IssueRow: new `onDismiss?: () => void` prop
+- [x] Small X button appears on row hover (right side)
+- [x] Styled: `text-foreground-faint hover:text-destructive`, `p-1`
+- [x] IssuesPanel: new `onDismissAnnotation?: (annotation: Annotation) => void` prop
+- [x] Panel passes `onDismiss={() => onDismissAnnotation?.(annotation)}` to each IssueRow
+- [x] Both props are optional (backward compatible)
 
 #### Technical Notes
 
@@ -407,15 +407,15 @@ Integrate ReviewLogPanel, dismiss handling, and keyboard shortcut into the edito
 
 #### Acceptance Criteria
 
-- [ ] `'reviewlog'` added to `RightPanel` union type
-- [ ] `isReviewLogExpanded` derived state
-- [ ] `toggleReviewLogPanel` callback
-- [ ] `useReviewLog` hook instantiated with `bundle.reviewLog`
-- [ ] `Cmd/Ctrl+Shift+R` keyboard shortcut toggles review log panel
-- [ ] `ReviewLogPanel` rendered in panel area with all props
-- [ ] `ReviewLogPanelToggle` rendered in floating toggles area
-- [ ] `handleDismissAnnotation` callback logs 'rejected' ReviewEvent
-- [ ] `onDismissAnnotation` passed to IssuesPanel
+- [x] `'reviewlog'` added to `RightPanel` union type
+- [x] `isReviewLogExpanded` derived state
+- [x] `toggleReviewLogPanel` callback
+- [x] `useReviewLog` hook instantiated with `bundle.reviewLog`
+- [x] `Cmd/Ctrl+Shift+R` keyboard shortcut toggles review log panel
+- [x] `ReviewLogPanel` rendered in panel area with all props
+- [x] `ReviewLogPanelToggle` rendered in floating toggles area
+- [x] `handleDismissAnnotation` callback logs 'rejected' ReviewEvent
+- [x] `onDismissAnnotation` passed to IssuesPanel
 
 #### Technical Notes
 
@@ -439,14 +439,14 @@ Integrate useSegments hook, segment decorations, keyboard shortcut, and footer p
 
 #### Acceptance Criteria
 
-- [ ] `useSegments` hook instantiated with bundle, onBundleChange, onReviewEvent
-- [ ] `segmentData` computed from segments for EditorView
-- [ ] `segmentData` passed to `<EditorView>`
-- [ ] `Cmd/Ctrl+Shift+A` toggles approval of paragraph at cursor position
-- [ ] Footer shows "N/M approved" progress indicator
-- [ ] When all segments approved, progress text styled with success color
-- [ ] Progress indicator only visible when segments exist
-- [ ] Existing editor behavior (save, navigate, panels, annotations) unchanged
+- [x] `useSegments` hook instantiated with bundle, onBundleChange, onReviewEvent
+- [x] `segmentData` computed from segments for EditorView
+- [x] `segmentData` passed to `<EditorView>`
+- [x] `Cmd/Ctrl+Shift+A` toggles approval of paragraph at cursor position
+- [x] Footer shows "N/M approved" progress indicator
+- [x] When all segments approved, progress text styled with success color
+- [x] Progress indicator only visible when segments exist
+- [x] Existing editor behavior (save, navigate, panels, annotations) unchanged
 
 #### Technical Notes
 
@@ -472,12 +472,12 @@ Write unit tests for the useReviewLog hook.
 
 #### Acceptance Criteria
 
-- [ ] Filter by 'all' returns all events
-- [ ] Filter by specific type returns only matching events
-- [ ] Events are sorted newest-first
-- [ ] Stats.total matches event count
-- [ ] Stats.byType counts each event type correctly
-- [ ] All tests pass with `pnpm test:web`
+- [x] Filter by 'all' returns all events
+- [x] Filter by specific type returns only matching events
+- [x] Events are sorted newest-first
+- [x] Stats.total matches event count
+- [x] Stats.byType counts each event type correctly
+- [x] All tests pass with `pnpm test:web`
 
 #### Technical Notes
 

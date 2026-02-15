@@ -1,11 +1,9 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { ReviewEvent, ReviewEventType } from '@papia/text-core';
-import type { ReviewLogStats } from '@/hooks/useReviewLog';
+import type { ReviewEvent } from '@papia/text-core';
+import type { FilterValue, ReviewLogStats } from '@/hooks/useReviewLog';
 import { ReviewEventRow } from './ReviewEventRow';
-
-type FilterValue = 'all' | ReviewEventType;
 
 interface ReviewLogPanelProps {
   events: ReviewEvent[];
@@ -143,6 +141,12 @@ export function ReviewLogPanel({
   );
 }
 
+interface ReviewLogPanelToggleProps {
+  eventCount: number;
+  isExpanded: boolean;
+  onToggleExpanded: () => void;
+}
+
 /**
  * Floating toggle button shown when ReviewLogPanel is collapsed
  */
@@ -150,11 +154,7 @@ export function ReviewLogPanelToggle({
   eventCount,
   isExpanded,
   onToggleExpanded,
-}: {
-  eventCount: number;
-  isExpanded: boolean;
-  onToggleExpanded: () => void;
-}) {
+}: ReviewLogPanelToggleProps) {
   if (isExpanded) return null;
 
   return (

@@ -114,15 +114,6 @@ export function useSegments({
     };
   }, [targetText, debounceMs, onBundleChange]);
 
-  // Clean up timer on unmount
-  useEffect(() => {
-    return () => {
-      if (debounceTimer.current) {
-        clearTimeout(debounceTimer.current);
-      }
-    };
-  }, []);
-
   const approveSegment = useCallback(
     (id: string) => {
       onBundleChange((prev) => {

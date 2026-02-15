@@ -418,27 +418,16 @@ export default function EditorPage() {
     });
   }, []);
 
-  // Panel toggle handlers
-  const toggleIssuesPanel = useCallback(
-    () => setActiveRightPanel((prev) => (prev === 'issues' ? 'none' : 'issues')),
+  // Panel toggle factory — each panel toggles itself or collapses if already open
+  const togglePanel = useCallback(
+    (panel: RightPanel) => setActiveRightPanel((prev) => (prev === panel ? 'none' : panel)),
     []
   );
-  const toggleHistoryPanel = useCallback(
-    () => setActiveRightPanel((prev) => (prev === 'history' ? 'none' : 'history')),
-    []
-  );
-  const toggleGlossaryPanel = useCallback(
-    () => setActiveRightPanel((prev) => (prev === 'glossary' ? 'none' : 'glossary')),
-    []
-  );
-  const toggleWordListPanel = useCallback(
-    () => setActiveRightPanel((prev) => (prev === 'wordlist' ? 'none' : 'wordlist')),
-    []
-  );
-  const toggleReviewLogPanel = useCallback(
-    () => setActiveRightPanel((prev) => (prev === 'reviewlog' ? 'none' : 'reviewlog')),
-    []
-  );
+  const toggleIssuesPanel = useCallback(() => togglePanel('issues'), [togglePanel]);
+  const toggleHistoryPanel = useCallback(() => togglePanel('history'), [togglePanel]);
+  const toggleGlossaryPanel = useCallback(() => togglePanel('glossary'), [togglePanel]);
+  const toggleWordListPanel = useCallback(() => togglePanel('wordlist'), [togglePanel]);
+  const toggleReviewLogPanel = useCallback(() => togglePanel('reviewlog'), [togglePanel]);
 
   // Dismiss an annotation and log a 'rejected' review event
   const handleDismissAnnotation = useCallback(

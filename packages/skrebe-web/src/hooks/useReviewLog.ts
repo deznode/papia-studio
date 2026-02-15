@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import type { ReviewEvent, ReviewEventType } from '@papia/text-core';
 
-type FilterValue = 'all' | ReviewEventType;
+export type FilterValue = 'all' | ReviewEventType;
 
 interface UseReviewLogOptions {
   reviewLog: ReviewEvent[];

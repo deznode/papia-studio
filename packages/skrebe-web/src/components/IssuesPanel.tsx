@@ -193,11 +193,15 @@ export function IssuesPanel({
 /**
  * Empty state component shown when no issues match the filter
  */
-function EmptyState({ filter, totalAnnotations }: { filter: SeverityFilter; totalAnnotations: number }) {
-  // Show success state only when there are truly no issues
-  const isSuccess = totalAnnotations === 0;
+const FILTER_LABELS: Record<SeverityFilter, string> = {
+  all: 'issues',
+  error: 'errors',
+  warning: 'warnings',
+  info: 'info',
+};
 
-  if (isSuccess) {
+function EmptyState({ filter, totalAnnotations }: { filter: SeverityFilter; totalAnnotations: number }) {
+  if (totalAnnotations === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center py-12 px-6 text-center">
         <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center mb-4">
@@ -213,7 +217,6 @@ function EmptyState({ filter, totalAnnotations }: { filter: SeverityFilter; tota
     );
   }
 
-  // Filtered view with no results for this filter
   return (
     <div className="flex-1 flex flex-col items-center justify-center py-12 px-6 text-center">
       <div className="w-10 h-10 rounded-full bg-background-tertiary flex items-center justify-center mb-3">
@@ -222,7 +225,7 @@ function EmptyState({ filter, totalAnnotations }: { filter: SeverityFilter; tota
         </svg>
       </div>
       <p className="text-sm font-medium text-foreground-muted">
-        No {filter === 'error' ? 'errors' : filter === 'warning' ? 'warnings' : 'info'} found
+        No {FILTER_LABELS[filter]} found
       </p>
       <p className="text-[11px] text-foreground-faint mt-1">
         Try selecting a different filter

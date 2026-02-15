@@ -1,11 +1,10 @@
 'use client';
 
 import { useState, type RefObject } from 'react';
-import type { DocumentBundle, Annotation } from '@papia/text-core';
+import type { DocumentBundle, Annotation, ReviewEvent } from '@papia/text-core';
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
 import { translateToKriolu } from '@/services/translationService';
-import type { ReviewEvent } from '@papia/text-core';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import type { Variant } from '@/types';
 

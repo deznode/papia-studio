@@ -27,8 +27,10 @@ const editedLine = Decoration.line({ class: 'cm-segment-edited' });
  */
 function buildSegmentDecorations(
   segments: SegmentDecoration[],
-  doc: { lineAt(pos: number): { from: number; to: number; number: number }; lines: number; line(n: number): { from: number } }
+  doc: { length: number; lineAt(pos: number): { from: number; to: number; number: number }; lines: number; line(n: number): { from: number } }
 ): DecorationSet {
+  if (doc.length === 0) return Decoration.none;
+
   const lineDecos: { pos: number; deco: Decoration }[] = [];
 
   for (const seg of segments) {
@@ -38,9 +40,12 @@ function buildSegmentDecorations(
 
     if (!deco) continue;
 
-    // Find all lines within this segment's range
-    const startLine = doc.lineAt(Math.min(seg.start, doc.lineAt(doc.lines > 0 ? doc.line(doc.lines).from : 0).from));
-    const endLine = doc.lineAt(Math.max(0, seg.end - 1));
+    // Clamp positions to document bounds
+    const clampedStart = Math.min(seg.start, doc.length - 1);
+    const clampedEnd = Math.max(0, Math.min(seg.end - 1, doc.length - 1));
+
+    const startLine = doc.lineAt(clampedStart);
+    const endLine = doc.lineAt(clampedEnd);
 
     for (let lineNum = startLine.number; lineNum <= endLine.number; lineNum++) {
       const line = doc.line(lineNum);
@@ -51,7 +56,7 @@ function buildSegmentDecorations(
   // Sort by position (required by RangeSetBuilder)
   lineDecos.sort((a, b) => a.pos - b.pos);
 
-  // Deduplicate by position (one decoration per line)
+  // Deduplicate: keep only one decoration per line position
   const seen = new Set<number>();
   const unique = lineDecos.filter((d) => {
     if (seen.has(d.pos)) return false;

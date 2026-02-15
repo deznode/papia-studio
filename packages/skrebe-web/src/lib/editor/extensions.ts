@@ -4,12 +4,15 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { markdown } from '@codemirror/lang-markdown';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
 import { lintField, annotationsField, lintTooltip, lintKeymap } from './lint-decorations';
+import { segmentField } from './segment-decorations';
 
 interface EditorExtensionOptions {
   /** Make editor read-only */
   readOnly?: boolean;
   /** Enable lint decorations for quality highlights */
   linting?: boolean;
+  /** Enable segment approval decorations */
+  segments?: boolean;
 }
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
@@ -73,6 +76,10 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
     extensions.push(lintTooltip);
     // Keyboard shortcut (Cmd/Ctrl+.) to apply fix at cursor (Phase 5: T029)
     extensions.push(lintKeymap);
+  }
+
+  if (options.segments) {
+    extensions.push(segmentField);
   }
 
   return extensions;

@@ -41,6 +41,8 @@ interface IssuesPanelProps {
   onRequestAISuggestions?: (annotationId: string) => void;
   /** Apply a candidate replacement for an annotation */
   onApplyCandidate?: (annotation: Annotation, candidate: SuggestionCandidate) => void;
+  /** Dismiss/reject an annotation */
+  onDismissAnnotation?: (annotation: Annotation) => void;
 }
 
 /**
@@ -76,6 +78,7 @@ export function IssuesPanel({
   hasFetchedAI,
   onRequestAISuggestions,
   onApplyCandidate,
+  onDismissAnnotation,
 }: IssuesPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>('all');
 
@@ -165,6 +168,7 @@ export function IssuesPanel({
               hasFetchedAI={hasFetchedAI?.(annotation.id)}
               onRequestAI={onRequestAISuggestions ? () => onRequestAISuggestions(annotation.id) : undefined}
               onApplyCandidate={onApplyCandidate ? (candidate) => onApplyCandidate(annotation, candidate) : undefined}
+              onDismiss={onDismissAnnotation ? () => onDismissAnnotation(annotation) : undefined}
             />
           ))
         )}

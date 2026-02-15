@@ -457,6 +457,19 @@
 }
 
 /* ============================================
+   CODEMIRROR SEGMENT DECORATIONS
+   Left-border indicators for paragraph approval status
+   ============================================ */
+
+.cm-segment-approved {
+  border-left: 2px solid var(--success);
+}
+
+.cm-segment-edited {
+  border-left: 2px solid var(--warning);
+}
+
+/* ============================================
    PAPIA ASR ANIMATIONS
    Recording button pulse effect (Stitch aligned)
    ============================================ */

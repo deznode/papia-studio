@@ -6,6 +6,7 @@ import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
 import { translateToKriolu } from '@/services/translationService';
 import type { ReviewEvent } from '@papia/text-core';
+import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import type { Variant } from '@/types';
 
 interface EditorViewProps {
@@ -19,9 +20,11 @@ interface EditorViewProps {
   targetEditorRef?: RefObject<EditorHandle | null>;
   /** Callback for review events (e.g., AI translation generated) */
   onReviewEvent?: (event: Omit<ReviewEvent, 'id' | 'timestamp'>) => void;
+  /** Segment decoration data for approval status indicators */
+  segmentData?: SegmentDecoration[];
 }
 
-export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef, onReviewEvent }: EditorViewProps) {
+export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef, onReviewEvent, segmentData }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
   const hasSourceText = bundle.source.text.trim().length > 0;
@@ -106,6 +109,7 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
       variant={variant}
       annotations={annotations}
       targetEditorRef={targetEditorRef}
+      segmentData={segmentData}
     />
   );
 }

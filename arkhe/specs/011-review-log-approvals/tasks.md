@@ -257,7 +257,7 @@ Follow useVersionHistory pattern. Use `useRef` for debounce timer. Compute `Segm
 **Type**: task
 **Priority**: P1 (high)
 **Effort**: S (1-2h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-05]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/lib/editor/extensions.ts`
@@ -283,7 +283,7 @@ Import `segmentField` from `./segment-decorations`. Follow the exact pattern of 
 **Type**: task
 **Priority**: P1 (high)
 **Effort**: S (1-2h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-05, T-09]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Editor.tsx`
@@ -311,7 +311,7 @@ Follow the exact pattern of `annotations` prop: separate useEffect that fires wh
 **Type**: task
 **Priority**: P1 (high)
 **Effort**: S (1-2h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-10]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/SplitView.tsx`, `packages/skrebe-web/src/components/EditorView.tsx`
@@ -338,7 +338,7 @@ Simple prop threading. Both files need the `SegmentDecoration` type import. Only
 **Type**: task
 **Priority**: P1 (high)
 **Effort**: S (1-2h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/app/globals.css`
@@ -365,7 +365,7 @@ CodeMirror `Decoration.line` adds the class directly to `.cm-line` elements. CSS
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: S (1-2h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/IssueRow.tsx`, `packages/skrebe-web/src/components/IssuesPanel.tsx`

@@ -36,6 +36,8 @@ interface IssueRowProps {
   onRequestAI?: () => void;
   /** Apply a candidate replacement */
   onApplyCandidate?: (candidate: SuggestionCandidate) => void;
+  /** Dismiss/reject this annotation */
+  onDismiss?: () => void;
 }
 
 /**
@@ -65,6 +67,7 @@ export function IssueRow({
   hasFetchedAI = false,
   onRequestAI,
   onApplyCandidate,
+  onDismiss,
 }: IssueRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -118,6 +121,23 @@ export function IssueRow({
               {lineNumber === 0 ? 'Doc' : `L${lineNumber}`}
             </span>
           </div>
+        )}
+
+        {/* Dismiss button (visible on hover) */}
+        {onDismiss && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDismiss();
+            }}
+            className="shrink-0 hidden group-hover:flex items-center h-full p-1 text-foreground-faint hover:text-destructive transition-colors"
+            aria-label="Dismiss issue"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
         )}
 
         {/* Expand/collapse chevron */}

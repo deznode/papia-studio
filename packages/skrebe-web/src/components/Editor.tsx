@@ -5,6 +5,7 @@ import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { createEditorExtensions } from '@/lib/editor/extensions';
 import { updateAnnotations } from '@/lib/editor/lint-decorations';
+import { updateSegmentDecorations, type SegmentDecoration } from '@/lib/editor/segment-decorations';
 import type { Annotation } from '@papia/text-core';
 
 interface EditorProps {
@@ -17,6 +18,10 @@ interface EditorProps {
   linting?: boolean;
   /** Annotations to display (requires linting=true) */
   annotations?: Annotation[];
+  /** Enable segment approval decorations */
+  segments?: boolean;
+  /** Segment decoration data (requires segments=true) */
+  segmentData?: SegmentDecoration[];
 }
 
 /**
@@ -36,6 +41,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     placeholder,
     linting = false,
     annotations,
+    segments = false,
+    segmentData,
   },
   ref
 ) {
@@ -56,7 +63,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     if (!containerRef.current) return;
 
     const extensions = [
-      ...createEditorExtensions({ readOnly, linting }),
+      ...createEditorExtensions({ readOnly, linting, segments }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
           onChangeRef.current(update.state.doc.toString());
@@ -80,7 +87,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       view.destroy();
       viewRef.current = null;
     };
-  }, [readOnly, linting]); // Recreate if readOnly or linting changes
+  }, [readOnly, linting, segments]); // Recreate if readOnly, linting, or segments changes
 
   // Sync value from props when it changes externally
   useEffect(() => {
@@ -106,6 +113,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
     updateAnnotations(view, annotations ?? []);
   }, [annotations, linting]);
+
+  // Update segment decorations when they change
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !segments) return;
+
+    updateSegmentDecorations(view, segmentData ?? []);
+  }, [segmentData, segments]);
 
   return (
     <div

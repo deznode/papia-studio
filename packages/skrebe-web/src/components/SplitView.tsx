@@ -3,6 +3,7 @@
 import { useState, useRef, useCallback, type RefObject } from 'react';
 import type { DocumentBundle, Annotation } from '@papia/text-core';
 import { Editor, type EditorHandle } from './Editor';
+import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 
 interface SplitViewProps {
   bundle: DocumentBundle;
@@ -14,9 +15,11 @@ interface SplitViewProps {
   annotations?: Annotation[];
   /** Ref to the target editor for external access (e.g., scroll to position) */
   targetEditorRef?: RefObject<EditorHandle | null>;
+  /** Segment decoration data for approval status indicators on target editor */
+  segmentData?: SegmentDecoration[];
 }
 
-export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant, annotations, targetEditorRef }: SplitViewProps) {
+export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant, annotations, targetEditorRef, segmentData }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
@@ -140,6 +143,8 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
             onChange={onTargetChange}
             linting={true}
             annotations={annotations}
+            segments={true}
+            segmentData={segmentData}
           />
         </div>
       </div>

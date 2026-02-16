@@ -39,9 +39,7 @@ import { useSegments } from '@/hooks/useSegments';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import { applyCandidateInEditor, suggestionBridge } from '@/lib/editor/lint-decorations';
 import { useSettings } from '@/context/SettingsContext';
-import type { Variant, BundleListItem } from '@/types';
-
-type RightPanel = 'none' | 'issues' | 'history' | 'glossary' | 'wordlist' | 'reviewlog';
+import type { Variant, BundleListItem, RightPanel } from '@/types';
 
 export default function EditorPage() {
   const params = useParams();
@@ -421,7 +419,7 @@ export default function EditorPage() {
 
   // Panel toggle factory — each panel toggles itself or collapses if already open
   const togglePanel = useCallback(
-    (panel: RightPanel) => setActiveRightPanel((prev) => (prev === panel ? 'none' : panel)),
+    (panel: Exclude<RightPanel, 'none'>) => setActiveRightPanel((prev) => (prev === panel ? 'none' : panel)),
     []
   );
   const toggleIssuesPanel = useCallback(() => togglePanel('issues'), [togglePanel]);

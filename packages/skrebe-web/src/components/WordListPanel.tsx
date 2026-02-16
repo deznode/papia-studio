@@ -266,36 +266,3 @@ function WordRow({
     </div>
   );
 }
-
-/**
- * Floating toggle button shown when word list panel is collapsed
- */
-export function WordListPanelToggle({
-  wordCount,
-  isExpanded,
-  onToggleExpanded,
-}: {
-  wordCount: number;
-  isExpanded: boolean;
-  onToggleExpanded: () => void;
-}) {
-  if (isExpanded) return null;
-
-  return (
-    <button
-      onClick={onToggleExpanded}
-      className="fixed right-4 top-1/2 translate-y-28 z-10 flex items-center gap-2 px-3 py-2 bg-background border border-border rounded-lg shadow-lg hover:bg-background-secondary transition-all"
-      title="Open Word List"
-      aria-label="Open Word List"
-    >
-      <svg className="w-4 h-4 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-      </svg>
-      {wordCount > 0 && (
-        <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-foreground-faint/15 text-[10px] font-bold text-foreground-muted">
-          {wordCount}
-        </span>
-      )}
-    </button>
-  );
-}

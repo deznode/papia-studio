@@ -9,12 +9,13 @@ import { EditorView as CMEditorView } from '@codemirror/view';
 import { Sidebar } from '@/components/Sidebar';
 import { Header } from '@/components/Header';
 import { EditorView } from '@/components/EditorView';
-import { IssuesPanel, IssuesPanelToggle } from '@/components/IssuesPanel';
-import { ReviewLogPanel, ReviewLogPanelToggle } from '@/components/ReviewLogPanel';
-import { VersionHistoryPanel, VersionHistoryToggle } from '@/components/VersionHistoryPanel';
-import { GlossaryPanel, GlossaryPanelToggle } from '@/components/GlossaryPanel';
+import { IssuesPanel } from '@/components/IssuesPanel';
+import { ReviewLogPanel } from '@/components/ReviewLogPanel';
+import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
+import { GlossaryPanel } from '@/components/GlossaryPanel';
 import { GlossaryEntryForm } from '@/components/GlossaryEntryForm';
-import { WordListPanel, WordListPanelToggle } from '@/components/WordListPanel';
+import { WordListPanel } from '@/components/WordListPanel';
+import { PanelIconStrip } from '@/components/PanelIconStrip';
 import { UserWordForm } from '@/components/UserWordForm';
 import type { UserWord } from '@/lib/storage/db';
 import { UserWordService } from '@/lib/storage/user-words';
@@ -787,6 +788,15 @@ export default function EditorPage() {
               URL.revokeObjectURL(url);
             }}
           />
+          <PanelIconStrip
+            activePanel={activeRightPanel}
+            onTogglePanel={togglePanel}
+            issuesSummary={checkSummary}
+            versionCount={versions.length}
+            reviewLogCount={reviewLogStats.total}
+            glossaryCount={(bundle.glossary ?? []).length}
+            wordListCount={userWords.length}
+          />
         </div>
         <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">
           <div className="flex items-center gap-4 text-[10px] text-foreground-muted font-medium">
@@ -822,33 +832,6 @@ export default function EditorPage() {
           </div>
         </footer>
       </main>
-
-      {/* Floating toggle buttons when panels are collapsed */}
-      <IssuesPanelToggle
-        summary={checkSummary}
-        isExpanded={isIssuesPanelExpanded}
-        onToggleExpanded={() => setActiveRightPanel('issues')}
-      />
-      <VersionHistoryToggle
-        versionCount={versions.length}
-        isExpanded={isVersionHistoryExpanded}
-        onToggleExpanded={() => setActiveRightPanel('history')}
-      />
-      <ReviewLogPanelToggle
-        eventCount={reviewLogStats.total}
-        isExpanded={isReviewLogExpanded}
-        onToggleExpanded={() => setActiveRightPanel('reviewlog')}
-      />
-      <GlossaryPanelToggle
-        entryCount={(bundle.glossary ?? []).length}
-        isExpanded={isGlossaryExpanded}
-        onToggleExpanded={() => setActiveRightPanel('glossary')}
-      />
-      <WordListPanelToggle
-        wordCount={userWords.length}
-        isExpanded={isWordListExpanded}
-        onToggleExpanded={() => setActiveRightPanel('wordlist')}
-      />
 
       {/* Glossary entry form dialog */}
       {isGlossaryFormOpen && (

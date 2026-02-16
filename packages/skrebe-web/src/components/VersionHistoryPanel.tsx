@@ -182,38 +182,6 @@ export function VersionHistoryPanel({
 }
 
 /**
- * Floating toggle button shown when panel is collapsed
- */
-export function VersionHistoryToggle({
-  versionCount,
-  isExpanded,
-  onToggleExpanded,
-}: {
-  versionCount: number;
-  isExpanded: boolean;
-  onToggleExpanded: () => void;
-}) {
-  if (isExpanded) return null;
-
-  return (
-    <button
-      onClick={onToggleExpanded}
-      className="fixed right-4 top-1/2 translate-y-6 z-10 flex items-center gap-2 px-3 py-2 bg-background border border-border rounded-lg shadow-lg hover:bg-background-secondary transition-all"
-      title="Open Version History (Cmd+Shift+H)"
-    >
-      <svg className="w-4 h-4 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      {versionCount > 0 && (
-        <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-foreground-faint/15 text-[10px] font-bold text-foreground-muted">
-          {versionCount}
-        </span>
-      )}
-    </button>
-  );
-}
-
-/**
  * DeleteVersionDialog - Confirmation overlay for version deletion
  *
  * Follows RestoreDialog pattern with destructive button styling.

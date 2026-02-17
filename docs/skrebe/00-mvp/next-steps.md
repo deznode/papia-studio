@@ -37,13 +37,13 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 - [x] Theme toggle (light/dark mode) — PR #11
 - [x] Settings page (autosave interval, check toggles, model config) — PR #12
 
-## Phase 2: Intelligence (2-4 weeks)
+## Phase 2: Intelligence (2-4 weeks) ✅ COMPLETE
 
 - [x] Add "Translate" button (English → Kriolu draft via Vercel AI SDK + Google Gemini) — PR #13
-- [x] Add annotation display (inline highlights + issues panel with navigation)
-- [ ] Implement suggestions interface (2-3 alternatives per span)
-- [ ] Build review log (track edits, approvals, rejections)
-- [ ] Add segment-level approvals (per-segment accept/reject workflow)
+- [x] Add annotation display (inline highlights + issues panel with navigation) — PR #13
+- [x] Implement suggestions interface (static + LLM candidates, accept/reject logging) — Spec 010, PR #14
+- [x] Build review log (chronological timeline of all review events with filtering) — Spec 011, PR #15
+- [x] Add segment-level approvals (per-paragraph draft/edited/approved workflow) — Spec 011, PR #15
 
 ---
 

@@ -85,7 +85,7 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - [x] `saveBundle(bundle)` → persists to IndexedDB
 - [x] `loadBundle(id)` → retrieves by ID
 - [x] `listBundles()` → returns all bundles (id, title, updatedAt)
-- [ ] Unit tests pass (use fake-indexeddb) *(deferred to stabilization)*
+- [ ] Unit tests pass (use fake-indexeddb) *(deferred — storage tested via integration)*
 
 ---
 
@@ -175,20 +175,16 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 
 ### Task 8: Create LLM provider abstraction
 
-**Goal:** Provider-agnostic translation interface with Claude + OpenAI adapters
+**Goal:** ~~Provider-agnostic translation interface with Claude + OpenAI adapters~~ Descoped
 
-**Files:**
-- `packages/skrebe-web/src/lib/llm/types.ts` (new)
-- `packages/skrebe-web/src/lib/llm/claude.ts` (new)
-- `packages/skrebe-web/src/lib/llm/openai.ts` (new)
-- `packages/skrebe-web/src/app/api/translate/route.ts` (new)
+> **Note (2026-02):** Provider abstraction was descoped. Translation uses Vercel AI SDK with Google Gemini via a single API route (`/api/translate` in `packages/skrebe-web/src/app/api/translate/route.ts`). Multi-provider support deferred to post-MVP.
 
 **Definition of Done:**
-- [ ] `TranslationProvider` interface: `translate(source, options) → Promise<string>`
-- [ ] Claude adapter implemented (API key via env)
-- [ ] OpenAI adapter implemented (API key via env)
-- [ ] API route `/api/translate` proxies to configured provider
-- [ ] Error handling for rate limits, auth failures
+- [x] API route `/api/translate` proxies to configured provider (Vercel AI SDK + Google Gemini)
+- [x] Error handling for rate limits, auth failures
+- [N/A] `TranslationProvider` interface (descoped — Vercel AI SDK provides this)
+- [N/A] Claude adapter (descoped)
+- [N/A] OpenAI adapter (descoped)
 
 ---
 
@@ -198,16 +194,16 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 
 **Files:**
 - `packages/skrebe-web/src/app/editor/[id]/page.tsx`
-- `packages/skrebe-web/src/components/TranslateButton.tsx` (new)
+- `packages/skrebe-web/src/app/api/translate/route.ts`
 
 **Definition of Done:**
-- [ ] Button visible when source has text and target is empty
-- [ ] Loading state during API call
-- [ ] Result populates `bundle.target.text`
-- [ ] Creates `ReviewEvent` of type `generated`
-- [ ] Error toast on failure
+- [x] Button visible when source has text and target is empty
+- [x] Loading state during API call
+- [x] Result populates `bundle.target.text`
+- [x] Creates `ReviewEvent` of type `generated`
+- [x] Error toast on failure
 
-> **Note (2026-01):** A Gemini-based AI translation exists in `packages/skrebe-web/src/services/geminiService.ts` but has not been fully tested or reviewed. This implementation should be evaluated before marking Tasks 8-9 as complete. The current implementation uses Google Gemini 3 Flash Preview. The provider abstraction (Claude + OpenAI adapters) from the original plan has not been implemented.
+> **Note (2026-02):** Translation implemented via Vercel AI SDK + Google Gemini (server-side API route). See PR #13 (Spec 009).
 
 ---
 
@@ -230,7 +226,7 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - [x] `Check` interface: `run(text, context) → Annotation[]`
 - [x] `CheckPipeline` class: registers checks, runs all, merges annotations
 - [x] Preservation check: flags missing numbers/URLs from source
-- [ ] Unit tests for preservation check *(deferred to stabilization)*
+- [x] Unit tests for preservation check — Spec 04 Wave 2 (QC test coverage)
 
 ---
 
@@ -248,7 +244,7 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 - [x] Add `lint:web` to root package.json: `pnpm --filter @papia/skrebe-web lint`
 - [x] Add `test:web` to root package.json (script ready, tests deferred)
 - [ ] Update root README to document Skrebe dev workflow
-- [ ] Add `.env.example` to skrebe-web with LLM API key placeholders
+- [x] Add `.env.example` to skrebe-web with LLM API key placeholders
 
 ### Recommended root script additions
 

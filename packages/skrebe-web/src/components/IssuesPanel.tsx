@@ -233,36 +233,3 @@ function EmptyState({ filter, totalAnnotations }: { filter: SeverityFilter; tota
     </div>
   );
 }
-
-/**
- * Collapsed toggle button shown when panel is collapsed
- * Rendered outside the panel in the parent layout
- */
-export function IssuesPanelToggle({
-  summary,
-  isExpanded,
-  onToggleExpanded,
-}: {
-  summary: CheckSummary | null;
-  isExpanded: boolean;
-  onToggleExpanded: () => void;
-}) {
-  if (isExpanded) return null;
-
-  const badgeSeverity = getBadgeSeverity(summary);
-
-  return (
-    <button
-      onClick={onToggleExpanded}
-      className="fixed right-4 top-1/2 -translate-y-1/2 z-10 flex items-center gap-2 px-3 py-2 bg-background border border-border rounded-lg shadow-lg hover:bg-background-secondary transition-all"
-      title="Open Issues Panel (Cmd+Shift+M)"
-    >
-      <svg className="w-4 h-4 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-      </svg>
-      {summary && summary.total > 0 && (
-        <IssuesBadge count={summary.total} severity={badgeSeverity} />
-      )}
-    </button>
-  );
-}

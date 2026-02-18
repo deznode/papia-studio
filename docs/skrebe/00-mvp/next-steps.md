@@ -45,6 +45,26 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 - [x] Build review log (chronological timeline of all review events with filtering) — Spec 011, PR #15
 - [x] Add segment-level approvals (per-paragraph draft/edited/approved workflow) — Spec 011, PR #15
 
+## Phase 3: Polish + Deploy
+
+> Segment approvals (originally Phase 3) were completed in Phase 2. Phase 3 pivots to hardening and deployment.
+
+### Phase 3a: UX Polish
+- [ ] Replace `alert()` calls with toast/notification UI
+- [ ] Improve empty states (no documents, no source text)
+- [ ] Ensure loading states for translate, save, and import
+- [ ] Visual consistency pass with design system tokens
+- [ ] Add meta tags (title, description, OG tags)
+- [ ] Add favicon / app icon
+- [ ] Basic mobile responsiveness check
+
+### Phase 3b: Deploy to Vercel
+- [ ] Configure Vercel project (root: `packages/skrebe-web`)
+- [ ] Set `GOOGLE_GENERATIVE_AI_API_KEY` env var
+- [ ] Verify production build (`pnpm build:web`)
+- [ ] Test deployed app end-to-end (create → translate → edit → export)
+- [ ] Set up domain/subdomain
+
 ---
 
 ## Quick Reference

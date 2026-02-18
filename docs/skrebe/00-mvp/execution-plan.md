@@ -44,6 +44,8 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 | 11 | Glossary enforcement | Must/avoid/should rules integrated into checks |
 | 12 | Stabilization + docs | Bug fixes, user guide, regression test suite |
 
+> **Note (2026-02):** Weeks 7-11 deliverables were completed as part of Phase 2 (PRs #13-#16). Segment approvals (originally Phase 3) were also shipped in Phase 2. Phase 3 has been redefined as **"Polish + Deploy"** — UX hardening and Vercel deployment. TM derivation and eval harness are deferred to Phase 4. See `roadmap.md` and `next-steps.md` for updated scope.
+
 **Exit criteria:** Full MVP acceptance criteria met (see section 5).
 
 ---

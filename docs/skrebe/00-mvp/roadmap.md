@@ -226,15 +226,33 @@ Two viable MVP modes:
 * Version snapshots: generated/edited
 * Segmenting v0 (paragraph-based)
 
-### Phase 3 (Week 7–12): “Approve + TM-ready”
+### Phase 3 (Week 7–10): "Polish + Deploy"
 
-* Segment approvals + status
-* Derive TM candidates from approvals
+> **Scope change (2026-02):** Segment approvals were completed in Phase 2 (PR #15). Phase 3 pivots to hardening the product for real usage and deploying to production.
+
+**Phase 3a: UX Polish**
+* Walk the full user flow (create → translate → edit → fix → approve → export) and fix rough edges
+* Replace `alert()` calls with proper toast/notification UI
+* Improve empty states, loading states, and error feedback
+* Ensure visual consistency with the design system
+* Add meta tags, favicon, and OG images for sharing
+* Basic mobile responsiveness (desktop-first, but shouldn't break)
+
+**Phase 3b: Deploy**
+* Deploy skrebe-web to Vercel
+* Configure environment (Gemini API key)
+* Verify production build with `text-core` workspace dependency
+* Test end-to-end on deployed URL
+
+### Phase 4 (Future): "TM + Eval"
+
+* Derive TM candidates from approved segments
 * Basic eval harness: store a small test set + run regressions
+* RAG-backed suggestions using Kriolu reference corpus
 
 ---
 
-## 6) “Future ideas” mapping (so nothing gets lost)
+## 6) "Future ideas" mapping (so nothing gets lost)
 
 * RAG references → `suggest().proof` + `checks` adding citation-based warnings
 * Fine-tuning → training pairs from `review_log` + `approved segments`

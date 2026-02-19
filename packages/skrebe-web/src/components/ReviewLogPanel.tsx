@@ -76,29 +76,32 @@ export function ReviewLogPanel({
         </button>
       </div>
 
-      {/* Filter Tabs */}
+      {/* Filter Chips */}
       <div className="px-3 py-2 border-b border-border shrink-0">
-        <div className="flex h-8 w-full items-center justify-center rounded-lg bg-background-tertiary p-1">
-          {filterOptionsWithCounts.map((option) => (
-            <label
-              key={option.value}
-              className={`flex cursor-pointer h-full grow items-center justify-center rounded-md px-1 text-[11px] font-semibold transition-all ${
-                filter === option.value
-                  ? 'bg-background shadow-sm text-primary'
-                  : 'text-foreground-muted hover:text-foreground'
-              }`}
-            >
-              <span className="truncate">{option.label}</span>
-              <input
-                type="radio"
-                name="reviewlog-filter"
-                value={option.value}
-                checked={filter === option.value}
-                onChange={() => onFilterChange(option.value)}
-                className="hidden"
-              />
-            </label>
-          ))}
+        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+          {filterOptionsWithCounts.map((option) => {
+            const isSelected = filter === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => onFilterChange(option.value)}
+                className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-primary/10 text-primary border-primary/30'
+                    : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-background-tertiary'
+                }`}
+                aria-pressed={isSelected}
+              >
+                {option.label}
+                {option.count > 0 && (
+                  <span className={`ml-1 ${isSelected ? 'text-primary/70' : 'text-foreground-faint'}`}>
+                    {option.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 

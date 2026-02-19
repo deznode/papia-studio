@@ -167,6 +167,17 @@
 }
 
 /* ============================================
+   UTILITY: hidden scrollbar
+   Usage: overflow-x-auto no-scrollbar
+   ============================================ */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ============================================
    LINT DECORATION STYLES
    For Trust Guards quality annotations
    ============================================ */

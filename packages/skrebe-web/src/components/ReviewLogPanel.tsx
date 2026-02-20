@@ -78,7 +78,7 @@ export function ReviewLogPanel({
 
       {/* Filter Chips */}
       <div className="px-3 py-2 border-b border-border shrink-0">
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="flex h-8 items-center rounded-lg bg-background-tertiary p-1 overflow-x-auto no-scrollbar">
           {filterOptionsWithCounts.map((option) => {
             const isSelected = filter === option.value;
             return (
@@ -86,10 +86,10 @@ export function ReviewLogPanel({
                 key={option.value}
                 type="button"
                 onClick={() => onFilterChange(option.value)}
-                className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all cursor-pointer ${
+                className={`shrink-0 flex h-full items-center justify-center rounded-md px-2.5 text-[11px] font-semibold transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-primary/10 text-primary border-primary/30'
-                    : 'text-foreground-muted border-transparent hover:text-foreground hover:bg-background-tertiary'
+                    ? 'bg-background shadow-sm text-primary'
+                    : 'text-foreground-muted hover:text-foreground'
                 }`}
                 aria-pressed={isSelected}
               >

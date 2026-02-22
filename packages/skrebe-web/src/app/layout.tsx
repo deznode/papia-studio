@@ -23,7 +23,7 @@ export const metadata: Metadata = {
       'Write, translate, and review English-to-Kriolu translations with built-in ALUPEC quality checks.',
   },
   other: {
-    'theme-color': '#3B5EDB',
+    'theme-color': '#2B4ACB',
   },
 };
 

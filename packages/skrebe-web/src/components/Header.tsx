@@ -80,7 +80,7 @@ export function Header({
             onClick={() => onVariantChange('Sotavento')}
             className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${
               variant === 'Sotavento'
-                ? 'bg-background text-primary shadow-lig-sm border border-border'
+                ? 'bg-background text-primary shadow-sm border border-border'
                 : 'text-foreground-faint hover:text-foreground'
             }`}
           >
@@ -90,7 +90,7 @@ export function Header({
             onClick={() => onVariantChange('Barlavento')}
             className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${
               variant === 'Barlavento'
-                ? 'bg-background text-primary shadow-lig-sm border border-border'
+                ? 'bg-background text-primary shadow-sm border border-border'
                 : 'text-foreground-faint hover:text-foreground'
             }`}
           >
@@ -172,7 +172,7 @@ export function Header({
             </div>
           )}
           {saveStatus === 'saved' && (
-            <div className="flex items-center gap-2 px-3 py-1 bg-success/10 text-success rounded-full text-[10px] font-bold border border-success/20 animate-in fade-in zoom-in duration-300">
+            <div className="flex items-center gap-2 px-3 py-1 bg-success/10 text-success rounded-full text-[10px] font-bold border border-success/20">
               <div className="w-1 h-1 bg-success rounded-full" aria-hidden="true"></div>
               Saved
             </div>
@@ -198,7 +198,7 @@ export function Header({
         </button>
         <button
           onClick={onExport}
-          className="flex items-center gap-2 px-4 py-1.5 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary-hover rounded-md transition-all shadow-lig-sm"
+          className="flex items-center gap-2 px-4 py-1.5 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary-hover rounded-md transition-all shadow-sm"
           aria-label="Export Markdown"
         >
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

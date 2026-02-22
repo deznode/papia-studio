@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Mic } from 'lucide-react';
 import type { BundleListItem } from '@/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { Spinner } from '@/components/ui/Spinner';
 
 interface HomeProps {
   bundles: BundleListItem[];
@@ -12,10 +14,12 @@ interface HomeProps {
   onNewBundle: () => void;
   onImport: (file: File) => void;
   onDeleteBundle: (id: string) => void;
+  isImporting?: boolean;
 }
 
-export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteBundle }: HomeProps) {
+export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteBundle, isImporting }: HomeProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const filteredBundles = bundles.filter(bundle =>
@@ -37,9 +41,7 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
 
   const handleDelete = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (confirm('Delete this document? This action cannot be undone.')) {
-      onDeleteBundle(id);
-    }
+    setDeleteTarget(id);
   };
 
   return (
@@ -75,16 +77,21 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
             </Link>
             <button
               onClick={handleImportClick}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all"
+              disabled={isImporting}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              Import
+              {isImporting ? (
+                <Spinner className="h-4 w-4" />
+              ) : (
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              )}
+              {isImporting ? 'Importing...' : 'Import'}
             </button>
             <button
               onClick={onNewBundle}
-              className="flex items-center gap-2 px-5 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-md hover:bg-primary-hover shadow-lig-sm transition-all"
+              className="flex items-center gap-2 px-5 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-md hover:bg-primary-hover shadow-sm transition-all"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -126,7 +133,7 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
                     onSelectBundle(bundle.id);
                   }
                 }}
-                className="group flex flex-col text-left p-6 bg-card border border-border rounded-xl hover:bg-background-secondary hover:border-primary/30 transition-all shadow-lig-sm hover:shadow-lig-md relative overflow-hidden cursor-pointer"
+                className="group flex flex-col text-left p-6 bg-card border border-border rounded-xl hover:bg-background-secondary hover:border-primary/30 transition-all shadow-sm hover:shadow-md relative overflow-hidden cursor-pointer"
               >
                 <div className="flex justify-between items-start mb-3">
                   <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors truncate pr-4">
@@ -161,9 +168,9 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
               </div>
             ))}
           </div>
-        ) : (
+        ) : bundles.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 text-center border-2 border-dashed border-border rounded-2xl bg-background-secondary/30">
-            <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-6 shadow-lig-sm border border-border">
+            <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-6 shadow-sm border border-border">
               <svg className="w-8 h-8 text-foreground-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
@@ -172,15 +179,51 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
             <p className="text-sm text-foreground-muted mb-8 max-w-xs mx-auto">
               Start your first Kriolu translation by creating a new document or importing a file.
             </p>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={onNewBundle}
+                className="px-6 py-2.5 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary-hover shadow-sm transition-all"
+              >
+                Create document
+              </button>
+              <button
+                onClick={handleImportClick}
+                className="px-6 py-2.5 font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all"
+              >
+                Import file
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <svg className="w-10 h-10 text-foreground-faint mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <h3 className="text-base font-semibold text-foreground mb-1">No results for &ldquo;{searchQuery}&rdquo;</h3>
+            <p className="text-sm text-foreground-muted mb-4">Try a different search term</p>
             <button
-              onClick={onNewBundle}
-              className="px-6 py-2.5 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary-hover shadow-lig-sm transition-all"
+              onClick={() => setSearchQuery('')}
+              className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
             >
-              Create your first document
+              Clear search
             </button>
           </div>
         )}
       </div>
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title="Delete document?"
+          message="This action cannot be undone."
+          confirmLabel="Delete"
+          variant="destructive"
+          onConfirm={() => {
+            onDeleteBundle(deleteTarget);
+            setDeleteTarget(null);
+          }}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
     </div>
   );
 }

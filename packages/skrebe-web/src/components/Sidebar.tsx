@@ -36,7 +36,7 @@ function SidebarHeader({
         className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
         title={isCollapsed ? 'Dashboard (Skrebe)' : undefined}
       >
-        <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center text-primary-foreground text-[10px] font-bold shadow-lig-sm shrink-0">
+        <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center text-primary-foreground text-[10px] font-bold shadow-sm shrink-0">
           SK
         </div>
         {!isCollapsed && (

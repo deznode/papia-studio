@@ -93,15 +93,18 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
           </span>
         </div>
         <div className="flex-1 overflow-hidden relative group">
-          {bundle.source.text || onSourceChange ? (
-            <Editor
-              value={bundle.source.text}
-              onChange={onSourceChange}
-              readOnly={!onSourceChange}
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-foreground-faint text-sm italic px-8 text-center bg-background-secondary/50">
-              Paste or type your English source text here
+          <Editor
+            value={bundle.source.text}
+            onChange={onSourceChange}
+            readOnly={!onSourceChange}
+          />
+          {!bundle.source.text && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">
+              <svg className="w-8 h-8 text-foreground-faint/50 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <p className="text-sm font-medium text-foreground-faint">Paste or type your English source text</p>
+              <p className="text-xs text-foreground-faint/70 mt-1">This pane holds the original text for translation</p>
             </div>
           )}
         </div>

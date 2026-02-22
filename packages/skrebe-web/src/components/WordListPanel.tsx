@@ -30,8 +30,8 @@ const POS_LABELS: Record<PartOfSpeech, string> = {
 };
 
 const DIALECT_STYLES: Record<Dialect, { bg: string; text: string; label: string }> = {
-  badiu: { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', label: 'Badiu' },
-  sanpajudu: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', label: 'Sanpajudu' },
+  badiu: { bg: 'bg-warning/10', text: 'text-warning', label: 'Badiu' },
+  sanpajudu: { bg: 'bg-primary/10', text: 'text-primary', label: 'Sanpajudu' },
   common: { bg: 'bg-foreground-faint/10', text: 'text-foreground-muted', label: 'Common' },
 };
 

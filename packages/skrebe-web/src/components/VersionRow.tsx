@@ -105,7 +105,7 @@ export function VersionRow({
         <div
           className={`size-2 rounded-full ${
             isNamed
-              ? 'bg-primary shadow-[0_0_8px_var(--primary)]'
+              ? 'bg-primary shadow-[0_0_8px_oklch(from_var(--primary)_l_c_h_/_0.4)]'
               : 'bg-foreground-faint'
           }`}
         />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 interface ConfirmDialogProps {
   title: string;
@@ -23,6 +23,7 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const titleId = useId();
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -57,10 +58,10 @@ export function ConfirmDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
+        aria-labelledby={titleId}
         className="relative bg-background border border-border rounded-lg shadow-xl p-6 w-96 max-w-[90vw]"
       >
-        <h3 id="confirm-dialog-title" className="text-sm font-bold text-foreground">{title}</h3>
+        <h3 id={titleId} className="text-sm font-bold text-foreground">{title}</h3>
 
         <p className="mt-3 text-[12px] text-foreground-muted leading-relaxed">
           {message}

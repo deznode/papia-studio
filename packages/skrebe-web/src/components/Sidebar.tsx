@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import type { BundleListItem } from '@/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { SkrebeIcon } from '@/components/icons/SkrebeIcon';
 import { getSidebarNavItems, type SidebarNavItem } from '@/lib/sidebar-nav-items';
 
 interface SidebarProps {
@@ -36,9 +37,7 @@ function SidebarHeader({
         className="flex items-center gap-2.5 hover:opacity-80 transition-opacity"
         title={isCollapsed ? 'Dashboard (Skrebe)' : undefined}
       >
-        <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center text-primary-foreground text-[10px] font-bold shadow-lig-sm shrink-0">
-          SK
-        </div>
+        <SkrebeIcon className="w-6 h-6 shrink-0 shadow-sm" />
         {!isCollapsed && (
           <h1 className="font-bold text-foreground text-sm tracking-tight">Skrebe</h1>
         )}

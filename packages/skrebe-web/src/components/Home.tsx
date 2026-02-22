@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Mic } from 'lucide-react';
 import type { BundleListItem } from '@/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { Spinner } from '@/components/ui/Spinner';
 
 interface HomeProps {
   bundles: BundleListItem[];
@@ -12,16 +14,21 @@ interface HomeProps {
   onNewBundle: () => void;
   onImport: (file: File) => void;
   onDeleteBundle: (id: string) => void;
+  isImporting?: boolean;
 }
 
-export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteBundle }: HomeProps) {
+export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteBundle, isImporting }: HomeProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const filteredBundles = bundles.filter(bundle =>
-    bundle.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (bundle.sourcePreview?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
-  );
+  const filteredBundles = (() => {
+    const query = searchQuery.toLowerCase();
+    return bundles.filter(bundle =>
+      bundle.title.toLowerCase().includes(query) ||
+      (bundle.sourcePreview?.toLowerCase().includes(query) ?? false)
+    );
+  })();
 
   const handleImportClick = () => {
     fileInputRef.current?.click();
@@ -37,10 +44,111 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
 
   const handleDelete = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
-    if (confirm('Delete this document? This action cannot be undone.')) {
-      onDeleteBundle(id);
-    }
+    setDeleteTarget(id);
   };
+
+  function renderDocumentList(): React.ReactNode {
+    if (filteredBundles.length > 0) {
+      return (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {filteredBundles.map((bundle) => (
+            <div
+              key={bundle.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => onSelectBundle(bundle.id)}
+              onKeyDown={(e) => {
+                if (e.target !== e.currentTarget) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectBundle(bundle.id);
+                }
+              }}
+              className="group flex flex-col text-left p-6 bg-card border border-border rounded-xl hover:bg-background-secondary hover:border-primary/30 transition-all shadow-sm hover:shadow-md relative overflow-hidden cursor-pointer"
+            >
+              <div className="flex justify-between items-start mb-3">
+                <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors truncate pr-4">
+                  {bundle.title || 'Untitled Document'}
+                </h3>
+                <button
+                  onClick={(e) => handleDelete(e, bundle.id)}
+                  className="p-1 rounded hover:bg-destructive/10 text-foreground-faint hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
+                  title="Delete document"
+                >
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+
+              <p className="text-sm text-foreground-muted line-clamp-3 mb-6 leading-relaxed flex-1">
+                {bundle.sourcePreview || 'No content yet...'}
+              </p>
+
+              <div className="flex items-center justify-between mt-auto">
+                <div className="flex items-center gap-2 text-[11px] text-foreground-faint font-medium">
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {new Date(bundle.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                </div>
+                <div className="text-[10px] px-2 py-0.5 rounded bg-background border border-border text-foreground-faint font-bold uppercase tracking-tighter">
+                  {bundle.sourcePreview?.length || 0} chars
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    if (bundles.length === 0) {
+      return (
+        <div className="flex flex-col items-center justify-center py-32 text-center border-2 border-dashed border-border rounded-2xl bg-background-secondary/30">
+          <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-6 shadow-sm border border-border">
+            <svg className="w-8 h-8 text-foreground-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 className="text-lg font-semibold text-foreground mb-2">No documents yet</h3>
+          <p className="text-sm text-foreground-muted mb-8 max-w-xs mx-auto">
+            Start your first Kriolu translation by creating a new document or importing a file.
+          </p>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={onNewBundle}
+              className="px-6 py-2.5 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary-hover shadow-sm transition-all"
+            >
+              Create document
+            </button>
+            <button
+              onClick={handleImportClick}
+              disabled={isImporting}
+              className="px-6 py-2.5 font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isImporting ? 'Importing...' : 'Import file'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex flex-col items-center justify-center py-20 text-center">
+        <svg className="w-10 h-10 text-foreground-faint mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <h3 className="text-base font-semibold text-foreground mb-1">No results for &ldquo;{searchQuery}&rdquo;</h3>
+        <p className="text-sm text-foreground-muted mb-4">Try a different search term</p>
+        <button
+          onClick={() => setSearchQuery('')}
+          className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
+        >
+          Clear search
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 overflow-y-auto bg-background selection:bg-primary/10">
@@ -75,16 +183,21 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
             </Link>
             <button
               onClick={handleImportClick}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all"
+              disabled={isImporting}
+              className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-              Import
+              {isImporting ? (
+                <Spinner className="h-4 w-4" />
+              ) : (
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+              )}
+              {isImporting ? 'Importing...' : 'Import'}
             </button>
             <button
               onClick={onNewBundle}
-              className="flex items-center gap-2 px-5 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-md hover:bg-primary-hover shadow-lig-sm transition-all"
+              className="flex items-center gap-2 px-5 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-md hover:bg-primary-hover shadow-sm transition-all"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -111,76 +224,22 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
         {/* Document List */}
         <h2 className="text-xs font-bold text-foreground-faint uppercase tracking-[0.2em] mb-4">My Drafts</h2>
 
-        {filteredBundles.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredBundles.map((bundle) => (
-              <div
-                key={bundle.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectBundle(bundle.id)}
-                onKeyDown={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectBundle(bundle.id);
-                  }
-                }}
-                className="group flex flex-col text-left p-6 bg-card border border-border rounded-xl hover:bg-background-secondary hover:border-primary/30 transition-all shadow-lig-sm hover:shadow-lig-md relative overflow-hidden cursor-pointer"
-              >
-                <div className="flex justify-between items-start mb-3">
-                  <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors truncate pr-4">
-                    {bundle.title || 'Untitled Document'}
-                  </h3>
-                  <button
-                    onClick={(e) => handleDelete(e, bundle.id)}
-                    className="p-1 rounded hover:bg-destructive/10 text-foreground-faint hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
-                    title="Delete document"
-                  >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                </div>
-
-                <p className="text-sm text-foreground-muted line-clamp-3 mb-6 leading-relaxed flex-1">
-                  {bundle.sourcePreview || 'No content yet...'}
-                </p>
-
-                <div className="flex items-center justify-between mt-auto">
-                  <div className="flex items-center gap-2 text-[11px] text-foreground-faint font-medium">
-                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    {new Date(bundle.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
-                  </div>
-                  <div className="text-[10px] px-2 py-0.5 rounded bg-background border border-border text-foreground-faint font-bold uppercase tracking-tighter">
-                    {bundle.sourcePreview?.length || 0} chars
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-32 text-center border-2 border-dashed border-border rounded-2xl bg-background-secondary/30">
-            <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-6 shadow-lig-sm border border-border">
-              <svg className="w-8 h-8 text-foreground-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </div>
-            <h3 className="text-lg font-semibold text-foreground mb-2">No documents yet</h3>
-            <p className="text-sm text-foreground-muted mb-8 max-w-xs mx-auto">
-              Start your first Kriolu translation by creating a new document or importing a file.
-            </p>
-            <button
-              onClick={onNewBundle}
-              className="px-6 py-2.5 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary-hover shadow-lig-sm transition-all"
-            >
-              Create your first document
-            </button>
-          </div>
-        )}
+        {renderDocumentList()}
       </div>
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title="Delete document?"
+          message="This action cannot be undone."
+          confirmLabel="Delete"
+          variant="destructive"
+          onConfirm={() => {
+            onDeleteBundle(deleteTarget);
+            setDeleteTarget(null);
+          }}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
     </div>
   );
 }

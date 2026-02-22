@@ -2,10 +2,29 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { SettingsProvider } from '@/context/SettingsContext';
+import { SonnerToaster } from '@/components/ui/SonnerToaster';
 
 export const metadata: Metadata = {
-  title: 'Skrebe',
-  description: 'Cape Verdean Kriolu writing and transcription tool',
+  title: 'Skrebe — Kriolu Translation Editor',
+  description:
+    'A translation editor for Cape Verdean Kriolu (ALUPEC). Write, translate, and review English-to-Kriolu translations with built-in quality checks.',
+  openGraph: {
+    title: 'Skrebe — Kriolu Translation Editor',
+    description:
+      'Write, translate, and review English-to-Kriolu translations with built-in ALUPEC quality checks.',
+    type: 'website',
+    locale: 'en_US',
+    siteName: 'Skrebe',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Skrebe — Kriolu Translation Editor',
+    description:
+      'Write, translate, and review English-to-Kriolu translations with built-in ALUPEC quality checks.',
+  },
+  other: {
+    'theme-color': '#2B4ACB',
+  },
 };
 
 export default function RootLayout({
@@ -18,6 +37,7 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider>
           <SettingsProvider>{children}</SettingsProvider>
+          <SonnerToaster />
         </ThemeProvider>
       </body>
     </html>

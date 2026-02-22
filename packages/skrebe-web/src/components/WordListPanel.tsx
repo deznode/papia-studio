@@ -13,6 +13,7 @@ interface WordListPanelProps {
   onDelete: (wordId: string) => void;
   onImport: () => void;
   onExport: () => void;
+  isImporting?: boolean;
 }
 
 const POS_LABELS: Record<PartOfSpeech, string> = {
@@ -30,8 +31,8 @@ const POS_LABELS: Record<PartOfSpeech, string> = {
 };
 
 const DIALECT_STYLES: Record<Dialect, { bg: string; text: string; label: string }> = {
-  badiu: { bg: 'bg-amber-500/10', text: 'text-amber-600 dark:text-amber-400', label: 'Badiu' },
-  sanpajudu: { bg: 'bg-blue-500/10', text: 'text-blue-600 dark:text-blue-400', label: 'Sanpajudu' },
+  badiu: { bg: 'bg-warning/10', text: 'text-warning', label: 'Badiu' },
+  sanpajudu: { bg: 'bg-primary/10', text: 'text-primary', label: 'Sanpajudu' },
   common: { bg: 'bg-foreground-faint/10', text: 'text-foreground-muted', label: 'Common' },
 };
 
@@ -44,8 +45,8 @@ export function WordListPanel({
   onDelete,
   onImport,
   onExport,
+  isImporting = false,
 }: WordListPanelProps) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Filter words by search query
@@ -141,9 +142,6 @@ export function WordListPanel({
             <WordRow
               key={word.id}
               word={word}
-              isHovered={hoveredId === word.id}
-              onMouseEnter={() => setHoveredId(word.id)}
-              onMouseLeave={() => setHoveredId(null)}
               onEdit={() => onEdit(word)}
               onDelete={() => onDelete(word.id)}
             />
@@ -161,10 +159,11 @@ export function WordListPanel({
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
-            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors"
+            disabled={isImporting}
+            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             title="Import word list"
           >
-            Import
+            {isImporting ? 'Importing...' : 'Import'}
           </button>
           <span className="text-foreground-faint">|</span>
           <button
@@ -180,21 +179,12 @@ export function WordListPanel({
   );
 }
 
-/**
- * Individual word row with hover actions
- */
 function WordRow({
   word,
-  isHovered,
-  onMouseEnter,
-  onMouseLeave,
   onEdit,
   onDelete,
 }: {
   word: UserWord;
-  isHovered: boolean;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -202,16 +192,11 @@ function WordRow({
 
   return (
     <div
-      className={`px-4 py-2.5 border-b border-border cursor-pointer transition-colors ${
-        isHovered ? 'bg-background-secondary' : ''
-      }`}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
+      className="group px-4 py-2.5 border-b border-border cursor-pointer transition-colors hover:bg-background-secondary"
       onClick={onEdit}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
-          {/* Word and POS */}
           <div className="flex items-center gap-2">
             <span className="text-[12px] font-bold text-foreground truncate">
               {word.word}
@@ -225,43 +210,38 @@ function WordRow({
               {dialectStyle.label}
             </span>
           </div>
-          {/* English translation */}
           {word.english && (
             <p className="mt-1 text-[11px] text-foreground-muted truncate">
               {word.english}
             </p>
           )}
-          {/* Notes */}
           {word.notes && (
             <p className="mt-0.5 text-[10px] text-foreground-faint truncate italic">{word.notes}</p>
           )}
         </div>
 
-        {/* Hover actions */}
-        {isHovered && (
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              onClick={(e) => { e.stopPropagation(); onEdit(); }}
-              className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded transition-colors"
-              title="Edit word"
-              aria-label="Edit word"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-            </button>
-            <button
-              onClick={(e) => { e.stopPropagation(); onDelete(); }}
-              className="p-1 text-foreground-muted hover:text-destructive hover:bg-destructive/10 rounded transition-colors"
-              title="Delete word"
-              aria-label="Delete word"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-              </svg>
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={(e) => { e.stopPropagation(); onEdit(); }}
+            className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded transition-colors"
+            title="Edit word"
+            aria-label="Edit word"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+          </button>
+          <button
+            onClick={(e) => { e.stopPropagation(); onDelete(); }}
+            className="p-1 text-foreground-muted hover:text-destructive hover:bg-destructive/10 rounded transition-colors"
+            title="Delete word"
+            aria-label="Delete word"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   );

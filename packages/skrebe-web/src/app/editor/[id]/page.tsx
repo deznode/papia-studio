@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent, SuggestionCandidate } from '@papia/text-core';
 import { variantToPreference } from '@papia/text-core';
 import { EditorSelection } from '@codemirror/state';
@@ -17,6 +18,8 @@ import { GlossaryEntryForm } from '@/components/GlossaryEntryForm';
 import { WordListPanel } from '@/components/WordListPanel';
 import { PanelIconStrip } from '@/components/PanelIconStrip';
 import { UserWordForm } from '@/components/UserWordForm';
+import { Spinner } from '@/components/ui/Spinner';
+import { MobileNotice } from '@/components/ui/MobileNotice';
 import type { UserWord } from '@/lib/storage/db';
 import { UserWordService } from '@/lib/storage/user-words';
 import type { EditorHandle } from '@/components/Editor';
@@ -66,6 +69,10 @@ export default function EditorPage() {
   const isReviewLogExpanded = activeRightPanel === 'reviewlog';
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
   const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
+
+  // Import loading states
+  const [isImportingGlossary, setIsImportingGlossary] = useState(false);
+  const [isImportingWordList, setIsImportingWordList] = useState(false);
 
   // Glossary form state
   const [glossaryFormEntry, setGlossaryFormEntry] = useState<GlossaryEntry | undefined>();
@@ -277,13 +284,11 @@ export default function EditorPage() {
 
   const handleVariantChange = useCallback((v: Variant) => {
     setVariant(v);
-    if (bundle) {
-      setBundle({
-        ...bundle,
-        meta: { ...bundle.meta, dialect_preference: variantToPreference(v) },
-      });
-    }
-  }, [bundle]);
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, meta: { ...prev.meta, dialect_preference: variantToPreference(v) } };
+    });
+  }, []);
 
   const handleReviewEvent = useCallback((event: Omit<ReviewEvent, 'id' | 'timestamp'>) => {
     setBundle((prev) => {
@@ -359,23 +364,24 @@ export default function EditorPage() {
   }, []);
 
   const handleGlossarySave = useCallback((entry: GlossaryEntry) => {
-    if (!bundle) return;
-    const existing = bundle.glossary?.find((e) => e.id === entry.id);
-    const newGlossary = existing
-      ? (bundle.glossary ?? []).map((e) => (e.id === entry.id ? entry : e))
-      : [...(bundle.glossary ?? []), entry];
-    setBundle({ ...bundle, glossary: newGlossary });
+    setBundle((prev) => {
+      if (!prev) return prev;
+      const existing = prev.glossary?.find((e) => e.id === entry.id);
+      const newGlossary = existing
+        ? (prev.glossary ?? []).map((e) => (e.id === entry.id ? entry : e))
+        : [...(prev.glossary ?? []), entry];
+      return { ...prev, glossary: newGlossary };
+    });
     setIsGlossaryFormOpen(false);
     setGlossaryFormEntry(undefined);
-  }, [bundle]);
+  }, []);
 
   const handleGlossaryDelete = useCallback((entryId: string) => {
-    if (!bundle) return;
-    setBundle({
-      ...bundle,
-      glossary: (bundle.glossary ?? []).filter((e) => e.id !== entryId),
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, glossary: (prev.glossary ?? []).filter((e) => e.id !== entryId) };
     });
-  }, [bundle]);
+  }, []);
 
   // User word list CRUD handlers (global, persisted in IndexedDB)
   const handleUserWordAdd = useCallback((initialWord?: string) => {
@@ -407,6 +413,82 @@ export default function EditorPage() {
     await UserWordService.delete(wordId);
     await refreshUserWords();
   }, [refreshUserWords]);
+
+  // Glossary import/export handlers
+  const handleGlossaryImport = useCallback(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.csv,.json';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      setIsImportingGlossary(true);
+      try {
+        const { importGlossaryCSV, importGlossaryJSON } = await import('@/lib/storage/glossary-io');
+        const text = await file.text();
+        const entries = file.name.endsWith('.json')
+          ? importGlossaryJSON(text)
+          : importGlossaryCSV(text);
+        setBundle((prev) => {
+          if (!prev) return prev;
+          return { ...prev, glossary: [...(prev.glossary ?? []), ...entries] };
+        });
+        toast.success(`Imported ${entries.length} glossary entr${entries.length !== 1 ? 'ies' : 'y'}`);
+      } catch (err) {
+        toast.error(`Failed to import glossary: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      } finally {
+        setIsImportingGlossary(false);
+      }
+    };
+    input.click();
+  }, []);
+
+  const handleGlossaryExport = useCallback(async () => {
+    if (!bundle) return;
+    const { exportGlossaryCSV } = await import('@/lib/storage/glossary-io');
+    const csv = exportGlossaryCSV(bundle.glossary ?? []);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${bundle.meta.title || 'glossary'}.glossary.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [bundle]);
+
+  // User word list import/export handlers
+  const handleUserWordImport = useCallback(async () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      setIsImportingWordList(true);
+      try {
+        const text = await file.text();
+        const count = await UserWordService.importJSON(text);
+        await refreshUserWords();
+        toast.success(`Imported ${count} word(s)`);
+      } catch (err) {
+        toast.error(`Failed to import word list: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      } finally {
+        setIsImportingWordList(false);
+      }
+    };
+    input.click();
+  }, [refreshUserWords]);
+
+  const handleUserWordExport = useCallback(async () => {
+    const json = await UserWordService.exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'skrebe-wordlist.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }, []);
 
   // Sidebar collapse toggle
   const toggleSidebar = useCallback(() => {
@@ -610,10 +692,7 @@ export default function EditorPage() {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex items-center gap-3 text-foreground-muted">
-          <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-          </svg>
+          <Spinner className="h-5 w-5" />
           Loading...
         </div>
       </div>
@@ -636,7 +715,9 @@ export default function EditorPage() {
   }
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background">
+    <div className="flex flex-col h-screen w-screen overflow-hidden bg-background">
+      <MobileNotice />
+      <div className="flex flex-1 min-h-0">
       <Sidebar
         bundles={bundles}
         activeBundleId={bundleId}
@@ -717,38 +798,9 @@ export default function EditorPage() {
             onAdd={handleGlossaryAdd}
             onEdit={handleGlossaryEdit}
             onDelete={handleGlossaryDelete}
-            onImport={() => {
-              const input = document.createElement('input');
-              input.type = 'file';
-              input.accept = '.csv,.json';
-              input.onchange = async (e) => {
-                const file = (e.target as HTMLInputElement).files?.[0];
-                if (!file || !bundle) return;
-                try {
-                  const { importGlossaryCSV, importGlossaryJSON } = await import('@/lib/storage/glossary-io');
-                  const text = await file.text();
-                  const entries = file.name.endsWith('.json')
-                    ? importGlossaryJSON(text)
-                    : importGlossaryCSV(text);
-                  setBundle({ ...bundle, glossary: [...(bundle.glossary ?? []), ...entries] });
-                } catch (err) {
-                  alert(`Failed to import: ${err instanceof Error ? err.message : 'Unknown error'}`);
-                }
-              };
-              input.click();
-            }}
-            onExport={async () => {
-              if (!bundle) return;
-              const { exportGlossaryCSV } = await import('@/lib/storage/glossary-io');
-              const csv = exportGlossaryCSV(bundle.glossary ?? []);
-              const blob = new Blob([csv], { type: 'text/csv' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `${bundle.meta.title || 'glossary'}.glossary.csv`;
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
+            onImport={handleGlossaryImport}
+            onExport={handleGlossaryExport}
+            isImporting={isImportingGlossary}
           />
           <WordListPanel
             words={userWords}
@@ -757,34 +809,9 @@ export default function EditorPage() {
             onAdd={() => handleUserWordAdd()}
             onEdit={handleUserWordEdit}
             onDelete={handleUserWordDelete}
-            onImport={async () => {
-              const input = document.createElement('input');
-              input.type = 'file';
-              input.accept = '.json';
-              input.onchange = async (e) => {
-                const file = (e.target as HTMLInputElement).files?.[0];
-                if (!file) return;
-                try {
-                  const text = await file.text();
-                  const count = await UserWordService.importJSON(text);
-                  await refreshUserWords();
-                  alert(`Imported ${count} word(s)`);
-                } catch (err) {
-                  alert(`Failed to import: ${err instanceof Error ? err.message : 'Unknown error'}`);
-                }
-              };
-              input.click();
-            }}
-            onExport={async () => {
-              const json = await UserWordService.exportJSON();
-              const blob = new Blob([json], { type: 'application/json' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = 'skrebe-wordlist.json';
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
+            onImport={handleUserWordImport}
+            onExport={handleUserWordExport}
+            isImporting={isImportingWordList}
           />
           <PanelIconStrip
             activePanel={activeRightPanel}
@@ -849,6 +876,7 @@ export default function EditorPage() {
           onCancel={() => { setIsUserWordFormOpen(false); setUserWordFormEntry(undefined); setUserWordInitialText(undefined); }}
         />
       )}
+      </div>
     </div>
   );
 }

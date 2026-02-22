@@ -74,7 +74,7 @@ export function TranscriptPanel({
           TRANSCRIPT
         </h2>
         {copied && (
-          <span className="flex items-center gap-1 text-xs font-medium text-success animate-in fade-in zoom-in duration-200">
+          <span className="flex items-center gap-1 text-xs font-medium text-success">
             <Check className="h-3 w-3" />
             Copied!
           </span>

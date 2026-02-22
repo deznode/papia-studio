@@ -19,13 +19,20 @@ interface SplitViewProps {
   segmentData?: SegmentDecoration[];
 }
 
+const MIN_PANE_PCT = 20;
+const MAX_PANE_PCT = 80;
+
+function clampPosition(value: number): number {
+  return Math.max(MIN_PANE_PCT, Math.min(MAX_PANE_PCT, value));
+}
+
 export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant, annotations, targetEditorRef, segmentData }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
   const adjustPosition = useCallback((delta: number) => {
-    setDividerPosition(prev => Math.max(20, Math.min(80, prev + delta)));
+    setDividerPosition(prev => clampPosition(prev + delta));
   }, []);
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -38,8 +45,7 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
       const rect = containerRef.current.getBoundingClientRect();
       const newPosition = ((moveEvent.clientX - rect.left) / rect.width) * 100;
 
-      // Constrain between 20% and 80%
-      setDividerPosition(Math.max(20, Math.min(80, newPosition)));
+      setDividerPosition(clampPosition(newPosition));
     };
 
     const handleMouseUp = () => {
@@ -65,11 +71,11 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
         break;
       case 'Home':
         e.preventDefault();
-        setDividerPosition(20);
+        setDividerPosition(MIN_PANE_PCT);
         break;
       case 'End':
         e.preventDefault();
-        setDividerPosition(80);
+        setDividerPosition(MAX_PANE_PCT);
         break;
     }
   };
@@ -93,15 +99,18 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
           </span>
         </div>
         <div className="flex-1 overflow-hidden relative group">
-          {bundle.source.text || onSourceChange ? (
-            <Editor
-              value={bundle.source.text}
-              onChange={onSourceChange}
-              readOnly={!onSourceChange}
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-foreground-faint text-sm italic px-8 text-center bg-background-secondary/50">
-              Paste or type your English source text here
+          <Editor
+            value={bundle.source.text}
+            onChange={onSourceChange}
+            readOnly={!onSourceChange}
+          />
+          {!bundle.source.text && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">
+              <svg className="w-8 h-8 text-foreground-faint/50 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              <p className="text-sm font-medium text-foreground-faint">Paste or type your English source text</p>
+              <p className="text-xs text-foreground-faint/70 mt-1">This pane holds the original text for translation</p>
             </div>
           )}
         </div>
@@ -113,8 +122,8 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
         aria-orientation="vertical"
         aria-label="Resize source and target panes"
         aria-valuenow={Math.round(dividerPosition)}
-        aria-valuemin={20}
-        aria-valuemax={80}
+        aria-valuemin={MIN_PANE_PCT}
+        aria-valuemax={MAX_PANE_PCT}
         tabIndex={0}
         onMouseDown={handleMouseDown}
         onKeyDown={handleKeyDown}

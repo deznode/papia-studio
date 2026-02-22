@@ -17,7 +17,8 @@
     "lint:web": "pnpm --filter @papia/skrebe-web lint",
     "test": "pnpm -r test",
     "test:core": "pnpm --filter @papia/text-core test",
-    "test:web": "pnpm --filter @papia/skrebe-web test"
+    "test:web": "pnpm --filter @papia/skrebe-web test",
+    "deploy:web": "bash scripts/deploy-skrebe.sh"
   },
   "engines": {
     "node": ">=20.0.0",

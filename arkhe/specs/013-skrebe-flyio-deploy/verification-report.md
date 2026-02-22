@@ -1,8 +1,8 @@
-# Verification Report: 001-skrebe-flyio-deploy
+# Verification Report: 013-skrebe-flyio-deploy
 
 **Generated:** 2026-02-22
 **Mode:** FULL (VERIFY_ARCH + VERIFY_IMPL)
-**Spec Path:** arkhe/specs/001-skrebe-flyio-deploy/
+**Spec Path:** arkhe/specs/013-skrebe-flyio-deploy/
 
 ---
 

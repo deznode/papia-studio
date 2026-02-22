@@ -1,6 +1,6 @@
 # Skrebe Fly.io Deployment Plan
 
-**Spec:** 001-skrebe-flyio-deploy
+**Spec:** 013-skrebe-flyio-deploy
 **Created:** 2026-02-21
 **Architecture:** Package-scoped config, monorepo build context
 

@@ -1,6 +1,6 @@
 # Skrebe Fly.io Deployment Tasks
 
-**Spec:** 001-skrebe-flyio-deploy
+**Spec:** 013-skrebe-flyio-deploy
 **Total Tasks:** 5
 **Estimated Effort:** ~3-4 hours
 

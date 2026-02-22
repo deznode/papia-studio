@@ -1,11 +1,8 @@
-# Deploy from repo root: fly deploy --config packages/skrebe-web/fly.toml
+# Deploy from repo root: fly deploy . --config packages/skrebe-web/fly.toml --dockerfile packages/skrebe-web/Dockerfile
 # Required secret:      fly secrets set GOOGLE_GENERATIVE_AI_API_KEY=...
 
 app = 'skrebe'
 primary_region = 'iad'
-
-[build]
-  dockerfile = 'packages/skrebe-web/Dockerfile'
 
 [env]
   NEXT_TELEMETRY_DISABLED = '1'

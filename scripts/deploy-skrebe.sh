@@ -36,4 +36,4 @@ fi
 # --- Deploy ---
 
 echo "Deploying $APP_NAME from repo root..."
-fly deploy --config "$FLY_CONFIG" "$@"
+fly deploy . --config "$FLY_CONFIG" --dockerfile packages/skrebe-web/Dockerfile "$@"

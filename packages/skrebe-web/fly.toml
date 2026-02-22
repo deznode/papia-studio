@@ -1,9 +1,11 @@
+# Deploy from repo root: fly deploy --config packages/skrebe-web/fly.toml
+# Required secret:      fly secrets set GOOGLE_GENERATIVE_AI_API_KEY=...
+
 app = 'skrebe'
 primary_region = 'iad'
 
 [build]
-  dockerfile = 'Dockerfile'
-  dockerignore = '../../.dockerignore'
+  dockerfile = 'packages/skrebe-web/Dockerfile'
 
 [env]
   NEXT_TELEMETRY_DISABLED = '1'
@@ -16,6 +18,7 @@ primary_region = 'iad'
   min_machines_running = 0
 
 [[http_service.checks]]
+  type = 'http'
   grace_period = '10s'
   interval = '30s'
   method = 'GET'

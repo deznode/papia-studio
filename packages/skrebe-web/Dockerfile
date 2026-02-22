@@ -23,6 +23,8 @@ COPY --from=deps /app/packages/text-core/node_modules ./packages/text-core/node_
 COPY --from=deps /app/packages/skrebe-web/node_modules ./packages/skrebe-web/node_modules
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 
+ENV NEXT_TELEMETRY_DISABLED=1
+
 # Build text-core first (workspace dependency)
 COPY packages/text-core/ ./packages/text-core/
 RUN pnpm --filter @papia/text-core build

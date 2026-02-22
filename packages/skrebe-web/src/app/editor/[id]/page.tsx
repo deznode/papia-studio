@@ -70,6 +70,10 @@ export default function EditorPage() {
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
   const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
 
+  // Import loading states
+  const [isImportingGlossary, setIsImportingGlossary] = useState(false);
+  const [isImportingWordList, setIsImportingWordList] = useState(false);
+
   // Glossary form state
   const [glossaryFormEntry, setGlossaryFormEntry] = useState<GlossaryEntry | undefined>();
   const [isGlossaryFormOpen, setIsGlossaryFormOpen] = useState(false);
@@ -280,13 +284,11 @@ export default function EditorPage() {
 
   const handleVariantChange = useCallback((v: Variant) => {
     setVariant(v);
-    if (bundle) {
-      setBundle({
-        ...bundle,
-        meta: { ...bundle.meta, dialect_preference: variantToPreference(v) },
-      });
-    }
-  }, [bundle]);
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, meta: { ...prev.meta, dialect_preference: variantToPreference(v) } };
+    });
+  }, []);
 
   const handleReviewEvent = useCallback((event: Omit<ReviewEvent, 'id' | 'timestamp'>) => {
     setBundle((prev) => {
@@ -362,23 +364,24 @@ export default function EditorPage() {
   }, []);
 
   const handleGlossarySave = useCallback((entry: GlossaryEntry) => {
-    if (!bundle) return;
-    const existing = bundle.glossary?.find((e) => e.id === entry.id);
-    const newGlossary = existing
-      ? (bundle.glossary ?? []).map((e) => (e.id === entry.id ? entry : e))
-      : [...(bundle.glossary ?? []), entry];
-    setBundle({ ...bundle, glossary: newGlossary });
+    setBundle((prev) => {
+      if (!prev) return prev;
+      const existing = prev.glossary?.find((e) => e.id === entry.id);
+      const newGlossary = existing
+        ? (prev.glossary ?? []).map((e) => (e.id === entry.id ? entry : e))
+        : [...(prev.glossary ?? []), entry];
+      return { ...prev, glossary: newGlossary };
+    });
     setIsGlossaryFormOpen(false);
     setGlossaryFormEntry(undefined);
-  }, [bundle]);
+  }, []);
 
   const handleGlossaryDelete = useCallback((entryId: string) => {
-    if (!bundle) return;
-    setBundle({
-      ...bundle,
-      glossary: (bundle.glossary ?? []).filter((e) => e.id !== entryId),
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return { ...prev, glossary: (prev.glossary ?? []).filter((e) => e.id !== entryId) };
     });
-  }, [bundle]);
+  }, []);
 
   // User word list CRUD handlers (global, persisted in IndexedDB)
   const handleUserWordAdd = useCallback((initialWord?: string) => {
@@ -418,20 +421,27 @@ export default function EditorPage() {
     input.accept = '.csv,.json';
     input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file || !bundle) return;
+      if (!file) return;
+      setIsImportingGlossary(true);
       try {
         const { importGlossaryCSV, importGlossaryJSON } = await import('@/lib/storage/glossary-io');
         const text = await file.text();
         const entries = file.name.endsWith('.json')
           ? importGlossaryJSON(text)
           : importGlossaryCSV(text);
-        setBundle({ ...bundle, glossary: [...(bundle.glossary ?? []), ...entries] });
+        setBundle((prev) => {
+          if (!prev) return prev;
+          return { ...prev, glossary: [...(prev.glossary ?? []), ...entries] };
+        });
+        toast.success(`Imported ${entries.length} glossary entr${entries.length !== 1 ? 'ies' : 'y'}`);
       } catch (err) {
         toast.error(`Failed to import glossary: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      } finally {
+        setIsImportingGlossary(false);
       }
     };
     input.click();
-  }, [bundle]);
+  }, []);
 
   const handleGlossaryExport = useCallback(async () => {
     if (!bundle) return;
@@ -454,6 +464,7 @@ export default function EditorPage() {
     input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
+      setIsImportingWordList(true);
       try {
         const text = await file.text();
         const count = await UserWordService.importJSON(text);
@@ -461,6 +472,8 @@ export default function EditorPage() {
         toast.success(`Imported ${count} word(s)`);
       } catch (err) {
         toast.error(`Failed to import word list: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      } finally {
+        setIsImportingWordList(false);
       }
     };
     input.click();
@@ -787,6 +800,7 @@ export default function EditorPage() {
             onDelete={handleGlossaryDelete}
             onImport={handleGlossaryImport}
             onExport={handleGlossaryExport}
+            isImporting={isImportingGlossary}
           />
           <WordListPanel
             words={userWords}
@@ -797,6 +811,7 @@ export default function EditorPage() {
             onDelete={handleUserWordDelete}
             onImport={handleUserWordImport}
             onExport={handleUserWordExport}
+            isImporting={isImportingWordList}
           />
           <PanelIconStrip
             activePanel={activeRightPanel}

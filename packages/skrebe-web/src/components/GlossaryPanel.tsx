@@ -12,6 +12,7 @@ interface GlossaryPanelProps {
   onDelete: (entryId: string) => void;
   onImport: () => void;
   onExport: () => void;
+  isImporting?: boolean;
 }
 
 const POLICY_STYLES: Record<GlossaryPolicy, { bg: string; text: string; label: string }> = {
@@ -29,6 +30,7 @@ export function GlossaryPanel({
   onDelete,
   onImport,
   onExport,
+  isImporting = false,
 }: GlossaryPanelProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
@@ -115,10 +117,11 @@ export function GlossaryPanel({
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
-            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors"
+            disabled={isImporting}
+            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             title="Import glossary"
           >
-            Import
+            {isImporting ? 'Importing...' : 'Import'}
           </button>
           <span className="text-foreground-faint">|</span>
           <button

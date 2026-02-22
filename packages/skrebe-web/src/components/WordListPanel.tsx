@@ -13,6 +13,7 @@ interface WordListPanelProps {
   onDelete: (wordId: string) => void;
   onImport: () => void;
   onExport: () => void;
+  isImporting?: boolean;
 }
 
 const POS_LABELS: Record<PartOfSpeech, string> = {
@@ -44,6 +45,7 @@ export function WordListPanel({
   onDelete,
   onImport,
   onExport,
+  isImporting = false,
 }: WordListPanelProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -157,10 +159,11 @@ export function WordListPanel({
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
-            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors"
+            disabled={isImporting}
+            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             title="Import word list"
           >
-            Import
+            {isImporting ? 'Importing...' : 'Import'}
           </button>
           <span className="text-foreground-faint">|</span>
           <button

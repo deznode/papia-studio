@@ -1,7 +1,9 @@
 # UI Cleanup Plan: Papia ASR Desktop App
 
-> **Status:** Ready for implementation
-> **Last Updated:** December 2025
+> **Status:** Archived — Superseded by [ADR-0007](../../adr/0007-asr-web-first-hybrid.md) (web-first hybrid architecture)
+> **Last Updated:** February 2026
+>
+> **Note:** This plan targeted the Electron desktop app, which is now deprioritized. The web-first `/papia` route in skrebe-web replaces this approach. See [web-first-plan.md](./web-first-plan.md) for the current implementation plan.
 
 ## Objective
 

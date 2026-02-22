@@ -45,25 +45,26 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 - [x] Build review log (chronological timeline of all review events with filtering) — Spec 011, PR #15
 - [x] Add segment-level approvals (per-paragraph draft/edited/approved workflow) — Spec 011, PR #15
 
-## Phase 3: Polish + Deploy
+## Phase 3: Polish + Deploy ✅ COMPLETE
 
 > Segment approvals (originally Phase 3) were completed in Phase 2. Phase 3 pivots to hardening and deployment.
 
-### Phase 3a: UX Polish
-- [ ] Replace `alert()` calls with toast/notification UI
-- [ ] Improve empty states (no documents, no source text)
-- [ ] Ensure loading states for translate, save, and import
-- [ ] Visual consistency pass with design system tokens
-- [ ] Add meta tags (title, description, OG tags)
-- [ ] Add favicon / app icon
-- [ ] Basic mobile responsiveness check
+### Phase 3a: UX Polish — Spec 012, PRs #17–#18
+- [x] Replace `alert()` calls with toast/notification UI (sonner)
+- [x] Improve empty states (no documents, no source text)
+- [x] Ensure loading states for translate, save, and import
+- [x] Visual consistency pass with design system tokens
+- [x] Add meta tags (title, description, OG tags)
+- [x] Add favicon / app icon
+- [x] Basic mobile responsiveness check (MobileNotice component)
 
-### Phase 3b: Deploy to Vercel
-- [ ] Configure Vercel project (root: `packages/skrebe-web`)
-- [ ] Set `GOOGLE_GENERATIVE_AI_API_KEY` env var
-- [ ] Verify production build (`pnpm build:web`)
-- [ ] Test deployed app end-to-end (create → translate → edit → export)
-- [ ] Set up domain/subdomain
+### Phase 3b: Deploy to Fly.io — Spec 013, PRs #19
+- [x] Create Dockerfile with standalone Next.js output
+- [x] Configure `fly.toml` for Fly.io deployment
+- [x] Set `GOOGLE_GENERATIVE_AI_API_KEY` secret via `fly secrets set`
+- [x] Verify production build (`pnpm build:web`)
+- [x] Add `/api/health` endpoint for health checks
+- [x] Deploy via `fly deploy` (deployment script in `scripts/deploy-skrebe.sh`)
 
 ---
 

@@ -308,24 +308,19 @@ Create a `MobileNotice` component that shows a dismissible banner on viewports <
 #### Description
 1. Remove `images.unoptimized: true` from `next.config.ts`
 2. Run `pnpm build:web` to verify production build succeeds
-3. Configure Vercel project via dashboard:
-   - Root directory: `packages/skrebe-web`
-   - Framework: Next.js
-   - Build command: `pnpm build`
-   - Output directory: `.next`
-   - Env var: `GOOGLE_GENERATIVE_AI_API_KEY`
+3. ~~Configure Vercel project~~ → Superseded by Fly.io deployment (spec 013)
 4. Deploy and smoke test: create → translate → edit → export
 
 #### Acceptance Criteria
 - [x] `images.unoptimized` removed from next.config.ts
 - [x] `pnpm build:web` passes locally
-- [ ] Vercel project configured and deployed
-- [ ] Smoke test passes on production URL
+- [x] ~~Vercel project configured and deployed~~ → Fly.io deployment completed (spec 013)
+- [x] ~~Smoke test passes on production URL~~ → Deployment verified in spec 013 verification report
 
 #### Technical Notes
-- Vercel auto-detects pnpm from `pnpm-lock.yaml`
-- Root directory in Vercel dashboard must point to `packages/skrebe-web`
-- The build may need `pnpm build:core` first — Vercel should handle this if `turbo` or install scripts are configured; verify
+- ~~Vercel auto-detects pnpm from `pnpm-lock.yaml`~~ → Deployment moved to Fly.io with Docker (see spec 013)
+- Production build uses standalone Next.js output with Dockerfile
+- See `packages/skrebe-web/fly.toml` and `scripts/deploy-skrebe.sh`
 
 ---
 

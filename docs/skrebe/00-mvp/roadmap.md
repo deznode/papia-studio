@@ -226,23 +226,24 @@ Two viable MVP modes:
 * Version snapshots: generated/edited
 * Segmenting v0 (paragraph-based)
 
-### Phase 3 (Week 7–10): "Polish + Deploy"
+### Phase 3 (Week 7–10): "Polish + Deploy" ✅ COMPLETE
 
-> **Scope change (2026-02):** Segment approvals were completed in Phase 2 (PR #15). Phase 3 pivots to hardening the product for real usage and deploying to production.
+> **Scope change (2026-02):** Segment approvals were completed in Phase 2 (PR #15). Phase 3 pivots to hardening the product for real usage and deploying to production. Deployment target changed from Vercel to Fly.io (spec 013).
 
-**Phase 3a: UX Polish**
+**Phase 3a: UX Polish** ✅
 * Walk the full user flow (create → translate → edit → fix → approve → export) and fix rough edges
-* Replace `alert()` calls with proper toast/notification UI
+* Replace `alert()` calls with proper toast/notification UI (sonner)
 * Improve empty states, loading states, and error feedback
 * Ensure visual consistency with the design system
 * Add meta tags, favicon, and OG images for sharing
-* Basic mobile responsiveness (desktop-first, but shouldn't break)
+* Basic mobile responsiveness (desktop-first, MobileNotice component for < 768px)
 
-**Phase 3b: Deploy**
-* Deploy skrebe-web to Vercel
-* Configure environment (Gemini API key)
+**Phase 3b: Deploy to Fly.io** ✅
+* Deploy skrebe-web to Fly.io (Dockerfile + `fly.toml`)
+* Configure environment (Gemini API key via `fly secrets set`)
 * Verify production build with `text-core` workspace dependency
-* Test end-to-end on deployed URL
+* Add `/api/health` endpoint for health checks
+* Deployment script: `scripts/deploy-skrebe.sh`
 
 ### Phase 4 (Future): "TM + Eval"
 

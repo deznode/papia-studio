@@ -93,12 +93,12 @@ This starts both the Next.js dev server and the FastAPI backend in one command.
 
 ### Verification — Phase 1
 
-- [ ] `uv run python -m src.http_server` starts FastAPI on port 8000
-- [ ] `curl -X POST http://localhost:8000/api/transcribe -F "audio=@test.wav"` returns JSON transcript
-- [ ] `GET /api/health` returns `{"status": "ok", "model": "..."}`
-- [ ] Browser at `localhost:3001/papia` shows recording UI
-- [ ] Click record → speak → stop → transcript appears
-- [ ] CORS headers allow cross-origin requests from Next.js dev server
+- [x] `uv run python -m src.http_server` starts FastAPI on port 8000
+- [x] `curl -X POST http://localhost:8000/api/transcribe -F "audio=@test.wav"` returns JSON transcript
+- [x] `GET /api/health` returns `{"status": "ok", "model": "..."}`
+- [x] Browser at `localhost:3001/papia` shows recording UI
+- [ ] Click record → speak → stop → transcript appears *(code verified; live integration test not yet performed — see [retrospective](../../90-archive/2026-02-02-papia-asr-ui-retrospective.md))*
+- [x] CORS headers allow cross-origin requests from Next.js dev server
 
 ---
 
@@ -148,7 +148,7 @@ Goal: Production-ready deployment and documentation updates.
 
 ### Deployment
 
-- Deploy `skrebe-web` to Vercel (already configured — `/papia` route is automatic)
+- Deploy `skrebe-web` to Fly.io (containerized — `/papia` route is automatic)
 - Ensure Modal endpoint is deployed and stable
 - Add environment variables for cloud endpoint URL
 

@@ -1,0 +1,40 @@
+# Version control
+.git/
+.gitignore
+
+# Dependencies (rebuilt in Docker)
+node_modules/
+.pnpm-store/
+
+# Build artifacts
+.next/
+dist/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.*
+
+# Non-web packages
+packages/desktop/
+packages/inference/
+packages/training/
+packages/data-pipeline/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Docs and specs
+docs/
+arkhe/
+*.md
+!packages/skrebe-web/README.md

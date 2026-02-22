@@ -411,6 +411,72 @@ export default function EditorPage() {
     await refreshUserWords();
   }, [refreshUserWords]);
 
+  // Glossary import/export handlers
+  const handleGlossaryImport = useCallback(() => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.csv,.json';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file || !bundle) return;
+      try {
+        const { importGlossaryCSV, importGlossaryJSON } = await import('@/lib/storage/glossary-io');
+        const text = await file.text();
+        const entries = file.name.endsWith('.json')
+          ? importGlossaryJSON(text)
+          : importGlossaryCSV(text);
+        setBundle({ ...bundle, glossary: [...(bundle.glossary ?? []), ...entries] });
+      } catch (err) {
+        toast.error(`Failed to import glossary: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      }
+    };
+    input.click();
+  }, [bundle]);
+
+  const handleGlossaryExport = useCallback(async () => {
+    if (!bundle) return;
+    const { exportGlossaryCSV } = await import('@/lib/storage/glossary-io');
+    const csv = exportGlossaryCSV(bundle.glossary ?? []);
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${bundle.meta.title || 'glossary'}.glossary.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [bundle]);
+
+  // User word list import/export handlers
+  const handleUserWordImport = useCallback(async () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const count = await UserWordService.importJSON(text);
+        await refreshUserWords();
+        toast.success(`Imported ${count} word(s)`);
+      } catch (err) {
+        toast.error(`Failed to import word list: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      }
+    };
+    input.click();
+  }, [refreshUserWords]);
+
+  const handleUserWordExport = useCallback(async () => {
+    const json = await UserWordService.exportJSON();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'skrebe-wordlist.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }, []);
+
   // Sidebar collapse toggle
   const toggleSidebar = useCallback(() => {
     setSidebarCollapsedState((prev) => {
@@ -719,38 +785,8 @@ export default function EditorPage() {
             onAdd={handleGlossaryAdd}
             onEdit={handleGlossaryEdit}
             onDelete={handleGlossaryDelete}
-            onImport={() => {
-              const input = document.createElement('input');
-              input.type = 'file';
-              input.accept = '.csv,.json';
-              input.onchange = async (e) => {
-                const file = (e.target as HTMLInputElement).files?.[0];
-                if (!file || !bundle) return;
-                try {
-                  const { importGlossaryCSV, importGlossaryJSON } = await import('@/lib/storage/glossary-io');
-                  const text = await file.text();
-                  const entries = file.name.endsWith('.json')
-                    ? importGlossaryJSON(text)
-                    : importGlossaryCSV(text);
-                  setBundle({ ...bundle, glossary: [...(bundle.glossary ?? []), ...entries] });
-                } catch (err) {
-                  toast.error(`Failed to import glossary: ${err instanceof Error ? err.message : 'Unknown error'}`);
-                }
-              };
-              input.click();
-            }}
-            onExport={async () => {
-              if (!bundle) return;
-              const { exportGlossaryCSV } = await import('@/lib/storage/glossary-io');
-              const csv = exportGlossaryCSV(bundle.glossary ?? []);
-              const blob = new Blob([csv], { type: 'text/csv' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `${bundle.meta.title || 'glossary'}.glossary.csv`;
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
+            onImport={handleGlossaryImport}
+            onExport={handleGlossaryExport}
           />
           <WordListPanel
             words={userWords}
@@ -759,34 +795,8 @@ export default function EditorPage() {
             onAdd={() => handleUserWordAdd()}
             onEdit={handleUserWordEdit}
             onDelete={handleUserWordDelete}
-            onImport={async () => {
-              const input = document.createElement('input');
-              input.type = 'file';
-              input.accept = '.json';
-              input.onchange = async (e) => {
-                const file = (e.target as HTMLInputElement).files?.[0];
-                if (!file) return;
-                try {
-                  const text = await file.text();
-                  const count = await UserWordService.importJSON(text);
-                  await refreshUserWords();
-                  toast.success(`Imported ${count} word(s)`);
-                } catch (err) {
-                  toast.error(`Failed to import word list: ${err instanceof Error ? err.message : 'Unknown error'}`);
-                }
-              };
-              input.click();
-            }}
-            onExport={async () => {
-              const json = await UserWordService.exportJSON();
-              const blob = new Blob([json], { type: 'application/json' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = 'skrebe-wordlist.json';
-              a.click();
-              URL.revokeObjectURL(url);
-            }}
+            onImport={handleUserWordImport}
+            onExport={handleUserWordExport}
           />
           <PanelIconStrip
             activePanel={activeRightPanel}

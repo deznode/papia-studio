@@ -6,13 +6,13 @@ import { X } from 'lucide-react';
 const STORAGE_KEY = 'skrebe-mobile-notice-dismissed';
 
 export function MobileNotice() {
-  const [dismissed, setDismissed] = useState(true); // default hidden to avoid flash
+  const [dismissed, setDismissed] = useState<boolean | null>(null);
 
   useEffect(() => {
     setDismissed(sessionStorage.getItem(STORAGE_KEY) === 'true');
   }, []);
 
-  if (dismissed) return null;
+  if (dismissed === null || dismissed) return null;
 
   return (
     <div className="md:hidden flex items-center gap-3 px-4 py-2.5 bg-warning/10 border-b border-warning/20 text-warning text-xs font-medium">

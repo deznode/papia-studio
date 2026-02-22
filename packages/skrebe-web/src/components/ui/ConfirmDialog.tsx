@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface ConfirmDialogProps {
   title: string;
@@ -23,6 +23,12 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    cancelRef.current?.focus();
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -48,8 +54,13 @@ export function ConfirmDialog({
       />
 
       {/* Dialog card */}
-      <div className="relative bg-background border border-border rounded-lg shadow-xl p-6 w-96 max-w-[90vw]">
-        <h3 className="text-sm font-bold text-foreground">{title}</h3>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+        className="relative bg-background border border-border rounded-lg shadow-xl p-6 w-96 max-w-[90vw]"
+      >
+        <h3 id="confirm-dialog-title" className="text-sm font-bold text-foreground">{title}</h3>
 
         <p className="mt-3 text-[12px] text-foreground-muted leading-relaxed">
           {message}
@@ -57,6 +68,7 @@ export function ConfirmDialog({
 
         <div className="mt-5 flex items-center justify-end gap-2">
           <button
+            ref={cancelRef}
             onClick={onCancel}
             className="px-3 py-1.5 text-[11px] font-bold text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded-md transition-all border border-border"
           >

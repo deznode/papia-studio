@@ -19,13 +19,20 @@ interface SplitViewProps {
   segmentData?: SegmentDecoration[];
 }
 
+const MIN_PANE_PCT = 20;
+const MAX_PANE_PCT = 80;
+
+function clampPosition(value: number): number {
+  return Math.max(MIN_PANE_PCT, Math.min(MAX_PANE_PCT, value));
+}
+
 export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant, annotations, targetEditorRef, segmentData }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
   const adjustPosition = useCallback((delta: number) => {
-    setDividerPosition(prev => Math.max(20, Math.min(80, prev + delta)));
+    setDividerPosition(prev => clampPosition(prev + delta));
   }, []);
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -38,8 +45,7 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
       const rect = containerRef.current.getBoundingClientRect();
       const newPosition = ((moveEvent.clientX - rect.left) / rect.width) * 100;
 
-      // Constrain between 20% and 80%
-      setDividerPosition(Math.max(20, Math.min(80, newPosition)));
+      setDividerPosition(clampPosition(newPosition));
     };
 
     const handleMouseUp = () => {
@@ -65,11 +71,11 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
         break;
       case 'Home':
         e.preventDefault();
-        setDividerPosition(20);
+        setDividerPosition(MIN_PANE_PCT);
         break;
       case 'End':
         e.preventDefault();
-        setDividerPosition(80);
+        setDividerPosition(MAX_PANE_PCT);
         break;
     }
   };
@@ -116,8 +122,8 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
         aria-orientation="vertical"
         aria-label="Resize source and target panes"
         aria-valuenow={Math.round(dividerPosition)}
-        aria-valuemin={20}
-        aria-valuemax={80}
+        aria-valuemin={MIN_PANE_PCT}
+        aria-valuemax={MAX_PANE_PCT}
         tabIndex={0}
         onMouseDown={handleMouseDown}
         onKeyDown={handleKeyDown}

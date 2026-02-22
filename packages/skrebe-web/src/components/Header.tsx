@@ -20,6 +20,13 @@ function CheckSummaryBadge({ summary }: { summary: CheckSummary }) {
   );
 }
 
+function variantButtonClass(isActive: boolean): string {
+  if (isActive) {
+    return 'px-3 py-1 text-[10px] font-bold rounded-md transition-all bg-background text-primary shadow-sm border border-border';
+  }
+  return 'px-3 py-1 text-[10px] font-bold rounded-md transition-all text-foreground-faint hover:text-foreground';
+}
+
 interface HeaderProps {
   bundle: DocumentBundle;
   onTitleChange: (val: string) => void;
@@ -78,21 +85,13 @@ export function Header({
         <div className="flex items-center gap-1 bg-background-tertiary p-1 rounded-lg border border-border">
           <button
             onClick={() => onVariantChange('Sotavento')}
-            className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${
-              variant === 'Sotavento'
-                ? 'bg-background text-primary shadow-sm border border-border'
-                : 'text-foreground-faint hover:text-foreground'
-            }`}
+            className={variantButtonClass(variant === 'Sotavento')}
           >
             Sotavento
           </button>
           <button
             onClick={() => onVariantChange('Barlavento')}
-            className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all ${
-              variant === 'Barlavento'
-                ? 'bg-background text-primary shadow-sm border border-border'
-                : 'text-foreground-faint hover:text-foreground'
-            }`}
+            className={variantButtonClass(variant === 'Barlavento')}
           >
             Barlavento
           </button>

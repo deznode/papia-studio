@@ -123,9 +123,10 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
             </button>
             <button
               onClick={handleImportClick}
-              className="px-6 py-2.5 font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all"
+              disabled={isImporting}
+              className="px-6 py-2.5 font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Import file
+              {isImporting ? 'Importing...' : 'Import file'}
             </button>
           </div>
         </div>

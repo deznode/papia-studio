@@ -52,9 +52,9 @@ graph TD
 Add `fast-diff` to skrebe-web dependencies and install.
 
 ### Acceptance Criteria
-- [ ] `fast-diff` added to `packages/skrebe-web/package.json` dependencies
-- [ ] `pnpm install` completes successfully
-- [ ] Import resolves: `import diff from 'fast-diff'`
+- [x] `fast-diff` added to `packages/skrebe-web/package.json` dependencies
+- [x] `pnpm install` completes successfully
+- [x] Import resolves: `import diff from 'fast-diff'`
 
 ### Technical Notes
 - fast-diff: `^1.3.0`
@@ -75,14 +75,14 @@ Add `fast-diff` to skrebe-web dependencies and install.
 Create pure immutable functions for version CRUD operations, following the `addReviewEvent` pattern from `bundles.ts:141-156`.
 
 ### Acceptance Criteria
-- [ ] `createVersion(bundle, message?)` — snapshots source+target, returns new bundle with version appended
-- [ ] `renameVersion(bundle, versionId, message)` — sets message on a version
-- [ ] `restoreVersion(bundle, versionId)` — creates safety snapshot, replaces source+target from version
-- [ ] `deleteVersion(bundle, versionId)` — removes a version
-- [ ] `pruneVersions(bundle, maxAgeDays=30)` — removes unnamed versions older than cutoff; named kept
-- [ ] `hasContentChanged(bundle)` — compares current text to latest version's snapshot; returns boolean
-- [ ] All functions return new `DocumentBundle` (immutable)
-- [ ] Uses `nanoid()` for version IDs
+- [x] `createVersion(bundle, message?)` — snapshots source+target, returns new bundle with version appended
+- [x] `renameVersion(bundle, versionId, message)` — sets message on a version
+- [x] `restoreVersion(bundle, versionId)` — creates safety snapshot, replaces source+target from version
+- [x] `deleteVersion(bundle, versionId)` — removes a version
+- [x] `pruneVersions(bundle, maxAgeDays=30)` — removes unnamed versions older than cutoff; named kept
+- [x] `hasContentChanged(bundle)` — compares current text to latest version's snapshot; returns boolean
+- [x] All functions return new `DocumentBundle` (immutable)
+- [x] Uses `nanoid()` for version IDs
 
 ### Technical Notes
 - Follow exact pattern from `addReviewEvent` in `bundles.ts:141-156`
@@ -104,13 +104,13 @@ Create pure immutable functions for version CRUD operations, following the `addR
 React hook managing version history state, memoized diff computation, and action callbacks.
 
 ### Acceptance Criteria
-- [ ] State: `selectedVersionId: string | null`
-- [ ] Memoized `versions` — `bundle.versions` in reverse chronological order
-- [ ] Memoized `targetDiff` — `fast-diff(selectedVersion.snapshot.target, bundle.target.text)` when version selected
-- [ ] Memoized `sourceDiff` — same for source
-- [ ] Actions: `createSnapshot`, `renameVersion`, `restoreVersion`, `deleteVersion`, `selectVersion`
-- [ ] Exports `DiffSegment` type: `[type: -1 | 0 | 1, text: string]`
-- [ ] Hook accepts `{ bundle, onBundleChange }` props
+- [x] State: `selectedVersionId: string | null`
+- [x] Memoized `versions` — `bundle.versions` in reverse chronological order
+- [x] Memoized `targetDiff` — `fast-diff(selectedVersion.snapshot.target, bundle.target.text)` when version selected
+- [x] Memoized `sourceDiff` — same for source
+- [x] Actions: `createSnapshot`, `renameVersion`, `restoreVersion`, `deleteVersion`, `selectVersion`
+- [x] Exports `DiffSegment` type: `[type: -1 | 0 | 1, text: string]`
+- [x] Hook accepts `{ bundle, onBundleChange }` props
 
 ### Technical Notes
 - Follow `useAnnotations` pattern: state + refs + memoized computation
@@ -132,13 +132,13 @@ React hook managing version history state, memoized diff computation, and action
 Clickable list item for version history, following `IssueRow` layout pattern.
 
 ### Acceptance Criteria
-- [ ] Dot indicator: blue for named versions, gray for auto-saves
-- [ ] Label: version message or "Auto-save" fallback
-- [ ] Relative timestamp display (e.g., "2 hours ago")
-- [ ] Hover reveals action buttons: rename (pencil), restore (clock), delete (trash)
-- [ ] Inline rename: clicking pencil shows text input, Enter confirms, Escape cancels
-- [ ] Selected state highlighting (like IssueRow's `isActive`)
-- [ ] Keyboard accessible (tabIndex, Enter/Space handlers)
+- [x] Dot indicator: blue for named versions, gray for auto-saves
+- [x] Label: version message or "Auto-save" fallback
+- [x] Relative timestamp display (e.g., "2 hours ago")
+- [x] Hover reveals action buttons: rename (pencil), restore (clock), delete (trash)
+- [x] Inline rename: clicking pencil shows text input, Enter confirms, Escape cancels
+- [x] Selected state highlighting (like IssueRow's `isActive`)
+- [x] Keyboard accessible (tabIndex, Enter/Space handlers)
 
 ### Technical Notes
 - Mirror `IssueRow` component structure (role="button", tabIndex, onKeyDown)
@@ -160,12 +160,12 @@ Clickable list item for version history, following `IssueRow` layout pattern.
 Renders `DiffSegment[]` as inline HTML with semantic elements and design system colors.
 
 ### Acceptance Criteria
-- [ ] Renders `<del>` elements with red background for deletions (`--destructive` token)
-- [ ] Renders `<ins>` elements with green background for insertions (`--success` token)
-- [ ] Renders `<span>` elements for equal text
-- [ ] Max height 160px with overflow-y scroll
-- [ ] Handles empty diff array (no changes message)
-- [ ] Accessible: `<del>` and `<ins>` are semantic HTML
+- [x] Renders `<del>` elements with red background for deletions (`--destructive` token)
+- [x] Renders `<ins>` elements with green background for insertions (`--success` token)
+- [x] Renders `<span>` elements for equal text
+- [x] Max height 160px with overflow-y scroll
+- [x] Handles empty diff array (no changes message)
+- [x] Accessible: `<del>` and `<ins>` are semantic HTML
 
 ### Technical Notes
 - DiffSegment type: `[type: -1 | 0 | 1, text: string]` where -1=delete, 0=equal, 1=insert
@@ -186,13 +186,13 @@ Renders `DiffSegment[]` as inline HTML with semantic elements and design system 
 Lightweight confirmation overlay for version restore action.
 
 ### Acceptance Criteria
-- [ ] Shows "Restore Version?" title
-- [ ] Displays version label and timestamp
-- [ ] Notes that current work is saved as snapshot first
-- [ ] Cancel button dismisses dialog
-- [ ] Restore button triggers restore action
-- [ ] Fixed overlay with backdrop
-- [ ] Escape key dismisses dialog
+- [x] Shows "Restore Version?" title
+- [x] Displays version label and timestamp
+- [x] Notes that current work is saved as snapshot first
+- [x] Cancel button dismisses dialog
+- [x] Restore button triggers restore action
+- [x] Fixed overlay with backdrop
+- [x] Escape key dismisses dialog
 
 ### Technical Notes
 - No modal library — simple `fixed inset-0` overlay with centered card
@@ -214,14 +214,14 @@ Lightweight confirmation overlay for version restore action.
 Collapsible right panel and floating toggle, mirroring `IssuesPanel.tsx` structure exactly.
 
 ### Acceptance Criteria
-- [ ] `<aside>` with `w-80` expanded / `w-0` collapsed with transition
-- [ ] Header: "History" label + count badge + snapshot button + close button
-- [ ] Diff viewer section: InlineDiff for target + source (when version selected)
-- [ ] Scrollable version list with VersionRow items
-- [ ] Footer: version count + keyboard shortcut hint (Cmd+Shift+H)
-- [ ] RestoreDialog managed internally via `restoreTarget` state
-- [ ] Empty state when no versions exist
-- [ ] `VersionHistoryToggle`: floating button when collapsed, positioned below issues toggle
+- [x] `<aside>` with `w-80` expanded / `w-0` collapsed with transition
+- [x] Header: "History" label + count badge + snapshot button + close button
+- [x] Diff viewer section: InlineDiff for target + source (when version selected)
+- [x] Scrollable version list with VersionRow items
+- [x] Footer: version count + keyboard shortcut hint (Cmd+Shift+H)
+- [x] RestoreDialog managed internally via `restoreTarget` state
+- [x] Empty state when no versions exist
+- [x] `VersionHistoryToggle`: floating button when collapsed, positioned below issues toggle
 
 ### Technical Notes
 - Copy IssuesPanel structure: aside → header → content → footer
@@ -243,16 +243,16 @@ Collapsible right panel and floating toggle, mirroring `IssuesPanel.tsx` structu
 Integrate version history into the editor page: mutual panel exclusivity, hook wiring, keyboard shortcuts, save integration, prune on load, layout changes.
 
 ### Acceptance Criteria
-- [ ] `RightPanel` union type replaces `isIssuesPanelExpanded` boolean
-- [ ] Derived booleans: `isIssuesPanelExpanded`, `isVersionHistoryExpanded`
-- [ ] All 4 references to `setIsIssuesPanelExpanded` updated
-- [ ] `useVersionHistory` hook wired after `useAnnotations`
-- [ ] Cmd+S creates snapshot before `triggerSave()`
-- [ ] `pruneVersions` called on bundle load, persists if changed
-- [ ] Cmd+Shift+H toggles version history panel
-- [ ] `<VersionHistoryPanel>` added after `<IssuesPanel>` in layout
-- [ ] `<VersionHistoryToggle>` added after `<IssuesPanelToggle>`
-- [ ] Panel exclusivity: opening one closes the other
+- [x] `RightPanel` union type replaces `isIssuesPanelExpanded` boolean
+- [x] Derived booleans: `isIssuesPanelExpanded`, `isVersionHistoryExpanded`
+- [x] All 4 references to `setIsIssuesPanelExpanded` updated
+- [x] `useVersionHistory` hook wired after `useAnnotations`
+- [x] Cmd+S creates snapshot before `triggerSave()`
+- [x] `pruneVersions` called on bundle load, persists if changed
+- [x] Cmd+Shift+H toggles version history panel
+- [x] `<VersionHistoryPanel>` added after `<IssuesPanel>` in layout
+- [x] `<VersionHistoryToggle>` added after `<IssuesPanelToggle>`
+- [x] Panel exclusivity: opening one closes the other
 
 ### Technical Notes
 - Replace line 38 `isIssuesPanelExpanded` with `activeRightPanel` state
@@ -276,10 +276,10 @@ Integrate version history into the editor page: mutual panel exclusivity, hook w
 Add clock/history icon button to Header for version history discoverability.
 
 ### Acceptance Criteria
-- [ ] Clock icon button in header toolbar (right side, before save button)
-- [ ] Clicking toggles version history panel
-- [ ] Accepts `onToggleHistory` prop
-- [ ] Follows existing button styling pattern from Header
+- [x] Clock icon button in header toolbar (right side, before save button)
+- [x] Clicking toggles version history panel
+- [x] Accepts `onToggleHistory` prop
+- [x] Follows existing button styling pattern from Header
 
 ### Technical Notes
 - Add after "Check my Kriolu" button, before save status indicators

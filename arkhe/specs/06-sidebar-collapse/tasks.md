@@ -56,11 +56,11 @@ graph TD
 Remove the redundant back button from the Header component. Users can navigate to dashboard via logo click or Dashboard link in sidebar.
 
 ### Acceptance Criteria
-- [ ] Back button JSX removed from Header.tsx (lines 65-74)
-- [ ] Vertical divider after back button removed (line 75)
-- [ ] `onBack` prop removed from HeaderProps interface
-- [ ] `onBack` prop removed from Header call in page.tsx
-- [ ] No TypeScript errors
+- [x] Back button JSX removed from Header.tsx (lines 65-74)
+- [x] Vertical divider after back button removed (line 75)
+- [x] `onBack` prop removed from HeaderProps interface
+- [x] `onBack` prop removed from Header call in page.tsx
+- [x] No TypeScript errors
 
 ### Technical Notes
 - Simple deletion task
@@ -82,11 +82,11 @@ Remove the redundant back button from the Header component. Users can navigate t
 Create a utility module for sidebar state persistence following the pattern from `lib/asr/config.ts`.
 
 ### Acceptance Criteria
-- [ ] New file created at `lib/sidebar-config.ts`
-- [ ] `STORAGE_KEY` constant defined as `'skrebe-sidebar-collapsed'`
-- [ ] `getSidebarCollapsed()` function returns boolean
-- [ ] `setSidebarCollapsed(collapsed: boolean)` function persists state
-- [ ] SSR-safe (checks for `typeof window !== 'undefined'`)
+- [x] New file created at `lib/sidebar-config.ts`
+- [x] `STORAGE_KEY` constant defined as `'skrebe-sidebar-collapsed'`
+- [x] `getSidebarCollapsed()` function returns boolean
+- [x] `setSidebarCollapsed(collapsed: boolean)` function persists state
+- [x] SSR-safe (checks for `typeof window !== 'undefined'`)
 
 ### Technical Notes
 Pattern to follow from `lib/asr/config.ts`:
@@ -119,14 +119,14 @@ export function setSidebarCollapsed(collapsed: boolean): void {
 Add collapsible functionality to the Sidebar component with an icon-strip collapsed state.
 
 ### Acceptance Criteria
-- [ ] `isCollapsed` and `onToggleCollapse` props added to SidebarProps
-- [ ] Conditional width: `w-12` (48px) when collapsed, `w-64` (256px) when expanded
-- [ ] `transition-all duration-200` for smooth animation
-- [ ] Toggle button at bottom of sidebar (near theme toggle)
-- [ ] Collapsed state shows: logo badge, new doc icon, dashboard icon, user avatar, theme toggle, expand button
-- [ ] Search bar hidden when collapsed
-- [ ] Drafts list hidden when collapsed
-- [ ] All collapsed icons have `title` tooltips
+- [x] `isCollapsed` and `onToggleCollapse` props added to SidebarProps
+- [x] Conditional width: `w-12` (48px) when collapsed, `w-64` (256px) when expanded
+- [x] `transition-all duration-200` for smooth animation
+- [x] Toggle button at bottom of sidebar (near theme toggle)
+- [x] Collapsed state shows: logo badge, new doc icon, dashboard icon, user avatar, theme toggle, expand button
+- [x] Search bar hidden when collapsed
+- [x] Drafts list hidden when collapsed
+- [x] All collapsed icons have `title` tooltips
 
 ### Technical Notes
 - Follow pattern from IssuesPanel.tsx (lines 83-86) for transition
@@ -149,12 +149,12 @@ Add collapsible functionality to the Sidebar component with an icon-strip collap
 Add sidebar collapsed state management to the editor page and pass props to Sidebar component.
 
 ### Acceptance Criteria
-- [ ] Import `getSidebarCollapsed`, `setSidebarCollapsed` from sidebar-config
-- [ ] Add `sidebarCollapsed` state with `useState`
-- [ ] Initialize state from localStorage in `useEffect`
-- [ ] Create `toggleSidebar` callback that updates state and persists
-- [ ] Pass `isCollapsed` and `onToggleCollapse` props to Sidebar
-- [ ] No hydration mismatch errors
+- [x] Import `getSidebarCollapsed`, `setSidebarCollapsed` from sidebar-config
+- [x] Add `sidebarCollapsed` state with `useState`
+- [x] Initialize state from localStorage in `useEffect`
+- [x] Create `toggleSidebar` callback that updates state and persists
+- [x] Pass `isCollapsed` and `onToggleCollapse` props to Sidebar
+- [x] No hydration mismatch errors
 
 ### Technical Notes
 ```typescript
@@ -188,11 +188,11 @@ const toggleSidebar = useCallback(() => {
 Add keyboard shortcut `Cmd+\` (Mac) / `Ctrl+\` (Windows/Linux) to toggle sidebar.
 
 ### Acceptance Criteria
-- [ ] Shortcut added to existing `handleKeyDown` function
-- [ ] Works with both Cmd (Mac) and Ctrl (Windows/Linux)
-- [ ] Shortcut uses backslash key (`\`)
-- [ ] Toggle button tooltip updated to show `(Cmd+\)`
-- [ ] Shortcut works when focus is anywhere in the editor
+- [x] Shortcut added to existing `handleKeyDown` function
+- [x] Works with both Cmd (Mac) and Ctrl (Windows/Linux)
+- [x] Shortcut uses backslash key (`\`)
+- [x] Toggle button tooltip updated to show `(Cmd+\)`
+- [x] Shortcut works when focus is anywhere in the editor
 
 ### Technical Notes
 Add to existing keyboard handler around line 412-479:

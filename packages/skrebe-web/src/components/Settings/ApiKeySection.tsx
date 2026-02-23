@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, type ReactNode } from 'react';
 import { Key, Eye, EyeOff } from 'lucide-react';
 
 import { Badge } from '@/components/ui/Badge';
@@ -18,9 +18,17 @@ interface ApiKeySectionProps {
 }
 
 export function ApiKeySection({ onSettingChange }: ApiKeySectionProps): ReactNode {
-  const [key, setKey] = useState(() => getGeminiApiKey() ?? '');
-  const [saved, setSaved] = useState(() => getGeminiApiKey() !== null);
+  const [key, setKey] = useState('');
+  const [saved, setSaved] = useState(false);
   const [showKey, setShowKey] = useState(false);
+
+  useEffect(() => {
+    const storedKey = getGeminiApiKey();
+    if (storedKey) {
+      setKey(storedKey);
+      setSaved(true);
+    }
+  }, []);
 
   const isDirty = saved ? key !== (getGeminiApiKey() ?? '') : key.length > 0;
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { hasGeminiApiKey } from '@/lib/api-key-store';
 import { useQuota } from '@/lib/quota-store';
@@ -44,7 +45,11 @@ function UserSilhouetteIcon() {
 
 function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }) {
   const quota = useQuota();
-  const byok = hasGeminiApiKey();
+  const [byok, setByok] = useState(false);
+
+  useEffect(() => {
+    setByok(hasGeminiApiKey());
+  }, []);
 
   if (byok) {
     return <span className="text-[9px] text-success tabular-nums">Unlimited</span>;

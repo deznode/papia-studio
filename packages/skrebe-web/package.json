@@ -20,6 +20,8 @@
     "@lezer/highlight": "^1.2.3",
     "@papia/text-core": "workspace:*",
     "@radix-ui/react-slot": "^1.2.4",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.97.0",
     "ai": "^6.0.70",
     "clsx": "^2.1.1",
     "dexie": "^4.2.1",

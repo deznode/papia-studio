@@ -1,6 +1,7 @@
 import type { SuggestionCandidate } from '@papia/text-core';
 import type { Variant } from '@/types';
-import type { RateLimitInfo } from '@/services/translationService';
+import { extractRateLimitHeaders, type RateLimitInfo } from '@/lib/rate-limit-headers';
+import { buildRequestHeaders } from '@/lib/api-key-store';
 
 export interface SuggestRequest {
   text: string;
@@ -20,22 +21,13 @@ interface SuggestResponse {
   candidates: { text: string; confidence?: number }[];
 }
 
-function extractRateLimitHeaders(response: Response): RateLimitInfo | undefined {
-  const remaining = response.headers.get('X-RateLimit-Remaining');
-  const limit = response.headers.get('X-RateLimit-Limit');
-  if (remaining !== null && limit !== null) {
-    return { remaining: parseInt(remaining, 10), limit: parseInt(limit, 10) };
-  }
-  return undefined;
-}
-
 export async function fetchAISuggestions(
   request: SuggestRequest
 ): Promise<SuggestResult> {
   try {
     const response = await fetch('/api/suggest', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: buildRequestHeaders(),
       body: JSON.stringify(request),
     });
 

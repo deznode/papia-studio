@@ -1,0 +1,32 @@
+import { google, createGoogleGenerativeAI } from '@ai-sdk/google';
+import type { NextRequest } from 'next/server';
+
+const MODEL_ID = 'gemini-2.0-flash';
+
+interface GoogleModelResult {
+  model: ReturnType<typeof google>;
+  byok: boolean;
+}
+
+export function getGoogleModel(request: NextRequest): GoogleModelResult {
+  const userApiKey = request.headers.get('x-user-api-key');
+
+  if (userApiKey) {
+    const customGoogle = createGoogleGenerativeAI({ apiKey: userApiKey });
+    return { model: customGoogle(MODEL_ID), byok: true };
+  }
+
+  return { model: google(MODEL_ID), byok: false };
+}
+
+export function isGoogleAuthError(error: unknown): boolean {
+  if (error instanceof Error) {
+    const msg = error.message.toLowerCase();
+    return (
+      msg.includes('api key not valid') ||
+      msg.includes('unauthorized') ||
+      msg.includes('permission denied')
+    );
+  }
+  return false;
+}

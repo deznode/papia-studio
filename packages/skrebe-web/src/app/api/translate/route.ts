@@ -1,9 +1,9 @@
-import { google } from "@ai-sdk/google";
-import { generateText } from "ai";
-import { NextRequest, NextResponse } from "next/server";
+import { generateText } from 'ai';
+import { NextRequest, NextResponse } from 'next/server';
 
-import type { Variant } from "@/types";
-import { checkAuthAndRateLimit, withRateLimitHeaders } from "@/lib/api-auth";
+import type { Variant } from '@/types';
+import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
+import { getGoogleModel, isGoogleAuthError } from '@/lib/google-model';
 
 const MAX_TEXT_LENGTH = 5_000;
 
@@ -15,20 +15,28 @@ Maintain the markdown formatting of the original text.
 Only provide the translation, no extra commentary.`;
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  const { model, byok } = getGoogleModel(request);
+
   try {
-    const { errorResponse, remaining, limit } =
-      await checkAuthAndRateLimit(request);
-    if (errorResponse) return errorResponse;
+    let remaining = 0;
+    let limit = 0;
+
+    if (!byok) {
+      const authResult = await checkAuthAndRateLimit(request);
+      if (authResult.errorResponse) return authResult.errorResponse;
+      remaining = authResult.remaining;
+      limit = authResult.limit;
+    }
 
     const body = await request.json();
-    const { text, variant = "Sotavento" } = body as {
+    const { text, variant = 'Sotavento' } = body as {
       text?: string;
       variant?: Variant;
     };
 
     if (!text?.trim()) {
-      return NextResponse.json({ error: "No text provided" }, { status: 400 });
+      return NextResponse.json({ error: 'No text provided' }, { status: 400 });
     }
 
     if (text.length > MAX_TEXT_LENGTH) {
@@ -38,30 +46,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    if (!byok && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return NextResponse.json(
-        { error: "API key not configured" },
+        { error: 'API key not configured' },
         { status: 500 }
       );
     }
 
     const { text: translation } = await generateText({
-      model: google("gemini-2.0-flash"),
+      model,
       system: getSystemPrompt(variant),
       prompt: text,
       temperature: 0.3,
     });
 
-    return withRateLimitHeaders(
-      NextResponse.json({
-        translation: translation.trim(),
-        provider: "google",
-      }),
-      remaining,
-      limit,
-    );
+    const response = NextResponse.json({
+      translation: translation.trim(),
+      provider: 'google',
+      ...(byok && { byok: true }),
+    });
+
+    return byok ? response : withRateLimitHeaders(response, remaining, limit);
   } catch (error) {
-    console.error("Translation API error:", error);
-    return NextResponse.json({ error: "Translation failed" }, { status: 500 });
+    if (byok && isGoogleAuthError(error)) {
+      return NextResponse.json(
+        { error: 'Invalid Gemini API key. Please check your key in Settings.' },
+        { status: 401 }
+      );
+    }
+    console.error('Translation API error:', error);
+    return NextResponse.json({ error: 'Translation failed' }, { status: 500 });
   }
 }

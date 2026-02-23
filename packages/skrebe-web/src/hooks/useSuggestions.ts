@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Annotation, SuggestionCandidate, SuggestionSource } from '@papia/text-core';
 import { fetchAISuggestions } from '@/services/suggestService';
+import { setQuota } from '@/lib/quota-store';
 import { suggestionBridge } from '@/lib/editor/lint-decorations';
 import type { Variant } from '@/types';
 
@@ -143,7 +144,7 @@ export function useSuggestions({
         const contextStart = Math.max(0, annotation.range.start - 100);
         const contextEnd = Math.min(targetText.length, annotation.range.end + 100);
 
-        const candidates = await fetchAISuggestions({
+        const result = await fetchAISuggestions({
           text: targetText.slice(annotation.range.start, annotation.range.end),
           context: targetText.slice(contextStart, contextEnd),
           sourceText,
@@ -152,7 +153,8 @@ export function useSuggestions({
           variant,
         });
 
-        aiCacheRef.current.set(annotationId, candidates);
+        if (result.rateLimit) setQuota(result.rateLimit);
+        aiCacheRef.current.set(annotationId, result.candidates);
         fetchedIdsRef.current.add(annotationId);
       } catch {
         // Mark as fetched (with empty result) to prevent retries

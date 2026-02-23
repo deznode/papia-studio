@@ -10,6 +10,18 @@ const mockRequest = {
   variant: 'Sotavento' as const,
 };
 
+function mockResponse(overrides: Partial<Response> & { json?: () => Promise<unknown> } = {}) {
+  return {
+    ok: true,
+    headers: new Headers({
+      'X-RateLimit-Remaining': '4',
+      'X-RateLimit-Limit': '5',
+    }),
+    json: () => Promise.resolve({ candidates: [] }),
+    ...overrides,
+  };
+}
+
 beforeEach(() => {
   vi.restoreAllMocks();
 });
@@ -18,57 +30,109 @@ describe('fetchAISuggestions', () => {
   it('maps valid response to SuggestionCandidate[] with source ai', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: () =>
-          Promise.resolve({
-            candidates: [
-              { text: 'txeu', confidence: 0.95 },
-              { text: 'txeiu', confidence: 0.7 },
-            ],
-          }),
-      })
+      vi.fn().mockResolvedValue(
+        mockResponse({
+          json: () =>
+            Promise.resolve({
+              candidates: [
+                { text: 'txeu', confidence: 0.95 },
+                { text: 'txeiu', confidence: 0.7 },
+              ],
+            }),
+        })
+      )
     );
 
     const result = await fetchAISuggestions(mockRequest);
-    expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({ text: 'txeu', source: 'ai', confidence: 0.95 });
-    expect(result[1]).toEqual({ text: 'txeiu', source: 'ai', confidence: 0.7 });
+    expect(result.candidates).toHaveLength(2);
+    expect(result.candidates[0]).toEqual({ text: 'txeu', source: 'ai', confidence: 0.95 });
+    expect(result.candidates[1]).toEqual({ text: 'txeiu', source: 'ai', confidence: 0.7 });
   });
 
-  it('returns empty array on non-ok response', async () => {
+  it('returns empty candidates on non-ok response', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: false,
-        status: 500,
-      })
+      vi.fn().mockResolvedValue(
+        mockResponse({
+          ok: false,
+          status: 500,
+        })
+      )
     );
 
     const result = await fetchAISuggestions(mockRequest);
-    expect(result).toEqual([]);
+    expect(result.candidates).toEqual([]);
   });
 
-  it('returns empty array on network error', async () => {
+  it('returns empty candidates on network error', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockRejectedValue(new Error('Network error'))
     );
 
     const result = await fetchAISuggestions(mockRequest);
-    expect(result).toEqual([]);
+    expect(result.candidates).toEqual([]);
   });
 
   it('handles response with empty candidates array', async () => {
     vi.stubGlobal(
       'fetch',
+      vi.fn().mockResolvedValue(
+        mockResponse({
+          json: () => Promise.resolve({ candidates: [] }),
+        })
+      )
+    );
+
+    const result = await fetchAISuggestions(mockRequest);
+    expect(result.candidates).toEqual([]);
+  });
+
+  it('extracts rate-limit headers from successful response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        mockResponse({
+          json: () => Promise.resolve({ candidates: [{ text: 'txeu', confidence: 0.9 }] }),
+        })
+      )
+    );
+
+    const result = await fetchAISuggestions(mockRequest);
+    expect(result.rateLimit).toEqual({ remaining: 4, limit: 5 });
+  });
+
+  it('extracts rate-limit headers from error response', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        mockResponse({
+          ok: false,
+          status: 429,
+          headers: new Headers({
+            'X-RateLimit-Remaining': '0',
+            'X-RateLimit-Limit': '5',
+          }),
+        })
+      )
+    );
+
+    const result = await fetchAISuggestions(mockRequest);
+    expect(result.candidates).toEqual([]);
+    expect(result.rateLimit).toEqual({ remaining: 0, limit: 5 });
+  });
+
+  it('returns undefined rateLimit when headers are missing', async () => {
+    vi.stubGlobal(
+      'fetch',
       vi.fn().mockResolvedValue({
         ok: true,
+        headers: new Headers(),
         json: () => Promise.resolve({ candidates: [] }),
       })
     );
 
     const result = await fetchAISuggestions(mockRequest);
-    expect(result).toEqual([]);
+    expect(result.rateLimit).toBeUndefined();
   });
 });

@@ -1,5 +1,6 @@
 import type { SuggestionCandidate } from '@papia/text-core';
 import type { Variant } from '@/types';
+import type { RateLimitInfo } from '@/services/translationService';
 
 export interface SuggestRequest {
   text: string;
@@ -10,13 +11,27 @@ export interface SuggestRequest {
   variant: Variant;
 }
 
+export interface SuggestResult {
+  candidates: SuggestionCandidate[];
+  rateLimit?: RateLimitInfo;
+}
+
 interface SuggestResponse {
   candidates: { text: string; confidence?: number }[];
 }
 
+function extractRateLimitHeaders(response: Response): RateLimitInfo | undefined {
+  const remaining = response.headers.get('X-RateLimit-Remaining');
+  const limit = response.headers.get('X-RateLimit-Limit');
+  if (remaining !== null && limit !== null) {
+    return { remaining: parseInt(remaining, 10), limit: parseInt(limit, 10) };
+  }
+  return undefined;
+}
+
 export async function fetchAISuggestions(
   request: SuggestRequest
-): Promise<SuggestionCandidate[]> {
+): Promise<SuggestResult> {
   try {
     const response = await fetch('/api/suggest', {
       method: 'POST',
@@ -25,17 +40,20 @@ export async function fetchAISuggestions(
     });
 
     if (!response.ok) {
-      return [];
+      return { candidates: [], rateLimit: extractRateLimitHeaders(response) };
     }
 
     const data: SuggestResponse = await response.json();
 
-    return (data.candidates ?? []).map((c) => ({
-      text: c.text,
-      source: 'ai' as const,
-      confidence: c.confidence,
-    }));
+    return {
+      candidates: (data.candidates ?? []).map((c) => ({
+        text: c.text,
+        source: 'ai' as const,
+        confidence: c.confidence,
+      })),
+      rateLimit: extractRateLimitHeaders(response),
+    };
   } catch {
-    return [];
+    return { candidates: [] };
   }
 }

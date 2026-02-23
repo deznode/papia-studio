@@ -47,16 +47,8 @@ export function rateLimit(
   const now = Date.now();
   const windowStart = now - windowMs;
 
-  let entry = store.get(key);
-  if (!entry) {
-    entry = { timestamps: [] };
-    store.set(key, entry);
-  }
-
-  // Evict timestamps outside the window
-  entry.timestamps = entry.timestamps.filter((t) => t > windowStart);
-
-  // Size-based eviction: if over cap, delete oldest entries
+  // Size-based eviction first, before retrieving the current entry,
+  // so we never orphan the entry we're about to use.
   if (store.size > MAX_STORE_SIZE) {
     const keysToDelete = Array.from(store.keys()).slice(
       0,
@@ -66,6 +58,15 @@ export function rateLimit(
       store.delete(k);
     }
   }
+
+  let entry = store.get(key);
+  if (!entry) {
+    entry = { timestamps: [] };
+    store.set(key, entry);
+  }
+
+  // Evict timestamps outside the window
+  entry.timestamps = entry.timestamps.filter((t) => t > windowStart);
 
   const count = entry.timestamps.length;
 

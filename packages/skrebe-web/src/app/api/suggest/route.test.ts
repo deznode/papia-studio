@@ -2,11 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/api-auth', () => ({
-  checkAuthAndRateLimit: vi.fn().mockResolvedValue({
-    user: null,
-    remaining: 5,
-    limit: 5,
-  }),
+  checkAuthAndRateLimit: vi.fn(),
   withRateLimitHeaders: vi.fn((response: unknown) => response),
 }));
 
@@ -19,6 +15,7 @@ vi.mock('@ai-sdk/google', () => ({
 }));
 
 import { POST } from './route';
+import { checkAuthAndRateLimit } from '@/lib/api-auth';
 import { generateText } from 'ai';
 
 const validBody = {
@@ -43,6 +40,11 @@ describe('POST /api/suggest', () => {
 
   beforeEach(() => {
     process.env.GOOGLE_GENERATIVE_AI_API_KEY = 'test-key';
+    vi.mocked(checkAuthAndRateLimit).mockResolvedValue({
+      user: null,
+      remaining: 5,
+      limit: 5,
+    });
     vi.mocked(generateText).mockReset();
   });
 
@@ -52,6 +54,25 @@ describe('POST /api/suggest', () => {
     } else {
       delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
     }
+  });
+
+  it('returns rate-limit errorResponse when blocked', async () => {
+    const { NextResponse } = await import('next/server');
+    const errorResponse = NextResponse.json(
+      { error: 'Rate limited' },
+      { status: 429 },
+    );
+    vi.mocked(checkAuthAndRateLimit).mockResolvedValue({
+      user: null,
+      remaining: 0,
+      limit: 5,
+      errorResponse,
+    });
+
+    const res = await POST(makeRequest(validBody));
+    expect(res.status).toBe(429);
+    const body = await res.json();
+    expect(body.error).toBe('Rate limited');
   });
 
   it('returns 400 when required fields are missing', async () => {

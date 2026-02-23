@@ -73,15 +73,18 @@ export function UserMenu({ isCollapsed }: UserMenuProps) {
     }
 
     return (
-      <button
-        onClick={signInWithGoogle}
-        className="flex items-center gap-2.5 text-xs font-medium text-foreground-muted hover:text-foreground transition-colors"
-      >
-        <div className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted shrink-0">
-          <UserSilhouetteIcon />
-        </div>
-        <span>Sign in</span>
-      </button>
+      <div className="flex items-center gap-2.5">
+        <button
+          onClick={signInWithGoogle}
+          className="flex items-center gap-2.5 text-xs font-medium text-foreground-muted hover:text-foreground transition-colors"
+        >
+          <div className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted shrink-0">
+            <UserSilhouetteIcon />
+          </div>
+          <span>Sign in</span>
+        </button>
+        <QuotaBadge isAuthenticated={false} />
+      </div>
     );
   }
 
@@ -93,6 +96,7 @@ export function UserMenu({ isCollapsed }: UserMenuProps) {
     return (
       <button
         onClick={signOut}
+        className="rounded-lg hover:ring-2 hover:ring-ring transition-all"
         title={`${displayName} — Sign out`}
       >
         <UserAvatar name={displayName} avatarUrl={avatarUrl} />

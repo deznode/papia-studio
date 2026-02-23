@@ -33,7 +33,21 @@ if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "GOOGLE_GENERATIVE_AI
   [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
 fi
 
+# Supabase public keys must be passed as build args (NEXT_PUBLIC_* are inlined at build time)
+if [[ -z "${NEXT_PUBLIC_SUPABASE_URL:-}" || -z "${NEXT_PUBLIC_SUPABASE_ANON_KEY:-}" ]]; then
+  echo "Error: Supabase build args are required (inlined by Next.js at build time)."
+  echo "  Export before deploying:"
+  echo "    export NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co"
+  echo "    export NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key"
+  exit 1
+fi
+
 # --- Deploy ---
 
 echo "Deploying $APP_NAME from repo root..."
-fly deploy . --config "$FLY_CONFIG" --dockerfile packages/skrebe-web/Dockerfile "$@"
+fly deploy . \
+  --config "$FLY_CONFIG" \
+  --dockerfile packages/skrebe-web/Dockerfile \
+  --build-arg "NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL" \
+  --build-arg "NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY" \
+  "$@"

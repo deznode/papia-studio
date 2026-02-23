@@ -1,7 +1,7 @@
 # Supabase Auth — Implementation Plan
 
 **Spec:** 014-supabase-auth-demo
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-02-22
 **Approach:** Pragmatic — Supabase Auth + in-memory rate limiting + minimal UI
 

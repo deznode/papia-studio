@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import type { BundleListItem } from '@/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserMenu } from '@/components/UserMenu';
 import { SkrebeIcon } from '@/components/icons/SkrebeIcon';
 import { getSidebarNavItems, type SidebarNavItem } from '@/lib/sidebar-nav-items';
 
@@ -233,27 +234,7 @@ function SidebarFooter({
   return (
     <div className={`border-t border-border bg-background mt-auto ${isCollapsed ? 'p-2' : 'p-3 space-y-3'}`}>
       <div className={`flex items-center ${isCollapsed ? 'flex-col gap-2' : 'justify-between'}`}>
-        {!isCollapsed && (
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-[10px] font-bold text-foreground-muted shrink-0">
-              TU
-            </div>
-            <div className="flex-1 overflow-hidden">
-              <p className="text-[11px] font-bold text-foreground truncate">Kriolu Project</p>
-              <p className="text-[9px] text-foreground-faint uppercase tracking-tighter">Pro Translator</p>
-            </div>
-          </div>
-        )}
-
-        {/* Collapsed: User avatar */}
-        {isCollapsed && (
-          <div
-            className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-[10px] font-bold text-foreground-muted"
-            title="Kriolu Project - Pro Translator"
-          >
-            TU
-          </div>
-        )}
+        <UserMenu isCollapsed={isCollapsed} />
 
         {/* Theme toggle */}
         <ThemeToggle className="p-1.5" />

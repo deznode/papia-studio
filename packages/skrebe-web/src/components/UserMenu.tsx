@@ -1,6 +1,7 @@
 'use client';
 
 import { useAuth } from '@/context/AuthContext';
+import { useQuota } from '@/lib/quota-store';
 
 interface UserMenuProps {
   isCollapsed: boolean;
@@ -29,6 +30,18 @@ function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
     <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">
       {initials}
     </div>
+  );
+}
+
+function QuotaBadge() {
+  const quota = useQuota();
+  if (!quota) return null;
+
+  const used = quota.limit - quota.remaining;
+  const label = quota.limit >= 24 ? `${used}/${quota.limit} today` : `${used}/${quota.limit} this hour`;
+
+  return (
+    <span className="text-[9px] text-foreground-faint tabular-nums">{label}</span>
   );
 }
 
@@ -87,7 +100,10 @@ export function UserMenu({ isCollapsed }: UserMenuProps) {
     <div className="flex items-center gap-2.5 overflow-hidden">
       <UserAvatar name={displayName} avatarUrl={avatarUrl} />
       <div className="flex-1 overflow-hidden">
-        <p className="text-[11px] font-bold text-foreground truncate">{displayName}</p>
+        <div className="flex items-center justify-between gap-1">
+          <p className="text-[11px] font-bold text-foreground truncate">{displayName}</p>
+          <QuotaBadge />
+        </div>
         <button
           onClick={signOut}
           className="text-[9px] text-foreground-faint uppercase tracking-tighter hover:text-foreground transition-colors"

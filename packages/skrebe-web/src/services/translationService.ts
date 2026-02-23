@@ -1,8 +1,23 @@
 import type { Variant } from "@/types";
 
+export interface RateLimitInfo {
+  remaining: number;
+  limit: number;
+}
+
 export interface TranslationResult {
   translation: string;
   provider: string;
+  rateLimit?: RateLimitInfo;
+}
+
+function extractRateLimitHeaders(response: Response): RateLimitInfo | undefined {
+  const remaining = response.headers.get("X-RateLimit-Remaining");
+  const limit = response.headers.get("X-RateLimit-Limit");
+  if (remaining !== null && limit !== null) {
+    return { remaining: parseInt(remaining, 10), limit: parseInt(limit, 10) };
+  }
+  return undefined;
 }
 
 export async function translateToKriolu(
@@ -24,7 +39,11 @@ export async function translateToKriolu(
     throw new Error(error.error || "Translation failed");
   }
 
-  return response.json();
+  const data = await response.json();
+  return {
+    ...data,
+    rateLimit: extractRateLimitHeaders(response),
+  };
 }
 
 /** @deprecated Use `translateToKriolu` instead */

@@ -3,6 +3,7 @@ import { generateText } from 'ai';
 import { NextRequest, NextResponse } from 'next/server';
 
 import type { Variant } from '@/types';
+import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
 
 interface SuggestRequestBody {
   text?: string;
@@ -53,6 +54,10 @@ function parseCandidates(llmResponse: string): RawCandidate[] {
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
+    const { errorResponse, remaining, limit } =
+      await checkAuthAndRateLimit(request);
+    if (errorResponse) return errorResponse;
+
     const body = (await request.json()) as SuggestRequestBody;
     const { text, context, sourceText, message, ruleId, variant = 'Sotavento' } = body;
 
@@ -82,7 +87,11 @@ Suggest 2-3 ALUPEC-compliant alternatives:`,
       temperature: 0.5,
     });
 
-    return NextResponse.json({ candidates: parseCandidates(llmResponse) });
+    return withRateLimitHeaders(
+      NextResponse.json({ candidates: parseCandidates(llmResponse) }),
+      remaining,
+      limit,
+    );
   } catch (error) {
     console.error('Suggest API error:', error);
     return NextResponse.json({ error: 'Suggestion generation failed' }, { status: 500 });

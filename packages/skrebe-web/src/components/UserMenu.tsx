@@ -33,15 +33,23 @@ function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
   );
 }
 
+function UserSilhouetteIcon() {
+  return (
+    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+    </svg>
+  );
+}
+
 function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }) {
   const quota = useQuota();
   if (!quota) return null;
 
   const used = quota.limit - quota.remaining;
-  const window = isAuthenticated ? 'today' : 'this hour';
+  const period = isAuthenticated ? 'today' : 'this hour';
 
   return (
-    <span className="text-[9px] text-foreground-faint tabular-nums">{used}/{quota.limit} {window}</span>
+    <span className="text-[9px] text-foreground-faint tabular-nums">{used}/{quota.limit} {period}</span>
   );
 }
 
@@ -59,9 +67,7 @@ export function UserMenu({ isCollapsed }: UserMenuProps) {
           className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted hover:bg-background hover:border-primary/30 hover:text-primary transition-all"
           title="Sign in with Google"
         >
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
+          <UserSilhouetteIcon />
         </button>
       );
     }
@@ -71,10 +77,8 @@ export function UserMenu({ isCollapsed }: UserMenuProps) {
         onClick={signInWithGoogle}
         className="flex items-center gap-2.5 text-xs font-medium text-foreground-muted hover:text-foreground transition-colors"
       >
-        <div className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-[10px] font-bold text-foreground-muted shrink-0">
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
+        <div className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted shrink-0">
+          <UserSilhouetteIcon />
         </div>
         <span>Sign in</span>
       </button>

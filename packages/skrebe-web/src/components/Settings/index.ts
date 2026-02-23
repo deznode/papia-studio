@@ -1,9 +1,3 @@
-/**
- * Settings Components
- *
- * Re-exports all settings-related components.
- */
-
 export { SettingsPage } from './SettingsPage';
 export { SettingsCard, SettingsRow } from './SettingsCard';
 export { ApiKeySection } from './ApiKeySection';

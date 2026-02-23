@@ -19,32 +19,33 @@ interface ApiKeySectionProps {
 
 export function ApiKeySection({ onSettingChange }: ApiKeySectionProps): ReactNode {
   const [key, setKey] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [savedKey, setSavedKey] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
 
   useEffect(() => {
     const storedKey = getGeminiApiKey();
     if (storedKey) {
       setKey(storedKey);
-      setSaved(true);
+      setSavedKey(storedKey);
     }
   }, []);
 
-  const isDirty = saved ? key !== (getGeminiApiKey() ?? '') : key.length > 0;
+  const saved = savedKey !== null;
+  const isDirty = saved ? key !== savedKey : key.length > 0;
 
   const handleSave = useCallback(() => {
     const trimmed = key.trim();
     if (!trimmed) return;
     setGeminiApiKey(trimmed);
     setKey(trimmed);
-    setSaved(true);
+    setSavedKey(trimmed);
     onSettingChange();
   }, [key, onSettingChange]);
 
   const handleRemove = useCallback(() => {
     removeGeminiApiKey();
     setKey('');
-    setSaved(false);
+    setSavedKey(null);
     setShowKey(false);
     onSettingChange();
   }, [onSettingChange]);

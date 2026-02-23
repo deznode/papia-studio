@@ -55,13 +55,13 @@ graph TD
 Create a React Context provider that manages theme state globally, persists to localStorage, and applies the `.dark` class to the document element.
 
 ### Acceptance Criteria
-- [ ] Creates `ThemeContext` with `createContext`
-- [ ] `ThemeProvider` component reads initial value from `localStorage('skrebe-theme')`
-- [ ] Falls back to `prefers-color-scheme` when no stored preference
-- [ ] Applies/removes `.dark` class on `document.documentElement`
-- [ ] Persists theme changes to localStorage
-- [ ] `useTheme()` hook exported with `{ theme, setTheme, toggleTheme }`
-- [ ] Handles SSR gracefully (checks `typeof window`)
+- [x] Creates `ThemeContext` with `createContext`
+- [x] `ThemeProvider` component reads initial value from `localStorage('skrebe-theme')`
+- [x] Falls back to `prefers-color-scheme` when no stored preference
+- [x] Applies/removes `.dark` class on `document.documentElement`
+- [x] Persists theme changes to localStorage
+- [x] `useTheme()` hook exported with `{ theme, setTheme, toggleTheme }`
+- [x] Handles SSR gracefully (checks `typeof window`)
 
 ### Technical Notes
 ```typescript
@@ -87,11 +87,11 @@ Use `useLayoutEffect` for DOM class manipulation to avoid flash.
 Create a reusable ThemeToggle component that can be placed in any header. Extract the existing toggle logic from Sidebar.tsx.
 
 ### Acceptance Criteria
-- [ ] Component renders Sun icon (light) or Moon icon (dark)
-- [ ] Clicking toggles theme via `useTheme()` hook
-- [ ] Has proper ARIA label: "Toggle theme"
-- [ ] Accepts optional `className` prop for styling flexibility
-- [ ] Matches existing button styling from Sidebar
+- [x] Component renders Sun icon (light) or Moon icon (dark)
+- [x] Clicking toggles theme via `useTheme()` hook
+- [x] Has proper ARIA label: "Toggle theme"
+- [x] Accepts optional `className` prop for styling flexibility
+- [x] Matches existing button styling from Sidebar
 
 ### Technical Notes
 Extract from `Sidebar.tsx:218-233`. Use Lucide `Sun` and `Moon` icons.
@@ -116,10 +116,10 @@ Extract from `Sidebar.tsx:218-233`. Use Lucide `Sun` and `Moon` icons.
 Wrap the root layout with ThemeProvider to enable global theme management across all pages.
 
 ### Acceptance Criteria
-- [ ] Import and wrap children with `<ThemeProvider>`
-- [ ] Add `suppressHydrationWarning` to `<html>` tag
-- [ ] App still renders correctly on initial load
-- [ ] No hydration mismatch warnings in console
+- [x] Import and wrap children with `<ThemeProvider>`
+- [x] Add `suppressHydrationWarning` to `<html>` tag
+- [x] App still renders correctly on initial load
+- [x] No hydration mismatch warnings in console
 
 ### Technical Notes
 ```tsx
@@ -145,12 +145,12 @@ Wrap the root layout with ThemeProvider to enable global theme management across
 Remove local `isDark` state from editor page and migrate Sidebar to use the global `useTheme()` hook.
 
 ### Acceptance Criteria
-- [ ] Remove `const [isDark, setIsDark] = useState(false)` from page.tsx
-- [ ] Remove `isDark` prop from Sidebar component interface
-- [ ] Sidebar uses `useTheme()` internally for theme toggle
-- [ ] Remove theme-related `useEffect` from page.tsx (lines 148-155)
-- [ ] Remove `handleToggleTheme` function from page.tsx
-- [ ] Editor dark mode continues to work correctly
+- [x] Remove `const [isDark, setIsDark] = useState(false)` from page.tsx
+- [x] Remove `isDark` prop from Sidebar component interface
+- [x] Sidebar uses `useTheme()` internally for theme toggle
+- [x] Remove theme-related `useEffect` from page.tsx (lines 148-155)
+- [x] Remove `handleToggleTheme` function from page.tsx
+- [x] Editor dark mode continues to work correctly
 
 ### Technical Notes
 1. In Sidebar.tsx: Remove `isDark` and `onToggleTheme` props
@@ -173,12 +173,12 @@ Remove local `isDark` state from editor page and migrate Sidebar to use the glob
 Add a theme toggle button and "Papia ASR" navigation button to the homepage header.
 
 ### Acceptance Criteria
-- [ ] ThemeToggle button added to header (left of Import button)
-- [ ] "Papia ASR" button with Mic icon added (between ThemeToggle and Import)
-- [ ] Papia button uses secondary styling (matches Import button)
-- [ ] Clicking Papia button navigates to `/papia`
-- [ ] Homepage renders correctly in dark mode
-- [ ] All text uses design system tokens (no hardcoded colors)
+- [x] ThemeToggle button added to header (left of Import button)
+- [x] "Papia ASR" button with Mic icon added (between ThemeToggle and Import)
+- [x] Papia button uses secondary styling (matches Import button)
+- [x] Clicking Papia button navigates to `/papia`
+- [x] Homepage renders correctly in dark mode
+- [x] All text uses design system tokens (no hardcoded colors)
 
 ### Technical Notes
 ```tsx
@@ -211,12 +211,12 @@ Fix hardcoded color at line 52: `#6b7280` → `text-foreground-muted`
 Add Papia ASR navigation link to the Editor section of the sidebar, working in both expanded and collapsed states.
 
 ### Acceptance Criteria
-- [ ] "Papia ASR" link added below "Recent Tasks" in Editor section
-- [ ] Uses Mic icon matching other nav items
-- [ ] Clicking navigates to `/papia`
-- [ ] Active state when on `/papia` route (optional, if routing info available)
-- [ ] Collapsed state shows only icon with tooltip
-- [ ] Expanded state shows icon + "Papia ASR" label
+- [x] "Papia ASR" link added below "Recent Tasks" in Editor section
+- [x] Uses Mic icon matching other nav items
+- [x] Clicking navigates to `/papia`
+- [x] Active state when on `/papia` route (optional, if routing info available)
+- [x] Collapsed state shows only icon with tooltip
+- [x] Expanded state shows icon + "Papia ASR" label
 
 ### Technical Notes
 Add after "Recent Tasks" button (around line 155). Follow existing pattern:
@@ -244,13 +244,13 @@ For collapsed state, add a separate button in the collapsed section (around line
 Restyle the Papia ASR page header to match the Skrebe editor header design and add a theme toggle button.
 
 ### Acceptance Criteria
-- [ ] Header height is `h-14` (matches editor)
-- [ ] Branding section: Papia icon + "Papia ASR" title
-- [ ] Back link uses consistent styling
-- [ ] ThemeToggle added to header (between branding and backend toggle)
-- [ ] Backend toggle remains on right side
-- [ ] Header structure matches editor pattern
-- [ ] Page renders correctly in dark mode
+- [x] Header height is `h-14` (matches editor)
+- [x] Branding section: Papia icon + "Papia ASR" title
+- [x] Back link uses consistent styling
+- [x] ThemeToggle added to header (between branding and backend toggle)
+- [x] Backend toggle remains on right side
+- [x] Header structure matches editor pattern
+- [x] Page renders correctly in dark mode
 
 ### Technical Notes
 Current header structure is close but needs minor adjustments:

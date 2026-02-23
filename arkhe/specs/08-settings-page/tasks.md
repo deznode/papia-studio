@@ -84,10 +84,10 @@ graph LR
 Create TypeScript interfaces and default values for all settings. Define localStorage key constants.
 
 #### Acceptance Criteria
-- [ ] `AppSettings` interface with all 5 settings defined
-- [ ] `STORAGE_KEYS` enum/const with `skrebe-*` prefixed keys
-- [ ] `DEFAULT_SETTINGS` object with sensible defaults
-- [ ] Export utility type for individual setting values
+- [x] `AppSettings` interface with all 5 settings defined
+- [x] `STORAGE_KEYS` enum/const with `skrebe-*` prefixed keys
+- [x] `DEFAULT_SETTINGS` object with sensible defaults
+- [x] Export utility type for individual setting values
 
 #### Technical Notes
 ```typescript
@@ -116,11 +116,11 @@ Follow pattern from `@papia/text-core` types.
 Create a reusable toggle switch component following the design system.
 
 #### Acceptance Criteria
-- [ ] Accepts `checked`, `onChange`, `disabled` props
-- [ ] Accessible: proper `role="switch"`, `aria-checked`
-- [ ] Keyboard navigable (Space/Enter to toggle)
-- [ ] Styled with design system tokens (primary color when on)
-- [ ] Smooth transition animation (150ms)
+- [x] Accepts `checked`, `onChange`, `disabled` props
+- [x] Accessible: proper `role="switch"`, `aria-checked`
+- [x] Keyboard navigable (Space/Enter to toggle)
+- [x] Styled with design system tokens (primary color when on)
+- [x] Smooth transition animation (150ms)
 
 #### Technical Notes
 Reference `BackendToggle.tsx` for styling patterns. Use `oklch()` color tokens. Include focus ring for accessibility.
@@ -142,12 +142,12 @@ Reference `BackendToggle.tsx` for styling patterns. Use `oklch()` color tokens. 
 Create SettingsContext following ThemeContext pattern. Provide reactive state and setters for all settings.
 
 #### Acceptance Criteria
-- [ ] `SettingsProvider` component wraps children
-- [ ] `useSettings()` hook returns current settings + setters
-- [ ] Loads from localStorage on mount (SSR-safe)
-- [ ] Persists to localStorage on state change
-- [ ] Added to root layout.tsx (inside ThemeProvider)
-- [ ] No hydration mismatch errors
+- [x] `SettingsProvider` component wraps children
+- [x] `useSettings()` hook returns current settings + setters
+- [x] Loads from localStorage on mount (SSR-safe)
+- [x] Persists to localStorage on state change
+- [x] Added to root layout.tsx (inside ThemeProvider)
+- [x] No hydration mismatch errors
 
 #### Technical Notes
 ```typescript
@@ -176,12 +176,12 @@ Use `useLayoutEffect` for flicker-free initialization like ThemeContext.
 Create the `/settings` route and main SettingsPage component with section layout.
 
 #### Acceptance Criteria
-- [ ] Route accessible at `/settings`
-- [ ] Page title "Settings" in browser tab
-- [ ] Back button to return to previous page
-- [ ] Card-based section layout (Appearance, Editor, Quality Checks)
-- [ ] "Saved" indicator in header (subtle, appears on change)
-- [ ] Matches design system (Obsidian Light aesthetic)
+- [x] Route accessible at `/settings`
+- [x] Page title "Settings" in browser tab
+- [x] Back button to return to previous page
+- [x] Card-based section layout (Appearance, Editor, Quality Checks)
+- [x] "Saved" indicator in header (subtle, appears on change)
+- [x] Matches design system (Obsidian Light aesthetic)
 
 #### Technical Notes
 Use layout similar to Home.tsx. Sections use Card component. Each section will be a separate component for maintainability.
@@ -203,12 +203,12 @@ Use layout similar to Home.tsx. Sections use Card component. Each section will b
 Create the Appearance settings section with theme toggle.
 
 #### Acceptance Criteria
-- [ ] Section header "Appearance"
-- [ ] Theme setting with label "Color Theme"
-- [ ] Description text explaining the setting
-- [ ] Uses Switch component for light/dark toggle
-- [ ] Integrates with existing useTheme() hook
-- [ ] Preview updates immediately
+- [x] Section header "Appearance"
+- [x] Theme setting with label "Color Theme"
+- [x] Description text explaining the setting
+- [x] Uses Switch component for light/dark toggle
+- [x] Integrates with existing useTheme() hook
+- [x] Preview updates immediately
 
 #### Technical Notes
 Can reuse some styling from existing ThemeToggle component. Section uses Card wrapper.
@@ -228,12 +228,12 @@ Can reuse some styling from existing ThemeToggle component. Section uses Card wr
 Create the Editor settings section with dialect preference and autosave interval.
 
 #### Acceptance Criteria
-- [ ] Section header "Editor"
-- [ ] Default Dialect: segmented control (Sotavento/Barlavento)
-- [ ] Autosave Interval: select dropdown with options
-- [ ] Each setting has label and description
-- [ ] Changes reflect in useSettings() context
-- [ ] Visual feedback on change
+- [x] Section header "Editor"
+- [x] Default Dialect: segmented control (Sotavento/Barlavento)
+- [x] Autosave Interval: select dropdown with options
+- [x] Each setting has label and description
+- [x] Changes reflect in useSettings() context
+- [x] Visual feedback on change
 
 #### Technical Notes
 Dialect control can reuse pattern from Header.tsx. Autosave options: ["Fast (500ms)", "Normal (1s)", "Relaxed (2s)", "Slow (5s)", "Disabled"].
@@ -253,12 +253,12 @@ Dialect control can reuse pattern from Header.tsx. Autosave options: ["Fast (500
 Create the Quality Checks settings section with ALUPEC and glossary toggles.
 
 #### Acceptance Criteria
-- [ ] Section header "Quality Checks"
-- [ ] ALUPEC Linting toggle with label and description
-- [ ] Glossary Enforcement toggle with label and description
-- [ ] Uses Switch component
-- [ ] Changes reflect in useSettings() context
-- [ ] Describes what each check does
+- [x] Section header "Quality Checks"
+- [x] ALUPEC Linting toggle with label and description
+- [x] Glossary Enforcement toggle with label and description
+- [x] Uses Switch component
+- [x] Changes reflect in useSettings() context
+- [x] Describes what each check does
 
 #### Technical Notes
 Descriptions should explain: "Highlights orthography violations in your Kriolu text" and "Enforces consistent terminology from your glossary".
@@ -280,11 +280,11 @@ Descriptions should explain: "Highlights orthography violations in your Kriolu t
 Add settings gear icon to sidebar footer for navigation to settings page.
 
 #### Acceptance Criteria
-- [ ] Gear icon (Settings from lucide-react) in sidebar footer
-- [ ] Positioned next to theme toggle
-- [ ] Navigates to `/settings` on click
-- [ ] Tooltip on hover showing "Settings"
-- [ ] Works in both expanded and collapsed sidebar states
+- [x] Gear icon (Settings from lucide-react) in sidebar footer
+- [x] Positioned next to theme toggle
+- [x] Navigates to `/settings` on click
+- [x] Tooltip on hover showing "Settings"
+- [x] Works in both expanded and collapsed sidebar states
 
 #### Technical Notes
 Add to the footer section near line 175 in Sidebar.tsx. Use same button styling as ThemeToggle.
@@ -304,12 +304,12 @@ Add to the footer section near line 175 in Sidebar.tsx. Use same button styling 
 Update useAnnotations hook to respect ALUPEC and glossary settings from context.
 
 #### Acceptance Criteria
-- [ ] Hook reads `alupecEnabled` from settings context
-- [ ] Hook reads `glossaryEnabled` from settings context
-- [ ] When ALUPEC disabled, skips linter registration (lines 83-84)
-- [ ] When glossary disabled, skips glossary check (lines 79-81)
-- [ ] Settings changes trigger re-evaluation of annotations
-- [ ] No breaking changes to existing API
+- [x] Hook reads `alupecEnabled` from settings context
+- [x] Hook reads `glossaryEnabled` from settings context
+- [x] When ALUPEC disabled, skips linter registration (lines 83-84)
+- [x] When glossary disabled, skips glossary check (lines 79-81)
+- [x] Settings changes trigger re-evaluation of annotations
+- [x] No breaking changes to existing API
 
 #### Technical Notes
 May need to add settings to dependency array. Consider whether to clear existing annotations when toggled off.
@@ -329,11 +329,11 @@ May need to add settings to dependency array. Consider whether to clear existing
 Update useAutosave hook to use autosave interval from settings context.
 
 #### Acceptance Criteria
-- [ ] Hook reads `autosaveInterval` from settings context
-- [ ] Interval of 0 disables autosave
-- [ ] Changing interval applies to next save cycle
-- [ ] No breaking changes to existing API
-- [ ] Default behavior (500ms) preserved when no setting
+- [x] Hook reads `autosaveInterval` from settings context
+- [x] Interval of 0 disables autosave
+- [x] Changing interval applies to next save cycle
+- [x] No breaking changes to existing API
+- [x] Default behavior (500ms) preserved when no setting
 
 #### Technical Notes
 The hook already accepts `delay` prop. Either read from context internally or have editor page pass it down. Latter is simpler.

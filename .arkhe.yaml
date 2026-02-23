@@ -2,3 +2,8 @@ develop:
   specs_dir: arkhe/specs
   numbering: true
   ticket_format: full
+
+roadmap:
+  output_dir: arkhe/roadmap
+  context_dir: .arkhe/roadmap
+  status_file: docs/PROJECT-STATUS.md

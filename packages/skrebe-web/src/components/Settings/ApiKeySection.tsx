@@ -99,8 +99,8 @@ export function ApiKeySection({ onSettingChange }: ApiKeySectionProps): ReactNod
         </div>
 
         <p className="mt-2 text-[11px] text-foreground-faint leading-relaxed">
-          Your key is stored locally in this browser and sent directly to Google
-          over HTTPS. Only use on trusted devices.{' '}
+          Your key is stored locally in this browser and used by the server to
+          authenticate with Google. Only use on trusted devices.{' '}
           <a
             href="https://aistudio.google.com/apikey"
             target="_blank"

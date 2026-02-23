@@ -92,10 +92,18 @@ export function rateLimit(
   };
 }
 
-const PRIVATE_IP_PREFIXES = ['10.', '172.16.', '172.17.', '172.18.', '172.19.', '172.20.', '172.21.', '172.22.', '172.23.', '172.24.', '172.25.', '172.26.', '172.27.', '172.28.', '172.29.', '172.30.', '172.31.', '192.168.', '127.', '::1'];
-
 function isPrivateIp(ip: string): boolean {
-  return PRIVATE_IP_PREFIXES.some((prefix) => ip.startsWith(prefix));
+  if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip.startsWith('127.') || ip === '::1') {
+    return true;
+  }
+  // 172.16.0.0 – 172.31.255.255: check second octet range (not prefix match,
+  // to avoid false positives like 172.160.x.x)
+  const match = ip.match(/^172\.(\d+)\./);
+  if (match) {
+    const octet = parseInt(match[1]!, 10);
+    return octet >= 16 && octet <= 31;
+  }
+  return false;
 }
 
 export function getClientIp(request: NextRequest): string {

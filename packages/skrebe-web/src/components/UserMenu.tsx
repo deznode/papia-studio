@@ -33,15 +33,15 @@ function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
   );
 }
 
-function QuotaBadge() {
+function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }) {
   const quota = useQuota();
   if (!quota) return null;
 
   const used = quota.limit - quota.remaining;
-  const label = quota.limit >= 24 ? `${used}/${quota.limit} today` : `${used}/${quota.limit} this hour`;
+  const window = isAuthenticated ? 'today' : 'this hour';
 
   return (
-    <span className="text-[9px] text-foreground-faint tabular-nums">{label}</span>
+    <span className="text-[9px] text-foreground-faint tabular-nums">{used}/{quota.limit} {window}</span>
   );
 }
 
@@ -102,7 +102,7 @@ export function UserMenu({ isCollapsed }: UserMenuProps) {
       <div className="flex-1 overflow-hidden">
         <div className="flex items-center justify-between gap-1">
           <p className="text-[11px] font-bold text-foreground truncate">{displayName}</p>
-          <QuotaBadge />
+          <QuotaBadge isAuthenticated={true} />
         </div>
         <button
           onClick={signOut}

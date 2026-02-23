@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type RefObject } from 'react';
+import { toast } from 'sonner';
 import type { DocumentBundle, Annotation, ReviewEvent } from '@papia/text-core';
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
@@ -45,6 +46,9 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
           provider: result.provider,
         },
       });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Translation failed';
+      toast.error(message);
     } finally {
       setIsTranslating(false);
     }

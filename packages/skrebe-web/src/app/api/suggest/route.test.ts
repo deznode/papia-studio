@@ -1,6 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
+vi.mock('@/lib/api-auth', () => ({
+  checkAuthAndRateLimit: vi.fn().mockResolvedValue({
+    user: null,
+    remaining: 5,
+    limit: 5,
+  }),
+  withRateLimitHeaders: vi.fn((response: unknown) => response),
+}));
+
 vi.mock('ai', () => ({
   generateText: vi.fn(),
 }));

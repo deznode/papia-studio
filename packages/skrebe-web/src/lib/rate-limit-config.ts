@@ -8,6 +8,6 @@ export const BYOK_HEADER = 'x-user-api-key';
 export const RATE_LIMIT_CONFIG = {
   /** Demo users identified by IP — generous enough to try the app */
   anon: { limit: 5, windowMs: 60 * 60 * 1000 }, // 5 req/hr
-  /** Signed-in users identified by Supabase user ID */
+  /** Signed-in users identified by Clerk user ID */
   auth: { limit: 50, windowMs: 24 * 60 * 60 * 1000 }, // 50 req/day
 } as const;

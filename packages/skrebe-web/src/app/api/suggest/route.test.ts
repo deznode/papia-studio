@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 vi.mock('@/lib/api-auth', () => ({
   checkAuthAndRateLimit: vi.fn(),
@@ -59,7 +59,6 @@ describe('POST /api/suggest', () => {
   });
 
   it('returns rate-limit errorResponse when blocked', async () => {
-    const { NextResponse } = await import('next/server');
     const errorResponse = NextResponse.json(
       { error: 'Rate limited' },
       { status: 429 },

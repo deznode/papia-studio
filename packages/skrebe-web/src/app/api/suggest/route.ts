@@ -58,17 +58,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const { model, byok } = getGoogleModel(request);
 
   try {
-    let remaining = 0;
-    let limit = 0;
-    let resetAt = 0;
-
-    if (!byok) {
-      const authResult = await checkAuthAndRateLimit(request);
-      if (authResult.errorResponse) return authResult.errorResponse;
-      remaining = authResult.remaining;
-      limit = authResult.limit;
-      resetAt = authResult.resetAt;
-    }
+    const quota = byok ? null : await checkAuthAndRateLimit(request);
+    if (quota?.errorResponse) return quota.errorResponse;
 
     const body = (await request.json()) as SuggestRequestBody;
     const { text, context, sourceText, message, ruleId, variant = 'Sotavento' } = body;
@@ -112,7 +103,9 @@ Suggest 2-3 ALUPEC-compliant alternatives:`,
       ...(byok && { byok: true }),
     });
 
-    return byok ? response : withRateLimitHeaders(response, remaining, limit, resetAt);
+    return quota
+      ? withRateLimitHeaders(response, quota.remaining, quota.limit, quota.resetAt)
+      : response;
   } catch (error) {
     if (byok && isGoogleAuthError(error)) {
       return NextResponse.json(

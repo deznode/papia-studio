@@ -80,14 +80,14 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up' }: UserMenuProps
 
   if (!isLoaded) return null;
 
-  const handleSignIn = () => {
+  function handleSignIn() {
     clerk.redirectToSignIn();
-  };
+  }
 
-  const handleSignOut = async () => {
+  async function handleSignOut() {
     removeGeminiApiKey();
     await clerk.signOut();
-  };
+  }
 
   // Signed out: show sign-in button
   if (!isSignedIn) {

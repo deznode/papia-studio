@@ -58,6 +58,51 @@ describe('translateToKriolu', () => {
     });
   });
 
+  it('includes glossary in request body when provided', async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: 'Ola', provider: 'google' }),
+      headers: new Headers(),
+    });
+
+    const glossary = [{ source: 'hello', targets: ['ola'], policy: 'must' as const }];
+    await translateToKriolu('Hello', 'Sotavento', { glossary });
+
+    const call = mockFetch.mock.calls[0];
+    const body = JSON.parse(call[1].body);
+    expect(body.glossary).toEqual(glossary);
+  });
+
+  it('includes userWords in request body when provided', async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: 'Ola', provider: 'google' }),
+      headers: new Headers(),
+    });
+
+    const userWords = [{ word: 'txuba' }];
+    await translateToKriolu('Hello', 'Sotavento', { userWords });
+
+    const call = mockFetch.mock.calls[0];
+    const body = JSON.parse(call[1].body);
+    expect(body.userWords).toEqual(userWords);
+  });
+
+  it('omits glossary/userWords from body when empty', async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: 'Ola', provider: 'google' }),
+      headers: new Headers(),
+    });
+
+    await translateToKriolu('Hello', 'Sotavento', { glossary: [], userWords: [] });
+
+    const call = mockFetch.mock.calls[0];
+    const body = JSON.parse(call[1].body);
+    expect(body.glossary).toBeUndefined();
+    expect(body.userWords).toBeUndefined();
+  });
+
   it('extracts rate-limit headers when present', async () => {
     const headers = new Headers({
       'X-RateLimit-Remaining': '42',

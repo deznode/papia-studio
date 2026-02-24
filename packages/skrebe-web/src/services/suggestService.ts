@@ -1,5 +1,6 @@
 import type { SuggestionCandidate } from '@papia/text-core';
 import type { Variant } from '@/types';
+import type { GlossaryContext, UserWordContext } from '@/lib/prompts';
 import { extractRateLimitHeaders, type RateLimitInfo } from '@/lib/rate-limit-headers';
 import { buildRequestHeaders } from '@/lib/api-key-store';
 
@@ -10,6 +11,8 @@ export interface SuggestRequest {
   message: string;
   ruleId: string;
   variant: Variant;
+  glossary?: GlossaryContext[];
+  userWords?: UserWordContext[];
 }
 
 export interface SuggestResult {

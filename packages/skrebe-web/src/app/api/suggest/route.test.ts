@@ -116,6 +116,48 @@ describe('POST /api/suggest', () => {
     expect(body.candidates).toEqual([]);
   });
 
+  it('includes glossary context in prompt when provided', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: '[{"text":"txeu","confidence":0.95}]',
+    } as never);
+
+    await POST(makeRequest({
+      ...validBody,
+      glossary: [{ source: 'thank you', targets: ['obrigadu'], policy: 'must' }],
+    }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.prompt).toContain('thank you');
+    expect(call.prompt).toContain('obrigadu');
+    expect(call.prompt).toContain('MUST');
+  });
+
+  it('includes user words in prompt when provided', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: '[{"text":"txeu","confidence":0.95}]',
+    } as never);
+
+    await POST(makeRequest({
+      ...validBody,
+      userWords: [{ word: 'txuba' }],
+    }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.prompt).toContain('txuba');
+    expect(call.prompt).toContain('Accepted Vocabulary');
+  });
+
+  it('includes ALUPEC rules in system prompt', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: '[{"text":"txeu","confidence":0.95}]',
+    } as never);
+
+    await POST(makeRequest(validBody));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.system).toContain('ALUPEC Orthography Rules');
+  });
+
   // BYOK tests
   describe('BYOK (Bring Your Own Key)', () => {
     it('skips rate limiting when x-user-api-key header is present', async () => {

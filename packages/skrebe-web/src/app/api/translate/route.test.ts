@@ -134,6 +134,58 @@ describe('POST /api/translate', () => {
     expect(body.error).toMatch(/translation failed/i);
   });
 
+  it('includes glossary context in prompt when provided', async () => {
+    vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+    await POST(makeRequest({
+      text: 'Hello',
+      glossary: [{ source: 'hello', targets: ['ola'], policy: 'must' }],
+    }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.prompt).toContain('hello');
+    expect(call.prompt).toContain('ola');
+    expect(call.prompt).toContain('MUST');
+  });
+
+  it('includes user words in prompt when provided', async () => {
+    vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+    await POST(makeRequest({
+      text: 'Hello',
+      userWords: [{ word: 'txuba' }],
+    }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.prompt).toContain('txuba');
+    expect(call.prompt).toContain('Accepted Vocabulary');
+  });
+
+  it('includes ALUPEC rules in system prompt', async () => {
+    vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+    await POST(makeRequest({ text: 'Hello' }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.system).toContain('ALUPEC Orthography Rules');
+  });
+
+  it('caps glossary entries at 50', async () => {
+    vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+    const glossary = Array.from({ length: 60 }, (_, i) => ({
+      source: `term${i}`, targets: [`target${i}`], policy: 'must' as const,
+    }));
+
+    await POST(makeRequest({ text: 'Hello', glossary }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    // term49 should be included (index 49 = 50th entry)
+    expect(call.prompt).toContain('term49');
+    // term50 should NOT be included (capped at 50)
+    expect(call.prompt).not.toContain('term50');
+  });
+
   // BYOK tests
   describe('BYOK (Bring Your Own Key)', () => {
     it('skips rate limiting when x-user-api-key header is present', async () => {

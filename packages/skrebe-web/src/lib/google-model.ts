@@ -1,5 +1,6 @@
 import { google, createGoogleGenerativeAI } from '@ai-sdk/google';
 import type { NextRequest } from 'next/server';
+import { BYOK_HEADER } from '@/lib/rate-limit-config';
 
 const MODEL_ID = 'gemini-2.0-flash';
 
@@ -9,7 +10,7 @@ interface GoogleModelResult {
 }
 
 export function getGoogleModel(request: NextRequest): GoogleModelResult {
-  const userApiKey = request.headers.get('x-user-api-key');
+  const userApiKey = request.headers.get(BYOK_HEADER);
 
   if (userApiKey) {
     const customGoogle = createGoogleGenerativeAI({ apiKey: userApiKey });

@@ -10,9 +10,11 @@ const cspDirectives = [
   "img-src 'self' data: https://lh3.googleusercontent.com",
   "font-src 'self'",
   `connect-src 'self' https://*.supabase.co https://*.modal.run${isDev ? ' ws://localhost:* http://localhost:*' : ''}`,
+  "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  'upgrade-insecure-requests',
 ];
 
 const nextConfig: NextConfig = {
@@ -38,6 +40,10 @@ const nextConfig: NextConfig = {
           {
             key: 'Referrer-Policy',
             value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Permissions-Policy',
+            value: 'camera=(), microphone=(self), geolocation=()',
           },
         ],
       },

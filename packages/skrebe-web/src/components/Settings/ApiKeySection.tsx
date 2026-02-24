@@ -21,6 +21,7 @@ export function ApiKeySection({ onSettingChange }: ApiKeySectionProps): ReactNod
   const [key, setKey] = useState('');
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const storedKey = getGeminiApiKey();
@@ -36,10 +37,15 @@ export function ApiKeySection({ onSettingChange }: ApiKeySectionProps): ReactNod
   const handleSave = useCallback(() => {
     const trimmed = key.trim();
     if (!trimmed) return;
-    setGeminiApiKey(trimmed);
-    setKey(trimmed);
-    setSavedKey(trimmed);
-    onSettingChange();
+    try {
+      setGeminiApiKey(trimmed);
+      setError(null);
+      setKey(trimmed);
+      setSavedKey(trimmed);
+      onSettingChange();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Invalid API key');
+    }
   }, [key, onSettingChange]);
 
   const handleRemove = useCallback(() => {
@@ -68,7 +74,7 @@ export function ApiKeySection({ onSettingChange }: ApiKeySectionProps): ReactNod
             <Input
               type={showKey ? 'text' : 'password'}
               value={key}
-              onChange={(e) => setKey(e.target.value)}
+              onChange={(e) => { setKey(e.target.value); setError(null); }}
               placeholder="AIza..."
               className="pr-9 font-mono text-xs"
               autoComplete="off"
@@ -98,6 +104,10 @@ export function ApiKeySection({ onSettingChange }: ApiKeySectionProps): ReactNod
             </Button>
           )}
         </div>
+
+        {error && (
+          <p className="mt-1.5 text-[11px] text-destructive font-medium">{error}</p>
+        )}
 
         <p className="mt-2 text-[11px] text-foreground-faint leading-relaxed">
           Your key is stored locally in this browser and used by the server to

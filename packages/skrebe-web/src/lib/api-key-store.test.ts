@@ -7,6 +7,9 @@ import {
   hasGeminiApiKey,
 } from './api-key-store';
 
+// Valid format: AIza + 35 alphanumeric/dash/underscore chars
+const VALID_KEY = 'AIzaSyB1234567890abcdefghijklmnopqrstuv';
+
 beforeEach(() => {
   localStorage.clear();
 });
@@ -17,12 +20,12 @@ describe('api-key-store', () => {
   });
 
   it('setGeminiApiKey stores a key that getGeminiApiKey retrieves', () => {
-    setGeminiApiKey('AIza-test-key');
-    expect(getGeminiApiKey()).toBe('AIza-test-key');
+    setGeminiApiKey(VALID_KEY);
+    expect(getGeminiApiKey()).toBe(VALID_KEY);
   });
 
   it('removeGeminiApiKey removes the stored key', () => {
-    setGeminiApiKey('AIza-test-key');
+    setGeminiApiKey(VALID_KEY);
     removeGeminiApiKey();
     expect(getGeminiApiKey()).toBeNull();
   });
@@ -32,7 +35,26 @@ describe('api-key-store', () => {
   });
 
   it('hasGeminiApiKey returns true when a key is stored', () => {
-    setGeminiApiKey('AIza-test-key');
+    setGeminiApiKey(VALID_KEY);
     expect(hasGeminiApiKey()).toBe(true);
+  });
+
+  it('setGeminiApiKey rejects invalid key format', () => {
+    expect(() => setGeminiApiKey('not-a-valid-key')).toThrow(
+      'Invalid Gemini API key format',
+    );
+    expect(getGeminiApiKey()).toBeNull();
+  });
+
+  it('setGeminiApiKey rejects key with wrong prefix', () => {
+    expect(() => setGeminiApiKey('BIzaSyB1234567890abcdefghijklmnopqrstuv')).toThrow(
+      'Invalid Gemini API key format',
+    );
+  });
+
+  it('setGeminiApiKey rejects key with wrong length', () => {
+    expect(() => setGeminiApiKey('AIzaShort')).toThrow(
+      'Invalid Gemini API key format',
+    );
   });
 });

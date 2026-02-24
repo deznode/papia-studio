@@ -11,6 +11,7 @@ import {
 } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
+import { removeGeminiApiKey } from '@/lib/api-key-store';
 
 interface AuthContextValue {
   user: User | null;
@@ -62,6 +63,7 @@ export function AuthProvider({ children }: AuthProviderProps): React.ReactNode {
   const signOut = useCallback(async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
+    removeGeminiApiKey();
     setUser(null);
   }, []);
 

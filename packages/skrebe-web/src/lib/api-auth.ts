@@ -2,12 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import type { User } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
-
-const ANON_LIMIT = 5;
-const ANON_WINDOW_MS = 60 * 60 * 1000; // 1 hour
-
-const AUTH_LIMIT = 50;
-const AUTH_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+import { RATE_LIMIT_CONFIG } from '@/lib/rate-limit-config';
 
 interface AuthResult {
   user: User | null;
@@ -30,12 +25,12 @@ export async function checkAuthAndRateLimit(
 
   if (user) {
     key = `user:${user.id}`;
-    limit = AUTH_LIMIT;
-    windowMs = AUTH_WINDOW_MS;
+    limit = RATE_LIMIT_CONFIG.auth.limit;
+    windowMs = RATE_LIMIT_CONFIG.auth.windowMs;
   } else {
     key = `ip:${getClientIp(request)}`;
-    limit = ANON_LIMIT;
-    windowMs = ANON_WINDOW_MS;
+    limit = RATE_LIMIT_CONFIG.anon.limit;
+    windowMs = RATE_LIMIT_CONFIG.anon.windowMs;
   }
 
   const result = rateLimit(key, limit, windowMs);
@@ -43,7 +38,7 @@ export async function checkAuthAndRateLimit(
   if (!result.allowed) {
     const message = user
       ? `Daily limit reached (${limit}/day). Resets in ${formatDuration(result.retryAfterSeconds)}.`
-      : `Demo limit reached (${limit}/hr). Sign in for higher limits (${AUTH_LIMIT}/day).`;
+      : `Demo limit reached (${limit}/hr). Sign in for higher limits (${RATE_LIMIT_CONFIG.auth.limit}/day).`;
 
     const errorResponse = NextResponse.json(
       { error: message },

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { translateToKriolu } from './translationService';
+import * as apiKeyStore from '@/lib/api-key-store';
 
 const mockFetch = vi.fn();
 
@@ -7,10 +8,14 @@ describe('translateToKriolu', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', mockFetch);
     mockFetch.mockReset();
+    vi.spyOn(apiKeyStore, 'buildRequestHeaders').mockReturnValue({
+      'Content-Type': 'application/json',
+    });
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('returns empty translation for empty text without fetching', async () => {
@@ -101,5 +106,44 @@ describe('translateToKriolu', () => {
     mockFetch.mockRejectedValue(new Error('Network error'));
 
     await expect(translateToKriolu('Hello')).rejects.toThrow('Network error');
+  });
+
+  it('sends x-user-api-key header when BYOK key is present', async () => {
+    vi.mocked(apiKeyStore.buildRequestHeaders).mockReturnValue({
+      'Content-Type': 'application/json',
+      'x-user-api-key': 'AIza-user-key',
+    });
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: 'Ola', provider: 'google' }),
+      headers: new Headers(),
+    });
+
+    await translateToKriolu('Hello');
+
+    expect(mockFetch).toHaveBeenCalledWith('/api/translate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-user-api-key': 'AIza-user-key',
+      },
+      body: JSON.stringify({ text: 'Hello', variant: 'Sotavento' }),
+    });
+  });
+
+  it('does not send x-user-api-key header when no BYOK key', async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: 'Ola', provider: 'google' }),
+      headers: new Headers(),
+    });
+
+    await translateToKriolu('Hello');
+
+    expect(mockFetch).toHaveBeenCalledWith('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Hello', variant: 'Sotavento' }),
+    });
   });
 });

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { RateLimitInfo } from '@/services/translationService';
+import type { RateLimitInfo } from '@/lib/rate-limit-headers';
 
 type Listener = () => void;
 

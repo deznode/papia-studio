@@ -12,16 +12,17 @@ vi.mock('ai', () => ({
 
 vi.mock('@ai-sdk/google', () => ({
   google: vi.fn(() => 'mock-model'),
+  createGoogleGenerativeAI: vi.fn(() => () => 'mock-byok-model'),
 }));
 
 import { POST } from './route';
 import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
 import { generateText } from 'ai';
 
-function makeRequest(body: Record<string, unknown>): NextRequest {
+function makeRequest(body: Record<string, unknown>, headers?: Record<string, string>): NextRequest {
   return new NextRequest('http://localhost:3001/api/translate', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
 }
@@ -30,13 +31,13 @@ describe('POST /api/translate', () => {
   const originalEnv = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     process.env.GOOGLE_GENERATIVE_AI_API_KEY = 'test-key';
     vi.mocked(checkAuthAndRateLimit).mockResolvedValue({
       user: null,
       remaining: 4,
       limit: 5,
     });
-    vi.mocked(generateText).mockReset();
   });
 
   afterEach(() => {
@@ -128,5 +129,60 @@ describe('POST /api/translate', () => {
     expect(res.status).toBe(500);
     const body = await res.json();
     expect(body.error).toMatch(/translation failed/i);
+  });
+
+  // BYOK tests
+  describe('BYOK (Bring Your Own Key)', () => {
+    it('skips rate limiting when x-user-api-key header is present', async () => {
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+
+      expect(checkAuthAndRateLimit).not.toHaveBeenCalled();
+    });
+
+    it('returns byok: true in response when using own key', async () => {
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+      const body = await res.json();
+
+      expect(body.byok).toBe(true);
+      expect(body.translation).toBe('Ola');
+    });
+
+    it('does not include byok flag in non-BYOK response', async () => {
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      const res = await POST(makeRequest({ text: 'Hello' }));
+      const body = await res.json();
+
+      expect(body.byok).toBeUndefined();
+    });
+
+    it('does not call withRateLimitHeaders for BYOK requests', async () => {
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+
+      expect(withRateLimitHeaders).not.toHaveBeenCalled();
+    });
+
+    it('skips env API key check when using own key', async () => {
+      delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+      expect(res.status).toBe(200);
+    });
+
+    it('returns 401 with helpful message for invalid BYOK key', async () => {
+      vi.mocked(generateText).mockRejectedValue(new Error('API key not valid. Please pass a valid API key.'));
+
+      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'bad-key' }));
+      expect(res.status).toBe(401);
+      const body = await res.json();
+      expect(body.error).toMatch(/Invalid Gemini API key/i);
+    });
   });
 });

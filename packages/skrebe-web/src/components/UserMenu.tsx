@@ -1,13 +1,15 @@
 'use client';
 
+import { useState, useEffect, type ReactNode } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { hasGeminiApiKey } from '@/lib/api-key-store';
 import { useQuota } from '@/lib/quota-store';
 
 interface UserMenuProps {
   isCollapsed: boolean;
 }
 
-function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
+function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }): ReactNode {
   const initials = name
     .split(' ')
     .map((n) => n[0])
@@ -33,7 +35,7 @@ function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
   );
 }
 
-function UserSilhouetteIcon() {
+function UserSilhouetteIcon(): ReactNode {
   return (
     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -41,8 +43,18 @@ function UserSilhouetteIcon() {
   );
 }
 
-function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }) {
+function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }): ReactNode {
   const quota = useQuota();
+  const [byok, setByok] = useState(false);
+
+  useEffect(() => {
+    setByok(hasGeminiApiKey());
+  }, []);
+
+  if (byok) {
+    return <span className="text-[9px] text-success tabular-nums">Unlimited</span>;
+  }
+
   if (!quota) return null;
 
   const used = quota.limit - quota.remaining;
@@ -53,7 +65,7 @@ function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }) {
   );
 }
 
-export function UserMenu({ isCollapsed }: UserMenuProps) {
+export function UserMenu({ isCollapsed }: UserMenuProps): ReactNode {
   const { user, loading, signInWithGoogle, signOut } = useAuth();
 
   if (loading) return null;

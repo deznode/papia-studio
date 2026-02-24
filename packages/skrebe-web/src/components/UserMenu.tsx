@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useUser, useClerk } from '@clerk/nextjs';
-import { Settings } from 'lucide-react';
+import { CircleUser, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { hasGeminiApiKey, removeGeminiApiKey } from '@/lib/api-key-store';
 import { useQuota } from '@/lib/quota-store';
@@ -35,14 +35,6 @@ function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }): 
     <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">
       {initials}
     </div>
-  );
-}
-
-function UserSilhouetteIcon(): ReactNode {
-  return (
-    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-    </svg>
   );
 }
 
@@ -88,14 +80,14 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up' }: UserMenuProps
 
   if (!isLoaded) return null;
 
-  const handleSignIn = () => {
+  function handleSignIn() {
     clerk.redirectToSignIn();
-  };
+  }
 
-  const handleSignOut = async () => {
+  async function handleSignOut() {
     removeGeminiApiKey();
     await clerk.signOut();
-  };
+  }
 
   // Signed out: show sign-in button
   if (!isSignedIn) {
@@ -103,10 +95,10 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up' }: UserMenuProps
       return (
         <button
           onClick={handleSignIn}
-          className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted hover:bg-background hover:border-primary/30 hover:text-primary transition-all"
+          className="w-9 h-9 rounded-md border border-border flex items-center justify-center text-foreground-muted hover:bg-background-secondary hover:text-foreground transition-all"
           title="Sign in with Google"
         >
-          <UserSilhouetteIcon />
+          <CircleUser className="w-4 h-4" />
         </button>
       );
     }
@@ -118,7 +110,7 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up' }: UserMenuProps
           className="flex items-center gap-2.5 text-xs font-medium text-foreground-muted hover:text-foreground transition-colors"
         >
           <div className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted shrink-0">
-            <UserSilhouetteIcon />
+            <CircleUser className="w-4 h-4" />
           </div>
           <span>Sign in</span>
         </button>
@@ -136,7 +128,7 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up' }: UserMenuProps
       <div ref={popoverRef} className="relative">
         <button
           onClick={() => setPopoverOpen((prev) => !prev)}
-          className="rounded-lg hover:ring-2 hover:ring-ring transition-all"
+          className="w-9 h-9 flex items-center justify-center rounded-md hover:ring-2 hover:ring-ring transition-all"
           title={displayName}
         >
           <UserAvatar name={displayName} avatarUrl={avatarUrl} />

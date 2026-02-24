@@ -62,6 +62,7 @@ describe('translateToKriolu', () => {
     const headers = new Headers({
       'X-RateLimit-Remaining': '42',
       'X-RateLimit-Limit': '50',
+      'X-RateLimit-Reset': '1700000000',
     });
     mockFetch.mockResolvedValue({
       ok: true,
@@ -70,7 +71,7 @@ describe('translateToKriolu', () => {
     });
 
     const result = await translateToKriolu('Hello');
-    expect(result.rateLimit).toEqual({ remaining: 42, limit: 50 });
+    expect(result.rateLimit).toEqual({ remaining: 42, limit: 50, resetAt: 1700000000 });
   });
 
   it('returns undefined rateLimit when headers are absent', async () => {

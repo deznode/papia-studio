@@ -37,6 +37,7 @@ describe('POST /api/translate', () => {
       userId: null,
       remaining: 4,
       limit: 5,
+      resetAt: Date.now() + 3_600_000,
     });
   });
 
@@ -57,6 +58,7 @@ describe('POST /api/translate', () => {
       userId: null,
       remaining: 0,
       limit: 5,
+      resetAt: Date.now() + 3_600_000,
       errorResponse,
     });
 
@@ -119,6 +121,7 @@ describe('POST /api/translate', () => {
       expect.any(NextResponse),
       4,
       5,
+      expect.any(Number),
     );
   });
 

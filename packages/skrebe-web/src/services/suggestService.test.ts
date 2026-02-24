@@ -16,6 +16,7 @@ function mockResponse(overrides: Partial<Response> & { json?: () => Promise<unkn
     headers: new Headers({
       'X-RateLimit-Remaining': '4',
       'X-RateLimit-Limit': '5',
+      'X-RateLimit-Reset': '1700000000',
     }),
     json: () => Promise.resolve({ candidates: [] }),
     ...overrides,
@@ -99,7 +100,7 @@ describe('fetchAISuggestions', () => {
     );
 
     const result = await fetchAISuggestions(mockRequest);
-    expect(result.rateLimit).toEqual({ remaining: 4, limit: 5 });
+    expect(result.rateLimit).toEqual({ remaining: 4, limit: 5, resetAt: 1700000000 });
   });
 
   it('extracts rate-limit headers from error response', async () => {
@@ -112,6 +113,7 @@ describe('fetchAISuggestions', () => {
           headers: new Headers({
             'X-RateLimit-Remaining': '0',
             'X-RateLimit-Limit': '5',
+            'X-RateLimit-Reset': '1700000000',
           }),
         })
       )
@@ -119,7 +121,7 @@ describe('fetchAISuggestions', () => {
 
     const result = await fetchAISuggestions(mockRequest);
     expect(result.candidates).toEqual([]);
-    expect(result.rateLimit).toEqual({ remaining: 0, limit: 5 });
+    expect(result.rateLimit).toEqual({ remaining: 0, limit: 5, resetAt: 1700000000 });
   });
 
   it('returns undefined rateLimit when headers are missing', async () => {

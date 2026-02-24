@@ -41,6 +41,7 @@ describe('checkAuthAndRateLimit', () => {
     expect(result.userId).toBe('user-123');
     expect(result.remaining).toBe(49);
     expect(result.limit).toBe(50);
+    expect(result.resetAt).toBeGreaterThan(Date.now());
     expect(result.errorResponse).toBeUndefined();
   });
 
@@ -60,6 +61,7 @@ describe('checkAuthAndRateLimit', () => {
     expect(result.userId).toBeNull();
     expect(result.remaining).toBe(4);
     expect(result.limit).toBe(5);
+    expect(result.resetAt).toBeGreaterThan(Date.now());
     expect(result.errorResponse).toBeUndefined();
   });
 
@@ -121,17 +123,19 @@ describe('checkAuthAndRateLimit', () => {
 });
 
 describe('withRateLimitHeaders', () => {
-  it('sets X-RateLimit-Remaining and X-RateLimit-Limit on the response', () => {
+  it('sets X-RateLimit-Remaining, X-RateLimit-Limit, and X-RateLimit-Reset on the response', () => {
     const response = NextResponse.json({ ok: true });
-    const result = withRateLimitHeaders(response, 42, 50);
+    const resetAt = 1700000000000; // ms
+    const result = withRateLimitHeaders(response, 42, 50, resetAt);
 
     expect(result.headers.get('X-RateLimit-Remaining')).toBe('42');
     expect(result.headers.get('X-RateLimit-Limit')).toBe('50');
+    expect(result.headers.get('X-RateLimit-Reset')).toBe(String(Math.ceil(resetAt / 1000)));
   });
 
   it('returns the same response object', () => {
     const response = NextResponse.json({ ok: true });
-    const result = withRateLimitHeaders(response, 0, 5);
+    const result = withRateLimitHeaders(response, 0, 5, Date.now() + 3_600_000);
     expect(result).toBe(response);
   });
 });

@@ -7,6 +7,11 @@ import { getGoogleModel, isGoogleAuthError } from '@/lib/google-model';
 
 const MAX_TEXT_LENGTH = 5_000;
 
+interface TranslateRequestBody {
+  text?: string;
+  variant?: Variant;
+}
+
 function getSystemPrompt(variant: Variant): string {
   return `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
 Translate the provided English/Portuguese text into ${variant} Kriolu.
@@ -19,21 +24,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const { model, byok } = getGoogleModel(request);
 
   try {
-    let remaining = 0;
-    let limit = 0;
+    const quota = byok ? null : await checkAuthAndRateLimit(request);
+    if (quota?.errorResponse) return quota.errorResponse;
 
-    if (!byok) {
-      const authResult = await checkAuthAndRateLimit(request);
-      if (authResult.errorResponse) return authResult.errorResponse;
-      remaining = authResult.remaining;
-      limit = authResult.limit;
-    }
-
-    const body = await request.json();
-    const { text, variant = 'Sotavento' } = body as {
-      text?: string;
-      variant?: Variant;
-    };
+    const body = (await request.json()) as TranslateRequestBody;
+    const { text, variant = 'Sotavento' } = body;
 
     if (!text?.trim()) {
       return NextResponse.json({ error: 'No text provided' }, { status: 400 });
@@ -66,7 +61,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ...(byok && { byok: true }),
     });
 
-    return byok ? response : withRateLimitHeaders(response, remaining, limit);
+    return quota
+      ? withRateLimitHeaders(response, quota.remaining, quota.limit, quota.resetAt)
+      : response;
   } catch (error) {
     if (byok && isGoogleAuthError(error)) {
       return NextResponse.json(

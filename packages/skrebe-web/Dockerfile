@@ -25,6 +25,10 @@ COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Clerk publishable key — NEXT_PUBLIC_* must be available at build time
+ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+
 # Build text-core first (workspace dependency)
 COPY packages/text-core/ ./packages/text-core/
 RUN pnpm --filter @papia/text-core build

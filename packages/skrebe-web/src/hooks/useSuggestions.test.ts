@@ -192,9 +192,9 @@ describe('useSuggestions hook', () => {
       { type: 'alupec', data: { found: 'tch', expected: 'tx' } },
     ]);
 
-    mockFetch.mockResolvedValue([
-      { text: 'txeu', source: 'ai', confidence: 0.9 },
-    ]);
+    mockFetch.mockResolvedValue({
+      candidates: [{ text: 'txeu', source: 'ai', confidence: 0.9 }],
+    });
 
     const { result } = renderHook(() =>
       useSuggestions({ annotations, ...defaultOptions })
@@ -215,10 +215,12 @@ describe('useSuggestions hook', () => {
       { type: 'alupec', data: { found: 'tch', expected: 'tx' } },
     ]);
 
-    mockFetch.mockResolvedValue([
-      { text: 'tx', source: 'ai', confidence: 0.95 }, // duplicate of static
-      { text: 'txeu', source: 'ai', confidence: 0.7 },
-    ]);
+    mockFetch.mockResolvedValue({
+      candidates: [
+        { text: 'tx', source: 'ai', confidence: 0.95 }, // duplicate of static
+        { text: 'txeu', source: 'ai', confidence: 0.7 },
+      ],
+    });
 
     const { result } = renderHook(() =>
       useSuggestions({ annotations, ...defaultOptions })
@@ -240,9 +242,9 @@ describe('useSuggestions hook', () => {
       { type: 'alupec', data: { found: 'tch', expected: 'tx' } },
     ]);
 
-    mockFetch.mockResolvedValue([
-      { text: 'txeu', source: 'ai', confidence: 0.9 },
-    ]);
+    mockFetch.mockResolvedValue({
+      candidates: [{ text: 'txeu', source: 'ai', confidence: 0.9 }],
+    });
 
     const { result, rerender } = renderHook(
       ({ annotations }) => useSuggestions({ annotations, ...defaultOptions }),
@@ -276,9 +278,9 @@ describe('useSuggestions hook', () => {
       { type: 'alupec', data: { found: 'tch', expected: 'tx' } },
     ]);
 
-    mockFetch.mockResolvedValue([
-      { text: 'txeu', source: 'ai', confidence: 0.9 },
-    ]);
+    mockFetch.mockResolvedValue({
+      candidates: [{ text: 'txeu', source: 'ai', confidence: 0.9 }],
+    });
 
     const { result } = renderHook(() =>
       useSuggestions({ annotations, ...defaultOptions })

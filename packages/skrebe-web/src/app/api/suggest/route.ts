@@ -1,8 +1,11 @@
-import { google } from '@ai-sdk/google';
 import { generateText } from 'ai';
 import { NextRequest, NextResponse } from 'next/server';
 
 import type { Variant } from '@/types';
+import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
+import { getGoogleModel, isGoogleAuthError } from '@/lib/google-model';
+
+const MAX_TEXT_LENGTH = 5_000;
 
 interface SuggestRequestBody {
   text?: string;
@@ -52,7 +55,19 @@ function parseCandidates(llmResponse: string): RawCandidate[] {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
+  const { model, byok } = getGoogleModel(request);
+
   try {
+    let remaining = 0;
+    let limit = 0;
+
+    if (!byok) {
+      const authResult = await checkAuthAndRateLimit(request);
+      if (authResult.errorResponse) return authResult.errorResponse;
+      remaining = authResult.remaining;
+      limit = authResult.limit;
+    }
+
     const body = (await request.json()) as SuggestRequestBody;
     const { text, context, sourceText, message, ruleId, variant = 'Sotavento' } = body;
 
@@ -63,7 +78,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    const totalLength = text.length + context.length + sourceText.length;
+    if (totalLength > MAX_TEXT_LENGTH) {
+      return NextResponse.json(
+        { error: `Input exceeds ${MAX_TEXT_LENGTH.toLocaleString()} character limit` },
+        { status: 400 },
+      );
+    }
+
+    if (!byok && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return NextResponse.json(
         { error: 'API key not configured' },
         { status: 500 }
@@ -71,7 +94,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     const { text: llmResponse } = await generateText({
-      model: google('gemini-2.0-flash'),
+      model,
       system: getSystemPrompt(variant),
       prompt: `Flagged text: "${text}"
 Context: "${context}"
@@ -82,8 +105,19 @@ Suggest 2-3 ALUPEC-compliant alternatives:`,
       temperature: 0.5,
     });
 
-    return NextResponse.json({ candidates: parseCandidates(llmResponse) });
+    const response = NextResponse.json({
+      candidates: parseCandidates(llmResponse),
+      ...(byok && { byok: true }),
+    });
+
+    return byok ? response : withRateLimitHeaders(response, remaining, limit);
   } catch (error) {
+    if (byok && isGoogleAuthError(error)) {
+      return NextResponse.json(
+        { error: 'Invalid Gemini API key. Please check your key in Settings.' },
+        { status: 401 },
+      );
+    }
     console.error('Suggest API error:', error);
     return NextResponse.json({ error: 'Suggestion generation failed' }, { status: 500 });
   }

@@ -1,0 +1,64 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
+import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { RATE_LIMIT_CONFIG } from '@/lib/rate-limit-config';
+
+interface AuthResult {
+  userId: string | null;
+  remaining: number;
+  limit: number;
+  errorResponse?: NextResponse;
+}
+
+export async function checkAuthAndRateLimit(
+  request: NextRequest,
+): Promise<AuthResult> {
+  const { userId } = await auth();
+
+  const tier = userId ? RATE_LIMIT_CONFIG.auth : RATE_LIMIT_CONFIG.anon;
+  const key = userId ? `user:${userId}` : `ip:${getClientIp(request)}`;
+
+  const result = rateLimit(key, tier.limit, tier.windowMs);
+
+  if (!result.allowed) {
+    const message = userId
+      ? `Daily limit reached (${tier.limit}/day). Resets in ${formatDuration(result.retryAfterSeconds)}.`
+      : `Demo limit reached (${tier.limit}/hr). Sign in for higher limits (${RATE_LIMIT_CONFIG.auth.limit}/day).`;
+
+    const errorResponse = NextResponse.json(
+      { error: message },
+      {
+        status: 429,
+        headers: {
+          'Retry-After': String(result.retryAfterSeconds),
+          'X-RateLimit-Limit': String(result.limit),
+          'X-RateLimit-Remaining': '0',
+          'X-RateLimit-Reset': String(Math.ceil(result.resetAt / 1000)),
+        },
+      },
+    );
+
+    return { userId, remaining: 0, limit: result.limit, errorResponse };
+  }
+
+  return { userId, remaining: result.remaining, limit: result.limit };
+}
+
+export function withRateLimitHeaders(
+  response: NextResponse,
+  remaining: number,
+  limit: number,
+): NextResponse {
+  response.headers.set('X-RateLimit-Remaining', String(remaining));
+  response.headers.set('X-RateLimit-Limit', String(limit));
+  return response;
+}
+
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m`;
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return remainingMinutes > 0 ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+}

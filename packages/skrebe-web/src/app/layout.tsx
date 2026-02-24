@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { SettingsProvider } from '@/context/SettingsContext';
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = 'force-dynamic';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -35,10 +38,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
-        <ThemeProvider>
-          <SettingsProvider>{children}</SettingsProvider>
-          <SonnerToaster />
-        </ThemeProvider>
+        <ClerkProvider>
+          <ThemeProvider>
+            <SettingsProvider>{children}</SettingsProvider>
+            <SonnerToaster />
+          </ThemeProvider>
+        </ClerkProvider>
       </body>
     </html>
   );

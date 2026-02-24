@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, type RefObject } from 'react';
+import { toast } from 'sonner';
 import type { DocumentBundle, Annotation, ReviewEvent } from '@papia/text-core';
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
 import { translateToKriolu } from '@/services/translationService';
+import { setQuota } from '@/lib/quota-store';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import type { Variant } from '@/types';
 
@@ -34,6 +36,7 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
     setIsTranslating(true);
     try {
       const result = await translateToKriolu(bundle.source.text, variant);
+      if (result.rateLimit) setQuota(result.rateLimit);
       onTargetChange(result.translation);
       onReviewEvent?.({
         type: 'generated',
@@ -43,6 +46,9 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
           provider: result.provider,
         },
       });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Translation failed';
+      toast.error(message);
     } finally {
       setIsTranslating(false);
     }

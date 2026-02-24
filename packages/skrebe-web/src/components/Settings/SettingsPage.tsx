@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
+import { ApiKeySection } from './ApiKeySection';
 import { AppearanceSection } from './AppearanceSection';
 import { EditorSection } from './EditorSection';
 import { QualitySection } from './QualitySection';
@@ -69,6 +70,7 @@ export function SettingsPage(): ReactNode {
           <AppearanceSection onSettingChange={handleSettingChange} />
           <EditorSection onSettingChange={handleSettingChange} />
           <QualitySection onSettingChange={handleSettingChange} />
+          <ApiKeySection onSettingChange={handleSettingChange} />
         </div>
       </main>
     </div>

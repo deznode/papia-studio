@@ -2,9 +2,10 @@
 
 import { useState, useRef } from 'react';
 import Link from 'next/link';
-import { Mic } from 'lucide-react';
+import { Mic, Settings } from 'lucide-react';
 import type { BundleListItem } from '@/types';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { UserMenu } from '@/components/UserMenu';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Spinner } from '@/components/ui/Spinner';
 
@@ -204,6 +205,14 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
               </svg>
               New Document
             </button>
+            <Link
+              href="/settings"
+              className="flex items-center justify-center w-9 h-9 text-foreground-muted border border-border rounded-md hover:bg-background-secondary hover:text-foreground transition-all"
+              title="Settings"
+            >
+              <Settings className="w-4 h-4" />
+            </Link>
+            <UserMenu isCollapsed={true} popoverDirection="down" />
           </div>
         </div>
 

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
+import { UserMenu } from '@/components/UserMenu';
 import { ApiKeySection } from './ApiKeySection';
 import { AppearanceSection } from './AppearanceSection';
 import { EditorSection } from './EditorSection';
@@ -52,14 +53,17 @@ export function SettingsPage(): ReactNode {
             <h1 className="text-lg font-semibold">Settings</h1>
           </div>
 
-          {/* Saved indicator */}
-          <div
-            className={`flex items-center gap-1.5 text-sm text-success transition-opacity duration-200 ${
-              showSaved ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            <Check className="h-4 w-4" />
-            <span>Saved</span>
+          <div className="flex items-center gap-3">
+            {/* Saved indicator */}
+            <div
+              className={`flex items-center gap-1.5 text-sm text-success transition-opacity duration-200 ${
+                showSaved ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <Check className="h-4 w-4" />
+              <span>Saved</span>
+            </div>
+            <UserMenu isCollapsed={true} popoverDirection="down" />
           </div>
         </div>
       </header>

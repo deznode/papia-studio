@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, type ReactNode } from 'react';
-import { useAuth } from '@/context/AuthContext';
-import { hasGeminiApiKey } from '@/lib/api-key-store';
+import { useUser, useClerk } from '@clerk/nextjs';
+import { hasGeminiApiKey, removeGeminiApiKey } from '@/lib/api-key-store';
 import { useQuota } from '@/lib/quota-store';
 
 interface UserMenuProps {
@@ -66,16 +66,26 @@ function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }): ReactNod
 }
 
 export function UserMenu({ isCollapsed }: UserMenuProps): ReactNode {
-  const { user, loading, signInWithGoogle, signOut } = useAuth();
+  const { isLoaded, isSignedIn, user } = useUser();
+  const clerk = useClerk();
 
-  if (loading) return null;
+  if (!isLoaded) return null;
+
+  const handleSignIn = () => {
+    clerk.redirectToSignIn();
+  };
+
+  const handleSignOut = async () => {
+    removeGeminiApiKey();
+    await clerk.signOut();
+  };
 
   // Signed out: show sign-in button
-  if (!user) {
+  if (!isSignedIn) {
     if (isCollapsed) {
       return (
         <button
-          onClick={signInWithGoogle}
+          onClick={handleSignIn}
           className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted hover:bg-background hover:border-primary/30 hover:text-primary transition-all"
           title="Sign in with Google"
         >
@@ -87,7 +97,7 @@ export function UserMenu({ isCollapsed }: UserMenuProps): ReactNode {
     return (
       <div className="flex items-center gap-2.5">
         <button
-          onClick={signInWithGoogle}
+          onClick={handleSignIn}
           className="flex items-center gap-2.5 text-xs font-medium text-foreground-muted hover:text-foreground transition-colors"
         >
           <div className="w-7 h-7 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted shrink-0">
@@ -101,13 +111,13 @@ export function UserMenu({ isCollapsed }: UserMenuProps): ReactNode {
   }
 
   // Signed in: show avatar + name
-  const displayName = user.user_metadata?.full_name ?? user.email ?? 'User';
-  const avatarUrl = user.user_metadata?.avatar_url;
+  const displayName = user.fullName ?? user.primaryEmailAddress?.emailAddress ?? 'User';
+  const avatarUrl = user.imageUrl;
 
   if (isCollapsed) {
     return (
       <button
-        onClick={signOut}
+        onClick={handleSignOut}
         className="rounded-lg hover:ring-2 hover:ring-ring transition-all"
         title={`${displayName} — Sign out`}
       >
@@ -125,7 +135,7 @@ export function UserMenu({ isCollapsed }: UserMenuProps): ReactNode {
           <QuotaBadge isAuthenticated={true} />
         </div>
         <button
-          onClick={signOut}
+          onClick={handleSignOut}
           className="text-[9px] text-foreground-faint uppercase tracking-tighter hover:text-foreground transition-colors"
         >
           Sign out

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.21",
+    "@clerk/nextjs": "^6.38.2",
     "@codemirror/commands": "^6.10.1",
     "@codemirror/lang-markdown": "^6.5.0",
     "@codemirror/language": "^6.12.1",
@@ -20,8 +21,6 @@
     "@lezer/highlight": "^1.2.3",
     "@papia/text-core": "workspace:*",
     "@radix-ui/react-slot": "^1.2.4",
-    "@supabase/ssr": "^0.8.0",
-    "@supabase/supabase-js": "^2.97.0",
     "ai": "^6.0.70",
     "clsx": "^2.1.1",
     "dexie": "^4.2.1",

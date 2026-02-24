@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
+import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
-import { AuthProvider } from '@/context/AuthContext';
 import { SettingsProvider } from '@/context/SettingsContext';
 import { SonnerToaster } from '@/components/ui/SonnerToaster';
 
@@ -36,12 +36,12 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
-        <ThemeProvider>
-          <AuthProvider>
+        <ClerkProvider>
+          <ThemeProvider>
             <SettingsProvider>{children}</SettingsProvider>
-          </AuthProvider>
-          <SonnerToaster />
-        </ThemeProvider>
+            <SonnerToaster />
+          </ThemeProvider>
+        </ClerkProvider>
       </body>
     </html>
   );

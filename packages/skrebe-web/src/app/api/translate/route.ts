@@ -21,12 +21,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     let remaining = 0;
     let limit = 0;
+    let resetAt = 0;
 
     if (!byok) {
       const authResult = await checkAuthAndRateLimit(request);
       if (authResult.errorResponse) return authResult.errorResponse;
       remaining = authResult.remaining;
       limit = authResult.limit;
+      resetAt = authResult.resetAt;
     }
 
     const body = await request.json();
@@ -66,7 +68,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ...(byok && { byok: true }),
     });
 
-    return byok ? response : withRateLimitHeaders(response, remaining, limit);
+    return byok ? response : withRateLimitHeaders(response, remaining, limit, resetAt);
   } catch (error) {
     if (byok && isGoogleAuthError(error)) {
       return NextResponse.json(

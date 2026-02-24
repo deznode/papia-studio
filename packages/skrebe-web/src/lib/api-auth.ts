@@ -7,6 +7,7 @@ interface AuthResult {
   userId: string | null;
   remaining: number;
   limit: number;
+  resetAt: number;
   errorResponse?: NextResponse;
 }
 
@@ -38,19 +39,21 @@ export async function checkAuthAndRateLimit(
       },
     );
 
-    return { userId, remaining: 0, limit: result.limit, errorResponse };
+    return { userId, remaining: 0, limit: result.limit, resetAt: result.resetAt, errorResponse };
   }
 
-  return { userId, remaining: result.remaining, limit: result.limit };
+  return { userId, remaining: result.remaining, limit: result.limit, resetAt: result.resetAt };
 }
 
 export function withRateLimitHeaders(
   response: NextResponse,
   remaining: number,
   limit: number,
+  resetAt: number,
 ): NextResponse {
   response.headers.set('X-RateLimit-Remaining', String(remaining));
   response.headers.set('X-RateLimit-Limit', String(limit));
+  response.headers.set('X-RateLimit-Reset', String(Math.ceil(resetAt / 1000)));
   return response;
 }
 

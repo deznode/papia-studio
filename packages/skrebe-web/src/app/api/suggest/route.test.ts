@@ -46,6 +46,7 @@ describe('POST /api/suggest', () => {
       userId: null,
       remaining: 5,
       limit: 5,
+      resetAt: Date.now() + 3_600_000,
     });
   });
 
@@ -67,6 +68,7 @@ describe('POST /api/suggest', () => {
       userId: null,
       remaining: 0,
       limit: 5,
+      resetAt: Date.now() + 3_600_000,
       errorResponse,
     });
 

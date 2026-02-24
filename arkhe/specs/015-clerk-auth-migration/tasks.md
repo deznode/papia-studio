@@ -22,10 +22,10 @@
 Add `@clerk/nextjs` (^6), remove `@supabase/ssr` and `@supabase/supabase-js`. Run `pnpm install`.
 
 #### Acceptance Criteria
-- [ ] `@clerk/nextjs` ^6 in dependencies
-- [ ] `@supabase/ssr` removed
-- [ ] `@supabase/supabase-js` removed
-- [ ] `pnpm install` succeeds
+- [x] `@clerk/nextjs` ^6 in dependencies
+- [x] `@supabase/ssr` removed
+- [x] `@supabase/supabase-js` removed
+- [x] `pnpm install` succeeds
 
 #### Technical Notes
 Use `pnpm add @clerk/nextjs` then `pnpm remove @supabase/ssr @supabase/supabase-js` in `packages/skrebe-web`.
@@ -50,10 +50,10 @@ Use `pnpm add @clerk/nextjs` then `pnpm remove @supabase/ssr @supabase/supabase-
 5. Replace `<AuthProvider>` with `<ClerkProvider>` in `src/app/layout.tsx`
 
 #### Acceptance Criteria
-- [ ] All 6 Supabase/AuthContext files deleted
-- [ ] `middleware.ts` uses `clerkMiddleware()` from `@clerk/nextjs/server`
-- [ ] `layout.tsx` uses `<ClerkProvider>` from `@clerk/nextjs`
-- [ ] No remaining imports from `@supabase/*` or `@/context/AuthContext`
+- [x] All 6 Supabase/AuthContext files deleted
+- [x] `middleware.ts` uses `clerkMiddleware()` from `@clerk/nextjs/server`
+- [x] `layout.tsx` uses `<ClerkProvider>` from `@clerk/nextjs`
+- [x] No remaining imports from `@supabase/*` or `@/context/AuthContext`
 
 #### Technical Notes
 - `clerkMiddleware()` needs no route protection (all routes public)
@@ -79,11 +79,11 @@ Use `pnpm add @clerk/nextjs` then `pnpm remove @supabase/ssr @supabase/supabase-
 Replace Supabase `createClient()` + `getUser()` with Clerk `auth()` (async in v6). Change interface from `user: User | null` to `userId: string | null`.
 
 #### Acceptance Criteria
-- [ ] Imports `auth` from `@clerk/nextjs/server`
-- [ ] Uses `await auth()` to get `userId`
-- [ ] Rate limit key: `user:${userId}` for authenticated, `ip:${ip}` for anonymous
-- [ ] Interface returns `userId: string | null` instead of `user: User | null`
-- [ ] No Supabase imports remain
+- [x] Imports `auth` from `@clerk/nextjs/server`
+- [x] Uses `await auth()` to get `userId`
+- [x] Rate limit key: `user:${userId}` for authenticated, `ip:${ip}` for anonymous
+- [x] Interface returns `userId: string | null` instead of `user: User | null`
+- [x] No Supabase imports remain
 
 #### Technical Notes
 - `auth()` is async in Clerk v6 — must `await`
@@ -107,11 +107,11 @@ Replace Supabase `createClient()` + `getUser()` with Clerk `auth()` (async in v6
 2. Rewrite UserMenu to use Clerk hooks (`useUser()`, `useClerk()`) instead of custom `useAuth()`
 
 #### Acceptance Criteria
-- [ ] translate/suggest routes use `authResult.userId` (no `.user` references)
-- [ ] UserMenu uses `useUser()` for profile data (`fullName`, `imageUrl`, `primaryEmailAddress`)
-- [ ] UserMenu uses `useClerk()` for `signOut()` and `redirectToSignIn()`
-- [ ] Sign out calls `removeGeminiApiKey()` before `clerk.signOut()`
-- [ ] QuotaBadge unchanged
+- [x] translate/suggest routes use `authResult.userId` (no `.user` references)
+- [x] UserMenu uses `useUser()` for profile data (`fullName`, `imageUrl`, `primaryEmailAddress`)
+- [x] UserMenu uses `useClerk()` for `signOut()` and `redirectToSignIn()`
+- [x] Sign out calls `removeGeminiApiKey()` before `clerk.signOut()`
+- [x] QuotaBadge unchanged
 
 #### Technical Notes
 - Clerk user data mapping: `user.fullName`, `user.imageUrl`, `user.primaryEmailAddress?.emailAddress`
@@ -136,12 +136,12 @@ Replace Supabase `createClient()` + `getUser()` with Clerk `auth()` (async in v6
 Replace Supabase domains with Clerk domains in CSP directives.
 
 #### Acceptance Criteria
-- [ ] `*.supabase.co` removed from `connect-src`
-- [ ] `*.clerk.accounts.dev`, `*.clerk.com` added to `connect-src`
-- [ ] `img.clerk.com` added to `img-src`
-- [ ] `*.clerk.accounts.dev` added to `script-src`
-- [ ] `worker-src 'self' blob:` added
-- [ ] `frame-src https://challenges.cloudflare.com` added
+- [x] `*.supabase.co` removed from `connect-src`
+- [x] `*.clerk.accounts.dev`, `*.clerk.com` added to `connect-src`
+- [x] `img.clerk.com` added to `img-src`
+- [x] `*.clerk.accounts.dev` added to `script-src`
+- [x] `worker-src 'self' blob:` added
+- [x] `frame-src https://challenges.cloudflare.com` added
 
 #### Technical Notes
 - Keep `https://*.modal.run` in connect-src (for Papia ASR)
@@ -164,12 +164,12 @@ Replace Supabase domains with Clerk domains in CSP directives.
 Replace Supabase env vars with Clerk equivalents in all deployment files.
 
 #### Acceptance Criteria
-- [ ] `.env.example` has `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`
-- [ ] `fly.toml` build args: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-- [ ] `fly.toml` comment: `fly secrets set CLERK_SECRET_KEY=...`
-- [ ] Dockerfile ARG/ENV for `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-- [ ] `deploy-skrebe.sh` checks for `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`
-- [ ] No Supabase references remain in any deployment file
+- [x] `.env.example` has `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`
+- [x] `fly.toml` build args: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+- [x] `fly.toml` comment: `fly secrets set CLERK_SECRET_KEY=...`
+- [x] Dockerfile ARG/ENV for `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+- [x] `deploy-skrebe.sh` checks for `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`
+- [x] No Supabase references remain in any deployment file
 
 #### Technical Notes
 - `CLERK_SECRET_KEY` is runtime-only (not a build arg) — set via `fly secrets`
@@ -191,11 +191,11 @@ Replace Supabase env vars with Clerk equivalents in all deployment files.
 Rewrite api-auth tests to mock Clerk `auth()` instead of Supabase `createClient()`. Same test cases, different mocks.
 
 #### Acceptance Criteria
-- [ ] Mocks `@clerk/nextjs/server` with `auth()` returning `{ userId }` or `{ userId: null }`
-- [ ] All 7 existing test cases preserved (auth rate limit, anon rate limit, 429 responses, headers)
-- [ ] `AuthContext.test.ts` already deleted in T-02
-- [ ] `pnpm test` passes (all tests)
-- [ ] `pnpm build:web` succeeds
+- [x] Mocks `@clerk/nextjs/server` with `auth()` returning `{ userId }` or `{ userId: null }`
+- [x] All 7 existing test cases preserved (auth rate limit, anon rate limit, 429 responses, headers)
+- [x] `AuthContext.test.ts` already deleted in T-02
+- [x] `pnpm test` passes (all tests)
+- [x] `pnpm build:web` succeeds
 
 #### Technical Notes
 - Mock pattern: `vi.mock('@clerk/nextjs/server', () => ({ auth: vi.fn() }))`

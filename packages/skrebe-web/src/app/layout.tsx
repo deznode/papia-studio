@@ -28,26 +28,22 @@ export const metadata: Metadata = {
   },
 };
 
+export const dynamic = 'force-dynamic';
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const content = (
-    <ThemeProvider>
-      <SettingsProvider>{children}</SettingsProvider>
-      <SonnerToaster />
-    </ThemeProvider>
-  );
-
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
-        {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
-          <ClerkProvider>{content}</ClerkProvider>
-        ) : (
-          content
-        )}
+        <ClerkProvider>
+          <ThemeProvider>
+            <SettingsProvider>{children}</SettingsProvider>
+            <SonnerToaster />
+          </ThemeProvider>
+        </ClerkProvider>
       </body>
     </html>
   );

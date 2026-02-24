@@ -43,7 +43,7 @@ describe('POST /api/suggest', () => {
     vi.clearAllMocks();
     process.env.GOOGLE_GENERATIVE_AI_API_KEY = 'test-key';
     vi.mocked(checkAuthAndRateLimit).mockResolvedValue({
-      user: null,
+      userId: null,
       remaining: 5,
       limit: 5,
     });
@@ -64,7 +64,7 @@ describe('POST /api/suggest', () => {
       { status: 429 },
     );
     vi.mocked(checkAuthAndRateLimit).mockResolvedValue({
-      user: null,
+      userId: null,
       remaining: 0,
       limit: 5,
       errorResponse,

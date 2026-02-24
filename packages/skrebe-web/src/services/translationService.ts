@@ -35,12 +35,3 @@ export async function translateToKriolu(
     rateLimit: extractRateLimitHeaders(response),
   };
 }
-
-/** @deprecated Use `translateToKriolu` instead */
-export async function getKrioluTranslation(
-  text: string,
-  variant: Variant = 'Sotavento'
-): Promise<string> {
-  const result = await translateToKriolu(text, variant);
-  return result.translation;
-}

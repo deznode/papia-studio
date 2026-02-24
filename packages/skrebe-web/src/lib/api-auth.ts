@@ -15,26 +15,15 @@ export async function checkAuthAndRateLimit(
 ): Promise<AuthResult> {
   const { userId } = await auth();
 
-  let key: string;
-  let limit: number;
-  let windowMs: number;
+  const tier = userId ? RATE_LIMIT_CONFIG.auth : RATE_LIMIT_CONFIG.anon;
+  const key = userId ? `user:${userId}` : `ip:${getClientIp(request)}`;
 
-  if (userId) {
-    key = `user:${userId}`;
-    limit = RATE_LIMIT_CONFIG.auth.limit;
-    windowMs = RATE_LIMIT_CONFIG.auth.windowMs;
-  } else {
-    key = `ip:${getClientIp(request)}`;
-    limit = RATE_LIMIT_CONFIG.anon.limit;
-    windowMs = RATE_LIMIT_CONFIG.anon.windowMs;
-  }
-
-  const result = rateLimit(key, limit, windowMs);
+  const result = rateLimit(key, tier.limit, tier.windowMs);
 
   if (!result.allowed) {
     const message = userId
-      ? `Daily limit reached (${limit}/day). Resets in ${formatDuration(result.retryAfterSeconds)}.`
-      : `Demo limit reached (${limit}/hr). Sign in for higher limits (${RATE_LIMIT_CONFIG.auth.limit}/day).`;
+      ? `Daily limit reached (${tier.limit}/day). Resets in ${formatDuration(result.retryAfterSeconds)}.`
+      : `Demo limit reached (${tier.limit}/hr). Sign in for higher limits (${RATE_LIMIT_CONFIG.auth.limit}/day).`;
 
     const errorResponse = NextResponse.json(
       { error: message },

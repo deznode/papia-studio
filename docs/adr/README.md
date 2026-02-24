@@ -18,6 +18,7 @@ An ADR is a short document that captures an important architectural decision alo
 | [0006](./0006-word-list-validation.md) | Word List Validation for ALUPEC Rules | Accepted | 2026-01 |
 | [0007](./0007-asr-web-first-hybrid.md) | Web-First Hybrid Architecture for ASR | Accepted | 2026-01 |
 | [0008](./0008-english-ui-labels-mvp.md) | English UI Labels for MVP | Accepted | 2026-02 |
+| [0009](./0009-shared-ipv4-fly-io.md) | Shared IPv4 on Fly.io for Initial Deployment | Accepted | 2026-02 |
 
 ## Template
 

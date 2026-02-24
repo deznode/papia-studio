@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest, NextResponse } from 'next/server';
 
-vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(),
+vi.mock('@clerk/nextjs/server', () => ({
+  auth: vi.fn(),
 }));
 
 vi.mock('@/lib/rate-limit', () => ({
@@ -11,7 +11,7 @@ vi.mock('@/lib/rate-limit', () => ({
 }));
 
 import { checkAuthAndRateLimit, withRateLimitHeaders } from './api-auth';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@clerk/nextjs/server';
 import { rateLimit, getClientIp } from '@/lib/rate-limit';
 
 function makeRequest(): NextRequest {
@@ -26,10 +26,7 @@ describe('checkAuthAndRateLimit', () => {
   });
 
   it('rate-limits authenticated users at 50/day by user:{id} key', async () => {
-    const mockUser = { id: 'user-123' };
-    vi.mocked(createClient).mockResolvedValue({
-      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: mockUser } }) },
-    } as never);
+    vi.mocked(auth).mockResolvedValue({ userId: 'user-123' } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: true,
       remaining: 49,
@@ -41,16 +38,14 @@ describe('checkAuthAndRateLimit', () => {
     const result = await checkAuthAndRateLimit(makeRequest());
 
     expect(rateLimit).toHaveBeenCalledWith('user:user-123', 50, 86_400_000);
-    expect(result.user).toBe(mockUser);
+    expect(result.userId).toBe('user-123');
     expect(result.remaining).toBe(49);
     expect(result.limit).toBe(50);
     expect(result.errorResponse).toBeUndefined();
   });
 
   it('rate-limits anonymous users at 5/hr by ip:{ip} key', async () => {
-    vi.mocked(createClient).mockResolvedValue({
-      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null } }) },
-    } as never);
+    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: true,
       remaining: 4,
@@ -62,17 +57,14 @@ describe('checkAuthAndRateLimit', () => {
     const result = await checkAuthAndRateLimit(makeRequest());
 
     expect(rateLimit).toHaveBeenCalledWith('ip:203.0.113.1', 5, 3_600_000);
-    expect(result.user).toBeNull();
+    expect(result.userId).toBeNull();
     expect(result.remaining).toBe(4);
     expect(result.limit).toBe(5);
     expect(result.errorResponse).toBeUndefined();
   });
 
   it('returns 429 with "Daily limit reached" for authenticated users', async () => {
-    const mockUser = { id: 'user-456' };
-    vi.mocked(createClient).mockResolvedValue({
-      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: mockUser } }) },
-    } as never);
+    vi.mocked(auth).mockResolvedValue({ userId: 'user-456' } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: false,
       remaining: 0,
@@ -90,9 +82,7 @@ describe('checkAuthAndRateLimit', () => {
   });
 
   it('returns 429 with "Demo limit reached" and sign-in prompt for anonymous users', async () => {
-    vi.mocked(createClient).mockResolvedValue({
-      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null } }) },
-    } as never);
+    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: false,
       remaining: 0,
@@ -111,9 +101,7 @@ describe('checkAuthAndRateLimit', () => {
   });
 
   it('sets rate-limit headers on 429 response', async () => {
-    vi.mocked(createClient).mockResolvedValue({
-      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null } }) },
-    } as never);
+    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: false,
       remaining: 0,

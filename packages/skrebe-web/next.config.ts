@@ -5,11 +5,13 @@ const isDev = process.env.NODE_ENV !== 'production';
 
 const cspDirectives = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://lh3.googleusercontent.com",
+  "img-src 'self' data: https://lh3.googleusercontent.com https://img.clerk.com",
   "font-src 'self'",
-  `connect-src 'self' https://*.supabase.co https://*.modal.run${isDev ? ' ws://localhost:* http://localhost:*' : ''}`,
+  `connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://*.modal.run${isDev ? ' ws://localhost:* http://localhost:*' : ''}`,
+  "worker-src 'self' blob:",
+  "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",
   "frame-ancestors 'none'",
   "base-uri 'self'",

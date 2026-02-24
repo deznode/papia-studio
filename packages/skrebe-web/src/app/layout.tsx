@@ -33,15 +33,21 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const content = (
+    <ThemeProvider>
+      <SettingsProvider>{children}</SettingsProvider>
+      <SonnerToaster />
+    </ThemeProvider>
+  );
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
-        <ClerkProvider>
-          <ThemeProvider>
-            <SettingsProvider>{children}</SettingsProvider>
-            <SonnerToaster />
-          </ThemeProvider>
-        </ClerkProvider>
+        {process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? (
+          <ClerkProvider>{content}</ClerkProvider>
+        ) : (
+          content
+        )}
       </body>
     </html>
   );

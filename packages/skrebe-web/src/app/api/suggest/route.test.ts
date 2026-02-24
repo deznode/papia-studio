@@ -122,7 +122,7 @@ describe('POST /api/suggest', () => {
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      await POST(makeRequest(validBody, { 'x-user-api-key': 'AIza-user-key' }));
+      await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
 
       expect(checkAuthAndRateLimit).not.toHaveBeenCalled();
     });
@@ -132,7 +132,7 @@ describe('POST /api/suggest', () => {
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIza-user-key' }));
+      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
       const body = await res.json();
 
       expect(body.byok).toBe(true);
@@ -154,7 +154,7 @@ describe('POST /api/suggest', () => {
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      await POST(makeRequest(validBody, { 'x-user-api-key': 'AIza-user-key' }));
+      await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
 
       expect(withRateLimitHeaders).not.toHaveBeenCalled();
     });
@@ -165,17 +165,27 @@ describe('POST /api/suggest', () => {
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIza-user-key' }));
+      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
       expect(res.status).toBe(200);
     });
 
     it('returns 401 with helpful message for invalid BYOK key', async () => {
       vi.mocked(generateText).mockRejectedValue(new Error('API key not valid. Please pass a valid API key.'));
 
-      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'bad-key' }));
+      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyBinvalidkey0000000000000000000000' }));
       expect(res.status).toBe(401);
       const body = await res.json();
       expect(body.error).toMatch(/Invalid Gemini API key/i);
+    });
+
+    it('falls back to server key when BYOK header fails format validation', async () => {
+      vi.mocked(generateText).mockResolvedValue({
+        text: '[{"text":"txeu","confidence":0.95}]',
+      } as never);
+
+      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'bad-key' }));
+      expect(res.status).toBe(200);
+      expect(checkAuthAndRateLimit).toHaveBeenCalled();
     });
   });
 });

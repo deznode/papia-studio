@@ -5,6 +5,8 @@ import type { Variant } from '@/types';
 import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
 import { getGoogleModel, isGoogleAuthError } from '@/lib/google-model';
 
+const MAX_TEXT_LENGTH = 5_000;
+
 interface SuggestRequestBody {
   text?: string;
   context?: string;
@@ -73,6 +75,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json(
         { error: 'Missing required fields: text, context, sourceText, message, ruleId' },
         { status: 400 }
+      );
+    }
+
+    const totalLength = text.length + context.length + sourceText.length;
+    if (totalLength > MAX_TEXT_LENGTH) {
+      return NextResponse.json(
+        { error: `Input exceeds ${MAX_TEXT_LENGTH.toLocaleString()} character limit` },
+        { status: 400 },
       );
     }
 

@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { BYOK_HEADER } from '@/lib/rate-limit-config';
 
 const MODEL_ID = 'gemini-2.0-flash';
+const GEMINI_KEY_PATTERN = /^AIza[\w-]{35}$/;
 
 interface GoogleModelResult {
   model: ReturnType<typeof google>;
@@ -12,7 +13,7 @@ interface GoogleModelResult {
 export function getGoogleModel(request: NextRequest): GoogleModelResult {
   const userApiKey = request.headers.get(BYOK_HEADER);
 
-  if (userApiKey) {
+  if (userApiKey && GEMINI_KEY_PATTERN.test(userApiKey)) {
     const customGoogle = createGoogleGenerativeAI({ apiKey: userApiKey });
     return { model: customGoogle(MODEL_ID), byok: true };
   }

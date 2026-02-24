@@ -136,7 +136,7 @@ describe('POST /api/translate', () => {
     it('skips rate limiting when x-user-api-key header is present', async () => {
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
 
-      await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+      await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
 
       expect(checkAuthAndRateLimit).not.toHaveBeenCalled();
     });
@@ -144,7 +144,7 @@ describe('POST /api/translate', () => {
     it('returns byok: true in response when using own key', async () => {
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
 
-      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
       const body = await res.json();
 
       expect(body.byok).toBe(true);
@@ -163,7 +163,7 @@ describe('POST /api/translate', () => {
     it('does not call withRateLimitHeaders for BYOK requests', async () => {
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
 
-      await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+      await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
 
       expect(withRateLimitHeaders).not.toHaveBeenCalled();
     });
@@ -172,17 +172,25 @@ describe('POST /api/translate', () => {
       delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
 
-      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIza-user-key' }));
+      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
       expect(res.status).toBe(200);
     });
 
     it('returns 401 with helpful message for invalid BYOK key', async () => {
       vi.mocked(generateText).mockRejectedValue(new Error('API key not valid. Please pass a valid API key.'));
 
-      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'bad-key' }));
+      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'AIzaSyBinvalidkey0000000000000000000000' }));
       expect(res.status).toBe(401);
       const body = await res.json();
       expect(body.error).toMatch(/Invalid Gemini API key/i);
+    });
+
+    it('falls back to server key when BYOK header fails format validation', async () => {
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      const res = await POST(makeRequest({ text: 'Hello' }, { 'x-user-api-key': 'bad-key' }));
+      expect(res.status).toBe(200);
+      expect(checkAuthAndRateLimit).toHaveBeenCalled();
     });
   });
 });

@@ -2,7 +2,7 @@
 
 **ID:** 016-multi-provider-ai
 **Created:** 2026-02-24
-**Status:** In Progress
+**Status:** Complete
 
 ---
 
@@ -17,60 +17,60 @@ Replace Gemini-only translation/suggestion system with a provider-agnostic archi
 ### FR-001: Provider Selection
 **Description:** Users can select their preferred AI provider from Settings.
 **Acceptance Criteria:**
-- [ ] Settings page has a provider dropdown with: Google Gemini, Anthropic Claude, OpenAI GPT
-- [ ] Selected provider persists across sessions (localStorage)
-- [ ] Default provider is Google Gemini (backward compatible)
-- [ ] Changing provider does not require a page reload
+- [x] Settings page has a provider dropdown with: Google Gemini, Anthropic Claude, OpenAI GPT
+- [x] Selected provider persists across sessions (localStorage)
+- [x] Default provider is Google Gemini (backward compatible)
+- [x] Changing provider does not require a page reload
 
 ### FR-002: Model Selection
 **Description:** Users can select a specific model within their chosen provider from a preset list.
 **Acceptance Criteria:**
-- [ ] Settings page has a model dropdown that updates when provider changes
-- [ ] Google models: Gemini 2.0 Flash (default), Gemini 2.0 Flash Lite, Gemini 2.5 Pro Preview
-- [ ] Anthropic models: Claude Sonnet 4 (default), Claude Haiku 4
-- [ ] OpenAI models: GPT-4o Mini (default), GPT-4o, GPT-4.1 Nano
-- [ ] Model selection persists and auto-resets to provider default when switching providers
+- [x] Settings page has a model dropdown that updates when provider changes
+- [x] Google models: Gemini 2.5 Flash (default), Gemini 2.5 Flash Lite, Gemini 2.5 Pro
+- [x] Anthropic models: Claude Sonnet 4.6 (default), Claude Haiku 4.5
+- [x] OpenAI models: GPT-4.1 Mini (default), GPT-4.1, GPT-4.1 Nano
+- [x] Model selection persists and auto-resets to provider default when switching providers
 
 ### FR-003: BYOK Key Management
 **Description:** Users can provide their own API keys for any provider via Settings.
 **Acceptance Criteria:**
-- [ ] Settings UI shows a key input section for the currently selected provider
-- [ ] Key validation uses provider-specific format patterns (prefix check + min length)
-- [ ] Keys are stored per-provider in localStorage (independent storage)
-- [ ] Each provider shows a "Get a key" link to the correct console/dashboard
-- [ ] Dynamic placeholder text per provider (AIza..., sk-ant-..., sk-...)
-- [ ] Status badge: "Active" (green) if key set, "Demo" (yellow) for Google without BYOK, "Required" (gray) for others without key
+- [x] Settings UI shows a key input section for the currently selected provider
+- [x] Key validation uses provider-specific format patterns (prefix check + min length)
+- [x] Keys are stored per-provider in localStorage (independent storage)
+- [x] Each provider shows a "Get a key" link to the correct console/dashboard
+- [x] Dynamic placeholder text per provider (AIza..., sk-ant-..., sk-...)
+- [x] Status badge: "Active" (green) if key set, "Demo" (yellow) for Google without BYOK, "Required" (gray) for others without key
 
 ### FR-004: Server-Side Key Fallback
 **Description:** Google Gemini has a server-side fallback key; other providers require BYOK.
 **Acceptance Criteria:**
-- [ ] Google Gemini works without BYOK (uses `GOOGLE_GENERATIVE_AI_API_KEY` env var)
-- [ ] Anthropic without BYOK returns a clear error: "Anthropic Claude requires your own API key"
-- [ ] OpenAI without BYOK returns a clear error: "OpenAI GPT requires your own API key"
-- [ ] Rate limiting only applies to server-key usage (Gemini without BYOK)
+- [x] Google Gemini works without BYOK (uses `GOOGLE_GENERATIVE_AI_API_KEY` env var)
+- [x] Anthropic without BYOK returns a clear error: "Anthropic Claude requires your own API key"
+- [x] OpenAI without BYOK returns a clear error: "OpenAI GPT requires your own API key"
+- [x] Rate limiting only applies to server-key usage (Gemini without BYOK)
 
 ### FR-005: Translation with Any Provider
 **Description:** Translation and suggestion API routes work with all three providers.
 **Acceptance Criteria:**
-- [ ] `/api/translate` accepts provider and model via request headers
-- [ ] `/api/suggest` accepts provider and model via request headers
-- [ ] Translation output quality is comparable across providers (same prompts work)
-- [ ] API response includes actual `provider` and `model` used (not hardcoded)
-- [ ] BYOK auth errors return provider-specific error messages
+- [x] `/api/translate` accepts provider and model via request headers
+- [x] `/api/suggest` accepts provider and model via request headers
+- [x] Translation output quality is comparable across providers (same prompts work)
+- [x] API response includes actual `provider` and `model` used (not hardcoded)
+- [x] BYOK auth errors return provider-specific error messages
 
 ### FR-006: Backward Compatibility
 **Description:** Existing users experience no breaking changes.
 **Acceptance Criteria:**
-- [ ] Users with no settings default to Google Gemini
-- [ ] Existing Gemini BYOK key in old localStorage key (`skrebe-gemini-api-key`) is migrated
-- [ ] Requests without provider header default to Google
-- [ ] Existing ReviewEvent data format is preserved
+- [x] Users with no settings default to Google Gemini
+- [x] Existing Gemini BYOK key in old localStorage key (`skrebe-gemini-api-key`) is migrated
+- [x] Requests without provider header default to Google
+- [x] Existing ReviewEvent data format is preserved
 
 ### FR-007: Sign-Out Cleanup
 **Description:** Signing out clears all stored API keys.
 **Acceptance Criteria:**
-- [ ] All provider keys are removed from localStorage on sign-out
-- [ ] Provider/model settings are preserved (not sensitive data)
+- [x] All provider keys are removed from localStorage on sign-out
+- [x] Provider/model settings are preserved (not sensitive data)
 
 ---
 

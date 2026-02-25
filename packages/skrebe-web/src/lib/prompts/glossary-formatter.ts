@@ -3,6 +3,12 @@ import type { GlossaryContext, UserWordContext } from './types';
 const GLOSSARY_CHAR_LIMIT = 1500;
 const USER_WORDS_CHAR_LIMIT = 800;
 
+const POLICY_LABELS: { key: string; label: string }[] = [
+  { key: 'must', label: 'MUST use' },
+  { key: 'should', label: 'SHOULD use' },
+  { key: 'avoid', label: 'AVOID' },
+];
+
 /**
  * Format glossary entries grouped by policy for prompt injection.
  * Sorted alphabetically within each group for cache stability.
@@ -28,22 +34,11 @@ export function formatGlossary(entries: GlossaryContext[]): string {
 
   const sections: string[] = [];
 
-  if (grouped.must.length > 0) {
-    sections.push(
-      `MUST use:\n${grouped.must.map(formatEntry).join('\n')}`
-    );
-  }
-
-  if (grouped.should.length > 0) {
-    sections.push(
-      `SHOULD use:\n${grouped.should.map(formatEntry).join('\n')}`
-    );
-  }
-
-  if (grouped.avoid.length > 0) {
-    sections.push(
-      `AVOID:\n${grouped.avoid.map(formatEntry).join('\n')}`
-    );
+  for (const { key, label } of POLICY_LABELS) {
+    const entries = grouped[key];
+    if (entries.length > 0) {
+      sections.push(`${label}:\n${entries.map(formatEntry).join('\n')}`);
+    }
   }
 
   const result = sections.join('\n\n');

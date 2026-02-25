@@ -20,11 +20,9 @@ interface AIProviderSectionProps {
   onSettingChange: () => void;
 }
 
-const PROVIDERS: { value: AIProvider; label: string }[] = [
-  { value: 'google', label: 'Google Gemini' },
-  { value: 'anthropic', label: 'Anthropic Claude' },
-  { value: 'openai', label: 'OpenAI GPT' },
-];
+const PROVIDERS = (Object.entries(PROVIDER_CONFIGS) as [AIProvider, typeof PROVIDER_CONFIGS[AIProvider]][]).map(
+  ([value, config]) => ({ value, label: config.name })
+);
 
 function getStatusBadge(provider: AIProvider, hasSavedKey: boolean): ReactNode {
   if (hasSavedKey) {

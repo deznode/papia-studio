@@ -21,10 +21,6 @@ Your task: given a flagged text span, its context, and the quality issue, sugges
 Dialect: ${variant}`;
 }
 
-function buildRulesSection(): string {
-  return ALUPEC_RULES_SUMMARY;
-}
-
 function buildOutputFormatSection(): string {
   const example = SUGGESTION_EXAMPLES[0];
   return `## Output Format
@@ -43,7 +39,7 @@ Do NOT include any explanation, markdown, or text outside the JSON array.`;
 export function buildSuggestSystemPrompt(variant: Variant): string {
   return [
     buildPersonaSection(variant),
-    buildRulesSection(),
+    ALUPEC_RULES_SUMMARY,
     buildOutputFormatSection(),
   ].join('\n\n');
 }

@@ -50,16 +50,18 @@ export function getModel(request: NextRequest): ModelResult {
   }
 }
 
+const AUTH_ERROR_PATTERNS = [
+  'api key not valid',
+  'unauthorized',
+  'permission denied',
+  'invalid api key',
+  'invalid x-api-key',
+  'incorrect api key',
+  'authentication',
+];
+
 export function isAuthError(error: unknown): boolean {
   if (!(error instanceof Error)) return false;
   const msg = error.message.toLowerCase();
-  return (
-    msg.includes('api key not valid') ||
-    msg.includes('unauthorized') ||
-    msg.includes('permission denied') ||
-    msg.includes('invalid api key') ||
-    msg.includes('invalid x-api-key') ||
-    msg.includes('incorrect api key') ||
-    msg.includes('authentication')
-  );
+  return AUTH_ERROR_PATTERNS.some((pattern) => msg.includes(pattern));
 }

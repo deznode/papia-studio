@@ -1,5 +1,5 @@
 import type { AIProvider } from '@/lib/ai-providers';
-import { validateApiKey } from '@/lib/ai-providers';
+import { PROVIDER_CONFIGS, validateApiKey } from '@/lib/ai-providers';
 import { BYOK_HEADER, PROVIDER_HEADER, MODEL_HEADER } from '@/lib/ai-headers';
 
 const STORAGE_KEY_PREFIX = 'skrebe-api-key-';
@@ -46,14 +46,14 @@ export function hasApiKey(provider: AIProvider): boolean {
   return getApiKey(provider) !== null;
 }
 
+const ALL_PROVIDERS = Object.keys(PROVIDER_CONFIGS) as AIProvider[];
+
 export function hasAnyApiKey(): boolean {
-  return hasApiKey('google') || hasApiKey('anthropic') || hasApiKey('openai');
+  return ALL_PROVIDERS.some(hasApiKey);
 }
 
 export function removeAllApiKeys(): void {
-  removeApiKey('google');
-  removeApiKey('anthropic');
-  removeApiKey('openai');
+  ALL_PROVIDERS.forEach(removeApiKey);
 }
 
 /**

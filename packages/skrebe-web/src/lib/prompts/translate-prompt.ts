@@ -16,10 +16,6 @@ Maintain the markdown formatting of the original text.
 Only provide the translation, no extra commentary.`;
 }
 
-function buildRulesSection(): string {
-  return ALUPEC_RULES_SUMMARY;
-}
-
 function buildExamplesSection(): string {
   const lines = TRANSLATION_EXAMPLES.map(
     (ex) => `English: ${ex.source}\nKriolu: ${ex.target}`
@@ -35,7 +31,7 @@ function buildExamplesSection(): string {
 export function buildTranslateSystemPrompt(variant: Variant): string {
   return [
     buildPersonaSection(variant),
-    buildRulesSection(),
+    ALUPEC_RULES_SUMMARY,
     buildExamplesSection(),
   ].join('\n\n');
 }

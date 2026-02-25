@@ -2,53 +2,37 @@
 
 ## Summary
 
-**Key Finding:** The Translate Button (Task 8-9) is **partially implemented** with Gemini only. The original plan called for a provider-agnostic abstraction that was never built.
+**Key Finding:** The Translation system has been **fully refactored** to use Vercel AI SDK with server-side API routes, enhanced prompts (ALUPEC rules, few-shot examples, glossary/user word injection), ReviewEvent logging, and rate limiting. The original `geminiService.ts` client-side approach has been replaced.
 
 ---
 
 ## Translation Button Analysis
 
-### What Exists Today
+### Current Implementation (Post-Refactor)
 
-| Aspect | Current State | Original Plan |
-|--------|---------------|---------------|
-| **Location** | `packages/skrebe-web/src/services/geminiService.ts` | `packages/skrebe-web/src/lib/llm/` |
-| **Language** | TypeScript (client-side) | TypeScript (API route) |
-| **Provider** | Google Gemini only | Claude + OpenAI + abstraction |
-| **Model** | `gemini-2.0-flash` | Provider-configurable |
-| **API Key** | `NEXT_PUBLIC_GEMINI_API_KEY` (client-exposed) | Server-side env vars |
-| **UI Button** | ✅ Integrated in `EditorView.tsx` | Same |
-| **Loading State** | ✅ Spinner + "Translating..." | Same |
-| **ReviewEvent** | ❌ Not created on translate | ✅ Required |
-| **Error Handling** | Returns error string | Toast notification |
+| Aspect | Current State | Status |
+|--------|---------------|--------|
+| **API Route** | `packages/skrebe-web/src/app/api/translate/route.ts` | ✅ Server-side |
+| **Client Service** | `packages/skrebe-web/src/services/translationService.ts` | ✅ Calls `/api/translate` |
+| **Provider** | Google Gemini, Anthropic Claude, OpenAI GPT via Vercel AI SDK (`ai` + `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai`) | ✅ Multi-provider |
+| **Model** | `gemini-2.5-flash` (default), configurable per provider in Settings | ✅ Configurable |
+| **API Key** | `GOOGLE_GENERATIVE_AI_API_KEY` (server-side fallback for Google) + per-provider BYOK via `x-user-api-key` header | ✅ Secure |
+| **UI Button** | ✅ Integrated in `EditorView.tsx` | ✅ |
+| **Loading State** | ✅ Spinner + "Translating..." | ✅ |
+| **ReviewEvent** | ✅ Creates `generated` event after translate | ✅ |
+| **Rate Limiting** | ✅ Auth-aware rate limiting with reset time tracking | ✅ |
+| **Prompt System** | `src/lib/prompts/` — ALUPEC rules, few-shot examples, glossary/user word injection | ✅ |
 
-### Current Implementation Details
+### Previous Issues — Resolution Status
 
-```typescript
-// geminiService.ts - Current approach
-export const getKrioluTranslation = async (text: string, variant: Variant) => {
-  const client = new GoogleGenAI({ apiKey: process.env.NEXT_PUBLIC_GEMINI_API_KEY });
-  const response = await client.models.generateContent({
-    model: "gemini-2.0-flash",
-    contents: text,
-    config: {
-      systemInstruction: "You are a professional translator...",
-      temperature: 0.3,
-      topP: 0.95,
-    },
-  });
-  return response.text;
-};
-```
-
-### Issues with Current Implementation
-
-1. **No Provider Abstraction**: Hardcoded to Gemini; can't switch to Claude/OpenAI
-2. **Client-Side API Key**: `NEXT_PUBLIC_*` exposes key in browser (security concern)
-3. **No ReviewEvent**: Translation doesn't create audit trail entry
-4. **No Error Toast**: Errors return as text, not proper UI notification
-5. **No Retry Logic**: Single attempt, no backoff
-6. **No Rate Limiting**: Could hit API limits without protection
+| Issue | Status |
+|-------|--------|
+| ~~No Provider Abstraction~~ | ✅ **Resolved** — Vercel AI SDK enables one-line provider swap |
+| ~~Client-Side API Key~~ | ✅ **Resolved** — Moved to server-side `GOOGLE_GENERATIVE_AI_API_KEY` + BYOK header |
+| ~~No ReviewEvent~~ | ✅ **Resolved** — `EditorView.tsx` creates `generated` event after translate |
+| No Error Toast | 🟡 Remains — errors not shown as toast notifications |
+| No Retry Logic | 🟡 Remains — single attempt, no backoff |
+| ~~No Rate Limiting~~ | ✅ **Resolved** — Rate limiting with auth checks implemented |
 
 ---
 
@@ -76,43 +60,40 @@ RAG with dictionary/glossary context is explicitly **deferred to later phases**:
 > - RAG (reference-backed)
 > - fine-tuned model
 
-### Glossary Enforcement (Separate from Translation)
+### Glossary Enforcement (Dual Approach) ✅ IMPLEMENTED
 
-The glossary is enforced **post-translation** via the Checks Pipeline, not during generation:
-- `glossary_check`: must/avoid matches and misses
-- Runs after translation produces initial draft
-- Highlights violations for user to fix manually or via suggestions
+Glossary is now enforced at **two levels**:
 
-### Current Prompt (geminiService.ts)
+1. **During translation** (prompt injection): Glossary terms and user words are injected into the translation prompt via `buildTranslateUserPrompt()` — grouped by policy (must/should/avoid), capped at 50 entries
+2. **Post-translation** (Checks Pipeline): `glossary_check` validates the output and highlights violations for user to fix manually or via AI suggestions
 
-```
-You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
-Translate the provided English/Portuguese text into ${variant} Kriolu.
-Follow the ALUPEC orthography standards where applicable.
-Maintain the markdown formatting of the original text.
-Only provide the translation, no extra commentary.
-```
+### Current Prompt System (`src/lib/prompts/`) ✅ ENHANCED
 
-**Assessment**: This prompt is reasonable for MVP but could be enhanced with:
-- Examples of correct ALUPEC spellings
-- Explicit glossary terms to use/avoid (if small set)
-- Few-shot examples of good translations
+The prompt has been significantly enhanced from the original single-paragraph version:
 
-### Recommended Architecture (per execution plan)
+- **System prompt** (`buildTranslateSystemPrompt`): Professional translator persona + condensed ALUPEC rules (6 categories) + 3 few-shot translation examples — **static for Gemini prompt caching**
+- **User prompt** (`buildTranslateUserPrompt`): Glossary terms grouped by policy + accepted user vocabulary + source text — **dynamic per request**
+- **Suggestion prompt** (`buildSuggestSystemPrompt/UserPrompt`): Separate prompt pair for ALUPEC issue suggestions with JSON output format
+
+### Implemented Architecture (016-multi-provider-ai)
 
 ```
 packages/skrebe-web/src/
 ├── lib/
-│   └── llm/
-│       ├── types.ts          # TranslationProvider interface
-│       ├── gemini.ts         # Gemini adapter (move existing code)
-│       ├── claude.ts         # Claude adapter (new)
-│       ├── openai.ts         # OpenAI adapter (new)
-│       └── index.ts          # Factory/provider selection
+│   ├── ai-providers.ts       # PROVIDER_CONFIGS registry (models, key patterns, URLs)
+│   ├── ai-headers.ts         # Header constants (x-ai-provider, x-ai-model, x-user-api-key)
+│   ├── model-factory.ts      # Provider-agnostic model factory (replaces google-model.ts)
+│   ├── api-key-store.ts      # Per-provider BYOK key storage with legacy migration
+│   └── prompts/              # ALUPEC rules, few-shot examples, glossary/user word injection
+├── context/
+│   └── SettingsContext.tsx    # aiProvider + aiModel settings with validation
+├── components/
+│   └── Settings/
+│       └── AIProviderSection.tsx  # Provider/model dropdowns + BYOK key management
 └── app/
     └── api/
-        └── translate/
-            └── route.ts      # Server-side proxy (hides API keys)
+        ├── translate/route.ts    # Multi-provider translation (header-based routing)
+        └── suggest/route.ts      # Multi-provider suggestions
 ```
 
 ---
@@ -132,24 +113,24 @@ All foundational infrastructure shipped.
 - Sidebar collapse/toggle (PR #10)
 - Safe autofix & user dictionary (PR #9)
 
-### Phase 2: Intelligence 🟡 PARTIALLY COMPLETE
+### Phase 2: Intelligence ✅ MOSTLY COMPLETE
 
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Translate Button | ✅ **DONE** | `geminiService.ts` + UI in `EditorView.tsx` |
-| Suggestions Interface | 🟡 **PARTIAL** | Tooltip exists with "Apply fix" button, but full inline popover not built |
-| Review Log | 🟡 **SCHEMA ONLY** | `ReviewEvent[]` in bundle schema, no UI/event capture |
+| Translate Button | ✅ **DONE** | Server-side via Vercel AI SDK + enhanced prompts |
+| Suggestions Interface | ✅ **DONE** | `/api/suggest` route with glossary/user word context |
+| Multi-Provider AI | ✅ **DONE** | Google Gemini, Anthropic Claude, OpenAI GPT with BYOK (spec 016) |
+| Review Log | 🟡 **PARTIAL** | ReviewEvent created on translate (`generated` type), but no Review Log UI |
 | Annotation Display | ✅ **DONE** | Highlights render in CodeMirror via lint-decorations.ts |
 
 ---
 
 ## Documentation Sync Issues
 
-The following need documentation updates:
-
-1. **`next-steps.md`**: Mark Phase 2 "Translate button" as complete
-2. **`execution-plan.md`**: Add note that Tasks 8-9 are complete (Gemini implementation)
-3. **`execution-plan.md` Task 8**: Note that provider abstraction (Claude/OpenAI) was not implemented; Gemini is the sole provider
+- [x] ~~Mark Translate Button as complete in `next-steps.md`~~
+- [x] ~~Add `.env.example` with API key placeholder~~ — created at `packages/skrebe-web/.env.example`
+- [ ] **`next-steps.md`**: Update Phase 2 status to reflect suggestions interface + enhanced prompts completion
+- [ ] **`execution-plan.md`**: Mark Tasks 8-9 as complete; note Vercel AI SDK approach instead of custom provider abstraction
 
 ---
 
@@ -190,15 +171,15 @@ The following need documentation updates:
 
 ---
 
-## Other Pending Work
+## Remaining Work
 
-### Should Update Documentation
-- [ ] Mark Translate Button as complete in `next-steps.md`
-- [ ] Add `.env.example` with `NEXT_PUBLIC_GEMINI_API_KEY` placeholder
-- [ ] Update README with Gemini API setup instructions
+### Should Do Soon
+- [ ] Error toast notifications (translation errors shown as UI toasts, not silent failures)
+- [ ] Retry logic with exponential backoff for LLM API calls
+- [ ] Review Log UI (display `ReviewEvent[]` entries in the editor)
 
 ### Future Phases (Not MVP)
-- Provider abstraction (Claude/OpenAI adapters) - deferred
+- ~~Provider abstraction (Claude/OpenAI adapters)~~ — ✅ **DONE** (spec 016-multi-provider-ai)
 - Cloud ASR deployment (Modal) - Phase 2 of Papia ASR
 - Segment approval workflow - Phase 3
 
@@ -216,40 +197,43 @@ The following need documentation updates:
 
 ---
 
-## Recommended Next Step: Refactor Translation to Best Practices
+## What Was Implemented ✅
 
-### Phase 1: Server-Side API Route (Secure Key Handling)
+### Server-Side Translation (PR #24+)
 
-**Goal**: Move API key to server-side, add proper error handling
+- **API Route**: `src/app/api/translate/route.ts` — Vercel AI SDK, multi-provider via `model-factory.ts`
+- **Suggest Route**: `src/app/api/suggest/route.ts` — AI-powered ALUPEC fix suggestions, multi-provider
+- **Client Service**: `src/services/translationService.ts` — calls `/api/translate` (replaced `geminiService.ts`)
+- **API Key**: Server-side `GOOGLE_GENERATIVE_AI_API_KEY` (Google fallback) + per-provider BYOK via `x-user-api-key` header
+- **Rate Limiting**: Auth-aware rate limiting with reset time tracking (server-key only)
 
-**Files to create/modify**:
-- `packages/skrebe-web/src/app/api/translate/route.ts` (new)
-- `packages/skrebe-web/src/services/geminiService.ts` → refactor to call API route
-- `.env.local` → use `GEMINI_API_KEY` (not `NEXT_PUBLIC_`)
+### Multi-Provider AI (spec 016-multi-provider-ai)
 
-**Why**: API keys should never be in client-side code. Next.js API routes run server-side.
+- **Provider configs**: `src/lib/ai-providers.ts` — `PROVIDER_CONFIGS` registry with models, key patterns, URLs
+- **Model factory**: `src/lib/model-factory.ts` — provider-agnostic model creation via Vercel AI SDK
+- **API key store**: `src/lib/api-key-store.ts` — per-provider BYOK storage with legacy migration
+- **Settings UI**: `src/components/Settings/AIProviderSection.tsx` — provider/model dropdowns + key management
+- **Providers**: Google Gemini (Gemini 2.5 Flash/Lite/Pro), Anthropic Claude (Sonnet 4.6/Haiku 4.5), OpenAI GPT (4.1 Mini/4.1/4.1 Nano)
+- **Test coverage**: 187 tests (model-factory, api-key-store, route handlers, client services)
 
-### Phase 2: Provider Abstraction (Optional but Recommended)
+### Enhanced Prompt System (feat/016)
 
-**Goal**: Enable switching between Gemini, Claude, OpenAI
+- **`src/lib/prompts/types.ts`**: `GlossaryContext` and `UserWordContext` DTOs
+- **`src/lib/prompts/alupec-rules.ts`**: Condensed 6-category ALUPEC orthography rules
+- **`src/lib/prompts/examples.ts`**: 3 translation + 1 suggestion few-shot examples
+- **`src/lib/prompts/glossary-formatter.ts`**: Policy-grouped formatting (must/should/avoid), 1500 char cap, alphabetical sorting for cache stability
+- **`src/lib/prompts/translate-prompt.ts`**: Static system prompt (cacheable) + dynamic user prompt (glossary + user words + text)
+- **`src/lib/prompts/suggest-prompt.ts`**: Separate prompt pair for ALUPEC suggestions with JSON output
 
-**Files to create**:
-- `packages/skrebe-web/src/lib/llm/types.ts` - `TranslationProvider` interface
-- `packages/skrebe-web/src/lib/llm/gemini.ts` - Gemini adapter
-- `packages/skrebe-web/src/lib/llm/claude.ts` - Claude adapter (future)
-- `packages/skrebe-web/src/lib/llm/openai.ts` - OpenAI adapter (future)
+### ReviewEvent Integration
 
-**Why**: Enables A/B testing providers, fallback if one fails, user preference.
+- `EditorView.tsx` fires `onReviewEvent` callback with `generated` type after successful translation
+- Includes model, variant, and provider metadata
 
-### Phase 3: ReviewEvent Integration
+### Test Coverage
 
-**Goal**: Create audit trail when translation is generated
-
-**Files to modify**:
-- `packages/skrebe-web/src/components/EditorView.tsx` - Add ReviewEvent creation
-- `packages/skrebe-web/src/app/editor/[id]/page.tsx` - Pass createReviewEvent handler
-
-**Why**: MVP requirement F9 requires all generate/edit/accept events to be logged.
+- **Unit tests**: `glossary-formatter.test.ts`, `translate-prompt.test.ts`, `route.test.ts`
+- **E2E tests**: `enhanced-prompts.spec.ts` — full workflow from document creation through translation with glossary/user word context
 
 ---
 
@@ -334,9 +318,9 @@ export const glossaryRagMiddleware: LanguageModelV2Middleware = {
 ### Architecture Evolution Path
 
 ```
-MVP (Now):
-Next.js Frontend → Next.js API Route → Gemini API
-                   (Vercel AI SDK)
+Current (Post-016):
+Next.js Frontend → Next.js API Route → Gemini / Claude / OpenAI API
+                   (Vercel AI SDK + model-factory.ts)
 
 Post-MVP (RAG):
 Next.js Frontend → Next.js API Route → FastAPI Python → Gemini + Vector DB
@@ -349,212 +333,38 @@ Next.js Frontend → FastAPI Python → Local Whisper/LLaMA + Vector DB
 
 ---
 
-## Recommended Approach: Option B (Best Practice)
+## Approach Taken: TypeScript with Vercel AI SDK ✅
 
-Based on the roadmap analysis, the recommended approach is **Option B (TypeScript)**:
+The recommended **Option B (TypeScript)** was implemented:
 
-1. **Move API call to server-side** (security fix)
-2. **Add ReviewEvent logging** (meets MVP criteria F9)
-3. **Keep Gemini as sole provider** (works, don't over-engineer)
-4. **Defer RAG/dictionary context** (not MVP scope)
-
-### Implementation Steps
-
-#### Step 1: Install Vercel AI SDK (Provider Abstraction)
-
-```bash
-cd packages/skrebe-web
-pnpm add ai @ai-sdk/google
-# Future: pnpm add @ai-sdk/anthropic @ai-sdk/openai
-```
-
-**Why AI SDK**: Provides provider abstraction, streaming, and middleware support out of the box.
-
-#### Step 2: Create API Route (Server-Side with AI SDK)
-
-**File**: `packages/skrebe-web/src/app/api/translate/route.ts`
-
-```typescript
-import { google } from '@ai-sdk/google';
-import { generateText } from 'ai';
-import { NextRequest, NextResponse } from 'next/server';
-
-const SYSTEM_PROMPT = (variant: string) => `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
-Translate the provided English/Portuguese text into ${variant} Kriolu.
-Follow the ALUPEC orthography standards where applicable.
-Maintain the markdown formatting of the original text.
-Only provide the translation, no extra commentary.`;
-
-export async function POST(req: NextRequest) {
-  const { text, variant = 'Sotavento' } = await req.json();
-
-  if (!text?.trim()) {
-    return NextResponse.json({ error: 'No text provided' }, { status: 400 });
-  }
-
-  try {
-    const { text: translation } = await generateText({
-      model: google('gemini-2.0-flash'),  // Swap provider here
-      system: SYSTEM_PROMPT(variant),
-      prompt: text,
-      temperature: 0.3,
-    });
-
-    return NextResponse.json({ translation, provider: 'google' });
-  } catch (error) {
-    console.error('Translation error:', error);
-    return NextResponse.json({ error: 'Translation failed' }, { status: 500 });
-  }
-}
-```
-
-**Extensibility**: To switch providers, change one line:
-```typescript
-// model: google('gemini-2.0-flash'),
-model: anthropic('claude-3-5-sonnet'),  // or
-model: openai('gpt-4o'),
-```
-
-#### Step 3: Refactor Client Service
-
-**File**: `packages/skrebe-web/src/services/translationService.ts` (renamed from geminiService.ts)
-
-```typescript
-import { Variant } from '../types';
-
-export interface TranslationResult {
-  translation: string;
-  provider: string;
-}
-
-export const translateToKriolu = async (
-  text: string,
-  variant: Variant = 'Sotavento'
-): Promise<TranslationResult> => {
-  if (!text.trim()) {
-    return { translation: '', provider: 'none' };
-  }
-
-  const res = await fetch('/api/translate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, variant }),
-  });
-
-  if (!res.ok) {
-    const error = await res.json();
-    throw new Error(error.error || 'Translation failed');
-  }
-
-  return res.json();
-};
-
-// Legacy alias for backward compatibility
-export const getKrioluTranslation = async (text: string, variant: Variant) => {
-  const result = await translateToKriolu(text, variant);
-  return result.translation;
-};
-```
-
-#### Step 3: Add ReviewEvent on Translate
-
-**File**: `packages/skrebe-web/src/components/EditorView.tsx`
-
-After successful translation, create a ReviewEvent:
-
-```typescript
-const handleAutoTranslate = async () => {
-  setIsTranslating(true);
-  try {
-    const translation = await getKrioluTranslation(bundle.source.text, variant);
-    onTargetChange(translation);
-
-    // Create ReviewEvent
-    const event: ReviewEvent = {
-      ts: new Date().toISOString(),
-      event: 'translate',
-      payload: { before: bundle.target.text, after: translation }
-    };
-    onReviewEvent?.(event); // New prop
-  } finally {
-    setIsTranslating(false);
-  }
-};
-```
-
-#### Step 4: Update Environment Variables
-
-**File**: `.env.local`
-
-```
-# Server-side only (NOT exposed to browser)
-GEMINI_API_KEY=your-api-key-here
-
-# Remove or comment out:
-# NEXT_PUBLIC_GEMINI_API_KEY=...
-```
-
-### Files to Modify
-
-| File | Change |
-|------|--------|
-| `packages/skrebe-web/package.json` | Add `ai` and `@ai-sdk/google` dependencies |
-| `packages/skrebe-web/src/app/api/translate/route.ts` | **NEW** - Server route with AI SDK |
-| `packages/skrebe-web/src/services/translationService.ts` | **NEW** - Renamed from geminiService.ts |
-| `packages/skrebe-web/src/services/geminiService.ts` | **DELETE** or keep as re-export |
-| `packages/skrebe-web/src/components/EditorView.tsx` | Add ReviewEvent creation |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | Pass onReviewEvent handler |
-| `packages/skrebe-web/.env.example` | **NEW** - Document required env vars |
-
-### Environment Variables
-
-**File**: `packages/skrebe-web/.env.local`
-
-```bash
-# Google Gemini (AI SDK uses this automatically)
-GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-api-key
-
-# Future providers (uncomment when needed):
-# ANTHROPIC_API_KEY=your-anthropic-api-key
-# OPENAI_API_KEY=your-openai-api-key
-```
-
-**Note**: The Vercel AI SDK auto-discovers these env vars by convention.
-
----
-
-## Verification Steps
-
-1. **Install dependencies**: `cd packages/skrebe-web && pnpm add ai @ai-sdk/google`
-2. **Set environment variable**: `GOOGLE_GENERATIVE_AI_API_KEY` in `.env.local`
-3. **Start dev server**: `pnpm dev:web`
-4. **Test translation**:
-   - Create or open a bundle
-   - Paste English text in source pane
-   - Click "AI Translate" button
-   - Verify Kriolu translation appears in target pane
-5. **Verify API key is hidden**: Check browser Network tab - request goes to `/api/translate`, not directly to Google
-6. **Verify ReviewEvent**: After translation, export bundle and check `review_log` array contains `translate` event
-7. **Test provider info**: Response should include `provider: 'google'` for future provider switching
+1. ✅ **Moved API call to server-side** (security fix)
+2. ✅ **Added ReviewEvent logging** (meets MVP criteria F9)
+3. ✅ **Multi-provider AI** — Google Gemini, Anthropic Claude, OpenAI GPT with Settings UI (spec 016)
+4. ✅ **Added glossary/user word context injection** (exceeded original MVP scope)
+5. ✅ **Added rate limiting with auth checks**
+6. ✅ **Added BYOK (Bring Your Own Key) support** — per-provider key management
 
 ## Not In Scope (Deferred to Post-MVP)
 
-- RAG with dictionary/glossary context during translation
-- Adding Claude/OpenAI adapters (architecture supports it, just not implementing now)
+- ~~RAG with dictionary/glossary context during translation~~ — **Partially done**: glossary terms are now injected into prompts; full RAG with vector DB is still deferred
+- ~~Adding Claude/OpenAI adapters~~ — ✅ **DONE** (spec 016-multi-provider-ai)
 - Streaming translation responses
 - Translation memory lookup
 - Prompt versioning/A-B testing
-- Python FastAPI backend (only needed when RAG is implemented)
+- Python FastAPI backend (only needed when RAG with vector DB is implemented)
 
 ---
 
 ## Summary
 
-**What we're doing:**
-1. Refactoring translation to use Vercel AI SDK (industry best practice)
-2. Moving API key to server-side (security fix)
-3. Adding ReviewEvent logging (MVP requirement)
-4. Creating extensible architecture for future provider switching and RAG
+**What was done:**
+1. ✅ Refactored translation to use Vercel AI SDK (industry best practice)
+2. ✅ Moved API key to server-side (security fix)
+3. ✅ Added ReviewEvent logging (MVP requirement)
+4. ✅ Created extensible architecture for provider switching and RAG
+5. ✅ Enhanced prompts with ALUPEC rules, few-shot examples, glossary/user word injection
+6. ✅ Added rate limiting with auth checks and BYOK key management
+7. ✅ Multi-provider AI: Google Gemini, Anthropic Claude, OpenAI GPT with Settings UI and per-provider BYOK (spec 016)
 
 **Why TypeScript over Python for MVP:**
 - Simple LLM call doesn't need Python ML ecosystem
@@ -563,7 +373,13 @@ GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-api-key
 - Python FastAPI can be added later specifically for RAG pipeline
 
 **Architecture is future-proof because:**
-- Provider switching is one-line change via AI SDK
+- Provider switching is fully implemented via Settings UI + `model-factory.ts`
 - RAG middleware pattern is built into AI SDK
 - Python FastAPI can be added as a separate service when needed
 - Types stay in `@papia/text-core`, shared across both languages
+
+**What remains:**
+- Error toast notifications for translation failures
+- Retry logic with exponential backoff
+- Review Log UI to display ReviewEvent history
+- Dynamic model list fetching from provider APIs (currently static)

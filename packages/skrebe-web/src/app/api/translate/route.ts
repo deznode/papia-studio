@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import type { Variant } from '@/types';
 import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
-import { getGoogleModel, isGoogleAuthError } from '@/lib/google-model';
+import { getModel, ProviderKeyRequiredError, isAuthError } from '@/lib/model-factory';
 import {
   type GlossaryContext,
   type UserWordContext,
@@ -23,7 +23,15 @@ interface TranslateRequestBody {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const { model, byok } = getGoogleModel(request);
+  let model, provider, modelId, byok;
+  try {
+    ({ model, provider, modelId, byok } = getModel(request));
+  } catch (error) {
+    if (error instanceof ProviderKeyRequiredError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
 
   try {
     const quota = byok ? null : await checkAuthAndRateLimit(request);
@@ -43,7 +51,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    if (!byok && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    if (!byok && provider === 'google' && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return NextResponse.json(
         { error: 'API key not configured' },
         { status: 500 }
@@ -65,7 +73,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const response = NextResponse.json({
       translation: translation.trim(),
-      provider: 'google',
+      provider,
+      model: modelId,
       ...(byok && { byok: true }),
     });
 
@@ -73,9 +82,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ? withRateLimitHeaders(response, quota.remaining, quota.limit, quota.resetAt)
       : response;
   } catch (error) {
-    if (byok && isGoogleAuthError(error)) {
+    if (byok && isAuthError(error)) {
+      const providerName = provider.charAt(0).toUpperCase() + provider.slice(1);
       return NextResponse.json(
-        { error: 'Invalid Gemini API key. Please check your key in Settings.' },
+        { error: `Invalid ${providerName} API key. Please check your key in Settings.` },
         { status: 401 }
       );
     }

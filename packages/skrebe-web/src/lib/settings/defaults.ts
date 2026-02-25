@@ -7,5 +7,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   alupecEnabled: true,
   glossaryEnabled: true,
   aiProvider: 'google',
-  aiModel: 'gemini-2.0-flash',
+  aiModel: 'gemini-2.5-flash',
 };

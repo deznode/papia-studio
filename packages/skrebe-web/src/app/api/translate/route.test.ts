@@ -14,7 +14,7 @@ vi.mock('@/lib/model-factory', () => ({
   getModel: vi.fn(() => ({
     model: 'mock-model',
     provider: 'google',
-    modelId: 'gemini-2.0-flash',
+    modelId: 'gemini-2.5-flash',
     byok: false,
   })),
   ProviderKeyRequiredError: class ProviderKeyRequiredError extends Error {
@@ -206,7 +206,7 @@ describe('POST /api/translate', () => {
       vi.mocked(getModel).mockReturnValue({
         model: 'mock-byok-model' as never,
         provider: 'google',
-        modelId: 'gemini-2.0-flash',
+        modelId: 'gemini-2.5-flash',
         byok: true,
       });
     });
@@ -233,7 +233,7 @@ describe('POST /api/translate', () => {
       vi.mocked(getModel).mockReturnValue({
         model: 'mock-model' as never,
         provider: 'google',
-        modelId: 'gemini-2.0-flash',
+        modelId: 'gemini-2.5-flash',
         byok: false,
       });
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
@@ -288,7 +288,7 @@ describe('POST /api/translate', () => {
       vi.mocked(getModel).mockReturnValue({
         model: 'mock-anthropic' as never,
         provider: 'anthropic',
-        modelId: 'claude-sonnet-4-20250514',
+        modelId: 'claude-sonnet-4-6',
         byok: true,
       });
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
@@ -296,14 +296,14 @@ describe('POST /api/translate', () => {
       const res = await POST(makeRequest({ text: 'Hello' }));
       const body = await res.json();
       expect(body.provider).toBe('anthropic');
-      expect(body.model).toBe('claude-sonnet-4-20250514');
+      expect(body.model).toBe('claude-sonnet-4-6');
     });
 
     it('returns OpenAI provider in response', async () => {
       vi.mocked(getModel).mockReturnValue({
         model: 'mock-openai' as never,
         provider: 'openai',
-        modelId: 'gpt-4o-mini',
+        modelId: 'gpt-4.1-mini',
         byok: true,
       });
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
@@ -311,14 +311,14 @@ describe('POST /api/translate', () => {
       const res = await POST(makeRequest({ text: 'Hello' }));
       const body = await res.json();
       expect(body.provider).toBe('openai');
-      expect(body.model).toBe('gpt-4o-mini');
+      expect(body.model).toBe('gpt-4.1-mini');
     });
 
     it('backward compat: no provider header defaults to Google', async () => {
       vi.mocked(getModel).mockReturnValue({
         model: 'mock-model' as never,
         provider: 'google',
-        modelId: 'gemini-2.0-flash',
+        modelId: 'gemini-2.5-flash',
         byok: false,
       });
       vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);

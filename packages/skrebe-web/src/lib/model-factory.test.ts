@@ -42,9 +42,9 @@ describe('getModel', () => {
     it('returns Google server-key model when no headers', () => {
       const result = getModel(makeRequest());
       expect(result.provider).toBe('google');
-      expect(result.modelId).toBe('gemini-2.0-flash');
+      expect(result.modelId).toBe('gemini-2.5-flash');
       expect(result.byok).toBe(false);
-      expect(google).toHaveBeenCalledWith('gemini-2.0-flash');
+      expect(google).toHaveBeenCalledWith('gemini-2.5-flash');
     });
 
     it('uses custom model when x-ai-model header set', () => {
@@ -71,7 +71,7 @@ describe('getModel', () => {
         'x-user-api-key': 'sk-ant-test-key',
       }));
       expect(result.provider).toBe('anthropic');
-      expect(result.modelId).toBe('claude-sonnet-4-20250514');
+      expect(result.modelId).toBe('claude-sonnet-4-6');
       expect(result.byok).toBe(true);
       expect(createAnthropic).toHaveBeenCalledWith({ apiKey: 'sk-ant-test-key' });
     });
@@ -84,10 +84,10 @@ describe('getModel', () => {
     it('uses custom model when specified', () => {
       const result = getModel(makeRequest({
         'x-ai-provider': 'anthropic',
-        'x-ai-model': 'claude-haiku-4-20250414',
+        'x-ai-model': 'claude-haiku-4-5-20251001',
         'x-user-api-key': 'sk-ant-test-key',
       }));
-      expect(result.modelId).toBe('claude-haiku-4-20250414');
+      expect(result.modelId).toBe('claude-haiku-4-5-20251001');
     });
   });
 
@@ -98,7 +98,7 @@ describe('getModel', () => {
         'x-user-api-key': 'sk-test-key',
       }));
       expect(result.provider).toBe('openai');
-      expect(result.modelId).toBe('gpt-4o-mini');
+      expect(result.modelId).toBe('gpt-4.1-mini');
       expect(result.byok).toBe(true);
       expect(createOpenAI).toHaveBeenCalledWith({ apiKey: 'sk-test-key' });
     });

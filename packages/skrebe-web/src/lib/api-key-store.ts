@@ -1,36 +1,98 @@
-import { BYOK_HEADER } from '@/lib/rate-limit-config';
+import type { AIProvider } from '@/lib/ai-providers';
+import { validateApiKey } from '@/lib/ai-providers';
+import { BYOK_HEADER, PROVIDER_HEADER, MODEL_HEADER } from '@/lib/ai-headers';
 
-const STORAGE_KEY = 'skrebe-gemini-api-key';
-const GEMINI_KEY_PATTERN = /^AIza[0-9A-Za-z_-]{35}$/;
+const STORAGE_KEY_PREFIX = 'skrebe-api-key-';
+const LEGACY_KEY = 'skrebe-gemini-api-key';
 
-export function getGeminiApiKey(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(STORAGE_KEY);
+function storageKey(provider: AIProvider): string {
+  return `${STORAGE_KEY_PREFIX}${provider}`;
 }
 
-export function setGeminiApiKey(key: string): void {
-  if (!GEMINI_KEY_PATTERN.test(key)) {
-    throw new Error('Invalid Gemini API key format');
+// --- Legacy migration (idempotent, runs on first client-side load) ---
+
+function migrateLegacyKey(): void {
+  if (typeof window === 'undefined') return;
+  const legacy = localStorage.getItem(LEGACY_KEY);
+  if (legacy && !localStorage.getItem(storageKey('google'))) {
+    localStorage.setItem(storageKey('google'), legacy);
+    localStorage.removeItem(LEGACY_KEY);
   }
-  localStorage.setItem(STORAGE_KEY, key);
 }
 
-export function removeGeminiApiKey(): void {
-  localStorage.removeItem(STORAGE_KEY);
+if (typeof window !== 'undefined') {
+  migrateLegacyKey();
 }
 
-export function hasGeminiApiKey(): boolean {
-  return getGeminiApiKey() !== null;
+// --- Multi-provider API ---
+
+export function getApiKey(provider: AIProvider): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(storageKey(provider));
+}
+
+export function setApiKey(provider: AIProvider, key: string): void {
+  if (!validateApiKey(provider, key)) {
+    throw new Error(`Invalid API key format for ${provider}`);
+  }
+  localStorage.setItem(storageKey(provider), key);
+}
+
+export function removeApiKey(provider: AIProvider): void {
+  localStorage.removeItem(storageKey(provider));
+}
+
+export function hasApiKey(provider: AIProvider): boolean {
+  return getApiKey(provider) !== null;
+}
+
+export function hasAnyApiKey(): boolean {
+  return hasApiKey('google') || hasApiKey('anthropic') || hasApiKey('openai');
+}
+
+export function removeAllApiKeys(): void {
+  removeApiKey('google');
+  removeApiKey('anthropic');
+  removeApiKey('openai');
 }
 
 /**
- * Build request headers for API calls, injecting the BYOK key if present.
+ * Build request headers for API calls, injecting provider, model, and BYOK key.
  */
-export function buildRequestHeaders(): Record<string, string> {
+export function buildRequestHeaders(
+  provider: AIProvider = 'google',
+  modelId?: string
+): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  const apiKey = getGeminiApiKey();
+  headers[PROVIDER_HEADER] = provider;
+  if (modelId) {
+    headers[MODEL_HEADER] = modelId;
+  }
+  const apiKey = getApiKey(provider);
   if (apiKey) {
     headers[BYOK_HEADER] = apiKey;
   }
   return headers;
+}
+
+// --- Deprecated aliases (backward compat for Wave 4 migration) ---
+
+/** @deprecated Use getApiKey('google') */
+export function getGeminiApiKey(): string | null {
+  return getApiKey('google');
+}
+
+/** @deprecated Use setApiKey('google', key) */
+export function setGeminiApiKey(key: string): void {
+  setApiKey('google', key);
+}
+
+/** @deprecated Use removeApiKey('google') */
+export function removeGeminiApiKey(): void {
+  removeApiKey('google');
+}
+
+/** @deprecated Use hasApiKey('google') */
+export function hasGeminiApiKey(): boolean {
+  return hasApiKey('google');
 }

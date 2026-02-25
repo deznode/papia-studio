@@ -41,20 +41,20 @@ describe('api-key-store', () => {
 
   it('setGeminiApiKey rejects invalid key format', () => {
     expect(() => setGeminiApiKey('not-a-valid-key')).toThrow(
-      'Invalid Gemini API key format',
+      'Invalid API key format for google',
     );
     expect(getGeminiApiKey()).toBeNull();
   });
 
   it('setGeminiApiKey rejects key with wrong prefix', () => {
     expect(() => setGeminiApiKey('BIzaSyB1234567890abcdefghijklmnopqrstuv')).toThrow(
-      'Invalid Gemini API key format',
+      'Invalid API key format for google',
     );
   });
 
   it('setGeminiApiKey rejects key with wrong length', () => {
     expect(() => setGeminiApiKey('AIzaShort')).toThrow(
-      'Invalid Gemini API key format',
+      'Invalid API key format for google',
     );
   });
 });

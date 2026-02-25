@@ -14,7 +14,6 @@ import {
   getApiKey,
   setApiKey,
   removeApiKey,
-  hasApiKey,
 } from '@/lib/api-key-store';
 
 interface AIProviderSectionProps {
@@ -138,7 +137,7 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
         label="API Key"
         description={config.hasServerKey ? 'Use your own key for unlimited translations' : 'API key required for this provider'}
       >
-        {getStatusBadge(settings.aiProvider, hasApiKey(settings.aiProvider))}
+        {getStatusBadge(settings.aiProvider, savedKey !== null)}
       </SettingsRow>
 
       <div className="border-b border-border px-4 py-3 last:border-b-0">

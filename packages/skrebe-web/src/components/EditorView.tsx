@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import type { DocumentBundle, Annotation, ReviewEvent } from '@papia/text-core';
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
-import { translateToKriolu } from '@/services/translationService';
+import { translateToKriolu, type TranslateOptions } from '@/services/translationService';
 import { setQuota } from '@/lib/quota-store';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import type { Variant } from '@/types';
@@ -23,9 +23,11 @@ interface EditorViewProps {
   onReviewEvent?: (event: Omit<ReviewEvent, 'id' | 'timestamp'>) => void;
   /** Segment decoration data for approval status indicators */
   segmentData?: SegmentDecoration[];
+  /** Optional translation context (glossary + user words) */
+  translateOptions?: TranslateOptions;
 }
 
-export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef, onReviewEvent, segmentData }: EditorViewProps) {
+export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef, onReviewEvent, segmentData, translateOptions }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
   const hasSourceText = bundle.source.text.trim().length > 0;
@@ -35,13 +37,13 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
     if (!hasSourceText) return;
     setIsTranslating(true);
     try {
-      const result = await translateToKriolu(bundle.source.text, variant);
+      const result = await translateToKriolu(bundle.source.text, variant, translateOptions);
       if (result.rateLimit) setQuota(result.rateLimit);
       onTargetChange(result.translation);
       onReviewEvent?.({
         type: 'generated',
         data: {
-          model: 'gemini-2.0-flash',
+          model: result.model ?? 'unknown',
           variant,
           provider: result.provider,
         },

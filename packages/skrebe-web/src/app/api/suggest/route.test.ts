@@ -10,14 +10,28 @@ vi.mock('ai', () => ({
   generateText: vi.fn(),
 }));
 
-vi.mock('@ai-sdk/google', () => ({
-  google: vi.fn(() => 'mock-model'),
-  createGoogleGenerativeAI: vi.fn(() => () => 'mock-byok-model'),
+vi.mock('@/lib/model-factory', () => ({
+  getModel: vi.fn(() => ({
+    model: 'mock-model',
+    provider: 'google',
+    modelId: 'gemini-2.5-flash',
+    byok: false,
+  })),
+  ProviderKeyRequiredError: class ProviderKeyRequiredError extends Error {
+    provider: string;
+    constructor(provider: string) {
+      super(`${provider} requires your own API key. Add one in Settings.`);
+      this.name = 'ProviderKeyRequiredError';
+      this.provider = provider;
+    }
+  },
+  isAuthError: vi.fn(() => false),
 }));
 
 import { POST } from './route';
 import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
 import { generateText } from 'ai';
+import { getModel, isAuthError } from '@/lib/model-factory';
 
 const validBody = {
   text: 'tch',
@@ -116,14 +130,65 @@ describe('POST /api/suggest', () => {
     expect(body.candidates).toEqual([]);
   });
 
+  it('includes glossary context in prompt when provided', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: '[{"text":"txeu","confidence":0.95}]',
+    } as never);
+
+    await POST(makeRequest({
+      ...validBody,
+      glossary: [{ source: 'thank you', targets: ['obrigadu'], policy: 'must' }],
+    }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.prompt).toContain('thank you');
+    expect(call.prompt).toContain('obrigadu');
+    expect(call.prompt).toContain('MUST');
+  });
+
+  it('includes user words in prompt when provided', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: '[{"text":"txeu","confidence":0.95}]',
+    } as never);
+
+    await POST(makeRequest({
+      ...validBody,
+      userWords: [{ word: 'txuba' }],
+    }));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.prompt).toContain('txuba');
+    expect(call.prompt).toContain('Accepted Vocabulary');
+  });
+
+  it('includes ALUPEC rules in system prompt', async () => {
+    vi.mocked(generateText).mockResolvedValue({
+      text: '[{"text":"txeu","confidence":0.95}]',
+    } as never);
+
+    await POST(makeRequest(validBody));
+
+    const call = vi.mocked(generateText).mock.calls[0][0];
+    expect(call.system).toContain('ALUPEC Orthography Rules');
+  });
+
   // BYOK tests
   describe('BYOK (Bring Your Own Key)', () => {
-    it('skips rate limiting when x-user-api-key header is present', async () => {
+    beforeEach(() => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-byok-model' as never,
+        provider: 'google',
+        modelId: 'gemini-2.5-flash',
+        byok: true,
+      });
+    });
+
+    it('skips rate limiting when BYOK', async () => {
       vi.mocked(generateText).mockResolvedValue({
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
+      await POST(makeRequest(validBody));
 
       expect(checkAuthAndRateLimit).not.toHaveBeenCalled();
     });
@@ -133,13 +198,19 @@ describe('POST /api/suggest', () => {
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
+      const res = await POST(makeRequest(validBody));
       const body = await res.json();
 
       expect(body.byok).toBe(true);
     });
 
     it('does not include byok flag in non-BYOK response', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-model' as never,
+        provider: 'google',
+        modelId: 'gemini-2.5-flash',
+        byok: false,
+      });
       vi.mocked(generateText).mockResolvedValue({
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
@@ -155,7 +226,7 @@ describe('POST /api/suggest', () => {
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
+      await POST(makeRequest(validBody));
 
       expect(withRateLimitHeaders).not.toHaveBeenCalled();
     });
@@ -166,27 +237,65 @@ describe('POST /api/suggest', () => {
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyA1234567890abcdefghijklmnopqrstuv' }));
+      const res = await POST(makeRequest(validBody));
       expect(res.status).toBe(200);
     });
 
     it('returns 401 with helpful message for invalid BYOK key', async () => {
+      vi.mocked(isAuthError).mockReturnValue(true);
       vi.mocked(generateText).mockRejectedValue(new Error('API key not valid. Please pass a valid API key.'));
 
-      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'AIzaSyBinvalidkey0000000000000000000000' }));
+      const res = await POST(makeRequest(validBody));
       expect(res.status).toBe(401);
       const body = await res.json();
-      expect(body.error).toMatch(/Invalid Gemini API key/i);
+      expect(body.error).toMatch(/Invalid Google Gemini API key/i);
+    });
+  });
+
+  describe('multi-provider', () => {
+    it('returns 400 when OpenAI has no BYOK key', async () => {
+      const { ProviderKeyRequiredError } = await import('@/lib/model-factory');
+      vi.mocked(getModel).mockImplementation(() => {
+        throw new ProviderKeyRequiredError('openai');
+      });
+
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.error).toContain('API key');
     });
 
-    it('falls back to server key when BYOK header fails format validation', async () => {
+    it('returns Anthropic provider in response', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-anthropic' as never,
+        provider: 'anthropic',
+        modelId: 'claude-sonnet-4-6',
+        byok: true,
+      });
       vi.mocked(generateText).mockResolvedValue({
         text: '[{"text":"txeu","confidence":0.95}]',
       } as never);
 
-      const res = await POST(makeRequest(validBody, { 'x-user-api-key': 'bad-key' }));
-      expect(res.status).toBe(200);
-      expect(checkAuthAndRateLimit).toHaveBeenCalled();
+      const res = await POST(makeRequest(validBody));
+      const body = await res.json();
+      expect(body.provider).toBe('anthropic');
+      expect(body.model).toBe('claude-sonnet-4-6');
+    });
+
+    it('backward compat: no provider header defaults to Google', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-model' as never,
+        provider: 'google',
+        modelId: 'gemini-2.5-flash',
+        byok: false,
+      });
+      vi.mocked(generateText).mockResolvedValue({
+        text: '[{"text":"txeu","confidence":0.95}]',
+      } as never);
+
+      const res = await POST(makeRequest(validBody));
+      const body = await res.json();
+      expect(body.provider).toBe('google');
     });
   });
 });

@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent, SuggestionCandidate } from '@papia/text-core';
 import { variantToPreference } from '@papia/text-core';
+import { toGlossaryContext, toUserWordContext } from '@/lib/prompts';
 import { EditorSelection } from '@codemirror/state';
 import { EditorView as CMEditorView } from '@codemirror/view';
 import { Sidebar } from '@/components/Sidebar';
@@ -198,6 +199,17 @@ export default function EditorPage() {
     }
   );
 
+  // Convert glossary and user words to lightweight prompt context types
+  const glossaryContext = useMemo(
+    () => (bundle?.glossary ?? []).map(toGlossaryContext),
+    [bundle?.glossary]
+  );
+
+  const userWordContext = useMemo(
+    () => userWords.map(toUserWordContext),
+    [userWords]
+  );
+
   // Suggestion candidates (ALUPEC, glossary, AI)
   const {
     getCandidates,
@@ -209,6 +221,10 @@ export default function EditorPage() {
     sourceText: bundle?.source.text ?? '',
     targetText: bundle?.target.text ?? '',
     variant,
+    provider: settings.aiProvider,
+    modelId: settings.aiModel,
+    glossary: glossaryContext,
+    userWords: userWordContext,
   });
 
   // Version history
@@ -754,6 +770,7 @@ export default function EditorPage() {
             targetEditorRef={targetEditorRef}
             onReviewEvent={handleReviewEvent}
             segmentData={segmentData}
+            translateOptions={{ provider: settings.aiProvider, modelId: settings.aiModel, glossary: glossaryContext, userWords: userWordContext }}
           />
           <IssuesPanel
             annotations={annotations}

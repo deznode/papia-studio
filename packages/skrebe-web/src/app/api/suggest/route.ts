@@ -3,9 +3,18 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import type { Variant } from '@/types';
 import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
-import { getGoogleModel, isGoogleAuthError } from '@/lib/google-model';
+import { getModel, ProviderKeyRequiredError, isAuthError } from '@/lib/model-factory';
+import { PROVIDER_CONFIGS } from '@/lib/ai-providers';
+import {
+  type GlossaryContext,
+  type UserWordContext,
+  buildSuggestSystemPrompt,
+  buildSuggestUserPrompt,
+} from '@/lib/prompts';
 
 const MAX_TEXT_LENGTH = 5_000;
+const MAX_GLOSSARY_ENTRIES = 50;
+const MAX_USER_WORDS = 100;
 
 interface SuggestRequestBody {
   text?: string;
@@ -14,24 +23,13 @@ interface SuggestRequestBody {
   message?: string;
   ruleId?: string;
   variant?: Variant;
+  glossary?: GlossaryContext[];
+  userWords?: UserWordContext[];
 }
 
 interface RawCandidate {
   text: string;
   confidence?: number;
-}
-
-function getSystemPrompt(variant: Variant): string {
-  return `You are an expert in Cape Verdean Kriolu (Kabverdianu) with deep knowledge of ALUPEC orthography.
-Your task: given a flagged text span, its context, and the quality issue, suggest 2-3 alternative translations that fix the issue.
-
-Dialect: ${variant}
-Follow ALUPEC orthography rules strictly.
-
-Respond ONLY with a JSON array of objects, each with "text" (the alternative) and "confidence" (0.0-1.0).
-Example: [{"text": "txeu", "confidence": 0.95}, {"text": "txeiu", "confidence": 0.7}]
-
-Do NOT include any explanation, markdown, or text outside the JSON array.`;
 }
 
 /**
@@ -55,14 +53,22 @@ function parseCandidates(llmResponse: string): RawCandidate[] {
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const { model, byok } = getGoogleModel(request);
+  let model, provider, modelId, byok;
+  try {
+    ({ model, provider, modelId, byok } = getModel(request));
+  } catch (error) {
+    if (error instanceof ProviderKeyRequiredError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
 
   try {
     const quota = byok ? null : await checkAuthAndRateLimit(request);
     if (quota?.errorResponse) return quota.errorResponse;
 
     const body = (await request.json()) as SuggestRequestBody;
-    const { text, context, sourceText, message, ruleId, variant = 'Sotavento' } = body;
+    const { text, context, sourceText, message, ruleId, variant = 'Sotavento', glossary, userWords } = body;
 
     if (!text || !context || !sourceText || !message || !ruleId) {
       return NextResponse.json(
@@ -79,27 +85,35 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    if (!byok && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    if (!byok && provider === 'google' && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return NextResponse.json(
         { error: 'API key not configured' },
         { status: 500 }
       );
     }
 
+    const cappedGlossary = glossary?.slice(0, MAX_GLOSSARY_ENTRIES);
+    const cappedUserWords = userWords?.slice(0, MAX_USER_WORDS);
+
     const { text: llmResponse } = await generateText({
       model,
-      system: getSystemPrompt(variant),
-      prompt: `Flagged text: "${text}"
-Context: "${context}"
-Source (English): "${sourceText}"
-Issue: ${message} (rule: ${ruleId})
-
-Suggest 2-3 ALUPEC-compliant alternatives:`,
+      system: buildSuggestSystemPrompt(variant),
+      prompt: buildSuggestUserPrompt({
+        text,
+        context,
+        sourceText,
+        message,
+        ruleId,
+        glossary: cappedGlossary,
+        userWords: cappedUserWords,
+      }),
       temperature: 0.5,
     });
 
     const response = NextResponse.json({
       candidates: parseCandidates(llmResponse),
+      provider,
+      model: modelId,
       ...(byok && { byok: true }),
     });
 
@@ -107,9 +121,10 @@ Suggest 2-3 ALUPEC-compliant alternatives:`,
       ? withRateLimitHeaders(response, quota.remaining, quota.limit, quota.resetAt)
       : response;
   } catch (error) {
-    if (byok && isGoogleAuthError(error)) {
+    if (byok && isAuthError(error)) {
+      const providerName = PROVIDER_CONFIGS[provider]?.name ?? provider;
       return NextResponse.json(
-        { error: 'Invalid Gemini API key. Please check your key in Settings.' },
+        { error: `Invalid ${providerName} API key. Please check your key in Settings.` },
         { status: 401 },
       );
     }

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { CircleUser, Settings } from 'lucide-react';
 import Link from 'next/link';
-import { hasGeminiApiKey, removeGeminiApiKey } from '@/lib/api-key-store';
+import { hasAnyApiKey, removeAllApiKeys } from '@/lib/api-key-store';
 import { useQuota } from '@/lib/quota-store';
 
 interface UserMenuProps {
@@ -43,7 +43,7 @@ function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }): ReactNod
   const [byok, setByok] = useState(false);
 
   useEffect(() => {
-    setByok(hasGeminiApiKey());
+    setByok(hasAnyApiKey());
   }, []);
 
   if (byok) {
@@ -85,7 +85,7 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up' }: UserMenuProps
   }
 
   async function handleSignOut() {
-    removeGeminiApiKey();
+    removeAllApiKeys();
     await clerk.signOut();
   }
 

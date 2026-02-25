@@ -12,6 +12,8 @@ import {
 } from 'react';
 
 import type { DialectPreference } from '@papia/text-core';
+import type { AIProvider } from '@/lib/ai-providers';
+import { PROVIDER_CONFIGS } from '@/lib/ai-providers';
 import { type AppSettings, STORAGE_KEYS, DEFAULT_SETTINGS } from '@/lib/settings';
 
 interface SettingsContextValue {
@@ -20,6 +22,8 @@ interface SettingsContextValue {
   setAutosaveInterval: (interval: number) => void;
   setAlupecEnabled: (enabled: boolean) => void;
   setGlossaryEnabled: (enabled: boolean) => void;
+  setAIProvider: (provider: AIProvider) => void;
+  setAIModel: (model: string) => void;
   isHydrated: boolean;
 }
 
@@ -44,12 +48,19 @@ function loadSetting<T>(storageKey: string, defaultValue: T): T {
 }
 
 function loadAllSettings(): AppSettings {
+  const aiProvider = loadSetting(STORAGE_KEYS.aiProvider, DEFAULT_SETTINGS.aiProvider) as AIProvider;
+  const savedModel = loadSetting(STORAGE_KEYS.aiModel, DEFAULT_SETTINGS.aiModel);
+  const validModels = PROVIDER_CONFIGS[aiProvider]?.models.map((m) => m.id) ?? [];
+  const aiModel = validModels.includes(savedModel) ? savedModel : PROVIDER_CONFIGS[aiProvider].defaultModel;
+
   return {
     theme: loadSetting(STORAGE_KEYS.theme, DEFAULT_SETTINGS.theme),
     defaultDialect: loadSetting(STORAGE_KEYS.defaultDialect, DEFAULT_SETTINGS.defaultDialect),
     autosaveInterval: loadSetting(STORAGE_KEYS.autosaveInterval, DEFAULT_SETTINGS.autosaveInterval),
     alupecEnabled: loadSetting(STORAGE_KEYS.alupecEnabled, DEFAULT_SETTINGS.alupecEnabled),
     glossaryEnabled: loadSetting(STORAGE_KEYS.glossaryEnabled, DEFAULT_SETTINGS.glossaryEnabled),
+    aiProvider,
+    aiModel,
   };
 }
 
@@ -91,6 +102,18 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
     saveSetting(STORAGE_KEYS.glossaryEnabled, enabled);
   }, []);
 
+  const setAIProvider = useCallback((provider: AIProvider) => {
+    const defaultModel = PROVIDER_CONFIGS[provider].defaultModel;
+    setSettings((prev) => ({ ...prev, aiProvider: provider, aiModel: defaultModel }));
+    saveSetting(STORAGE_KEYS.aiProvider, provider);
+    saveSetting(STORAGE_KEYS.aiModel, defaultModel);
+  }, []);
+
+  const setAIModel = useCallback((model: string) => {
+    setSettings((prev) => ({ ...prev, aiModel: model }));
+    saveSetting(STORAGE_KEYS.aiModel, model);
+  }, []);
+
   useEffect(() => {
     function handleStorageChange(e: StorageEvent): void {
       if (e.key === STORAGE_KEYS.theme && e.newValue) {
@@ -112,9 +135,11 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
       setAutosaveInterval,
       setAlupecEnabled,
       setGlossaryEnabled,
+      setAIProvider,
+      setAIModel,
       isHydrated,
     }),
-    [settings, setDefaultDialect, setAutosaveInterval, setAlupecEnabled, setGlossaryEnabled, isHydrated]
+    [settings, setDefaultDialect, setAutosaveInterval, setAlupecEnabled, setGlossaryEnabled, setAIProvider, setAIModel, isHydrated]
   );
 
   return (

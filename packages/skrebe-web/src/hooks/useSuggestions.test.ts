@@ -330,4 +330,37 @@ describe('useSuggestions hook', () => {
       { text: 'tx', source: 'alupec' },
     ]);
   });
+
+  it('forwards glossary and userWords to fetchAISuggestions', async () => {
+    const annotations = makeHookAnnotations([
+      { type: 'alupec', data: { found: 'tch', expected: 'tx' } },
+    ]);
+
+    const glossary = [{ source: 'hello', targets: ['ola'], policy: 'must' as const }];
+    const userWords = [{ word: 'txuba' }];
+
+    mockFetch.mockResolvedValue({
+      candidates: [{ text: 'txeu', source: 'ai', confidence: 0.9 }],
+    });
+
+    const { result } = renderHook(() =>
+      useSuggestions({
+        annotations,
+        ...defaultOptions,
+        glossary,
+        userWords,
+      })
+    );
+
+    await act(async () => {
+      await result.current.requestAISuggestions('ann-0');
+    });
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        glossary,
+        userWords,
+      })
+    );
+  });
 });

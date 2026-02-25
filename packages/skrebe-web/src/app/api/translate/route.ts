@@ -3,32 +3,43 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import type { Variant } from '@/types';
 import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
-import { getGoogleModel, isGoogleAuthError } from '@/lib/google-model';
+import { getModel, ProviderKeyRequiredError, isAuthError } from '@/lib/model-factory';
+import { PROVIDER_CONFIGS } from '@/lib/ai-providers';
+import {
+  type GlossaryContext,
+  type UserWordContext,
+  buildTranslateSystemPrompt,
+  buildTranslateUserPrompt,
+} from '@/lib/prompts';
 
 const MAX_TEXT_LENGTH = 5_000;
+const MAX_GLOSSARY_ENTRIES = 50;
+const MAX_USER_WORDS = 100;
 
 interface TranslateRequestBody {
   text?: string;
   variant?: Variant;
-}
-
-function getSystemPrompt(variant: Variant): string {
-  return `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
-Translate the provided English/Portuguese text into ${variant} Kriolu.
-Follow the ALUPEC orthography standards where applicable.
-Maintain the markdown formatting of the original text.
-Only provide the translation, no extra commentary.`;
+  glossary?: GlossaryContext[];
+  userWords?: UserWordContext[];
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const { model, byok } = getGoogleModel(request);
+  let model, provider, modelId, byok;
+  try {
+    ({ model, provider, modelId, byok } = getModel(request));
+  } catch (error) {
+    if (error instanceof ProviderKeyRequiredError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
 
   try {
     const quota = byok ? null : await checkAuthAndRateLimit(request);
     if (quota?.errorResponse) return quota.errorResponse;
 
     const body = (await request.json()) as TranslateRequestBody;
-    const { text, variant = 'Sotavento' } = body;
+    const { text, variant = 'Sotavento', glossary, userWords } = body;
 
     if (!text?.trim()) {
       return NextResponse.json({ error: 'No text provided' }, { status: 400 });
@@ -41,23 +52,30 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
-    if (!byok && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    if (!byok && provider === 'google' && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return NextResponse.json(
         { error: 'API key not configured' },
         { status: 500 }
       );
     }
 
+    const cappedGlossary = glossary?.slice(0, MAX_GLOSSARY_ENTRIES);
+    const cappedUserWords = userWords?.slice(0, MAX_USER_WORDS);
+
     const { text: translation } = await generateText({
       model,
-      system: getSystemPrompt(variant),
-      prompt: text,
+      system: buildTranslateSystemPrompt(variant),
+      prompt: buildTranslateUserPrompt(text, {
+        glossary: cappedGlossary,
+        userWords: cappedUserWords,
+      }),
       temperature: 0.3,
     });
 
     const response = NextResponse.json({
       translation: translation.trim(),
-      provider: 'google',
+      provider,
+      model: modelId,
       ...(byok && { byok: true }),
     });
 
@@ -65,9 +83,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ? withRateLimitHeaders(response, quota.remaining, quota.limit, quota.resetAt)
       : response;
   } catch (error) {
-    if (byok && isGoogleAuthError(error)) {
+    if (byok && isAuthError(error)) {
+      const providerName = PROVIDER_CONFIGS[provider]?.name ?? provider;
       return NextResponse.json(
-        { error: 'Invalid Gemini API key. Please check your key in Settings.' },
+        { error: `Invalid ${providerName} API key. Please check your key in Settings.` },
         { status: 401 }
       );
     }

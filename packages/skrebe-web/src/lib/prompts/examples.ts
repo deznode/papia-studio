@@ -1,0 +1,40 @@
+/**
+ * Few-shot examples for translation and suggestion prompts.
+ * Each example demonstrates correct ALUPEC usage.
+ */
+
+export interface TranslationExample {
+  source: string;
+  target: string;
+}
+
+export interface SuggestionExample {
+  flagged: string;
+  issue: string;
+  suggestion: string;
+  confidence: number;
+}
+
+export const TRANSLATION_EXAMPLES: TranslationExample[] = [
+  {
+    source: 'Thank you very much for your help.',
+    target: 'Mtu obrigadu pa bu djuda.',
+  },
+  {
+    source: 'The children are playing in the street.',
+    target: 'Es mininu sa ta djuga na rua.',
+  },
+  {
+    source: 'I do not want to go because it is raining.',
+    target: 'N ka kre ba pamodi sa ta txobe.',
+  },
+];
+
+export const SUGGESTION_EXAMPLES: SuggestionExample[] = [
+  {
+    flagged: 'tchuba',
+    issue: 'ALUPEC digraph: use "tx" instead of "tch"',
+    suggestion: 'txuba',
+    confidence: 0.95,
+  },
+];

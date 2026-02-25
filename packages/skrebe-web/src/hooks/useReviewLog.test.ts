@@ -19,12 +19,12 @@ function makeEvent(
 
 const SAMPLE_EVENTS: ReviewEvent[] = [
   makeEvent('created', '2026-01-01T10:00:00Z'),
-  makeEvent('generated', '2026-01-01T10:05:00Z', { data: { model: 'gemini-2.0-flash' } }),
+  makeEvent('generated', '2026-01-01T10:05:00Z', { data: { model: 'gemini-2.5-flash' } }),
   makeEvent('edited', '2026-01-01T10:10:00Z', { segmentId: 'seg-1' }),
   makeEvent('accepted', '2026-01-01T10:15:00Z', { data: { ruleId: 'ALUPEC_CALQUE' } }),
   makeEvent('rejected', '2026-01-01T10:20:00Z', { data: { ruleId: 'GLOSSARY_TERM' } }),
   makeEvent('approved', '2026-01-01T10:25:00Z', { segmentId: 'seg-2' }),
-  makeEvent('generated', '2026-01-01T10:30:00Z', { data: { model: 'gemini-2.0-flash' } }),
+  makeEvent('generated', '2026-01-01T10:30:00Z', { data: { model: 'gemini-2.5-flash' } }),
 ];
 
 describe('useReviewLog', () => {

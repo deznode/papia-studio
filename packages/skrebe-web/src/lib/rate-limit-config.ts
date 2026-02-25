@@ -1,5 +1,4 @@
-/** Header name for BYOK (Bring Your Own Key) API key transmission. */
-export const BYOK_HEADER = 'x-user-api-key';
+export { BYOK_HEADER } from '@/lib/ai-headers';
 
 /**
  * Rate limit tiers — business logic, not secrets.

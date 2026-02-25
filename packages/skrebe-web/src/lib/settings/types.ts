@@ -1,4 +1,5 @@
 import type { DialectPreference } from '@papia/text-core';
+import type { AIProvider } from '@/lib/ai-providers';
 
 export interface AppSettings {
   theme: 'light' | 'dark';
@@ -6,6 +7,8 @@ export interface AppSettings {
   autosaveInterval: number;
   alupecEnabled: boolean;
   glossaryEnabled: boolean;
+  aiProvider: AIProvider;
+  aiModel: string;
 }
 
 export const STORAGE_KEYS = {
@@ -14,6 +17,8 @@ export const STORAGE_KEYS = {
   autosaveInterval: 'skrebe-autosave-interval',
   alupecEnabled: 'skrebe-alupec-enabled',
   glossaryEnabled: 'skrebe-glossary-enabled',
+  aiProvider: 'skrebe-ai-provider',
+  aiModel: 'skrebe-ai-model',
 } as const;
 
 export const AUTOSAVE_OPTIONS = [

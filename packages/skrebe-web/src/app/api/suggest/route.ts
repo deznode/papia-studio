@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { Variant } from '@/types';
 import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
 import { getModel, ProviderKeyRequiredError, isAuthError } from '@/lib/model-factory';
+import { PROVIDER_CONFIGS } from '@/lib/ai-providers';
 import {
   type GlossaryContext,
   type UserWordContext,
@@ -121,7 +122,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       : response;
   } catch (error) {
     if (byok && isAuthError(error)) {
-      const providerName = provider.charAt(0).toUpperCase() + provider.slice(1);
+      const providerName = PROVIDER_CONFIGS[provider]?.name ?? provider;
       return NextResponse.json(
         { error: `Invalid ${providerName} API key. Please check your key in Settings.` },
         { status: 401 },

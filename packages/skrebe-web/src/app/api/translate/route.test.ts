@@ -267,7 +267,7 @@ describe('POST /api/translate', () => {
       const res = await POST(makeRequest({ text: 'Hello' }));
       expect(res.status).toBe(401);
       const body = await res.json();
-      expect(body.error).toMatch(/Invalid Google API key/i);
+      expect(body.error).toMatch(/Invalid Google Gemini API key/i);
     });
   });
 

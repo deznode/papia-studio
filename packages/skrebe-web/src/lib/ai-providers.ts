@@ -44,7 +44,7 @@ export const PROVIDER_CONFIGS: Record<AIProvider, ProviderConfig> = {
       { id: 'gpt-4o', label: 'GPT-4o' },
       { id: 'gpt-4.1-nano', label: 'GPT-4.1 Nano' },
     ],
-    keyPattern: /^sk-[A-Za-z0-9_-]{20,}$/,
+    keyPattern: /^sk-(?!ant-)[A-Za-z0-9_-]{20,}$/,
     keyPlaceholder: 'sk-...',
     keyUrl: 'https://platform.openai.com/api-keys',
     hasServerKey: false,

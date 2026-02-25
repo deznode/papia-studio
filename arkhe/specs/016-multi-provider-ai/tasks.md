@@ -13,7 +13,7 @@
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/package.json`, `src/lib/ai-providers.ts`, `src/lib/ai-headers.ts`
@@ -42,7 +42,7 @@ Key validation patterns: Google `^AIza[\w-]{35}$`, Anthropic `^sk-ant-[A-Za-z0-9
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `src/lib/settings/types.ts`, `src/lib/settings/defaults.ts`, `src/context/SettingsContext.tsx`
@@ -70,7 +70,7 @@ Follow the exact pattern of existing setters (e.g., `setDefaultDialect`). The `s
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: M (2-4h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 2
 **Files**: `src/lib/model-factory.ts`, `src/lib/google-model.ts` (delete)
@@ -99,7 +99,7 @@ The return type should use `LanguageModel` from `ai` package (provider-agnostic)
 **Type**: refactor
 **Priority**: P0 (critical)
 **Effort**: M (2-4h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 2
 **Files**: `src/lib/api-key-store.ts`, `src/lib/api-key-store.test.ts`
@@ -127,7 +127,7 @@ Legacy migration runs on module load (client-side only), is idempotent. The `bui
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: M (2-4h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-03]
 **Wave**: 3
 **Files**: `src/app/api/translate/route.ts`, `src/app/api/suggest/route.ts`, `src/app/api/translate/route.test.ts`, `src/app/api/suggest/route.test.ts`
@@ -153,7 +153,7 @@ The `generateText()` call itself is unchanged — only the `model` parameter it 
 **Type**: refactor
 **Priority**: P1 (high)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04]
 **Wave**: 3
 **Files**: `src/services/translationService.ts`, `src/services/suggestService.ts`

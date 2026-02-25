@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Annotation, SuggestionCandidate, SuggestionSource } from '@papia/text-core';
 import type { GlossaryContext, UserWordContext } from '@/lib/prompts';
+import type { AIProvider } from '@/lib/ai-providers';
 import { fetchAISuggestions } from '@/services/suggestService';
 import { setQuota } from '@/lib/quota-store';
 import { suggestionBridge } from '@/lib/editor/lint-decorations';
@@ -13,6 +14,8 @@ interface UseSuggestionsOptions {
   sourceText: string;
   targetText: string;
   variant: Variant;
+  provider?: AIProvider;
+  modelId?: string;
   glossary?: GlossaryContext[];
   userWords?: UserWordContext[];
 }
@@ -89,6 +92,8 @@ export function useSuggestions({
   sourceText,
   targetText,
   variant,
+  provider,
+  modelId,
   glossary,
   userWords,
 }: UseSuggestionsOptions): UseSuggestionsResult {
@@ -156,6 +161,8 @@ export function useSuggestions({
           message: annotation.message,
           ruleId: annotation.rule_id,
           variant,
+          provider,
+          modelId,
           glossary,
           userWords,
         });
@@ -175,7 +182,7 @@ export function useSuggestions({
         });
       }
     },
-    [sourceText, targetText, variant, glossary, userWords]
+    [sourceText, targetText, variant, provider, modelId, glossary, userWords]
   );
 
   const isLoading = useCallback(

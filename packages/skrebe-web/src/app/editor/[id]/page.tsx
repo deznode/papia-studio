@@ -221,6 +221,8 @@ export default function EditorPage() {
     sourceText: bundle?.source.text ?? '',
     targetText: bundle?.target.text ?? '',
     variant,
+    provider: settings.aiProvider,
+    modelId: settings.aiModel,
     glossary: glossaryContext,
     userWords: userWordContext,
   });
@@ -768,7 +770,7 @@ export default function EditorPage() {
             targetEditorRef={targetEditorRef}
             onReviewEvent={handleReviewEvent}
             segmentData={segmentData}
-            translateOptions={{ glossary: glossaryContext, userWords: userWordContext }}
+            translateOptions={{ provider: settings.aiProvider, modelId: settings.aiModel, glossary: glossaryContext, userWords: userWordContext }}
           />
           <IssuesPanel
             annotations={annotations}

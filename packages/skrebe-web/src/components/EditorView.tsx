@@ -43,7 +43,7 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
       onReviewEvent?.({
         type: 'generated',
         data: {
-          model: 'gemini-2.0-flash',
+          model: result.model ?? 'unknown',
           variant,
           provider: result.provider,
         },

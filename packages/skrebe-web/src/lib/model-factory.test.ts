@@ -47,10 +47,20 @@ describe('getModel', () => {
       expect(google).toHaveBeenCalledWith('gemini-2.5-flash');
     });
 
-    it('uses custom model when x-ai-model header set', () => {
+    it('ignores x-ai-model header when using system key', () => {
       const result = getModel(makeRequest({ 'x-ai-model': 'gemini-2.5-pro-preview-06-05' }));
+      expect(result.modelId).toBe('gemini-2.5-flash');
+      expect(google).toHaveBeenCalledWith('gemini-2.5-flash');
+    });
+
+    it('uses custom model when BYOK + x-ai-model header set', () => {
+      const result = getModel(makeRequest({
+        'x-ai-provider': 'google',
+        'x-user-api-key': 'AIzaTestKey123',
+        'x-ai-model': 'gemini-2.5-pro-preview-06-05',
+      }));
       expect(result.modelId).toBe('gemini-2.5-pro-preview-06-05');
-      expect(google).toHaveBeenCalledWith('gemini-2.5-pro-preview-06-05');
+      expect(result.byok).toBe(true);
     });
 
     it('uses BYOK when x-user-api-key header set', () => {

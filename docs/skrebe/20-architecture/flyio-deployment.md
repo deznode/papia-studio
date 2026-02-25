@@ -77,6 +77,74 @@ fly scale count 1 -a skrebe        # single machine
 fly scale count 2 -a skrebe        # HA (two machines)
 ```
 
+## Deploy Runbook
+
+Step-by-step guide to deploy Skrebe to production after merging to `main`.
+
+### Prerequisites
+
+- [flyctl](https://fly.io/docs/flyctl/install/) installed and authenticated (`fly auth login`)
+- Access to the `skrebe` Fly.io app
+- The Clerk publishable key for production
+
+### Steps
+
+1. **Merge your feature branch to `main`** and pull locally:
+
+   ```bash
+   git checkout main
+   git pull origin main
+   ```
+
+2. **Export the Clerk publishable key** (required as a Docker build arg — `NEXT_PUBLIC_*` vars are inlined by Next.js at build time):
+
+   ```bash
+   export NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_...
+   ```
+
+3. **Run the deploy script** from the monorepo root:
+
+   ```bash
+   pnpm deploy:web
+   ```
+
+   The script (`scripts/deploy-skrebe.sh`) will:
+   - Verify you're at the repo root
+   - Check `flyctl` is installed
+   - Warn if you have uncommitted changes
+   - Verify Fly.io secrets are set (`GOOGLE_GENERATIVE_AI_API_KEY`, `CLERK_SECRET_KEY`)
+   - Run `fly deploy` with the Dockerfile and fly.toml
+
+4. **Verify the deployment**:
+
+   ```bash
+   fly status -a skrebe                    # Check machine is running
+   curl -s https://skrebe.fly.dev/api/health  # Health check
+   fly logs -a skrebe                      # Tail logs for errors
+   ```
+
+### First-Time Secret Setup
+
+If deploying for the first time or secrets are missing:
+
+```bash
+fly secrets set GOOGLE_GENERATIVE_AI_API_KEY=<key> -a skrebe
+fly secrets set CLERK_SECRET_KEY=<key> -a skrebe
+```
+
+### Rollback
+
+If a deploy goes wrong, redeploy the previous release:
+
+```bash
+fly releases -a skrebe                   # List recent releases
+fly deploy . --config packages/skrebe-web/fly.toml \
+  --dockerfile packages/skrebe-web/Dockerfile \
+  --image-ref <previous-image-ref>       # Redeploy a specific image
+```
+
+Or revert the commit on `main` and redeploy with `pnpm deploy:web`.
+
 ## Deploy Commands
 
 ```bash

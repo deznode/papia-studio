@@ -115,12 +115,13 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
 
       <SettingsRow
         label="Model"
-        description="AI model used for translations"
+        description={config.hasServerKey && !saved ? 'Add your own API key to change models' : 'AI model used for translations'}
       >
         <select
           value={settings.aiModel}
           onChange={handleModelChange}
-          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          disabled={config.hasServerKey && !saved}
+          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {config.models.map((m) => (
             <option key={m.id} value={m.id}>

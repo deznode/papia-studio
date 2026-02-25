@@ -35,7 +35,8 @@ export function getModel(request: NextRequest): ModelResult {
         const customGoogle = createGoogleGenerativeAI({ apiKey: userApiKey });
         return { model: customGoogle(modelId), provider: 'google', modelId, byok: true };
       }
-      return { model: google(modelId), provider: 'google', modelId, byok: false };
+      // System key: force default model regardless of header
+      return { model: google(defaultModelId), provider: 'google', modelId: defaultModelId, byok: false };
     }
     case 'anthropic': {
       if (!userApiKey) throw new ProviderKeyRequiredError('anthropic');

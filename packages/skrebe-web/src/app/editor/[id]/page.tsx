@@ -366,25 +366,12 @@ export default function EditorPage() {
   // Apply the primary fix (from annotation.data.expected) and log a review event
   const handleApplyPrimaryFix = useCallback(
     (annotation: Annotation) => {
-      const view = targetEditorRef.current?.getView();
-      if (!view || !annotation.data?.expected) return;
-
-      const applied = applyCandidateInEditor(view, annotation, annotation.data.expected);
-      if (applied) {
-        const source: SuggestionCandidate['source'] =
-          annotation.type === 'glossary' ? 'glossary' : 'alupec';
-        handleReviewEvent({
-          type: 'accepted',
-          data: {
-            ruleId: annotation.rule_id,
-            original: annotation.data.found ?? view.state.doc.sliceString(annotation.range.start, annotation.range.end),
-            replacement: annotation.data.expected,
-            source,
-          },
-        });
-      }
+      if (!annotation.data?.expected) return;
+      const source: SuggestionCandidate['source'] =
+        annotation.type === 'glossary' ? 'glossary' : 'alupec';
+      handleApplyCandidate(annotation, { text: annotation.data.expected, source });
     },
-    [handleReviewEvent]
+    [handleApplyCandidate]
   );
 
   // Wire suggestionBridge to React callbacks

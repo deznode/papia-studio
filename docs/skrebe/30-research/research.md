@@ -30,8 +30,8 @@
 | ~~No Provider Abstraction~~ | ✅ **Resolved** — Vercel AI SDK enables one-line provider swap |
 | ~~Client-Side API Key~~ | ✅ **Resolved** — Moved to server-side `GOOGLE_GENERATIVE_AI_API_KEY` + BYOK header |
 | ~~No ReviewEvent~~ | ✅ **Resolved** — `EditorView.tsx` creates `generated` event after translate |
-| No Error Toast | 🟡 Remains — errors not shown as toast notifications |
-| No Retry Logic | 🟡 Remains — single attempt, no backoff |
+| ~~No Error Toast~~ | ✅ **Resolved** — `toast.error()` via sonner in `EditorView.tsx` (Phase 3a, PRs #17-18) |
+| No Retry Logic | 🔵 Deferred — manual retry sufficient for single-user; revisit for multi-user |
 | ~~No Rate Limiting~~ | ✅ **Resolved** — Rate limiting with auth checks implemented |
 
 ---
@@ -134,66 +134,37 @@ All foundational infrastructure shipped.
 
 ---
 
-## Recommended Next Feature: **Suggestions Interface Enhancement**
+## Potential Next Feature: **Full Inline Suggestion Popover**
 
-### Why This Feature?
+> **Context:** The basic suggestions flow is complete — Apply fix button is wired through CodeMirror transactions (feat/017), creates `ReviewEvent` entries, and the Review Log UI displays them (PR #15). The remaining enhancement is upgrading from single-suggestion tooltips to a richer multi-candidate popover.
 
-1. **MVP Acceptance Criterion F8**: "Apply suggestion, text updates, highlight clears" - partially works but not polished
-2. **Unlocks Review Log**: Applying fixes should create `ReviewEvent` entries
-3. **Foundation exists**: `AnnotationTooltip.tsx` has "Apply fix" button wired up
+### What's Done
 
-### Current State
+- [x] Apply fix button wired to CodeMirror transactions — feat/017
+- [x] `ReviewEvent` created on apply fix — feat/017
+- [x] Review Log UI displays event history — PR #15
+- [x] Tooltip shows severity, rule name, message, suggestion text
 
-- **Tooltip shows**: severity, rule name, message, suggestion text
-- **"Apply fix" button**: exists but needs to be wired through CodeMirror transactions
-- **Missing**: Multiple candidates (2-3 alternatives per span), inline popover (not just hover tooltip)
+### What Could Be Improved
 
-### Scope Options
-
-**Option A: Polish Existing (Small)**
-- Wire "Apply fix" button to actually update editor text
-- Create `ReviewEvent` on apply
-- Update tooltip styling
-- ~4-6 hours
-
-**Option B: Full Inline Popover (Medium)**
 - Replace hover tooltip with click-triggered inline popover
-- Show 2-3 alternative suggestions per issue
+- Show 2-3 alternative suggestions per issue (currently single candidate)
 - Accept/reject buttons with keyboard shortcuts
-- Create `ReviewEvent` on each action
-- ~2-3 days
-
-**Option C: Review Log Priority (Alternative)**
-- Build Review Log UI first
-- Track all edit events (generate, edit, accept, reject)
-- Enable future training data collection
-- ~2-3 days
+- ~2-3 days effort
 
 ---
 
 ## Remaining Work
 
 ### Should Do Soon
-- [ ] Error toast notifications (translation errors shown as UI toasts, not silent failures)
-- [ ] Retry logic with exponential backoff for LLM API calls
-- [x] Review Log UI (display `ReviewEvent[]` entries in the editor) — PR #15
+- [x] Error toast notifications — already implemented via sonner `toast.error()` in `EditorView.tsx` (Phase 3a)
+
+### Nice to Have (Deferred)
+- Retry logic with exponential backoff — manual retry sufficient for single-user; revisit for multi-user
+- Dynamic model list fetching from provider APIs (currently static)
 
 ### Future Phases (Not MVP)
-- ~~Provider abstraction (Claude/OpenAI adapters)~~ — ✅ **DONE** (spec 016-multi-provider-ai)
 - Cloud ASR deployment (Modal) - Phase 2 of Papia ASR
-- ~~Segment approval workflow~~ — ✅ Shipped in PR #15 (Phase 2)
-
----
-
-## Files to Modify (for Suggestions Enhancement)
-
-| File | Purpose |
-|------|---------|
-| `packages/skrebe-web/src/components/AnnotationTooltip.tsx` | Apply fix logic |
-| `packages/skrebe-web/src/lib/editor/lint-decorations.ts` | Wire onApplyFix callback |
-| `packages/skrebe-web/src/components/Editor.tsx` | Handle fix application |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | Create ReviewEvent |
-| `packages/text-core/src/bundle/types.ts` | Verify ReviewEvent type |
 
 ---
 
@@ -348,6 +319,7 @@ The recommended **Option B (TypeScript)** was implemented:
 
 - ~~RAG with dictionary/glossary context during translation~~ — **Partially done**: glossary terms are now injected into prompts; full RAG with vector DB is still deferred
 - ~~Adding Claude/OpenAI adapters~~ — ✅ **DONE** (spec 016-multi-provider-ai)
+- ~~Apply fix ReviewEvent logging~~ — ✅ **DONE** (feat/017)
 - Streaming translation responses
 - Translation memory lookup
 - Prompt versioning/A-B testing
@@ -378,8 +350,6 @@ The recommended **Option B (TypeScript)** was implemented:
 - Python FastAPI can be added as a separate service when needed
 - Types stay in `@papia/text-core`, shared across both languages
 
-**What remains:**
-- Error toast notifications for translation failures
-- Retry logic with exponential backoff
-- Review Log UI to display ReviewEvent history
+**What remains (nice-to-have):**
+- Retry logic with exponential backoff (deferred — manual retry sufficient for single-user)
 - Dynamic model list fetching from provider APIs (currently static)

@@ -251,4 +251,51 @@ describe('POST /api/suggest', () => {
       expect(body.error).toMatch(/Invalid Google API key/i);
     });
   });
+
+  describe('multi-provider', () => {
+    it('returns 400 when OpenAI has no BYOK key', async () => {
+      const { ProviderKeyRequiredError } = await import('@/lib/model-factory');
+      vi.mocked(getModel).mockImplementation(() => {
+        throw new ProviderKeyRequiredError('openai');
+      });
+
+      const res = await POST(makeRequest(validBody));
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.error).toContain('API key');
+    });
+
+    it('returns Anthropic provider in response', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-anthropic' as never,
+        provider: 'anthropic',
+        modelId: 'claude-sonnet-4-20250514',
+        byok: true,
+      });
+      vi.mocked(generateText).mockResolvedValue({
+        text: '[{"text":"txeu","confidence":0.95}]',
+      } as never);
+
+      const res = await POST(makeRequest(validBody));
+      const body = await res.json();
+      expect(body.provider).toBe('anthropic');
+      expect(body.model).toBe('claude-sonnet-4-20250514');
+    });
+
+    it('backward compat: no provider header defaults to Google', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-model' as never,
+        provider: 'google',
+        modelId: 'gemini-2.0-flash',
+        byok: false,
+      });
+      vi.mocked(generateText).mockResolvedValue({
+        text: '[{"text":"txeu","confidence":0.95}]',
+      } as never);
+
+      const res = await POST(makeRequest(validBody));
+      const body = await res.json();
+      expect(body.provider).toBe('google');
+    });
+  });
 });

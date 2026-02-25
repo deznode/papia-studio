@@ -270,4 +270,62 @@ describe('POST /api/translate', () => {
       expect(body.error).toMatch(/Invalid Google API key/i);
     });
   });
+
+  describe('multi-provider', () => {
+    it('returns 400 when Anthropic has no BYOK key', async () => {
+      const { ProviderKeyRequiredError } = await import('@/lib/model-factory');
+      vi.mocked(getModel).mockImplementation(() => {
+        throw new ProviderKeyRequiredError('anthropic');
+      });
+
+      const res = await POST(makeRequest({ text: 'Hello' }));
+      expect(res.status).toBe(400);
+      const body = await res.json();
+      expect(body.error).toContain('API key');
+    });
+
+    it('returns Anthropic provider in response', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-anthropic' as never,
+        provider: 'anthropic',
+        modelId: 'claude-sonnet-4-20250514',
+        byok: true,
+      });
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      const res = await POST(makeRequest({ text: 'Hello' }));
+      const body = await res.json();
+      expect(body.provider).toBe('anthropic');
+      expect(body.model).toBe('claude-sonnet-4-20250514');
+    });
+
+    it('returns OpenAI provider in response', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-openai' as never,
+        provider: 'openai',
+        modelId: 'gpt-4o-mini',
+        byok: true,
+      });
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      const res = await POST(makeRequest({ text: 'Hello' }));
+      const body = await res.json();
+      expect(body.provider).toBe('openai');
+      expect(body.model).toBe('gpt-4o-mini');
+    });
+
+    it('backward compat: no provider header defaults to Google', async () => {
+      vi.mocked(getModel).mockReturnValue({
+        model: 'mock-model' as never,
+        provider: 'google',
+        modelId: 'gemini-2.0-flash',
+        byok: false,
+      });
+      vi.mocked(generateText).mockResolvedValue({ text: 'Ola' } as never);
+
+      const res = await POST(makeRequest({ text: 'Hello' }));
+      const body = await res.json();
+      expect(body.provider).toBe('google');
+    });
+  });
 });

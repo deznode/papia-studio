@@ -1,5 +1,6 @@
 import type { SuggestionCandidate } from '@papia/text-core';
 import type { Variant } from '@/types';
+import type { AIProvider } from '@/lib/ai-providers';
 import type { GlossaryContext, UserWordContext } from '@/lib/prompts';
 import { extractRateLimitHeaders, type RateLimitInfo } from '@/lib/rate-limit-headers';
 import { buildRequestHeaders } from '@/lib/api-key-store';
@@ -11,6 +12,8 @@ export interface SuggestRequest {
   message: string;
   ruleId: string;
   variant: Variant;
+  provider?: AIProvider;
+  modelId?: string;
   glossary?: GlossaryContext[];
   userWords?: UserWordContext[];
 }
@@ -30,7 +33,7 @@ export async function fetchAISuggestions(
   try {
     const response = await fetch('/api/suggest', {
       method: 'POST',
-      headers: buildRequestHeaders(),
+      headers: buildRequestHeaders(request.provider, request.modelId),
       body: JSON.stringify(request),
     });
 

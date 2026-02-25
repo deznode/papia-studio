@@ -44,7 +44,7 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 | 11 | Glossary enforcement | Must/avoid/should rules integrated into checks |
 | 12 | Stabilization + docs | Bug fixes, user guide, regression test suite |
 
-> **Note (2026-02):** Weeks 7-11 deliverables were completed as part of Phase 2 (PRs #13-#16). Segment approvals (originally Phase 3) were also shipped in Phase 2. Phase 3 has been redefined as **"Polish + Deploy"** — UX hardening and Vercel deployment. TM derivation and eval harness are deferred to Phase 4. See `roadmap.md` and `next-steps.md` for updated scope.
+> **Note (2026-02):** Weeks 7-11 deliverables were completed as part of Phase 2 (PRs #13-#16). Segment approvals (originally Phase 3) were also shipped in Phase 2. Phase 3 has been redefined as **"Polish + Deploy"** — UX hardening and Fly.io deployment. TM derivation and eval harness are deferred to Phase 4. See `roadmap.md` and `next-steps.md` for updated scope.
 
 **Exit criteria:** Full MVP acceptance criteria met (see section 5).
 
@@ -179,14 +179,14 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 
 **Goal:** ~~Provider-agnostic translation interface with Claude + OpenAI adapters~~ Descoped
 
-> **Note (2026-02):** Provider abstraction was descoped. Translation uses Vercel AI SDK with Google Gemini via a single API route (`/api/translate` in `packages/skrebe-web/src/app/api/translate/route.ts`). Multi-provider support deferred to post-MVP.
+> **Note (2026-02):** Provider abstraction was descoped for the initial implementation. Translation uses Vercel AI SDK via a single API route (`/api/translate`). Multi-provider support (Google Gemini, Anthropic Claude, OpenAI GPT) shipped as PR #25 / Spec 016.
 
 **Definition of Done:**
 - [x] API route `/api/translate` proxies to configured provider (Vercel AI SDK + Google Gemini)
 - [x] Error handling for rate limits, auth failures
 - [N/A] `TranslationProvider` interface (descoped — Vercel AI SDK provides this)
-- [N/A] Claude adapter (descoped)
-- [N/A] OpenAI adapter (descoped)
+- [x] Claude adapter (Vercel AI SDK + BYOK — PR #25)
+- [x] OpenAI adapter (Vercel AI SDK + BYOK — PR #25)
 
 ---
 
@@ -274,7 +274,7 @@ This is the implementation plan for Skrebe MVP, generated from the product specs
 | 6 | **Electron migration friction** - web-only APIs used | Medium | Abstract storage behind interface from day 1; avoid `localStorage`; use dependency injection |
 | 7 | **Scope creep** - features expand beyond MVP | High | Strict phase gates; no Phase 2 work until Phase 1 acceptance criteria met; defer features to backlog |
 | 8 | **Word list quality** - ALUPEC dictionary gaps | Medium | Start with high-confidence terms only; flag "unknown" words rather than "wrong"; community contribution path later |
-| 9 | **LLM provider lock-in** - single provider dependency | Low | Provider abstraction from Task 8; test both adapters regularly |
+| 9 | ~~**LLM provider lock-in**~~ | ~~Low~~ | ✅ **Resolved** — Multi-provider shipped (PR #25, Spec 016): Google Gemini, Anthropic Claude, OpenAI GPT with BYOK |
 | 10 | **IndexedDB quota limits** - storage fills up | Low | Monitor usage; warn at 80% quota; export-and-delete workflow for old bundles |
 
 ---

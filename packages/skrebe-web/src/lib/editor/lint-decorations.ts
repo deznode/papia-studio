@@ -131,21 +131,6 @@ export function applyCandidateInEditor(
 }
 
 /**
- * Apply the primary fix (data.expected) for an annotation in the editor.
- *
- * Delegates to applyCandidateInEditor with the expected replacement text.
- */
-export function applyFixInEditor(
-  view: EditorView,
-  annotation: Annotation
-): boolean {
-  if (!annotation.data?.expected) {
-    return false;
-  }
-  return applyCandidateInEditor(view, annotation, annotation.data.expected);
-}
-
-/**
  * Bridge object connecting React suggestion state to CodeMirror vanilla DOM tooltips.
  *
  * Methods are no-ops by default. The useSuggestions hook overwrites them via useEffect
@@ -157,6 +142,7 @@ export const suggestionBridge = {
   isLoading: (_annotationId: string): boolean => false,
   hasFetchedAI: (_annotationId: string): boolean => false,
   applyCandidate: (_annotation: Annotation, _candidate: SuggestionCandidate): void => {},
+  applyPrimaryFix: (_annotation: Annotation): void => {},
 };
 
 /**
@@ -203,7 +189,7 @@ export const lintTooltip = hoverTooltip(
         // Create onApplyFix callback for this annotation (Phase 5: T028)
         // Only provide callback if annotation has an expected fix value
         const onApplyFix = annotation.data?.expected
-          ? () => applyFixInEditor(view, annotation)
+          ? () => suggestionBridge.applyPrimaryFix(annotation)
           : undefined;
 
         dom.appendChild(createTooltipDOM(annotation, onApplyFix));
@@ -292,7 +278,8 @@ export const lintKeymap = Prec.high(
 
         // Apply fix if available
         if (annotation?.data?.expected) {
-          return applyFixInEditor(view, annotation);
+          suggestionBridge.applyPrimaryFix(annotation);
+          return true;
         }
 
         // Let other handlers try

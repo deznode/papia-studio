@@ -15,6 +15,7 @@ vi.mock('@/lib/editor/lint-decorations', () => ({
     isLoading: () => false,
     hasFetchedAI: () => false,
     applyCandidate: () => undefined,
+    applyPrimaryFix: () => undefined,
   },
 }));
 

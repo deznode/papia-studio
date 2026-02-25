@@ -363,10 +363,22 @@ export default function EditorPage() {
     [handleReviewEvent]
   );
 
-  // Wire suggestionBridge.applyCandidate to handleApplyCandidate
+  // Apply the primary fix (from annotation.data.expected) and log a review event
+  const handleApplyPrimaryFix = useCallback(
+    (annotation: Annotation) => {
+      if (!annotation.data?.expected) return;
+      const source: SuggestionCandidate['source'] =
+        annotation.type === 'glossary' ? 'glossary' : 'alupec';
+      handleApplyCandidate(annotation, { text: annotation.data.expected, source });
+    },
+    [handleApplyCandidate]
+  );
+
+  // Wire suggestionBridge to React callbacks
   useEffect(() => {
     suggestionBridge.applyCandidate = handleApplyCandidate;
-  }, [handleApplyCandidate]);
+    suggestionBridge.applyPrimaryFix = handleApplyPrimaryFix;
+  }, [handleApplyCandidate, handleApplyPrimaryFix]);
 
   // Glossary CRUD handlers
   const handleGlossaryAdd = useCallback(() => {

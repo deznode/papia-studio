@@ -62,7 +62,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const cappedGlossary = glossary?.slice(0, MAX_GLOSSARY_ENTRIES);
     const cappedUserWords = userWords?.slice(0, MAX_USER_WORDS);
 
-    const { text: translation } = await generateText({
+    const { text: rawTranslation } = await generateText({
       model,
       system: buildTranslateSystemPrompt(variant),
       prompt: buildTranslateUserPrompt(text, {
@@ -72,8 +72,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       temperature: 0.3,
     });
 
+    // Strip any leaked XML tags from the model output (belt-and-suspenders)
+    const translation = rawTranslation.trim().replace(/<\/?[a-z_]+>/g, '').trim();
+
     const response = NextResponse.json({
-      translation: translation.trim(),
+      translation,
       provider,
       model: modelId,
       ...(byok && { byok: true }),

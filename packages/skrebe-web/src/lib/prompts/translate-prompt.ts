@@ -13,6 +13,8 @@ function buildPersonaSection(variant: Variant): string {
   return `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu), ${variant} dialect.
 Your task: translate the provided English/Portuguese text into ${variant} Kriolu.
 Maintain the markdown formatting of the original text.
+Translate only the content inside <source_text> tags.
+Do not include any XML tags in your output.
 Only provide the translation, no extra commentary.`;
 }
 
@@ -48,17 +50,17 @@ export function buildTranslateUserPrompt(
 
   const glossaryText = formatGlossary(options?.glossary ?? []);
   if (glossaryText) {
-    sections.push(`## Glossary\n\n${glossaryText}`);
+    sections.push(`<glossary>\n${glossaryText}\n</glossary>`);
   }
 
   const userWordsText = formatUserWords(options?.userWords ?? []);
   if (userWordsText) {
     sections.push(
-      `## Accepted Vocabulary\n\nThese words are valid Kriolu — do not flag or change them:\n${userWordsText}`
+      `<accepted_vocabulary>\nThese words are valid Kriolu — do not flag or change them:\n${userWordsText}\n</accepted_vocabulary>`
     );
   }
 
-  sections.push(`## Text to Translate\n\n${text}`);
+  sections.push(`<source_text>\n${text}\n</source_text>`);
 
   return sections.join('\n\n');
 }

@@ -172,7 +172,7 @@ describe('POST /api/translate', () => {
 
     const call = vi.mocked(generateText).mock.calls[0][0];
     expect(call.prompt).toContain('txuba');
-    expect(call.prompt).toContain('Accepted Vocabulary');
+    expect(call.prompt).toContain('<accepted_vocabulary>');
   });
 
   it('includes ALUPEC rules in system prompt', async () => {

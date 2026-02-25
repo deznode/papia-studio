@@ -37,7 +37,8 @@ describe('buildTranslateUserPrompt', () => {
   it('includes the text to translate', () => {
     const prompt = buildTranslateUserPrompt('Hello world');
     expect(prompt).toContain('Hello world');
-    expect(prompt).toContain('## Text to Translate');
+    expect(prompt).toContain('<source_text>');
+    expect(prompt).toContain('</source_text>');
   });
 
   it('includes glossary when provided', () => {
@@ -46,7 +47,8 @@ describe('buildTranslateUserPrompt', () => {
         { source: 'hello', targets: ['ola'], policy: 'must' },
       ],
     });
-    expect(prompt).toContain('## Glossary');
+    expect(prompt).toContain('<glossary>');
+    expect(prompt).toContain('</glossary>');
     expect(prompt).toContain('"hello" → ola');
   });
 
@@ -54,26 +56,27 @@ describe('buildTranslateUserPrompt', () => {
     const prompt = buildTranslateUserPrompt('Hello', {
       userWords: [{ word: 'txuba' }, { word: 'djuda' }],
     });
-    expect(prompt).toContain('## Accepted Vocabulary');
+    expect(prompt).toContain('<accepted_vocabulary>');
+    expect(prompt).toContain('</accepted_vocabulary>');
     expect(prompt).toContain('txuba');
     expect(prompt).toContain('djuda');
   });
 
   it('omits glossary section when empty', () => {
     const prompt = buildTranslateUserPrompt('Hello', { glossary: [] });
-    expect(prompt).not.toContain('## Glossary');
+    expect(prompt).not.toContain('<glossary>');
   });
 
   it('omits user words section when empty', () => {
     const prompt = buildTranslateUserPrompt('Hello', { userWords: [] });
-    expect(prompt).not.toContain('## Accepted Vocabulary');
+    expect(prompt).not.toContain('<accepted_vocabulary>');
   });
 
   it('works with no options', () => {
     const prompt = buildTranslateUserPrompt('Hello');
     expect(prompt).toContain('Hello');
-    expect(prompt).not.toContain('## Glossary');
-    expect(prompt).not.toContain('## Accepted Vocabulary');
+    expect(prompt).not.toContain('<glossary>');
+    expect(prompt).not.toContain('<accepted_vocabulary>');
   });
 
   it('includes both glossary and user words when both provided', () => {
@@ -81,8 +84,8 @@ describe('buildTranslateUserPrompt', () => {
       glossary: [{ source: 'hello', targets: ['ola'], policy: 'must' }],
       userWords: [{ word: 'txuba' }],
     });
-    expect(prompt).toContain('## Glossary');
-    expect(prompt).toContain('## Accepted Vocabulary');
-    expect(prompt).toContain('## Text to Translate');
+    expect(prompt).toContain('<glossary>');
+    expect(prompt).toContain('<accepted_vocabulary>');
+    expect(prompt).toContain('<source_text>');
   });
 });

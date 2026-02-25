@@ -113,14 +113,14 @@ All foundational infrastructure shipped.
 - Sidebar collapse/toggle (PR #10)
 - Safe autofix & user dictionary (PR #9)
 
-### Phase 2: Intelligence ✅ MOSTLY COMPLETE
+### Phase 2: Intelligence ✅ COMPLETE
 
 | Feature | Status | Notes |
 |---------|--------|-------|
 | Translate Button | ✅ **DONE** | Server-side via Vercel AI SDK + enhanced prompts |
 | Suggestions Interface | ✅ **DONE** | `/api/suggest` route with glossary/user word context |
 | Multi-Provider AI | ✅ **DONE** | Google Gemini, Anthropic Claude, OpenAI GPT with BYOK (spec 016) |
-| Review Log | 🟡 **PARTIAL** | ReviewEvent created on translate (`generated` type), but no Review Log UI |
+| Review Log | ✅ **DONE** | ReviewEvent logging for translate + apply fix; Review Log UI shipped in PR #15 |
 | Annotation Display | ✅ **DONE** | Highlights render in CodeMirror via lint-decorations.ts |
 
 ---
@@ -129,8 +129,8 @@ All foundational infrastructure shipped.
 
 - [x] ~~Mark Translate Button as complete in `next-steps.md`~~
 - [x] ~~Add `.env.example` with API key placeholder~~ — created at `packages/skrebe-web/.env.example`
-- [ ] **`next-steps.md`**: Update Phase 2 status to reflect suggestions interface + enhanced prompts completion
-- [ ] **`execution-plan.md`**: Mark Tasks 8-9 as complete; note Vercel AI SDK approach instead of custom provider abstraction
+- [x] **`next-steps.md`**: Update Phase 2 status to reflect suggestions interface + enhanced prompts completion
+- [x] **`execution-plan.md`**: Mark Tasks 8-9 as complete; note Vercel AI SDK approach instead of custom provider abstraction
 
 ---
 
@@ -176,12 +176,12 @@ All foundational infrastructure shipped.
 ### Should Do Soon
 - [ ] Error toast notifications (translation errors shown as UI toasts, not silent failures)
 - [ ] Retry logic with exponential backoff for LLM API calls
-- [ ] Review Log UI (display `ReviewEvent[]` entries in the editor)
+- [x] Review Log UI (display `ReviewEvent[]` entries in the editor) — PR #15
 
 ### Future Phases (Not MVP)
 - ~~Provider abstraction (Claude/OpenAI adapters)~~ — ✅ **DONE** (spec 016-multi-provider-ai)
 - Cloud ASR deployment (Modal) - Phase 2 of Papia ASR
-- Segment approval workflow - Phase 3
+- ~~Segment approval workflow~~ — ✅ Shipped in PR #15 (Phase 2)
 
 ---
 

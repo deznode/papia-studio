@@ -219,7 +219,7 @@ Two viable MVP modes:
 * Run checks → annotations (ALUPEC + glossary + preservation)
 * Render highlights + issues list
 
-### Phase 2 (Week 3–6): “Suggestions + Versions”
+### Phase 2 (Week 3–6): “Suggestions + Versions” ✅ COMPLETE
 
 * Suggestion popover with 2–3 candidates
 * Accept/reject logs

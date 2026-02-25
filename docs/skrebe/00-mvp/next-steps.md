@@ -39,11 +39,13 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 
 ## Phase 2: Intelligence (2-4 weeks) ✅ COMPLETE
 
-- [x] Add "Translate" button (English → Kriolu draft via Vercel AI SDK + Google Gemini) — PR #13
+- [x] Add "Translate" button (English → Kriolu draft via Vercel AI SDK + Google Gemini, enhanced prompts with ALUPEC rules and few-shot examples) — PR #13
 - [x] Add annotation display (inline highlights + issues panel with navigation) — PR #13
-- [x] Implement suggestions interface (static + LLM candidates, accept/reject logging) — Spec 010, PR #14
+- [x] Implement suggestions interface (static + LLM candidates, accept/reject logging, Apply fix ReviewEvent logging) — Spec 010, PR #14, feat/017
 - [x] Build review log (chronological timeline of all review events with filtering) — Spec 011, PR #15
 - [x] Add segment-level approvals (per-paragraph draft/edited/approved workflow) — Spec 011, PR #15
+- [x] Add multi-provider AI support (Google Gemini, Anthropic Claude, OpenAI GPT) with BYOK key management — Spec 016, PR #25
+- [x] Add rate limiting with auth-aware reset time tracking — PR #24
 
 ## Phase 3: Polish + Deploy ✅ COMPLETE
 

@@ -1,0 +1,20 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Concept B: Calligraphic K
+       Stylized K with subtle curves inspired by pen/writing.
+       Diamond nestled at the crossing. Rounded-rect background. -->
+  <style>
+    .bg { fill: #2563eb; }
+    .letter { fill: #ffffff; }
+    .diamond { fill: #E5A83B; }
+  </style>
+  <!-- Background -->
+  <rect class="bg" width="100" height="100" rx="18"/>
+  <!-- K vertical stroke — slight taper via path -->
+  <path class="letter" d="M28,16 C30,16 34,18 34,22 L34,78 C34,82 30,84 28,84 C26,84 22,82 22,78 L22,22 C22,18 26,16 28,16 Z"/>
+  <!-- K upper arm — curved -->
+  <path class="letter" d="M34,42 C38,42 42,38 46,34 L66,18 C69,16 72,17 72,20 C72,23 70,25 68,26 L46,44 C42,47 38,48 34,48 Z"/>
+  <!-- K lower arm — curved -->
+  <path class="letter" d="M34,52 C38,52 42,53 46,56 L68,74 C70,75 72,77 72,80 C72,83 69,84 66,82 L46,66 C42,62 38,58 34,58 Z"/>
+  <!-- Diamond at junction -->
+  <polygon class="diamond" points="38,50 46,42 54,50 46,58"/>
+</svg>

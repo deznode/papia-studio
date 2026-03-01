@@ -1,0 +1,20 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Concept A: Clean Geometric K
+       Bold, minimal K letterform with right-angle arms.
+       Gold diamond at the arm junction. Rounded-rect background. -->
+  <style>
+    .bg { fill: #2563eb; }
+    .letter { fill: #ffffff; }
+    .diamond { fill: #E5A83B; }
+  </style>
+  <!-- Background -->
+  <rect class="bg" width="100" height="100" rx="18"/>
+  <!-- K vertical bar -->
+  <rect class="letter" x="24" y="18" width="12" height="64" rx="3"/>
+  <!-- K upper arm -->
+  <polygon class="letter" points="36,44 36,36 68,18 68,30"/>
+  <!-- K lower arm -->
+  <polygon class="letter" points="36,56 36,64 68,82 68,70"/>
+  <!-- Diamond at junction -->
+  <polygon class="diamond" points="38,50 46,42 54,50 46,58"/>
+</svg>

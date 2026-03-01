@@ -1,0 +1,22 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Concept C: Split K with Prominent Diamond
+       K vertical bar split in two segments with a larger diamond
+       bridging the gap — emphasizes the panu di terra motif. -->
+  <style>
+    .bg { fill: #2563eb; }
+    .letter { fill: #ffffff; }
+    .diamond { fill: #E5A83B; }
+  </style>
+  <!-- Background -->
+  <rect class="bg" width="100" height="100" rx="18"/>
+  <!-- K upper vertical segment -->
+  <rect class="letter" x="24" y="16" width="12" height="24" rx="3"/>
+  <!-- K lower vertical segment -->
+  <rect class="letter" x="24" y="60" width="12" height="24" rx="3"/>
+  <!-- K upper arm -->
+  <polygon class="letter" points="42,44 42,36 70,16 70,28"/>
+  <!-- K lower arm -->
+  <polygon class="letter" points="42,56 42,64 70,84 70,72"/>
+  <!-- Prominent diamond bridging the split -->
+  <polygon class="diamond" points="30,38 44,50 30,62 16,50"/>
+</svg>

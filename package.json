@@ -7,10 +7,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "postinstall": "pnpm build:core",
-    "dev": "pnpm --filter desktop dev",
     "dev:web": "pnpm --filter @papia/skrebe-web dev",
     "dev:inference": "cd packages/inference && uv run python -m src.http_server",
-    "build": "pnpm --filter desktop build",
     "build:web": "pnpm --filter @papia/skrebe-web build",
     "build:core": "pnpm --filter @papia/text-core build",
     "lint": "pnpm -r lint",
@@ -25,6 +23,6 @@
     "pnpm": ">=9.0.0"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["electron", "esbuild", "zeromq", "sharp"]
+    "onlyBuiltDependencies": ["esbuild", "sharp"]
   }
 }

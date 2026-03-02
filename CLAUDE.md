@@ -18,11 +18,9 @@ pnpm install
 uv sync
 
 # Development
-pnpm dev                    # Start Electron app in dev mode
 pnpm dev:web                # Start Skrebe web app (Next.js on port 3001)
 
 # Building
-pnpm build                  # Build production Electron app
 pnpm build:web              # Build Skrebe web app
 pnpm build:core             # Build text-core shared package
 

@@ -1,2 +1,4 @@
+# Deprioritized: packages/desktop excluded per ADR-0007 (web-first pivot)
 packages:
   - "packages/*"
+  - "!packages/desktop"

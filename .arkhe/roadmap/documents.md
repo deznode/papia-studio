@@ -27,10 +27,9 @@ Key documents and their roles in the project. Used by the roadmap plugin for con
 
 | Document | Role |
 |----------|------|
-| `docs/skrebe/00-mvp/roadmap.md` | Full product spec with phases 0-4 and Definition of Done |
-| `docs/skrebe/00-mvp/next-steps.md` | Phase-by-phase checklist with PR references |
-| `docs/skrebe/00-mvp/execution-plan.md` | 12-week implementation plan with 10 engineering tasks |
-| `docs/skrebe/00-mvp/requirements.md` | Non-negotiable MVP constraints |
+| `docs/skrebe/roadmap.md` | Post-MVP roadmap: current state, what's next, completed phases |
+| `docs/skrebe/10-product/backlog.md` | Post-MVP backlog: 9 themes with cross-references |
+| `docs/skrebe/10-product/requirements.md` | Non-negotiable constraints (still active) |
 | `docs/skrebe/10-product/design-system.md` | Obsidian Light + Linear design system tokens |
 | `docs/skrebe/10-product/editor-features.md` | Editor feature inventory |
 | `docs/skrebe/10-product/priority-framework.md` | Feature prioritization criteria |
@@ -38,6 +37,9 @@ Key documents and their roles in the project. Used by the roadmap plugin for con
 | `docs/skrebe/20-architecture/integration-strategy.md` | Four Primitives architecture explained |
 | `docs/skrebe/20-architecture/flyio-deployment.md` | Fly.io deployment spec and cost analysis |
 | `docs/skrebe/20-architecture/quality-checks.md` | Quality checks architecture |
+| `docs/skrebe/90-archive/mvp-roadmap.md` | (Archived) Original product spec with phases 0-4 |
+| `docs/skrebe/90-archive/mvp-execution-plan.md` | (Archived) 12-week implementation plan |
+| `docs/skrebe/90-archive/mvp-next-steps.md` | (Archived) Phase-by-phase checklist with PR references |
 
 ## Skrebe User Stories (Priority Backlog)
 
@@ -53,8 +55,13 @@ Key documents and their roles in the project. Used by the roadmap plugin for con
 | Document | Role |
 |----------|------|
 | `docs/papia-asr/README.md` | ASR product overview |
+| `docs/papia-asr/roadmap.md` | Post-pivot roadmap: current state, what's next, known risks |
+| `docs/papia-asr/10-product/backlog.md` | 6 themes: E2E validation, testing, cloud, data, fine-tuning, handoff |
 | `docs/papia-asr/20-architecture/web-first-plan.md` | Web-first implementation roadmap (3 phases) |
 | `docs/papia-asr/20-architecture/ui-design-papia-asr.md` | ASR UI design spec |
+| `docs/papia-asr/20-architecture/technical-strategy.md` | (Partially superseded) Linguistics, data, training still valid |
+| `docs/papia-asr/20-architecture/stack-recommendation.md` | (Partially superseded) Inference engine recs still valid |
+| `docs/papia-asr/20-architecture/tech-stack-proposal.md` | (Partially superseded) Training pipeline still valid |
 | `docs/papia-asr/30-research/kriolu-asr-research.md` | Kriolu ASR research notes |
 
 ## Research

@@ -1,6 +1,11 @@
 # Tech Stack Proposal
 
-> **Updated December 2025**: This proposal has been updated to reflect research-backed best practices for Apple Silicon Macs, including `mlx-whisper` for inference and `uv` for Python package management.
+> **Partially superseded** — [ADR-0007](../../adr/0007-asr-web-first-hybrid.md) pivoted ASR from Electron desktop to web-first hybrid.
+>
+> **Still current:** Inference engine comparison (`mlx-whisper`, `faster-whisper`), training pipeline (Optuna-LoRA, W&B), data processing stack (MFA, normalization).
+> **Outdated:** Electron + Python sidecar pattern, PyInstaller packaging, ZeroMQ bridge, SQLite local DB — replaced by FastAPI HTTP server + Next.js `/papia` route + IndexedDB.
+>
+> *Original note — Updated December 2025: research-backed best practices for Apple Silicon Macs.*
 
 This technology stack proposal is designed for a **solo technical founder**. It prioritizes **development speed**, **macOS-first deployment** (M4 MacBook), and **offline privacy**, while minimizing the "DevOps tax" (complex infrastructure management).
 

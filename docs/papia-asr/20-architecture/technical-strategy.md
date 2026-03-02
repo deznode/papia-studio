@@ -1,6 +1,11 @@
 # Technical Strategy for Cape Verdean Kriolu ASR
 
-> **Updated December 2025**: This strategy has been updated to reflect research-backed best practices, including `mlx-whisper` for Apple Silicon inference, `uv` for Python package management, and Optuna-LoRA for training optimization.
+> **Partially superseded** — [ADR-0007](../../adr/0007-asr-web-first-hybrid.md) pivoted ASR from Electron desktop to web-first hybrid.
+>
+> **Still current:** Linguistic analysis (§2), data bootstrapping strategy (§3), model & framework evaluation (§4), training strategy (§6), risks & ethics (§7).
+> **Outdated:** Desktop architecture references (Electron + Python sidecar, PyInstaller, ZeroMQ) — replaced by FastAPI + web UI.
+>
+> *Original note — Updated December 2025: research-backed best practices including `mlx-whisper`, `uv`, and Optuna-LoRA.*
 
 ## Executive Summary and Strategic Alignment
 

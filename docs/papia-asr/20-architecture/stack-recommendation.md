@@ -1,6 +1,11 @@
 # Stack Recommendation
 
-> **Updated December 2025**: This recommendation has been updated to reflect research-backed best practices, including `mlx-whisper` for Apple Silicon inference, `uv` for Python package management, and Optuna-LoRA for training optimization.
+> **Partially superseded** — [ADR-0007](../../adr/0007-asr-web-first-hybrid.md) pivoted ASR from Electron desktop to web-first hybrid.
+>
+> **Still current:** Inference engine recommendations (`mlx-whisper`, `faster-whisper`), training pipeline (Optuna-LoRA), risk mitigation.
+> **Outdated:** Electron + Python sidecar architecture, PyInstaller packaging, ZeroMQ IPC — replaced by FastAPI HTTP server + Next.js `/papia` route.
+>
+> *Original note — Updated December 2025: research-backed best practices including `mlx-whisper`, `uv`, and Optuna-LoRA.*
 
 Based on the deep research into both the **Electron/Python** (original proposal) and **Kotlin Multiplatform (KMP)** stacks, I strongly recommend the **Electron + Python** stack for your Minimum Viable Product (MVP).
 

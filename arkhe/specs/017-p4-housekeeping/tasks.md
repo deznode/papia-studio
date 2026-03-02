@@ -29,11 +29,11 @@ graph LR
 
 | Task | Title | Wave | Effort | Status |
 |------|-------|------|--------|--------|
-| T-01 | README Quick Start polish | 1 | S | SELECTED |
-| T-02 | README package status table | 1 | S | SELECTED |
-| T-03 | README architecture + ADR links | 1 | S | SELECTED |
-| T-04 | Desktop DEPRECATED.md | 1 | S | SELECTED |
-| T-05 | Workspace exclusion | 2 | M | SELECTED |
+| T-01 | README Quick Start polish | 1 | S | COMPLETED |
+| T-02 | README package status table | 1 | S | COMPLETED |
+| T-03 | README architecture + ADR links | 1 | S | COMPLETED |
+| T-04 | Desktop DEPRECATED.md | 1 | S | COMPLETED |
+| T-05 | Workspace exclusion | 2 | M | COMPLETED |
 
 ---
 
@@ -50,11 +50,11 @@ graph LR
 Polish the existing Quick Start section: add `postinstall` note, production URL, mark uv as optional, remove/relabel Electron commands.
 
 ### Acceptance Criteria
-- [ ] Notes that `pnpm install` auto-builds text-core
-- [ ] `uv sync` marked optional
-- [ ] Production URL (`papia.studio`) mentioned
-- [ ] Links to flyio-deployment.md for deploy docs
-- [ ] No Electron commands in Quick Start
+- [x] Notes that `pnpm install` auto-builds text-core
+- [x] `uv sync` marked optional
+- [x] Production URL (`papia.studio`) mentioned
+- [x] Links to flyio-deployment.md for deploy docs
+- [x] No Electron commands in Quick Start
 
 ### Technical Notes
 Existing README already has Quick Start (lines 57-89). Enhance in-place.
@@ -74,9 +74,9 @@ Existing README already has Quick Start (lines 57-89). Enhance in-place.
 Replace the bare directory tree in Project Structure with a table that has Status labels.
 
 ### Acceptance Criteria
-- [ ] Table with Package, Status, Description columns
-- [ ] Active/Scaffold/Deprioritized labels
-- [ ] `desktop` links to ADR-0007
+- [x] Table with Package, Status, Description columns
+- [x] Active/Scaffold/Deprioritized labels
+- [x] `desktop` links to ADR-0007
 
 ### Technical Notes
 Existing tree (lines 93-107) has inline notes but no formal status. Replace with table, keep the directory tree as visual aid if helpful.
@@ -96,9 +96,9 @@ Existing tree (lines 93-107) has inline notes but no formal status. Replace with
 Add Skrebe communication flow and ADR links. Keep existing ASCII diagram.
 
 ### Acceptance Criteria
-- [ ] Skrebe flow: Browser → Next.js API → Vercel AI SDK → Google Gemini
-- [ ] ADR index linked or listed
-- [ ] No Electron as current architecture path
+- [x] Skrebe flow: Browser → Next.js API → Vercel AI SDK → Google Gemini
+- [x] ADR index linked or listed
+- [x] No Electron as current architecture path
 
 ### Technical Notes
 ASCII diagram (lines 29-48) is already accurate. Add text below it describing both flows, link to `docs/adr/`.
@@ -118,10 +118,10 @@ ASCII diagram (lines 29-48) is already accurate. Add text below it describing bo
 Create a DEPRECATED.md file in the desktop package.
 
 ### Acceptance Criteria
-- [ ] File exists at `packages/desktop/DEPRECATED.md`
-- [ ] References ADR-0007
-- [ ] Points to `packages/skrebe-web/`
-- [ ] Notes potential future archival
+- [x] File exists at `packages/desktop/DEPRECATED.md`
+- [x] References ADR-0007
+- [x] Points to `packages/skrebe-web/`
+- [x] Notes potential future archival
 
 ### Technical Notes
 Lightweight marker file. No code changes.
@@ -141,12 +141,12 @@ Lightweight marker file. No code changes.
 Remove `packages/desktop` from pnpm workspace participation. Clean up root scripts and onlyBuiltDependencies.
 
 ### Acceptance Criteria
-- [ ] `pnpm-workspace.yaml` has `!packages/desktop` negation
-- [ ] Root `package.json` removes `dev` and `build` scripts (desktop)
-- [ ] `electron` and `zeromq` removed from `onlyBuiltDependencies`
-- [ ] `esbuild` and `sharp` retained
-- [ ] `pnpm install` (clean) doesn't download Electron binaries
-- [ ] `pnpm -r lint`, `pnpm test` still work
+- [x] `pnpm-workspace.yaml` has `!packages/desktop` negation
+- [x] Root `package.json` removes `dev` and `build` scripts (desktop)
+- [x] `electron` and `zeromq` removed from `onlyBuiltDependencies`
+- [x] `esbuild` and `sharp` retained
+- [x] `pnpm install` (clean) doesn't download Electron binaries
+- [x] `pnpm -r lint`, `pnpm test` still work
 
 ### Technical Notes
 - `zeromq` only used in `packages/desktop/package.json:17` — safe to remove

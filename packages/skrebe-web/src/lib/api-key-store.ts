@@ -9,10 +9,13 @@ function storageKey(provider: AIProvider): string {
   return `${STORAGE_KEY_PREFIX}${provider}`;
 }
 
-// --- Legacy migration (idempotent, runs on first client-side load) ---
+// --- Legacy migration (idempotent, runs once on first client-side access) ---
+
+let migrated = false;
 
 function migrateLegacyKey(): void {
-  if (typeof window === 'undefined') return;
+  if (migrated || typeof window === 'undefined') return;
+  migrated = true;
   const legacy = localStorage.getItem(LEGACY_KEY);
   if (legacy && !localStorage.getItem(storageKey('google'))) {
     localStorage.setItem(storageKey('google'), legacy);
@@ -20,14 +23,11 @@ function migrateLegacyKey(): void {
   }
 }
 
-if (typeof window !== 'undefined') {
-  migrateLegacyKey();
-}
-
 // --- Multi-provider API ---
 
 export function getApiKey(provider: AIProvider): string | null {
   if (typeof window === 'undefined') return null;
+  migrateLegacyKey();
   return localStorage.getItem(storageKey(provider));
 }
 

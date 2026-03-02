@@ -2,7 +2,7 @@
 
 **Input**: Design documents from `/specs/001-trust-guards/`
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, quickstart.md
-**Context**: `docs/skrebe/00-mvp/phase1-context-prime.md` (ALUPEC rules reference, glossary schema, preservation patterns)
+**Context**: `docs/skrebe/90-archive/phase1-context-prime.md` (ALUPEC rules reference, glossary schema, preservation patterns)
 
 **Tests**: Manual testing for MVP (prototype-first per constitution). No automated tests in this phase.
 

@@ -12,8 +12,8 @@
 ## Quick Start
 
 **Building Skrebe?** Start here:
-- [`skrebe/00-mvp/requirements.md`](./skrebe/00-mvp/requirements.md) — Core requirements
-- [`skrebe/00-mvp/phase0.md`](./skrebe/00-mvp/phase0.md) — 3-step checklist
+- [`skrebe/roadmap.md`](./skrebe/roadmap.md) — Current state and what's next
+- [`skrebe/10-product/backlog.md`](./skrebe/10-product/backlog.md) — Post-MVP backlog (9 themes)
 - [`skrebe/README.md`](./skrebe/README.md) — Full navigation
 
 **Building Papia ASR?** Start here:

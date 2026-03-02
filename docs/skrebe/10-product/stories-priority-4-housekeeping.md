@@ -8,7 +8,7 @@ housekeeping items remain that affect the experience of anyone contributing to o
 the project:
 
 1. The root `README.md` does not yet document the Skrebe development workflow (noted as an open
-   item in `docs/skrebe/00-mvp/execution-plan.md`, workspace integration checklist).
+   item in `docs/skrebe/90-archive/mvp-execution-plan.md`, workspace integration checklist).
 2. `packages/desktop/` contains full Electron scaffolding that was explicitly deprioritized in
    ADR-0007. The code is not wired to any active workflow, but it still participates in
    `pnpm install` (pulling Electron, ZeroMQ, electron-builder binaries) and is referenced by the

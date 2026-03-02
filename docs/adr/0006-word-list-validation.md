@@ -212,8 +212,8 @@ Phase 1b implementation completed (PR #3):
 ## References
 
 - Implementation: PR #3 "feat(trust-guards): implement ALUPEC linting and quality checks"
-- Extraction strategy: `docs/skrebe/00-mvp/dictionary-extraction-strategy.md`
-- Phase 1b plan: `docs/skrebe/00-mvp/phase1b-plan.md`
+- Extraction strategy: `docs/skrebe/30-research/dictionary-extraction-strategy.md`
+- Phase 1b plan: `docs/skrebe/90-archive/phase1b-plan.md`
 - Docling documentation: https://github.com/docling-project/docling
 - Peace Corps Dictionary: livelingua.com (Cape Verdean Kriolu resources)
 - Related ADRs:

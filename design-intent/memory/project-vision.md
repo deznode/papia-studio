@@ -97,7 +97,7 @@ Both products share:
 
 ## Roadmap
 
-> Detailed roadmap: [`docs/skrebe/00-mvp/roadmap.md`](../../docs/skrebe/00-mvp/roadmap.md)
+> Detailed roadmap: [`docs/skrebe/roadmap.md`](../../docs/skrebe/roadmap.md)
 
 ### Current State
 

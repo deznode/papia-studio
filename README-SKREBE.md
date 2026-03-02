@@ -106,7 +106,7 @@ uv run python -m src.extract_dictionary
 ### Related Documentation
 
 - [ADR-0006: Word List Validation](docs/adr/0006-word-list-validation.md)
-- [Dictionary Extraction Strategy](docs/skrebe/00-mvp/dictionary-extraction-strategy.md)
+- [Dictionary Extraction Strategy](docs/skrebe/30-research/dictionary-extraction-strategy.md)
 
 ---
 
@@ -146,8 +146,8 @@ pnpm dev:web   # Opens at http://localhost:3001
 
 If you're building the MVP, start here (paths relative to repo root):
 
-* `docs/skrebe/00-mvp/phase0.md` — Phase 0 implementation notes
-* `docs/skrebe/00-mvp/roadmap.md` — milestones and sequencing
+* `docs/skrebe/roadmap.md` — current state and what's next
+* `docs/skrebe/10-product/backlog.md` — post-MVP backlog (9 themes)
 * `docs/skrebe/10-product/priority-framework.md` — what to build first and why
 * `docs/papia-asr/20-architecture/technical-strategy.md` — shared platform/architecture notes
 

@@ -1,0 +1,139 @@
+# Skrebe — Roadmap
+
+**Last updated:** 2026-03-02
+
+Skrebe is a Markdown translation editor for English → Cabo Verde Kriolu (ALUPEC). It's part of the Papia Studio suite.
+
+---
+
+## Current State: MVP Complete
+
+The Skrebe MVP shipped across Phases 0–3c (January–March 2026). The editor is **production-ready** and deployed at [papia.studio](https://papia.studio) on Fly.io.
+
+### What's Built
+
+| Capability | Details |
+|-----------|---------|
+| **Document Bundles** | `.papia.json` format with source, target, segments, annotations, versions, glossary, review log |
+| **Editor** | CodeMirror 6 split-view (source left, target right) with autosave to IndexedDB |
+| **Translation** | Multi-provider AI (Gemini, Claude, GPT) with BYOK key management |
+| **Quality Checks** | ALUPEC linter (6 rule categories, 3,653-word dict), glossary enforcement, preservation checks |
+| **Review Workflow** | Segment-level approvals, version history with inline diffs, suggestion accept/reject with logging |
+| **Prompt Integrity** | XML tag delimiters preventing prompt header translation, enhanced few-shot examples |
+| **UX** | Sidebar navigation, theme toggle, settings page, toast notifications, mobile notice |
+| **Deployment** | Fly.io with Clerk auth, rate limiting, health checks, auto-stop scaling |
+| **Tests** | 13 unit + 2 E2E suites covering API routes, prompts, hooks, services, auth, rate limiting |
+
+### Architectural Foundation
+
+The MVP is built on the [Four Primitives](./20-architecture/integration-strategy.md) (ADR-0005):
+
+1. **Document Bundle** — canonical `.papia.json` artifact with full schema
+2. **Checks Pipeline** — ALUPEC linter + glossary + preservation, producing annotations
+3. **Suggestions Engine** — pluggable interface (currently prompt-only, designed for TM/RAG/fine-tune)
+4. **Review Log** — event stream capturing every edit, approval, and suggestion interaction
+
+These primitives are intentionally stable — future features plug into them without rewriting the editor.
+
+---
+
+## What's Next
+
+The MVP validated the core workflow: **paste English → translate → edit Kriolu → fix highlighted issues → export**. The next phase focuses on making that workflow smarter and more reliable.
+
+### Strategic Direction
+
+Following [Track A](./10-product/priority-framework.md) (Ship fast, then get smarter):
+
+```
+Alt 1 (No-RAG MVP) ✅ → Alt 2 (Translation Memory) → Alt 3 (RAG) → Alt 4 (Fine-tune)
+```
+
+### Backlog
+
+All deferred ideas from MVP ideation are captured in the [Post-MVP Backlog](./10-product/backlog.md) across 9 themes:
+
+| # | Theme | Scope |
+|---|-------|-------|
+| 1 | [TM + Eval](./10-product/backlog.md#theme-1-translation-memory--eval-harness) | Translation memory from approvals, eval harness, RAG |
+| 2 | [Agent Orchestrator](./10-product/backlog.md#theme-2-python-agent-orchestrator) | Batch translation pipeline via `skrebe-agents` Python CLI |
+| 3 | [Glossary Management](./10-product/backlog.md#theme-3-glossary-management-ui) | User-editable glossary with import/export |
+| 4 | [Dialect-Aware Linting](./10-product/backlog.md#theme-4-dialect-aware-linting) | Dialect variant support in ALUPEC linter |
+| 5 | [Word List Quality](./10-product/backlog.md#theme-5-word-list-quality) | Clean up extracted dictionary, establish extraction pipeline |
+| 6 | [Editor Features](./10-product/backlog.md#theme-6-editor-feature-ideas) | Heatmaps, multi-candidate, rewrite constraints, explain mode |
+| 7 | [ASR-Skrebe Integration](./10-product/backlog.md#theme-7-asr-skrebe-integration) | Speak → edit workflow, cloud ASR via Modal |
+| 8 | [Community UI Copy](./10-product/backlog.md#theme-8-community-friendly-ui-copy) | Warm, accessible button labels and tone |
+| 9 | [Housekeeping](./10-product/backlog.md#theme-9-housekeeping) | README, desktop deprecation, workspace cleanup |
+
+Themes are **not yet prioritized** — the backlog is a reference for deciding what to build when the time comes.
+
+### Known Risks
+
+| Risk | Impact | Status |
+|------|--------|--------|
+| ASR never validated end-to-end | Critical | Open — P1-001 |
+| Inference package has zero tests | High | Open — P1-003 |
+| LLM quality drift undetected | High | Open — needs eval harness (Theme 1) |
+| Phase 1-2 features lack E2E coverage | Medium | Open — P2-001 to P2-004 |
+
+Full risk register in [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
+
+### User Stories Ready to Build
+
+| Priority | Stories | Theme |
+|----------|---------|-------|
+| P1 | P1-001 to P1-004 | ASR Integration |
+| P2 | P2-001 to P2-007 | Test Coverage |
+| P3 | P3-001 to P3-003 | ASR Cloud |
+| P4 | P4-001 to P4-005 | Housekeeping |
+
+Story details: [`10-product/stories-priority-{1,2,3,4}-*.md`](./10-product/)
+
+---
+
+## Completed Phases
+
+| Phase | Scope | PR/Commit |
+|-------|-------|-----------|
+| **0** | Bundle + Editor (Dexie, CodeMirror, import/export) | Initial commits |
+| **1a-b** | Core Quality Checks (ALUPEC linter, glossary, preservation) | PRs #3, #4 |
+| **1c** | Advanced Grammar Rules (TMA consistency, ka negation) | PR #6 |
+| **1d** | Version History UI (inline diffs, snapshots) | `2fa521a` |
+| **1e** | UX & Settings Sprint (sidebar, autofix, theme, settings) | PRs #8–#12 |
+| **2** | Intelligence (translate, annotations, suggestions, review log, approvals) | PRs #13–#15 |
+| **3a** | UX Polish (toasts, empty states, meta tags, mobile notice) | PRs #17–#18 |
+| **3b** | Deploy to Fly.io (Dockerfile, fly.toml, Clerk auth, rate limiting) | PRs #19, #21, #24 |
+| **3c** | Multi-Provider AI + Prompt Hardening (model factory, XML delimiters) | PRs #25–#26 |
+
+MVP planning docs archived at [`90-archive/`](./90-archive/).
+
+---
+
+## Key Documents
+
+| Document | Purpose |
+|----------|---------|
+| [Post-MVP Backlog](./10-product/backlog.md) | All 9 themes with cross-references |
+| [Priority Framework](./10-product/priority-framework.md) | What to build first + pivot tracks |
+| [Design System](./10-product/design-system.md) | UI tokens, color system, component patterns |
+| [Integration Strategy](./20-architecture/integration-strategy.md) | Four Primitives architecture |
+| [Quality Checks](./20-architecture/quality-checks.md) | Linter + glossary architecture |
+| [Fly.io Deployment](./20-architecture/flyio-deployment.md) | Deploy runbook + cost analysis |
+| [Requirements](./10-product/requirements.md) | Non-negotiable constraints (still active) |
+| [PROJECT-STATUS.md](../PROJECT-STATUS.md) | Full project dashboard |
+
+---
+
+## Architecture Decision Records
+
+| ADR | Decision | Status |
+|-----|----------|--------|
+| 0001 | Hybrid pnpm + uv monorepo | Active |
+| 0002 | CodeMirror 6 editor | Active |
+| 0003 | ZeroMQ IPC | Superseded by 0007 |
+| 0004 | Local-first IndexedDB via Dexie | Active |
+| 0005 | Four Primitives architecture | Active |
+| 0006 | Word list validation for digraph rules | Active |
+| 0007 | Web-first hybrid ASR (deprioritizes Electron) | Active |
+| 0008 | English UI labels for MVP | Active |
+| 0009 | Shared IPv4 on Fly.io | Active |

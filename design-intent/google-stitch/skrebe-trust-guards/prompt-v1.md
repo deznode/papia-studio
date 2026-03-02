@@ -5,7 +5,7 @@ Generate wireframes for Skrebe Phase 1: Trust Guards - quality enforcement UI fo
 **Design system:** Light/minimal inspired by Obsidian (light mode) + Linear
 **Context:** Extension of `skrebe/prompt-v1.md` editor screens
 
-> **Implementation reference:** See `docs/skrebe/10-product/design-system.md` for design tokens and `docs/skrebe/00-mvp/phase1-context-prime.md` for full spec.
+> **Implementation reference:** See `docs/skrebe/10-product/design-system.md` for design tokens and `docs/skrebe/90-archive/phase1-context-prime.md` for full spec.
 
 ---
 

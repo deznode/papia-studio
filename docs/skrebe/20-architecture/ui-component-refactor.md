@@ -119,4 +119,4 @@ Standardized labels matching skrebe-ideate:
 
 - [Skrebe Design System](../10-product/design-system.md)
 - [DocumentBundle Schema](../../papia-asr/20-architecture/technical-strategy.md)
-- [Phase 0 Requirements](../00-mvp/phase0.md)
+- [Phase 0 Requirements](../90-archive/phase0.md)

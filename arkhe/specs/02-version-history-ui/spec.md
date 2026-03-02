@@ -2,7 +2,7 @@
 
 **Feature:** Version History UI for Skrebe
 **Status:** Complete
-**Source:** `docs/skrebe/00-mvp/phase1d-version-history-ui.md`
+**Source:** `docs/skrebe/90-archive/phase1d-version-history-ui.md`
 
 ---
 

@@ -133,7 +133,6 @@ docs/
 │   ├── 30-research/
 │   └── 90-archive/
 └── skrebe/             # Skrebe product docs
-    ├── 00-mvp/
     ├── 10-product/
     ├── 20-architecture/
     ├── 30-research/

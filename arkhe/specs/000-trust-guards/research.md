@@ -106,7 +106,7 @@ const annotationTooltip = hoverTooltip((view, pos) => {
 
 ### Source Documentation
 
-- **Phase 1 Context Prime**: `docs/skrebe/00-mvp/phase1-context-prime.md` (Section 2)
+- **Phase 1 Context Prime**: `docs/skrebe/90-archive/phase1-context-prime.md` (Section 2)
 - **Wikipedia ALUPEC**: Standard orthographic reference
 - **Peace Corps Dictionary**: Practical usage examples
 

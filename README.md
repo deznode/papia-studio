@@ -47,64 +47,60 @@ Per [ADR-0007](docs/adr/0007-asr-web-first-hybrid.md), both products are web-fir
                        handoff
 ```
 
-Both products share:
-- **Monorepo structure** (pnpm + uv workspaces)
-- **Shared utilities** (`@papia/text-core`)
-- **ALUPEC-first design** for consistent Kriolu orthography
+**Communication flows:**
+
+- **Skrebe:** Browser → Next.js API routes → Vercel AI SDK → Google Gemini
+- **Papia ASR:** Browser → FastAPI (local) or Modal (cloud) → mlx-whisper / faster-whisper
+
+Both products share a monorepo (pnpm + uv), `@papia/text-core` utilities, and ALUPEC-first design.
+
+See [Architecture Decision Records](docs/adr/) for key design decisions.
 
 ---
 
 ## Quick Start
 
+**Live app:** [papia.studio](https://papia.studio)
+
 ### Prerequisites
 
 - Node.js >= 20.0.0
 - pnpm >= 9.0.0
-- Python >= 3.11 (for Papia ASR local inference)
-- [uv](https://docs.astral.sh/uv/) (for Papia ASR local inference)
-- macOS with Apple Silicon recommended (for mlx-whisper)
+- Python >= 3.11 and [uv](https://docs.astral.sh/uv/) *(optional — only for local ASR inference)*
 
-### Install
+### Install & Run
 
 ```bash
-pnpm install    # JS dependencies
-uv sync         # Python dependencies (skip if not using local ASR)
+pnpm install      # Installs JS deps + auto-builds text-core (via postinstall)
+pnpm dev:web      # Starts Next.js on port 3001
 ```
 
-### Run
+That's it for Skrebe development. For local ASR inference (optional):
 
 ```bash
-# Skrebe + Papia ASR web app (port 3001)
-pnpm dev:web
-
-# Local ASR inference server (port 8000) — run in separate terminal
-pnpm dev:inference
+uv sync               # Python dependencies
+pnpm dev:inference    # FastAPI on port 8000
 ```
 
-| Command | What it runs | Port |
-|---------|--------------|------|
-| `pnpm dev:web` | Next.js web app (Skrebe + Papia ASR UI) | 3001 |
-| `pnpm dev:inference` | FastAPI ASR server (local mode) | 8000 |
+| Command | What it runs | Port | Required for |
+|---------|--------------|------|-------------|
+| `pnpm dev:web` | Next.js web app (Skrebe + Papia ASR UI) | 3001 | All development |
+| `pnpm dev:inference` | FastAPI ASR server (local mode) | 8000 | Local ASR only |
 
-> **Note:** `pnpm dev:inference` is only needed for Papia ASR with "Local" backend. Skrebe works without it.
+For deployment, see [Fly.io deployment docs](docs/skrebe/20-architecture/flyio-deployment.md).
 
 ---
 
-## Project Structure
+## Packages
 
-```
-papia-studio/
-├── packages/
-│   ├── desktop/         # Electron app (scaffolding, deprioritized)
-│   ├── inference/       # Python ASR server
-│   ├── training/        # LoRA fine-tuning scripts
-│   ├── data-pipeline/   # Data collection & preparation
-│   ├── skrebe-web/      # Next.js web app (Skrebe)
-│   └── text-core/       # Shared text utilities
-├── docs/                # Product & research docs
-├── package.json         # Root monorepo config (pnpm)
-└── pyproject.toml       # Root Python config (uv workspace)
-```
+| Package | Status | Description |
+|---------|--------|-------------|
+| [`skrebe-web`](packages/skrebe-web/) | **Active** | Next.js web app — Skrebe translation editor + Papia ASR UI |
+| [`text-core`](packages/text-core/) | **Active** | Shared TypeScript utilities (ALUPEC linter, QC pipeline, bundle types) |
+| [`inference`](packages/inference/) | **Active** | Python FastAPI server for local ASR inference |
+| [`data-pipeline`](packages/data-pipeline/) | Scaffold | Dictionary extraction and data preparation |
+| [`training`](packages/training/) | Scaffold | LoRA fine-tuning for Whisper (deps only) |
+| [`desktop`](packages/desktop/) | **Deprioritized** | Electron app — superseded by web-first approach ([ADR-0007](docs/adr/0007-asr-web-first-hybrid.md)) |
 
 ---
 

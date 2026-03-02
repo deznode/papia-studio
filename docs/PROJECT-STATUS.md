@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-02-24
-**Branch:** `main` (`50e7ce3`)
-**Velocity:** 65 commits in February 2026
+**Last updated:** 2026-03-01
+**Branch:** `main` (`5312e20`)
+**Velocity:** 68 commits through March 2026
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
-| `skrebe-web` | Active | 3 API routes | 4 routes, 52 components, 11 hooks | 9 unit + 1 E2E suite | **Production Ready** |
+| `skrebe-web` | Active | 3 API routes | 4 routes, 50 components, 11 hooks | 13 unit + 2 E2E suites | **Production Ready** |
 | `text-core` | Active | N/A | N/A | 8 test files | **Tested** |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 0 tests | **API Ready** (untested) |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007) |
@@ -33,6 +33,7 @@
 | **2** | Intelligence | Done | Translate (Gemini), annotations, suggestions, review log, segment approvals — PRs #13-#15 |
 | **3a** | UX Polish | Done | Toasts (sonner), empty/loading states, meta tags, favicon, mobile notice — PRs #17-#18 |
 | **3b** | Deploy to Fly.io | Done | Dockerfile, fly.toml, health endpoint, deploy script, Clerk auth, rate limiting — PRs #19, #21, #24 |
+| **3c** | Multi-Provider AI + Prompt Hardening | Done | Model factory, provider abstraction, XML tag delimiters for prompt integrity — PRs #25-#26, `5312e20` |
 | **4** | TM + Eval | Not started | No translation memory or eval harness |
 
 ### Production Infrastructure
@@ -49,10 +50,12 @@
 | Area | Files | Notes |
 |------|-------|-------|
 | API routes | `route.test.ts` for `/api/translate` and `/api/suggest` | Mocked LLM responses |
+| Prompts | `translate-prompt.test.ts`, `suggest-prompt.test.ts`, `glossary-formatter.test.ts` | Prompt construction and formatting |
+| Model | `model-factory.test.ts` | Multi-provider model creation |
 | Hooks | `useSuggestions.test.ts`, `useReviewLog.test.ts` | Core interaction hooks |
 | Services | `translationService.test.ts`, `suggestService.test.ts` | Service layer |
 | Auth/Rate | `api-auth.test.ts`, `api-key-store.test.ts`, `rate-limit.test.ts` | Full rate limiting coverage |
-| E2E | `phase0-acceptance.spec.ts` | Phase 0 bundle CRUD only |
+| E2E | `phase0-acceptance.spec.ts`, `enhanced-prompts.spec.ts` | Bundle CRUD + prompt threading |
 | **Gap** | No E2E for translate flow, ALUPEC highlighting, suggestion accept/reject | Documented as P2-001 to P2-004 |
 
 ---

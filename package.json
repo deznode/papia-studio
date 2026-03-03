@@ -13,7 +13,7 @@
     "build:core": "pnpm --filter @papia/text-core build",
     "lint": "pnpm -r lint",
     "lint:web": "pnpm --filter @papia/skrebe-web lint",
-    "test": "pnpm -r test",
+    "test": "pnpm -r test && pnpm test:inference",
     "test:core": "pnpm --filter @papia/text-core test",
     "test:web": "pnpm --filter @papia/skrebe-web test",
     "test:inference": "cd packages/inference && uv run pytest",

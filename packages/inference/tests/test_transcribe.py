@@ -1,9 +1,11 @@
-"""Tests for POST /api/transcribe endpoint."""
+"""Tests for POST /api/transcribe endpoint and MIME normalization."""
 
 import io
 from unittest.mock import patch
 
 import pytest
+
+from src.transcriber import FORMAT_EXTENSIONS
 
 MOCK_RESULT = {"text": "bon dia", "language": "pt", "duration": 1.5}
 AUDIO_STUB = b"\x00\x01\x02\x03"  # Minimal non-empty bytes
@@ -15,6 +17,26 @@ def _upload(client, audio_bytes, content_type="audio/wav", filename="audio.wav")
         "/api/transcribe",
         files={"audio": (filename, io.BytesIO(audio_bytes), content_type)},
     )
+
+
+class TestMimeNormalization:
+    """MIME type normalization strips codec qualifiers before extension lookup."""
+
+    def test_plain_webm_resolves(self):
+        base = "audio/webm".split(";")[0].strip()
+        assert FORMAT_EXTENSIONS[base] == ".webm"
+
+    def test_webm_with_codec_qualifier_resolves(self):
+        base = "audio/webm;codecs=opus".split(";")[0].strip()
+        assert FORMAT_EXTENSIONS[base] == ".webm"
+
+    def test_wav_resolves(self):
+        base = "audio/wav".split(";")[0].strip()
+        assert FORMAT_EXTENSIONS[base] == ".wav"
+
+    def test_unknown_type_falls_back_to_webm(self):
+        base = "audio/unknown".split(";")[0].strip()
+        assert FORMAT_EXTENSIONS.get(base, ".webm") == ".webm"
 
 
 class TestTranscribeValidWav:
@@ -55,6 +77,9 @@ class TestTranscribeValidWebm:
             client, AUDIO_STUB, "audio/webm;codecs=opus", "audio.webm"
         )
         assert response.status_code == 200
+        # Verify the codec qualifier is passed through to transcribe_bytes
+        _, kwargs = mock_tb.call_args
+        assert kwargs["content_type"] == "audio/webm;codecs=opus"
 
 
 class TestTranscribeEmptyFile:

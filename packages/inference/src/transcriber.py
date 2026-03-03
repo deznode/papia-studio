@@ -1,61 +1,66 @@
-"""Whisper transcription wrapper for Apple Silicon (mlx-whisper)."""
+"""Whisper transcription wrapper with platform-aware backend selection."""
 
 import platform
 import tempfile
 from pathlib import Path
 
-# Use mlx-whisper on Apple Silicon, faster-whisper as fallback
-if platform.system() == "Darwin" and platform.machine() == "arm64":
+# Try to import mlx-whisper (Apple Silicon)
+try:
     import mlx_whisper
 
-    def transcribe(
-        audio_path: str | Path,
-        model: str = "mlx-community/whisper-large-v3-mlx",
-        language: str = "pt",  # Portuguese token (closest to Kriolu)
-    ) -> dict:
-        """Transcribe audio using mlx-whisper on Apple Silicon.
+    HAS_MLX_WHISPER = True
+except ImportError:
+    HAS_MLX_WHISPER = False
 
-        Args:
-            audio_path: Path to audio file (WAV, MP3, etc.)
-            model: HuggingFace model ID or local path
-            language: Language code (pt for Portuguese/Kriolu)
-
-        Returns:
-            dict with 'text' and 'segments' keys
-        """
-        result = mlx_whisper.transcribe(
-            str(audio_path),
-            path_or_hf_repo=model,
-            language=language,
-        )
-        return result
-
-else:
-    # Fallback for Windows/Linux
+# Try to import faster-whisper (Windows/Linux fallback)
+try:
     from faster_whisper import WhisperModel
 
-    _model: WhisperModel | None = None
+    HAS_FASTER_WHISPER = True
+except ImportError:
+    HAS_FASTER_WHISPER = False
 
-    def transcribe(
-        audio_path: str | Path,
-        model: str = "large-v3",
-        language: str = "pt",
-    ) -> dict:
-        """Transcribe audio using faster-whisper (CTranslate2).
+IS_APPLE_SILICON = platform.system() == "Darwin" and platform.machine() == "arm64"
 
-        Args:
-            audio_path: Path to audio file
-            model: Model size (tiny, base, small, medium, large-v3)
-            language: Language code
+# Cached faster-whisper model instance
+_faster_whisper_model = None
 
-        Returns:
-            dict with 'text' and 'segments' keys
-        """
-        global _model
-        if _model is None:
-            _model = WhisperModel(model, compute_type="int8")
 
-        segments, info = _model.transcribe(str(audio_path), language=language)
+def transcribe(
+    audio_path: str | Path,
+    model: str | None = None,
+    language: str = "pt",  # Portuguese token (closest to Kriolu)
+) -> dict:
+    """Transcribe audio using the best available backend.
+
+    Args:
+        audio_path: Path to audio file (WAV, MP3, etc.)
+        model: Model ID or path. Defaults depend on backend.
+        language: Language code (pt for Portuguese/Kriolu)
+
+    Returns:
+        dict with 'text' and 'segments' keys
+
+    Raises:
+        RuntimeError: If no ASR backend is available
+    """
+    if HAS_MLX_WHISPER and IS_APPLE_SILICON:
+        mlx_model = model or "mlx-community/whisper-large-v3-mlx"
+        return mlx_whisper.transcribe(
+            str(audio_path),
+            path_or_hf_repo=mlx_model,
+            language=language,
+        )
+
+    if HAS_FASTER_WHISPER:
+        global _faster_whisper_model
+        fw_model = model or "large-v3"
+        if _faster_whisper_model is None:
+            _faster_whisper_model = WhisperModel(fw_model, compute_type="int8")
+
+        segments, info = _faster_whisper_model.transcribe(
+            str(audio_path), language=language
+        )
         segments_list = list(segments)
 
         return {
@@ -65,6 +70,11 @@ else:
                 for s in segments_list
             ],
         }
+
+    raise RuntimeError(
+        "No ASR backend available. "
+        "Install mlx-whisper (Apple Silicon) or faster-whisper."
+    )
 
 
 # Format extension mapping for temp files
@@ -99,8 +109,9 @@ def transcribe_bytes(
     Returns:
         dict with 'text', 'language', and 'duration' keys
     """
-    # Determine file extension from content type
-    suffix = FORMAT_EXTENSIONS.get(content_type, ".wav")
+    # Strip codec qualifier (e.g., "audio/webm;codecs=opus" → "audio/webm")
+    base_type = content_type.split(";")[0].strip()
+    suffix = FORMAT_EXTENSIONS.get(base_type, ".webm")
 
     # Write to temp file and transcribe
     with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as tmp:

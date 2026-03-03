@@ -24,6 +24,7 @@ IS_APPLE_SILICON = platform.system() == "Darwin" and platform.machine() == "arm6
 
 # Cached faster-whisper model instance
 _faster_whisper_model = None
+_faster_whisper_model_name: str | None = None
 
 
 def transcribe(
@@ -53,10 +54,11 @@ def transcribe(
         )
 
     if HAS_FASTER_WHISPER:
-        global _faster_whisper_model
+        global _faster_whisper_model, _faster_whisper_model_name
         fw_model = model or "large-v3"
-        if _faster_whisper_model is None:
+        if _faster_whisper_model is None or _faster_whisper_model_name != fw_model:
             _faster_whisper_model = WhisperModel(fw_model, compute_type="int8")
+            _faster_whisper_model_name = fw_model
 
         segments, info = _faster_whisper_model.transcribe(
             str(audio_path), language=language

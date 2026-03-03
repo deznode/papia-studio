@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "root": "docs",
+  "areas": {
+    "10": "product",
+    "20": "architecture",
+    "30": "research",
+    "90": "archive"
+  },
+  "products": ["skrebe", "papia-asr"],
+  "ignore": ["adr", "stories", "research", "*.pdf"],
+  "readme_format": "table"
+}

@@ -9,6 +9,7 @@ Key documents and their roles in the project. Used by the roadmap plugin for con
 | `CLAUDE.md` | Developer instructions, architecture overview, commands, design system |
 | `README.md` | Project introduction (needs update for Skrebe workflow) |
 | `.arkhe.yaml` | Plugin configuration (develop + roadmap settings) |
+| `.jd-config.json` | Johnny.Decimal documentation convention (areas, products, ignore rules) |
 
 ## Architecture Decision Records
 
@@ -41,14 +42,14 @@ Key documents and their roles in the project. Used by the roadmap plugin for con
 | `docs/skrebe/90-archive/mvp-execution-plan.md` | (Archived) 12-week implementation plan |
 | `docs/skrebe/90-archive/mvp-next-steps.md` | (Archived) Phase-by-phase checklist with PR references |
 
-## Skrebe User Stories (Priority Backlog)
+## User Stories
 
 | Document | Scope |
 |----------|-------|
-| `docs/skrebe/10-product/stories-priority-1-asr-integration.md` | P1-001 to P1-004: ASR integration gap |
-| `docs/skrebe/10-product/stories-priority-2-test-coverage.md` | P2-001 to P2-007: Test coverage gaps |
-| `docs/skrebe/10-product/stories-priority-3-asr-cloud.md` | P3-001 to P3-003: ASR cloud deployment |
-| `docs/skrebe/10-product/stories-priority-4-housekeeping.md` | P4-001 to P4-005: README + desktop cleanup |
+| `docs/stories/asr-integration.md` | P1-001 to P1-004: ASR integration gap |
+| `docs/stories/skrebe-test-coverage.md` | P2-001 to P2-007: Test coverage gaps |
+| `docs/stories/asr-cloud.md` | P3-001 to P3-003: ASR cloud deployment |
+| `docs/stories/housekeeping.md` | P4-001 to P4-005: README + desktop cleanup |
 
 ## Papia ASR Docs
 

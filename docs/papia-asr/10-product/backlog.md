@@ -36,7 +36,7 @@ The highest-priority gap: the full recording-to-transcript pipeline has never be
 
 - [`20-architecture/web-first-plan.md`](../20-architecture/web-first-plan.md) — Implementation plan with phase breakdown
 - [`20-architecture/ui-design-papia-asr.md`](../20-architecture/ui-design-papia-asr.md) — UI spec with component states and error flows
-- [Skrebe P1-001 to P1-004](../../skrebe/10-product/stories-priority-1-asr-integration.md) — User stories for ASR integration validation
+- [P1-001 to P1-004](../../stories/asr-integration.md) — User stories for ASR integration validation
 
 ---
 
@@ -67,7 +67,7 @@ Add test coverage to `packages/inference`, which currently has zero tests.
 
 ### Source Documents
 
-- [Skrebe P1-003](../../skrebe/10-product/stories-priority-1-asr-integration.md) — "Inference package needs test coverage" story
+- [P1-003](../../stories/asr-integration.md) — "Inference package needs test coverage" story
 
 ---
 
@@ -101,7 +101,7 @@ Deploy a serverless GPU inference endpoint on Modal so users without local Pytho
 
 - [ADR-0007](../../adr/0007-asr-web-first-hybrid.md) — Web-first hybrid decision (specifies Modal)
 - [`20-architecture/web-first-plan.md`](../20-architecture/web-first-plan.md) — Phase 2: cloud inference
-- [Skrebe P3-001 to P3-003](../../skrebe/10-product/stories-priority-3-asr-cloud.md) — Cloud ASR user stories
+- [P3-001 to P3-003](../../stories/asr-cloud.md) — Cloud ASR user stories
 
 ---
 
@@ -200,7 +200,7 @@ Connect Papia ASR output to Skrebe for a speak-then-edit workflow.
 ### Source Documents
 
 - [Skrebe backlog Theme 7](../../skrebe/10-product/backlog.md#theme-7-asr-skrebe-integration) — Cross-reference: ASR-Skrebe integration from the Skrebe side
-- [Skrebe P1-001 to P1-004](../../skrebe/10-product/stories-priority-1-asr-integration.md) — User stories for ASR integration
+- [P1-001 to P1-004](../../stories/asr-integration.md) — User stories for ASR integration
 - [`90-archive/merger-v0.md`](../../skrebe/90-archive/merger-v0.md) — Original vision for ASR + Skrebe as complementary products
 
 ---
@@ -212,8 +212,8 @@ Several Skrebe backlog themes overlap with Papia ASR work:
 | Skrebe Theme | Overlap |
 |--------------|---------|
 | [Theme 7: ASR-Skrebe Integration](../../skrebe/10-product/backlog.md#theme-7-asr-skrebe-integration) | Direct counterpart to Theme 6 here |
-| [P1 Stories: ASR Integration](../../skrebe/10-product/stories-priority-1-asr-integration.md) | E2E validation, inference tests |
-| [P3 Stories: ASR Cloud](../../skrebe/10-product/stories-priority-3-asr-cloud.md) | Modal deployment |
+| [P1 Stories: ASR Integration](../../stories/asr-integration.md) | E2E validation, inference tests |
+| [P3 Stories: ASR Cloud](../../stories/asr-cloud.md) | Modal deployment |
 
 ---
 

@@ -87,7 +87,7 @@ Full risk register in [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
 | P3 | P3-001 to P3-003 | ASR Cloud |
 | P4 | P4-001 to P4-005 | Housekeeping |
 
-Story details: [`10-product/stories-priority-{1,2,3,4}-*.md`](./10-product/)
+Story details: [`docs/stories/`](../stories/)
 
 ---
 

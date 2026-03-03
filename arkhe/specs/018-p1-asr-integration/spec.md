@@ -3,7 +3,7 @@
 **ID:** 018-p1-asr-integration
 **Created:** 2026-03-02
 **Status:** Complete
-**Source:** `docs/skrebe/10-product/stories-priority-1-asr-integration.md`
+**Source:** `docs/stories/asr-integration.md`
 
 ---
 

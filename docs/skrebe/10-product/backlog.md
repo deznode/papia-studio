@@ -252,8 +252,8 @@ Connect Papia ASR (speech recognition) with Skrebe (writing/editing) for a speak
 
 - [`90-archive/merger-v0.md`](../90-archive/merger-v0.md) — Original vision for Skrebe + ASR as complementary products
 - [`90-archive/merger-v0.1.md`](../90-archive/merger-v0.1.md) — "Open in Editor" handoff concept, shared artifacts
-- [`10-product/stories-priority-1-asr-integration.md`](./stories-priority-1-asr-integration.md) — P1-001 to P1-004 user stories
-- [`10-product/stories-priority-3-asr-cloud.md`](./stories-priority-3-asr-cloud.md) — P3-001 to P3-003 Modal deployment stories
+- [`asr-integration.md`](../../stories/asr-integration.md) — P1-001 to P1-004 user stories
+- [`asr-cloud.md`](../../stories/asr-cloud.md) — P3-001 to P3-003 Modal deployment stories
 
 ---
 
@@ -309,7 +309,7 @@ Technical cleanup and documentation tasks that improve contributor experience.
 
 ### Source Documents
 
-- [`10-product/stories-priority-4-housekeeping.md`](./stories-priority-4-housekeeping.md) — P4-001 to P4-005 user stories with acceptance criteria
+- [`housekeeping.md`](../../stories/housekeeping.md) — P4-001 to P4-005 user stories with acceptance criteria
 
 ---
 
@@ -339,10 +339,10 @@ Stories already written in detail — can be picked up as-is:
 
 | Story Group | Theme | Document |
 |-------------|-------|----------|
-| P1-001 to P1-004 | ASR Integration (Theme 7) | [`stories-priority-1-asr-integration.md`](./stories-priority-1-asr-integration.md) |
-| P2-001 to P2-007 | Test Coverage (cross-cutting) | [`stories-priority-2-test-coverage.md`](./stories-priority-2-test-coverage.md) |
-| P3-001 to P3-003 | ASR Cloud (Theme 7) | [`stories-priority-3-asr-cloud.md`](./stories-priority-3-asr-cloud.md) |
-| P4-001 to P4-005 | Housekeeping (Theme 9) | [`stories-priority-4-housekeeping.md`](./stories-priority-4-housekeeping.md) |
+| P1-001 to P1-004 | ASR Integration (Theme 7) | [`asr-integration.md`](../../stories/asr-integration.md) |
+| P2-001 to P2-007 | Test Coverage (cross-cutting) | [`skrebe-test-coverage.md`](../../stories/skrebe-test-coverage.md) |
+| P3-001 to P3-003 | ASR Cloud (Theme 7) | [`asr-cloud.md`](../../stories/asr-cloud.md) |
+| P4-001 to P4-005 | Housekeeping (Theme 9) | [`housekeeping.md`](../../stories/housekeeping.md) |
 
 ---
 

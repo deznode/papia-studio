@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-03-01
-**Branch:** `main` (`5312e20`)
-**Velocity:** 68 commits through March 2026
+**Last updated:** 2026-03-02
+**Branch:** `feat/018-asr-integration` (`17f006a`) — 6 commits ahead of `main`
+**Velocity:** 116 commits through March 2026
 
 ---
 
@@ -10,10 +10,10 @@
 
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
-| `skrebe-web` | Active | 3 API routes | 4 routes, 50 components, 11 hooks | 13 unit + 2 E2E suites | **Production Ready** |
+| `skrebe-web` | Active | 3 API routes | 4 routes, ~50 components, 11 hooks | 13 unit + 2 E2E suites | **Production Ready** |
 | `text-core` | Active | N/A | N/A | 8 test files | **Tested** |
-| `inference` | Active | FastAPI (4 Python files) | N/A | 0 tests | **API Ready** (untested) |
-| `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007) |
+| `inference` | Active | FastAPI (4 Python files) | N/A | 2 test files (health + transcribe) | **Tested** |
+| `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
 | `data-pipeline` | Scaffold | 1 extraction script | N/A | 1 test | **Domain Started** |
 | `training` | Scaffold | Empty `__init__.py` | N/A | 0 tests | **Stub** |
 
@@ -66,7 +66,7 @@
 
 | Phase | Scope | Status | Evidence |
 |-------|-------|--------|----------|
-| **1** | Local FastAPI + Web UI | Partial | FastAPI server + `/papia` route with all components scaffolded. **Live end-to-end test NOT performed.** |
+| **1** | Local FastAPI + Web UI | Done | Bug fixes (MIME type, platform imports), pytest coverage, live E2E validated — spec 018 |
 | **2** | Cloud Inference + Backend Toggle | Not started | `modal_app.py` does not exist. BackendToggle points to placeholder URL. |
 | **3** | Polish & Deploy | Not started | Connection status indicator not built. |
 
@@ -76,10 +76,15 @@
 **Frontend:** `/papia` route with RecordButton, TranscriptPanel, BackendToggle, AudioVisualizer, RecordingTimer, ErrorState
 **Hooks:** `useAudioRecorder.ts`, `useTranscribe.ts`, `useAudioAnalysis.ts`
 **Config:** `src/lib/asr/config.ts` with local/cloud URL routing
+**Tests:** `tests/test_health.py`, `tests/test_transcribe.py` — pytest with mocked transcription backend
 
-### ASR Gap
+### What Was Fixed (Spec 018)
 
-Individual pieces were built and verified in isolation but the **full recording-to-transcript flow has never been tested end-to-end**. This is the critical P1-001 story.
+The following integration bugs were found and resolved during the P1 live end-to-end validation:
+
+1. **MIME type normalization** — `audio/webm;codecs=opus` from the browser caused wrong file extension lookup. Fixed by stripping codec qualifiers before extension mapping and defaulting to `.webm`.
+2. **Platform-conditional imports** — `import mlx_whisper` and `from faster_whisper import WhisperModel` crashed on platforms where either library was absent. Fixed with `try/except ImportError` guards.
+3. **Model reload on name change** — faster-whisper model was not reloaded when the configured model name changed. Fixed to detect and reload.
 
 ---
 
@@ -87,41 +92,69 @@ Individual pieces were built and verified in isolation but the **full recording-
 
 | Priority | Group | Stories | Status |
 |----------|-------|---------|--------|
-| **P1** | Close ASR Integration Gap | P1-001 to P1-004 | Not started |
-| **P2** | Strengthen Test Coverage | P2-001 to P2-007 | Not started |
+| **P1** | Close ASR Integration Gap | P1-001 to P1-004 | Done (spec 018) |
+| **P2** | Strengthen Test Coverage | P2-001 to P2-005 | Not started |
 | **P3** | Ship ASR Cloud Path | P3-001 to P3-003 | Not started |
-| **P4** | Housekeeping | P4-001 to P4-005 | Not started |
+| **P4** | Housekeeping | P4-001 to P4-005 | Done (spec 017) |
 
 ### Story Details
 
-**P1 — ASR Integration (4 stories)**
-- P1-001: Live end-to-end recording and transcription test
-- P1-002: Diagnose and resolve integration bugs
-- P1-003: Inference health endpoint pytest
-- P1-004: Inference transcription pytest with fixture audio
+**P1 — ASR Integration (4 stories) — Done**
+- P1-001: Live end-to-end recording and transcription test — Done (`3b3c13f`, `304f520`)
+- P1-002: Diagnose and resolve integration bugs — Done (MIME type, platform imports, model reload)
+- P1-003: Inference health endpoint pytest — Done (`918705d`)
+- P1-004: Inference transcription pytest with fixture audio — Done (`918705d`)
 
-**P2 — Test Coverage (7 stories)**
+**P2 — Test Coverage (5 remaining stories)**
 - P2-001: E2E translate flow (paste -> translate -> draft)
 - P2-002: E2E ALUPEC highlighting after translation
 - P2-003: E2E suggestion accept flow
 - P2-004: E2E suggestion reject flow
 - P2-005: LLM regression golden pairs
-- P2-006: pytest inference health endpoint
-- P2-007: pytest `transcribe_bytes` with mock audio
+- ~~P2-006: pytest inference health endpoint~~ — Covered by P1-003
+- ~~P2-007: pytest `transcribe_bytes` with mock audio~~ — Covered by P1-004
 
 **P3 — ASR Cloud (3 stories)**
 - P3-001: Deploy Modal serverless ASR endpoint
 - P3-002: Wire BackendToggle to real Modal URL
 - P3-003: Backend connection status indicator
 
-**P4 — Housekeeping (5 stories)**
-- P4-001: README quick-start for Skrebe
-- P4-002: README monorepo structure overview
-- P4-003: README architecture linking to ADRs
-- P4-004: Add `DEPRECATED.md` to `packages/desktop/`
-- P4-005: Remove desktop from active workspace
+**P4 — Housekeeping (5 stories) — Done**
+- P4-001: README quick-start for Skrebe — Done (`9271773`)
+- P4-002: README monorepo structure overview — Done (`9271773`)
+- P4-003: README architecture linking to ADRs — Done (`9271773`)
+- P4-004: Add `DEPRECATED.md` to `packages/desktop/` — Done (deprecation notice in package.json)
+- P4-005: Remove desktop from active workspace — Done (`a34006c`)
 
-Story details: `docs/skrebe/10-product/stories-priority-{1,2,3,4}-*.md`
+Story details: [`docs/stories/`](stories/)
+
+---
+
+## Spec Pipeline
+
+| Spec | Title | Status | Evidence |
+|------|-------|--------|----------|
+| 000 | Trust Guards | Complete | Merged to main |
+| 01 | Phase 1c TMA/Negation | Complete | PR #6 |
+| 02 | Version History UI | Complete | `2fa521a` |
+| 03 | Papia ASR UI | Complete | `/papia` route |
+| 04 | MVP Enhancement Sprint | Complete | PRs #8-#12 |
+| 05 | Polish Sprint | Complete | PRs #17-#18 |
+| 06 | Sidebar Collapse | Complete | Merged |
+| 07 | Papia Design Alignment | Complete | Merged |
+| 08 | Settings Page | Complete | Merged |
+| 09 | Translation API Refactor | Complete | Merged |
+| 010 | Suggestions Interface | Complete | PRs #13-#15 |
+| 011 | Review Log Approvals | Complete | Merged |
+| 012 | Skrebe Polish Deploy | Complete | Merged |
+| 013 | Skrebe Fly.io Deploy | Complete | PRs #19, #21 |
+| 014 | Supabase Auth Demo | Complete | Merged |
+| 015 | Clerk Auth Migration | Complete | PR #24 |
+| 016 | Multi-Provider AI | Complete | PRs #25-#26 |
+| 017 | P4 Housekeeping | Complete | `a34006c`, `9271773` (on `feat/018` branch) |
+| 018 | P1 ASR Integration | Complete | `918705d` to `304f520` (on `feat/018` branch) |
+
+All 19 specs complete. No specs in-progress or blocked.
 
 ---
 
@@ -145,12 +178,14 @@ Story details: `docs/skrebe/10-product/stories-priority-{1,2,3,4}-*.md`
 
 | Risk | Likelihood | Impact | Score | Mitigation |
 |------|-----------|--------|-------|------------|
-| ASR never validated end-to-end | High | High | **Critical** | P1-001 live test — must be done before any ASR expansion |
-| Inference package has zero tests | High | Medium | **High** | P1-003/P2-006 — establish pytest pattern |
+| ~~ASR never validated end-to-end~~ | — | — | **Closed** | Validated via spec 018 live E2E test |
+| ~~Inference package has zero tests~~ | — | — | **Closed** | 2 pytest files added (spec 018) |
 | LLM translation quality drift undetected | Medium | High | **High** | P2-005 golden pairs regression harness |
 | Phase 1-2 features lack E2E coverage | Medium | Medium | **Medium** | P2-001 to P2-004 Playwright tests |
-| Shared IPv4 reassignment on Fly.io | Low | Medium | **Low** | ADR-0009: manual DNS update + IPv6 fallback |
-| `packages/desktop` pulls heavy deps | Low | Low | **Low** | P4-005 workspace exclusion |
+| No Kriolu-specific model (using `pt` token) | Medium | Medium | **Medium** | Fine-tuning pipeline (Papia ASR Theme 5) |
+| Cloud ASR endpoint not deployed | Low | Medium | **Low** | P3-001 Modal deployment |
+| Shared IPv4 reassignment on Fly.io | Low | Low | **Low** | ADR-0009: manual DNS update + IPv6 fallback |
+| ~~`packages/desktop` pulls heavy deps~~ | — | — | **Closed** | Excluded from pnpm workspace (`a34006c`) |
 
 ---
 
@@ -158,8 +193,8 @@ Story details: `docs/skrebe/10-product/stories-priority-{1,2,3,4}-*.md`
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Run P1-001: Live ASR end-to-end test | Critical | Recording -> transcription never validated as a system |
-| 2 | Add inference pytest (P1-003/P2-006) | High | Only active Python package has zero tests |
-| 3 | E2E translate flow test (P2-001) | High | Core value prop has no automated regression protection |
+| 1 | Merge `feat/018-asr-integration` to `main` | Immediate | 6 commits with P1 + P4 work pending merge |
+| 2 | E2E translate flow test (P2-001) | High | Core Skrebe value prop has no automated regression protection |
+| 3 | LLM regression golden pairs (P2-005) | High | Quality drift is the top open risk |
 | 4 | Deploy Modal endpoint (P3-001) | Medium | Unblocks cloud ASR for users without local Python |
-| 5 | README quick-start (P4-001 + P4-002 + P4-003) | Low | One PR, high contributor onboarding impact |
+| 5 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |

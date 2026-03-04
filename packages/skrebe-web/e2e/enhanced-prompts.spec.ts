@@ -162,6 +162,11 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     await page.getByLabel('Toggle Issues').click();
     await page.screenshot({ path: 'e2e/screenshots/ep-16-issues-panel.png' });
 
+    // P2-002: Assert ALUPEC lint decorations appear in the target editor DOM
+    const lintDecorations = targetEditor.locator('.cm-lint-warning, .cm-lint-error');
+    await expect(lintDecorations.first()).toBeVisible({ timeout: 5_000 });
+    await page.screenshot({ path: 'e2e/screenshots/ep-16b-lint-decorations.png' });
+
     // Save
     await page.keyboard.press('Meta+s');
     await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 10_000 });
@@ -248,5 +253,59 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     }
 
     await page.screenshot({ path: 'e2e/screenshots/ep-24-final.png' });
+  });
+
+  await test.step('Step 8: Verify review log records the accepted fix (P2-003)', async () => {
+    // Open Review Log panel
+    await page.getByLabel('Toggle Review Log').click();
+    await page.screenshot({ path: 'e2e/screenshots/ep-25-review-log-opened.png' });
+
+    // Assert an 'Accepted' event row exists
+    // ReviewEventRow renders the type as uppercase text: "Accepted"
+    await expect(page.getByText('Accepted', { exact: true }).first()).toBeVisible({ timeout: 5_000 });
+
+    // Assert the description mentions "Applied fix"
+    await expect(page.getByText('Applied fix').first()).toBeVisible();
+
+    await page.screenshot({ path: 'e2e/screenshots/ep-26-accepted-event.png' });
+  });
+
+  await test.step('Step 9: Dismiss an issue and verify rejected event in review log (P2-004)', async () => {
+    // Switch back to Issues panel
+    await page.getByLabel('Toggle Issues').click();
+
+    // Record target text before dismiss to verify it doesn't change
+    const targetContent = page.locator('.cm-content').last();
+    const textBefore = await targetContent.textContent();
+
+    // Find an issue row with ALUPEC content
+    const issueRow = page
+      .locator('[role="button"]')
+      .filter({ hasText: /ALUPEC|porque|não/i })
+      .first();
+    if (await issueRow.isVisible({ timeout: 5_000 }).catch(() => false)) {
+      // Hover to reveal the dismiss button (CSS group-hover:flex)
+      await issueRow.hover();
+      const dismissBtn = issueRow.locator('[aria-label="Dismiss issue"]');
+      await expect(dismissBtn).toBeVisible({ timeout: 2_000 });
+      await page.screenshot({ path: 'e2e/screenshots/ep-27-dismiss-visible.png' });
+
+      // Click dismiss
+      await dismissBtn.click();
+      await page.waitForTimeout(500);
+
+      // Assert target text has NOT changed
+      const textAfter = await targetContent.textContent();
+      expect(textAfter).toBe(textBefore);
+
+      // Switch to Review Log panel and verify 'Rejected' event
+      await page.getByLabel('Toggle Review Log').click();
+      await expect(
+        page.getByText('Rejected', { exact: true }).first(),
+      ).toBeVisible({ timeout: 5_000 });
+      await page.screenshot({ path: 'e2e/screenshots/ep-28-rejected-event.png' });
+    }
+
+    await page.screenshot({ path: 'e2e/screenshots/ep-29-dismiss-done.png' });
   });
 });

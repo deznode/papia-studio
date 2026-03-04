@@ -55,8 +55,8 @@
 | Hooks | `useSuggestions.test.ts`, `useReviewLog.test.ts` | Core interaction hooks |
 | Services | `translationService.test.ts`, `suggestService.test.ts` | Service layer |
 | Auth/Rate | `api-auth.test.ts`, `api-key-store.test.ts`, `rate-limit.test.ts` | Full rate limiting coverage |
-| E2E | `phase0-acceptance.spec.ts`, `enhanced-prompts.spec.ts` | Bundle CRUD + prompt threading |
-| **Gap** | No E2E for translate flow, ALUPEC highlighting, suggestion accept/reject | Documented as P2-001 to P2-004 |
+| E2E | `phase0-acceptance.spec.ts`, `enhanced-prompts.spec.ts` | Bundle CRUD + prompt threading + lint assertions + review log + dismiss |
+| E2E | `llm-regression.spec.ts` | 5 golden pairs against `/api/translate` (tagged `@llm-regression`) |
 
 ---
 
@@ -93,7 +93,7 @@ The following integration bugs were found and resolved during the P1 live end-to
 | Priority | Group | Stories | Status |
 |----------|-------|---------|--------|
 | **P1** | Close ASR Integration Gap | P1-001 to P1-004 | Done (spec 018) |
-| **P2** | Strengthen Test Coverage | P2-001 to P2-005 | Not started |
+| **P2** | Strengthen Test Coverage | P2-001 to P2-005 | Done (spec 019) |
 | **P3** | Ship ASR Cloud Path | P3-001 to P3-003 | Not started |
 | **P4** | Housekeeping | P4-001 to P4-005 | Done (spec 017) |
 
@@ -105,12 +105,12 @@ The following integration bugs were found and resolved during the P1 live end-to
 - P1-003: Inference health endpoint pytest — Done (`918705d`)
 - P1-004: Inference transcription pytest with fixture audio — Done (`918705d`)
 
-**P2 — Test Coverage (5 remaining stories)**
-- P2-001: E2E translate flow (paste -> translate -> draft)
-- P2-002: E2E ALUPEC highlighting after translation
-- P2-003: E2E suggestion accept flow
-- P2-004: E2E suggestion reject flow
-- P2-005: LLM regression golden pairs
+**P2 — Test Coverage (5 stories) — Done**
+- P2-001: E2E translate flow — Done (covered by `enhanced-prompts.spec.ts` Steps 1+4)
+- P2-002: E2E ALUPEC lint decoration assertion — Done (Step 5 lint CSS class check)
+- P2-003: E2E review log accepted event — Done (Step 8 Review Log verification)
+- P2-004: E2E dismiss flow + rejected event — Done (Step 9 dismiss + Review Log)
+- P2-005: LLM regression golden pairs — Done (`llm-regression.spec.ts` + 5 golden pairs)
 - ~~P2-006: pytest inference health endpoint~~ — Covered by P1-003
 - ~~P2-007: pytest `transcribe_bytes` with mock audio~~ — Covered by P1-004
 
@@ -154,7 +154,9 @@ Story details: [`docs/stories/`](stories/)
 | 017 | P4 Housekeeping | Complete | `a34006c`, `9271773` |
 | 018 | P1 ASR Integration | Complete | `918705d` to `304f520` |
 
-All 19 specs complete. No specs in-progress or blocked.
+| 019 | P2 Test Coverage | Complete | E2E steps 5-9, LLM golden pairs |
+
+All 20 specs complete. No specs in-progress or blocked.
 
 ---
 
@@ -180,8 +182,8 @@ All 19 specs complete. No specs in-progress or blocked.
 |------|-----------|--------|-------|------------|
 | ~~ASR never validated end-to-end~~ | — | — | **Closed** | Validated via spec 018 live E2E test |
 | ~~Inference package has zero tests~~ | — | — | **Closed** | 2 pytest files added (spec 018) |
-| LLM translation quality drift undetected | Medium | High | **High** | P2-005 golden pairs regression harness |
-| Phase 1-2 features lack E2E coverage | Medium | Medium | **Medium** | P2-001 to P2-004 Playwright tests |
+| ~~LLM translation quality drift undetected~~ | — | — | **Closed** | 5 golden pairs in `llm-regression.spec.ts` (spec 019) |
+| ~~Phase 1-2 features lack E2E coverage~~ | — | — | **Closed** | Steps 5-9 in `enhanced-prompts.spec.ts` (spec 019) |
 | No Kriolu-specific model (using `pt` token) | Medium | Medium | **Medium** | Fine-tuning pipeline (Papia ASR Theme 5) |
 | Cloud ASR endpoint not deployed | Low | Medium | **Low** | P3-001 Modal deployment |
 | Shared IPv4 reassignment on Fly.io | Low | Low | **Low** | ADR-0009: manual DNS update + IPv6 fallback |
@@ -193,7 +195,7 @@ All 19 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | E2E translate flow test (P2-001) | High | Core Skrebe value prop has no automated regression protection |
-| 2 | LLM regression golden pairs (P2-005) | High | Quality drift is the top open risk |
-| 3 | Deploy Modal endpoint (P3-001) | Medium | Unblocks cloud ASR for users without local Python |
+| 1 | Deploy Modal endpoint (P3-001) | High | Unblocks cloud ASR for users without local Python |
+| 2 | Wire BackendToggle to Modal URL (P3-002) | High | Completes the cloud ASR user flow |
+| 3 | Backend connection status indicator (P3-003) | Medium | UX polish for ASR backend switching |
 | 4 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |

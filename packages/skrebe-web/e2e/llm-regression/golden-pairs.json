@@ -1,0 +1,37 @@
+[
+  {
+    "id": "gp-001",
+    "description": "Simple greeting",
+    "sourceText": "Good morning, how are you?",
+    "expectedKeywords": ["bon", "dia"],
+    "forbiddenPatterns": ["I cannot translate", "As an AI"]
+  },
+  {
+    "id": "gp-002",
+    "description": "Sentence with number preservation",
+    "sourceText": "There are 25 students in the class.",
+    "expectedKeywords": ["25"],
+    "forbiddenPatterns": ["twenty-five", "vinte e cinco"]
+  },
+  {
+    "id": "gp-003",
+    "description": "Sentence with glossary term (thank you)",
+    "sourceText": "Thank you for helping me today.",
+    "expectedKeywords": ["obrigadu"],
+    "forbiddenPatterns": ["obrigado"]
+  },
+  {
+    "id": "gp-004",
+    "description": "ALUPEC-sensitive word (txu not tchu)",
+    "sourceText": "The dog is small.",
+    "expectedKeywords": ["txu"],
+    "forbiddenPatterns": ["tchu", "pequeno"]
+  },
+  {
+    "id": "gp-005",
+    "description": "Markdown heading preserved",
+    "sourceText": "## Introduction\n\nThis is the first chapter.",
+    "expectedKeywords": ["##"],
+    "forbiddenPatterns": ["## Introdução", "## Introdusan"]
+  }
+]

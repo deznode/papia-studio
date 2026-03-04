@@ -28,8 +28,8 @@ test.describe('Phase 0 Acceptance Criteria', () => {
       // Verify we're on the home page
       await expect(page.locator('h1')).toContainText('Skrebe');
 
-      // Step 2: Click "New Bundle" button
-      const newBundleButton = page.getByRole('button', { name: 'New Bundle' });
+      // Step 2: Click "New Document" button
+      const newBundleButton = page.getByRole('button', { name: 'New Document' });
       await expect(newBundleButton).toBeVisible();
       await newBundleButton.click();
       await page.screenshot({ path: 'e2e/screenshots/f1-02-dialog-open.png' });
@@ -68,7 +68,7 @@ test.describe('Phase 0 Acceptance Criteria', () => {
     test('should persist typed text after page refresh', async ({ page }) => {
       // First create a bundle
       await page.goto('/');
-      await page.getByRole('button', { name: 'New Bundle' }).click();
+      await page.getByRole('button', { name: 'New Document' }).click();
       await page.getByPlaceholder('Enter bundle title...').fill('Test Bundle F2 - Persistence');
       await page.getByRole('button', { name: 'Create' }).click();
 
@@ -130,7 +130,7 @@ test.describe('Phase 0 Acceptance Criteria', () => {
     test('should have Export button in the editor', async ({ page }) => {
       // Create a bundle to access the editor
       await page.goto('/');
-      await page.getByRole('button', { name: 'New Bundle' }).click();
+      await page.getByRole('button', { name: 'New Document' }).click();
       await page.getByPlaceholder('Enter bundle title...').fill('Test Bundle F4 - Export');
       await page.getByRole('button', { name: 'Create' }).click();
 
@@ -162,7 +162,7 @@ test.describe('Phase 0 Acceptance Criteria', () => {
         const bundle = bundles[i];
 
         await page.goto('/');
-        await page.getByRole('button', { name: 'New Bundle' }).click();
+        await page.getByRole('button', { name: 'New Document' }).click();
         await page.getByPlaceholder('Enter bundle title...').fill(bundle.title);
         await page.getByRole('button', { name: 'Create' }).click();
 

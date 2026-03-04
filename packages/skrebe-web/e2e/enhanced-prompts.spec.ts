@@ -12,6 +12,8 @@ import { test, expect } from '@playwright/test';
  */
 
 test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
+  // Cross-step state: lint decoration count before Apply (P2-003 AC #6)
+  let lintCountBefore = 0;
   await test.step('Step 1: Create a new document with source text', async () => {
     await page.goto('/');
     await page.screenshot({ path: 'e2e/screenshots/ep-01-home.png' });
@@ -101,6 +103,9 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     // Wait for translation to complete (button stops saying "Translating...")
     await expect(translateButton).not.toContainText('Translating', { timeout: 60_000 });
     await page.screenshot({ path: 'e2e/screenshots/ep-12-translated.png' });
+
+    // P2-001 AC #6: Assert no error toast appeared during translation
+    await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeHidden();
 
     // Verify the request body included glossary and userWords
     expect(capturedBody).toBeTruthy();
@@ -226,6 +231,11 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     await expect(targetContent).not.toBeEmpty({ timeout: 5_000 });
 
     const textBefore = await targetContent.textContent();
+
+    // P2-003 AC #6: Capture lint decoration count before Apply
+    const targetEditorStep7 = page.locator('.cm-editor').last();
+    lintCountBefore = await targetEditorStep7.locator('.cm-lint-warning, .cm-lint-error').count();
+
     await page.screenshot({ path: 'e2e/screenshots/ep-22-before-apply.png' });
 
     // Find an issue with ALUPEC candidates and expand it
@@ -266,6 +276,15 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
 
     // Assert the description mentions "Applied fix"
     await expect(page.getByText('Applied fix').first()).toBeVisible();
+
+    // P2-003 AC #6: Assert lint decoration count decreased after Apply
+    // Apply dispatches a text change → useAnnotations re-runs → decoration removed
+    // Lint decorations live in the .cm-editor DOM, visible regardless of active panel
+    const targetEditorStep8 = page.locator('.cm-editor').last();
+    await page.waitForTimeout(1_000); // debounce (300ms) + re-lint
+    const lintCountAfter = await targetEditorStep8.locator('.cm-lint-warning, .cm-lint-error').count();
+    expect(lintCountAfter).toBeLessThan(lintCountBefore);
+    await page.screenshot({ path: 'e2e/screenshots/ep-26b-lint-after-apply.png' });
 
     await page.screenshot({ path: 'e2e/screenshots/ep-26-accepted-event.png' });
   });

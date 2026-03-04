@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-03-02
-**Branch:** `feat/018-asr-integration` (`17f006a`) — 6 commits ahead of `main`
-**Velocity:** 116 commits through March 2026
+**Last updated:** 2026-03-03
+**Branch:** `main` (`d2b4a1c`)
+**Velocity:** 117 commits through March 2026
 
 ---
 
@@ -151,8 +151,8 @@ Story details: [`docs/stories/`](stories/)
 | 014 | Supabase Auth Demo | Complete | Merged |
 | 015 | Clerk Auth Migration | Complete | PR #24 |
 | 016 | Multi-Provider AI | Complete | PRs #25-#26 |
-| 017 | P4 Housekeeping | Complete | `a34006c`, `9271773` (on `feat/018` branch) |
-| 018 | P1 ASR Integration | Complete | `918705d` to `304f520` (on `feat/018` branch) |
+| 017 | P4 Housekeeping | Complete | `a34006c`, `9271773` |
+| 018 | P1 ASR Integration | Complete | `918705d` to `304f520` |
 
 All 19 specs complete. No specs in-progress or blocked.
 
@@ -193,8 +193,7 @@ All 19 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Merge `feat/018-asr-integration` to `main` | Immediate | 6 commits with P1 + P4 work pending merge |
-| 2 | E2E translate flow test (P2-001) | High | Core Skrebe value prop has no automated regression protection |
-| 3 | LLM regression golden pairs (P2-005) | High | Quality drift is the top open risk |
-| 4 | Deploy Modal endpoint (P3-001) | Medium | Unblocks cloud ASR for users without local Python |
-| 5 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |
+| 1 | E2E translate flow test (P2-001) | High | Core Skrebe value prop has no automated regression protection |
+| 2 | LLM regression golden pairs (P2-005) | High | Quality drift is the top open risk |
+| 3 | Deploy Modal endpoint (P3-001) | Medium | Unblocks cloud ASR for users without local Python |
+| 4 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |

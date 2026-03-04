@@ -12,7 +12,7 @@ or reject suggestions. Test coverage, however, does not yet reflect this maturit
 - `packages/text-core`: 8 test files (Vitest) — well covered
 - `packages/skrebe-web`: 13 unit test files + 2 E2E suites (`phase0-acceptance.spec.ts`, `enhanced-prompts.spec.ts`)
 - `packages/inference`: 2 pytest files (`test_health.py`, `test_transcribe.py`) — added via spec 018 (P1-003/P1-004)
-- No LLM regression harness
+- LLM regression harness: `llm-regression.spec.ts` + `golden-pairs.json` (5 pairs, tagged `@llm-regression`)
 
 **E2E consolidation (2026-03-03):** The existing `enhanced-prompts.spec.ts` already exercises the
 translate flow (Steps 1+4), ALUPEC checks (Step 5), AI suggestions (Step 6), and applying a fix
@@ -68,10 +68,8 @@ The remaining stories cover two areas:
 
 ### Notes
 
-This story is **already satisfied** by `enhanced-prompts.spec.ts` Steps 1 and 4. The only gap is an
-explicit assertion that no error toast appears after translation — this can be added as a single line
-(`await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeHidden()`) in a future
-enhancement pass.
+This story is **fully satisfied** by `enhanced-prompts.spec.ts` Steps 1 and 4, including the error
+toast assertion added in the amendment pass (`await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeHidden()`).
 
 **Key selectors (validated 2026-03-03):**
 - New document button: `getByRole('button', { name: 'New Document' })`
@@ -83,7 +81,7 @@ enhancement pass.
 
 ### P2-002: E2E — ALUPEC Highlighting appears after translation
 
-**Status: Partially covered** by `enhanced-prompts.spec.ts` Step 5. Missing: explicit DOM assertion for lint decoration CSS classes.
+**Status: Done** — covered by `enhanced-prompts.spec.ts` Step 5 (lint CSS class assertion added).
 
 **As a** linguist reviewer
 **I want** an end-to-end test that verifies ALUPEC linting decorations appear in the target pane after translation —
@@ -130,7 +128,7 @@ is alive. Rule-level correctness is the responsibility of `packages/text-core` u
 
 ### P2-003: E2E — Suggestion accept flow (annotation → IssuesPanel → Apply → target text updated)
 
-**Status: Partially covered** by `enhanced-prompts.spec.ts` Step 7 (applies fix, asserts text changed). Missing: review log verification and lint decoration removal assertion.
+**Status: Done** — covered by `enhanced-prompts.spec.ts` Steps 7+8 (review log verification and lint count decrease assertion added).
 
 **As a** translator
 **I want** an end-to-end test that exercises the full suggestion accept flow — expanding an issue in the IssuesPanel, clicking "Apply" on a candidate, and confirming the target text changed and the review log captured the event —
@@ -179,7 +177,7 @@ the `/api/suggest` endpoint being live. This keeps the test deterministic.
 
 ### P2-004: E2E — Suggestion dismiss flow (IssuesPanel → dismiss → text preserved → rejected logged)
 
-**Status: Not covered.** Needs a new Step 9 in `enhanced-prompts.spec.ts`.
+**Status: Done** — covered by `enhanced-prompts.spec.ts` Step 9 (dismiss flow + rejected event).
 
 **As a** translator
 **I want** an end-to-end test that exercises the dismiss path — clicking the dismiss (X) button on an issue in the IssuesPanel — and confirms the original text is preserved and a `rejected` event is logged —
@@ -250,7 +248,7 @@ expect `["bon dia"]` as a keyword. Forbidden patterns might include `["I cannot 
 `["As an AI"]` to catch prompt injection or refusal behaviors.
 
 The initial 5–10 pairs should be seeded with input from a Kriolu linguist or validated against
-existing approved translations in the project. [NEEDS VALIDATION: identify who provides initial golden translations]
+existing approved translations in the project. See `docs/stories/llm-regression-backlog.md` for tracked follow-up items.
 
 ---
 
@@ -265,12 +263,12 @@ existing approved translations in the project. [NEEDS VALIDATION: identify who p
 
 ### Acceptance Criteria
 
-- [ ] A test file exists at `packages/inference/tests/test_http_server.py`
-- [ ] The test uses `httpx.AsyncClient` with FastAPI's `TestClient` or `AsyncClient(app=app)` to call `GET /api/health` without starting a real server process
-- [ ] The test asserts: HTTP status 200, `response.json()["status"] == "ok"`, `"model"` key is present and non-empty, `"device"` key is present and non-empty, `"version"` key equals `"1.0.0"`
-- [ ] The test does not require a GPU, a downloaded Whisper model, or any network access
-- [ ] The test runs via `pytest packages/inference/tests/` and is included in the root `pnpm test` command (via the existing pytest invocation)
-- [ ] A `packages/inference/tests/__init__.py` file is created if it does not already exist
+- [x] A test file exists at `packages/inference/tests/test_http_server.py` — implemented via P1-003 (spec 018) as `test_health.py`
+- [x] The test uses `httpx.AsyncClient` with FastAPI's `TestClient` or `AsyncClient(app=app)` to call `GET /api/health` without starting a real server process
+- [x] The test asserts: HTTP status 200, `response.json()["status"] == "ok"`, `"model"` key is present and non-empty, `"device"` key is present and non-empty, `"version"` key equals `"1.0.0"`
+- [x] The test does not require a GPU, a downloaded Whisper model, or any network access
+- [x] The test runs via `pytest packages/inference/tests/` and is included in the root `pnpm test` command (via the existing pytest invocation)
+- [x] A `packages/inference/tests/__init__.py` file is created if it does not already exist
 
 ### Constraints
 
@@ -296,14 +294,14 @@ pattern for the inference package.
 
 ### Acceptance Criteria
 
-- [ ] The test file is `packages/inference/tests/test_transcriber.py`
-- [ ] `transcribe_bytes` is tested by mocking the underlying `transcribe` function (the platform-specific mlx-whisper or faster-whisper wrapper) using `unittest.mock.patch` or `pytest-mock`
-- [ ] The mock returns a dict `{"text": "bon dia", "segments": [{"start": 0.0, "end": 1.2, "text": "bon dia"}]}`
-- [ ] The test asserts: the returned dict has keys `"text"`, `"language"`, and `"duration"`; `text` equals `"bon dia"`; `language` equals `"pt"`; `duration` equals `1.2`
-- [ ] A separate test asserts that `transcribe_bytes` correctly maps content types to file extensions — specifically that `"audio/webm"` produces a `.webm` temp file and `"audio/wav"` produces a `.wav` temp file (inspect the suffix of the path passed to the mocked `transcribe`)
-- [ ] A separate test asserts that `transcribe_bytes` correctly handles a response with no `segments` (empty list) by returning `duration: None`
-- [ ] The tests do not require network access or a GPU
-- [ ] The test file uses `pytest` style (not `unittest.TestCase`)
+- [x] The test file is `packages/inference/tests/test_transcriber.py` — implemented via P1-004 (spec 018) as `test_transcribe.py`
+- [x] `transcribe_bytes` is tested by mocking the underlying `transcribe` function (the platform-specific mlx-whisper or faster-whisper wrapper) using `unittest.mock.patch` or `pytest-mock`
+- [x] The mock returns a dict `{"text": "bon dia", "segments": [{"start": 0.0, "end": 1.2, "text": "bon dia"}]}`
+- [x] The test asserts: the returned dict has keys `"text"`, `"language"`, and `"duration"`; `text` equals `"bon dia"`; `language` equals `"pt"`; `duration` equals `1.2`
+- [x] A separate test asserts that `transcribe_bytes` correctly maps content types to file extensions — specifically that `"audio/webm"` produces a `.webm` temp file and `"audio/wav"` produces a `.wav` temp file (inspect the suffix of the path passed to the mocked `transcribe`)
+- [x] A separate test asserts that `transcribe_bytes` correctly handles a response with no `segments` (empty list) by returning `duration: None`
+- [x] The tests do not require network access or a GPU
+- [x] The test file uses `pytest` style (not `unittest.TestCase`)
 
 ### Constraints
 

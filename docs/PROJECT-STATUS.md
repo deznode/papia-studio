@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-03-03
-**Branch:** `main` (`d2b4a1c`)
-**Velocity:** 117 commits through March 2026
+**Last updated:** 2026-03-04
+**Branch:** `feat/refresh-p2-stories` (`f37b055`)
+**Velocity:** ~120 commits through March 2026
 
 ---
 
@@ -10,9 +10,9 @@
 
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
-| `skrebe-web` | Active | 3 API routes | 4 routes, ~50 components, 11 hooks | 13 unit + 2 E2E suites | **Production Ready** |
+| `skrebe-web` | Active | 3 API routes | 4 routes, ~50 components, 11 hooks | 188 unit tests + 3 E2E suites (11 tests) | **Production Ready** |
 | `text-core` | Active | N/A | N/A | 8 test files | **Tested** |
-| `inference` | Active | FastAPI (4 Python files) | N/A | 2 test files (health + transcribe) | **Tested** |
+| `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
 | `data-pipeline` | Scaffold | 1 extraction script | N/A | 1 test | **Domain Started** |
 | `training` | Scaffold | Empty `__init__.py` | N/A | 0 tests | **Stub** |
@@ -51,12 +51,16 @@
 |------|-------|-------|
 | API routes | `route.test.ts` for `/api/translate` and `/api/suggest` | Mocked LLM responses |
 | Prompts | `translate-prompt.test.ts`, `suggest-prompt.test.ts`, `glossary-formatter.test.ts` | Prompt construction and formatting |
-| Model | `model-factory.test.ts` | Multi-provider model creation |
+| Model | `model-factory.test.ts` | Multi-provider model creation (Google, Anthropic, OpenAI, BYOK) |
 | Hooks | `useSuggestions.test.ts`, `useReviewLog.test.ts` | Core interaction hooks |
 | Services | `translationService.test.ts`, `suggestService.test.ts` | Service layer |
 | Auth/Rate | `api-auth.test.ts`, `api-key-store.test.ts`, `rate-limit.test.ts` | Full rate limiting coverage |
-| E2E | `phase0-acceptance.spec.ts`, `enhanced-prompts.spec.ts` | Bundle CRUD + prompt threading + lint assertions + review log + dismiss |
-| E2E | `llm-regression.spec.ts` | 5 golden pairs against `/api/translate` (tagged `@llm-regression`) |
+| E2E | `phase0-acceptance.spec.ts` | Bundle CRUD (F1-F4, F10) |
+| E2E | `enhanced-prompts.spec.ts` | 9 steps: prompt threading, lint CSS assertions (P2-002), review log accepted event (P2-003), dismiss + rejected event (P2-004) |
+| E2E | `llm-regression.spec.ts` | 5 golden pairs against `/api/translate` (tagged `@llm-regression`, spec 019) |
+
+**Totals:** 188 Vitest unit tests, 19 pytest tests, 11 Playwright E2E tests
+**Scripts:** `pnpm test:e2e` (all E2E), `pnpm test:llm-regression` (LLM-only)
 
 ---
 
@@ -107,10 +111,10 @@ The following integration bugs were found and resolved during the P1 live end-to
 
 **P2 — Test Coverage (5 stories) — Done**
 - P2-001: E2E translate flow — Done (covered by `enhanced-prompts.spec.ts` Steps 1+4)
-- P2-002: E2E ALUPEC lint decoration assertion — Done (Step 5 lint CSS class check)
-- P2-003: E2E review log accepted event — Done (Step 8 Review Log verification)
-- P2-004: E2E dismiss flow + rejected event — Done (Step 9 dismiss + Review Log)
-- P2-005: LLM regression golden pairs — Done (`llm-regression.spec.ts` + 5 golden pairs)
+- P2-002: E2E ALUPEC lint decoration assertion — Done (Step 5 lint CSS class check — `51bea88`)
+- P2-003: E2E review log accepted event — Done (Step 8 Review Log verification — `51bea88`, amended `f37b055`)
+- P2-004: E2E dismiss flow + rejected event — Done (Step 9 dismiss + Review Log — `51bea88`, amended `f37b055`)
+- P2-005: LLM regression golden pairs — Done (`llm-regression.spec.ts` + 5 golden pairs — `51bea88`, guide `f37b055`)
 - ~~P2-006: pytest inference health endpoint~~ — Covered by P1-003
 - ~~P2-007: pytest `transcribe_bytes` with mock audio~~ — Covered by P1-004
 
@@ -154,9 +158,9 @@ Story details: [`docs/stories/`](stories/)
 | 017 | P4 Housekeeping | Complete | `a34006c`, `9271773` |
 | 018 | P1 ASR Integration | Complete | `918705d` to `304f520` |
 
-| 019 | P2 Test Coverage | Complete | E2E steps 5-9, LLM golden pairs |
+| 019 | P2 Test Coverage | Complete | Steps 5-9, LLM golden pairs, amend pass — `51bea88`, `f37b055` |
 
-All 20 specs complete. No specs in-progress or blocked.
+All 21 specs complete. No specs in-progress or blocked.
 
 ---
 
@@ -188,6 +192,8 @@ All 20 specs complete. No specs in-progress or blocked.
 | Cloud ASR endpoint not deployed | Low | Medium | **Low** | P3-001 Modal deployment |
 | Shared IPv4 reassignment on Fly.io | Low | Low | **Low** | ADR-0009: manual DNS update + IPv6 fallback |
 | ~~`packages/desktop` pulls heavy deps~~ | — | — | **Closed** | Excluded from pnpm workspace (`a34006c`) |
+| `phase0-acceptance.spec.ts` F1 stale selector | Low | Low | **Low** | F1 test expects dialog + title; current UI navigates directly. Needs test update. |
+| `docs/skrebe/roadmap.md` lists resolved risks as Open | Low | Low | **Low** | Documentation drift — roadmap files predate specs 018/019 |
 
 ---
 
@@ -195,7 +201,9 @@ All 20 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Deploy Modal endpoint (P3-001) | High | Unblocks cloud ASR for users without local Python |
-| 2 | Wire BackendToggle to Modal URL (P3-002) | High | Completes the cloud ASR user flow |
-| 3 | Backend connection status indicator (P3-003) | Medium | UX polish for ASR backend switching |
-| 4 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |
+| 1 | Merge `feat/refresh-p2-stories` to `main` | High | Branch contains spec 019 amendment + verification report |
+| 2 | Update `docs/skrebe/roadmap.md` risk entries | Medium | P1/P2 risks still listed as Open — now Closed |
+| 3 | Deploy Modal endpoint (P3-001) | High | Unblocks cloud ASR for users without local Python |
+| 4 | Wire BackendToggle to Modal URL (P3-002) | High | Completes the cloud ASR user flow |
+| 5 | Backend connection status indicator (P3-003) | Medium | UX polish for ASR backend switching |
+| 6 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |

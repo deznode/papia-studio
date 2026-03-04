@@ -17,6 +17,8 @@
     "test:core": "pnpm --filter @papia/text-core test",
     "test:web": "pnpm --filter @papia/skrebe-web test",
     "test:inference": "cd packages/inference && uv run pytest",
+    "test:e2e": "pnpm --filter @papia/skrebe-web test:e2e",
+    "test:llm-regression": "pnpm --filter @papia/skrebe-web test:llm-regression",
     "deploy:web": "bash scripts/deploy-skrebe.sh"
   },
   "engines": {

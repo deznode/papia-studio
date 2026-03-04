@@ -12,6 +12,8 @@ import { test, expect } from '@playwright/test';
  */
 
 test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
+  // Cross-step state: lint decoration count before Apply (P2-003 AC #6)
+  let lintCountBefore = 0;
   await test.step('Step 1: Create a new document with source text', async () => {
     await page.goto('/');
     await page.screenshot({ path: 'e2e/screenshots/ep-01-home.png' });
@@ -102,6 +104,9 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     await expect(translateButton).not.toContainText('Translating', { timeout: 60_000 });
     await page.screenshot({ path: 'e2e/screenshots/ep-12-translated.png' });
 
+    // P2-001 AC #6: Assert no error toast appeared during translation
+    await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeHidden();
+
     // Verify the request body included glossary and userWords
     expect(capturedBody).toBeTruthy();
     expect(capturedBody!.text).toBeTruthy();
@@ -162,6 +167,11 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     await page.getByLabel('Toggle Issues').click();
     await page.screenshot({ path: 'e2e/screenshots/ep-16-issues-panel.png' });
 
+    // P2-002: Assert ALUPEC lint decorations appear in the target editor DOM
+    const lintDecorations = targetEditor.locator('.cm-lint-warning, .cm-lint-error');
+    await expect(lintDecorations.first()).toBeVisible({ timeout: 5_000 });
+    await page.screenshot({ path: 'e2e/screenshots/ep-16b-lint-decorations.png' });
+
     // Save
     await page.keyboard.press('Meta+s');
     await expect(page.getByText('Saved', { exact: true })).toBeVisible({ timeout: 10_000 });
@@ -221,6 +231,11 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     await expect(targetContent).not.toBeEmpty({ timeout: 5_000 });
 
     const textBefore = await targetContent.textContent();
+
+    // P2-003 AC #6: Capture lint decoration count before Apply
+    const targetEditorStep7 = page.locator('.cm-editor').last();
+    lintCountBefore = await targetEditorStep7.locator('.cm-lint-warning, .cm-lint-error').count();
+
     await page.screenshot({ path: 'e2e/screenshots/ep-22-before-apply.png' });
 
     // Find an issue with ALUPEC candidates and expand it
@@ -248,5 +263,68 @@ test('Enhanced AI Translation Prompts — full workflow', async ({ page }) => {
     }
 
     await page.screenshot({ path: 'e2e/screenshots/ep-24-final.png' });
+  });
+
+  await test.step('Step 8: Verify review log records the accepted fix (P2-003)', async () => {
+    // Open Review Log panel
+    await page.getByLabel('Toggle Review Log').click();
+    await page.screenshot({ path: 'e2e/screenshots/ep-25-review-log-opened.png' });
+
+    // Assert an 'Accepted' event row exists
+    // ReviewEventRow renders the type as uppercase text: "Accepted"
+    await expect(page.getByText('Accepted', { exact: true }).first()).toBeVisible({ timeout: 5_000 });
+
+    // Assert the description mentions "Applied fix"
+    await expect(page.getByText('Applied fix').first()).toBeVisible();
+
+    // P2-003 AC #6: Assert lint decoration count decreased after Apply
+    // Apply dispatches a text change → useAnnotations re-runs → decoration removed
+    // Lint decorations live in the .cm-editor DOM, visible regardless of active panel
+    const targetEditorStep8 = page.locator('.cm-editor').last();
+    await page.waitForTimeout(1_000); // debounce (300ms) + re-lint
+    const lintCountAfter = await targetEditorStep8.locator('.cm-lint-warning, .cm-lint-error').count();
+    expect(lintCountAfter).toBeLessThan(lintCountBefore);
+    await page.screenshot({ path: 'e2e/screenshots/ep-26b-lint-after-apply.png' });
+
+    await page.screenshot({ path: 'e2e/screenshots/ep-26-accepted-event.png' });
+  });
+
+  await test.step('Step 9: Dismiss an issue and verify rejected event in review log (P2-004)', async () => {
+    // Switch back to Issues panel
+    await page.getByLabel('Toggle Issues').click();
+
+    // Record target text before dismiss to verify it doesn't change
+    const targetContent = page.locator('.cm-content').last();
+    const textBefore = await targetContent.textContent();
+
+    // Find an issue row with ALUPEC content
+    const issueRow = page
+      .locator('[role="button"]')
+      .filter({ hasText: /ALUPEC|porque|não/i })
+      .first();
+    if (await issueRow.isVisible({ timeout: 5_000 }).catch(() => false)) {
+      // Hover to reveal the dismiss button (CSS group-hover:flex)
+      await issueRow.hover();
+      const dismissBtn = issueRow.locator('[aria-label="Dismiss issue"]');
+      await expect(dismissBtn).toBeVisible({ timeout: 2_000 });
+      await page.screenshot({ path: 'e2e/screenshots/ep-27-dismiss-visible.png' });
+
+      // Click dismiss
+      await dismissBtn.click();
+      await page.waitForTimeout(500);
+
+      // Assert target text has NOT changed
+      const textAfter = await targetContent.textContent();
+      expect(textAfter).toBe(textBefore);
+
+      // Switch to Review Log panel and verify 'Rejected' event
+      await page.getByLabel('Toggle Review Log').click();
+      await expect(
+        page.getByText('Rejected', { exact: true }).first(),
+      ).toBeVisible({ timeout: 5_000 });
+      await page.screenshot({ path: 'e2e/screenshots/ep-28-rejected-event.png' });
+    }
+
+    await page.screenshot({ path: 'e2e/screenshots/ep-29-dismiss-done.png' });
   });
 });

@@ -1,5 +1,6 @@
 # User Stories: Priority 2 — Strengthen Test Coverage
 _Author: product-manager agent | Date: 2026-02-22_
+_Updated: 2026-03-03 — refreshed against current codebase, resolved NEEDS VALIDATION items, consolidated E2E approach_
 
 ## Context
 
@@ -7,16 +8,20 @@ Skrebe is production-deployed and actively used for English → Kriolu translati
 editing loop is complete: translate, lint with ALUPEC rules, review highlighted annotations, accept
 or reject suggestions. Test coverage, however, does not yet reflect this maturity.
 
-**Current test state (as of 2026-02-22):**
+**Current test state (as of 2026-03-03):**
 - `packages/text-core`: 8 test files (Vitest) — well covered
-- `packages/skrebe-web`: 4 unit test files + 1 E2E suite (Phase 0 bundle CRUD only)
-- `packages/inference`: zero tests
+- `packages/skrebe-web`: 13 unit test files + 2 E2E suites (`phase0-acceptance.spec.ts`, `enhanced-prompts.spec.ts`)
+- `packages/inference`: 2 pytest files (`test_health.py`, `test_transcribe.py`) — added via spec 018 (P1-003/P1-004)
 - No LLM regression harness
 
-The stories below cover three areas where gaps create the greatest risk:
-1. E2E coverage for Phase 1-2 features (translate flow, ALUPEC highlighting, suggestion accept/reject)
+**E2E consolidation (2026-03-03):** The existing `enhanced-prompts.spec.ts` already exercises the
+translate flow (Steps 1+4), ALUPEC checks (Step 5), AI suggestions (Step 6), and applying a fix
+(Step 7). Rather than creating separate spec files, P2-001 through P2-004 will extend this existing
+spec with additional assertions and steps.
+
+The remaining stories cover two areas:
+1. E2E coverage gaps in `enhanced-prompts.spec.ts` (lint CSS class assertions, review log verification, dismiss flow)
 2. LLM regression detection (golden source→target pairs)
-3. Inference server pytest coverage (health endpoint, transcribe_bytes with mock audio)
 
 ---
 
@@ -36,8 +41,10 @@ The stories below cover three areas where gaps create the greatest risk:
 
 ### P2-001: E2E — Translation Flow (paste → translate → draft in editor)
 
+**Status: Already covered** by `enhanced-prompts.spec.ts` Steps 1+4 (as of 2026-03-03).
+
 **As a** developer
-**I want** an end-to-end Playwright test that exercises the full translate flow — opening a bundle, pasting English source text, clicking Translate, and verifying a Kriolu draft appears in the target pane —
+**I want** an end-to-end Playwright test that exercises the full translate flow — opening a document, pasting English source text, clicking "AI Translate", and verifying a Kriolu draft appears in the target pane —
 **So that** any regression in the `/api/translate` route, the Vercel AI SDK integration, or the CodeMirror target pane is caught automatically before it reaches production.
 
 **Priority within group:** High (blocks meaningful E2E coverage of Phase 1)
@@ -45,15 +52,14 @@ The stories below cover three areas where gaps create the greatest risk:
 
 ### Acceptance Criteria
 
-- [ ] The test creates a new bundle and navigates to `/editor/[id]`
-- [ ] The test types or pastes English source text into the source (left) pane
-- [ ] The test clicks the "Translate" button (or equivalent trigger)
-- [ ] The test waits for the Kriolu draft to appear in the target (right) CodeMirror pane within a configurable timeout (default 15 s)
-- [ ] The test asserts that the target pane is non-empty after translation completes
-- [ ] The test asserts that no error toast or error state is displayed
-- [ ] The test runs against a real dev server (`localhost:3001`) with a real `GOOGLE_GENERATIVE_AI_API_KEY` set in the E2E environment [NEEDS VALIDATION: confirm key is available in CI]
-- [ ] The spec file lives at `packages/skrebe-web/e2e/phase1-translate-flow.spec.ts`
-- [ ] Screenshots are captured at: source text entered, translate button clicked, draft appeared
+- [x] The test creates a new document and navigates to `/editor/[id]` — `enhanced-prompts.spec.ts` Step 1
+- [x] The test types English source text into the source (left) CodeMirror pane — Step 1
+- [x] The test clicks the "AI Translate" button (label: `"AI Translate"` idle / `"Translating..."` busy) — Step 4
+- [x] The test waits for the Kriolu draft to appear in the target (right) CodeMirror pane (60 s timeout) — Step 4
+- [x] The test asserts that the target pane `.cm-content` is non-empty after translation completes — Step 4
+- [ ] The test asserts that no error toast or error state is displayed — _not yet explicitly asserted_
+- [x] The test runs against a real dev server (`localhost:3001`) with a real `GOOGLE_GENERATIVE_AI_API_KEY` set in the E2E environment
+- [x] Screenshots are captured at: source text entered, translate button clicked, draft appeared — Steps 1+4
 
 ### Constraints
 
@@ -62,70 +68,108 @@ The stories below cover three areas where gaps create the greatest risk:
 
 ### Notes
 
-The existing `playwright.config.ts` assumes the dev server is already running (`webServer: undefined`).
-This test should follow the same pattern. If running in CI without a live API key, the test should
-be skipped or a mock server should intercept `/api/translate`. The skip strategy should be documented
-in a comment inside the spec file.
+This story is **already satisfied** by `enhanced-prompts.spec.ts` Steps 1 and 4. The only gap is an
+explicit assertion that no error toast appears after translation — this can be added as a single line
+(`await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeHidden()`) in a future
+enhancement pass.
+
+**Key selectors (validated 2026-03-03):**
+- New document button: `getByRole('button', { name: 'New Document' })`
+- Source editor: `page.locator('.cm-editor').first()`
+- Translate button: `getByRole('button', { name: /AI Translate/i })`
+- Target content: `page.locator('.cm-content').last()`
 
 ---
 
 ### P2-002: E2E — ALUPEC Highlighting appears after translation
+
+**Status: Partially covered** by `enhanced-prompts.spec.ts` Step 5. Missing: explicit DOM assertion for lint decoration CSS classes.
 
 **As a** linguist reviewer
 **I want** an end-to-end test that verifies ALUPEC linting decorations appear in the target pane after translation —
 **So that** I can trust that the quality overlay is wired up correctly end-to-end, from the linting pipeline in `text-core` through `useAnnotations` to the CodeMirror decoration layer.
 
 **Priority within group:** High (validates the most visible quality feature)
-**Complexity:** M
+**Complexity:** S (reduced — only an assertion addition to existing Step 5)
 
 ### Acceptance Criteria
 
-- [ ] The test builds on P2-001: it starts from a state where a Kriolu draft is already present in the target pane
-- [ ] The test waits for the linting pipeline to complete (debounce is 300 ms; allow 2 s buffer)
-- [ ] The test asserts that at least one ALUPEC annotation decoration exists in the DOM — detectable via a CSS class applied by the CodeMirror lint extension (e.g., `.cm-lintRange`, `.cm-lintRange-warning`, or a project-specific class [NEEDS VALIDATION: confirm exact class name used by the lint-decorations module])
-- [ ] The test asserts that the annotation panel or summary badge shows a non-zero annotation count
-- [ ] If no violations are found in the translated draft, the test uses a known-bad target text fixture containing an ALUPEC violation (e.g., "tchu" instead of "txu") typed directly into the target pane
-- [ ] The spec file lives at `packages/skrebe-web/e2e/phase1-alupec-highlighting.spec.ts`
+- [x] The test builds on P2-001: it starts from a state where a Kriolu draft is already present in the target pane — Step 5 adds a Portuguese calque `" Porque não."` to trigger violations
+- [ ] The test waits for the linting pipeline to complete (debounce is 300 ms + `requestIdleCallback`; allow 2 s buffer)
+- [ ] The test asserts that at least one ALUPEC annotation decoration exists in the target editor DOM — detectable via the project-specific CSS classes defined in `lint-decorations.ts`: **`cm-lint-error`**, **`cm-lint-warning`**, or **`cm-lint-info`**
+- [x] The test asserts that the Issues panel shows issues — Step 5 opens the Issues panel
+- [x] If no violations are found in the translated draft, the test types a known-bad Portuguese calque — Step 5 already does this
+- [x] Implementation: extend `enhanced-prompts.spec.ts` Step 5 with a CSS class assertion
 
 ### Constraints
 
-- **Dependencies:** P2-001 pattern (translate flow); `@papia/text-core` linter must be built
+- **Dependencies:** P2-001 (translate flow); `@papia/text-core` linter must be built
 - **Phase:** Phase 1 / Phase 2
 
 ### Notes
 
 The linting pipeline runs client-side via `useAnnotations` → `createLinter` → `ALL_ALUPEC_RULES`.
+Linting is auto-run (`autoRun: true`, 300 ms debounce + `requestIdleCallback`) and also triggered
+manually via the "Check my Kriolu" button. Step 5 uses the manual trigger.
+
+**Lint decoration CSS classes (confirmed 2026-03-03):**
+- `cm-lint-error` — error severity
+- `cm-lint-warning` — warning severity
+- `cm-lint-info` — info severity
+
+These are project-specific classes defined in `lint-decorations.ts`, NOT the built-in CodeMirror
+`.cm-lintRange` classes. The assertion should be:
+```ts
+await expect(targetEditor.locator('.cm-lint-warning, .cm-lint-error').first()).toBeVisible({ timeout: 5_000 });
+```
+
 The E2E test does not need to validate which specific rule fired — only that the highlighting layer
 is alive. Rule-level correctness is the responsibility of `packages/text-core` unit tests.
 
 ---
 
-### P2-003: E2E — Suggestion accept flow (annotation → tooltip → accept → target text updated)
+### P2-003: E2E — Suggestion accept flow (annotation → IssuesPanel → Apply → target text updated)
+
+**Status: Partially covered** by `enhanced-prompts.spec.ts` Step 7 (applies fix, asserts text changed). Missing: review log verification and lint decoration removal assertion.
 
 **As a** translator
-**I want** an end-to-end test that exercises the full suggestion accept flow — clicking an ALUPEC annotation highlight, seeing the suggestion tooltip, clicking Accept, and confirming the target text changed —
-**So that** regressions in the `useSuggestions` hook, the CodeMirror tooltip, or the `applyCandidate` bridge are caught automatically.
+**I want** an end-to-end test that exercises the full suggestion accept flow — expanding an issue in the IssuesPanel, clicking "Apply" on a candidate, and confirming the target text changed and the review log captured the event —
+**So that** regressions in the `applyCandidate` bridge, the review log, or the lint decoration lifecycle are caught automatically.
 
 **Priority within group:** High (the suggest-accept loop is the primary quality action)
-**Complexity:** L
+**Complexity:** S (reduced — only review log assertion added to existing Step 7)
 
 ### Acceptance Criteria
 
-- [ ] The test starts from a state where the target pane contains known text with at least one ALUPEC annotation present
-- [ ] The test clicks on the annotated (highlighted) span in the target pane
-- [ ] The test asserts that a suggestion tooltip appears containing at least one candidate option
-- [ ] The test clicks the "Accept" button on the first candidate
-- [ ] The test asserts that the target pane text has changed to reflect the accepted candidate
-- [ ] The test asserts that an `accepted` event appears in the review log (if the review log panel is accessible in the UI) [NEEDS VALIDATION: confirm review log is surfaced in the editor UI]
-- [ ] The test asserts that the annotation decoration for the accepted span is no longer present
-- [ ] The spec file lives at `packages/skrebe-web/e2e/phase2-suggestion-accept.spec.ts`
+- [x] The test starts from a state where the target pane contains known text with at least one ALUPEC annotation present — Step 5 ensures this
+- [x] The test expands an issue row in the IssuesPanel to reveal candidates — Step 7
+- [x] The test clicks the **"Apply"** button on the first candidate — Step 7 (`getByRole('button', { name: /Apply/i })`)
+- [x] The test asserts that the target pane text has changed — Step 7
+- [ ] The test opens the Review Log panel (`aria-label="Toggle Review Log"`, keyboard shortcut Cmd+Shift+R) and asserts that an `accepted` event row is visible — **new Step 8**
+- [ ] The test asserts that the lint decoration for the fixed span is no longer present (wait 2 s for debounce re-run) — **new Step 8 addition**
+- [x] Implementation: extend `enhanced-prompts.spec.ts` with a new Step 8 after the existing Step 7
 
 ### Constraints
 
-- **Dependencies:** P2-002 (ALUPEC highlighting must be visible); suggestion tooltip must be reachable via keyboard or click
+- **Dependencies:** P2-002 (ALUPEC highlighting must be visible)
 - **Phase:** Phase 2
 
 ### Notes
+
+**Two UI paths for applying fixes (confirmed 2026-03-03):**
+
+1. **IssuesPanel** (React, used by Step 7): Expand issue row → click "Apply" per candidate.
+   - Button: `getByRole('button', { name: /Apply/i })`
+   - After apply: `handleApplyCandidate` → `handleReviewEvent({ type: 'accepted', ... })` → review log updated
+2. **Hover tooltip** (CodeMirror DOM): Hover over `cm-lint-*` span → tooltip appears after 300 ms → click "Apply fix" or "Apply".
+   - Button classes: `cm-lint-tooltip-fix-btn` (static fix), `cm-lint-tooltip-candidate-apply` (candidates)
+   - The tooltip triggers on **hover**, not click.
+
+The existing Step 7 uses the IssuesPanel path. The hover tooltip path is an alternative but harder to test reliably in E2E.
+
+**Review Log (confirmed 2026-03-03):** `ReviewLogPanel` is fully implemented and rendered in `page.tsx`.
+Toggle via PanelIconStrip: `aria-label="Toggle Review Log"`. Events are stored in the bundle's
+`reviewLog` array with `type: 'accepted'` or `type: 'rejected'`.
 
 Static ALUPEC candidates (from `data.expected`) are available without an LLM call. The test should
 use a fixture text that triggers a rule with a known `data.expected` value so it does not depend on
@@ -133,34 +177,45 @@ the `/api/suggest` endpoint being live. This keeps the test deterministic.
 
 ---
 
-### P2-004: E2E — Suggestion reject flow (annotation → tooltip → reject → annotation remains)
+### P2-004: E2E — Suggestion dismiss flow (IssuesPanel → dismiss → text preserved → rejected logged)
+
+**Status: Not covered.** Needs a new Step 9 in `enhanced-prompts.spec.ts`.
 
 **As a** translator
-**I want** an end-to-end test that exercises the reject path — clicking reject on a suggestion — and confirms the original text is preserved and a `rejected` event is logged —
-**So that** I can trust the reject action does not accidentally modify the target and that the review log captures the decision.
+**I want** an end-to-end test that exercises the dismiss path — clicking the dismiss (X) button on an issue in the IssuesPanel — and confirms the original text is preserved and a `rejected` event is logged —
+**So that** I can trust the dismiss action does not accidentally modify the target and that the review log captures the decision.
 
 **Priority within group:** Medium (completes the accept/reject pair; lower risk than accept)
-**Complexity:** M
+**Complexity:** S (single new step in existing spec)
 
 ### Acceptance Criteria
 
-- [ ] The test starts from the same fixture state as P2-003 (known ALUPEC violation in target pane, tooltip visible)
-- [ ] The test clicks the "Reject" or "Dismiss" button on the suggestion tooltip
+- [ ] The test starts from a state where at least one ALUPEC issue is visible in the IssuesPanel (this state exists after Step 5 adds the Portuguese calque; multiple issues are expected)
+- [ ] The test records the current target pane text content before dismissing
+- [ ] The test hovers over an issue row in the IssuesPanel to reveal the dismiss button (`aria-label="Dismiss issue"`, an X icon visible on hover)
+- [ ] The test clicks the dismiss button
 - [ ] The test asserts that the target text has NOT changed
-- [ ] The test asserts that a `rejected` event appears in the review log [NEEDS VALIDATION: same caveat as P2-003]
-- [ ] The test asserts that the tooltip is dismissed
-- [ ] The spec file lives at `packages/skrebe-web/e2e/phase2-suggestion-reject.spec.ts`, or alternatively as an additional `test.describe` block inside `phase2-suggestion-accept.spec.ts` for suite cohesion
+- [ ] The test opens the Review Log panel (if not already open from Step 8) and asserts that a `rejected` event row is visible
+- [ ] The test asserts that the dismissed issue row is no longer visible in the IssuesPanel
+- [ ] Implementation: add as Step 9 in `enhanced-prompts.spec.ts`
 
 ### Constraints
 
-- **Dependencies:** P2-003 (same fixture and tooltip mechanism)
+- **Dependencies:** P2-003 Step 8 (Review Log panel should already be open or togglable)
 - **Phase:** Phase 2
 
 ### Notes
 
-If the UI does not yet expose a distinct Reject action (only Accept and Dismiss), this story should
-surface that gap to engineering. The review log should record `rejected` whenever a user explicitly
-dismisses a suggestion rather than accepting it.
+**Dismiss location (confirmed 2026-03-03):** There is **no dismiss/reject button in the hover tooltip**.
+Dismiss is only available in the `IssuesPanel` component via the `IssueRow` dismiss button:
+- `aria-label="Dismiss issue"` (X icon, visible on hover over the issue row)
+- Click triggers `onDismiss()` → `handleDismissAnnotation(annotation)` → `handleReviewEvent({ type: 'rejected', ... })`
+
+The tooltip (`lint-decorations.ts` `hoverTooltip`) only has "Apply fix" / "Apply" / "Get AI alternatives"
+buttons — no dismiss or reject control.
+
+The review log records `type: 'rejected'` whenever a user dismisses an issue, matching the story's intent
+even though the UI action is labeled "Dismiss" rather than "Reject".
 
 ---
 
@@ -176,7 +231,7 @@ dismisses a suggestion rather than accepting it.
 ### Acceptance Criteria
 
 - [ ] A golden test file exists at `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` containing 5–10 objects, each with: `id`, `description`, `sourceText` (English), `expectedKeywords` (Kriolu words or phrases that must appear in the output), `forbiddenPatterns` (strings that indicate a known failure mode), and optionally `variant` (dialect, default Sotavento)
-- [ ] A Playwright or standalone test script exists at `packages/skrebe-web/e2e/llm-regression.spec.ts` that iterates over the golden pairs, calls the `/api/translate` endpoint, and asserts that all `expectedKeywords` appear in the response and none of the `forbiddenPatterns` appear
+- [ ] A Playwright or standalone test script exists at `packages/skrebe-web/e2e/llm-regression.spec.ts` that iterates over the golden pairs, calls the `/api/translate` endpoint, and asserts that all `expectedKeywords` appear in `response.translation` (note: the route returns `{ translation, provider, model }`) and none of the `forbiddenPatterns` appear
 - [ ] The test is tagged or marked so it can be excluded from standard CI runs (it hits a live LLM and incurs cost) but included in a scheduled or manual regression job — e.g., via a `--grep` tag or a separate `pnpm test:llm-regression` script
 - [ ] The golden pairs cover at minimum: one paragraph with a Markdown heading, one sentence with a number that must be preserved, one sentence with a glossary term, and one sentence with a known ALUPEC-sensitive word
 - [ ] The test records pass/fail per pair and emits a summary to stdout (or a JSON report) so failures can be traced to specific pairs
@@ -268,30 +323,33 @@ the import location. The recommended patch target is `packages.inference.src.tra
 ## Story Map and Dependencies
 
 ```
-P2-001  (translate flow E2E)
-  └─> P2-002  (ALUPEC highlighting E2E)
-        └─> P2-003  (suggestion accept E2E)
-              └─> P2-004  (suggestion reject E2E)
+enhanced-prompts.spec.ts (existing Steps 1-7 cover P2-001)
+  └─> Step 5 addition: Assert lint CSS classes in DOM (P2-002)
+  └─> Step 8 (new): Verify review log after Apply (P2-003)
+  └─> Step 9 (new): Dismiss flow + review log (P2-004)
 
-P2-005  (LLM regression set)       [independent; benefits from P2-001 patterns]
+P2-005  (LLM regression golden pairs)  [independent, separate spec file]
 
-P2-006  (inference health pytest)
-  └─> P2-007  (transcribe_bytes pytest)
+P2-006  (inference health pytest)       [DONE — covered by P1-003]
+P2-007  (transcribe_bytes pytest)       [DONE — covered by P1-004]
 ```
 
 ## Prioritization Summary
 
-| ID | Title | Priority | Complexity | Depends On |
-|----|-------|----------|------------|------------|
-| P2-001 | E2E translate flow | High | M | — |
-| P2-002 | E2E ALUPEC highlighting | High | M | P2-001 |
-| P2-003 | E2E suggestion accept | High | L | P2-002 |
-| P2-005 | LLM regression set | High | M | — |
-| P2-006 | pytest inference health | Medium | S | — |
-| P2-004 | E2E suggestion reject | Medium | M | P2-003 |
-| P2-007 | pytest transcribe_bytes | Medium | M | P2-006 |
+| ID | Title | Status | Priority | Complexity | Depends On |
+|----|-------|--------|----------|------------|------------|
+| P2-001 | E2E translate flow | **Done** (Steps 1+4) | — | — | — |
+| P2-002 | E2E ALUPEC highlighting CSS assertion | Open | High | S | P2-001 |
+| P2-003 | E2E suggestion accept + review log | Open | High | S | P2-002 |
+| P2-005 | LLM regression golden pairs | Open | High | M | — |
+| P2-004 | E2E suggestion dismiss + review log | Open | Medium | S | P2-003 |
+| ~~P2-006~~ | ~~pytest inference health~~ | **Done** | — | — | — |
+| ~~P2-007~~ | ~~pytest transcribe_bytes~~ | **Done** | — | — | — |
 
-**Recommended build order:** P2-001 → P2-002 → P2-006 → P2-005 → P2-003 → P2-007 → P2-004
+**Recommended build order:** P2-002 → P2-003 → P2-004 (sequential additions to `enhanced-prompts.spec.ts`), P2-005 in parallel.
 
-Start P2-001 and P2-006 in parallel (no shared dependencies). P2-005 can begin as soon as a
-linguist provides initial golden translations — it does not depend on any other story in this group.
+P2-005 can begin as soon as initial golden translations are available — it does not depend on any
+other story in this group.
+
+**Note:** `phase0-acceptance.spec.ts` has a stale selector (`getByRole('button', { name: 'New Bundle' })`)
+that should be `'New Document'`. This is a pre-existing issue outside P2 scope but worth fixing alongside.

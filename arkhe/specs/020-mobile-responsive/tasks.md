@@ -13,7 +13,7 @@
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `src/hooks/useIsMobile.ts`
@@ -41,7 +41,7 @@ Use `useSyncExternalStore` for SSR safety (React 18+ pattern). The `getSnapshot`
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `src/app/layout.tsx`, `src/app/globals.css`, `src/lib/editor/extensions.ts`
@@ -79,7 +79,7 @@ For CodeMirror, update `extensions.ts` theme to set `fontSize: '16px'` and add `
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02]
 **Wave**: 2
 **Files**: `src/components/Home.tsx`
@@ -107,7 +107,7 @@ The grid (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3`) and header stack (`flex-c
 **Type**: feature
 **Priority**: P0 (critical)
 **Effort**: M (2-4h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 2
 **Files**: `src/components/ui/Drawer.tsx`
@@ -140,7 +140,7 @@ Use `useEffect` to toggle `document.body.style.overflow = 'hidden'` when open. F
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: M (2-4h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 2
 **Files**: `src/components/ui/BottomSheet.tsx`
@@ -172,7 +172,7 @@ Use `translate-y` for positioning. Start at `translate-y-[50%]` (half), drag up 
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: M (2-4h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-04]
 **Wave**: 3
 **Files**: `src/components/Sidebar.tsx`, `src/app/editor/[id]/page.tsx`
@@ -210,7 +210,7 @@ Add `isSidebarDrawerOpen` state to the editor page. Pass `onOpenSidebar` callbac
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: M (2-4h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 3
 **Files**: `src/components/Header.tsx`
@@ -250,7 +250,7 @@ The `OverflowMenu` is a simple dropdown with a button list. Use `useState<boolea
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: L (4-8h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-07]
 **Wave**: 4
 **Files**: `src/components/SplitView.tsx`, `src/components/EditorView.tsx`
@@ -299,7 +299,7 @@ Using `hidden` CSS class (display: none) preserves CodeMirror state without unmo
 **Type**: feature
 **Priority**: P1 (high)
 **Effort**: L (4-8h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-05, T-07]
 **Wave**: 5
 **Files**: `src/components/IssuesPanel.tsx`, `src/components/GlossaryPanel.tsx`, `src/components/WordListPanel.tsx`, `src/components/VersionHistoryPanel.tsx`, `src/components/ReviewLogPanel.tsx`, `src/components/PanelIconStrip.tsx`, `src/app/editor/[id]/page.tsx`
@@ -345,7 +345,7 @@ For full-screen panels, use the existing ConfirmDialog overlay pattern but with 
 **Type**: task
 **Priority**: P2 (medium)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 6
 **Files**: `src/components/SplitView.tsx`, `src/components/ui/Button.tsx`, `src/app/papia/page.tsx`
@@ -372,7 +372,7 @@ Replace `onMouseDown/mousemove/mouseup` with `onPointerDown/pointermove/pointeru
 **Type**: task
 **Priority**: P2 (medium)
 **Effort**: S (0.5h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-06, T-07, T-08, T-09]
 **Wave**: 6
 **Files**: `src/components/ui/MobileNotice.tsx`, `src/app/editor/[id]/page.tsx`
@@ -401,7 +401,7 @@ Simple file deletion and import cleanup. Verify with grep that no other files re
 **Type**: test
 **Priority**: P2 (medium)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 7
 **Files**: `src/hooks/__tests__/useIsMobile.test.ts`
@@ -429,7 +429,7 @@ Use `@testing-library/react` `renderHook`. Mock `window.matchMedia` to control b
 **Type**: test
 **Priority**: P2 (medium)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04]
 **Wave**: 7
 **Files**: `src/components/ui/__tests__/Drawer.test.tsx`
@@ -457,7 +457,7 @@ Use `@testing-library/react` with `render` and `fireEvent`/`userEvent`. Assert o
 **Type**: test
 **Priority**: P2 (medium)
 **Effort**: S (1-2h)
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05]
 **Wave**: 7
 **Files**: `src/components/ui/__tests__/BottomSheet.test.tsx`

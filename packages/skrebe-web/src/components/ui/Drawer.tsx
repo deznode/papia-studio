@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 interface DrawerProps {
   open: boolean;
@@ -15,14 +16,7 @@ interface DrawerProps {
  * Built from the ConfirmDialog overlay pattern.
  */
 export function Drawer({ open, onClose, children, side = 'left', width = '280px' }: DrawerProps) {
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = '';
-      };
-    }
-  }, [open]);
+  useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open) return;

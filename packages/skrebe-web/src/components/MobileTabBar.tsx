@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import type { RightPanel } from '@/types';
-
-type BadgeSeverity = 'error' | 'warning' | 'info';
+import { useOnClickOutside } from '@/hooks/useOnClickOutside';
+import { BADGE_SEVERITY_STYLES, BADGE_DEFAULT_STYLE, type BadgeSeverity } from '@/lib/badge-styles';
 
 interface MobileTabBarProps {
   activePanel: RightPanel;
@@ -15,14 +15,6 @@ interface MobileTabBarProps {
   versionCount: number;
   reviewLogCount: number;
 }
-
-const BADGE_SEVERITY_STYLES: Record<BadgeSeverity, string> = {
-  error: 'bg-destructive/15 text-destructive',
-  warning: 'bg-warning/15 text-warning',
-  info: 'bg-primary/15 text-primary',
-};
-
-const BADGE_DEFAULT_STYLE = 'bg-foreground-faint/15 text-foreground-muted';
 
 interface TabItem {
   id: Exclude<RightPanel, 'none'>;
@@ -106,18 +98,8 @@ export function MobileTabBar({
 }: MobileTabBarProps) {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
-
-  // Close popover on outside click
-  useEffect(() => {
-    if (!isMoreOpen) return;
-    const handleClick = (e: MouseEvent) => {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
-        setIsMoreOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [isMoreOpen]);
+  const closeMore = useCallback(() => setIsMoreOpen(false), []);
+  useOnClickOutside(moreRef, closeMore, isMoreOpen);
 
   function getBadgeCount(panelId: TabItem['id']): number {
     switch (panelId) {

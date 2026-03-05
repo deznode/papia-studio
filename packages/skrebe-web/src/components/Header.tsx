@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import type { DocumentBundle, CheckSummary } from '@papia/text-core';
 import type { Variant } from '@/types';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useOnClickOutside } from '@/hooks/useOnClickOutside';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -117,18 +118,8 @@ function OverflowMenu({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  // Close on click outside
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [isOpen]);
+  const closeMenu = useCallback(() => setIsOpen(false), []);
+  useOnClickOutside(menuRef, closeMenu, isOpen);
 
   const menuItemClass = 'w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-foreground-muted hover:text-foreground hover:bg-background-tertiary transition-colors text-left';
 

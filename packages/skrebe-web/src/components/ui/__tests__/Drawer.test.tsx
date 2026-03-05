@@ -1,9 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { Drawer } from '../Drawer';
+import { _resetLockCount } from '@/hooks/useBodyScrollLock';
 
 describe('Drawer', () => {
+  beforeEach(() => {
+    _resetLockCount();
+  });
   it('renders nothing when open=false', () => {
     const { container } = render(
       <Drawer open={false} onClose={() => {}}>

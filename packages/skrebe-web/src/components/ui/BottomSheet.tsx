@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, useCallback } from 'react';
+import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 interface BottomSheetProps {
   open: boolean;
@@ -29,15 +30,7 @@ export function BottomSheet({ open, onClose, children, title, actions }: BottomS
     }
   }, [open]);
 
-  // Lock body scroll when open
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = '';
-      };
-    }
-  }, [open]);
+  useBodyScrollLock(open);
 
   // Close on Escape
   useEffect(() => {

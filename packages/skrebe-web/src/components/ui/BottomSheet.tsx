@@ -7,13 +7,15 @@ interface BottomSheetProps {
   onClose: () => void;
   children: React.ReactNode;
   title?: string;
+  /** Optional action buttons rendered in the title bar (e.g. Add button) */
+  actions?: React.ReactNode;
 }
 
 /**
  * Slide-from-bottom sheet with drag handle.
  * Starts at 50% height. Drag up to expand (90%), drag down to close.
  */
-export function BottomSheet({ open, onClose, children, title }: BottomSheetProps) {
+export function BottomSheet({ open, onClose, children, title, actions }: BottomSheetProps) {
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const [translateY, setTranslateY] = useState(50); // percentage from top
@@ -108,13 +110,14 @@ export function BottomSheet({ open, onClose, children, title }: BottomSheetProps
 
         {/* Title */}
         {title && (
-          <div className="px-4 pb-3 border-b border-border">
+          <div className="px-4 pb-3 border-b border-border flex items-center justify-between">
             <h3 id={titleId} className="text-sm font-semibold text-foreground">{title}</h3>
+            {actions && <div className="flex items-center gap-1">{actions}</div>}
           </div>
         )}
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3" style={{ touchAction: 'pan-y' }}>
+        <div className="flex-1 overflow-hidden flex flex-col" style={{ touchAction: 'pan-y' }}>
           {children}
         </div>
       </div>

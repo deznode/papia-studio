@@ -65,13 +65,13 @@ describe('BottomSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('has scrollable content area', () => {
+  it('has flex content area for panel layout', () => {
     const { container } = render(
       <BottomSheet open={true} onClose={() => {}}>
-        <div>Scrollable Content</div>
+        <div>Content</div>
       </BottomSheet>
     );
-    const scrollArea = container.querySelector('.overflow-y-auto');
-    expect(scrollArea).toBeTruthy();
+    const contentArea = container.querySelector('.overflow-hidden.flex.flex-col');
+    expect(contentArea).toBeTruthy();
   });
 });

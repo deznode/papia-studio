@@ -22,7 +22,7 @@ import { UserWordForm } from '@/components/UserWordForm';
 import { Spinner } from '@/components/ui/Spinner';
 import { Drawer } from '@/components/ui/Drawer';
 import { BottomSheet } from '@/components/ui/BottomSheet';
-import { FullScreenOverlay } from '@/components/ui/FullScreenOverlay';
+import { MobileTabBar } from '@/components/MobileTabBar';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import type { UserWord } from '@/lib/storage/db';
 import { UserWordService } from '@/lib/storage/user-words';
@@ -775,7 +775,7 @@ export default function EditorPage() {
         />
       )}
 
-      <main className="flex-1 flex flex-col min-w-0">
+      <main className={`flex-1 flex flex-col min-w-0 ${isMobile ? 'pb-14' : ''}`}>
         <Header
           bundle={bundle}
           onTitleChange={handleTitleChange}
@@ -912,10 +912,10 @@ export default function EditorPage() {
         </footer>
       </main>
 
-      {/* Mobile panel overlays */}
+      {/* Mobile panel overlays — all use BottomSheet for consistent UX */}
       {isMobile && (
         <>
-          <FullScreenOverlay open={isIssuesPanelExpanded} onClose={toggleIssuesPanel} title="Issues">
+          <BottomSheet open={isIssuesPanelExpanded} onClose={toggleIssuesPanel} title="Issues">
             <IssuesPanel
               annotations={annotations}
               summary={checkSummary}
@@ -930,9 +930,26 @@ export default function EditorPage() {
               onRequestAISuggestions={requestAISuggestions}
               onApplyCandidate={handleApplyCandidate}
               onDismissAnnotation={handleDismissAnnotation}
+              embedded
             />
-          </FullScreenOverlay>
-          <FullScreenOverlay open={isVersionHistoryExpanded} onClose={toggleHistoryPanel} title="Version History">
+          </BottomSheet>
+          <BottomSheet
+            open={isVersionHistoryExpanded}
+            onClose={toggleHistoryPanel}
+            title="Version History"
+            actions={
+              <button
+                onClick={() => createSnapshot()}
+                className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
+                title="Create snapshot"
+                aria-label="Create snapshot"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+              </button>
+            }
+          >
             <VersionHistoryPanel
               versions={versions}
               selectedVersionId={selectedVersionId}
@@ -945,9 +962,10 @@ export default function EditorPage() {
               onRenameVersion={renameVersion}
               onRestoreVersion={restoreVersion}
               onDeleteVersion={deleteVersion}
+              embedded
             />
-          </FullScreenOverlay>
-          <FullScreenOverlay open={isReviewLogExpanded} onClose={toggleReviewLogPanel} title="Review Log">
+          </BottomSheet>
+          <BottomSheet open={isReviewLogExpanded} onClose={toggleReviewLogPanel} title="Review Log">
             <ReviewLogPanel
               events={reviewLogEvents}
               filter={reviewLogFilter}
@@ -955,9 +973,26 @@ export default function EditorPage() {
               stats={reviewLogStats}
               isExpanded={true}
               onToggleExpanded={toggleReviewLogPanel}
+              embedded
             />
-          </FullScreenOverlay>
-          <BottomSheet open={isGlossaryExpanded} onClose={toggleGlossaryPanel} title="Glossary">
+          </BottomSheet>
+          <BottomSheet
+            open={isGlossaryExpanded}
+            onClose={toggleGlossaryPanel}
+            title="Glossary"
+            actions={
+              <button
+                onClick={handleGlossaryAdd}
+                className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
+                title="Add glossary entry"
+                aria-label="Add glossary entry"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+              </button>
+            }
+          >
             <GlossaryPanel
               glossary={bundle.glossary ?? []}
               isExpanded={true}
@@ -968,9 +1003,26 @@ export default function EditorPage() {
               onImport={handleGlossaryImport}
               onExport={handleGlossaryExport}
               isImporting={isImportingGlossary}
+              embedded
             />
           </BottomSheet>
-          <BottomSheet open={isWordListExpanded} onClose={toggleWordListPanel} title="Word List">
+          <BottomSheet
+            open={isWordListExpanded}
+            onClose={toggleWordListPanel}
+            title="Word List"
+            actions={
+              <button
+                onClick={() => handleUserWordAdd()}
+                className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
+                title="Add word"
+                aria-label="Add word"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+              </button>
+            }
+          >
             <WordListPanel
               words={userWords}
               isExpanded={true}
@@ -981,9 +1033,26 @@ export default function EditorPage() {
               onImport={handleUserWordImport}
               onExport={handleUserWordExport}
               isImporting={isImportingWordList}
+              embedded
             />
           </BottomSheet>
         </>
+      )}
+
+      {/* Mobile bottom tab bar */}
+      {isMobile && (
+        <MobileTabBar
+          activePanel={activeRightPanel}
+          onTogglePanel={togglePanel}
+          issueCount={checkSummary?.total ?? 0}
+          issuesSeverity={
+            checkSummary?.errors ? 'error' : checkSummary?.warnings ? 'warning' : 'info'
+          }
+          glossaryCount={(bundle.glossary ?? []).length}
+          wordListCount={userWords.length}
+          versionCount={versions.length}
+          reviewLogCount={reviewLogStats.total}
+        />
       )}
 
       {/* Glossary entry form dialog */}

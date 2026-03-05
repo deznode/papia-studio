@@ -56,11 +56,14 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
     }
   }
 
+  const hasTargetText = bundle.target.text.trim().length > 0;
+
   const translateButton = (
     <button
       onClick={handleAutoTranslate}
       disabled={isDisabled}
-      className={`flex items-center gap-2 px-3 py-1 rounded-md text-[10px] font-bold transition-all border ${
+      aria-label="AI Translate"
+      className={`flex items-center gap-2 px-3 py-1 rounded-md text-[10px] font-bold transition-all border whitespace-nowrap ${
         isDisabled
           ? "text-foreground-faint bg-background-tertiary border-border cursor-not-allowed"
           : "text-primary bg-primary/5 border-primary/20 hover:bg-primary/10 hover:border-primary/40"
@@ -84,7 +87,7 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             />
           </svg>
-          Translating...
+          <span className="hidden lg:inline">Translating…</span>
         </>
       ) : (
         <>
@@ -101,9 +104,27 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
               d="M13 10V3L4 14h7v7l9-11h-7z"
             />
           </svg>
-          AI Translate
+          <span className="hidden lg:inline">AI Translate</span>
         </>
       )}
+    </button>
+  );
+
+  const translateCTA = (
+    <button
+      onClick={handleAutoTranslate}
+      disabled={isDisabled}
+      className={`flex flex-col items-center gap-3 px-8 py-6 rounded-xl transition-all border-2 border-dashed ${
+        isDisabled
+          ? "text-foreground-faint border-border cursor-not-allowed"
+          : "text-primary border-primary/30 hover:border-primary/60 hover:bg-primary/5"
+      }`}
+    >
+      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+      <span className="text-sm font-bold">AI Translate</span>
+      <span className="text-xs text-foreground-muted">Generate a Kriolu translation from your source text</span>
     </button>
   );
 
@@ -113,6 +134,8 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
       onSourceChange={onSourceChange}
       onTargetChange={onTargetChange}
       targetHeaderActions={translateButton}
+      targetEmptyAction={translateCTA}
+      hasTargetText={hasTargetText}
       variant={variant}
       annotations={annotations}
       targetEditorRef={targetEditorRef}

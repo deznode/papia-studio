@@ -20,7 +20,8 @@ import { WordListPanel } from '@/components/WordListPanel';
 import { PanelIconStrip } from '@/components/PanelIconStrip';
 import { UserWordForm } from '@/components/UserWordForm';
 import { Spinner } from '@/components/ui/Spinner';
-import { MobileNotice } from '@/components/ui/MobileNotice';
+import { Drawer } from '@/components/ui/Drawer';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import type { UserWord } from '@/lib/storage/db';
 import { UserWordService } from '@/lib/storage/user-words';
 import type { EditorHandle } from '@/components/Editor';
@@ -52,12 +53,14 @@ export default function EditorPage() {
 
   // Settings from context
   const { settings } = useSettings();
+  const isMobile = useIsMobile();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
   const [bundle, setBundle] = useState<DocumentBundle | null>(null);
   const [variant, setVariant] = useState<Variant>('Sotavento');
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(false);
+  const [isSidebarDrawerOpen, setIsSidebarDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -255,6 +258,7 @@ export default function EditorPage() {
   };
 
   const handleSelectBundle = (id: string) => {
+    setIsSidebarDrawerOpen(false);
     router.push(`/editor/${id}`);
   };
 
@@ -744,17 +748,30 @@ export default function EditorPage() {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-background">
-      <MobileNotice />
       <div className="flex flex-1 min-h-0">
-      <Sidebar
-        bundles={bundles}
-        activeBundleId={bundleId}
-        onSelectBundle={handleSelectBundle}
-        onNewBundle={handleNewBundle}
-        onGoHome={handleGoHome}
-        isCollapsed={sidebarCollapsed}
-        onToggleCollapse={toggleSidebar}
-      />
+      {isMobile ? (
+        <Drawer open={isSidebarDrawerOpen} onClose={() => setIsSidebarDrawerOpen(false)}>
+          <Sidebar
+            bundles={bundles}
+            activeBundleId={bundleId}
+            onSelectBundle={handleSelectBundle}
+            onNewBundle={handleNewBundle}
+            onGoHome={handleGoHome}
+            isCollapsed={false}
+            onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
+          />
+        </Drawer>
+      ) : (
+        <Sidebar
+          bundles={bundles}
+          activeBundleId={bundleId}
+          onSelectBundle={handleSelectBundle}
+          onNewBundle={handleNewBundle}
+          onGoHome={handleGoHome}
+          isCollapsed={sidebarCollapsed}
+          onToggleCollapse={toggleSidebar}
+        />
+      )}
 
       <main className="flex-1 flex flex-col min-w-0">
         <Header
@@ -771,6 +788,7 @@ export default function EditorPage() {
           onToggleHistory={toggleHistoryPanel}
           onToggleGlossary={toggleGlossaryPanel}
           isDirty={isDirty}
+          onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
         />
         <div className="flex-1 flex overflow-hidden">
           <EditorView

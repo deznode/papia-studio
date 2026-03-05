@@ -24,11 +24,11 @@ Create a `useIsMobile(breakpoint = 768)` hook that wraps `window.matchMedia` and
 
 #### Acceptance Criteria
 
-- [ ] `useIsMobile()` returns `true` below 768px, `false` at/above
-- [ ] Accepts custom breakpoint parameter
-- [ ] SSR-safe (no hydration mismatch — defaults to `false`)
-- [ ] Updates live on window resize / orientation change
-- [ ] Cleans up event listener on unmount
+- [x] `useIsMobile()` returns `true` below 768px, `false` at/above
+- [x] Accepts custom breakpoint parameter
+- [x] SSR-safe (no hydration mismatch — defaults to `false`)
+- [x] Updates live on window resize / orientation change
+- [x] Cleans up event listener on unmount
 
 #### Technical Notes
 
@@ -52,11 +52,11 @@ Configure proper mobile viewport settings and CSS utilities. Add viewport meta w
 
 #### Acceptance Criteria
 
-- [ ] Viewport meta includes `interactive-widget=resizes-content` via Next.js `viewport` export
-- [ ] `globals.css` adds base touch utilities (`touch-action: manipulation` on buttons, `-webkit-tap-highlight-color: transparent`)
-- [ ] CodeMirror font-size is >= 16px (already 14px — bump to 16px)
-- [ ] `overscroll-behavior: contain` applied to CodeMirror containers
-- [ ] `dvh` utility class available for full-height layouts
+- [x] Viewport meta includes `interactive-widget=resizes-content` via Next.js `viewport` export
+- [x] `globals.css` adds base touch utilities (`touch-action: manipulation` on buttons, `-webkit-tap-highlight-color: transparent`)
+- [x] CodeMirror font-size is >= 16px (already 14px — bump to 16px)
+- [x] `overscroll-behavior: contain` applied to CodeMirror containers
+- [x] `dvh` utility class available for full-height layouts
 
 #### Technical Notes
 
@@ -90,11 +90,11 @@ Make the home/dashboard page responsive below 640px. The document grid already c
 
 #### Acceptance Criteria
 
-- [ ] Below 640px: action buttons wrap or collapse into a compact layout
-- [ ] Below 640px: reduced horizontal padding (px-4 instead of px-6)
-- [ ] All interactive elements have 44px minimum tap targets
-- [ ] Search bar is full-width on narrow viewports
-- [ ] No horizontal overflow at 375px
+- [x] Below 640px: action buttons wrap or collapse into a compact layout
+- [x] Below 640px: reduced horizontal padding (px-4 instead of px-6)
+- [x] All interactive elements have 44px minimum tap targets
+- [x] Search bar is full-width on narrow viewports
+- [x] No horizontal overflow at 375px
 
 #### Technical Notes
 
@@ -118,13 +118,13 @@ Create a slide-from-left `Drawer` component for mobile sidebar. Built from the e
 
 #### Acceptance Criteria
 
-- [ ] Props: `open: boolean`, `onClose: () => void`, `children: ReactNode`, `side?: 'left' | 'right'` (default left), `width?: string` (default 280px)
-- [ ] Renders fixed overlay with semi-transparent backdrop (`bg-foreground/20 backdrop-blur-sm`)
-- [ ] Drawer slides in from left with `transition-transform duration-200`
-- [ ] Closes on backdrop click, Escape key
-- [ ] Background scroll locked when open (`overflow: hidden` on body)
-- [ ] Accessible: `role="dialog"`, `aria-modal="true"`, focus trapped inside
-- [ ] Does not render children when `open=false` (unmounts for performance)
+- [x] Props: `open: boolean`, `onClose: () => void`, `children: ReactNode`, `side?: 'left' | 'right'` (default left), `width?: string` (default 280px)
+- [x] Renders fixed overlay with semi-transparent backdrop (`bg-foreground/20 backdrop-blur-sm`)
+- [x] Drawer slides in from left with `transition-transform duration-200`
+- [x] Closes on backdrop click, Escape key
+- [x] Background scroll locked when open (`overflow: hidden` on body)
+- [x] Accessible: `role="dialog"`, `aria-modal="true"`, focus trapped inside
+- [x] Does not render children when `open=false` (unmounts for performance)
 
 #### Technical Notes
 
@@ -151,13 +151,13 @@ Create a slide-from-bottom `BottomSheet` component for mobile panels. Supports s
 
 #### Acceptance Criteria
 
-- [ ] Props: `open: boolean`, `onClose: () => void`, `children: ReactNode`, `title?: string`
-- [ ] Renders at 50% height by default with rounded top corners (12px)
-- [ ] Drag handle pill at top, draggable to expand (90%) or collapse (close)
-- [ ] Semi-transparent backdrop, closes on backdrop click
-- [ ] Scrollable content area
-- [ ] Smooth `transition-transform` animation
-- [ ] Accessible: `role="dialog"`, `aria-modal="true"`
+- [x] Props: `open: boolean`, `onClose: () => void`, `children: ReactNode`, `title?: string`
+- [x] Renders at 50% height by default with rounded top corners (12px)
+- [x] Drag handle pill at top, draggable to expand (90%) or collapse (close)
+- [x] Semi-transparent backdrop, closes on backdrop click
+- [x] Scrollable content area
+- [x] Smooth `transition-transform` animation
+- [x] Accessible: `role="dialog"`, `aria-modal="true"`
 
 #### Technical Notes
 
@@ -183,11 +183,11 @@ On mobile (< 768px), render the Sidebar inside the Drawer component instead of a
 
 #### Acceptance Criteria
 
-- [ ] Below 768px: sidebar hidden by default (not rendered inline)
-- [ ] Below 768px: sidebar renders inside Drawer, opens via hamburger button
-- [ ] Drawer closes on backdrop tap, document selection, or close button
-- [ ] At/above 768px: sidebar behaves as today (inline `w-64` / `w-12`)
-- [ ] Sidebar collapse state in localStorage is not affected by mobile drawer state
+- [x] Below 768px: sidebar hidden by default (not rendered inline)
+- [x] Below 768px: sidebar renders inside Drawer, opens via hamburger button
+- [x] Drawer closes on backdrop tap, document selection, or close button
+- [x] At/above 768px: sidebar behaves as today (inline `w-64` / `w-12`)
+- [x] Sidebar collapse state in localStorage is not affected by mobile drawer state
 
 #### Technical Notes
 
@@ -221,12 +221,12 @@ On mobile, show a compact header: hamburger icon (left), truncated document titl
 
 #### Acceptance Criteria
 
-- [ ] Below 768px: hamburger icon visible on left (triggers sidebar drawer)
-- [ ] Below 768px: document title truncated with `text-ellipsis overflow-hidden`
-- [ ] Below 768px: kebab menu icon on right, opens dropdown with all secondary actions
-- [ ] Below 768px: variant switcher, Check button, Glossary/History buttons hidden (in overflow)
-- [ ] At/above 768px: header renders as today (full toolbar)
-- [ ] All functionality accessible at every viewport (rearranged, never removed)
+- [x] Below 768px: hamburger icon visible on left (triggers sidebar drawer)
+- [x] Below 768px: document title truncated with `text-ellipsis overflow-hidden`
+- [x] Below 768px: kebab menu icon on right, opens dropdown with all secondary actions
+- [x] Below 768px: variant switcher, Check button, Glossary/History buttons hidden (in overflow)
+- [x] At/above 768px: header renders as today (full toolbar)
+- [x] All functionality accessible at every viewport (rearranged, never removed)
 
 #### Technical Notes
 
@@ -261,13 +261,13 @@ On mobile, replace the side-by-side split view with a tabbed layout. Tab bar sho
 
 #### Acceptance Criteria
 
-- [ ] Below 768px: tab bar appears with "Source" and "Kriolu" tabs
-- [ ] Below 768px: active tab's pane fills 100% width and height
-- [ ] Both CodeMirror instances remain mounted (hidden with CSS, not unmounted)
-- [ ] Scroll position and cursor position preserved when switching tabs
-- [ ] Drag-to-resize divider hidden in tab mode
-- [ ] At/above 768px: side-by-side split view works as today
-- [ ] AI Translate button visible in tab mode (FAB or in tab bar area)
+- [x] Below 768px: tab bar appears with "Source" and "Kriolu" tabs
+- [x] Below 768px: active tab's pane fills 100% width and height
+- [x] Both CodeMirror instances remain mounted (hidden with CSS, not unmounted)
+- [x] Scroll position and cursor position preserved when switching tabs
+- [x] Drag-to-resize divider hidden in tab mode
+- [x] At/above 768px: side-by-side split view works as today
+- [x] AI Translate button visible in tab mode (FAB or in tab bar area)
 
 #### Technical Notes
 
@@ -310,14 +310,14 @@ On mobile, panels render as overlays instead of inline side panels. Glossary and
 
 #### Acceptance Criteria
 
-- [ ] Below 768px: GlossaryPanel renders inside BottomSheet
-- [ ] Below 768px: WordListPanel renders inside BottomSheet
-- [ ] Below 768px: IssuesPanel renders as full-screen overlay with close button
-- [ ] Below 768px: VersionHistoryPanel renders as full-screen overlay
-- [ ] Below 768px: ReviewLogPanel renders as full-screen overlay
-- [ ] Below 768px: PanelIconStrip is hidden (`md:flex hidden`)
-- [ ] At/above 768px: all panels and PanelIconStrip behave as today
-- [ ] Panel overlays close on backdrop tap or close button
+- [x] Below 768px: GlossaryPanel renders inside BottomSheet
+- [x] Below 768px: WordListPanel renders inside BottomSheet
+- [x] Below 768px: IssuesPanel renders as full-screen overlay with close button
+- [x] Below 768px: VersionHistoryPanel renders as full-screen overlay
+- [x] Below 768px: ReviewLogPanel renders as full-screen overlay
+- [x] Below 768px: PanelIconStrip is hidden (`md:flex hidden`)
+- [x] At/above 768px: all panels and PanelIconStrip behave as today
+- [x] Panel overlays close on backdrop tap or close button
 
 #### Technical Notes
 
@@ -356,10 +356,10 @@ Add touch event support for SplitView divider on tablets. Audit all interactive 
 
 #### Acceptance Criteria
 
-- [ ] SplitView divider responds to touch events (`onPointerDown` — unified mouse+touch)
-- [ ] Button component: add `lg` size variant (`h-11 px-5`) for touch-friendly buttons
-- [ ] Papia ASR page uses `dvh` for viewport height
-- [ ] All interactive elements audited for 44px minimum touch targets
+- [x] SplitView divider responds to touch events (`onPointerDown` — unified mouse+touch)
+- [x] Button component: add `lg` size variant (`h-11 px-5`) for touch-friendly buttons
+- [x] Papia ASR page uses `dvh` for viewport height
+- [x] All interactive elements audited for 44px minimum touch targets
 
 #### Technical Notes
 
@@ -383,10 +383,10 @@ Remove the "use a wider screen" MobileNotice component now that the editor is re
 
 #### Acceptance Criteria
 
-- [ ] `MobileNotice.tsx` file deleted
-- [ ] Import removed from `editor/[id]/page.tsx`
-- [ ] `<MobileNotice />` JSX removed from editor page
-- [ ] No references to MobileNotice remain in codebase
+- [x] `MobileNotice.tsx` file deleted
+- [x] Import removed from `editor/[id]/page.tsx`
+- [x] `<MobileNotice />` JSX removed from editor page
+- [x] No references to MobileNotice remain in codebase
 
 #### Technical Notes
 
@@ -412,11 +412,11 @@ Unit tests for the `useIsMobile` hook covering default behavior, custom breakpoi
 
 #### Acceptance Criteria
 
-- [ ] Tests cover default breakpoint (768px) returning true/false
-- [ ] Tests cover custom breakpoint parameter
-- [ ] Tests verify SSR-safe behavior (returns false on server)
-- [ ] Tests verify live update on matchMedia change event
-- [ ] Tests verify cleanup on unmount
+- [x] Tests cover default breakpoint (768px) returning true/false
+- [x] Tests cover custom breakpoint parameter
+- [x] Tests verify SSR-safe behavior (returns false on server)
+- [x] Tests verify live update on matchMedia change event
+- [x] Tests verify cleanup on unmount
 
 #### Technical Notes
 
@@ -440,11 +440,11 @@ Integration tests for the Drawer component covering open/close behavior, backdro
 
 #### Acceptance Criteria
 
-- [ ] Tests verify drawer opens/closes with `open` prop
-- [ ] Tests verify backdrop click triggers `onClose`
-- [ ] Tests verify Escape key triggers `onClose`
-- [ ] Tests verify scroll lock on body when open
-- [ ] Tests verify `role="dialog"` and `aria-modal="true"` attributes
+- [x] Tests verify drawer opens/closes with `open` prop
+- [x] Tests verify backdrop click triggers `onClose`
+- [x] Tests verify Escape key triggers `onClose`
+- [x] Tests verify scroll lock on body when open
+- [x] Tests verify `role="dialog"` and `aria-modal="true"` attributes
 
 #### Technical Notes
 
@@ -468,11 +468,11 @@ Integration tests for the BottomSheet component covering open/close, backdrop, d
 
 #### Acceptance Criteria
 
-- [ ] Tests verify sheet opens/closes with `open` prop
-- [ ] Tests verify backdrop click triggers `onClose`
-- [ ] Tests verify `role="dialog"` and `aria-modal="true"` attributes
-- [ ] Tests verify title renders in sheet header
-- [ ] Tests verify scrollable content area
+- [x] Tests verify sheet opens/closes with `open` prop
+- [x] Tests verify backdrop click triggers `onClose`
+- [x] Tests verify `role="dialog"` and `aria-modal="true"` attributes
+- [x] Tests verify title renders in sheet header
+- [x] Tests verify scrollable content area
 
 #### Technical Notes
 

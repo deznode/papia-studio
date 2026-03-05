@@ -43,6 +43,8 @@ interface IssuesPanelProps {
   onApplyCandidate?: (annotation: Annotation, candidate: SuggestionCandidate) => void;
   /** Dismiss/reject an annotation */
   onDismissAnnotation?: (annotation: Annotation) => void;
+  /** When true, hides panel chrome (header, kbd hints) for use inside a BottomSheet */
+  embedded?: boolean;
 }
 
 /**
@@ -79,6 +81,7 @@ export function IssuesPanel({
   onRequestAISuggestions,
   onApplyCandidate,
   onDismissAnnotation,
+  embedded = false,
 }: IssuesPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>('all');
 
@@ -97,14 +100,20 @@ export function IssuesPanel({
     { value: 'info', label: 'Info', count: summary?.info ?? 0 },
   ];
 
+  const Wrapper = embedded ? 'div' : 'aside';
+
   return (
-    <aside
-      className={`flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
-        isExpanded ? 'w-80' : 'w-0 border-l-0'
-      } overflow-hidden`}
+    <Wrapper
+      className={embedded
+        ? 'flex flex-col flex-1 bg-background overflow-hidden'
+        : `flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
+            isExpanded ? 'w-80' : 'w-0 border-l-0'
+          } overflow-hidden`
+      }
     >
-      {/* Header */}
-      <div className="flex items-center justify-between h-11 px-4 border-b border-border shrink-0">
+      {/* Header — hidden when embedded (BottomSheet provides title) */}
+      {!embedded && (
+      <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
             Issues
@@ -124,6 +133,7 @@ export function IssuesPanel({
           </svg>
         </button>
       </div>
+      )}
 
       {/* Filter Tabs */}
       <div className="px-3 py-2 border-b border-border shrink-0">
@@ -179,14 +189,16 @@ export function IssuesPanel({
         <span className="text-[10px] font-medium text-foreground-faint">
           {filteredAnnotations.length} of {annotations.length} issues
         </span>
+        {!embedded && (
         <div className="flex items-center gap-1.5">
           <span className="text-[10px] font-medium text-foreground-faint">
             <kbd className="px-1 py-0.5 bg-background-tertiary rounded text-[9px] border border-border">F8</kbd>
             {' '}next
           </span>
         </div>
+        )}
       </div>
-    </aside>
+    </Wrapper>
   );
 }
 

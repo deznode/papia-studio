@@ -19,6 +19,8 @@ interface VersionHistoryPanelProps {
   onRenameVersion: (versionId: string, message: string) => void;
   onRestoreVersion: (versionId: string) => void;
   onDeleteVersion: (versionId: string) => void;
+  /** When true, hides panel chrome (header, kbd hints) for use inside a BottomSheet */
+  embedded?: boolean;
 }
 
 /**
@@ -38,6 +40,7 @@ export function VersionHistoryPanel({
   onRenameVersion,
   onRestoreVersion,
   onDeleteVersion,
+  embedded = false,
 }: VersionHistoryPanelProps) {
   const [restoreTarget, setRestoreTarget] = useState<Version | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Version | null>(null);
@@ -64,15 +67,21 @@ export function VersionHistoryPanel({
     }
   };
 
+  const Wrapper = embedded ? 'div' : 'aside';
+
   return (
     <>
-      <aside
-        className={`flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
-          isExpanded ? 'w-80' : 'w-0 border-l-0'
-        } overflow-hidden`}
+      <Wrapper
+        className={embedded
+          ? 'flex flex-col flex-1 bg-background overflow-hidden'
+          : `flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
+              isExpanded ? 'w-80' : 'w-0 border-l-0'
+            } overflow-hidden`
+        }
       >
-        {/* Header */}
-        <div className="flex items-center justify-between h-11 px-4 border-b border-border shrink-0">
+        {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
+        {!embedded && (
+        <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
               History
@@ -108,6 +117,7 @@ export function VersionHistoryPanel({
             </button>
           </div>
         </div>
+        )}
 
         {/* Diff viewer (when version selected) */}
         {selectedVersionId && (targetDiff || sourceDiff) && (
@@ -153,12 +163,14 @@ export function VersionHistoryPanel({
           <span className="text-[10px] font-medium text-foreground-faint">
             {versions.length} version{versions.length !== 1 ? 's' : ''}
           </span>
+          {!embedded && (
           <span className="text-[10px] font-medium text-foreground-faint">
             <kbd className="px-1 py-0.5 bg-background-tertiary rounded text-[9px] border border-border">&#8984;&#8679;H</kbd>
             {' '}toggle
           </span>
+          )}
         </div>
-      </aside>
+      </Wrapper>
 
       {/* Restore confirmation dialog */}
       {restoreTarget && (

@@ -12,6 +12,8 @@ interface ReviewLogPanelProps {
   stats: ReviewLogStats;
   isExpanded: boolean;
   onToggleExpanded: () => void;
+  /** When true, hides panel chrome (header, kbd hints) for use inside a BottomSheet */
+  embedded?: boolean;
 }
 
 const FILTER_OPTIONS: { value: FilterValue; label: string }[] = [
@@ -36,6 +38,7 @@ export function ReviewLogPanel({
   stats,
   isExpanded,
   onToggleExpanded,
+  embedded = false,
 }: ReviewLogPanelProps) {
   const filterOptionsWithCounts = useMemo(
     () =>
@@ -46,14 +49,20 @@ export function ReviewLogPanel({
     [stats]
   );
 
+  const Wrapper = embedded ? 'div' : 'aside';
+
   return (
-    <aside
-      className={`flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
-        isExpanded ? 'w-80' : 'w-0 border-l-0'
-      } overflow-hidden`}
+    <Wrapper
+      className={embedded
+        ? 'flex flex-col flex-1 bg-background overflow-hidden'
+        : `flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
+            isExpanded ? 'w-80' : 'w-0 border-l-0'
+          } overflow-hidden`
+      }
     >
-      {/* Header */}
-      <div className="flex items-center justify-between h-11 px-4 border-b border-border shrink-0">
+      {/* Header — hidden when embedded (BottomSheet provides title) */}
+      {!embedded && (
+      <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
             Review Log
@@ -75,6 +84,7 @@ export function ReviewLogPanel({
           </svg>
         </button>
       </div>
+      )}
 
       {/* Filter Chips */}
       <div className="px-3 py-2 border-b border-border shrink-0">
@@ -135,11 +145,13 @@ export function ReviewLogPanel({
         <span className="text-[10px] font-medium text-foreground-faint">
           {events.length} event{events.length !== 1 ? 's' : ''}
         </span>
+        {!embedded && (
         <span className="text-[10px] font-medium text-foreground-faint">
           <kbd className="px-1 py-0.5 bg-background-tertiary rounded text-[9px] border border-border">&#8984;&#8679;R</kbd>
           {' '}toggle
         </span>
+        )}
       </div>
-    </aside>
+    </Wrapper>
   );
 }

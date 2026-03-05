@@ -116,7 +116,9 @@ export function PanelIconStrip({
   }
 
   return (
-    <div className="w-12 border-l border-border bg-background-secondary flex flex-col items-center py-2 gap-1 shrink-0">
+    <div className="w-12 border-l border-border bg-background-secondary flex flex-col items-center shrink-0">
+      <div className="h-9 shrink-0 border-b border-border w-full" />
+      <div className="flex flex-col items-center py-2 gap-1 w-full">
       {PANEL_ITEMS.map((item) => {
         const isActive = activePanel === item.id;
         const badge = getBadge(item.id);
@@ -151,6 +153,7 @@ export function PanelIconStrip({
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

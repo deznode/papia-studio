@@ -13,6 +13,8 @@ interface GlossaryPanelProps {
   onImport: () => void;
   onExport: () => void;
   isImporting?: boolean;
+  /** When true, hides panel chrome (header) for use inside a BottomSheet */
+  embedded?: boolean;
 }
 
 const POLICY_STYLES: Record<GlossaryPolicy, { bg: string; text: string; label: string }> = {
@@ -31,17 +33,24 @@ export function GlossaryPanel({
   onImport,
   onExport,
   isImporting = false,
+  embedded = false,
 }: GlossaryPanelProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
+  const Wrapper = embedded ? 'div' : 'aside';
+
   return (
-    <aside
-      className={`flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
-        isExpanded ? 'w-80' : 'w-0 border-l-0'
-      } overflow-hidden`}
+    <Wrapper
+      className={embedded
+        ? 'flex flex-col flex-1 bg-background overflow-hidden'
+        : `flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
+            isExpanded ? 'w-80' : 'w-0 border-l-0'
+          } overflow-hidden`
+      }
     >
-      {/* Header */}
-      <div className="flex items-center justify-between h-11 px-4 border-b border-border shrink-0">
+      {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
+      {!embedded && (
+      <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
             Glossary
@@ -73,6 +82,7 @@ export function GlossaryPanel({
           </button>
         </div>
       </div>
+      )}
 
       {/* Entry List or Empty State */}
       <div className="flex-1 overflow-y-auto">
@@ -133,7 +143,7 @@ export function GlossaryPanel({
           </button>
         </div>
       </div>
-    </aside>
+    </Wrapper>
   );
 }
 

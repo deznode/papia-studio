@@ -787,8 +787,6 @@ export default function EditorPage() {
           onRunChecks={runChecks}
           isChecking={isChecking}
           checkSummary={checkSummary}
-          onToggleHistory={toggleHistoryPanel}
-          onToggleGlossary={toggleGlossaryPanel}
           isDirty={isDirty}
           onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
         />

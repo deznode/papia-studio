@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId } from 'react';
+import { useEffect } from 'react';
 
 interface DrawerProps {
   open: boolean;
@@ -15,8 +15,6 @@ interface DrawerProps {
  * Built from the ConfirmDialog overlay pattern.
  */
 export function Drawer({ open, onClose, children, side = 'left', width = '280px' }: DrawerProps) {
-  const titleId = useId();
-
   useEffect(() => {
     if (open) {
       document.body.style.overflow = 'hidden';
@@ -54,7 +52,7 @@ export function Drawer({ open, onClose, children, side = 'left', width = '280px'
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-label="Navigation"
         className={`absolute top-0 bottom-0 bg-background border-border shadow-xl flex flex-col transition-transform duration-200
           ${isLeft ? 'left-0 border-r translate-x-0' : 'right-0 border-l translate-x-0'}`}
         style={{ width }}

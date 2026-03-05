@@ -102,8 +102,6 @@ function OverflowMenu({
   onRunChecks,
   isChecking,
   checkSummary,
-  onToggleGlossary,
-  onToggleHistory,
   onExport,
   onSave,
   variant,
@@ -112,8 +110,6 @@ function OverflowMenu({
   onRunChecks?: () => void;
   isChecking?: boolean;
   checkSummary?: CheckSummary | null;
-  onToggleGlossary?: () => void;
-  onToggleHistory?: () => void;
   onExport: () => void;
   onSave: () => void;
   variant: Variant;
@@ -215,8 +211,6 @@ interface HeaderProps {
   onRunChecks?: () => void;
   isChecking?: boolean;
   checkSummary?: CheckSummary | null;
-  onToggleHistory?: () => void;
-  onToggleGlossary?: () => void;
   isDirty?: boolean;
   onOpenSidebar?: () => void;
 }
@@ -232,8 +226,6 @@ export function Header({
   onRunChecks,
   isChecking,
   checkSummary,
-  onToggleHistory,
-  onToggleGlossary,
   isDirty,
   onOpenSidebar,
 }: HeaderProps) {
@@ -268,8 +260,6 @@ export function Header({
           onRunChecks={onRunChecks}
           isChecking={isChecking}
           checkSummary={checkSummary}
-          onToggleGlossary={onToggleGlossary}
-          onToggleHistory={onToggleHistory}
           onExport={onExport}
           onSave={onSave}
           variant={variant}

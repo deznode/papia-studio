@@ -28,9 +28,14 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
       ...historyKeymap,
     ]),
     EditorView.lineWrapping,
+    EditorView.contentAttributes.of({
+      spellcheck: 'true',
+      autocorrect: 'off',
+      autocapitalize: 'off',
+    }),
     EditorView.theme({
       '&': {
-        fontSize: '14px',
+        fontSize: '16px',
         height: '100%',
         backgroundColor: 'var(--background)',
         color: 'var(--foreground)',
@@ -38,6 +43,7 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
       '.cm-scroller': {
         fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
         overflow: 'auto',
+        overscrollBehavior: 'contain',
       },
       '.cm-content': {
         padding: '12px 0',

@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
 **Last updated:** 2026-03-04
-**Branch:** `feat/refresh-p2-stories` (`f37b055`)
-**Velocity:** ~120 commits through March 2026
+**Branch:** `main` (`5696e6f`)
+**Velocity:** 120 commits through March 2026
 
 ---
 
@@ -130,7 +130,7 @@ The following integration bugs were found and resolved during the P1 live end-to
 - P4-004: Add `DEPRECATED.md` to `packages/desktop/` — Done (deprecation notice in package.json)
 - P4-005: Remove desktop from active workspace — Done (`a34006c`)
 
-Story details: [`docs/stories/`](stories/)
+Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 
 ---
 
@@ -193,7 +193,7 @@ All 21 specs complete. No specs in-progress or blocked.
 | Shared IPv4 reassignment on Fly.io | Low | Low | **Low** | ADR-0009: manual DNS update + IPv6 fallback |
 | ~~`packages/desktop` pulls heavy deps~~ | — | — | **Closed** | Excluded from pnpm workspace (`a34006c`) |
 | `phase0-acceptance.spec.ts` F1 stale selector | Low | Low | **Low** | F1 test expects dialog + title; current UI navigates directly. Needs test update. |
-| `docs/skrebe/roadmap.md` lists resolved risks as Open | Low | Low | **Low** | Documentation drift — roadmap files predate specs 018/019 |
+| ~~`docs/skrebe/roadmap.md` lists resolved risks as Open~~ | — | — | **Closed** | Updated risk entries in skrebe + ASR roadmap files |
 
 ---
 
@@ -201,9 +201,9 @@ All 21 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Merge `feat/refresh-p2-stories` to `main` | High | Branch contains spec 019 amendment + verification report |
-| 2 | Update `docs/skrebe/roadmap.md` risk entries | Medium | P1/P2 risks still listed as Open — now Closed |
-| 3 | Deploy Modal endpoint (P3-001) | High | Unblocks cloud ASR for users without local Python |
-| 4 | Wire BackendToggle to Modal URL (P3-002) | High | Completes the cloud ASR user flow |
-| 5 | Backend connection status indicator (P3-003) | Medium | UX polish for ASR backend switching |
-| 6 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |
+| 1 | Deploy Modal endpoint (P3-001) | High | Unblocks cloud ASR for users without local Python |
+| 2 | Wire BackendToggle to Modal URL (P3-002) | High | Completes the cloud ASR user flow |
+| 3 | Backend connection status indicator (P3-003) | Medium | UX polish for ASR backend switching |
+| 4 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |
+| 5 | Expand LLM golden pairs + fix gp-001/gp-004 failures | Medium | 5 pairs → 10-15; tighten ALUPEC prompt enforcement |
+| 6 | Rate limit bypass for E2E test suite | Low | Suite hits 429 with zero margin on demo quota |

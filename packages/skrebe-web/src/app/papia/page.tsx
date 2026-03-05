@@ -10,7 +10,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 
 export default function PapiaPage() {
   return (
-    <div className="min-h-screen bg-background-secondary">
+    <div className="min-h-dvh bg-background-secondary">
       {/* Header - matches editor header style */}
       <header className="h-14 border-b border-border flex items-center justify-between px-4 bg-background shrink-0 select-none">
         {/* Left section: Back + Branding */}

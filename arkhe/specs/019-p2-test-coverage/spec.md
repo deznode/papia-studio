@@ -35,4 +35,4 @@ Implement the remaining P2 test coverage stories: lint decoration assertions (P2
 
 ## Source Stories
 
-- `docs/stories/skrebe-test-coverage.md` (refreshed 2026-03-03, commit `6fe7781`)
+- `arkhe/roadmap/requirements/skrebe-test-coverage-stories.md` (refreshed 2026-03-03, commit `6fe7781`)

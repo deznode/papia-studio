@@ -14,6 +14,8 @@ interface WordListPanelProps {
   onImport: () => void;
   onExport: () => void;
   isImporting?: boolean;
+  /** When true, hides panel chrome (header) for use inside a BottomSheet */
+  embedded?: boolean;
 }
 
 const POS_LABELS: Record<PartOfSpeech, string> = {
@@ -46,6 +48,7 @@ export function WordListPanel({
   onImport,
   onExport,
   isImporting = false,
+  embedded = false,
 }: WordListPanelProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -58,14 +61,20 @@ export function WordListPanel({
       )
     : words;
 
+  const Wrapper = embedded ? 'div' : 'aside';
+
   return (
-    <aside
-      className={`flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
-        isExpanded ? 'w-80' : 'w-0 border-l-0'
-      } overflow-hidden`}
+    <Wrapper
+      className={embedded
+        ? 'flex flex-col flex-1 bg-background overflow-hidden'
+        : `flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
+            isExpanded ? 'w-80' : 'w-0 border-l-0'
+          } overflow-hidden`
+      }
     >
-      {/* Header */}
-      <div className="flex items-center justify-between h-11 px-4 border-b border-border shrink-0">
+      {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
+      {!embedded && (
+      <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
             Word List
@@ -99,6 +108,7 @@ export function WordListPanel({
           </button>
         </div>
       </div>
+      )}
 
       {/* Search */}
       {words.length > 0 && (
@@ -175,7 +185,7 @@ export function WordListPanel({
           </button>
         </div>
       </div>
-    </aside>
+    </Wrapper>
   );
 }
 

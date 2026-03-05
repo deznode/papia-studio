@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import type { CheckSummary } from '@papia/text-core';
 import type { RightPanel } from '@/types';
+import { BADGE_SEVERITY_STYLES, BADGE_DEFAULT_STYLE, type BadgeSeverity } from '@/lib/badge-styles';
 
 interface PanelIconStripProps {
   activePanel: RightPanel;
@@ -13,8 +14,6 @@ interface PanelIconStripProps {
   glossaryCount: number;
   wordListCount: number;
 }
-
-type BadgeSeverity = 'error' | 'warning' | 'info';
 
 interface BadgeInfo {
   count: number;
@@ -27,14 +26,6 @@ interface PanelItem {
   shortcut: string;
   icon: ReactNode;
 }
-
-const BADGE_SEVERITY_STYLES: Record<BadgeSeverity, string> = {
-  error: 'bg-destructive/15 text-destructive',
-  warning: 'bg-warning/15 text-warning',
-  info: 'bg-primary/15 text-primary',
-};
-
-const BADGE_DEFAULT_STYLE = 'bg-foreground-faint/15 text-foreground-muted';
 
 const PANEL_ITEMS: PanelItem[] = [
   {
@@ -116,7 +107,9 @@ export function PanelIconStrip({
   }
 
   return (
-    <div className="w-12 border-l border-border bg-background-secondary flex flex-col items-center py-2 gap-1 shrink-0">
+    <div className="w-12 border-l border-border bg-background-secondary flex flex-col items-center shrink-0">
+      <div className="h-9 shrink-0 border-b border-border w-full" />
+      <div className="flex flex-col items-center py-2 gap-1 w-full">
       {PANEL_ITEMS.map((item) => {
         const isActive = activePanel === item.id;
         const badge = getBadge(item.id);
@@ -151,6 +144,7 @@ export function PanelIconStrip({
           </button>
         );
       })}
+      </div>
     </div>
   );
 }

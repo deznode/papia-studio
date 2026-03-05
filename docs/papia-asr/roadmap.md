@@ -1,14 +1,14 @@
 # Papia ASR — Roadmap
 
-**Last updated:** 2026-03-02
+**Last updated:** 2026-03-04
 
 Papia ASR is offline speech recognition for Cape Verdean Kriolu (Brava dialect). It's part of the Papia Studio suite alongside [Skrebe](../skrebe/roadmap.md) (the translation editor).
 
 ---
 
-## Current State: Phase 1 Partial (Post-Pivot)
+## Current State: Phase 1 Complete (Post-Pivot)
 
-[ADR-0007](../adr/0007-asr-web-first-hybrid.md) pivoted ASR from an Electron desktop app to a **web-first hybrid architecture** (February 2026). The UI components and backend server are built, but the full recording-to-transcript flow has never been validated end-to-end.
+[ADR-0007](../adr/0007-asr-web-first-hybrid.md) pivoted ASR from an Electron desktop app to a **web-first hybrid architecture** (February 2026). Phase 1 (local FastAPI + web UI) is complete and validated end-to-end (spec 018).
 
 ### What's Built
 
@@ -20,10 +20,6 @@ Papia ASR is offline speech recognition for Cape Verdean Kriolu (Brava dialect).
 | **Inference Server** | FastAPI on port 8000 (`packages/inference/src/http_server.py`) | Built |
 | **Transcriber** | Platform-aware wrapper: `mlx-whisper` (Apple Silicon) / `faster-whisper` (CUDA/CPU) | Built |
 | **Legacy Server** | ZeroMQ server (`server.py`) — kept for potential Electron revival | Dormant |
-
-### Critical Gap
-
-**E2E never tested.** The individual pieces exist but no one has clicked Record → spoken → received a transcript through the full pipeline. This is the highest-priority gap (tracked as P1-001 in [Skrebe backlog Theme 7](../skrebe/10-product/backlog.md#theme-7-asr-skrebe-integration)).
 
 ### What's Not Built
 
@@ -57,8 +53,8 @@ Themes are roughly ordered by dependency (E2E first, fine-tuning last), but not 
 
 | Risk | Impact | Status |
 |------|--------|--------|
-| E2E pipeline never validated | Critical | Open — Theme 1 |
-| Inference package has zero tests | High | Open — Theme 2 |
+| ~~E2E pipeline never validated~~ | — | **Closed** — spec 018 live E2E test |
+| ~~Inference package has zero tests~~ | — | **Closed** — 2 pytest files (spec 018) |
 | No Kriolu-specific model (using generic `pt` token) | High | Open — Theme 5 |
 | Cloud endpoint not deployed | Medium | Open — Theme 3 |
 

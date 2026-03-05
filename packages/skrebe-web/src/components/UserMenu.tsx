@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { useUser, useClerk } from '@clerk/nextjs';
 import { CircleUser, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { hasAnyApiKey, removeAllApiKeys } from '@/lib/api-key-store';
 import { useQuota } from '@/lib/quota-store';
+import { useOnClickOutside } from '@/hooks/useOnClickOutside';
 
 interface UserMenuProps {
   isCollapsed: boolean;
@@ -65,18 +66,8 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up' }: UserMenuProps
   const clerk = useClerk();
   const [popoverOpen, setPopoverOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
-
-  // Close popover on outside click
-  useEffect(() => {
-    if (!popoverOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
-        setPopoverOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [popoverOpen]);
+  const closePopover = useCallback(() => setPopoverOpen(false), []);
+  useOnClickOutside(popoverRef, closePopover, popoverOpen);
 
   if (!isLoaded) return null;
 

@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, type RefObject } from 'react';
 import type { DocumentBundle, Annotation } from '@papia/text-core';
 import { Editor, type EditorHandle } from './Editor';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
+import { useIsMobile } from '@/hooks/useIsMobile';
 
 interface SplitViewProps {
   bundle: DocumentBundle;
@@ -11,11 +12,8 @@ interface SplitViewProps {
   onTargetChange: (text: string) => void;
   targetHeaderActions?: React.ReactNode;
   variant?: 'Sotavento' | 'Barlavento';
-  /** Annotations to display on target editor */
   annotations?: Annotation[];
-  /** Ref to the target editor for external access (e.g., scroll to position) */
   targetEditorRef?: RefObject<EditorHandle | null>;
-  /** Segment decoration data for approval status indicators on target editor */
   segmentData?: SegmentDecoration[];
 }
 
@@ -26,10 +24,39 @@ function clampPosition(value: number): number {
   return Math.max(MIN_PANE_PCT, Math.min(MAX_PANE_PCT, value));
 }
 
+function TabBar({ activeTab, onTabChange }: { activeTab: 'source' | 'target'; onTabChange: (tab: 'source' | 'target') => void }) {
+  return (
+    <div className="flex items-center border-b border-border bg-background shrink-0">
+      <button
+        onClick={() => onTabChange('source')}
+        className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+          activeTab === 'source'
+            ? 'text-foreground border-b-2 border-primary bg-background-secondary'
+            : 'text-foreground-faint hover:text-foreground-muted'
+        }`}
+      >
+        Source
+      </button>
+      <button
+        onClick={() => onTabChange('target')}
+        className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+          activeTab === 'target'
+            ? 'text-primary border-b-2 border-primary'
+            : 'text-foreground-faint hover:text-foreground-muted'
+        }`}
+      >
+        Kriolu
+      </button>
+    </div>
+  );
+}
+
 export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, variant, annotations, targetEditorRef, segmentData }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
+  const [activeTab, setActiveTab] = useState<'source' | 'target'>('target');
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
+  const isMobile = useIsMobile();
 
   const adjustPosition = useCallback((delta: number) => {
     setDividerPosition(prev => clampPosition(prev + delta));
@@ -59,7 +86,7 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    const step = e.shiftKey ? 10 : 2; // Larger steps with Shift
+    const step = e.shiftKey ? 10 : 2;
     switch (e.key) {
       case 'ArrowLeft':
         e.preventDefault();
@@ -80,6 +107,59 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
     }
   };
 
+  // Mobile: tabbed layout
+  if (isMobile) {
+    return (
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
+
+        {/* Translate button area for mobile */}
+        {activeTab === 'target' && targetHeaderActions && (
+          <div className="flex items-center justify-end px-3 py-1.5 border-b border-border bg-background shrink-0">
+            {targetHeaderActions}
+          </div>
+        )}
+
+        <div className="flex-1 relative overflow-hidden">
+          {/* Source pane — hidden when target tab active */}
+          <div className={`absolute inset-0 flex flex-col ${activeTab === 'source' ? '' : 'hidden'}`}>
+            <div className="flex-1 overflow-hidden relative group bg-background-secondary">
+              <Editor
+                value={bundle.source.text}
+                onChange={onSourceChange}
+                readOnly={!onSourceChange}
+              />
+              {!bundle.source.text && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">
+                  <svg className="w-8 h-8 text-foreground-faint/50 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  <p className="text-sm font-medium text-foreground-faint">Paste or type your English source text</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Target pane — hidden when source tab active */}
+          <div className={`absolute inset-0 flex flex-col ${activeTab === 'target' ? '' : 'hidden'}`}>
+            <div className="flex-1 overflow-hidden">
+              <Editor
+                ref={targetEditorRef}
+                value={bundle.target.text}
+                onChange={onTargetChange}
+                linting={true}
+                annotations={annotations}
+                segments={true}
+                segmentData={segmentData}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop: side-by-side split view
   return (
     <div ref={containerRef} className="flex-1 flex overflow-hidden">
       {/* Source Pane (Read-only) */}

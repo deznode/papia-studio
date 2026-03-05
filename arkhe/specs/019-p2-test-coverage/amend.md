@@ -1,7 +1,7 @@
 # Amendment: 019-p2-test-coverage
 
 **Date:** 2026-03-04
-**Trigger:** Post-verification cross-reference of every acceptance criterion in `docs/stories/skrebe-test-coverage.md` against the implementation revealed 4 gaps + 2 housekeeping items not covered by the original spec.
+**Trigger:** Post-verification cross-reference of every acceptance criterion in `arkhe/roadmap/requirements/skrebe-test-coverage-stories.md` against the implementation revealed 4 gaps + 2 housekeeping items not covered by the original spec.
 **Original verification:** 100% confidence (see `verification-report.md`)
 
 ---
@@ -28,4 +28,4 @@
 | `packages/skrebe-web/e2e/enhanced-prompts.spec.ts` | Edit — lint count comparison (Steps 7+8), error toast assertion (Step 4), cross-step `let` variable |
 | `packages/skrebe-web/e2e/phase0-acceptance.spec.ts` | Edit — `'New Bundle'` → `'New Document'` (4 occurrences + comment) |
 | `docs/skrebe/30-research/llm-regression-guide.md` | Create — how-to guide for LLM regression suite |
-| `docs/stories/skrebe-test-coverage.md` | Edit — AC checkboxes, P2-004 AC #7 N/A note, prioritization table, stale note |
+| `arkhe/roadmap/requirements/skrebe-test-coverage-stories.md` | Edit — AC checkboxes, P2-004 AC #7 N/A note, prioritization table, stale note |

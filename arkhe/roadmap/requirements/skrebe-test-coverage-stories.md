@@ -248,7 +248,7 @@ expect `["bon dia"]` as a keyword. Forbidden patterns might include `["I cannot 
 `["As an AI"]` to catch prompt injection or refusal behaviors.
 
 The initial 5–10 pairs should be seeded with input from a Kriolu linguist or validated against
-existing approved translations in the project. See `docs/stories/llm-regression-backlog.md` for tracked follow-up items.
+existing approved translations in the project. See `arkhe/roadmap/requirements/llm-regression-backlog.md` for tracked follow-up items.
 
 ---
 

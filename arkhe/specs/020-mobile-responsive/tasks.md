@@ -1,6 +1,6 @@
 # Mobile Responsive Tasks
 
-**Spec:** 001-mobile-responsive
+**Spec:** 020-mobile-responsive
 **Total Tasks:** 14
 **Estimated Effort:** ~34-46 hours
 

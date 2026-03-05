@@ -68,4 +68,4 @@ Implement all 5 P4 Housekeeping stories: README polish (P4-001/002/003), desktop
 
 ## Source
 
-- `docs/stories/housekeeping.md`
+- `arkhe/roadmap/requirements/housekeeping-stories.md`

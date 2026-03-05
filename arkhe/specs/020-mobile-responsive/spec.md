@@ -1,6 +1,6 @@
 # Mobile Responsive Specification
 
-**ID:** 001-mobile-responsive
+**ID:** 020-mobile-responsive
 **Created:** 2026-03-04
 **Status:** In Progress
 **Source:** `arkhe/roadmap/requirements/mobile-responsive-stories.md`

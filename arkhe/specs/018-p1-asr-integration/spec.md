@@ -3,7 +3,7 @@
 **ID:** 018-p1-asr-integration
 **Created:** 2026-03-02
 **Status:** Complete
-**Source:** `docs/stories/asr-integration.md`
+**Source:** `arkhe/roadmap/requirements/asr-integration-stories.md`
 
 ---
 

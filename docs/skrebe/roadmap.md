@@ -1,6 +1,6 @@
 # Skrebe — Roadmap
 
-**Last updated:** 2026-03-02
+**Last updated:** 2026-03-04
 
 Skrebe is a Markdown translation editor for English → Cabo Verde Kriolu (ALUPEC). It's part of the Papia Studio suite.
 
@@ -71,10 +71,10 @@ Themes are **not yet prioritized** — the backlog is a reference for deciding w
 
 | Risk | Impact | Status |
 |------|--------|--------|
-| ASR never validated end-to-end | Critical | Open — P1-001 |
-| Inference package has zero tests | High | Open — P1-003 |
-| LLM quality drift undetected | High | Open — needs eval harness (Theme 1) |
-| Phase 1-2 features lack E2E coverage | Medium | Open — P2-001 to P2-004 |
+| ~~ASR never validated end-to-end~~ | — | **Closed** — spec 018 live E2E test |
+| ~~Inference package has zero tests~~ | — | **Closed** — 2 pytest files (spec 018) |
+| ~~LLM quality drift undetected~~ | — | **Closed** — 5 golden pairs in `llm-regression.spec.ts` (spec 019) |
+| ~~Phase 1-2 features lack E2E coverage~~ | — | **Closed** — Steps 5-9 in `enhanced-prompts.spec.ts` (spec 019) |
 
 Full risk register in [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
 
@@ -87,7 +87,7 @@ Full risk register in [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
 | P3 | P3-001 to P3-003 | ASR Cloud |
 | P4 | P4-001 to P4-005 | Housekeeping |
 
-Story details: [`docs/stories/`](../stories/)
+Story details: [`arkhe/roadmap/requirements/`](../../arkhe/roadmap/requirements/)
 
 ---
 

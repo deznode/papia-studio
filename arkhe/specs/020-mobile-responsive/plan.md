@@ -1,6 +1,6 @@
 # Mobile Responsive Implementation Plan
 
-**Spec:** 001-mobile-responsive
+**Spec:** 020-mobile-responsive
 **Created:** 2026-03-04
 **Architecture:** Pragmatic Hybrid (CSS-first + useIsMobile hook + 2 new primitives)
 

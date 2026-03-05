@@ -1,6 +1,6 @@
 # Mobile Responsive Component Reuse Matrix
 
-**Spec:** 001-mobile-responsive
+**Spec:** 020-mobile-responsive
 **Analysis Date:** 2026-03-04
 
 ---

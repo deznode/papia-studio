@@ -62,11 +62,12 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
     setDividerPosition(prev => clampPosition(prev + delta));
   }, []);
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handlePointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
     isDragging.current = true;
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
 
-    const handleMouseMove = (moveEvent: MouseEvent) => {
+    const handlePointerMove = (moveEvent: PointerEvent) => {
       if (!isDragging.current || !containerRef.current) return;
 
       const rect = containerRef.current.getBoundingClientRect();
@@ -75,14 +76,14 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
       setDividerPosition(clampPosition(newPosition));
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       isDragging.current = false;
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('pointerup', handlePointerUp);
     };
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('pointermove', handlePointerMove);
+    document.addEventListener('pointerup', handlePointerUp);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -205,8 +206,9 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
         aria-valuemin={MIN_PANE_PCT}
         aria-valuemax={MAX_PANE_PCT}
         tabIndex={0}
-        onMouseDown={handleMouseDown}
+        onPointerDown={handlePointerDown}
         onKeyDown={handleKeyDown}
+        style={{ touchAction: 'none' }}
         className="w-1 hover:w-1.5 -ml-0.5 z-10 hover:ml-[-2px] bg-transparent hover:bg-primary/50 active:bg-primary cursor-col-resize transition-all flex-shrink-0 focus:outline-none focus:bg-primary"
       />
 

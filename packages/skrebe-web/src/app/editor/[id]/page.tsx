@@ -21,6 +21,8 @@ import { PanelIconStrip } from '@/components/PanelIconStrip';
 import { UserWordForm } from '@/components/UserWordForm';
 import { Spinner } from '@/components/ui/Spinner';
 import { Drawer } from '@/components/ui/Drawer';
+import { BottomSheet } from '@/components/ui/BottomSheet';
+import { FullScreenOverlay } from '@/components/ui/FullScreenOverlay';
 import { useIsMobile } from '@/hooks/useIsMobile';
 import type { UserWord } from '@/lib/storage/db';
 import { UserWordService } from '@/lib/storage/user-words';
@@ -802,75 +804,80 @@ export default function EditorPage() {
             segmentData={segmentData}
             translateOptions={{ provider: settings.aiProvider, modelId: settings.aiModel, glossary: glossaryContext, userWords: userWordContext }}
           />
-          <IssuesPanel
-            annotations={annotations}
-            summary={checkSummary}
-            isExpanded={isIssuesPanelExpanded}
-            onToggleExpanded={toggleIssuesPanel}
-            onNavigateToIssue={handleNavigateToIssue}
-            activeAnnotationId={activeAnnotationId}
-            targetText={bundle.target.text}
-            getCandidates={getCandidates}
-            isLoadingAI={isSuggestionLoading}
-            hasFetchedAI={hasFetchedAI}
-            onRequestAISuggestions={requestAISuggestions}
-            onApplyCandidate={handleApplyCandidate}
-            onDismissAnnotation={handleDismissAnnotation}
-          />
-          <VersionHistoryPanel
-            versions={versions}
-            selectedVersionId={selectedVersionId}
-            targetDiff={targetDiff}
-            sourceDiff={sourceDiff}
-            isExpanded={isVersionHistoryExpanded}
-            onToggleExpanded={toggleHistoryPanel}
-            onSelectVersion={selectVersion}
-            onCreateSnapshot={() => createSnapshot()}
-            onRenameVersion={renameVersion}
-            onRestoreVersion={restoreVersion}
-            onDeleteVersion={deleteVersion}
-          />
-          <ReviewLogPanel
-            events={reviewLogEvents}
-            filter={reviewLogFilter}
-            onFilterChange={setReviewLogFilter}
-            stats={reviewLogStats}
-            isExpanded={isReviewLogExpanded}
-            onToggleExpanded={toggleReviewLogPanel}
-          />
-          <GlossaryPanel
-            glossary={bundle.glossary ?? []}
-            isExpanded={isGlossaryExpanded}
-            onToggleExpanded={toggleGlossaryPanel}
-            onAdd={handleGlossaryAdd}
-            onEdit={handleGlossaryEdit}
-            onDelete={handleGlossaryDelete}
-            onImport={handleGlossaryImport}
-            onExport={handleGlossaryExport}
-            isImporting={isImportingGlossary}
-          />
-          <WordListPanel
-            words={userWords}
-            isExpanded={isWordListExpanded}
-            onToggleExpanded={toggleWordListPanel}
-            onAdd={() => handleUserWordAdd()}
-            onEdit={handleUserWordEdit}
-            onDelete={handleUserWordDelete}
-            onImport={handleUserWordImport}
-            onExport={handleUserWordExport}
-            isImporting={isImportingWordList}
-          />
-          <PanelIconStrip
-            activePanel={activeRightPanel}
-            onTogglePanel={togglePanel}
-            issuesSummary={checkSummary}
-            versionCount={versions.length}
-            reviewLogCount={reviewLogStats.total}
-            glossaryCount={(bundle.glossary ?? []).length}
-            wordListCount={userWords.length}
-          />
+          {/* Desktop: inline panels + icon strip */}
+          {!isMobile && (
+            <>
+              <IssuesPanel
+                annotations={annotations}
+                summary={checkSummary}
+                isExpanded={isIssuesPanelExpanded}
+                onToggleExpanded={toggleIssuesPanel}
+                onNavigateToIssue={handleNavigateToIssue}
+                activeAnnotationId={activeAnnotationId}
+                targetText={bundle.target.text}
+                getCandidates={getCandidates}
+                isLoadingAI={isSuggestionLoading}
+                hasFetchedAI={hasFetchedAI}
+                onRequestAISuggestions={requestAISuggestions}
+                onApplyCandidate={handleApplyCandidate}
+                onDismissAnnotation={handleDismissAnnotation}
+              />
+              <VersionHistoryPanel
+                versions={versions}
+                selectedVersionId={selectedVersionId}
+                targetDiff={targetDiff}
+                sourceDiff={sourceDiff}
+                isExpanded={isVersionHistoryExpanded}
+                onToggleExpanded={toggleHistoryPanel}
+                onSelectVersion={selectVersion}
+                onCreateSnapshot={() => createSnapshot()}
+                onRenameVersion={renameVersion}
+                onRestoreVersion={restoreVersion}
+                onDeleteVersion={deleteVersion}
+              />
+              <ReviewLogPanel
+                events={reviewLogEvents}
+                filter={reviewLogFilter}
+                onFilterChange={setReviewLogFilter}
+                stats={reviewLogStats}
+                isExpanded={isReviewLogExpanded}
+                onToggleExpanded={toggleReviewLogPanel}
+              />
+              <GlossaryPanel
+                glossary={bundle.glossary ?? []}
+                isExpanded={isGlossaryExpanded}
+                onToggleExpanded={toggleGlossaryPanel}
+                onAdd={handleGlossaryAdd}
+                onEdit={handleGlossaryEdit}
+                onDelete={handleGlossaryDelete}
+                onImport={handleGlossaryImport}
+                onExport={handleGlossaryExport}
+                isImporting={isImportingGlossary}
+              />
+              <WordListPanel
+                words={userWords}
+                isExpanded={isWordListExpanded}
+                onToggleExpanded={toggleWordListPanel}
+                onAdd={() => handleUserWordAdd()}
+                onEdit={handleUserWordEdit}
+                onDelete={handleUserWordDelete}
+                onImport={handleUserWordImport}
+                onExport={handleUserWordExport}
+                isImporting={isImportingWordList}
+              />
+              <PanelIconStrip
+                activePanel={activeRightPanel}
+                onTogglePanel={togglePanel}
+                issuesSummary={checkSummary}
+                versionCount={versions.length}
+                reviewLogCount={reviewLogStats.total}
+                glossaryCount={(bundle.glossary ?? []).length}
+                wordListCount={userWords.length}
+              />
+            </>
+          )}
         </div>
-        <footer className="h-10 border-t border-border bg-background flex items-center px-6 justify-between shrink-0 select-none">
+        <footer className="hidden md:flex h-10 border-t border-border bg-background items-center px-6 justify-between shrink-0 select-none">
           <div className="flex items-center gap-4 text-[10px] text-foreground-muted font-medium">
             <span className="flex items-center gap-1.5 uppercase tracking-wider">
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -904,6 +911,80 @@ export default function EditorPage() {
           </div>
         </footer>
       </main>
+
+      {/* Mobile panel overlays */}
+      {isMobile && (
+        <>
+          <FullScreenOverlay open={isIssuesPanelExpanded} onClose={toggleIssuesPanel} title="Issues">
+            <IssuesPanel
+              annotations={annotations}
+              summary={checkSummary}
+              isExpanded={true}
+              onToggleExpanded={toggleIssuesPanel}
+              onNavigateToIssue={handleNavigateToIssue}
+              activeAnnotationId={activeAnnotationId}
+              targetText={bundle.target.text}
+              getCandidates={getCandidates}
+              isLoadingAI={isSuggestionLoading}
+              hasFetchedAI={hasFetchedAI}
+              onRequestAISuggestions={requestAISuggestions}
+              onApplyCandidate={handleApplyCandidate}
+              onDismissAnnotation={handleDismissAnnotation}
+            />
+          </FullScreenOverlay>
+          <FullScreenOverlay open={isVersionHistoryExpanded} onClose={toggleHistoryPanel} title="Version History">
+            <VersionHistoryPanel
+              versions={versions}
+              selectedVersionId={selectedVersionId}
+              targetDiff={targetDiff}
+              sourceDiff={sourceDiff}
+              isExpanded={true}
+              onToggleExpanded={toggleHistoryPanel}
+              onSelectVersion={selectVersion}
+              onCreateSnapshot={() => createSnapshot()}
+              onRenameVersion={renameVersion}
+              onRestoreVersion={restoreVersion}
+              onDeleteVersion={deleteVersion}
+            />
+          </FullScreenOverlay>
+          <FullScreenOverlay open={isReviewLogExpanded} onClose={toggleReviewLogPanel} title="Review Log">
+            <ReviewLogPanel
+              events={reviewLogEvents}
+              filter={reviewLogFilter}
+              onFilterChange={setReviewLogFilter}
+              stats={reviewLogStats}
+              isExpanded={true}
+              onToggleExpanded={toggleReviewLogPanel}
+            />
+          </FullScreenOverlay>
+          <BottomSheet open={isGlossaryExpanded} onClose={toggleGlossaryPanel} title="Glossary">
+            <GlossaryPanel
+              glossary={bundle.glossary ?? []}
+              isExpanded={true}
+              onToggleExpanded={toggleGlossaryPanel}
+              onAdd={handleGlossaryAdd}
+              onEdit={handleGlossaryEdit}
+              onDelete={handleGlossaryDelete}
+              onImport={handleGlossaryImport}
+              onExport={handleGlossaryExport}
+              isImporting={isImportingGlossary}
+            />
+          </BottomSheet>
+          <BottomSheet open={isWordListExpanded} onClose={toggleWordListPanel} title="Word List">
+            <WordListPanel
+              words={userWords}
+              isExpanded={true}
+              onToggleExpanded={toggleWordListPanel}
+              onAdd={() => handleUserWordAdd()}
+              onEdit={handleUserWordEdit}
+              onDelete={handleUserWordDelete}
+              onImport={handleUserWordImport}
+              onExport={handleUserWordExport}
+              isImporting={isImportingWordList}
+            />
+          </BottomSheet>
+        </>
+      )}
 
       {/* Glossary entry form dialog */}
       {isGlossaryFormOpen && (

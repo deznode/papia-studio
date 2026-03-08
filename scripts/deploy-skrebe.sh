@@ -3,6 +3,7 @@ set -euo pipefail
 
 APP_NAME="skrebe"
 FLY_CONFIG="packages/skrebe-web/fly.toml"
+# Reads NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY from .env.production (or shell env)
 
 # --- Pre-flight checks ---
 
@@ -42,9 +43,17 @@ fi
 
 # Clerk publishable key must be passed as build arg (NEXT_PUBLIC_* inlined by Next.js at build time)
 if [[ -z "${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}" ]]; then
-  echo "Error: Clerk build arg is required (inlined by Next.js at build time)."
-  echo "  Export before deploying:"
-  echo "    export NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_live_..."
+  ENV_FILE=".env.production"
+  if [[ -f "$ENV_FILE" ]]; then
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$(sed -n 's/^NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=//p' "$ENV_FILE" | tr -d "'\"" | tr -d '[:space:]')
+    export NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
+    echo "Read NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY from $ENV_FILE"
+  fi
+fi
+
+if [[ -z "${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}" ]]; then
+  echo "Error: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY not found."
+  echo "  Add it to .env.production or export it before deploying."
   exit 1
 fi
 

@@ -7,76 +7,136 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-02-02
-
-Initial release of Papia Studio — a suite of tools for Cape Verdean Kriolu language preservation.
+## [0.5.0] - 2026-03-08
 
 ### Added
 
-#### Skrebe (Translation Editor)
-- Phase 0 MVP with split-view markdown editor ([#1](../../pull/1))
-  - IndexedDB storage with 500ms auto-save
-  - Bundle import/export as JSON
-  - Playwright e2e acceptance tests
-- UI refactor with skrebe-ideate patterns + Phase 1 documentation
-- ALUPEC linting and quality checks (trust guards) ([#3](../../pull/3))
+- Mobile responsive redesign for Skrebe editor ([#30](../../pull/30))
+- P2 test coverage stories and spec 019 completion ([#29](../../pull/29))
+- Multi-provider AI with enhanced translation prompts ([#25](../../pull/25))
+- Supabase OAuth with rate-limited demo access and comprehensive tests ([#21](../../pull/21))
+- Login/avatar menu and settings to homepage and settings page
+- Rate limiting with reset time tracking ([#24](../../pull/24))
+- Health and transcription endpoint tests for inference server
+- ASR integration implementation plan and completion (spec 018)
+
+### Changed
+
+- Exclude `packages/desktop` from pnpm workspace
+- README polish, package status table, and desktop deprecation notice
+- Consolidate Skrebe documentation and retire `00-mvp` directory
+- Consolidate Papia ASR documentation following ADR-0007 pivot
+- Reorganize stories into `docs/stories/` and update project status
+
+### Fixed
+
+- Prevent prompt header translation via XML tag delimiters
+- Add production Clerk domains to CSP
+- Fix api-key-store test failure on Node 25
+- Guard platform imports and fix MIME type normalization in inference
+- Reload faster-whisper model when model name changes
+- Address inference code review findings
+- Allow local testing using IP address and HTTP
+- Update deploy script
+
+### Removed
+
+- Remove ideate project
+
+## [0.4.0] - 2026-02-22
+
+### Added
+
+- Review log panel with segment approvals integration (Waves 1–5)
+- Collapsible icon strip replacing floating toggle buttons ([#15](../../pull/15))
+- Polish & deploy phase with notifications, UI components, and design fixes
+- Docker and Fly.io deployment configuration
+- Standalone output and health check for Fly.io deploy
+- CLI deploy script with pre-flight checks
+- Enhanced deployment script and documentation for Fly.io
+- Deployment plan, specification, tasks, and verification report for Fly.io
+- Redesign Skrebe & Papia icons with Cape Verdean cultural identity
+
+### Changed
+
+- Data-driven collapsed sidebar with decomposed sub-components ([#16](../../pull/16))
+- Redesign review-log rows with accent borders and chip filters
+- Align review-log filters with issues panel segmented-control style
+- Simplify components and improve accessibility
+- Simplify 011-review-log-approvals code
+- Reassess MVP roadmap — Phase 3 as "Polish + Deploy", defer TM/eval to Phase 4 ([#17](../../pull/17))
+
+### Fixed
+
+- Resolve stale bundle closures and add import loading states
+- Address deployment config validation issues
+- Resolve code review issues — import button disabled state and switch thumb contrast
+- Restore subtle shadow opacity and use unique dialog ids
+- Add `outputFileTracingRoot` and close stale spec tasks
+
+## [0.3.0] - 2026-02-12
+
+### Added
+
+- Papia ASR voice recording UI with Kriolu localization
+- Papia ASR UI refinements with Stitch design alignment
+- Stitch UI prompts and generated screens for Papia ASR
+- Migrate translation to server-side API with Vercel AI SDK ([#13](../../pull/13))
+- Settings page with user preferences ([#12](../../pull/12))
+- Global theme toggle with context provider ([#11](../../pull/11))
+- Sidebar collapse/toggle feature ([#10](../../pull/10))
+- Polish Sprint — safe autofix and user dictionary ([#9](../../pull/9))
+- MVP enhancement sprint with 18 tasks ([#8](../../pull/8))
+- Export target text as markdown and improve bundle cards
+- Suggestion candidates for annotation fixes ([#14](../../pull/14))
+- Data pipeline extraction quality verification and supplemental words
+
+### Changed
+
+- Switch Papia ASR UI to English and align with design system
+- Simplify Papia ASR UI components and extract shared utilities
+- Simplify data pipeline `extract_dictionary` with idiomatic patterns
+- Migrate to ESLint 9 flat config
+
+## [0.2.0] - 2026-01-31
+
+### Added
+
+- Skrebe web app and text-core shared package
+- Phase 0 MVP with split-view editor and IndexedDB storage
+- UI refactor with skrebe-ideate patterns ([#1](../../pull/1))
+- ALUPEC linting and quality checks for Skrebe ([#3](../../pull/3))
 - Word-list-aware ALUPEC rules with unit tests ([#4](../../pull/4))
-- TMA consistency and "ka" negation rules ([#6](../../pull/6))
-- Version history UI for document revisions
-- MVP enhancement sprint with 18 completed tasks ([#8](../../pull/8))
-
-#### Papia ASR (Speech Recognition)
-- Voice recording UI with Kriolu localization
-- Refined UI components with Stitch design alignment
-- English UI with design system integration
-- Web-first hybrid architecture (ADR-0007)
-
-#### Data Pipeline
-- Extraction quality verification and supplemental words
-- Dictionary extraction utilities
-
-#### Core Infrastructure
-- Electron + Python monorepo scaffold with pnpm + uv hybrid workspace
-- skrebe-web Next.js app (port 3001)
-- text-core shared TypeScript package
-  - Bundle schema v0.2 with source/target split
-  - Bundle validation (v0.2 format only)
-- Desktop Electron + React app with Tailwind CSS 4
-  - Python inference sidecar with ZeroMQ communication
-  - Platform-aware transcription (mlx-whisper on Apple Silicon)
-
-#### Design
-- Google Stitch wireframes for UI cleanup
-- Stitch UI prompts and generated screens
+- TMA consistency and ka negation rules ([#6](../../pull/6))
+- Version history UI (Phase 1d)
 
 ### Changed
 
 - Rebrand from `@papia-asr` to `@papia` scope ([#5](../../pull/5))
-- Migrate to ESLint 9 flat config
-- Simplify Papia ASR UI components and extract shared utilities
-- Simplify data-pipeline `extract_dictionary` with idiomatic patterns
-
-### Fixed
-
-- Markdown syntax and document format corrections
-- Remove stale migration
-
-### Documentation
-
-- CLAUDE.md with development commands and architecture
-- Phase 1-2 ecosystem research
-- Reorganize docs structure and add Skrebe execution plan
 - Restructure documentation with Johnny.Decimal convention ([#2](../../pull/2))
-- Skrebe MVP status updates — Phase 1 Trust Guards complete
 - Align documentation with ADR-0007 web-first architecture
-- ALUPEC orthography sources reference archive
-- Papia ASR UI design spec and implementation plan
-- Integrate Stitch design specs with detailed UI requirements
-- Consolidate Quick Start and document ALUPEC dictionary flow
-- Project status updates for Papia ASR and Skrebe
-- ADR for English labels throughout MVP
-- Skrebe quality checks architecture documentation
-- Papia ASR task completion and deprecation notes
 
-[Unreleased]: https://github.com/jcosta/papia-studio/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/jcosta/papia-studio/releases/tag/v0.1.0
+## [0.1.0] - 2025-12-21
+
+### Added
+
+#### Core Infrastructure
+- Electron + Python monorepo scaffold with pnpm + uv hybrid workspace
+- Desktop Electron + React app with Tailwind CSS 4
+- Python inference sidecar with ZeroMQ communication
+- Platform-aware transcription (mlx-whisper on Apple Silicon)
+
+#### Design
+- Google Stitch wireframes for UI cleanup
+- CLAUDE.md and design-intent project structure
+
+#### Documentation
+- Phase 1-2 ecosystem research
+- Initial research documentation
+
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/deznode/papia-studio/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/deznode/papia-studio/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/deznode/papia-studio/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/deznode/papia-studio/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/deznode/papia-studio/releases/tag/v0.1.0

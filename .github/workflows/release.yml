@@ -1,0 +1,100 @@
+name: Create Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g., 1.4.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate version format
+        id: validate
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          # Strip 'v' prefix if present
+          VERSION="${INPUT_VERSION#v}"
+
+          # Validate semver format (X.Y.Z)
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid version format '$VERSION'. Expected semantic version (e.g., 1.4.0)"
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "tag=v$VERSION" >> $GITHUB_OUTPUT
+          echo "Validated version: $VERSION (tag: v$VERSION)"
+
+      - name: Check if release already exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.validate.outputs.tag }}
+        run: |
+          if gh release view "$TAG" &>/dev/null; then
+            echo "::error::Release $TAG already exists"
+            exit 1
+          fi
+          echo "Release $TAG does not exist, proceeding..."
+
+      - name: Check if tag exists
+        id: tag_check
+        env:
+          TAG: ${{ steps.validate.outputs.tag }}
+        run: |
+          if git rev-parse "$TAG" &>/dev/null; then
+            echo "tag_exists=true" >> $GITHUB_OUTPUT
+            echo "Tag $TAG already exists, will use existing tag"
+          else
+            echo "tag_exists=false" >> $GITHUB_OUTPUT
+            echo "Tag $TAG does not exist, will create it"
+          fi
+
+      - name: Validate CHANGELOG entry
+        env:
+          VERSION: ${{ steps.validate.outputs.version }}
+        run: |
+          chmod +x .github/workflows/scripts/validate-changelog.sh
+          .github/workflows/scripts/validate-changelog.sh "$VERSION"
+
+      - name: Extract release notes
+        env:
+          VERSION: ${{ steps.validate.outputs.version }}
+        run: |
+          chmod +x .github/workflows/scripts/extract-release-notes.sh
+          .github/workflows/scripts/extract-release-notes.sh "$VERSION"
+
+          echo "--- Release Notes ---"
+          cat release_notes.md
+          echo "---------------------"
+
+      - name: Create git tag
+        if: steps.tag_check.outputs.tag_exists == 'false'
+        env:
+          TAG: ${{ steps.validate.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
+          echo "Created and pushed tag $TAG"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.validate.outputs.tag }}
+        run: |
+          chmod +x .github/workflows/scripts/create-github-release.sh
+          .github/workflows/scripts/create-github-release.sh "$TAG"

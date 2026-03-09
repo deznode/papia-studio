@@ -177,6 +177,9 @@ dist-pyinstaller/
 # Note: pnpm-lock.yaml and uv.lock ARE tracked (not ignored)
 
 
+# Claude Code workspace
+settings.local.json
+
 # prototypes
 design-intent/google-stitch/**/*.html
 *.pdf

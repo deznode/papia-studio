@@ -6,7 +6,8 @@ export type RuleCategory =
   | 'calque' // Portuguese/English calques
   | 'function-word' // Function word variants (e/i, pa/pra, etc.)
   | 'tma' // Tense-mood-aspect markers
-  | 'negation'; // Negation patterns
+  | 'negation' // Negation patterns
+  | 'phonology'; // Impossible phoneme combinations
 
 export interface RuleMatch {
   start: number;

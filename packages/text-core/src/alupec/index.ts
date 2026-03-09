@@ -11,6 +11,7 @@ import { CALQUE_RULES } from './rules/calques';
 import { FUNCTION_WORD_RULES } from './rules/function-words';
 import { TMA_RULES } from './rules/tma-consistency';
 import { NEGATION_RULES } from './rules/ka-negation';
+import { PHONOLOGY_RULES } from './rules/phonology';
 
 // Types
 export type {
@@ -69,6 +70,11 @@ export {
   KA_POSITION_RULE,
 } from './rules/ka-negation';
 
+export {
+  PHONOLOGY_RULES,
+  PHONOLOGY_RULE,
+} from './rules/phonology';
+
 // Word list utilities
 export {
   getWordList,
@@ -119,4 +125,5 @@ export const ALL_ALUPEC_RULES: ALUPECRule[] = [
   ...FUNCTION_WORD_RULES,
   ...TMA_RULES,
   ...NEGATION_RULES,
+  ...PHONOLOGY_RULES,
 ];

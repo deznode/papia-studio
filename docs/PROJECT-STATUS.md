@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-03-04
-**Branch:** `main` (`5696e6f`)
-**Velocity:** 120 commits through March 2026
+**Last updated:** 2026-03-09
+**Branch:** `main` (`da3c514`)
+**Velocity:** 129 commits through March 2026
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
-| `skrebe-web` | Active | 3 API routes | 4 routes, ~50 components, 11 hooks | 188 unit tests + 3 E2E suites (11 tests) | **Production Ready** |
+| `skrebe-web` | Active | 3 API routes | 4 routes, ~54 components, 12 hooks | 216 unit tests + 3 E2E suites (11 tests) | **Production Ready** |
 | `text-core` | Active | N/A | N/A | 8 test files | **Tested** |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
@@ -26,7 +26,7 @@
 | Phase | Scope | Status | Evidence |
 |-------|-------|--------|----------|
 | **0** | Bundle + Editor | Done | Dexie storage, CodeMirror split-view, import/export `.papia.json` |
-| **1a-b** | Core Quality Checks | Done | ALUPEC linter (6 rule categories, 3,653-word dict), glossary, preservation — PRs #3, #4 |
+| **1a-b** | Core Quality Checks | Done | ALUPEC linter (7 rule categories, 3,653-word dict), glossary, preservation — PRs #3, #4 |
 | **1c** | Advanced Grammar Rules | Done | TMA consistency, ka negation — PR #6 |
 | **1d** | Version History UI | Done | Inline diff viewer, snapshots on Cmd+S — commit `2fa521a` |
 | **1e** | UX & Settings Sprint | Done | Sidebar, autofix, theme toggle, settings page — PRs #8-#12 |
@@ -34,6 +34,7 @@
 | **3a** | UX Polish | Done | Toasts (sonner), empty/loading states, meta tags, favicon, mobile notice — PRs #17-#18 |
 | **3b** | Deploy to Fly.io | Done | Dockerfile, fly.toml, health endpoint, deploy script, Clerk auth, rate limiting — PRs #19, #21, #24 |
 | **3c** | Multi-Provider AI + Prompt Hardening | Done | Model factory, provider abstraction, XML tag delimiters for prompt integrity — PRs #25-#26, `5312e20` |
+| **3d** | Mobile Responsive Redesign | Done | MobileTabBar, BottomSheet, Drawer, useIsMobile hook — PR #30 |
 | **4** | TM + Eval | Not started | No translation memory or eval harness |
 
 ### Production Infrastructure
@@ -43,6 +44,7 @@
 - **Rate limiting:** Token bucket with reset time tracking (`X-RateLimit-Reset` headers)
 - **Health check:** `GET /api/health` with 30s polling interval
 - **Deploy:** `scripts/deploy-skrebe.sh` with pre-flight checks (flyctl, git state, secrets)
+- **Release:** GitHub Actions workflow (`.github/workflows/release.yml`)
 - **Scaling:** Auto-stop enabled, min 0 machines, 512 MB RAM shared CPU
 
 ### Test Coverage
@@ -52,14 +54,15 @@
 | API routes | `route.test.ts` for `/api/translate` and `/api/suggest` | Mocked LLM responses |
 | Prompts | `translate-prompt.test.ts`, `suggest-prompt.test.ts`, `glossary-formatter.test.ts` | Prompt construction and formatting |
 | Model | `model-factory.test.ts` | Multi-provider model creation (Google, Anthropic, OpenAI, BYOK) |
-| Hooks | `useSuggestions.test.ts`, `useReviewLog.test.ts` | Core interaction hooks |
+| Hooks | `useSuggestions.test.ts`, `useReviewLog.test.ts`, `useIsMobile.test.ts` | Core interaction hooks + responsive |
 | Services | `translationService.test.ts`, `suggestService.test.ts` | Service layer |
 | Auth/Rate | `api-auth.test.ts`, `api-key-store.test.ts`, `rate-limit.test.ts` | Full rate limiting coverage |
+| Mobile UI | `MobileTabBar.test.tsx`, `BottomSheet.test.tsx`, `Drawer.test.tsx` | Responsive components |
 | E2E | `phase0-acceptance.spec.ts` | Bundle CRUD (F1-F4, F10) |
 | E2E | `enhanced-prompts.spec.ts` | 9 steps: prompt threading, lint CSS assertions (P2-002), review log accepted event (P2-003), dismiss + rejected event (P2-004) |
 | E2E | `llm-regression.spec.ts` | 5 golden pairs against `/api/translate` (tagged `@llm-regression`, spec 019) |
 
-**Totals:** 188 Vitest unit tests, 19 pytest tests, 11 Playwright E2E tests
+**Totals:** 216 Vitest unit tests, 19 pytest tests, 11 Playwright E2E tests
 **Scripts:** `pnpm test:e2e` (all E2E), `pnpm test:llm-regression` (LLM-only)
 
 ---
@@ -157,10 +160,11 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 016 | Multi-Provider AI | Complete | PRs #25-#26 |
 | 017 | P4 Housekeeping | Complete | `a34006c`, `9271773` |
 | 018 | P1 ASR Integration | Complete | `918705d` to `304f520` |
-
 | 019 | P2 Test Coverage | Complete | Steps 5-9, LLM golden pairs, amend pass — `51bea88`, `f37b055` |
+| 020 | Mobile Responsive Redesign | Complete | MobileTabBar, BottomSheet, Drawer — PR #30 |
+| 021 | ALUPEC Phonology Rule | Complete | Impossible digraph combinations — PR #31 |
 
-All 21 specs complete. No specs in-progress or blocked.
+All 22 specs complete. No specs in-progress or blocked.
 
 ---
 
@@ -201,9 +205,7 @@ All 21 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Deploy Modal endpoint (P3-001) | High | Unblocks cloud ASR for users without local Python |
-| 2 | Wire BackendToggle to Modal URL (P3-002) | High | Completes the cloud ASR user flow |
-| 3 | Backend connection status indicator (P3-003) | Medium | UX polish for ASR backend switching |
-| 4 | Translation Memory + Eval Harness (Skrebe Phase 4) | Medium | Next strategic milestone on Track A |
-| 5 | Expand LLM golden pairs + fix gp-001/gp-004 failures | Medium | 5 pairs → 10-15; tighten ALUPEC prompt enforcement |
-| 6 | Rate limit bypass for E2E test suite | Low | Suite hits 429 with zero margin on demo quota |
+| 1 | Translation Memory + Eval Harness (Skrebe Phase 4) | High | Next strategic milestone on Track A |
+| 2 | Expand LLM golden pairs + fix gp-001/gp-004 failures | Medium | 5 pairs → 10-15; tighten ALUPEC prompt enforcement |
+| 3 | Fix `phase0-acceptance.spec.ts` F1 stale selector | Low | E2E test expects dialog that no longer exists |
+| 4 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

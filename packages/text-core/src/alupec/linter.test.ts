@@ -11,6 +11,7 @@ import { ALL_ALUPEC_RULES } from './index';
 import { hasWord } from './wordlist';
 import { I_TO_E_RULE } from './rules/function-words';
 import { J_TO_DJ_RULE } from './rules/digraphs';
+import { PHONOLOGY_RULE } from './rules/phonology';
 
 describe('ALUPECLinter', () => {
   let linter: ALUPECLinter;
@@ -261,6 +262,149 @@ describe('Annotation Structure', () => {
     const ids = annotations.map((a) => a.id);
     const uniqueIds = new Set(ids);
     expect(uniqueIds.size).toBe(ids.length);
+  });
+});
+
+describe('Phonology Rules', () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.register(PHONOLOGY_RULE);
+  });
+
+  describe('Impossible sequences are flagged', () => {
+    it('should flag adjacent digraphs txdj', () => {
+      const annotations = linter.lint('txdjunta');
+      const phonAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+      expect(phonAnnotation).toBeDefined();
+      expect(phonAnnotation?.data?.found).toBe('txdj');
+    });
+
+    it('should flag adjacent digraphs lhnh', () => {
+      const annotations = linter.lint('lhnha');
+      const phonAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+      expect(phonAnnotation).toBeDefined();
+      expect(phonAnnotation?.data?.found).toBe('lhnh');
+    });
+
+    it('should flag doubled digraph txtx', () => {
+      const annotations = linter.lint('txtxuba');
+      const phonAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+      expect(phonAnnotation).toBeDefined();
+      expect(phonAnnotation?.data?.found).toBe('txtx');
+    });
+
+    it('should flag doubled digraph djdj', () => {
+      const annotations = linter.lint('djdjanta');
+      const phonAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+      expect(phonAnnotation).toBeDefined();
+      expect(phonAnnotation?.data?.found).toBe('djdj');
+    });
+
+    it('should flag invalid cluster djch', () => {
+      const annotations = linter.lint('djchuba');
+      const phonAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+      expect(phonAnnotation).toBeDefined();
+      expect(phonAnnotation?.data?.found).toBe('djch');
+    });
+
+    it('should flag impossible sequences inside words', () => {
+      const annotations = linter.lint('palavranhnha');
+      const phonAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+      expect(phonAnnotation).toBeDefined();
+      expect(phonAnnotation?.data?.found).toBe('nhnh');
+    });
+  });
+
+  describe('Valid sequences are NOT flagged', () => {
+    it('should not flag valid tx word', () => {
+      const annotations = linter.lint('txuba');
+      expect(
+        annotations.filter((a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE')
+      ).toHaveLength(0);
+    });
+
+    it('should not flag valid dj word', () => {
+      const annotations = linter.lint('djanta');
+      expect(
+        annotations.filter((a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE')
+      ).toHaveLength(0);
+    });
+
+    it('should not flag valid lh', () => {
+      const annotations = linter.lint('lhu');
+      expect(
+        annotations.filter((a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE')
+      ).toHaveLength(0);
+    });
+
+    it('should not flag valid nh word', () => {
+      const annotations = linter.lint('nha');
+      expect(
+        annotations.filter((a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE')
+      ).toHaveLength(0);
+    });
+
+    it('should not flag clean text', () => {
+      const annotations = linter.lint('N kume pan e kafe');
+      expect(
+        annotations.filter((a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE')
+      ).toHaveLength(0);
+    });
+  });
+
+  describe('Position accuracy', () => {
+    it('should report correct start/end positions', () => {
+      const text = 'kel txdjunta';
+      const annotations = linter.lint(text);
+      const phonAnnotation = annotations.find(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+
+      expect(phonAnnotation).toBeDefined();
+      if (phonAnnotation) {
+        const found = text.slice(phonAnnotation.range.start, phonAnnotation.range.end);
+        expect(found).toBe('txdj');
+      }
+    });
+
+    it('should detect multiple impossible sequences', () => {
+      const text = 'txtxuba djdjanta';
+      const annotations = linter.lint(text);
+      const phonAnnotations = annotations.filter(
+        (a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE'
+      );
+      expect(phonAnnotations).toHaveLength(2);
+    });
+  });
+
+  describe('Case insensitivity', () => {
+    it('should flag uppercase impossible sequences', () => {
+      const annotations = linter.lint('TXDJ');
+      expect(
+        annotations.some((a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE')
+      ).toBe(true);
+    });
+
+    it('should flag mixed case impossible sequences', () => {
+      const annotations = linter.lint('TxDj');
+      expect(
+        annotations.some((a) => a.rule_id === 'ALUPEC_PHON_IMPOSSIBLE')
+      ).toBe(true);
+    });
   });
 });
 

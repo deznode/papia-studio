@@ -178,7 +178,7 @@ dist-pyinstaller/
 
 
 # Claude Code workspace
-.claude/
+settings.local.json
 
 # prototypes
 design-intent/google-stitch/**/*.html

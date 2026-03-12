@@ -43,6 +43,8 @@ import { useSuggestions } from '@/hooks/useSuggestions';
 import { useVersionHistory } from '@/hooks/useVersionHistory';
 import { useReviewLog } from '@/hooks/useReviewLog';
 import { useSegments } from '@/hooks/useSegments';
+import { useEffectiveGlossary, type EffectiveGlossaryEntry } from '@/hooks/useEffectiveGlossary';
+import { GlobalGlossaryService } from '@/lib/storage/global-glossary';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import { applyCandidateInEditor, suggestionBridge } from '@/lib/editor/lint-decorations';
 import { useSettings } from '@/context/SettingsContext';
@@ -82,6 +84,8 @@ export default function EditorPage() {
 
   // Glossary form state
   const [glossaryFormEntry, setGlossaryFormEntry] = useState<GlossaryEntry | undefined>();
+  const [glossaryFormInitialSource, setGlossaryFormInitialSource] = useState<string | undefined>();
+  const [glossaryFormInitialTarget, setGlossaryFormInitialTarget] = useState<string | undefined>();
   const [isGlossaryFormOpen, setIsGlossaryFormOpen] = useState(false);
 
   // User word list state (global, persisted in IndexedDB)
@@ -90,7 +94,13 @@ export default function EditorPage() {
   const [userWordInitialText, setUserWordInitialText] = useState<string | undefined>();
   const [isUserWordFormOpen, setIsUserWordFormOpen] = useState(false);
 
-  // Ref to target editor for scroll-to-position
+  // Effective glossary: merges global (device-local) + per-bundle entries
+  // Note: bundle?.glossary reference is stable across text changes (spread copies by reference)
+  // — only changes on glossary CRUD operations, which is the desired behavior.
+  const effectiveGlossary = useEffectiveGlossary(bundle?.glossary);
+
+  // Refs to editors for external access (scroll-to-position, read selection)
+  const sourceEditorRef = useRef<EditorHandle | null>(null);
   const targetEditorRef = useRef<EditorHandle | null>(null);
 
   // Dirty state tracking: snapshot text at last save
@@ -196,7 +206,7 @@ export default function EditorPage() {
     bundle?.source.text ?? '',
     bundle?.target.text ?? '',
     {
-      glossary: bundle?.glossary,
+      glossary: effectiveGlossary,
       dialect: variantToPreference(variant),
       userWords,  // User words suppress false positives for words the user has added
       alupecEnabled: settings.alupecEnabled,
@@ -206,8 +216,8 @@ export default function EditorPage() {
 
   // Convert glossary and user words to lightweight prompt context types
   const glossaryContext = useMemo(
-    () => (bundle?.glossary ?? []).map(toGlossaryContext),
-    [bundle?.glossary]
+    () => effectiveGlossary.map(toGlossaryContext),
+    [effectiveGlossary]
   );
 
   const userWordContext = useMemo(
@@ -387,8 +397,10 @@ export default function EditorPage() {
   }, [handleApplyCandidate, handleApplyPrimaryFix]);
 
   // Glossary CRUD handlers
-  const handleGlossaryAdd = useCallback(() => {
+  const handleGlossaryAdd = useCallback((initialSource?: string, initialTarget?: string) => {
     setGlossaryFormEntry(undefined);
+    setGlossaryFormInitialSource(initialSource);
+    setGlossaryFormInitialTarget(initialTarget);
     setIsGlossaryFormOpen(true);
   }, []);
 
@@ -410,12 +422,29 @@ export default function EditorPage() {
     setGlossaryFormEntry(undefined);
   }, []);
 
-  const handleGlossaryDelete = useCallback((entryId: string) => {
-    setBundle((prev) => {
-      if (!prev) return prev;
-      return { ...prev, glossary: (prev.glossary ?? []).filter((e) => e.id !== entryId) };
-    });
-  }, []);
+  const handleGlobalGlossarySave = useCallback(async (entry: GlossaryEntry) => {
+    const existing = effectiveGlossary.find((e) => e.id === entry.id && '_origin' in e && e._origin === 'global');
+    if (existing) {
+      await GlobalGlossaryService.update(entry.id, entry);
+    } else {
+      await GlobalGlossaryService.create(entry);
+    }
+    setIsGlossaryFormOpen(false);
+    setGlossaryFormEntry(undefined);
+  }, [effectiveGlossary]);
+
+  const handleGlossaryDelete = useCallback(async (entryId: string) => {
+    // Check if this is a global entry
+    const isGlobal = effectiveGlossary.find((e) => e.id === entryId && '_origin' in e && e._origin === 'global');
+    if (isGlobal) {
+      await GlobalGlossaryService.delete(entryId);
+    } else {
+      setBundle((prev) => {
+        if (!prev) return prev;
+        return { ...prev, glossary: (prev.glossary ?? []).filter((e) => e.id !== entryId) };
+      });
+    }
+  }, [effectiveGlossary]);
 
   // User word list CRUD handlers (global, persisted in IndexedDB)
   const handleUserWordAdd = useCallback((initialWord?: string) => {
@@ -695,10 +724,31 @@ export default function EditorPage() {
         return;
       }
 
-      // Cmd/Ctrl+Shift+K: Check my Kriolu (T041)
+      // Cmd/Ctrl+Shift+K: Add selection to glossary
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        runChecks();
+        // Check source editor selection first, then target
+        const sourceView = sourceEditorRef.current?.getView();
+        const targetView = targetEditorRef.current?.getView();
+
+        const sourceSel = sourceView?.state.sliceDoc(
+          sourceView.state.selection.main.from,
+          sourceView.state.selection.main.to
+        )?.trim();
+
+        const targetSel = targetView?.state.sliceDoc(
+          targetView.state.selection.main.from,
+          targetView.state.selection.main.to
+        )?.trim();
+
+        if (sourceSel) {
+          handleGlossaryAdd(sourceSel, undefined);
+        } else if (targetSel) {
+          handleGlossaryAdd(undefined, targetSel);
+        } else {
+          handleGlossaryAdd();
+        }
+        setActiveRightPanel('glossary');
         return;
       }
 
@@ -719,7 +769,7 @@ export default function EditorPage() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, toggleReviewLogPanel, handleUserWordAdd, toggleSidebar, approveSegment, unapproveSegment, getSegmentAtPosition]);
+  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, toggleReviewLogPanel, handleUserWordAdd, handleGlossaryAdd, toggleSidebar, approveSegment, unapproveSegment, getSegmentAtPosition]);
 
   // Loading state
   if (loading) {
@@ -797,10 +847,12 @@ export default function EditorPage() {
             onTargetChange={handleTargetChange}
             variant={variant}
             annotations={annotations}
+            sourceEditorRef={sourceEditorRef}
             targetEditorRef={targetEditorRef}
             onReviewEvent={handleReviewEvent}
             segmentData={segmentData}
             translateOptions={{ provider: settings.aiProvider, modelId: settings.aiModel, glossary: glossaryContext, userWords: userWordContext }}
+            glossaryEntries={effectiveGlossary}
           />
           {/* Desktop: inline panels + icon strip */}
           {!isMobile && (
@@ -842,10 +894,10 @@ export default function EditorPage() {
                 onToggleExpanded={toggleReviewLogPanel}
               />
               <GlossaryPanel
-                glossary={bundle.glossary ?? []}
+                glossary={effectiveGlossary}
                 isExpanded={isGlossaryExpanded}
                 onToggleExpanded={toggleGlossaryPanel}
-                onAdd={handleGlossaryAdd}
+                onAdd={() => handleGlossaryAdd()}
                 onEdit={handleGlossaryEdit}
                 onDelete={handleGlossaryDelete}
                 onImport={handleGlossaryImport}
@@ -869,7 +921,7 @@ export default function EditorPage() {
                 issuesSummary={checkSummary}
                 versionCount={versions.length}
                 reviewLogCount={reviewLogStats.total}
-                glossaryCount={(bundle.glossary ?? []).length}
+                glossaryCount={effectiveGlossary.length}
                 wordListCount={userWords.length}
               />
             </>
@@ -980,7 +1032,7 @@ export default function EditorPage() {
             title="Glossary"
             actions={
               <button
-                onClick={handleGlossaryAdd}
+                onClick={() => handleGlossaryAdd()}
                 className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
                 title="Add glossary entry"
                 aria-label="Add glossary entry"
@@ -992,10 +1044,10 @@ export default function EditorPage() {
             }
           >
             <GlossaryPanel
-              glossary={bundle.glossary ?? []}
+              glossary={effectiveGlossary}
               isExpanded={true}
               onToggleExpanded={toggleGlossaryPanel}
-              onAdd={handleGlossaryAdd}
+              onAdd={() => handleGlossaryAdd()}
               onEdit={handleGlossaryEdit}
               onDelete={handleGlossaryDelete}
               onImport={handleGlossaryImport}
@@ -1046,7 +1098,7 @@ export default function EditorPage() {
           issuesSeverity={
             checkSummary?.errors ? 'error' : checkSummary?.warnings ? 'warning' : 'info'
           }
-          glossaryCount={(bundle.glossary ?? []).length}
+          glossaryCount={effectiveGlossary.length}
           wordListCount={userWords.length}
           versionCount={versions.length}
           reviewLogCount={reviewLogStats.total}
@@ -1057,8 +1109,10 @@ export default function EditorPage() {
       {isGlossaryFormOpen && (
         <GlossaryEntryForm
           entry={glossaryFormEntry}
+          initialSource={glossaryFormInitialSource}
+          initialTarget={glossaryFormInitialTarget}
           onSave={handleGlossarySave}
-          onCancel={() => { setIsGlossaryFormOpen(false); setGlossaryFormEntry(undefined); }}
+          onCancel={() => { setIsGlossaryFormOpen(false); setGlossaryFormEntry(undefined); setGlossaryFormInitialSource(undefined); setGlossaryFormInitialTarget(undefined); }}
         />
       )}
 

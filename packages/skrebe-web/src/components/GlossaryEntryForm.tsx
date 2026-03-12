@@ -7,6 +7,10 @@ import type { GlossaryEntry, GlossaryPolicy } from '@papia/text-core';
 interface GlossaryEntryFormProps {
   /** Existing entry for edit mode, or undefined for create */
   entry?: GlossaryEntry;
+  /** Pre-fill source field in create mode (ignored when entry is provided) */
+  initialSource?: string;
+  /** Pre-fill target field in create mode (ignored when entry is provided) */
+  initialTarget?: string;
   onSave: (entry: GlossaryEntry) => void;
   onCancel: () => void;
 }
@@ -17,11 +21,11 @@ const POLICIES: { value: GlossaryPolicy; label: string; description: string }[] 
   { value: 'avoid', label: 'Avoid', description: 'Error if term appears in target' },
 ];
 
-export function GlossaryEntryForm({ entry, onSave, onCancel }: GlossaryEntryFormProps) {
+export function GlossaryEntryForm({ entry, initialSource, initialTarget, onSave, onCancel }: GlossaryEntryFormProps) {
   const isEdit = !!entry;
 
-  const [source, setSource] = useState(entry?.source ?? '');
-  const [targetsText, setTargetsText] = useState(entry?.targets.join(', ') ?? '');
+  const [source, setSource] = useState(entry?.source ?? initialSource ?? '');
+  const [targetsText, setTargetsText] = useState(entry?.targets.join(', ') ?? initialTarget ?? '');
   const [policy, setPolicy] = useState<GlossaryPolicy>(entry?.policy ?? 'must');
   const [notes, setNotes] = useState(entry?.notes ?? '');
   const [errors, setErrors] = useState<string[]>([]);

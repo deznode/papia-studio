@@ -1,10 +1,12 @@
 import { EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { markdown } from '@codemirror/lang-markdown';
+import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
+import { autocompletion, type CompletionSource } from '@codemirror/autocomplete';
 import { lintField, annotationsField, lintTooltip, lintKeymap } from './lint-decorations';
 import { segmentField } from './segment-decorations';
+import { glossaryDataField, glossaryDecoField, glossaryTooltip } from './glossary-decorations';
 
 interface EditorExtensionOptions {
   /** Make editor read-only */
@@ -13,6 +15,10 @@ interface EditorExtensionOptions {
   linting?: boolean;
   /** Enable segment approval decorations */
   segments?: boolean;
+  /** Enable glossary term highlighting in source editor */
+  glossaryHighlighting?: boolean;
+  /** Glossary autocomplete source (ref-closure pattern) */
+  glossarySource?: CompletionSource;
 }
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
@@ -86,6 +92,19 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
 
   if (options.segments) {
     extensions.push(segmentField);
+  }
+
+  if (options.glossaryHighlighting) {
+    extensions.push(glossaryDataField);
+    extensions.push(glossaryDecoField);
+    extensions.push(glossaryTooltip);
+  }
+
+  if (options.glossarySource) {
+    extensions.push(
+      markdownLanguage.data.of({ autocomplete: options.glossarySource })
+    );
+    extensions.push(autocompletion({ activateOnTyping: true }));
   }
 
   return extensions;

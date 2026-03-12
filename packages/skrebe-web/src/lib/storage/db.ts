@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DocumentBundle, PartOfSpeech, Dialect } from '@papia/text-core';
+import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry } from '@papia/text-core';
 
 export type BundleRecord = DocumentBundle;
 
@@ -26,24 +26,38 @@ export interface UserWord {
   notes?: string;
 }
 
+/**
+ * Global glossary entry stored in IndexedDB.
+ * Same shape as GlossaryEntry from text-core.
+ * Merged with per-bundle glossary at runtime (per-bundle wins on conflict).
+ */
+export type GlobalGlossaryEntry = GlossaryEntry;
+
 export class BundleDatabase extends Dexie {
   bundles!: Table<BundleRecord, string>;
   userWords!: Table<UserWord, string>;
+  globalGlossary!: Table<GlobalGlossaryEntry, string>;
 
   constructor() {
     super('skrebe');
 
     // v1: Initial schema with bundles only
     this.version(1).stores({
-      // Index by meta.id (primary key) and meta.updatedAt for sorting
       bundles: 'meta.id, meta.updatedAt',
     });
 
     // v2: Add userWords table for global user word list
     this.version(2).stores({
       bundles: 'meta.id, meta.updatedAt',
-      // Primary key: id, indexes: word, pos, dialect, createdAt
       userWords: 'id, word, pos, dialect, createdAt',
+    });
+
+    // v3: Add globalGlossary table for device-local glossary entries
+    // CRITICAL: re-declare ALL existing tables — omission would delete them
+    this.version(3).stores({
+      bundles: 'meta.id, meta.updatedAt',
+      userWords: 'id, word, pos, dialect, createdAt',
+      globalGlossary: 'id, source, policy',
     });
   }
 }

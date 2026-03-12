@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import type { GlossaryEntry, GlossaryPolicy } from '@papia/text-core';
+import type { EffectiveGlossaryEntry } from '@/hooks/useEffectiveGlossary';
 
 interface GlossaryPanelProps {
-  glossary: GlossaryEntry[];
+  glossary: (GlossaryEntry | EffectiveGlossaryEntry)[];
   isExpanded: boolean;
   onToggleExpanded: () => void;
   onAdd: () => void;
@@ -158,7 +159,7 @@ function GlossaryRow({
   onEdit,
   onDelete,
 }: {
-  entry: GlossaryEntry;
+  entry: GlossaryEntry | EffectiveGlossaryEntry;
   isHovered: boolean;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
@@ -166,6 +167,7 @@ function GlossaryRow({
   onDelete: () => void;
 }) {
   const policy = POLICY_STYLES[entry.policy];
+  const origin = '_origin' in entry ? entry._origin : 'bundle';
 
   return (
     <div
@@ -186,6 +188,11 @@ function GlossaryRow({
             <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${policy.bg} ${policy.text}`}>
               {policy.label}
             </span>
+            {origin === 'global' && (
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-primary/8 text-primary border border-primary/15">
+                Global
+              </span>
+            )}
           </div>
           {/* Targets */}
           <div className="mt-1 flex flex-wrap gap-1">

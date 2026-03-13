@@ -70,7 +70,7 @@ const PANEL_ITEMS: PanelItem[] = [
   },
   {
     id: 'wordlist',
-    label: 'Word List',
+    label: 'Dictionary',
     shortcut: '\u2318K',
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

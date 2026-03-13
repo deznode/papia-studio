@@ -364,11 +364,9 @@ The remaining work is **UX enhancement**, not foundational.
 
 ## Known Issues
 
-### BUG 5: Cmd+Shift+K Pre-fill from Source Selection (Unverified)
+### ~~BUG 5: Cmd+Shift+K Pre-fill from Source Selection~~ (Resolved)
 
-**Confidence:** 60% — may be a Playwright automation artifact, needs manual verification.
-**Test:** Select text in the source editor → press Cmd+Shift+K → verify the glossary form opens with the source field pre-filled from the selection.
-**Source:** 022 verification report (line 148)
+**Status:** False positive — code verified (page.tsx:775-801). Cmd+Shift+K correctly reads source/target editor selection via CodeMirror API and pre-fills the glossary form. Original report was a Playwright automation artifact.
 
 ---
 
@@ -381,12 +379,12 @@ The remaining work is **UX enhancement**, not foundational.
 | GLO-003 | **P3** | Medium | Medium | `@codemirror/autocomplete` | Done |
 | GLO-004 | **P4** | Medium | High | New Dexie table, merge logic | Done |
 | GLO-007 | **P5** | High | Medium | GLO-001 + target text comparison | Done (a/b/c), 007d deferred |
-| GLO-008 | **P5** | Medium | Low | GLO-004 (global glossary) | Backlog |
+| GLO-008 | **P5** | Medium | Low | GLO-004 (global glossary) | Done |
 | GLO-005 | **P6** | Low | Medium | XML parsing | Backlog |
 | GLO-006 | **P7** | Low | Medium | Fuzzy matching algorithm | Backlog |
 
-**Completed:** GLO-001 → GLO-004 (Waves 1-5, verified), GLO-007a/b/c (gap detection — visual, tooltip, dynamic updates), plus spec 023 UX polish (inline dictionary + scope toggle)
-**Recommended next:** GLO-008 (global glossary CSV/JSON import) or GLO-007d (IssuesPanel cross-reference navigation)
+**Completed:** GLO-001 → GLO-004 (Waves 1-5, verified), GLO-007a/b/c (gap detection), GLO-008 (scope-aware import), plus spec 023 UX polish (inline dictionary + scope toggle)
+**Recommended next:** GLO-007d (IssuesPanel cross-reference navigation) or GLO-005 (TBX import)
 
 ---
 

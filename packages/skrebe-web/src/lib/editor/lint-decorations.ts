@@ -143,6 +143,7 @@ export const suggestionBridge = {
   hasFetchedAI: (_annotationId: string): boolean => false,
   applyCandidate: (_annotation: Annotation, _candidate: SuggestionCandidate): void => {},
   applyPrimaryFix: (_annotation: Annotation): void => {},
+  addToWordList: (_word: string): void => {},
 };
 
 /**

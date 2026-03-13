@@ -43,6 +43,8 @@ interface IssuesPanelProps {
   onApplyCandidate?: (annotation: Annotation, candidate: SuggestionCandidate) => void;
   /** Dismiss/reject an annotation */
   onDismissAnnotation?: (annotation: Annotation) => void;
+  /** Add flagged word to user dictionary (ALUPEC annotations only) */
+  onAddToWordList?: (annotation: Annotation) => void;
   /** When true, hides panel chrome (header, kbd hints) for use inside a BottomSheet */
   embedded?: boolean;
 }
@@ -81,6 +83,7 @@ export function IssuesPanel({
   onRequestAISuggestions,
   onApplyCandidate,
   onDismissAnnotation,
+  onAddToWordList,
   embedded = false,
 }: IssuesPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>('all');
@@ -179,6 +182,7 @@ export function IssuesPanel({
               onRequestAI={onRequestAISuggestions ? () => onRequestAISuggestions(annotation.id) : undefined}
               onApplyCandidate={onApplyCandidate ? (candidate) => onApplyCandidate(annotation, candidate) : undefined}
               onDismiss={onDismissAnnotation ? () => onDismissAnnotation(annotation) : undefined}
+              onAddToWordList={onAddToWordList && annotation.type === 'alupec' && annotation.data?.found ? () => onAddToWordList(annotation) : undefined}
             />
           ))
         )}

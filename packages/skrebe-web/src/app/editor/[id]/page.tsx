@@ -15,7 +15,7 @@ import { IssuesPanel } from '@/components/IssuesPanel';
 import { ReviewLogPanel } from '@/components/ReviewLogPanel';
 import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
 import { GlossaryPanel } from '@/components/GlossaryPanel';
-import { GlossaryEntryForm } from '@/components/GlossaryEntryForm';
+import { GlossaryEntryForm, type GlossaryScope } from '@/components/GlossaryEntryForm';
 import { WordListPanel } from '@/components/WordListPanel';
 import { PanelIconStrip } from '@/components/PanelIconStrip';
 import { UserWordForm } from '@/components/UserWordForm';
@@ -394,7 +394,12 @@ export default function EditorPage() {
   useEffect(() => {
     suggestionBridge.applyCandidate = handleApplyCandidate;
     suggestionBridge.applyPrimaryFix = handleApplyPrimaryFix;
-  }, [handleApplyCandidate, handleApplyPrimaryFix]);
+    suggestionBridge.addToWordList = async (word: string) => {
+      await UserWordService.create({ word });
+      await refreshUserWords();
+      toast.success(`"${word}" added to dictionary`);
+    };
+  }, [handleApplyCandidate, handleApplyPrimaryFix, refreshUserWords]);
 
   // Glossary CRUD handlers
   const handleGlossaryAdd = useCallback((initialSource?: string, initialTarget?: string) => {
@@ -433,6 +438,31 @@ export default function EditorPage() {
     setGlossaryFormEntry(undefined);
   }, [effectiveGlossary]);
 
+  const handleScopedGlossarySave = useCallback(async (entry: GlossaryEntry, scope: GlossaryScope) => {
+    // Detect if scope changed from current origin (for edit mode)
+    const existingEntry = effectiveGlossary.find((e) => e.id === entry.id);
+    const currentOrigin = existingEntry && '_origin' in existingEntry ? (existingEntry as { _origin: string })._origin : undefined;
+
+    // If scope changed, delete from old location first
+    if (currentOrigin && currentOrigin !== scope) {
+      if (currentOrigin === 'global') {
+        await GlobalGlossaryService.delete(entry.id);
+      } else {
+        setBundle((prev) => {
+          if (!prev) return prev;
+          return { ...prev, glossary: (prev.glossary ?? []).filter((e) => e.id !== entry.id) };
+        });
+      }
+    }
+
+    // Save to the correct location
+    if (scope === 'global') {
+      await handleGlobalGlossarySave(entry);
+    } else {
+      handleGlossarySave(entry);
+    }
+  }, [effectiveGlossary, handleGlobalGlossarySave, handleGlossarySave]);
+
   const handleGlossaryDelete = useCallback(async (entryId: string) => {
     // Check if this is a global entry
     const isGlobal = effectiveGlossary.find((e) => e.id === entryId && '_origin' in e && e._origin === 'global');
@@ -445,6 +475,15 @@ export default function EditorPage() {
       });
     }
   }, [effectiveGlossary]);
+
+  // Inline "Add to dictionary" handler for ALUPEC annotations
+  const handleAddToWordList = useCallback(async (annotation: Annotation) => {
+    const word = annotation.data?.found;
+    if (!word) return;
+    await UserWordService.create({ word });
+    await refreshUserWords();
+    toast.success(`"${word}" added to dictionary`);
+  }, [refreshUserWords]);
 
   // User word list CRUD handlers (global, persisted in IndexedDB)
   const handleUserWordAdd = useCallback((initialWord?: string) => {
@@ -492,11 +531,18 @@ export default function EditorPage() {
         const entries = file.name.endsWith('.json')
           ? importGlossaryJSON(text)
           : importGlossaryCSV(text);
+        let addedCount = 0;
         setBundle((prev) => {
           if (!prev) return prev;
-          return { ...prev, glossary: [...(prev.glossary ?? []), ...entries] };
+          const existing = prev.glossary ?? [];
+          const existingKeys = new Set(existing.map((e) => e.source.toLowerCase()));
+          const newEntries = entries.filter((e) => !existingKeys.has(e.source.toLowerCase()));
+          addedCount = newEntries.length;
+          return { ...prev, glossary: [...existing, ...newEntries] };
         });
-        toast.success(`Imported ${entries.length} glossary entr${entries.length !== 1 ? 'ies' : 'y'}`);
+        const skipped = entries.length - addedCount;
+        const msg = `Imported ${addedCount} glossary entr${addedCount !== 1 ? 'ies' : 'y'}${skipped > 0 ? ` (${skipped} duplicate${skipped !== 1 ? 's' : ''} skipped)` : ''}`;
+        toast.success(msg);
       } catch (err) {
         toast.error(`Failed to import glossary: ${err instanceof Error ? err.message : 'Unknown error'}`);
       } finally {
@@ -509,7 +555,9 @@ export default function EditorPage() {
   const handleGlossaryExport = useCallback(async () => {
     if (!bundle) return;
     const { exportGlossaryCSV } = await import('@/lib/storage/glossary-io');
-    const csv = exportGlossaryCSV(bundle.glossary ?? []);
+    // Export all visible entries (global + bundle), stripping transient _origin field
+    const entriesToExport = effectiveGlossary.map(({ _origin, ...rest }) => rest);
+    const csv = exportGlossaryCSV(entriesToExport);
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -517,7 +565,7 @@ export default function EditorPage() {
     a.download = `${bundle.meta.title || 'glossary'}.glossary.csv`;
     a.click();
     URL.revokeObjectURL(url);
-  }, [bundle]);
+  }, [bundle, effectiveGlossary]);
 
   // User word list import/export handlers
   const handleUserWordImport = useCallback(async () => {
@@ -871,6 +919,7 @@ export default function EditorPage() {
                 onRequestAISuggestions={requestAISuggestions}
                 onApplyCandidate={handleApplyCandidate}
                 onDismissAnnotation={handleDismissAnnotation}
+                onAddToWordList={handleAddToWordList}
               />
               <VersionHistoryPanel
                 versions={versions}
@@ -980,6 +1029,7 @@ export default function EditorPage() {
               onRequestAISuggestions={requestAISuggestions}
               onApplyCandidate={handleApplyCandidate}
               onDismissAnnotation={handleDismissAnnotation}
+              onAddToWordList={handleAddToWordList}
               embedded
             />
           </BottomSheet>
@@ -1111,7 +1161,8 @@ export default function EditorPage() {
           entry={glossaryFormEntry}
           initialSource={glossaryFormInitialSource}
           initialTarget={glossaryFormInitialTarget}
-          onSave={handleGlossarySave}
+          initialScope={glossaryFormEntry && effectiveGlossary.find((e) => e.id === glossaryFormEntry.id && '_origin' in e && (e as { _origin: string })._origin === 'global') ? 'global' : glossaryFormEntry ? 'bundle' : 'global'}
+          onSave={handleScopedGlossarySave}
           onCancel={() => { setIsGlossaryFormOpen(false); setGlossaryFormEntry(undefined); setGlossaryFormInitialSource(undefined); setGlossaryFormInitialTarget(undefined); }}
         />
       )}

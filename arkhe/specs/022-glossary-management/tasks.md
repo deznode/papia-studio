@@ -325,10 +325,10 @@ graph LR
 **Type**: test
 **Priority**: P2 (medium)
 **Effort**: M (2-4h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-02]
 **Wave**: 5
-**Files**: `packages/skrebe-web/src/__tests__/glossary-decorations.test.ts`
+**Files**: `packages/skrebe-web/src/lib/editor/__tests__/glossary-decorations.test.ts`
 
 #### Description
 Test `buildGlossaryDecorations(entries, docText)` — a pure function that takes glossary entries and document text, returns `{from, to}[]` ranges.
@@ -351,10 +351,10 @@ Pure function testing — no CodeMirror EditorView needed. Test `buildGlossaryDe
 **Type**: test
 **Priority**: P2 (medium)
 **Effort**: M (2-4h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-07]
 **Wave**: 5
-**Files**: `packages/skrebe-web/src/__tests__/glossary-completion.test.ts`
+**Files**: `packages/skrebe-web/src/lib/editor/__tests__/glossary-completion.test.ts`
 
 #### Description
 Test `buildGlossarySource` factory — verify prefix matching, 2-char minimum, `validFor`, and result shape.
@@ -377,10 +377,10 @@ Mock `CompletionContext` with `matchBefore()` returning controlled results. Test
 **Type**: test
 **Priority**: P2 (medium)
 **Effort**: M (2-4h)
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: [T-09]
 **Wave**: 5
-**Files**: `packages/skrebe-web/src/__tests__/useEffectiveGlossary.test.ts`
+**Files**: `packages/skrebe-web/src/hooks/__tests__/useEffectiveGlossary.test.ts`
 
 #### Description
 Test merge override semantics using `fake-indexeddb`: global + per-bundle → per-bundle wins.

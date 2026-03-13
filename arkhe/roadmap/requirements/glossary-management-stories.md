@@ -172,6 +172,151 @@ The remaining work is **UX enhancement**, not foundational.
 
 ---
 
+### GLO-007: Glossary Gap Detection in Source Editor
+
+**As a** translator reviewing AI-translated output,
+**I want** source terms whose approved translation is missing from the target to be visually flagged,
+**So that** I can catch accidental omissions or overwrites of correct glossary terms during post-editing.
+
+**Research basis:** MateCat terminology QA, Volkart et al. "Source or Target First?" (JDMDH), Chen 2025 eye-tracking study. Post-editors tend toward monolingual editing and can accidentally overwrite correct glossary terms — visual gap detection in the source editor catches this before review.
+
+#### Sub-stories
+
+**GLO-007a: Visual Gap Indicator on Source Terms (Must)**
+
+**As a** translator,
+**I want** source terms with missing target translations to show a yellow/warning underline instead of the blue dotted baseline,
+**So that** I can instantly see which glossary terms still need attention in the target.
+
+**Acceptance Criteria:**
+
+- **Given** a glossary entry with policy `must`, source "memory" and target "memória"
+- **When** the target text does NOT contain "memória" (case-insensitive, whole-word)
+- **Then** "memory" in the source editor shows a yellow dotted underline + amber background (class `cm-glossary-term-gap`)
+
+- **Given** the same entry but the target text DOES contain "memória"
+- **When** the source editor renders
+- **Then** "memory" keeps the standard blue dotted underline (`cm-glossary-term`)
+
+- **Given** a glossary entry with policy `should`, source "hello" and targets ["oi", "ola"]
+- **When** the target text contains "ola" (a non-preferred alternative) but NOT "oi"
+- **Then** "hello" in the source editor shows a yellow dotted underline (gap = preferred term missing, though an alternative exists)
+
+- **Given** a glossary entry with policy `should`, source "hello" and targets ["oi", "ola"]
+- **When** the target text contains "oi" (the preferred term)
+- **Then** "hello" keeps the standard blue dotted underline (no gap)
+
+- **Given** a glossary entry with policy `avoid`
+- **Then** gap detection does NOT apply (avoid entries have no expected target translation to be "missing")
+
+- **Given** a glossary with 100+ entries
+- **When** the target text changes
+- **Then** source decorations update within the existing 300ms debounce cycle (no additional lag)
+
+**Edge Cases:**
+
+- **Given** the target text is empty (translation hasn't started yet)
+- **Then** all `must`/`should` source terms show yellow (all gaps)
+
+- **Given** a glossary entry with multiple targets ["oi", "ola"] and policy `must`
+- **When** ANY of the targets appears in the target text
+- **Then** no gap — blue underline (any acceptable translation satisfies `must`)
+
+- **Given** overlapping glossary entries (e.g., "memory" and "memory leak")
+- **When** only one has a gap
+- **Then** each term shows the correct decoration independently (longer match wins on overlap, per existing dedup logic)
+
+---
+
+**GLO-007b: Gap-Aware Tooltip on Source Terms (Must)**
+
+**As a** translator hovering over a yellow-highlighted source term,
+**I want** the tooltip to show which target translation is missing,
+**So that** I know exactly what to add without opening the glossary panel.
+
+**Acceptance Criteria:**
+
+- **Given** a source term "memory" with a gap (target "memória" missing)
+- **When** the user hovers over "memory" in the source editor
+- **Then** the tooltip shows:
+  - Policy badge (MUST/SHOULD) in its usual color
+  - Target terms: "memória" (as today)
+  - **New:** A gap indicator line: "Missing in target" (amber text)
+
+- **Given** a source term "hello" with NO gap (target contains "oi")
+- **When** the user hovers
+- **Then** the tooltip shows the standard glossary info (policy badge + targets) with no gap indicator
+
+---
+
+**GLO-007c: Dynamic Gap Updates on Target Edit (Must)**
+
+**As a** translator editing the target text,
+**I want** source highlights to update automatically when I add or remove glossary terms from the target,
+**So that** I get real-time feedback as I work.
+
+**Acceptance Criteria:**
+
+- **Given** a source term "memory" showing yellow (gap detected)
+- **When** the user types "memória" into the target editor
+- **Then** after the debounce cycle, "memory" in the source editor reverts to blue
+
+- **Given** a source term "memory" showing blue (no gap)
+- **When** the user deletes "memória" from the target editor
+- **Then** after the debounce cycle, "memory" upgrades to yellow
+
+- **Given** bulk translation completes (AI fills the target)
+- **When** the translation includes all glossary terms
+- **Then** all source terms stay/revert to blue (no gaps)
+
+---
+
+**GLO-007d: IssuesPanel Cross-Reference (Should)**
+
+**As a** translator reviewing the issues list,
+**I want** glossary gap annotations in the IssuesPanel to visually link to the highlighted source term,
+**So that** I can navigate from the issue to the relevant source context.
+
+**Acceptance Criteria:**
+
+- **Given** a `GLOSSARY_MUST` annotation exists in the IssuesPanel (from existing `GlossaryCheck`)
+- **When** the user clicks the issue row
+- **Then** the source editor scrolls to and briefly pulses the yellow-highlighted source term
+  `[NEEDS VALIDATION]` — Current `onNavigateToIssue` scrolls in the target editor (annotation range is target-side). Navigating to the source term requires mapping the annotation back to the source glossary entry's position. May need a new navigation path.
+
+- **Given** a glossary gap annotation is dismissed in the IssuesPanel
+- **Then** the source term decoration should NOT change (it reflects live target state, not annotation state)
+
+**Implementation Notes:**
+- This is a "should have" because the core gap visualization (007a-c) works independently of IssuesPanel navigation
+- The existing `GlossaryCheck` annotations have `range.side: 'target'` with sentinel `{start: 0, end: 0}` for `must` policy gaps — navigating to the source term requires a different code path
+- Consider deferring to a follow-up if the navigation mapping adds too much complexity
+
+---
+
+#### Color System Summary (MateCat-inspired)
+
+| Source Editor Decoration | Meaning | CSS Class |
+|--------------------------|---------|-----------|
+| Blue dotted underline | Glossary term — translation present in target | `cm-glossary-term` |
+| Yellow dotted underline | Glossary gap — approved translation missing from target | `cm-glossary-term-gap` |
+| Red dotted underline | Avoid term — this term should not be used (existing) | `cm-glossary-term-avoid` |
+
+| Target Editor Decoration | Meaning | Source |
+|--------------------------|---------|--------|
+| Red underline on avoided term | Forbidden term appears | Existing `GlossaryCheck` + lint decorations |
+| Warning underline on non-preferred term | Alternative used instead of preferred | Existing `GlossaryCheck` + lint decorations |
+
+#### Architecture Notes
+
+- **Detection is already built**: `GlossaryCheck` in text-core handles `must`/`should`/`avoid` enforcement and produces annotations in the IssuesPanel
+- **What's new**: A visual layer in the **source editor** that reflects gap status by comparing glossary entries against the target text
+- **Key data flow**: `buildGlossaryDecorations(entries, sourceText)` needs a `targetText` parameter to determine which decoration class to apply (blue vs yellow)
+- **Reactivity**: Target text changes must trigger source editor decoration rebuild. Currently, the source editor only rebuilds on source text changes or glossary entry changes. A new `setTargetText` StateEffect (or pre-computed gap flags passed through React) is needed
+- **Performance**: Gap checking is O(entries × targets) regex matching — same order as existing glossary decoration. Should be negligible within the 300ms debounce
+
+---
+
 ### GLO-006: Fuzzy Term Matching
 
 **As a** translator,
@@ -193,20 +338,55 @@ The remaining work is **UX enhancement**, not foundational.
 - For Kriolu targets: Kriolu has less morphological complexity, so exact match covers most cases
 - Levenshtein distance for general fuzzy matching (optional, could be expensive on large glossaries)
 
+### GLO-008: CSV/JSON Import to Global Glossary
+
+**As a** translator managing a shared glossary across documents,
+**I want** to import CSV or JSON files directly into the global glossary,
+**So that** I can bulk-load terminology that applies to all my documents without importing per-bundle.
+
+**Acceptance Criteria:**
+
+- **Given** the user is in the GlossaryPanel with global scope visible
+- **When** they click Import and select a CSV/JSON file
+- **Then** entries are added to the global glossary (not per-bundle)
+
+- **Given** imported entries conflict with existing global entries (same source term)
+- **When** the import completes
+- **Then** existing entries are preserved (skip duplicates with toast notification)
+
+**Implementation Notes:**
+- Current import (`handleGlossaryImport` in page.tsx) only targets per-bundle glossary
+- Need to add scope-aware import: route to `GlobalGlossaryService.create()` when global scope is active
+- Reuse existing `importGlossaryCSV` / `importGlossaryJSON` parsers from `glossary-io.ts`
+- Gap identified in 022 verification report (line 149)
+
+---
+
+## Known Issues
+
+### BUG 5: Cmd+Shift+K Pre-fill from Source Selection (Unverified)
+
+**Confidence:** 60% — may be a Playwright automation artifact, needs manual verification.
+**Test:** Select text in the source editor → press Cmd+Shift+K → verify the glossary form opens with the source field pre-filled from the selection.
+**Source:** 022 verification report (line 148)
+
 ---
 
 ## Priority Summary
 
-| Story | Priority | Value | Effort | Dependencies |
-|-------|----------|-------|--------|-------------|
-| GLO-002 | **P1** | High | Low | None |
-| GLO-001 | **P2** | High | Medium | CodeMirror source decorations |
-| GLO-003 | **P3** | Medium | Medium | `@codemirror/autocomplete` |
-| GLO-004 | **P4** | Medium | High | New Dexie table, merge logic |
-| GLO-005 | **P5** | Low | Medium | XML parsing |
-| GLO-006 | **P6** | Low | Medium | Fuzzy matching algorithm |
+| Story | Priority | Value | Effort | Dependencies | Status |
+|-------|----------|-------|--------|-------------|--------|
+| GLO-002 | **P1** | High | Low | None | Done |
+| GLO-001 | **P2** | High | Medium | CodeMirror source decorations | Done |
+| GLO-003 | **P3** | Medium | Medium | `@codemirror/autocomplete` | Done |
+| GLO-004 | **P4** | Medium | High | New Dexie table, merge logic | Done |
+| GLO-007 | **P5** | High | Medium | GLO-001 + target text comparison | Backlog |
+| GLO-008 | **P5** | Medium | Low | GLO-004 (global glossary) | Backlog |
+| GLO-005 | **P6** | Low | Medium | XML parsing | Backlog |
+| GLO-006 | **P7** | Low | Medium | Fuzzy matching algorithm | Backlog |
 
-**Recommended path:** GLO-002 → GLO-001 (single PR) → GLO-003 → GLO-004 (deferred)
+**Completed:** GLO-001 → GLO-004 (Waves 1-5, verified), plus spec 023 UX polish (inline dictionary + scope toggle)
+**Recommended next:** GLO-007 (gap detection) — highest value remaining per MTPE research
 
 ---
 
@@ -216,3 +396,4 @@ The remaining work is **UX enhancement**, not foundational.
 - [Quality Checks Architecture](../../../docs/skrebe/20-architecture/quality-checks.md) — GlossaryCheck, types, integration
 - [CAT Tool Glossary Research](../../../docs/skrebe/30-research/cat-tool-glossary-management.md) — OmegaT, memoQ, Trados, Smartcat, MateCat patterns
 - [Design System](../../../docs/skrebe/10-product/design-system.md) — UI tokens for highlights and panels
+- [Spec 023: Glossary UX Polish](../../specs/023-glossary-ux-polish/spec.md) — Inline dictionary + scope toggle (complete)

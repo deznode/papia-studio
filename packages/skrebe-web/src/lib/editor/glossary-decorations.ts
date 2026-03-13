@@ -131,9 +131,20 @@ export const glossaryDecoField = StateField.define<DecorationSet>({
       }
     }
 
-    // Map existing decorations through document changes (O(log n))
+    // Rebuild decorations on document change (not just position-map)
+    // so that new/removed text gets fresh matches.
     if (transaction.docChanged) {
-      return decorations.map(transaction.changes);
+      const entries = transaction.state.field(glossaryDataField);
+      if (entries.length === 0) return Decoration.none;
+
+      const docText = transaction.state.doc.toString();
+      const ranges = buildGlossaryDecorations(entries, docText);
+      const builder = new RangeSetBuilder<Decoration>();
+      for (const range of ranges) {
+        const mark = range.policy === 'avoid' ? glossaryAvoidMark : glossaryMark;
+        builder.add(range.from, range.to, mark);
+      }
+      return builder.finish();
     }
 
     return decorations;

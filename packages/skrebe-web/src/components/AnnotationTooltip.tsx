@@ -86,6 +86,19 @@ export function AnnotationTooltip({
           </button>
         </div>
       )}
+
+      {/* Add to dictionary button for ALUPEC annotations */}
+      {annotation.type === 'alupec' && data?.found && (
+        <div className="cm-lint-tooltip-actions">
+          <button
+            type="button"
+            className="cm-lint-tooltip-dict-btn"
+            onClick={() => suggestionBridge.addToWordList(data.found as string)}
+          >
+            Add to dictionary
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -165,6 +178,26 @@ export function createTooltipDOM(
 
     actionsEl.appendChild(button);
     container.appendChild(actionsEl);
+  }
+
+  // Add to dictionary button for ALUPEC annotations
+  if (annotation.type === 'alupec' && data?.found) {
+    const foundWord = data.found as string;
+    const dictActionsEl = document.createElement('div');
+    dictActionsEl.className = 'cm-lint-tooltip-actions';
+
+    const dictBtn = document.createElement('button');
+    dictBtn.type = 'button';
+    dictBtn.className = 'cm-lint-tooltip-dict-btn';
+    dictBtn.textContent = 'Add to dictionary';
+    dictBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      suggestionBridge.addToWordList(foundWord);
+    });
+
+    dictActionsEl.appendChild(dictBtn);
+    container.appendChild(dictActionsEl);
   }
 
   // Candidates section (suggestion alternatives)

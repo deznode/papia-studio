@@ -6,29 +6,12 @@
  * Per-bundle entries take precedence on conflict.
  */
 
-import { nanoid } from 'nanoid';
 import { db } from './db';
-import type { GlossaryEntry, GlossaryPolicy } from '@papia/text-core';
-
-export interface CreateGlobalGlossaryInput {
-  source: string;
-  targets: string[];
-  policy: GlossaryPolicy;
-  context?: string;
-  notes?: string;
-}
+import type { GlossaryEntry } from '@papia/text-core';
 
 export const GlobalGlossaryService = {
-  async create(input: CreateGlobalGlossaryInput): Promise<GlossaryEntry> {
-    const entry: GlossaryEntry = {
-      id: nanoid(),
-      source: input.source,
-      targets: input.targets,
-      policy: input.policy,
-      context: input.context,
-      notes: input.notes,
-    };
-    await db.globalGlossary.add(entry);
+  async create(entry: GlossaryEntry): Promise<GlossaryEntry> {
+    await db.globalGlossary.put(entry);
     return entry;
   },
 

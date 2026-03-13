@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { ArrowLeft, Settings } from 'lucide-react';
 import type { PartOfSpeech } from '@papia/text-core';
 import type { CorrectionFlag } from '@/lib/storage/db';
 import { useDictionaryEntries } from '@/hooks/useDictionaryEntries';
@@ -13,11 +15,10 @@ import { DictionaryExport } from './DictionaryExport';
 import { DictionaryPagination } from './DictionaryPagination';
 
 const LETTERS = 'ABDEFGHIJKLMNOPRSTUVXZ'.split('');
-const PAGE_SIZES = [25, 50, 100];
+const PAGE_SIZES = [10, 15, 25, 50, 100];
 
 export function DictionaryPage() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const {
@@ -112,17 +113,35 @@ export function DictionaryPage() {
   );
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-8">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="mb-6">
-        <h1 className="text-lg font-bold text-foreground">Dictionary Browser</h1>
-        <p className="text-[12px] text-foreground-muted mt-1">
-          Browse, search, and correct ALUPEC dictionary entries
-        </p>
-      </div>
+      <header className="sticky top-0 z-20 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="flex items-center gap-1.5 p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
+              title="Back to Skrebe"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="text-xs font-medium hidden sm:inline">Back</span>
+            </Link>
+            <div className="h-4 w-px bg-border" />
+            <h1 className="text-sm font-bold text-foreground">Dictionary</h1>
+          </div>
+          <Link
+            href="/settings"
+            className="flex items-center gap-1.5 p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
+            title="Settings"
+          >
+            <Settings className="w-4 h-4" />
+          </Link>
+        </div>
+      </header>
 
+      <div className="max-w-4xl mx-auto px-6 py-4">
       {/* Sticky controls */}
-      <div className="sticky top-0 z-10 bg-background pb-4 space-y-3">
+      <div className="sticky top-14 z-10 bg-background pb-4 space-y-3">
         {/* Source selector + export */}
         <div className="flex items-center justify-between">
           <DictionarySourceSelector
@@ -238,6 +257,7 @@ export function DictionaryPage() {
 
       {/* Pagination */}
       <DictionaryPagination page={page} pageCount={pageCount} onPageChange={setPage} />
+      </div>
     </div>
   );
 }

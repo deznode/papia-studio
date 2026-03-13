@@ -12,7 +12,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/storage/db';
 import type { WordCorrection } from '@/lib/storage/db';
 
-const DEFAULT_PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_KEY = 'dictionary-page-size';
 
 const registry = createDefaultRegistry();
@@ -22,7 +22,7 @@ function getStoredPageSize(): number {
   const stored = localStorage.getItem(PAGE_SIZE_KEY);
   if (stored) {
     const n = Number(stored);
-    if ([25, 50, 100].includes(n)) return n;
+    if ([10, 15, 25, 50, 100].includes(n)) return n;
   }
   return DEFAULT_PAGE_SIZE;
 }

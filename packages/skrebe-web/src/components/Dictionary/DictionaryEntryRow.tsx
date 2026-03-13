@@ -54,7 +54,7 @@ export function DictionaryEntryRow({
   return (
     <div className="border-b border-border">
       <div
-        className="group px-4 py-2.5 cursor-pointer transition-colors hover:bg-background-secondary"
+        className="group px-4 py-1.5 cursor-pointer transition-colors hover:bg-background-secondary"
         onClick={onToggle}
       >
         <div className="flex items-start justify-between gap-2">

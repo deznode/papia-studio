@@ -66,7 +66,19 @@ export {
 
 // Merged word list for combining bundled + user words
 export { MergedWordList, createMergedWordList } from './alupec';
-export type { UserWordEntry, MergedWordEntry } from './alupec';
+export type { UserWordEntry, MergedWordEntry, WordCorrectionOverlay } from './alupec';
+
+// Dictionary provider module
+export type {
+  DialectTag,
+  DictDefinition,
+  DictEntry,
+  DictMeta,
+  DictionaryProvider,
+  LookupOptions,
+} from './dictionary';
+export { PeaceCorpsProvider } from './dictionary';
+export { DictionaryRegistry, createDefaultRegistry } from './dictionary';
 
 // Dialect mapping utilities
 export type { DialectVariant, Dialect } from './dialect/mapping';

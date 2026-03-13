@@ -232,6 +232,122 @@
 }
 
 /* ============================================
+   GLOSSARY TERM HIGHLIGHT STYLES
+   Source editor: glossary term underlines
+   ============================================ */
+
+/* Default glossary term: blue dotted underline (must/should policies) */
+.cm-glossary-term {
+  text-decoration: underline dotted var(--primary);
+  text-decoration-skip-ink: none;
+  background: oklch(from var(--primary) l c h / 0.04);
+}
+
+/* Avoid policy: red/warning dotted underline */
+.cm-glossary-term-avoid {
+  text-decoration: underline dotted var(--destructive);
+  background: oklch(from var(--destructive) l c h / 0.04);
+}
+
+/* Dark mode adjustments */
+.dark .cm-glossary-term {
+  background: oklch(from var(--primary) l c h / 0.08);
+}
+
+.dark .cm-glossary-term-avoid {
+  background: oklch(from var(--destructive) l c h / 0.08);
+}
+
+/* Missing translation: yellow dotted underline (must/should with gap) */
+.cm-glossary-term--missing {
+  text-decoration: underline dotted var(--warning);
+  text-decoration-skip-ink: none;
+  background: oklch(from var(--warning) l c h / 0.06);
+}
+
+.dark .cm-glossary-term--missing {
+  background: oklch(from var(--warning) l c h / 0.10);
+}
+
+/* ============================================
+   GLOSSARY TOOLTIP STYLES
+   Hover tooltips for glossary terms
+   ============================================ */
+
+/* Base tooltip container */
+.cm-tooltip.cm-glossary-tooltip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
+  padding: 8px 10px;
+  max-width: 320px;
+  font-size: 13px;
+}
+
+.cm-glossary-tooltip-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+/* Policy badge */
+.cm-glossary-tooltip-policy {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.cm-glossary-tooltip-policy-must {
+  background: oklch(from var(--primary) l c h / 0.12);
+  color: var(--primary);
+}
+
+.cm-glossary-tooltip-policy-should {
+  background: oklch(from var(--warning) l c h / 0.12);
+  color: var(--warning);
+}
+
+.cm-glossary-tooltip-policy-avoid {
+  background: oklch(from var(--destructive) l c h / 0.12);
+  color: var(--destructive);
+}
+
+/* Target terms */
+.cm-glossary-tooltip-targets {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* Notes */
+.cm-glossary-tooltip-notes {
+  font-size: 11px;
+  color: var(--foreground-muted);
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+/* Missing in target indicator */
+.cm-glossary-tooltip-missing {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warning);
+  padding-top: 2px;
+}
+
+/* Dark mode adjustments for glossary tooltip */
+.dark .cm-tooltip.cm-glossary-tooltip {
+  box-shadow: 0 4px 12px oklch(0 0 0 / 0.3);
+}
+
+/* ============================================
    LINT TOOLTIP STYLES
    Hover tooltips for Trust Guards annotations
    ============================================ */
@@ -367,6 +483,28 @@
   color: var(--primary-foreground);
 }
 
+/* Add to dictionary button (secondary style) */
+.cm-lint-tooltip-dict-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--foreground-muted);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.cm-lint-tooltip-dict-btn:hover {
+  background: var(--background-secondary);
+  color: var(--foreground);
+  border-color: var(--foreground-faint);
+}
+
 /* Candidates section (suggestion alternatives) */
 .cm-lint-tooltip-candidates {
   margin-top: 8px;
@@ -486,6 +624,16 @@
 
 .dark .cm-lint-tooltip-candidate-badge-ai {
   background: oklch(from var(--primary) l c h / 0.2);
+}
+
+/* ============================================
+   GLOSSARY AUTOCOMPLETE STYLES
+   Completion dropdown icon for glossary entries
+   ============================================ */
+
+.cm-completionIcon-glossary::after {
+  content: '\uD83D\uDCD6';
+  font-size: 12px;
 }
 
 /* ============================================

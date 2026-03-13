@@ -4,7 +4,7 @@ All deferred ideas, open questions, and future features from the MVP ideation ph
 
 **Purpose:** Capture everything so nothing is lost. Themes are not prioritized — revisit this document when deciding what to build next.
 
-**Last reviewed:** 2026-03-02
+**Last reviewed:** 2026-03-09
 
 ---
 
@@ -25,11 +25,21 @@ The next step on [Track A](./priority-framework.md) (Ship fast, then get smarter
 - Eval harness needs: golden pairs, a scoring function (BLEU/chrF or custom ALUPEC compliance), and a CI-runnable test
 - RAG references feed into `suggest().proof` field with citation snippets
 
+### Research-Derived Design Decisions
+
+Research synthesis ([`translation-memory.md`](../30-research/translation-memory.md)) resolved several open questions:
+
+- **Storage:** Dual — IndexedDB (shared, primary) + bundle export (portable). TM entries travel with `.papia.json` on export.
+- **Matching:** Fuzzy matching with configurable threshold (0.85 default). String-based (Levenshtein/n-gram) for MVP; vector embeddings later.
+- **Confidence model:** 1.0 (approved) → 0.8–0.99 (fuzzy match) → 0.5–0.79 (LLM draft) → <0.5 (flag for review)
+- **Suggestion ranking:** TM match > glossary-derived > LLM alternatives
+- **Dependency:** Tokenizer (Theme 10) improves TM hit rates via sentence-level segmentation
+
 ### Open Questions
 
-- Storage: TM in IndexedDB alongside bundles, or separate store?
-- Matching algorithm: exact vs. fuzzy (edit distance, embedding similarity)?
 - Eval metric: automated (BLEU/chrF) vs. human review vs. ALUPEC compliance score?
+- Conflict resolution: when two users approve different translations for the same source?
+- Partial matching: can TM reuse sub-sentence matches within longer sentences?
 
 ### Source Documents
 
@@ -37,6 +47,11 @@ The next step on [Track A](./priority-framework.md) (Ship fast, then get smarter
 - [`10-product/priority-framework.md`](./priority-framework.md) — Track A pivot path, Alt 2 (TM First) rationale
 - [`20-architecture/integration-strategy.md`](../20-architecture/integration-strategy.md) — Four Primitives design, suggestion interface contract
 - [`10-product/editor-features.md`](./editor-features.md) — TM + fuzzy match, auto-create training pairs
+- [`30-research/translation-memory.md`](../30-research/translation-memory.md) — Research synthesis: architecture, data flow, storage strategy
+
+### User Stories
+
+- TM-001 to TM-004 in [`research-derived-stories.md`](../../arkhe/roadmap/requirements/research-derived-stories.md)
 
 ---
 
@@ -125,6 +140,15 @@ Extend the ALUPEC linter to understand dialect variation (Santiago, Santo Antao,
 - The linter should be permissive by default, stricter when user selects a dialect preference
 - Research identified two open spelling questions (DUVIDA-1: `sempri/senpri`, DUVIDA-2: `nel/n-el`)
 
+### Research-Derived Additions
+
+Research synthesis ([`alupec-linting-architecture.md`](../30-research/alupec-linting-architecture.md)) identified:
+
+- **Missing forbidden chars:** ê, ô, ñ need rules (currently only ç, õ, ã are built)
+- **Layer 3 expansion:** Verb structure patterns (e.g., `N faze` → `N ta faze`), article usage, digraph validation in context
+- **MWE recognition:** `pa modi`, `dja ki`, `txeu bes` should be validated as phrases, not individual words (depends on Tokenizer Theme 10)
+- **Layer 4 concept (long-term):** AI linguistic validator for ambiguous cases — define threshold for "unsure," constrain LLM scope, cache decisions
+
 ### Open Questions
 
 - How many dialect variants to support initially? (Brava + Santiago covers most use cases)
@@ -137,6 +161,11 @@ Extend the ALUPEC linter to understand dialect variation (Santiago, Santo Antao,
 - [`20-architecture/quality-checks.md`](../20-architecture/quality-checks.md) — Three type layers, open questions about unification
 - [`30-research/kriolu-orthography-sources.md`](../30-research/kriolu-orthography-sources.md) — Authoritative sources, TMA by dialect, DUVIDA items
 - [`30-research/kriolu-alupec-orthography-dialects.md`](../30-research/kriolu-alupec-orthography-dialects.md) — Detailed dialect analysis
+- [`30-research/alupec-linting-architecture.md`](../30-research/alupec-linting-architecture.md) — Research synthesis: 4-layer architecture, what's built vs. remaining
+
+### User Stories
+
+- LINT-001 to LINT-002 in [`research-derived-stories.md`](../../arkhe/roadmap/requirements/research-derived-stories.md)
 
 ---
 
@@ -313,6 +342,80 @@ Technical cleanup and documentation tasks that improve contributor experience.
 
 ---
 
+## Theme 10: Kriolu Tokenizer
+
+Foundation layer that enables precise linting, sentence-level TM matching, and knowledge graph node detection. Cross-cutting prerequisite for Themes 1, 4, and 11.
+
+### What
+
+- 5-step pipeline: normalize → sentence segment → word tokenize → phrase detect → token metadata
+- Kriolu-specific challenges: clitics (`pa bu`, `di nos`), particles (`ta`, `sta`, `ba`), multi-word expressions (`pa modi`, `dja ki`), contractions (`N ta`, `N sta`)
+- Token type with `start`/`end` character offsets for precise CodeMirror highlights
+- Token frequency tracking for variant recommendations
+- Shared engine in `text-core` (benefits both Skrebe and Papia ASR)
+
+### Key Ideas
+
+- Currently linter rules operate on raw text with regex — no structured tokenization step exists
+- Sentence segmentation enables finer-grained TM matching (existing `deriveSegments()` splits on paragraphs only)
+- Phrase detection is the most Kriolu-specific step — MWE list should grow from wordlist, glossary, and TM
+- Token frequency tracking informs dialect preference statistics and feeds usage data into the knowledge graph
+
+### Open Questions
+
+- MWE list management: hardcoded initially, but should it be user-extensible?
+- Sentence boundary edge cases: abbreviations, numbers, Kriolu-specific punctuation
+- Performance: should tokenization be incremental for large documents?
+- Should normalization modify user text in-place or only normalize for analysis?
+
+### Source Documents
+
+- [`30-research/tokenizer-segmenter.md`](../30-research/tokenizer-segmenter.md) — Research synthesis: pipeline design, MWE list, system benefits
+- [`30-research/kriolu-orthography-sources.md`](../30-research/kriolu-orthography-sources.md) — Multi-word TMA markers
+
+### User Stories
+
+- TOK-001 to TOK-004 in [`research-derived-stories.md`](../../arkhe/roadmap/requirements/research-derived-stories.md)
+
+---
+
+## Theme 11: Linguistic Knowledge Graph
+
+Connects Skrebe's siloed language resources (wordlist, glossary, TM, review log) into a unified, queryable system. Long-term investment for low-resource language preservation.
+
+### What
+
+- Word nodes from existing 3,653-entry ALUPEC wordlist (Phase 1 — can start immediately)
+- Concept nodes bridging Kriolu ↔ English from glossary (Phase 2)
+- Phrase nodes from Translation Memory (Phase 3)
+- Usage frequency from review log (Phase 4)
+- Dialect relationship enrichment from community feedback (Phase 5)
+
+### Key Ideas
+
+- The graph doesn't replace existing data — it connects it (dictionary → word nodes, glossary → concept nodes, TM → phrase nodes, review log → usage frequency)
+- Enables cross-cutting queries: "What's the canonical ALUPEC spelling of this word, what dialect is it from, and how has it been translated before?"
+- JSON graph in IndexedDB — no external graph database needed at Skrebe's scale
+- Every user interaction potentially adds knowledge: new word confirmations, translation approvals, dialect preferences
+- Over time the graph becomes a structured Kriolu linguistic dataset useful for training models, ASR post-processing, and linguistic research
+
+### Open Questions
+
+- Granularity: every word-to-concept link, or only curated high-value connections?
+- Conflict handling: when wordlist and TM disagree on preferred translations, which source wins?
+- Community contribution: should users propose graph additions? What's the review process?
+- Scale trajectory: at what point does JSON-in-IndexedDB become a bottleneck?
+
+### Source Documents
+
+- [`30-research/knowledge-graph.md`](../30-research/knowledge-graph.md) — Research synthesis: node types, relationships, phasing, storage approach
+
+### User Stories
+
+- KG-001 to KG-003 in [`research-derived-stories.md`](../../arkhe/roadmap/requirements/research-derived-stories.md)
+
+---
+
 ## Cross-Reference: Priority Framework
 
 The [priority framework](./priority-framework.md) established during ideation still applies:
@@ -343,6 +446,7 @@ Stories already written in detail — can be picked up as-is:
 | P2-001 to P2-007 | Test Coverage (cross-cutting) | [`skrebe-test-coverage.md`](../../stories/skrebe-test-coverage.md) |
 | P3-001 to P3-003 | ASR Cloud (Theme 7) | [`asr-cloud.md`](../../stories/asr-cloud.md) |
 | P4-001 to P4-005 | Housekeeping (Theme 9) | [`housekeeping.md`](../../stories/housekeeping.md) |
+| TM-001 to TM-004 | TM (Theme 1), Tokenizer (10), Linting (4), KG (11) | [`research-derived-stories.md`](../../arkhe/roadmap/requirements/research-derived-stories.md) |
 
 ---
 
@@ -360,6 +464,10 @@ Active research that supports multiple themes:
 | [`extraction-quality-audit.md`](../30-research/extraction-quality-audit.md) | 5 |
 | [`dictionary-extraction-strategy.md`](../30-research/dictionary-extraction-strategy.md) | 5 |
 | [`alternative-strategies.md`](../30-research/alternative-strategies.md) | 1, 2 |
+| [`alupec-linting-architecture.md`](../30-research/alupec-linting-architecture.md) | 4, 5, 10 |
+| [`translation-memory.md`](../30-research/translation-memory.md) | 1 |
+| [`tokenizer-segmenter.md`](../30-research/tokenizer-segmenter.md) | 1, 4, 10, 11 |
+| [`knowledge-graph.md`](../30-research/knowledge-graph.md) | 1, 3, 4, 11 |
 
 ---
 

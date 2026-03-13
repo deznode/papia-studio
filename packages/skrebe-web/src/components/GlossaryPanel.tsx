@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import type { GlossaryEntry, GlossaryPolicy } from '@papia/text-core';
+import type { EffectiveGlossaryEntry } from '@/hooks/useEffectiveGlossary';
 
 interface GlossaryPanelProps {
-  glossary: GlossaryEntry[];
+  glossary: (GlossaryEntry | EffectiveGlossaryEntry)[];
   isExpanded: boolean;
   onToggleExpanded: () => void;
   onAdd: () => void;
@@ -114,6 +115,7 @@ export function GlossaryPanel({
               onMouseLeave={() => setHoveredId(null)}
               onEdit={() => onEdit(entry)}
               onDelete={() => onDelete(entry.id)}
+              embedded={embedded}
             />
           ))
         )}
@@ -157,15 +159,18 @@ function GlossaryRow({
   onMouseLeave,
   onEdit,
   onDelete,
+  embedded = false,
 }: {
-  entry: GlossaryEntry;
+  entry: GlossaryEntry | EffectiveGlossaryEntry;
   isHovered: boolean;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  embedded?: boolean;
 }) {
   const policy = POLICY_STYLES[entry.policy];
+  const origin = '_origin' in entry ? entry._origin : 'bundle';
 
   return (
     <div
@@ -186,6 +191,11 @@ function GlossaryRow({
             <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${policy.bg} ${policy.text}`}>
               {policy.label}
             </span>
+            {origin === 'global' && (
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-primary/8 text-primary border border-primary/15">
+                Global
+              </span>
+            )}
           </div>
           {/* Targets */}
           <div className="mt-1 flex flex-wrap gap-1">
@@ -208,8 +218,8 @@ function GlossaryRow({
           )}
         </div>
 
-        {/* Hover actions */}
-        {isHovered && (
+        {/* Hover actions — always visible when embedded (mobile touch) */}
+        {(isHovered || embedded) && (
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={(e) => { e.stopPropagation(); onEdit(); }}

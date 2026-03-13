@@ -12,6 +12,7 @@ User stories for Papia Studio features, organized by theme. Each file contains a
 | [housekeeping-stories.md](./housekeeping-stories.md) | P4-001 to P4-005 | Housekeeping | Done | [017](../../specs/017-p4-housekeeping/) |
 | [llm-regression-backlog.md](./llm-regression-backlog.md) | — | LLM Regression | Backlog | — |
 | [mobile-responsive-stories.md](./mobile-responsive-stories.md) | S1–S8 | Mobile Responsive | Not started | [020](../../specs/020-mobile-responsive/) |
+| [research-derived-stories.md](./research-derived-stories.md) | TM-001–004, LINT-001–002, TOK-001–004, KG-001–003 | TM, Linting, Tokenizer, Knowledge Graph | Not started | — |
 
 ## Naming Convention
 

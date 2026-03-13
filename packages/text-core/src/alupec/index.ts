@@ -115,6 +115,7 @@ export {
 export type {
   UserWordEntry,
   MergedWordEntry,
+  WordCorrectionOverlay,
 } from './wordlist-merged';
 
 /** All ALUPEC rules combined */

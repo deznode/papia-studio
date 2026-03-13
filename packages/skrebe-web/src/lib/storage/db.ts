@@ -1,7 +1,47 @@
 import Dexie, { type Table } from 'dexie';
-import type { DocumentBundle, PartOfSpeech, Dialect } from '@papia/text-core';
+import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry } from '@papia/text-core';
 
 export type BundleRecord = DocumentBundle;
+
+/**
+ * Flag categories for dictionary corrections.
+ */
+export type CorrectionFlag = 'ocr-artifact' | 'non-alupec' | 'needs-review';
+
+/**
+ * Corrected field values for a dictionary entry.
+ * Only fields that were actually changed are present.
+ */
+export interface CorrectionFields {
+  word?: string;
+  english?: string;
+  pos?: PartOfSpeech;
+  dialect?: Dialect;
+  variants?: string[];
+}
+
+/**
+ * A user correction to a bundled dictionary entry.
+ * Stored in IndexedDB and overlaid on bundled entries at runtime.
+ */
+export interface WordCorrection {
+  /** Unique identifier (nanoid) */
+  id: string;
+  /** Dictionary source this correction applies to (e.g., 'peace-corps') */
+  sourceId: string;
+  /** Original headword being corrected */
+  originalWord: string;
+  /** Corrected field values */
+  corrections: CorrectionFields;
+  /** Flags for triage/review */
+  flags: CorrectionFlag[];
+  /** Free-text notes */
+  notes?: string;
+  /** ISO timestamp of creation */
+  createdAt: string;
+  /** ISO timestamp of last update */
+  updatedAt: string;
+}
 
 /**
  * User-added word entry for the global word list.
@@ -26,24 +66,48 @@ export interface UserWord {
   notes?: string;
 }
 
+/**
+ * Global glossary entry stored in IndexedDB.
+ * Same shape as GlossaryEntry from text-core.
+ * Merged with per-bundle glossary at runtime (per-bundle wins on conflict).
+ */
+export type GlobalGlossaryEntry = GlossaryEntry;
+
 export class BundleDatabase extends Dexie {
   bundles!: Table<BundleRecord, string>;
   userWords!: Table<UserWord, string>;
+  globalGlossary!: Table<GlobalGlossaryEntry, string>;
+  wordCorrections!: Table<WordCorrection, string>;
 
   constructor() {
     super('skrebe');
 
     // v1: Initial schema with bundles only
     this.version(1).stores({
-      // Index by meta.id (primary key) and meta.updatedAt for sorting
       bundles: 'meta.id, meta.updatedAt',
     });
 
     // v2: Add userWords table for global user word list
     this.version(2).stores({
       bundles: 'meta.id, meta.updatedAt',
-      // Primary key: id, indexes: word, pos, dialect, createdAt
       userWords: 'id, word, pos, dialect, createdAt',
+    });
+
+    // v3: Add globalGlossary table for device-local glossary entries
+    // CRITICAL: re-declare ALL existing tables — omission would delete them
+    this.version(3).stores({
+      bundles: 'meta.id, meta.updatedAt',
+      userWords: 'id, word, pos, dialect, createdAt',
+      globalGlossary: 'id, source, policy',
+    });
+
+    // v4: Add wordCorrections table for dictionary entry corrections
+    // CRITICAL: re-declare ALL existing tables — omission would delete them
+    this.version(4).stores({
+      bundles: 'meta.id, meta.updatedAt',
+      userWords: 'id, word, pos, dialect, createdAt',
+      globalGlossary: 'id, source, policy',
+      wordCorrections: 'id, [sourceId+originalWord], sourceId, createdAt',
     });
   }
 }

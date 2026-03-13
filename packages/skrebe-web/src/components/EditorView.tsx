@@ -2,7 +2,7 @@
 
 import { useState, type RefObject } from 'react';
 import { toast } from 'sonner';
-import type { DocumentBundle, Annotation, ReviewEvent } from '@papia/text-core';
+import type { DocumentBundle, Annotation, ReviewEvent, GlossaryEntry } from '@papia/text-core';
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
 import { translateToKriolu, type TranslateOptions } from '@/services/translationService';
@@ -17,6 +17,8 @@ interface EditorViewProps {
   variant: Variant;
   /** Annotations to display on target editor */
   annotations?: Annotation[];
+  /** Ref to the source editor for external access (e.g., read selection) */
+  sourceEditorRef?: RefObject<EditorHandle | null>;
   /** Ref to the target editor for external access (e.g., scroll to position) */
   targetEditorRef?: RefObject<EditorHandle | null>;
   /** Callback for review events (e.g., AI translation generated) */
@@ -25,9 +27,11 @@ interface EditorViewProps {
   segmentData?: SegmentDecoration[];
   /** Optional translation context (glossary + user words) */
   translateOptions?: TranslateOptions;
+  /** Glossary entries for source editor term highlighting */
+  glossaryEntries?: GlossaryEntry[];
 }
 
-export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, targetEditorRef, onReviewEvent, segmentData, translateOptions }: EditorViewProps) {
+export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, sourceEditorRef, targetEditorRef, onReviewEvent, segmentData, translateOptions, glossaryEntries }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
   const hasSourceText = bundle.source.text.trim().length > 0;
@@ -138,8 +142,10 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
       hasTargetText={hasTargetText}
       variant={variant}
       annotations={annotations}
+      sourceEditorRef={sourceEditorRef}
       targetEditorRef={targetEditorRef}
       segmentData={segmentData}
+      glossaryEntries={glossaryEntries}
     />
   );
 }

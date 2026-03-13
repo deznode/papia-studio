@@ -33,7 +33,7 @@ describe('MobileTabBar', () => {
     const text = container.textContent;
     expect(text).toContain('Issues');
     expect(text).toContain('Glossary');
-    expect(text).toContain('Words');
+    expect(text).toContain('Dictionary');
     expect(text).toContain('History');
     expect(text).toContain('More');
   });

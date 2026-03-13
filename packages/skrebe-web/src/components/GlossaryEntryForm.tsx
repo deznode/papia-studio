@@ -4,10 +4,18 @@ import { useState, useEffect } from 'react';
 import { nanoid } from 'nanoid';
 import type { GlossaryEntry, GlossaryPolicy } from '@papia/text-core';
 
+export type GlossaryScope = 'global' | 'bundle';
+
 interface GlossaryEntryFormProps {
   /** Existing entry for edit mode, or undefined for create */
   entry?: GlossaryEntry;
-  onSave: (entry: GlossaryEntry) => void;
+  /** Pre-fill source field in create mode (ignored when entry is provided) */
+  initialSource?: string;
+  /** Pre-fill target field in create mode (ignored when entry is provided) */
+  initialTarget?: string;
+  /** Initial scope selection (defaults to 'global') */
+  initialScope?: GlossaryScope;
+  onSave: (entry: GlossaryEntry, scope: GlossaryScope) => void;
   onCancel: () => void;
 }
 
@@ -17,13 +25,14 @@ const POLICIES: { value: GlossaryPolicy; label: string; description: string }[] 
   { value: 'avoid', label: 'Avoid', description: 'Error if term appears in target' },
 ];
 
-export function GlossaryEntryForm({ entry, onSave, onCancel }: GlossaryEntryFormProps) {
+export function GlossaryEntryForm({ entry, initialSource, initialTarget, initialScope = 'global', onSave, onCancel }: GlossaryEntryFormProps) {
   const isEdit = !!entry;
 
-  const [source, setSource] = useState(entry?.source ?? '');
-  const [targetsText, setTargetsText] = useState(entry?.targets.join(', ') ?? '');
+  const [source, setSource] = useState(entry?.source ?? initialSource ?? '');
+  const [targetsText, setTargetsText] = useState(entry?.targets.join(', ') ?? initialTarget ?? '');
   const [policy, setPolicy] = useState<GlossaryPolicy>(entry?.policy ?? 'must');
   const [notes, setNotes] = useState(entry?.notes ?? '');
+  const [scope, setScope] = useState<GlossaryScope>(initialScope);
   const [errors, setErrors] = useState<string[]>([]);
 
   // Escape key dismisses
@@ -66,7 +75,7 @@ export function GlossaryEntryForm({ entry, onSave, onCancel }: GlossaryEntryForm
       targets,
       policy,
       notes: notes.trim() || undefined,
-    });
+    }, scope);
   };
 
   return (
@@ -82,6 +91,38 @@ export function GlossaryEntryForm({ entry, onSave, onCancel }: GlossaryEntryForm
         <h3 className="text-sm font-bold text-foreground">
           {isEdit ? 'Edit Glossary Entry' : 'Add Glossary Entry'}
         </h3>
+
+        {/* Scope toggle */}
+        <div className="mt-3 flex h-8 w-full items-center rounded-lg bg-background-tertiary p-1">
+          <button
+            type="button"
+            onClick={() => setScope('global')}
+            className={`flex h-full grow items-center justify-center gap-1.5 rounded-md px-2 text-[11px] font-semibold transition-all ${
+              scope === 'global'
+                ? 'bg-background shadow-sm text-primary'
+                : 'text-foreground-muted hover:text-foreground'
+            }`}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            All documents
+          </button>
+          <button
+            type="button"
+            onClick={() => setScope('bundle')}
+            className={`flex h-full grow items-center justify-center gap-1.5 rounded-md px-2 text-[11px] font-semibold transition-all ${
+              scope === 'bundle'
+                ? 'bg-background shadow-sm text-primary'
+                : 'text-foreground-muted hover:text-foreground'
+            }`}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            This document only
+          </button>
+        </div>
 
         <div className="mt-4 space-y-4">
           {/* Source term */}

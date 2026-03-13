@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useCallback, type RefObject } from 'react';
-import type { DocumentBundle, Annotation } from '@papia/text-core';
+import type { DocumentBundle, Annotation, GlossaryEntry } from '@papia/text-core';
 import { Editor, type EditorHandle } from './Editor';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import { useIsMobile } from '@/hooks/useIsMobile';
@@ -15,8 +15,11 @@ interface SplitViewProps {
   hasTargetText?: boolean;
   variant?: 'Sotavento' | 'Barlavento';
   annotations?: Annotation[];
+  sourceEditorRef?: RefObject<EditorHandle | null>;
   targetEditorRef?: RefObject<EditorHandle | null>;
   segmentData?: SegmentDecoration[];
+  /** Glossary entries for source editor term highlighting */
+  glossaryEntries?: GlossaryEntry[];
 }
 
 const MIN_PANE_PCT = 20;
@@ -53,7 +56,7 @@ function TabBar({ activeTab, onTabChange }: { activeTab: 'source' | 'target'; on
   );
 }
 
-export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, targetEmptyAction, hasTargetText, variant, annotations, targetEditorRef, segmentData }: SplitViewProps) {
+export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeaderActions, targetEmptyAction, hasTargetText, variant, annotations, sourceEditorRef, targetEditorRef, segmentData, glossaryEntries }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<'source' | 'target'>('target');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -128,9 +131,13 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
           <div className={`absolute inset-0 flex flex-col ${activeTab === 'source' ? '' : 'hidden'}`}>
             <div className="flex-1 overflow-hidden relative group bg-background-secondary">
               <Editor
+                ref={sourceEditorRef}
                 value={bundle.source.text}
                 onChange={onSourceChange}
                 readOnly={!onSourceChange}
+                glossaryHighlighting={!!glossaryEntries?.length}
+                glossaryEntries={glossaryEntries}
+                targetText={bundle.target.text}
               />
               {!bundle.source.text && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">
@@ -154,6 +161,8 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
                 annotations={annotations}
                 segments={true}
                 segmentData={segmentData}
+                glossaryAutoComplete={!!glossaryEntries?.length}
+                glossaryEntries={glossaryEntries}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 px-6">
@@ -190,9 +199,13 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
         </div>
         <div className="flex-1 overflow-hidden relative group">
           <Editor
+            ref={sourceEditorRef}
             value={bundle.source.text}
             onChange={onSourceChange}
             readOnly={!onSourceChange}
+            glossaryHighlighting={!!glossaryEntries?.length}
+            glossaryEntries={glossaryEntries}
+            targetText={bundle.target.text}
           />
           {!bundle.source.text && (
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">
@@ -245,6 +258,8 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
             annotations={annotations}
             segments={true}
             segmentData={segmentData}
+            glossaryAutoComplete={!!glossaryEntries?.length}
+            glossaryEntries={glossaryEntries}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10 px-6">

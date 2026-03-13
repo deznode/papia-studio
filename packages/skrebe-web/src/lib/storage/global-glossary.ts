@@ -27,6 +27,10 @@ export const GlobalGlossaryService = {
     await db.globalGlossary.delete(id);
   },
 
+  async bulkCreate(entries: GlossaryEntry[]): Promise<void> {
+    await db.globalGlossary.bulkPut(entries);
+  },
+
   async count(): Promise<number> {
     return db.globalGlossary.count();
   },

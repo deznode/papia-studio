@@ -1,11 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import type { UserWord } from '@/lib/storage/db';
-import type { PartOfSpeech, Dialect } from '@papia/text-core';
+import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import type { UserWord, WordCorrection } from '@/lib/storage/db';
+import type { PartOfSpeech, Dialect, DictEntry } from '@papia/text-core';
+import { createDefaultRegistry } from '@papia/text-core';
+
+type PanelTab = 'my-words' | 'browse';
 
 interface WordListPanelProps {
   words: UserWord[];
+  corrections?: WordCorrection[];
   isExpanded: boolean;
   onToggleExpanded: () => void;
   onAdd: () => void;
@@ -38,8 +43,11 @@ const DIALECT_STYLES: Record<Dialect, { bg: string; text: string; label: string 
   common: { bg: 'bg-foreground-faint/10', text: 'text-foreground-muted', label: 'Common' },
 };
 
+const registry = createDefaultRegistry();
+
 export function WordListPanel({
   words,
+  corrections = [],
   isExpanded,
   onToggleExpanded,
   onAdd,
@@ -50,9 +58,11 @@ export function WordListPanel({
   isImporting = false,
   embedded = false,
 }: WordListPanelProps) {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<PanelTab>('my-words');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Filter words by search query
+  // Filter words by search query (My Words tab)
   const filteredWords = searchQuery
     ? words.filter(
         (w) =>
@@ -60,6 +70,25 @@ export function WordListPanel({
           w.english?.toLowerCase().includes(searchQuery.toLowerCase())
       )
     : words;
+
+  // Browse tab: dictionary entries from registry
+  const browseEntries = useMemo(() => {
+    if (activeTab !== 'browse') return [];
+    if (searchQuery) {
+      return registry.search(searchQuery, { limit: 50 });
+    }
+    const provider = registry.getProvider('peace-corps');
+    return provider ? provider.listEntries(0, 50) : [];
+  }, [activeTab, searchQuery]);
+
+  // Build correction lookup for browse tab
+  const correctionSet = useMemo(() => {
+    const set = new Set<string>();
+    for (const c of corrections) {
+      set.add(c.originalWord.toLowerCase());
+    }
+    return set;
+  }, [corrections]);
 
   const Wrapper = embedded ? 'div' : 'aside';
 
@@ -77,7 +106,7 @@ export function WordListPanel({
       <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
-            Word List
+            Dictionary
           </span>
           {words.length > 0 && (
             <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-foreground-faint/15 text-[10px] font-bold text-foreground-muted">
@@ -110,68 +139,114 @@ export function WordListPanel({
       </div>
       )}
 
-      {/* Search */}
-      {words.length > 0 && (
-        <div className="px-4 py-2 border-b border-border">
-          <input
-            type="text"
-            placeholder="Search words..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-2 py-1.5 text-[11px] bg-background-secondary border border-border rounded focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-foreground-faint"
-          />
-        </div>
-      )}
+      {/* Tab Toggle */}
+      <div className="flex border-b border-border shrink-0">
+        <button
+          onClick={() => setActiveTab('my-words')}
+          className={`flex-1 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+            activeTab === 'my-words'
+              ? 'text-foreground border-b-2 border-primary'
+              : 'text-foreground-faint hover:text-foreground-muted'
+          }`}
+        >
+          My Words
+        </button>
+        <button
+          onClick={() => setActiveTab('browse')}
+          className={`flex-1 py-1.5 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+            activeTab === 'browse'
+              ? 'text-foreground border-b-2 border-primary'
+              : 'text-foreground-faint hover:text-foreground-muted'
+          }`}
+        >
+          Browse
+        </button>
+      </div>
 
-      {/* Word List or Empty State */}
+      {/* Search */}
+      <div className="px-4 py-2 border-b border-border">
+        <input
+          type="text"
+          placeholder={activeTab === 'my-words' ? 'Search words...' : 'Search dictionary...'}
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full px-2 py-1.5 text-[11px] bg-background-secondary border border-border rounded focus:outline-none focus:ring-1 focus:ring-ring placeholder:text-foreground-faint"
+        />
+      </div>
+
+      {/* Content */}
       <div className="flex-1 overflow-y-auto">
-        {words.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-12 px-6 text-center">
-            <div className="w-10 h-10 rounded-full bg-background-tertiary flex items-center justify-center mb-3">
-              <svg className="w-5 h-5 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
-              </svg>
+        {activeTab === 'my-words' ? (
+          /* My Words Tab */
+          words.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-12 px-6 text-center">
+              <div className="w-10 h-10 rounded-full bg-background-tertiary flex items-center justify-center mb-3">
+                <svg className="w-5 h-5 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+                </svg>
+              </div>
+              <p className="text-sm font-medium text-foreground-muted">No custom words</p>
+              <p className="text-[11px] text-foreground-faint mt-1 mb-4">
+                Add words to extend the dictionary
+              </p>
+              <button
+                onClick={onAdd}
+                className="px-3 py-1.5 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary-hover rounded-md transition-all shadow-sm"
+              >
+                Add First Word
+              </button>
             </div>
-            <p className="text-sm font-medium text-foreground-muted">No custom words</p>
-            <p className="text-[11px] text-foreground-faint mt-1 mb-4">
-              Add words to extend the dictionary
-            </p>
-            <button
-              onClick={onAdd}
-              className="px-3 py-1.5 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary-hover rounded-md transition-all shadow-sm"
-            >
-              Add First Word
-            </button>
-          </div>
-        ) : filteredWords.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-8 px-6 text-center">
-            <p className="text-[11px] text-foreground-muted">No words match &quot;{searchQuery}&quot;</p>
-          </div>
+          ) : filteredWords.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-8 px-6 text-center">
+              <p className="text-[11px] text-foreground-muted">No words match &quot;{searchQuery}&quot;</p>
+            </div>
+          ) : (
+            filteredWords.map((word) => (
+              <WordRow
+                key={word.id}
+                word={word}
+                onEdit={() => onEdit(word)}
+                onDelete={() => onDelete(word.id)}
+              />
+            ))
+          )
         ) : (
-          filteredWords.map((word) => (
-            <WordRow
-              key={word.id}
-              word={word}
-              onEdit={() => onEdit(word)}
-              onDelete={() => onDelete(word.id)}
-            />
-          ))
+          /* Browse Tab */
+          browseEntries.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-8 px-6 text-center">
+              <p className="text-[11px] text-foreground-muted">
+                {searchQuery ? `No entries match "${searchQuery}"` : 'No entries available'}
+              </p>
+            </div>
+          ) : (
+            browseEntries.map((entry) => (
+              <BrowseRow
+                key={`${entry.sourceId}-${entry.headword}`}
+                entry={entry}
+                hasCorrection={correctionSet.has(entry.headword.toLowerCase())}
+                onClick={() => router.push(`/dictionary?word=${encodeURIComponent(entry.headword)}`)}
+              />
+            ))
+          )
         )}
       </div>
 
       {/* Footer */}
       <div className="h-10 px-4 border-t border-border flex items-center justify-between bg-background-secondary/50 shrink-0">
         <span className="text-[10px] font-medium text-foreground-faint">
-          {filteredWords.length !== words.length
-            ? `${filteredWords.length} of ${words.length}`
-            : `${words.length} word${words.length !== 1 ? 's' : ''}`}
+          {activeTab === 'my-words'
+            ? (filteredWords.length !== words.length
+              ? `${filteredWords.length} of ${words.length}`
+              : `${words.length} word${words.length !== 1 ? 's' : ''}`)
+            : `${browseEntries.length} entries`}
         </span>
+        {activeTab === 'my-words' && (
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
             disabled={isImporting}
             className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Import word list"
+            title="Import dictionary"
           >
             {isImporting ? 'Importing...' : 'Import'}
           </button>
@@ -179,11 +254,12 @@ export function WordListPanel({
           <button
             onClick={onExport}
             className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors"
-            title="Export word list"
+            title="Export dictionary"
           >
             Export
           </button>
         </div>
+        )}
       </div>
     </Wrapper>
   );
@@ -252,6 +328,59 @@ function WordRow({
             </svg>
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Read-only row for the Browse tab */
+function BrowseRow({
+  entry,
+  hasCorrection,
+  onClick,
+}: {
+  entry: DictEntry;
+  hasCorrection: boolean;
+  onClick: () => void;
+}) {
+  const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
+  const dialectTag = entry.dialects[0] ?? 'common';
+  const dialectKey = dialectTag === 'santiago' ? 'badiu' : dialectTag === 'sao-vicente' ? 'sanpajudu' : 'common';
+  const dialectStyle = DIALECT_STYLES[dialectKey as Dialect] ?? DIALECT_STYLES.common;
+  const definition = entry.definitions[0];
+
+  return (
+    <div
+      className="px-4 py-2.5 border-b border-border cursor-pointer transition-colors hover:bg-background-secondary"
+      onClick={onClick}
+    >
+      <div className="min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="text-[12px] font-bold text-foreground truncate">
+            {entry.headword}
+          </span>
+          {posLabel && (
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-background-tertiary text-foreground-muted">
+              {posLabel}
+            </span>
+          )}
+          <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${dialectStyle.bg} ${dialectStyle.text}`}>
+            {dialectStyle.label}
+          </span>
+          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-success/10 text-success">
+            {entry.sourceId === 'peace-corps' ? 'PC' : entry.sourceId}
+          </span>
+          {hasCorrection && (
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-primary/10 text-primary">
+              Edited
+            </span>
+          )}
+        </div>
+        {definition && (
+          <p className="mt-1 text-[11px] text-foreground-muted truncate">
+            {definition.gloss}
+          </p>
+        )}
       </div>
     </div>
   );

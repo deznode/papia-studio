@@ -4,6 +4,46 @@ import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry } from '@papi
 export type BundleRecord = DocumentBundle;
 
 /**
+ * Flag categories for dictionary corrections.
+ */
+export type CorrectionFlag = 'ocr-artifact' | 'non-alupec' | 'needs-review';
+
+/**
+ * Corrected field values for a dictionary entry.
+ * Only fields that were actually changed are present.
+ */
+export interface CorrectionFields {
+  word?: string;
+  english?: string;
+  pos?: PartOfSpeech;
+  dialect?: Dialect;
+  variants?: string[];
+}
+
+/**
+ * A user correction to a bundled dictionary entry.
+ * Stored in IndexedDB and overlaid on bundled entries at runtime.
+ */
+export interface WordCorrection {
+  /** Unique identifier (nanoid) */
+  id: string;
+  /** Dictionary source this correction applies to (e.g., 'peace-corps') */
+  sourceId: string;
+  /** Original headword being corrected */
+  originalWord: string;
+  /** Corrected field values */
+  corrections: CorrectionFields;
+  /** Flags for triage/review */
+  flags: CorrectionFlag[];
+  /** Free-text notes */
+  notes?: string;
+  /** ISO timestamp of creation */
+  createdAt: string;
+  /** ISO timestamp of last update */
+  updatedAt: string;
+}
+
+/**
  * User-added word entry for the global word list.
  * Stored in IndexedDB and merged with bundled wordlist at runtime.
  */
@@ -37,6 +77,7 @@ export class BundleDatabase extends Dexie {
   bundles!: Table<BundleRecord, string>;
   userWords!: Table<UserWord, string>;
   globalGlossary!: Table<GlobalGlossaryEntry, string>;
+  wordCorrections!: Table<WordCorrection, string>;
 
   constructor() {
     super('skrebe');
@@ -58,6 +99,15 @@ export class BundleDatabase extends Dexie {
       bundles: 'meta.id, meta.updatedAt',
       userWords: 'id, word, pos, dialect, createdAt',
       globalGlossary: 'id, source, policy',
+    });
+
+    // v4: Add wordCorrections table for dictionary entry corrections
+    // CRITICAL: re-declare ALL existing tables — omission would delete them
+    this.version(4).stores({
+      bundles: 'meta.id, meta.updatedAt',
+      userWords: 'id, word, pos, dialect, createdAt',
+      globalGlossary: 'id, source, policy',
+      wordCorrections: 'id, [sourceId+originalWord], sourceId, createdAt',
     });
   }
 }

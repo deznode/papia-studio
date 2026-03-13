@@ -35,6 +35,25 @@ export interface UserWordEntry {
 }
 
 /**
+ * Correction fields that can override a bundled entry.
+ * Matches the CorrectionFields shape from skrebe-web's db.ts.
+ */
+export interface WordCorrectionOverlay {
+  /** Dictionary source this correction applies to */
+  sourceId: string;
+  /** Original headword being corrected */
+  originalWord: string;
+  /** Corrected field values (only changed fields present) */
+  corrections: {
+    word?: string;
+    english?: string;
+    pos?: PartOfSpeech;
+    dialect?: Dialect;
+    variants?: string[];
+  };
+}
+
+/**
  * Unified word entry for merged results
  */
 export interface MergedWordEntry {
@@ -42,7 +61,7 @@ export interface MergedWordEntry {
   english?: string;
   pos?: PartOfSpeech | null;
   dialect: Dialect;
-  source: 'bundled' | 'user' | 'imported';
+  source: 'bundled' | 'user' | 'imported' | 'correction';
   /** Original user entry if from user list */
   userEntry?: UserWordEntry;
   /** Original bundled entry if from bundled list */
@@ -61,15 +80,21 @@ export interface MergedWordEntry {
 export class MergedWordList {
   private userWordSet: Set<string>;
   private userWordMap: Map<string, UserWordEntry>;
+  private correctionMap: Map<string, WordCorrectionOverlay>;
   private allWords: Set<string>;
 
   /**
    * Create a new merged word list.
    * @param userWords Array of user-added word entries
+   * @param corrections Optional array of word corrections to overlay on bundled entries
    */
-  constructor(userWords: UserWordEntry[] = []) {
+  constructor(
+    userWords: UserWordEntry[] = [],
+    corrections: WordCorrectionOverlay[] = [],
+  ) {
     this.userWordSet = new Set<string>();
     this.userWordMap = new Map<string, UserWordEntry>();
+    this.correctionMap = new Map<string, WordCorrectionOverlay>();
     this.allWords = new Set<string>();
 
     // Index user words
@@ -78,6 +103,17 @@ export class MergedWordList {
       this.userWordSet.add(normalized);
       this.userWordMap.set(normalized, entry);
       this.allWords.add(normalized);
+    }
+
+    // Index corrections (keyed by original word)
+    for (const correction of corrections) {
+      const normalized = correction.originalWord.toLowerCase();
+      this.correctionMap.set(normalized, correction);
+      this.allWords.add(normalized);
+      // If the correction renames the word, add the new spelling too
+      if (correction.corrections.word) {
+        this.allWords.add(correction.corrections.word.toLowerCase());
+      }
     }
 
     // Add bundled words to allWords set
@@ -110,19 +146,38 @@ export class MergedWordList {
 
   /**
    * Get the merged entry for a word.
-   * User entries take precedence over bundled entries.
+   * Priority: user words > corrections > bundled entries.
    */
   getEntry(word: string): MergedWordEntry | undefined {
     const normalized = word.toLowerCase();
 
-    // Check user words first (higher priority)
+    // Check user words first (highest priority)
     const userEntry = this.userWordMap.get(normalized);
     if (userEntry) {
       return this.userEntryToMerged(userEntry);
     }
 
-    // Fall back to bundled
+    // Check if this word has a correction overlay
+    const correction = this.correctionMap.get(normalized);
     const bundledEntry = bundledGetEntry(normalized);
+
+    if (correction && bundledEntry) {
+      return this.correctedEntryToMerged(bundledEntry, correction);
+    }
+
+    // Also check if this is a corrected spelling pointing back to a bundled word
+    if (!bundledEntry) {
+      for (const c of this.correctionMap.values()) {
+        if (c.corrections.word?.toLowerCase() === normalized) {
+          const original = bundledGetEntry(c.originalWord);
+          if (original) {
+            return this.correctedEntryToMerged(original, c);
+          }
+        }
+      }
+    }
+
+    // Fall back to bundled
     if (bundledEntry) {
       return this.bundledEntryToMerged(bundledEntry);
     }
@@ -211,6 +266,22 @@ export class MergedWordList {
     };
   }
 
+  /** Apply correction overlay to a bundled entry */
+  private correctedEntryToMerged(
+    entry: WordEntry,
+    correction: WordCorrectionOverlay,
+  ): MergedWordEntry {
+    const c = correction.corrections;
+    return {
+      word: c.word ?? entry.word,
+      english: c.english ?? entry.english,
+      pos: c.pos ?? entry.pos,
+      dialect: c.dialect ?? entry.dialect,
+      source: 'correction',
+      bundledEntry: entry,
+    };
+  }
+
   /**
    * Search words by prefix.
    * Returns merged entries matching the prefix.
@@ -245,6 +316,9 @@ export class MergedWordList {
 /**
  * Create a new merged word list instance.
  */
-export function createMergedWordList(userWords: UserWordEntry[] = []): MergedWordList {
-  return new MergedWordList(userWords);
+export function createMergedWordList(
+  userWords: UserWordEntry[] = [],
+  corrections: WordCorrectionOverlay[] = [],
+): MergedWordList {
+  return new MergedWordList(userWords, corrections);
 }

@@ -16,6 +16,7 @@ import { ReviewLogPanel } from '@/components/ReviewLogPanel';
 import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
 import { GlossaryPanel } from '@/components/GlossaryPanel';
 import { GlossaryEntryForm, type GlossaryScope } from '@/components/GlossaryEntryForm';
+import { ImportScopeDialog } from '@/components/ImportScopeDialog';
 import { WordListPanel } from '@/components/WordListPanel';
 import { PanelIconStrip } from '@/components/PanelIconStrip';
 import { UserWordForm } from '@/components/UserWordForm';
@@ -24,7 +25,9 @@ import { Drawer } from '@/components/ui/Drawer';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { MobileTabBar } from '@/components/MobileTabBar';
 import { useIsMobile } from '@/hooks/useIsMobile';
+import { useLiveQuery } from 'dexie-react-hooks';
 import type { UserWord } from '@/lib/storage/db';
+import { db } from '@/lib/storage/db';
 import { UserWordService } from '@/lib/storage/user-words';
 import type { EditorHandle } from '@/components/Editor';
 import {
@@ -81,6 +84,7 @@ export default function EditorPage() {
   // Import loading states
   const [isImportingGlossary, setIsImportingGlossary] = useState(false);
   const [isImportingWordList, setIsImportingWordList] = useState(false);
+  const [isImportScopeDialogOpen, setIsImportScopeDialogOpen] = useState(false);
 
   // Glossary form state
   const [glossaryFormEntry, setGlossaryFormEntry] = useState<GlossaryEntry | undefined>();
@@ -93,6 +97,32 @@ export default function EditorPage() {
   const [userWordFormEntry, setUserWordFormEntry] = useState<UserWord | undefined>();
   const [userWordInitialText, setUserWordInitialText] = useState<string | undefined>();
   const [isUserWordFormOpen, setIsUserWordFormOpen] = useState(false);
+
+  // Word corrections (reactive, from IndexedDB)
+  const wordCorrections = useLiveQuery(
+    () => db.wordCorrections.toArray(),
+    [],
+  ) ?? [];
+
+  // Convert corrections to UserWordEntry-shaped objects for linter suppression
+  const correctionAsUserWords = useMemo(
+    () =>
+      wordCorrections
+        .filter((c) => c.corrections.word)
+        .map((c) => ({
+          id: c.id,
+          word: c.corrections.word!,
+          createdAt: c.createdAt,
+          source: 'imported' as const,
+        })),
+    [wordCorrections],
+  );
+
+  // Merge user words + correction words for linter
+  const allUserWords = useMemo(
+    () => [...userWords, ...correctionAsUserWords],
+    [userWords, correctionAsUserWords],
+  );
 
   // Effective glossary: merges global (device-local) + per-bundle entries
   // Note: bundle?.glossary reference is stable across text changes (spread copies by reference)
@@ -208,7 +238,7 @@ export default function EditorPage() {
     {
       glossary: effectiveGlossary,
       dialect: variantToPreference(variant),
-      userWords,  // User words suppress false positives for words the user has added
+      userWords: allUserWords,  // User words + corrections suppress false positives
       alupecEnabled: settings.alupecEnabled,
       glossaryEnabled: settings.glossaryEnabled,
     }
@@ -518,6 +548,11 @@ export default function EditorPage() {
 
   // Glossary import/export handlers
   const handleGlossaryImport = useCallback(() => {
+    setIsImportScopeDialogOpen(true);
+  }, []);
+
+  const handleImportWithScope = useCallback((scope: GlossaryScope) => {
+    setIsImportScopeDialogOpen(false);
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.csv,.json';
@@ -532,16 +567,29 @@ export default function EditorPage() {
           ? importGlossaryJSON(text)
           : importGlossaryCSV(text);
         let addedCount = 0;
-        setBundle((prev) => {
-          if (!prev) return prev;
-          const existing = prev.glossary ?? [];
+
+        if (scope === 'global') {
+          const existing = await GlobalGlossaryService.getAll();
           const existingKeys = new Set(existing.map((e) => e.source.toLowerCase()));
           const newEntries = entries.filter((e) => !existingKeys.has(e.source.toLowerCase()));
           addedCount = newEntries.length;
-          return { ...prev, glossary: [...existing, ...newEntries] };
-        });
+          if (newEntries.length > 0) {
+            await GlobalGlossaryService.bulkCreate(newEntries);
+          }
+        } else {
+          setBundle((prev) => {
+            if (!prev) return prev;
+            const existing = prev.glossary ?? [];
+            const existingKeys = new Set(existing.map((e) => e.source.toLowerCase()));
+            const newEntries = entries.filter((e) => !existingKeys.has(e.source.toLowerCase()));
+            addedCount = newEntries.length;
+            return { ...prev, glossary: [...existing, ...newEntries] };
+          });
+        }
+
         const skipped = entries.length - addedCount;
-        const msg = `Imported ${addedCount} glossary entr${addedCount !== 1 ? 'ies' : 'y'}${skipped > 0 ? ` (${skipped} duplicate${skipped !== 1 ? 's' : ''} skipped)` : ''}`;
+        const scopeLabel = scope === 'global' ? ' to global glossary' : '';
+        const msg = `Imported ${addedCount} glossary entr${addedCount !== 1 ? 'ies' : 'y'}${scopeLabel}${skipped > 0 ? ` (${skipped} duplicate${skipped !== 1 ? 's' : ''} skipped)` : ''}`;
         toast.success(msg);
       } catch (err) {
         toast.error(`Failed to import glossary: ${err instanceof Error ? err.message : 'Unknown error'}`);
@@ -582,7 +630,7 @@ export default function EditorPage() {
         await refreshUserWords();
         toast.success(`Imported ${count} word(s)`);
       } catch (err) {
-        toast.error(`Failed to import word list: ${err instanceof Error ? err.message : 'Unknown error'}`);
+        toast.error(`Failed to import dictionary: ${err instanceof Error ? err.message : 'Unknown error'}`);
       } finally {
         setIsImportingWordList(false);
       }
@@ -955,6 +1003,7 @@ export default function EditorPage() {
               />
               <WordListPanel
                 words={userWords}
+                corrections={wordCorrections}
                 isExpanded={isWordListExpanded}
                 onToggleExpanded={toggleWordListPanel}
                 onAdd={() => handleUserWordAdd()}
@@ -1109,7 +1158,7 @@ export default function EditorPage() {
           <BottomSheet
             open={isWordListExpanded}
             onClose={toggleWordListPanel}
-            title="Word List"
+            title="Dictionary"
             actions={
               <button
                 onClick={() => handleUserWordAdd()}
@@ -1125,6 +1174,7 @@ export default function EditorPage() {
           >
             <WordListPanel
               words={userWords}
+              corrections={wordCorrections}
               isExpanded={true}
               onToggleExpanded={toggleWordListPanel}
               onAdd={() => handleUserWordAdd()}
@@ -1152,6 +1202,14 @@ export default function EditorPage() {
           wordListCount={userWords.length}
           versionCount={versions.length}
           reviewLogCount={reviewLogStats.total}
+        />
+      )}
+
+      {/* Glossary import scope picker */}
+      {isImportScopeDialogOpen && (
+        <ImportScopeDialog
+          onConfirm={handleImportWithScope}
+          onCancel={() => setIsImportScopeDialogOpen(false)}
         />
       )}
 

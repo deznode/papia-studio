@@ -1,10 +1,8 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import Link from 'next/link';
-import { Mic, Settings } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { BundleListItem } from '@/types';
-import { ThemeToggle } from '@/components/ThemeToggle';
 import { UserMenu } from '@/components/UserMenu';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Spinner } from '@/components/ui/Spinner';
@@ -164,7 +162,7 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
             <p className="text-foreground-muted text-sm font-medium mt-2">Kriolu Translation Editor</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <input
               ref={fileInputRef}
               type="file"
@@ -172,21 +170,11 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
               onChange={handleFileChange}
               className="hidden"
             />
-            {/* Theme toggle */}
-            <ThemeToggle />
-            {/* Papia ASR button */}
-            <Link
-              href="/papia"
-              className="flex items-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all"
-            >
-              <Mic className="w-4 h-4" />
-              <span className="hidden sm:inline">Papia ASR</span>
-              <span className="sm:hidden">ASR</span>
-            </Link>
+            {/* Import — desktop only */}
             <button
               onClick={handleImportClick}
               disabled={isImporting}
-              className="flex items-center gap-2 min-h-[44px] px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="hidden sm:flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] px-3 sm:px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isImporting ? (
                 <Spinner className="h-4 w-4" />
@@ -195,25 +183,19 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                 </svg>
               )}
-              {isImporting ? 'Importing...' : 'Import'}
+              <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
             </button>
+            {/* New — desktop only */}
             <button
               onClick={onNewBundle}
-              className="flex items-center gap-2 min-h-[44px] px-5 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-md hover:bg-primary-hover shadow-sm transition-all"
+              className="hidden sm:flex items-center gap-2 min-h-[44px] px-5 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-md hover:bg-primary-hover shadow-sm transition-all"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
               New
             </button>
-            <Link
-              href="/settings"
-              className="flex items-center justify-center min-w-[44px] min-h-[44px] text-foreground-muted border border-border rounded-md hover:bg-background-secondary hover:text-foreground transition-all"
-              title="Settings"
-            >
-              <Settings className="w-4 h-4" />
-            </Link>
-            <UserMenu isCollapsed={true} popoverDirection="down" />
+            <UserMenu isCollapsed={true} popoverDirection="down" onImport={handleImportClick} />
           </div>
         </div>
 
@@ -236,6 +218,16 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
 
         {renderDocumentList()}
       </div>
+
+      {/* Mobile FAB */}
+      <button
+        onClick={onNewBundle}
+        className="fixed bottom-6 right-6 z-30 sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary-hover active:scale-95 transition-all flex items-center justify-center"
+        style={{ bottom: 'max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))' }}
+        aria-label="New document"
+      >
+        <Plus className="w-6 h-6" />
+      </button>
 
       {deleteTarget && (
         <ConfirmDialog

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, Settings } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { UserMenu } from '@/components/UserMenu';
 import type { PartOfSpeech } from '@papia/text-core';
 import type { CorrectionFlag } from '@/lib/storage/db';
 import { useDictionaryEntries } from '@/hooks/useDictionaryEntries';
@@ -114,30 +114,12 @@ export function DictionaryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-20 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="flex items-center gap-1.5 p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
-              title="Back to Skrebe"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="text-xs font-medium hidden sm:inline">Back</span>
-            </Link>
-            <div className="h-4 w-px bg-border" />
-            <h1 className="text-sm font-bold text-foreground">Dictionary</h1>
-          </div>
-          <Link
-            href="/settings"
-            className="flex items-center gap-1.5 p-1.5 hover:bg-background-tertiary rounded-md text-foreground-muted hover:text-foreground transition-colors"
-            title="Settings"
-          >
-            <Settings className="w-4 h-4" />
-          </Link>
-        </div>
-      </header>
+      <PageHeader
+        title="Dictionary"
+        actions={
+          <UserMenu isCollapsed={true} popoverDirection="down" />
+        }
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
       {/* Sticky controls */}

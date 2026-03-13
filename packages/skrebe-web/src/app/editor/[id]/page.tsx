@@ -1,57 +1,69 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import type { DocumentBundle, Annotation, GlossaryEntry, ReviewEvent, SuggestionCandidate } from '@papia/text-core';
-import { variantToPreference } from '@papia/text-core';
-import { toGlossaryContext, toUserWordContext } from '@/lib/prompts';
-import { EditorSelection } from '@codemirror/state';
-import { EditorView as CMEditorView } from '@codemirror/view';
-import { Sidebar } from '@/components/Sidebar';
-import { Header } from '@/components/Header';
-import { EditorView } from '@/components/EditorView';
-import { IssuesPanel } from '@/components/IssuesPanel';
-import { ReviewLogPanel } from '@/components/ReviewLogPanel';
-import { VersionHistoryPanel } from '@/components/VersionHistoryPanel';
-import { GlossaryPanel } from '@/components/GlossaryPanel';
-import { GlossaryEntryForm, type GlossaryScope } from '@/components/GlossaryEntryForm';
-import { ImportScopeDialog } from '@/components/ImportScopeDialog';
-import { WordListPanel } from '@/components/WordListPanel';
-import { PanelIconStrip } from '@/components/PanelIconStrip';
-import { UserWordForm } from '@/components/UserWordForm';
-import { Spinner } from '@/components/ui/Spinner';
-import { Drawer } from '@/components/ui/Drawer';
-import { BottomSheet } from '@/components/ui/BottomSheet';
-import { MobileTabBar } from '@/components/MobileTabBar';
-import { useIsMobile } from '@/hooks/useIsMobile';
-import { useLiveQuery } from 'dexie-react-hooks';
-import type { UserWord } from '@/lib/storage/db';
-import { db } from '@/lib/storage/db';
-import { UserWordService } from '@/lib/storage/user-words';
-import type { EditorHandle } from '@/components/Editor';
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { toast } from "sonner";
+import type {
+  DocumentBundle,
+  Annotation,
+  GlossaryEntry,
+  ReviewEvent,
+  SuggestionCandidate,
+} from "@papia/text-core";
+import { variantToPreference } from "@papia/text-core";
+import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
+import { EditorSelection } from "@codemirror/state";
+import { EditorView as CMEditorView } from "@codemirror/view";
+import { Sidebar } from "@/components/Sidebar";
+import { Header } from "@/components/Header";
+import { EditorView } from "@/components/EditorView";
+import { IssuesPanel } from "@/components/IssuesPanel";
+import { ReviewLogPanel } from "@/components/ReviewLogPanel";
+import { VersionHistoryPanel } from "@/components/VersionHistoryPanel";
+import { GlossaryPanel } from "@/components/GlossaryPanel";
+import {
+  GlossaryEntryForm,
+  type GlossaryScope,
+} from "@/components/GlossaryEntryForm";
+import { ImportScopeDialog } from "@/components/ImportScopeDialog";
+import { WordListPanel } from "@/components/WordListPanel";
+import { PanelIconStrip } from "@/components/PanelIconStrip";
+import { UserWordForm } from "@/components/UserWordForm";
+import { Spinner } from "@/components/ui/Spinner";
+import { Drawer } from "@/components/ui/Drawer";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { MobileTabBar } from "@/components/MobileTabBar";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { useLiveQuery } from "dexie-react-hooks";
+import type { UserWord } from "@/lib/storage/db";
+import { db } from "@/lib/storage/db";
+import { UserWordService } from "@/lib/storage/user-words";
+import type { EditorHandle } from "@/components/Editor";
 import {
   listBundlesWithPreview,
   loadBundle,
   saveBundle,
   createBundle,
   addReviewEvent,
-} from '@/lib/storage/bundles';
-import { pruneVersions } from '@/lib/storage/versions';
-import { exportMarkdown } from '@/lib/storage/export';
-import { getSidebarCollapsed, setSidebarCollapsed } from '@/lib/sidebar-config';
-import { useAutosave } from '@/hooks/useAutosave';
-import { useAnnotations } from '@/hooks/useAnnotations';
-import { useSuggestions } from '@/hooks/useSuggestions';
-import { useVersionHistory } from '@/hooks/useVersionHistory';
-import { useReviewLog } from '@/hooks/useReviewLog';
-import { useSegments } from '@/hooks/useSegments';
-import { useEffectiveGlossary, type EffectiveGlossaryEntry } from '@/hooks/useEffectiveGlossary';
-import { GlobalGlossaryService } from '@/lib/storage/global-glossary';
-import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
-import { applyCandidateInEditor, suggestionBridge } from '@/lib/editor/lint-decorations';
-import { useSettings } from '@/context/SettingsContext';
-import type { Variant, BundleListItem, RightPanel } from '@/types';
+} from "@/lib/storage/bundles";
+import { pruneVersions } from "@/lib/storage/versions";
+import { exportMarkdown } from "@/lib/storage/export";
+import { getSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-config";
+import { useAutosave } from "@/hooks/useAutosave";
+import { useAnnotations } from "@/hooks/useAnnotations";
+import { useSuggestions } from "@/hooks/useSuggestions";
+import { useVersionHistory } from "@/hooks/useVersionHistory";
+import { useReviewLog } from "@/hooks/useReviewLog";
+import { useSegments } from "@/hooks/useSegments";
+import { useEffectiveGlossary } from "@/hooks/useEffectiveGlossary";
+import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
+import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
+import {
+  applyCandidateInEditor,
+  suggestionBridge,
+} from "@/lib/editor/lint-decorations";
+import { useSettings } from "@/context/SettingsContext";
+import type { Variant, BundleListItem, RightPanel } from "@/types";
 
 export default function EditorPage() {
   const params = useParams();
@@ -65,20 +77,22 @@ export default function EditorPage() {
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
   const [bundle, setBundle] = useState<DocumentBundle | null>(null);
-  const [variant, setVariant] = useState<Variant>('Sotavento');
+  const [variant, setVariant] = useState<Variant>("Sotavento");
   const [sidebarCollapsed, setSidebarCollapsedState] = useState(false);
   const [isSidebarDrawerOpen, setIsSidebarDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Right panel state (mutual exclusivity)
-  const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>('none');
-  const isIssuesPanelExpanded = activeRightPanel === 'issues';
-  const isVersionHistoryExpanded = activeRightPanel === 'history';
-  const isGlossaryExpanded = activeRightPanel === 'glossary';
-  const isWordListExpanded = activeRightPanel === 'wordlist';
-  const isReviewLogExpanded = activeRightPanel === 'reviewlog';
-  const [activeAnnotationId, setActiveAnnotationId] = useState<string | undefined>();
+  const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>("none");
+  const isIssuesPanelExpanded = activeRightPanel === "issues";
+  const isVersionHistoryExpanded = activeRightPanel === "history";
+  const isGlossaryExpanded = activeRightPanel === "glossary";
+  const isWordListExpanded = activeRightPanel === "wordlist";
+  const isReviewLogExpanded = activeRightPanel === "reviewlog";
+  const [activeAnnotationId, setActiveAnnotationId] = useState<
+    string | undefined
+  >();
   const [currentIssueIndex, setCurrentIssueIndex] = useState(-1);
 
   // Import loading states
@@ -87,22 +101,36 @@ export default function EditorPage() {
   const [isImportScopeDialogOpen, setIsImportScopeDialogOpen] = useState(false);
 
   // Glossary form state
-  const [glossaryFormEntry, setGlossaryFormEntry] = useState<GlossaryEntry | undefined>();
-  const [glossaryFormInitialSource, setGlossaryFormInitialSource] = useState<string | undefined>();
-  const [glossaryFormInitialTarget, setGlossaryFormInitialTarget] = useState<string | undefined>();
+  const [glossaryFormEntry, setGlossaryFormEntry] = useState<
+    GlossaryEntry | undefined
+  >();
+  const [glossaryFormInitialSource, setGlossaryFormInitialSource] = useState<
+    string | undefined
+  >();
+  const [glossaryFormInitialTarget, setGlossaryFormInitialTarget] = useState<
+    string | undefined
+  >();
   const [isGlossaryFormOpen, setIsGlossaryFormOpen] = useState(false);
 
   // User word list state (global, persisted in IndexedDB)
   const [userWords, setUserWords] = useState<UserWord[]>([]);
-  const [userWordFormEntry, setUserWordFormEntry] = useState<UserWord | undefined>();
-  const [userWordInitialText, setUserWordInitialText] = useState<string | undefined>();
+  const [userWordFormEntry, setUserWordFormEntry] = useState<
+    UserWord | undefined
+  >();
+  const [userWordInitialText, setUserWordInitialText] = useState<
+    string | undefined
+  >();
   const [isUserWordFormOpen, setIsUserWordFormOpen] = useState(false);
 
   // Word corrections (reactive, from IndexedDB)
-  const wordCorrections = useLiveQuery(
+  const wordCorrectionsQuery = useLiveQuery(
     () => db.wordCorrections.toArray(),
-    [],
-  ) ?? [];
+    []
+  );
+  const wordCorrections = useMemo(
+    () => wordCorrectionsQuery ?? [],
+    [wordCorrectionsQuery]
+  );
 
   // Convert corrections to UserWordEntry-shaped objects for linter suppression
   const correctionAsUserWords = useMemo(
@@ -113,15 +141,15 @@ export default function EditorPage() {
           id: c.id,
           word: c.corrections.word!,
           createdAt: c.createdAt,
-          source: 'imported' as const,
+          source: "imported" as const,
         })),
-    [wordCorrections],
+    [wordCorrections]
   );
 
   // Merge user words + correction words for linter
   const allUserWords = useMemo(
     () => [...userWords, ...correctionAsUserWords],
-    [userWords, correctionAsUserWords],
+    [userWords, correctionAsUserWords]
   );
 
   // Effective glossary: merges global (device-local) + per-bundle entries
@@ -134,8 +162,8 @@ export default function EditorPage() {
   const targetEditorRef = useRef<EditorHandle | null>(null);
 
   // Dirty state tracking: snapshot text at last save
-  const lastSavedSourceRef = useRef<string>('');
-  const lastSavedTargetRef = useRef<string>('');
+  const lastSavedSourceRef = useRef<string>("");
+  const lastSavedTargetRef = useRef<string>("");
   const [isDirty, setIsDirty] = useState(false);
 
   // Load bundle list for sidebar
@@ -169,7 +197,7 @@ export default function EditorPage() {
       try {
         const loaded = await loadBundle(bundleId);
         if (!loaded) {
-          setError('Document not found');
+          setError("Document not found");
           setBundle(null);
         } else {
           // Prune old unnamed versions on load
@@ -184,12 +212,16 @@ export default function EditorPage() {
           setIsDirty(false);
           // Restore dialect preference from bundle
           if (pruned.meta.dialect_preference) {
-            setVariant(pruned.meta.dialect_preference === 'barlavento' ? 'Barlavento' : 'Sotavento');
+            setVariant(
+              pruned.meta.dialect_preference === "barlavento"
+                ? "Barlavento"
+                : "Sotavento"
+            );
           }
         }
       } catch (err) {
-        console.error('Failed to load bundle:', err);
-        setError('Failed to load document');
+        console.error("Failed to load bundle:", err);
+        setError("Failed to load document");
       } finally {
         setLoading(false);
       }
@@ -202,10 +234,10 @@ export default function EditorPage() {
     if (!isDirty) return;
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
-      e.returnValue = '';
+      e.returnValue = "";
     };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirty]);
 
   // Autosave hook - uses interval from settings (0 = disabled)
@@ -232,17 +264,13 @@ export default function EditorPage() {
     summary: checkSummary,
     isChecking,
     runChecks,
-  } = useAnnotations(
-    bundle?.source.text ?? '',
-    bundle?.target.text ?? '',
-    {
-      glossary: effectiveGlossary,
-      dialect: variantToPreference(variant),
-      userWords: allUserWords,  // User words + corrections suppress false positives
-      alupecEnabled: settings.alupecEnabled,
-      glossaryEnabled: settings.glossaryEnabled,
-    }
-  );
+  } = useAnnotations(bundle?.source.text ?? "", bundle?.target.text ?? "", {
+    glossary: effectiveGlossary,
+    dialect: variantToPreference(variant),
+    userWords: allUserWords, // User words + corrections suppress false positives
+    alupecEnabled: settings.alupecEnabled,
+    glossaryEnabled: settings.glossaryEnabled,
+  });
 
   // Convert glossary and user words to lightweight prompt context types
   const glossaryContext = useMemo(
@@ -263,8 +291,8 @@ export default function EditorPage() {
     hasFetchedAI,
   } = useSuggestions({
     annotations,
-    sourceText: bundle?.source.text ?? '',
-    targetText: bundle?.target.text ?? '',
+    sourceText: bundle?.source.text ?? "",
+    targetText: bundle?.target.text ?? "",
     variant,
     provider: settings.aiProvider,
     modelId: settings.aiModel,
@@ -295,7 +323,7 @@ export default function EditorPage() {
 
   // Handlers
   const handleNewBundle = async () => {
-    const newBundle = await createBundle('Untitled Document');
+    const newBundle = await createBundle("Untitled Document");
     router.push(`/editor/${newBundle.meta.id}`);
   };
 
@@ -305,7 +333,7 @@ export default function EditorPage() {
   };
 
   const handleGoHome = () => {
-    router.push('/');
+    router.push("/");
   };
 
   const handleSaveWithSnapshot = useCallback(() => {
@@ -348,16 +376,22 @@ export default function EditorPage() {
     setVariant(v);
     setBundle((prev) => {
       if (!prev) return prev;
-      return { ...prev, meta: { ...prev.meta, dialect_preference: variantToPreference(v) } };
+      return {
+        ...prev,
+        meta: { ...prev.meta, dialect_preference: variantToPreference(v) },
+      };
     });
   }, []);
 
-  const handleReviewEvent = useCallback((event: Omit<ReviewEvent, 'id' | 'timestamp'>) => {
-    setBundle((prev) => {
-      if (!prev) return prev;
-      return addReviewEvent(prev, event);
-    });
-  }, []);
+  const handleReviewEvent = useCallback(
+    (event: Omit<ReviewEvent, "id" | "timestamp">) => {
+      setBundle((prev) => {
+        if (!prev) return prev;
+        return addReviewEvent(prev, event);
+      });
+    },
+    []
+  );
 
   // Functional bundle updater for useSegments (filters null)
   const handleBundleUpdate = useCallback(
@@ -383,7 +417,12 @@ export default function EditorPage() {
 
   // Compute segment decoration data for the editor
   const segmentData = useMemo<SegmentDecoration[]>(
-    () => segments.map((s) => ({ start: s.start, end: s.end, status: s.status ?? 'draft' })),
+    () =>
+      segments.map((s) => ({
+        start: s.start,
+        end: s.end,
+        status: s.status ?? "draft",
+      })),
     [segments]
   );
 
@@ -396,10 +435,15 @@ export default function EditorPage() {
       const applied = applyCandidateInEditor(view, annotation, candidate.text);
       if (applied) {
         handleReviewEvent({
-          type: 'accepted',
+          type: "accepted",
           data: {
             ruleId: annotation.rule_id,
-            original: annotation.data?.found ?? view.state.doc.sliceString(annotation.range.start, annotation.range.end),
+            original:
+              annotation.data?.found ??
+              view.state.doc.sliceString(
+                annotation.range.start,
+                annotation.range.end
+              ),
             replacement: candidate.text,
             source: candidate.source,
           },
@@ -413,9 +457,12 @@ export default function EditorPage() {
   const handleApplyPrimaryFix = useCallback(
     (annotation: Annotation) => {
       if (!annotation.data?.expected) return;
-      const source: SuggestionCandidate['source'] =
-        annotation.type === 'glossary' ? 'glossary' : 'alupec';
-      handleApplyCandidate(annotation, { text: annotation.data.expected, source });
+      const source: SuggestionCandidate["source"] =
+        annotation.type === "glossary" ? "glossary" : "alupec";
+      handleApplyCandidate(annotation, {
+        text: annotation.data.expected,
+        source,
+      });
     },
     [handleApplyCandidate]
   );
@@ -432,12 +479,15 @@ export default function EditorPage() {
   }, [handleApplyCandidate, handleApplyPrimaryFix, refreshUserWords]);
 
   // Glossary CRUD handlers
-  const handleGlossaryAdd = useCallback((initialSource?: string, initialTarget?: string) => {
-    setGlossaryFormEntry(undefined);
-    setGlossaryFormInitialSource(initialSource);
-    setGlossaryFormInitialTarget(initialTarget);
-    setIsGlossaryFormOpen(true);
-  }, []);
+  const handleGlossaryAdd = useCallback(
+    (initialSource?: string, initialTarget?: string) => {
+      setGlossaryFormEntry(undefined);
+      setGlossaryFormInitialSource(initialSource);
+      setGlossaryFormInitialTarget(initialTarget);
+      setIsGlossaryFormOpen(true);
+    },
+    []
+  );
 
   const handleGlossaryEdit = useCallback((entry: GlossaryEntry) => {
     setGlossaryFormEntry(entry);
@@ -457,63 +507,88 @@ export default function EditorPage() {
     setGlossaryFormEntry(undefined);
   }, []);
 
-  const handleGlobalGlossarySave = useCallback(async (entry: GlossaryEntry) => {
-    const existing = effectiveGlossary.find((e) => e.id === entry.id && '_origin' in e && e._origin === 'global');
-    if (existing) {
-      await GlobalGlossaryService.update(entry.id, entry);
-    } else {
-      await GlobalGlossaryService.create(entry);
-    }
-    setIsGlossaryFormOpen(false);
-    setGlossaryFormEntry(undefined);
-  }, [effectiveGlossary]);
+  const handleGlobalGlossarySave = useCallback(
+    async (entry: GlossaryEntry) => {
+      const existing = effectiveGlossary.find(
+        (e) => e.id === entry.id && "_origin" in e && e._origin === "global"
+      );
+      if (existing) {
+        await GlobalGlossaryService.update(entry.id, entry);
+      } else {
+        await GlobalGlossaryService.create(entry);
+      }
+      setIsGlossaryFormOpen(false);
+      setGlossaryFormEntry(undefined);
+    },
+    [effectiveGlossary]
+  );
 
-  const handleScopedGlossarySave = useCallback(async (entry: GlossaryEntry, scope: GlossaryScope) => {
-    // Detect if scope changed from current origin (for edit mode)
-    const existingEntry = effectiveGlossary.find((e) => e.id === entry.id);
-    const currentOrigin = existingEntry && '_origin' in existingEntry ? (existingEntry as { _origin: string })._origin : undefined;
+  const handleScopedGlossarySave = useCallback(
+    async (entry: GlossaryEntry, scope: GlossaryScope) => {
+      // Detect if scope changed from current origin (for edit mode)
+      const existingEntry = effectiveGlossary.find((e) => e.id === entry.id);
+      const currentOrigin =
+        existingEntry && "_origin" in existingEntry
+          ? (existingEntry as { _origin: string })._origin
+          : undefined;
 
-    // If scope changed, delete from old location first
-    if (currentOrigin && currentOrigin !== scope) {
-      if (currentOrigin === 'global') {
-        await GlobalGlossaryService.delete(entry.id);
+      // If scope changed, delete from old location first
+      if (currentOrigin && currentOrigin !== scope) {
+        if (currentOrigin === "global") {
+          await GlobalGlossaryService.delete(entry.id);
+        } else {
+          setBundle((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              glossary: (prev.glossary ?? []).filter((e) => e.id !== entry.id),
+            };
+          });
+        }
+      }
+
+      // Save to the correct location
+      if (scope === "global") {
+        await handleGlobalGlossarySave(entry);
+      } else {
+        handleGlossarySave(entry);
+      }
+    },
+    [effectiveGlossary, handleGlobalGlossarySave, handleGlossarySave]
+  );
+
+  const handleGlossaryDelete = useCallback(
+    async (entryId: string) => {
+      // Check if this is a global entry
+      const isGlobal = effectiveGlossary.find(
+        (e) => e.id === entryId && "_origin" in e && e._origin === "global"
+      );
+      if (isGlobal) {
+        await GlobalGlossaryService.delete(entryId);
       } else {
         setBundle((prev) => {
           if (!prev) return prev;
-          return { ...prev, glossary: (prev.glossary ?? []).filter((e) => e.id !== entry.id) };
+          return {
+            ...prev,
+            glossary: (prev.glossary ?? []).filter((e) => e.id !== entryId),
+          };
         });
       }
-    }
-
-    // Save to the correct location
-    if (scope === 'global') {
-      await handleGlobalGlossarySave(entry);
-    } else {
-      handleGlossarySave(entry);
-    }
-  }, [effectiveGlossary, handleGlobalGlossarySave, handleGlossarySave]);
-
-  const handleGlossaryDelete = useCallback(async (entryId: string) => {
-    // Check if this is a global entry
-    const isGlobal = effectiveGlossary.find((e) => e.id === entryId && '_origin' in e && e._origin === 'global');
-    if (isGlobal) {
-      await GlobalGlossaryService.delete(entryId);
-    } else {
-      setBundle((prev) => {
-        if (!prev) return prev;
-        return { ...prev, glossary: (prev.glossary ?? []).filter((e) => e.id !== entryId) };
-      });
-    }
-  }, [effectiveGlossary]);
+    },
+    [effectiveGlossary]
+  );
 
   // Inline "Add to dictionary" handler for ALUPEC annotations
-  const handleAddToWordList = useCallback(async (annotation: Annotation) => {
-    const word = annotation.data?.found;
-    if (!word) return;
-    await UserWordService.create({ word });
-    await refreshUserWords();
-    toast.success(`"${word}" added to dictionary`);
-  }, [refreshUserWords]);
+  const handleAddToWordList = useCallback(
+    async (annotation: Annotation) => {
+      const word = annotation.data?.found;
+      if (!word) return;
+      await UserWordService.create({ word });
+      await refreshUserWords();
+      toast.success(`"${word}" added to dictionary`);
+    },
+    [refreshUserWords]
+  );
 
   // User word list CRUD handlers (global, persisted in IndexedDB)
   const handleUserWordAdd = useCallback((initialWord?: string) => {
@@ -528,98 +603,127 @@ export default function EditorPage() {
     setIsUserWordFormOpen(true);
   }, []);
 
-  const handleUserWordSave = useCallback(async (word: UserWord) => {
-    const existing = userWords.find((w) => w.id === word.id);
-    if (existing) {
-      await UserWordService.update(word.id, word);
-    } else {
-      await UserWordService.create(word);
-    }
-    await refreshUserWords();
-    setIsUserWordFormOpen(false);
-    setUserWordFormEntry(undefined);
-    setUserWordInitialText(undefined);
-  }, [userWords, refreshUserWords]);
+  const handleUserWordSave = useCallback(
+    async (word: UserWord) => {
+      const existing = userWords.find((w) => w.id === word.id);
+      if (existing) {
+        await UserWordService.update(word.id, word);
+      } else {
+        await UserWordService.create(word);
+      }
+      await refreshUserWords();
+      setIsUserWordFormOpen(false);
+      setUserWordFormEntry(undefined);
+      setUserWordInitialText(undefined);
+    },
+    [userWords, refreshUserWords]
+  );
 
-  const handleUserWordDelete = useCallback(async (wordId: string) => {
-    await UserWordService.delete(wordId);
-    await refreshUserWords();
-  }, [refreshUserWords]);
+  const handleUserWordDelete = useCallback(
+    async (wordId: string) => {
+      await UserWordService.delete(wordId);
+      await refreshUserWords();
+    },
+    [refreshUserWords]
+  );
 
   // Glossary import/export handlers
   const handleGlossaryImport = useCallback(() => {
     setIsImportScopeDialogOpen(true);
   }, []);
 
-  const handleImportWithScope = useCallback((scope: GlossaryScope) => {
-    setIsImportScopeDialogOpen(false);
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.csv,.json';
-    input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (!file) return;
-      setIsImportingGlossary(true);
-      try {
-        const { importGlossaryCSV, importGlossaryJSON } = await import('@/lib/storage/glossary-io');
-        const text = await file.text();
-        const entries = file.name.endsWith('.json')
-          ? importGlossaryJSON(text)
-          : importGlossaryCSV(text);
-        let addedCount = 0;
+  const handleImportWithScope = useCallback(
+    (scope: GlossaryScope) => {
+      setIsImportScopeDialogOpen(false);
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".csv,.json";
+      input.onchange = async (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (!file) return;
+        setIsImportingGlossary(true);
+        try {
+          const { importGlossaryCSV, importGlossaryJSON } =
+            await import("@/lib/storage/glossary-io");
+          const text = await file.text();
+          const entries = file.name.endsWith(".json")
+            ? importGlossaryJSON(text)
+            : importGlossaryCSV(text);
+          let addedCount = 0;
 
-        if (scope === 'global') {
-          const existing = await GlobalGlossaryService.getAll();
-          const existingKeys = new Set(existing.map((e) => e.source.toLowerCase()));
-          const newEntries = entries.filter((e) => !existingKeys.has(e.source.toLowerCase()));
-          addedCount = newEntries.length;
-          if (newEntries.length > 0) {
-            await GlobalGlossaryService.bulkCreate(newEntries);
-          }
-        } else {
-          setBundle((prev) => {
-            if (!prev) return prev;
-            const existing = prev.glossary ?? [];
-            const existingKeys = new Set(existing.map((e) => e.source.toLowerCase()));
-            const newEntries = entries.filter((e) => !existingKeys.has(e.source.toLowerCase()));
+          if (scope === "global") {
+            const existing = await GlobalGlossaryService.getAll();
+            const existingKeys = new Set(
+              existing.map((e) => e.source.toLowerCase())
+            );
+            const newEntries = entries.filter(
+              (e) => !existingKeys.has(e.source.toLowerCase())
+            );
             addedCount = newEntries.length;
-            return { ...prev, glossary: [...existing, ...newEntries] };
-          });
-        }
+            if (newEntries.length > 0) {
+              await GlobalGlossaryService.bulkCreate(newEntries);
+            }
+          } else {
+            const existing = bundle?.glossary ?? [];
+            const existingKeys = new Set(
+              existing.map((e) => e.source.toLowerCase())
+            );
+            const newEntries = entries.filter(
+              (e) => !existingKeys.has(e.source.toLowerCase())
+            );
+            addedCount = newEntries.length;
+            if (newEntries.length > 0) {
+              setBundle((prev) => {
+                if (!prev) return prev;
+                return {
+                  ...prev,
+                  glossary: [...(prev.glossary ?? []), ...newEntries],
+                };
+              });
+            }
+          }
 
-        const skipped = entries.length - addedCount;
-        const scopeLabel = scope === 'global' ? ' to global glossary' : '';
-        const msg = `Imported ${addedCount} glossary entr${addedCount !== 1 ? 'ies' : 'y'}${scopeLabel}${skipped > 0 ? ` (${skipped} duplicate${skipped !== 1 ? 's' : ''} skipped)` : ''}`;
-        toast.success(msg);
-      } catch (err) {
-        toast.error(`Failed to import glossary: ${err instanceof Error ? err.message : 'Unknown error'}`);
-      } finally {
-        setIsImportingGlossary(false);
-      }
-    };
-    input.click();
-  }, []);
+          const skipped = entries.length - addedCount;
+          const scopeLabel = scope === "global" ? " to global glossary" : "";
+          const msg = `Imported ${addedCount} glossary entr${addedCount !== 1 ? "ies" : "y"}${scopeLabel}${skipped > 0 ? ` (${skipped} duplicate${skipped !== 1 ? "s" : ""} skipped)` : ""}`;
+          toast.success(msg);
+        } catch (err) {
+          toast.error(
+            `Failed to import glossary: ${err instanceof Error ? err.message : "Unknown error"}`
+          );
+        } finally {
+          setIsImportingGlossary(false);
+        }
+      };
+      input.click();
+    },
+    [bundle?.glossary]
+  );
 
   const handleGlossaryExport = useCallback(async () => {
     if (!bundle) return;
-    const { exportGlossaryCSV } = await import('@/lib/storage/glossary-io');
+    const { exportGlossaryCSV } = await import("@/lib/storage/glossary-io");
     // Export all visible entries (global + bundle), stripping transient _origin field
-    const entriesToExport = effectiveGlossary.map(({ _origin, ...rest }) => rest);
+    const entriesToExport = effectiveGlossary.map((entry) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { _origin, ...rest } = entry;
+      return rest;
+    });
     const csv = exportGlossaryCSV(entriesToExport);
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = `${bundle.meta.title || 'glossary'}.glossary.csv`;
+    a.download = `${bundle.meta.title || "glossary"}.glossary.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }, [bundle, effectiveGlossary]);
 
   // User word list import/export handlers
   const handleUserWordImport = useCallback(async () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json';
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
     input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
@@ -630,7 +734,9 @@ export default function EditorPage() {
         await refreshUserWords();
         toast.success(`Imported ${count} word(s)`);
       } catch (err) {
-        toast.error(`Failed to import dictionary: ${err instanceof Error ? err.message : 'Unknown error'}`);
+        toast.error(
+          `Failed to import dictionary: ${err instanceof Error ? err.message : "Unknown error"}`
+        );
       } finally {
         setIsImportingWordList(false);
       }
@@ -640,11 +746,11 @@ export default function EditorPage() {
 
   const handleUserWordExport = useCallback(async () => {
     const json = await UserWordService.exportJSON();
-    const blob = new Blob([json], { type: 'application/json' });
+    const blob = new Blob([json], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'skrebe-wordlist.json';
+    a.download = "skrebe-wordlist.json";
     a.click();
     URL.revokeObjectURL(url);
   }, []);
@@ -660,20 +766,36 @@ export default function EditorPage() {
 
   // Panel toggle factory — each panel toggles itself or collapses if already open
   const togglePanel = useCallback(
-    (panel: Exclude<RightPanel, 'none'>) => setActiveRightPanel((prev) => (prev === panel ? 'none' : panel)),
+    (panel: Exclude<RightPanel, "none">) =>
+      setActiveRightPanel((prev) => (prev === panel ? "none" : panel)),
     []
   );
-  const toggleIssuesPanel = useCallback(() => togglePanel('issues'), [togglePanel]);
-  const toggleHistoryPanel = useCallback(() => togglePanel('history'), [togglePanel]);
-  const toggleGlossaryPanel = useCallback(() => togglePanel('glossary'), [togglePanel]);
-  const toggleWordListPanel = useCallback(() => togglePanel('wordlist'), [togglePanel]);
-  const toggleReviewLogPanel = useCallback(() => togglePanel('reviewlog'), [togglePanel]);
+  const toggleIssuesPanel = useCallback(
+    () => togglePanel("issues"),
+    [togglePanel]
+  );
+  const toggleHistoryPanel = useCallback(
+    () => togglePanel("history"),
+    [togglePanel]
+  );
+  const toggleGlossaryPanel = useCallback(
+    () => togglePanel("glossary"),
+    [togglePanel]
+  );
+  const toggleWordListPanel = useCallback(
+    () => togglePanel("wordlist"),
+    [togglePanel]
+  );
+  const toggleReviewLogPanel = useCallback(
+    () => togglePanel("reviewlog"),
+    [togglePanel]
+  );
 
   // Dismiss an annotation and log a 'rejected' review event
   const handleDismissAnnotation = useCallback(
     (annotation: Annotation) => {
       handleReviewEvent({
-        type: 'rejected',
+        type: "rejected",
         data: {
           ruleId: annotation.rule_id,
           message: annotation.message,
@@ -684,47 +806,52 @@ export default function EditorPage() {
   );
 
   // Navigate to a specific annotation in the editor (T034)
-  const handleNavigateToIssue = useCallback((annotation: Annotation) => {
-    const view = targetEditorRef.current?.getView();
-    if (!view) return;
+  const handleNavigateToIssue = useCallback(
+    (annotation: Annotation) => {
+      const view = targetEditorRef.current?.getView();
+      if (!view) return;
 
-    const { start, end } = annotation.range;
+      const { start, end } = annotation.range;
 
-    // Document-level sentinel: scroll to start of document
-    const effectiveStart = start === 0 && end === 0 ? 0 : start;
-    const effectiveEnd = start === 0 && end === 0 ? 0 : end;
+      // Document-level sentinel: scroll to start of document
+      const effectiveStart = start === 0 && end === 0 ? 0 : start;
+      const effectiveEnd = start === 0 && end === 0 ? 0 : end;
 
-    // Validate range is within document bounds
-    if (effectiveStart < 0 || effectiveEnd > view.state.doc.length) return;
+      // Validate range is within document bounds
+      if (effectiveStart < 0 || effectiveEnd > view.state.doc.length) return;
 
-    // Select the text and scroll it into view
-    view.dispatch({
-      selection: EditorSelection.range(effectiveStart, effectiveEnd),
-      effects: CMEditorView.scrollIntoView(EditorSelection.range(effectiveStart, effectiveEnd), {
-        y: 'center',
-      }),
-    });
+      // Select the text and scroll it into view
+      view.dispatch({
+        selection: EditorSelection.range(effectiveStart, effectiveEnd),
+        effects: CMEditorView.scrollIntoView(
+          EditorSelection.range(effectiveStart, effectiveEnd),
+          {
+            y: "center",
+          }
+        ),
+      });
 
-    // Focus the editor
-    view.focus();
+      // Focus the editor
+      view.focus();
 
-    // Update active annotation
-    setActiveAnnotationId(annotation.id);
+      // Update active annotation
+      setActiveAnnotationId(annotation.id);
 
-    // Update current index for F8 navigation
-    const index = annotations.findIndex((a) => a.id === annotation.id);
-    if (index !== -1) {
-      setCurrentIssueIndex(index);
-    }
-  }, [annotations]);
+      // Update current index for F8 navigation
+      const index = annotations.findIndex((a) => a.id === annotation.id);
+      if (index !== -1) {
+        setCurrentIssueIndex(index);
+      }
+    },
+    [annotations]
+  );
 
   // Navigate to next/previous issue (T036)
   const navigateToNextIssue = useCallback(() => {
     if (annotations.length === 0) return;
 
-    const nextIndex = currentIssueIndex < annotations.length - 1
-      ? currentIssueIndex + 1
-      : 0; // Wrap around to beginning
+    const nextIndex =
+      currentIssueIndex < annotations.length - 1 ? currentIssueIndex + 1 : 0; // Wrap around to beginning
 
     const annotation = annotations[nextIndex];
     if (annotation) {
@@ -735,9 +862,8 @@ export default function EditorPage() {
   const navigateToPreviousIssue = useCallback(() => {
     if (annotations.length === 0) return;
 
-    const prevIndex = currentIssueIndex > 0
-      ? currentIssueIndex - 1
-      : annotations.length - 1; // Wrap around to end
+    const prevIndex =
+      currentIssueIndex > 0 ? currentIssueIndex - 1 : annotations.length - 1; // Wrap around to end
 
     const annotation = annotations[prevIndex];
     if (annotation) {
@@ -750,7 +876,7 @@ export default function EditorPage() {
     const handleKeyDown = (e: KeyboardEvent) => {
       // F8: Navigate to next issue
       // Shift+F8: Navigate to previous issue
-      if (e.key === 'F8') {
+      if (e.key === "F8") {
         e.preventDefault();
         if (e.shiftKey) {
           navigateToPreviousIssue();
@@ -761,28 +887,44 @@ export default function EditorPage() {
       }
 
       // Cmd/Ctrl+Shift+M: Toggle issues panel
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "m"
+      ) {
         e.preventDefault();
         toggleIssuesPanel();
         return;
       }
 
       // Cmd/Ctrl+Shift+H: Toggle version history panel
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'h') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "h"
+      ) {
         e.preventDefault();
         toggleHistoryPanel();
         return;
       }
 
       // Cmd/Ctrl+Shift+G: Toggle glossary panel
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'g') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "g"
+      ) {
         e.preventDefault();
         toggleGlossaryPanel();
         return;
       }
 
       // Cmd/Ctrl+K: Add selection to word list
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'k') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "k"
+      ) {
         e.preventDefault();
         const view = targetEditorRef.current?.getView();
         if (view) {
@@ -791,19 +933,23 @@ export default function EditorPage() {
             view.state.selection.main.to
           );
           handleUserWordAdd(sel.trim() || undefined);
-          setActiveRightPanel('wordlist');
+          setActiveRightPanel("wordlist");
         }
         return;
       }
 
       // Cmd/Ctrl+Shift+A: Toggle approval of paragraph at cursor
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "a"
+      ) {
         e.preventDefault();
         const view = targetEditorRef.current?.getView();
         if (view) {
           const seg = getSegmentAtPosition(view.state.selection.main.head);
           if (seg) {
-            if (seg.status === 'approved') {
+            if (seg.status === "approved") {
               unapproveSegment(seg.id);
             } else {
               approveSegment(seg.id);
@@ -814,28 +960,40 @@ export default function EditorPage() {
       }
 
       // Cmd/Ctrl+Shift+R: Toggle review log panel
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'r') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "r"
+      ) {
         e.preventDefault();
         toggleReviewLogPanel();
         return;
       }
 
       // Cmd/Ctrl+Shift+K: Add selection to glossary
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === "k"
+      ) {
         e.preventDefault();
         // Check source editor selection first, then target
         const sourceView = sourceEditorRef.current?.getView();
         const targetView = targetEditorRef.current?.getView();
 
-        const sourceSel = sourceView?.state.sliceDoc(
-          sourceView.state.selection.main.from,
-          sourceView.state.selection.main.to
-        )?.trim();
+        const sourceSel = sourceView?.state
+          .sliceDoc(
+            sourceView.state.selection.main.from,
+            sourceView.state.selection.main.to
+          )
+          ?.trim();
 
-        const targetSel = targetView?.state.sliceDoc(
-          targetView.state.selection.main.from,
-          targetView.state.selection.main.to
-        )?.trim();
+        const targetSel = targetView?.state
+          .sliceDoc(
+            targetView.state.selection.main.from,
+            targetView.state.selection.main.to
+          )
+          ?.trim();
 
         if (sourceSel) {
           handleGlossaryAdd(sourceSel, undefined);
@@ -844,28 +1002,48 @@ export default function EditorPage() {
         } else {
           handleGlossaryAdd();
         }
-        setActiveRightPanel('glossary');
+        setActiveRightPanel("glossary");
         return;
       }
 
       // Cmd/Ctrl+S: Save with version snapshot
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 's') {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "s"
+      ) {
         e.preventDefault();
         handleSaveWithSnapshot();
         return;
       }
 
       // Cmd/Ctrl+\: Toggle sidebar
-      if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+      if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
         e.preventDefault();
         toggleSidebar();
         return;
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigateToNextIssue, navigateToPreviousIssue, runChecks, handleSaveWithSnapshot, toggleIssuesPanel, toggleHistoryPanel, toggleGlossaryPanel, toggleWordListPanel, toggleReviewLogPanel, handleUserWordAdd, handleGlossaryAdd, toggleSidebar, approveSegment, unapproveSegment, getSegmentAtPosition]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    navigateToNextIssue,
+    navigateToPreviousIssue,
+    runChecks,
+    handleSaveWithSnapshot,
+    toggleIssuesPanel,
+    toggleHistoryPanel,
+    toggleGlossaryPanel,
+    toggleWordListPanel,
+    toggleReviewLogPanel,
+    handleUserWordAdd,
+    handleGlossaryAdd,
+    toggleSidebar,
+    approveSegment,
+    unapproveSegment,
+    getSegmentAtPosition,
+  ]);
 
   // Loading state
   if (loading) {
@@ -883,10 +1061,12 @@ export default function EditorPage() {
   if (error || !bundle) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background">
-        <p className="text-destructive font-medium">{error || 'Document not found'}</p>
+        <p className="font-medium text-destructive">
+          {error || "Document not found"}
+        </p>
         <button
           onClick={handleGoHome}
-          className="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-md hover:bg-primary-hover transition-colors"
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
         >
           Back to Dashboard
         </button>
@@ -895,68 +1075,210 @@ export default function EditorPage() {
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-background">
-      <div className="flex flex-1 min-h-0">
-      {isMobile ? (
-        <Drawer open={isSidebarDrawerOpen} onClose={() => setIsSidebarDrawerOpen(false)}>
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
+      <div className="flex min-h-0 flex-1">
+        {isMobile ? (
+          <Drawer
+            open={isSidebarDrawerOpen}
+            onClose={() => setIsSidebarDrawerOpen(false)}
+          >
+            <Sidebar
+              bundles={bundles}
+              activeBundleId={bundleId}
+              onSelectBundle={handleSelectBundle}
+              onNewBundle={handleNewBundle}
+              onGoHome={handleGoHome}
+              isCollapsed={false}
+              onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
+            />
+          </Drawer>
+        ) : (
           <Sidebar
             bundles={bundles}
             activeBundleId={bundleId}
             onSelectBundle={handleSelectBundle}
             onNewBundle={handleNewBundle}
             onGoHome={handleGoHome}
-            isCollapsed={false}
-            onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
+            isCollapsed={sidebarCollapsed}
+            onToggleCollapse={toggleSidebar}
           />
-        </Drawer>
-      ) : (
-        <Sidebar
-          bundles={bundles}
-          activeBundleId={bundleId}
-          onSelectBundle={handleSelectBundle}
-          onNewBundle={handleNewBundle}
-          onGoHome={handleGoHome}
-          isCollapsed={sidebarCollapsed}
-          onToggleCollapse={toggleSidebar}
-        />
-      )}
+        )}
 
-      <main className={`flex-1 flex flex-col min-w-0 ${isMobile ? 'pb-14' : ''}`}>
-        <Header
-          bundle={bundle}
-          onTitleChange={handleTitleChange}
-          onSave={handleSaveWithSnapshot}
-          onExport={handleExport}
-          variant={variant}
-          onVariantChange={handleVariantChange}
-          saveStatus={saveStatus}
-          onRunChecks={runChecks}
-          isChecking={isChecking}
-          checkSummary={checkSummary}
-          isDirty={isDirty}
-          onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
-        />
-        <div className="flex-1 flex overflow-hidden">
-          <EditorView
+        <main
+          className={`flex min-w-0 flex-1 flex-col ${isMobile ? "pb-14" : ""}`}
+        >
+          <Header
             bundle={bundle}
-            onSourceChange={handleSourceChange}
-            onTargetChange={handleTargetChange}
+            onTitleChange={handleTitleChange}
+            onSave={handleSaveWithSnapshot}
+            onExport={handleExport}
             variant={variant}
-            annotations={annotations}
-            sourceEditorRef={sourceEditorRef}
-            targetEditorRef={targetEditorRef}
-            onReviewEvent={handleReviewEvent}
-            segmentData={segmentData}
-            translateOptions={{ provider: settings.aiProvider, modelId: settings.aiModel, glossary: glossaryContext, userWords: userWordContext }}
-            glossaryEntries={effectiveGlossary}
+            onVariantChange={handleVariantChange}
+            saveStatus={saveStatus}
+            onRunChecks={runChecks}
+            isChecking={isChecking}
+            checkSummary={checkSummary}
+            isDirty={isDirty}
+            onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
           />
-          {/* Desktop: inline panels + icon strip */}
-          {!isMobile && (
-            <>
+          <div className="flex flex-1 overflow-hidden">
+            <EditorView
+              bundle={bundle}
+              onSourceChange={handleSourceChange}
+              onTargetChange={handleTargetChange}
+              variant={variant}
+              annotations={annotations}
+              sourceEditorRef={sourceEditorRef}
+              targetEditorRef={targetEditorRef}
+              onReviewEvent={handleReviewEvent}
+              segmentData={segmentData}
+              translateOptions={{
+                provider: settings.aiProvider,
+                modelId: settings.aiModel,
+                glossary: glossaryContext,
+                userWords: userWordContext,
+              }}
+              glossaryEntries={effectiveGlossary}
+            />
+            {/* Desktop: inline panels + icon strip */}
+            {!isMobile && (
+              <>
+                <IssuesPanel
+                  annotations={annotations}
+                  summary={checkSummary}
+                  isExpanded={isIssuesPanelExpanded}
+                  onToggleExpanded={toggleIssuesPanel}
+                  onNavigateToIssue={handleNavigateToIssue}
+                  activeAnnotationId={activeAnnotationId}
+                  targetText={bundle.target.text}
+                  getCandidates={getCandidates}
+                  isLoadingAI={isSuggestionLoading}
+                  hasFetchedAI={hasFetchedAI}
+                  onRequestAISuggestions={requestAISuggestions}
+                  onApplyCandidate={handleApplyCandidate}
+                  onDismissAnnotation={handleDismissAnnotation}
+                  onAddToWordList={handleAddToWordList}
+                />
+                <VersionHistoryPanel
+                  versions={versions}
+                  selectedVersionId={selectedVersionId}
+                  targetDiff={targetDiff}
+                  sourceDiff={sourceDiff}
+                  isExpanded={isVersionHistoryExpanded}
+                  onToggleExpanded={toggleHistoryPanel}
+                  onSelectVersion={selectVersion}
+                  onCreateSnapshot={() => createSnapshot()}
+                  onRenameVersion={renameVersion}
+                  onRestoreVersion={restoreVersion}
+                  onDeleteVersion={deleteVersion}
+                />
+                <ReviewLogPanel
+                  events={reviewLogEvents}
+                  filter={reviewLogFilter}
+                  onFilterChange={setReviewLogFilter}
+                  stats={reviewLogStats}
+                  isExpanded={isReviewLogExpanded}
+                  onToggleExpanded={toggleReviewLogPanel}
+                />
+                <GlossaryPanel
+                  glossary={effectiveGlossary}
+                  isExpanded={isGlossaryExpanded}
+                  onToggleExpanded={toggleGlossaryPanel}
+                  onAdd={() => handleGlossaryAdd()}
+                  onEdit={handleGlossaryEdit}
+                  onDelete={handleGlossaryDelete}
+                  onImport={handleGlossaryImport}
+                  onExport={handleGlossaryExport}
+                  isImporting={isImportingGlossary}
+                />
+                <WordListPanel
+                  words={userWords}
+                  corrections={wordCorrections}
+                  isExpanded={isWordListExpanded}
+                  onToggleExpanded={toggleWordListPanel}
+                  onAdd={() => handleUserWordAdd()}
+                  onEdit={handleUserWordEdit}
+                  onDelete={handleUserWordDelete}
+                  onImport={handleUserWordImport}
+                  onExport={handleUserWordExport}
+                  isImporting={isImportingWordList}
+                />
+                <PanelIconStrip
+                  activePanel={activeRightPanel}
+                  onTogglePanel={togglePanel}
+                  issuesSummary={checkSummary}
+                  versionCount={versions.length}
+                  reviewLogCount={reviewLogStats.total}
+                  glossaryCount={effectiveGlossary.length}
+                  wordListCount={userWords.length}
+                />
+              </>
+            )}
+          </div>
+          <footer className="hidden h-10 shrink-0 items-center justify-between border-t border-border bg-background px-6 select-none md:flex">
+            <div className="flex items-center gap-4 text-[10px] font-medium text-foreground-muted">
+              <span className="flex items-center gap-1.5 tracking-wider uppercase">
+                <svg
+                  className="h-3 w-3"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                Modified{" "}
+                {new Date(bundle.meta.updatedAt).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </span>
+              <span className="h-3 w-px bg-border"></span>
+              <span className="flex items-center gap-1.5 tracking-wider uppercase">
+                {bundle.source.text.length} chars
+              </span>
+              <span className="flex items-center gap-1.5 font-bold tracking-wider text-primary uppercase">
+                {bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu
+                Words
+              </span>
+              {totalCount > 0 && (
+                <>
+                  <span className="h-3 w-px bg-border"></span>
+                  <span
+                    className={`flex items-center gap-1.5 font-bold tracking-wider uppercase ${approvedCount === totalCount ? "text-success" : ""}`}
+                  >
+                    {approvedCount}/{totalCount} approved
+                  </span>
+                </>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="rounded border border-border px-1.5 py-0.5 font-mono text-[9px] text-foreground-faint">
+                Markdown
+              </div>
+              <div className="rounded border border-border px-1.5 py-0.5 font-mono text-[9px] text-foreground-faint">
+                ALUPEC
+              </div>
+            </div>
+          </footer>
+        </main>
+
+        {/* Mobile panel overlays — all use BottomSheet for consistent UX */}
+        {isMobile && (
+          <>
+            <BottomSheet
+              open={isIssuesPanelExpanded}
+              onClose={toggleIssuesPanel}
+              title="Issues"
+            >
               <IssuesPanel
                 annotations={annotations}
                 summary={checkSummary}
-                isExpanded={isIssuesPanelExpanded}
+                isExpanded={true}
                 onToggleExpanded={toggleIssuesPanel}
                 onNavigateToIssue={handleNavigateToIssue}
                 activeAnnotationId={activeAnnotationId}
@@ -968,31 +1290,96 @@ export default function EditorPage() {
                 onApplyCandidate={handleApplyCandidate}
                 onDismissAnnotation={handleDismissAnnotation}
                 onAddToWordList={handleAddToWordList}
+                embedded
               />
+            </BottomSheet>
+            <BottomSheet
+              open={isVersionHistoryExpanded}
+              onClose={toggleHistoryPanel}
+              title="Version History"
+              actions={
+                <button
+                  onClick={() => createSnapshot()}
+                  className="rounded p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+                  title="Create snapshot"
+                  aria-label="Create snapshot"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                </button>
+              }
+            >
               <VersionHistoryPanel
                 versions={versions}
                 selectedVersionId={selectedVersionId}
                 targetDiff={targetDiff}
                 sourceDiff={sourceDiff}
-                isExpanded={isVersionHistoryExpanded}
+                isExpanded={true}
                 onToggleExpanded={toggleHistoryPanel}
                 onSelectVersion={selectVersion}
                 onCreateSnapshot={() => createSnapshot()}
                 onRenameVersion={renameVersion}
                 onRestoreVersion={restoreVersion}
                 onDeleteVersion={deleteVersion}
+                embedded
               />
+            </BottomSheet>
+            <BottomSheet
+              open={isReviewLogExpanded}
+              onClose={toggleReviewLogPanel}
+              title="Review Log"
+            >
               <ReviewLogPanel
                 events={reviewLogEvents}
                 filter={reviewLogFilter}
                 onFilterChange={setReviewLogFilter}
                 stats={reviewLogStats}
-                isExpanded={isReviewLogExpanded}
+                isExpanded={true}
                 onToggleExpanded={toggleReviewLogPanel}
+                embedded
               />
+            </BottomSheet>
+            <BottomSheet
+              open={isGlossaryExpanded}
+              onClose={toggleGlossaryPanel}
+              title="Glossary"
+              actions={
+                <button
+                  onClick={() => handleGlossaryAdd()}
+                  className="rounded p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+                  title="Add glossary entry"
+                  aria-label="Add glossary entry"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                </button>
+              }
+            >
               <GlossaryPanel
                 glossary={effectiveGlossary}
-                isExpanded={isGlossaryExpanded}
+                isExpanded={true}
                 onToggleExpanded={toggleGlossaryPanel}
                 onAdd={() => handleGlossaryAdd()}
                 onEdit={handleGlossaryEdit}
@@ -1000,11 +1387,40 @@ export default function EditorPage() {
                 onImport={handleGlossaryImport}
                 onExport={handleGlossaryExport}
                 isImporting={isImportingGlossary}
+                embedded
               />
+            </BottomSheet>
+            <BottomSheet
+              open={isWordListExpanded}
+              onClose={toggleWordListPanel}
+              title="Dictionary"
+              actions={
+                <button
+                  onClick={() => handleUserWordAdd()}
+                  className="rounded p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+                  title="Add word"
+                  aria-label="Add word"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                </button>
+              }
+            >
               <WordListPanel
                 words={userWords}
                 corrections={wordCorrections}
-                isExpanded={isWordListExpanded}
+                isExpanded={true}
                 onToggleExpanded={toggleWordListPanel}
                 onAdd={() => handleUserWordAdd()}
                 onEdit={handleUserWordEdit}
@@ -1012,228 +1428,82 @@ export default function EditorPage() {
                 onImport={handleUserWordImport}
                 onExport={handleUserWordExport}
                 isImporting={isImportingWordList}
+                embedded
               />
-              <PanelIconStrip
-                activePanel={activeRightPanel}
-                onTogglePanel={togglePanel}
-                issuesSummary={checkSummary}
-                versionCount={versions.length}
-                reviewLogCount={reviewLogStats.total}
-                glossaryCount={effectiveGlossary.length}
-                wordListCount={userWords.length}
-              />
-            </>
-          )}
-        </div>
-        <footer className="hidden md:flex h-10 border-t border-border bg-background items-center px-6 justify-between shrink-0 select-none">
-          <div className="flex items-center gap-4 text-[10px] text-foreground-muted font-medium">
-            <span className="flex items-center gap-1.5 uppercase tracking-wider">
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Modified {new Date(bundle.meta.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </span>
-            <span className="w-px h-3 bg-border"></span>
-            <span className="flex items-center gap-1.5 uppercase tracking-wider">
-              {bundle.source.text.length} chars
-            </span>
-            <span className="flex items-center gap-1.5 text-primary uppercase tracking-wider font-bold">
-              {bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words
-            </span>
-            {totalCount > 0 && (
-              <>
-                <span className="w-px h-3 bg-border"></span>
-                <span className={`flex items-center gap-1.5 uppercase tracking-wider font-bold ${approvedCount === totalCount ? 'text-success' : ''}`}>
-                  {approvedCount}/{totalCount} approved
-                </span>
-              </>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="text-[9px] text-foreground-faint px-1.5 py-0.5 rounded font-mono border border-border">
-              Markdown
-            </div>
-            <div className="text-[9px] text-foreground-faint px-1.5 py-0.5 rounded font-mono border border-border">
-              ALUPEC
-            </div>
-          </div>
-        </footer>
-      </main>
+            </BottomSheet>
+          </>
+        )}
 
-      {/* Mobile panel overlays — all use BottomSheet for consistent UX */}
-      {isMobile && (
-        <>
-          <BottomSheet open={isIssuesPanelExpanded} onClose={toggleIssuesPanel} title="Issues">
-            <IssuesPanel
-              annotations={annotations}
-              summary={checkSummary}
-              isExpanded={true}
-              onToggleExpanded={toggleIssuesPanel}
-              onNavigateToIssue={handleNavigateToIssue}
-              activeAnnotationId={activeAnnotationId}
-              targetText={bundle.target.text}
-              getCandidates={getCandidates}
-              isLoadingAI={isSuggestionLoading}
-              hasFetchedAI={hasFetchedAI}
-              onRequestAISuggestions={requestAISuggestions}
-              onApplyCandidate={handleApplyCandidate}
-              onDismissAnnotation={handleDismissAnnotation}
-              onAddToWordList={handleAddToWordList}
-              embedded
-            />
-          </BottomSheet>
-          <BottomSheet
-            open={isVersionHistoryExpanded}
-            onClose={toggleHistoryPanel}
-            title="Version History"
-            actions={
-              <button
-                onClick={() => createSnapshot()}
-                className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
-                title="Create snapshot"
-                aria-label="Create snapshot"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              </button>
+        {/* Mobile bottom tab bar */}
+        {isMobile && (
+          <MobileTabBar
+            activePanel={activeRightPanel}
+            onTogglePanel={togglePanel}
+            issueCount={checkSummary?.total ?? 0}
+            issuesSeverity={
+              checkSummary?.errors
+                ? "error"
+                : checkSummary?.warnings
+                  ? "warning"
+                  : "info"
             }
-          >
-            <VersionHistoryPanel
-              versions={versions}
-              selectedVersionId={selectedVersionId}
-              targetDiff={targetDiff}
-              sourceDiff={sourceDiff}
-              isExpanded={true}
-              onToggleExpanded={toggleHistoryPanel}
-              onSelectVersion={selectVersion}
-              onCreateSnapshot={() => createSnapshot()}
-              onRenameVersion={renameVersion}
-              onRestoreVersion={restoreVersion}
-              onDeleteVersion={deleteVersion}
-              embedded
-            />
-          </BottomSheet>
-          <BottomSheet open={isReviewLogExpanded} onClose={toggleReviewLogPanel} title="Review Log">
-            <ReviewLogPanel
-              events={reviewLogEvents}
-              filter={reviewLogFilter}
-              onFilterChange={setReviewLogFilter}
-              stats={reviewLogStats}
-              isExpanded={true}
-              onToggleExpanded={toggleReviewLogPanel}
-              embedded
-            />
-          </BottomSheet>
-          <BottomSheet
-            open={isGlossaryExpanded}
-            onClose={toggleGlossaryPanel}
-            title="Glossary"
-            actions={
-              <button
-                onClick={() => handleGlossaryAdd()}
-                className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
-                title="Add glossary entry"
-                aria-label="Add glossary entry"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              </button>
+            glossaryCount={effectiveGlossary.length}
+            wordListCount={userWords.length}
+            versionCount={versions.length}
+            reviewLogCount={reviewLogStats.total}
+          />
+        )}
+
+        {/* Glossary import scope picker */}
+        {isImportScopeDialogOpen && (
+          <ImportScopeDialog
+            onConfirm={handleImportWithScope}
+            onCancel={() => setIsImportScopeDialogOpen(false)}
+          />
+        )}
+
+        {/* Glossary entry form dialog */}
+        {isGlossaryFormOpen && (
+          <GlossaryEntryForm
+            entry={glossaryFormEntry}
+            initialSource={glossaryFormInitialSource}
+            initialTarget={glossaryFormInitialTarget}
+            initialScope={
+              glossaryFormEntry &&
+              effectiveGlossary.find(
+                (e) =>
+                  e.id === glossaryFormEntry.id &&
+                  "_origin" in e &&
+                  (e as { _origin: string })._origin === "global"
+              )
+                ? "global"
+                : glossaryFormEntry
+                  ? "bundle"
+                  : "global"
             }
-          >
-            <GlossaryPanel
-              glossary={effectiveGlossary}
-              isExpanded={true}
-              onToggleExpanded={toggleGlossaryPanel}
-              onAdd={() => handleGlossaryAdd()}
-              onEdit={handleGlossaryEdit}
-              onDelete={handleGlossaryDelete}
-              onImport={handleGlossaryImport}
-              onExport={handleGlossaryExport}
-              isImporting={isImportingGlossary}
-              embedded
-            />
-          </BottomSheet>
-          <BottomSheet
-            open={isWordListExpanded}
-            onClose={toggleWordListPanel}
-            title="Dictionary"
-            actions={
-              <button
-                onClick={() => handleUserWordAdd()}
-                className="p-1.5 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
-                title="Add word"
-                aria-label="Add word"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              </button>
-            }
-          >
-            <WordListPanel
-              words={userWords}
-              corrections={wordCorrections}
-              isExpanded={true}
-              onToggleExpanded={toggleWordListPanel}
-              onAdd={() => handleUserWordAdd()}
-              onEdit={handleUserWordEdit}
-              onDelete={handleUserWordDelete}
-              onImport={handleUserWordImport}
-              onExport={handleUserWordExport}
-              isImporting={isImportingWordList}
-              embedded
-            />
-          </BottomSheet>
-        </>
-      )}
+            onSave={handleScopedGlossarySave}
+            onCancel={() => {
+              setIsGlossaryFormOpen(false);
+              setGlossaryFormEntry(undefined);
+              setGlossaryFormInitialSource(undefined);
+              setGlossaryFormInitialTarget(undefined);
+            }}
+          />
+        )}
 
-      {/* Mobile bottom tab bar */}
-      {isMobile && (
-        <MobileTabBar
-          activePanel={activeRightPanel}
-          onTogglePanel={togglePanel}
-          issueCount={checkSummary?.total ?? 0}
-          issuesSeverity={
-            checkSummary?.errors ? 'error' : checkSummary?.warnings ? 'warning' : 'info'
-          }
-          glossaryCount={effectiveGlossary.length}
-          wordListCount={userWords.length}
-          versionCount={versions.length}
-          reviewLogCount={reviewLogStats.total}
-        />
-      )}
-
-      {/* Glossary import scope picker */}
-      {isImportScopeDialogOpen && (
-        <ImportScopeDialog
-          onConfirm={handleImportWithScope}
-          onCancel={() => setIsImportScopeDialogOpen(false)}
-        />
-      )}
-
-      {/* Glossary entry form dialog */}
-      {isGlossaryFormOpen && (
-        <GlossaryEntryForm
-          entry={glossaryFormEntry}
-          initialSource={glossaryFormInitialSource}
-          initialTarget={glossaryFormInitialTarget}
-          initialScope={glossaryFormEntry && effectiveGlossary.find((e) => e.id === glossaryFormEntry.id && '_origin' in e && (e as { _origin: string })._origin === 'global') ? 'global' : glossaryFormEntry ? 'bundle' : 'global'}
-          onSave={handleScopedGlossarySave}
-          onCancel={() => { setIsGlossaryFormOpen(false); setGlossaryFormEntry(undefined); setGlossaryFormInitialSource(undefined); setGlossaryFormInitialTarget(undefined); }}
-        />
-      )}
-
-      {/* User word form dialog */}
-      {isUserWordFormOpen && (
-        <UserWordForm
-          word={userWordFormEntry}
-          initialWord={userWordInitialText}
-          onSave={handleUserWordSave}
-          onCancel={() => { setIsUserWordFormOpen(false); setUserWordFormEntry(undefined); setUserWordInitialText(undefined); }}
-        />
-      )}
+        {/* User word form dialog */}
+        {isUserWordFormOpen && (
+          <UserWordForm
+            word={userWordFormEntry}
+            initialWord={userWordInitialText}
+            onSave={handleUserWordSave}
+            onCancel={() => {
+              setIsUserWordFormOpen(false);
+              setUserWordFormEntry(undefined);
+              setUserWordInitialText(undefined);
+            }}
+          />
+        )}
       </div>
     </div>
   );

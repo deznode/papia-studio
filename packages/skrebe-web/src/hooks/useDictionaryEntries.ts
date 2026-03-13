@@ -1,24 +1,24 @@
-'use client';
+"use client";
 
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback } from "react";
 import {
   createDefaultRegistry,
   type DictEntry,
   type DictMeta,
   type PartOfSpeech,
   type DialectTag,
-} from '@papia/text-core';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/lib/storage/db';
-import type { WordCorrection } from '@/lib/storage/db';
+} from "@papia/text-core";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/lib/storage/db";
+import type { WordCorrection } from "@/lib/storage/db";
 
 const DEFAULT_PAGE_SIZE = 10;
-const PAGE_SIZE_KEY = 'dictionary-page-size';
+const PAGE_SIZE_KEY = "dictionary-page-size";
 
 const registry = createDefaultRegistry();
 
 function getStoredPageSize(): number {
-  if (typeof window === 'undefined') return DEFAULT_PAGE_SIZE;
+  if (typeof window === "undefined") return DEFAULT_PAGE_SIZE;
   const stored = localStorage.getItem(PAGE_SIZE_KEY);
   if (stored) {
     const n = Number(stored);
@@ -29,8 +29,8 @@ function getStoredPageSize(): number {
 
 export interface DictionaryFilters {
   search: string;
-  pos: PartOfSpeech | '';
-  dialect: DialectTag | '';
+  pos: PartOfSpeech | "";
+  dialect: DialectTag | "";
   flagsOnly: boolean;
   letter: string;
 }
@@ -55,13 +55,13 @@ export interface UseDictionaryEntriesResult {
 export function useDictionaryEntries(): UseDictionaryEntriesResult {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSizeRaw] = useState(getStoredPageSize);
-  const [activeProvider, setActiveProvider] = useState('peace-corps');
+  const [activeProvider, setActiveProviderRaw] = useState("peace-corps");
   const [filters, setFiltersRaw] = useState<DictionaryFilters>({
-    search: '',
-    pos: '',
-    dialect: '',
+    search: "",
+    pos: "",
+    dialect: "",
     flagsOnly: false,
-    letter: '',
+    letter: "",
   });
 
   const setPageSize = useCallback((size: number) => {
@@ -75,25 +75,37 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     setPage(0);
   }, []);
 
+  const setActiveProvider = useCallback((id: string) => {
+    setActiveProviderRaw(id);
+    setPage(0);
+  }, []);
+
   const providers = useMemo(() => registry.listProviders(), []);
 
   // Load corrections from IndexedDB (reactive)
-  const corrections = useLiveQuery(
-    () => db.wordCorrections.where('sourceId').equals(activeProvider).toArray(),
-    [activeProvider],
-  ) ?? [];
+  const correctionsQuery = useLiveQuery(
+    () => db.wordCorrections.where("sourceId").equals(activeProvider).toArray(),
+    [activeProvider]
+  );
+  const corrections = useMemo(() => correctionsQuery ?? [], [correctionsQuery]);
 
-  // Build correction lookup map
+  // Build correction lookup map (indexed by both original and corrected word)
   const correctionMap = useMemo(() => {
     const map = new Map<string, WordCorrection>();
     for (const c of corrections) {
       map.set(c.originalWord.toLowerCase(), c);
+      if (c.corrections.word) {
+        map.set(c.corrections.word.toLowerCase(), c);
+      }
     }
     return map;
   }, [corrections]);
 
   // Get all entries from the active provider
-  const provider = useMemo(() => registry.getProvider(activeProvider), [activeProvider]);
+  const provider = useMemo(
+    () => registry.getProvider(activeProvider),
+    [activeProvider]
+  );
 
   const allEntries = useMemo(() => {
     if (!provider) return [];
@@ -109,7 +121,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       result = result.filter(
         (e) =>
           e.headword.toLowerCase().includes(q) ||
-          e.definitions.some((d) => d.gloss.toLowerCase().includes(q)),
+          e.definitions.some((d) => d.gloss.toLowerCase().includes(q))
       );
     }
 
@@ -118,7 +130,9 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     }
 
     if (filters.dialect) {
-      result = result.filter((e) => e.dialects.includes(filters.dialect as DialectTag));
+      result = result.filter((e) =>
+        e.dialects.includes(filters.dialect as DialectTag)
+      );
     }
 
     if (filters.letter) {
@@ -136,7 +150,8 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     // Apply correction overlays for display
     result = result.map((e) => {
       const correction = correctionMap.get(e.headword.toLowerCase());
-      if (!correction || Object.keys(correction.corrections).length === 0) return e;
+      if (!correction || Object.keys(correction.corrections).length === 0)
+        return e;
       return {
         ...e,
         headword: correction.corrections.word ?? e.headword,
@@ -154,12 +169,12 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   const pageCount = Math.max(1, Math.ceil(filteredEntries.length / pageSize));
   const paginatedEntries = useMemo(
     () => filteredEntries.slice(page * pageSize, (page + 1) * pageSize),
-    [filteredEntries, page, pageSize],
+    [filteredEntries, page, pageSize]
   );
 
   const getCorrectionForWord = useCallback(
     (word: string) => correctionMap.get(word.toLowerCase()),
-    [correctionMap],
+    [correctionMap]
   );
 
   return {

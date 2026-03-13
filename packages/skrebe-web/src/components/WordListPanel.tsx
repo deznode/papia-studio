@@ -306,7 +306,7 @@ function WordRow({
           )}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex items-center gap-1 shrink-0 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
           <button
             onClick={(e) => { e.stopPropagation(); onEdit(); }}
             className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded transition-colors"

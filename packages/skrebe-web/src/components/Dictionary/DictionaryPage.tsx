@@ -116,7 +116,7 @@ export function DictionaryPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-20 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-6">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -139,7 +139,7 @@ export function DictionaryPage() {
         </div>
       </header>
 
-      <div className="max-w-4xl mx-auto px-6 py-4">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4">
       {/* Sticky controls */}
       <div className="sticky top-14 z-10 bg-background pb-4 space-y-3">
         {/* Source selector + export */}

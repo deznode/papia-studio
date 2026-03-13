@@ -115,6 +115,7 @@ export function GlossaryPanel({
               onMouseLeave={() => setHoveredId(null)}
               onEdit={() => onEdit(entry)}
               onDelete={() => onDelete(entry.id)}
+              embedded={embedded}
             />
           ))
         )}
@@ -158,6 +159,7 @@ function GlossaryRow({
   onMouseLeave,
   onEdit,
   onDelete,
+  embedded = false,
 }: {
   entry: GlossaryEntry | EffectiveGlossaryEntry;
   isHovered: boolean;
@@ -165,6 +167,7 @@ function GlossaryRow({
   onMouseLeave: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  embedded?: boolean;
 }) {
   const policy = POLICY_STYLES[entry.policy];
   const origin = '_origin' in entry ? entry._origin : 'bundle';
@@ -215,8 +218,8 @@ function GlossaryRow({
           )}
         </div>
 
-        {/* Hover actions */}
-        {isHovered && (
+        {/* Hover actions — always visible when embedded (mobile touch) */}
+        {(isHovered || embedded) && (
           <div className="flex items-center gap-1 shrink-0">
             <button
               onClick={(e) => { e.stopPropagation(); onEdit(); }}

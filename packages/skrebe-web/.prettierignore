@@ -1,0 +1,16 @@
+node_modules
+.playwright-cli
+.next
+out
+dist
+pnpm-lock.yaml
+*.d.ts
+*.tsbuildinfo
+next-env.d.ts
+coverage
+test-results
+playwright-report
+public/**/*.svg
+public/**/*.png
+public/**/*.jpg
+public/**/*.ico

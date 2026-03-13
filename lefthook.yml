@@ -1,0 +1,41 @@
+# Lefthook — Git hooks for the papia-studio monorepo
+# Install: pnpm install && npx lefthook install
+
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      run: gitleaks protect --staged --verbose
+      skip:
+        - merge
+        - rebase
+
+    eslint-web:
+      glob: "packages/skrebe-web/**/*.{ts,tsx,js,jsx}"
+      root: "packages/skrebe-web/"
+      run: npx eslint --max-warnings=0 --fix {staged_files}
+      stage_fixed: true
+
+    eslint-core:
+      glob: "packages/text-core/src/**/*.ts"
+      root: "packages/text-core/"
+      run: npx eslint --max-warnings=0 --fix {staged_files}
+      stage_fixed: true
+
+    prettier:
+      glob: "packages/skrebe-web/**/*.{ts,tsx,js,jsx,json,css,yml,yaml}"
+      root: "packages/skrebe-web/"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+
+    ruff-check:
+      glob: "packages/inference/**/*.py"
+      root: "packages/inference/"
+      run: uv run ruff check --fix {staged_files}
+      stage_fixed: true
+
+    ruff-format:
+      glob: "packages/inference/**/*.py"
+      root: "packages/inference/"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true

@@ -1,26 +1,18 @@
-'use client';
+"use client";
 
-import type { DictEntry, PartOfSpeech } from '@papia/text-core';
-import type { WordCorrection } from '@/lib/storage/db';
-
-const POS_LABELS: Record<string, string> = {
-  noun: 'n',
-  verb: 'v',
-  adj: 'adj',
-  adv: 'adv',
-  prep: 'prep',
-  conj: 'conj',
-  pron: 'pron',
-  intj: 'intj',
-  art: 'art',
-  other: '?',
-  unknown: '?',
-};
+import { useState } from "react";
+import type { DictEntry, PartOfSpeech } from "@papia/text-core";
+import type { WordCorrection } from "@/lib/storage/db";
+import {
+  POS_LABELS,
+  POS_OPTIONS,
+  FLAG_OPTIONS,
+} from "@/lib/dictionary-constants";
 
 const DIALECT_COLORS: Record<string, { bg: string; text: string }> = {
-  santiago: { bg: 'bg-warning/10', text: 'text-warning' },
-  'sao-vicente': { bg: 'bg-primary/10', text: 'text-primary' },
-  common: { bg: 'bg-foreground-faint/10', text: 'text-foreground-muted' },
+  santiago: { bg: "bg-warning/10", text: "text-warning" },
+  "sao-vicente": { bg: "bg-primary/10", text: "text-primary" },
+  common: { bg: "bg-foreground-faint/10", text: "text-foreground-muted" },
 };
 
 interface DictionaryEntryRowProps {
@@ -45,63 +37,79 @@ export function DictionaryEntryRow({
   onSave,
 }: DictionaryEntryRowProps) {
   const definition = entry.definitions[0];
-  const posLabel = entry.pos ? POS_LABELS[entry.pos] ?? entry.pos : null;
-  const dialectTag = entry.dialects[0] ?? 'common';
+  const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
+  const dialectTag = entry.dialects[0] ?? "common";
   const dialectColor = DIALECT_COLORS[dialectTag] ?? DIALECT_COLORS.common;
-  const hasCorrection = correction && Object.keys(correction.corrections).length > 0;
+  const hasCorrection =
+    correction && Object.keys(correction.corrections).length > 0;
   const hasFlags = correction && correction.flags.length > 0;
 
   return (
     <div className="border-b border-border">
       <div
-        className="group px-4 py-1.5 cursor-pointer transition-colors hover:bg-background-secondary"
+        className="group cursor-pointer px-4 py-1.5 transition-colors hover:bg-background-secondary"
         onClick={onToggle}
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[12px] font-bold text-foreground truncate">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="truncate text-[12px] font-bold text-foreground">
                 {entry.headword}
               </span>
               {posLabel && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-background-tertiary text-foreground-muted">
+                <span className="rounded bg-background-tertiary px-1.5 py-0.5 text-[9px] font-bold text-foreground-muted">
                   {posLabel}
                 </span>
               )}
-              <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${dialectColor.bg} ${dialectColor.text}`}>
+              <span
+                className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${dialectColor.bg} ${dialectColor.text}`}
+              >
                 {dialectTag}
               </span>
               <span
-                title={entry.sourceId === 'peace-corps' ? 'Peace Corps Cape Verde' : entry.sourceId}
-                className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-success/10 text-success"
+                title={
+                  entry.sourceId === "peace-corps"
+                    ? "Peace Corps Cape Verde"
+                    : entry.sourceId
+                }
+                className="rounded bg-success/10 px-1.5 py-0.5 text-[9px] font-bold text-success"
               >
-                {entry.sourceId === 'peace-corps' ? 'PC' : entry.sourceId}
+                {entry.sourceId === "peace-corps" ? "PC" : entry.sourceId}
               </span>
               {hasCorrection && (
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-primary/10 text-primary">
+                <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold text-primary">
                   Edited
                 </span>
               )}
-              {hasFlags && correction.flags.map((flag) => (
-                <span key={flag} className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-warning/10 text-warning">
-                  {flag}
-                </span>
-              ))}
+              {hasFlags &&
+                correction.flags.map((flag) => (
+                  <span
+                    key={flag}
+                    className="rounded bg-warning/10 px-1.5 py-0.5 text-[9px] font-bold text-warning"
+                  >
+                    {flag}
+                  </span>
+                ))}
             </div>
             {definition && (
-              <p className="mt-1 text-[11px] text-foreground-muted truncate">
+              <p className="mt-1 truncate text-[11px] text-foreground-muted">
                 {definition.gloss}
               </p>
             )}
           </div>
-          <div className="flex items-center shrink-0">
+          <div className="flex shrink-0 items-center">
             <svg
-              className={`w-4 h-4 text-foreground-faint transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+              className={`h-4 w-4 text-foreground-faint transition-transform ${isExpanded ? "rotate-180" : ""}`}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 9l-7 7-7-7"
+              />
             </svg>
           </div>
         </div>
@@ -120,27 +128,6 @@ export function DictionaryEntryRow({
 
 // --- Inline Edit Form ---
 
-import { useState } from 'react';
-import type { CorrectionFlag } from '@/lib/storage/db';
-
-const POS_OPTIONS: { value: PartOfSpeech; label: string }[] = [
-  { value: 'noun', label: 'Noun' },
-  { value: 'verb', label: 'Verb' },
-  { value: 'adj', label: 'Adjective' },
-  { value: 'adv', label: 'Adverb' },
-  { value: 'prep', label: 'Preposition' },
-  { value: 'conj', label: 'Conjunction' },
-  { value: 'pron', label: 'Pronoun' },
-  { value: 'intj', label: 'Interjection' },
-  { value: 'art', label: 'Article' },
-];
-
-const FLAG_OPTIONS: { value: CorrectionFlag; label: string }[] = [
-  { value: 'ocr-artifact', label: 'OCR Artifact' },
-  { value: 'non-alupec', label: 'Non-ALUPEC' },
-  { value: 'needs-review', label: 'Needs Review' },
-];
-
 function DictionaryEditForm({
   entry,
   correction,
@@ -158,17 +145,19 @@ function DictionaryEditForm({
   }) => void;
   onCancel: () => void;
 }) {
-  const [word, setWord] = useState(correction?.corrections.word ?? entry.headword);
+  const [word, setWord] = useState(
+    correction?.corrections.word ?? entry.headword
+  );
   const [english, setEnglish] = useState(
-    correction?.corrections.english ?? entry.definitions[0]?.gloss ?? '',
+    correction?.corrections.english ?? entry.definitions[0]?.gloss ?? ""
   );
   const [pos, setPos] = useState<string>(
-    correction?.corrections.pos ?? entry.pos ?? '',
+    correction?.corrections.pos ?? entry.pos ?? ""
   );
   const [flags, setFlags] = useState<Set<string>>(
-    new Set(correction?.flags ?? []),
+    new Set(correction?.flags ?? [])
   );
-  const [notes, setNotes] = useState(correction?.notes ?? '');
+  const [notes, setNotes] = useState(correction?.notes ?? "");
 
   const toggleFlag = (flag: string) => {
     setFlags((prev) => {
@@ -182,63 +171,69 @@ function DictionaryEditForm({
   const handleSave = () => {
     onSave({
       word: word !== entry.headword ? word : undefined,
-      english: english !== (entry.definitions[0]?.gloss ?? '') ? english : undefined,
-      pos: pos && pos !== (entry.pos ?? '') ? (pos as PartOfSpeech) : undefined,
+      english:
+        english !== (entry.definitions[0]?.gloss ?? "") ? english : undefined,
+      pos: pos && pos !== (entry.pos ?? "") ? (pos as PartOfSpeech) : undefined,
       flags: Array.from(flags),
       notes: notes || undefined,
     });
   };
 
   return (
-    <div className="px-4 pb-4 pt-2 bg-background-secondary/50 space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div className="space-y-3 bg-background-secondary/50 px-4 pt-2 pb-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-wider text-foreground-faint mb-1">
+          <label className="mb-1 block text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
             Word
           </label>
           <input
             type="text"
             value={word}
             onChange={(e) => setWord(e.target.value)}
-            className="w-full px-2 py-1.5 text-[11px] bg-background border border-border rounded focus:outline-none focus:ring-1 focus:ring-ring"
+            className="w-full rounded border border-border bg-background px-2 py-1.5 text-[11px] focus:ring-1 focus:ring-ring focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-wider text-foreground-faint mb-1">
+          <label className="mb-1 block text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
             English
           </label>
           <input
             type="text"
             value={english}
             onChange={(e) => setEnglish(e.target.value)}
-            className="w-full px-2 py-1.5 text-[11px] bg-background border border-border rounded focus:outline-none focus:ring-1 focus:ring-ring"
+            className="w-full rounded border border-border bg-background px-2 py-1.5 text-[11px] focus:ring-1 focus:ring-ring focus:outline-none"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-[10px] font-bold uppercase tracking-wider text-foreground-faint mb-1">
+        <label className="mb-1 block text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
           Part of Speech
         </label>
         <select
           value={pos}
           onChange={(e) => setPos(e.target.value)}
-          className="px-2 py-1.5 text-[11px] bg-background border border-border rounded focus:outline-none focus:ring-1 focus:ring-ring"
+          className="rounded border border-border bg-background px-2 py-1.5 text-[11px] focus:ring-1 focus:ring-ring focus:outline-none"
         >
           <option value="">Unknown</option>
           {POS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </select>
       </div>
 
       <div>
-        <label className="block text-[10px] font-bold uppercase tracking-wider text-foreground-faint mb-1">
+        <label className="mb-1 block text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
           Flags
         </label>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           {FLAG_OPTIONS.map((f) => (
-            <label key={f.value} className="flex items-center gap-1.5 text-[11px] text-foreground-muted cursor-pointer">
+            <label
+              key={f.value}
+              className="flex cursor-pointer items-center gap-1.5 text-[11px] text-foreground-muted"
+            >
               <input
                 type="checkbox"
                 checked={flags.has(f.value)}
@@ -252,14 +247,14 @@ function DictionaryEditForm({
       </div>
 
       <div>
-        <label className="block text-[10px] font-bold uppercase tracking-wider text-foreground-faint mb-1">
+        <label className="mb-1 block text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
           Notes
         </label>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
-          className="w-full px-2 py-1.5 text-[11px] bg-background border border-border rounded focus:outline-none focus:ring-1 focus:ring-ring resize-none"
+          className="w-full resize-none rounded border border-border bg-background px-2 py-1.5 text-[11px] focus:ring-1 focus:ring-ring focus:outline-none"
           placeholder="Optional notes about this correction..."
         />
       </div>
@@ -267,13 +262,13 @@ function DictionaryEditForm({
       <div className="flex items-center gap-2 pt-1">
         <button
           onClick={handleSave}
-          className="px-3 py-1.5 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary-hover rounded-md transition-all shadow-sm"
+          className="rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
         >
           Save Correction
         </button>
         <button
           onClick={onCancel}
-          className="px-3 py-1.5 text-[11px] font-medium text-foreground-muted hover:text-foreground transition-colors"
+          className="px-3 py-1.5 text-[11px] font-medium text-foreground-muted transition-colors hover:text-foreground"
         >
           Cancel
         </button>

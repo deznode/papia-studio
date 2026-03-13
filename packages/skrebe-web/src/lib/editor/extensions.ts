@@ -1,12 +1,33 @@
-import { EditorView, keymap, lineNumbers, highlightActiveLine, drawSelection } from '@codemirror/view';
-import { EditorState } from '@codemirror/state';
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
-import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
-import { autocompletion, type CompletionSource } from '@codemirror/autocomplete';
-import { lintField, annotationsField, lintTooltip, lintKeymap } from './lint-decorations';
-import { segmentField } from './segment-decorations';
-import { glossaryDataField, glossaryDecoField, glossaryTooltip } from './glossary-decorations';
+import {
+  EditorView,
+  keymap,
+  lineNumbers,
+  highlightActiveLine,
+  drawSelection,
+} from "@codemirror/view";
+import { EditorState } from "@codemirror/state";
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
+import {
+  syntaxHighlighting,
+  defaultHighlightStyle,
+} from "@codemirror/language";
+import {
+  autocompletion,
+  type CompletionSource,
+} from "@codemirror/autocomplete";
+import {
+  lintField,
+  annotationsField,
+  lintTooltip,
+  lintKeymap,
+} from "./lint-decorations";
+import { segmentField } from "./segment-decorations";
+import {
+  glossaryRenderField,
+  glossaryDecoField,
+  glossaryTooltip,
+} from "./glossary-decorations";
 
 interface EditorExtensionOptions {
   /** Make editor read-only */
@@ -29,47 +50,45 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
     history(),
     markdown(),
     syntaxHighlighting(defaultHighlightStyle),
-    keymap.of([
-      ...defaultKeymap,
-      ...historyKeymap,
-    ]),
+    keymap.of([...defaultKeymap, ...historyKeymap]),
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({
-      spellcheck: 'true',
-      autocorrect: 'off',
-      autocapitalize: 'off',
+      spellcheck: "true",
+      autocorrect: "off",
+      autocapitalize: "off",
     }),
     EditorView.theme({
-      '&': {
-        fontSize: '16px',
-        height: '100%',
-        backgroundColor: 'var(--background)',
-        color: 'var(--foreground)',
+      "&": {
+        fontSize: "16px",
+        height: "100%",
+        backgroundColor: "var(--background)",
+        color: "var(--foreground)",
       },
-      '.cm-scroller': {
-        fontFamily: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
-        overflow: 'auto',
-        overscrollBehavior: 'contain',
+      ".cm-scroller": {
+        fontFamily:
+          'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
+        overflow: "auto",
+        overscrollBehavior: "contain",
       },
-      '.cm-content': {
-        padding: '12px 0',
+      ".cm-content": {
+        padding: "12px 0",
       },
-      '.cm-line': {
-        padding: '0 12px',
+      ".cm-line": {
+        padding: "0 12px",
       },
-      '.cm-gutters': {
-        backgroundColor: 'var(--background-secondary)',
-        borderRight: '1px solid var(--border)',
-        color: 'var(--foreground-muted)',
+      ".cm-gutters": {
+        backgroundColor: "var(--background-secondary)",
+        borderRight: "1px solid var(--border)",
+        color: "var(--foreground-muted)",
       },
-      '.cm-activeLineGutter': {
-        backgroundColor: 'var(--background-tertiary)',
+      ".cm-activeLineGutter": {
+        backgroundColor: "var(--background-tertiary)",
       },
-      '.cm-activeLine': {
-        backgroundColor: 'transparent',
+      ".cm-activeLine": {
+        backgroundColor: "transparent",
       },
-      '&.cm-focused': {
-        outline: 'none',
+      "&.cm-focused": {
+        outline: "none",
       },
     }),
   ];
@@ -95,7 +114,7 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
   }
 
   if (options.glossaryHighlighting) {
-    extensions.push(glossaryDataField);
+    extensions.push(glossaryRenderField);
     extensions.push(glossaryDecoField);
     extensions.push(glossaryTooltip);
   }

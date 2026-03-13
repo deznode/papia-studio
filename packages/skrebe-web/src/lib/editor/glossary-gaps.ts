@@ -6,14 +6,8 @@
  * on source terms whose translations are absent from the target editor.
  */
 
-import type { GlossaryEntry } from '@papia/text-core';
-
-/**
- * Escape a string for use in a regular expression
- */
-function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
+import type { GlossaryEntry } from "@papia/text-core";
+import { escapeRegExp } from "@/lib/utils";
 
 /**
  * Compute which glossary source terms are "covered" — i.e., their
@@ -35,24 +29,24 @@ export function computeCoveredSources(
   if (!targetText.trim()) return covered;
 
   for (const entry of entries) {
-    if (entry.policy === 'avoid') continue;
+    if (entry.policy === "avoid") continue;
     if (!entry.source.trim() || entry.targets.length === 0) continue;
 
-    if (entry.policy === 'must') {
+    if (entry.policy === "must") {
       // Covered if ANY target term is found
       const found = entry.targets.some((target) => {
         if (!target.trim()) return false;
         const escaped = escapeRegExp(target);
-        const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+        const regex = new RegExp(`\\b${escaped}\\b`, "i");
         return regex.test(targetText);
       });
       if (found) covered.add(entry.source.toLowerCase());
-    } else if (entry.policy === 'should') {
+    } else if (entry.policy === "should") {
       // Covered only if preferred (first) target is found
       const preferred = entry.targets[0];
       if (!preferred?.trim()) continue;
       const escaped = escapeRegExp(preferred);
-      const regex = new RegExp(`\\b${escaped}\\b`, 'i');
+      const regex = new RegExp(`\\b${escaped}\\b`, "i");
       if (regex.test(targetText)) {
         covered.add(entry.source.toLowerCase());
       }

@@ -10,9 +10,15 @@
  * - Avoid (red): term that should not be used
  */
 
-import { StateField, StateEffect, RangeSetBuilder } from '@codemirror/state';
-import { Decoration, DecorationSet, EditorView, hoverTooltip } from '@codemirror/view';
-import type { GlossaryEntry } from '@papia/text-core';
+import { StateField, StateEffect, RangeSetBuilder } from "@codemirror/state";
+import {
+  Decoration,
+  DecorationSet,
+  EditorView,
+  hoverTooltip,
+} from "@codemirror/view";
+import type { GlossaryEntry } from "@papia/text-core";
+import { escapeRegExp } from "@/lib/utils";
 
 // ── Module-level singletons (critical: must NOT be per-render) ──────────────
 
@@ -29,9 +35,13 @@ export const setTargetCoverage = StateEffect.define<Set<string>>();
 /**
  * Decoration marks for glossary terms
  */
-const glossaryMark = Decoration.mark({ class: 'cm-glossary-term' });
-const glossaryAvoidMark = Decoration.mark({ class: 'cm-glossary-term cm-glossary-term-avoid' });
-const glossaryMissingMark = Decoration.mark({ class: 'cm-glossary-term cm-glossary-term--missing' });
+const glossaryMark = Decoration.mark({ class: "cm-glossary-term" });
+const glossaryAvoidMark = Decoration.mark({
+  class: "cm-glossary-term cm-glossary-term-avoid",
+});
+const glossaryMissingMark = Decoration.mark({
+  class: "cm-glossary-term cm-glossary-term--missing",
+});
 
 // ── Shared render field ─────────────────────────────────────────────────────
 
@@ -63,17 +73,7 @@ export const glossaryRenderField = StateField.define<GlossaryRenderData>({
   },
 });
 
-// Keep backward-compatible alias
-export const glossaryDataField = glossaryRenderField;
-
 // ── Decoration field ────────────────────────────────────────────────────────
-
-/**
- * Escape a string for use in a regular expression
- */
-function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
 
 /**
  * Build decoration ranges from glossary entries and document text.
@@ -85,10 +85,20 @@ export function buildGlossaryDecorations(
   entries: GlossaryEntry[],
   docText: string,
   coveredSources?: Set<string>
-): { from: number; to: number; policy: GlossaryEntry['policy']; isCovered: boolean }[] {
+): {
+  from: number;
+  to: number;
+  policy: GlossaryEntry["policy"];
+  isCovered: boolean;
+}[] {
   if (entries.length === 0 || docText.length === 0) return [];
 
-  const ranges: { from: number; to: number; policy: GlossaryEntry['policy']; isCovered: boolean }[] = [];
+  const ranges: {
+    from: number;
+    to: number;
+    policy: GlossaryEntry["policy"];
+    isCovered: boolean;
+  }[] = [];
   const coverage = coveredSources ?? new Set<string>();
 
   for (const entry of entries) {
@@ -96,9 +106,10 @@ export function buildGlossaryDecorations(
 
     const escaped = escapeRegExp(entry.source);
     // Case-insensitive whole-word boundary match
-    const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
+    const regex = new RegExp(`\\b${escaped}\\b`, "gi");
     let match: RegExpExecArray | null;
-    const isCovered = entry.policy === 'avoid' || coverage.has(entry.source.toLowerCase());
+    const isCovered =
+      entry.policy === "avoid" || coverage.has(entry.source.toLowerCase());
 
     while ((match = regex.exec(docText)) !== null) {
       ranges.push({
@@ -133,8 +144,11 @@ export function buildGlossaryDecorations(
 /**
  * Pick the right Decoration mark for a range based on policy and coverage.
  */
-function markForRange(range: { policy: GlossaryEntry['policy']; isCovered: boolean }): Decoration {
-  if (range.policy === 'avoid') return glossaryAvoidMark;
+function markForRange(range: {
+  policy: GlossaryEntry["policy"];
+  isCovered: boolean;
+}): Decoration {
+  if (range.policy === "avoid") return glossaryAvoidMark;
   if (!range.isCovered) return glossaryMissingMark;
   return glossaryMark;
 }
@@ -142,7 +156,11 @@ function markForRange(range: { policy: GlossaryEntry['policy']; isCovered: boole
 /**
  * Build a DecorationSet from the current render field state and doc text.
  */
-function buildDecorationSet(entries: GlossaryEntry[], docText: string, coveredSources: Set<string>): DecorationSet {
+function buildDecorationSet(
+  entries: GlossaryEntry[],
+  docText: string,
+  coveredSources: Set<string>
+): DecorationSet {
   const ranges = buildGlossaryDecorations(entries, docText, coveredSources);
   const builder = new RangeSetBuilder<Decoration>();
   for (const range of ranges) {
@@ -175,7 +193,8 @@ export const glossaryDecoField = StateField.define<DecorationSet>({
     }
 
     if (needsRebuild || transaction.docChanged) {
-      const { entries, coveredSources } = transaction.state.field(glossaryRenderField);
+      const { entries, coveredSources } =
+        transaction.state.field(glossaryRenderField);
       if (entries.length === 0) return Decoration.none;
       const docText = transaction.state.doc.toString();
       return buildDecorationSet(entries, docText, coveredSources);
@@ -203,7 +222,7 @@ function findGlossaryEntriesAtPosition(
     if (!entry.source.trim()) continue;
 
     const escaped = escapeRegExp(entry.source);
-    const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
+    const regex = new RegExp(`\\b${escaped}\\b`, "gi");
     let match: RegExpExecArray | null;
 
     while ((match = regex.exec(docText)) !== null) {
@@ -233,7 +252,7 @@ export const glossaryTooltip = hoverTooltip(
     // Find the range that covers pos for tooltip positioning
     const firstEntry = matchedEntries[0];
     const escaped = escapeRegExp(firstEntry.source);
-    const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
+    const regex = new RegExp(`\\b${escaped}\\b`, "gi");
     let tooltipPos = pos;
     let tooltipEnd = pos;
     let match: RegExpExecArray | null;
@@ -251,39 +270,42 @@ export const glossaryTooltip = hoverTooltip(
       end: tooltipEnd,
       above: true,
       create: () => {
-        const dom = document.createElement('div');
-        dom.className = 'cm-tooltip cm-glossary-tooltip';
+        const dom = document.createElement("div");
+        dom.className = "cm-tooltip cm-glossary-tooltip";
 
         for (const entry of matchedEntries) {
-          const row = document.createElement('div');
-          row.className = 'cm-glossary-tooltip-entry';
+          const row = document.createElement("div");
+          row.className = "cm-glossary-tooltip-entry";
 
           // Policy badge
-          const badge = document.createElement('span');
+          const badge = document.createElement("span");
           badge.className = `cm-glossary-tooltip-policy cm-glossary-tooltip-policy-${entry.policy}`;
           badge.textContent = entry.policy.toUpperCase();
           row.appendChild(badge);
 
           // Target terms
-          const targets = document.createElement('span');
-          targets.className = 'cm-glossary-tooltip-targets';
-          targets.textContent = entry.targets.join(', ');
+          const targets = document.createElement("span");
+          targets.className = "cm-glossary-tooltip-targets";
+          targets.textContent = entry.targets.join(", ");
           row.appendChild(targets);
 
           dom.appendChild(row);
 
           // "Missing in target" indicator for uncovered must/should entries
-          if (entry.policy !== 'avoid' && !coveredSources.has(entry.source.toLowerCase())) {
-            const missing = document.createElement('div');
-            missing.className = 'cm-glossary-tooltip-missing';
-            missing.textContent = 'Missing in target';
+          if (
+            entry.policy !== "avoid" &&
+            !coveredSources.has(entry.source.toLowerCase())
+          ) {
+            const missing = document.createElement("div");
+            missing.className = "cm-glossary-tooltip-missing";
+            missing.textContent = "Missing in target";
             dom.appendChild(missing);
           }
 
           // Notes (if any)
           if (entry.notes) {
-            const notes = document.createElement('div');
-            notes.className = 'cm-glossary-tooltip-notes';
+            const notes = document.createElement("div");
+            notes.className = "cm-glossary-tooltip-notes";
             notes.textContent = entry.notes;
             dom.appendChild(notes);
           }

@@ -10,6 +10,10 @@ import { DictionarySourceSelector } from './DictionarySourceSelector';
 import { DictionaryFilterRow } from './DictionaryFilters';
 import { DictionaryEntryRow } from './DictionaryEntryRow';
 import { DictionaryExport } from './DictionaryExport';
+import { DictionaryPagination } from './DictionaryPagination';
+
+const LETTERS = 'ABDEFGHIJKLMNOPRSTUVXZ'.split('');
+const PAGE_SIZES = [25, 50, 100];
 
 export function DictionaryPage() {
   const searchParams = useSearchParams();
@@ -21,7 +25,9 @@ export function DictionaryPage() {
     totalCount,
     page,
     pageCount,
+    pageSize,
     setPage,
+    setPageSize,
     filters,
     setFilters,
     providers,
@@ -143,9 +149,55 @@ export function DictionaryPage() {
         {/* Filters */}
         <div className="flex items-center justify-between">
           <DictionaryFilterRow filters={filters} onChange={setFilters} />
-          <span className="text-[10px] font-medium text-foreground-faint">
-            {totalCount.toLocaleString()} entries
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-medium text-foreground-faint">
+              {totalCount === 0
+                ? 'No entries'
+                : `Showing ${(page * pageSize + 1).toLocaleString()}–${Math.min((page + 1) * pageSize, totalCount).toLocaleString()} of ${totalCount.toLocaleString()}`}
+            </span>
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="text-[10px] bg-background-secondary border border-border rounded px-1 py-0.5 text-foreground-muted"
+              aria-label="Entries per page"
+            >
+              {PAGE_SIZES.map((s) => (
+                <option key={s} value={s}>{s} / page</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* A-Z letter filter */}
+        <div className="flex flex-wrap gap-1">
+          <button
+            onClick={() => setFilters({ ...filters, letter: '' })}
+            className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${
+              filters.letter === ''
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-background-secondary text-foreground-muted hover:text-foreground hover:bg-background-tertiary'
+            }`}
+          >
+            All
+          </button>
+          {LETTERS.map((l) => (
+            <button
+              key={l}
+              onClick={() =>
+                setFilters({
+                  ...filters,
+                  letter: filters.letter === l.toLowerCase() ? '' : l.toLowerCase(),
+                })
+              }
+              className={`min-w-[24px] px-1 py-0.5 rounded text-[10px] font-bold transition-colors ${
+                filters.letter === l.toLowerCase()
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-background-secondary text-foreground-muted hover:text-foreground hover:bg-background-tertiary'
+              }`}
+            >
+              {l}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -185,27 +237,7 @@ export function DictionaryPage() {
       </div>
 
       {/* Pagination */}
-      {pageCount > 1 && (
-        <div className="flex items-center justify-center gap-2 mt-4">
-          <button
-            onClick={() => setPage(Math.max(0, page - 1))}
-            disabled={page === 0}
-            className="px-3 py-1.5 text-[11px] font-medium bg-background-secondary text-foreground-muted hover:text-foreground rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            Previous
-          </button>
-          <span className="text-[11px] text-foreground-muted">
-            Page {page + 1} of {pageCount}
-          </span>
-          <button
-            onClick={() => setPage(Math.min(pageCount - 1, page + 1))}
-            disabled={page >= pageCount - 1}
-            className="px-3 py-1.5 text-[11px] font-medium bg-background-secondary text-foreground-muted hover:text-foreground rounded transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
-          >
-            Next
-          </button>
-        </div>
-      )}
+      <DictionaryPagination page={page} pageCount={pageCount} onPageChange={setPage} />
     </div>
   );
 }

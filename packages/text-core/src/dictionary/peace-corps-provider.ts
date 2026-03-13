@@ -53,7 +53,7 @@ function toEntry(entry: WordEntry): DictEntry {
 export class PeaceCorpsProvider implements DictionaryProvider {
   readonly meta: DictMeta = {
     id: 'peace-corps',
-    name: 'Peace Corps Kriolu Dictionary',
+    name: 'Peace Corps',
     shortName: 'PC',
     entryCount: getEntries().length,
     license: 'public-domain',

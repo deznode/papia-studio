@@ -12,15 +12,27 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/storage/db';
 import type { WordCorrection } from '@/lib/storage/db';
 
-const PAGE_SIZE = 50;
+const DEFAULT_PAGE_SIZE = 50;
+const PAGE_SIZE_KEY = 'dictionary-page-size';
 
 const registry = createDefaultRegistry();
+
+function getStoredPageSize(): number {
+  if (typeof window === 'undefined') return DEFAULT_PAGE_SIZE;
+  const stored = localStorage.getItem(PAGE_SIZE_KEY);
+  if (stored) {
+    const n = Number(stored);
+    if ([25, 50, 100].includes(n)) return n;
+  }
+  return DEFAULT_PAGE_SIZE;
+}
 
 export interface DictionaryFilters {
   search: string;
   pos: PartOfSpeech | '';
   dialect: DialectTag | '';
   flagsOnly: boolean;
+  letter: string;
 }
 
 export interface UseDictionaryEntriesResult {
@@ -28,7 +40,9 @@ export interface UseDictionaryEntriesResult {
   totalCount: number;
   page: number;
   pageCount: number;
+  pageSize: number;
   setPage: (page: number) => void;
+  setPageSize: (size: number) => void;
   filters: DictionaryFilters;
   setFilters: (filters: DictionaryFilters) => void;
   providers: DictMeta[];
@@ -40,13 +54,21 @@ export interface UseDictionaryEntriesResult {
 
 export function useDictionaryEntries(): UseDictionaryEntriesResult {
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSizeRaw] = useState(getStoredPageSize);
   const [activeProvider, setActiveProvider] = useState('peace-corps');
   const [filters, setFiltersRaw] = useState<DictionaryFilters>({
     search: '',
     pos: '',
     dialect: '',
     flagsOnly: false,
+    letter: '',
   });
+
+  const setPageSize = useCallback((size: number) => {
+    setPageSizeRaw(size);
+    setPage(0);
+    localStorage.setItem(PAGE_SIZE_KEY, String(size));
+  }, []);
 
   const setFilters = useCallback((f: DictionaryFilters) => {
     setFiltersRaw(f);
@@ -99,6 +121,11 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       result = result.filter((e) => e.dialects.includes(filters.dialect as DialectTag));
     }
 
+    if (filters.letter) {
+      const letter = filters.letter.toLowerCase();
+      result = result.filter((e) => e.headword[0]?.toLowerCase() === letter);
+    }
+
     if (filters.flagsOnly) {
       result = result.filter((e) => {
         const correction = correctionMap.get(e.headword.toLowerCase());
@@ -124,10 +151,10 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   }, [allEntries, filters, correctionMap]);
 
   // Paginate
-  const pageCount = Math.max(1, Math.ceil(filteredEntries.length / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(filteredEntries.length / pageSize));
   const paginatedEntries = useMemo(
-    () => filteredEntries.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
-    [filteredEntries, page],
+    () => filteredEntries.slice(page * pageSize, (page + 1) * pageSize),
+    [filteredEntries, page, pageSize],
   );
 
   const getCorrectionForWord = useCallback(
@@ -140,7 +167,9 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     totalCount: filteredEntries.length,
     page,
     pageCount,
+    pageSize,
     setPage,
+    setPageSize,
     filters,
     setFilters,
     providers,

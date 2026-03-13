@@ -71,7 +71,10 @@ export function DictionaryEntryRow({
               <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${dialectColor.bg} ${dialectColor.text}`}>
                 {dialectTag}
               </span>
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-success/10 text-success">
+              <span
+                title={entry.sourceId === 'peace-corps' ? 'Peace Corps Cape Verde' : entry.sourceId}
+                className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-success/10 text-success"
+              >
                 {entry.sourceId === 'peace-corps' ? 'PC' : entry.sourceId}
               </span>
               {hasCorrection && (

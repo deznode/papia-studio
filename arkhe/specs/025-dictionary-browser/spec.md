@@ -2,7 +2,7 @@
 
 **ID:** 025-dictionary-browser
 **Created:** 2026-03-13
-**Status:** In Progress
+**Status:** Complete
 
 ---
 
@@ -17,93 +17,93 @@ Multi-source ALUPEC dictionary browser with pluggable provider architecture, sta
 ### FR-001: DictionaryProvider Interface
 **Description:** Define a common abstraction for any dictionary source so new sources can be plugged in without UI changes.
 **Acceptance Criteria:**
-- [ ] `DictionaryProvider` interface with `lookup()`, `search()`, `listEntries()` methods
-- [ ] `DictionaryEntry` type with headword, definitions, dialects, pronunciation, etymology, cross-references, sourceId
-- [ ] `DictionaryMeta` type with id, name, shortName (badge label), entryCount, license, attribution
-- [ ] `LookupOptions` with limit, fuzzy, dialect filter, target language filter
-- [ ] Methods are synchronous for bundled/in-memory sources
+- [x] `DictionaryProvider` interface with `lookup()`, `search()`, `listEntries()` methods
+- [x] `DictionaryEntry` type with headword, definitions, dialects, pronunciation, etymology, cross-references, sourceId
+- [x] `DictionaryMeta` type with id, name, shortName (badge label), entryCount, license, attribution
+- [x] `LookupOptions` with limit, fuzzy, dialect filter, target language filter
+- [x] Methods are synchronous for bundled/in-memory sources
 
 ### FR-002: Peace Corps Provider
 **Description:** Adapter wrapping the existing 3,240-entry wordlist into the DictionaryProvider interface.
 **Acceptance Criteria:**
-- [ ] `PeaceCorpsProvider` implements `DictionaryProvider`
-- [ ] `lookup()` delegates to existing `getEntry()`, maps `WordEntry` → `DictionaryEntry`
-- [ ] `search()` delegates to existing `searchByPrefix()`
-- [ ] `listEntries()` slices `getEntries()` array with offset/limit
-- [ ] Meta: id `peace-corps`, shortName `PC`, license `public-domain`
+- [x] `PeaceCorpsProvider` implements `DictionaryProvider`
+- [x] `lookup()` delegates to existing `getEntry()`, maps `WordEntry` → `DictionaryEntry`
+- [x] `search()` delegates to existing `searchByPrefix()`
+- [x] `listEntries()` slices `getEntries()` array with offset/limit
+- [x] Meta: id `peace-corps`, shortName `PC`, license `public-domain`
 
 ### FR-003: Dictionary Registry
 **Description:** Registry that fans out lookups across all registered providers and merges results.
 **Acceptance Criteria:**
-- [ ] `DictionaryRegistry` with `register()`, `lookup()`, `search()`, `listProviders()`
-- [ ] `search()` merges and deduplicates results by headword across providers
-- [ ] `createDefaultRegistry()` factory returns registry pre-loaded with PeaceCorpsProvider
-- [ ] Adding a new source requires only implementing the interface and calling `register()`
+- [x] `DictionaryRegistry` with `register()`, `lookup()`, `search()`, `listProviders()`
+- [x] `search()` merges and deduplicates results by headword across providers
+- [x] `createDefaultRegistry()` factory returns registry pre-loaded with PeaceCorpsProvider
+- [x] Adding a new source requires only implementing the interface and calling `register()`
 
 ### FR-004: Word Corrections Storage
 **Description:** Persist user corrections and flags for dictionary entries in IndexedDB.
 **Acceptance Criteria:**
-- [ ] `WordCorrection` type with sourceId, originalWord, corrections (word, english, POS, dialect, variants), flags, notes
-- [ ] Dexie v4 migration adds `wordCorrections` table with compound index `[sourceId+originalWord]`
-- [ ] All existing tables re-declared in v4 schema (Dexie requirement)
-- [ ] No data loss on migration from v3
+- [x] `WordCorrection` type with sourceId, originalWord, corrections (word, english, POS, dialect, variants), flags, notes
+- [x] Dexie v4 migration adds `wordCorrections` table with compound index `[sourceId+originalWord]`
+- [x] All existing tables re-declared in v4 schema (Dexie requirement)
+- [x] No data loss on migration from v3
 
 ### FR-005: Word Correction Service
 **Description:** CRUD service for corrections following existing `UserWordService` pattern.
 **Acceptance Criteria:**
-- [ ] `create()`, `getByWord()`, `getAll()`, `getBySource()`, `getAllFlagged()`, `update()`, `delete()`
-- [ ] `exportPatch()` generates a JSON diff file with before/after values and stats
-- [ ] `importPatch()` applies a patch as corrections
-- [ ] `count()` returns total correction count
+- [x] `create()`, `getByWord()`, `getAll()`, `getBySource()`, `getAllFlagged()`, `update()`, `delete()`
+- [x] `exportPatch()` generates a JSON diff file with before/after values and stats
+- [x] `importPatch()` applies a patch as corrections
+- [x] `count()` returns total correction count
 
 ### FR-006: /dictionary Page
 **Description:** Standalone page for browsing, searching, filtering, editing, and flagging dictionary entries.
 **Acceptance Criteria:**
-- [ ] Route at `/dictionary` with sticky header, search input, and stats bar
-- [ ] Source selector showing registered providers with entry counts
-- [ ] Filter row: POS dropdown, dialect dropdown, flags filter
-- [ ] Paginated word list (50/page) with `useMemo` filter + slice
-- [ ] URL param deep link: `/dictionary?word=X&source=Y` auto-expands that entry
-- [ ] `max-w-4xl` centered layout
+- [x] Route at `/dictionary` with sticky header, search input, and stats bar
+- [x] Source selector showing registered providers with entry counts
+- [x] Filter row: POS dropdown, dialect dropdown, flags filter
+- [x] Paginated word list (50/page) with `useMemo` filter + slice
+- [x] URL param deep link: `/dictionary?word=X&source=Y` auto-expands that entry
+- [x] `max-w-4xl` centered layout
 
 ### FR-007: Dictionary Entry Editing
 **Description:** Inline editing of dictionary entries with correction persistence.
 **Acceptance Criteria:**
-- [ ] Expandable entry rows showing word, POS badge, dialect badge, definitions, source badge
-- [ ] Inline edit form: word, english, POS select, dialect select, variants, flag checkboxes, notes
-- [ ] Save creates/updates a `WordCorrection` via `WordCorrectionService`
-- [ ] "Edited" and flag indicators visible on corrected entries
+- [x] Expandable entry rows showing word, POS badge, dialect badge, definitions, source badge
+- [x] Inline edit form: word, english, POS select, dialect select, variants, flag checkboxes, notes
+- [x] Save creates/updates a `WordCorrection` via `WordCorrectionService`
+- [x] "Edited" and flag indicators visible on corrected entries
 
 ### FR-008: Patch Export
 **Description:** Export corrections as a JSON diff file for developer review.
 **Acceptance Criteria:**
-- [ ] Export button triggers JSON download
-- [ ] Patch includes version, sourceId, exportedAt, corrections array, flags array, stats
-- [ ] Each correction records field, oldValue, newValue
-- [ ] Summary count shown after export
+- [x] Export button triggers JSON download
+- [x] Patch includes version, sourceId, exportedAt, corrections array, flags array, stats
+- [x] Each correction records field, oldValue, newValue
+- [x] Summary count shown after export
 
 ### FR-009: Browse Tab in Editor Panel
 **Description:** Add a "Browse" tab to the existing WordListPanel showing dictionary entries from the registry.
 **Acceptance Criteria:**
-- [ ] Two tabs in panel header: "My Words" (existing) / "Browse" (dictionary entries)
-- [ ] Browse tab uses `DictionaryRegistry.search()` for search queries
-- [ ] Shows first 50 entries alphabetically, filtered by search
-- [ ] Each row: word, POS badge, dialect badge, definition, source badge
-- [ ] Read-only — no edit/delete buttons; click navigates to `/dictionary?word=X`
-- [ ] "Edited" indicator if correction exists for entry
+- [x] Two tabs in panel header: "My Words" (existing) / "Browse" (dictionary entries)
+- [x] Browse tab uses `DictionaryRegistry.search()` for search queries
+- [x] Shows first 50 entries alphabetically, filtered by search
+- [x] Each row: word, POS badge, dialect badge, definition, source badge
+- [x] Read-only — no edit/delete buttons; click navigates to `/dictionary?word=X`
+- [x] "Edited" indicator if correction exists for entry
 
 ### FR-010: Corrections Affect Linting
 **Description:** Corrected words are recognized by the ALUPEC linter immediately.
 **Acceptance Criteria:**
-- [ ] `MergedWordList` accepts optional corrections parameter
-- [ ] Corrected spellings overlay bundled entries in `getEntry()`
-- [ ] Editor loads corrections and passes to `MergedWordList` via `useAnnotations`
+- [x] `MergedWordList` accepts optional corrections parameter
+- [x] Corrected spellings overlay bundled entries in `getEntry()`
+- [x] Editor loads corrections and passes to `MergedWordList` via `useAnnotations`
 
 ### FR-011: Keyboard Shortcuts
 **Description:** Keyboard navigation on the /dictionary page.
 **Acceptance Criteria:**
-- [ ] `/` focuses the search input
-- [ ] `Escape` closes an expanded entry
+- [x] `/` focuses the search input
+- [x] `Escape` closes an expanded entry
 
 ---
 

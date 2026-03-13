@@ -380,13 +380,13 @@ The remaining work is **UX enhancement**, not foundational.
 | GLO-001 | **P2** | High | Medium | CodeMirror source decorations | Done |
 | GLO-003 | **P3** | Medium | Medium | `@codemirror/autocomplete` | Done |
 | GLO-004 | **P4** | Medium | High | New Dexie table, merge logic | Done |
-| GLO-007 | **P5** | High | Medium | GLO-001 + target text comparison | Backlog |
+| GLO-007 | **P5** | High | Medium | GLO-001 + target text comparison | Done (a/b/c), 007d deferred |
 | GLO-008 | **P5** | Medium | Low | GLO-004 (global glossary) | Backlog |
 | GLO-005 | **P6** | Low | Medium | XML parsing | Backlog |
 | GLO-006 | **P7** | Low | Medium | Fuzzy matching algorithm | Backlog |
 
-**Completed:** GLO-001 → GLO-004 (Waves 1-5, verified), plus spec 023 UX polish (inline dictionary + scope toggle)
-**Recommended next:** GLO-007 (gap detection) — highest value remaining per MTPE research
+**Completed:** GLO-001 → GLO-004 (Waves 1-5, verified), GLO-007a/b/c (gap detection — visual, tooltip, dynamic updates), plus spec 023 UX polish (inline dictionary + scope toggle)
+**Recommended next:** GLO-008 (global glossary CSV/JSON import) or GLO-007d (IssuesPanel cross-reference navigation)
 
 ---
 

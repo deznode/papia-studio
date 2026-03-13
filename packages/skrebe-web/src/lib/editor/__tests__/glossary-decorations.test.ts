@@ -21,8 +21,8 @@ describe('buildGlossaryDecorations', () => {
       'Hello world, hello again'
     );
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({ from: 0, to: 5, policy: 'must' });
-    expect(result[1]).toEqual({ from: 13, to: 18, policy: 'must' });
+    expect(result[0]).toEqual({ from: 0, to: 5, policy: 'must', isCovered: false });
+    expect(result[1]).toEqual({ from: 13, to: 18, policy: 'must', isCovered: false });
   });
 
   it('does not match partial words', () => {
@@ -40,7 +40,7 @@ describe('buildGlossaryDecorations', () => {
     );
     // "New York" (longer) should win over "New"
     expect(result).toHaveLength(1);
-    expect(result[0]).toEqual({ from: 0, to: 8, policy: 'must' });
+    expect(result[0]).toEqual({ from: 0, to: 8, policy: 'must', isCovered: false });
   });
 
   it('escapes special regex characters in source terms', () => {
@@ -71,7 +71,7 @@ describe('buildGlossaryDecorations', () => {
       'hello world'
     );
     expect(result).toHaveLength(1);
-    expect(result[0]).toEqual({ from: 0, to: 5, policy: 'must' });
+    expect(result[0]).toEqual({ from: 0, to: 5, policy: 'must', isCovered: false });
   });
 
   it('handles multiple entries with no overlap', () => {
@@ -80,8 +80,8 @@ describe('buildGlossaryDecorations', () => {
       'hello world'
     );
     expect(result).toHaveLength(2);
-    expect(result[0]).toEqual({ from: 0, to: 5, policy: 'must' });
-    expect(result[1]).toEqual({ from: 6, to: 11, policy: 'must' });
+    expect(result[0]).toEqual({ from: 0, to: 5, policy: 'must', isCovered: false });
+    expect(result[1]).toEqual({ from: 6, to: 11, policy: 'must', isCovered: false });
   });
 
   it('handles document with no matches', () => {
@@ -90,5 +90,50 @@ describe('buildGlossaryDecorations', () => {
       'hello world'
     );
     expect(result).toEqual([]);
+  });
+
+  // ── Coverage-aware tests ──────────────────────────────────────────────
+
+  it('marks entries as covered when source is in coveredSources', () => {
+    const covered = new Set(['hello']);
+    const result = buildGlossaryDecorations(
+      [entry('hello')],
+      'hello world',
+      covered
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0].isCovered).toBe(true);
+  });
+
+  it('marks entries as not covered when source is missing from coveredSources', () => {
+    const covered = new Set<string>();
+    const result = buildGlossaryDecorations(
+      [entry('hello')],
+      'hello world',
+      covered
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0].isCovered).toBe(false);
+  });
+
+  it('avoid entries are always marked as covered', () => {
+    const covered = new Set<string>();
+    const result = buildGlossaryDecorations(
+      [entry('bad', 'avoid')],
+      'bad word',
+      covered
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0].isCovered).toBe(true);
+    expect(result[0].policy).toBe('avoid');
+  });
+
+  it('defaults to empty coverage when coveredSources is undefined', () => {
+    const result = buildGlossaryDecorations(
+      [entry('hello')],
+      'hello world'
+    );
+    expect(result).toHaveLength(1);
+    expect(result[0].isCovered).toBe(false);
   });
 });

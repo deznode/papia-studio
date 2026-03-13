@@ -258,6 +258,17 @@
   background: oklch(from var(--destructive) l c h / 0.08);
 }
 
+/* Missing translation: yellow dotted underline (must/should with gap) */
+.cm-glossary-term--missing {
+  text-decoration: underline dotted var(--warning);
+  text-decoration-skip-ink: none;
+  background: oklch(from var(--warning) l c h / 0.06);
+}
+
+.dark .cm-glossary-term--missing {
+  background: oklch(from var(--warning) l c h / 0.10);
+}
+
 /* ============================================
    GLOSSARY TOOLTIP STYLES
    Hover tooltips for glossary terms
@@ -321,6 +332,14 @@
   padding-top: 4px;
   border-top: 1px solid var(--border);
   margin-top: 4px;
+}
+
+/* Missing in target indicator */
+.cm-glossary-tooltip-missing {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warning);
+  padding-top: 2px;
 }
 
 /* Dark mode adjustments for glossary tooltip */

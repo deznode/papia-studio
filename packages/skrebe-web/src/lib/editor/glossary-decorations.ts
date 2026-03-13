@@ -3,6 +3,11 @@
  *
  * Provides inline highlighting for glossary terms in the source editor.
  * Follows the same StateField + StateEffect pattern as lint-decorations.ts.
+ *
+ * Supports three visual states:
+ * - Default (blue): must/should term with translation present in target
+ * - Missing (yellow): must/should term with translation missing from target
+ * - Avoid (red): term that should not be used
  */
 
 import { StateField, StateEffect, RangeSetBuilder } from '@codemirror/state';
@@ -17,31 +22,49 @@ import type { GlossaryEntry } from '@papia/text-core';
 export const setGlossaryTerms = StateEffect.define<GlossaryEntry[]>();
 
 /**
+ * StateEffect to update target coverage (set of covered source terms)
+ */
+export const setTargetCoverage = StateEffect.define<Set<string>>();
+
+/**
  * Decoration marks for glossary terms
  */
 const glossaryMark = Decoration.mark({ class: 'cm-glossary-term' });
 const glossaryAvoidMark = Decoration.mark({ class: 'cm-glossary-term cm-glossary-term-avoid' });
+const glossaryMissingMark = Decoration.mark({ class: 'cm-glossary-term cm-glossary-term--missing' });
 
-// ── Shared data field ───────────────────────────────────────────────────────
+// ── Shared render field ─────────────────────────────────────────────────────
+
+interface GlossaryRenderData {
+  entries: GlossaryEntry[];
+  coveredSources: Set<string>;
+}
 
 /**
- * StateField that stores raw glossary entries for position-based lookup.
- * Readable by both decorations and future autocomplete.
+ * StateField that stores glossary entries and target coverage data.
+ * Responds to both setGlossaryTerms and setTargetCoverage effects.
  */
-export const glossaryDataField = StateField.define<GlossaryEntry[]>({
+export const glossaryRenderField = StateField.define<GlossaryRenderData>({
   create() {
-    return [];
+    return { entries: [], coveredSources: new Set<string>() };
   },
 
-  update(entries, transaction) {
+  update(data, transaction) {
+    let newData = data;
     for (const effect of transaction.effects) {
       if (effect.is(setGlossaryTerms)) {
-        return effect.value;
+        newData = { ...newData, entries: effect.value };
+      }
+      if (effect.is(setTargetCoverage)) {
+        newData = { ...newData, coveredSources: effect.value };
       }
     }
-    return entries;
+    return newData;
   },
 });
+
+// Keep backward-compatible alias
+export const glossaryDataField = glossaryRenderField;
 
 // ── Decoration field ────────────────────────────────────────────────────────
 
@@ -55,16 +78,18 @@ function escapeRegExp(str: string): string {
 /**
  * Build decoration ranges from glossary entries and document text.
  *
- * Pure function: entries + text → sorted {from, to, policy}[] ranges.
+ * Pure function: entries + text → sorted {from, to, policy, isCovered}[] ranges.
  * Exported for unit testing.
  */
 export function buildGlossaryDecorations(
   entries: GlossaryEntry[],
-  docText: string
-): { from: number; to: number; policy: GlossaryEntry['policy'] }[] {
+  docText: string,
+  coveredSources?: Set<string>
+): { from: number; to: number; policy: GlossaryEntry['policy']; isCovered: boolean }[] {
   if (entries.length === 0 || docText.length === 0) return [];
 
-  const ranges: { from: number; to: number; policy: GlossaryEntry['policy'] }[] = [];
+  const ranges: { from: number; to: number; policy: GlossaryEntry['policy']; isCovered: boolean }[] = [];
+  const coverage = coveredSources ?? new Set<string>();
 
   for (const entry of entries) {
     if (!entry.source.trim()) continue;
@@ -73,12 +98,14 @@ export function buildGlossaryDecorations(
     // Case-insensitive whole-word boundary match
     const regex = new RegExp(`\\b${escaped}\\b`, 'gi');
     let match: RegExpExecArray | null;
+    const isCovered = entry.policy === 'avoid' || coverage.has(entry.source.toLowerCase());
 
     while ((match = regex.exec(docText)) !== null) {
       ranges.push({
         from: match.index,
         to: match.index + match[0].length,
         policy: entry.policy,
+        isCovered,
       });
     }
   }
@@ -104,10 +131,32 @@ export function buildGlossaryDecorations(
 }
 
 /**
+ * Pick the right Decoration mark for a range based on policy and coverage.
+ */
+function markForRange(range: { policy: GlossaryEntry['policy']; isCovered: boolean }): Decoration {
+  if (range.policy === 'avoid') return glossaryAvoidMark;
+  if (!range.isCovered) return glossaryMissingMark;
+  return glossaryMark;
+}
+
+/**
+ * Build a DecorationSet from the current render field state and doc text.
+ */
+function buildDecorationSet(entries: GlossaryEntry[], docText: string, coveredSources: Set<string>): DecorationSet {
+  const ranges = buildGlossaryDecorations(entries, docText, coveredSources);
+  const builder = new RangeSetBuilder<Decoration>();
+  for (const range of ranges) {
+    builder.add(range.from, range.to, markForRange(range));
+  }
+  return builder.finish();
+}
+
+/**
  * StateField that tracks glossary term decorations in the source editor.
  *
  * Updates decorations when:
  * - setGlossaryTerms effect is dispatched (full rebuild)
+ * - setTargetCoverage effect is dispatched (full rebuild with new coverage)
  * - Document changes (maps existing decorations to new positions)
  */
 export const glossaryDecoField = StateField.define<DecorationSet>({
@@ -116,35 +165,20 @@ export const glossaryDecoField = StateField.define<DecorationSet>({
   },
 
   update(decorations, transaction) {
-    // Check for setGlossaryTerms effect → full rebuild
-    for (const effect of transaction.effects) {
-      if (effect.is(setGlossaryTerms)) {
-        const docText = transaction.state.doc.toString();
-        const ranges = buildGlossaryDecorations(effect.value, docText);
+    let needsRebuild = false;
 
-        const builder = new RangeSetBuilder<Decoration>();
-        for (const range of ranges) {
-          const mark = range.policy === 'avoid' ? glossaryAvoidMark : glossaryMark;
-          builder.add(range.from, range.to, mark);
-        }
-        return builder.finish();
+    for (const effect of transaction.effects) {
+      if (effect.is(setGlossaryTerms) || effect.is(setTargetCoverage)) {
+        needsRebuild = true;
+        break;
       }
     }
 
-    // Rebuild decorations on document change (not just position-map)
-    // so that new/removed text gets fresh matches.
-    if (transaction.docChanged) {
-      const entries = transaction.state.field(glossaryDataField);
+    if (needsRebuild || transaction.docChanged) {
+      const { entries, coveredSources } = transaction.state.field(glossaryRenderField);
       if (entries.length === 0) return Decoration.none;
-
       const docText = transaction.state.doc.toString();
-      const ranges = buildGlossaryDecorations(entries, docText);
-      const builder = new RangeSetBuilder<Decoration>();
-      for (const range of ranges) {
-        const mark = range.policy === 'avoid' ? glossaryAvoidMark : glossaryMark;
-        builder.add(range.from, range.to, mark);
-      }
-      return builder.finish();
+      return buildDecorationSet(entries, docText, coveredSources);
     }
 
     return decorations;
@@ -188,7 +222,7 @@ function findGlossaryEntriesAtPosition(
  */
 export const glossaryTooltip = hoverTooltip(
   (view, pos) => {
-    const entries = view.state.field(glossaryDataField);
+    const { entries, coveredSources } = view.state.field(glossaryRenderField);
     if (entries.length === 0) return null;
 
     const docText = view.state.doc.toString();
@@ -238,6 +272,14 @@ export const glossaryTooltip = hoverTooltip(
 
           dom.appendChild(row);
 
+          // "Missing in target" indicator for uncovered must/should entries
+          if (entry.policy !== 'avoid' && !coveredSources.has(entry.source.toLowerCase())) {
+            const missing = document.createElement('div');
+            missing.className = 'cm-glossary-tooltip-missing';
+            missing.textContent = 'Missing in target';
+            dom.appendChild(missing);
+          }
+
           // Notes (if any)
           if (entry.notes) {
             const notes = document.createElement('div');
@@ -257,7 +299,7 @@ export const glossaryTooltip = hoverTooltip(
   }
 );
 
-// ── React-facing dispatch helper ────────────────────────────────────────────
+// ── React-facing dispatch helpers ────────────────────────────────────────────
 
 /**
  * Update glossary terms in an EditorView.
@@ -269,5 +311,18 @@ export function updateGlossaryTerms(
 ): void {
   view.dispatch({
     effects: setGlossaryTerms.of(entries),
+  });
+}
+
+/**
+ * Update target coverage in an EditorView.
+ * Call this from React when target text changes affect coverage.
+ */
+export function updateTargetCoverage(
+  view: EditorView,
+  coverage: Set<string>
+): void {
+  view.dispatch({
+    effects: setTargetCoverage.of(coverage),
   });
 }

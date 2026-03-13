@@ -6,8 +6,9 @@ import { EditorView } from '@codemirror/view';
 import { createEditorExtensions } from '@/lib/editor/extensions';
 import { updateAnnotations } from '@/lib/editor/lint-decorations';
 import { updateSegmentDecorations, type SegmentDecoration } from '@/lib/editor/segment-decorations';
-import { updateGlossaryTerms } from '@/lib/editor/glossary-decorations';
+import { updateGlossaryTerms, updateTargetCoverage } from '@/lib/editor/glossary-decorations';
 import { buildGlossarySource } from '@/lib/editor/glossary-completion';
+import { computeCoveredSources, setsEqual } from '@/lib/editor/glossary-gaps';
 import type { Annotation, GlossaryEntry } from '@papia/text-core';
 
 interface EditorProps {
@@ -30,6 +31,8 @@ interface EditorProps {
   glossaryEntries?: GlossaryEntry[];
   /** Enable glossary autocomplete in target editor */
   glossaryAutoComplete?: boolean;
+  /** Target text for gap detection (source editor only) */
+  targetText?: string;
 }
 
 /**
@@ -54,12 +57,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     glossaryHighlighting = false,
     glossaryEntries,
     glossaryAutoComplete = false,
+    targetText,
   },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
+  const prevCoverageRef = useRef<Set<string>>(new Set());
 
   // Keep onChange ref up to date
   onChangeRef.current = onChange;
@@ -148,6 +153,20 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
     updateGlossaryTerms(view, glossaryEntries ?? []);
   }, [glossaryEntries, glossaryHighlighting]);
+
+  // Update target coverage for gap detection (source editor only)
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !glossaryHighlighting || targetText === undefined) return;
+
+    const entries = glossaryEntries ?? [];
+    const newCoverage = computeCoveredSources(entries, targetText);
+
+    if (!setsEqual(prevCoverageRef.current, newCoverage)) {
+      prevCoverageRef.current = newCoverage;
+      updateTargetCoverage(view, newCoverage);
+    }
+  }, [targetText, glossaryEntries, glossaryHighlighting]);
 
   return (
     <div

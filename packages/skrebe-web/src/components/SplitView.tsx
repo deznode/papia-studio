@@ -137,6 +137,7 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
                 readOnly={!onSourceChange}
                 glossaryHighlighting={!!glossaryEntries?.length}
                 glossaryEntries={glossaryEntries}
+                targetText={bundle.target.text}
               />
               {!bundle.source.text && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">
@@ -204,6 +205,7 @@ export function SplitView({ bundle, onSourceChange, onTargetChange, targetHeader
             readOnly={!onSourceChange}
             glossaryHighlighting={!!glossaryEntries?.length}
             glossaryEntries={glossaryEntries}
+            targetText={bundle.target.text}
           />
           {!bundle.source.text && (
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-8 text-center">

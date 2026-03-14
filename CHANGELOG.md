@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- ALUPEC phonology rule for impossible digraph combinations ([#31](../../pull/31))
+- Glossary management architecture and user stories
+- Research-derived user stories for TM, linting, tokenizer, and knowledge graph
+- Lefthook git hooks configuration
+- Dictionary browser page, components, and hooks
+- Glossary completion, decorations, and gap detection for editor
+- Global glossary storage and word corrections
+- Dictionary provider registry with Peace Corps provider
+- Page header component and import scope dialog
+- Prettier configuration for skrebe-web
+
+### Changed
+- Enhanced editor extensions with glossary support
+- Updated ALUPEC wordlist and text-core exports
+- Improved annotation tooltip, glossary panel, and issues panel
+- Refined settings quality section and sidebar navigation
+
+### Fixed
+- Empty public directory for Docker build
+- vitest.config.ts type check in next build
+
+### Documentation
+- Synthesized research docs on linting, TM, knowledge graph, and tokenization
+- Glossary management specs (022–025): spec, plan, tasks, reuse matrix, and verification
+- Glossary UX polish spec (023) and gap detection spec (024)
+- Dictionary browser spec (025)
+
 ## [0.5.0] - 2026-03-08
 
 ### Added

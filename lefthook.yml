@@ -22,8 +22,14 @@ pre-commit:
       run: npx eslint --max-warnings=0 --fix {staged_files}
       stage_fixed: true
 
-    prettier:
-      glob: "packages/skrebe-web/**/*.{ts,tsx,js,jsx,json,css,yml,yaml}"
+    prettier-code:
+      glob: "packages/skrebe-web/**/*.{ts,tsx,js,jsx}"
+      root: "packages/skrebe-web/"
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+
+    prettier-assets:
+      glob: "packages/skrebe-web/**/*.{json,css,yml,yaml}"
       root: "packages/skrebe-web/"
       run: npx prettier --write {staged_files}
       stage_fixed: true

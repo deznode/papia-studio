@@ -36,7 +36,7 @@ export function AppHeader({
         <NavLinks />
 
         {/* Right: page actions + UserMenu */}
-        <div className="flex items-center gap-1.5 justify-self-end sm:gap-3">
+        <div className="col-start-3 flex items-center gap-1.5 justify-self-end sm:gap-3">
           {actions}
           <UserMenu isCollapsed={true} onImport={onImport} />
         </div>

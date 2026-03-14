@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Mic } from "lucide-react";
 
 import { BackendToggle } from "@/components/papia/BackendToggle";
@@ -13,10 +13,6 @@ interface SpeechSectionProps {
 export function SpeechSection({
   onSettingChange,
 }: SpeechSectionProps): ReactNode {
-  const handleModeChange = useCallback(() => {
-    onSettingChange();
-  }, [onSettingChange]);
-
   return (
     <SettingsCard title="Speech Recognition">
       <SettingsRow
@@ -24,7 +20,7 @@ export function SpeechSection({
         label="Backend"
         description="Choose local or cloud inference"
       >
-        <BackendToggle onModeChange={handleModeChange} />
+        <BackendToggle onModeChange={onSettingChange} />
       </SettingsRow>
     </SettingsCard>
   );

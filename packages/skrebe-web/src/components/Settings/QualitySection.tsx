@@ -1,18 +1,19 @@
-'use client';
+"use client";
 
-import { useCallback, type ReactNode } from 'react';
-import Link from 'next/link';
-import { SpellCheck, BookText, BookOpen, ChevronRight } from 'lucide-react';
+import { useCallback, type ReactNode } from "react";
+import { SpellCheck, BookText } from "lucide-react";
 
-import { useSettings } from '@/context/SettingsContext';
-import { Switch } from '@/components/ui/Switch';
-import { SettingsCard, SettingsRow } from './SettingsCard';
+import { useSettings } from "@/context/SettingsContext";
+import { Switch } from "@/components/ui/Switch";
+import { SettingsCard, SettingsRow } from "./SettingsCard";
 
 interface QualitySectionProps {
   onSettingChange: () => void;
 }
 
-export function QualitySection({ onSettingChange }: QualitySectionProps): ReactNode {
+export function QualitySection({
+  onSettingChange,
+}: QualitySectionProps): ReactNode {
   const { settings, setAlupecEnabled, setGlossaryEnabled } = useSettings();
 
   const handleAlupecToggle = useCallback(
@@ -54,19 +55,6 @@ export function QualitySection({ onSettingChange }: QualitySectionProps): ReactN
           onChange={handleGlossaryToggle}
           aria-label="Toggle glossary enforcement"
         />
-      </SettingsRow>
-      <SettingsRow
-        icon={BookOpen}
-        label="Dictionary Browser"
-        description="Browse and correct ALUPEC dictionary entries"
-      >
-        <Link
-          href="/dictionary"
-          className="flex items-center gap-1 text-sm text-foreground-muted hover:text-foreground transition-colors"
-        >
-          Open
-          <ChevronRight className="h-4 w-4" />
-        </Link>
       </SettingsRow>
     </SettingsCard>
   );

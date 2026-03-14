@@ -12,8 +12,10 @@ import { Check } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { AIProviderSection } from "./AIProviderSection";
 import { AppearanceSection } from "./AppearanceSection";
+import { DictionarySection } from "./DictionarySection";
 import { EditorSection } from "./EditorSection";
 import { QualitySection } from "./QualitySection";
+import { SpeechSection } from "./SpeechSection";
 
 export function SettingsPage(): ReactNode {
   const [showSaved, setShowSaved] = useState(false);
@@ -61,6 +63,8 @@ export function SettingsPage(): ReactNode {
           <AppearanceSection onSettingChange={handleSettingChange} />
           <EditorSection onSettingChange={handleSettingChange} />
           <QualitySection onSettingChange={handleSettingChange} />
+          <DictionarySection />
+          <SpeechSection onSettingChange={handleSettingChange} />
           <AIProviderSection onSettingChange={handleSettingChange} />
         </div>
       </main>

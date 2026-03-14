@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-03-14
+
+### Changed
+
+- Unify app header and consolidate navigation components ([#33](../../pull/33))
+
 ## [0.6.0] - 2026-03-14
 
 ### Added
@@ -164,7 +170,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/deznode/papia-studio/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/deznode/papia-studio/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/deznode/papia-studio/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/deznode/papia-studio/compare/v0.3.0...v0.4.0

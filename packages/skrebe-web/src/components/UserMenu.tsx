@@ -10,12 +10,9 @@ import {
 import { createPortal } from "react-dom";
 import { useUser, useClerk } from "@clerk/nextjs";
 import {
-  BookOpen,
-  Home,
   LogIn,
   LogOut,
   Menu,
-  Mic,
   Moon,
   Settings,
   Sun,
@@ -26,6 +23,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { NAV_ITEMS } from "@/lib/nav-items";
 import { hasAnyApiKey, removeAllApiKeys } from "@/lib/api-key-store";
 import { useQuota } from "@/lib/quota-store";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -202,30 +200,17 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                 <nav className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
                   {/* Navigation */}
                   <div className="space-y-0.5">
-                    <Link
-                      href="/"
-                      onClick={closePopover}
-                      className={navLinkClass("/")}
-                    >
-                      <Home className="h-4 w-4" />
-                      Home
-                    </Link>
-                    <Link
-                      href="/dictionary"
-                      onClick={closePopover}
-                      className={navLinkClass("/dictionary")}
-                    >
-                      <BookOpen className="h-4 w-4" />
-                      Dictionary
-                    </Link>
-                    <Link
-                      href="/papia"
-                      onClick={closePopover}
-                      className={navLinkClass("/papia")}
-                    >
-                      <Mic className="h-4 w-4" />
-                      Papia ASR
-                    </Link>
+                    {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+                      <Link
+                        key={href}
+                        href={href}
+                        onClick={closePopover}
+                        className={navLinkClass(href)}
+                      >
+                        <Icon className="h-4 w-4" />
+                        {label}
+                      </Link>
+                    ))}
                     {onImport && (
                       <button
                         onClick={() => {

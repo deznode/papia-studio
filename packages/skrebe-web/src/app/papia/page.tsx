@@ -3,22 +3,15 @@
 import { BackendToggle } from "@/components/papia/BackendToggle";
 import { RecordingInterface } from "@/components/papia/RecordingInterface";
 import { PapiaIcon } from "@/components/icons/PapiaIcon";
-import { PageHeader } from "@/components/PageHeader";
-import { UserMenu } from "@/components/UserMenu";
+import { AppHeader } from "@/components/AppHeader";
 
 export default function PapiaPage() {
   return (
     <div className="min-h-dvh bg-background-secondary">
-      <PageHeader
+      <AppHeader
         title="Papia ASR"
         icon={<PapiaIcon className="h-5 w-5" />}
-        maxWidth="max-w-none"
-        actions={
-          <>
-            <BackendToggle />
-            <UserMenu isCollapsed={true} />
-          </>
-        }
+        actions={<BackendToggle />}
       />
 
       {/* Main content */}

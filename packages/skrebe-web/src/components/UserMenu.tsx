@@ -16,7 +16,9 @@ import {
   LogOut,
   Menu,
   Mic,
+  Moon,
   Settings,
+  Sun,
   Upload,
   User,
   X,
@@ -29,7 +31,7 @@ import { useQuota } from "@/lib/quota-store";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { useTheme } from "@/context/ThemeContext";
 
 interface UserMenuProps {
   isCollapsed: boolean;
@@ -110,6 +112,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
 
   const pathname = usePathname();
   const isMobile = useIsMobile(768);
+  const { theme, toggleTheme } = useTheme();
 
   // SSR guard for createPortal
   useEffect(() => setMounted(true), []);
@@ -249,12 +252,14 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                       <Settings className="h-4 w-4" />
                       Settings
                     </Link>
-                    <div className="flex items-center gap-3 px-3 py-2.5">
-                      <ThemeToggle />
-                      <span className="text-sm text-foreground-muted">
-                        Theme
-                      </span>
-                    </div>
+                    <button onClick={toggleTheme} className={actionButtonClass}>
+                      {theme === "dark" ? (
+                        <Sun className="h-4 w-4" />
+                      ) : (
+                        <Moon className="h-4 w-4" />
+                      )}
+                      Theme
+                    </button>
                   </div>
 
                   <hr className="my-2 border-border" />
@@ -347,10 +352,14 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                 <Settings className="h-4 w-4" />
                 Settings
               </Link>
-              <div className="flex items-center gap-3 px-3 py-2.5">
-                <ThemeToggle />
-                <span className="text-sm text-foreground-muted">Theme</span>
-              </div>
+              <button onClick={toggleTheme} className={actionButtonClass}>
+                {theme === "dark" ? (
+                  <Sun className="h-4 w-4" />
+                ) : (
+                  <Moon className="h-4 w-4" />
+                )}
+                Theme
+              </button>
 
               <hr className="my-1 border-border" />
 

@@ -3,8 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Plus } from "lucide-react";
 import type { BundleListItem } from "@/types";
-import { UserMenu } from "@/components/UserMenu";
-import { NavLinks } from "@/components/NavLinks";
+import { AppHeader } from "@/components/AppHeader";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Spinner } from "@/components/ui/Spinner";
 
@@ -224,26 +223,20 @@ export function Home({
 
   return (
     <div className="flex-1 overflow-y-auto bg-background selection:bg-primary/10">
-      {/* Sticky Action Bar */}
-      <header className="sticky top-0 z-20 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          {/* Title fades in when hero scrolls out of view */}
-          <span
-            className={`text-sm font-bold text-foreground transition-opacity duration-200 ${titleVisible ? "opacity-0" : "opacity-100"}`}
-          >
-            Skrebe
-          </span>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".papia.json,application/json"
+        onChange={handleFileChange}
+        className="hidden"
+      />
 
-          <NavLinks />
-
-          <div className="flex items-center gap-1.5 sm:gap-3">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".papia.json,application/json"
-              onChange={handleFileChange}
-              className="hidden"
-            />
+      <AppHeader
+        title="Skrebe"
+        titleVisible={!titleVisible}
+        onImport={handleImportClick}
+        actions={
+          <>
             {/* Import — desktop only */}
             <button
               onClick={handleImportClick}
@@ -291,10 +284,9 @@ export function Home({
               </svg>
               New
             </button>
-            <UserMenu isCollapsed={true} onImport={handleImportClick} />
-          </div>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         {/* Hero Title */}

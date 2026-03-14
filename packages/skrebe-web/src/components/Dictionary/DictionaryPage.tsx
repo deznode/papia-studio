@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
-import { PageHeader } from "@/components/PageHeader";
-import { UserMenu } from "@/components/UserMenu";
+import { AppHeader } from "@/components/AppHeader";
 import type { PartOfSpeech } from "@papia/text-core";
 import type { CorrectionFlag } from "@/lib/storage/db";
 import { useDictionaryEntries } from "@/hooks/useDictionaryEntries";
@@ -121,10 +120,7 @@ export function DictionaryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <PageHeader
-        title="Dictionary"
-        actions={<UserMenu isCollapsed={true} />}
-      />
+      <AppHeader title="Dictionary" />
 
       <div className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
         {/* Sticky controls */}

@@ -9,8 +9,7 @@ import {
 } from "react";
 import { Check } from "lucide-react";
 
-import { PageHeader } from "@/components/PageHeader";
-import { UserMenu } from "@/components/UserMenu";
+import { AppHeader } from "@/components/AppHeader";
 import { AIProviderSection } from "./AIProviderSection";
 import { AppearanceSection } from "./AppearanceSection";
 import { EditorSection } from "./EditorSection";
@@ -42,21 +41,17 @@ export function SettingsPage(): ReactNode {
 
   return (
     <div className="min-h-screen bg-background">
-      <PageHeader
+      <AppHeader
         title="Settings"
-        maxWidth="max-w-2xl"
         actions={
-          <>
-            <div
-              className={`flex items-center gap-1.5 text-sm text-success transition-opacity duration-200 ${
-                showSaved ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <Check className="h-4 w-4" />
-              <span>Saved</span>
-            </div>
-            <UserMenu isCollapsed={true} />
-          </>
+          <div
+            className={`flex items-center gap-1.5 text-sm text-success transition-opacity duration-200 ${
+              showSaved ? "opacity-100" : "opacity-0"
+            }`}
+          >
+            <Check className="h-4 w-4" />
+            <span>Saved</span>
+          </div>
         }
       />
 

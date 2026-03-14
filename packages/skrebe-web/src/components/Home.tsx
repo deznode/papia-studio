@@ -26,7 +26,7 @@ export function Home({
 }: HomeProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-  const [titleVisible, setTitleVisible] = useState(true);
+  const [heroInView, setHeroInView] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
 
@@ -34,7 +34,7 @@ export function Home({
     const el = titleRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setTitleVisible(entry.isIntersecting),
+      ([entry]) => setHeroInView(entry.isIntersecting),
       { threshold: 0 }
     );
     observer.observe(el);
@@ -233,7 +233,7 @@ export function Home({
 
       <AppHeader
         title="Skrebe"
-        titleVisible={!titleVisible}
+        titleVisible={!heroInView}
         onImport={handleImportClick}
         actions={
           <>

@@ -142,12 +142,15 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
     await clerk.signOut();
   }
 
-  const navLinkClass = (href: string) =>
-    `flex items-center gap-3 w-full text-left text-sm px-3 py-2.5 rounded-md transition-colors ${
-      pathname === href
+  const navLinkClass = (href: string) => {
+    const isActive =
+      href === "/" ? pathname === "/" : pathname.startsWith(href);
+    return `flex items-center gap-3 w-full text-left text-sm px-3 py-2.5 rounded-md transition-colors ${
+      isActive
         ? "text-primary font-semibold bg-primary/5"
         : "text-foreground-muted hover:text-foreground hover:bg-background-tertiary"
     }`;
+  };
 
   const actionButtonClass =
     "flex items-center gap-3 w-full text-left text-sm text-foreground-muted hover:text-foreground hover:bg-background-tertiary px-3 py-2.5 rounded-md transition-colors";

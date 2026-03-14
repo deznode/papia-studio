@@ -1,10 +1,11 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
 
-export function NavLinks() {
+export function NavLinks(): ReactNode {
   const pathname = usePathname();
 
   return (

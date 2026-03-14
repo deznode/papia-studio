@@ -1,14 +1,20 @@
-'use client';
+"use client";
 
-import { useState, useRef, useCallback, useEffect, type ReactNode } from 'react';
-import { Check } from 'lucide-react';
+import {
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+  type ReactNode,
+} from "react";
+import { Check } from "lucide-react";
 
-import { PageHeader } from '@/components/PageHeader';
-import { UserMenu } from '@/components/UserMenu';
-import { AIProviderSection } from './AIProviderSection';
-import { AppearanceSection } from './AppearanceSection';
-import { EditorSection } from './EditorSection';
-import { QualitySection } from './QualitySection';
+import { PageHeader } from "@/components/PageHeader";
+import { UserMenu } from "@/components/UserMenu";
+import { AIProviderSection } from "./AIProviderSection";
+import { AppearanceSection } from "./AppearanceSection";
+import { EditorSection } from "./EditorSection";
+import { QualitySection } from "./QualitySection";
 
 export function SettingsPage(): ReactNode {
   const [showSaved, setShowSaved] = useState(false);
@@ -43,13 +49,13 @@ export function SettingsPage(): ReactNode {
           <>
             <div
               className={`flex items-center gap-1.5 text-sm text-success transition-opacity duration-200 ${
-                showSaved ? 'opacity-100' : 'opacity-0'
+                showSaved ? "opacity-100" : "opacity-0"
               }`}
             >
               <Check className="h-4 w-4" />
               <span>Saved</span>
             </div>
-            <UserMenu isCollapsed={true} popoverDirection="down" />
+            <UserMenu isCollapsed={true} />
           </>
         }
       />

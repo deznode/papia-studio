@@ -123,7 +123,7 @@ export function DictionaryPage() {
     <div className="min-h-screen bg-background">
       <PageHeader
         title="Dictionary"
-        actions={<UserMenu isCollapsed={true} popoverDirection="down" />}
+        actions={<UserMenu isCollapsed={true} />}
       />
 
       <div className="mx-auto max-w-4xl px-4 py-4 sm:px-6">

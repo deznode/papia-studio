@@ -1,11 +1,12 @@
-'use client';
+"use client";
 
-import { useState, useRef } from 'react';
-import { Plus } from 'lucide-react';
-import type { BundleListItem } from '@/types';
-import { UserMenu } from '@/components/UserMenu';
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { Spinner } from '@/components/ui/Spinner';
+import { useState, useRef, useEffect } from "react";
+import { Plus } from "lucide-react";
+import type { BundleListItem } from "@/types";
+import { UserMenu } from "@/components/UserMenu";
+import { NavLinks } from "@/components/NavLinks";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface HomeProps {
   bundles: BundleListItem[];
@@ -16,16 +17,37 @@ interface HomeProps {
   isImporting?: boolean;
 }
 
-export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteBundle, isImporting }: HomeProps) {
-  const [searchQuery, setSearchQuery] = useState('');
+export function Home({
+  bundles,
+  onSelectBundle,
+  onNewBundle,
+  onImport,
+  onDeleteBundle,
+  isImporting,
+}: HomeProps) {
+  const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [titleVisible, setTitleVisible] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setTitleVisible(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const filteredBundles = (() => {
     const query = searchQuery.toLowerCase();
-    return bundles.filter(bundle =>
-      bundle.title.toLowerCase().includes(query) ||
-      (bundle.sourcePreview?.toLowerCase().includes(query) ?? false)
+    return bundles.filter(
+      (bundle) =>
+        bundle.title.toLowerCase().includes(query) ||
+        (bundle.sourcePreview?.toLowerCase().includes(query) ?? false)
     );
   })();
 
@@ -37,7 +59,7 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
     const file = e.target.files?.[0];
     if (file) {
       onImport(file);
-      e.target.value = ''; // Reset for re-import
+      e.target.value = ""; // Reset for re-import
     }
   };
 
@@ -49,7 +71,7 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
   function renderDocumentList(): React.ReactNode {
     if (filteredBundles.length > 0) {
       return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {filteredBundles.map((bundle) => (
             <div
               key={bundle.id}
@@ -58,40 +80,64 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
               onClick={() => onSelectBundle(bundle.id)}
               onKeyDown={(e) => {
                 if (e.target !== e.currentTarget) return;
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   onSelectBundle(bundle.id);
                 }
               }}
-              className="group flex flex-col text-left p-6 bg-card border border-border rounded-xl hover:bg-background-secondary hover:border-primary/30 transition-all shadow-sm hover:shadow-md relative overflow-hidden cursor-pointer"
+              className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card p-6 text-left shadow-sm transition-all hover:border-primary/30 hover:bg-background-secondary hover:shadow-md"
             >
-              <div className="flex justify-between items-start mb-3">
-                <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition-colors truncate pr-4">
-                  {bundle.title || 'Untitled Document'}
+              <div className="mb-3 flex items-start justify-between">
+                <h3 className="truncate pr-4 text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+                  {bundle.title || "Untitled Document"}
                 </h3>
                 <button
                   onClick={(e) => handleDelete(e, bundle.id)}
-                  className="p-1 rounded hover:bg-destructive/10 text-foreground-faint hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
+                  className="rounded p-1 text-foreground-faint opacity-0 transition-colors group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
                   title="Delete document"
                 >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
                   </svg>
                 </button>
               </div>
 
-              <p className="text-sm text-foreground-muted line-clamp-3 mb-6 leading-relaxed flex-1">
-                {bundle.sourcePreview || 'No content yet...'}
+              <p className="mb-6 line-clamp-3 flex-1 text-sm leading-relaxed text-foreground-muted">
+                {bundle.sourcePreview || "No content yet..."}
               </p>
 
-              <div className="flex items-center justify-between mt-auto">
-                <div className="flex items-center gap-2 text-[11px] text-foreground-faint font-medium">
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <div className="mt-auto flex items-center justify-between">
+                <div className="flex items-center gap-2 text-[11px] font-medium text-foreground-faint">
+                  <svg
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
-                  {new Date(bundle.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                  {new Date(bundle.updatedAt).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
                 </div>
-                <div className="text-[10px] px-2 py-0.5 rounded bg-background border border-border text-foreground-faint font-bold uppercase tracking-tighter">
+                <div className="rounded border border-border bg-background px-2 py-0.5 text-[10px] font-bold tracking-tighter text-foreground-faint uppercase">
                   {bundle.sourcePreview?.length || 0} chars
                 </div>
               </div>
@@ -103,29 +149,42 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
 
     if (bundles.length === 0) {
       return (
-        <div className="flex flex-col items-center justify-center py-32 text-center border-2 border-dashed border-border rounded-2xl bg-background-secondary/30">
-          <div className="w-16 h-16 bg-background rounded-full flex items-center justify-center mb-6 shadow-sm border border-border">
-            <svg className="w-8 h-8 text-foreground-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background-secondary/30 py-32 text-center">
+          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-border bg-background shadow-sm">
+            <svg
+              className="h-8 w-8 text-foreground-faint"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
             </svg>
           </div>
-          <h3 className="text-lg font-semibold text-foreground mb-2">No documents yet</h3>
-          <p className="text-sm text-foreground-muted mb-8 max-w-xs mx-auto">
-            Start your first Kriolu translation by creating a new document or importing a file.
+          <h3 className="mb-2 text-lg font-semibold text-foreground">
+            No documents yet
+          </h3>
+          <p className="mx-auto mb-8 max-w-xs text-sm text-foreground-muted">
+            Start your first Kriolu translation by creating a new document or
+            importing a file.
           </p>
           <div className="flex items-center gap-3">
             <button
               onClick={onNewBundle}
-              className="px-6 py-2.5 bg-primary text-primary-foreground font-semibold rounded-md hover:bg-primary-hover shadow-sm transition-all"
+              className="rounded-md bg-primary px-6 py-2.5 font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
             >
               Create document
             </button>
             <button
               onClick={handleImportClick}
               disabled={isImporting}
-              className="px-6 py-2.5 font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-md border border-border px-6 py-2.5 font-semibold text-foreground-muted transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isImporting ? 'Importing...' : 'Import file'}
+              {isImporting ? "Importing..." : "Import file"}
             </button>
           </div>
         </div>
@@ -134,14 +193,28 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
 
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <svg className="w-10 h-10 text-foreground-faint mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <svg
+          className="mb-4 h-10 w-10 text-foreground-faint"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.5}
+            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+          />
         </svg>
-        <h3 className="text-base font-semibold text-foreground mb-1">No results for &ldquo;{searchQuery}&rdquo;</h3>
-        <p className="text-sm text-foreground-muted mb-4">Try a different search term</p>
+        <h3 className="mb-1 text-base font-semibold text-foreground">
+          No results for &ldquo;{searchQuery}&rdquo;
+        </h3>
+        <p className="mb-4 text-sm text-foreground-muted">
+          Try a different search term
+        </p>
         <button
-          onClick={() => setSearchQuery('')}
-          className="text-sm font-medium text-primary hover:text-primary-hover transition-colors"
+          onClick={() => setSearchQuery("")}
+          className="text-sm font-medium text-primary transition-colors hover:text-primary-hover"
         >
           Clear search
         </button>
@@ -151,16 +224,17 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
 
   return (
     <div className="flex-1 overflow-y-auto bg-background selection:bg-primary/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-12">
-          <div>
-            <div className="inline-block relative mb-1">
-              <h1 className="text-3xl sm:text-4xl font-bold text-foreground tracking-tight">Skrebe</h1>
-              <div className="absolute -bottom-1 left-0 w-1/3 h-1 bg-primary rounded-full"></div>
-            </div>
-            <p className="text-foreground-muted text-sm font-medium mt-2">Kriolu Translation Editor</p>
-          </div>
+      {/* Sticky Action Bar */}
+      <header className="sticky top-0 z-20 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          {/* Title fades in when hero scrolls out of view */}
+          <span
+            className={`text-sm font-bold text-foreground transition-opacity duration-200 ${titleVisible ? "opacity-0" : "opacity-100"}`}
+          >
+            Skrebe
+          </span>
+
+          <NavLinks />
 
           <div className="flex items-center gap-1.5 sm:gap-3">
             <input
@@ -174,47 +248,96 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
             <button
               onClick={handleImportClick}
               disabled={isImporting}
-              className="hidden sm:flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] px-3 sm:px-4 py-2 text-sm font-semibold text-foreground-muted border border-border rounded-md hover:bg-background-secondary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground-muted transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:flex sm:px-4"
             >
               {isImporting ? (
                 <Spinner className="h-4 w-4" />
               ) : (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                  />
                 </svg>
               )}
-              <span className="hidden sm:inline">{isImporting ? 'Importing...' : 'Import'}</span>
+              <span className="hidden sm:inline">
+                {isImporting ? "Importing..." : "Import"}
+              </span>
             </button>
             {/* New — desktop only */}
             <button
               onClick={onNewBundle}
-              className="hidden sm:flex items-center gap-2 min-h-[44px] px-5 py-2 text-sm font-semibold bg-primary text-primary-foreground rounded-md hover:bg-primary-hover shadow-sm transition-all"
+              className="hidden min-h-[44px] items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover sm:flex"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 4v16m8-8H4"
+                />
               </svg>
               New
             </button>
-            <UserMenu isCollapsed={true} popoverDirection="down" onImport={handleImportClick} />
+            <UserMenu isCollapsed={true} onImport={handleImportClick} />
           </div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        {/* Hero Title */}
+        <div ref={titleRef} className="mb-10 sm:mb-12">
+          <div className="relative mb-1 inline-block">
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              Skrebe
+            </h1>
+            <div className="absolute -bottom-1 left-0 h-1 w-1/3 rounded-full bg-primary"></div>
+          </div>
+          <p className="mt-2 text-sm font-medium text-foreground-muted">
+            Kriolu Translation Editor
+          </p>
         </div>
 
         {/* Search Bar */}
-        <div className="relative mb-8 sm:mb-10 max-w-xl">
-          <svg className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-foreground-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        <div className="relative mb-8 max-w-xl sm:mb-10">
+          <svg
+            className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-foreground-faint"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            />
           </svg>
           <input
             type="text"
             placeholder="Search documents..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-background border border-border rounded-lg py-3 pl-12 pr-4 text-sm text-foreground placeholder:text-foreground-faint focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all shadow-sm"
+            className="w-full rounded-lg border border-border bg-background py-3 pr-4 pl-12 text-sm text-foreground shadow-sm transition-all placeholder:text-foreground-faint focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
           />
         </div>
 
         {/* Document List */}
-        <h2 className="text-xs font-bold text-foreground-faint uppercase tracking-[0.2em] mb-4">My Drafts</h2>
+        <h2 className="mb-4 text-xs font-bold tracking-[0.2em] text-foreground-faint uppercase">
+          My Drafts
+        </h2>
 
         {renderDocumentList()}
       </div>
@@ -222,11 +345,13 @@ export function Home({ bundles, onSelectBundle, onNewBundle, onImport, onDeleteB
       {/* Mobile FAB */}
       <button
         onClick={onNewBundle}
-        className="fixed bottom-6 right-6 z-30 sm:hidden w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:bg-primary-hover active:scale-95 transition-all flex items-center justify-center"
-        style={{ bottom: 'max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))' }}
+        className="fixed right-6 bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:bg-primary-hover active:scale-95 sm:hidden"
+        style={{
+          bottom: "max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))",
+        }}
         aria-label="New document"
       >
-        <Plus className="w-6 h-6" />
+        <Plus className="h-6 w-6" />
       </button>
 
       {deleteTarget && (

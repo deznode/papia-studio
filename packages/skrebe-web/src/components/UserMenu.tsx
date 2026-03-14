@@ -1,47 +1,80 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
-import { useUser, useClerk } from '@clerk/nextjs';
-import { BookOpen, Home, LogIn, LogOut, Menu, Mic, Settings, Upload } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { hasAnyApiKey, removeAllApiKeys } from '@/lib/api-key-store';
-import { useQuota } from '@/lib/quota-store';
-import { useOnClickOutside } from '@/hooks/useOnClickOutside';
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { useUser, useClerk } from "@clerk/nextjs";
+import {
+  BookOpen,
+  Home,
+  LogIn,
+  LogOut,
+  Menu,
+  Mic,
+  Settings,
+  Upload,
+  User,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { hasAnyApiKey, removeAllApiKeys } from "@/lib/api-key-store";
+import { useQuota } from "@/lib/quota-store";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface UserMenuProps {
   isCollapsed: boolean;
-  popoverDirection?: 'up' | 'down';
   onImport?: () => void;
 }
 
-function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl?: string }): ReactNode {
+function UserAvatar({
+  name,
+  avatarUrl,
+}: {
+  name: string;
+  avatarUrl?: string;
+}): ReactNode {
   const initials = name
-    .split(' ')
+    .split(" ")
     .map((n) => n[0])
-    .join('')
+    .join("")
     .slice(0, 2)
     .toUpperCase();
 
   if (avatarUrl) {
     return (
-      <img
+      <Image
         src={avatarUrl}
         alt={name}
-        className="w-9 h-9 rounded-lg shrink-0"
+        width={36}
+        height={36}
+        className="h-9 w-9 shrink-0 rounded-lg"
         referrerPolicy="no-referrer"
       />
     );
   }
 
   return (
-    <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-xs font-bold text-primary shrink-0">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-xs font-bold text-primary">
       {initials}
     </div>
   );
 }
 
-function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }): ReactNode {
+function QuotaBadge({
+  isAuthenticated,
+}: {
+  isAuthenticated: boolean;
+}): ReactNode {
   const quota = useQuota();
   const [byok, setByok] = useState(false);
 
@@ -50,28 +83,52 @@ function QuotaBadge({ isAuthenticated }: { isAuthenticated: boolean }): ReactNod
   }, []);
 
   if (byok) {
-    return <span className="text-[9px] text-success tabular-nums">Unlimited</span>;
+    return (
+      <span className="text-[9px] text-success tabular-nums">Unlimited</span>
+    );
   }
 
   if (!quota) return null;
 
   const used = quota.limit - quota.remaining;
-  const period = isAuthenticated ? 'today' : 'this hour';
+  const period = isAuthenticated ? "today" : "this hour";
 
   return (
-    <span className="text-[9px] text-foreground-faint tabular-nums">{used}/{quota.limit} {period}</span>
+    <span className="text-[9px] text-foreground-faint tabular-nums">
+      {used}/{quota.limit} {period}
+    </span>
   );
 }
 
-export function UserMenu({ isCollapsed, popoverDirection = 'up', onImport }: UserMenuProps): ReactNode {
+export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
   const { isLoaded, isSignedIn, user } = useUser();
   const clerk = useClerk();
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const popoverRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
   const closePopover = useCallback(() => setPopoverOpen(false), []);
-  useOnClickOutside(popoverRef, closePopover, popoverOpen);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const pathname = usePathname();
+  const isMobile = useIsMobile(768);
+
+  // SSR guard for createPortal
+  useEffect(() => setMounted(true), []);
+
+  // Body scroll lock — only for mobile overlay
+  useBodyScrollLock(popoverOpen && isMobile);
+
+  // Escape key handler
+  useEffect(() => {
+    if (!popoverOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closePopover();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [popoverOpen, closePopover]);
+
+  // Click outside — desktop dropdown dismiss
+  useOnClickOutside(dropdownRef, closePopover, popoverOpen && !isMobile);
 
   if (!isLoaded) return null;
 
@@ -85,93 +142,234 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up', onImport }: Use
   }
 
   const navLinkClass = (href: string) =>
-    `flex items-center gap-2 w-full text-left text-xs px-2 py-1.5 rounded transition-colors ${
+    `flex items-center gap-3 w-full text-left text-sm px-3 py-2.5 rounded-md transition-colors ${
       pathname === href
-        ? 'text-primary font-semibold bg-primary/5'
-        : 'text-foreground-muted hover:text-foreground hover:bg-background-tertiary'
+        ? "text-primary font-semibold bg-primary/5"
+        : "text-foreground-muted hover:text-foreground hover:bg-background-tertiary"
     }`;
 
-  // Collapsed: hamburger menu button + popover (used on all pages)
+  const actionButtonClass =
+    "flex items-center gap-3 w-full text-left text-sm text-foreground-muted hover:text-foreground hover:bg-background-tertiary px-3 py-2.5 rounded-md transition-colors";
+
+  // Collapsed: responsive mobile hamburger + desktop avatar dropdown
   if (isCollapsed) {
     const displayName = isSignedIn
-      ? (user.fullName ?? user.primaryEmailAddress?.emailAddress ?? 'User')
+      ? (user.fullName ?? user.primaryEmailAddress?.emailAddress ?? "User")
       : null;
     const avatarUrl = isSignedIn ? user.imageUrl : undefined;
 
     return (
-      <div ref={popoverRef} className="relative">
+      <>
+        {/* ── Mobile: hamburger button ── */}
         <button
           onClick={() => setPopoverOpen((prev) => !prev)}
-          className="w-11 h-11 rounded-md border border-border flex items-center justify-center text-foreground-muted hover:bg-background-secondary hover:text-foreground transition-all"
+          className="flex h-11 w-11 items-center justify-center rounded-md border border-border text-foreground-muted transition-all hover:bg-background-secondary hover:text-foreground md:hidden"
           title="Menu"
-          aria-label="Open navigation menu"
+          aria-label={
+            popoverOpen ? "Close navigation menu" : "Open navigation menu"
+          }
         >
-          <Menu className="w-5 h-5" />
+          {popoverOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
         </button>
-        {popoverOpen && (
-          <div className={`absolute ${popoverDirection === 'up' ? 'bottom-full left-0 mb-2' : 'top-full left-0 sm:left-auto sm:right-0 mt-2'} w-48 bg-card border border-border rounded-lg shadow-lg p-2 z-50`}>
-            {/* Navigation */}
-            <Link href="/" onClick={() => setPopoverOpen(false)} className={navLinkClass('/')}>
-              <Home className="w-3.5 h-3.5" />
-              Home
-            </Link>
-            <Link href="/dictionary" onClick={() => setPopoverOpen(false)} className={navLinkClass('/dictionary')}>
-              <BookOpen className="w-3.5 h-3.5" />
-              Dictionary
-            </Link>
-            <Link href="/papia" onClick={() => setPopoverOpen(false)} className={navLinkClass('/papia')}>
-              <Mic className="w-3.5 h-3.5" />
-              Papia ASR
-            </Link>
-            {onImport && (
-              <button
-                onClick={() => { onImport(); setPopoverOpen(false); }}
-                className="flex items-center gap-2 w-full text-left text-xs text-foreground-muted hover:text-foreground hover:bg-background-tertiary px-2 py-1.5 rounded transition-colors"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                Import
-              </button>
-            )}
-            <hr className="border-border my-1" />
-            <Link href="/settings" onClick={() => setPopoverOpen(false)} className={navLinkClass('/settings')}>
-              <Settings className="w-3.5 h-3.5" />
-              Settings
-            </Link>
 
-            {/* Account */}
-            <hr className="border-border my-1" />
-            {isSignedIn && displayName ? (
-              <>
-                <div className="flex items-center gap-2 px-2 py-1.5">
-                  <UserAvatar name={displayName} avatarUrl={avatarUrl} />
-                  <div className="flex-1 overflow-hidden">
-                    <p className="text-[11px] font-bold text-foreground truncate">{displayName}</p>
-                    <QuotaBadge isAuthenticated={true} />
+        {/* ── Mobile: full-width overlay (portal) ── */}
+        {mounted &&
+          createPortal(
+            <>
+              {/* Backdrop — starts below header (top-14) so header buttons remain clickable */}
+              <div
+                className={`fixed top-14 right-0 bottom-0 left-0 z-40 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300 ease-in-out md:hidden ${
+                  popoverOpen ? "opacity-100" : "pointer-events-none opacity-0"
+                }`}
+                onClick={closePopover}
+                aria-hidden="true"
+              />
+              {/* Menu panel */}
+              <div
+                className={`fixed top-14 right-0 left-0 z-40 border-b border-border bg-card shadow-lg transition-all duration-300 ease-in-out md:hidden ${
+                  popoverOpen
+                    ? "translate-y-0 opacity-100"
+                    : "pointer-events-none -translate-y-4 opacity-0"
+                }`}
+              >
+                <nav className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+                  {/* Navigation */}
+                  <div className="space-y-0.5">
+                    <Link
+                      href="/"
+                      onClick={closePopover}
+                      className={navLinkClass("/")}
+                    >
+                      <Home className="h-4 w-4" />
+                      Home
+                    </Link>
+                    <Link
+                      href="/dictionary"
+                      onClick={closePopover}
+                      className={navLinkClass("/dictionary")}
+                    >
+                      <BookOpen className="h-4 w-4" />
+                      Dictionary
+                    </Link>
+                    <Link
+                      href="/papia"
+                      onClick={closePopover}
+                      className={navLinkClass("/papia")}
+                    >
+                      <Mic className="h-4 w-4" />
+                      Papia ASR
+                    </Link>
+                    {onImport && (
+                      <button
+                        onClick={() => {
+                          onImport();
+                          closePopover();
+                        }}
+                        className={actionButtonClass}
+                      >
+                        <Upload className="h-4 w-4" />
+                        Import
+                      </button>
+                    )}
                   </div>
-                </div>
-                <button
-                  onClick={handleSignOut}
-                  className="flex items-center gap-2 w-full text-left text-xs text-foreground-muted hover:text-foreground hover:bg-background-tertiary px-2 py-1.5 rounded transition-colors"
-                >
-                  <LogOut className="w-3.5 h-3.5" />
+
+                  <hr className="my-2 border-border" />
+
+                  {/* Settings & Theme */}
+                  <div className="space-y-0.5">
+                    <Link
+                      href="/settings"
+                      onClick={closePopover}
+                      className={navLinkClass("/settings")}
+                    >
+                      <Settings className="h-4 w-4" />
+                      Settings
+                    </Link>
+                    <div className="flex items-center gap-3 px-3 py-2.5">
+                      <ThemeToggle />
+                      <span className="text-sm text-foreground-muted">
+                        Theme
+                      </span>
+                    </div>
+                  </div>
+
+                  <hr className="my-2 border-border" />
+
+                  {/* Account */}
+                  {isSignedIn && displayName ? (
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-3 px-3 py-2.5">
+                        <UserAvatar name={displayName} avatarUrl={avatarUrl} />
+                        <div className="flex-1 overflow-hidden">
+                          <p className="truncate text-sm font-bold text-foreground">
+                            {displayName}
+                          </p>
+                          <QuotaBadge isAuthenticated={true} />
+                        </div>
+                      </div>
+                      <button
+                        onClick={handleSignOut}
+                        className={actionButtonClass}
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sign out
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-0.5">
+                      <QuotaBadge isAuthenticated={false} />
+                      <button
+                        onClick={handleSignIn}
+                        className={actionButtonClass}
+                      >
+                        <LogIn className="h-4 w-4" />
+                        Sign in
+                      </button>
+                    </div>
+                  )}
+                </nav>
+              </div>
+            </>,
+            document.body
+          )}
+
+        {/* ── Desktop: avatar button + dropdown ── */}
+        <div className="relative hidden md:block" ref={dropdownRef}>
+          <button
+            onClick={() => setPopoverOpen((prev) => !prev)}
+            className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-all hover:bg-background-secondary"
+            aria-expanded={popoverOpen}
+            aria-haspopup="true"
+            aria-label="Account menu"
+          >
+            {isSignedIn && displayName ? (
+              <UserAvatar name={displayName} avatarUrl={avatarUrl} />
+            ) : (
+              <User className="h-5 w-5 text-foreground-muted" />
+            )}
+          </button>
+
+          {popoverOpen && (
+            <div className="absolute top-full right-0 z-50 mt-1 w-56 rounded-lg border border-border bg-background py-1 shadow-xl">
+              {/* Account info */}
+              {isSignedIn && displayName ? (
+                <>
+                  <div className="flex items-center gap-3 px-3 py-2.5">
+                    <UserAvatar name={displayName} avatarUrl={avatarUrl} />
+                    <div className="flex-1 overflow-hidden">
+                      <p className="truncate text-sm font-bold text-foreground">
+                        {displayName}
+                      </p>
+                      <QuotaBadge isAuthenticated={true} />
+                    </div>
+                  </div>
+                  <hr className="my-1 border-border" />
+                </>
+              ) : (
+                <>
+                  <div className="px-3 py-2">
+                    <QuotaBadge isAuthenticated={false} />
+                  </div>
+                  <hr className="my-1 border-border" />
+                </>
+              )}
+
+              {/* Settings & Theme */}
+              <Link
+                href="/settings"
+                onClick={closePopover}
+                className={navLinkClass("/settings")}
+              >
+                <Settings className="h-4 w-4" />
+                Settings
+              </Link>
+              <div className="flex items-center gap-3 px-3 py-2.5">
+                <ThemeToggle />
+                <span className="text-sm text-foreground-muted">Theme</span>
+              </div>
+
+              <hr className="my-1 border-border" />
+
+              {/* Auth action */}
+              {isSignedIn ? (
+                <button onClick={handleSignOut} className={actionButtonClass}>
+                  <LogOut className="h-4 w-4" />
                   Sign out
                 </button>
-              </>
-            ) : (
-              <>
-                <QuotaBadge isAuthenticated={false} />
-                <button
-                  onClick={handleSignIn}
-                  className="flex items-center gap-2 w-full text-left text-xs text-foreground-muted hover:text-foreground hover:bg-background-tertiary px-2 py-1.5 rounded transition-colors"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
+              ) : (
+                <button onClick={handleSignIn} className={actionButtonClass}>
+                  <LogIn className="h-4 w-4" />
                   Sign in
                 </button>
-              </>
-            )}
-          </div>
-        )}
-      </div>
+              )}
+            </div>
+          )}
+        </div>
+      </>
     );
   }
 
@@ -181,10 +379,10 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up', onImport }: Use
       <div className="flex items-center gap-2.5">
         <button
           onClick={handleSignIn}
-          className="flex items-center gap-2.5 text-xs font-medium text-foreground-muted hover:text-foreground transition-colors"
+          className="flex items-center gap-2.5 text-xs font-medium text-foreground-muted transition-colors hover:text-foreground"
         >
-          <div className="w-8 h-8 rounded-lg bg-background-tertiary border border-border flex items-center justify-center text-foreground-muted shrink-0">
-            <LogIn className="w-4 h-4" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background-tertiary text-foreground-muted">
+            <LogIn className="h-4 w-4" />
           </div>
           <span>Sign in</span>
         </button>
@@ -193,7 +391,8 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up', onImport }: Use
     );
   }
 
-  const displayName = user.fullName ?? user.primaryEmailAddress?.emailAddress ?? 'User';
+  const displayName =
+    user.fullName ?? user.primaryEmailAddress?.emailAddress ?? "User";
   const avatarUrl = user.imageUrl;
 
   return (
@@ -201,12 +400,14 @@ export function UserMenu({ isCollapsed, popoverDirection = 'up', onImport }: Use
       <UserAvatar name={displayName} avatarUrl={avatarUrl} />
       <div className="flex-1 overflow-hidden">
         <div className="flex items-center justify-between gap-1">
-          <p className="text-[11px] font-bold text-foreground truncate">{displayName}</p>
+          <p className="truncate text-[11px] font-bold text-foreground">
+            {displayName}
+          </p>
           <QuotaBadge isAuthenticated={true} />
         </div>
         <button
           onClick={handleSignOut}
-          className="text-[9px] text-foreground-faint uppercase tracking-tighter hover:text-foreground transition-colors"
+          className="text-[9px] tracking-tighter text-foreground-faint uppercase transition-colors hover:text-foreground"
         >
           Sign out
         </button>

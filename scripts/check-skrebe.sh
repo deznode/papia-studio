@@ -3,6 +3,7 @@ set -euo pipefail
 
 APP_NAME="skrebe"
 DOMAIN="papia.studio"
+ALIAS_DOMAIN="skrebe.app"
 EXPECTED_IPV4="66.241.124.113"
 EXPECTED_IPV6="2a09:8280:1::d7:6831:0"
 HEALTH_URL="https://${DOMAIN}/api/health"
@@ -23,7 +24,7 @@ if ! command -v fly &>/dev/null; then
   exit 1
 fi
 
-echo "Checking deployment status for ${DOMAIN} (Fly app: ${APP_NAME})"
+echo "Checking deployment status for ${DOMAIN} + ${ALIAS_DOMAIN} (Fly app: ${APP_NAME})"
 
 # --- App Status ---
 
@@ -60,6 +61,12 @@ if echo "$certs_output" | grep -q "www.${DOMAIN}"; then
   pass "Certificate exists for www.${DOMAIN}"
 else
   warn "No certificate for www.${DOMAIN}"
+fi
+
+if echo "$certs_output" | grep -q "$ALIAS_DOMAIN"; then
+  pass "Certificate exists for ${ALIAS_DOMAIN}"
+else
+  warn "No certificate for ${ALIAS_DOMAIN} (redirect domain)"
 fi
 
 # --- Fly IPs ---
@@ -129,6 +136,34 @@ if command -v dig &>/dev/null; then
   fi
 else
   warn "dig not installed — skipping DNS resolution checks"
+fi
+
+# --- skrebe.app Redirect ---
+
+header "skrebe.app Redirect"
+if command -v dig &>/dev/null; then
+  alias_v4=$(dig +short A "$ALIAS_DOMAIN" 2>/dev/null | head -1)
+  if [[ "$alias_v4" == "$EXPECTED_IPV4" ]]; then
+    pass "${ALIAS_DOMAIN} A record resolves correctly: ${alias_v4}"
+  elif [[ -n "$alias_v4" ]]; then
+    fail "${ALIAS_DOMAIN} A record resolves to ${alias_v4}, expected ${EXPECTED_IPV4}"
+  else
+    warn "${ALIAS_DOMAIN} A record not found (DNS not configured yet)"
+  fi
+fi
+
+redirect_code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 10 "https://${ALIAS_DOMAIN}/" 2>/dev/null) || redirect_code="000"
+if [[ "$redirect_code" == "301" ]]; then
+  redirect_location=$(curl -s -o /dev/null -w "%{redirect_url}" --max-time 10 "https://${ALIAS_DOMAIN}/" 2>/dev/null) || redirect_location=""
+  if echo "$redirect_location" | grep -q "$DOMAIN"; then
+    pass "${ALIAS_DOMAIN} → 301 redirect to ${DOMAIN}"
+  else
+    fail "${ALIAS_DOMAIN} → 301 but redirects to ${redirect_location}, expected ${DOMAIN}"
+  fi
+elif [[ "$redirect_code" == "000" ]]; then
+  warn "${ALIAS_DOMAIN} → connection failed (DNS not propagated or certs not ready)"
+else
+  fail "${ALIAS_DOMAIN} → HTTP ${redirect_code}, expected 301"
 fi
 
 # --- Health Endpoint ---

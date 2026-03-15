@@ -5,7 +5,9 @@
 Skrebe is deployed to [Fly.io](https://fly.io) as a containerized Next.js app using the standalone output mode.
 
 - **App name:** `skrebe`
-- **URL:** https://skrebe.fly.dev/
+- **Primary URL:** https://papia.studio/
+- **Redirect domain:** https://skrebe.app/ → 301 to papia.studio (see [ADR-0010](../../adr/0010-skrebe-app-domain-redirect.md))
+- **Fly.io URL:** https://skrebe.fly.dev/
 - **Region:** `iad` (Ashburn, Virginia)
 - **Machines:** 1x `shared-cpu-1x` with 512MB RAM
 
@@ -166,6 +168,44 @@ fly secrets set GOOGLE_GENERATIVE_AI_API_KEY=<key> -a skrebe
 
 The app runs without this secret but translation features will be unavailable.
 
+## Custom Domains
+
+The app serves two custom domains, both on Namecheap, both pointing to the same Fly.io IPs:
+
+| Domain | Role | Behavior |
+|--------|------|----------|
+| `papia.studio` | Primary | Serves the full app (Skrebe, ASR, dictionary) |
+| `skrebe.app` | Redirect | 301 redirects to `papia.studio` (path-preserving) |
+
+### DNS Records (both domains on Namecheap)
+
+| Domain | Type | Host | Value |
+|--------|------|------|-------|
+| papia.studio | A | @ | `66.241.124.113` |
+| papia.studio | AAAA | @ | `2a09:8280:1::d7:6831:0` |
+| skrebe.app | A | @ | `66.241.124.113` |
+| skrebe.app | AAAA | @ | `2a09:8280:1::d7:6831:0` |
+| skrebe.app | A | www | `66.241.124.113` |
+| skrebe.app | AAAA | www | `2a09:8280:1::d7:6831:0` |
+
+### TLS Certificates
+
+Fly.io provisions Let's Encrypt certificates for all custom domains:
+
+```bash
+fly certs list -a skrebe          # List all certificates
+fly certs create skrebe.app -a skrebe      # Add a new domain
+fly certs create www.skrebe.app -a skrebe  # Add www variant
+```
+
+The `.app` TLD requires HTTPS (HSTS preloaded), so TLS certs must be provisioned before the domain will work.
+
+### Redirect Implementation
+
+The redirect is handled in Next.js middleware (`packages/skrebe-web/src/middleware.ts`). Requests with `Host: skrebe.app` or `Host: www.skrebe.app` receive a 301 redirect to `papia.studio` with the path and query string preserved. The redirect runs before Clerk auth middleware, so no authentication processing occurs for redirected requests.
+
+See [ADR-0010](../../adr/0010-skrebe-app-domain-redirect.md) for the decision rationale.
+
 ## Key Files
 
 | File | Purpose |
@@ -174,6 +214,7 @@ The app runs without this secret but translation features will be unavailable.
 | `packages/skrebe-web/Dockerfile` | Multi-stage Docker build |
 | `scripts/deploy-skrebe.sh` | Deploy script with pre-flight checks |
 | `packages/skrebe-web/src/app/api/health/route.ts` | Health check endpoint |
+| `packages/skrebe-web/src/middleware.ts` | Domain redirect + Clerk auth middleware |
 
 ## Useful Commands
 

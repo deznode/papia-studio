@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 interface DictionaryPaginationProps {
   page: number;
@@ -6,16 +6,19 @@ interface DictionaryPaginationProps {
   onPageChange: (page: number) => void;
 }
 
-function getPageNumbers(current: number, total: number): (number | 'ellipsis')[] {
+function getPageNumbers(
+  current: number,
+  total: number
+): (number | "ellipsis")[] {
   if (total <= 7) {
     return Array.from({ length: total }, (_, i) => i);
   }
 
-  const pages: (number | 'ellipsis')[] = [];
+  const pages: (number | "ellipsis")[] = [];
   pages.push(0);
 
   if (current > 2) {
-    pages.push('ellipsis');
+    pages.push("ellipsis");
   }
 
   const start = Math.max(1, current - 1);
@@ -26,7 +29,7 @@ function getPageNumbers(current: number, total: number): (number | 'ellipsis')[]
   }
 
   if (current < total - 3) {
-    pages.push('ellipsis');
+    pages.push("ellipsis");
   }
 
   if (!pages.includes(total - 1)) {
@@ -46,14 +49,17 @@ export function DictionaryPagination({
   const pages = getPageNumbers(page, pageCount);
 
   const btnBase =
-    'min-w-[28px] h-7 px-1.5 text-[11px] font-medium rounded transition-colors';
+    "min-w-[28px] h-7 px-1.5 text-xs font-medium rounded transition-colors";
   const btnInactive =
-    'bg-background-secondary text-foreground-muted hover:text-foreground hover:bg-background-tertiary';
-  const btnActive = 'bg-primary text-primary-foreground';
-  const btnDisabled = 'opacity-30 cursor-not-allowed';
+    "bg-background-secondary text-foreground-muted hover:text-foreground hover:bg-background-tertiary";
+  const btnActive = "bg-primary text-primary-foreground";
+  const btnDisabled = "opacity-30 cursor-not-allowed";
 
   return (
-    <nav aria-label="Dictionary pagination" className="flex items-center justify-center gap-1 mt-4">
+    <nav
+      aria-label="Dictionary pagination"
+      className="mt-4 flex items-center justify-center gap-1"
+    >
       <button
         onClick={() => onPageChange(page - 1)}
         disabled={page === 0}
@@ -64,11 +70,11 @@ export function DictionaryPagination({
       </button>
 
       {pages.map((p, i) =>
-        p === 'ellipsis' ? (
+        p === "ellipsis" ? (
           <span
             key={`ellipsis-${i}`}
             aria-hidden="true"
-            className="min-w-[28px] h-7 flex items-center justify-center text-[11px] text-foreground-faint"
+            className="flex h-7 min-w-[28px] items-center justify-center text-xs text-foreground-faint"
           >
             &hellip;
           </span>
@@ -76,13 +82,13 @@ export function DictionaryPagination({
           <button
             key={p}
             onClick={() => onPageChange(p)}
-            aria-label={`Page ${p + 1}${p === page ? ', current page' : ''}`}
-            aria-current={p === page ? 'page' : undefined}
+            aria-label={`Page ${p + 1}${p === page ? ", current page" : ""}`}
+            aria-current={p === page ? "page" : undefined}
             className={`${btnBase} ${p === page ? btnActive : btnInactive}`}
           >
             {p + 1}
           </button>
-        ),
+        )
       )}
 
       <button

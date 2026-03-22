@@ -26,7 +26,7 @@ export function DictionaryFilterRow({
         onChange={(e) =>
           onChange({ ...filters, pos: e.target.value as PartOfSpeech | "" })
         }
-        className="rounded border border-border bg-background-secondary px-2 py-1.5 text-[11px] focus:ring-1 focus:ring-ring focus:outline-none"
+        className="rounded border border-border bg-background-secondary px-2 py-1.5 text-xs focus:ring-1 focus:ring-ring focus:outline-none"
       >
         <option value="">All POS</option>
         {POS_OPTIONS.map((o) => (
@@ -41,7 +41,7 @@ export function DictionaryFilterRow({
         onChange={(e) =>
           onChange({ ...filters, dialect: e.target.value as DialectTag | "" })
         }
-        className="rounded border border-border bg-background-secondary px-2 py-1.5 text-[11px] focus:ring-1 focus:ring-ring focus:outline-none"
+        className="rounded border border-border bg-background-secondary px-2 py-1.5 text-xs focus:ring-1 focus:ring-ring focus:outline-none"
       >
         <option value="">All Dialects</option>
         {DIALECT_OPTIONS.map((o) => (
@@ -51,7 +51,7 @@ export function DictionaryFilterRow({
         ))}
       </select>
 
-      <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-foreground-muted">
+      <label className="flex cursor-pointer items-center gap-1.5 text-xs text-foreground-muted">
         <input
           type="checkbox"
           checked={filters.flagsOnly}

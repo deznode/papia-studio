@@ -145,14 +145,14 @@ export function DictionaryPage() {
             placeholder="Search words or definitions... (press / to focus)"
             value={filters.search}
             onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-            className="w-full rounded-md border border-border bg-background-secondary px-3 py-2 text-[12px] placeholder:text-foreground-faint focus:ring-2 focus:ring-ring focus:outline-none"
+            className="w-full rounded-md border border-border bg-background-secondary px-3 py-2 text-sm placeholder:text-foreground-faint focus:ring-2 focus:ring-ring focus:outline-none"
           />
 
           {/* Filters */}
           <div className="flex items-center justify-between">
             <DictionaryFilterRow filters={filters} onChange={setFilters} />
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-medium text-foreground-faint">
+              <span className="text-[11px] font-medium text-foreground-faint">
                 {totalCount === 0
                   ? "No entries"
                   : `Showing ${(page * pageSize + 1).toLocaleString()}–${Math.min((page + 1) * pageSize, totalCount).toLocaleString()} of ${totalCount.toLocaleString()}`}
@@ -160,7 +160,7 @@ export function DictionaryPage() {
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="rounded border border-border bg-background-secondary px-1 py-0.5 text-[10px] text-foreground-muted"
+                className="rounded border border-border bg-background-secondary px-1 py-0.5 text-[11px] text-foreground-muted"
                 aria-label="Entries per page"
               >
                 {PAGE_SIZES.map((s) => (
@@ -176,7 +176,7 @@ export function DictionaryPage() {
           <div className="flex flex-wrap gap-1">
             <button
               onClick={() => setFilters({ ...filters, letter: "" })}
-              className={`rounded px-2 py-0.5 text-[10px] font-bold transition-colors ${
+              className={`rounded px-2 py-0.5 text-[11px] font-bold transition-colors ${
                 filters.letter === ""
                   ? "bg-primary text-primary-foreground"
                   : "bg-background-secondary text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
@@ -194,7 +194,7 @@ export function DictionaryPage() {
                       filters.letter === l.toLowerCase() ? "" : l.toLowerCase(),
                   })
                 }
-                className={`min-w-[24px] rounded px-1 py-0.5 text-[10px] font-bold transition-colors ${
+                className={`min-w-[24px] rounded px-1 py-0.5 text-[11px] font-bold transition-colors ${
                   filters.letter === l.toLowerCase()
                     ? "bg-primary text-primary-foreground"
                     : "bg-background-secondary text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
@@ -213,7 +213,7 @@ export function DictionaryPage() {
               <p className="text-sm font-medium text-foreground-muted">
                 No entries found
               </p>
-              <p className="mt-1 text-[11px] text-foreground-faint">
+              <p className="mt-1 text-xs text-foreground-faint">
                 Try adjusting your search or filters
               </p>
             </div>

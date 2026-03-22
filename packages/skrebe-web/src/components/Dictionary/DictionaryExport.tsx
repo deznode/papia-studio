@@ -31,7 +31,7 @@ export function DictionaryExport({
   return (
     <button
       onClick={handleExport}
-      className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground"
+      className="text-[11px] font-medium text-foreground-faint transition-colors hover:text-foreground"
       title={`Export ${correctionCount} correction${correctionCount !== 1 ? "s" : ""}`}
     >
       {exported ? `Exported ${correctionCount}` : `Export (${correctionCount})`}

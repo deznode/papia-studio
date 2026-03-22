@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-03-09
-**Branch:** `main` (`da3c514`)
-**Velocity:** 129 commits through March 2026
+**Last updated:** 2026-03-15
+**Branch:** `main` (`1aff903`)
+**Velocity:** 139 commits through March 2026
 
 ---
 
@@ -10,8 +10,8 @@
 
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
-| `skrebe-web` | Active | 3 API routes | 4 routes, ~54 components, 12 hooks | 216 unit tests + 3 E2E suites (11 tests) | **Production Ready** |
-| `text-core` | Active | N/A | N/A | 8 test files | **Tested** |
+| `skrebe-web` | Active | 3 API routes | 5 routes, ~63 components, 14 hooks | 22 unit test files + 3 E2E suites | **Production Ready** |
+| `text-core` | Active | N/A | N/A | 10 test files | **Tested** |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
 | `data-pipeline` | Scaffold | 1 extraction script | N/A | 1 test | **Domain Started** |
@@ -35,11 +35,13 @@
 | **3b** | Deploy to Fly.io | Done | Dockerfile, fly.toml, health endpoint, deploy script, Clerk auth, rate limiting — PRs #19, #21, #24 |
 | **3c** | Multi-Provider AI + Prompt Hardening | Done | Model factory, provider abstraction, XML tag delimiters for prompt integrity — PRs #25-#26, `5312e20` |
 | **3d** | Mobile Responsive Redesign | Done | MobileTabBar, BottomSheet, Drawer, useIsMobile hook — PR #30 |
+| **3e** | Glossary Management + Dictionary Browser | Done | Full CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser — PRs #32, #33, specs 022–025 |
+| **3f** | ALUPEC Phonology Rule | Done | Impossible digraph combinations — PR #31 |
 | **4** | TM + Eval | Not started | No translation memory or eval harness |
 
 ### Production Infrastructure
 
-- **Domain:** papia.studio (Fly.io, `iad` region, shared IPv4 per ADR-0009)
+- **Domain:** papia.studio (Fly.io, `iad` region, shared IPv4 per ADR-0009); `skrebe.app` 301 redirects to papia.studio (ADR-0010)
 - **Auth:** Clerk + Supabase OAuth with rate-limited demo access
 - **Rate limiting:** Token bucket with reset time tracking (`X-RateLimit-Reset` headers)
 - **Health check:** `GET /api/health` with 30s polling interval
@@ -58,11 +60,13 @@
 | Services | `translationService.test.ts`, `suggestService.test.ts` | Service layer |
 | Auth/Rate | `api-auth.test.ts`, `api-key-store.test.ts`, `rate-limit.test.ts` | Full rate limiting coverage |
 | Mobile UI | `MobileTabBar.test.tsx`, `BottomSheet.test.tsx`, `Drawer.test.tsx` | Responsive components |
+| Glossary | `glossary-completion.test.ts`, `glossary-decorations.test.ts`, `glossary-gaps.test.ts`, `useEffectiveGlossary.test.ts` | Editor integration + merge logic |
+| Dictionary | `peace-corps-provider.test.ts`, `registry.test.ts`, `word-corrections.test.ts` | Provider registry + corrections |
 | E2E | `phase0-acceptance.spec.ts` | Bundle CRUD (F1-F4, F10) |
 | E2E | `enhanced-prompts.spec.ts` | 9 steps: prompt threading, lint CSS assertions (P2-002), review log accepted event (P2-003), dismiss + rejected event (P2-004) |
 | E2E | `llm-regression.spec.ts` | 5 golden pairs against `/api/translate` (tagged `@llm-regression`, spec 019) |
 
-**Totals:** 216 Vitest unit tests, 19 pytest tests, 11 Playwright E2E tests
+**Totals:** 22 Vitest unit test files (skrebe-web) + 10 test files (text-core), 19 pytest tests, 3 Playwright E2E suites
 **Scripts:** `pnpm test:e2e` (all E2E), `pnpm test:llm-regression` (LLM-only)
 
 ---
@@ -163,8 +167,12 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 019 | P2 Test Coverage | Complete | Steps 5-9, LLM golden pairs, amend pass — `51bea88`, `f37b055` |
 | 020 | Mobile Responsive Redesign | Complete | MobileTabBar, BottomSheet, Drawer — PR #30 |
 | 021 | ALUPEC Phonology Rule | Complete | Impossible digraph combinations — PR #31 |
+| 022 | Glossary Management UX | Complete | Inline highlighting, autocomplete, global glossary, add-from-selection — PR #32 |
+| 023 | Glossary UX Polish | Complete | Add-to-dictionary from annotations, scope toggle — PR #32 |
+| 024 | Glossary Gap Detection | Complete | Yellow underlines for missing translations — PR #32 |
+| 025 | Dictionary Browser | Complete | Pluggable providers, inline editing, patch export — PR #32 |
 
-All 22 specs complete. No specs in-progress or blocked.
+All 26 specs complete. No specs in-progress or blocked.
 
 ---
 
@@ -181,6 +189,7 @@ All 22 specs complete. No specs in-progress or blocked.
 | 0007 | Web-first hybrid ASR (deprioritizes Electron) | Active |
 | 0008 | English UI labels for MVP | Active |
 | 0009 | Shared IPv4 on Fly.io | Active |
+| 0010 | skrebe.app → papia.studio 301 redirect | Active |
 
 ---
 
@@ -205,7 +214,7 @@ All 22 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Translation Memory + Eval Harness (Skrebe Phase 4) | High | Next strategic milestone on Track A |
+| 1 | Translation Memory + Eval Harness (Skrebe Phase 4) | High | Next strategic milestone on Track A; research done, stories TM-001 to TM-004 written |
 | 2 | Expand LLM golden pairs + fix gp-001/gp-004 failures | Medium | 5 pairs → 10-15; tighten ALUPEC prompt enforcement |
 | 3 | Fix `phase0-acceptance.spec.ts` F1 stale selector | Low | E2E test expects dialog that no longer exists |
 | 4 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

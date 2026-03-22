@@ -1,6 +1,6 @@
 # Skrebe — Roadmap
 
-**Last updated:** 2026-03-04
+**Last updated:** 2026-03-15
 
 Skrebe is a Markdown translation editor for English → Cabo Verde Kriolu (ALUPEC). It's part of the Papia Studio suite.
 
@@ -8,7 +8,7 @@ Skrebe is a Markdown translation editor for English → Cabo Verde Kriolu (ALUPE
 
 ## Current State: MVP Complete
 
-The Skrebe MVP shipped across Phases 0–3c (January–March 2026). The editor is **production-ready** and deployed at [papia.studio](https://papia.studio) on Fly.io.
+The Skrebe MVP shipped across Phases 0–3f (January–March 2026). The editor is **production-ready** and deployed at [papia.studio](https://papia.studio) on Fly.io (also reachable via `skrebe.app` redirect, ADR-0010).
 
 ### What's Built
 
@@ -17,12 +17,13 @@ The Skrebe MVP shipped across Phases 0–3c (January–March 2026). The editor i
 | **Document Bundles** | `.papia.json` format with source, target, segments, annotations, versions, glossary, review log |
 | **Editor** | CodeMirror 6 split-view (source left, target right) with autosave to IndexedDB |
 | **Translation** | Multi-provider AI (Gemini, Claude, GPT) with BYOK key management |
-| **Quality Checks** | ALUPEC linter (6 rule categories, 3,653-word dict), glossary enforcement, preservation checks |
+| **Quality Checks** | ALUPEC linter (7 rule categories incl. phonology, 3,653-word dict), glossary enforcement with gap detection, preservation checks |
+| **Glossary Management** | Global + per-bundle glossary CRUD, CSV/JSON import/export, inline source highlighting (blue/yellow/red), target autocomplete, dictionary browser with pluggable providers |
 | **Review Workflow** | Segment-level approvals, version history with inline diffs, suggestion accept/reject with logging |
 | **Prompt Integrity** | XML tag delimiters preventing prompt header translation, enhanced few-shot examples |
-| **UX** | Sidebar navigation, theme toggle, settings page, toast notifications, mobile notice |
-| **Deployment** | Fly.io with Clerk auth, rate limiting, health checks, auto-stop scaling |
-| **Tests** | 13 unit + 2 E2E suites covering API routes, prompts, hooks, services, auth, rate limiting |
+| **UX** | Sidebar navigation, unified app header, theme toggle, settings page, toast notifications, mobile responsive (MobileTabBar, BottomSheet, Drawer) |
+| **Deployment** | Fly.io with Clerk auth, rate limiting, health checks, auto-stop scaling; `skrebe.app` redirect |
+| **Tests** | 22 unit test files + 3 E2E suites covering API routes, prompts, hooks, services, auth, glossary, dictionary |
 
 ### Architectural Foundation
 
@@ -104,6 +105,9 @@ Story details: [`arkhe/roadmap/requirements/`](../../arkhe/roadmap/requirements/
 | **3a** | UX Polish (toasts, empty states, meta tags, mobile notice) | PRs #17–#18 |
 | **3b** | Deploy to Fly.io (Dockerfile, fly.toml, Clerk auth, rate limiting) | PRs #19, #21, #24 |
 | **3c** | Multi-Provider AI + Prompt Hardening (model factory, XML delimiters) | PRs #25–#26 |
+| **3d** | Mobile Responsive Redesign (MobileTabBar, BottomSheet, Drawer) | PR #30 |
+| **3e** | Glossary Management + Dictionary Browser (CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser) | PRs #32, #33 |
+| **3f** | ALUPEC Phonology Rule (impossible digraph combinations) | PR #31 |
 
 MVP planning docs archived at [`90-archive/`](./90-archive/).
 

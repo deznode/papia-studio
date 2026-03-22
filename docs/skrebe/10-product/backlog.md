@@ -4,7 +4,7 @@ All deferred ideas, open questions, and future features from the MVP ideation ph
 
 **Purpose:** Capture everything so nothing is lost. Themes are not prioritized — revisit this document when deciding what to build next.
 
-**Last reviewed:** 2026-03-09
+**Last reviewed:** 2026-03-15
 
 ---
 
@@ -89,36 +89,35 @@ A `skrebe-agents` Python package for automated batch translation: English → Kr
 
 ---
 
-## Theme 3: Glossary Management UI
+## Theme 3: Glossary Management UI — Complete
 
-Replace the hardcoded `SAMPLE_GLOSSARY` with a user-editable glossary system.
+Full glossary management system shipped across specs 022–025 (PRs #32, #33).
 
-### What
+### What's Built
 
-- Import/export glossary (CSV first, TBX standard later)
-- Inline term recognition in the editor (highlight terms with glossary entries)
-- Autocomplete suggestions when typing near glossary terms
-- Enforcement levels per entry: `must` / `should` / `avoid`
-- Per-bundle and global glossary support
+- **CRUD:** Global + per-bundle glossary entries with `GlossaryEntryForm` (scope toggle, validation)
+- **Import/export:** CSV (`glossary-io.ts`, RFC 4180 parsing) and JSON for both glossary entries and user words
+- **Inline highlighting:** Source editor decorations — blue (present), yellow (gap), red (avoid) — via `glossary-decorations.ts`
+- **Autocomplete:** Target editor suggestions with Unicode-aware prefix matching via `glossary-completion.ts`
+- **Gap detection:** `glossary-gaps.ts` drives yellow underlines for missing translations
+- **Enforcement levels:** Three-policy system (must/should/avoid) with distinct `GlossaryCheck` validation
+- **Global + per-bundle:** `useEffectiveGlossary` hook merges device-wide and document-specific entries
+- **Dictionary browser:** Standalone `/dictionary` page with pluggable providers, search, filters, inline editing, patch export
+- **User word list:** Full CRUD with ALUPEC validation, My Words + Browse tabs in `WordListPanel`
+- **LLM context:** Glossary injected into translation prompts via `glossary-formatter.ts`
 
-### Key Ideas
+### Remaining (Deferred)
 
-- CAT tool research showed best patterns: OmegaT (TBX + inline), memoQ (multi-level enforcement), MateCat (inline suggestions)
-- Start simple: CSV import with columns `source, target, policy, notes`
-- Glossary entries already part of the bundle schema (`bundle.glossary.entries[]`)
-- Current state: `GlossaryCheck` in `text-core` works, but glossary data is hardcoded
-
-### Open Questions
-
-- UI placement: dedicated glossary page vs. sidebar panel in editor vs. both?
-- Global glossary (shared across all bundles) vs. per-bundle only?
-- How to handle glossary conflicts (same source term, different targets in different bundles)?
+| Feature | Priority | Notes |
+|---------|----------|-------|
+| TBX Import (GLO-005) | P5 | Professional CAT tool interop — not needed until professional translator users |
+| Fuzzy Term Matching (GLO-006) | P6 | Plural/conjugation variations — benefits from Tokenizer (Theme 10) |
 
 ### Source Documents
 
-- [`30-research/cat-tool-glossary-management.md`](../30-research/cat-tool-glossary-management.md) — Comprehensive CAT tool research (OmegaT, memoQ, Trados, Smartcat, MateCat)
-- [`20-architecture/quality-checks.md`](../20-architecture/quality-checks.md) — Current glossary system architecture, type definitions
-- [`90-archive/mvp-roadmap.md`](../90-archive/mvp-roadmap.md) — Bundle schema with `glossary.entries[]`
+- [`30-research/cat-tool-glossary-management.md`](../30-research/cat-tool-glossary-management.md) — CAT tool research (OmegaT, memoQ, Trados, Smartcat, MateCat)
+- [`20-architecture/quality-checks.md`](../20-architecture/quality-checks.md) — Glossary system architecture
+- Specs: [022](../../arkhe/specs/022-glossary-management/spec.md), [023](../../arkhe/specs/023-glossary-ux-polish/spec.md), [024](../../arkhe/specs/024-glossary-gap-detection/spec.md), [025](../../arkhe/specs/025-dictionary-browser/spec.md)
 
 ---
 
@@ -468,6 +467,8 @@ Active research that supports multiple themes:
 | [`translation-memory.md`](../30-research/translation-memory.md) | 1 |
 | [`tokenizer-segmenter.md`](../30-research/tokenizer-segmenter.md) | 1, 4, 10, 11 |
 | [`knowledge-graph.md`](../30-research/knowledge-graph.md) | 1, 3, 4, 11 |
+| [`translation-memory-storage.md`](../30-research/translation-memory-storage.md) | 1 |
+| [`segment-alignment.md`](../30-research/segment-alignment.md) | 1 |
 
 ---
 

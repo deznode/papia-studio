@@ -1,0 +1,7 @@
+# Gitleaks configuration for papia-studio
+# Allowlist encrypted SOPS files which safely store secrets
+
+[[allowlists]]
+  regexes = [
+    '\\.env\\..+\\.enc\\.yaml$',
+  ]

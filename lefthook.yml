@@ -5,7 +5,7 @@ pre-commit:
   parallel: true
   commands:
     gitleaks:
-      run: gitleaks protect --staged --verbose
+      run: gitleaks protect --staged --config /Users/jcosta/Projects/papia-studio/.gitleaks.toml --verbose
       skip:
         - merge
         - rebase

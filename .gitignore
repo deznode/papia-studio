@@ -137,6 +137,8 @@ Thumbs.db
 .env.production
 *.pem
 *.key
+*.enc.yaml.tmp
+keys.txt
 secrets/
 
 # -----------------------------------------------------------------------------

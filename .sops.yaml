@@ -1,0 +1,5 @@
+creation_rules:
+  - path_regex: (^|/)\.env\.[^/]+\.enc\.yaml$
+    age: >-
+      age1uu2lrdtl64drazlh6q049rvvkczu234c3lgzv4qpuq2mmyv62dqq43cxat,
+      age1cf2xr432mxq6g9ut5kx4exq57j5rmmn6hjem53x2w7x8v7h5zsqs0r70er

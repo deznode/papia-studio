@@ -92,3 +92,6 @@ export {
 
 // Tokenizer module
 export { normalizeText } from './tokenizer';
+
+// Translation Memory types
+export type { TMEntry } from './tm';

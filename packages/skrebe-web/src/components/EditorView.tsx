@@ -6,6 +6,8 @@ import type { DocumentBundle, Annotation, ReviewEvent, GlossaryEntry } from '@pa
 import { SplitView } from './SplitView';
 import type { EditorHandle } from './Editor';
 import { translateToKriolu, type TranslateOptions } from '@/services/translationService';
+import { translateWithTM } from '@/services/translateWithTM';
+import { TranslationMemoryService } from '@/lib/storage/translation-memory';
 import { setQuota } from '@/lib/quota-store';
 import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
 import type { Variant } from '@/types';
@@ -41,7 +43,21 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
     if (!hasSourceText) return;
     setIsTranslating(true);
     try {
-      const result = await translateToKriolu(bundle.source.text, variant, translateOptions);
+      // Load TM entries and use TM-aware translation if available
+      const tmEntries = await TranslationMemoryService.getAll();
+      let result;
+      if (tmEntries.length > 0) {
+        const tmResult = await translateWithTM(bundle.source.text, variant, tmEntries, translateOptions);
+        result = tmResult;
+        // Show toast with TM/AI breakdown
+        if (tmResult.tmHits > 0 && tmResult.llmHits > 0) {
+          toast.success(`Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`);
+        } else if (tmResult.tmHits > 0 && tmResult.llmHits === 0) {
+          toast.success(`Translated: ${tmResult.tmHits} paragraphs from memory`);
+        }
+      } else {
+        result = await translateToKriolu(bundle.source.text, variant, translateOptions);
+      }
       if (result.rateLimit) setQuota(result.rateLimit);
       onTargetChange(result.translation);
       onReviewEvent?.({

@@ -34,8 +34,8 @@ beforeEach(() => {
 describe('translateWithTM', () => {
   it('uses TM for all paragraphs when all match (skips LLM)', async () => {
     const tmEntries = [
-      makeTMEntry('Hello', 'Ola', 'hello'),
-      makeTMEntry('Goodbye', 'Adeus', 'goodbye'),
+      makeTMEntry('Hello', 'Ola', 'Hello'),
+      makeTMEntry('Goodbye', 'Adeus', 'Goodbye'),
     ];
 
     const result = await translateWithTM(
@@ -53,7 +53,7 @@ describe('translateWithTM', () => {
   });
 
   it('sends only unmatched paragraphs to LLM', async () => {
-    const tmEntries = [makeTMEntry('Hello', 'Ola', 'hello')];
+    const tmEntries = [makeTMEntry('Hello', 'Ola', 'Hello')];
 
     mockTranslate.mockResolvedValue({
       translation: 'Adeus',
@@ -93,7 +93,7 @@ describe('translateWithTM', () => {
   });
 
   it('handles single paragraph with TM match', async () => {
-    const tmEntries = [makeTMEntry('Hello world', 'Ola mundu', 'hello world')];
+    const tmEntries = [makeTMEntry('Hello world', 'Ola mundu', 'Hello world')];
 
     const result = await translateWithTM('Hello world', 'Sotavento', tmEntries);
 

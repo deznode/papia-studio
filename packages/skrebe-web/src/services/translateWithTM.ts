@@ -40,7 +40,7 @@ export async function translateWithTM(
   let tmHits = 0;
 
   for (let i = 0; i < totalParagraphs; i++) {
-    const normalized = normalizeText(sourceParagraphs[i].text).toLowerCase();
+    const normalized = normalizeText(sourceParagraphs[i].text);
     const matches = tmLookupExact(normalized, tmEntries);
     if (matches.length > 0) {
       results[i] = matches[0].entry.targetText;

@@ -5,6 +5,7 @@ import type { Annotation, SuggestionCandidate } from '@papia/text-core';
 
 /** Badge label for each source type */
 const SOURCE_LABELS: Record<SuggestionCandidate['source'], string> = {
+  tm: 'Memory',
   alupec: 'ALUPEC',
   glossary: 'Glossary',
   ai: 'AI',
@@ -12,6 +13,7 @@ const SOURCE_LABELS: Record<SuggestionCandidate['source'], string> = {
 
 /** Tailwind classes for source badges */
 const BADGE_CLASSES: Record<SuggestionCandidate['source'], string> = {
+  tm: 'bg-success/15 text-success',
   alupec: 'bg-destructive/15 text-destructive',
   glossary: 'bg-warning/15 text-warning',
   ai: 'bg-primary/15 text-primary',

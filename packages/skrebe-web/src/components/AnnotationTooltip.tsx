@@ -35,6 +35,7 @@ function formatRuleName(ruleId: string): string {
 
 /** Badge label for each source type */
 const SOURCE_LABELS: Record<SuggestionCandidate['source'], string> = {
+  tm: 'Memory',
   alupec: 'ALUPEC',
   glossary: 'Glossary',
   ai: 'AI',

@@ -28,13 +28,13 @@ Minimum viable example for Skrebe:
   <body>
     <tu creationdate="20260315T120000Z">
       <tuv xml:lang="en"><seg>Welcome to Skrebe.</seg></tuv>
-      <tuv xml:lang="cpv"><seg>Benvindu na Skrebe.</seg></tuv>
+      <tuv xml:lang="kea"><seg>Benvindu na Skrebe.</seg></tuv>
     </tu>
   </body>
 </tmx>
 ```
 
-Note: The correct IETF/ISO 639-3 tag for Cape Verdean Kriolu is `cpv`. ALUPEC orthography can be noted in a `<prop type="x-orthography">ALUPEC</prop>` element on each TU. Skrebe currently uses `kea` internally (also valid ISO 639-3 for Kabuverdianu).
+Note: The correct ISO 639-3 tag for Kabuverdianu (Cape Verdean Kriolu) is `kea`. (`cpv` is the ISO 3166-1 alpha-3 country code for Cabo Verde, not a language code.) ALUPEC orthography can be noted in a `<prop type="x-orthography">ALUPEC</prop>` element on each TU.
 
 ---
 
@@ -64,7 +64,7 @@ Use a hybrid approach:
 
 - **Global TM**: IndexedDB `translationMemory` table — queryable across all documents
 - **Document snapshot**: embed a `translationMemory` array in `.papia.json` containing only the TM entries *used or confirmed* in that specific document. On export: serialize used TM entries. On import: offer merge into global IndexedDB TM.
-- **TMX export**: expose "Export Translation Memory" action that downloads `skrebe-tm-en-cpv.tmx` — the full global TM as standard TMX
+- **TMX export**: expose "Export Translation Memory" action that downloads `skrebe-tm-en-kea.tmx` — the full global TM as standard TMX
 
 This gives portability (documents carry context), cross-document reuse (global IndexedDB TM), and interoperability with professional tools (TMX export).
 

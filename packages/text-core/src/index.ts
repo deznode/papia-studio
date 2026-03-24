@@ -93,5 +93,6 @@ export {
 // Tokenizer module
 export { normalizeText } from './tokenizer';
 
-// Translation Memory types
-export type { TMEntry } from './tm';
+// Translation Memory types and lookup
+export type { TMEntry, TMLookupResult } from './tm';
+export { tmLookupExact } from './tm';

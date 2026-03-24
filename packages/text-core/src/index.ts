@@ -89,3 +89,6 @@ export {
   isDialectCompatible,
   filterByDialect,
 } from './dialect/mapping';
+
+// Tokenizer module
+export { normalizeText } from './tokenizer';

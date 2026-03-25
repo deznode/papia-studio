@@ -159,6 +159,7 @@ playwright/.cache/
 **/e2e/screenshots/
 .playwright-mcp
 .playwright-cli
+.playwright-test/
 .playwright/*
 !.playwright/cli.config.json
 

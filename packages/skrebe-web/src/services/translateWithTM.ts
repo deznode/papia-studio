@@ -1,4 +1,4 @@
-import { deriveSegments, normalizeText } from "@papia/text-core";
+import { deriveSegments, normalizeText, tmLookup } from "@papia/text-core";
 import type { TMEntry } from "@papia/text-core";
 import {
   translateToKriolu,
@@ -16,23 +16,11 @@ export interface TMTranslationResult extends TranslationResult {
   totalParagraphs: number;
 }
 
-/** Build a Map index for O(1) lookup by sourceNormalized (most recent entry wins). */
-function buildTMIndex(entries: TMEntry[]): Map<string, TMEntry> {
-  const index = new Map<string, TMEntry>();
-  for (const entry of entries) {
-    const existing = index.get(entry.sourceNormalized);
-    if (!existing || entry.updatedAt > existing.updatedAt) {
-      index.set(entry.sourceNormalized, entry);
-    }
-  }
-  return index;
-}
-
 /**
- * Translate source text with TM pre-translate.
+ * Translate source text with TM pre-translate (exact + fuzzy matching).
  *
  * For each source paragraph:
- * - If TM has an exact match → use stored translation (free, instant)
+ * - If TM has an exact or fuzzy match → use stored translation
  * - If no match → batch with other unmatched paragraphs and send to LLM
  *
  * Stitches results back together in original paragraph order.
@@ -41,7 +29,8 @@ export async function translateWithTM(
   sourceText: string,
   variant: Variant,
   tmEntries: TMEntry[],
-  options?: TranslateOptions
+  options?: TranslateOptions,
+  fuzzyThreshold?: number
 ): Promise<TMTranslationResult> {
   const sourceParagraphs = deriveSegments(sourceText);
   const totalParagraphs = sourceParagraphs.length;
@@ -56,17 +45,18 @@ export async function translateWithTM(
     };
   }
 
-  // Phase 1: Check TM for each source paragraph via indexed lookup
-  const tmIndex = buildTMIndex(tmEntries);
+  // Phase 1: Check TM for each source paragraph via unified lookup (exact + fuzzy)
+  const fuzzyOptions =
+    fuzzyThreshold != null ? { threshold: fuzzyThreshold } : undefined;
   const results: (string | null)[] = new Array(totalParagraphs).fill(null);
   const unmatchedIndices: number[] = [];
   let tmHits = 0;
 
   for (let i = 0; i < totalParagraphs; i++) {
     const normalized = normalizeText(sourceParagraphs[i].text);
-    const match = tmIndex.get(normalized);
-    if (match) {
-      results[i] = match.targetText;
+    const matches = tmLookup(normalized, tmEntries, fuzzyOptions);
+    if (matches.length > 0) {
+      results[i] = matches[0].entry.targetText;
       tmHits++;
     } else {
       unmatchedIndices.push(i);

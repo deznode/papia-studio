@@ -97,4 +97,4 @@ export { segmentSentences, tokenizeWords, detectPhrases, MWE_LIST, tokenize } fr
 
 // Translation Memory types and lookup
 export type { TMEntry, TMLookupResult } from './tm';
-export { tmLookupExact } from './tm';
+export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm';

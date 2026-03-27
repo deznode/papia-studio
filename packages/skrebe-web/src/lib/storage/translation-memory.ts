@@ -5,9 +5,9 @@
  * Follows the UserWordService pattern: stateless CRUD wrapper over Dexie.
  */
 
-import { nanoid } from 'nanoid';
-import { db } from './db';
-import type { TMEntry } from '@papia/text-core';
+import { nanoid } from "nanoid";
+import { db } from "./db";
+import type { TMEntry } from "@papia/text-core";
 
 /** Input for creating/upserting a TM entry. ID and timestamps are generated. */
 export interface UpsertTMInput {
@@ -32,7 +32,7 @@ export const TranslationMemoryService = {
 
     // Check for existing entry with same sourceNormalized + bundleId
     const existing = await db.translationMemory
-      .where('sourceNormalized')
+      .where("sourceNormalized")
       .equals(input.sourceNormalized)
       .and((entry) => entry.bundleId === input.bundleId)
       .first();
@@ -65,7 +65,7 @@ export const TranslationMemoryService = {
    */
   async findExact(sourceNormalized: string): Promise<TMEntry[]> {
     const entries = await db.translationMemory
-      .where('sourceNormalized')
+      .where("sourceNormalized")
       .equals(sourceNormalized)
       .toArray();
     return entries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -75,16 +75,19 @@ export const TranslationMemoryService = {
    * Find a single entry by bundleId + segmentId compound key.
    * Used for unapproval lookup.
    */
-  async findBySegment(bundleId: string, segmentId: string): Promise<TMEntry | undefined> {
+  async findBySegment(
+    bundleId: string,
+    segmentId: string
+  ): Promise<TMEntry | undefined> {
     return db.translationMemory
-      .where('[bundleId+segmentId]')
+      .where("[bundleId+segmentId]")
       .equals([bundleId, segmentId])
       .first();
   },
 
   /** Get all entries for a specific bundle (for export snapshot). */
   async getByBundle(bundleId: string): Promise<TMEntry[]> {
-    return db.translationMemory.where('bundleId').equals(bundleId).toArray();
+    return db.translationMemory.where("bundleId").equals(bundleId).toArray();
   },
 
   /** Get all TM entries (for fuzzy search — loads into memory). */
@@ -103,7 +106,7 @@ export const TranslationMemoryService = {
   /** Delete TM entry by bundleId + segmentId (for unapproval). */
   async deleteBySegment(bundleId: string, segmentId: string): Promise<boolean> {
     const entry = await db.translationMemory
-      .where('[bundleId+segmentId]')
+      .where("[bundleId+segmentId]")
       .equals([bundleId, segmentId])
       .first();
     if (!entry) return false;
@@ -115,6 +118,11 @@ export const TranslationMemoryService = {
   async bulkImport(entries: TMEntry[]): Promise<number> {
     await db.translationMemory.bulkPut(entries);
     return entries.length;
+  },
+
+  /** Delete all TM entries. */
+  async clearAll(): Promise<void> {
+    await db.translationMemory.clear();
   },
 
   /** Count total TM entries. */

@@ -18,6 +18,7 @@ import { translateWithTM } from "@/services/translateWithTM";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 import { setQuota } from "@/lib/quota-store";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
+import type { TMTranslationResult } from "@/services/translateWithTM";
 import type { Variant } from "@/types";
 
 interface EditorViewProps {
@@ -39,6 +40,8 @@ interface EditorViewProps {
   translateOptions?: TranslateOptions;
   /** Glossary entries for source editor term highlighting */
   glossaryEntries?: GlossaryEntry[];
+  /** TM fuzzy match threshold (0-100), passed to translateWithTM */
+  tmFuzzyThreshold?: number;
 }
 
 export function EditorView({
@@ -53,6 +56,7 @@ export function EditorView({
   segmentData,
   translateOptions,
   glossaryEntries,
+  tmFuzzyThreshold,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
@@ -70,7 +74,8 @@ export function EditorView({
               bundle.source.text,
               variant,
               tmEntries,
-              translateOptions
+              translateOptions,
+              tmFuzzyThreshold != null ? tmFuzzyThreshold / 100 : undefined
             )
           : await translateToKriolu(
               bundle.source.text,
@@ -79,13 +84,15 @@ export function EditorView({
             );
 
       // Show TM/AI breakdown when TM contributed
-      const tmResult = result as { tmHits?: number; llmHits?: number };
-      if (tmResult.tmHits != null && tmResult.tmHits > 0) {
-        const msg =
-          tmResult.llmHits != null && tmResult.llmHits > 0
-            ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
-            : `Translated: ${tmResult.tmHits} paragraphs from memory`;
-        toast.success(msg);
+      if ("tmHits" in result) {
+        const tmResult = result as TMTranslationResult;
+        if (tmResult.tmHits > 0) {
+          const msg =
+            tmResult.llmHits > 0
+              ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
+              : `Translated: ${tmResult.tmHits} paragraphs from memory`;
+          toast.success(msg);
+        }
       }
 
       if (result.rateLimit) setQuota(result.rateLimit);

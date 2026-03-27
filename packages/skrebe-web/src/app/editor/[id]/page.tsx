@@ -1157,6 +1157,7 @@ export default function EditorPage() {
                 userWords: userWordContext,
               }}
               glossaryEntries={effectiveGlossary}
+              tmFuzzyThreshold={settings.tmFuzzyThreshold}
             />
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (
@@ -1274,7 +1275,10 @@ export default function EditorPage() {
                 </>
               )}
               {!tmIngestion.isAligned && totalCount > 0 && (
-                <span className="text-warning text-[10px] tracking-wider uppercase" title="Source and target have different paragraph counts — TM will not record approvals until aligned.">
+                <span
+                  className="text-[10px] tracking-wider text-warning uppercase"
+                  title="Source and target have different paragraph counts — TM will not record approvals until aligned."
+                >
                   TM paused
                 </span>
               )}

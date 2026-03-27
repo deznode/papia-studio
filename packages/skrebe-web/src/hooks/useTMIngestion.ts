@@ -39,7 +39,7 @@ export function useTMIngestion(
     };
   }, [bundle]);
 
-  const isAligned = sourceParas.length === targetParas.length || !bundle;
+  const isAligned = sourceParas.length === targetParas.length;
 
   // Ref so handleApproval reads current segments without dependency
   const parasRef = useRef({ sourceParas, targetParas });

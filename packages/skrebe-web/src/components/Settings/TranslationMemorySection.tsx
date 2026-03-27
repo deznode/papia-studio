@@ -79,10 +79,7 @@ export function TranslationMemorySection({
     );
     if (!confirmed) return;
 
-    const entries = await TranslationMemoryService.getAll();
-    for (const entry of entries) {
-      await TranslationMemoryService.delete(entry.id);
-    }
+    await TranslationMemoryService.clearAll();
     await refreshCount();
   }, [refreshCount]);
 
@@ -122,7 +119,7 @@ export function TranslationMemorySection({
       >
         <button
           onClick={() => void handleExportTMX()}
-          disabled={entryCount === 0}
+          disabled={!entryCount}
           className="text-sm text-foreground-muted transition-colors hover:text-foreground disabled:opacity-40"
         >
           Export
@@ -153,7 +150,7 @@ export function TranslationMemorySection({
       >
         <button
           onClick={() => void handleClear()}
-          disabled={entryCount === 0}
+          disabled={!entryCount}
           className="text-sm text-destructive transition-colors hover:text-destructive/80 disabled:opacity-40"
         >
           Clear

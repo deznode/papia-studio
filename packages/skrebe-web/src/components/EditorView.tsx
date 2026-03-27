@@ -79,11 +79,12 @@ export function EditorView({
             );
 
       // Show TM/AI breakdown when TM contributed
-      if ("tmHits" in result && result.tmHits > 0) {
+      const tmResult = result as { tmHits?: number; llmHits?: number };
+      if (tmResult.tmHits != null && tmResult.tmHits > 0) {
         const msg =
-          result.llmHits > 0
-            ? `Translated: ${result.tmHits} from memory, ${result.llmHits} from AI`
-            : `Translated: ${result.tmHits} paragraphs from memory`;
+          tmResult.llmHits != null && tmResult.llmHits > 0
+            ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
+            : `Translated: ${tmResult.tmHits} paragraphs from memory`;
         toast.success(msg);
       }
 

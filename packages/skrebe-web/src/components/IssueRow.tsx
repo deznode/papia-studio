@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Annotation } from "@papia/text-core";
+import type { Annotation, SuggestionCandidate } from "@papia/text-core";
 import { SOURCE_LABELS, SOURCE_BADGE_CLASSES } from "@/lib/suggestion-source";
 
 interface IssueRowProps {

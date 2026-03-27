@@ -4,6 +4,7 @@
 
 import type { Annotation } from '../annotations';
 import type { GlossaryEntry } from '../glossary';
+import type { TMEntry } from '../tm/types';
 
 /**
  * DocumentBundle v0.2 - Bilingual document with source/target split
@@ -32,6 +33,9 @@ export interface DocumentBundle {
 
   /** Glossary entries for this bundle */
   glossary?: GlossaryEntry[];
+
+  /** Translation memory snapshot (entries used in this bundle, for portability) */
+  translationMemory?: TMEntry[];
 }
 
 export interface BundleMeta {

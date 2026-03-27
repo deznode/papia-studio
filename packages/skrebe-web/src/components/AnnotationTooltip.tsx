@@ -7,7 +7,7 @@
  * Used by CodeMirror hoverTooltip extension (see lint-decorations.ts).
  */
 
-import type { Annotation } from "@papia/text-core";
+import type { Annotation, SuggestionCandidate } from "@papia/text-core";
 import { suggestionBridge } from "@/lib/editor/lint-decorations";
 import { SOURCE_LABELS } from "@/lib/suggestion-source";
 

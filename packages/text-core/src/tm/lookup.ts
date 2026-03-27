@@ -1,4 +1,5 @@
 import type { TMEntry } from './types';
+import { tmLookupFuzzy } from './fuzzy';
 
 /**
  * Result of a TM lookup query.
@@ -31,4 +32,21 @@ export function tmLookupExact(
       score: 1.0,
       band: '100%' as const,
     }));
+}
+
+/**
+ * Unified TM lookup: tries exact match first, then falls back to fuzzy.
+ *
+ * Exact matches are always returned first (score 1.0), followed by any
+ * fuzzy matches sorted by score descending.
+ */
+export function tmLookup(
+  query: string,
+  entries: TMEntry[],
+  fuzzyOptions?: { threshold?: number; maxResults?: number }
+): TMLookupResult[] {
+  const exactResults = tmLookupExact(query, entries);
+  if (exactResults.length > 0) return exactResults;
+
+  return tmLookupFuzzy(query, entries, fuzzyOptions);
 }

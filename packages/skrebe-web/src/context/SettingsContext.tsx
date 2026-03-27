@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   createContext,
@@ -9,12 +9,16 @@ import {
   useCallback,
   useMemo,
   type ReactNode,
-} from 'react';
+} from "react";
 
-import type { DialectPreference } from '@papia/text-core';
-import type { AIProvider } from '@/lib/ai-providers';
-import { PROVIDER_CONFIGS } from '@/lib/ai-providers';
-import { type AppSettings, STORAGE_KEYS, DEFAULT_SETTINGS } from '@/lib/settings';
+import type { DialectPreference } from "@papia/text-core";
+import type { AIProvider } from "@/lib/ai-providers";
+import { PROVIDER_CONFIGS } from "@/lib/ai-providers";
+import {
+  type AppSettings,
+  STORAGE_KEYS,
+  DEFAULT_SETTINGS,
+} from "@/lib/settings";
 
 interface SettingsContextValue {
   settings: AppSettings;
@@ -24,22 +28,23 @@ interface SettingsContextValue {
   setGlossaryEnabled: (enabled: boolean) => void;
   setAIProvider: (provider: AIProvider) => void;
   setAIModel: (model: string) => void;
+  setTMFuzzyThreshold: (threshold: number) => void;
   isHydrated: boolean;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 function loadSetting<T>(storageKey: string, defaultValue: T): T {
-  if (typeof window === 'undefined') return defaultValue;
+  if (typeof window === "undefined") return defaultValue;
 
   const stored = localStorage.getItem(storageKey);
   if (stored === null) return defaultValue;
 
-  if (typeof defaultValue === 'boolean') {
-    return (stored === 'true') as T;
+  if (typeof defaultValue === "boolean") {
+    return (stored === "true") as T;
   }
 
-  if (typeof defaultValue === 'number') {
+  if (typeof defaultValue === "number") {
     const parsed = parseInt(stored, 10);
     return (isNaN(parsed) ? defaultValue : parsed) as T;
   }
@@ -48,24 +53,52 @@ function loadSetting<T>(storageKey: string, defaultValue: T): T {
 }
 
 function loadAllSettings(): AppSettings {
-  const aiProvider = loadSetting(STORAGE_KEYS.aiProvider, DEFAULT_SETTINGS.aiProvider) as AIProvider;
-  const savedModel = loadSetting(STORAGE_KEYS.aiModel, DEFAULT_SETTINGS.aiModel);
-  const validModels = PROVIDER_CONFIGS[aiProvider]?.models.map((m) => m.id) ?? [];
-  const aiModel = validModels.includes(savedModel) ? savedModel : PROVIDER_CONFIGS[aiProvider].defaultModel;
+  const aiProvider = loadSetting(
+    STORAGE_KEYS.aiProvider,
+    DEFAULT_SETTINGS.aiProvider
+  ) as AIProvider;
+  const savedModel = loadSetting(
+    STORAGE_KEYS.aiModel,
+    DEFAULT_SETTINGS.aiModel
+  );
+  const validModels =
+    PROVIDER_CONFIGS[aiProvider]?.models.map((m) => m.id) ?? [];
+  const aiModel = validModels.includes(savedModel)
+    ? savedModel
+    : PROVIDER_CONFIGS[aiProvider].defaultModel;
 
   return {
     theme: loadSetting(STORAGE_KEYS.theme, DEFAULT_SETTINGS.theme),
-    defaultDialect: loadSetting(STORAGE_KEYS.defaultDialect, DEFAULT_SETTINGS.defaultDialect),
-    autosaveInterval: loadSetting(STORAGE_KEYS.autosaveInterval, DEFAULT_SETTINGS.autosaveInterval),
-    alupecEnabled: loadSetting(STORAGE_KEYS.alupecEnabled, DEFAULT_SETTINGS.alupecEnabled),
-    glossaryEnabled: loadSetting(STORAGE_KEYS.glossaryEnabled, DEFAULT_SETTINGS.glossaryEnabled),
+    defaultDialect: loadSetting(
+      STORAGE_KEYS.defaultDialect,
+      DEFAULT_SETTINGS.defaultDialect
+    ),
+    autosaveInterval: loadSetting(
+      STORAGE_KEYS.autosaveInterval,
+      DEFAULT_SETTINGS.autosaveInterval
+    ),
+    alupecEnabled: loadSetting(
+      STORAGE_KEYS.alupecEnabled,
+      DEFAULT_SETTINGS.alupecEnabled
+    ),
+    glossaryEnabled: loadSetting(
+      STORAGE_KEYS.glossaryEnabled,
+      DEFAULT_SETTINGS.glossaryEnabled
+    ),
     aiProvider,
     aiModel,
+    tmFuzzyThreshold: loadSetting(
+      STORAGE_KEYS.tmFuzzyThreshold,
+      DEFAULT_SETTINGS.tmFuzzyThreshold
+    ),
   };
 }
 
-function saveSetting(storageKey: string, value: string | number | boolean): void {
-  if (typeof window === 'undefined') return;
+function saveSetting(
+  storageKey: string,
+  value: string | number | boolean
+): void {
+  if (typeof window === "undefined") return;
   localStorage.setItem(storageKey, String(value));
 }
 
@@ -73,7 +106,9 @@ interface SettingsProviderProps {
   children: ReactNode;
 }
 
-export function SettingsProvider({ children }: SettingsProviderProps): React.ReactNode {
+export function SettingsProvider({
+  children,
+}: SettingsProviderProps): React.ReactNode {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [isHydrated, setIsHydrated] = useState(false);
 
@@ -104,7 +139,11 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
 
   const setAIProvider = useCallback((provider: AIProvider) => {
     const defaultModel = PROVIDER_CONFIGS[provider].defaultModel;
-    setSettings((prev) => ({ ...prev, aiProvider: provider, aiModel: defaultModel }));
+    setSettings((prev) => ({
+      ...prev,
+      aiProvider: provider,
+      aiModel: defaultModel,
+    }));
     saveSetting(STORAGE_KEYS.aiProvider, provider);
     saveSetting(STORAGE_KEYS.aiModel, defaultModel);
   }, []);
@@ -114,18 +153,23 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
     saveSetting(STORAGE_KEYS.aiModel, model);
   }, []);
 
+  const setTMFuzzyThreshold = useCallback((threshold: number) => {
+    setSettings((prev) => ({ ...prev, tmFuzzyThreshold: threshold }));
+    saveSetting(STORAGE_KEYS.tmFuzzyThreshold, threshold);
+  }, []);
+
   useEffect(() => {
     function handleStorageChange(e: StorageEvent): void {
       if (e.key === STORAGE_KEYS.theme && e.newValue) {
         setSettings((prev) => ({
           ...prev,
-          theme: e.newValue as 'light' | 'dark',
+          theme: e.newValue as "light" | "dark",
         }));
       }
     }
 
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
 
   const value = useMemo(
@@ -137,9 +181,20 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
       setGlossaryEnabled,
       setAIProvider,
       setAIModel,
+      setTMFuzzyThreshold,
       isHydrated,
     }),
-    [settings, setDefaultDialect, setAutosaveInterval, setAlupecEnabled, setGlossaryEnabled, setAIProvider, setAIModel, isHydrated]
+    [
+      settings,
+      setDefaultDialect,
+      setAutosaveInterval,
+      setAlupecEnabled,
+      setGlossaryEnabled,
+      setAIProvider,
+      setAIModel,
+      setTMFuzzyThreshold,
+      isHydrated,
+    ]
   );
 
   return (
@@ -152,7 +207,7 @@ export function SettingsProvider({ children }: SettingsProviderProps): React.Rea
 export function useSettings(): SettingsContextValue {
   const context = useContext(SettingsContext);
   if (!context) {
-    throw new Error('useSettings must be used within a SettingsProvider');
+    throw new Error("useSettings must be used within a SettingsProvider");
   }
   return context;
 }

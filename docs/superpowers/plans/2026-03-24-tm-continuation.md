@@ -1,8 +1,8 @@
 # TM Implementation — Continuation Plan
 
-## What's Done (Phases 1A through 3D)
+## What's Done (Phases 1A through 5)
 
-Branch: `refactor/023-dictionary-tm-research` (14 commits)
+Branch: `refactor/023-dictionary-tm-research` (16 commits)
 
 | Phase | What | Status |
 |-------|------|--------|
@@ -16,8 +16,10 @@ Branch: `refactor/023-dictionary-tm-research` (14 commits)
 | 3B | `SuggestionSource` extended with `'tm'` (priority 4) | Done |
 | 3C | `translateWithTM()` service (paragraph decomposition) + 5 tests | Done |
 | 3D | EditorView wired: translate button uses TM, toast shows breakdown | Done |
+| 5 | Full tokenizer pipeline (sentence segmentation, word tokenization, MWE detection, pipeline orchestrator) | Done |
+| — | Code review cleanup: extracted shared constants, optimized `deriveSegments` caching, Map-indexed TM lookup | Done |
 
-**Tests:** 236 text-core + 297 skrebe-web = 533 passing
+**Tests:** 333 text-core + 297 skrebe-web = 630 passing
 
 ## What's Left
 
@@ -28,13 +30,6 @@ Branch: `refactor/023-dictionary-tm-research` (14 commits)
 - Add ALUPEC compliance assertion to `llm-regression.spec.ts`
 - **Spec:** `arkhe/roadmap/theme1-tm-eval-harness.md` Phase E
 - **Can ship independently as its own PR**
-
-### Phase 5: Full Tokenizer Pipeline
-
-- Sentence segmentation, word tokenization, MWE detection, pipeline orchestrator
-- 8 new files in `text-core/src/tokenizer/`
-- **Spec:** `arkhe/roadmap/theme1-tm-eval-harness.md` Phase 5
-- **Prerequisite for Phase 6 (fuzzy matching needs `tokenizeWords`)**
 
 ### Phase 6: Fuzzy Matching + Export
 
@@ -48,7 +43,7 @@ Branch: `refactor/023-dictionary-tm-research` (14 commits)
 ## How to Resume
 
 1. Read `arkhe/roadmap/theme1-tm-eval-harness.md` for full spec
-2. Pick the next phase (E is independent; 5 then 6 are sequential)
+2. Pick the next phase (E is independent; 6 depends on Phase 5 which is done)
 3. Use `/writing-plans` to create the implementation plan
 4. Execute with `/subagent-driven-development`
 

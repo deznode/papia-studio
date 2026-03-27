@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
 import type { Annotation, SuggestionCandidate } from "@papia/text-core";
 import { SOURCE_LABELS, SOURCE_BADGE_CLASSES } from "@/lib/suggestion-source";
 
@@ -222,17 +223,36 @@ export function IssueRow({
               <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-foreground">
                 {candidate.text}
               </span>
-              {onApplyCandidate && (
+              {annotation.type === "preservation" ? (
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onApplyCandidate(candidate);
+                    void navigator.clipboard
+                      .writeText(candidate.text)
+                      .then(() => {
+                        toast.success(
+                          `Copied "${candidate.text}" — paste where needed`
+                        );
+                      });
                   }}
-                  className="shrink-0 rounded px-2 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10"
+                  className="shrink-0 rounded px-2 py-0.5 text-[10px] font-medium text-foreground-muted transition-colors hover:bg-background-tertiary"
                 >
-                  Apply
+                  Copy
                 </button>
+              ) : (
+                onApplyCandidate && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onApplyCandidate(candidate);
+                    }}
+                    className="shrink-0 rounded px-2 py-0.5 text-[10px] font-medium text-primary transition-colors hover:bg-primary/10"
+                  >
+                    Apply
+                  </button>
+                )
               )}
             </div>
           ))}

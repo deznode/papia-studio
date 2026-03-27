@@ -1,16 +1,24 @@
-'use client';
+"use client";
 
-import { useState, type RefObject } from 'react';
-import { toast } from 'sonner';
-import type { DocumentBundle, Annotation, ReviewEvent, GlossaryEntry } from '@papia/text-core';
-import { SplitView } from './SplitView';
-import type { EditorHandle } from './Editor';
-import { translateToKriolu, type TranslateOptions } from '@/services/translationService';
-import { translateWithTM } from '@/services/translateWithTM';
-import { TranslationMemoryService } from '@/lib/storage/translation-memory';
-import { setQuota } from '@/lib/quota-store';
-import type { SegmentDecoration } from '@/lib/editor/segment-decorations';
-import type { Variant } from '@/types';
+import { useState, type RefObject } from "react";
+import { toast } from "sonner";
+import type {
+  DocumentBundle,
+  Annotation,
+  ReviewEvent,
+  GlossaryEntry,
+} from "@papia/text-core";
+import { SplitView } from "./SplitView";
+import type { EditorHandle } from "./Editor";
+import {
+  translateToKriolu,
+  type TranslateOptions,
+} from "@/services/translationService";
+import { translateWithTM } from "@/services/translateWithTM";
+import { TranslationMemoryService } from "@/lib/storage/translation-memory";
+import { setQuota } from "@/lib/quota-store";
+import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
+import type { Variant } from "@/types";
 
 interface EditorViewProps {
   bundle: DocumentBundle;
@@ -24,7 +32,7 @@ interface EditorViewProps {
   /** Ref to the target editor for external access (e.g., scroll to position) */
   targetEditorRef?: RefObject<EditorHandle | null>;
   /** Callback for review events (e.g., AI translation generated) */
-  onReviewEvent?: (event: Omit<ReviewEvent, 'id' | 'timestamp'>) => void;
+  onReviewEvent?: (event: Omit<ReviewEvent, "id" | "timestamp">) => void;
   /** Segment decoration data for approval status indicators */
   segmentData?: SegmentDecoration[];
   /** Optional translation context (glossary + user words) */
@@ -33,7 +41,19 @@ interface EditorViewProps {
   glossaryEntries?: GlossaryEntry[];
 }
 
-export function EditorView({ bundle, onSourceChange, onTargetChange, variant, annotations, sourceEditorRef, targetEditorRef, onReviewEvent, segmentData, translateOptions, glossaryEntries }: EditorViewProps) {
+export function EditorView({
+  bundle,
+  onSourceChange,
+  onTargetChange,
+  variant,
+  annotations,
+  sourceEditorRef,
+  targetEditorRef,
+  onReviewEvent,
+  segmentData,
+  translateOptions,
+  glossaryEntries,
+}: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
 
   const hasSourceText = bundle.source.text.trim().length > 0;
@@ -43,33 +63,42 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
     if (!hasSourceText) return;
     setIsTranslating(true);
     try {
-      // Load TM entries and use TM-aware translation if available
       const tmEntries = await TranslationMemoryService.getAll();
-      let result;
-      if (tmEntries.length > 0) {
-        const tmResult = await translateWithTM(bundle.source.text, variant, tmEntries, translateOptions);
-        result = tmResult;
-        // Show toast with TM/AI breakdown
-        if (tmResult.tmHits > 0 && tmResult.llmHits > 0) {
-          toast.success(`Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`);
-        } else if (tmResult.tmHits > 0 && tmResult.llmHits === 0) {
-          toast.success(`Translated: ${tmResult.tmHits} paragraphs from memory`);
-        }
-      } else {
-        result = await translateToKriolu(bundle.source.text, variant, translateOptions);
+      const result =
+        tmEntries.length > 0
+          ? await translateWithTM(
+              bundle.source.text,
+              variant,
+              tmEntries,
+              translateOptions
+            )
+          : await translateToKriolu(
+              bundle.source.text,
+              variant,
+              translateOptions
+            );
+
+      // Show TM/AI breakdown when TM contributed
+      if ("tmHits" in result && result.tmHits > 0) {
+        const msg =
+          result.llmHits > 0
+            ? `Translated: ${result.tmHits} from memory, ${result.llmHits} from AI`
+            : `Translated: ${result.tmHits} paragraphs from memory`;
+        toast.success(msg);
       }
+
       if (result.rateLimit) setQuota(result.rateLimit);
       onTargetChange(result.translation);
       onReviewEvent?.({
-        type: 'generated',
+        type: "generated",
         data: {
-          model: result.model ?? 'unknown',
+          model: result.model ?? "unknown",
           variant,
           provider: result.provider,
         },
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Translation failed';
+      const message = err instanceof Error ? err.message : "Translation failed";
       toast.error(message);
     } finally {
       setIsTranslating(false);
@@ -83,15 +112,15 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
       onClick={handleAutoTranslate}
       disabled={isDisabled}
       aria-label="AI Translate"
-      className={`flex items-center gap-2 px-3 py-1 rounded-md text-[10px] font-bold transition-all border whitespace-nowrap ${
+      className={`flex items-center gap-2 rounded-md border px-3 py-1 text-[10px] font-bold whitespace-nowrap transition-all ${
         isDisabled
-          ? "text-foreground-faint bg-background-tertiary border-border cursor-not-allowed"
-          : "text-primary bg-primary/5 border-primary/20 hover:bg-primary/10 hover:border-primary/40"
+          ? "cursor-not-allowed border-border bg-background-tertiary text-foreground-faint"
+          : "border-primary/20 bg-primary/5 text-primary hover:border-primary/40 hover:bg-primary/10"
       }`}
     >
       {isTranslating ? (
         <>
-          <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24">
+          <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24">
             <circle
               className="opacity-25"
               cx="12"
@@ -112,7 +141,7 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
       ) : (
         <>
           <svg
-            className="w-3.5 h-3.5"
+            className="h-3.5 w-3.5"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -134,17 +163,29 @@ export function EditorView({ bundle, onSourceChange, onTargetChange, variant, an
     <button
       onClick={handleAutoTranslate}
       disabled={isDisabled}
-      className={`flex flex-col items-center gap-3 px-8 py-6 rounded-xl transition-all border-2 border-dashed ${
+      className={`flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-8 py-6 transition-all ${
         isDisabled
-          ? "text-foreground-faint border-border cursor-not-allowed"
-          : "text-primary border-primary/30 hover:border-primary/60 hover:bg-primary/5"
+          ? "cursor-not-allowed border-border text-foreground-faint"
+          : "border-primary/30 text-primary hover:border-primary/60 hover:bg-primary/5"
       }`}
     >
-      <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+      <svg
+        className="h-8 w-8"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.5}
+          d="M13 10V3L4 14h7v7l9-11h-7z"
+        />
       </svg>
       <span className="text-sm font-bold">AI Translate</span>
-      <span className="text-xs text-foreground-muted">Generate a Kriolu translation from your source text</span>
+      <span className="text-xs text-foreground-muted">
+        Generate a Kriolu translation from your source text
+      </span>
     </button>
   );
 

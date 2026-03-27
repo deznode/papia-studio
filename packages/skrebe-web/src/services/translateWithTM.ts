@@ -1,7 +1,11 @@
-import { deriveSegments, normalizeText, tmLookupExact } from '@papia/text-core';
-import type { TMEntry } from '@papia/text-core';
-import { translateToKriolu, type TranslateOptions, type TranslationResult } from './translationService';
-import type { Variant } from '@/types';
+import { deriveSegments, normalizeText } from "@papia/text-core";
+import type { TMEntry } from "@papia/text-core";
+import {
+  translateToKriolu,
+  type TranslateOptions,
+  type TranslationResult,
+} from "./translationService";
+import type { Variant } from "@/types";
 
 export interface TMTranslationResult extends TranslationResult {
   /** Paragraphs resolved from Translation Memory */
@@ -10,6 +14,18 @@ export interface TMTranslationResult extends TranslationResult {
   llmHits: number;
   /** Total source paragraphs */
   totalParagraphs: number;
+}
+
+/** Build a Map index for O(1) lookup by sourceNormalized (most recent entry wins). */
+function buildTMIndex(entries: TMEntry[]): Map<string, TMEntry> {
+  const index = new Map<string, TMEntry>();
+  for (const entry of entries) {
+    const existing = index.get(entry.sourceNormalized);
+    if (!existing || entry.updatedAt > existing.updatedAt) {
+      index.set(entry.sourceNormalized, entry);
+    }
+  }
+  return index;
 }
 
 /**
@@ -31,19 +47,26 @@ export async function translateWithTM(
   const totalParagraphs = sourceParagraphs.length;
 
   if (totalParagraphs === 0) {
-    return { translation: '', provider: 'none', tmHits: 0, llmHits: 0, totalParagraphs: 0 };
+    return {
+      translation: "",
+      provider: "none",
+      tmHits: 0,
+      llmHits: 0,
+      totalParagraphs: 0,
+    };
   }
 
-  // Phase 1: Check TM for each source paragraph
+  // Phase 1: Check TM for each source paragraph via indexed lookup
+  const tmIndex = buildTMIndex(tmEntries);
   const results: (string | null)[] = new Array(totalParagraphs).fill(null);
   const unmatchedIndices: number[] = [];
   let tmHits = 0;
 
   for (let i = 0; i < totalParagraphs; i++) {
     const normalized = normalizeText(sourceParagraphs[i].text);
-    const matches = tmLookupExact(normalized, tmEntries);
-    if (matches.length > 0) {
-      results[i] = matches[0].entry.targetText;
+    const match = tmIndex.get(normalized);
+    if (match) {
+      results[i] = match.targetText;
       tmHits++;
     } else {
       unmatchedIndices.push(i);
@@ -57,7 +80,7 @@ export async function translateWithTM(
   if (llmHits > 0) {
     const textToTranslate = unmatchedIndices
       .map((i) => sourceParagraphs[i].text)
-      .join('\n\n');
+      .join("\n\n");
 
     llmResult = await translateToKriolu(textToTranslate, variant, options);
 
@@ -66,16 +89,21 @@ export async function translateWithTM(
 
     // Map LLM paragraphs back to their original indices
     for (let j = 0; j < unmatchedIndices.length; j++) {
-      results[unmatchedIndices[j]] = llmParagraphs[j]?.text ?? '';
+      results[unmatchedIndices[j]] = llmParagraphs[j]?.text ?? "";
     }
   }
 
   // Phase 3: Stitch results
-  const translation = results.map((r) => r ?? '').join('\n\n');
+  const translation = results.map((r) => r ?? "").join("\n\n");
 
   return {
     translation,
-    provider: tmHits === totalParagraphs ? 'tm' : tmHits > 0 ? 'hybrid' : llmResult?.provider ?? 'none',
+    provider:
+      tmHits === totalParagraphs
+        ? "tm"
+        : tmHits > 0
+          ? "hybrid"
+          : (llmResult?.provider ?? "none"),
     model: llmResult?.model,
     rateLimit: llmResult?.rateLimit,
     tmHits,

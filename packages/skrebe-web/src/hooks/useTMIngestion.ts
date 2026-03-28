@@ -31,6 +31,7 @@ export function useTMIngestion(
   bundleRef.current = bundle;
 
   // Derive paragraphs once; reused by both isAligned and handleApproval
+
   const { sourceParas, targetParas } = useMemo(() => {
     if (!bundle) return { sourceParas: [], targetParas: [] };
     return {

@@ -385,7 +385,11 @@ export default function EditorPage() {
   }, []);
 
   // Translation Memory ingestion on segment approval/unapproval
-  const tmIngestion = useTMIngestion(bundle);
+  const {
+    handleApproval: handleTMApproval,
+    handleUnapproval: handleTMUnapproval,
+    isAligned: isTMAligned,
+  } = useTMIngestion(bundle);
 
   const handleReviewEvent = useCallback(
     (event: Omit<ReviewEvent, "id" | "timestamp">) => {
@@ -395,7 +399,7 @@ export default function EditorPage() {
       });
       // TM ingestion: store approved segment as translation pair
       if (event.type === "approved" && event.segmentId) {
-        tmIngestion.handleApproval(event.segmentId);
+        handleTMApproval(event.segmentId);
       }
       // TM cleanup: remove entry when reconciler demotes approved → edited
       if (
@@ -403,10 +407,10 @@ export default function EditorPage() {
         event.segmentId &&
         (event.data as Record<string, unknown>)?.from === "approved"
       ) {
-        tmIngestion.handleUnapproval(event.segmentId);
+        handleTMUnapproval(event.segmentId);
       }
     },
-    [tmIngestion]
+    [handleTMApproval, handleTMUnapproval]
   );
 
   // Functional bundle updater for useSegments (filters null)
@@ -967,7 +971,7 @@ export default function EditorPage() {
           if (seg) {
             if (seg.status === "approved") {
               unapproveSegment(seg.id);
-              tmIngestion.handleUnapproval(seg.id);
+              handleTMUnapproval(seg.id);
             } else {
               approveSegment(seg.id);
             }
@@ -1060,7 +1064,7 @@ export default function EditorPage() {
     approveSegment,
     unapproveSegment,
     getSegmentAtPosition,
-    tmIngestion,
+    handleTMUnapproval,
   ]);
 
   // Loading state
@@ -1274,7 +1278,7 @@ export default function EditorPage() {
                   </span>
                 </>
               )}
-              {!tmIngestion.isAligned && totalCount > 0 && (
+              {!isTMAligned && totalCount > 0 && (
                 <span
                   className="text-[10px] tracking-wider text-warning uppercase"
                   title="Source and target have different paragraph counts — TM will not record approvals until aligned."

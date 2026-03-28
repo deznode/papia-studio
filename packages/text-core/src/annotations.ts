@@ -97,7 +97,7 @@ export interface Annotation {
 /**
  * Source provenance for a suggestion candidate
  */
-export type SuggestionSource = 'alupec' | 'glossary' | 'ai';
+export type SuggestionSource = 'alupec' | 'glossary' | 'ai' | 'tm';
 
 /**
  * A suggestion candidate for an annotation fix

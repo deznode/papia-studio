@@ -56,6 +56,7 @@ import { useVersionHistory } from "@/hooks/useVersionHistory";
 import { useReviewLog } from "@/hooks/useReviewLog";
 import { useSegments } from "@/hooks/useSegments";
 import { useEffectiveGlossary } from "@/hooks/useEffectiveGlossary";
+import { useTMIngestion } from "@/hooks/useTMIngestion";
 import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
 import {
@@ -383,14 +384,33 @@ export default function EditorPage() {
     });
   }, []);
 
+  // Translation Memory ingestion on segment approval/unapproval
+  const {
+    handleApproval: handleTMApproval,
+    handleUnapproval: handleTMUnapproval,
+    isAligned: isTMAligned,
+  } = useTMIngestion(bundle);
+
   const handleReviewEvent = useCallback(
     (event: Omit<ReviewEvent, "id" | "timestamp">) => {
       setBundle((prev) => {
         if (!prev) return prev;
         return addReviewEvent(prev, event);
       });
+      // TM ingestion: store approved segment as translation pair
+      if (event.type === "approved" && event.segmentId) {
+        handleTMApproval(event.segmentId);
+      }
+      // TM cleanup: remove entry when reconciler demotes approved → edited
+      if (
+        event.type === "edited" &&
+        event.segmentId &&
+        (event.data as Record<string, unknown>)?.from === "approved"
+      ) {
+        handleTMUnapproval(event.segmentId);
+      }
     },
-    []
+    [handleTMApproval, handleTMUnapproval]
   );
 
   // Functional bundle updater for useSegments (filters null)
@@ -951,6 +971,7 @@ export default function EditorPage() {
           if (seg) {
             if (seg.status === "approved") {
               unapproveSegment(seg.id);
+              handleTMUnapproval(seg.id);
             } else {
               approveSegment(seg.id);
             }
@@ -1043,6 +1064,7 @@ export default function EditorPage() {
     approveSegment,
     unapproveSegment,
     getSegmentAtPosition,
+    handleTMUnapproval,
   ]);
 
   // Loading state
@@ -1139,6 +1161,7 @@ export default function EditorPage() {
                 userWords: userWordContext,
               }}
               glossaryEntries={effectiveGlossary}
+              tmFuzzyThreshold={settings.tmFuzzyThreshold}
             />
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (
@@ -1254,6 +1277,14 @@ export default function EditorPage() {
                     {approvedCount}/{totalCount} approved
                   </span>
                 </>
+              )}
+              {!isTMAligned && totalCount > 0 && (
+                <span
+                  className="text-[10px] tracking-wider text-warning uppercase"
+                  title="Source and target have different paragraph counts — TM will not record approvals until aligned."
+                >
+                  TM paused
+                </span>
               )}
             </div>
             <div className="flex items-center gap-2">

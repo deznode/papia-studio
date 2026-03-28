@@ -89,3 +89,16 @@ export {
   isDialectCompatible,
   filterByDialect,
 } from './dialect/mapping';
+
+// Tokenizer module
+export type { SentenceInfo, Token, TokenizeResult } from './tokenizer';
+export { normalizeText } from './tokenizer';
+export { segmentSentences, tokenizeWords, detectPhrases, MWE_LIST, tokenize } from './tokenizer';
+
+// Translation Memory types and lookup
+export type { TMEntry, TMLookupResult } from './tm';
+export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm';
+
+// Eval module
+export type { ALUPECComplianceResult } from './eval';
+export { scoreALUPECCompliance } from './eval';

@@ -1,0 +1,41 @@
+/**
+ * Demo data seeder — populates IndexedDB with preset fixture data.
+ *
+ * Idempotent: checks for sentinel bundle before writing.
+ * Dynamically imports demo-fixtures.ts to keep it out of main bundle.
+ */
+
+import { db } from "@/lib/storage/db";
+import { TranslationMemoryService } from "@/lib/storage/translation-memory";
+import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
+
+export interface SeedResult {
+  seeded: boolean;
+  firstBundleId: string;
+}
+
+export async function seedDemo(): Promise<SeedResult> {
+  const SENTINEL_ID = "demo-001-welcome-guide";
+
+  // Idempotency: skip if demo data already exists
+  const existing = await db.bundles.get(SENTINEL_ID);
+  if (existing) {
+    return { seeded: false, firstBundleId: SENTINEL_ID };
+  }
+
+  // Dynamic import keeps fixture data out of main bundle
+  const fixtures = await import("./demo-fixtures");
+
+  // Write all data types
+  await db.bundles.bulkPut([
+    fixtures.DEMO_BUNDLE_1,
+    fixtures.DEMO_BUNDLE_2,
+    fixtures.DEMO_BUNDLE_3,
+  ]);
+  await TranslationMemoryService.bulkImport(fixtures.DEMO_TM_ENTRIES);
+  await db.userWords.bulkPut(fixtures.DEMO_USER_WORDS);
+  await GlobalGlossaryService.bulkCreate(fixtures.DEMO_GLOBAL_GLOSSARY);
+  await db.wordCorrections.bulkPut(fixtures.DEMO_WORD_CORRECTIONS);
+
+  return { seeded: true, firstBundleId: SENTINEL_ID };
+}

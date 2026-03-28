@@ -1,5 +1,6 @@
-import { test, expect } from '@playwright/test';
-import goldenPairs from './llm-regression/golden-pairs.json';
+import { test, expect } from "@playwright/test";
+import goldenPairs from "./llm-regression/golden-pairs.json";
+import { scoreALUPECCompliance } from "@papia/text-core";
 
 /**
  * LLM Regression Tests — Golden Pairs
@@ -18,13 +19,13 @@ import goldenPairs from './llm-regression/golden-pairs.json';
  * Use forbiddenPatterns for strings that indicate a failure (refusal, wrong language).
  */
 
-test.describe('LLM Regression — Golden Pairs @llm-regression', () => {
+test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
   for (const pair of goldenPairs) {
     test(`${pair.id}: ${pair.description}`, async ({ request }) => {
-      const response = await request.post('/api/translate', {
+      const response = await request.post("/api/translate", {
         data: {
           text: pair.sourceText,
-          variant: 'Sotavento',
+          variant: "Sotavento",
           glossary: [],
           userWords: [],
         },
@@ -39,7 +40,7 @@ test.describe('LLM Regression — Golden Pairs @llm-regression', () => {
       for (const keyword of pair.expectedKeywords) {
         expect(
           translation.toLowerCase(),
-          `Expected "${keyword}" in translation: "${translation}"`,
+          `Expected "${keyword}" in translation: "${translation}"`
         ).toContain(keyword.toLowerCase());
       }
 
@@ -47,9 +48,16 @@ test.describe('LLM Regression — Golden Pairs @llm-regression', () => {
       for (const forbidden of pair.forbiddenPatterns ?? []) {
         expect(
           translation.toLowerCase(),
-          `Forbidden "${forbidden}" found in translation: "${translation}"`,
+          `Forbidden "${forbidden}" found in translation: "${translation}"`
         ).not.toContain(forbidden.toLowerCase());
       }
+
+      // ALUPEC compliance check — translation should score >= 0.7
+      const compliance = scoreALUPECCompliance(translation);
+      expect(
+        compliance.score,
+        `ALUPEC compliance ${(compliance.score * 100).toFixed(0)}% (${compliance.violationCount} violations in ${compliance.wordCount} words) for "${pair.id}"`
+      ).toBeGreaterThanOrEqual(0.7);
     });
   }
 });

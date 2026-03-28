@@ -2,21 +2,19 @@
   "mcpServers": {
     "sequential-thinking": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
-      ]
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
     },
     "stitch": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "@_davideast/stitch-mcp",
-        "proxy"
-      ],
+      "args": ["@_davideast/stitch-mcp", "proxy"],
       "env": {
         "STITCH_PROJECT_ID": "papia-studio"
       }
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"]
     }
   }
 }

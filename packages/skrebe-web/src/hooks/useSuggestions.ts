@@ -31,6 +31,7 @@ interface UseSuggestionsResult {
  * Source priority for deduplication: higher wins when text matches.
  */
 const SOURCE_PRIORITY: Record<SuggestionSource, number> = {
+  tm: 4,
   alupec: 3,
   glossary: 2,
   ai: 1,

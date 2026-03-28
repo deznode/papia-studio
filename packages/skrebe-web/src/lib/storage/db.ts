@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry } from '@papia/text-core';
+import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry, TMEntry } from '@papia/text-core';
 
 export type BundleRecord = DocumentBundle;
 
@@ -78,6 +78,7 @@ export class BundleDatabase extends Dexie {
   userWords!: Table<UserWord, string>;
   globalGlossary!: Table<GlobalGlossaryEntry, string>;
   wordCorrections!: Table<WordCorrection, string>;
+  translationMemory!: Table<TMEntry, string>;
 
   constructor() {
     super('skrebe');
@@ -108,6 +109,16 @@ export class BundleDatabase extends Dexie {
       userWords: 'id, word, pos, dialect, createdAt',
       globalGlossary: 'id, source, policy',
       wordCorrections: 'id, [sourceId+originalWord], sourceId, createdAt',
+    });
+
+    // v5: Add translationMemory table for translation memory entries
+    // CRITICAL: re-declare ALL existing tables — omission would delete them
+    this.version(5).stores({
+      bundles: 'meta.id, meta.updatedAt',
+      userWords: 'id, word, pos, dialect, createdAt',
+      globalGlossary: 'id, source, policy',
+      wordCorrections: 'id, [sourceId+originalWord], sourceId, createdAt',
+      translationMemory: 'id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt',
     });
   }
 }

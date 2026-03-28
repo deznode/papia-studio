@@ -16,6 +16,7 @@ import { DictionarySection } from "./DictionarySection";
 import { EditorSection } from "./EditorSection";
 import { QualitySection } from "./QualitySection";
 import { SpeechSection } from "./SpeechSection";
+import { TranslationMemorySection } from "./TranslationMemorySection";
 
 export function SettingsPage(): ReactNode {
   const [showSaved, setShowSaved] = useState(false);
@@ -64,6 +65,7 @@ export function SettingsPage(): ReactNode {
           <EditorSection onSettingChange={handleSettingChange} />
           <QualitySection onSettingChange={handleSettingChange} />
           <DictionarySection />
+          <TranslationMemorySection onSettingChange={handleSettingChange} />
           <SpeechSection onSettingChange={handleSettingChange} />
           <AIProviderSection onSettingChange={handleSettingChange} />
         </div>

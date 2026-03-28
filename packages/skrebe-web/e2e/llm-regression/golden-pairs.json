@@ -33,5 +33,68 @@
     "sourceText": "## Introduction\n\nThis is the first chapter.",
     "expectedKeywords": ["##"],
     "forbiddenPatterns": ["## Introdução", "## Introdusan"]
+  },
+  {
+    "id": "gp-006",
+    "description": "Plural nouns",
+    "sourceText": "The children are playing in the streets.",
+    "expectedKeywords": ["mininu"],
+    "forbiddenPatterns": ["crianças", "meninos"]
+  },
+  {
+    "id": "gp-007",
+    "description": "TMA progressive marker (ta)",
+    "sourceText": "She is eating rice right now.",
+    "expectedKeywords": ["ta"],
+    "forbiddenPatterns": ["está", "esta a"]
+  },
+  {
+    "id": "gp-008",
+    "description": "Negation with ka",
+    "sourceText": "I do not want to go to the market.",
+    "expectedKeywords": ["ka"],
+    "forbiddenPatterns": ["não", "nao"]
+  },
+  {
+    "id": "gp-009",
+    "description": "Multi-sentence paragraph",
+    "sourceText": "The sun is shining. The birds are singing. It is a beautiful day.",
+    "expectedKeywords": ["sol", "dia"],
+    "forbiddenPatterns": ["I cannot translate"]
+  },
+  {
+    "id": "gp-010",
+    "description": "Possessive construction",
+    "sourceText": "My mother's house is near the sea.",
+    "expectedKeywords": ["kasa", "mar"],
+    "forbiddenPatterns": ["casa", "minha"]
+  },
+  {
+    "id": "gp-011",
+    "description": "Question formation",
+    "sourceText": "Where is the school?",
+    "expectedKeywords": ["skola"],
+    "forbiddenPatterns": ["escola", "onde"]
+  },
+  {
+    "id": "gp-012",
+    "description": "Past tense (completive aspect)",
+    "sourceText": "Yesterday I went to the beach.",
+    "expectedKeywords": ["onfo"],
+    "forbiddenPatterns": ["ontem", "fui"]
+  },
+  {
+    "id": "gp-013",
+    "description": "Glossary enforcement (water = agu)",
+    "sourceText": "Please bring me a glass of water.",
+    "expectedKeywords": ["agu"],
+    "forbiddenPatterns": ["agua", "água"]
+  },
+  {
+    "id": "gp-014",
+    "description": "Idiomatic expression",
+    "sourceText": "He works very hard every day.",
+    "expectedKeywords": ["trabadja"],
+    "forbiddenPatterns": ["trabalha", "trabalhar"]
   }
 ]

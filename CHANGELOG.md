@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-03-29
+
+### Added
+
+- Translation memory implementation with segment approval and pre-translate ([#35](../../pull/35))
+- skrebe.app domain as 301 redirect to papia.studio with path preservation
+- Responsive hero title consolidated into sticky header on mobile and tablet
+
+### Changed
+
+- Normalize dictionary typography to Tailwind utility scale
+
+### Infrastructure
+
+- Configure SOPS + age for encrypted secrets management ([#34](../../pull/34))
+
+### Documentation
+
+- TM storage and segment alignment research
+- Refresh roadmap context files
+
 ## [0.6.1] - 2026-03-14
 
 ### Changed
@@ -170,7 +191,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/deznode/papia-studio/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/deznode/papia-studio/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/deznode/papia-studio/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/deznode/papia-studio/compare/v0.4.0...v0.5.0

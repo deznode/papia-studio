@@ -235,6 +235,19 @@ export function Home({
         title="Skrebe"
         titleVisible={!heroInView}
         onImport={handleImportClick}
+        heroContent={
+          <div>
+            <div className="relative mb-1 inline-block">
+              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Skrebe
+              </h1>
+              <div className="absolute -bottom-1 left-0 h-1 w-1/3 rounded-full bg-primary"></div>
+            </div>
+            <p className="mt-2 text-sm font-medium text-foreground-muted">
+              Kriolu Translation Editor
+            </p>
+          </div>
+        }
         actions={
           <>
             {/* Import — desktop only */}
@@ -290,7 +303,7 @@ export function Home({
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         {/* Hero Title */}
-        <div ref={titleRef} className="mb-10 sm:mb-12">
+        <div ref={titleRef} className="mb-10 hidden sm:mb-12 md:block">
           <div className="relative mb-1 inline-block">
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Skrebe

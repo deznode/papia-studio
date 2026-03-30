@@ -17,24 +17,24 @@ export interface SuggestionExample {
 
 export const TRANSLATION_EXAMPLES: TranslationExample[] = [
   {
-    source: 'Thank you very much for your help.',
-    target: 'Mtu obrigadu pa bu djuda.',
+    source: "Thank you very much for your help.",
+    target: "Mtu obrigadu pa bu djuda.",
   },
   {
-    source: 'The children are playing in the street.',
-    target: 'Es mininu sa ta djuga na rua.',
+    source: "The children are playing in the street.",
+    target: "Es mininu sa ta djuga na rua.",
   },
   {
-    source: 'I do not want to go because it is raining.',
-    target: 'N ka kre ba pamodi sa ta txobe.',
+    source: "I do not want to go because it is raining.",
+    target: "N ka kre ba pamodi sa ta txobe.",
   },
 ];
 
 export const SUGGESTION_EXAMPLES: SuggestionExample[] = [
   {
-    flagged: 'tchuba',
+    flagged: "tchuba",
     issue: 'ALUPEC digraph: use "tx" instead of "tch"',
-    suggestion: 'txuba',
+    suggestion: "txuba",
     confidence: 0.95,
   },
 ];

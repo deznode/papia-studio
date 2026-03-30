@@ -1,30 +1,34 @@
-'use client';
+"use client";
 
-import * as React from 'react';
+import * as React from "react";
 
-import { useAudioRecorder } from '@/hooks/useAudioRecorder';
-import { useAudioAnalysis } from '@/hooks/useAudioAnalysis';
-import { useTranscribe } from '@/hooks/useTranscribe';
-import { setBackendMode, type ASRErrorType, type RecordingState } from '@/lib/asr';
+import { useAudioRecorder } from "@/hooks/useAudioRecorder";
+import { useAudioAnalysis } from "@/hooks/useAudioAnalysis";
+import { useTranscribe } from "@/hooks/useTranscribe";
+import {
+  setBackendMode,
+  type ASRErrorType,
+  type RecordingState,
+} from "@/lib/asr";
 
-import { AudioVisualizer } from './AudioVisualizer';
-import { ErrorState } from './ErrorState';
-import { RecordButton } from './RecordButton';
-import { RecordingTimer } from './RecordingTimer';
-import { TranscriptPanel } from './TranscriptPanel';
+import { AudioVisualizer } from "./AudioVisualizer";
+import { ErrorState } from "./ErrorState";
+import { RecordButton } from "./RecordButton";
+import { RecordingTimer } from "./RecordingTimer";
+import { TranscriptPanel } from "./TranscriptPanel";
 
 /** Screen reader announcements for each recording state */
 const ANNOUNCEMENTS: Partial<Record<RecordingState, string>> = {
-  recording: 'Recording started',
-  processing: 'Recording stopped, transcribing audio',
-  complete: 'Transcription complete',
+  recording: "Recording started",
+  processing: "Recording stopped, transcribing audio",
+  complete: "Transcription complete",
 };
 
 /** Error-specific announcements */
 const ERROR_ANNOUNCEMENTS: Record<ASRErrorType, string> = {
-  'mic-denied': 'Error: microphone access denied',
-  'server-unavailable': 'Error: transcription service unavailable',
-  'processing-failed': 'Error: transcription failed',
+  "mic-denied": "Error: microphone access denied",
+  "server-unavailable": "Error: transcription service unavailable",
+  "processing-failed": "Error: transcription failed",
 };
 
 /**
@@ -61,7 +65,8 @@ export function RecordingInterface(): React.JSX.Element {
   const [isStarting, setIsStarting] = React.useState(false);
   const [showError, setShowError] = React.useState(false);
 
-  const currentError: ASRErrorType | null = recorderError || transcribeError || null;
+  const currentError: ASRErrorType | null =
+    recorderError || transcribeError || null;
 
   /** Reset all state for a fresh recording session */
   const resetState = React.useCallback(() => {
@@ -79,13 +84,20 @@ export function RecordingInterface(): React.JSX.Element {
 
   // Derive recording state from hook states
   const recordingState: RecordingState = React.useMemo(() => {
-    if (recorderError || transcribeError) return 'error';
-    if (transcript) return 'complete';
-    if (isTranscribing) return 'processing';
-    if (isRecording) return 'recording';
-    if (isStarting) return 'starting';
-    return 'initial';
-  }, [isRecording, isStarting, isTranscribing, transcript, recorderError, transcribeError]);
+    if (recorderError || transcribeError) return "error";
+    if (transcript) return "complete";
+    if (isTranscribing) return "processing";
+    if (isRecording) return "recording";
+    if (isStarting) return "starting";
+    return "initial";
+  }, [
+    isRecording,
+    isStarting,
+    isTranscribing,
+    transcript,
+    recorderError,
+    transcribeError,
+  ]);
 
   // Start/stop audio analysis when stream changes
   React.useEffect(() => {
@@ -99,7 +111,7 @@ export function RecordingInterface(): React.JSX.Element {
   // Handle button click based on current state
   const handleButtonClick = React.useCallback(async () => {
     switch (recordingState) {
-      case 'initial':
+      case "initial":
         setIsStarting(true);
         try {
           await startRecording();
@@ -108,15 +120,15 @@ export function RecordingInterface(): React.JSX.Element {
         }
         break;
 
-      case 'recording':
+      case "recording":
         const blob = await stopRecording();
         if (blob) {
           await transcribe(blob);
         }
         break;
 
-      case 'complete':
-      case 'error':
+      case "complete":
+      case "error":
         // Reset for new recording
         clearAudio();
         clearTranscript();
@@ -126,14 +138,24 @@ export function RecordingInterface(): React.JSX.Element {
         // Do nothing for starting/processing states
         break;
     }
-  }, [recordingState, startRecording, stopRecording, transcribe, clearAudio, clearTranscript]);
+  }, [
+    recordingState,
+    startRecording,
+    stopRecording,
+    transcribe,
+    clearAudio,
+    clearTranscript,
+  ]);
 
   // Handle keyboard shortcuts
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Space or Enter to start/stop
-      if (e.code === 'Space' || e.code === 'Enter') {
-        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      if (e.code === "Space" || e.code === "Enter") {
+        if (
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        ) {
           return; // Don't interfere with form inputs
         }
         e.preventDefault();
@@ -141,22 +163,22 @@ export function RecordingInterface(): React.JSX.Element {
       }
 
       // Escape to cancel
-      if (e.code === 'Escape' && isRecording) {
+      if (e.code === "Escape" && isRecording) {
         e.preventDefault();
         stopRecording(); // Cancel without transcribing
         clearAudio();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleButtonClick, isRecording, stopRecording, clearAudio]);
 
   // Screen reader announcements
-  const [announcement, setAnnouncement] = React.useState('');
+  const [announcement, setAnnouncement] = React.useState("");
 
   React.useEffect(() => {
-    if (recordingState === 'error' && currentError) {
+    if (recordingState === "error" && currentError) {
       setAnnouncement(ERROR_ANNOUNCEMENTS[currentError]);
     } else {
       const message = ANNOUNCEMENTS[recordingState];
@@ -165,9 +187,14 @@ export function RecordingInterface(): React.JSX.Element {
   }, [recordingState, currentError]);
 
   return (
-    <div className="flex flex-col items-center gap-6 py-12 px-6">
+    <div className="flex flex-col items-center gap-6 px-6 py-12">
       {/* Screen reader announcements */}
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
         {announcement}
       </div>
 
@@ -184,7 +211,7 @@ export function RecordingInterface(): React.JSX.Element {
       />
 
       {/* Recording timer - only show during recording */}
-      {(isRecording || recordingState === 'processing') && (
+      {(isRecording || recordingState === "processing") && (
         <RecordingTimer isRecording={isRecording} />
       )}
 
@@ -196,11 +223,11 @@ export function RecordingInterface(): React.JSX.Element {
       />
 
       {/* Keyboard hints (visible) */}
-      {(recordingState === 'initial' || recordingState === 'recording') && (
-        <p className="text-xs text-foreground-faint text-center">
-          {recordingState === 'recording'
-            ? 'Press Space or Enter to stop • Esc to cancel'
-            : 'Press Space or Enter to start recording'}
+      {(recordingState === "initial" || recordingState === "recording") && (
+        <p className="text-center text-xs text-foreground-faint">
+          {recordingState === "recording"
+            ? "Press Space or Enter to stop • Esc to cancel"
+            : "Press Space or Enter to start recording"}
         </p>
       )}
 
@@ -211,7 +238,7 @@ export function RecordingInterface(): React.JSX.Element {
           audioBlob={audioBlob}
           onRetry={resetState}
           onSwitchToCloud={() => {
-            setBackendMode('cloud');
+            setBackendMode("cloud");
             resetState();
             window.location.reload();
           }}
@@ -225,7 +252,7 @@ export function RecordingInterface(): React.JSX.Element {
           transcript={transcript?.text ?? null}
           audioBlob={audioBlob}
           onTryAgain={handleButtonClick}
-          isEmpty={recordingState === 'initial'}
+          isEmpty={recordingState === "initial"}
         />
       )}
     </div>

@@ -1,15 +1,27 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useImperativeHandle, forwardRef, useMemo } from 'react';
-import { EditorState } from '@codemirror/state';
-import { EditorView } from '@codemirror/view';
-import { createEditorExtensions } from '@/lib/editor/extensions';
-import { updateAnnotations } from '@/lib/editor/lint-decorations';
-import { updateSegmentDecorations, type SegmentDecoration } from '@/lib/editor/segment-decorations';
-import { updateGlossaryTerms, updateTargetCoverage } from '@/lib/editor/glossary-decorations';
-import { buildGlossarySource } from '@/lib/editor/glossary-completion';
-import { computeCoveredSources, setsEqual } from '@/lib/editor/glossary-gaps';
-import type { Annotation, GlossaryEntry } from '@papia/text-core';
+import {
+  useEffect,
+  useRef,
+  useImperativeHandle,
+  forwardRef,
+  useMemo,
+} from "react";
+import { EditorState } from "@codemirror/state";
+import { EditorView } from "@codemirror/view";
+import { createEditorExtensions } from "@/lib/editor/extensions";
+import { updateAnnotations } from "@/lib/editor/lint-decorations";
+import {
+  updateSegmentDecorations,
+  type SegmentDecoration,
+} from "@/lib/editor/segment-decorations";
+import {
+  updateGlossaryTerms,
+  updateTargetCoverage,
+} from "@/lib/editor/glossary-decorations";
+import { buildGlossarySource } from "@/lib/editor/glossary-completion";
+import { computeCoveredSources, setsEqual } from "@/lib/editor/glossary-gaps";
+import type { Annotation, GlossaryEntry } from "@papia/text-core";
 
 interface EditorProps {
   value: string;
@@ -48,7 +60,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     value,
     onChange,
     readOnly = false,
-    className = '',
+    className = "",
     placeholder,
     linting = false,
     annotations,
@@ -73,7 +85,10 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
   glossaryTermsRef.current = glossaryEntries ?? [];
   const glossarySource = useMemo(
-    () => glossaryAutoComplete ? buildGlossarySource(() => glossaryTermsRef.current) : undefined,
+    () =>
+      glossaryAutoComplete
+        ? buildGlossarySource(() => glossaryTermsRef.current)
+        : undefined,
     [glossaryAutoComplete]
   );
 
@@ -87,7 +102,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     if (!containerRef.current) return;
 
     const extensions = [
-      ...createEditorExtensions({ readOnly, linting, segments, glossaryHighlighting, glossarySource }),
+      ...createEditorExtensions({
+        readOnly,
+        linting,
+        segments,
+        glossaryHighlighting,
+        glossarySource,
+      }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
           onChangeRef.current(update.state.doc.toString());
@@ -169,9 +190,6 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   }, [targetText, glossaryEntries, glossaryHighlighting]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`h-full overflow-hidden ${className}`}
-    />
+    <div ref={containerRef} className={`h-full overflow-hidden ${className}`} />
   );
 });

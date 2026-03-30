@@ -1,9 +1,15 @@
-'use client';
+"use client";
 
-import { cloneElement, isValidElement, useId, type ReactNode, type ReactElement } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import {
+  cloneElement,
+  isValidElement,
+  useId,
+  type ReactNode,
+  type ReactElement,
+} from "react";
+import type { LucideIcon } from "lucide-react";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 interface SettingsCardProps {
   title: string;
@@ -11,10 +17,14 @@ interface SettingsCardProps {
   className?: string;
 }
 
-export function SettingsCard({ title, children, className }: SettingsCardProps): ReactNode {
+export function SettingsCard({
+  title,
+  children,
+  className,
+}: SettingsCardProps): ReactNode {
   return (
-    <section className={cn('space-y-1', className)}>
-      <h2 className="mb-4 text-[11px] font-bold uppercase tracking-[0.15em] text-foreground-muted">
+    <section className={cn("space-y-1", className)}>
+      <h2 className="mb-4 text-[11px] font-bold tracking-[0.15em] text-foreground-muted uppercase">
         {title}
       </h2>
       <div className="overflow-hidden rounded-lg border border-border bg-card">
@@ -44,7 +54,7 @@ export function SettingsRow({
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 border-b border-border px-4 py-3 last:border-b-0',
+        "flex items-center justify-between gap-4 border-b border-border px-4 py-3 last:border-b-0",
         className
       )}
     >
@@ -55,7 +65,7 @@ export function SettingsRow({
           </div>
         )}
         <div className="space-y-0.5">
-          <label htmlFor={id} className="text-sm font-medium cursor-pointer">
+          <label htmlFor={id} className="cursor-pointer text-sm font-medium">
             {label}
           </label>
           {description && (

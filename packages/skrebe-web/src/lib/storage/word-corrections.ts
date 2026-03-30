@@ -6,13 +6,13 @@
  * and ALUPEC linting. Supports patch export for developer review.
  */
 
-import { nanoid } from 'nanoid';
+import { nanoid } from "nanoid";
 import {
   db,
   type WordCorrection,
   type CorrectionFields,
   type CorrectionFlag,
-} from './db';
+} from "./db";
 
 /**
  * Input for creating a new word correction.
@@ -85,10 +85,10 @@ export const WordCorrectionService = {
    */
   async getByWord(
     sourceId: string,
-    originalWord: string,
+    originalWord: string
   ): Promise<WordCorrection | undefined> {
     return db.wordCorrections
-      .where('[sourceId+originalWord]')
+      .where("[sourceId+originalWord]")
       .equals([sourceId, normalizeWord(originalWord)])
       .first();
   },
@@ -97,14 +97,14 @@ export const WordCorrectionService = {
    * Get all corrections, sorted by most recent first.
    */
   async getAll(): Promise<WordCorrection[]> {
-    return db.wordCorrections.orderBy('createdAt').reverse().toArray();
+    return db.wordCorrections.orderBy("createdAt").reverse().toArray();
   },
 
   /**
    * Get all corrections for a specific source.
    */
   async getBySource(sourceId: string): Promise<WordCorrection[]> {
-    return db.wordCorrections.where('sourceId').equals(sourceId).toArray();
+    return db.wordCorrections.where("sourceId").equals(sourceId).toArray();
   },
 
   /**
@@ -120,7 +120,7 @@ export const WordCorrectionService = {
    */
   async update(
     id: string,
-    input: UpdateCorrectionInput,
+    input: UpdateCorrectionInput
   ): Promise<WordCorrection | undefined> {
     const existing = await db.wordCorrections.get(id);
     if (!existing) {
@@ -157,12 +157,12 @@ export const WordCorrectionService = {
    */
   async exportPatch(sourceId: string): Promise<CorrectionPatch> {
     const corrections = await db.wordCorrections
-      .where('sourceId')
+      .where("sourceId")
       .equals(sourceId)
       .toArray();
 
     const withCorrections = corrections.filter(
-      (c) => Object.keys(c.corrections).length > 0,
+      (c) => Object.keys(c.corrections).length > 0
     );
     const withFlags = corrections.filter((c) => c.flags.length > 0);
 
@@ -202,7 +202,7 @@ export const WordCorrectionService = {
     for (const c of patch.corrections) {
       const normalized = normalizeWord(c.originalWord);
       const existing = await db.wordCorrections
-        .where('[sourceId+originalWord]')
+        .where("[sourceId+originalWord]")
         .equals([patch.sourceId, normalized])
         .first();
 
@@ -224,12 +224,12 @@ export const WordCorrectionService = {
     for (const f of patch.flags) {
       const normalized = normalizeWord(f.originalWord);
       const alreadyHandled = patch.corrections.some(
-        (c) => normalizeWord(c.originalWord) === normalized,
+        (c) => normalizeWord(c.originalWord) === normalized
       );
       if (alreadyHandled) continue;
 
       const existing = await db.wordCorrections
-        .where('[sourceId+originalWord]')
+        .where("[sourceId+originalWord]")
         .equals([patch.sourceId, normalized])
         .first();
 

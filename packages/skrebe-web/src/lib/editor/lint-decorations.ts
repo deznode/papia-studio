@@ -6,10 +6,21 @@
  * annotation details.
  */
 
-import { StateField, StateEffect, RangeSetBuilder, Prec } from '@codemirror/state';
-import { Decoration, DecorationSet, EditorView, hoverTooltip, keymap } from '@codemirror/view';
-import type { Annotation, SuggestionCandidate } from '@papia/text-core';
-import { createTooltipDOM } from '../../components/AnnotationTooltip';
+import {
+  StateField,
+  StateEffect,
+  RangeSetBuilder,
+  Prec,
+} from "@codemirror/state";
+import {
+  Decoration,
+  DecorationSet,
+  EditorView,
+  hoverTooltip,
+  keymap,
+} from "@codemirror/view";
+import type { Annotation, SuggestionCandidate } from "@papia/text-core";
+import { createTooltipDOM } from "../../components/AnnotationTooltip";
 
 /**
  * StateEffect to update annotations in the editor
@@ -19,20 +30,20 @@ export const setAnnotations = StateEffect.define<Annotation[]>();
 /**
  * Decoration marks by severity level
  */
-const errorMark = Decoration.mark({ class: 'cm-lint-error' });
-const warningMark = Decoration.mark({ class: 'cm-lint-warning' });
-const infoMark = Decoration.mark({ class: 'cm-lint-info' });
+const errorMark = Decoration.mark({ class: "cm-lint-error" });
+const warningMark = Decoration.mark({ class: "cm-lint-warning" });
+const infoMark = Decoration.mark({ class: "cm-lint-info" });
 
 /**
  * Get the appropriate decoration mark for an annotation
  */
-function getMarkForSeverity(severity: Annotation['severity']): Decoration {
+function getMarkForSeverity(severity: Annotation["severity"]): Decoration {
   switch (severity) {
-    case 'error':
+    case "error":
       return errorMark;
-    case 'warning':
+    case "warning":
       return warningMark;
-    case 'info':
+    case "info":
       return infoMark;
     default:
       return infoMark;
@@ -86,7 +97,7 @@ export const annotationsField = StateField.define<Annotation[]>({
     for (const effect of transaction.effects) {
       if (effect.is(setAnnotations)) {
         // Filter to target-side annotations only
-        return effect.value.filter((ann) => ann.range.side === 'target');
+        return effect.value.filter((ann) => ann.range.side === "target");
       }
     }
 
@@ -138,10 +149,14 @@ export function applyCandidateInEditor(
  */
 export const suggestionBridge = {
   getCandidates: (_annotationId: string): SuggestionCandidate[] => [],
-  requestAISuggestions: (_annotationId: string): Promise<void> => Promise.resolve(),
+  requestAISuggestions: (_annotationId: string): Promise<void> =>
+    Promise.resolve(),
   isLoading: (_annotationId: string): boolean => false,
   hasFetchedAI: (_annotationId: string): boolean => false,
-  applyCandidate: (_annotation: Annotation, _candidate: SuggestionCandidate): void => {},
+  applyCandidate: (
+    _annotation: Annotation,
+    _candidate: SuggestionCandidate
+  ): void => {},
   applyPrimaryFix: (_annotation: Annotation): void => {},
   addToWordList: (_word: string): void => {},
 };
@@ -155,9 +170,8 @@ function findAnnotationAtPosition(
 ): Annotation | null {
   // Find annotation where start <= pos < end
   return (
-    annotations.find(
-      (ann) => ann.range.start <= pos && pos < ann.range.end
-    ) ?? null
+    annotations.find((ann) => ann.range.start <= pos && pos < ann.range.end) ??
+    null
   );
 }
 
@@ -184,8 +198,8 @@ export const lintTooltip = hoverTooltip(
       end: annotation.range.end,
       above: true,
       create: () => {
-        const dom = document.createElement('div');
-        dom.className = 'cm-tooltip cm-lint-tooltip';
+        const dom = document.createElement("div");
+        dom.className = "cm-tooltip cm-lint-tooltip";
 
         // Create onApplyFix callback for this annotation (Phase 5: T028)
         // Only provide callback if annotation has an expected fix value
@@ -209,12 +223,15 @@ export const lintTooltip = hoverTooltip(
 /**
  * Build decoration set from annotations
  */
-function buildDecorations(annotations: Annotation[], docLength: number): DecorationSet {
+function buildDecorations(
+  annotations: Annotation[],
+  docLength: number
+): DecorationSet {
   // Filter to target-side annotations only and validate ranges
   const validAnnotations = annotations
     .filter((ann) => {
       // Only process target-side annotations
-      if (ann.range.side !== 'target') return false;
+      if (ann.range.side !== "target") return false;
 
       // Validate range is within document bounds
       if (ann.range.start < 0 || ann.range.end > docLength) return false;
@@ -268,7 +285,7 @@ export function clearAnnotations(view: EditorView): void {
 export const lintKeymap = Prec.high(
   keymap.of([
     {
-      key: 'Mod-.',
+      key: "Mod-.",
       run: (view) => {
         // Get cursor position
         const pos = view.state.selection.main.head;

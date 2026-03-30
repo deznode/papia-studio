@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   type Annotation,
   type CheckSummary,
@@ -12,7 +12,7 @@ import {
   createGlossaryCheck,
   createLinter,
   ALL_ALUPEC_RULES,
-} from '@papia/text-core';
+} from "@papia/text-core";
 
 interface UseAnnotationsOptions {
   /** Debounce delay in milliseconds (default: 300) */
@@ -134,18 +134,26 @@ export function useAnnotations(
         setAnnotations(allAnnotations);
         setSummary(newSummary);
       } catch (error) {
-        console.error('Error running quality checks:', error);
+        console.error("Error running quality checks:", error);
       } finally {
         setIsChecking(false);
       }
     };
 
-    if (typeof requestIdleCallback !== 'undefined') {
+    if (typeof requestIdleCallback !== "undefined") {
       requestIdleCallback(runChecksInternal, { timeout: 1000 });
     } else {
       setTimeout(runChecksInternal, 0);
     }
-  }, [source, target, glossary, dialect, userWords, alupecEnabled, glossaryEnabled]);
+  }, [
+    source,
+    target,
+    glossary,
+    dialect,
+    userWords,
+    alupecEnabled,
+    glossaryEnabled,
+  ]);
 
   const clearAnnotations = useCallback(() => {
     setAnnotations([]);

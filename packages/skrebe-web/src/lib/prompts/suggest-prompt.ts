@@ -1,8 +1,8 @@
-import type { Variant } from '@/types';
-import type { GlossaryContext, UserWordContext } from './types';
-import { ALUPEC_RULES_SUMMARY } from './alupec-rules';
-import { SUGGESTION_EXAMPLES } from './examples';
-import { formatGlossary, formatUserWords } from './glossary-formatter';
+import type { Variant } from "@/types";
+import type { GlossaryContext, UserWordContext } from "./types";
+import { ALUPEC_RULES_SUMMARY } from "./alupec-rules";
+import { SUGGESTION_EXAMPLES } from "./examples";
+import { formatGlossary, formatUserWords } from "./glossary-formatter";
 
 export interface SuggestPromptOptions {
   text: string;
@@ -41,7 +41,7 @@ export function buildSuggestSystemPrompt(variant: Variant): string {
     buildPersonaSection(variant),
     ALUPEC_RULES_SUMMARY,
     buildOutputFormatSection(),
-  ].join('\n\n');
+  ].join("\n\n");
 }
 
 /**
@@ -70,5 +70,5 @@ Issue: ${options.message} (rule: ${options.ruleId})
 
 Suggest 2-3 ALUPEC-compliant alternatives:`);
 
-  return sections.join('\n\n');
+  return sections.join("\n\n");
 }

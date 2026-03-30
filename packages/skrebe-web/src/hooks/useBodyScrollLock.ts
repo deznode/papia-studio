@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect } from "react";
 
 /**
  * Reference-counting body scroll lock.
@@ -10,21 +10,21 @@ let lockCount = 0;
 function lock() {
   lockCount++;
   if (lockCount === 1) {
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
   }
 }
 
 function unlock() {
   lockCount = Math.max(0, lockCount - 1);
   if (lockCount === 0) {
-    document.body.style.overflow = '';
+    document.body.style.overflow = "";
   }
 }
 
 /** Reset lock count — only for testing. */
 export function _resetLockCount(): void {
   lockCount = 0;
-  document.body.style.overflow = '';
+  document.body.style.overflow = "";
 }
 
 export function useBodyScrollLock(enabled: boolean): void {

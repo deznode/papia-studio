@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { AlertTriangle, Server, X, ExternalLink } from 'lucide-react';
+import { AlertTriangle, Server, X, ExternalLink } from "lucide-react";
 
-import { cn, downloadBlob, getRecordingFilename } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import type { ASRErrorType } from '@/lib/asr';
+import { cn, downloadBlob, getRecordingFilename } from "@/lib/utils";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import type { ASRErrorType } from "@/lib/asr";
 
 interface ErrorStateProps {
   /** Type of error to display */
@@ -46,11 +46,12 @@ export function ErrorState({
   return (
     <Card
       className={cn(
-        'w-full max-w-[500px] p-4 relative',
+        "relative w-full max-w-[500px] p-4",
         // Border color based on error type
-        errorType === 'mic-denied' && 'border-l-4 border-l-warning',
-        errorType === 'server-unavailable' && 'border-l-4 border-l-foreground-muted',
-        errorType === 'processing-failed' && 'border-l-4 border-l-destructive',
+        errorType === "mic-denied" && "border-l-4 border-l-warning",
+        errorType === "server-unavailable" &&
+          "border-l-4 border-l-foreground-muted",
+        errorType === "processing-failed" && "border-l-4 border-l-destructive",
         className
       )}
       role="alert"
@@ -58,27 +59,30 @@ export function ErrorState({
       {/* Dismiss button */}
       <button
         onClick={onDismiss}
-        className="absolute top-3 right-3 p-1 text-foreground-faint hover:text-foreground hover:bg-background-tertiary rounded-md transition-colors"
+        className="absolute top-3 right-3 rounded-md p-1 text-foreground-faint transition-colors hover:bg-background-tertiary hover:text-foreground"
         aria-label="Dismiss error"
       >
         <X className="h-4 w-4" />
       </button>
 
       {/* Microphone Permission Denied */}
-      {errorType === 'mic-denied' && (
+      {errorType === "mic-denied" && (
         <div className="pr-8">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="p-2 bg-warning/10 rounded-full">
+          <div className="mb-3 flex items-start gap-3">
+            <div className="rounded-full bg-warning/10 p-2">
               <AlertTriangle className="h-5 w-5 text-warning" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Microphone access required</h3>
-              <p className="text-sm text-foreground-muted mt-1">
-                To transcribe your Kriolu speech, please enable microphone permissions in your browser settings.
+              <h3 className="font-semibold text-foreground">
+                Microphone access required
+              </h3>
+              <p className="mt-1 text-sm text-foreground-muted">
+                To transcribe your Kriolu speech, please enable microphone
+                permissions in your browser settings.
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 mt-4">
+          <div className="mt-4 flex items-center gap-2">
             <a
               href="https://support.google.com/chrome/answer/2693767"
               target="_blank"
@@ -93,30 +97,33 @@ export function ErrorState({
       )}
 
       {/* Backend Unavailable */}
-      {errorType === 'server-unavailable' && (
+      {errorType === "server-unavailable" && (
         <div className="pr-8">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="p-2 bg-foreground-faint/10 rounded-full">
+          <div className="mb-3 flex items-start gap-3">
+            <div className="rounded-full bg-foreground-faint/10 p-2">
               <Server className="h-5 w-5 text-foreground-muted" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Local server not running</h3>
-              <p className="text-sm text-foreground-muted mt-1">
-                The backend service is unavailable. Please start the server using your terminal or switch to our cloud-based processing.
+              <h3 className="font-semibold text-foreground">
+                Local server not running
+              </h3>
+              <p className="mt-1 text-sm text-foreground-muted">
+                The backend service is unavailable. Please start the server
+                using your terminal or switch to our cloud-based processing.
               </p>
             </div>
           </div>
 
           {/* Terminal command */}
-          <div className="bg-background-tertiary border border-border rounded-md p-3 font-mono text-sm mt-3">
-            <code className="text-foreground">$ uv run python -m src.http_server</code>
+          <div className="mt-3 rounded-md border border-border bg-background-tertiary p-3 font-mono text-sm">
+            <code className="text-foreground">
+              $ uv run python -m src.http_server
+            </code>
           </div>
 
-          <div className="flex items-center gap-2 mt-4">
+          <div className="mt-4 flex items-center gap-2">
             {onSwitchToCloud && (
-              <Button onClick={onSwitchToCloud}>
-                Switch to Cloud
-              </Button>
+              <Button onClick={onSwitchToCloud}>Switch to Cloud</Button>
             )}
             <Button variant="secondary" onClick={onRetry}>
               Check Status
@@ -126,24 +133,26 @@ export function ErrorState({
       )}
 
       {/* Processing Failed */}
-      {errorType === 'processing-failed' && (
+      {errorType === "processing-failed" && (
         <div className="pr-8">
-          <div className="flex items-start gap-3 mb-3">
-            <div className="p-2 bg-destructive/10 rounded-full">
+          <div className="mb-3 flex items-start gap-3">
+            <div className="rounded-full bg-destructive/10 p-2">
               <AlertTriangle className="h-5 w-5 text-destructive" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">Transcription failed</h3>
-              <p className="text-sm text-foreground-muted mt-1">
-                Something went wrong while processing the audio. Your recording has been preserved and is ready for download if you wish to try transcribing it later.
+              <h3 className="font-semibold text-foreground">
+                Transcription failed
+              </h3>
+              <p className="mt-1 text-sm text-foreground-muted">
+                Something went wrong while processing the audio. Your recording
+                has been preserved and is ready for download if you wish to try
+                transcribing it later.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 mt-4">
-            <Button onClick={onRetry}>
-              Try Again
-            </Button>
+          <div className="mt-4 flex items-center gap-2">
+            <Button onClick={onRetry}>Try Again</Button>
             {audioBlob && (
               <Button variant="secondary" onClick={handleDownload}>
                 Download Audio

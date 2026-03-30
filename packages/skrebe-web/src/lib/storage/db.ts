@@ -1,12 +1,18 @@
-import Dexie, { type Table } from 'dexie';
-import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry, TMEntry } from '@papia/text-core';
+import Dexie, { type Table } from "dexie";
+import type {
+  DocumentBundle,
+  PartOfSpeech,
+  Dialect,
+  GlossaryEntry,
+  TMEntry,
+} from "@papia/text-core";
 
 export type BundleRecord = DocumentBundle;
 
 /**
  * Flag categories for dictionary corrections.
  */
-export type CorrectionFlag = 'ocr-artifact' | 'non-alupec' | 'needs-review';
+export type CorrectionFlag = "ocr-artifact" | "non-alupec" | "needs-review";
 
 /**
  * Corrected field values for a dictionary entry.
@@ -61,7 +67,7 @@ export interface UserWord {
   /** ISO timestamp of creation */
   createdAt: string;
   /** How this word was added */
-  source: 'user' | 'imported';
+  source: "user" | "imported";
   /** Optional notes about usage or meaning */
   notes?: string;
 }
@@ -81,44 +87,45 @@ export class BundleDatabase extends Dexie {
   translationMemory!: Table<TMEntry, string>;
 
   constructor() {
-    super('skrebe');
+    super("skrebe");
 
     // v1: Initial schema with bundles only
     this.version(1).stores({
-      bundles: 'meta.id, meta.updatedAt',
+      bundles: "meta.id, meta.updatedAt",
     });
 
     // v2: Add userWords table for global user word list
     this.version(2).stores({
-      bundles: 'meta.id, meta.updatedAt',
-      userWords: 'id, word, pos, dialect, createdAt',
+      bundles: "meta.id, meta.updatedAt",
+      userWords: "id, word, pos, dialect, createdAt",
     });
 
     // v3: Add globalGlossary table for device-local glossary entries
     // CRITICAL: re-declare ALL existing tables — omission would delete them
     this.version(3).stores({
-      bundles: 'meta.id, meta.updatedAt',
-      userWords: 'id, word, pos, dialect, createdAt',
-      globalGlossary: 'id, source, policy',
+      bundles: "meta.id, meta.updatedAt",
+      userWords: "id, word, pos, dialect, createdAt",
+      globalGlossary: "id, source, policy",
     });
 
     // v4: Add wordCorrections table for dictionary entry corrections
     // CRITICAL: re-declare ALL existing tables — omission would delete them
     this.version(4).stores({
-      bundles: 'meta.id, meta.updatedAt',
-      userWords: 'id, word, pos, dialect, createdAt',
-      globalGlossary: 'id, source, policy',
-      wordCorrections: 'id, [sourceId+originalWord], sourceId, createdAt',
+      bundles: "meta.id, meta.updatedAt",
+      userWords: "id, word, pos, dialect, createdAt",
+      globalGlossary: "id, source, policy",
+      wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
     });
 
     // v5: Add translationMemory table for translation memory entries
     // CRITICAL: re-declare ALL existing tables — omission would delete them
     this.version(5).stores({
-      bundles: 'meta.id, meta.updatedAt',
-      userWords: 'id, word, pos, dialect, createdAt',
-      globalGlossary: 'id, source, policy',
-      wordCorrections: 'id, [sourceId+originalWord], sourceId, createdAt',
-      translationMemory: 'id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt',
+      bundles: "meta.id, meta.updatedAt",
+      userWords: "id, word, pos, dialect, createdAt",
+      globalGlossary: "id, source, policy",
+      wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
+      translationMemory:
+        "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
     });
   }
 }

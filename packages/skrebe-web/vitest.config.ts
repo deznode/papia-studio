@@ -1,19 +1,19 @@
-import { defineConfig } from 'vitest/config';
-import path from 'path';
+import { defineConfig } from "vitest/config";
+import path from "path";
 
 export default defineConfig({
   test: {
-    name: 'skrebe-web',
-    environment: 'node',
-    include: ['src/**/*.test.{ts,tsx}'],
-    setupFiles: ['src/test/setup-dom.ts'],
+    name: "skrebe-web",
+    environment: "node",
+    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["src/test/setup-dom.ts"],
   },
   esbuild: {
-    jsx: 'automatic',
+    jsx: "automatic",
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      "@": path.resolve(__dirname, "./src"),
     },
   },
 });

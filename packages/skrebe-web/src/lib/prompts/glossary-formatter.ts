@@ -1,12 +1,12 @@
-import type { GlossaryContext, UserWordContext } from './types';
+import type { GlossaryContext, UserWordContext } from "./types";
 
 const GLOSSARY_CHAR_LIMIT = 1500;
 const USER_WORDS_CHAR_LIMIT = 800;
 
 const POLICY_LABELS: { key: string; label: string }[] = [
-  { key: 'must', label: 'MUST use' },
-  { key: 'should', label: 'SHOULD use' },
-  { key: 'avoid', label: 'AVOID' },
+  { key: "must", label: "MUST use" },
+  { key: "should", label: "SHOULD use" },
+  { key: "avoid", label: "AVOID" },
 ];
 
 /**
@@ -15,7 +15,7 @@ const POLICY_LABELS: { key: string; label: string }[] = [
  * Truncated to GLOSSARY_CHAR_LIMIT characters.
  */
 export function formatGlossary(entries: GlossaryContext[]): string {
-  if (entries.length === 0) return '';
+  if (entries.length === 0) return "";
 
   const grouped: Record<string, GlossaryContext[]> = {
     must: [],
@@ -37,17 +37,17 @@ export function formatGlossary(entries: GlossaryContext[]): string {
   for (const { key, label } of POLICY_LABELS) {
     const entries = grouped[key];
     if (entries.length > 0) {
-      sections.push(`${label}:\n${entries.map(formatEntry).join('\n')}`);
+      sections.push(`${label}:\n${entries.map(formatEntry).join("\n")}`);
     }
   }
 
-  const result = sections.join('\n\n');
+  const result = sections.join("\n\n");
   return truncate(result, GLOSSARY_CHAR_LIMIT);
 }
 
 function formatEntry(entry: GlossaryContext): string {
-  const targets = entry.targets.join(', ');
-  const ctx = entry.context ? ` (${entry.context})` : '';
+  const targets = entry.targets.join(", ");
+  const ctx = entry.context ? ` (${entry.context})` : "";
   return `- "${entry.source}" → ${targets}${ctx}`;
 }
 
@@ -57,20 +57,18 @@ function formatEntry(entry: GlossaryContext): string {
  * Truncated to USER_WORDS_CHAR_LIMIT characters.
  */
 export function formatUserWords(words: UserWordContext[]): string {
-  if (words.length === 0) return '';
+  if (words.length === 0) return "";
 
-  const sorted = words
-    .map((w) => w.word)
-    .sort((a, b) => a.localeCompare(b));
+  const sorted = words.map((w) => w.word).sort((a, b) => a.localeCompare(b));
 
-  const result = sorted.join(' | ');
+  const result = sorted.join(" | ");
   return truncate(result, USER_WORDS_CHAR_LIMIT);
 }
 
 function truncate(text: string, limit: number): string {
   if (text.length <= limit) return text;
   // Cut at last space before limit to avoid breaking mid-word
-  const cutoff = text.lastIndexOf(' ', limit);
+  const cutoff = text.lastIndexOf(" ", limit);
   const end = cutoff > 0 ? cutoff : limit;
-  return text.slice(0, end) + '...';
+  return text.slice(0, end) + "...";
 }

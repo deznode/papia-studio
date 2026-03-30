@@ -8,13 +8,13 @@
  * Each returned entry includes an `_origin` field for display purposes.
  */
 
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '@/lib/storage/db';
-import type { GlossaryEntry } from '@papia/text-core';
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/lib/storage/db";
+import type { GlossaryEntry } from "@papia/text-core";
 
 export type EffectiveGlossaryEntry = GlossaryEntry & {
   /** Transient field: where this entry came from */
-  _origin: 'global' | 'bundle';
+  _origin: "global" | "bundle";
 };
 
 /**
@@ -27,18 +27,16 @@ export function mergeGlossaries(
   globalEntries: GlossaryEntry[],
   bundleEntries: GlossaryEntry[]
 ): EffectiveGlossaryEntry[] {
-  const bundleKeys = new Set(
-    bundleEntries.map((e) => e.source.toLowerCase())
-  );
+  const bundleKeys = new Set(bundleEntries.map((e) => e.source.toLowerCase()));
 
   const merged: EffectiveGlossaryEntry[] = bundleEntries.map((e) => ({
     ...e,
-    _origin: 'bundle' as const,
+    _origin: "bundle" as const,
   }));
 
   for (const entry of globalEntries) {
     if (!bundleKeys.has(entry.source.toLowerCase())) {
-      merged.push({ ...entry, _origin: 'global' as const });
+      merged.push({ ...entry, _origin: "global" as const });
     }
   }
 
@@ -54,13 +52,10 @@ export function mergeGlossaries(
 export function useEffectiveGlossary(
   bundleGlossary: GlossaryEntry[] | undefined
 ): EffectiveGlossaryEntry[] {
-  const result = useLiveQuery(
-    async () => {
-      const globalEntries = await db.globalGlossary.toArray();
-      return mergeGlossaries(globalEntries, bundleGlossary ?? []);
-    },
-    [bundleGlossary]
-  );
+  const result = useLiveQuery(async () => {
+    const globalEntries = await db.globalGlossary.toArray();
+    return mergeGlossaries(globalEntries, bundleGlossary ?? []);
+  }, [bundleGlossary]);
 
   return result ?? [];
 }

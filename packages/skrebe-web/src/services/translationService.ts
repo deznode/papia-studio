@@ -1,10 +1,13 @@
-import type { Variant } from '@/types';
-import type { AIProvider } from '@/lib/ai-providers';
-import type { GlossaryContext, UserWordContext } from '@/lib/prompts';
-import { buildRequestHeaders } from '@/lib/api-key-store';
-import { extractRateLimitHeaders, type RateLimitInfo } from '@/lib/rate-limit-headers';
+import type { Variant } from "@/types";
+import type { AIProvider } from "@/lib/ai-providers";
+import type { GlossaryContext, UserWordContext } from "@/lib/prompts";
+import { buildRequestHeaders } from "@/lib/api-key-store";
+import {
+  extractRateLimitHeaders,
+  type RateLimitInfo,
+} from "@/lib/rate-limit-headers";
 
-export type { RateLimitInfo } from '@/lib/rate-limit-headers';
+export type { RateLimitInfo } from "@/lib/rate-limit-headers";
 
 export interface TranslationResult {
   translation: string;
@@ -22,15 +25,15 @@ export interface TranslateOptions {
 
 export async function translateToKriolu(
   text: string,
-  variant: Variant = 'Sotavento',
+  variant: Variant = "Sotavento",
   options?: TranslateOptions
 ): Promise<TranslationResult> {
   if (!text.trim()) {
-    return { translation: '', provider: 'none' };
+    return { translation: "", provider: "none" };
   }
 
-  const response = await fetch('/api/translate', {
-    method: 'POST',
+  const response = await fetch("/api/translate", {
+    method: "POST",
     headers: buildRequestHeaders(options?.provider, options?.modelId),
     body: JSON.stringify({
       text,
@@ -42,7 +45,7 @@ export async function translateToKriolu(
 
   if (!response.ok) {
     const error = await response.json();
-    throw new Error(error.error || 'Translation failed');
+    throw new Error(error.error || "Translation failed");
   }
 
   const data = await response.json();

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from "react";
 
-type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 interface UseAutosaveOptions<T> {
   data: T;
@@ -20,7 +20,7 @@ export function useAutosave<T>({
   delay = 500,
   enabled = true,
 }: UseAutosaveOptions<T>): UseAutosaveResult {
-  const [status, setStatus] = useState<SaveStatus>('idle');
+  const [status, setStatus] = useState<SaveStatus>("idle");
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const dataRef = useRef<T>(data);
   const isMountedRef = useRef(true);
@@ -36,22 +36,22 @@ export function useAutosave<T>({
       timeoutRef.current = null;
     }
 
-    setStatus('saving');
+    setStatus("saving");
     try {
       await onSave(dataRef.current);
       if (isMountedRef.current) {
-        setStatus('saved');
+        setStatus("saved");
         // Reset to idle after showing "saved" briefly
         setTimeout(() => {
           if (isMountedRef.current) {
-            setStatus('idle');
+            setStatus("idle");
           }
         }, 2000);
       }
     } catch (err) {
-      console.error('Autosave failed:', err);
+      console.error("Autosave failed:", err);
       if (isMountedRef.current) {
-        setStatus('error');
+        setStatus("error");
       }
     }
   }, [onSave]);

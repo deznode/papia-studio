@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { useEffect } from "react";
+import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 
 interface DrawerProps {
   open: boolean;
   onClose: () => void;
   children: React.ReactNode;
-  side?: 'left' | 'right';
+  side?: "left" | "right";
   width?: string;
 }
 
@@ -15,24 +15,30 @@ interface DrawerProps {
  * Slide-from-side drawer overlay.
  * Built from the ConfirmDialog overlay pattern.
  */
-export function Drawer({ open, onClose, children, side = 'left', width = '280px' }: DrawerProps) {
+export function Drawer({
+  open,
+  onClose,
+  children,
+  side = "left",
+  width = "280px",
+}: DrawerProps) {
   useBodyScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         e.preventDefault();
         onClose();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
 
   if (!open) return null;
 
-  const isLeft = side === 'left';
+  const isLeft = side === "left";
 
   return (
     <div className="fixed inset-0 z-50">
@@ -47,8 +53,7 @@ export function Drawer({ open, onClose, children, side = 'left', width = '280px'
         role="dialog"
         aria-modal="true"
         aria-label="Navigation"
-        className={`absolute top-0 bottom-0 bg-background border-border shadow-xl flex flex-col transition-transform duration-200
-          ${isLeft ? 'left-0 border-r translate-x-0' : 'right-0 border-l translate-x-0'}`}
+        className={`absolute top-0 bottom-0 flex flex-col border-border bg-background shadow-xl transition-transform duration-200 ${isLeft ? "left-0 translate-x-0 border-r" : "right-0 translate-x-0 border-l"}`}
         style={{ width }}
       >
         {children}

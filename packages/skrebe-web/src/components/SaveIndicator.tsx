@@ -1,31 +1,31 @@
-import { Loader2, Check, AlertCircle } from 'lucide-react';
+import { Loader2, Check, AlertCircle } from "lucide-react";
 
 interface SaveIndicatorProps {
-  status: 'idle' | 'saving' | 'saved' | 'error';
+  status: "idle" | "saving" | "saved" | "error";
 }
 
 export function SaveIndicator({ status }: SaveIndicatorProps) {
-  if (status === 'idle') {
+  if (status === "idle") {
     return null;
   }
 
   return (
     <div className="flex items-center gap-1.5 text-sm font-medium">
-      {status === 'saving' && (
+      {status === "saving" && (
         <>
-          <Loader2 className="w-4 h-4 animate-spin text-foreground-muted" />
+          <Loader2 className="h-4 w-4 animate-spin text-foreground-muted" />
           <span className="text-foreground-muted">Saving...</span>
         </>
       )}
-      {status === 'saved' && (
+      {status === "saved" && (
         <>
-          <Check className="w-4 h-4 text-success" />
+          <Check className="h-4 w-4 text-success" />
           <span className="text-success">Saved</span>
         </>
       )}
-      {status === 'error' && (
+      {status === "error" && (
         <>
-          <AlertCircle className="w-4 h-4 text-destructive" />
+          <AlertCircle className="h-4 w-4 text-destructive" />
           <span className="text-destructive">Save failed</span>
         </>
       )}

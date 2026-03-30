@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useRef, useMemo, useCallback, useEffect } from 'react';
-import type { DocumentBundle, Segment, ReviewEvent } from '@papia/text-core';
-import { deriveSegments, reconcileSegments } from '@papia/text-core';
+import { useRef, useMemo, useCallback, useEffect } from "react";
+import type { DocumentBundle, Segment, ReviewEvent } from "@papia/text-core";
+import { deriveSegments, reconcileSegments } from "@papia/text-core";
 
 /** Segment with paragraph position data for editor decorations */
 export interface SegmentWithPosition extends Segment {
@@ -14,7 +14,7 @@ export interface SegmentWithPosition extends Segment {
 interface UseSegmentsOptions {
   bundle: DocumentBundle | null;
   onBundleChange: (updater: (prev: DocumentBundle) => DocumentBundle) => void;
-  onReviewEvent: (event: Omit<ReviewEvent, 'id' | 'timestamp'>) => void;
+  onReviewEvent: (event: Omit<ReviewEvent, "id" | "timestamp">) => void;
   debounceMs?: number;
 }
 
@@ -51,7 +51,10 @@ export function useSegments({
     const paragraphs = deriveSegments(text);
 
     // Match paragraphs to stored segments
-    const { segments: reconciledSegments } = reconcileSegments(paragraphs, stored);
+    const { segments: reconciledSegments } = reconcileSegments(
+      paragraphs,
+      stored
+    );
 
     // Merge position data
     return reconciledSegments.map((seg, i) => {
@@ -92,12 +95,15 @@ export function useSegments({
       onBundleChange((prev) => {
         const paragraphs = deriveSegments(prev.target.text);
         const stored = prev.target.segments ?? [];
-        const { segments: newSegments, transitions } = reconcileSegments(paragraphs, stored);
+        const { segments: newSegments, transitions } = reconcileSegments(
+          paragraphs,
+          stored
+        );
 
         // Emit review events for status transitions
         for (const t of transitions) {
           onReviewEventRef.current({
-            type: 'edited',
+            type: "edited",
             segmentId: t.segmentId,
             data: { from: t.from, to: t.to },
           });
@@ -119,13 +125,13 @@ export function useSegments({
       onBundleChange((prev) => {
         const stored = prev.target.segments ?? [];
         const newSegments = stored.map((s) =>
-          s.id === id ? { ...s, status: 'approved' as const } : s
+          s.id === id ? { ...s, status: "approved" as const } : s
         );
         return { ...prev, target: { ...prev.target, segments: newSegments } };
       });
 
       onReviewEvent({
-        type: 'approved',
+        type: "approved",
         segmentId: id,
       });
     },
@@ -137,7 +143,7 @@ export function useSegments({
       onBundleChange((prev) => {
         const stored = prev.target.segments ?? [];
         const newSegments = stored.map((s) =>
-          s.id === id ? { ...s, status: 'edited' as const } : s
+          s.id === id ? { ...s, status: "edited" as const } : s
         );
         return { ...prev, target: { ...prev.target, segments: newSegments } };
       });
@@ -146,7 +152,7 @@ export function useSegments({
   );
 
   const approvedCount = useMemo(
-    () => segments.filter((s) => s.status === 'approved').length,
+    () => segments.filter((s) => s.status === "approved").length,
     [segments]
   );
 

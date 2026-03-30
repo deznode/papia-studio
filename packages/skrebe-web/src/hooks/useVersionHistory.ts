@@ -1,15 +1,15 @@
-'use client';
+"use client";
 
-import { useState, useMemo, useCallback } from 'react';
-import type { DocumentBundle, Version } from '@papia/text-core';
-import diff from 'fast-diff';
+import { useState, useMemo, useCallback } from "react";
+import type { DocumentBundle, Version } from "@papia/text-core";
+import diff from "fast-diff";
 import {
   createVersion,
   renameVersion as renameVersionHelper,
   restoreVersion as restoreVersionHelper,
   deleteVersion as deleteVersionHelper,
   hasContentChanged,
-} from '@/lib/storage/versions';
+} from "@/lib/storage/versions";
 
 /** Diff segment: [type, text] where -1=delete, 0=equal, 1=insert */
 export type DiffSegment = [type: -1 | 0 | 1, text: string];
@@ -44,13 +44,16 @@ export function useVersionHistory({
   bundle,
   onBundleChange,
 }: UseVersionHistoryOptions): UseVersionHistoryResult {
-  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
+  const [selectedVersionId, setSelectedVersionId] = useState<string | null>(
+    null
+  );
 
   // Versions in reverse chronological order
   const versions = useMemo(() => {
     if (!bundle) return [];
     return [...bundle.versions].sort(
-      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      (a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
     );
   }, [bundle]);
 
@@ -63,13 +66,19 @@ export function useVersionHistory({
   // Target diff: selected version snapshot vs current text
   const targetDiff = useMemo<DiffSegment[] | null>(() => {
     if (!selectedVersion || !bundle) return null;
-    return diff(selectedVersion.snapshot.target, bundle.target.text) as DiffSegment[];
+    return diff(
+      selectedVersion.snapshot.target,
+      bundle.target.text
+    ) as DiffSegment[];
   }, [selectedVersion, bundle]);
 
   // Source diff: selected version snapshot vs current text
   const sourceDiff = useMemo<DiffSegment[] | null>(() => {
     if (!selectedVersion || !bundle) return null;
-    return diff(selectedVersion.snapshot.source, bundle.source.text) as DiffSegment[];
+    return diff(
+      selectedVersion.snapshot.source,
+      bundle.source.text
+    ) as DiffSegment[];
   }, [selectedVersion, bundle]);
 
   const createSnapshot = useCallback(

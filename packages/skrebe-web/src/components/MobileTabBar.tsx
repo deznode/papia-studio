@@ -1,13 +1,17 @@
-'use client';
+"use client";
 
-import { useState, useCallback, useRef } from 'react';
-import type { RightPanel } from '@/types';
-import { useOnClickOutside } from '@/hooks/useOnClickOutside';
-import { BADGE_SEVERITY_STYLES, BADGE_DEFAULT_STYLE, type BadgeSeverity } from '@/lib/badge-styles';
+import { useState, useCallback, useRef } from "react";
+import type { RightPanel } from "@/types";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import {
+  BADGE_SEVERITY_STYLES,
+  BADGE_DEFAULT_STYLE,
+  type BadgeSeverity,
+} from "@/lib/badge-styles";
 
 interface MobileTabBarProps {
   activePanel: RightPanel;
-  onTogglePanel: (panel: Exclude<RightPanel, 'none'>) => void;
+  onTogglePanel: (panel: Exclude<RightPanel, "none">) => void;
   issueCount: number;
   issuesSeverity?: BadgeSeverity;
   glossaryCount: number;
@@ -17,45 +21,85 @@ interface MobileTabBarProps {
 }
 
 interface TabItem {
-  id: Exclude<RightPanel, 'none'>;
+  id: Exclude<RightPanel, "none">;
   label: string;
   icon: React.ReactNode;
 }
 
 const PRIMARY_TABS: TabItem[] = [
   {
-    id: 'issues',
-    label: 'Issues',
+    id: "issues",
+    label: "Issues",
     icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      <svg
+        className="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+        />
       </svg>
     ),
   },
   {
-    id: 'glossary',
-    label: 'Glossary',
+    id: "glossary",
+    label: "Glossary",
     icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      <svg
+        className="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+        />
       </svg>
     ),
   },
   {
-    id: 'wordlist',
-    label: 'Dictionary',
+    id: "wordlist",
+    label: "Dictionary",
     icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+      <svg
+        className="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
+        />
       </svg>
     ),
   },
   {
-    id: 'history',
-    label: 'History',
+    id: "history",
+    label: "History",
     icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <svg
+        className="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
       </svg>
     ),
   },
@@ -63,25 +107,41 @@ const PRIMARY_TABS: TabItem[] = [
 
 const OVERFLOW_TABS: TabItem[] = [
   {
-    id: 'reviewlog',
-    label: 'Review Log',
+    id: "reviewlog",
+    label: "Review Log",
     icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      <svg
+        className="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+        />
       </svg>
     ),
   },
 ];
 
-function TabBadge({ count, severity }: { count: number; severity?: BadgeSeverity }) {
+function TabBadge({
+  count,
+  severity,
+}: {
+  count: number;
+  severity?: BadgeSeverity;
+}) {
   if (count === 0) return null;
   return (
     <span
-      className={`absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4 h-4 px-1 rounded-full text-[9px] font-bold ${
+      className={`absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold ${
         severity ? BADGE_SEVERITY_STYLES[severity] : BADGE_DEFAULT_STYLE
       }`}
     >
-      {count > 99 ? '99+' : count}
+      {count > 99 ? "99+" : count}
     </span>
   );
 }
@@ -101,19 +161,25 @@ export function MobileTabBar({
   const closeMore = useCallback(() => setIsMoreOpen(false), []);
   useOnClickOutside(moreRef, closeMore, isMoreOpen);
 
-  function getBadgeCount(panelId: TabItem['id']): number {
+  function getBadgeCount(panelId: TabItem["id"]): number {
     switch (panelId) {
-      case 'issues': return issueCount;
-      case 'glossary': return glossaryCount;
-      case 'wordlist': return wordListCount;
-      case 'history': return versionCount;
-      case 'reviewlog': return reviewLogCount;
-      default: return 0;
+      case "issues":
+        return issueCount;
+      case "glossary":
+        return glossaryCount;
+      case "wordlist":
+        return wordListCount;
+      case "history":
+        return versionCount;
+      case "reviewlog":
+        return reviewLogCount;
+      default:
+        return 0;
     }
   }
 
-  function getBadgeSeverity(panelId: TabItem['id']): BadgeSeverity | undefined {
-    if (panelId === 'issues' && issueCount > 0) return issuesSeverity;
+  function getBadgeSeverity(panelId: TabItem["id"]): BadgeSeverity | undefined {
+    if (panelId === "issues" && issueCount > 0) return issuesSeverity;
     return undefined;
   }
 
@@ -121,11 +187,11 @@ export function MobileTabBar({
 
   return (
     <div
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background shadow-[0_-1px_3px_rgba(0,0,0,0.05)] pb-[env(safe-area-inset-bottom,0px)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-1px_3px_rgba(0,0,0,0.05)]"
       role="tablist"
       aria-label="Tool panels"
     >
-      <div className="h-14 flex items-center justify-around">
+      <div className="flex h-14 items-center justify-around">
         {PRIMARY_TABS.map((tab) => {
           const isActive = activePanel === tab.id;
           return (
@@ -135,15 +201,20 @@ export function MobileTabBar({
               aria-selected={isActive}
               aria-label={tab.label}
               onClick={() => onTogglePanel(tab.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] transition-colors ${
-                isActive ? 'text-primary' : 'text-foreground-muted'
+              className={`flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 transition-colors ${
+                isActive ? "text-primary" : "text-foreground-muted"
               }`}
             >
               <span className="relative">
                 {tab.icon}
-                <TabBadge count={getBadgeCount(tab.id)} severity={getBadgeSeverity(tab.id)} />
+                <TabBadge
+                  count={getBadgeCount(tab.id)}
+                  severity={getBadgeSeverity(tab.id)}
+                />
               </span>
-              <span className="text-[10px] font-medium leading-tight">{tab.label}</span>
+              <span className="text-[10px] leading-tight font-medium">
+                {tab.label}
+              </span>
             </button>
           );
         })}
@@ -157,18 +228,30 @@ export function MobileTabBar({
             aria-haspopup="true"
             aria-expanded={isMoreOpen}
             onClick={() => setIsMoreOpen(!isMoreOpen)}
-            className={`flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-h-[44px] transition-colors ${
-              isOverflowActive || isMoreOpen ? 'text-primary' : 'text-foreground-muted'
+            className={`flex min-h-[44px] min-w-[44px] flex-col items-center justify-center gap-0.5 transition-colors ${
+              isOverflowActive || isMoreOpen
+                ? "text-primary"
+                : "text-foreground-muted"
             }`}
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12h.01M12 12h.01M19 12h.01" />
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M5 12h.01M12 12h.01M19 12h.01"
+              />
             </svg>
-            <span className="text-[10px] font-medium leading-tight">More</span>
+            <span className="text-[10px] leading-tight font-medium">More</span>
           </button>
 
           {isMoreOpen && (
-            <div className="absolute bottom-full right-0 mb-2 w-48 bg-background border border-border rounded-lg shadow-xl z-50 py-1">
+            <div className="absolute right-0 bottom-full z-50 mb-2 w-48 rounded-lg border border-border bg-background py-1 shadow-xl">
               {OVERFLOW_TABS.map((tab) => {
                 const count = getBadgeCount(tab.id);
                 const isActive = activePanel === tab.id;
@@ -179,17 +262,19 @@ export function MobileTabBar({
                       onTogglePanel(tab.id);
                       setIsMoreOpen(false);
                     }}
-                    className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors ${
+                    className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors ${
                       isActive
-                        ? 'text-primary bg-primary/5'
-                        : 'text-foreground-muted hover:text-foreground hover:bg-background-tertiary'
+                        ? "bg-primary/5 text-primary"
+                        : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
                     }`}
                   >
                     {tab.icon}
                     <span className="flex-1 text-left">{tab.label}</span>
                     {count > 0 && (
-                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full ${BADGE_DEFAULT_STYLE}`}>
-                        {count > 99 ? '99+' : count}
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${BADGE_DEFAULT_STYLE}`}
+                      >
+                        {count > 99 ? "99+" : count}
                       </span>
                     )}
                   </button>

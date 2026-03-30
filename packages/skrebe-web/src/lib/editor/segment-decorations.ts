@@ -1,6 +1,6 @@
-import { StateField, StateEffect } from '@codemirror/state';
-import { Decoration, DecorationSet, EditorView } from '@codemirror/view';
-import type { SegmentStatus } from '@papia/text-core';
+import { StateField, StateEffect } from "@codemirror/state";
+import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
+import type { SegmentStatus } from "@papia/text-core";
 
 /** Segment decoration data passed from React */
 export interface SegmentDecoration {
@@ -16,8 +16,8 @@ export interface SegmentDecoration {
 export const setSegmentDecorations = StateEffect.define<SegmentDecoration[]>();
 
 /** Line decoration marks by status */
-const approvedLine = Decoration.line({ class: 'cm-segment-approved' });
-const editedLine = Decoration.line({ class: 'cm-segment-edited' });
+const approvedLine = Decoration.line({ class: "cm-segment-approved" });
+const editedLine = Decoration.line({ class: "cm-segment-edited" });
 
 /**
  * Build line decorations from segment data.
@@ -27,7 +27,12 @@ const editedLine = Decoration.line({ class: 'cm-segment-edited' });
  */
 function buildSegmentDecorations(
   segments: SegmentDecoration[],
-  doc: { length: number; lineAt(pos: number): { from: number; to: number; number: number }; lines: number; line(n: number): { from: number } }
+  doc: {
+    length: number;
+    lineAt(pos: number): { from: number; to: number; number: number };
+    lines: number;
+    line(n: number): { from: number };
+  }
 ): DecorationSet {
   if (doc.length === 0) return Decoration.none;
 
@@ -35,8 +40,8 @@ function buildSegmentDecorations(
 
   for (const seg of segments) {
     let deco: Decoration | null = null;
-    if (seg.status === 'approved') deco = approvedLine;
-    else if (seg.status === 'edited') deco = editedLine;
+    if (seg.status === "approved") deco = approvedLine;
+    else if (seg.status === "edited") deco = editedLine;
 
     if (!deco) continue;
 

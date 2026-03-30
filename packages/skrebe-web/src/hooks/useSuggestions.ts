@@ -1,13 +1,17 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Annotation, SuggestionCandidate, SuggestionSource } from '@papia/text-core';
-import type { GlossaryContext, UserWordContext } from '@/lib/prompts';
-import type { AIProvider } from '@/lib/ai-providers';
-import { fetchAISuggestions } from '@/services/suggestService';
-import { setQuota } from '@/lib/quota-store';
-import { suggestionBridge } from '@/lib/editor/lint-decorations';
-import type { Variant } from '@/types';
+import { useCallback, useEffect, useRef, useState } from "react";
+import type {
+  Annotation,
+  SuggestionCandidate,
+  SuggestionSource,
+} from "@papia/text-core";
+import type { GlossaryContext, UserWordContext } from "@/lib/prompts";
+import type { AIProvider } from "@/lib/ai-providers";
+import { fetchAISuggestions } from "@/services/suggestService";
+import { setQuota } from "@/lib/quota-store";
+import { suggestionBridge } from "@/lib/editor/lint-decorations";
+import type { Variant } from "@/types";
 
 interface UseSuggestionsOptions {
   annotations: Annotation[];
@@ -43,10 +47,12 @@ const SOURCE_PRIORITY: Record<SuggestionSource, number> = {
  * - `data.expected` maps to a source based on annotation type (alupec or glossary)
  * - `data.candidates` maps plain strings to the annotation's source type
  */
-export function extractStaticCandidates(annotation: Annotation): SuggestionCandidate[] {
+export function extractStaticCandidates(
+  annotation: Annotation
+): SuggestionCandidate[] {
   const candidates: SuggestionCandidate[] = [];
   const source: SuggestionSource =
-    annotation.type === 'glossary' ? 'glossary' : 'alupec';
+    annotation.type === "glossary" ? "glossary" : "alupec";
 
   if (annotation.data?.expected) {
     candidates.push({ text: annotation.data.expected, source });
@@ -73,7 +79,10 @@ export function deduplicateCandidates(
     const key = c.text.toLowerCase().trim();
     const existing = seen.get(key);
 
-    if (!existing || SOURCE_PRIORITY[c.source] > SOURCE_PRIORITY[existing.source]) {
+    if (
+      !existing ||
+      SOURCE_PRIORITY[c.source] > SOURCE_PRIORITY[existing.source]
+    ) {
       seen.set(key, c);
     }
   }
@@ -153,7 +162,10 @@ export function useSuggestions({
 
       try {
         const contextStart = Math.max(0, annotation.range.start - 100);
-        const contextEnd = Math.min(targetText.length, annotation.range.end + 100);
+        const contextEnd = Math.min(
+          targetText.length,
+          annotation.range.end + 100
+        );
 
         const result = await fetchAISuggestions({
           text: targetText.slice(annotation.range.start, annotation.range.end),

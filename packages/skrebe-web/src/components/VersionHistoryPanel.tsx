@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import type { Version } from '@papia/text-core';
-import type { DiffSegment } from '@/hooks/useVersionHistory';
-import { VersionRow } from './VersionRow';
-import { InlineDiff } from './InlineDiff';
-import { RestoreDialog } from './RestoreDialog';
+import { useState, useEffect } from "react";
+import type { Version } from "@papia/text-core";
+import type { DiffSegment } from "@/hooks/useVersionHistory";
+import { VersionRow } from "./VersionRow";
+import { InlineDiff } from "./InlineDiff";
+import { RestoreDialog } from "./RestoreDialog";
 
 interface VersionHistoryPanelProps {
   versions: Version[];
@@ -67,78 +67,119 @@ export function VersionHistoryPanel({
     }
   };
 
-  const Wrapper = embedded ? 'div' : 'aside';
+  const Wrapper = embedded ? "div" : "aside";
 
   return (
     <>
       <Wrapper
-        className={embedded
-          ? 'flex flex-col flex-1 bg-background overflow-hidden'
-          : `flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
-              isExpanded ? 'w-80' : 'w-0 border-l-0'
-            } overflow-hidden`
+        className={
+          embedded
+            ? "flex flex-1 flex-col overflow-hidden bg-background"
+            : `flex shrink-0 flex-col border-l border-border bg-background transition-all duration-200 ${
+                isExpanded ? "w-80" : "w-0 border-l-0"
+              } overflow-hidden`
         }
       >
         {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
         {!embedded && (
-        <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
-              History
-            </span>
-            {versions.length > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-foreground-faint/15 text-[10px] font-bold text-foreground-muted">
-                {versions.length}
+          <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+                History
               </span>
-            )}
+              {versions.length > 0 && (
+                <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
+                  {versions.length}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              {/* Snapshot button */}
+              <button
+                onClick={onCreateSnapshot}
+                className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+                title="Create snapshot"
+                aria-label="Create snapshot"
+              >
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              </button>
+              {/* Close button */}
+              <button
+                onClick={onToggleExpanded}
+                className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+                title="Collapse panel"
+                aria-label="Collapse panel"
+              >
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-1">
-            {/* Snapshot button */}
-            <button
-              onClick={onCreateSnapshot}
-              className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
-              title="Create snapshot"
-              aria-label="Create snapshot"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
-            </button>
-            {/* Close button */}
-            <button
-              onClick={onToggleExpanded}
-              className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
-              title="Collapse panel"
-              aria-label="Collapse panel"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
         )}
 
         {/* Diff viewer (when version selected) */}
         {selectedVersionId && (targetDiff || sourceDiff) && (
-          <div className="px-3 py-3 border-b border-border space-y-3 shrink-0 max-h-[320px] overflow-y-auto">
-            {targetDiff && <InlineDiff segments={targetDiff} label="Target (Kriolu)" />}
-            {sourceDiff && <InlineDiff segments={sourceDiff} label="Source (English)" />}
+          <div className="max-h-[320px] shrink-0 space-y-3 overflow-y-auto border-b border-border px-3 py-3">
+            {targetDiff && (
+              <InlineDiff segments={targetDiff} label="Target (Kriolu)" />
+            )}
+            {sourceDiff && (
+              <InlineDiff segments={sourceDiff} label="Source (English)" />
+            )}
           </div>
         )}
 
         {/* Version list or empty state */}
         <div className="flex-1 overflow-y-auto">
           {versions.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center py-12 px-6 text-center">
-              <div className="w-10 h-10 rounded-full bg-background-tertiary flex items-center justify-center mb-3">
-                <svg className="w-5 h-5 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-background-tertiary">
+                <svg
+                  className="h-5 w-5 text-foreground-muted"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
               </div>
-              <p className="text-sm font-medium text-foreground-muted">No versions yet</p>
-              <p className="text-[11px] text-foreground-faint mt-1">
-                Press <kbd className="px-1 py-0.5 bg-background-tertiary rounded text-[9px] border border-border">&#8984;S</kbd> to save a version
+              <p className="text-sm font-medium text-foreground-muted">
+                No versions yet
+              </p>
+              <p className="mt-1 text-[11px] text-foreground-faint">
+                Press{" "}
+                <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
+                  &#8984;S
+                </kbd>{" "}
+                to save a version
               </p>
             </div>
           ) : (
@@ -148,7 +189,9 @@ export function VersionHistoryPanel({
                 version={version}
                 isSelected={version.id === selectedVersionId}
                 onSelect={() =>
-                  onSelectVersion(version.id === selectedVersionId ? null : version.id)
+                  onSelectVersion(
+                    version.id === selectedVersionId ? null : version.id
+                  )
                 }
                 onRename={(message) => onRenameVersion(version.id, message)}
                 onRestore={() => handleRestore(version)}
@@ -159,15 +202,17 @@ export function VersionHistoryPanel({
         </div>
 
         {/* Footer */}
-        <div className="h-10 px-4 border-t border-border flex items-center justify-between bg-background-secondary/50 shrink-0">
+        <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
           <span className="text-[10px] font-medium text-foreground-faint">
-            {versions.length} version{versions.length !== 1 ? 's' : ''}
+            {versions.length} version{versions.length !== 1 ? "s" : ""}
           </span>
           {!embedded && (
-          <span className="text-[10px] font-medium text-foreground-faint">
-            <kbd className="px-1 py-0.5 bg-background-tertiary rounded text-[9px] border border-border">&#8984;&#8679;H</kbd>
-            {' '}toggle
-          </span>
+            <span className="text-[10px] font-medium text-foreground-faint">
+              <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
+                &#8984;&#8679;H
+              </kbd>{" "}
+              toggle
+            </span>
           )}
         </div>
       </Wrapper>
@@ -209,16 +254,16 @@ function DeleteVersionDialog({
 }) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         e.preventDefault();
         onCancel();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onCancel]);
 
-  const label = version.message ?? 'Auto-save';
+  const label = version.message ?? "Auto-save";
   const timestamp = new Date(version.timestamp).toLocaleString();
 
   return (
@@ -230,33 +275,34 @@ function DeleteVersionDialog({
       />
 
       {/* Dialog card */}
-      <div className="relative bg-background border border-border rounded-lg shadow-xl p-6 w-96 max-w-[90vw]">
-        <h3 className="text-sm font-bold text-foreground">
-          Delete Version?
-        </h3>
+      <div className="relative w-96 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-xl">
+        <h3 className="text-sm font-bold text-foreground">Delete Version?</h3>
 
         <div className="mt-3 space-y-2">
           <div className="flex items-center gap-2">
             <div className="size-2 rounded-full bg-destructive" />
-            <span className="text-[13px] font-medium text-foreground">{label}</span>
+            <span className="text-[13px] font-medium text-foreground">
+              {label}
+            </span>
           </div>
           <p className="text-[11px] text-foreground-muted">{timestamp}</p>
         </div>
 
-        <p className="mt-4 text-[12px] text-foreground-muted leading-relaxed">
-          This version will be permanently deleted. This action cannot be undone.
+        <p className="mt-4 text-[12px] leading-relaxed text-foreground-muted">
+          This version will be permanently deleted. This action cannot be
+          undone.
         </p>
 
         <div className="mt-5 flex items-center justify-end gap-2">
           <button
             onClick={onCancel}
-            className="px-3 py-1.5 text-[11px] font-bold text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded-md transition-all border border-border"
+            className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className="px-4 py-1.5 text-[11px] font-bold bg-destructive text-primary-foreground hover:bg-destructive/90 rounded-md transition-all shadow-sm"
+            className="rounded-md bg-destructive px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-destructive/90"
           >
             Delete
           </button>

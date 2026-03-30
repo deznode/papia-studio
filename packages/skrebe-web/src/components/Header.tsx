@@ -1,23 +1,25 @@
-'use client';
+"use client";
 
-import { useState, useCallback, useRef } from 'react';
-import type { DocumentBundle, CheckSummary } from '@papia/text-core';
-import type { Variant } from '@/types';
-import { useIsMobile } from '@/hooks/useIsMobile';
-import { useOnClickOutside } from '@/hooks/useOnClickOutside';
+import { useState, useCallback, useRef } from "react";
+import type { DocumentBundle, CheckSummary } from "@papia/text-core";
+import type { Variant } from "@/types";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
-type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
+type SaveStatus = "idle" | "saving" | "saved" | "error";
 
 /** Get badge styling based on check summary severity */
 function getCheckBadgeStyle(summary: CheckSummary): string {
-  if (summary.errors > 0) return 'bg-destructive/10 text-destructive';
-  if (summary.warnings > 0) return 'bg-warning/10 text-warning';
-  return 'bg-primary/10 text-primary';
+  if (summary.errors > 0) return "bg-destructive/10 text-destructive";
+  if (summary.warnings > 0) return "bg-warning/10 text-warning";
+  return "bg-primary/10 text-primary";
 }
 
 function CheckSummaryBadge({ summary }: { summary: CheckSummary }) {
   return (
-    <span className={`ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${getCheckBadgeStyle(summary)}`}>
+    <span
+      className={`ml-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold ${getCheckBadgeStyle(summary)}`}
+    >
       {summary.total}
     </span>
   );
@@ -25,35 +27,65 @@ function CheckSummaryBadge({ summary }: { summary: CheckSummary }) {
 
 function variantButtonClass(isActive: boolean): string {
   if (isActive) {
-    return 'px-3 py-1 text-[10px] font-bold rounded-md transition-all bg-background text-primary shadow-sm border border-border';
+    return "px-3 py-1 text-[10px] font-bold rounded-md transition-all bg-background text-primary shadow-sm border border-border";
   }
-  return 'px-3 py-1 text-[10px] font-bold rounded-md transition-all text-foreground-faint hover:text-foreground';
+  return "px-3 py-1 text-[10px] font-bold rounded-md transition-all text-foreground-faint hover:text-foreground";
 }
 
 /** Compact save indicator for mobile header (icon-only) */
 function SaveIndicatorCompact({ status }: { status: SaveStatus }) {
-  if (status === 'saving') {
+  if (status === "saving") {
     return (
-      <div className="flex items-center gap-1.5 px-2 py-1 bg-foreground-faint/10 text-foreground-muted rounded-full text-[10px] font-bold border border-border">
-        <svg className="w-3 h-3 animate-spin" aria-hidden="true" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+      <div className="flex items-center gap-1.5 rounded-full border border-border bg-foreground-faint/10 px-2 py-1 text-[10px] font-bold text-foreground-muted">
+        <svg
+          className="h-3 w-3 animate-spin"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+            fill="none"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          />
         </svg>
       </div>
     );
   }
-  if (status === 'saved') {
+  if (status === "saved") {
     return (
-      <div className="flex items-center gap-1.5 px-2 py-1 bg-success/10 text-success rounded-full text-[10px] font-bold border border-success/20">
-        <div className="w-1.5 h-1.5 bg-success rounded-full" aria-hidden="true" />
+      <div className="flex items-center gap-1.5 rounded-full border border-success/20 bg-success/10 px-2 py-1 text-[10px] font-bold text-success">
+        <div
+          className="h-1.5 w-1.5 rounded-full bg-success"
+          aria-hidden="true"
+        />
       </div>
     );
   }
-  if (status === 'error') {
+  if (status === "error") {
     return (
-      <div className="flex items-center gap-1.5 px-2 py-1 bg-destructive/10 text-destructive rounded-full text-[10px] font-bold border border-destructive/20">
-        <svg className="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01" />
+      <div className="flex items-center gap-1.5 rounded-full border border-destructive/20 bg-destructive/10 px-2 py-1 text-[10px] font-bold text-destructive">
+        <svg
+          className="h-3 w-3"
+          aria-hidden="true"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 9v2m0 4h.01"
+          />
         </svg>
       </div>
     );
@@ -62,35 +94,77 @@ function SaveIndicatorCompact({ status }: { status: SaveStatus }) {
 }
 
 /** Desktop save status indicator with text labels */
-function SaveStatusText({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
-  if (status === 'saving') {
+function SaveStatusText({
+  status,
+  onRetry,
+}: {
+  status: SaveStatus;
+  onRetry: () => void;
+}) {
+  if (status === "saving") {
     return (
-      <div className="flex items-center gap-1.5 text-foreground-muted text-[11px] font-medium" aria-live="polite">
-        <svg className="w-3 h-3 animate-spin" aria-hidden="true" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+      <div
+        className="flex items-center gap-1.5 text-[11px] font-medium text-foreground-muted"
+        aria-live="polite"
+      >
+        <svg
+          className="h-3 w-3 animate-spin"
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+            fill="none"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          />
         </svg>
         Saving…
       </div>
     );
   }
-  if (status === 'saved') {
+  if (status === "saved") {
     return (
-      <div className="flex items-center gap-1.5 text-success text-[11px] font-medium" aria-live="polite">
-        <div className="w-1.5 h-1.5 bg-success rounded-full" aria-hidden="true" />
+      <div
+        className="flex items-center gap-1.5 text-[11px] font-medium text-success"
+        aria-live="polite"
+      >
+        <div
+          className="h-1.5 w-1.5 rounded-full bg-success"
+          aria-hidden="true"
+        />
         Saved
       </div>
     );
   }
-  if (status === 'error') {
+  if (status === "error") {
     return (
       <button
         onClick={onRetry}
-        className="flex items-center gap-1.5 text-destructive text-[11px] font-medium hover:underline cursor-pointer"
+        className="flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-destructive hover:underline"
         aria-live="polite"
       >
-        <svg className="w-3 h-3" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01" />
+        <svg
+          className="h-3 w-3"
+          aria-hidden="true"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 9v2m0 4h.01"
+          />
         </svg>
         Error — Retry
       </button>
@@ -121,65 +195,131 @@ function OverflowMenu({
   const closeMenu = useCallback(() => setIsOpen(false), []);
   useOnClickOutside(menuRef, closeMenu, isOpen);
 
-  const menuItemClass = 'w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-foreground-muted hover:text-foreground hover:bg-background-tertiary transition-colors text-left';
+  const menuItemClass =
+    "w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-foreground-muted hover:text-foreground hover:bg-background-tertiary transition-colors text-left";
 
   return (
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-center min-w-[44px] min-h-[44px] text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded-md transition-colors"
+        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
         aria-label="More actions"
       >
         {/* Kebab icon */}
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01" />
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M12 5v.01M12 12v.01M12 19v.01"
+          />
         </svg>
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-1 w-56 bg-background border border-border rounded-lg shadow-xl z-50 py-1">
+        <div className="absolute top-full right-0 z-50 mt-1 w-56 rounded-lg border border-border bg-background py-1 shadow-xl">
           {onRunChecks && (
             <button
-              onClick={() => { onRunChecks(); setIsOpen(false); }}
+              onClick={() => {
+                onRunChecks();
+                setIsOpen(false);
+              }}
               disabled={isChecking}
               className={menuItemClass}
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
-              {isChecking ? 'Checking...' : 'Check my Kriolu'}
-              {checkSummary && checkSummary.total > 0 && <CheckSummaryBadge summary={checkSummary} />}
+              {isChecking ? "Checking..." : "Check my Kriolu"}
+              {checkSummary && checkSummary.total > 0 && (
+                <CheckSummaryBadge summary={checkSummary} />
+              )}
             </button>
           )}
 
-          <button onClick={() => { onExport(); setIsOpen(false); }} className={menuItemClass}>
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          <button
+            onClick={() => {
+              onExport();
+              setIsOpen(false);
+            }}
+            className={menuItemClass}
+          >
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+              />
             </svg>
             Export Markdown
           </button>
 
-          <button onClick={() => { onSave(); setIsOpen(false); }} className={menuItemClass}>
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+          <button
+            onClick={() => {
+              onSave();
+              setIsOpen(false);
+            }}
+            className={menuItemClass}
+          >
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+              />
             </svg>
             Save Changes
           </button>
 
-          <div className="border-t border-border my-1" />
+          <div className="my-1 border-t border-border" />
 
           <div className="px-3 py-2">
-            <div className="text-[10px] font-bold text-foreground-faint uppercase tracking-wider mb-1.5">Dialect</div>
-            <div className="flex items-center gap-1 bg-background-tertiary p-1 rounded-lg border border-border">
+            <div className="mb-1.5 text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+              Dialect
+            </div>
+            <div className="flex items-center gap-1 rounded-lg border border-border bg-background-tertiary p-1">
               <button
-                onClick={() => { onVariantChange('Sotavento'); setIsOpen(false); }}
-                className={variantButtonClass(variant === 'Sotavento')}
+                onClick={() => {
+                  onVariantChange("Sotavento");
+                  setIsOpen(false);
+                }}
+                className={variantButtonClass(variant === "Sotavento")}
               >
                 Sotavento
               </button>
               <button
-                onClick={() => { onVariantChange('Barlavento'); setIsOpen(false); }}
-                className={variantButtonClass(variant === 'Barlavento')}
+                onClick={() => {
+                  onVariantChange("Barlavento");
+                  setIsOpen(false);
+                }}
+                className={variantButtonClass(variant === "Barlavento")}
               >
                 Barlavento
               </button>
@@ -224,25 +364,38 @@ export function Header({
 
   if (isMobile) {
     return (
-      <header className="h-14 border-b border-border flex items-center px-3 gap-2 bg-background shrink-0 select-none">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-3 select-none">
         {onOpenSidebar && (
           <button
             onClick={onOpenSidebar}
-            className="flex items-center justify-center min-w-[44px] min-h-[44px] text-foreground-muted hover:text-foreground transition-colors"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-foreground-muted transition-colors hover:text-foreground"
             aria-label="Open sidebar"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             </svg>
           </button>
         )}
 
-        <span className="flex-1 truncate text-sm font-medium text-foreground min-w-0">
-          {bundle.meta.title || 'Untitled Document'}
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+          {bundle.meta.title || "Untitled Document"}
         </span>
 
         {isDirty && (
-          <div className="w-2 h-2 rounded-full bg-warning shrink-0" title="Unsaved changes" />
+          <div
+            className="h-2 w-2 shrink-0 rounded-full bg-warning"
+            title="Unsaved changes"
+          />
         )}
 
         <SaveIndicatorCompact status={saveStatus} />
@@ -261,62 +414,97 @@ export function Header({
   }
 
   return (
-    <header className="h-14 border-b border-border flex items-center justify-between px-4 lg:px-6 bg-background shrink-0 select-none">
-      <div className="flex items-center gap-3 lg:gap-4 min-w-0">
-        <div className="flex items-center gap-3 min-w-0">
-          <svg className="w-4 h-4 text-foreground-faint shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background px-4 select-none lg:px-6">
+      <div className="flex min-w-0 items-center gap-3 lg:gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <svg
+            className="h-4 w-4 shrink-0 text-foreground-faint"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
           </svg>
           <input
             value={bundle.meta.title}
             onChange={(e) => onTitleChange(e.target.value)}
             placeholder="Untitled Document"
-            className="text-sm font-bold text-foreground bg-transparent focus:outline-none border-b border-transparent hover:border-border focus:border-primary transition-colors min-w-0 w-40 lg:w-64 py-0.5"
+            className="w-40 min-w-0 border-b border-transparent bg-transparent py-0.5 text-sm font-bold text-foreground transition-colors hover:border-border focus:border-primary focus:outline-none lg:w-64"
           />
           {isDirty && (
-            <div className="w-2 h-2 rounded-full bg-warning shrink-0" title="Unsaved changes" />
+            <div
+              className="h-2 w-2 shrink-0 rounded-full bg-warning"
+              title="Unsaved changes"
+            />
           )}
         </div>
-        <div className="h-4 w-px bg-border shrink-0"></div>
-        <div className="flex items-center gap-1 bg-background-tertiary p-1 rounded-lg border border-border shrink-0">
+        <div className="h-4 w-px shrink-0 bg-border"></div>
+        <div className="flex shrink-0 items-center gap-1 rounded-lg border border-border bg-background-tertiary p-1">
           <button
-            onClick={() => onVariantChange('Sotavento')}
-            className={variantButtonClass(variant === 'Sotavento')}
+            onClick={() => onVariantChange("Sotavento")}
+            className={variantButtonClass(variant === "Sotavento")}
           >
             Sotavento
           </button>
           <button
-            onClick={() => onVariantChange('Barlavento')}
-            className={variantButtonClass(variant === 'Barlavento')}
+            onClick={() => onVariantChange("Barlavento")}
+            className={variantButtonClass(variant === "Barlavento")}
           >
             Barlavento
           </button>
         </div>
       </div>
 
-      <div className="flex items-center gap-2 lg:gap-3 shrink-0">
+      <div className="flex shrink-0 items-center gap-2 lg:gap-3">
         {onRunChecks && (
           <button
             onClick={onRunChecks}
             disabled={isChecking}
-            className={`flex items-center gap-2 px-3 py-1.5 text-[11px] font-bold rounded-md transition-all border ${
+            className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-[11px] font-bold transition-all ${
               isChecking
-                ? 'text-foreground-faint bg-background-tertiary border-border cursor-not-allowed'
-                : 'text-foreground-muted hover:text-foreground hover:bg-background-tertiary border-border'
+                ? "cursor-not-allowed border-border bg-background-tertiary text-foreground-faint"
+                : "border-border text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
             }`}
           >
             {isChecking ? (
               <>
-                <svg className="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24">
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    fill="none"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  />
                 </svg>
                 Checking…
               </>
             ) : (
               <>
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 Check
                 {checkSummary && checkSummary.total > 0 && (
@@ -331,11 +519,21 @@ export function Header({
 
         <button
           onClick={onExport}
-          className="flex items-center gap-2 px-4 py-1.5 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary-hover rounded-md transition-all shadow-sm"
+          className="flex items-center gap-2 rounded-md bg-primary px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
           aria-label="Export Markdown"
         >
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          <svg
+            className="h-3.5 w-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+            />
           </svg>
           Export
         </button>

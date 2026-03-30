@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Mic, Square, Loader2, AlertTriangle } from 'lucide-react';
+import * as React from "react";
+import { Mic, Square, Loader2, AlertTriangle } from "lucide-react";
 
-import { cn } from '@/lib/utils';
-import type { RecordingState } from '@/lib/asr';
+import { cn } from "@/lib/utils";
+import type { RecordingState } from "@/lib/asr";
 
 interface RecordButtonProps {
   state: RecordingState;
@@ -41,48 +41,52 @@ export function RecordButton({
   > = {
     initial: {
       icon: <Mic className="h-8 w-8" />,
-      label: 'Start recording',
-      ariaLabel: 'Start recording',
-      colorClass: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+      label: "Start recording",
+      ariaLabel: "Start recording",
+      colorClass: "bg-primary text-primary-foreground hover:bg-primary-hover",
     },
     starting: {
       icon: <Loader2 className="h-8 w-8 animate-spin" />,
-      label: 'Connecting...',
-      ariaLabel: 'Connecting to microphone',
-      colorClass: 'bg-muted text-muted-foreground cursor-wait',
+      label: "Connecting...",
+      ariaLabel: "Connecting to microphone",
+      colorClass: "bg-muted text-muted-foreground cursor-wait",
     },
     recording: {
       icon: <Square className="h-6 w-6 fill-current" />,
-      label: 'Stop recording',
-      ariaLabel: 'Stop recording',
-      colorClass: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+      label: "Stop recording",
+      ariaLabel: "Stop recording",
+      colorClass:
+        "bg-destructive text-destructive-foreground hover:bg-destructive/90",
     },
     processing: {
       icon: <Loader2 className="h-8 w-8 animate-spin" />,
-      label: 'Transcribing...',
-      ariaLabel: 'Transcribing audio',
-      colorClass: 'bg-muted text-muted-foreground cursor-wait',
+      label: "Transcribing...",
+      ariaLabel: "Transcribing audio",
+      colorClass: "bg-muted text-muted-foreground cursor-wait",
     },
     complete: {
       icon: <Mic className="h-8 w-8" />,
-      label: 'Record again',
-      ariaLabel: 'Record again',
-      colorClass: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+      label: "Record again",
+      ariaLabel: "Record again",
+      colorClass: "bg-primary text-primary-foreground hover:bg-primary-hover",
     },
     error: {
       icon: <AlertTriangle className="h-8 w-8" />,
-      label: 'Try again',
-      ariaLabel: 'Try again',
-      colorClass: 'bg-warning text-warning-foreground hover:bg-warning/90',
+      label: "Try again",
+      ariaLabel: "Try again",
+      colorClass: "bg-warning text-warning-foreground hover:bg-warning/90",
     },
   };
 
   const { icon, label, ariaLabel, colorClass } = config[state];
   const isInteractive =
-    state === 'initial' || state === 'recording' || state === 'complete' || state === 'error';
+    state === "initial" ||
+    state === "recording" ||
+    state === "complete" ||
+    state === "error";
 
   return (
-    <div className={cn('flex flex-col items-center gap-3', className)}>
+    <div className={cn("flex flex-col items-center gap-3", className)}>
       {/* Button wrapper with decorative ring */}
       <div className="relative">
         <button
@@ -90,37 +94,37 @@ export function RecordButton({
           onClick={onClick}
           disabled={disabled || !isInteractive}
           aria-label={ariaLabel}
-          aria-pressed={state === 'recording'}
-          aria-busy={state === 'starting' || state === 'processing'}
+          aria-pressed={state === "recording"}
+          aria-busy={state === "starting" || state === "processing"}
           data-state={state}
           className={cn(
             // Base styles - 80x80px circular button
-            'h-20 w-20 rounded-full',
-            'flex items-center justify-center',
-            'transition-all duration-200',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-            'disabled:pointer-events-none disabled:opacity-50',
-            'shadow-lg',
+            "h-20 w-20 rounded-full",
+            "flex items-center justify-center",
+            "transition-all duration-200",
+            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
+            "disabled:pointer-events-none disabled:opacity-50",
+            "shadow-lg",
             // State colors
             colorClass,
             // Pulse animation for recording state
-            state === 'recording' && 'animate-recording-pulse'
+            state === "recording" && "animate-recording-pulse"
           )}
         >
           {icon}
         </button>
         {/* Decorative outer ring - visible during recording */}
-        {state === 'recording' && (
+        {state === "recording" && (
           <div
-            className="absolute inset-0 rounded-full border-4 border-destructive/20 scale-125 pointer-events-none"
+            className="pointer-events-none absolute inset-0 scale-125 rounded-full border-4 border-destructive/20"
             aria-hidden="true"
           />
         )}
       </div>
       <span
         className={cn(
-          'text-sm font-medium text-foreground-muted',
-          state === 'recording' && 'text-destructive'
+          "text-sm font-medium text-foreground-muted",
+          state === "recording" && "text-destructive"
         )}
       >
         {label}

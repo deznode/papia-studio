@@ -36,14 +36,14 @@ class MemoryStorage implements Storage {
 }
 
 // Only replace if running in a DOM-like environment (happy-dom/jsdom)
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   const storage = new MemoryStorage();
-  Object.defineProperty(globalThis, 'localStorage', {
+  Object.defineProperty(globalThis, "localStorage", {
     value: storage,
     writable: true,
     configurable: true,
   });
-  Object.defineProperty(window, 'localStorage', {
+  Object.defineProperty(window, "localStorage", {
     value: storage,
     writable: true,
     configurable: true,

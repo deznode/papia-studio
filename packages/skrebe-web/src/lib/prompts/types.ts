@@ -1,5 +1,5 @@
-import type { GlossaryEntry } from '@papia/text-core';
-import type { UserWord } from '@/lib/storage/db';
+import type { GlossaryEntry } from "@papia/text-core";
+import type { UserWord } from "@/lib/storage/db";
 
 /**
  * Lightweight glossary context for API requests.
@@ -8,7 +8,7 @@ import type { UserWord } from '@/lib/storage/db';
 export interface GlossaryContext {
   source: string;
   targets: string[];
-  policy: 'must' | 'should' | 'avoid';
+  policy: "must" | "should" | "avoid";
   context?: string;
 }
 

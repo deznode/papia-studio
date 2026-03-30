@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import type { DiffSegment } from '@/hooks/useVersionHistory';
+import type { DiffSegment } from "@/hooks/useVersionHistory";
 
 interface InlineDiffProps {
   /** Diff segments from fast-diff */
@@ -21,18 +21,18 @@ export function InlineDiff({ segments, label }: InlineDiffProps) {
   return (
     <div>
       {label && (
-        <p className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint mb-1.5">
+        <p className="mb-1.5 text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
           {label}
         </p>
       )}
       {hasChanges ? (
-        <div className="max-h-40 overflow-y-auto text-[13px] leading-relaxed font-mono rounded-md bg-background-secondary/50 p-2 border border-border/50">
+        <div className="max-h-40 overflow-y-auto rounded-md border border-border/50 bg-background-secondary/50 p-2 font-mono text-[13px] leading-relaxed">
           {segments.map(([type, text], i) => {
             if (type === -1) {
               return (
                 <del
                   key={i}
-                  className="bg-destructive/10 text-destructive no-underline rounded-sm px-0.5"
+                  className="rounded-sm bg-destructive/10 px-0.5 text-destructive no-underline"
                 >
                   {text}
                 </del>
@@ -42,7 +42,7 @@ export function InlineDiff({ segments, label }: InlineDiffProps) {
               return (
                 <ins
                   key={i}
-                  className="bg-success/10 text-success no-underline rounded-sm px-0.5"
+                  className="rounded-sm bg-success/10 px-0.5 text-success no-underline"
                 >
                   {text}
                 </ins>
@@ -52,7 +52,7 @@ export function InlineDiff({ segments, label }: InlineDiffProps) {
           })}
         </div>
       ) : (
-        <p className="text-[12px] text-foreground-faint italic px-2 py-3">
+        <p className="px-2 py-3 text-[12px] text-foreground-faint italic">
           No changes
         </p>
       )}

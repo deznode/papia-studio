@@ -1,7 +1,7 @@
-import { nanoid } from 'nanoid';
-import { db } from './db';
-import { BUNDLE_VERSION, LANGUAGE } from '@papia/text-core';
-import type { DocumentBundle, ReviewEvent } from '@papia/text-core';
+import { nanoid } from "nanoid";
+import { db } from "./db";
+import { BUNDLE_VERSION, LANGUAGE } from "@papia/text-core";
+import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 
 // Create a new bundle with generated ID
 export async function createBundle(title: string): Promise<DocumentBundle> {
@@ -18,12 +18,12 @@ export async function createBundle(title: string): Promise<DocumentBundle> {
       sourceLanguage: LANGUAGE.ENGLISH,
       targetLanguage: LANGUAGE.KRIOLU,
     },
-    source: { text: '' },
-    target: { text: '' },
+    source: { text: "" },
+    target: { text: "" },
     reviewLog: [
       {
         id: nanoid(),
-        type: 'created',
+        type: "created",
         timestamp: now,
       },
     ],
@@ -48,25 +48,30 @@ export async function saveBundle(bundle: DocumentBundle): Promise<void> {
 }
 
 // Load bundle by ID
-export async function loadBundle(id: string): Promise<DocumentBundle | undefined> {
+export async function loadBundle(
+  id: string
+): Promise<DocumentBundle | undefined> {
   return await db.bundles.get(id);
 }
 
 // List all bundles (id, title, updatedAt) sorted by most recent
-export async function listBundles(): Promise<Array<{
-  id: string;
-  title: string;
-  updatedAt: string;
-}>> {
+export async function listBundles(): Promise<
+  Array<{
+    id: string;
+    title: string;
+    updatedAt: string;
+  }>
+> {
   const bundles = await db.bundles.toArray();
   return bundles
-    .map(b => ({
+    .map((b) => ({
       id: b.meta.id,
       title: b.meta.title,
       updatedAt: b.meta.updatedAt,
     }))
-    .sort((a, b) =>
-      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    .sort(
+      (a, b) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
 }
 
@@ -76,31 +81,34 @@ export async function deleteBundle(id: string): Promise<void> {
 }
 
 // List all bundles with source preview for card display
-export async function listBundlesWithPreview(): Promise<Array<{
-  id: string;
-  title: string;
-  updatedAt: string;
-  sourcePreview?: string;
-}>> {
+export async function listBundlesWithPreview(): Promise<
+  Array<{
+    id: string;
+    title: string;
+    updatedAt: string;
+    sourcePreview?: string;
+  }>
+> {
   const bundles = await db.bundles.toArray();
   return bundles
-    .map(b => ({
+    .map((b) => ({
       id: b.meta.id,
       title: b.meta.title,
       updatedAt: b.meta.updatedAt,
       sourcePreview: b.source.text
-        ? b.source.text.replace(/[#*`]/g, '').slice(0, 100)
+        ? b.source.text.replace(/[#*`]/g, "").slice(0, 100)
         : undefined,
     }))
-    .sort((a, b) =>
-      new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    .sort(
+      (a, b) =>
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
     );
 }
 
 // Helper to add a review event immutably
 export function addReviewEvent(
   bundle: DocumentBundle,
-  event: Omit<ReviewEvent, 'id' | 'timestamp'>
+  event: Omit<ReviewEvent, "id" | "timestamp">
 ): DocumentBundle {
   return {
     ...bundle,

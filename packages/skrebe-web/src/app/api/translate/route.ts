@@ -1,16 +1,20 @@
-import { generateText } from 'ai';
-import { NextRequest, NextResponse } from 'next/server';
+import { generateText } from "ai";
+import { NextRequest, NextResponse } from "next/server";
 
-import type { Variant } from '@/types';
-import { checkAuthAndRateLimit, withRateLimitHeaders } from '@/lib/api-auth';
-import { getModel, ProviderKeyRequiredError, isAuthError } from '@/lib/model-factory';
-import { PROVIDER_CONFIGS } from '@/lib/ai-providers';
+import type { Variant } from "@/types";
+import { checkAuthAndRateLimit, withRateLimitHeaders } from "@/lib/api-auth";
+import {
+  getModel,
+  ProviderKeyRequiredError,
+  isAuthError,
+} from "@/lib/model-factory";
+import { PROVIDER_CONFIGS } from "@/lib/ai-providers";
 import {
   type GlossaryContext,
   type UserWordContext,
   buildTranslateSystemPrompt,
   buildTranslateUserPrompt,
-} from '@/lib/prompts';
+} from "@/lib/prompts";
 
 const MAX_TEXT_LENGTH = 5_000;
 const MAX_GLOSSARY_ENTRIES = 50;
@@ -39,22 +43,28 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (quota?.errorResponse) return quota.errorResponse;
 
     const body = (await request.json()) as TranslateRequestBody;
-    const { text, variant = 'Sotavento', glossary, userWords } = body;
+    const { text, variant = "Sotavento", glossary, userWords } = body;
 
     if (!text?.trim()) {
-      return NextResponse.json({ error: 'No text provided' }, { status: 400 });
+      return NextResponse.json({ error: "No text provided" }, { status: 400 });
     }
 
     if (text.length > MAX_TEXT_LENGTH) {
       return NextResponse.json(
-        { error: `Text exceeds ${MAX_TEXT_LENGTH.toLocaleString()} character limit` },
+        {
+          error: `Text exceeds ${MAX_TEXT_LENGTH.toLocaleString()} character limit`,
+        },
         { status: 400 }
       );
     }
 
-    if (!byok && provider === 'google' && !process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    if (
+      !byok &&
+      provider === "google" &&
+      !process.env.GOOGLE_GENERATIVE_AI_API_KEY
+    ) {
       return NextResponse.json(
-        { error: 'API key not configured' },
+        { error: "API key not configured" },
         { status: 500 }
       );
     }
@@ -73,7 +83,10 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
 
     // Strip any leaked XML tags from the model output (belt-and-suspenders)
-    const translation = rawTranslation.trim().replace(/<\/?[a-z_]+>/g, '').trim();
+    const translation = rawTranslation
+      .trim()
+      .replace(/<\/?[a-z_]+>/g, "")
+      .trim();
 
     const response = NextResponse.json({
       translation,
@@ -83,17 +96,24 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
 
     return quota
-      ? withRateLimitHeaders(response, quota.remaining, quota.limit, quota.resetAt)
+      ? withRateLimitHeaders(
+          response,
+          quota.remaining,
+          quota.limit,
+          quota.resetAt
+        )
       : response;
   } catch (error) {
     if (byok && isAuthError(error)) {
       const providerName = PROVIDER_CONFIGS[provider]?.name ?? provider;
       return NextResponse.json(
-        { error: `Invalid ${providerName} API key. Please check your key in Settings.` },
+        {
+          error: `Invalid ${providerName} API key. Please check your key in Settings.`,
+        },
         { status: 401 }
       );
     }
-    console.error('Translation API error:', error);
-    return NextResponse.json({ error: 'Translation failed' }, { status: 500 });
+    console.error("Translation API error:", error);
+    return NextResponse.json({ error: "Translation failed" }, { status: 500 });
   }
 }

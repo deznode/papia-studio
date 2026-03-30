@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from "react";
 
 import {
   checkBackendHealth,
   getTranscribeUrl,
   type ASRErrorType,
   type TranscribeResponse,
-} from '@/lib/asr';
+} from "@/lib/asr";
 
 interface UseTranscribeResult {
   /** The transcription result */
@@ -58,7 +58,7 @@ export function useTranscribe(): UseTranscribeResult {
         // Check if backend is available first
         const isHealthy = await checkBackendHealth();
         if (!isHealthy) {
-          setError('server-unavailable');
+          setError("server-unavailable");
           setFailedAudioBlob(audioBlob);
           setIsLoading(false);
           return null;
@@ -66,18 +66,18 @@ export function useTranscribe(): UseTranscribeResult {
 
         // Prepare form data
         const formData = new FormData();
-        formData.append('audio', audioBlob, 'recording.webm');
+        formData.append("audio", audioBlob, "recording.webm");
 
         // Send to backend
         const response = await fetch(getTranscribeUrl(), {
-          method: 'POST',
+          method: "POST",
           body: formData,
         });
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));
-          console.error('Transcription error:', errorData);
-          setError('processing-failed');
+          console.error("Transcription error:", errorData);
+          setError("processing-failed");
           setFailedAudioBlob(audioBlob);
           setIsLoading(false);
           return null;
@@ -89,16 +89,16 @@ export function useTranscribe(): UseTranscribeResult {
         setIsLoading(false);
         return result;
       } catch (err) {
-        console.error('Transcription failed:', err);
+        console.error("Transcription failed:", err);
 
         // Determine error type
         if (
           err instanceof TypeError &&
-          err.message.includes('Failed to fetch')
+          err.message.includes("Failed to fetch")
         ) {
-          setError('server-unavailable');
+          setError("server-unavailable");
         } else {
-          setError('processing-failed');
+          setError("processing-failed");
         }
 
         setFailedAudioBlob(audioBlob);

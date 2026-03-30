@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
-import { cn } from '@/lib/utils';
+import { Sun, Moon } from "lucide-react";
+import { useTheme } from "@/context/ThemeContext";
+import { cn } from "@/lib/utils";
 
 interface ThemeToggleProps {
   /** Additional class names */
@@ -17,22 +17,22 @@ interface ThemeToggleProps {
  */
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme();
-  const isDark = theme === 'dark';
+  const isDark = theme === "dark";
 
   return (
     <button
       onClick={toggleTheme}
       className={cn(
-        'p-1.5 hover:bg-background-tertiary rounded-md text-foreground-faint hover:text-foreground transition-all border border-transparent hover:border-border',
+        "rounded-md border border-transparent p-1.5 text-foreground-faint transition-all hover:border-border hover:bg-background-tertiary hover:text-foreground",
         className
       )}
       title="Toggle Theme"
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       {isDark ? (
-        <Sun className="w-4 h-4" aria-hidden="true" />
+        <Sun className="h-4 w-4" aria-hidden="true" />
       ) : (
-        <Moon className="w-4 h-4" aria-hidden="true" />
+        <Moon className="h-4 w-4" aria-hidden="true" />
       )}
     </button>
   );

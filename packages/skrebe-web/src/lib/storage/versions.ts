@@ -1,5 +1,5 @@
-import { nanoid } from 'nanoid';
-import type { DocumentBundle, Version } from '@papia/text-core';
+import { nanoid } from "nanoid";
+import type { DocumentBundle, Version } from "@papia/text-core";
 
 /**
  * Create a version snapshot of the current bundle state.
@@ -54,7 +54,7 @@ export function restoreVersion(
   if (!version) return null;
 
   // Create safety snapshot before restoring
-  const withSafety = createVersion(bundle, 'Before restore');
+  const withSafety = createVersion(bundle, "Before restore");
 
   return {
     ...withSafety,

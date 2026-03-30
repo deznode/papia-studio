@@ -2,13 +2,13 @@
  * ASR Configuration and Backend URL Resolution
  */
 
-import type { BackendMode } from './types';
+import type { BackendMode } from "./types";
 
-const STORAGE_KEY = 'papia-asr-backend-mode';
+const STORAGE_KEY = "papia-asr-backend-mode";
 
 const BACKEND_URLS: Record<BackendMode, string> = {
-  local: 'http://localhost:8000',
-  cloud: 'https://papia-asr.modal.run', // Future Modal endpoint
+  local: "http://localhost:8000",
+  cloud: "https://papia-asr.modal.run", // Future Modal endpoint
 };
 
 /**
@@ -16,16 +16,16 @@ const BACKEND_URLS: Record<BackendMode, string> = {
  * Defaults to 'local' for offline-first experience
  */
 export function getBackendMode(): BackendMode {
-  if (typeof window === 'undefined') return 'local';
+  if (typeof window === "undefined") return "local";
   const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === 'cloud' ? 'cloud' : 'local';
+  return stored === "cloud" ? "cloud" : "local";
 }
 
 /**
  * Set the backend mode in localStorage
  */
 export function setBackendMode(mode: BackendMode): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_KEY, mode);
 }
 
@@ -56,7 +56,7 @@ export function getHealthUrl(): string {
 export async function checkBackendHealth(): Promise<boolean> {
   try {
     const response = await fetch(getHealthUrl(), {
-      method: 'GET',
+      method: "GET",
       signal: AbortSignal.timeout(3000), // 3 second timeout
     });
     return response.ok;

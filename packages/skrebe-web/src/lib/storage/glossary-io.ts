@@ -1,22 +1,22 @@
-import { nanoid } from 'nanoid';
-import type { GlossaryEntry, GlossaryPolicy } from '@papia/text-core';
+import { nanoid } from "nanoid";
+import type { GlossaryEntry, GlossaryPolicy } from "@papia/text-core";
 
-const VALID_POLICIES: GlossaryPolicy[] = ['must', 'should', 'avoid'];
+const VALID_POLICIES: GlossaryPolicy[] = ["must", "should", "avoid"];
 
 /**
  * Export glossary entries as CSV.
  * Columns: source, targets (pipe-separated), policy, notes
  */
 export function exportGlossaryCSV(entries: GlossaryEntry[]): string {
-  const header = 'source,targets,policy,notes';
+  const header = "source,targets,policy,notes";
   const rows = entries.map((e) => {
     const source = csvEscape(e.source);
-    const targets = csvEscape(e.targets.join('|'));
+    const targets = csvEscape(e.targets.join("|"));
     const policy = e.policy;
-    const notes = csvEscape(e.notes ?? '');
+    const notes = csvEscape(e.notes ?? "");
     return `${source},${targets},${policy},${notes}`;
   });
-  return [header, ...rows].join('\n');
+  return [header, ...rows].join("\n");
 }
 
 /**
@@ -31,7 +31,7 @@ export function exportGlossaryJSON(entries: GlossaryEntry[]): string {
  * Assigns new IDs to all imported entries.
  */
 export function importGlossaryCSV(text: string): GlossaryEntry[] {
-  const lines = text.trim().split('\n');
+  const lines = text.trim().split("\n");
   if (lines.length < 2) return [];
 
   // Skip header row
@@ -42,12 +42,12 @@ export function importGlossaryCSV(text: string): GlossaryEntry[] {
     if (fields.length < 3) continue;
 
     const [source, targets, policy, notes] = fields;
-    const policyValue = (policy?.trim() ?? 'must') as GlossaryPolicy;
+    const policyValue = (policy?.trim() ?? "must") as GlossaryPolicy;
 
     if (!VALID_POLICIES.includes(policyValue)) continue;
 
-    const targetList = (targets ?? '')
-      .split('|')
+    const targetList = (targets ?? "")
+      .split("|")
       .map((t) => t.trim())
       .filter(Boolean);
 
@@ -55,7 +55,7 @@ export function importGlossaryCSV(text: string): GlossaryEntry[] {
 
     entries.push({
       id: nanoid(),
-      source: source?.trim() ?? '',
+      source: source?.trim() ?? "",
       targets: targetList,
       policy: policyValue,
       notes: notes?.trim() || undefined,
@@ -66,8 +66,13 @@ export function importGlossaryCSV(text: string): GlossaryEntry[] {
 }
 
 /** Type guard for valid glossary entry shape */
-function isValidGlossaryEntry(e: unknown): e is { targets: string[]; policy: GlossaryPolicy; source?: unknown; notes?: unknown } {
-  if (typeof e !== 'object' || e === null) return false;
+function isValidGlossaryEntry(e: unknown): e is {
+  targets: string[];
+  policy: GlossaryPolicy;
+  source?: unknown;
+  notes?: unknown;
+} {
+  if (typeof e !== "object" || e === null) return false;
   const obj = e as Record<string, unknown>;
   return (
     Array.isArray(obj.targets) &&
@@ -84,12 +89,12 @@ export function importGlossaryJSON(text: string): GlossaryEntry[] {
   const parsed = JSON.parse(text);
 
   if (!Array.isArray(parsed)) {
-    throw new Error('Expected a JSON array of glossary entries');
+    throw new Error("Expected a JSON array of glossary entries");
   }
 
   return parsed.filter(isValidGlossaryEntry).map((e) => ({
     id: nanoid(),
-    source: String(e.source ?? ''),
+    source: String(e.source ?? ""),
     targets: e.targets.map(String),
     policy: e.policy,
     notes: e.notes ? String(e.notes) : undefined,
@@ -98,7 +103,7 @@ export function importGlossaryJSON(text: string): GlossaryEntry[] {
 
 /** Escape a value for CSV (wrap in quotes if it contains comma, quote, or newline) */
 function csvEscape(value: string): string {
-  if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+  if (value.includes(",") || value.includes('"') || value.includes("\n")) {
     return `"${value.replace(/"/g, '""')}"`;
   }
   return value;
@@ -107,7 +112,7 @@ function csvEscape(value: string): string {
 /** Parse a single CSV line respecting quoted fields */
 function parseCSVLine(line: string): string[] {
   const fields: string[] = [];
-  let current = '';
+  let current = "";
   let inQuotes = false;
 
   for (let i = 0; i < line.length; i++) {
@@ -127,9 +132,9 @@ function parseCSVLine(line: string): string[] {
     } else {
       if (ch === '"') {
         inQuotes = true;
-      } else if (ch === ',') {
+      } else if (ch === ",") {
         fields.push(current);
-        current = '';
+        current = "";
       } else {
         current += ch;
       }

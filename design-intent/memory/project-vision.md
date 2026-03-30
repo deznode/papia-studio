@@ -29,7 +29,7 @@ Offline speech recognition for Cape Verdean Kriolu (Brava dialect).
 
 Markdown translation editor for English → Kriolu (ALUPEC).
 
-- **Platform:** Next.js 15 web app (local-first, runs on port 3001)
+- **Platform:** Next.js 16 web app (local-first, runs on port 3001)
 - **Editor:** CodeMirror 6 with markdown mode, decorations, and tooltips
 - **Storage:** IndexedDB via Dexie, `.papia.json` document bundles
 - **Quality:** ALUPEC linting, glossary enforcement, preservation checks

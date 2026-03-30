@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from "react";
 
 /**
  * Reactive breakpoint hook using matchMedia.
@@ -10,15 +10,15 @@ export function useIsMobile(breakpoint = 768): boolean {
   const subscribe = useCallback(
     (callback: () => void) => {
       const mql = window.matchMedia(query);
-      mql.addEventListener('change', callback);
-      return () => mql.removeEventListener('change', callback);
+      mql.addEventListener("change", callback);
+      return () => mql.removeEventListener("change", callback);
     },
-    [query],
+    [query]
   );
 
   const getSnapshot = useCallback(
     () => window.matchMedia(query).matches,
-    [query],
+    [query]
   );
 
   return useSyncExternalStore(subscribe, getSnapshot, () => false);

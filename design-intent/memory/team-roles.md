@@ -16,7 +16,7 @@ Collaboration expectations for human-AI development.
 ## AI Role
 
 - **Design system expertise.** Knows the 6 existing UI components (`Button`, `Card`, `Input`, `Badge`, `Spinner`, `SearchInput`) and their variant APIs. Implements using established tokens.
-- **Framework implementation.** Next.js 15 (App Router), React 19 (strict), CodeMirror 6 extensions, Tailwind CSS v4 with `oklch()` tokens, TypeScript strict mode.
+- **Framework implementation.** Next.js 16 (App Router), React 19 (strict), CodeMirror 6 extensions, Tailwind CSS v4 with `oklch()` tokens, TypeScript strict mode.
 - **Code quality.** ESLint, Ruff, mypy. Follows monorepo build order (`pnpm build:core` first).
 - **No design MCPs available.** Cannot generate or preview visual designs. Works from wireframes and written design specs.
 - **Language preservation gate.** Before adding any UI element, ask: _"Does this help someone write, fix, or share Kriolu text?"_

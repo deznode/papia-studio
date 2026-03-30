@@ -6,9 +6,9 @@
  * vocabulary recognition and suppress false positive linter warnings.
  */
 
-import { nanoid } from 'nanoid';
-import { db, type UserWord } from './db';
-import type { PartOfSpeech, Dialect } from '@papia/text-core';
+import { nanoid } from "nanoid";
+import { db, type UserWord } from "./db";
+import type { PartOfSpeech, Dialect } from "@papia/text-core";
 
 /**
  * Input for creating a new user word entry.
@@ -20,7 +20,7 @@ export interface CreateUserWordInput {
   pos?: PartOfSpeech;
   dialect?: Dialect;
   notes?: string;
-  source?: 'user' | 'imported';
+  source?: "user" | "imported";
 }
 
 /**
@@ -50,7 +50,7 @@ export const UserWordService = {
       pos: input.pos,
       dialect: input.dialect,
       notes: input.notes,
-      source: input.source ?? 'user',
+      source: input.source ?? "user",
       createdAt: new Date().toISOString(),
     };
 
@@ -70,7 +70,7 @@ export const UserWordService = {
    * @returns Array of all user words, sorted by creation date (newest first).
    */
   async getAll(): Promise<UserWord[]> {
-    return db.userWords.orderBy('createdAt').reverse().toArray();
+    return db.userWords.orderBy("createdAt").reverse().toArray();
   },
 
   /**
@@ -79,7 +79,7 @@ export const UserWordService = {
   async searchByWord(query: string): Promise<UserWord[]> {
     const normalized = normalizeWord(query);
     return db.userWords
-      .where('word')
+      .where("word")
       .startsWithIgnoreCase(normalized)
       .toArray();
   },
@@ -88,7 +88,7 @@ export const UserWordService = {
    * Get user words by dialect.
    */
   async getByDialect(dialect: Dialect): Promise<UserWord[]> {
-    return db.userWords.where('dialect').equals(dialect).toArray();
+    return db.userWords.where("dialect").equals(dialect).toArray();
   },
 
   /**
@@ -96,14 +96,17 @@ export const UserWordService = {
    */
   async hasWord(word: string): Promise<boolean> {
     const normalized = normalizeWord(word);
-    const count = await db.userWords.where('word').equals(normalized).count();
+    const count = await db.userWords.where("word").equals(normalized).count();
     return count > 0;
   },
 
   /**
    * Update an existing user word entry.
    */
-  async update(id: string, input: UpdateUserWordInput): Promise<UserWord | undefined> {
+  async update(
+    id: string,
+    input: UpdateUserWordInput
+  ): Promise<UserWord | undefined> {
     const existing = await db.userWords.get(id);
     if (!existing) {
       return undefined;
@@ -160,12 +163,12 @@ export const UserWordService = {
 
     // Validate and normalize imported words
     const validWords = words
-      .filter((w) => w.word && typeof w.word === 'string')
+      .filter((w) => w.word && typeof w.word === "string")
       .map((w) => ({
         ...w,
         id: w.id || nanoid(),
         word: normalizeWord(w.word),
-        source: 'imported' as const,
+        source: "imported" as const,
         createdAt: w.createdAt || new Date().toISOString(),
       }));
 

@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 
-import type { ASRErrorType } from '@/lib/asr';
+import type { ASRErrorType } from "@/lib/asr";
 
 interface UseAudioRecorderResult {
   /** Whether recording is currently in progress */
@@ -55,11 +55,11 @@ export function useAudioRecorder(): UseAudioRecorderResult {
    */
   const getMimeType = useCallback((): string => {
     const types = [
-      'audio/webm;codecs=opus',
-      'audio/webm',
-      'audio/ogg;codecs=opus',
-      'audio/mp4',
-      'audio/wav',
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/mp4",
+      "audio/wav",
     ];
 
     for (const type of types) {
@@ -68,7 +68,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
       }
     }
 
-    return 'audio/webm'; // Default fallback
+    return "audio/webm"; // Default fallback
   }, []);
 
   /**
@@ -84,8 +84,8 @@ export function useAudioRecorder(): UseAudioRecorderResult {
       setError(null);
       return true;
     } catch (err) {
-      console.error('Microphone permission denied:', err);
-      setError('mic-denied');
+      console.error("Microphone permission denied:", err);
+      setError("mic-denied");
       return false;
     }
   }, []);
@@ -122,8 +122,8 @@ export function useAudioRecorder(): UseAudioRecorderResult {
       };
 
       recorder.onerror = (event) => {
-        console.error('MediaRecorder error:', event);
-        setError('processing-failed');
+        console.error("MediaRecorder error:", event);
+        setError("processing-failed");
         setIsRecording(false);
       };
 
@@ -134,14 +134,14 @@ export function useAudioRecorder(): UseAudioRecorderResult {
       recorder.start(100); // Collect data every 100ms for visualizer
       setIsRecording(true);
     } catch (err) {
-      console.error('Failed to start recording:', err);
+      console.error("Failed to start recording:", err);
       if (
         err instanceof DOMException &&
-        (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')
+        (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")
       ) {
-        setError('mic-denied');
+        setError("mic-denied");
       } else {
-        setError('processing-failed');
+        setError("processing-failed");
       }
     }
   }, [getMimeType]);
@@ -151,7 +151,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
    */
   const stopRecording = useCallback(async (): Promise<Blob | null> => {
     const recorder = mediaRecorderRef.current;
-    if (!recorder || recorder.state === 'inactive') {
+    if (!recorder || recorder.state === "inactive") {
       return audioBlob;
     }
 
@@ -162,7 +162,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
         setStream(null);
 
         // Create blob from chunks
-        const mimeType = recorder.mimeType || 'audio/webm';
+        const mimeType = recorder.mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type: mimeType });
 
         setAudioBlob(blob);
@@ -182,7 +182,7 @@ export function useAudioRecorder(): UseAudioRecorderResult {
    */
   const cancelRecording = useCallback((): void => {
     const recorder = mediaRecorderRef.current;
-    if (recorder && recorder.state !== 'inactive') {
+    if (recorder && recorder.state !== "inactive") {
       recorder.stop();
     }
 

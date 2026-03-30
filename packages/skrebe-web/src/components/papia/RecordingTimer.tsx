@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import * as React from 'react';
+import * as React from "react";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 interface RecordingTimerProps {
   /** Whether recording is active */
@@ -20,17 +20,21 @@ interface TimerSegmentProps {
 /**
  * Individual timer segment with label and value display.
  */
-function TimerSegment({ label, value, highlight = false }: TimerSegmentProps): React.JSX.Element {
+function TimerSegment({
+  label,
+  value,
+  highlight = false,
+}: TimerSegmentProps): React.JSX.Element {
   return (
     <div className="flex flex-col items-center">
-      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-foreground-faint mb-1">
+      <span className="mb-1 text-[10px] font-bold tracking-[0.15em] text-foreground-faint uppercase">
         {label}
       </span>
-      <div className="bg-background-tertiary border border-border rounded-md px-3 py-1.5">
+      <div className="rounded-md border border-border bg-background-tertiary px-3 py-1.5">
         <span
           className={cn(
-            'font-mono text-lg font-bold',
-            highlight ? 'text-destructive' : 'text-foreground'
+            "font-mono text-lg font-bold",
+            highlight ? "text-destructive" : "text-foreground"
           )}
         >
           {value}
@@ -46,7 +50,10 @@ function TimerSegment({ label, value, highlight = false }: TimerSegmentProps): R
  * Three-segment display: HR (hours), MIN (minutes), SEC (seconds).
  * Uses JetBrains Mono for digits.
  */
-export function RecordingTimer({ isRecording, className }: RecordingTimerProps): React.JSX.Element {
+export function RecordingTimer({
+  isRecording,
+  className,
+}: RecordingTimerProps): React.JSX.Element {
   const [elapsedSeconds, setElapsedSeconds] = React.useState(0);
   const startTimeRef = React.useRef<number | null>(null);
 
@@ -57,7 +64,9 @@ export function RecordingTimer({ isRecording, className }: RecordingTimerProps):
 
       const interval = setInterval(() => {
         if (startTimeRef.current) {
-          const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000);
+          const elapsed = Math.floor(
+            (Date.now() - startTimeRef.current) / 1000
+          );
           setElapsedSeconds(elapsed);
         }
       }, 1000);
@@ -71,19 +80,23 @@ export function RecordingTimer({ isRecording, className }: RecordingTimerProps):
   const minutes = Math.floor((elapsedSeconds % 3600) / 60);
   const seconds = elapsedSeconds % 60;
 
-  const format = (n: number): string => n.toString().padStart(2, '0');
+  const format = (n: number): string => n.toString().padStart(2, "0");
 
   return (
     <div
-      className={cn('flex items-center gap-2', className)}
+      className={cn("flex items-center gap-2", className)}
       role="timer"
       aria-label={`Recording time: ${hours} hours, ${minutes} minutes, ${seconds} seconds`}
     >
       <TimerSegment label="HR" value={format(hours)} />
-      <span className="text-foreground-faint font-bold mt-5">:</span>
+      <span className="mt-5 font-bold text-foreground-faint">:</span>
       <TimerSegment label="MIN" value={format(minutes)} />
-      <span className="text-foreground-faint font-bold mt-5">:</span>
-      <TimerSegment label="SEC" value={format(seconds)} highlight={isRecording} />
+      <span className="mt-5 font-bold text-foreground-faint">:</span>
+      <TimerSegment
+        label="SEC"
+        value={format(seconds)}
+        highlight={isRecording}
+      />
     </div>
   );
 }

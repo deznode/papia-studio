@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef } from "react";
 
 interface ConfirmDialogProps {
   title: string;
   message: string;
   confirmLabel?: string;
-  variant?: 'default' | 'destructive';
+  variant?: "default" | "destructive";
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -18,8 +18,8 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = 'Confirm',
-  variant = 'default',
+  confirmLabel = "Confirm",
+  variant = "default",
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -32,19 +32,19 @@ export function ConfirmDialog({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === "Escape") {
         e.preventDefault();
         onCancel();
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onCancel]);
 
   const confirmClasses =
-    variant === 'destructive'
-      ? 'bg-destructive text-destructive-foreground hover:opacity-90'
-      : 'bg-primary text-primary-foreground hover:bg-primary-hover';
+    variant === "destructive"
+      ? "bg-destructive text-destructive-foreground hover:opacity-90"
+      : "bg-primary text-primary-foreground hover:bg-primary-hover";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -59,11 +59,13 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative bg-background border border-border rounded-lg shadow-xl p-6 w-96 max-w-[90vw]"
+        className="relative w-96 max-w-[90vw] rounded-lg border border-border bg-background p-6 shadow-xl"
       >
-        <h3 id={titleId} className="text-sm font-bold text-foreground">{title}</h3>
+        <h3 id={titleId} className="text-sm font-bold text-foreground">
+          {title}
+        </h3>
 
-        <p className="mt-3 text-[12px] text-foreground-muted leading-relaxed">
+        <p className="mt-3 text-[12px] leading-relaxed text-foreground-muted">
           {message}
         </p>
 
@@ -71,13 +73,13 @@ export function ConfirmDialog({
           <button
             ref={cancelRef}
             onClick={onCancel}
-            className="px-3 py-1.5 text-[11px] font-bold text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded-md transition-all border border-border"
+            className="rounded-md border border-border px-3 py-1.5 text-[11px] font-bold text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground"
           >
             Cancel
           </button>
           <button
             onClick={onConfirm}
-            className={`px-4 py-1.5 text-[11px] font-bold rounded-md transition-all shadow-sm ${confirmClasses}`}
+            className={`rounded-md px-4 py-1.5 text-[11px] font-bold shadow-sm transition-all ${confirmClasses}`}
           >
             {confirmLabel}
           </button>

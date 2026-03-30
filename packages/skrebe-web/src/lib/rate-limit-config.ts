@@ -1,4 +1,4 @@
-export { BYOK_HEADER } from '@/lib/ai-headers';
+export { BYOK_HEADER } from "@/lib/ai-headers";
 
 /**
  * Rate limit tiers — business logic, not secrets.

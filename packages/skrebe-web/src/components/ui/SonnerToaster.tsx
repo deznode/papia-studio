@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { Toaster } from 'sonner';
-import { useTheme } from '@/context/ThemeContext';
+import { Toaster } from "sonner";
+import { useTheme } from "@/context/ThemeContext";
 
 export function SonnerToaster() {
   const { theme } = useTheme();
@@ -11,9 +11,9 @@ export function SonnerToaster() {
       position="bottom-right"
       toastOptions={{
         style: {
-          background: 'var(--popover)',
-          color: 'var(--popover-foreground)',
-          border: '1px solid var(--border)',
+          background: "var(--popover)",
+          color: "var(--popover-foreground)",
+          border: "1px solid var(--border)",
         },
       }}
     />

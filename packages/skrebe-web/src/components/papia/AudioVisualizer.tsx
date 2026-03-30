@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import * as React from 'react';
+import * as React from "react";
 
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 
 interface AudioVisualizerProps {
   /** Normalized frequency values (0-1) for each bar */
@@ -32,12 +32,13 @@ export function AudioVisualizer({
 
   return (
     <div
-      className={cn(
-        'flex items-end justify-center gap-1 h-20 px-4',
-        className
-      )}
+      className={cn("flex h-20 items-end justify-center gap-1 px-4", className)}
       role="img"
-      aria-label={isRecording ? 'Audio visualizer showing recording levels' : 'Audio visualizer idle'}
+      aria-label={
+        isRecording
+          ? "Audio visualizer showing recording levels"
+          : "Audio visualizer idle"
+      }
     >
       {bars.map((value, index) => {
         // Min height 20%, max 100%
@@ -49,13 +50,13 @@ export function AudioVisualizer({
           <div
             key={index}
             className={cn(
-              'w-2 rounded-full transition-all',
+              "w-2 rounded-full transition-all",
               // Use motion-safe for transitions
-              'motion-safe:duration-100',
+              "motion-safe:duration-100",
               // Reduce motion: no height animation
-              'motion-reduce:transition-none',
+              "motion-reduce:transition-none",
               // Colors based on state
-              isRecording ? 'bg-primary' : 'bg-border-muted'
+              isRecording ? "bg-primary" : "bg-border-muted"
             )}
             style={{
               height: `${heightPercent}%`,

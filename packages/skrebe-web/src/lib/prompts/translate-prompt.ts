@@ -1,8 +1,8 @@
-import type { Variant } from '@/types';
-import type { GlossaryContext, UserWordContext } from './types';
-import { ALUPEC_RULES_SUMMARY } from './alupec-rules';
-import { TRANSLATION_EXAMPLES } from './examples';
-import { formatGlossary, formatUserWords } from './glossary-formatter';
+import type { Variant } from "@/types";
+import type { GlossaryContext, UserWordContext } from "./types";
+import { ALUPEC_RULES_SUMMARY } from "./alupec-rules";
+import { TRANSLATION_EXAMPLES } from "./examples";
+import { formatGlossary, formatUserWords } from "./glossary-formatter";
 
 export interface TranslatePromptOptions {
   glossary?: GlossaryContext[];
@@ -22,7 +22,7 @@ function buildExamplesSection(): string {
   const lines = TRANSLATION_EXAMPLES.map(
     (ex) => `English: ${ex.source}\nKriolu: ${ex.target}`
   );
-  return `## Examples\n\n${lines.join('\n\n')}`;
+  return `## Examples\n\n${lines.join("\n\n")}`;
 }
 
 /**
@@ -35,7 +35,7 @@ export function buildTranslateSystemPrompt(variant: Variant): string {
     buildPersonaSection(variant),
     ALUPEC_RULES_SUMMARY,
     buildExamplesSection(),
-  ].join('\n\n');
+  ].join("\n\n");
 }
 
 /**
@@ -62,5 +62,5 @@ export function buildTranslateUserPrompt(
 
   sections.push(`<source_text>\n${text}\n</source_text>`);
 
-  return sections.join('\n\n');
+  return sections.join("\n\n");
 }

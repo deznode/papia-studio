@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface UseAudioAnalysisResult {
   /** Frequency data as normalized values (0-1) for each bar */
@@ -72,7 +72,7 @@ export function useAudioAnalysis({
     }
 
     // Close audio context
-    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+    if (audioContextRef.current && audioContextRef.current.state !== "closed") {
       audioContextRef.current.close().catch(console.error);
       audioContextRef.current = null;
     }
@@ -138,7 +138,7 @@ export function useAudioAnalysis({
         intervalRef.current = setInterval(update, updateInterval);
         setIsAnalyzing(true);
       } catch (err) {
-        console.error('Failed to start audio analysis:', err);
+        console.error("Failed to start audio analysis:", err);
         stopAnalysis();
       }
     },

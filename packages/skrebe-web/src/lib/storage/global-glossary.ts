@@ -6,8 +6,8 @@
  * Per-bundle entries take precedence on conflict.
  */
 
-import { db } from './db';
-import type { GlossaryEntry } from '@papia/text-core';
+import { db } from "./db";
+import type { GlossaryEntry } from "@papia/text-core";
 
 export const GlobalGlossaryService = {
   async create(entry: GlossaryEntry): Promise<GlossaryEntry> {
@@ -19,7 +19,10 @@ export const GlobalGlossaryService = {
     return db.globalGlossary.toArray();
   },
 
-  async update(id: string, updates: Partial<Omit<GlossaryEntry, 'id'>>): Promise<void> {
+  async update(
+    id: string,
+    updates: Partial<Omit<GlossaryEntry, "id">>
+  ): Promise<void> {
     await db.globalGlossary.update(id, updates);
   },
 

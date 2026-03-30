@@ -1,4 +1,4 @@
-import type { NextRequest } from 'next/server';
+import type { NextRequest } from "next/server";
 
 const MAX_STORE_SIZE = 10_000;
 const CLEANUP_INTERVAL_MS = 60_000;
@@ -42,7 +42,7 @@ startCleanup();
 export function rateLimit(
   key: string,
   limit: number,
-  windowMs: number,
+  windowMs: number
 ): RateLimitResult {
   const now = Date.now();
   const windowStart = now - windowMs;
@@ -52,7 +52,7 @@ export function rateLimit(
   if (store.size > MAX_STORE_SIZE) {
     const keysToDelete = Array.from(store.keys()).slice(
       0,
-      store.size - MAX_STORE_SIZE + 100,
+      store.size - MAX_STORE_SIZE + 100
     );
     for (const k of keysToDelete) {
       store.delete(k);
@@ -94,7 +94,12 @@ export function rateLimit(
 }
 
 function isPrivateIp(ip: string): boolean {
-  if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip.startsWith('127.') || ip === '::1') {
+  if (
+    ip.startsWith("10.") ||
+    ip.startsWith("192.168.") ||
+    ip.startsWith("127.") ||
+    ip === "::1"
+  ) {
     return true;
   }
   // 172.16.0.0 – 172.31.255.255: check second octet range (not prefix match,
@@ -109,13 +114,13 @@ function isPrivateIp(ip: string): boolean {
 
 export function getClientIp(request: NextRequest): string {
   // Fly.io sets fly-client-ip (not client-spoofable)
-  const flyClientIp = request.headers.get('fly-client-ip');
+  const flyClientIp = request.headers.get("fly-client-ip");
   if (flyClientIp) return flyClientIp.trim();
 
   // Fallback: rightmost non-private IP from X-Forwarded-For
-  const xff = request.headers.get('x-forwarded-for');
+  const xff = request.headers.get("x-forwarded-for");
   if (xff) {
-    const ips = xff.split(',').map((ip) => ip.trim());
+    const ips = xff.split(",").map((ip) => ip.trim());
     // Iterate from right (most trusted) to left (client-controlled)
     for (let i = ips.length - 1; i >= 0; i--) {
       const ip = ips[i]!;
@@ -123,5 +128,5 @@ export function getClientIp(request: NextRequest): string {
     }
   }
 
-  return 'unknown';
+  return "unknown";
 }

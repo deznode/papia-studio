@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { Copy, Download, RotateCcw, Check } from 'lucide-react';
+import * as React from "react";
+import { Copy, Download, RotateCcw, Check } from "lucide-react";
 
-import { cn, downloadBlob, getRecordingFilename } from '@/lib/utils';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { cn, downloadBlob, getRecordingFilename } from "@/lib/utils";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
 
 interface TranscriptPanelProps {
   /** The transcribed text */
@@ -46,7 +46,7 @@ export function TranscriptPanel({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      console.error("Failed to copy:", err);
     }
   }
 
@@ -63,14 +63,17 @@ export function TranscriptPanel({
 
   return (
     <Card
-      className={cn('w-full max-w-[600px] rounded-lg border-border bg-card shadow-sm p-4', className)}
+      className={cn(
+        "w-full max-w-[600px] rounded-lg border-border bg-card p-4 shadow-sm",
+        className
+      )}
       role="region"
       aria-label="Transcript"
       aria-live="polite"
     >
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-faint">
+        <h2 className="text-[10px] font-bold tracking-[0.2em] text-foreground-faint uppercase">
           TRANSCRIPT
         </h2>
         {copied && (
@@ -82,7 +85,7 @@ export function TranscriptPanel({
       </div>
 
       {/* Transcript text */}
-      <div className="min-h-[120px] text-foreground leading-relaxed">
+      <div className="min-h-[120px] leading-relaxed text-foreground">
         {transcript ? (
           <p className="text-[15px]">{transcript}</p>
         ) : (
@@ -100,14 +103,16 @@ export function TranscriptPanel({
             size="sm"
             onClick={handleCopy}
             disabled={copied}
-            aria-label={copied ? 'Copied to clipboard' : 'Copy transcript to clipboard'}
+            aria-label={
+              copied ? "Copied to clipboard" : "Copy transcript to clipboard"
+            }
           >
             {copied ? (
               <Check className="mr-2 h-4 w-4" aria-hidden="true" />
             ) : (
               <Copy className="mr-2 h-4 w-4" aria-hidden="true" />
             )}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? "Copied" : "Copy"}
           </Button>
 
           {audioBlob && (

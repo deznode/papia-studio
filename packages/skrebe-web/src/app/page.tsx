@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
-import { Home } from '@/components/Home';
-import { Spinner } from '@/components/ui/Spinner';
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { Home } from "@/components/Home";
+import { Spinner } from "@/components/ui/Spinner";
 import {
   listBundlesWithPreview,
   createBundle,
   deleteBundle,
   saveBundle,
-} from '@/lib/storage/bundles';
-import { parseImportedBundle } from '@/lib/storage/export';
-import type { BundleListItem } from '@/types';
+} from "@/lib/storage/bundles";
+import { parseImportedBundle } from "@/lib/storage/export";
+import type { BundleListItem } from "@/types";
 
 export default function App() {
   const router = useRouter();
@@ -34,7 +34,7 @@ export default function App() {
 
   // Handlers
   const handleNewBundle = async () => {
-    const bundle = await createBundle('Untitled Document');
+    const bundle = await createBundle("Untitled Document");
     router.push(`/editor/${bundle.meta.id}`);
   };
 
@@ -55,8 +55,8 @@ export default function App() {
       await refreshBundleList();
       router.push(`/editor/${imported.meta.id}`);
     } catch (err) {
-      console.error('Import failed:', err);
-      const message = err instanceof Error ? err.message : 'Unknown error';
+      console.error("Import failed:", err);
+      const message = err instanceof Error ? err.message : "Unknown error";
       toast.error(`Failed to import file: ${message}`);
     } finally {
       setIsImporting(false);

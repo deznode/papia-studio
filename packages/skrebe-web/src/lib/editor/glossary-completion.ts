@@ -6,8 +6,12 @@
  * keeping the CompletionSource identity stable across renders.
  */
 
-import type { CompletionContext, CompletionResult, CompletionSource } from '@codemirror/autocomplete';
-import type { GlossaryEntry } from '@papia/text-core';
+import type {
+  CompletionContext,
+  CompletionResult,
+  CompletionSource,
+} from "@codemirror/autocomplete";
+import type { GlossaryEntry } from "@papia/text-core";
 
 /**
  * Build a stable CompletionSource that reads glossary entries via ref closure.
@@ -31,16 +35,18 @@ export function buildGlossarySource(
 
     const query = word.text.toLowerCase();
     const completions = terms
-      .filter((entry) => entry.targets.some((t) => t.toLowerCase().startsWith(query)))
+      .filter((entry) =>
+        entry.targets.some((t) => t.toLowerCase().startsWith(query))
+      )
       .flatMap((entry) =>
         entry.targets
           .filter((t) => t.toLowerCase().startsWith(query))
           .map((target) => ({
             label: target,
             detail: entry.source,
-            type: 'glossary' as const,
+            type: "glossary" as const,
             boost: 10,
-            section: { name: 'Glossary', rank: 1 },
+            section: { name: "Glossary", rank: 1 },
           }))
       );
 

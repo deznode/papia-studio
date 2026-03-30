@@ -1,32 +1,32 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { NextRequest, NextResponse } from 'next/server';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { NextRequest, NextResponse } from "next/server";
 
-vi.mock('@clerk/nextjs/server', () => ({
+vi.mock("@clerk/nextjs/server", () => ({
   auth: vi.fn(),
 }));
 
-vi.mock('@/lib/rate-limit', () => ({
+vi.mock("@/lib/rate-limit", () => ({
   rateLimit: vi.fn(),
   getClientIp: vi.fn(),
 }));
 
-import { checkAuthAndRateLimit, withRateLimitHeaders } from './api-auth';
-import { auth } from '@clerk/nextjs/server';
-import { rateLimit, getClientIp } from '@/lib/rate-limit';
+import { checkAuthAndRateLimit, withRateLimitHeaders } from "./api-auth";
+import { auth } from "@clerk/nextjs/server";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 function makeRequest(): NextRequest {
-  return new NextRequest('http://localhost:3001/api/translate', {
-    method: 'POST',
+  return new NextRequest("http://localhost:3001/api/translate", {
+    method: "POST",
   });
 }
 
-describe('checkAuthAndRateLimit', () => {
+describe("checkAuthAndRateLimit", () => {
   beforeEach(() => {
-    vi.mocked(getClientIp).mockReturnValue('203.0.113.1');
+    vi.mocked(getClientIp).mockReturnValue("203.0.113.1");
   });
 
-  it('rate-limits authenticated users at 50/day by user:{id} key', async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: 'user-123' } as never);
+  it("rate-limits authenticated users at 50/day by user:{id} key", async () => {
+    vi.mocked(auth).mockResolvedValue({ userId: "user-123" } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: true,
       remaining: 49,
@@ -37,15 +37,15 @@ describe('checkAuthAndRateLimit', () => {
 
     const result = await checkAuthAndRateLimit(makeRequest());
 
-    expect(rateLimit).toHaveBeenCalledWith('user:user-123', 50, 86_400_000);
-    expect(result.userId).toBe('user-123');
+    expect(rateLimit).toHaveBeenCalledWith("user:user-123", 50, 86_400_000);
+    expect(result.userId).toBe("user-123");
     expect(result.remaining).toBe(49);
     expect(result.limit).toBe(50);
     expect(result.resetAt).toBeGreaterThan(Date.now());
     expect(result.errorResponse).toBeUndefined();
   });
 
-  it('rate-limits anonymous users at 5/hr by ip:{ip} key', async () => {
+  it("rate-limits anonymous users at 5/hr by ip:{ip} key", async () => {
     vi.mocked(auth).mockResolvedValue({ userId: null } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: true,
@@ -57,7 +57,7 @@ describe('checkAuthAndRateLimit', () => {
 
     const result = await checkAuthAndRateLimit(makeRequest());
 
-    expect(rateLimit).toHaveBeenCalledWith('ip:203.0.113.1', 5, 3_600_000);
+    expect(rateLimit).toHaveBeenCalledWith("ip:203.0.113.1", 5, 3_600_000);
     expect(result.userId).toBeNull();
     expect(result.remaining).toBe(4);
     expect(result.limit).toBe(5);
@@ -66,7 +66,7 @@ describe('checkAuthAndRateLimit', () => {
   });
 
   it('returns 429 with "Daily limit reached" for authenticated users', async () => {
-    vi.mocked(auth).mockResolvedValue({ userId: 'user-456' } as never);
+    vi.mocked(auth).mockResolvedValue({ userId: "user-456" } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: false,
       remaining: 0,
@@ -102,7 +102,7 @@ describe('checkAuthAndRateLimit', () => {
     expect(body.error).toMatch(/Sign in/);
   });
 
-  it('sets rate-limit headers on 429 response', async () => {
+  it("sets rate-limit headers on 429 response", async () => {
     vi.mocked(auth).mockResolvedValue({ userId: null } as never);
     vi.mocked(rateLimit).mockReturnValue({
       allowed: false,
@@ -115,25 +115,29 @@ describe('checkAuthAndRateLimit', () => {
     const result = await checkAuthAndRateLimit(makeRequest());
 
     const headers = result.errorResponse!.headers;
-    expect(headers.get('Retry-After')).toBe('3600');
-    expect(headers.get('X-RateLimit-Limit')).toBe('5');
-    expect(headers.get('X-RateLimit-Remaining')).toBe('0');
-    expect(headers.get('X-RateLimit-Reset')).toBe(String(Math.ceil(1700000000000 / 1000)));
+    expect(headers.get("Retry-After")).toBe("3600");
+    expect(headers.get("X-RateLimit-Limit")).toBe("5");
+    expect(headers.get("X-RateLimit-Remaining")).toBe("0");
+    expect(headers.get("X-RateLimit-Reset")).toBe(
+      String(Math.ceil(1700000000000 / 1000))
+    );
   });
 });
 
-describe('withRateLimitHeaders', () => {
-  it('sets X-RateLimit-Remaining, X-RateLimit-Limit, and X-RateLimit-Reset on the response', () => {
+describe("withRateLimitHeaders", () => {
+  it("sets X-RateLimit-Remaining, X-RateLimit-Limit, and X-RateLimit-Reset on the response", () => {
     const response = NextResponse.json({ ok: true });
     const resetAt = 1700000000000; // ms
     const result = withRateLimitHeaders(response, 42, 50, resetAt);
 
-    expect(result.headers.get('X-RateLimit-Remaining')).toBe('42');
-    expect(result.headers.get('X-RateLimit-Limit')).toBe('50');
-    expect(result.headers.get('X-RateLimit-Reset')).toBe(String(Math.ceil(resetAt / 1000)));
+    expect(result.headers.get("X-RateLimit-Remaining")).toBe("42");
+    expect(result.headers.get("X-RateLimit-Limit")).toBe("50");
+    expect(result.headers.get("X-RateLimit-Reset")).toBe(
+      String(Math.ceil(resetAt / 1000))
+    );
   });
 
-  it('returns the same response object', () => {
+  it("returns the same response object", () => {
     const response = NextResponse.json({ ok: true });
     const result = withRateLimitHeaders(response, 0, 5, Date.now() + 3_600_000);
     expect(result).toBe(response);

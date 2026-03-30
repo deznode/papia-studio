@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import type { GlossaryEntry, GlossaryPolicy } from '@papia/text-core';
-import type { EffectiveGlossaryEntry } from '@/hooks/useEffectiveGlossary';
+import { useState } from "react";
+import type { GlossaryEntry, GlossaryPolicy } from "@papia/text-core";
+import type { EffectiveGlossaryEntry } from "@/hooks/useEffectiveGlossary";
 
 interface GlossaryPanelProps {
   glossary: (GlossaryEntry | EffectiveGlossaryEntry)[];
@@ -18,10 +18,17 @@ interface GlossaryPanelProps {
   embedded?: boolean;
 }
 
-const POLICY_STYLES: Record<GlossaryPolicy, { bg: string; text: string; label: string }> = {
-  must: { bg: 'bg-destructive/10', text: 'text-destructive', label: 'Must' },
-  should: { bg: 'bg-warning/10', text: 'text-warning', label: 'Should' },
-  avoid: { bg: 'bg-foreground-faint/10', text: 'text-foreground-muted', label: 'Avoid' },
+const POLICY_STYLES: Record<
+  GlossaryPolicy,
+  { bg: string; text: string; label: string }
+> = {
+  must: { bg: "bg-destructive/10", text: "text-destructive", label: "Must" },
+  should: { bg: "bg-warning/10", text: "text-warning", label: "Should" },
+  avoid: {
+    bg: "bg-foreground-faint/10",
+    text: "text-foreground-muted",
+    label: "Avoid",
+  },
 };
 
 export function GlossaryPanel({
@@ -38,69 +45,102 @@ export function GlossaryPanel({
 }: GlossaryPanelProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const Wrapper = embedded ? 'div' : 'aside';
+  const Wrapper = embedded ? "div" : "aside";
 
   return (
     <Wrapper
-      className={embedded
-        ? 'flex flex-col flex-1 bg-background overflow-hidden'
-        : `flex flex-col border-l border-border bg-background shrink-0 transition-all duration-200 ${
-            isExpanded ? 'w-80' : 'w-0 border-l-0'
-          } overflow-hidden`
+      className={
+        embedded
+          ? "flex flex-1 flex-col overflow-hidden bg-background"
+          : `flex shrink-0 flex-col border-l border-border bg-background transition-all duration-200 ${
+              isExpanded ? "w-80" : "w-0 border-l-0"
+            } overflow-hidden`
       }
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-      <div className="flex items-center justify-between h-9 px-4 border-b border-border shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-foreground-faint">
-            Glossary
-          </span>
-          {glossary.length > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-foreground-faint/15 text-[10px] font-bold text-foreground-muted">
-              {glossary.length}
+        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+              Glossary
             </span>
-          )}
+            {glossary.length > 0 && (
+              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
+                {glossary.length}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onAdd}
+              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+              title="Add glossary entry"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+            </button>
+            <button
+              onClick={onToggleExpanded}
+              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+              title="Collapse panel"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={onAdd}
-            className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
-            title="Add glossary entry"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-          </button>
-          <button
-            onClick={onToggleExpanded}
-            className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-secondary rounded transition-colors"
-            title="Collapse panel"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
       )}
 
       {/* Entry List or Empty State */}
       <div className="flex-1 overflow-y-auto">
         {glossary.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center py-12 px-6 text-center">
-            <div className="w-10 h-10 rounded-full bg-background-tertiary flex items-center justify-center mb-3">
-              <svg className="w-5 h-5 text-foreground-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-background-tertiary">
+              <svg
+                className="h-5 w-5 text-foreground-muted"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+                />
               </svg>
             </div>
-            <p className="text-sm font-medium text-foreground-muted">No glossary entries</p>
-            <p className="text-[11px] text-foreground-faint mt-1 mb-4">
+            <p className="text-sm font-medium text-foreground-muted">
+              No glossary entries
+            </p>
+            <p className="mt-1 mb-4 text-[11px] text-foreground-faint">
               Add terms to enforce consistent translations
             </p>
             <button
               onClick={onAdd}
-              className="px-3 py-1.5 text-[11px] font-bold bg-primary text-primary-foreground hover:bg-primary-hover rounded-md transition-all shadow-sm"
+              className="rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
             >
               Add First Entry
             </button>
@@ -122,23 +162,23 @@ export function GlossaryPanel({
       </div>
 
       {/* Footer */}
-      <div className="h-10 px-4 border-t border-border flex items-center justify-between bg-background-secondary/50 shrink-0">
+      <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
         <span className="text-[10px] font-medium text-foreground-faint">
-          {glossary.length} entr{glossary.length !== 1 ? 'ies' : 'y'}
+          {glossary.length} entr{glossary.length !== 1 ? "ies" : "y"}
         </span>
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
             disabled={isImporting}
-            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             title="Import glossary"
           >
-            {isImporting ? 'Importing...' : 'Import'}
+            {isImporting ? "Importing..." : "Import"}
           </button>
           <span className="text-foreground-faint">|</span>
           <button
             onClick={onExport}
-            className="text-[10px] font-medium text-foreground-faint hover:text-foreground transition-colors"
+            className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground"
             title="Export glossary"
           >
             Export
@@ -170,12 +210,12 @@ function GlossaryRow({
   embedded?: boolean;
 }) {
   const policy = POLICY_STYLES[entry.policy];
-  const origin = '_origin' in entry ? entry._origin : 'bundle';
+  const origin = "_origin" in entry ? entry._origin : "bundle";
 
   return (
     <div
-      className={`px-4 py-2.5 border-b border-border cursor-pointer transition-colors ${
-        isHovered ? 'bg-background-secondary' : ''
+      className={`cursor-pointer border-b border-border px-4 py-2.5 transition-colors ${
+        isHovered ? "bg-background-secondary" : ""
       }`}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -185,14 +225,16 @@ function GlossaryRow({
         <div className="min-w-0 flex-1">
           {/* Source term */}
           <div className="flex items-center gap-2">
-            <span className="text-[12px] font-bold text-foreground truncate">
-              {entry.source || '(any)'}
+            <span className="truncate text-[12px] font-bold text-foreground">
+              {entry.source || "(any)"}
             </span>
-            <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${policy.bg} ${policy.text}`}>
+            <span
+              className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${policy.bg} ${policy.text}`}
+            >
               {policy.label}
             </span>
-            {origin === 'global' && (
-              <span className="px-1.5 py-0.5 rounded text-[9px] font-medium bg-primary/8 text-primary border border-primary/15">
+            {origin === "global" && (
+              <span className="rounded border border-primary/15 bg-primary/8 px-1.5 py-0.5 text-[9px] font-medium text-primary">
                 Global
               </span>
             )}
@@ -202,10 +244,10 @@ function GlossaryRow({
             {entry.targets.map((t, i) => (
               <span
                 key={i}
-                className={`text-[11px] px-1.5 py-0.5 rounded ${
+                className={`rounded px-1.5 py-0.5 text-[11px] ${
                   i === 0
-                    ? 'bg-primary/10 text-primary font-medium'
-                    : 'bg-background-tertiary text-foreground-muted'
+                    ? "bg-primary/10 font-medium text-primary"
+                    : "bg-background-tertiary text-foreground-muted"
                 }`}
               >
                 {t}
@@ -214,29 +256,57 @@ function GlossaryRow({
           </div>
           {/* Notes */}
           {entry.notes && (
-            <p className="mt-1 text-[10px] text-foreground-faint truncate">{entry.notes}</p>
+            <p className="mt-1 truncate text-[10px] text-foreground-faint">
+              {entry.notes}
+            </p>
           )}
         </div>
 
         {/* Hover actions — always visible when embedded (mobile touch) */}
         {(isHovered || embedded) && (
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex shrink-0 items-center gap-1">
             <button
-              onClick={(e) => { e.stopPropagation(); onEdit(); }}
-              className="p-1 text-foreground-muted hover:text-foreground hover:bg-background-tertiary rounded transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit();
+              }}
+              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
               title="Edit entry"
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              <svg
+                className="h-3.5 w-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
               </svg>
             </button>
             <button
-              onClick={(e) => { e.stopPropagation(); onDelete(); }}
-              className="p-1 text-foreground-muted hover:text-destructive hover:bg-destructive/10 rounded transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+              className="rounded p-1 text-foreground-muted transition-colors hover:bg-destructive/10 hover:text-destructive"
               title="Delete entry"
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              <svg
+                className="h-3.5 w-3.5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                />
               </svg>
             </button>
           </div>

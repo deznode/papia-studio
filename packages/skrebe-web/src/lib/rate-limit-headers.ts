@@ -4,10 +4,12 @@ export interface RateLimitInfo {
   resetAt: number; // Unix seconds
 }
 
-export function extractRateLimitHeaders(response: Response): RateLimitInfo | undefined {
-  const remaining = response.headers.get('X-RateLimit-Remaining');
-  const limit = response.headers.get('X-RateLimit-Limit');
-  const resetAt = response.headers.get('X-RateLimit-Reset');
+export function extractRateLimitHeaders(
+  response: Response
+): RateLimitInfo | undefined {
+  const remaining = response.headers.get("X-RateLimit-Remaining");
+  const limit = response.headers.get("X-RateLimit-Limit");
+  const resetAt = response.headers.get("X-RateLimit-Reset");
   if (remaining !== null && limit !== null && resetAt !== null) {
     return {
       remaining: parseInt(remaining, 10),

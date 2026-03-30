@@ -1,20 +1,20 @@
-import { useSyncExternalStore } from 'react';
-import type { RateLimitInfo } from '@/lib/rate-limit-headers';
+import { useSyncExternalStore } from "react";
+import type { RateLimitInfo } from "@/lib/rate-limit-headers";
 
 type Listener = () => void;
 
-const STORAGE_KEY = 'skrebe:quota';
+const STORAGE_KEY = "skrebe:quota";
 
 function loadQuota(): RateLimitInfo | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") return null;
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as RateLimitInfo;
     if (
-      typeof parsed.remaining !== 'number' ||
-      typeof parsed.limit !== 'number' ||
-      typeof parsed.resetAt !== 'number'
+      typeof parsed.remaining !== "number" ||
+      typeof parsed.limit !== "number" ||
+      typeof parsed.resetAt !== "number"
     ) {
       return null;
     }

@@ -1,9 +1,9 @@
-import type { AIProvider } from '@/lib/ai-providers';
-import { PROVIDER_CONFIGS, validateApiKey } from '@/lib/ai-providers';
-import { BYOK_HEADER, PROVIDER_HEADER, MODEL_HEADER } from '@/lib/ai-headers';
+import type { AIProvider } from "@/lib/ai-providers";
+import { PROVIDER_CONFIGS, validateApiKey } from "@/lib/ai-providers";
+import { BYOK_HEADER, PROVIDER_HEADER, MODEL_HEADER } from "@/lib/ai-headers";
 
-const STORAGE_KEY_PREFIX = 'skrebe-api-key-';
-const LEGACY_KEY = 'skrebe-gemini-api-key';
+const STORAGE_KEY_PREFIX = "skrebe-api-key-";
+const LEGACY_KEY = "skrebe-gemini-api-key";
 
 function storageKey(provider: AIProvider): string {
   return `${STORAGE_KEY_PREFIX}${provider}`;
@@ -14,11 +14,11 @@ function storageKey(provider: AIProvider): string {
 let migrated = false;
 
 function migrateLegacyKey(): void {
-  if (migrated || typeof window === 'undefined') return;
+  if (migrated || typeof window === "undefined") return;
   migrated = true;
   const legacy = localStorage.getItem(LEGACY_KEY);
-  if (legacy && !localStorage.getItem(storageKey('google'))) {
-    localStorage.setItem(storageKey('google'), legacy);
+  if (legacy && !localStorage.getItem(storageKey("google"))) {
+    localStorage.setItem(storageKey("google"), legacy);
     localStorage.removeItem(LEGACY_KEY);
   }
 }
@@ -26,7 +26,7 @@ function migrateLegacyKey(): void {
 // --- Multi-provider API ---
 
 export function getApiKey(provider: AIProvider): string | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === "undefined") return null;
   migrateLegacyKey();
   return localStorage.getItem(storageKey(provider));
 }
@@ -60,10 +60,12 @@ export function removeAllApiKeys(): void {
  * Build request headers for API calls, injecting provider, model, and BYOK key.
  */
 export function buildRequestHeaders(
-  provider: AIProvider = 'google',
+  provider: AIProvider = "google",
   modelId?: string
 ): Record<string, string> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
   headers[PROVIDER_HEADER] = provider;
   if (modelId) {
     headers[MODEL_HEADER] = modelId;
@@ -79,20 +81,20 @@ export function buildRequestHeaders(
 
 /** @deprecated Use getApiKey('google') */
 export function getGeminiApiKey(): string | null {
-  return getApiKey('google');
+  return getApiKey("google");
 }
 
 /** @deprecated Use setApiKey('google', key) */
 export function setGeminiApiKey(key: string): void {
-  setApiKey('google', key);
+  setApiKey("google", key);
 }
 
 /** @deprecated Use removeApiKey('google') */
 export function removeGeminiApiKey(): void {
-  removeApiKey('google');
+  removeApiKey("google");
 }
 
 /** @deprecated Use hasApiKey('google') */
 export function hasGeminiApiKey(): boolean {
-  return hasApiKey('google');
+  return hasApiKey("google");
 }

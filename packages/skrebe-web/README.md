@@ -15,7 +15,7 @@ Opens at http://localhost:3001
 
 ## Tech Stack
 
-- Next.js 15.1 (App Router)
+- Next.js 16 (App Router)
 - React 19
 - TypeScript 5.7
 - Tailwind CSS 4

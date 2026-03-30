@@ -1,28 +1,33 @@
-'use client';
+"use client";
 
-import { useState, useCallback, useEffect, type ReactNode, type ChangeEvent } from 'react';
-import { Key, Eye, EyeOff, Cpu } from 'lucide-react';
-
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { SettingsCard, SettingsRow } from './SettingsCard';
-import { useSettings } from '@/context/SettingsContext';
-import type { AIProvider } from '@/lib/ai-providers';
-import { PROVIDER_CONFIGS } from '@/lib/ai-providers';
 import {
-  getApiKey,
-  setApiKey,
-  removeApiKey,
-} from '@/lib/api-key-store';
+  useState,
+  useCallback,
+  useEffect,
+  type ReactNode,
+  type ChangeEvent,
+} from "react";
+import { Key, Eye, EyeOff, Cpu } from "lucide-react";
+
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { SettingsCard, SettingsRow } from "./SettingsCard";
+import { useSettings } from "@/context/SettingsContext";
+import type { AIProvider } from "@/lib/ai-providers";
+import { PROVIDER_CONFIGS } from "@/lib/ai-providers";
+import { getApiKey, setApiKey, removeApiKey } from "@/lib/api-key-store";
 
 interface AIProviderSectionProps {
   onSettingChange: () => void;
 }
 
-const PROVIDERS = (Object.entries(PROVIDER_CONFIGS) as [AIProvider, typeof PROVIDER_CONFIGS[AIProvider]][]).map(
-  ([value, config]) => ({ value, label: config.name })
-);
+const PROVIDERS = (
+  Object.entries(PROVIDER_CONFIGS) as [
+    AIProvider,
+    (typeof PROVIDER_CONFIGS)[AIProvider],
+  ][]
+).map(([value, config]) => ({ value, label: config.name }));
 
 function getStatusBadge(provider: AIProvider, hasSavedKey: boolean): ReactNode {
   if (hasSavedKey) {
@@ -34,11 +39,13 @@ function getStatusBadge(provider: AIProvider, hasSavedKey: boolean): ReactNode {
   return <Badge variant="secondary">Required</Badge>;
 }
 
-export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): ReactNode {
+export function AIProviderSection({
+  onSettingChange,
+}: AIProviderSectionProps): ReactNode {
   const { settings, setAIProvider, setAIModel } = useSettings();
   const config = PROVIDER_CONFIGS[settings.aiProvider];
 
-  const [key, setKey] = useState('');
+  const [key, setKey] = useState("");
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +53,7 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
   // Load stored key when provider changes
   useEffect(() => {
     const storedKey = getApiKey(settings.aiProvider);
-    setKey(storedKey ?? '');
+    setKey(storedKey ?? "");
     setSavedKey(storedKey);
     setShowKey(false);
     setError(null);
@@ -81,13 +88,13 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
       setSavedKey(trimmed);
       onSettingChange();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Invalid API key');
+      setError(e instanceof Error ? e.message : "Invalid API key");
     }
   }, [key, settings.aiProvider, onSettingChange]);
 
   const handleRemove = useCallback(() => {
     removeApiKey(settings.aiProvider);
-    setKey('');
+    setKey("");
     setSavedKey(null);
     setShowKey(false);
     onSettingChange();
@@ -103,7 +110,7 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
         <select
           value={settings.aiProvider}
           onChange={handleProviderChange}
-          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
         >
           {PROVIDERS.map((p) => (
             <option key={p.value} value={p.value}>
@@ -115,13 +122,17 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
 
       <SettingsRow
         label="Model"
-        description={config.hasServerKey && !saved ? 'Add your own API key to change models' : 'AI model used for translations'}
+        description={
+          config.hasServerKey && !saved
+            ? "Add your own API key to change models"
+            : "AI model used for translations"
+        }
       >
         <select
           value={settings.aiModel}
           onChange={handleModelChange}
           disabled={config.hasServerKey && !saved}
-          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:ring-2 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         >
           {config.models.map((m) => (
             <option key={m.id} value={m.id}>
@@ -134,7 +145,11 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
       <SettingsRow
         icon={Key}
         label="API Key"
-        description={config.hasServerKey ? 'Use your own key for unlimited translations' : 'API key required for this provider'}
+        description={
+          config.hasServerKey
+            ? "Use your own key for unlimited translations"
+            : "API key required for this provider"
+        }
       >
         {getStatusBadge(settings.aiProvider, savedKey !== null)}
       </SettingsRow>
@@ -143,9 +158,12 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Input
-              type={showKey ? 'text' : 'password'}
+              type={showKey ? "text" : "password"}
               value={key}
-              onChange={(e) => { setKey(e.target.value); setError(null); }}
+              onChange={(e) => {
+                setKey(e.target.value);
+                setError(null);
+              }}
               placeholder={config.keyPlaceholder}
               className="pr-9 font-mono text-xs"
               autoComplete="off"
@@ -153,8 +171,8 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
             <button
               type="button"
               onClick={() => setShowKey(!showKey)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-foreground-faint hover:text-foreground-muted transition-colors"
-              aria-label={showKey ? 'Hide API key' : 'Show API key'}
+              className="absolute top-1/2 right-2 -translate-y-1/2 text-foreground-faint transition-colors hover:text-foreground-muted"
+              aria-label={showKey ? "Hide API key" : "Show API key"}
             >
               {showKey ? (
                 <EyeOff className="h-3.5 w-3.5" />
@@ -177,12 +195,14 @@ export function AIProviderSection({ onSettingChange }: AIProviderSectionProps): 
         </div>
 
         {error && (
-          <p className="mt-1.5 text-[11px] text-destructive font-medium">{error}</p>
+          <p className="mt-1.5 text-[11px] font-medium text-destructive">
+            {error}
+          </p>
         )}
 
-        <p className="mt-2 text-[11px] text-foreground-faint leading-relaxed">
+        <p className="mt-2 text-[11px] leading-relaxed text-foreground-faint">
           Your key is stored locally in this browser and used by the server to
-          authenticate with {config.name}. Only use on trusted devices.{' '}
+          authenticate with {config.name}. Only use on trusted devices.{" "}
           <a
             href={config.keyUrl}
             target="_blank"

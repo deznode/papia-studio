@@ -1,19 +1,21 @@
-'use client';
+"use client";
 
-import { useCallback, type ReactNode, type ChangeEvent } from 'react';
-import { Languages, Clock } from 'lucide-react';
-import type { DialectPreference } from '@papia/text-core';
+import { useCallback, type ReactNode, type ChangeEvent } from "react";
+import { Languages, Clock } from "lucide-react";
+import type { DialectPreference } from "@papia/text-core";
 
-import { useSettings } from '@/context/SettingsContext';
-import { AUTOSAVE_OPTIONS } from '@/lib/settings';
-import { SettingsCard, SettingsRow } from './SettingsCard';
-import { cn } from '@/lib/utils';
+import { useSettings } from "@/context/SettingsContext";
+import { AUTOSAVE_OPTIONS } from "@/lib/settings";
+import { SettingsCard, SettingsRow } from "./SettingsCard";
+import { cn } from "@/lib/utils";
 
 interface EditorSectionProps {
   onSettingChange: () => void;
 }
 
-export function EditorSection({ onSettingChange }: EditorSectionProps): ReactNode {
+export function EditorSection({
+  onSettingChange,
+}: EditorSectionProps): ReactNode {
   const { settings, setDefaultDialect, setAutosaveInterval } = useSettings();
 
   const handleDialectChange = useCallback(
@@ -52,7 +54,7 @@ export function EditorSection({ onSettingChange }: EditorSectionProps): ReactNod
         <select
           value={settings.autosaveInterval}
           onChange={handleAutosaveChange}
-          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
         >
           {AUTOSAVE_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -66,8 +68,8 @@ export function EditorSection({ onSettingChange }: EditorSectionProps): ReactNod
 }
 
 const DIALECT_OPTIONS: { value: DialectPreference; label: string }[] = [
-  { value: 'sotavento', label: 'Sotavento' },
-  { value: 'barlavento', label: 'Barlavento' },
+  { value: "sotavento", label: "Sotavento" },
+  { value: "barlavento", label: "Barlavento" },
 ];
 
 interface DialectToggleProps {
@@ -78,15 +80,15 @@ interface DialectToggleProps {
 function DialectToggle({ value, onChange }: DialectToggleProps): ReactNode {
   return (
     <div
-      className="relative flex p-1 bg-background-tertiary rounded-lg border border-border"
+      className="relative flex rounded-lg border border-border bg-background-tertiary p-1"
       role="radiogroup"
       aria-label="Dialect selection"
     >
       {/* Sliding indicator */}
       <div
         className={cn(
-          'absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] bg-primary rounded-md transition-all duration-150 shadow-sm',
-          value === 'sotavento' ? 'left-1' : 'left-[calc(50%+2px)]'
+          "absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-md bg-primary shadow-sm transition-all duration-150",
+          value === "sotavento" ? "left-1" : "left-[calc(50%+2px)]"
         )}
         aria-hidden="true"
       />
@@ -99,10 +101,10 @@ function DialectToggle({ value, onChange }: DialectToggleProps): ReactNode {
           aria-checked={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            'relative z-10 flex flex-1 items-center justify-center px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors',
+            "relative z-10 flex flex-1 items-center justify-center rounded-md px-3 py-1.5 text-[11px] font-bold transition-colors",
             value === option.value
-              ? 'text-primary-foreground'
-              : 'text-foreground-faint hover:text-foreground'
+              ? "text-primary-foreground"
+              : "text-foreground-faint hover:text-foreground"
           )}
         >
           {option.label}

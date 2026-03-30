@@ -29,7 +29,7 @@ Every decision — code, design, copy — serves a single mission: **help people
 
 | Layer | Technology | Notes |
 |-------|-----------|-------|
-| Frontend | Next.js 15.1 (App Router) | `packages/skrebe-web` |
+| Frontend | Next.js 16 (App Router) | `packages/skrebe-web` |
 | UI | React 19 (strict mode) | TypeScript 5.7, `@/*` path alias |
 | Styling | Tailwind CSS v4.0 | `oklch()` tokens, `@theme inline`, `@custom-variant dark` |
 | Editor | CodeMirror 6 | Extensions, decorations, tooltips, lint marks |

@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
 **Last updated:** 2026-04-01
-**Branch:** `main` (`a98f994`)
-**Velocity:** 147 commits through April 2026
+**Branch:** `main` (`c042e76`)
+**Velocity:** 151 commits through April 2026
 
 ---
 
@@ -37,7 +37,7 @@
 | **3d** | Mobile Responsive Redesign | Done | MobileTabBar, BottomSheet, Drawer, useIsMobile hook — PR #30 |
 | **3e** | Glossary Management + Dictionary Browser | Done | Full CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser — PRs #32, #33, specs 022–025 |
 | **3f** | ALUPEC Phonology Rule | Done | Impossible digraph combinations — PR #31 |
-| **4** | TM + Eval | In progress | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion, eval scaffold (alupec-score). Remaining: full eval harness, fuzzy match UX. |
+| **4** | TM + Eval | In progress | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion, eval scaffold (alupec-score). Case-insensitive TM matching via `normalizeTMKey` (PR #38). Remaining: full eval harness, fuzzy match UX. |
 
 ### Production Infrastructure
 
@@ -50,6 +50,7 @@
 - **Scaling:** Auto-stop enabled, min 0 machines, 512 MB RAM shared CPU
 - **Secrets:** SOPS + age for encrypted secrets management (PR #34)
 - **Framework:** Next.js 16 + React 19 (upgraded from Next.js 15 in PR #36)
+- **CI:** GitHub Actions workflow with 3 parallel jobs — lint (ESLint + Ruff), test-js (Vitest), test-python (pytest) — triggered on PRs and pushes to main (PR #37)
 
 ### Test Coverage
 
@@ -211,9 +212,10 @@ All 26 specs complete. No specs in-progress or blocked.
 | Cloud ASR endpoint not deployed | Low | Medium | **Low** | P3-001 Modal deployment |
 | Shared IPv4 reassignment on Fly.io | Low | Low | **Low** | ADR-0009: manual DNS update + IPv6 fallback |
 | ~~`packages/desktop` pulls heavy deps~~ | — | — | **Closed** | Excluded from pnpm workspace (`a34006c`) |
-| `phase0-acceptance.spec.ts` F1 stale selector | Low | Low | **Low** | F1 test expects dialog + title; current UI navigates directly. Needs test update. |
+| ~~`phase0-acceptance.spec.ts` F1 stale selector~~ | — | — | **Closed** | Updated button selector to `/new/i` regex matching current UI (PR #38) |
 | ~~`docs/skrebe/roadmap.md` lists resolved risks as Open~~ | — | — | **Closed** | Updated risk entries in skrebe + ASR roadmap files |
 | TM fuzzy matching has no UX surface yet | Low | Low | **Low** | Core engine built in text-core; needs editor integration for TM suggestions |
+| ~~TM case-sensitive matching~~ | — | — | **Closed** | `normalizeTMKey()` provides case-insensitive exact matching (PR #38) |
 
 ---
 
@@ -221,7 +223,6 @@ All 26 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Complete eval harness (Phase 4 remainder) | High | alupec-score + 14 golden pairs in CI; needs standalone batch runner, result persistence, regression tracking dashboard |
+| 1 | Complete eval harness (Phase 4 remainder) | High | alupec-score + 14 golden pairs exist; needs standalone batch runner, result persistence, regression tracking |
 | 2 | TM per-segment match indicators | Medium | Core TM UX works (pre-translate, toast feedback, settings); per-segment gutter indicators intentionally deferred in architecture |
-| 3 | Fix `phase0-acceptance.spec.ts` F1 stale selector | Low | E2E test expects dialog that no longer exists |
-| 4 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| 3 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

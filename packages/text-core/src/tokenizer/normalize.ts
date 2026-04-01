@@ -35,3 +35,13 @@ export function normalizeText(input: string): string {
 
   return text;
 }
+
+/**
+ * Normalize text for TM key matching (case-insensitive).
+ *
+ * Chains normalizeText + toLowerCase for use in TM ingestion and lookup.
+ * Keeps normalizeText case-preserving for tokenizer/linter use.
+ */
+export function normalizeTMKey(input: string): string {
+  return normalizeText(input).toLowerCase();
+}

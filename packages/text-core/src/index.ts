@@ -92,7 +92,7 @@ export {
 
 // Tokenizer module
 export type { SentenceInfo, Token, TokenizeResult } from './tokenizer';
-export { normalizeText } from './tokenizer';
+export { normalizeText, normalizeTMKey } from './tokenizer';
 export { segmentSentences, tokenizeWords, detectPhrases, MWE_LIST, tokenize } from './tokenizer';
 
 // Translation Memory types and lookup

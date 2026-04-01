@@ -21,31 +21,31 @@ Branch: `refactor/023-dictionary-tm-research` (16 commits)
 
 **Tests:** 333 text-core + 297 skrebe-web = 630 passing
 
-## What's Left
+## What Shipped (Phases E + 6, PR #35)
 
-### Phase E: Eval Harness (parallel, no TM dependency)
+### Phase E: Eval Harness — Done
 
-- Expand `golden-pairs.json` from 5 to 12-15 pairs
-- Create `scoreALUPECCompliance()` in `text-core/src/eval/`
-- Add ALUPEC compliance assertion to `llm-regression.spec.ts`
-- **Spec:** `arkhe/roadmap/theme1-tm-eval-harness.md` Phase E
-- **Can ship independently as its own PR**
+- ~~Expand `golden-pairs.json` from 5 to 12-15 pairs~~ — Done (14 pairs, gp-001 through gp-014)
+- ~~Create `scoreALUPECCompliance()` in `text-core/src/eval/`~~ — Done (`alupec-score.ts` + 7 tests)
+- ~~Add ALUPEC compliance assertion to `llm-regression.spec.ts`~~ — Done (≥ 0.7 threshold)
 
-### Phase 6: Fuzzy Matching + Export
+### Phase 6: Fuzzy Matching + Export — Done
 
-- `tmLookupFuzzy()` with word-level edit distance + bands (75-100%)
-- `translateWithTM` extended to use unified lookup (exact + fuzzy)
-- Bundle export with optional `translationMemory` snapshot
-- TMX 1.4b export/import (`skrebe-tm-en-kea.tmx`)
-- Settings UI: TM entry count, threshold slider, export/import/clear buttons
-- **Spec:** `arkhe/roadmap/theme1-tm-eval-harness.md` Phase 6
+- ~~`tmLookupFuzzy()` with word-level edit distance + bands~~ — Done (`tm/fuzzy.ts`)
+- ~~`translateWithTM` extended to use unified lookup (exact + fuzzy)~~ — Done (`tmLookup()` chains exact-then-fuzzy)
+- ~~Bundle export with optional `translationMemory` snapshot~~ — Done (`lib/storage/export.ts`)
+- ~~TMX 1.4b export/import~~ — Done (`lib/storage/tmx-export.ts`)
+- ~~Settings UI: TM entry count, threshold slider, export/import/clear buttons~~ — Done (`TranslationMemorySection.tsx`)
 
-## How to Resume
+## What's Still Open
 
-1. Read `arkhe/roadmap/theme1-tm-eval-harness.md` for full spec
-2. Pick the next phase (E is independent; 6 depends on Phase 5 which is done)
-3. Use `/writing-plans` to create the implementation plan
-4. Execute with `/subagent-driven-development`
+These items were not part of the original Phase E/6 scope but are identified as next steps:
+
+1. **Standalone eval batch runner** — run ALUPEC compliance scoring without Playwright/dev server dependency, persist JSON baseline, diff against prior runs
+2. **CI test workflow** — GitHub Actions running `pnpm test:core` + `pnpm test:web` on PRs (currently only `release.yml` exists)
+3. **TM per-segment match indicators** — `SuggestionSource = 'tm'` typed with priority 4, but no visual surface in the editor gutter yet
+
+See [`docs/PROJECT-STATUS.md`](../../PROJECT-STATUS.md) for current status.
 
 ## Known Issues to Address
 

@@ -1,6 +1,6 @@
 # Skrebe — Roadmap
 
-**Last updated:** 2026-03-15
+**Last updated:** 2026-04-01
 
 Skrebe is a Markdown translation editor for English → Cabo Verde Kriolu (ALUPEC). It's part of the Papia Studio suite.
 
@@ -19,11 +19,14 @@ The Skrebe MVP shipped across Phases 0–3f (January–March 2026). The editor i
 | **Translation** | Multi-provider AI (Gemini, Claude, GPT) with BYOK key management |
 | **Quality Checks** | ALUPEC linter (7 rule categories incl. phonology, 3,653-word dict), glossary enforcement with gap detection, preservation checks |
 | **Glossary Management** | Global + per-bundle glossary CRUD, CSV/JSON import/export, inline source highlighting (blue/yellow/red), target autocomplete, dictionary browser with pluggable providers |
+| **Translation Memory** | Segment-level TM from approvals, exact + fuzzy matching (word-level edit distance), pre-translate with TM, TMX 1.4b export/import, settings UI with threshold slider |
+| **Tokenizer** | Full pipeline: text normalization, sentence segmentation, word tokenization, MWE detection |
+| **Eval Scaffold** | `scoreALUPECCompliance()` scorer, 14 golden pairs, ALUPEC compliance assertion in LLM regression suite |
 | **Review Workflow** | Segment-level approvals, version history with inline diffs, suggestion accept/reject with logging |
 | **Prompt Integrity** | XML tag delimiters preventing prompt header translation, enhanced few-shot examples |
 | **UX** | Sidebar navigation, unified app header, theme toggle, settings page, toast notifications, mobile responsive (MobileTabBar, BottomSheet, Drawer) |
-| **Deployment** | Fly.io with Clerk auth, rate limiting, health checks, auto-stop scaling; `skrebe.app` redirect |
-| **Tests** | 22 unit test files + 3 E2E suites covering API routes, prompts, hooks, services, auth, glossary, dictionary |
+| **Deployment** | Fly.io with Clerk auth, rate limiting, health checks, auto-stop scaling; `skrebe.app` redirect; SOPS + age encrypted secrets |
+| **Tests** | 24 unit test files + 18 text-core test files + 3 E2E suites; 630+ passing tests |
 
 ### Architectural Foundation
 
@@ -54,19 +57,17 @@ Alt 1 (No-RAG MVP) ✅ → Alt 2 (Translation Memory) → Alt 3 (RAG) → Alt 4 
 
 All deferred ideas from MVP ideation are captured in the [Post-MVP Backlog](./10-product/backlog.md) across 9 themes:
 
-| # | Theme | Scope |
-|---|-------|-------|
-| 1 | [TM + Eval](./10-product/backlog.md#theme-1-translation-memory--eval-harness) | Translation memory from approvals, eval harness, RAG |
-| 2 | [Agent Orchestrator](./10-product/backlog.md#theme-2-python-agent-orchestrator) | Batch translation pipeline via `skrebe-agents` Python CLI |
-| 3 | [Glossary Management](./10-product/backlog.md#theme-3-glossary-management-ui) | User-editable glossary with import/export |
-| 4 | [Dialect-Aware Linting](./10-product/backlog.md#theme-4-dialect-aware-linting) | Dialect variant support in ALUPEC linter |
-| 5 | [Word List Quality](./10-product/backlog.md#theme-5-word-list-quality) | Clean up extracted dictionary, establish extraction pipeline |
-| 6 | [Editor Features](./10-product/backlog.md#theme-6-editor-feature-ideas) | Heatmaps, multi-candidate, rewrite constraints, explain mode |
-| 7 | [ASR-Skrebe Integration](./10-product/backlog.md#theme-7-asr-skrebe-integration) | Speak → edit workflow, cloud ASR via Modal |
-| 8 | [Community UI Copy](./10-product/backlog.md#theme-8-community-friendly-ui-copy) | Warm, accessible button labels and tone |
-| 9 | [Housekeeping](./10-product/backlog.md#theme-9-housekeeping) | README, desktop deprecation, workspace cleanup |
-
-Themes are **not yet prioritized** — the backlog is a reference for deciding what to build when the time comes.
+| # | Theme | Scope | Status |
+|---|-------|-------|--------|
+| 1 | [TM + Eval](./10-product/backlog.md#theme-1-translation-memory--eval-harness) | Translation memory from approvals, eval harness, RAG | **In progress** — TM core shipped (PR #35); eval harness + fuzzy UX remaining |
+| 2 | [Agent Orchestrator](./10-product/backlog.md#theme-2-python-agent-orchestrator) | Batch translation pipeline via `skrebe-agents` Python CLI | Not started |
+| 3 | [Glossary Management](./10-product/backlog.md#theme-3-glossary-management-ui) | User-editable glossary with import/export | **Done** — Phase 3e (PRs #32, #33) |
+| 4 | [Dialect-Aware Linting](./10-product/backlog.md#theme-4-dialect-aware-linting) | Dialect variant support in ALUPEC linter | Not started |
+| 5 | [Word List Quality](./10-product/backlog.md#theme-5-word-list-quality) | Clean up extracted dictionary, establish extraction pipeline | Not started |
+| 6 | [Editor Features](./10-product/backlog.md#theme-6-editor-feature-ideas) | Heatmaps, multi-candidate, rewrite constraints, explain mode | Not started |
+| 7 | [ASR-Skrebe Integration](./10-product/backlog.md#theme-7-asr-skrebe-integration) | Speak → edit workflow, cloud ASR via Modal | Not started |
+| 8 | [Community UI Copy](./10-product/backlog.md#theme-8-community-friendly-ui-copy) | Warm, accessible button labels and tone | Not started |
+| 9 | [Housekeeping](./10-product/backlog.md#theme-9-housekeeping) | README, desktop deprecation, workspace cleanup | **Done** — P4 stories (spec 017) |
 
 ### Known Risks
 
@@ -74,19 +75,20 @@ Themes are **not yet prioritized** — the backlog is a reference for deciding w
 |------|--------|--------|
 | ~~ASR never validated end-to-end~~ | — | **Closed** — spec 018 live E2E test |
 | ~~Inference package has zero tests~~ | — | **Closed** — 2 pytest files (spec 018) |
-| ~~LLM quality drift undetected~~ | — | **Closed** — 5 golden pairs in `llm-regression.spec.ts` (spec 019) |
+| ~~LLM quality drift undetected~~ | — | **Closed** — 14 golden pairs in `llm-regression.spec.ts` (spec 019, expanded PR #35) |
 | ~~Phase 1-2 features lack E2E coverage~~ | — | **Closed** — Steps 5-9 in `enhanced-prompts.spec.ts` (spec 019) |
+| No CI test gate on PRs | Medium | **Open** — 630+ tests run only manually |
 
 Full risk register in [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
 
-### User Stories Ready to Build
+### User Story Status
 
-| Priority | Stories | Theme |
-|----------|---------|-------|
-| P1 | P1-001 to P1-004 | ASR Integration |
-| P2 | P2-001 to P2-007 | Test Coverage |
-| P3 | P3-001 to P3-003 | ASR Cloud |
-| P4 | P4-001 to P4-005 | Housekeeping |
+| Priority | Stories | Theme | Status |
+|----------|---------|-------|--------|
+| P1 | P1-001 to P1-004 | ASR Integration | **Done** (spec 018) |
+| P2 | P2-001 to P2-007 | Test Coverage | **Done** (spec 019) |
+| P3 | P3-001 to P3-003 | ASR Cloud | Not started |
+| P4 | P4-001 to P4-005 | Housekeeping | **Done** (spec 017) |
 
 Story details: [`arkhe/roadmap/requirements/`](../../arkhe/roadmap/requirements/)
 
@@ -108,6 +110,7 @@ Story details: [`arkhe/roadmap/requirements/`](../../arkhe/roadmap/requirements/
 | **3d** | Mobile Responsive Redesign (MobileTabBar, BottomSheet, Drawer) | PR #30 |
 | **3e** | Glossary Management + Dictionary Browser (CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser) | PRs #32, #33 |
 | **3f** | ALUPEC Phonology Rule (impossible digraph combinations) | PR #31 |
+| **4** | TM + Eval (in progress) — TM core, tokenizer, eval scaffold shipped; full eval harness + fuzzy UX remaining | PR #35 |
 
 MVP planning docs archived at [`90-archive/`](./90-archive/).
 
@@ -141,3 +144,4 @@ MVP planning docs archived at [`90-archive/`](./90-archive/).
 | 0007 | Web-first hybrid ASR (deprioritizes Electron) | Active |
 | 0008 | English UI labels for MVP | Active |
 | 0009 | Shared IPv4 on Fly.io | Active |
+| 0010 | skrebe.app → papia.studio 301 redirect | Active |

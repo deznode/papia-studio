@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-03-15
-**Branch:** `main` (`1aff903`)
-**Velocity:** 139 commits through March 2026
+**Last updated:** 2026-04-01
+**Branch:** `main` (`a98f994`)
+**Velocity:** 147 commits through April 2026
 
 ---
 
@@ -10,8 +10,8 @@
 
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
-| `skrebe-web` | Active | 3 API routes | 5 routes, ~63 components, 14 hooks | 22 unit test files + 3 E2E suites | **Production Ready** |
-| `text-core` | Active | N/A | N/A | 10 test files | **Tested** |
+| `skrebe-web` | Active | 3 API routes | 5 routes, ~65 components, 15 hooks | 24 unit test files + 3 E2E suites | **Production Ready** |
+| `text-core` | Active | N/A | N/A | 18 test files | **Production Ready** |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
 | `data-pipeline` | Scaffold | 1 extraction script | N/A | 1 test | **Domain Started** |
@@ -37,7 +37,7 @@
 | **3d** | Mobile Responsive Redesign | Done | MobileTabBar, BottomSheet, Drawer, useIsMobile hook — PR #30 |
 | **3e** | Glossary Management + Dictionary Browser | Done | Full CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser — PRs #32, #33, specs 022–025 |
 | **3f** | ALUPEC Phonology Rule | Done | Impossible digraph combinations — PR #31 |
-| **4** | TM + Eval | Not started | No translation memory or eval harness |
+| **4** | TM + Eval | In progress | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion, eval scaffold (alupec-score). Remaining: full eval harness, fuzzy match UX. |
 
 ### Production Infrastructure
 
@@ -48,6 +48,8 @@
 - **Deploy:** `scripts/deploy-skrebe.sh` with pre-flight checks (flyctl, git state, secrets)
 - **Release:** GitHub Actions workflow (`.github/workflows/release.yml`)
 - **Scaling:** Auto-stop enabled, min 0 machines, 512 MB RAM shared CPU
+- **Secrets:** SOPS + age for encrypted secrets management (PR #34)
+- **Framework:** Next.js 16 + React 19 (upgraded from Next.js 15 in PR #36)
 
 ### Test Coverage
 
@@ -57,16 +59,20 @@
 | Prompts | `translate-prompt.test.ts`, `suggest-prompt.test.ts`, `glossary-formatter.test.ts` | Prompt construction and formatting |
 | Model | `model-factory.test.ts` | Multi-provider model creation (Google, Anthropic, OpenAI, BYOK) |
 | Hooks | `useSuggestions.test.ts`, `useReviewLog.test.ts`, `useIsMobile.test.ts` | Core interaction hooks + responsive |
-| Services | `translationService.test.ts`, `suggestService.test.ts` | Service layer |
+| Services | `translationService.test.ts`, `suggestService.test.ts`, `translateWithTM.test.ts` | Service layer + TM-augmented translation |
 | Auth/Rate | `api-auth.test.ts`, `api-key-store.test.ts`, `rate-limit.test.ts` | Full rate limiting coverage |
 | Mobile UI | `MobileTabBar.test.tsx`, `BottomSheet.test.tsx`, `Drawer.test.tsx` | Responsive components |
 | Glossary | `glossary-completion.test.ts`, `glossary-decorations.test.ts`, `glossary-gaps.test.ts`, `useEffectiveGlossary.test.ts` | Editor integration + merge logic |
 | Dictionary | `peace-corps-provider.test.ts`, `registry.test.ts`, `word-corrections.test.ts` | Provider registry + corrections |
+| TM Storage | `translation-memory.test.ts` | IndexedDB TM operations (store, lookup, approval ingestion) |
+| text-core TM | `fuzzy.test.ts`, `lookup.test.ts` | Fuzzy matching (Dice coefficient) + exact/fuzzy lookup |
+| text-core Tokenizer | `normalize.test.ts`, `phrases.test.ts`, `pipeline.test.ts`, `segment-sentences.test.ts`, `tokenize-words.test.ts` | Full tokenization pipeline |
+| text-core Eval | `alupec-score.test.ts` | ALUPEC compliance scoring |
 | E2E | `phase0-acceptance.spec.ts` | Bundle CRUD (F1-F4, F10) |
 | E2E | `enhanced-prompts.spec.ts` | 9 steps: prompt threading, lint CSS assertions (P2-002), review log accepted event (P2-003), dismiss + rejected event (P2-004) |
-| E2E | `llm-regression.spec.ts` | 5 golden pairs against `/api/translate` (tagged `@llm-regression`, spec 019) |
+| E2E | `llm-regression.spec.ts` | 14 golden pairs from `golden-pairs.json` against `/api/translate` (tagged `@llm-regression`, spec 019) |
 
-**Totals:** 22 Vitest unit test files (skrebe-web) + 10 test files (text-core), 19 pytest tests, 3 Playwright E2E suites
+**Totals:** 24 Vitest unit test files (skrebe-web) + 18 test files (text-core), 19 pytest tests, 3 Playwright E2E suites
 **Scripts:** `pnpm test:e2e` (all E2E), `pnpm test:llm-regression` (LLM-only)
 
 ---
@@ -121,7 +127,7 @@ The following integration bugs were found and resolved during the P1 live end-to
 - P2-002: E2E ALUPEC lint decoration assertion — Done (Step 5 lint CSS class check — `51bea88`)
 - P2-003: E2E review log accepted event — Done (Step 8 Review Log verification — `51bea88`, amended `f37b055`)
 - P2-004: E2E dismiss flow + rejected event — Done (Step 9 dismiss + Review Log — `51bea88`, amended `f37b055`)
-- P2-005: LLM regression golden pairs — Done (`llm-regression.spec.ts` + 5 golden pairs — `51bea88`, guide `f37b055`)
+- P2-005: LLM regression golden pairs — Done (`llm-regression.spec.ts` + 14 golden pairs — `51bea88`, expanded in PR #35)
 - ~~P2-006: pytest inference health endpoint~~ — Covered by P1-003
 - ~~P2-007: pytest `transcribe_bytes` with mock audio~~ — Covered by P1-004
 
@@ -199,7 +205,7 @@ All 26 specs complete. No specs in-progress or blocked.
 |------|-----------|--------|-------|------------|
 | ~~ASR never validated end-to-end~~ | — | — | **Closed** | Validated via spec 018 live E2E test |
 | ~~Inference package has zero tests~~ | — | — | **Closed** | 2 pytest files added (spec 018) |
-| ~~LLM translation quality drift undetected~~ | — | — | **Closed** | 5 golden pairs in `llm-regression.spec.ts` (spec 019) |
+| ~~LLM translation quality drift undetected~~ | — | — | **Closed** | 14 golden pairs in `llm-regression.spec.ts` (spec 019, expanded PR #35) |
 | ~~Phase 1-2 features lack E2E coverage~~ | — | — | **Closed** | Steps 5-9 in `enhanced-prompts.spec.ts` (spec 019) |
 | No Kriolu-specific model (using `pt` token) | Medium | Medium | **Medium** | Fine-tuning pipeline (Papia ASR Theme 5) |
 | Cloud ASR endpoint not deployed | Low | Medium | **Low** | P3-001 Modal deployment |
@@ -207,6 +213,7 @@ All 26 specs complete. No specs in-progress or blocked.
 | ~~`packages/desktop` pulls heavy deps~~ | — | — | **Closed** | Excluded from pnpm workspace (`a34006c`) |
 | `phase0-acceptance.spec.ts` F1 stale selector | Low | Low | **Low** | F1 test expects dialog + title; current UI navigates directly. Needs test update. |
 | ~~`docs/skrebe/roadmap.md` lists resolved risks as Open~~ | — | — | **Closed** | Updated risk entries in skrebe + ASR roadmap files |
+| TM fuzzy matching has no UX surface yet | Low | Low | **Low** | Core engine built in text-core; needs editor integration for TM suggestions |
 
 ---
 
@@ -214,7 +221,7 @@ All 26 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Translation Memory + Eval Harness (Skrebe Phase 4) | High | Next strategic milestone on Track A; research done, stories TM-001 to TM-004 written |
-| 2 | Expand LLM golden pairs + fix gp-001/gp-004 failures | Medium | 5 pairs → 10-15; tighten ALUPEC prompt enforcement |
+| 1 | Complete eval harness (Phase 4 remainder) | High | alupec-score + 14 golden pairs in CI; needs standalone batch runner, result persistence, regression tracking dashboard |
+| 2 | TM per-segment match indicators | Medium | Core TM UX works (pre-translate, toast feedback, settings); per-segment gutter indicators intentionally deferred in architecture |
 | 3 | Fix `phase0-acceptance.spec.ts` F1 stale selector | Low | E2E test expects dialog that no longer exists |
 | 4 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

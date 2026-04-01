@@ -1,6 +1,6 @@
 import { nanoid } from "nanoid";
 import { TranslationMemoryService } from "./translation-memory";
-import { normalizeText } from "@papia/text-core";
+import { normalizeTMKey } from "@papia/text-core";
 import type { TMEntry } from "@papia/text-core";
 
 /** Escape XML special characters */
@@ -115,7 +115,7 @@ export async function importTMX(file: File): Promise<number> {
       id: nanoid(),
       sourceText,
       targetText,
-      sourceNormalized: normalizeText(sourceText),
+      sourceNormalized: normalizeTMKey(sourceText),
       confidence: 1.0,
       approved: true,
       bundleId: bundleIdProp?.textContent ?? "tmx-import",

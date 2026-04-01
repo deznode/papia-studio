@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { DocumentBundle } from "@papia/text-core";
-import { deriveSegments, normalizeText, LANGUAGE } from "@papia/text-core";
+import { deriveSegments, normalizeTMKey, LANGUAGE } from "@papia/text-core";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 
 export interface UseTMIngestionResult {
@@ -28,7 +28,9 @@ export function useTMIngestion(
 ): UseTMIngestionResult {
   // Ref keeps callbacks stable — bundle changes don't recreate them
   const bundleRef = useRef(bundle);
-  bundleRef.current = bundle;
+  useEffect(() => {
+    bundleRef.current = bundle;
+  });
 
   // Derive paragraphs once; reused by both isAligned and handleApproval
 
@@ -44,7 +46,9 @@ export function useTMIngestion(
 
   // Ref so handleApproval reads current segments without dependency
   const parasRef = useRef({ sourceParas, targetParas });
-  parasRef.current = { sourceParas, targetParas };
+  useEffect(() => {
+    parasRef.current = { sourceParas, targetParas };
+  });
 
   const handleApproval = useCallback(
     (segmentId: string) => {
@@ -77,7 +81,7 @@ export function useTMIngestion(
       TranslationMemoryService.upsert({
         sourceText: sourcePara.text,
         targetText: targetPara.text,
-        sourceNormalized: normalizeText(sourcePara.text),
+        sourceNormalized: normalizeTMKey(sourcePara.text),
         confidence: 1.0,
         approved: true,
         bundleId: b.meta.id,

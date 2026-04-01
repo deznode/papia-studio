@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeText } from './normalize';
+import { normalizeText, normalizeTMKey } from './normalize';
 
 describe('normalizeText', () => {
   describe('smart quotes', () => {
@@ -99,5 +99,24 @@ describe('normalizeText', () => {
     it('handles mixed smart quotes and whitespace', () => {
       expect(normalizeText('\u201CHello\u201D   \u2018world\u2019')).toBe('"Hello" \'world\'');
     });
+  });
+});
+
+describe('normalizeTMKey', () => {
+  it('lowercases text in addition to standard normalization', () => {
+    expect(normalizeTMKey('Hello World')).toBe('hello world');
+  });
+
+  it('matches same sentence with different capitalization', () => {
+    expect(normalizeTMKey('Good morning')).toBe(normalizeTMKey('Good Morning'));
+    expect(normalizeTMKey('HELLO')).toBe(normalizeTMKey('hello'));
+  });
+
+  it('applies all normalizeText transformations plus lowercase', () => {
+    expect(normalizeTMKey('\u201CHello\u201D   World')).toBe('"hello" world');
+  });
+
+  it('returns empty string for empty input', () => {
+    expect(normalizeTMKey('')).toBe('');
   });
 });

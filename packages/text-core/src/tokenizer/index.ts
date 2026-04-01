@@ -9,7 +9,7 @@
 export type { SentenceInfo, Token, TokenizeResult } from './types';
 
 // Normalization (Phase 1A)
-export { normalizeText } from './normalize';
+export { normalizeText, normalizeTMKey } from './normalize';
 
 // Sentence segmentation (Phase 5A)
 export { segmentSentences } from './segment-sentences';

@@ -1,4 +1,4 @@
-import { deriveSegments, normalizeText, tmLookup } from "@papia/text-core";
+import { deriveSegments, normalizeTMKey, tmLookup } from "@papia/text-core";
 import type { TMEntry } from "@papia/text-core";
 import {
   translateToKriolu,
@@ -53,7 +53,7 @@ export async function translateWithTM(
   let tmHits = 0;
 
   for (let i = 0; i < totalParagraphs; i++) {
-    const normalized = normalizeText(sourceParagraphs[i].text);
+    const normalized = normalizeTMKey(sourceParagraphs[i].text);
     const matches = tmLookup(normalized, tmEntries, fuzzyOptions);
     if (matches.length > 0) {
       results[i] = matches[0].entry.targetText;

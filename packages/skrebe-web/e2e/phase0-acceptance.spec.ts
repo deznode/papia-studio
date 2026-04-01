@@ -26,8 +26,8 @@ test.describe("Phase 0 Acceptance Criteria", () => {
       // Verify we're on the home page
       await expect(page.locator("h1")).toContainText("Skrebe");
 
-      // Click "New Document" — navigates directly to /editor/[id]
-      const newDocButton = page.getByRole("button", { name: "New Document" });
+      // Click "New" button — navigates directly to /editor/[id]
+      const newDocButton = page.getByRole("button", { name: /new/i }).first();
       await expect(newDocButton).toBeVisible();
       await newDocButton.click();
 
@@ -53,7 +53,7 @@ test.describe("Phase 0 Acceptance Criteria", () => {
     test("should persist typed text after page refresh", async ({ page }) => {
       // Create a document
       await page.goto("/");
-      await page.getByRole("button", { name: "New Document" }).click();
+      await page.getByRole("button", { name: /new/i }).first().click();
       await expect(page).toHaveURL(/\/editor\/[a-zA-Z0-9_-]+$/);
 
       // Type some text in the Target editor pane (last CodeMirror instance)
@@ -128,7 +128,7 @@ test.describe("Phase 0 Acceptance Criteria", () => {
     }) => {
       // Create a document to access the editor
       await page.goto("/");
-      await page.getByRole("button", { name: "New Document" }).click();
+      await page.getByRole("button", { name: /new/i }).first().click();
       await expect(page).toHaveURL(/\/editor\/[a-zA-Z0-9_-]+$/);
       await page.screenshot({ path: "e2e/screenshots/f4-01-editor.png" });
 
@@ -162,7 +162,7 @@ test.describe("Phase 0 Acceptance Criteria", () => {
         const bundle = bundles[i];
 
         await page.goto("/");
-        await page.getByRole("button", { name: "New Document" }).click();
+        await page.getByRole("button", { name: /new/i }).first().click();
         await expect(page).toHaveURL(/\/editor\/[a-zA-Z0-9_-]+$/);
         bundleUrls.push(page.url());
 

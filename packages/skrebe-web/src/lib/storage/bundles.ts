@@ -17,6 +17,7 @@ export async function createBundle(title: string): Promise<DocumentBundle> {
       updatedAt: now,
       sourceLanguage: LANGUAGE.ENGLISH,
       targetLanguage: LANGUAGE.KRIOLU,
+      dialect_preference: "general",
     },
     source: { text: "" },
     target: { text: "" },

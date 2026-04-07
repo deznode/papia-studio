@@ -77,7 +77,7 @@ All deferred ideas from MVP ideation are captured in the [Post-MVP Backlog](./10
 | ~~Inference package has zero tests~~ | — | **Closed** — 2 pytest files (spec 018) |
 | ~~LLM quality drift undetected~~ | — | **Closed** — 14 golden pairs in `llm-regression.spec.ts` (spec 019, expanded PR #35) |
 | ~~Phase 1-2 features lack E2E coverage~~ | — | **Closed** — Steps 5-9 in `enhanced-prompts.spec.ts` (spec 019) |
-| No CI test gate on PRs | Medium | **Open** — 630+ tests run only manually |
+| ~~No CI test gate on PRs~~ | — | **Closed** — CI added in PR #37 (lint + test-js + test-python) |
 
 Full risk register in [`docs/PROJECT-STATUS.md`](../PROJECT-STATUS.md).
 

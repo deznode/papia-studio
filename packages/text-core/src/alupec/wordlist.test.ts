@@ -172,6 +172,40 @@ describe('TX Digraph Words', () => {
   });
 });
 
+describe('Data Quality Gates', () => {
+  it('should have no unflagged OCR artifacts', () => {
+    const wordlist = getWordList();
+    const rawOcr = wordlist.entries.filter(
+      (e) => e.english === 'Da kumida Feel' || e.english === 'Ruga Create'
+    );
+    expect(rawOcr).toHaveLength(0);
+  });
+
+  it('should have no Portuguese calques (não)', () => {
+    expect(hasWord('não')).toBe(false);
+  });
+
+  it('should have no non-ALUPEC accents in word field', () => {
+    const wordlist = getWordList();
+    const bad = wordlist.entries.filter((e) => /[ôêòì]/.test(e.word));
+    expect(bad).toHaveLength(0);
+  });
+
+  it('should have no non-ALUPEC accents in variants', () => {
+    const wordlist = getWordList();
+    const bad = wordlist.entries.filter((e) =>
+      e.variants.some((v) => /[ôêòì]/.test(v))
+    );
+    expect(bad).toHaveLength(0);
+  });
+
+  it('should preserve ñ (officially in ALUPEC alphabet)', () => {
+    const wordlist = getWordList();
+    const withN = wordlist.entries.filter((e) => /ñ/i.test(e.word));
+    expect(withN.length).toBeGreaterThan(0);
+  });
+});
+
 describe('Variant Handling', () => {
   it('should detect known variants', () => {
     // Get a word with variants to test

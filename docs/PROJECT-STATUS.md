@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-04-01
-**Branch:** `main` (`c042e76`)
-**Velocity:** 151 commits through April 2026
+**Last updated:** 2026-04-03
+**Branch:** `main` (`bb4804d`)
+**Velocity:** 152 commits through April 2026
 
 ---
 
@@ -216,6 +216,18 @@ All 26 specs complete. No specs in-progress or blocked.
 | ~~`docs/skrebe/roadmap.md` lists resolved risks as Open~~ | — | — | **Closed** | Updated risk entries in skrebe + ASR roadmap files |
 | TM fuzzy matching has no UX surface yet | Low | Low | **Low** | Core engine built in text-core; needs editor integration for TM suggestions |
 | ~~TM case-sensitive matching~~ | — | — | **Closed** | `normalizeTMKey()` provides case-insensitive exact matching (PR #38) |
+| Rate limiter is in-process Map only | Medium | Medium | **Medium** | Module-scoped `Map` in `rate-limit.ts` — wiped on every Fly.io cold start (min 0 machines). 50 req/day limit unenforced across restarts. Migrate to Upstash Redis or accept at current scale. |
+| `/api/health` is a static no-op | Low | Medium | **Medium** | Returns `{status: "ok"}` unconditionally — no Clerk, Gemini, or DB checks. Fly.io health checks always pass. |
+| `dialect_preference` not set in `createBundle()` | Medium | Medium | **Medium** | New bundles always run linter in `general` mode. `BundleMeta.dialect_preference` is optional and never populated on create; user must manually set dialect in editor. |
+| `validateBundle()` shallow field checks | Low | Low | **Low** | Checks `version === '0.2'` + 3 top-level fields. No field-level validation of `meta.id`, `source.text`, embedded `glossary`/`translationMemory` shapes. Malformed imports pass validation. |
+| IndexedDB local-only with no backup warning | Low | High | **Medium** | All documents in browser storage with no cloud sync. Clearing browser data = total data loss. No user-facing warning or export reminder. |
+| TM fuzzy search full table scan on main thread | Low | Medium | **Low** | `tmLookupFuzzy` calls `db.translationMemory.toArray()` then iterates O(n·m·k) in browser. Blocks UI as TM grows past ~1K entries. Defer fix until TM scale warrants it. |
+
+---
+
+### Documentation Debt
+
+6 spec files have stale `Status:` headers that were never updated to "Complete" after implementation shipped: 000-trust-guards, 04-mvp-enhancement-sprint, 06-sidebar-collapse, 011-review-log-approvals, 019-p2-test-coverage, 024-glossary-gap-detection. PROJECT-STATUS.md remains the authoritative source for spec completion status.
 
 ---
 
@@ -223,6 +235,9 @@ All 26 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Complete eval harness (Phase 4 remainder) | High | alupec-score + 14 golden pairs exist; needs standalone batch runner, result persistence, regression tracking |
-| 2 | TM per-segment match indicators | Medium | Core TM UX works (pre-translate, toast feedback, settings); per-segment gutter indicators intentionally deferred in architecture |
-| 3 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| 1 | Set `dialect_preference` default in `createBundle()` | High | 1-line fix; every new document currently runs linter in 'general' mode instead of user's preferred dialect |
+| 2 | Add field-level checks to `validateBundle()` | High | Malformed `.papia.json` imports pass validation silently; errors surface at render time |
+| 3 | Write specs for Phase 4 remainder (eval runner + TM gutter) | High | Both items lack specs — scope creep risk without acceptance criteria |
+| 4 | Complete eval harness (Phase 4 remainder) | High | alupec-score + 14 golden pairs exist; needs standalone batch runner, result persistence, regression tracking |
+| 5 | TM per-segment match indicators | Medium | Core TM UX works (pre-translate, toast feedback, settings); per-segment gutter indicators intentionally deferred in architecture |
+| 6 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

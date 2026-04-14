@@ -96,5 +96,33 @@
     "sourceText": "He works very hard every day.",
     "expectedKeywords": ["trabadja"],
     "forbiddenPatterns": ["trabalha", "trabalhar"]
+  },
+  {
+    "id": "gp-015",
+    "description": "Conditional sentence with si",
+    "sourceText": "If it rains, I will stay home.",
+    "expectedKeywords": ["si", "txobe", "kasa"],
+    "forbiddenPatterns": ["se", "chuva", "casa"]
+  },
+  {
+    "id": "gp-016",
+    "description": "Comparative with mas...ki",
+    "sourceText": "This house is bigger than that one.",
+    "expectedKeywords": ["mas", "grandi"],
+    "forbiddenPatterns": ["mais", "grande"]
+  },
+  {
+    "id": "gp-017",
+    "description": "Subordinate clause with ki",
+    "sourceText": "The woman who lives here is my mother.",
+    "expectedKeywords": ["mudjer", "mora"],
+    "forbiddenPatterns": ["mulher", "morar"]
+  },
+  {
+    "id": "gp-018",
+    "description": "Reported speech with fram",
+    "sourceText": "He told me that he is leaving tomorrow.",
+    "expectedKeywords": ["fram", "bai", "manha"],
+    "forbiddenPatterns": ["disse", "falou", "amanhã"]
   }
 ]

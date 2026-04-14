@@ -25,10 +25,9 @@ const goldenPairs = goldenPairsRaw as GoldenPair[];
  *   pnpm test:llm-regression
  *
  * To add new pairs, edit e2e/llm-regression/golden-pairs.json.
- * Each pair needs: id, description, sourceText, expectedKeywords, forbiddenPatterns.
+ * Each pair needs: id, description, sourceText, expectedKeywords.
+ * Optional: forbiddenPatterns — strings that indicate failure (refusal, wrong language).
  * Optional: acceptableKeywords — at least ONE must appear (for dialect variation).
- * Use expectedKeywords for Kriolu words that MUST appear in the translation.
- * Use forbiddenPatterns for strings that indicate a failure (refusal, wrong language).
  */
 
 test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
@@ -58,7 +57,7 @@ test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
 
       // Assert at least one acceptable keyword present (if specified)
       if (pair.acceptableKeywords?.length) {
-        const hasMatch = pair.acceptableKeywords.some((kw: string) =>
+        const hasMatch = pair.acceptableKeywords.some((kw) =>
           translation.toLowerCase().includes(kw.toLowerCase())
         );
         expect(

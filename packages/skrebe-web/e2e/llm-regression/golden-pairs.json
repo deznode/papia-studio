@@ -22,9 +22,9 @@
   },
   {
     "id": "gp-004",
-    "description": "ALUPEC-sensitive word (txu not tchu)",
+    "description": "ALUPEC word for small (pikenu not txu)",
     "sourceText": "The dog is small.",
-    "expectedKeywords": ["txu"],
+    "expectedKeywords": ["pikenu"],
     "forbiddenPatterns": ["tchu", "pequeno"]
   },
   {
@@ -80,7 +80,7 @@
     "id": "gp-012",
     "description": "Past tense (completive aspect)",
     "sourceText": "Yesterday I went to the beach.",
-    "expectedKeywords": ["onfo"],
+    "expectedKeywords": ["onti"],
     "forbiddenPatterns": ["ontem", "fui"]
   },
   {

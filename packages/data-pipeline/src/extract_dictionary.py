@@ -471,6 +471,12 @@ def deduplicate_entries(entries: list[WordEntry]) -> list[WordEntry]:
 _ACCENTED_IN_ENGLISH = re.compile(r"[áéíóúàèìòùâêîôûãõñ]")
 _HEADER_LEAK = re.compile(r"\b(Badiu|Sanpajudu)\b")
 
+# Known OCR artifact patterns in the English field
+_OCR_ARTIFACT_ENGLISH: set[str] = {
+    'Da kumida Feel',
+    'Ruga Create',
+}
+
 # Threshold: flag english text that appears in this many or more entries
 _HIGH_FREQ_THRESHOLD = 10
 
@@ -513,6 +519,7 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
         "header_leak": 0,
         "high_freq_duplicate": 0,
         "multi_word": 0,
+        "ocr_artifact": 0,
     }
 
     for entry in entries:
@@ -537,6 +544,10 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
         if " " in entry.word:
             penalty += 0.05
             flags["multi_word"] += 1
+
+        if entry.english in _OCR_ARTIFACT_ENGLISH:
+            penalty += 0.9
+            flags["ocr_artifact"] += 1
 
         if penalty > 0:
             entry.confidence = max(entry.confidence - penalty, 0.1)

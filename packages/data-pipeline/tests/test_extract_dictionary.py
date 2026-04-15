@@ -673,6 +673,27 @@ class TestVerifyEntries:
         )
         assert verify_entries([entry_lower])[0].confidence == pytest.approx(1.0)
 
+    def test_ocr_artifact_penalty(self):
+        entry = WordEntry(
+            word="kumida", english="Da kumida Feel", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert result[0].confidence == pytest.approx(0.1)
+
+    def test_ocr_artifact_second_pattern(self):
+        entry = WordEntry(
+            word="ruga", english="Ruga Create", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert result[0].confidence == pytest.approx(0.1)
+
+    def test_ocr_artifact_does_not_affect_clean_entries(self):
+        entry = WordEntry(
+            word="kasa", english="House", confidence=1.0
+        )
+        result = verify_entries([entry])
+        assert result[0].confidence == pytest.approx(1.0)
+
 
 # --- Pipeline Integration ---
 

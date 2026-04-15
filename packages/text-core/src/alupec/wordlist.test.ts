@@ -15,8 +15,6 @@ import {
   findNhForm,
   getWordsWithDigraph,
   getWordList,
-  isVariant,
-  getCorrectSpelling,
 } from './wordlist';
 
 describe('Word List Statistics', () => {
@@ -206,36 +204,29 @@ describe('Data Quality Gates', () => {
   });
 });
 
-describe('Variant Handling', () => {
-  it('should detect known variants', () => {
-    // Get a word with variants to test
+describe('Dialect & Structural Invariants', () => {
+  it('should have sanpajudu entries', () => {
     const wordlist = getWordList();
-    const entryWithVariants = wordlist.entries.find(
-      (e) => e.variants.length > 0
-    );
-
-    if (entryWithVariants) {
-      const variant = entryWithVariants.variants[0];
-      expect(isVariant(variant)).toBe(true);
-    }
+    const sanpajudu = wordlist.entries.filter((e) => e.dialect === 'sanpajudu');
+    expect(sanpajudu.length).toBeGreaterThan(0);
   });
 
-  it('should return correct spelling for variants', () => {
+  it('should have no entries with non-empty variants arrays', () => {
     const wordlist = getWordList();
-    const entryWithVariants = wordlist.entries.find(
-      (e) => e.variants.length > 0
-    );
-
-    if (entryWithVariants) {
-      const variant = entryWithVariants.variants[0];
-      const correctSpelling = getCorrectSpelling(variant);
-      // The variant should map to some word in the dictionary
-      expect(correctSpelling).toBeDefined();
-      expect(hasWord(correctSpelling!)).toBe(true);
-    }
+    const withVariants = wordlist.entries.filter((e) => e.variants.length > 0);
+    expect(withVariants).toHaveLength(0);
   });
 
-  it('should return undefined for non-variants', () => {
-    expect(getCorrectSpelling('xyznotavariant')).toBeUndefined();
+  it('should have more than 3000 total entries', () => {
+    const wordlist = getWordList();
+    expect(wordlist.entries.length).toBeGreaterThan(3000);
+  });
+
+  it('should have all three dialect values', () => {
+    const wordlist = getWordList();
+    const dialects = new Set(wordlist.entries.map((e) => e.dialect));
+    expect(dialects).toContain('badiu');
+    expect(dialects).toContain('common');
+    expect(dialects).toContain('sanpajudu');
   });
 });

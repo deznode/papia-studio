@@ -1,26 +1,26 @@
 {
   "version": "1.0.0",
   "source": "peace-corps-dictionary",
-  "generated_at": "2026-04-15T03:07:02.607224+00:00",
+  "generated_at": "2026-04-15T11:55:56.427228+00:00",
   "stats": {
-    "total_entries": 3370,
+    "total_entries": 3289,
     "with_variants": 0,
     "by_pos": {
       "pron": 14,
-      "noun": 1723,
-      "verb": 999,
-      "adj": 541,
+      "noun": 1693,
+      "verb": 964,
+      "adj": 531,
       "intj": 6,
-      "adv": 64,
+      "adv": 60,
       "conj": 4,
-      "prep": 15,
+      "prep": 13,
       "other": 3,
       "art": 1
     },
     "by_dialect": {
       "badiu": 2104,
       "common": 1046,
-      "sanpajudu": 220
+      "sanpajudu": 139
     },
     "unique_words": 3289
   },
@@ -828,15 +828,6 @@
     },
     {
       "word": "amor",
-      "english": "Date",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "amor",
       "english": "Love",
       "variants": [],
       "pos": "verb",
@@ -1128,15 +1119,6 @@
       "english": "Apply",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "aplika",
-      "english": "Apply",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -1300,15 +1282,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "arma",
-      "english": "Acquire",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -1534,15 +1507,6 @@
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "ate",
-      "english": "Until conj,",
-      "variants": [],
-      "pos": "prep",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -2244,15 +2208,6 @@
       "english": "Cheap",
       "variants": [],
       "pos": "adj",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "baratu",
-      "english": "Cheap",
-      "variants": [],
-      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -2325,15 +2280,6 @@
       "english": "Abdomen",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "bariga",
-      "english": "Abdomen",
-      "variants": [],
-      "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0
@@ -2353,15 +2299,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "barku",
-      "english": "Boat",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -2497,15 +2434,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "batata",
-      "english": "Bicep",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -3545,15 +3473,6 @@
       "confidence": 1.0
     },
     {
-      "word": "bolsa",
-      "english": "Bag",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
       "word": "bolsa de studu",
       "english": "Scholarship",
       "variants": [],
@@ -3801,15 +3720,6 @@
       "english": "Argue",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "briga",
-      "english": "Argue",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -3820,15 +3730,6 @@
       "variants": [],
       "pos": "adj",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "brinka",
-      "english": "Play",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -4467,15 +4368,6 @@
       "english": "Dance",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "dansa",
-      "english": "Dance",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -4839,15 +4731,6 @@
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 0.95
-    },
-    {
-      "word": "dezisti",
-      "english": "Abandon",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "dezisti",
@@ -5361,15 +5244,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8
-    },
-    {
-      "word": "disidi",
-      "english": "Decide",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "disidi",
@@ -6339,15 +6213,6 @@
       "english": "Rule",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "domina",
-      "english": "Rule",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -6369,15 +6234,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8
-    },
-    {
-      "word": "dor",
-      "english": "Ache",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "dor",
@@ -6651,28 +6507,10 @@
     },
     {
       "word": "entra",
-      "english": "Climb",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "entra",
       "english": "Enter",
       "variants": [],
       "pos": "verb",
       "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "entrada",
-      "english": "Entrance",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -6907,15 +6745,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "fala",
-      "english": "Say",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -7420,15 +7249,6 @@
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "festa",
-      "english": "Broken",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -8841,15 +8661,6 @@
       "english": "Big",
       "variants": [],
       "pos": "adj",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "grandi",
-      "english": "Big",
-      "variants": [],
-      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -8892,15 +8703,6 @@
     },
     {
       "word": "gravida",
-      "english": "Birth",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "gravida",
       "english": "Pregnant",
       "variants": [],
       "pos": "adj",
@@ -8934,15 +8736,6 @@
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0
-    },
-    {
-      "word": "grita",
-      "english": "Ruga Create",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 0.1
     },
     {
       "word": "grita",
@@ -8997,15 +8790,6 @@
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 0.95
-    },
-    {
-      "word": "guarda",
-      "english": "Almost",
-      "variants": [],
-      "pos": "adv",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "guarda",
@@ -9085,15 +8869,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "igual",
-      "english": "Equal",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -10578,15 +10353,6 @@
       "english": "Pen",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "kaneta",
-      "english": "Pen",
-      "variants": [],
-      "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -10716,15 +10482,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8
-    },
-    {
-      "word": "kansela",
-      "english": "Cancel",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "kansela",
@@ -10929,15 +10686,6 @@
       "english": "Pick up",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "karega",
-      "english": "Pick up",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -11101,15 +10849,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "karu",
-      "english": "Car",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -11487,25 +11226,7 @@
       "english": "Cardboard box",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "kaxoti",
-      "english": "Cardboard box",
-      "variants": [],
-      "pos": "noun",
       "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "kaza",
-      "english": "Marry",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -11583,15 +11304,6 @@
     },
     {
       "word": "kebra",
-      "english": "Blow-up",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "kebra",
       "english": "Break",
       "variants": [],
       "pos": "verb",
@@ -11661,15 +11373,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.95
-    },
-    {
-      "word": "kema",
-      "english": "Burn",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "kema",
@@ -11911,15 +11614,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "kobra",
-      "english": "Accumulate",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -12360,15 +12054,6 @@
       "english": "Agree",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "konkorda",
-      "english": "Agree",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -12426,15 +12111,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8
-    },
-    {
-      "word": "konsigi",
-      "english": "Accomplish",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "konsigi",
@@ -12545,15 +12221,6 @@
       "confidence": 1.0
     },
     {
-      "word": "kontra",
-      "english": "Direction",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 0.8
-    },
-    {
       "word": "kontre fe",
       "english": "Summons",
       "variants": [],
@@ -12636,15 +12303,6 @@
     },
     {
       "word": "korda",
-      "english": "Beat",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "korda",
       "english": "Rope",
       "variants": [],
       "pos": "noun",
@@ -12678,15 +12336,6 @@
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 0.95
-    },
-    {
-      "word": "koreiu",
-      "english": "Post Office",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "koreiu",
@@ -12786,15 +12435,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.44999999999999996
-    },
-    {
-      "word": "korta",
-      "english": "Borrow",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "korta",
@@ -12937,15 +12577,6 @@
       "variants": [],
       "pos": "adv",
       "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "kotxi",
-      "english": "Pound",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -13198,15 +12829,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "kriansa",
-      "english": "Children",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -13989,15 +13611,6 @@
       "english": "Lobster",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "lagosta",
-      "english": "Lobster",
-      "variants": [],
-      "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -14160,15 +13773,6 @@
       "english": "Pencil",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "lapis",
-      "english": "Pencil",
-      "variants": [],
-      "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -14244,15 +13848,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.5
-    },
-    {
-      "word": "le",
-      "english": "Read",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 0.95
     },
     {
       "word": "le",
@@ -14862,15 +14457,6 @@
       "english": "Area",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "lugar",
-      "english": "Area",
-      "variants": [],
-      "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0
@@ -14917,15 +14503,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "luta",
-      "english": "Struggle",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -15045,15 +14622,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8
-    },
-    {
-      "word": "magua",
-      "english": "Depress",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "magua",
@@ -15324,15 +14892,6 @@
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0
-    },
-    {
-      "word": "manda",
-      "english": "Operason Opinion",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 0.8
     },
     {
       "word": "manda",
@@ -15732,15 +15291,6 @@
     },
     {
       "word": "mas",
-      "english": "Albeit",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "mas",
       "english": "But",
       "variants": [],
       "pos": "conj",
@@ -15993,15 +15543,6 @@
     },
     {
       "word": "mau",
-      "english": "Against",
-      "variants": [],
-      "pos": "prep",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "mau",
       "english": "Bad",
       "variants": [],
       "pos": "adj",
@@ -16078,15 +15619,6 @@
       "variants": [],
       "pos": "adj",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "melhor",
-      "english": "Better",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -16771,15 +16303,6 @@
       "variants": [],
       "pos": "verb",
       "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "mostra",
-      "english": "Beside",
-      "variants": [],
-      "pos": "adv",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -18750,15 +18273,6 @@
       "english": "Children",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "paga",
-      "english": "Children",
-      "variants": [],
-      "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -19173,15 +18687,6 @@
       "english": "Peace",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "pas",
-      "english": "Peace",
-      "variants": [],
-      "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -19560,15 +19065,6 @@
       "english": "Allow",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "permiti",
-      "english": "Allow",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -19615,15 +19111,6 @@
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "pertu",
-      "english": "Almost",
-      "variants": [],
-      "pos": "adv",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -20064,15 +19551,6 @@
       "english": "Worse",
       "variants": [],
       "pos": "adj",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "pior",
-      "english": "Worse",
-      "variants": [],
-      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -20380,15 +19858,6 @@
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "po",
-      "english": "Add",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -20799,15 +20268,6 @@
     },
     {
       "word": "posivel",
-      "english": "Able",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "posivel",
       "english": "Possible",
       "variants": [],
       "pos": "adj",
@@ -21078,15 +20538,6 @@
     },
     {
       "word": "preokupa",
-      "english": "Annoy",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "preokupa",
       "english": "Bother",
       "variants": [],
       "pos": "verb",
@@ -21208,15 +20659,6 @@
       "variants": [],
       "pos": "adj",
       "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "prigu",
-      "english": "Danger",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -22107,15 +21549,6 @@
       "english": "Pull",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "puxa",
-      "english": "Pull",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -22644,15 +22077,6 @@
     },
     {
       "word": "ranka",
-      "english": "Bigot",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "ranka",
       "english": "Mother-in-law",
       "variants": [],
       "pos": "noun",
@@ -22722,15 +22146,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8
-    },
-    {
-      "word": "rapas",
-      "english": "Bachelor",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
     },
     {
       "word": "rapas",
@@ -22998,15 +22413,6 @@
       "english": "Konfundi; Trapádja Confused",
       "variants": [],
       "pos": "adj",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 0.19999999999999996
-    },
-    {
-      "word": "ratxa",
-      "english": "Konfundi; Trapádja Confused",
-      "variants": [],
-      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.19999999999999996
@@ -23134,15 +22540,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "regua",
-      "english": "Ruler",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -23358,15 +22755,6 @@
       "english": "Boss",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "responsavel",
-      "english": "Boss",
-      "variants": [],
-      "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0
@@ -23451,15 +22839,6 @@
       "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
-    },
-    {
-      "word": "reza",
-      "english": "Descendant",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 0.8
     },
     {
       "word": "reza",
@@ -23769,15 +23148,6 @@
     },
     {
       "word": "ripa",
-      "english": "Beam",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "ripa",
       "english": "Board",
       "variants": [],
       "pos": "noun",
@@ -23881,15 +23251,6 @@
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "rispira",
-      "english": "Breathe",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -24861,15 +24222,6 @@
       "english": "Anger",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "sanha",
-      "english": "Anger",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -25065,15 +24417,6 @@
     },
     {
       "word": "se",
-      "english": "Add",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "se",
       "english": "Xapeu/ Txapeu; Bune Hatch",
       "variants": [],
       "pos": "verb",
@@ -25114,15 +24457,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "segu",
-      "english": "Blind",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -27525,15 +26859,6 @@
       "english": "Maybe",
       "variants": [],
       "pos": "adv",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "talves",
-      "english": "Maybe",
-      "variants": [],
-      "pos": "adv",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -27670,15 +26995,6 @@
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "tardi",
-      "english": "Afternoon",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -28236,15 +27552,6 @@
       "english": "Become",
       "variants": [],
       "pos": "verb",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "torna",
-      "english": "Become",
-      "variants": [],
-      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -28354,15 +27661,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "tra",
-      "english": "Cut",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -28615,15 +27913,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "tras",
-      "english": "Ass",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
       "alupec_verified": false,
       "confidence": 1.0
     },
@@ -29406,15 +28695,6 @@
       "english": "Rain",
       "variants": [],
       "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 1.0
-    },
-    {
-      "word": "txuva",
-      "english": "Rain",
-      "variants": [],
-      "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
@@ -29877,15 +29157,6 @@
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0
-    },
-    {
-      "word": "volta",
-      "english": "Kovi Colleague",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "sanpajudu",
-      "alupec_verified": false,
-      "confidence": 0.75
     },
     {
       "word": "volta",

@@ -475,7 +475,7 @@ def promote_variants(entries: list[WordEntry]) -> list[WordEntry]:
     Duplicate promoted words are skipped (first occurrence wins).
     """
     result: list[WordEntry] = []
-    seen_promoted: set[str] = set()
+    seen_promoted: set[str] = {normalize_kriolu(e.word) for e in entries if e.word}
 
     for entry in entries:
         for variant in entry.variants:

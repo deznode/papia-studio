@@ -514,6 +514,19 @@ class TestPromoteVariants:
         promoted = [e for e in result if e.word == "seita"]
         assert len(promoted) == 1
 
+    def test_skips_variant_matching_existing_parent(self):
+        entries = [
+            WordEntry(word="grandi", english="Big", dialect="common"),
+            WordEntry(
+                word="garandi", english="Big", variants=["grandi"],
+                dialect="badiu",
+            ),
+        ]
+        result = promote_variants(entries)
+        grandi_entries = [e for e in result if e.word == "grandi"]
+        assert len(grandi_entries) == 1
+        assert grandi_entries[0].dialect == "common"
+
 
 # --- compute_stats ---
 

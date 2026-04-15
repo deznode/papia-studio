@@ -836,8 +836,8 @@ WORDLIST_PATH = (
 )
 
 GOLDEN_STATS = {
-    "min_entries": 3100,
-    "max_entries": 3500,
+    "min_entries": 4100,
+    "max_entries": 4700,
     "required_words": [
         "fidju", "pai", "abandona", "kasa", "familha", "djanta", "dja", "txiga",
     ],
@@ -909,3 +909,24 @@ class TestGoldenFile:
 
         min_conf = min(e["confidence"] for e in entries)
         assert min_conf >= 0.1, f"Confidence below floor: {min_conf}"
+
+    def test_sanpajudu_entries_present(self):
+        data = self._load_wordlist()
+        sanpajudu = [e for e in data["entries"] if e["dialect"] == "sanpajudu"]
+        assert len(sanpajudu) > 0, "No sanpajudu entries found after variant promotion"
+
+    def test_no_nonempty_variants(self):
+        data = self._load_wordlist()
+        with_variants = [e for e in data["entries"] if e["variants"]]
+        assert len(with_variants) == 0, (
+            f"Found {len(with_variants)} entries with non-empty variants. "
+            "All variants should be promoted to standalone entries."
+        )
+
+    def test_dialect_distribution(self):
+        data = self._load_wordlist()
+        if "by_dialect" in data["stats"]:
+            by_dialect = data["stats"]["by_dialect"]
+            assert by_dialect.get("badiu", 0) > 0
+            assert by_dialect.get("common", 0) > 0
+            assert by_dialect.get("sanpajudu", 0) > 0

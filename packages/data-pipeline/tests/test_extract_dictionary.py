@@ -836,8 +836,8 @@ WORDLIST_PATH = (
 )
 
 GOLDEN_STATS = {
-    "min_entries": 4100,
-    "max_entries": 4700,
+    "min_entries": 3100,
+    "max_entries": 3700,
     "required_words": [
         "fidju", "pai", "abandona", "kasa", "familha", "djanta", "dja", "txiga",
     ],

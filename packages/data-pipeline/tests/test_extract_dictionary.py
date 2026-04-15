@@ -20,6 +20,7 @@ from src.extract_dictionary import (
     normalize_alupec_accents,
     normalize_kriolu,
     parse_entry_line,
+    promote_variants,
     verify_entries,
 )
 
@@ -441,6 +442,73 @@ class TestDeduplicateEntries:
         e2 = WordEntry(word="kaza", english="House")
         result = deduplicate_entries([e1, e2])
         assert len(result) == 2
+
+
+# --- promote_variants ---
+
+
+class TestPromoteVariants:
+    def test_creates_sanpajudu_entries(self):
+        entry = WordEntry(
+            word="seta", english="Accept", variants=["seita"],
+            pos="verb", dialect="common", confidence=0.85,
+        )
+        result = promote_variants([entry])
+        words = {e.word: e for e in result}
+        assert "seita" in words
+        assert words["seita"].dialect == "sanpajudu"
+        assert words["seita"].english == "Accept"
+        assert words["seita"].pos == "verb"
+        assert words["seita"].confidence == 0.85
+
+    def test_clears_parent_variants(self):
+        entry = WordEntry(word="seta", english="Accept", variants=["seita"])
+        result = promote_variants([entry])
+        parent = next(e for e in result if e.word == "seta")
+        assert parent.variants == []
+
+    def test_parent_keeps_dialect(self):
+        entry_common = WordEntry(word="seta", english="Accept", variants=["seita"], dialect="common")
+        entry_badiu = WordEntry(word="djanta", english="Lunch", variants=["janta"], dialect="badiu")
+        result = promote_variants([entry_common, entry_badiu])
+        assert next(e for e in result if e.word == "seta").dialect == "common"
+        assert next(e for e in result if e.word == "djanta").dialect == "badiu"
+
+    def test_multiple_variants(self):
+        entry = WordEntry(word="seta", english="Accept", variants=["seita", "sita"])
+        result = promote_variants([entry])
+        promoted = [e for e in result if e.dialect == "sanpajudu"]
+        assert len(promoted) == 2
+        assert {e.word for e in promoted} == {"seita", "sita"}
+
+    def test_empty_variants_unchanged(self):
+        entry = WordEntry(word="bandona", english="Abandon", variants=[])
+        result = promote_variants([entry])
+        assert len(result) == 1
+        assert result[0].word == "bandona"
+        assert result[0].variants == []
+
+    def test_normalizes_variant_word(self):
+        entry = WordEntry(word="seta", english="Accept", variants=["Seita"])
+        result = promote_variants([entry])
+        promoted = next(e for e in result if e.dialect == "sanpajudu")
+        assert promoted.word == "seita"
+
+    def test_skips_invalid_variants(self):
+        entry = WordEntry(word="seta", english="Accept", variants=["x", "seita"])
+        result = promote_variants([entry])
+        promoted = [e for e in result if e.dialect == "sanpajudu"]
+        assert len(promoted) == 1
+        assert promoted[0].word == "seita"
+
+    def test_deduplicates_promoted(self):
+        entries = [
+            WordEntry(word="seta", english="Accept", variants=["seita"]),
+            WordEntry(word="aseta", english="Agree", variants=["seita"]),
+        ]
+        result = promote_variants(entries)
+        promoted = [e for e in result if e.word == "seita"]
+        assert len(promoted) == 1
 
 
 # --- compute_stats ---

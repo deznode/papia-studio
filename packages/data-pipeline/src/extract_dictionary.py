@@ -467,6 +467,37 @@ def deduplicate_entries(entries: list[WordEntry]) -> list[WordEntry]:
     return list(seen.values())
 
 
+def promote_variants(entries: list[WordEntry]) -> list[WordEntry]:
+    """Promote variants to standalone sanpajudu entries, clearing parent variants.
+
+    Each variant becomes a new entry with dialect='sanpajudu', inheriting
+    english, pos, and confidence from the parent. Parent's variants are cleared.
+    Duplicate promoted words are skipped (first occurrence wins).
+    """
+    result: list[WordEntry] = []
+    seen_promoted: set[str] = set()
+
+    for entry in entries:
+        for variant in entry.variants:
+            word = normalize_kriolu(variant)
+            if not word or not is_valid_kriolu_word(word) or word in seen_promoted:
+                continue
+            seen_promoted.add(word)
+            result.append(WordEntry(
+                word=word,
+                english=entry.english,
+                variants=[],
+                pos=entry.pos,
+                dialect="sanpajudu",
+                alupec_verified=False,
+                confidence=entry.confidence,
+            ))
+        entry.variants = []
+        result.append(entry)
+
+    return result
+
+
 # Patterns for verify_entries quality checks
 _ACCENTED_IN_ENGLISH = re.compile(r"[áéíóúàèìòùâêîôûãõñ]")
 _HEADER_LEAK = re.compile(r"\b(Badiu|Sanpajudu)\b")

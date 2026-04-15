@@ -1,14 +1,14 @@
 {
   "version": "1.0.0",
   "source": "peace-corps-dictionary",
-  "generated_at": "2026-04-15T11:55:56.427228+00:00",
+  "generated_at": "2026-04-15T12:13:01.879231+00:00",
   "stats": {
-    "total_entries": 3289,
+    "total_entries": 3288,
     "with_variants": 0,
     "by_pos": {
       "pron": 14,
       "noun": 1693,
-      "verb": 964,
+      "verb": 963,
       "adj": 531,
       "intj": 6,
       "adv": 60,
@@ -18,11 +18,11 @@
       "art": 1
     },
     "by_dialect": {
-      "badiu": 2104,
+      "badiu": 2103,
       "common": 1046,
       "sanpajudu": 139
     },
-    "unique_words": 3289
+    "unique_words": 3288
   },
   "entries": [
     {
@@ -19500,15 +19500,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0
-    },
-    {
-      "word": "pintxa",
-      "english": "Interest",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 0.9
     },
     {
       "word": "pintxu",

@@ -474,6 +474,23 @@ _HEADER_LEAK = re.compile(r"\b(Badiu|Sanpajudu)\b")
 # Threshold: flag english text that appears in this many or more entries
 _HIGH_FREQ_THRESHOLD = 10
 
+# Common Portuguese function words that should not appear in a Kriolu dictionary.
+# Includes both accented originals and their normalized forms (post accent-stripping).
+KNOWN_PORTUGUESE: set[str] = {
+    'não', 'nao', 'sim', 'mais', 'muito',
+    'também', 'tambem', 'porque', 'quando',
+    'sempre', 'ainda', 'depois', 'antes',
+    'agora', 'aqui', 'onde', 'como', 'quem',
+}
+
+
+def filter_portuguese_calques(entries: list[WordEntry]) -> list[WordEntry]:
+    """Flag Portuguese calques with minimum confidence. Keeps all entries."""
+    for entry in entries:
+        if entry.word.lower() in KNOWN_PORTUGUESE:
+            entry.confidence = 0.1
+    return entries
+
 
 def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
     """Verify entry quality and adjust confidence scores.

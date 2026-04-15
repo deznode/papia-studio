@@ -14,6 +14,7 @@ from src.extract_dictionary import (
     compute_stats,
     deduplicate_entries,
     extract_pos,
+    filter_portuguese_calques,
     is_valid_kriolu_word,
     join_continuation_lines,
     normalize_alupec_accents,
@@ -371,6 +372,43 @@ class TestCleanEntries:
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].word == "ñetu"
+
+
+# --- filter_portuguese_calques ---
+
+
+class TestPortugueseCalqueFilter:
+    def test_flags_known_calque(self):
+        entry = WordEntry(word="nao", english="No", pos="adv", confidence=0.8)
+        result = filter_portuguese_calques([entry])
+        assert len(result) == 1
+        assert result[0].confidence == 0.1
+
+    def test_flags_multiple_calques(self):
+        entries = [
+            WordEntry(word="sim", english="Yes", confidence=0.8),
+            WordEntry(word="muito", english="Very", confidence=0.8),
+        ]
+        result = filter_portuguese_calques(entries)
+        assert all(e.confidence == 0.1 for e in result)
+
+    def test_preserves_non_calques(self):
+        entry = WordEntry(word="bandona", english="Abandon", confidence=0.8)
+        result = filter_portuguese_calques([entry])
+        assert result[0].confidence == 0.8
+
+    def test_case_insensitive(self):
+        entry = WordEntry(word="Quando", english="When", confidence=0.8)
+        result = filter_portuguese_calques([entry])
+        assert result[0].confidence == 0.1
+
+    def test_keeps_all_entries(self):
+        entries = [
+            WordEntry(word="nao", english="No", confidence=0.8),
+            WordEntry(word="bandona", english="Abandon", confidence=0.8),
+        ]
+        result = filter_portuguese_calques(entries)
+        assert len(result) == 2
 
 
 # --- deduplicate_entries ---

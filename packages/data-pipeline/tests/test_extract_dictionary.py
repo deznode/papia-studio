@@ -468,8 +468,12 @@ class TestPromoteVariants:
         assert parent.variants == []
 
     def test_parent_keeps_dialect(self):
-        entry_common = WordEntry(word="seta", english="Accept", variants=["seita"], dialect="common")
-        entry_badiu = WordEntry(word="djanta", english="Lunch", variants=["janta"], dialect="badiu")
+        entry_common = WordEntry(
+            word="seta", english="Accept", variants=["seita"], dialect="common",
+        )
+        entry_badiu = WordEntry(
+            word="djanta", english="Lunch", variants=["janta"], dialect="badiu",
+        )
         result = promote_variants([entry_common, entry_badiu])
         assert next(e for e in result if e.word == "seta").dialect == "common"
         assert next(e for e in result if e.word == "djanta").dialect == "badiu"

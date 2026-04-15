@@ -16,6 +16,7 @@ from src.extract_dictionary import (
     extract_pos,
     is_valid_kriolu_word,
     join_continuation_lines,
+    normalize_alupec_accents,
     normalize_kriolu,
     parse_entry_line,
     verify_entries,
@@ -49,6 +50,38 @@ class TestNormalizeKriolu:
 
     def test_empty_string(self):
         assert normalize_kriolu("") == ""
+
+
+# --- normalize_alupec_accents ---
+
+
+class TestNormalizeAlupecAccents:
+    def test_strips_circumflex(self):
+        assert normalize_alupec_accents("diskôntradu") == "diskontradu"
+        assert normalize_alupec_accents("npêdra") == "npedra"
+
+    def test_strips_grave(self):
+        assert normalize_alupec_accents("pitròlio") == "pitrolio"
+        assert normalize_alupec_accents("raìs") == "rais"
+
+    def test_strips_acute(self):
+        assert normalize_alupec_accents("nhordés") == "nhordes"
+        assert normalize_alupec_accents("sábi") == "sabi"
+
+    def test_strips_tilde_on_vowels(self):
+        assert normalize_alupec_accents("não") == "nao"
+        assert normalize_alupec_accents("irmã") == "irma"
+
+    def test_preserves_ñ(self):
+        assert normalize_alupec_accents("ñetu") == "ñetu"
+        assert normalize_alupec_accents("señor") == "señor"
+
+    def test_preserves_plain_text(self):
+        assert normalize_alupec_accents("bandona") == "bandona"
+        assert normalize_alupec_accents("d'agua") == "d'agua"
+
+    def test_empty_string(self):
+        assert normalize_alupec_accents("") == ""
 
 
 # --- extract_pos ---
@@ -320,6 +353,24 @@ class TestCleanEntries:
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].word == "salmora"
+
+    def test_normalizes_accents_on_word(self):
+        entry = WordEntry(word="diskôntradu", english="Lost", pos="adj")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "diskontradu"
+
+    def test_normalizes_accents_on_variants(self):
+        entry = WordEntry(word="seta", english="Accept", variants=["seitá"])
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].variants == ["seita"]
+
+    def test_preserves_ñ_in_clean(self):
+        entry = WordEntry(word="ñetu", english="Grandchild", pos="noun")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "ñetu"
 
 
 # --- deduplicate_entries ---

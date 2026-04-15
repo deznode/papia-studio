@@ -74,6 +74,22 @@ VALID_KRIOLU_PATTERN = re.compile(r"^[a-záéíóúàèìòùâêîôûãõñ' -
 # Detects POS abbreviation prefix stuck on a word field
 POS_PREFIX_PATTERN = re.compile(r"^(adj|int|pn|onom|n|v|p|pr|con|adv|ia|pron)\.\s")
 
+# Mapping of accented vowels to their ALUPEC base forms.
+# ñ is NOT included — it is officially in the ALUPEC alphabet.
+_ACCENT_MAP = str.maketrans({
+    'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a',
+    'é': 'e', 'è': 'e', 'ê': 'e',
+    'í': 'i', 'ì': 'i', 'î': 'i',
+    'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o',
+    'ú': 'u', 'ù': 'u', 'û': 'u',
+})
+
+
+def normalize_alupec_accents(word: str) -> str:
+    """Strip non-ALUPEC diacritics from a word, preserving ñ."""
+    return word.translate(_ACCENT_MAP)
+
+
 # Build pos_pattern from POS_MAP keys (sorted longest-first to avoid partial matches)
 _pos_abbrs = sorted(POS_MAP.keys(), key=len, reverse=True)
 _pos_escaped = [re.escape(a) for a in _pos_abbrs]
@@ -405,6 +421,10 @@ def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
         entry.word = re.sub(
             r"\s+english(\s+(badiu|sanpajudu))?\s*$", "", entry.word, flags=re.IGNORECASE
         )
+
+        # Normalize non-ALUPEC accents on word and variants
+        entry.word = normalize_alupec_accents(entry.word)
+        entry.variants = [normalize_alupec_accents(v) for v in entry.variants]
 
         # Skip garbage entries
         if "English Badiu" in entry.english:

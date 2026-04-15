@@ -393,7 +393,6 @@ SUPPLEMENTAL_WORDS: list[WordEntry] = [
     WordEntry(word="padri", english="Priest", pos="noun", confidence=0.9),
     WordEntry(word="parida", english="Mirror", pos="noun", confidence=0.9),
     WordEntry(word="petu kasadu", english="Asthma", pos="noun", confidence=0.9),
-    WordEntry(word="pintxa", english="Interest", pos="verb", confidence=0.9),
     WordEntry(word="setimu", english="Seventh", pos="adj", confidence=0.9),
     WordEntry(word="setenta", english="Seventy", pos="adj", confidence=0.9),
     WordEntry(word="seti", english="Seven", pos="adj", confidence=0.9),

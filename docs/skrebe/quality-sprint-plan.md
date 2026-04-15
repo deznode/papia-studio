@@ -1,7 +1,7 @@
 # Quality Sprint Plan
 
 **Created:** 2026-04-07
-**Status:** Phase 1 complete, Phases 2-4 pending
+**Status:** Phases 1-2 complete, Phases 3-4 pending
 
 ## Context
 
@@ -26,30 +26,19 @@ Before building new features (Phase 4 eval harness, TM gutter), the project need
 - `packages/text-core/src/alupec/alupec-wordlist.json`
 - `packages/text-core/src/alupec/wordlist.test.ts`
 
-### Phase 2: Golden Pairs Review
+### Phase 2: Golden Pairs Review — DONE
 
-**Goal:** Fix uncertain keywords, improve coverage and schema
+**What was done:**
+- Fixed gp-004 keyword: `txu` → `pikenu` (correct ALUPEC for "small")
+- Fixed gp-012 keyword: `onfo` → `onti` (correct ALUPEC for "yesterday")
+- Confirmed gp-014 `trabadja` is correct — no change
+- Added `acceptableKeywords` optional schema field (at least one must match)
+- Added 4 new golden pairs: conditional (gp-015), comparative (gp-016), subordinate clause (gp-017), reported speech (gp-018)
+- Total golden pairs: 18 (was 14)
 
-1. **Validate 3 uncertain pairs** (needs Joaquim's Kriolu knowledge):
-   - `gp-004`: Is `txu` correct for "small"? Or `pikenu`/`txikitu`?
-   - `gp-012`: Is `onfo` correct for "yesterday"?
-   - `gp-014`: Is `trabadja` correct ALUPEC spelling?
-   - Action: Fix keywords based on validation, or add `acceptableKeywords` field
-
-2. **Add `acceptableKeywords` schema support** — New optional field where at least one keyword from an array must match (handles dialect variation). Update `llm-regression.spec.ts` to handle it
-
-3. **Add 4-6 new golden pairs** targeting coverage gaps:
-   - Conditional sentence ("If it rains...")
-   - Comparative construction ("bigger than")
-   - Subordinate clause ("The woman who...")
-   - Reported speech ("He told me that...")
-   - Each pair needs keyword validation from Joaquim
-
-**Files:**
-- `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` — fix + expand
-- `packages/skrebe-web/e2e/llm-regression.spec.ts` — add `acceptableKeywords` handling
-
-**Verification:** `pnpm test:llm-regression` (requires dev server + API key)
+**Files modified:**
+- `packages/skrebe-web/e2e/llm-regression/golden-pairs.json`
+- `packages/skrebe-web/e2e/llm-regression.spec.ts`
 
 ### Phase 3: Dialect Consistency
 
@@ -85,7 +74,7 @@ Before building new features (Phase 4 eval harness, TM gutter), the project need
 ## Execution Order
 
 ```
-Phase 1 (wordlist cleanup) ✅ ──→ Phase 2 (golden pairs)
+Phase 1 (wordlist cleanup) ✅ ──→ Phase 2 (golden pairs) ✅
                                ──→ Phase 3 (dialect consistency)
                                ──→ Phase 4 (pipeline hardening)
 ```

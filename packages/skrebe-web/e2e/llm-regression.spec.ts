@@ -47,10 +47,12 @@ test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
       const translation = body.translation as string;
       expect(translation).toBeTruthy();
 
+      const translationLower = translation.toLowerCase();
+
       // Assert expected keywords present
       for (const keyword of pair.expectedKeywords) {
         expect(
-          translation.toLowerCase(),
+          translationLower,
           `Expected "${keyword}" in translation: "${translation}"`
         ).toContain(keyword.toLowerCase());
       }
@@ -58,7 +60,7 @@ test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
       // Assert at least one acceptable keyword present (if specified)
       if (pair.acceptableKeywords?.length) {
         const hasMatch = pair.acceptableKeywords.some((kw) =>
-          translation.toLowerCase().includes(kw.toLowerCase())
+          translationLower.includes(kw.toLowerCase())
         );
         expect(
           hasMatch,
@@ -69,7 +71,7 @@ test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
       // Assert forbidden patterns absent
       for (const forbidden of pair.forbiddenPatterns ?? []) {
         expect(
-          translation.toLowerCase(),
+          translationLower,
           `Forbidden "${forbidden}" found in translation: "${translation}"`
         ).not.toContain(forbidden.toLowerCase());
       }

@@ -58,6 +58,7 @@ export interface WordListStats {
   total_entries: number;
   with_variants: number;
   by_pos: Record<string, number>;
+  by_dialect?: Record<string, number>;
   unique_words: number;
 }
 
@@ -77,18 +78,12 @@ const wordlist = wordlistData as WordList;
 
 // Pre-compute lookup sets for O(1) access
 const wordSet = new Set<string>(wordlist.entries.map((e) => e.word.toLowerCase()));
-const variantToWord = new Map<string, string>();
 const wordToEntry = new Map<string, WordEntry>();
 
-// Build variant lookup and word-to-entry map
+// Build word-to-entry map
 for (const entry of wordlist.entries) {
   const lowerWord = entry.word.toLowerCase();
   wordToEntry.set(lowerWord, entry);
-
-  for (const variant of entry.variants) {
-    const lowerVariant = variant.toLowerCase();
-    variantToWord.set(lowerVariant, lowerWord);
-  }
 }
 
 // Build digraph-specific sets for fast lookup
@@ -133,29 +128,6 @@ export function hasWord(word: string): boolean {
  */
 export function getEntry(word: string): WordEntry | undefined {
   return wordToEntry.get(word.toLowerCase());
-}
-
-/**
- * Check if a string is a known variant of a word
- */
-export function isVariant(text: string): boolean {
-  return variantToWord.has(text.toLowerCase());
-}
-
-/**
- * Get the correct ALUPEC spelling for a variant
- * Returns undefined if not a known variant
- */
-export function getCorrectSpelling(variant: string): string | undefined {
-  return variantToWord.get(variant.toLowerCase());
-}
-
-/**
- * Get all variants for a word
- */
-export function getVariants(word: string): string[] {
-  const entry = getEntry(word);
-  return entry?.variants ?? [];
 }
 
 /**
@@ -239,12 +211,6 @@ export function findDjForm(word: string): string | undefined {
     if (hasWord(djForm) && meetsConfidence(djForm)) {
       return djForm;
     }
-  }
-
-  // Check if the word itself is in variants pointing to a dj-word
-  const correct = getCorrectSpelling(lowerWord);
-  if (correct && correct.includes('dj') && meetsConfidence(correct)) {
-    return correct;
   }
 
   return undefined;

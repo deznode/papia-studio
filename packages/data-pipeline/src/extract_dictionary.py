@@ -389,17 +389,17 @@ SUPPLEMENTAL_WORDS: list[WordEntry] = [
     WordEntry(word="lakrau", english="Scorpion", pos="noun", confidence=0.9),
     WordEntry(word="lobu", english="Godchild", pos="noun", confidence=0.9),
     WordEntry(word="moku", english="All", pos="adv", confidence=0.9),
-    WordEntry(word="nhordés", english="God", pos="noun", confidence=0.9),
+    WordEntry(word="nhordes", english="God", pos="noun", confidence=0.9),
     WordEntry(word="padri", english="Priest", pos="noun", confidence=0.9),
     WordEntry(word="parida", english="Mirror", pos="noun", confidence=0.9),
     WordEntry(word="petu kasadu", english="Asthma", pos="noun", confidence=0.9),
     WordEntry(word="pintxa", english="Interest", pos="verb", confidence=0.9),
     WordEntry(word="setimu", english="Seventh", pos="adj", confidence=0.9),
     WordEntry(word="setenta", english="Seventy", pos="adj", confidence=0.9),
-    WordEntry(word="séti", english="Seven", pos="adj", confidence=0.9),
+    WordEntry(word="seti", english="Seven", pos="adj", confidence=0.9),
     WordEntry(word="sonbra", english="Shade", pos="noun", confidence=0.9),
     WordEntry(word="zebra", english="Zebra", pos="noun", confidence=0.9),
-    WordEntry(word="zéru", english="Zero", pos="adj", confidence=0.9),
+    WordEntry(word="zeru", english="Zero", pos="adj", confidence=0.9),
 ]
 
 
@@ -594,11 +594,13 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
 def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     """Compute statistics for the word list."""
     pos_counts = Counter(e.pos or "unknown" for e in entries)
+    dialect_counts = Counter(e.dialect for e in entries)
 
     return {
         "total_entries": len(entries),
         "with_variants": sum(1 for e in entries if e.variants),
         "by_pos": dict(pos_counts),
+        "by_dialect": dict(dialect_counts),
         "unique_words": len(set(e.word for e in entries)),
     }
 
@@ -644,9 +646,12 @@ def main() -> int:
     # Extract entries
     entries = extract_from_docling(args.input)
 
-    # Post-extraction cleanup
+    # Post-extraction cleanup (includes accent normalization)
     entries = clean_entries(entries)
     print(f"After cleanup: {len(entries)} entries")
+
+    # Flag Portuguese calques
+    entries = filter_portuguese_calques(entries)
 
     # Quality verification — flag issues and adjust confidence scores
     entries = verify_entries(entries)
@@ -659,6 +664,10 @@ def main() -> int:
     # Deduplicate
     entries = deduplicate_entries(entries)
     print(f"After deduplication: {len(entries)} entries")
+
+    # Promote variants to standalone sanpajudu entries
+    entries = promote_variants(entries)
+    print(f"After variant promotion: {len(entries)} entries")
 
     # Sort alphabetically
     entries.sort(key=lambda e: e.word)
@@ -680,6 +689,7 @@ def main() -> int:
     print(f"Total entries: {wordlist.stats['total_entries']}")
     print(f"With variants: {wordlist.stats['with_variants']}")
     print(f"By POS: {wordlist.stats['by_pos']}")
+    print(f"By dialect: {wordlist.stats['by_dialect']}")
 
     return 0
 

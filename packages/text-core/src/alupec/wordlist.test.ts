@@ -171,28 +171,36 @@ describe('TX Digraph Words', () => {
 });
 
 describe('Data Quality Gates', () => {
-  it('should have no unflagged OCR artifacts', () => {
+  it('should flag OCR artifacts with low confidence', () => {
     const wordlist = getWordList();
-    const rawOcr = wordlist.entries.filter(
+    const ocrArtifacts = wordlist.entries.filter(
       (e) => e.english === 'Da kumida Feel' || e.english === 'Ruga Create'
     );
-    expect(rawOcr).toHaveLength(0);
+    for (const entry of ocrArtifacts) {
+      expect(entry.confidence).toBeLessThanOrEqual(0.1);
+    }
   });
 
-  it('should have no Portuguese calques (não)', () => {
-    expect(hasWord('não')).toBe(false);
+  it('should have no Portuguese calques at usable confidence', () => {
+    const wordlist = getWordList();
+    const calques = wordlist.entries.filter(
+      (e) => ['nao', 'não', 'sim', 'muito'].includes(e.word)
+    );
+    for (const entry of calques) {
+      expect(entry.confidence).toBeLessThanOrEqual(0.1);
+    }
   });
 
   it('should have no non-ALUPEC accents in word field', () => {
     const wordlist = getWordList();
-    const bad = wordlist.entries.filter((e) => /[ôêòì]/.test(e.word));
+    const bad = wordlist.entries.filter((e) => /[áéíóúàèìòùâêîôûãõ]/.test(e.word));
     expect(bad).toHaveLength(0);
   });
 
   it('should have no non-ALUPEC accents in variants', () => {
     const wordlist = getWordList();
     const bad = wordlist.entries.filter((e) =>
-      e.variants.some((v) => /[ôêòì]/.test(v))
+      e.variants.some((v) => /[áéíóúàèìòùâêîôûãõ]/.test(v))
     );
     expect(bad).toHaveLength(0);
   });

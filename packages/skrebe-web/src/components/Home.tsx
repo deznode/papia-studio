@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { BundleListItem } from "@/types";
 import { AppHeader } from "@/components/AppHeader";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Spinner } from "@/components/ui/Spinner";
+import { TitleAccent } from "@/components/TitleAccent";
 
 interface HomeProps {
   bundles: BundleListItem[];
@@ -23,7 +24,7 @@ export function Home({
   onImport,
   onDeleteBundle,
   isImporting,
-}: HomeProps) {
+}: HomeProps): ReactNode {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [heroInView, setHeroInView] = useState(true);
@@ -41,14 +42,12 @@ export function Home({
     return () => observer.disconnect();
   }, []);
 
-  const filteredBundles = (() => {
-    const query = searchQuery.toLowerCase();
-    return bundles.filter(
-      (bundle) =>
-        bundle.title.toLowerCase().includes(query) ||
-        (bundle.sourcePreview?.toLowerCase().includes(query) ?? false)
-    );
-  })();
+  const query = searchQuery.toLowerCase();
+  const filteredBundles = bundles.filter(
+    (bundle) =>
+      bundle.title.toLowerCase().includes(query) ||
+      (bundle.sourcePreview?.toLowerCase().includes(query) ?? false)
+  );
 
   const handleImportClick = () => {
     fileInputRef.current?.click();
@@ -241,7 +240,7 @@ export function Home({
               <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 Skrebe
               </h1>
-              <div className="absolute -bottom-1 left-0 h-1 w-1/3 rounded-full bg-primary"></div>
+              <TitleAccent />
             </div>
             <p className="mt-2 text-sm font-medium text-foreground-muted">
               Kriolu Translation Editor
@@ -308,7 +307,7 @@ export function Home({
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Skrebe
             </h1>
-            <div className="absolute -bottom-1 left-0 h-1 w-1/3 rounded-full bg-primary"></div>
+            <TitleAccent />
           </div>
           <p className="mt-2 text-sm font-medium text-foreground-muted">
             Kriolu Translation Editor

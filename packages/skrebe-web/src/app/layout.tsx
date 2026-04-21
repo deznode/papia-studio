@@ -5,6 +5,8 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { SettingsProvider } from "@/context/SettingsContext";
 import { SonnerToaster } from "@/components/ui/SonnerToaster";
 import { DemoSeedLoader } from "@/components/DemoSeedLoader";
+import { PanuDiTerra } from "@/components/PanuDiTerra";
+import { FlagBarFooter } from "@/components/FlagBar";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -48,6 +50,8 @@ export default function RootLayout({
       <body className="antialiased">
         <ClerkProvider>
           <ThemeProvider>
+            <PanuDiTerra />
+            <FlagBarFooter />
             <SettingsProvider>{children}</SettingsProvider>
             <SonnerToaster />
             <DemoSeedLoader />

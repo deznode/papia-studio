@@ -1,6 +1,22 @@
 import type { DialectPreference } from "@papia/text-core";
 import type { AIProvider } from "@/lib/ai-providers";
 
+export type BrandTheme = "classic" | "deznode" | "kabuverdianu" | "atlantic";
+
+export const BRAND_THEMES: readonly BrandTheme[] = [
+  "classic",
+  "deznode",
+  "kabuverdianu",
+  "atlantic",
+] as const;
+
+export const BRAND_OPTIONS: readonly { value: BrandTheme; label: string }[] = [
+  { value: "classic", label: "Classic" },
+  { value: "deznode", label: "DezNode Professional" },
+  { value: "kabuverdianu", label: "Kabuverdianu" },
+  { value: "atlantic", label: "Atlantic" },
+] as const;
+
 export interface AppSettings {
   theme: "light" | "dark";
   defaultDialect: DialectPreference;
@@ -22,6 +38,7 @@ export const STORAGE_KEYS = {
   aiProvider: "skrebe-ai-provider",
   aiModel: "skrebe-ai-model",
   tmFuzzyThreshold: "skrebe-tm-fuzzy-threshold",
+  brandTheme: "skrebe-brand-theme",
 } as const;
 
 export const AUTOSAVE_OPTIONS = [

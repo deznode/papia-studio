@@ -5,6 +5,6 @@
  */
 
 export type { TMEntry } from './types';
-export type { TMLookupResult } from './lookup';
+export type { TMBand, TMLookupResult } from './lookup';
 export { tmLookupExact, tmLookup } from './lookup';
 export { tmLookupFuzzy, wordEditDistance } from './fuzzy';

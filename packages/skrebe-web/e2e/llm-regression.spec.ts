@@ -1,15 +1,13 @@
 import { test, expect } from "@playwright/test";
 import goldenPairsRaw from "./llm-regression/golden-pairs.json";
 import { scoreALUPECCompliance } from "@papia/text-core";
-
-interface GoldenPair {
-  id: string;
-  description: string;
-  sourceText: string;
-  expectedKeywords: string[];
-  acceptableKeywords?: string[];
-  forbiddenPatterns?: string[];
-}
+import {
+  ALUPEC_PASS_THRESHOLD,
+  checkAcceptable,
+  checkForbidden,
+  checkKeywords,
+} from "../src/eval/score";
+import type { GoldenPair } from "../src/eval/types";
 
 const goldenPairs = goldenPairsRaw as GoldenPair[];
 
@@ -24,10 +22,9 @@ const goldenPairs = goldenPairsRaw as GoldenPair[];
  * Excluded from default test runs. Run manually:
  *   pnpm test:llm-regression
  *
- * To add new pairs, edit e2e/llm-regression/golden-pairs.json.
- * Each pair needs: id, description, sourceText, expectedKeywords.
- * Optional: forbiddenPatterns — strings that indicate failure (refusal, wrong language).
- * Optional: acceptableKeywords — at least ONE must appear (for dialect variation).
+ * Scoring helpers (`checkKeywords`, `checkAcceptable`, `checkForbidden`) are
+ * imported from `src/eval/score` so the new batch runner shares the exact
+ * same scoring logic.
  */
 
 test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
@@ -47,41 +44,38 @@ test.describe("LLM Regression — Golden Pairs @llm-regression", () => {
       const translation = body.translation as string;
       expect(translation).toBeTruthy();
 
-      const translationLower = translation.toLowerCase();
-
-      // Assert expected keywords present
-      for (const keyword of pair.expectedKeywords) {
-        expect(
-          translationLower,
-          `Expected "${keyword}" in translation: "${translation}"`
-        ).toContain(keyword.toLowerCase());
-      }
+      // Assert expected keywords present (all must match)
+      const keywordHits = checkKeywords(translation, pair.expectedKeywords);
+      expect(
+        keywordHits.missing,
+        `Missing expected keywords [${keywordHits.missing.join(", ")}] in translation: "${translation}"`
+      ).toEqual([]);
 
       // Assert at least one acceptable keyword present (if specified)
       if (pair.acceptableKeywords?.length) {
-        const hasMatch = pair.acceptableKeywords.some((kw) =>
-          translationLower.includes(kw.toLowerCase())
+        const acceptableHits = checkAcceptable(
+          translation,
+          pair.acceptableKeywords
         );
         expect(
-          hasMatch,
+          acceptableHits.matched,
           `Expected at least one of [${pair.acceptableKeywords.join(", ")}] in translation: "${translation}"`
         ).toBe(true);
       }
 
       // Assert forbidden patterns absent
-      for (const forbidden of pair.forbiddenPatterns ?? []) {
-        expect(
-          translationLower,
-          `Forbidden "${forbidden}" found in translation: "${translation}"`
-        ).not.toContain(forbidden.toLowerCase());
-      }
+      const forbiddenHits = checkForbidden(translation, pair.forbiddenPatterns);
+      expect(
+        forbiddenHits.found,
+        `Forbidden patterns [${forbiddenHits.found.join(", ")}] found in translation: "${translation}"`
+      ).toEqual([]);
 
-      // ALUPEC compliance check — translation should score >= 0.7
+      // ALUPEC compliance check
       const compliance = scoreALUPECCompliance(translation);
       expect(
         compliance.score,
         `ALUPEC compliance ${(compliance.score * 100).toFixed(0)}% (${compliance.violationCount} violations in ${compliance.wordCount} words) for "${pair.id}"`
-      ).toBeGreaterThanOrEqual(0.7);
+      ).toBeGreaterThanOrEqual(ALUPEC_PASS_THRESHOLD);
     });
   }
 });

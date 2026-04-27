@@ -8,6 +8,7 @@ import type {
 } from "@papia/text-core";
 import { Editor, type EditorHandle } from "./Editor";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
+import type { TMGutterDecoration } from "@/lib/editor/tm-gutter";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 interface SplitViewProps {
@@ -24,6 +25,8 @@ interface SplitViewProps {
   segmentData?: SegmentDecoration[];
   /** Glossary entries for source editor term highlighting */
   glossaryEntries?: GlossaryEntry[];
+  /** TM gutter decorations for the target editor */
+  tmGutterData?: TMGutterDecoration[];
 }
 
 const MIN_PANE_PCT = 20;
@@ -79,6 +82,7 @@ export function SplitView({
   targetEditorRef,
   segmentData,
   glossaryEntries,
+  tmGutterData,
 }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
@@ -202,6 +206,8 @@ export function SplitView({
                 segmentData={segmentData}
                 glossaryAutoComplete={!!glossaryEntries?.length}
                 glossaryEntries={glossaryEntries}
+                tmGutter={true}
+                tmGutterData={tmGutterData}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -315,6 +321,8 @@ export function SplitView({
             segmentData={segmentData}
             glossaryAutoComplete={!!glossaryEntries?.length}
             glossaryEntries={glossaryEntries}
+            tmGutter={true}
+            tmGutterData={tmGutterData}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">

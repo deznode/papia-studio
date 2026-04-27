@@ -96,7 +96,7 @@ export { normalizeText, normalizeTMKey } from './tokenizer';
 export { segmentSentences, tokenizeWords, detectPhrases, MWE_LIST, tokenize } from './tokenizer';
 
 // Translation Memory types and lookup
-export type { TMEntry, TMLookupResult } from './tm';
+export type { TMBand, TMEntry, TMLookupResult } from './tm';
 export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm';
 
 // Eval module

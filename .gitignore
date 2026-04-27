@@ -180,6 +180,9 @@ dist-pyinstaller/
 # Note: pnpm-lock.yaml and uv.lock ARE tracked (not ignored)
 
 
+# Eval harness — per-run snapshots are ephemeral; baselines are committed
+arkhe/eval/runs/
+
 # Claude Code workspace
 settings.local.json
 

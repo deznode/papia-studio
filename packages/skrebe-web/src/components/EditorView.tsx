@@ -2,11 +2,13 @@
 
 import { useState, type RefObject } from "react";
 import { toast } from "sonner";
-import type {
-  DocumentBundle,
-  Annotation,
-  ReviewEvent,
-  GlossaryEntry,
+import {
+  deriveSegments,
+  type DocumentBundle,
+  type Annotation,
+  type ReviewEvent,
+  type GlossaryEntry,
+  type TMBand,
 } from "@papia/text-core";
 import { SplitView } from "./SplitView";
 import type { EditorHandle } from "./Editor";
@@ -18,8 +20,52 @@ import { translateWithTM } from "@/services/translateWithTM";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 import { setQuota } from "@/lib/quota-store";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
-import type { TMTranslationResult } from "@/services/translateWithTM";
+import type { TMGutterDecoration } from "@/lib/editor/tm-gutter";
+import type {
+  TMSegmentMatch,
+  TMTranslationResult,
+} from "@/services/translateWithTM";
 import type { Variant } from "@/types";
+
+/**
+ * Build target-side gutter decorations from a translation result.
+ *
+ * `segmentBands` is parallel to source paragraphs; the runner emits target
+ * with the same paragraph count (paragraphs are stitched 1:1). When that
+ * invariant breaks (manual target edits, defensive fallback), we drop the
+ * data rather than render misaligned dots. `segmentMatches` (when present)
+ * carries the matched TM entry's source + target text and powers the
+ * marker hover tooltip via `matchedSource` / `matchedTarget`.
+ */
+function buildGutterDecorations(
+  bands: (TMBand | null)[] | undefined,
+  matches: (TMSegmentMatch | null)[] | undefined,
+  targetText: string
+): TMGutterDecoration[] {
+  if (!bands || bands.length === 0) return [];
+  const targetParas = deriveSegments(targetText);
+  if (targetParas.length !== bands.length) {
+    console.warn(
+      `[EditorView] tmGutter: segmentBands (${bands.length}) and target paragraphs (${targetParas.length}) length mismatch; skipping decorations.`
+    );
+    return [];
+  }
+
+  const decorations: TMGutterDecoration[] = [];
+  for (let i = 0; i < bands.length; i++) {
+    const band = bands[i];
+    if (band === null) continue;
+    const match = matches?.[i] ?? null;
+    decorations.push({
+      start: targetParas[i].start,
+      end: targetParas[i].end,
+      band,
+      matchedSource: match?.source,
+      matchedTarget: match?.target,
+    });
+  }
+  return decorations;
+}
 
 interface EditorViewProps {
   bundle: DocumentBundle;
@@ -59,6 +105,7 @@ export function EditorView({
   tmFuzzyThreshold,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
+  const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
 
   const hasSourceText = bundle.source.text.trim().length > 0;
   const isDisabled = isTranslating || !hasSourceText;
@@ -66,6 +113,7 @@ export function EditorView({
   async function handleAutoTranslate(): Promise<void> {
     if (!hasSourceText) return;
     setIsTranslating(true);
+    setTmGutterData([]);
     try {
       const tmEntries = await TranslationMemoryService.getAll();
       const result =
@@ -93,6 +141,13 @@ export function EditorView({
               : `Translated: ${tmResult.tmHits} paragraphs from memory`;
           toast.success(msg);
         }
+        setTmGutterData(
+          buildGutterDecorations(
+            tmResult.segmentBands,
+            tmResult.segmentMatches,
+            result.translation
+          )
+        );
       }
 
       if (result.rateLimit) setQuota(result.rateLimit);
@@ -211,6 +266,7 @@ export function EditorView({
       targetEditorRef={targetEditorRef}
       segmentData={segmentData}
       glossaryEntries={glossaryEntries}
+      tmGutterData={tmGutterData}
     />
   );
 }

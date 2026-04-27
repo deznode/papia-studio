@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1",
+  "generatedAt": "2026-04-27T17:30:00.000Z",
+  "commit": "abc1234",
+  "branch": "main",
+  "model": "gemini-2.5-flash",
+  "totalPairs": 2,
+  "passCount": 2,
+  "failCount": 0,
+  "pairs": [
+    {
+      "id": "gp-001",
+      "description": "Greeting — exact-match TM hit",
+      "sourceText": "Hello, how are you?",
+      "translation": "Ola, kuma bu sta?",
+      "keywordHits": {
+        "found": ["ola", "kuma"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": "ola"
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-002",
+      "description": "Short narrative — LLM fallback",
+      "sourceText": "The cat is sleeping on the mat.",
+      "translation": "Gatu ta drumi riba di stera.",
+      "keywordHits": {
+        "found": ["gatu", "ta", "drumi"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": "gatu"
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 95,
+      "alupecViolations": 1,
+      "pass": true
+    }
+  ]
+}

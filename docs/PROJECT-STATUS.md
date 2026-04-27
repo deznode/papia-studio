@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-04-03
-**Branch:** `main` (`bb4804d`)
-**Velocity:** 152 commits through April 2026
+**Last updated:** 2026-04-27
+**Branch:** `main` (`08799b9`)
+**Velocity:** 157 commits through April 2026
 
 ---
 
@@ -11,7 +11,7 @@
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
 | `skrebe-web` | Active | 3 API routes | 5 routes, ~65 components, 15 hooks | 24 unit test files + 3 E2E suites | **Production Ready** |
-| `text-core` | Active | N/A | N/A | 18 test files | **Production Ready** |
+| `text-core` | Active | N/A | N/A | 19 test files | **Production Ready** |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
 | `data-pipeline` | Scaffold | 1 extraction script | N/A | 1 test | **Domain Started** |
@@ -37,7 +37,8 @@
 | **3d** | Mobile Responsive Redesign | Done | MobileTabBar, BottomSheet, Drawer, useIsMobile hook — PR #30 |
 | **3e** | Glossary Management + Dictionary Browser | Done | Full CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser — PRs #32, #33, specs 022–025 |
 | **3f** | ALUPEC Phonology Rule | Done | Impossible digraph combinations — PR #31 |
-| **4** | TM + Eval | In progress | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion, eval scaffold (alupec-score). Case-insensitive TM matching via `normalizeTMKey` (PR #38). Remaining: full eval harness, fuzzy match UX. |
+| **3g** | Brand Theming | Done | 4 switchable themes (Classic, DezNode, Kabuverdianu, Atlantic), Panu di Terra SVG pattern, CV FlagBar, TitleAccent component — `08799b9` |
+| **4** | TM + Eval | Done | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion. Case-insensitive TM matching via `normalizeTMKey` (PR #38). Bundle validation hardened (`1c1acf6`). Quality Sprint sub-plan Phases 1–2 done (`019d377`, PR #39). Eval harness + TM gutter shipped via spec 026: `pnpm eval` batch runner with baseline + diff regression tracking, per-segment TM gutter markers in editor with hover tooltips. Remaining Quality Sprint Phases 3–4 tracked separately. |
 
 ### Production Infrastructure
 
@@ -69,11 +70,13 @@
 | text-core TM | `fuzzy.test.ts`, `lookup.test.ts` | Fuzzy matching (Dice coefficient) + exact/fuzzy lookup |
 | text-core Tokenizer | `normalize.test.ts`, `phrases.test.ts`, `pipeline.test.ts`, `segment-sentences.test.ts`, `tokenize-words.test.ts` | Full tokenization pipeline |
 | text-core Eval | `alupec-score.test.ts` | ALUPEC compliance scoring |
+| text-core Bundle | `validate.test.ts` | Field-level checks: `meta.id`, `sourceLanguage`, `targetLanguage`, `source.text`, `target.text` (17 tests, `1c1acf6`) |
+| text-core Wordlist | `wordlist.test.ts` | Includes 5 Phase 1 cleanup regressions: OCR=0, calques=0, word/variant accents normalized, ñ preserved (`019d377`) |
 | E2E | `phase0-acceptance.spec.ts` | Bundle CRUD (F1-F4, F10) |
 | E2E | `enhanced-prompts.spec.ts` | 9 steps: prompt threading, lint CSS assertions (P2-002), review log accepted event (P2-003), dismiss + rejected event (P2-004) |
-| E2E | `llm-regression.spec.ts` | 14 golden pairs from `golden-pairs.json` against `/api/translate` (tagged `@llm-regression`, spec 019) |
+| E2E | `llm-regression.spec.ts` | 18 golden pairs from `golden-pairs.json` against `/api/translate` (tagged `@llm-regression`, spec 019; expanded with conditional, comparative, subordinate, reported speech in PR #39) |
 
-**Totals:** 24 Vitest unit test files (skrebe-web) + 18 test files (text-core), 19 pytest tests, 3 Playwright E2E suites
+**Totals:** 24 Vitest unit test files (skrebe-web) + 19 test files (text-core), 19 pytest tests, 3 Playwright E2E suites
 **Scripts:** `pnpm test:e2e` (all E2E), `pnpm test:llm-regression` (LLM-only)
 
 ---
@@ -178,8 +181,9 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 023 | Glossary UX Polish | Complete | Add-to-dictionary from annotations, scope toggle — PR #32 |
 | 024 | Glossary Gap Detection | Complete | Yellow underlines for missing translations — PR #32 |
 | 025 | Dictionary Browser | Complete | Pluggable providers, inline editing, patch export — PR #32 |
+| 026 | Eval Harness + TM Gutter | Complete | Phase 4 closure: `pnpm eval` runner with baseline + diff, TM gutter CodeMirror extension with hover tooltips, segment band exposure on `TMTranslationResult` |
 
-All 26 specs complete. No specs in-progress or blocked.
+All 27 specs complete. No specs in-progress or blocked.
 
 ---
 
@@ -214,12 +218,12 @@ All 26 specs complete. No specs in-progress or blocked.
 | ~~`packages/desktop` pulls heavy deps~~ | — | — | **Closed** | Excluded from pnpm workspace (`a34006c`) |
 | ~~`phase0-acceptance.spec.ts` F1 stale selector~~ | — | — | **Closed** | Updated button selector to `/new/i` regex matching current UI (PR #38) |
 | ~~`docs/skrebe/roadmap.md` lists resolved risks as Open~~ | — | — | **Closed** | Updated risk entries in skrebe + ASR roadmap files |
-| TM fuzzy matching has no UX surface yet | Low | Low | **Low** | Core engine built in text-core; needs editor integration for TM suggestions |
+| ~~TM fuzzy matching has no UX surface yet~~ | — | — | **Closed** | Per-segment TM gutter markers shipped via spec 026 (band-coded dots with hover tooltip) |
 | ~~TM case-sensitive matching~~ | — | — | **Closed** | `normalizeTMKey()` provides case-insensitive exact matching (PR #38) |
 | Rate limiter is in-process Map only | Medium | Medium | **Medium** | Module-scoped `Map` in `rate-limit.ts` — wiped on every Fly.io cold start (min 0 machines). 50 req/day limit unenforced across restarts. Migrate to Upstash Redis or accept at current scale. |
 | `/api/health` is a static no-op | Low | Medium | **Medium** | Returns `{status: "ok"}` unconditionally — no Clerk, Gemini, or DB checks. Fly.io health checks always pass. |
-| `dialect_preference` not set in `createBundle()` | Medium | Medium | **Medium** | New bundles always run linter in `general` mode. `BundleMeta.dialect_preference` is optional and never populated on create; user must manually set dialect in editor. |
-| `validateBundle()` shallow field checks | Low | Low | **Low** | Checks `version === '0.2'` + 3 top-level fields. No field-level validation of `meta.id`, `source.text`, embedded `glossary`/`translationMemory` shapes. Malformed imports pass validation. |
+| ~~`dialect_preference` not set in `createBundle()`~~ | — | — | **Closed** | `createBundle()` now sets `dialect_preference: 'general'` default (`1c1acf6`) |
+| ~~`validateBundle()` shallow field checks~~ | — | — | **Closed** | Field-level validation added for `meta.id`, `sourceLanguage`, `targetLanguage`, `source.text`, `target.text` with 17 unit tests (`1c1acf6`) |
 | IndexedDB local-only with no backup warning | Low | High | **Medium** | All documents in browser storage with no cloud sync. Clearing browser data = total data loss. No user-facing warning or export reminder. |
 | TM fuzzy search full table scan on main thread | Low | Medium | **Low** | `tmLookupFuzzy` calls `db.translationMemory.toArray()` then iterates O(n·m·k) in browser. Blocks UI as TM grows past ~1K entries. Defer fix until TM scale warrants it. |
 
@@ -235,9 +239,8 @@ All 26 specs complete. No specs in-progress or blocked.
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Set `dialect_preference` default in `createBundle()` | High | 1-line fix; every new document currently runs linter in 'general' mode instead of user's preferred dialect |
-| 2 | Add field-level checks to `validateBundle()` | High | Malformed `.papia.json` imports pass validation silently; errors surface at render time |
-| 3 | Write specs for Phase 4 remainder (eval runner + TM gutter) | High | Both items lack specs — scope creep risk without acceptance criteria |
-| 4 | Complete eval harness (Phase 4 remainder) | High | alupec-score + 14 golden pairs exist; needs standalone batch runner, result persistence, regression tracking |
-| 5 | TM per-segment match indicators | Medium | Core TM UX works (pre-translate, toast feedback, settings); per-segment gutter indicators intentionally deferred in architecture |
-| 6 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| 1 | Quality Sprint Phase 3: Dialect consistency | Medium | Promote ~1,098 Sanpajudu variants to entries; add `mapping.test.ts`; verify `filterByDialect` end-to-end (`docs/skrebe/quality-sprint-plan.md`) |
+| 2 | Quality Sprint Phase 4: Extraction pipeline hardening | Medium | Add OCR artifact detection, accent normalization, and Portuguese calque filter to `extract_dictionary.py` to prevent regressions on re-extraction |
+| 3 | Run `pnpm eval` to bootstrap a baseline | Medium | Spec 026 ships the harness; the first run on a quiet branch establishes `arkhe/eval/<model>-baseline.json` so regressions can be detected from the next commit forward |
+| 4 | Eval harness CI integration | Low | Spec 026 explicitly defers CI to a follow-up spec (cost + flakiness rationale); current path is manual `pnpm eval` |
+| 5 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

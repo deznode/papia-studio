@@ -31,7 +31,7 @@ Lift the keyword/forbidden/ALUPEC scoring algorithm out of `e2e/llm-regression.s
 #### Technical Notes
 - Keep the existing scoring semantics exactly. This is a pure extract-and-rename.
 - `acceptableKeywords` is OR-matching (any one match passes); `expectedKeywords` is AND-matching (all must be present); `forbiddenPatterns` are case-insensitive regex.
-- ALUPEC threshold is currently asserted at >=80 in the Playwright spec — preserve this constant in `score.ts`.
+- ALUPEC threshold is asserted at `>= 0.7` (70 on a 0–100 scale) in the Playwright spec (introduced in commit `bdb6c1c`); preserve this constant in `score.ts` and expose it as `ALUPEC_PASS_THRESHOLD`.
 
 #### Verification
 ```bash

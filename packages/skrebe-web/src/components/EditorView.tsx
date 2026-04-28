@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { toast } from "sonner";
 import {
   deriveSegments,
@@ -106,6 +106,10 @@ export function EditorView({
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
+  // Set right before `onTargetChange(translation)` to swallow the sync echo
+  // from Editor's `value` useEffect (which would otherwise fire `onChange`
+  // and clear the gutter we just populated).
+  const skipNextTargetChangeRef = useRef(false);
 
   const hasSourceText = bundle.source.text.trim().length > 0;
   const isDisabled = isTranslating || !hasSourceText;
@@ -151,6 +155,7 @@ export function EditorView({
       }
 
       if (result.rateLimit) setQuota(result.rateLimit);
+      skipNextTargetChangeRef.current = true;
       onTargetChange(result.translation);
       onReviewEvent?.({
         type: "generated",
@@ -252,11 +257,30 @@ export function EditorView({
     </button>
   );
 
+  // Manual edits invalidate the band labels emitted by the last translation
+  // (band metadata is paragraph-aligned to the *generated* target; if the
+  // user rewrites a paragraph, the "100% match" label no longer describes
+  // that text). Drop the data on the first user edit after a translation;
+  // subsequent edits no-op via the length check.
+  function handleSourceChange(text: string): void {
+    if (tmGutterData.length > 0) setTmGutterData([]);
+    onSourceChange(text);
+  }
+  function handleTargetChange(text: string): void {
+    if (skipNextTargetChangeRef.current) {
+      skipNextTargetChangeRef.current = false;
+      onTargetChange(text);
+      return;
+    }
+    if (tmGutterData.length > 0) setTmGutterData([]);
+    onTargetChange(text);
+  }
+
   return (
     <SplitView
       bundle={bundle}
-      onSourceChange={onSourceChange}
-      onTargetChange={onTargetChange}
+      onSourceChange={handleSourceChange}
+      onTargetChange={handleTargetChange}
       targetHeaderActions={translateButton}
       targetEmptyAction={translateCTA}
       hasTargetText={hasTargetText}

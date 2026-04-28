@@ -839,6 +839,40 @@
   border-left: 2px solid var(--warning);
 }
 
+/* ── TM Gutter Markers (spec 026) ──
+   Per-paragraph TM match indicators in the target editor's gutter.
+   Visual weight is intentionally lower than `cm-segment-*` (gutter < inline).
+   Tokens drive light/dark mode parity automatically. */
+.cm-gutters .cm-tm-marker {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: auto 4px;
+  vertical-align: middle;
+  opacity: 0.85;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.cm-gutters .cm-tm-marker:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.cm-gutters .cm-tm-exact {
+  background-color: var(--success);
+}
+
+.cm-gutters .cm-tm-high-fuzzy {
+  background-color: var(--warning);
+}
+
+.cm-gutters .cm-tm-low-fuzzy {
+  background-color: oklch(from var(--warning) l c h / 0.55);
+}
+
 /* ============================================
    PAPIA ASR ANIMATIONS
    Recording button pulse effect (Stitch aligned)

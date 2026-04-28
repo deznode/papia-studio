@@ -16,6 +16,10 @@ import {
   type SegmentDecoration,
 } from "@/lib/editor/segment-decorations";
 import {
+  updateTMGutterDecorations,
+  type TMGutterDecoration,
+} from "@/lib/editor/tm-gutter";
+import {
   updateGlossaryTerms,
   updateTargetCoverage,
 } from "@/lib/editor/glossary-decorations";
@@ -28,7 +32,6 @@ interface EditorProps {
   onChange?: (value: string) => void;
   readOnly?: boolean;
   className?: string;
-  placeholder?: string;
   /** Enable lint decorations */
   linting?: boolean;
   /** Annotations to display (requires linting=true) */
@@ -45,6 +48,10 @@ interface EditorProps {
   glossaryAutoComplete?: boolean;
   /** Target text for gap detection (source editor only) */
   targetText?: string;
+  /** Enable TM match gutter (target editor only) */
+  tmGutter?: boolean;
+  /** TM gutter decoration data (requires tmGutter=true) */
+  tmGutterData?: TMGutterDecoration[];
 }
 
 /**
@@ -61,7 +68,6 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onChange,
     readOnly = false,
     className = "",
-    placeholder,
     linting = false,
     annotations,
     segments = false,
@@ -70,6 +76,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     glossaryEntries,
     glossaryAutoComplete = false,
     targetText,
+    tmGutter = false,
+    tmGutterData,
   },
   ref
 ) {
@@ -108,6 +116,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         segments,
         glossaryHighlighting,
         glossarySource,
+        tmGutter,
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
@@ -132,7 +141,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       view.destroy();
       viewRef.current = null;
     };
-  }, [readOnly, linting, segments, glossaryHighlighting, glossarySource]); // Recreate if config changes
+  }, [
+    readOnly,
+    linting,
+    segments,
+    glossaryHighlighting,
+    glossarySource,
+    tmGutter,
+  ]); // Recreate if config changes
 
   // Sync value from props when it changes externally
   useEffect(() => {
@@ -166,6 +182,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
     updateSegmentDecorations(view, segmentData ?? []);
   }, [segmentData, segments]);
+
+  // Update TM gutter decorations when they change
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !tmGutter) return;
+
+    updateTMGutterDecorations(view, tmGutterData ?? []);
+  }, [tmGutterData, tmGutter]);
 
   // Update glossary term highlights when they change
   useEffect(() => {

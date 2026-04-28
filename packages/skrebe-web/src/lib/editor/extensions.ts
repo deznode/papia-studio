@@ -23,6 +23,7 @@ import {
   lintKeymap,
 } from "./lint-decorations";
 import { segmentField } from "./segment-decorations";
+import { tmGutterField } from "./tm-gutter";
 import {
   glossaryRenderField,
   glossaryDecoField,
@@ -40,6 +41,8 @@ interface EditorExtensionOptions {
   glossaryHighlighting?: boolean;
   /** Glossary autocomplete source (ref-closure pattern) */
   glossarySource?: CompletionSource;
+  /** Enable TM match gutter (target editor only) */
+  tmGutter?: boolean;
 }
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
@@ -111,6 +114,10 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
 
   if (options.segments) {
     extensions.push(segmentField);
+  }
+
+  if (options.tmGutter) {
+    extensions.push(tmGutterField);
   }
 
   if (options.glossaryHighlighting) {

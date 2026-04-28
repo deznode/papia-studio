@@ -2,13 +2,18 @@ import type { TMEntry } from './types';
 import { tmLookupFuzzy } from './fuzzy';
 
 /**
+ * Match-quality band for a TM lookup result.
+ */
+export type TMBand = '100%' | '95-99%' | '85-94%' | '75-84%';
+
+/**
  * Result of a TM lookup query.
  */
 export interface TMLookupResult {
   entry: TMEntry;
   matchType: 'exact' | 'fuzzy';
   score: number;
-  band: '100%' | '95-99%' | '85-94%' | '75-84%';
+  band: TMBand;
 }
 
 /**

@@ -1,11 +1,17 @@
 import { deriveSegments, normalizeTMKey, tmLookup } from "@papia/text-core";
-import type { TMEntry } from "@papia/text-core";
+import type { TMBand, TMEntry } from "@papia/text-core";
 import {
   translateToKriolu,
   type TranslateOptions,
   type TranslationResult,
 } from "./translationService";
 import type { Variant } from "@/types";
+
+/** Source/target snapshot of a TM match used to power the gutter tooltip. */
+export interface TMSegmentMatch {
+  source: string;
+  target: string;
+}
 
 export interface TMTranslationResult extends TranslationResult {
   /** Paragraphs resolved from Translation Memory */
@@ -14,6 +20,17 @@ export interface TMTranslationResult extends TranslationResult {
   llmHits: number;
   /** Total source paragraphs */
   totalParagraphs: number;
+  /**
+   * Per-paragraph TM match band, parallel to `deriveSegments(source)`.
+   * `null` for paragraphs that fell back to the LLM.
+   */
+  segmentBands?: (TMBand | null)[];
+  /**
+   * Per-paragraph matched TM entry (source + target text), parallel to
+   * `segmentBands`. `null` for paragraphs that fell back to the LLM.
+   * Powers the gutter hover tooltip.
+   */
+  segmentMatches?: (TMSegmentMatch | null)[];
 }
 
 /**
@@ -42,6 +59,8 @@ export async function translateWithTM(
       tmHits: 0,
       llmHits: 0,
       totalParagraphs: 0,
+      segmentBands: [],
+      segmentMatches: [],
     };
   }
 
@@ -49,6 +68,10 @@ export async function translateWithTM(
   const fuzzyOptions =
     fuzzyThreshold != null ? { threshold: fuzzyThreshold } : undefined;
   const results: (string | null)[] = new Array(totalParagraphs).fill(null);
+  const segmentBands: (TMBand | null)[] = new Array(totalParagraphs).fill(null);
+  const segmentMatches: (TMSegmentMatch | null)[] = new Array(
+    totalParagraphs
+  ).fill(null);
   const unmatchedIndices: number[] = [];
   let tmHits = 0;
 
@@ -56,7 +79,13 @@ export async function translateWithTM(
     const normalized = normalizeTMKey(sourceParagraphs[i].text);
     const matches = tmLookup(normalized, tmEntries, fuzzyOptions);
     if (matches.length > 0) {
-      results[i] = matches[0].entry.targetText;
+      const top = matches[0];
+      results[i] = top.entry.targetText;
+      segmentBands[i] = top.band;
+      segmentMatches[i] = {
+        source: top.entry.sourceText,
+        target: top.entry.targetText,
+      };
       tmHits++;
     } else {
       unmatchedIndices.push(i);
@@ -99,5 +128,7 @@ export async function translateWithTM(
     tmHits,
     llmHits,
     totalParagraphs,
+    segmentBands,
+    segmentMatches,
   };
 }

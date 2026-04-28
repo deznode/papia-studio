@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Eval harness: `pnpm eval` batch runner over the 18 golden pairs, with per-model baselines under `arkhe/eval/<model>-baseline.json`, regression diff reports, and `--update-baseline` / `--write-baseline` flags (spec 026)
+- TM gutter markers: per-segment colored dots in the target editor showing TM match band (100%, 95–99%, 85–94%, 75–84%) with hover tooltip surfacing the matched source/target text (spec 026)
+- `TMTranslationResult.segmentBands` and `TMTranslationResult.segmentMatches` to expose per-paragraph TM match metadata to the UI
+- Brand theming system: 4 switchable themes (Classic, DezNode, Kabuverdianu, Atlantic) with Cabo Verdean cultural elements (Panu di Terra pattern, FlagBar, TitleAccent)
+- Golden pairs review: expanded from 14 → 18 pairs (conditional, comparative, subordinate clause, reported speech) with `acceptableKeywords` schema support ([#39](../../pull/39))
+
+### Fixed
+
+- Bundle validation: field-level checks in `validateBundle()` for `meta.id`, `sourceLanguage`, `targetLanguage`, `source.text`, `target.text`; `dialect_preference: 'general'` default in `createBundle()`
+- Wordlist Phase 1 cleanup: 29 OCR artifacts flagged, Portuguese calque removed, 11 word/variant accents normalized; 3,240 → 3,239 entries with regression test coverage
+
 ## [0.7.0] - 2026-03-29
 
 ### Added

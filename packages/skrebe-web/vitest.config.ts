@@ -6,6 +6,7 @@ export default defineConfig({
     name: "skrebe-web",
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
+    exclude: ["**/node_modules/**", "**/*.eval.test.{ts,tsx}"],
     setupFiles: ["src/test/setup-dom.ts"],
   },
   esbuild: {

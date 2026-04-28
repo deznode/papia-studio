@@ -31,6 +31,8 @@ pnpm lint                   # Run ESLint + Ruff on all packages
 pnpm test                   # Run all tests (Vitest + pytest)
 pnpm test:core              # Run text-core unit tests (Vitest)
 pnpm test:web               # Run skrebe-web tests
+pnpm -C packages/skrebe-web test:eval  # Eval scoring unit tests
+pnpm -C packages/skrebe-web eval       # LLM regression harness vs live dev server
 
 # Run Python inference server (FastAPI on port 8000)
 pnpm dev:inference              # Start FastAPI inference server (port 8000)

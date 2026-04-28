@@ -36,12 +36,7 @@ import {
 } from "./baseline";
 import { renderDiffMarkdown } from "./diff";
 import { scoreGoldenPair } from "./score";
-import {
-  loadGoldenPairsRaw,
-  snapshotPath,
-  timestampForFilename,
-  writeSnapshot,
-} from "./snapshot";
+import { loadGoldenPairsRaw, writeSnapshot } from "./snapshot";
 import type { EvalSummary, GoldenPair, PairResult } from "./types";
 
 const API_URL = "http://localhost:3001/api/translate";
@@ -272,17 +267,9 @@ async function main(): Promise<void> {
     `${passCount}/${pairs.length} passed, ${failCount} failed (${elapsed}s)`
   );
 
-  // Reuse the snapshot path that writeSnapshot built so the diff file
-  // sits next to the run it describes (deterministic via shared timestamp).
-  const expectedSnapshotPath = snapshotPath(
-    model,
-    timestampForFilename(new Date(generatedAt))
-  );
-  const exitCode = await handleBaselineComparison(
-    summary,
-    expectedSnapshotPath,
-    flags
-  );
+  // Reuse the path returned by writeSnapshot so the diff file sits next
+  // to the snapshot it describes — no risk of recomputation drift.
+  const exitCode = await handleBaselineComparison(summary, outPath, flags);
   process.exit(exitCode);
 }
 

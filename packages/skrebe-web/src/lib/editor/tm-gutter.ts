@@ -128,8 +128,13 @@ const EMPTY_STATE: TMGutterState = {
 
 /**
  * Remap raw decoration char offsets through a transaction's change set.
- * Decorations whose start or end falls inside a deleted region are dropped
- * (`MapMode.TrackDel` returns `null` in that case).
+ *
+ * The marker only renders on the line containing `start` (see `buildMarkers`),
+ * so dropping a decoration is gated on `start` being inside a deleted range
+ * (`MapMode.TrackDel` returns `null`). `end` is mapped with `MapMode.Simple`
+ * — clamps to the nearest surviving offset and never returns `null` — so a
+ * partial deletion at the trailing boundary (e.g., the user deletes a trailing
+ * newline) does not orphan the marker.
  */
 function remapDecorations(
   decorations: TMGutterDecoration[],
@@ -143,8 +148,7 @@ function remapDecorations(
   for (const d of decorations) {
     const newStart = tr.changes.mapPos(d.start, -1, MapMode.TrackDel);
     if (newStart === null) continue;
-    const newEnd = tr.changes.mapPos(d.end, 1, MapMode.TrackDel);
-    if (newEnd === null) continue;
+    const newEnd = tr.changes.mapPos(d.end, 1, MapMode.Simple) ?? newStart;
     remapped.push({ ...d, start: newStart, end: newEnd });
   }
   return remapped;
@@ -155,9 +159,9 @@ function remapDecorations(
  * decoration data they were built from.
  *
  * Rebuilds when `setTMGutterDecorations` is dispatched. On document edits,
- * remaps decoration char offsets through `transaction.changes` with
- * `MapMode.TrackDel` (so markers whose paragraph is fully deleted drop) and
- * rebuilds the marker `RangeSet` against the new document.
+ * remaps decoration char offsets through `transaction.changes` (drops only
+ * when the `start` position is inside a deleted range) and rebuilds the
+ * marker `RangeSet` against the new document.
  *
  * The `provide` callback wires a `gutter()` extension that reads from this
  * field, so consumers only need to add `tmGutterField` to their extension list.

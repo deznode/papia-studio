@@ -119,6 +119,23 @@ describe("tm-gutter", () => {
     expect(view.dom.querySelectorAll(".cm-tm-exact").length).toBe(0);
   });
 
+  it("preserves marker when only the end position falls inside a deleted range", () => {
+    // Decoration covers "ABCDE" (start=0, end=5). The marker only renders
+    // on the line containing `start`; `end` is metadata. If the user
+    // deletes content that overlaps `end` but not `start`, the marker
+    // must survive (FR-011: marker disappears only when paragraph head is
+    // deleted, not when trailing content shrinks).
+    const view = createView("ABCDEFGH");
+    updateTMGutterDecorations(view, [{ start: 0, end: 5, band: "100%" }]);
+    expect(view.dom.querySelectorAll(".cm-tm-exact").length).toBe(1);
+
+    // Delete "EFGH" (offsets 4-8). end=5 is inside the deletion; start=0
+    // survives. Pre-fix this dropped the whole decoration; post-fix the
+    // marker line is preserved (end clamps via MapMode.Simple).
+    view.dispatch({ changes: { from: 4, to: 8, insert: "" } });
+    expect(view.dom.querySelectorAll(".cm-tm-exact").length).toBe(1);
+  });
+
   it("collapses multiple decorations on the same line to one marker", () => {
     const view = createView("Hello world this is one paragraph");
     updateTMGutterDecorations(view, [

@@ -43,8 +43,7 @@ class WordEntry(BaseModel):
     sense: str | None = Field(
         default=None,
         description=(
-            "Parenthetical sense/usage hint from the dictionary "
-            "(e.g. 'chewed out', '~ to go')"
+            "Parenthetical sense/usage hint from the dictionary (e.g. 'chewed out', '~ to go')"
         ),
     )
     origin: str | None = Field(
@@ -101,10 +100,12 @@ _FORBIDDEN_ALUPEC_CHARS = re.compile(r"[çãõ]", re.IGNORECASE)
 # words like `koba`, `dretu`, `xinti` are valid) but the english is prefixed
 # with [OCR ARTIFACT] and confidence floored to 0.1, matching 019d377.
 # Add to this set when new gate-flagged strings emerge from regen.
-_OCR_ARTIFACT_ENGLISH_STRINGS: frozenset[str] = frozenset({
-    "Da kumida Feel",
-    "Ruga Create",
-})
+_OCR_ARTIFACT_ENGLISH_STRINGS: frozenset[str] = frozenset(
+    {
+        "Da kumida Feel",
+        "Ruga Create",
+    }
+)
 _OCR_ARTIFACT_PREFIX = "[OCR ARTIFACT] "
 _OCR_ARTIFACT_CONFIDENCE = 0.1
 
@@ -136,6 +137,7 @@ def split_kriolu_with_paren(kriolu: str) -> tuple[str, str | None, str | None]:
     if inner in _ORIGIN_TAGS:
         return word_only, None, _ORIGIN_TAGS[inner]
     return word_only, inner, None
+
 
 # Build pos_pattern from POS_MAP keys (sorted longest-first to avoid partial matches).
 # Each abbreviation tolerates optional whitespace before its trailing period
@@ -505,9 +507,7 @@ def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
         if _FORBIDDEN_ALUPEC_CHARS.search(entry.word):
             continue
         # Filter forbidden chars out of variants (keep the entry).
-        entry.variants = [
-            v for v in entry.variants if not _FORBIDDEN_ALUPEC_CHARS.search(v)
-        ]
+        entry.variants = [v for v in entry.variants if not _FORBIDDEN_ALUPEC_CHARS.search(v)]
 
         # Strip POS prefix stuck in word field (e.g., "adj. afronta" -> "afronta")
         for abbr, pos in POS_MAP.items():
@@ -592,10 +592,7 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
     Penalties stack additively; confidence is floored at 0.1.
     """
     english_counts = Counter(e.english for e in entries)
-    high_freq = {
-        eng for eng, cnt in english_counts.items()
-        if cnt >= _HIGH_FREQ_THRESHOLD
-    }
+    high_freq = {eng for eng, cnt in english_counts.items() if cnt >= _HIGH_FREQ_THRESHOLD}
 
     flags: dict[str, int] = {
         "semicolon_in_english": 0,
@@ -655,9 +652,7 @@ def main() -> int:
     """Main entry point for dictionary extraction."""
     parser = argparse.ArgumentParser(description="Extract Peace Corps Dictionary to JSON")
     default_input = (
-        Path(__file__).parent.parent.parent.parent
-        / "docs"
-        / "english-kriolu-dictionary.pdf"
+        Path(__file__).parent.parent.parent.parent / "docs" / "english-kriolu-dictionary.pdf"
     )
     default_output = (
         Path(__file__).parent.parent.parent
@@ -701,8 +696,10 @@ def main() -> int:
 
     # Merge supplemental words (legitimate entries lost due to Docling layout changes)
     entries.extend(SUPPLEMENTAL_WORDS)
-    print(f"After supplemental merge: {len(entries)} entries "
-          f"(+{len(SUPPLEMENTAL_WORDS)} supplemental)")
+    print(
+        f"After supplemental merge: {len(entries)} entries "
+        f"(+{len(SUPPLEMENTAL_WORDS)} supplemental)"
+    )
 
     # Deduplicate
     entries = deduplicate_entries(entries)

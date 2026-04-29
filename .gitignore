@@ -52,6 +52,10 @@ node_modules/
 *.tsbuildinfo
 .eslintcache
 
+# Vitest coverage output
+coverage/
+**/coverage/
+
 # -----------------------------------------------------------------------------
 # Electron
 # -----------------------------------------------------------------------------
@@ -185,6 +189,9 @@ arkhe/eval/runs/
 
 # Claude Code workspace
 settings.local.json
+
+# Git worktrees (local development isolation)
+.worktrees/
 
 # prototypes
 design-intent/google-stitch/**/*.html

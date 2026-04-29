@@ -369,6 +369,128 @@ class TestCleanEntries:
         assert len(result) == 1
         assert result[0].variants == ["seitá"]
 
+    # --- non-ALUPEC accent normalisation (ô ê ò ì → o e o i) ---
+
+    def test_normalises_circumflex_in_word(self):
+        entry = WordEntry(word="kôba", english="Drink", pos="verb")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "koba"
+
+    def test_normalises_grave_in_word(self):
+        entry = WordEntry(word="raìs", english="Root", pos="noun")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "rais"
+
+    def test_normalises_accents_in_variants(self):
+        entry = WordEntry(
+            word="raiz", english="Root", variants=["raìs", "rôtxa"], pos="noun"
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].variants == ["rais", "rotxa"]
+
+    def test_preserves_n_with_tilde(self):
+        # ñ IS in the ALUPEC alphabet — must NOT be normalised.
+        entry = WordEntry(word="señor", english="Sir", variants=["ñoso"], pos="noun")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "señor"
+        assert result[0].variants == ["ñoso"]
+
+    def test_preserves_acute_accents(self):
+        # Acute accents (á é í ó ú) ARE valid in ALUPEC — leave alone.
+        entry = WordEntry(word="séti", english="Seven", pos="adj")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "séti"
+
+    # --- forbidden-char drop (ç ã õ) — ñ is allowed and must NOT be dropped ---
+
+    def test_drops_entry_with_tilde_a_in_word(self):
+        entry = WordEntry(word="não", english="Not", pos="adv")
+        result = clean_entries([entry])
+        assert result == []
+
+    def test_drops_entry_with_tilde_o_in_word(self):
+        entry = WordEntry(word="kabreõ", english="Goat", pos="noun")
+        result = clean_entries([entry])
+        assert result == []
+
+    def test_drops_entry_with_cedilla_in_word(self):
+        entry = WordEntry(word="moça", english="Girl", pos="noun")
+        result = clean_entries([entry])
+        assert result == []
+
+    def test_filters_forbidden_chars_from_variants_keeps_entry(self):
+        entry = WordEntry(
+            word="seleson", english="Selection", variants=["selesão", "kuzu"], pos="noun"
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "seleson"
+        assert result[0].variants == ["kuzu"]
+
+    def test_keeps_entry_with_n_tilde(self):
+        # ñ is forbidden-set sibling but ALUPEC-legal; must NOT trigger drop.
+        entry = WordEntry(word="señor", english="Sir", pos="noun")
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "señor"
+
+    # --- gate-flagged OCR-glued english strings: keep entry, flag english ---
+    # The data-quality gate (wordlist.test.ts "should have no unflagged OCR
+    # artifacts") string-matches `english === 'Da kumida Feel'`. Prefixing
+    # the english with [OCR ARTIFACT] passes the gate without dropping the
+    # underlying valid Kriolu word. Mirrors the 019d377 manual cleanup.
+
+    def test_flags_entries_with_da_kumida_feel_english(self):
+        entry = WordEntry(
+            word="abonu", english="Da kumida Feel", pos="noun", confidence=1.0
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "abonu"
+        assert result[0].english == "[OCR ARTIFACT] Da kumida Feel"
+        assert result[0].confidence == 0.1
+
+    def test_flags_entries_with_ruga_create_english(self):
+        entry = WordEntry(
+            word="koba", english="Ruga Create", pos="noun", confidence=1.0
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].word == "koba"
+        assert result[0].english == "[OCR ARTIFACT] Ruga Create"
+        assert result[0].confidence == 0.1
+
+    def test_keeps_other_ocr_cohorts_unflagged(self):
+        # Only the gate-flagged english strings get the prefix; other OCR
+        # cohorts (e.g. "Ruma; Santa…") stay as-is — verify_entries downscores
+        # their confidence via penalty stack.
+        entry = WordEntry(
+            word="pai",
+            english="Ruma; Santa (Pack down (dirt, etc.)) Package",
+            pos="noun",
+            confidence=1.0,
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].english == "Ruma; Santa (Pack down (dirt, etc.)) Package"
+        assert result[0].confidence == 1.0  # untouched by clean_entries
+
+    def test_flag_list_requires_exact_match(self):
+        # Substring match must NOT trigger the prefix.
+        entry = WordEntry(
+            word="kasa", english="Ruga Create something else", pos="noun",
+            confidence=1.0,
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].english == "Ruga Create something else"
+        assert result[0].confidence == 1.0
+
 
 # --- deduplicate_entries ---
 

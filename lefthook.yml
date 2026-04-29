@@ -35,13 +35,11 @@ pre-commit:
       stage_fixed: true
 
     ruff-check:
-      glob: "packages/inference/**/*.py"
-      root: "packages/inference/"
+      glob: "packages/**/*.py"
       run: uv run ruff check --fix {staged_files}
       stage_fixed: true
 
     ruff-format:
-      glob: "packages/inference/**/*.py"
-      root: "packages/inference/"
+      glob: "packages/**/*.py"
       run: uv run ruff format {staged_files}
       stage_fixed: true

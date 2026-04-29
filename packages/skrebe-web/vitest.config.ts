@@ -8,6 +8,18 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}"],
     exclude: ["**/node_modules/**", "**/*.eval.test.{ts,tsx}"],
     setupFiles: ["src/test/setup-dom.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "html", "lcov"],
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/**/*.eval.test.{ts,tsx}",
+        "src/test/**",
+        "src/eval/**",
+        "src/**/*.d.ts",
+      ],
+    },
   },
   esbuild: {
     jsx: "automatic",

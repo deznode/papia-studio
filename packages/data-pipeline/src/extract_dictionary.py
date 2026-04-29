@@ -42,7 +42,9 @@ class WordEntry(BaseModel):
     confidence: float = Field(default=0.8, description="Extraction confidence 0-1")
     sense: str | None = Field(
         default=None,
-        description="Parenthetical sense/usage hint from the dictionary (e.g. 'chewed out', '~ to go')",
+        description=(
+            "Parenthetical sense/usage hint from the dictionary (e.g. 'chewed out', '~ to go')"
+        ),
     )
     origin: str | None = Field(
         default=None,
@@ -82,10 +84,35 @@ POS_MAP: dict[str, str] = {
 # Regex for valid Kriolu words (Latin + ALUPEC diacritics + apostrophe + hyphen)
 VALID_KRIOLU_PATTERN = re.compile(r"^[a-záéíóúàèìòùâêîôûãõñ' -]+$", re.IGNORECASE)
 
+# Non-ALUPEC accents the gate forbids in word/variants. Normalised to the
+# closest ALUPEC vowel rather than dropping the entry, since the underlying
+# Kriolu word is usually still valid (e.g. kôba → koba, raìs → rais).
+# ñ stays — it IS in the ALUPEC alphabet and the gate explicitly preserves it.
+_NON_ALUPEC_ACCENT_TRANS = str.maketrans("ôêòì", "oeoi")
+
+# Characters forbidden by the ALUPEC alphabet rule (forbidden-chars.ts).
+# Entries with these chars in the word field are dropped; variants are filtered.
+# ñ is intentionally absent — it IS in the ALUPEC alphabet.
+_FORBIDDEN_ALUPEC_CHARS = re.compile(r"[çãõ]", re.IGNORECASE)
+
+# OCR-glued english strings flagged by the data-quality gate (wordlist.test.ts
+# "should have no unflagged OCR artifacts"). Entries are KEPT (their Kriolu
+# words like `koba`, `dretu`, `xinti` are valid) but the english is prefixed
+# with [OCR ARTIFACT] and confidence floored to 0.1, matching 019d377.
+# Add to this set when new gate-flagged strings emerge from regen.
+_OCR_ARTIFACT_ENGLISH_STRINGS: frozenset[str] = frozenset(
+    {
+        "Da kumida Feel",
+        "Ruga Create",
+    }
+)
+_OCR_ARTIFACT_PREFIX = "[OCR ARTIFACT] "
+_OCR_ARTIFACT_CONFIDENCE = 0.1
+
 # Detects POS abbreviation prefix stuck on a word field
 POS_PREFIX_PATTERN = re.compile(r"^(adj|int|pn|onom|n|v|p|pr|con|adv|ia|pron)\.\s")
 
-# Single-letter origin tags appearing in Kriolu translations, e.g. "Zangadu (P)" → Portuguese loanword.
+# Single-letter origin tags in Kriolu translations, e.g. "Zangadu (P)" → Portuguese loanword.
 _ORIGIN_TAGS: dict[str, str] = {"P": "portuguese"}
 
 # Captures the FIRST parenthetical group; entries with multiple parens in the
@@ -110,6 +137,7 @@ def split_kriolu_with_paren(kriolu: str) -> tuple[str, str | None, str | None]:
     if inner in _ORIGIN_TAGS:
         return word_only, None, _ORIGIN_TAGS[inner]
     return word_only, inner, None
+
 
 # Build pos_pattern from POS_MAP keys (sorted longest-first to avoid partial matches).
 # Each abbreviation tolerates optional whitespace before its trailing period
@@ -471,6 +499,16 @@ def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
     cleaned: list[WordEntry] = []
 
     for entry in entries:
+        # Normalise non-ALUPEC accents on word and variants.
+        entry.word = entry.word.translate(_NON_ALUPEC_ACCENT_TRANS)
+        entry.variants = [v.translate(_NON_ALUPEC_ACCENT_TRANS) for v in entry.variants]
+
+        # Drop entry whose word contains forbidden ALUPEC chars (ç ã õ).
+        if _FORBIDDEN_ALUPEC_CHARS.search(entry.word):
+            continue
+        # Filter forbidden chars out of variants (keep the entry).
+        entry.variants = [v for v in entry.variants if not _FORBIDDEN_ALUPEC_CHARS.search(v)]
+
         # Strip POS prefix stuck in word field (e.g., "adj. afronta" -> "afronta")
         for abbr, pos in POS_MAP.items():
             if entry.word.startswith(abbr + " ") or entry.word.startswith(abbr):
@@ -506,6 +544,14 @@ def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
         entry.variants = clean_variants
 
         cleaned.append(entry)
+
+    # Flag (don't drop) entries whose english is a known OCR-glued cohort.
+    # Prefix english + floor confidence to 0.1 so the gate passes while the
+    # underlying Kriolu word stays in the wordlist. Matches 019d377.
+    for entry in cleaned:
+        if entry.english in _OCR_ARTIFACT_ENGLISH_STRINGS:
+            entry.english = _OCR_ARTIFACT_PREFIX + entry.english
+            entry.confidence = _OCR_ARTIFACT_CONFIDENCE
 
     return cleaned
 
@@ -546,10 +592,7 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
     Penalties stack additively; confidence is floored at 0.1.
     """
     english_counts = Counter(e.english for e in entries)
-    high_freq = {
-        eng for eng, cnt in english_counts.items()
-        if cnt >= _HIGH_FREQ_THRESHOLD
-    }
+    high_freq = {eng for eng, cnt in english_counts.items() if cnt >= _HIGH_FREQ_THRESHOLD}
 
     flags: dict[str, int] = {
         "semicolon_in_english": 0,
@@ -609,9 +652,7 @@ def main() -> int:
     """Main entry point for dictionary extraction."""
     parser = argparse.ArgumentParser(description="Extract Peace Corps Dictionary to JSON")
     default_input = (
-        Path(__file__).parent.parent.parent.parent
-        / "docs"
-        / "english-kriolu-dictionary.pdf"
+        Path(__file__).parent.parent.parent.parent / "docs" / "english-kriolu-dictionary.pdf"
     )
     default_output = (
         Path(__file__).parent.parent.parent
@@ -655,8 +696,10 @@ def main() -> int:
 
     # Merge supplemental words (legitimate entries lost due to Docling layout changes)
     entries.extend(SUPPLEMENTAL_WORDS)
-    print(f"After supplemental merge: {len(entries)} entries "
-          f"(+{len(SUPPLEMENTAL_WORDS)} supplemental)")
+    print(
+        f"After supplemental merge: {len(entries)} entries "
+        f"(+{len(SUPPLEMENTAL_WORDS)} supplemental)"
+    )
 
     # Deduplicate
     entries = deduplicate_entries(entries)

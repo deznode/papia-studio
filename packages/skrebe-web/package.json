@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "test:eval": "vitest run --config vitest.eval.config.ts",
     "test:e2e": "playwright test",
     "test:llm-regression": "playwright test --grep @llm-regression",
@@ -50,6 +51,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@vitest/coverage-v8": "^4.1.5",
     "eslint": "^9.16.0",
     "eslint-config-next": "^16.0.0",
     "eslint-config-prettier": "^10.1.8",
@@ -61,6 +63,6 @@
     "tailwindcss": "^4.0.0",
     "tsx": "^4.20.6",
     "typescript": "^5.7.2",
-    "vitest": "^4.0.18"
+    "vitest": "^4.1.5"
   }
 }

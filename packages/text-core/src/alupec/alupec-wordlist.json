@@ -1,24 +1,24 @@
 {
   "version": "1.0.0",
   "source": "peace-corps-dictionary",
-  "generated_at": "2026-04-29T16:51:36.987998+00:00",
+  "generated_at": "2026-04-29T17:37:27.318142+00:00",
   "stats": {
-    "total_entries": 3207,
-    "with_variants": 1168,
+    "total_entries": 3188,
+    "with_variants": 1211,
     "by_pos": {
       "pron": 13,
-      "noun": 1695,
-      "verb": 920,
-      "adj": 497,
+      "noun": 1688,
+      "verb": 906,
+      "adj": 500,
       "intj": 6,
       "adv": 51,
-      "conj": 4,
       "prep": 13,
       "other": 3,
       "unknown": 3,
+      "conj": 3,
       "art": 2
     },
-    "unique_words": 3207
+    "unique_words": 3188
   },
   "entries": [
     {
@@ -69,12 +69,14 @@
     },
     {
       "word": "abandona",
-      "english": "Abandon",
-      "variants": [],
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
       "pos": "verb",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.9,
+      "confidence": 0.1,
       "sense": null,
       "origin": null
     },
@@ -183,14 +185,14 @@
     },
     {
       "word": "abri",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "~ on",
       "origin": null
     },
@@ -303,13 +305,11 @@
     {
       "word": "adijetivu",
       "english": "Adjective",
-      "variants": [
-        "adijetiv"
-      ],
+      "variants": [],
       "pos": "noun",
-      "dialect": "common",
+      "dialect": "badiu",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.9,
       "sense": null,
       "origin": null
     },
@@ -337,11 +337,9 @@
     },
     {
       "word": "adios",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -351,45 +349,10 @@
       "origin": "portuguese"
     },
     {
-      "word": "adiverbiu",
-      "english": "Adverb",
-      "variants": [
-        "adveb"
-      ],
-      "pos": "noun",
-      "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "adiversariu",
-      "english": "Adversary",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "admiradu",
       "english": "Amazed",
       "variants": [],
       "pos": "adj",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "adorna",
-      "english": "Adorn",
-      "variants": [],
-      "pos": "verb",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0,
@@ -563,15 +526,16 @@
     },
     {
       "word": "aguenta",
-      "english": "Step",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
       "variants": [
+        "raiva",
         "ainda"
       ],
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
-      "sense": null,
+      "confidence": 0.5,
+      "sense": "stop",
       "origin": null
     },
     {
@@ -800,15 +764,15 @@
     },
     {
       "word": "alias",
-      "english": "Besides",
+      "english": "Badiu Object",
       "variants": [
         "obijet"
       ],
-      "pos": "conj",
-      "dialect": "badiu",
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
+      "confidence": 0.3999999999999999,
+      "sense": "~ the other hand",
       "origin": null
     },
     {
@@ -1127,21 +1091,22 @@
       "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
     {
       "word": "andár",
-      "english": "Step",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
       "variants": [
+        "cinti",
         "ainda"
       ],
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
-      "sense": "~ of a building",
+      "confidence": 0.1,
+      "sense": "story of a building",
       "origin": null
     },
     {
@@ -1233,17 +1198,6 @@
       "origin": null
     },
     {
-      "word": "anti-sosial",
-      "english": "Antisocial",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "antigamenti",
       "english": "Long ago",
       "variants": [
@@ -1279,28 +1233,6 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "television or insect ~",
-      "origin": null
-    },
-    {
-      "word": "anunsio publiku",
-      "english": "Public notice",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 0.95,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "anus",
-      "english": "Anus",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
       "origin": null
     },
     {
@@ -1815,12 +1747,14 @@
     },
     {
       "word": "asustadu",
-      "english": "Scared",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": null,
       "origin": null
     },
@@ -1977,28 +1911,6 @@
       "origin": null
     },
     {
-      "word": "avansa",
-      "english": "Advance",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "avansadu",
-      "english": "Advanced",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "avareza",
       "english": "Avarice",
       "variants": [],
@@ -2121,12 +2033,14 @@
     },
     {
       "word": "azpradu",
-      "english": "Scared",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": null,
       "origin": null
     },
@@ -2388,7 +2302,7 @@
       "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.65,
+      "confidence": 0.44999999999999996,
       "sense": null,
       "origin": null
     },
@@ -2491,7 +2405,7 @@
       "english": "Step",
       "variants": [
         "ainda",
-        "makok"
+        "manhan"
       ],
       "pos": "verb",
       "dialect": "common",
@@ -2665,6 +2579,19 @@
       "origin": null
     },
     {
+      "word": "barapuada",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.5,
+      "sense": "~ w/ a stick",
+      "origin": null
+    },
+    {
       "word": "barapó",
       "english": "Penis",
       "variants": [],
@@ -2750,17 +2677,6 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "heavily beared",
-      "origin": null
-    },
-    {
-      "word": "baret",
-      "english": "Beret",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
       "origin": null
     },
     {
@@ -3321,7 +3237,7 @@
     },
     {
       "word": "ben",
-      "english": "Advantage",
+      "english": "Quality",
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
@@ -3441,13 +3357,14 @@
     },
     {
       "word": "bera",
-      "english": "Beside",
+      "english": "Bent",
       "variants": [
+        "sanpajudu",
         "pertu",
         "mostrá"
       ],
-      "pos": "adv",
-      "dialect": "badiu",
+      "pos": "adj",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -3557,12 +3474,14 @@
     },
     {
       "word": "bianda",
-      "english": "Confuse",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Kovi Colleague",
+      "variants": [
+        "kobra"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": "interior of the grains of ~",
       "origin": null
     },
@@ -3749,9 +3668,9 @@
     },
     {
       "word": "birnís",
-      "english": "Business",
+      "english": "Bush",
       "variants": [
-        "negoss"
+        "sanpajudu"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -4057,17 +3976,6 @@
     {
       "word": "boi",
       "english": "Bull",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "boina",
-      "english": "Beret",
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
@@ -4595,17 +4503,6 @@
       "origin": null
     },
     {
-      "word": "brása",
-      "english": "Ember",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "buati",
       "english": "Granpu Clippers",
       "variants": [
@@ -4892,17 +4789,6 @@
       "origin": null
     },
     {
-      "word": "buza boka",
-      "english": "Pucker",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 0.95,
-      "sense": "to ~ ones lips",
-      "origin": null
-    },
-    {
       "word": "buzina",
       "english": "Beep",
       "variants": [
@@ -5006,17 +4892,6 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "large",
-      "origin": null
-    },
-    {
-      "word": "bársa",
-      "english": "Embrace",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
       "origin": null
     },
     {
@@ -5520,7 +5395,9 @@
     {
       "word": "de serteza",
       "english": "Certain",
-      "variants": [],
+      "variants": [
+        "sanpajudu"
+      ],
       "pos": "adj",
       "dialect": "badiu",
       "alupec_verified": false,
@@ -5931,11 +5808,9 @@
     },
     {
       "word": "dgrau",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -6058,7 +5933,7 @@
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.65,
+      "confidence": 0.44999999999999996,
       "sense": null,
       "origin": null
     },
@@ -6203,10 +6078,12 @@
     },
     {
       "word": "dikora",
-      "english": "Adorn",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Adjective",
+      "variants": [
+        "adijetiv"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -6258,13 +6135,13 @@
     },
     {
       "word": "dimira",
-      "english": "Admire",
+      "english": "Surprise",
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0,
-      "sense": null,
+      "sense": "good",
       "origin": null
     },
     {
@@ -6307,14 +6184,14 @@
     },
     {
       "word": "dina",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "large",
       "origin": null
     },
@@ -6781,14 +6658,14 @@
     },
     {
       "word": "disliga",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "~ off",
       "origin": null
     },
@@ -7026,14 +6903,14 @@
     },
     {
       "word": "disrabida",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "~ over again",
       "origin": null
     },
@@ -7748,6 +7625,7 @@
       "word": "djuntu",
       "english": "Adjacent",
       "variants": [
+        "sanpajudu",
         "manhan"
       ],
       "pos": "adj",
@@ -7824,7 +7702,9 @@
     {
       "word": "dobra",
       "english": "Bend",
-      "variants": [],
+      "variants": [
+        "sertu"
+      ],
       "pos": "verb",
       "dialect": "badiu",
       "alupec_verified": false,
@@ -7891,11 +7771,9 @@
     },
     {
       "word": "donu",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure",
+        "jeral",
         "otro"
       ],
       "pos": "noun",
@@ -7972,8 +7850,7 @@
       "english": "[OCR ARTIFACT] Da kumida Feel",
       "variants": [
         "cinti",
-        "bon",
-        "sebure"
+        "jeral"
       ],
       "pos": "verb",
       "dialect": "common",
@@ -8017,6 +7894,19 @@
       "alupec_verified": false,
       "confidence": 0.8,
       "sense": "~ on",
+      "origin": null
+    },
+    {
+      "word": "duedjáda",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.5,
+      "sense": "~ w/ your knee",
       "origin": null
     },
     {
@@ -8085,7 +7975,9 @@
     {
       "word": "dádji",
       "english": "Beat",
-      "variants": [],
+      "variants": [
+        "raiva"
+      ],
       "pos": "verb",
       "dialect": "badiu",
       "alupec_verified": false,
@@ -8281,19 +8173,6 @@
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "enpresiu",
-      "english": "Business",
-      "variants": [
-        "negoss"
-      ],
-      "pos": "noun",
-      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -8581,17 +8460,6 @@
       "origin": null
     },
     {
-      "word": "fan",
-      "english": "Admirer",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "fanaru",
       "english": "Penis",
       "variants": [],
@@ -8692,6 +8560,19 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "all talk and no action",
+      "origin": null
+    },
+    {
+      "word": "fartu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.8,
+      "sense": "not able to eat",
       "origin": null
     },
     {
@@ -9038,12 +8919,14 @@
     },
     {
       "word": "ferga",
-      "english": "Embrace",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Dynamite",
+      "variants": [
+        "sedu"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": "~ing toward getting \"it\" on",
       "origin": null
     },
@@ -9464,7 +9347,7 @@
       "word": "fitxa",
       "english": "Lock",
       "variants": [
-        "makok"
+        "manhan"
       ],
       "pos": "verb",
       "dialect": "badiu",
@@ -9488,10 +9371,12 @@
     },
     {
       "word": "fiu",
-      "english": "Chain",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
+      "english": "Certainly",
+      "variants": [
+        "sanpajudu"
+      ],
+      "pos": "adj",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "jewlery",
@@ -9523,11 +9408,9 @@
     },
     {
       "word": "fixi",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -9691,11 +9574,9 @@
     },
     {
       "word": "fofokeru",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -10195,10 +10076,12 @@
     },
     {
       "word": "frutxi-frutxi",
-      "english": "Busy",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Bush",
+      "variants": [
+        "sanpajudu"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "yourself",
@@ -10288,6 +10171,19 @@
       "origin": null
     },
     {
+      "word": "fundu di boti",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.1,
+      "sense": "of a boat",
+      "origin": null
+    },
+    {
       "word": "fundéza",
       "english": "Depth",
       "variants": [],
@@ -10347,10 +10243,12 @@
     },
     {
       "word": "furu",
-      "english": "Anus",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
+      "english": "Antique",
+      "variants": [
+        "sanpajudu"
+      ],
+      "pos": "adj",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -10649,14 +10547,14 @@
     },
     {
       "word": "galux",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "very large",
       "origin": null
     },
@@ -10970,11 +10868,9 @@
     },
     {
       "word": "granpa",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -11103,7 +10999,7 @@
     },
     {
       "word": "gráma",
-      "english": "Adore",
+      "english": "Appreciate",
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
@@ -11206,7 +11102,7 @@
       "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
-      "confidence": 0.95,
+      "confidence": 0.9,
       "sense": null,
       "origin": null
     },
@@ -11352,12 +11248,14 @@
     },
     {
       "word": "ila",
-      "english": "Confuse",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Kovi Colleague",
+      "variants": [
+        "kobra"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": null,
       "origin": null
     },
@@ -11384,10 +11282,23 @@
       "origin": null
     },
     {
+      "word": "ilojia",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.1,
+      "sense": "compliment",
+      "origin": null
+    },
+    {
       "word": "ilux",
       "english": "Pickup truck",
       "variants": [
-        "makok"
+        "manhan"
       ],
       "pos": "noun",
       "dialect": "badiu",
@@ -11588,10 +11499,12 @@
     },
     {
       "word": "indimingu",
-      "english": "Adversary",
-      "variants": [],
+      "english": "Adjective",
+      "variants": [
+        "adijetiv"
+      ],
       "pos": "noun",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "enemy",
@@ -11636,9 +11549,8 @@
     },
     {
       "word": "infrenta",
-      "english": "Kovi Colleague",
+      "english": "Operason Opinion",
       "variants": [
-        "kobra",
         "otro"
       ],
       "pos": "noun",
@@ -11824,6 +11736,19 @@
       "origin": null
     },
     {
+      "word": "intxidu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.8,
+      "sense": null,
+      "origin": null
+    },
+    {
       "word": "inutil",
       "english": "Useless",
       "variants": [],
@@ -11952,9 +11877,9 @@
     },
     {
       "word": "izoladu",
-      "english": "Antisocial",
+      "english": "Recluse",
       "variants": [],
-      "pos": "adj",
+      "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0,
@@ -12110,17 +12035,6 @@
     {
       "word": "jura",
       "english": "Promise",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "justa",
-      "english": "Adjust",
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
@@ -12289,6 +12203,19 @@
       "alupec_verified": false,
       "confidence": 0.95,
       "sense": null,
+      "origin": null
+    },
+    {
+      "word": "kabesada",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.5,
+      "sense": "head butt",
       "origin": null
     },
     {
@@ -12836,12 +12763,14 @@
     },
     {
       "word": "kam",
-      "english": "Confuse",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Kovi Colleague",
+      "variants": [
+        "kobra"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": "ear of ~ with very few kernels",
       "origin": null
     },
@@ -13464,13 +13393,15 @@
     },
     {
       "word": "kardumu",
-      "english": "School",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
+      "pos": "verb",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": "~ of fish",
+      "confidence": 0.1,
+      "sense": "school of ~",
       "origin": null
     },
     {
@@ -13816,14 +13747,14 @@
     },
     {
       "word": "katikati",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "~ to do good",
       "origin": null
     },
@@ -13854,7 +13785,7 @@
       "english": "Struggle",
       "variants": [
         "lutá",
-        "makok"
+        "manhan"
       ],
       "pos": "verb",
       "dialect": "common",
@@ -13973,17 +13904,6 @@
     {
       "word": "kavalu",
       "english": "Chancroid",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "kax",
-      "english": "Port",
       "variants": [],
       "pos": "noun",
       "dialect": "badiu",
@@ -14143,7 +14063,7 @@
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": "this ~",
       "origin": null
     },
@@ -14564,12 +14484,14 @@
     },
     {
       "word": "kofu",
-      "english": "Confuse",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Kovi Colleague",
+      "variants": [
+        "kobra"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": "layer of the husk of ~",
       "origin": null
     },
@@ -14882,9 +14804,9 @@
     },
     {
       "word": "kon serteza",
-      "english": "Certainly",
+      "english": "Surely",
       "variants": [],
-      "pos": "adj",
+      "pos": "adv",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 0.95,
@@ -14900,7 +14822,7 @@
       "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -14913,7 +14835,7 @@
       "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -15064,12 +14986,13 @@
     },
     {
       "word": "konpu",
-      "english": "Adjust",
+      "english": "Adjective",
       "variants": [
+        "adijetiv",
         "motiv"
       ],
-      "pos": "verb",
-      "dialect": "badiu",
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -15189,9 +15112,11 @@
     {
       "word": "kontinu",
       "english": "Security guard",
-      "variants": [],
+      "variants": [
+        "sanpajudu"
+      ],
       "pos": "noun",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -15352,17 +15277,6 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
-      "origin": null
-    },
-    {
-      "word": "korenti",
-      "english": "Chain",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": "normal",
       "origin": null
     },
     {
@@ -15623,6 +15537,19 @@
       "origin": null
     },
     {
+      "word": "kotubelada",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.5,
+      "sense": "~ w/ the elbow",
+      "origin": null
+    },
+    {
       "word": "kotxada",
       "english": "Many",
       "variants": [
@@ -15682,13 +15609,15 @@
     },
     {
       "word": "koxa",
-      "english": "Rump",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": "of an animal",
+      "confidence": 0.5,
+      "sense": null,
       "origin": null
     },
     {
@@ -16074,12 +16003,14 @@
     },
     {
       "word": "ku medu",
-      "english": "Scared",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.95,
+      "confidence": 0.75,
       "sense": null,
       "origin": null
     },
@@ -16573,14 +16504,14 @@
     },
     {
       "word": "kurva",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -16891,17 +16822,6 @@
       "origin": null
     },
     {
-      "word": "kártas",
-      "english": "Public notice",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "káru",
       "english": "Car",
       "variants": [
@@ -17043,7 +16963,9 @@
     {
       "word": "kómuda",
       "english": "Chest of Drawers",
-      "variants": [],
+      "variants": [
+        "cinti"
+      ],
       "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
@@ -17147,12 +17069,13 @@
     },
     {
       "word": "kú",
-      "english": "Anus",
+      "english": "Antique",
       "variants": [
+        "sanpajudu",
         "spesial"
       ],
-      "pos": "noun",
-      "dialect": "badiu",
+      "pos": "adj",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.95,
       "sense": "vulgar",
@@ -17230,15 +17153,15 @@
     },
     {
       "word": "labuta",
-      "english": "Busy",
+      "english": "Work",
       "variants": [
         "trabalha"
       ],
       "pos": "verb",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
+      "confidence": 0.8,
+      "sense": "daily ~",
       "origin": null
     },
     {
@@ -17482,6 +17405,19 @@
       "alupec_verified": false,
       "confidence": 0.5,
       "sense": "slow and lazy",
+      "origin": null
+    },
+    {
+      "word": "langi-langidu",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.1,
+      "sense": null,
       "origin": null
     },
     {
@@ -17844,7 +17780,7 @@
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": "right here",
       "origin": null
     },
@@ -17867,7 +17803,7 @@
       "english": "Deal",
       "variants": [
         "sedu",
-        "makok",
+        "manhan",
         "trabalha"
       ],
       "pos": "verb",
@@ -17971,11 +17907,9 @@
     },
     {
       "word": "lingua konpridu",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -18131,11 +18065,9 @@
     },
     {
       "word": "lobu",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -18482,13 +18414,13 @@
     },
     {
       "word": "ládu",
-      "english": "Beside",
+      "english": "By",
       "variants": [],
       "pos": "adv",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0,
-      "sense": null,
+      "sense": "beside",
       "origin": null
     },
     {
@@ -19074,7 +19006,7 @@
       "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -19454,17 +19386,6 @@
       "origin": null
     },
     {
-      "word": "mas midjór",
-      "english": "Best",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 0.95,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "mas tardi",
       "english": "Kitchen",
       "variants": [
@@ -19792,19 +19713,23 @@
     },
     {
       "word": "medonhu",
-      "english": "Scary",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": null,
       "origin": null
     },
     {
       "word": "melhor",
-      "english": "Better",
-      "variants": [],
+      "english": "Bent",
+      "variants": [
+        "sanpajudu"
+      ],
       "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
@@ -20004,9 +19929,9 @@
     },
     {
       "word": "midjora pa bo",
-      "english": "Better",
+      "english": "Bent",
       "variants": [
-        "melhor"
+        "sanpajudu"
       ],
       "pos": "adj",
       "dialect": "common",
@@ -20017,26 +19942,15 @@
     },
     {
       "word": "midju berdi",
-      "english": "Confuse",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 0.95,
-      "sense": "fresh/ripe ~",
-      "origin": null
-    },
-    {
-      "word": "midjór",
-      "english": "Better",
+      "english": "Kovi Colleague",
       "variants": [
-        "melhor"
+        "kobra"
       ],
-      "pos": "adj",
+      "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
+      "confidence": 0.75,
+      "sense": "fresh/ripe ~",
       "origin": null
     },
     {
@@ -20449,9 +20363,11 @@
     {
       "word": "mopidu",
       "english": "Bent",
-      "variants": [],
+      "variants": [
+        "sanpajudu"
+      ],
       "pos": "adj",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -20934,17 +20850,6 @@
       "alupec_verified": false,
       "confidence": 0.95,
       "sense": "nha/ bu/ se/ nos/ ses",
-      "origin": null
-    },
-    {
-      "word": "mátu",
-      "english": "Bush",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
       "origin": null
     },
     {
@@ -21527,6 +21432,19 @@
       "origin": null
     },
     {
+      "word": "ndogadu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.8,
+      "sense": "of food, or of sleepiness",
+      "origin": null
+    },
+    {
       "word": "ndreta",
       "english": "Arrange",
       "variants": [
@@ -21626,7 +21544,7 @@
     },
     {
       "word": "nfeta",
-      "english": "Adorn",
+      "english": "Decorate",
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
@@ -21831,6 +21749,19 @@
       "origin": null
     },
     {
+      "word": "ngátxa",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.5,
+      "sense": null,
+      "origin": null
+    },
+    {
       "word": "nha",
       "english": "You",
       "variants": [],
@@ -21915,16 +21846,14 @@
     },
     {
       "word": "nháku",
-      "english": "Best",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
-      "pos": "adj",
-      "dialect": "badiu",
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": null,
       "origin": null
     },
@@ -22132,15 +22061,16 @@
     },
     {
       "word": "nkunha",
-      "english": "Badiu Object",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
       "variants": [
+        "raiva",
         "obijet"
       ],
-      "pos": "noun",
+      "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.3999999999999999,
-      "sense": "hold ~, wedge ~",
+      "confidence": 0.5,
+      "sense": "support/~ up",
       "origin": null
     },
     {
@@ -22203,19 +22133,6 @@
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "nogosi",
-      "english": "Business",
-      "variants": [
-        "negoss"
-      ],
-      "pos": "noun",
-      "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0,
       "sense": null,
       "origin": null
     },
@@ -22492,9 +22409,11 @@
     {
       "word": "ntortadu",
       "english": "Bent",
-      "variants": [],
+      "variants": [
+        "sanpajudu"
+      ],
       "pos": "adj",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -22813,6 +22732,19 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "large man",
+      "origin": null
+    },
+    {
+      "word": "omoseksual",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.8,
+      "sense": null,
       "origin": null
     },
     {
@@ -24311,13 +24243,15 @@
     },
     {
       "word": "pexinhu",
-      "english": "Penis",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
+      "pos": "verb",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
-      "sense": null,
+      "confidence": 0.1,
+      "sense": "small",
       "origin": null
     },
     {
@@ -24630,11 +24564,9 @@
     },
     {
       "word": "pingodera",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -25040,7 +24972,7 @@
       "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -25389,14 +25321,12 @@
     },
     {
       "word": "pomáda",
-      "english": "(roasted over the coals); Farelu (outer skin of a kernal of ~) Corn cob",
-      "variants": [
-        "sertu"
-      ],
+      "english": "Lotion",
+      "variants": [],
       "pos": "noun",
-      "dialect": "common",
+      "dialect": "badiu",
       "alupec_verified": false,
-      "confidence": 0.5,
+      "confidence": 1.0,
       "sense": null,
       "origin": null
     },
@@ -25596,17 +25526,6 @@
       "origin": null
     },
     {
-      "word": "porson",
-      "english": "Portion",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "porta",
       "english": "Behave",
       "variants": [],
@@ -25620,20 +25539,11 @@
     {
       "word": "portu",
       "english": "Port",
-      "variants": [],
+      "variants": [
+        "sanpajudu"
+      ],
       "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "portugés",
-      "english": "Portuguese",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -25705,6 +25615,19 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
+      "origin": null
+    },
+    {
+      "word": "posáda",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.5,
+      "sense": "~ of a stick",
       "origin": null
     },
     {
@@ -25787,7 +25710,9 @@
     {
       "word": "prega",
       "english": "Attach",
-      "variants": [],
+      "variants": [
+        "sertu"
+      ],
       "pos": "verb",
       "dialect": "badiu",
       "alupec_verified": false,
@@ -26207,14 +26132,14 @@
     },
     {
       "word": "problema",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -26743,17 +26668,6 @@
       "origin": null
     },
     {
-      "word": "publika",
-      "english": "Publish",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "puderosu",
       "english": "Powerful",
       "variants": [],
@@ -26973,6 +26887,19 @@
       "origin": null
     },
     {
+      "word": "purada",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
+      "variants": [
+        "raiva"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.5,
+      "sense": "punch or smack",
+      "origin": null
+    },
+    {
       "word": "purba",
       "english": "Sample",
       "variants": [],
@@ -27145,17 +27072,6 @@
       "origin": "portuguese"
     },
     {
-      "word": "pusta",
-      "english": "Bet",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "puta",
       "english": "Bitch",
       "variants": [],
@@ -27242,7 +27158,7 @@
       "variants": [
         "kriansa",
         "pagá",
-        "makok"
+        "manhan"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -27630,7 +27546,7 @@
       "english": "Return",
       "variants": [
         "voltá",
-        "makok"
+        "manhan"
       ],
       "pos": "verb",
       "dialect": "common",
@@ -27670,6 +27586,19 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "~ smone / frisk smone",
+      "origin": null
+    },
+    {
+      "word": "raboka",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.1,
+      "sense": "to ~ out a wall / to smooth out a wall",
       "origin": null
     },
     {
@@ -28053,7 +27982,7 @@
       "english": "Mother-in-law",
       "variants": [
         "motiv",
-        "makok"
+        "manhan"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -28411,15 +28340,29 @@
     },
     {
       "word": "ratxa",
-      "english": "Shovel",
+      "english": "Fodder",
       "variants": [
+        "s'gui",
         "mostrá"
       ],
       "pos": "noun",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.8,
-      "sense": "paper",
+      "sense": null,
+      "origin": null
+    },
+    {
+      "word": "ratxadu",
+      "english": "Fodder",
+      "variants": [
+        "s'gui"
+      ],
+      "pos": "noun",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.8,
+      "sense": null,
       "origin": null
     },
     {
@@ -29768,7 +29711,7 @@
     },
     {
       "word": "ruga",
-      "english": "Crease",
+      "english": "Wrinkle",
       "variants": [],
       "pos": "verb",
       "dialect": "badiu",
@@ -29779,12 +29722,12 @@
     },
     {
       "word": "rugula",
-      "english": "Adjust",
+      "english": "Regulate",
       "variants": [
         "ruglá"
       ],
       "pos": "verb",
-      "dialect": "badiu",
+      "dialect": "common",
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
@@ -30269,17 +30212,6 @@
       "origin": null
     },
     {
-      "word": "sabio",
-      "english": "Seer",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "sabru",
       "english": "Saturday",
       "variants": [
@@ -30422,7 +30354,7 @@
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -30872,7 +30804,7 @@
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.6499999999999999,
+      "confidence": 0.44999999999999996,
       "sense": null,
       "origin": null
     },
@@ -31037,17 +30969,6 @@
       "origin": null
     },
     {
-      "word": "seleson",
-      "english": "Selection",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "sem getu",
       "english": "Awkward",
       "variants": [],
@@ -31055,17 +30976,6 @@
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 0.95,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "sementi",
-      "english": "Seedlings",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
       "sense": null,
       "origin": null
     },
@@ -31097,7 +31007,7 @@
       "variants": [
         "se",
         "obijet",
-        "makok"
+        "manhan"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -31431,7 +31341,7 @@
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.6499999999999999,
+      "confidence": 0.44999999999999996,
       "sense": null,
       "origin": null
     },
@@ -31485,11 +31395,9 @@
     },
     {
       "word": "signor",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -31801,17 +31709,6 @@
       "origin": null
     },
     {
-      "word": "siziriána",
-      "english": "Cesarean operation",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "sizma",
       "english": "Brood",
       "variants": [],
@@ -31890,14 +31787,14 @@
     },
     {
       "word": "skerdia",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "~ off of a road or path",
       "origin": null
     },
@@ -32289,7 +32186,9 @@
     {
       "word": "sota",
       "english": "Beat",
-      "variants": [],
+      "variants": [
+        "raiva"
+      ],
       "pos": "verb",
       "dialect": "badiu",
       "alupec_verified": false,
@@ -32299,16 +32198,17 @@
     },
     {
       "word": "soti",
-      "english": "Interest",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
       "variants": [
+        "raiva",
         "konvidá",
         "po"
       ],
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
-      "sense": null,
+      "confidence": 0.5,
+      "sense": "beat",
       "origin": null
     },
     {
@@ -32441,14 +32341,14 @@
     },
     {
       "word": "spermenta",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "taste, sample",
       "origin": null
     },
@@ -32515,12 +32415,14 @@
     },
     {
       "word": "spiga",
-      "english": "Confuse",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Kovi Colleague",
+      "variants": [
+        "kobra"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": "well formed ear of ~",
       "origin": null
     },
@@ -32572,7 +32474,8 @@
       "word": "spiâ",
       "english": "Look",
       "variants": [
-        "oyá"
+        "oyá",
+        "sanpajudu"
       ],
       "pos": "verb",
       "dialect": "common",
@@ -32588,17 +32491,6 @@
         "ezato"
       ],
       "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "sposa",
-      "english": "Betrothed",
-      "variants": [],
-      "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0,
@@ -33092,14 +32984,14 @@
     },
     {
       "word": "stáfa",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": "~ hard",
       "origin": null
     },
@@ -33136,6 +33028,19 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "~ in tightly",
+      "origin": null
+    },
+    {
+      "word": "suadju",
+      "english": "[OCR ARTIFACT] Da kumida Feel",
+      "variants": [
+        "cinti"
+      ],
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 0.1,
+      "sense": "floorboards of a boat",
       "origin": null
     },
     {
@@ -33177,15 +33082,16 @@
     },
     {
       "word": "subida",
-      "english": "Fatiâ (of food) Slide",
+      "english": "Xapeu/ Txapeu; Bune Hatch",
       "variants": [
+        "raiva",
         "pikinoti"
       ],
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
       "confidence": 0.5,
-      "sense": "~ up",
+      "sense": "incline",
       "origin": null
     },
     {
@@ -33687,9 +33593,7 @@
       "word": "sábi",
       "english": "Delicious",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "adj",
       "dialect": "badiu",
@@ -34222,14 +34126,14 @@
     },
     {
       "word": "tataruga",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -34469,11 +34373,9 @@
     },
     {
       "word": "ti dispos",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -34484,11 +34386,9 @@
     },
     {
       "word": "ti logu",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -34499,11 +34399,9 @@
     },
     {
       "word": "ti manhan",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -34514,11 +34412,9 @@
     },
     {
       "word": "ti otu dia",
-      "english": "God",
+      "english": "Gecko",
       "variants": [
-        "bon",
-        "dretu",
-        "sebure"
+        "jeral"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -34881,7 +34777,7 @@
       "word": "tora",
       "english": "Roll",
       "variants": [
-        "makok"
+        "manhan"
       ],
       "pos": "verb",
       "dialect": "badiu",
@@ -34895,7 +34791,7 @@
       "english": "Become",
       "variants": [
         "torná",
-        "makok"
+        "manhan"
       ],
       "pos": "verb",
       "dialect": "common",
@@ -34983,17 +34879,6 @@
       "english": "Wring out",
       "variants": [],
       "pos": "verb",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "tortu",
-      "english": "Bent",
-      "variants": [],
-      "pos": "adj",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0,
@@ -35191,7 +35076,7 @@
       "word": "tranka",
       "english": "Brace",
       "variants": [
-        "makok"
+        "manhan"
       ],
       "pos": "verb",
       "dialect": "badiu",
@@ -35295,17 +35180,6 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "batch of ~",
-      "origin": null
-    },
-    {
-      "word": "trapadjadu",
-      "english": "Embarrassed",
-      "variants": [],
-      "pos": "adj",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
       "origin": null
     },
     {
@@ -35730,14 +35604,14 @@
     },
     {
       "word": "truki",
-      "english": "Traverse",
+      "english": "Unha di pé Together",
       "variants": [
-        "makok"
+        "manhan"
       ],
-      "pos": "verb",
+      "pos": "adj",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.8,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -36073,12 +35947,14 @@
     },
     {
       "word": "txeren",
-      "english": "Confuse",
-      "variants": [],
-      "pos": "verb",
-      "dialect": "badiu",
+      "english": "Kovi Colleague",
+      "variants": [
+        "kobra"
+      ],
+      "pos": "noun",
+      "dialect": "common",
       "alupec_verified": false,
-      "confidence": 1.0,
+      "confidence": 0.8,
       "sense": "ground ~",
       "origin": null
     },
@@ -36179,7 +36055,7 @@
       "pos": "verb",
       "dialect": "common",
       "alupec_verified": false,
-      "confidence": 0.7,
+      "confidence": 0.5,
       "sense": null,
       "origin": null
     },
@@ -36791,17 +36667,6 @@
       "origin": null
     },
     {
-      "word": "vantagi",
-      "english": "Advantage",
-      "variants": [],
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
       "word": "varinha-kondon",
       "english": "Magic wand",
       "variants": [],
@@ -37132,7 +36997,7 @@
       "word": "volta",
       "english": "Revolution",
       "variants": [
-        "makok"
+        "manhan"
       ],
       "pos": "noun",
       "dialect": "badiu",
@@ -37172,7 +37037,7 @@
       "english": "Threat",
       "variants": [
         "b'ta",
-        "makok"
+        "manhan"
       ],
       "pos": "noun",
       "dialect": "common",
@@ -37761,17 +37626,6 @@
       "english": "Loud",
       "variants": [],
       "pos": "adj",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": null,
-      "origin": null
-    },
-    {
-      "word": "ánu",
-      "english": "Year",
-      "variants": [],
-      "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
       "confidence": 1.0,

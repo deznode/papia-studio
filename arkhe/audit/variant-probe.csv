@@ -1,0 +1,1281 @@
+parent,variant,english,pos,parent_dialect,in_wordset,raw_distance,len_ratio,accent_only,shared_first,rule_hits,tag
+abajour,konki,Kitchen,noun,common,false,7,0.29,false,false,final:drop-i,reject:diff-first-letter
+abandona,cinti,Da kumida Feel,verb,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+abastesi,ainda,Step,verb,common,false,7,0.38,false,true,final:drop-i,reject:far-no-rule
+abonu,cinti,Da kumida Feel,verb,common,false,5,0.00,false,false,final:drop-i,reject:diff-first-letter
+abri,manhan,Unha di pé Together,adj,common,false,5,0.33,false,false,,reject:diff-first-letter
+abrázu,b'ta,Threat,noun,common,false,5,0.33,false,false,final:drop-u,reject:diff-first-letter
+aburisidu,infodod,Bored,adj,common,false,8,0.22,false,false,final:drop-u,reject:diff-first-letter
+aburisidu,enfidod,Bored,adj,common,false,7,0.22,false,false,final:drop-u,reject:diff-first-letter
+adiantadu,sedu,Ahead,verb,badiu,false,7,0.56,false,false,,reject:length-ratio
+adios,jeral,Gecko,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+afasta,jeral,Gecko,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+afasta,po,Gecko,noun,common,true,6,0.67,false,false,final:drop-a,reject:in-wordset
+afiadu,razu,Shadow,noun,common,false,4,0.33,false,false,,reject:diff-first-letter
+agora,maltrata,Mirror,noun,common,false,5,0.38,false,false,final:drop-a,reject:diff-first-letter
+agu ferbedu,korda,Boil,verb,badiu,false,9,0.55,false,false,,reject:length-ratio
+agu korenti,korda,Badiu Voyage,noun,common,false,8,0.55,false,false,final:drop-i,reject:length-ratio
+aguenta,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,6,0.29,false,false,,reject:diff-first-letter
+aguenta,ainda,Xapeu/ Txapeu; Bune Hatch,verb,common,false,4,0.29,false,true,,reject:far-no-rule
+akesi,korda,Badiu Voyage,noun,common,false,5,0.00,false,false,final:drop-a,reject:diff-first-letter
+alguri,cinti,Da kumida Feel,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+aliansa,sanpajudu,Ring,noun,common,false,7,0.22,false,false,final:drop-u,reject:diff-first-letter
+alias,obijet,Badiu Object,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+alilas,rox,Purple,adj,common,false,6,0.50,false,false,,reject:length-ratio
+alkansa,konsigi,Accomplish,verb,common,true,6,0.00,false,false,final:drop-i,reject:in-wordset
+ama,amor,Love,verb,common,false,2,0.25,false,true,,unsure:close-no-rule
+amas,maltrata,Mirror,noun,common,false,6,0.50,false,false,final:drop-a,reject:length-ratio
+amizadi,relasao,Relationship,noun,common,false,7,0.00,false,false,final:drop-i,reject:diff-first-letter
+amór,amor,Love,verb,common,false,1,0.00,true,true,,dialect:accent-only
+anda,motiv,Mother-in-law,noun,common,false,5,0.20,false,false,,reject:diff-first-letter
+andaroda,korda,Badiu Voyage,noun,common,false,5,0.38,false,false,,reject:diff-first-letter
+andaroda kabesa,dividi,Distasteful,adj,common,false,13,0.60,false,false,final:drop-a,reject:length-ratio
+andexu,manhan,Unha di pé Together,adj,common,false,5,0.00,false,false,final:drop-u,reject:diff-first-letter
+andár,cinti,Da kumida Feel,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+andár,ainda,Da kumida Feel,verb,common,false,3,0.00,false,true,,reject:far-no-rule
+anel,sanpajudu,Ring,noun,common,false,7,0.56,false,false,dj<->l|final:drop-u,reject:length-ratio
+antigu,obijet,Ancient,adj,badiu,false,6,0.00,false,false,,reject:diff-first-letter
+aplauzu,salva,Applause,noun,common,false,6,0.29,false,false,final:drop-u,reject:diff-first-letter
+aplika,apliká,Apply,verb,common,false,1,0.00,true,true,,dialect:accent-only
+apoiu,raiva,Aid,verb,badiu,false,5,0.00,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+aranka,strela,Espoza / u Sprain,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+ardi,kema,Burn,verb,common,true,4,0.00,false,false,,reject:in-wordset
+argi,prende,Lean,verb,common,false,5,0.33,false,false,final:i<->e,reject:diff-first-letter
+argóla,sanpajudu,Handle,noun,badiu,false,8,0.33,false,false,final:drop-u,reject:diff-first-letter
+arkiva,cinti,Da kumida Feel,verb,common,false,6,0.17,false,false,final:drop-i|final:drop-a,reject:diff-first-letter
+aroganti,ranká,Snob,noun,common,false,5,0.38,false,false,,reject:diff-first-letter
+asi,ranká,Snob,noun,common,false,4,0.40,false,false,,reject:diff-first-letter
+asma,sanpajudu,Asthma,noun,common,false,7,0.56,false,false,final:drop-u,reject:length-ratio
+asnera,malkriod,Rude,adj,common,false,7,0.25,false,false,,reject:diff-first-letter
+astanta,dipos,After,adv,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+astanta,konki,After,adv,common,false,6,0.29,false,false,,reject:diff-first-letter
+asustadu,s'gui,Fodder,noun,common,false,7,0.38,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+ate,ate,"Until conj,",prep,common,true,0,0.00,false,true,,reject:in-wordset
+atividadi,atividad,Activity,noun,common,false,1,0.11,false,true,final:drop-i,dialect:rule
+atxa,ret,Direction,noun,common,false,4,0.25,false,false,final:drop-a,reject:diff-first-letter
+atxa,kontra,Direction,noun,common,false,4,0.33,false,false,,reject:diff-first-letter
+atxa,tema,Direction,noun,common,false,3,0.00,false,false,,reject:diff-first-letter
+azpradu,s'gui,Fodder,noun,common,false,7,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+badja,dansá,Dance,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+badju,dansá,Dance,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+bafa,s'gui,Appetizer,noun,badiu,false,5,0.20,false,false,final:drop-i,reject:diff-first-letter
+bai-bem,jeral,Gecko,noun,common,false,7,0.29,false,false,,reject:diff-first-letter
+bai-bem,voltá,Gecko,noun,common,false,7,0.29,false,false,,reject:diff-first-letter
+baion,guardá,Join,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+bakan,d'zenha,Sangi-drága Dragonfly,noun,common,false,6,0.29,false,false,final:drop-a,reject:diff-first-letter
+bakan,se,Sangi-drága Dragonfly,noun,common,true,5,0.60,false,false,,reject:in-wordset
+bakan,mostrá,Sangi-drága Dragonfly,noun,common,false,6,0.17,false,false,,reject:diff-first-letter
+baldi di lixu,manhan,Unha di pé Together,adj,common,false,12,0.54,false,false,final:drop-u,reject:length-ratio
+balon,sanpajudu,Balloon,noun,common,false,8,0.44,false,false,dj<->l|final:drop-u,reject:length-ratio
+banda,mostrá,Shovel,noun,common,false,6,0.17,false,false,,reject:diff-first-letter
+bandoba,ainda,Step,verb,common,false,4,0.29,false,false,,reject:diff-first-letter
+bandoba,manhan,Step,verb,common,false,5,0.14,false,false,final:drop-a,reject:diff-first-letter
+bandona,dezisti,Abandon,verb,badiu,true,7,0.00,false,false,,reject:in-wordset
+banhada,strela,Espoza / u Sprain,verb,common,false,6,0.14,false,false,,reject:diff-first-letter
+banhu,boin,Bath,noun,common,false,4,0.20,false,true,final:drop-u,unsure:rule-medium
+bankinhu,bonku,Bench,noun,common,false,4,0.38,false,true,,reject:far-no-rule
+banku,bonku,Bank,noun,badiu,false,1,0.00,false,true,,unsure:close-no-rule
+barapuada,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,6,0.44,false,false,final:drop-a,reject:length-ratio
+baratu,baratu,Cheap,adj,common,true,0,0.00,false,true,,reject:in-wordset
+bariga,bariga,Abdomen,noun,badiu,true,0,0.00,false,true,,reject:in-wordset
+bariga dizandádu,vontad,Descendant,noun,common,false,14,0.63,false,false,final:drop-u,reject:length-ratio
+baroti,ripa,Rafter,noun,common,true,5,0.33,false,false,,reject:in-wordset
+barusku,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,5,0.43,false,false,final:drop-u,reject:length-ratio
+bastisi,ainda,Step,verb,common,false,6,0.29,false,false,final:drop-i|final:drop-a,reject:diff-first-letter
+bataria,pilha,Battery,noun,common,false,6,0.29,false,false,,reject:diff-first-letter
+bati,konki,Beat,verb,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+bati,maltrata,Beat,verb,badiu,false,6,0.50,false,false,final:drop-a,reject:length-ratio
+bati,korda,Beat,verb,badiu,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+batáta,batata,Potato,noun,common,true,1,0.00,true,true,,reject:in-wordset
+batáta inglesa,batata,Potato,noun,common,true,9,0.57,false,true,final:drop-a,reject:in-wordset
+batáto dosi,batata,Potato,noun,common,true,7,0.45,false,true,final:drop-i,reject:in-wordset
+baxinha,sanpajudu,Bean,noun,common,false,8,0.22,false,false,final:drop-u,reject:diff-first-letter
+baxu,razu,Low,adj,badiu,false,2,0.00,false,false,,reject:diff-first-letter
+bebedu,d'zenha,Sangi-drága Dragonfly,noun,common,false,6,0.14,false,false,final:drop-a,reject:diff-first-letter
+bedja,jeral,Gecko,noun,common,false,4,0.00,false,false,dj<->l,reject:diff-first-letter
+bedja,obijet,Gecko,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+bedju koti-koti,obijet,Badiu Object,noun,common,false,12,0.60,false,false,dj<->l|final:drop-i,reject:length-ratio
+beju seku,guardá,Join,verb,common,false,8,0.33,false,false,final:drop-u,reject:diff-first-letter
+bem ka,kobra,Kovi Colleague,noun,common,true,5,0.17,false,false,,reject:in-wordset
+ben fetu,mondá,Sturdy,adj,badiu,false,7,0.38,false,false,final:drop-u,reject:diff-first-letter
+bendi,vende,Sell,verb,common,false,2,0.00,false,false,final:i<->e,reject:diff-first-letter
+bendito,se,Idiot,noun,common,true,6,0.71,false,false,,reject:in-wordset
+benka,kobra,Kovi Colleague,noun,common,true,4,0.00,false,false,,reject:in-wordset
+bensi,rezá,Pray,verb,common,false,4,0.20,false,false,final:drop-i,reject:diff-first-letter
+bera,sanpajudu,Bent,adj,common,false,8,0.56,false,false,final:drop-u,reject:length-ratio
+bera,pertu,Bent,adj,common,true,3,0.20,false,false,final:drop-u,reject:in-wordset
+bera,mostrá,Bent,adj,common,false,5,0.33,false,false,,reject:diff-first-letter
+besta,grandi,Big,adj,common,true,6,0.17,false,false,final:drop-i,reject:in-wordset
+besta,t'xif,Big,adj,common,false,5,0.00,false,false,,reject:diff-first-letter
+bianda,kobra,Kovi Colleague,noun,common,true,5,0.17,false,false,,reject:in-wordset
+biata,cinti,Da kumida Feel,verb,common,false,3,0.00,false,false,,reject:diff-first-letter
+biata,rest,Da kumida Feel,verb,common,false,4,0.20,false,false,final:drop-a,reject:diff-first-letter
+bidjáku,tema,Tistimunha Tetanus,noun,common,false,7,0.43,false,false,dj<->l|final:drop-u,reject:length-ratio
+bidóli,guardá,Join,verb,common,false,6,0.00,false,false,,reject:diff-first-letter
+bioku,ainda,Step,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+bira,konvidá,Interest,verb,common,false,6,0.43,false,false,,reject:length-ratio
+birnís,sanpajudu,Bush,noun,common,false,9,0.33,false,false,final:drop-u,reject:diff-first-letter
+biskaiti,trabalha,Work,verb,common,false,7,0.00,false,false,,reject:diff-first-letter
+bizia,korda,Badiu Voyage,noun,common,false,4,0.00,false,false,,reject:diff-first-letter
+bodéku,jeral,Gecko,noun,common,false,6,0.17,false,false,final:drop-u,reject:diff-first-letter
+bodóna,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+bolon-bolu,strela,Child,noun,badiu,false,9,0.40,false,false,,reject:diff-first-letter
+bongolon,sanpajudu,Bean,noun,common,false,8,0.11,false,false,final:drop-u,reject:diff-first-letter
+borisi,inkomodá,Annoy,verb,common,false,7,0.25,false,false,,reject:diff-first-letter
+boti,barku,Boat,noun,common,false,4,0.20,false,true,final:drop-u,unsure:rule-medium
+boxer,jemiu,Boxer shorts,noun,badiu,false,5,0.00,false,false,,reject:diff-first-letter
+brandu,kalm,Calm,adj,common,false,5,0.33,false,false,final:drop-u,reject:diff-first-letter
+brasileti,korda,Bracelet,noun,badiu,false,9,0.44,false,false,final:drop-i,reject:length-ratio
+briga,briga,Argue,verb,common,true,0,0.00,false,true,,reject:in-wordset
+brinka,brinká,Play,verb,common,false,1,0.00,true,true,,dialect:accent-only
+brinkalion,guardá,Join,verb,common,false,9,0.40,false,false,,reject:diff-first-letter
+briu,fastent,Annoying,adj,common,false,7,0.43,false,false,,reject:length-ratio
+bruku-bruku,atividad,Activity,noun,common,false,11,0.27,false,false,final:drop-u,reject:diff-first-letter
+bufa-bufa,ret,Direction,noun,common,false,9,0.67,false,false,final:drop-a,reject:length-ratio
+buleia,s'gui,Fodder,noun,common,false,5,0.17,false,false,final:drop-a,reject:diff-first-letter
+buli,razu,Shadow,noun,common,false,4,0.00,false,false,,reject:diff-first-letter
+bulor,maltrata,Mirror,noun,common,false,6,0.38,false,false,final:drop-a,reject:diff-first-letter
+buru,se,Idiot,noun,common,true,4,0.50,false,false,final:drop-u,reject:in-wordset
+buska,sedu,Dynamite,noun,common,false,5,0.20,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+buska,jeral,Dynamite,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+buzina,t'xif,Beep,noun,badiu,false,5,0.17,false,false,final:drop-a,reject:diff-first-letter
+bála-mitra,sedu,Dynamite,noun,common,false,10,0.60,false,false,final:drop-a,reject:length-ratio
+bárku,barku,Boat,noun,common,false,1,0.00,true,true,,dialect:accent-only
+bárku,razu,Boat,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+bés,b'ta,Threat,noun,common,false,3,0.25,false,true,final:drop-a,unsure:rule-medium
+bésta,d'zenha,Sangi-drága Dragonfly,noun,common,false,6,0.29,false,false,,reject:diff-first-letter
+bóita,trabalha,Work,verb,common,false,6,0.38,false,false,,reject:diff-first-letter
+bóka baxu,depé pa riba,Up-side-down,adj,common,false,10,0.25,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+da folgu,rispirá,Breathe,verb,common,false,8,0.13,false,false,final:drop-u,reject:diff-first-letter
+da kabamentu,konsigi,Accomplish,verb,common,true,11,0.42,false,false,final:drop-u,reject:in-wordset
+da spidienti,rezolvé,Deal,verb,badiu,false,12,0.42,false,false,final:drop-i,reject:length-ratio
+da um jeitinhu,prende,Lean,verb,common,false,12,0.57,false,false,,reject:length-ratio
+daguma,pertu,Stretu; Pertádu Nastiness,noun,common,true,6,0.17,false,false,final:drop-a,reject:in-wordset
+dama,jeral,Gecko,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+dama,ken é,Gecko,noun,common,false,5,0.20,false,false,,reject:diff-first-letter
+dana,kebrá,Break,verb,common,false,5,0.20,false,false,,reject:diff-first-letter
+dana,spesial,Break,verb,common,false,6,0.43,false,false,,reject:length-ratio
+daninhu,spesial,Soul patch,noun,common,false,7,0.00,false,false,final:drop-u,reject:diff-first-letter
+dansa,dansá,Dance,verb,common,false,1,0.00,true,true,,dialect:accent-only
+de serteza,sanpajudu,Certain,adj,badiu,false,10,0.10,false,false,final:drop-a,reject:diff-first-letter
+dedinhu di pé,b'ta,Threat,noun,common,false,13,0.69,false,false,,reject:length-ratio
+dedon di pe,b'ta,Threat,noun,common,false,11,0.64,false,false,,reject:length-ratio
+deka,dansá,Dance,verb,common,false,4,0.20,false,true,,reject:far-no-rule
+dentu,se,Idiot,noun,common,true,4,0.60,false,false,final:drop-u,reject:in-wordset
+dentáda,morde,Bite,verb,common,false,6,0.29,false,false,,reject:diff-first-letter
+desempenha,brinká,Play,verb,common,false,9,0.40,false,false,,reject:diff-first-letter
+desemportadu,malkriod,Careless,adj,badiu,false,10,0.33,false,false,final:drop-u,reject:diff-first-letter
+desfadiga,kalm,Calm,adj,common,false,8,0.56,false,false,final:drop-a,reject:length-ratio
+desfadigadu,kalm,Calm,adj,common,false,10,0.64,false,false,final:drop-u,reject:length-ratio
+desgadja,trabalha,Deal,verb,badiu,false,6,0.00,false,false,dj<->lh|dj<->l,reject:diff-first-letter
+deta,prende,Lean,verb,common,false,5,0.33,false,false,,reject:diff-first-letter
+detras,tras,Back,noun,badiu,true,2,0.33,false,false,,reject:in-wordset
+dexa,prende,Lean,verb,common,false,5,0.33,false,false,,reject:diff-first-letter
+dexa,dezisti,Lean,verb,common,true,5,0.43,false,true,final:drop-i,reject:in-wordset
+dezisti,dezisti,Quit,verb,common,true,0,0.00,false,true,,reject:in-wordset
+dgrau,jeral,Gecko,noun,common,false,3,0.00,false,false,,reject:diff-first-letter
+dgrau lánhu,ainda,Step,verb,common,false,9,0.55,false,false,,reject:length-ratio
+di kazu,obijet,Badiu Object,noun,common,false,7,0.14,false,false,final:drop-u,reject:diff-first-letter
+di nada,mondá,Way,noun,common,false,5,0.29,false,false,,reject:diff-first-letter
+di propositu,obijet,Badiu Object,noun,common,false,10,0.50,false,false,final:drop-u,reject:length-ratio
+di sel,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,6,0.17,false,false,,reject:diff-first-letter
+diante,sedu,Dynamite,noun,common,false,6,0.33,false,false,,reject:diff-first-letter
+diante,just,Dynamite,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+difísil,dur,Hard,adj,common,false,6,0.57,false,true,,reject:length-ratio
+digigi,razu,Shadow,noun,common,false,6,0.33,false,false,final:drop-i,reject:diff-first-letter
+dikora,adijetiv,Adjective,noun,common,false,6,0.25,false,false,,reject:diff-first-letter
+dimiti,seitá,Accept,verb,common,false,4,0.17,false,false,,reject:diff-first-letter
+dimiti,kredita,Accept,verb,common,false,5,0.14,false,false,,reject:diff-first-letter
+dimora,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+dina,manhan,Unha di pé Together,adj,common,false,4,0.33,false,false,,reject:diff-first-letter
+direson,ret,Direction,noun,common,false,5,0.57,false,false,,reject:length-ratio
+diridji,d'zenha,Sangi-drága Dragonfly,noun,common,false,6,0.00,false,true,dj<->lh,reject:far-no-rule
+disabitua,kebrá,Break,verb,common,false,8,0.44,false,false,final:drop-a,reject:length-ratio
+disanima,maguá,Depress,verb,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+disaraska,rezolvé,Make,verb,badiu,false,9,0.22,false,false,final:drop-a,reject:diff-first-letter
+disaraska,trabalha,Make,verb,badiu,false,6,0.11,false,false,,reject:diff-first-letter
+disfrado,kobra,Kovi Colleague,noun,common,true,6,0.38,false,false,,reject:in-wordset
+disgobedja,rezolvé,Resolve,verb,common,false,9,0.30,false,false,dj<->lh|dj<->l|final:drop-a,reject:diff-first-letter
+disgota,spesial,Soul patch,noun,common,false,7,0.00,false,false,final:drop-a,reject:diff-first-letter
+disgrasadésa,s'gui,Fodder,noun,common,false,11,0.58,false,false,final:drop-a,reject:length-ratio
+disidi,disidi,Decide,verb,common,true,0,0.00,false,true,,reject:in-wordset
+disiplina,estudá,Study,verb,common,false,8,0.33,false,false,final:drop-a,reject:diff-first-letter
+diskabesia,perde,Lose,verb,common,false,9,0.50,false,false,final:drop-a,reject:length-ratio
+diskabrésta,perde,Lose,verb,common,false,10,0.55,false,false,final:drop-a,reject:length-ratio
+diskontenti,trist,Sad,adj,common,false,9,0.55,false,false,final:drop-i,reject:length-ratio
+diskontrola,perde,Lose,verb,common,false,10,0.55,false,false,final:drop-a,reject:length-ratio
+diskunfia,tema,Tistimunha Tetanus,noun,common,false,8,0.56,false,false,,reject:length-ratio
+diskuti,berre,Swallow,verb,common,false,7,0.29,false,false,final:i<->e|final:drop-i,reject:diff-first-letter
+disliga,manhan,Unha di pé Together,adj,common,false,7,0.14,false,false,final:drop-a,reject:diff-first-letter
+dismantxa,jemiu,Gola altu; Djoza Tweezers,noun,common,false,8,0.44,false,false,final:drop-a,reject:length-ratio
+dismarka,prende,Lean,verb,common,false,8,0.25,false,false,final:drop-a,reject:diff-first-letter
+dismuda,voltá,Return,verb,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+disnortia,perde,Lose,verb,common,false,8,0.44,false,false,final:drop-a,reject:length-ratio
+disparati,s'gui,Fodder,noun,common,false,7,0.44,false,false,,reject:length-ratio
+disparati,ningen,Fodder,noun,common,false,8,0.33,false,false,final:drop-i,reject:diff-first-letter
+dispensa,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,8,0.38,false,false,final:drop-a,reject:diff-first-letter
+dispensa,ainda,Tudu santu dia (~ blessed day) Everything,noun,common,false,5,0.38,false,false,,reject:diff-first-letter
+dispista,prende,Lean,verb,common,false,8,0.25,false,false,final:drop-a,reject:diff-first-letter
+dispixa,d'zenha,Sangi-drága Dragonfly,noun,common,false,5,0.00,false,true,,reject:far-no-rule
+disprega,tra,Remove,verb,common,true,6,0.63,false,false,,reject:in-wordset
+disprega,berre,Remove,verb,common,false,6,0.38,false,false,final:drop-a,reject:diff-first-letter
+dispreza,se,Idiot,noun,common,true,6,0.75,false,false,final:drop-a,reject:in-wordset
+disrabida,manhan,Unha di pé Together,adj,common,false,8,0.33,false,false,final:drop-a,reject:diff-first-letter
+disroka,salva,Save,verb,common,false,5,0.29,false,false,,reject:diff-first-letter
+distampa,tra,Remove,verb,common,true,6,0.63,false,false,,reject:in-wordset
+distendi,jemiu,Gola altu; Djoza Tweezers,noun,common,false,7,0.38,false,false,final:drop-u,reject:diff-first-letter
+distranka,rezolvé,Loosen,verb,badiu,false,9,0.22,false,false,final:drop-a,reject:diff-first-letter
+distranka,trabalha,Loosen,verb,badiu,false,7,0.11,false,false,,reject:diff-first-letter
+distrui,estrogod,Ruin,verb,common,false,6,0.13,false,false,,reject:diff-first-letter
+distráta,t'xif,Horn,noun,common,false,7,0.38,false,false,,reject:diff-first-letter
+distápa,jemiu,Gola altu; Djoza Tweezers,noun,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+divagarozu,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.20,false,false,,reject:diff-first-letter
+divirti,dverti,Amuse,verb,common,false,2,0.14,false,true,,unsure:close-no-rule
+dixi,sanpajudu,Descend,verb,common,false,9,0.56,false,false,final:drop-u,reject:length-ratio
+dixi,jeral,Descend,verb,common,false,5,0.20,false,false,,reject:diff-first-letter
+dizaráska,rezolvé,Make,verb,badiu,false,8,0.22,false,false,final:drop-a,reject:diff-first-letter
+dizeja,korda,Badiu Voyage,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+dizeja,ken é,Badiu Voyage,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+dizenha,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,5,0.29,false,false,,reject:diff-first-letter
+dizimbura,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.11,false,false,final:drop-a,reject:diff-first-letter
+dizinfada,dverti,Amuse,verb,common,false,8,0.33,false,true,final:drop-a,reject:far-no-rule
+dizkontrola,kebrá,Break,verb,common,false,9,0.55,false,false,final:drop-a,reject:length-ratio
+dja,já,Already,adv,common,false,2,0.33,false,false,,reject:diff-first-letter
+dja,ainda,Already,adv,common,false,4,0.40,false,false,,reject:diff-first-letter
+djanta,sedu,Dynamite,noun,common,false,6,0.33,false,false,dj<->l|final:drop-a,reject:diff-first-letter
+djinda,puxá,Pull,verb,common,false,6,0.33,false,false,dj<->l|final:drop-a,reject:diff-first-letter
+djobi,oyá,Look,verb,common,false,4,0.40,false,false,dj<->l,reject:diff-first-letter
+djobi,korda,Look,verb,common,false,5,0.00,false,false,dj<->l|final:drop-a,reject:diff-first-letter
+djondja,b'ta,Threat,noun,common,false,6,0.43,false,false,dj<->l,reject:length-ratio
+djongu,just,Cat nap,noun,badiu,false,5,0.33,false,false,final:drop-u,reject:diff-first-letter
+djuga,brinká,Play,verb,common,false,6,0.17,false,false,,reject:diff-first-letter
+djunta,kobra,Accumulate,verb,badiu,true,5,0.17,false,false,dj<->l,reject:in-wordset
+djunta mo,trabalha,Work,verb,common,false,8,0.11,false,false,dj<->l,reject:diff-first-letter
+djuntu,sanpajudu,Adjacent,adj,badiu,false,7,0.33,false,false,,reject:diff-first-letter
+djuntu,manhan,Adjacent,adj,badiu,false,6,0.00,false,false,dj<->l,reject:diff-first-letter
+djurdjur,t'xif,Horn,noun,common,false,8,0.38,false,false,dj<->l,reject:diff-first-letter
+djáta,gritá,Ruga Create,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+dodesa,sanpajudu,Idiocy,noun,common,false,9,0.33,false,false,final:drop-u,reject:diff-first-letter
+domina,domina,Rule,verb,common,true,0,0.00,false,true,,reject:in-wordset
+donu,jeral,Gecko,noun,common,false,5,0.20,false,false,,reject:diff-first-letter
+donu,otro,Gecko,noun,common,false,4,0.00,false,false,final:u<->o,reject:diff-first-letter
+dorminhoka,konki,Kitchen,noun,common,false,7,0.50,false,false,,reject:length-ratio
+dotor,dividi,Distasteful,adj,common,false,5,0.17,false,true,final:drop-i,reject:far-no-rule
+dretu,cinti,Da kumida Feel,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+dretu,jeral,Da kumida Feel,verb,common,false,5,0.00,false,false,final:drop-u,reject:diff-first-letter
+duas,jemiu,Gola altu; Djoza Tweezers,noun,common,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+dubrunsa,prende,Lean,verb,common,false,6,0.25,false,false,,reject:diff-first-letter
+duedjáda,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,7,0.38,false,false,dj<->l,reject:diff-first-letter
+dura,konki,Kitchen,noun,common,false,5,0.20,false,false,final:drop-i,reject:diff-first-letter
+dura,festa,Kitchen,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+durba,b'ta,Threat,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+duru,dur,Hard,adj,common,false,1,0.25,false,true,final:drop-u,dialect:rule
+dádji,raiva,Beat,verb,badiu,false,5,0.00,false,false,,reject:diff-first-letter
+déski,dipos,After,adv,common,false,4,0.00,false,true,,reject:far-no-rule
+dór,dor,Ache,noun,common,true,1,0.00,true,true,,reject:in-wordset
+dóxi,berre,Swallow,verb,common,false,5,0.20,false,false,final:i<->e,reject:diff-first-letter
+dóza,jeral,Gecko,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+embarasadu,berre,Swallow,verb,common,false,8,0.50,false,false,final:drop-u,reject:length-ratio
+en,kobra,At,prep,badiu,true,5,0.60,false,false,final:drop-a,reject:in-wordset
+en,obijet,At,prep,badiu,false,5,0.67,false,false,,reject:length-ratio
+enbora,mas,Albeit,adj,badiu,true,6,0.50,false,false,final:drop-a,reject:in-wordset
+enbrudja,r-dia,Wrap,verb,common,false,5,0.38,false,false,,reject:diff-first-letter
+entra,entra,Enter,verb,common,true,0,0.00,false,true,,reject:in-wordset
+entrada,entrada,Entrance,noun,common,true,0,0.00,false,true,,reject:in-wordset
+entri,entre,Between,adj,common,false,1,0.00,false,true,final:i<->e,dialect:rule
+eru,maltrata,Mirror,noun,common,false,7,0.63,false,false,final:drop-a,reject:length-ratio
+esgotu,dividi,Distasteful,adj,common,false,6,0.00,false,false,,reject:diff-first-letter
+estragadu,estrogod,Ruin,verb,common,false,3,0.11,false,true,final:drop-u,unsure:rule-medium
+exselenti,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,7,0.44,false,true,,reject:length-ratio
+fadiga,prekuposon,Stress,noun,badiu,false,10,0.40,false,false,,reject:diff-first-letter
+faiska,mostrá,Shovel,noun,common,false,6,0.00,false,false,,reject:diff-first-letter
+fandata,oyá,Look,verb,common,false,7,0.57,false,false,final:drop-a,reject:length-ratio
+fardu,motiv,Lots,adv,badiu,false,5,0.00,false,false,,reject:diff-first-letter
+fari,dividi,Distasteful,adj,common,false,5,0.33,false,false,final:drop-i,reject:diff-first-letter
+fartu,s'gui,Fodder,noun,common,false,5,0.00,false,false,final:drop-i,reject:diff-first-letter
+farápa,maltrata,Mirror,noun,common,false,5,0.25,false,false,,reject:diff-first-letter
+fasil,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.38,false,false,final:drop-i,reject:diff-first-letter
+fasilitu,maltrata,Mirror,noun,common,false,6,0.00,false,false,,reject:diff-first-letter
+fastenta,inkomodá,Annoy,verb,common,false,8,0.00,false,false,,reject:diff-first-letter
+fastenta,fastent,Annoy,verb,common,false,1,0.13,false,true,final:drop-a,dialect:rule
+fastentu,fastent,Annoying,adj,common,false,1,0.13,false,true,final:drop-u,dialect:rule
+fastiós,fastent,Annoying,adj,common,false,3,0.00,false,true,,reject:far-no-rule
+fastiós,konvidá,Annoying,adj,common,false,6,0.00,false,false,,reject:diff-first-letter
+fatela,baratu,Cheap,adj,common,true,5,0.00,false,false,,reject:in-wordset
+fatiota,s'gui,Fodder,noun,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+fatiota,pikinoti,Fodder,noun,common,false,5,0.13,false,false,,reject:diff-first-letter
+fatiâ,kortá,Cut,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+fazenda,ezato,Granpu Clippers,noun,common,false,6,0.29,false,false,final:drop-a,reject:diff-first-letter
+fazi di konta,se,Idiot,noun,common,true,13,0.85,false,false,final:drop-a,reject:in-wordset
+fazi moia,ret,Direction,noun,common,false,9,0.67,false,false,final:drop-a,reject:length-ratio
+ferenha,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,7,0.43,false,false,final:drop-a,reject:length-ratio
+ferferi,oyá,Beg,verb,badiu,false,7,0.57,false,false,final:drop-i,reject:length-ratio
+ferga,sedu,Dynamite,noun,common,false,4,0.20,false,false,final:drop-a,reject:diff-first-letter
+fetu,cinti,Da kumida Feel,verb,common,false,4,0.20,false,false,,reject:diff-first-letter
+fiansa,kuidod,Caution,verb,common,false,6,0.00,false,false,final:drop-a,reject:diff-first-letter
+fidálgu,ranká,Snob,noun,common,false,7,0.29,false,false,final:drop-u,reject:diff-first-letter
+fijon pedra,sanpajudu,Bean,noun,common,false,10,0.18,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+fiksa,mau,Mean,adj,common,true,5,0.40,false,false,final:drop-u|final:drop-a,reject:in-wordset
+fiksa,lembrá,Mean,adj,common,false,6,0.17,false,false,,reject:diff-first-letter
+finda,konsigi,Achieve,verb,common,true,6,0.29,false,false,final:drop-i,reject:in-wordset
+finda,cinti,Achieve,verb,common,false,3,0.00,false,false,,reject:diff-first-letter
+finda,ainda,Achieve,verb,common,false,1,0.00,false,false,,reject:diff-first-letter
+finka,ainda,Step,verb,common,false,2,0.00,false,false,,reject:diff-first-letter
+finu,cinti,Da kumida Feel,verb,common,false,3,0.20,false,false,final:drop-i,reject:diff-first-letter
+fitxa,manhan,Lock,verb,badiu,false,5,0.17,false,false,tx<->ch,reject:diff-first-letter
+fitxa kú,mostrá,Shovel,noun,common,false,8,0.25,false,false,,reject:diff-first-letter
+fiu,sanpajudu,Certainly,adj,common,false,8,0.67,false,false,final:drop-u,reject:length-ratio
+fiu dental,jemiu,Dental Floss,noun,badiu,false,9,0.50,false,false,,reject:length-ratio
+fixi,jeral,Gecko,noun,common,false,5,0.20,false,false,,reject:diff-first-letter
+fixola,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+fiâ,kortá,Borrow,verb,badiu,false,5,0.40,false,false,,reject:diff-first-letter
+fiâ,otro,Borrow,verb,badiu,false,4,0.25,false,false,,reject:diff-first-letter
+fla,falá,Say,verb,common,false,2,0.25,false,true,,unsure:close-no-rule
+fofokeru,jeral,Gecko,noun,common,false,7,0.38,false,false,,reject:diff-first-letter
+fogu,cinti,Da kumida Feel,verb,common,false,5,0.20,false,false,final:drop-i,reject:diff-first-letter
+folgadu,s'gui,Fodder,noun,common,false,6,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+folia,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,3,0.00,false,true,,reject:far-no-rule
+folia,razu,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+forma,po,Birth,noun,badiu,true,4,0.60,false,false,final:drop-a,reject:in-wordset
+fornádja,otro,Operason Opinion,noun,common,false,7,0.50,false,false,dj<->l|final:drop-a,reject:length-ratio
+forádu,obijet,Badiu Object,noun,common,false,6,0.00,false,false,,reject:diff-first-letter
+fradinha,sanpajudu,Bean,noun,common,false,9,0.11,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+fralda,vontad,Descendant,noun,common,false,6,0.00,false,false,final:drop-a,reject:diff-first-letter
+frazi,fraz,Sentence,noun,common,false,1,0.20,false,true,final:drop-i,dialect:rule
+frutxi-frutxi,sanpajudu,Bush,noun,common,false,12,0.31,false,false,final:drop-i,reject:diff-first-letter
+fulia,b'ta,Threat,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+fulia kadera,razu,Shadow,noun,common,false,11,0.67,false,false,final:drop-a,reject:length-ratio
+fundu,fund,Bottom,noun,badiu,false,1,0.20,false,true,final:drop-u,dialect:rule
+fundu di boti,cinti,Da kumida Feel,verb,common,false,10,0.62,false,false,,reject:length-ratio
+funsiona,trabalha,Work,verb,common,false,7,0.00,false,false,,reject:diff-first-letter
+furu,sanpajudu,Antique,adj,common,false,7,0.56,false,false,,reject:length-ratio
+futi-futi,lutá,Struggle,verb,common,false,7,0.56,false,false,final:drop-i,reject:length-ratio
+fála,spesial,Soul patch,noun,common,false,6,0.43,false,false,,reject:length-ratio
+fálfa,perde,Lose,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+féria,d'zenha,Sangi-drága Dragonfly,noun,common,false,6,0.29,false,false,,reject:diff-first-letter
+fétu,dividi,Distasteful,adj,common,false,6,0.33,false,false,final:drop-i,reject:diff-first-letter
+gabineti,obijet,Badiu Object,noun,common,false,4,0.25,false,false,final:drop-i,reject:diff-first-letter
+gadánha,s'bi,Climb,verb,common,false,7,0.43,false,false,final:drop-a,reject:length-ratio
+galanti,jemiu,Gola altu; Djoza Tweezers,noun,common,false,7,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+galux,manhan,Unha di pé Together,adj,common,false,5,0.17,false,false,,reject:diff-first-letter
+gani,lutá,Struggle,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+ganá,vontad,Descendant,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+ganá,korda,Descendant,noun,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+gaoseru,korda,Badiu Voyage,noun,common,false,6,0.29,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+gargantilha,pertu,Stretu; Pertádu Nastiness,noun,common,true,9,0.55,false,false,final:drop-a,reject:in-wordset
+gatinha,korda,Badiu Voyage,noun,common,false,6,0.29,false,false,,reject:diff-first-letter
+golu,jeral,Gecko,noun,common,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+gorduxu,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,6,0.43,false,false,,reject:length-ratio
+gorduxu,txuxin,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,6,0.14,false,false,,reject:diff-first-letter
+goza,maltrata,Enjoy,verb,common,false,7,0.50,false,false,final:drop-a,reject:length-ratio
+grandi,grandi,Big,adj,common,true,0,0.00,false,true,,reject:in-wordset
+granpa,jeral,Gecko,noun,common,false,5,0.17,false,false,final:drop-a,reject:diff-first-letter
+gravida,gravida,Pregnant,adj,common,true,0,0.00,false,true,,reject:in-wordset
+grita,gritá,Scream,verb,common,false,1,0.00,true,true,,dialect:accent-only
+grita,mostrá,Scream,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+grita,sanhá,Scream,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+grába,t'xif,Anger,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+grána,maltrata,Mirror,noun,common,false,6,0.38,false,false,,reject:diff-first-letter
+grása,konki,Kitchen,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+grógu,extenperau,Rum,noun,common,false,9,0.50,false,false,,reject:length-ratio
+grós,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,4,0.00,false,false,,reject:diff-first-letter
+guarda,salva,Protect,verb,badiu,false,4,0.17,false,false,,reject:diff-first-letter
+gurgunha,razu,Shadow,noun,common,false,7,0.50,false,false,final:drop-a,reject:length-ratio
+guza,guardá,Join,verb,common,false,4,0.33,false,true,,reject:far-no-rule
+igual,igual,Equal,adj,common,true,0,0.00,false,true,,reject:in-wordset
+igual,t'xif,Equal,adj,common,false,5,0.00,false,false,,reject:diff-first-letter
+igualmenti,igualment,Equally,noun,common,false,1,0.10,false,true,final:drop-i,dialect:rule
+ila,kobra,Kovi Colleague,noun,common,true,4,0.40,false,false,,reject:in-wordset
+ilojia,cinti,Da kumida Feel,verb,common,false,5,0.17,false,false,final:drop-a,reject:diff-first-letter
+ilux,manhan,Pickup truck,noun,badiu,false,6,0.33,false,false,,reject:diff-first-letter
+imborkadu,depé pa riba,Up-side-down,adj,common,false,11,0.25,false,false,final:drop-a,reject:diff-first-letter
+impena,ripa,Rafter,noun,common,true,4,0.33,false,false,,reject:in-wordset
+impidi,ainda,Prevent,verb,badiu,false,5,0.17,false,false,,reject:diff-first-letter
+importa,mau,Mean,adj,common,true,6,0.57,false,false,final:drop-u|final:drop-a,reject:in-wordset
+inagora,obijet,Badiu Object,noun,common,false,7,0.14,false,false,final:drop-a,reject:diff-first-letter
+inala,pikinoti,Emit,verb,badiu,false,6,0.38,false,false,,reject:diff-first-letter
+inburdia,r-dia,Wrap,verb,common,false,5,0.38,false,false,,reject:diff-first-letter
+indimingu,adijetiv,Adjective,noun,common,false,7,0.11,false,false,,reject:diff-first-letter
+indom,kalm,Calm,adj,common,false,4,0.20,false,false,,reject:diff-first-letter
+infrenta,otro,Operason Opinion,noun,common,false,7,0.50,false,false,final:drop-a,reject:length-ratio
+ingana,berre,Swallow,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+inkaderna,marra,Bind,verb,common,false,6,0.44,false,false,,reject:length-ratio
+inkomenda,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,7,0.44,false,false,,reject:length-ratio
+insiri,entra,Enter,verb,common,true,4,0.17,false,false,,reject:in-wordset
+intxi,sanpajudu,Refill,verb,common,false,8,0.44,false,false,final:drop-u,reject:length-ratio
+intxidu,s'gui,Fodder,noun,common,false,6,0.29,false,false,final:drop-u,reject:diff-first-letter
+ka ta da,jeral,Gecko,noun,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+ka ten piada,dividi,Distasteful,adj,common,false,10,0.50,false,false,,reject:length-ratio
+kabali,baratu,Cheap,adj,common,true,4,0.00,false,false,,reject:in-wordset
+kabamentu,konsigi,Accomplishment,noun,badiu,true,8,0.22,false,true,final:drop-u,reject:in-wordset
+kabesada,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,6,0.38,false,false,final:drop-a,reject:diff-first-letter
+kabrítu,jeral,Gecko,noun,common,false,6,0.29,false,false,final:drop-u,reject:diff-first-letter
+kabésa pa baxu,depé pa riba,Up-side-down,adj,common,false,9,0.14,false,false,final:drop-u,reject:diff-first-letter
+kaderninhu,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,8,0.40,false,false,,reject:diff-first-letter
+kafuka,konki,Kitchen,noun,common,false,4,0.17,false,true,,reject:far-no-rule
+kaga,razu,Defecate,verb,badiu,false,3,0.00,false,false,,reject:diff-first-letter
+kakau,maltrata,Mirror,noun,common,false,6,0.38,false,false,final:drop-a,reject:diff-first-letter
+kalapatxi,mau,Mean,adj,common,true,8,0.67,false,false,final:drop-i,reject:in-wordset
+kalka,maguá,Depress,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+kalkér,qualquer,Any,adj,common,false,5,0.25,false,false,,reject:diff-first-letter
+kalmu,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.38,false,false,final:drop-i,reject:diff-first-letter
+kalmú,kalm,Calm,adj,common,false,1,0.20,false,true,,unsure:close-no-rule
+kaloka,po,Put,verb,common,true,5,0.67,false,false,final:drop-a,reject:in-wordset
+kalsinha,jemiu,Gola altu; Djoza Tweezers,noun,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+kam,kobra,Kovi Colleague,noun,common,true,4,0.40,false,true,final:drop-a,reject:in-wordset
+kamada,kêmad,Burnt,adj,common,false,2,0.17,false,true,final:drop-a,dialect:rule
+kaminha,jeral,Gecko,noun,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+kamuga,konki,Kitchen,noun,common,false,5,0.17,false,true,final:drop-a,reject:far-no-rule
+kana-kana,extenperau,Rum,noun,common,false,9,0.10,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+kanapé,bonku,Bench,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+kanba,s'bi,Climb,verb,common,false,4,0.20,false,false,,reject:diff-first-letter
+kanba,entra,Climb,verb,common,true,4,0.00,false,false,,reject:in-wordset
+kanderu,konki,Kitchen,noun,common,false,5,0.29,false,true,final:drop-u,reject:far-no-rule
+kaneta,kaneta,Pen,noun,common,true,0,0.00,false,true,,reject:in-wordset
+kanga,korda,Badiu Voyage,noun,common,false,3,0.00,false,true,,reject:far-no-rule
+kangásu,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,7,0.29,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+kanhenhi,fastent,Annoying,adj,common,false,5,0.13,false,false,final:drop-i,reject:diff-first-letter
+kankaluta,ranká,Snob,noun,common,false,6,0.44,false,false,final:drop-a,reject:length-ratio
+kanpia,jeral,Gecko,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+kanpia,prende,Gecko,noun,common,false,6,0.00,false,false,final:drop-a,reject:diff-first-letter
+kansa,b'ta,Threat,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+kansela,kanselá,Cancel,verb,common,false,1,0.00,true,true,,dialect:accent-only
+kapadu,ronkoi,Castrated,adj,common,false,6,0.00,false,false,,reject:diff-first-letter
+kapri,prende,Escape,verb,badiu,false,6,0.17,false,false,final:i<->e,reject:diff-first-letter
+kapás,posivel,Able,adj,badiu,true,7,0.29,false,false,,reject:in-wordset
+karamuxa,razu,Shadow,noun,common,false,5,0.50,false,false,final:drop-a,reject:length-ratio
+kardumu,cinti,Da kumida Feel,verb,common,false,7,0.29,false,false,final:drop-u,reject:diff-first-letter
+karega,karegá,Pick up,verb,common,false,1,0.00,true,true,,dialect:accent-only
+karmusina,konvidá,Interest,verb,common,false,7,0.22,false,true,,reject:far-no-rule
+karmusina,razu,Interest,verb,common,false,7,0.56,false,false,final:drop-a,reject:length-ratio
+karáka,korda,Badiu Voyage,noun,common,false,3,0.17,false,true,,reject:far-no-rule
+kastanhu,kastoin,Brown,adj,common,false,4,0.13,false,true,final:drop-u,unsure:rule-medium
+kati-kati,trabalha,Work,verb,common,false,8,0.11,false,false,final:drop-i|final:drop-a,reject:diff-first-letter
+katikati,manhan,Unha di pé Together,adj,common,false,6,0.25,false,false,final:drop-i,reject:diff-first-letter
+katrisa,lutá,Struggle,verb,common,false,6,0.43,false,false,final:drop-a,reject:length-ratio
+katrisa,manhan,Struggle,verb,common,false,6,0.14,false,false,final:drop-a,reject:diff-first-letter
+katxampóra,pikinoti,Fatiâ (of food) Slide,verb,common,false,10,0.20,false,false,final:drop-a,reject:diff-first-letter
+katóti,jemiu,Gola altu; Djoza Tweezers,noun,common,false,6,0.17,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+kau,lugar,Place,noun,common,true,4,0.40,false,false,,reject:in-wordset
+kau mau,vontad,Descendant,noun,common,false,6,0.14,false,false,,reject:diff-first-letter
+kaxa,kaixa,Box,noun,common,false,1,0.20,false,true,,unsure:close-no-rule
+kaxaráma,extenperau,Rum,noun,common,false,9,0.20,false,false,final:drop-u,reject:diff-first-letter
+kaxote,kaixa,Box,noun,common,false,4,0.17,false,true,,reject:far-no-rule
+kaxoti,kaxoti,Cardboard box,noun,common,true,0,0.00,false,true,,reject:in-wordset
+kazadu,cozod,Married,adj,common,false,4,0.17,false,false,final:drop-u,reject:diff-first-letter
+ke-la,tema,Tistimunha Tetanus,noun,common,false,3,0.20,false,false,,reject:diff-first-letter
+ke-li,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+kebra,kebrá,Break,verb,common,false,1,0.00,true,true,,dialect:accent-only
+keju,kej,Cheese,noun,common,false,1,0.25,false,true,final:drop-u,dialect:rule
+kel me,mezm,Same,adj,common,false,4,0.33,false,false,,reject:diff-first-letter
+kel me,mostrá,Same,adj,common,false,6,0.00,false,false,,reject:diff-first-letter
+kema,kema,Burn,verb,common,true,0,0.00,false,true,,reject:in-wordset
+kemadura,kema,Burn,verb,common,true,4,0.50,false,true,final:drop-a,reject:in-wordset
+kera,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.50,false,false,final:drop-i,reject:length-ratio
+ki témpu,mondá,Way,noun,common,false,8,0.38,false,false,final:drop-u,reject:diff-first-letter
+ki óra,mondá,Way,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+kimadura,kêmad,Burnt,adj,common,false,4,0.38,false,true,final:drop-a,unsure:rule-medium
+klarisi,kriansa,Children,noun,common,true,5,0.00,false,true,,reject:in-wordset
+kobra,pagá,Pay,verb,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+kodje,kotxi,Pound,verb,common,true,3,0.00,false,true,final:i<->e,reject:in-wordset
+kofu,kobra,Kovi Colleague,noun,common,true,3,0.20,false,true,final:drop-a,reject:in-wordset
+koitádu,pobre,Poor,adj,common,false,6,0.29,false,false,final:drop-u,reject:diff-first-letter
+kokoróta,s'gui,Fodder,noun,common,false,8,0.38,false,false,final:drop-a,reject:diff-first-letter
+kolabora,trabalha,Work,verb,common,false,6,0.00,false,false,,reject:diff-first-letter
+kolaborason,trabalha,Work,verb,common,false,8,0.27,false,false,,reject:diff-first-letter
+kolega,kobra,Kovi Colleague,noun,common,true,3,0.17,false,true,,reject:in-wordset
+kolidadi,ranká,Snob,noun,common,false,8,0.38,false,false,final:drop-i,reject:diff-first-letter
+kompasu,kobra,Kovi Colleague,noun,common,true,4,0.29,false,true,final:drop-u,reject:in-wordset
+kompitenti,s'gui,Fodder,noun,common,false,9,0.50,false,false,final:drop-i,reject:length-ratio
+kompu,armá,Arrange,verb,common,false,4,0.20,false,false,final:drop-u,reject:diff-first-letter
+konboi,manhan,Unha di pé Together,adj,common,false,5,0.00,false,false,,reject:diff-first-letter
+konboiu,manhan,Unha di pé Together,adj,common,false,6,0.14,false,false,final:drop-u,reject:diff-first-letter
+konduzi,d'zenha,Sangi-drága Dragonfly,noun,common,false,7,0.00,false,false,,reject:diff-first-letter
+kongu,sanpajudu,Bean,noun,common,false,7,0.44,false,false,final:drop-u,reject:length-ratio
+konkorda,konkordá,Agree,verb,common,false,1,0.00,true,true,,dialect:accent-only
+konku,razu,Shadow,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+konprimenta,guardá,Join,verb,common,false,10,0.45,false,false,final:drop-a,reject:length-ratio
+konpu,adijetiv,Adjective,noun,common,false,8,0.38,false,false,,reject:diff-first-letter
+konpu,motiv,Adjective,noun,common,false,4,0.00,false,false,,reject:diff-first-letter
+konsigi,konsigi,Accomplish,verb,common,true,0,0.00,false,true,,reject:in-wordset
+konsérba,rezervá,Green,adj,common,false,7,0.13,false,false,,reject:diff-first-letter
+konta,pertu,Bill,noun,badiu,true,4,0.00,false,false,,reject:in-wordset
+konta grasa,guardá,Join,verb,common,false,9,0.45,false,false,final:drop-a,reject:length-ratio
+konta partes,guardá,Join,verb,common,false,10,0.50,false,false,,reject:length-ratio
+konta piada,guardá,Join,verb,common,false,9,0.45,false,false,,reject:length-ratio
+kontinu,sanpajudu,Security guard,noun,common,false,7,0.22,false,false,final:drop-u,reject:diff-first-letter
+kontinua,ainda,Step,verb,common,false,5,0.38,false,false,,reject:diff-first-letter
+kontise,acontece,Happen,verb,common,false,4,0.13,false,false,,reject:diff-first-letter
+konvensidu,mostrá,Shovel,noun,common,false,8,0.40,false,false,,reject:diff-first-letter
+konxi,konki,Kitchen,noun,common,false,1,0.00,false,true,,unsure:close-no-rule
+koreiu,koreiu,Post Office,noun,common,true,0,0.00,false,true,,reject:in-wordset
+korpu linpa,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,10,0.64,false,false,final:drop-a,reject:length-ratio
+kortadera,konki,Kitchen,noun,common,false,7,0.44,false,true,final:drop-a,reject:length-ratio
+kosta,tras,Behind,prep,common,true,5,0.20,false,false,final:drop-a,reject:in-wordset
+kota,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,4,0.00,false,false,final:drop-a,reject:diff-first-letter
+kototia,perde,Lose,verb,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+kotubelada,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,9,0.50,false,false,final:drop-a,reject:length-ratio
+kotxi,kotxi,Pound,verb,common,true,0,0.00,false,true,,reject:in-wordset
+koxa,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,4,0.20,false,false,,reject:diff-first-letter
+koxu,konki,Kitchen,noun,common,false,3,0.20,false,true,final:drop-i,unsure:rule-medium
+krankru duru,berre,Swallow,verb,common,false,10,0.58,false,false,,reject:length-ratio
+krapu,morde,Bite,verb,common,false,5,0.00,false,false,final:drop-u,reject:diff-first-letter
+kriansas,kriansa,Children,noun,common,true,1,0.13,false,true,,reject:in-wordset
+kráki,razu,Shadow,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+krátxi,razu,Shadow,noun,common,false,5,0.33,false,false,final:drop-i,reject:diff-first-letter
+kré,vontad,Descendant,noun,common,false,6,0.50,false,false,,reject:length-ratio
+kré,pertu,Descendant,noun,common,true,4,0.40,false,false,final:drop-u,reject:in-wordset
+kréka,sanpajudu,Bean,noun,common,false,8,0.44,false,false,final:drop-u,reject:length-ratio
+ku medu,s'gui,Fodder,noun,common,false,7,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+kua,mostrá,Shovel,noun,common,false,6,0.50,false,false,,reject:length-ratio
+kubisa,konvidá,Envy,verb,badiu,false,5,0.14,false,true,,reject:far-no-rule
+kubisariâ,vontad,Descendant,noun,common,false,8,0.33,false,false,,reject:diff-first-letter
+kuda,tema,Tistimunha Tetanus,noun,common,false,3,0.00,false,false,,reject:diff-first-letter
+kuda,prekuposon,Tistimunha Tetanus,noun,common,false,8,0.60,false,false,,reject:length-ratio
+kudi,kdi,Answer,verb,common,false,1,0.25,false,true,,unsure:close-no-rule
+kudi,escutá,Answer,verb,common,false,5,0.33,false,false,,reject:diff-first-letter
+kudi,responde,Answer,verb,common,false,7,0.50,false,false,final:i<->e,reject:length-ratio
+kueka,jemiu,Gola altu; Djoza Tweezers,noun,common,false,5,0.00,false,false,final:drop-u,reject:diff-first-letter
+kuidadu,kuidod,Caution,verb,common,false,2,0.14,false,true,final:drop-u,dialect:rule
+kumbú,maltrata,Mirror,noun,common,false,8,0.38,false,false,final:drop-a,reject:diff-first-letter
+kumun,korda,Badiu Voyage,noun,common,false,4,0.00,false,true,,reject:far-no-rule
+kunfiadu,txuskéza,Bold,adj,badiu,false,8,0.00,false,false,final:drop-u,reject:diff-first-letter
+kunfiansa,kredita,Belief,noun,badiu,false,6,0.22,false,true,,reject:far-no-rule
+kunpri,konsigi,Accomplish,verb,common,true,4,0.14,false,true,,reject:in-wordset
+kunpridu,kunpridi,Long,adj,common,false,1,0.00,false,true,,unsure:close-no-rule
+kurimixu,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,8,0.38,false,false,final:drop-u,reject:diff-first-letter
+kurti,kebrá,Break,verb,common,false,4,0.00,false,true,final:drop-i,unsure:rule-medium
+kurva,manhan,Unha di pé Together,adj,common,false,5,0.17,false,false,,reject:diff-first-letter
+kusa,ranká,Snob,noun,common,false,5,0.20,false,false,,reject:diff-first-letter
+kuázi,guardá,Almost,adv,badiu,false,5,0.17,false,false,,reject:diff-first-letter
+kuázi,pertu,Almost,adv,badiu,true,5,0.00,false,false,,reject:in-wordset
+ká',dividi,Distasteful,adj,common,false,6,0.50,false,false,final:drop-i,reject:length-ratio
+ká',cinti,Distasteful,adj,common,false,5,0.40,false,false,final:drop-i,reject:diff-first-letter
+kába,ainda,Step,verb,common,false,4,0.20,false,false,,reject:diff-first-letter
+kábu,lugar,Cable,noun,badiu,true,5,0.20,false,false,,reject:in-wordset
+kála,mostrá,Shovel,noun,common,false,6,0.33,false,false,,reject:diff-first-letter
+kála,mondá,Shovel,noun,common,false,5,0.20,false,false,,reject:diff-first-letter
+kála bóka,mostrá,Shovel,noun,common,false,9,0.33,false,false,final:drop-a,reject:diff-first-letter
+kára,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,5,0.20,false,false,,reject:diff-first-letter
+kárta,sanpajudu,Card,noun,common,false,8,0.44,false,false,final:drop-u,reject:length-ratio
+káru,karu,Car,noun,common,false,1,0.00,true,true,,dialect:accent-only
+kása,kaza,Marry,verb,common,false,2,0.00,false,true,,unsure:close-no-rule
+káska,razu,Bark,noun,badiu,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+káta,karegá,Pick up,verb,common,false,5,0.33,false,true,,reject:far-no-rule
+kátxu,pertu,Bunch,noun,badiu,true,4,0.00,false,false,,reject:in-wordset
+káza,kaza,Marry,verb,common,false,1,0.00,true,true,,dialect:accent-only
+káza de banhu,kaza de boin,Bathroom,noun,common,false,5,0.08,false,true,final:drop-u,reject:far-no-rule
+kétu,ranká,Lightly,adj,badiu,false,5,0.20,false,false,,reject:diff-first-letter
+kóka,razu,Defecate,verb,badiu,false,4,0.00,false,false,,reject:diff-first-letter
+kómuda,cinti,Chest of Drawers,noun,badiu,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+kóntra,mau,Against,prep,badiu,true,6,0.50,false,false,final:drop-u|final:drop-a,reject:in-wordset
+kóre,t'xif,Horn,noun,common,false,5,0.20,false,false,final:i<->e,reject:diff-first-letter
+kórta,kortá,Cut,verb,common,false,2,0.00,true,true,,dialect:accent-only
+kú,sanpajudu,Antique,adj,common,false,9,0.78,false,false,final:drop-u,reject:length-ratio
+kú,spesial,Antique,adj,common,false,7,0.71,false,false,,reject:length-ratio
+laba,kriansa,Children,noun,common,true,5,0.43,false,false,,reject:in-wordset
+labilabi,brinká,Play,verb,common,false,7,0.25,false,false,final:drop-i,reject:diff-first-letter
+labuta,trabalha,Work,verb,common,false,5,0.25,false,false,,reject:diff-first-letter
+ladridja,prende,Lean,verb,common,false,7,0.25,false,false,final:drop-a,reject:diff-first-letter
+ladridja,rezolvé,Lean,verb,common,false,8,0.13,false,false,dj<->lh|dj<->l|final:drop-a,reject:diff-first-letter
+lagadjidu,ret,Direction,noun,common,false,9,0.67,false,false,dj<->l|final:drop-u,reject:length-ratio
+lagi-lagi,otro,Operason Opinion,noun,common,false,9,0.56,false,false,final:drop-i,reject:length-ratio
+lagosta,lagosta,Lobster,noun,common,true,0,0.00,false,true,,reject:in-wordset
+lama,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.50,false,false,final:drop-i,reject:length-ratio
+lambuxa,t'xif,Horn,noun,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+lamenta,maltrata,Mirror,noun,common,false,5,0.13,false,false,,reject:diff-first-letter
+lampida,konki,Kitchen,noun,common,false,6,0.29,false,false,final:drop-a,reject:diff-first-letter
+langa-langa,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,8,0.45,false,false,final:drop-a,reject:length-ratio
+langi-lang,pikinoti,Fatiâ (of food) Slide,verb,common,false,9,0.20,false,false,,reject:diff-first-letter
+langi-langidu,cinti,Da kumida Feel,verb,common,false,10,0.62,false,false,final:drop-u,reject:length-ratio
+lansa,b'ta,Pour,verb,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+lantxa,barku,Boat,noun,common,false,5,0.17,false,false,final:drop-a,reject:diff-first-letter
+lapi,ainda,Step,verb,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+lapizera,kaneta,Pen,noun,common,true,5,0.25,false,false,,reject:in-wordset
+larga,kebrá,Break,verb,common,false,5,0.00,false,false,final:drop-a,reject:diff-first-letter
+leba,levá,Carry,verb,common,false,2,0.00,false,true,,unsure:close-no-rule
+legra,prende,Lean,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+leki,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,4,0.00,false,false,,reject:diff-first-letter
+len,lugar,Location,noun,badiu,true,4,0.40,false,true,,reject:in-wordset
+lenbra,lembrá,Remember,verb,common,false,2,0.00,false,true,,unsure:close-no-rule
+lendia,prende,Lean,verb,common,false,4,0.00,false,false,final:drop-a,reject:diff-first-letter
+lentu,pikinoti,Fatiâ (of food) Slide,verb,common,false,6,0.38,false,false,,reject:diff-first-letter
+lentxu,tema,Tistimunha Tetanus,noun,common,false,5,0.33,false,false,final:drop-u,reject:diff-first-letter
+leti durmidu,mau,Mean,adj,common,true,10,0.75,false,false,,reject:in-wordset
+leti dutxi,mau,Mean,adj,common,true,9,0.70,false,false,final:drop-i,reject:in-wordset
+leti inpo,mau,Mean,adj,common,true,9,0.67,false,false,final:u<->o,reject:in-wordset
+li-sin,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+lida,sedu,Deal,verb,badiu,false,3,0.00,false,false,,reject:diff-first-letter
+lida,manhan,Deal,verb,badiu,false,5,0.33,false,false,,reject:diff-first-letter
+lida,trabalha,Deal,verb,badiu,false,7,0.50,false,false,final:drop-a,reject:length-ratio
+limia,se,Idiot,noun,common,true,5,0.60,false,false,final:drop-a,reject:in-wordset
+linda,b'nit,Beautiful,adj,common,false,4,0.00,false,false,,reject:diff-first-letter
+lingua konpridu,jeral,Gecko,noun,common,false,14,0.67,false,false,pr<->pl|final:drop-u,reject:length-ratio
+linguádu,ranká,Snob,noun,common,false,6,0.38,false,false,final:drop-u,reject:diff-first-letter
+lixonxa,berre,Beg,verb,badiu,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+logu,dipos,After,adv,common,false,5,0.20,false,false,dj<->l|final:u<->o|final:drop-u,reject:diff-first-letter
+logu sedu,sedu,Dynamite,noun,common,false,5,0.56,false,false,,reject:length-ratio
+lokal,centre,Center,noun,common,false,6,0.17,false,false,,reject:diff-first-letter
+lokoti,kriansa,Children,noun,common,true,7,0.14,false,false,final:drop-a,reject:in-wordset
+lonbu,r-dia,Back,noun,badiu,false,5,0.00,false,false,,reject:diff-first-letter
+longa,jeral,Gecko,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+longa,festa,Gecko,noun,common,false,4,0.00,false,false,,reject:diff-first-letter
+lopeta,maltrata,Mirror,noun,common,false,5,0.25,false,false,,reject:diff-first-letter
+lorisu,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,5,0.33,false,false,,reject:diff-first-letter
+loti-loti,baziu,Dangling,adj,badiu,false,8,0.44,false,false,final:drop-i,reject:length-ratio
+lubrun,morde,Bite,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+lugar,konki,Area,noun,badiu,false,5,0.00,false,false,,reject:diff-first-letter
+lugar,lugar,Area,noun,badiu,true,0,0.00,false,true,,reject:in-wordset
+lugar,spesial,Area,noun,badiu,false,6,0.29,false,false,,reject:diff-first-letter
+lukru,pruveitá,Profit,noun,common,false,7,0.38,false,false,,reject:diff-first-letter
+luta,lutá,Struggle,verb,common,false,1,0.00,true,true,,dialect:accent-only
+lánha,kortá,Cut,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+lápis,lápis,Pencil,noun,common,true,0,0.00,false,true,,reject:in-wordset
+láxa,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.50,false,false,final:drop-i,reject:length-ratio
+lé,le,Read,verb,common,false,1,0.00,true,true,,dialect:accent-only
+ma,mas,Bad,adj,common,true,1,0.33,false,true,,reject:in-wordset
+madera,ken é,White,adj,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+madja,marra,Bind,verb,common,false,2,0.00,false,true,,unsure:close-no-rule
+madja,b'ta,Bind,verb,common,false,4,0.20,false,false,dj<->l,reject:diff-first-letter
+madja bóka,mostrá,Quiet,adj,badiu,false,9,0.40,false,true,dj<->l|final:drop-a,reject:far-no-rule
+maestro,kobra,Kovi Colleague,noun,common,true,6,0.29,false,false,,reject:in-wordset
+magru,sedu,Dynamite,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+magru,tema,Dynamite,noun,common,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+magua,t'xif,Horn,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+maguadu,t'xif,Horn,noun,common,false,7,0.29,false,false,final:drop-u,reject:diff-first-letter
+mala,bolsa,Suitcase,noun,common,true,3,0.20,false,false,,reject:in-wordset
+malandru,konki,Kitchen,noun,common,false,7,0.38,false,false,final:drop-u,reject:diff-first-letter
+malkriádu,malkriod,Rude,adj,common,false,2,0.11,false,true,final:drop-u,dialect:rule
+mama katota,otro,Operason Opinion,noun,common,false,10,0.64,false,false,final:drop-a,reject:length-ratio
+mama lingua,guardá,Join,verb,common,false,10,0.45,false,false,final:drop-a,reject:length-ratio
+mama obu,otro,Operason Opinion,noun,common,false,7,0.50,false,false,final:drop-u,reject:length-ratio
+mama pitada,otro,Ruga Create,verb,common,false,10,0.64,false,false,final:drop-a,reject:length-ratio
+manda,otro,Operason Opinion,noun,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+manda,mandá,Operason Opinion,noun,common,false,1,0.00,true,true,,dialect:accent-only
+manda boka,berre,Boast,verb,badiu,false,10,0.50,false,false,final:drop-a,reject:length-ratio
+manduxu,manhan,Unha di pé Together,adj,common,false,4,0.14,false,true,final:drop-u,unsure:rule-medium
+manera,d'zenha,Sangi-drága Dragonfly,noun,common,false,5,0.14,false,false,,reject:diff-first-letter
+manera,mondá,Sangi-drága Dragonfly,noun,common,false,4,0.17,false,true,final:drop-a,unsure:rule-medium
+mansinhu,ranká,Snob,noun,common,false,6,0.38,false,false,final:drop-u,reject:diff-first-letter
+manti,sanpajudu,Maintain,verb,common,false,7,0.44,false,false,final:drop-u,reject:length-ratio
+mantu,mostrá,Shovel,noun,common,false,4,0.17,false,true,,reject:far-no-rule
+mantxa,ret,Blemish,noun,badiu,false,5,0.50,false,false,final:drop-a,reject:length-ratio
+maranhadu,berre,Swallow,verb,common,false,8,0.44,false,false,final:drop-u,reject:length-ratio
+maraziâ,ken é,Breeze,noun,badiu,false,7,0.29,false,false,,reject:diff-first-letter
+maria,vontad,Descendant,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+mariadu,dividi,Annoyance,noun,badiu,false,5,0.14,false,false,,reject:diff-first-letter
+marotu,konki,Kitchen,noun,common,false,6,0.17,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+mas,mas,But,conj,common,true,0,0.00,false,true,,reject:in-wordset
+mas tardi,konki,Kitchen,noun,common,false,8,0.44,false,false,,reject:length-ratio
+masiu,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.38,false,false,final:u<->o|final:drop-i,reject:diff-first-letter
+masáda,sedu,Dynamite,noun,common,false,4,0.33,false,false,,reject:diff-first-letter
+matxikádu,malkriod,Rude,adj,common,false,6,0.11,false,true,final:drop-u,reject:far-no-rule
+mau,mau,Bad,adj,common,true,0,0.00,false,true,,reject:in-wordset
+medonhu,s'gui,Fodder,noun,common,false,7,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+melhor,sanpajudu,Bent,adj,common,false,9,0.33,false,false,dj<->lh|dj<->l|final:drop-u,reject:diff-first-letter
+menbra,jeral,Gecko,noun,common,false,4,0.17,false,false,,reject:diff-first-letter
+meti,po,Put,verb,common,true,4,0.50,false,false,final:drop-i,reject:in-wordset
+meu,mau,Mean,adj,common,true,1,0.00,false,true,,reject:in-wordset
+mexi,ken é,White,adj,common,false,4,0.20,false,false,,reject:diff-first-letter
+mexi ku,mau,Mean,adj,common,true,5,0.57,false,true,,reject:in-wordset
+mi,t'xif,Horn,noun,common,false,4,0.60,false,false,,reject:length-ratio
+midjora pa bo,sanpajudu,Bent,adj,common,false,11,0.31,false,false,dj<->l|final:u<->o|final:drop-u,reject:diff-first-letter
+midju berdi,kobra,Kovi Colleague,noun,common,true,9,0.55,false,false,dj<->l|final:drop-i,reject:in-wordset
+mimorizadu,prende,Lean,verb,common,false,8,0.40,false,false,,reject:diff-first-letter
+mingua,vontad,Descendant,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+minis,kriansa,Children,noun,common,true,5,0.29,false,false,final:drop-a,reject:in-wordset
+minti,prende,Lean,verb,common,false,5,0.17,false,false,final:i<->e,reject:diff-first-letter
+miudu,tema,Tistimunha Tetanus,noun,common,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+modjadu,ranká,Snob,noun,common,false,7,0.29,false,false,dj<->l|final:drop-u,reject:diff-first-letter
+moia,ret,Direction,noun,common,false,4,0.25,false,false,final:drop-a,reject:diff-first-letter
+moli,baziu,Empty,adj,common,false,4,0.20,false,false,final:drop-u,reject:diff-first-letter
+moloiu,se,Idiot,noun,common,true,6,0.67,false,false,final:drop-u,reject:in-wordset
+molsi,ranká,Snob,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+mondu,mostrá,Shovel,noun,common,false,4,0.17,false,true,,reject:far-no-rule
+mopidu,sanpajudu,Bent,adj,common,false,6,0.33,false,false,,reject:diff-first-letter
+mordedura,morde,Bite,verb,common,false,4,0.44,false,true,final:drop-a,reject:length-ratio
+mordi,morde,Bite,verb,common,false,1,0.00,false,true,final:i<->e,dialect:rule
+morgadu,otro,Operason Opinion,noun,common,false,6,0.43,false,false,final:u<->o|final:drop-u,reject:length-ratio
+mosgedja,rezolvé,Resolve,verb,common,false,8,0.13,false,false,dj<->lh|dj<->l|final:drop-a,reject:diff-first-letter
+motxa,t'xif,Horn,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+motxoka,kebrá,Break,verb,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+movímenta,motiv,Mother-in-law,noun,common,false,7,0.44,false,true,final:drop-a,reject:length-ratio
+muda,razu,Change,verb,badiu,false,4,0.00,false,false,,reject:diff-first-letter
+multa,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,3,0.20,false,false,final:drop-a,reject:diff-first-letter
+munhi-munhi,lutá,Struggle,verb,common,false,10,0.64,false,false,final:drop-i,reject:length-ratio
+munhi-munhi,ken é,Struggle,verb,common,false,10,0.55,false,false,final:drop-i,reject:length-ratio
+munótu,motiv,Mother-in-law,noun,common,false,5,0.17,false,true,final:drop-u,reject:far-no-rule
+muringu,guardá,Join,verb,common,false,6,0.14,false,false,final:drop-u,reject:diff-first-letter
+muskitu,maltrata,Mirror,noun,common,false,6,0.13,false,true,,reject:far-no-rule
+mutxuku,prende,Lean,verb,common,false,7,0.14,false,false,final:drop-u,reject:diff-first-letter
+máma,maltrata,Mirror,noun,common,false,6,0.50,false,true,final:drop-a,reject:length-ratio
+mára,marra,Bind,verb,common,false,2,0.20,false,true,,unsure:close-no-rule
+mára bóka,mostrá,Quiet,adj,badiu,false,8,0.33,false,true,final:drop-a,reject:far-no-rule
+mása,maltrata,Cement,noun,badiu,false,6,0.50,false,true,final:drop-a,reject:length-ratio
+mása,ainda,Cement,noun,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+mása,berre,Cement,noun,badiu,false,5,0.20,false,false,,reject:diff-first-letter
+mérda,razu,Shadow,noun,common,false,5,0.20,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+mérda,korda,Shadow,noun,common,false,2,0.00,false,false,,reject:diff-first-letter
+mézmu,mezm,Same,adj,common,false,2,0.20,false,true,final:drop-u,dialect:rule
+móda,mostrá,Like,verb,badiu,false,5,0.33,false,true,,reject:far-no-rule
+módja,ranká,Dampen,verb,badiu,false,5,0.00,false,false,,reject:diff-first-letter
+mórti,mort,Death,noun,common,false,2,0.20,false,true,final:drop-i,dialect:rule
+n'hapáti,morde,Bite,verb,common,false,8,0.38,false,false,final:i<->e|final:drop-i,reject:diff-first-letter
+na,obijet,At,prep,badiu,false,6,0.67,false,false,,reject:length-ratio
+na kantu boka,obijet,Badiu Object,noun,common,false,12,0.54,false,false,final:drop-a,reject:length-ratio
+na meiu,entre,Between,adj,common,false,6,0.29,false,false,final:drop-u,reject:diff-first-letter
+nabadja,konki,Kitchen,noun,common,false,7,0.29,false,false,dj<->l|final:drop-a,reject:diff-first-letter
+nad'avér,ningen,Matter,verb,badiu,false,7,0.25,false,true,,reject:far-no-rule
+nada avér,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,8,0.33,false,true,,reject:far-no-rule
+namora,guardá,Date,verb,badiu,false,6,0.00,false,false,final:drop-a,reject:diff-first-letter
+namora,amor,Date,verb,badiu,false,2,0.33,false,false,final:drop-a,reject:diff-first-letter
+nasi,nascê,Birth,noun,badiu,false,2,0.20,false,true,,unsure:close-no-rule
+natural,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.13,false,false,final:drop-i,reject:diff-first-letter
+nbala,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.38,false,false,final:drop-i|final:drop-a,reject:diff-first-letter
+nbika,d'zenha,Sangi-drága Dragonfly,noun,common,false,6,0.29,false,false,,reject:diff-first-letter
+nbitxa,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,4,0.17,false,false,,reject:diff-first-letter
+nboli-nboli,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,11,0.64,false,false,final:drop-i,reject:length-ratio
+nbonji,sanpajudu,Bean,noun,common,false,8,0.33,false,false,final:drop-u,reject:diff-first-letter
+nborka,manhan,Unha di pé Together,adj,common,false,6,0.00,false,false,,reject:diff-first-letter
+nborkádu,depé pa riba,Up-side-down,adj,common,false,12,0.33,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+nbruxa,spesial,Soul patch,noun,common,false,6,0.14,false,false,,reject:diff-first-letter
+nbutxa,perde,Lose,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+nbérna,txuva,Rain,noun,common,true,5,0.17,false,false,,reject:in-wordset
+nbérti,perde,Lose,verb,common,false,5,0.17,false,false,final:i<->e,reject:diff-first-letter
+ndogadu,s'gui,Fodder,noun,common,false,6,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+ndreta,armá,Arrange,verb,common,false,5,0.33,false,false,final:drop-a,reject:diff-first-letter
+nel,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,4,0.50,false,true,,reject:length-ratio
+nen,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,3,0.50,false,true,,reject:length-ratio
+nenhum,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,4,0.00,false,true,,reject:far-no-rule
+nfastia,perde,Lose,verb,common,false,7,0.29,false,false,final:drop-a,reject:diff-first-letter
+ngosta,prende,Abut,verb,badiu,false,6,0.00,false,false,,reject:diff-first-letter
+ngátxa,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+nhas-nhas,ainda,Step,verb,common,false,6,0.44,false,false,,reject:length-ratio
+nhemi,morde,Bite,verb,common,false,5,0.00,false,false,final:i<->e,reject:diff-first-letter
+nhu,motiv,Mother-in-law,noun,common,false,5,0.40,false,false,,reject:diff-first-letter
+nháku,jeral,Gecko,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+nhó,maltrata,Mirror,noun,common,false,8,0.63,false,false,final:drop-a,reject:length-ratio
+ninhun,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,2,0.00,false,true,,unsure:close-no-rule
+nkomoda,inkomodá,Annoy,verb,common,false,2,0.13,false,false,,reject:diff-first-letter
+nkomoda,preokupá,Annoy,verb,common,false,7,0.13,false,false,,reject:diff-first-letter
+nkontra,cinti,Da kumida Feel,verb,common,false,5,0.29,false,false,final:drop-a,reject:diff-first-letter
+nkotxa,b'ta,Threat,noun,common,false,4,0.33,false,false,,reject:diff-first-letter
+nkotxadu,jemiu,Gola altu; Djoza Tweezers,noun,common,false,7,0.38,false,false,,reject:diff-first-letter
+nkuantu,kunpridi,Long,adj,common,false,7,0.13,false,false,final:drop-i,reject:diff-first-letter
+nkunha,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+nkunha,obijet,Xapeu/ Txapeu; Bune Hatch,verb,common,false,6,0.00,false,false,,reject:diff-first-letter
+nkurta,kortá,Cut,verb,common,false,3,0.17,false,false,,reject:diff-first-letter
+nkurta,oyá,Cut,verb,common,false,6,0.50,false,false,final:drop-a,reject:length-ratio
+nkárdi,ranká,Snob,noun,common,false,5,0.17,false,false,final:drop-i,reject:diff-first-letter
+noda,ret,Direction,noun,common,false,4,0.25,false,false,final:drop-a,reject:diff-first-letter
+noda,strela,Direction,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+nosenti,motiv,Mother-in-law,noun,common,false,5,0.29,false,false,,reject:diff-first-letter
+nosenti,mostrá,Mother-in-law,noun,common,false,5,0.14,false,false,final:drop-i,reject:diff-first-letter
+noxu,motiv,Mother-in-law,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+nprista,prende,Lean,verb,common,false,5,0.14,false,false,,reject:diff-first-letter
+nsoda,dverti,Amuse,verb,common,false,6,0.17,false,false,final:drop-i,reject:diff-first-letter
+nsoli,cinti,Da kumida Feel,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+ntendi,jemiu,Gola altu; Djoza Tweezers,noun,common,false,5,0.17,false,false,final:drop-u,reject:diff-first-letter
+nteresa,konvidá,Interest,verb,common,false,7,0.00,false,false,,reject:diff-first-letter
+nton,ainda,Step,verb,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+ntortadu,sanpajudu,Bent,adj,common,false,7,0.11,false,false,,reject:diff-first-letter
+ntrega,voltá,Deliver,verb,badiu,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+ntridja,strela,Espoza / u Sprain,verb,common,false,4,0.14,false,false,dj<->lh|dj<->l,reject:diff-first-letter
+num,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,5,0.50,false,true,,reject:length-ratio
+não,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,5,0.50,false,true,,reject:length-ratio
+nébua,maltrata,Mirror,noun,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+négua,maltrata,Mirror,noun,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+nérba,inkomodá,Annoy,verb,common,false,7,0.38,false,false,,reject:diff-first-letter
+obi,escutá,Listen,verb,common,false,6,0.50,false,false,,reject:length-ratio
+obijetu,obijet,Badiu Object,noun,common,false,1,0.14,false,true,final:drop-u,dialect:rule
+odja,oyá,Look,verb,common,false,3,0.25,false,true,dj<->l|final:drop-a,unsure:rule-medium
+odjon,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+oku,baziu,Empty,adj,common,false,4,0.40,false,false,,reject:diff-first-letter
+omenta,se,Add,verb,common,true,5,0.67,false,false,final:drop-a,reject:in-wordset
+oreidjon,sedu,Dynamite,noun,common,false,6,0.50,false,false,,reject:length-ratio
+organiza,armá,Arrange,verb,common,false,7,0.50,false,false,final:drop-a,reject:length-ratio
+orienta,jeral,Gecko,noun,common,false,6,0.29,false,false,,reject:diff-first-letter
+oréla,mostrá,Rim,noun,badiu,false,5,0.17,false,false,,reject:diff-first-letter
+ovu fervedu,sedu,Dynamite,noun,common,false,8,0.64,false,false,,reject:length-ratio
+ovu mexedu,sedu,Dynamite,noun,common,false,7,0.60,false,false,,reject:length-ratio
+ovu streladu,sedu,Dynamite,noun,common,false,8,0.67,false,false,,reject:length-ratio
+padasinhu,b'ta,Little n/,adj,badiu,false,8,0.56,false,false,final:drop-u,reject:length-ratio
+padisi,t'xif,Horn,noun,common,false,5,0.17,false,false,final:drop-i,reject:diff-first-letter
+paduku,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.25,false,true,final:u<->o|final:drop-i,reject:far-no-rule
+paduku,spesial,Fatiâ (of food) Slide,verb,common,false,6,0.14,false,false,,reject:diff-first-letter
+paduku,b'ta,Fatiâ (of food) Slide,verb,common,false,6,0.33,false,false,final:drop-u,reject:diff-first-letter
+paga lumi,po,Put,verb,common,true,8,0.78,false,true,final:drop-i,reject:in-wordset
+pai,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,5,0.40,false,false,final:drop-i|final:drop-a,reject:diff-first-letter
+palermisa,t'xif,Horn,noun,common,false,8,0.44,false,false,final:drop-a,reject:length-ratio
+palumenu,prende,Lean,verb,common,false,6,0.25,false,true,final:drop-u,reject:far-no-rule
+palávra,sanpajudu,Word,noun,common,false,8,0.22,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+palérma,se,Idiot,noun,common,true,7,0.71,false,false,final:drop-a,reject:in-wordset
+panha,karegá,Pick up,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+papaláma,motiv,Mother-in-law,noun,common,false,8,0.38,false,false,final:drop-a,reject:diff-first-letter
+papia,falá,Say,verb,common,false,4,0.20,false,false,final:drop-a,reject:diff-first-letter
+papia,berre,Say,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+papia kontra,sanpajudu,Word,noun,common,false,10,0.25,false,false,final:drop-a,reject:diff-first-letter
+papá,just,Dad,noun,badiu,false,4,0.00,false,false,,reject:diff-first-letter
+paraji,ainda,Bus stop,noun,badiu,false,5,0.17,false,false,,reject:diff-first-letter
+parapetu,bonku,Bench,noun,common,false,7,0.38,false,false,,reject:diff-first-letter
+pari,nascê,Birth,noun,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+pari,gravida,Birth,noun,badiu,true,5,0.43,false,false,final:drop-a,reject:in-wordset
+parmanhan,sedu,Dynamite,noun,common,false,9,0.56,false,false,,reject:length-ratio
+parodia,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,6,0.29,false,false,,reject:diff-first-letter
+parsi,parce,Appear,verb,common,false,2,0.00,false,true,final:i<->e,dialect:rule
+parsi,oyá,Appear,verb,common,false,5,0.40,false,false,final:drop-i,reject:diff-first-letter
+parti,dividi,Distasteful,adj,common,false,5,0.17,false,false,,reject:diff-first-letter
+partidu,festa,Broken,adj,badiu,false,6,0.29,false,false,final:drop-u,reject:diff-first-letter
+parvisa,sanpajudu,Idiocy,noun,common,false,8,0.22,false,false,final:drop-u|final:drop-a,reject:diff-first-letter
+pateta,mostrá,Pathetic,adj,badiu,false,6,0.00,false,false,final:drop-a,reject:diff-first-letter
+pati-pati,mau,Mean,adj,common,true,8,0.67,false,false,final:drop-i,reject:in-wordset
+pazigua,kalm,Calm,adj,common,false,6,0.43,false,false,final:drop-a,reject:length-ratio
+pe pa riba,depé pa riba,Up-side-down,adj,common,false,3,0.17,false,false,,reject:diff-first-letter
+pegádu,manhan,Abutted,adj,badiu,false,6,0.00,false,false,,reject:diff-first-letter
+pela,perde,Lose,verb,common,false,3,0.20,false,true,,reject:far-no-rule
+pendi,b'ta,Bend,verb,badiu,false,5,0.20,false,false,final:drop-i,reject:diff-first-letter
+pensamentu,tema,Tistimunha Tetanus,noun,common,false,8,0.60,false,false,final:drop-u,reject:length-ratio
+perdi,perde,Lose,verb,common,false,1,0.00,false,true,final:i<->e,dialect:rule
+perdi kabesa,perde,Angry,adj,badiu,false,7,0.58,false,true,final:drop-a,reject:length-ratio
+permiti,permití,Allow,verb,common,false,1,0.00,true,true,,dialect:accent-only
+persebi,jemiu,Perceive,verb,badiu,false,6,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+persigi,s'gui,Fodder,noun,common,false,5,0.29,false,false,,reject:diff-first-letter
+pexinhu,cinti,Da kumida Feel,verb,common,false,5,0.29,false,false,,reject:diff-first-letter
+pidi diskulpa,p'di desculpa,Apologize,verb,common,false,3,0.00,false,true,,reject:far-no-rule
+pika,kema,Burn,verb,common,true,3,0.00,false,false,,reject:in-wordset
+pika,mostrá,Burn,verb,common,false,6,0.33,false,false,,reject:diff-first-letter
+pikanti,t'xif,Horn,noun,common,false,7,0.29,false,false,final:drop-i,reject:diff-first-letter
+pikéna,jeral,Gecko,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+pila badju,dansá,Dance,verb,common,false,9,0.50,false,false,dj<->l|final:drop-u,reject:length-ratio
+pila kuza,dansá,Dance,verb,common,false,8,0.44,false,false,final:drop-a,reject:length-ratio
+pilia pilia seka,pilha,Battery,noun,common,false,12,0.69,false,true,final:drop-a,reject:length-ratio
+pilon,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+pinera,mostrá,Shovel,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+pineu,b'ta,Threat,noun,common,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+pingo,pikinoti,Little n/,adj,badiu,false,5,0.38,false,true,final:drop-i,reject:far-no-rule
+pingo,b'ta,Little n/,adj,badiu,false,5,0.20,false,false,,reject:diff-first-letter
+pingodera,jeral,Gecko,noun,common,false,7,0.44,false,false,,reject:length-ratio
+pintu,sanpajudu,Bean,noun,common,false,7,0.44,false,false,final:drop-u,reject:length-ratio
+piodju,prende,Lean,verb,common,false,5,0.00,false,true,final:drop-u,reject:far-no-rule
+pipé,razu,Poop,noun,badiu,false,4,0.00,false,false,,reject:diff-first-letter
+piteu,s'gui,Fodder,noun,common,false,5,0.00,false,false,final:drop-i,reject:diff-first-letter
+pitrólio,obijet,Badiu Object,noun,common,false,8,0.25,false,false,,reject:diff-first-letter
+pixinginha,ken é,Prostitute,noun,badiu,false,9,0.50,false,false,final:drop-a,reject:length-ratio
+piza,sang psod,Blood blister,noun,common,false,8,0.56,false,false,,reject:length-ratio
+pizadu,manhan,Unha di pé Together,adj,common,false,6,0.00,false,false,final:drop-u,reject:diff-first-letter
+piáda,konvidá,Interest,verb,common,false,6,0.29,false,false,,reject:diff-first-letter
+piáda,mau,Interest,verb,common,true,5,0.40,false,false,final:drop-u|final:drop-a,reject:in-wordset
+piáda,sanpajudu,Interest,verb,common,false,7,0.44,false,false,,reject:length-ratio
+piór,pior,Worse,adj,common,false,1,0.00,true,true,,dialect:accent-only
+planu,sanpajudu,Plan,verb,common,false,7,0.44,false,false,dj<->l|final:drop-u,reject:length-ratio
+planu,pikinoti,Plan,verb,common,false,6,0.38,false,true,final:u<->o|final:drop-i,reject:far-no-rule
+podedu,rik,Rich,adj,common,false,6,0.50,false,false,final:drop-u,reject:length-ratio
+podogó,konki,Kitchen,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+podri,podre,Rot,noun,badiu,false,1,0.00,false,true,final:i<->e,dialect:rule
+poi,po,Add,verb,common,true,1,0.33,false,true,final:drop-i,reject:in-wordset
+poi na mostra,ret,Direction,noun,common,false,12,0.77,false,false,final:drop-a,reject:length-ratio
+pokenta,inkomodá,Annoy,verb,common,false,7,0.13,false,false,,reject:diff-first-letter
+ponta,obijet,Badiu Object,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+pontxi,extenperau,Rum,noun,common,false,9,0.40,false,false,final:drop-u,reject:diff-first-letter
+popa,salva,Save,verb,common,false,4,0.20,false,false,,reject:diff-first-letter
+por enkuantu,mau,Mean,adj,common,true,10,0.75,false,false,,reject:in-wordset
+portu,sanpajudu,Port,noun,common,false,7,0.44,false,false,,reject:length-ratio
+posivel,posivel,Possible,adj,common,true,0,0.00,false,true,,reject:in-wordset
+posivi,posivel,Possible,adj,common,true,2,0.14,false,true,final:i<->e,reject:in-wordset
+posáda,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+pregadór,motiv,Mother-in-law,noun,common,false,8,0.38,false,false,,reject:diff-first-letter
+prenháda,gravida,Pregnant,adj,common,true,5,0.13,false,false,,reject:in-wordset
+preokupa,preokupá,Bother,verb,common,false,1,0.00,true,true,,dialect:accent-only
+presizu,motiv,Mother-in-law,noun,common,false,6,0.29,false,false,final:drop-u,reject:diff-first-letter
+prigozu,prigoz,Dangerous,adj,common,false,1,0.14,false,true,final:drop-u,dialect:rule
+prigu,prigu,Danger,noun,common,true,0,0.00,false,true,,reject:in-wordset
+prinda,prenda,Balance,verb,badiu,false,1,0.00,false,true,,unsure:close-no-rule
+prindante,maltrata,Loaf,verb,badiu,false,7,0.11,false,false,,reject:diff-first-letter
+problema,manhan,Unha di pé Together,adj,common,false,8,0.25,false,false,final:drop-a,reject:diff-first-letter
+progresivu,prugresiv,Progressive,adj,common,false,2,0.10,false,true,final:drop-u,dialect:rule
+prontu,mondá,Ready,adj,badiu,false,4,0.17,false,false,,reject:diff-first-letter
+propina,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,7,0.43,false,false,final:drop-a,reject:length-ratio
+prosimo,pertu,Stretu; Pertádu Nastiness,noun,common,true,6,0.29,false,true,final:u<->o,reject:in-wordset
+prutxi,strela,Ruga Create,verb,common,false,6,0.00,false,false,final:drop-i,reject:diff-first-letter
+pruveitu,pruveitá,Profit,noun,common,false,1,0.00,false,true,,unsure:close-no-rule
+prála,otro,Operason Opinion,noun,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+présta,sirvi,Serve,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+pudja,ret,Direction,noun,common,false,5,0.40,false,false,dj<->l|final:drop-a,reject:diff-first-letter
+pundi,mau,Mean,adj,common,true,5,0.40,false,false,final:drop-i,reject:in-wordset
+pupa,gritá,Scream,verb,common,false,5,0.20,false,false,,reject:diff-first-letter
+pupa,mostrá,Scream,verb,common,false,6,0.33,false,false,,reject:diff-first-letter
+purada,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,4,0.17,false,false,,reject:diff-first-letter
+purfia,briga,Argue,verb,common,true,4,0.17,false,false,,reject:in-wordset
+purturba,inkomodá,Agitate,verb,badiu,false,8,0.00,false,false,,reject:diff-first-letter
+puxa,puxá,Pull,verb,common,false,1,0.00,true,true,,dialect:accent-only
+puxadura,puxá,Pull,verb,common,false,5,0.50,false,true,final:drop-a,reject:length-ratio
+pága,kriansa,Children,noun,common,true,6,0.43,false,false,final:drop-a,reject:in-wordset
+pága,pagá,Children,noun,common,false,2,0.00,true,true,,dialect:accent-only
+pága,manhan,Children,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+pánha,berre,Swallow,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+párbu,se,Idiot,noun,common,true,5,0.60,false,false,final:drop-u,reject:in-wordset
+pári,sanpajudu,Childbirth,verb,common,false,8,0.56,false,false,final:drop-u,reject:length-ratio
+pás,pas,Peace,noun,common,false,1,0.00,true,true,,dialect:accent-only
+pása,jeral,Gecko,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+pásu,ainda,Step,verb,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+péna,sedu,Dynamite,noun,common,false,4,0.00,false,false,,reject:diff-first-letter
+pó na biku,po,Put,verb,common,true,9,0.80,false,true,final:u<->o|final:drop-u,reject:in-wordset
+pó na rabu,prende,Lean,verb,common,false,8,0.40,false,true,final:drop-u,reject:far-no-rule
+póbri,pobre,Poor,adj,common,false,2,0.00,false,true,final:i<->e,dialect:rule
+rabenta,kebrá,Blow-up,verb,badiu,false,6,0.29,false,false,final:drop-a,reject:diff-first-letter
+rabentu,vontad,Descendant,noun,common,false,6,0.14,false,false,,reject:diff-first-letter
+rabida,voltá,Return,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+rabida,manhan,Return,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+raboka,cinti,Da kumida Feel,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+rabolisentu,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,9,0.45,false,false,final:drop-u,reject:length-ratio
+rabáxa,t'xif,Horn,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+rafodja,sanhá,Yell,verb,common,false,6,0.29,false,false,dj<->lh|dj<->l|final:drop-a,reject:diff-first-letter
+rafonha,maltrata,Mirror,noun,common,false,6,0.13,false,false,,reject:diff-first-letter
+ragala odju,obijet,Badiu Object,noun,common,false,11,0.45,false,false,dj<->l|final:drop-u,reject:length-ratio
+raganhadu,tema,Txumuska Singer,noun,common,false,8,0.56,false,false,final:drop-u,reject:length-ratio
+ragánha,obijet,Badiu Object,noun,common,false,7,0.14,false,false,final:drop-a,reject:diff-first-letter
+raiba,sanpajudu,Anger,verb,common,false,7,0.44,false,false,final:drop-u,reject:length-ratio
+rakatxa,obijet,Badiu Object,noun,common,false,7,0.14,false,false,final:drop-a,reject:diff-first-letter
+rakedi,berre,Swallow,verb,common,false,6,0.17,false,false,final:i<->e|final:drop-i,reject:diff-first-letter
+rakexon,kej,Cheese,noun,common,false,5,0.57,false,false,,reject:length-ratio
+rakumenda,lugar,Place,noun,common,true,8,0.44,false,false,final:drop-a,reject:in-wordset
+ramedi,ramed,Remedy,noun,common,false,1,0.17,false,true,final:drop-i,dialect:rule
+ramáta,komprá,Buy,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+ranja,armá,Acquire,verb,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+ranja,jeral,Acquire,verb,badiu,false,5,0.00,false,false,final:drop-a,reject:diff-first-letter
+ranka,motiv,Mother-in-law,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+ranka,manhan,Mother-in-law,noun,common,false,3,0.17,false,false,,reject:diff-first-letter
+rapariga,jeral,Gecko,noun,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+rapariginha,ken é,White,adj,common,false,10,0.55,false,false,,reject:length-ratio
+raparti,razu,Shadow,noun,common,false,5,0.43,false,true,final:drop-i,reject:length-ratio
+rapasinhu,rapas,Boy,noun,common,false,4,0.44,false,true,final:drop-u,reject:length-ratio
+rapazeti,rapas,Boy,noun,common,false,4,0.38,false,true,final:drop-i,unsure:rule-medium
+rapendi,berre,Change,verb,badiu,false,6,0.29,false,false,final:i<->e,reject:diff-first-letter
+raporta,lembrá,Remember,verb,common,false,6,0.14,false,false,final:drop-a,reject:diff-first-letter
+rapára,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+rapás,rapas,Bachelor,noun,badiu,false,1,0.00,true,true,,dialect:accent-only
+rasindi,pikinoti,Emit,verb,badiu,false,5,0.13,false,false,,reject:diff-first-letter
+rasista,ranká,Bigot,noun,badiu,false,5,0.29,false,true,final:drop-a,reject:far-no-rule
+raskon,mostrá,Shovel,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+raskunha,dividi,Distasteful,adj,common,false,8,0.25,false,false,final:drop-a,reject:diff-first-letter
+rastora,karegá,Pick up,verb,common,false,6,0.14,false,false,final:drop-a,reject:diff-first-letter
+ratxa,s'gui,Fodder,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+ratxa,mostrá,Fodder,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+ratxadu,s'gui,Fodder,noun,common,false,7,0.29,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+ratxuéla,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.00,false,false,,reject:diff-first-letter
+razmunga,kobra,Kovi Colleague,noun,common,true,7,0.38,false,false,,reject:in-wordset
+redondu,rdond,Round,adj,common,false,2,0.29,false,true,final:drop-u,dialect:rule
+regaladu,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.00,false,false,,reject:diff-first-letter
+regua,regua,Ruler,noun,common,true,0,0.00,false,true,,reject:in-wordset
+relenbra,lembrá,Remember,verb,common,false,4,0.25,false,false,,reject:diff-first-letter
+renkia,otro,Operason Opinion,noun,common,false,6,0.33,false,false,final:drop-a,reject:diff-first-letter
+renkia,po,Operason Opinion,noun,common,true,6,0.67,false,false,final:drop-a,reject:in-wordset
+repara,oyá,Look,verb,common,false,6,0.50,false,false,final:drop-a,reject:length-ratio
+repara,ningen,Look,verb,common,false,6,0.00,false,false,,reject:diff-first-letter
+resebi,resebe,Receive,verb,common,false,1,0.00,false,true,final:i<->e,dialect:rule
+respondi,kdi,Answer,verb,common,false,6,0.63,false,false,,reject:length-ratio
+respondi,responde,Answer,verb,common,false,1,0.00,false,true,final:i<->e,dialect:rule
+responsável,responsavel,Boss,noun,badiu,false,1,0.00,true,true,,dialect:accent-only
+resposta,kdi,Answer,verb,common,false,8,0.63,false,false,final:drop-a,reject:length-ratio
+revela,vontad,Descendant,noun,common,false,6,0.00,false,false,,reject:diff-first-letter
+reza,rezá,Pray,verb,common,false,1,0.00,true,true,,dialect:accent-only
+rialidádi,rialidad,Reality,noun,common,false,2,0.11,false,true,final:drop-i,dialect:rule
+riba pa baxu,depé pa riba,Up-side-down,adj,common,false,8,0.00,false,false,final:drop-u,reject:diff-first-letter
+rikisi,vra rik,Enrich,verb,common,false,6,0.14,false,false,final:drop-i,reject:diff-first-letter
+riku,rik,Rich,adj,common,false,1,0.25,false,true,final:drop-u,dialect:rule
+rilasionamentu,relasao,Relationship,noun,common,false,9,0.50,false,true,final:u<->o|final:drop-u,reject:length-ratio
+rimór,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,5,0.17,false,false,,reject:diff-first-letter
+rinka,puxá,Pull,verb,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+rinkáda,puxá,Pull,verb,common,false,6,0.43,false,false,final:drop-a,reject:length-ratio
+ripa,ripa,Board,noun,badiu,true,0,0.00,false,true,,reject:in-wordset
+ripiti,repite,Repeat,verb,common,false,2,0.00,false,true,final:i<->e,dialect:rule
+rispira,rispirá,Breathe,verb,common,false,1,0.00,true,true,,dialect:accent-only
+rivista,revista,Magazine,noun,common,false,1,0.00,false,true,,unsure:close-no-rule
+rixu,dur,Hard,adj,common,false,4,0.25,false,false,final:drop-u,reject:diff-first-letter
+rizerva,rezervá,Reserve,verb,common,false,2,0.00,false,true,,unsure:close-no-rule
+rizolvi,rezolvé,Resolve,verb,common,false,2,0.00,false,true,,unsure:close-no-rule
+rizolvi,trabalha,Resolve,verb,common,false,6,0.13,false,false,,reject:diff-first-letter
+roba,strela,Espoza / u Sprain,verb,common,false,4,0.33,false,false,,reject:diff-first-letter
+robi,rob,Bath Robe,noun,common,false,1,0.25,false,true,final:drop-i,dialect:rule
+rodidja,r-dia,Roll,verb,badiu,false,3,0.29,false,true,dj<->l,unsure:rule-medium
+rodidju,berre,Swallow,verb,common,false,7,0.29,false,false,dj<->l|final:drop-u,reject:diff-first-letter
+rodondu,rdond,Round,adj,common,false,2,0.29,false,true,final:drop-u,dialect:rule
+roládu,rodod,Rolled up,adj,common,false,3,0.17,false,true,final:drop-u,unsure:rule-medium
+romba,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+roston,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,4,0.17,false,false,,reject:diff-first-letter
+rostu runhu,trist,Long faced,adj,badiu,false,9,0.55,false,false,final:drop-u,reject:length-ratio
+roxu,rox,Purple,adj,common,false,1,0.25,false,true,final:drop-u,dialect:rule
+rubera,r'bera,Canyon,noun,common,false,1,0.00,false,true,,unsure:close-no-rule
+rudi,korda,Ruga Create,verb,common,false,4,0.20,false,false,,reject:diff-first-letter
+rugula,ruglá,Regulate,verb,common,false,2,0.17,false,true,,unsure:close-no-rule
+rugulamenta,ruglá,Regulate,verb,common,false,7,0.55,false,true,final:drop-a,reject:length-ratio
+ruidu,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,6,0.17,false,false,,reject:diff-first-letter
+rukuti,niká,Pinch,verb,common,false,5,0.33,false,false,final:drop-i,reject:diff-first-letter
+rukuti,berre,Pinch,verb,common,false,6,0.17,false,false,final:i<->e|final:drop-i,reject:diff-first-letter
+rukutidu,berre,Swallow,verb,common,false,8,0.38,false,false,final:drop-u,reject:diff-first-letter
+rum,extenperau,Rum,noun,common,false,9,0.70,false,false,,reject:length-ratio
+ruma,armá,Arrange,verb,common,false,3,0.00,false,false,,reject:diff-first-letter
+ruma,otro,Arrange,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+rumu,perde,Lose,verb,common,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+runhu,mau,Mean,adj,common,true,4,0.40,false,false,,reject:in-wordset
+runhu,malkriod,Mean,adj,common,false,8,0.38,false,false,final:u<->o|final:drop-u,reject:diff-first-letter
+rutxutxúdu,txuxin,Pudgy,adj,common,false,6,0.40,false,false,final:drop-u,reject:diff-first-letter
+rué,berre,Swallow,verb,common,false,4,0.40,false,false,,reject:diff-first-letter
+rádja,b'ta,Threat,noun,common,false,4,0.20,false,false,dj<->l,reject:diff-first-letter
+rákua,motiv,Mother-in-law,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+rása,vontad,Descendant,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+rása,rezá,Descendant,noun,common,false,3,0.00,false,true,,reject:far-no-rule
+rátxa,ratxá,Konfundi; Trapádja Confused,adj,common,false,2,0.00,true,true,,dialect:accent-only
+ré,motiv,Back-up,verb,badiu,false,5,0.60,false,false,,reject:length-ratio
+réstu,rest,Remainder,noun,common,false,2,0.20,false,true,final:drop-u,dialect:rule
+rítimu,ritmo,Rhythm,noun,common,false,3,0.17,false,true,final:u<->o,unsure:rule-medium
+róda,jeral,Gecko,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+róda,jemiu,Gecko,noun,common,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+sabi,razu,Agreeable,adj,badiu,false,3,0.00,false,false,,reject:diff-first-letter
+sabida,kriansa,Children,noun,common,true,6,0.14,false,false,,reject:in-wordset
+safardiá,lutá,Struggle,verb,common,false,7,0.50,false,false,,reject:length-ratio
+sai bu bai,prende,Lean,verb,common,false,10,0.40,false,false,final:i<->e|final:drop-i,reject:diff-first-letter
+saia di baxu,pikinoti,Fatiâ (of food) Slide,verb,common,false,10,0.33,false,false,final:drop-u,reject:diff-first-letter
+saióti,jemiu,Gola altu; Djoza Tweezers,noun,common,false,6,0.17,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+sakia,po,Put,verb,common,true,5,0.60,false,false,final:drop-a,reject:in-wordset
+sakóri,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.17,false,false,final:drop-i,reject:diff-first-letter
+salbáxi,malkriod,Rude,adj,common,false,6,0.13,false,false,,reject:diff-first-letter
+salmora,sanpajudu,Salt crystal,noun,common,false,7,0.22,false,true,final:drop-u,reject:far-no-rule
+salvo de palma,salva,Applause,noun,common,false,9,0.64,false,true,final:drop-a,reject:length-ratio
+sambrás,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,7,0.29,false,false,,reject:diff-first-letter
+sandis,sandx,Sandwich,noun,common,false,2,0.17,false,true,,unsure:close-no-rule
+sangi,sang,Blood,noun,common,false,1,0.20,false,true,final:drop-i,dialect:rule
+sangi piladu,sang psod,Blood blister,noun,common,false,5,0.25,false,true,final:drop-u,reject:far-no-rule
+sanju,maltrata,Mirror,noun,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+sapatinha,sanpajudu,Bean,noun,common,false,6,0.00,false,true,final:drop-a,reject:far-no-rule
+satanas,vontad,Descendant,noun,common,false,6,0.14,false,false,,reject:diff-first-letter
+saudavel,mondá,Way,noun,common,false,7,0.38,false,false,,reject:diff-first-letter
+se,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.60,false,false,final:i<->e|final:drop-a,reject:length-ratio
+se,konvidá,Xapeu/ Txapeu; Bune Hatch,verb,common,false,7,0.71,false,false,final:i<->e,reject:length-ratio
+sebu,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,4,0.00,false,false,,reject:diff-first-letter
+seka,cinti,Da kumida Feel,verb,common,false,5,0.20,false,false,final:drop-i,reject:diff-first-letter
+sekeru,sementera,Planting,noun,common,false,5,0.33,false,true,,reject:far-no-rule
+sendi,se,Idiot,noun,common,true,3,0.60,false,true,final:drop-i,reject:in-wordset
+sendi,obijet,Idiot,noun,common,false,6,0.17,false,false,final:i<->e,reject:diff-first-letter
+sendi,manhan,Idiot,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+senpri,senpre,Always,adv,common,false,1,0.00,false,true,final:i<->e,dialect:rule
+senprifoi,senpre,Always,adv,common,false,4,0.33,false,true,final:i<->e|final:drop-i,unsure:rule-medium
+sensia,vontad,Descendant,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+sensia,ken é,Descendant,noun,common,false,4,0.17,false,false,final:drop-a,reject:diff-first-letter
+sentru,centre,Center,noun,common,false,2,0.00,false,false,,reject:diff-first-letter
+serenu,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.25,false,false,final:u<->o|final:drop-i,reject:diff-first-letter
+servisu,trabalha,Work,verb,common,false,8,0.13,false,false,final:drop-a,reject:diff-first-letter
+seta,seitá,Accept,verb,common,false,2,0.20,false,true,,unsure:close-no-rule
+seta,kredita,Accept,verb,common,false,4,0.43,false,false,,reject:length-ratio
+si,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,4,0.60,false,false,final:drop-a,reject:length-ratio
+si,konvidá,Xapeu/ Txapeu; Bune Hatch,verb,common,false,6,0.71,false,false,,reject:length-ratio
+si me,mezm,Anyways,adv,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+sienti,obijet,Alert,adj,badiu,false,5,0.00,false,false,final:drop-i,reject:diff-first-letter
+signor,jeral,Gecko,noun,common,false,6,0.17,false,false,,reject:diff-first-letter
+sigura,guardá,Join,verb,common,false,5,0.00,false,false,,reject:diff-first-letter
+sikré,mezm,Same,adj,common,false,5,0.20,false,false,,reject:diff-first-letter
+sima,mezm,Like,verb,badiu,false,4,0.00,false,false,final:drop-a,reject:diff-first-letter
+simentera,sementera,Planting,noun,common,false,1,0.00,false,true,,unsure:close-no-rule
+simentera,spesial,Planting,noun,common,false,7,0.22,false,true,final:drop-a,reject:far-no-rule
+sina,prigu,Danger,noun,common,true,4,0.20,false,false,,reject:in-wordset
+sirbi,sirvi,Serve,verb,common,false,1,0.00,false,true,,unsure:close-no-rule
+sirbintía,sirvi,Serve,verb,common,false,5,0.44,false,true,final:drop-a,reject:length-ratio
+sisi,baziu,Empty,adj,common,false,4,0.20,false,false,final:drop-u,reject:diff-first-letter
+sitiu,lugar,Place,noun,common,true,5,0.00,false,false,,reject:in-wordset
+siumentu,konvidá,Interest,verb,common,false,8,0.13,false,false,final:drop-u,reject:diff-first-letter
+skerdia,manhan,Unha di pé Together,adj,common,false,7,0.14,false,false,final:drop-a,reject:diff-first-letter
+skodjentu,vontad,Biased,adj,badiu,false,7,0.33,false,false,dj<->l,reject:diff-first-letter
+skorega,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.13,false,false,,reject:diff-first-letter
+skrebi,escreve,Write,verb,common,false,4,0.14,false,false,final:i<->e,reject:diff-first-letter
+skumunga,mostrá,Shovel,noun,common,false,8,0.25,false,false,final:drop-a,reject:diff-first-letter
+skuta,escutá,Listen,verb,common,false,3,0.17,false,false,,reject:diff-first-letter
+soberbu,ranká,Snob,noun,common,false,7,0.29,false,false,final:drop-u,reject:diff-first-letter
+sobérba,oyá,Look,verb,common,false,6,0.57,false,false,final:drop-a,reject:length-ratio
+solopa,ranká,Snob,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+solopiok,ranká,Snob,noun,common,false,8,0.38,false,false,,reject:diff-first-letter
+sota,raiva,Beat,verb,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+soti,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+soti,konvidá,Xapeu/ Txapeu; Bune Hatch,verb,common,false,5,0.43,false,false,,reject:length-ratio
+soti,po,Xapeu/ Txapeu; Bune Hatch,verb,common,true,3,0.50,false,false,final:drop-i,reject:in-wordset
+spadja-agu,spesial,Soul patch,noun,common,false,7,0.30,false,true,dj<->l|final:drop-u,reject:far-no-rule
+spadjadu,ret,Direction,noun,common,false,8,0.63,false,false,dj<->l|final:drop-u,reject:length-ratio
+spermenta,manhan,Unha di pé Together,adj,common,false,7,0.33,false,false,,reject:diff-first-letter
+spesialimenti,specialment,Especially,adv,common,false,3,0.15,false,true,final:drop-i,unsure:rule-medium
+speta,spesial,Soul patch,noun,common,false,3,0.29,false,true,,reject:far-no-rule
+spetáklu,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,7,0.38,false,false,final:u<->o|final:drop-u,reject:diff-first-letter
+spiga,kobra,Kovi Colleague,noun,common,true,4,0.00,false,false,,reject:in-wordset
+spiâ,oyá,Look,verb,common,false,4,0.25,false,false,,reject:diff-first-letter
+spiâ,sanpajudu,Look,verb,common,false,7,0.56,false,true,final:drop-u,reject:length-ratio
+spludi,ezato,Blow-up,verb,badiu,false,6,0.17,false,false,final:drop-i,reject:diff-first-letter
+spreta,oyá,Look,verb,common,false,6,0.50,false,false,final:drop-a,reject:length-ratio
+spérta,kobra,Kovi Colleague,noun,common,true,4,0.17,false,false,,reject:in-wordset
+spésia,ranká,Snob,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+sta sabi,d'zenha,Sangi-drága Dragonfly,noun,common,false,8,0.13,false,false,final:drop-i,reject:diff-first-letter
+stangu,ainda,Step,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+stangu mariadu,ainda,Step,verb,common,false,11,0.64,false,false,,reject:length-ratio
+stragadu,spesial,Broken,adj,badiu,false,6,0.13,false,true,final:drop-u,reject:far-no-rule
+strága,kebrá,Break,verb,common,false,5,0.17,false,false,final:drop-a,reject:diff-first-letter
+studa,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+studa,estudá,Tudu santu dia (~ blessed day) Everything,noun,common,false,2,0.17,false,false,,reject:diff-first-letter
+stáfa,manhan,Unha di pé Together,adj,common,false,5,0.17,false,false,,reject:diff-first-letter
+stála,kriansa,Children,noun,common,true,6,0.29,false,false,,reject:in-wordset
+suadju,cinti,Da kumida Feel,verb,common,false,6,0.17,false,false,dj<->l|final:drop-u,reject:diff-first-letter
+suavi,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.38,false,false,,reject:diff-first-letter
+subi,s'bi,Climb,verb,common,false,1,0.00,false,true,,unsure:close-no-rule
+subida,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,4,0.17,false,false,,reject:diff-first-letter
+subida,pikinoti,Xapeu/ Txapeu; Bune Hatch,verb,common,false,7,0.25,false,false,final:drop-i,reject:diff-first-letter
+sukura,skor,Dark,verb,common,false,3,0.33,false,true,final:drop-a,unsure:rule-medium
+sukuta,escutá,Listen,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+sulada,razu,Shadow,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+suma,mostrá,Shovel,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+sura,sedu,Bray,noun,badiu,false,3,0.00,false,true,,reject:far-no-rule
+sura,jeral,Bray,noun,badiu,false,3,0.20,false,false,,reject:diff-first-letter
+surdu,surd,Deaf,adj,common,false,1,0.20,false,true,final:drop-u,dialect:rule
+suri,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.50,false,false,final:drop-i,reject:length-ratio
+susega,kalm,Calm,adj,common,false,6,0.33,false,false,final:drop-a,reject:diff-first-letter
+sustenta,oyá,Look,verb,common,false,8,0.63,false,false,final:drop-a,reject:length-ratio
+sustituison,razu,Shadow,noun,common,false,10,0.64,false,false,,reject:length-ratio
+sábi,jeral,Delicious,adj,badiu,false,5,0.20,false,false,,reject:diff-first-letter
+sáfra,salva,Rescue,verb,badiu,false,3,0.00,false,true,,reject:far-no-rule
+sáku,bolsa,Suitcase,noun,common,true,5,0.20,false,false,final:drop-a,reject:in-wordset
+sáldu,maltrata,Mirror,noun,common,false,7,0.38,false,false,final:drop-a,reject:diff-first-letter
+sálta,kebrá,Bounce,verb,badiu,false,5,0.00,false,false,,reject:diff-first-letter
+sánha,kobra,Chew out,verb,badiu,true,4,0.00,false,false,,reject:in-wordset
+sánha,sanhá,Chew out,verb,badiu,false,2,0.00,true,true,,dialect:accent-only
+sápa,kortá,Cut,verb,common,false,5,0.20,false,false,,reject:diff-first-letter
+ségu,segu,Blind,adj,common,true,1,0.00,true,true,,reject:in-wordset
+séku,baziu,Empty,adj,common,false,4,0.20,false,false,,reject:diff-first-letter
+sérta,cinti,Da kumida Feel,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+taba,ainda,Step,verb,common,false,4,0.20,false,false,,reject:diff-first-letter
+talvés,talves,Maybe,adv,common,false,1,0.00,true,true,,dialect:accent-only
+tamanhu,grandi,Big,adj,common,true,5,0.14,false,false,,reject:in-wordset
+tamanhu,konki,Big,adj,common,false,6,0.29,false,false,,reject:diff-first-letter
+tanbé,tambem,Also,adv,common,false,3,0.17,false,true,,reject:far-no-rule
+tantu,motiv,Many,adv,common,false,5,0.00,false,false,,reject:diff-first-letter
+tapa,cinti,Konfundi; Trapádja Confused,adj,common,false,5,0.20,false,false,final:drop-i,reject:diff-first-letter
+telefona,tch'má,Call,verb,common,false,7,0.25,false,true,final:drop-a,reject:far-no-rule
+tenti,mostrá,Shovel,noun,common,false,5,0.17,false,false,,reject:diff-first-letter
+termina,cinti,Da kumida Feel,verb,common,false,6,0.29,false,false,final:drop-i|final:drop-a,reject:diff-first-letter
+tersera idade,obijet,Badiu Object,noun,common,false,12,0.54,false,false,,reject:length-ratio
+tetu,téte,Ceiling,noun,common,false,2,0.00,false,true,,unsure:close-no-rule
+ti,ate,"Until conj,",prep,common,true,2,0.33,false,false,final:i<->e,reject:in-wordset
+ti dispos,jeral,Gecko,noun,common,false,9,0.44,false,false,,reject:length-ratio
+ti logu,jeral,Gecko,noun,common,false,7,0.29,false,false,final:drop-u,reject:diff-first-letter
+ti manhan,jeral,Gecko,noun,common,false,8,0.44,false,false,,reject:length-ratio
+ti otu dia,jeral,Gecko,noun,common,false,10,0.50,false,false,final:drop-a,reject:length-ratio
+timenti,ate,"Until conj,",prep,common,true,6,0.57,false,false,final:i<->e|final:drop-i,reject:in-wordset
+tingi,ningen,Nine #. Nóvi Nine Hundred #. Novisentus Nineteen #. Dizanovi Ninety #. Noventa Ninth,adj,common,false,3,0.17,false,false,final:i<->e,reject:diff-first-letter
+tirmina,cinti,End,verb,badiu,false,5,0.29,false,false,final:drop-a,reject:diff-first-letter
+tirna,ret,Direction,noun,common,false,4,0.40,false,false,,reject:diff-first-letter
+tiru,razu,Shadow,noun,common,false,3,0.00,false,false,,reject:diff-first-letter
+toka,brinká,Play,verb,common,false,5,0.33,false,false,,reject:diff-first-letter
+tokatina,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,6,0.38,false,false,,reject:diff-first-letter
+tolobásku,motiv,Mother-in-law,noun,common,false,8,0.44,false,false,final:drop-u,reject:length-ratio
+tolu,mostrá,Shovel,noun,common,false,5,0.33,false,false,,reject:diff-first-letter
+toma,berre,Swallow,verb,common,false,5,0.20,false,false,,reject:diff-first-letter
+toma fé,ret,Direction,noun,common,false,7,0.57,false,false,,reject:length-ratio
+toma fé,escutá,Direction,noun,common,false,7,0.14,false,false,,reject:diff-first-letter
+tonba,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,5,0.20,false,false,final:drop-a,reject:diff-first-letter
+tonba,pikinoti,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,7,0.38,false,false,final:drop-i,reject:diff-first-letter
+tontia,perde,Lose,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+tora,manhan,Roll,verb,badiu,false,5,0.33,false,false,,reject:diff-first-letter
+torna,torná,Become,verb,common,false,1,0.00,true,true,,dialect:accent-only
+torna,manhan,Become,verb,common,false,5,0.17,false,false,,reject:diff-first-letter
+torna bai,jeral,Gecko,noun,common,false,7,0.44,false,false,final:drop-i,reject:length-ratio
+torna bai,voltá,Gecko,noun,common,false,8,0.44,false,false,final:drop-i,reject:length-ratio
+torna ben,kobra,Kovi Colleague,noun,common,true,7,0.44,false,false,,reject:in-wordset
+torna ben,voltá,Kovi Colleague,noun,common,false,8,0.44,false,false,,reject:length-ratio
+torna benka,kobra,Kovi Colleague,noun,common,true,8,0.55,false,false,,reject:in-wordset
+tra,kortá,Cut,verb,common,false,4,0.40,false,false,,reject:diff-first-letter
+tra,tra,Cut,verb,common,true,0,0.00,false,true,,reject:in-wordset
+tra pedi,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,8,0.50,false,false,final:drop-i,reject:length-ratio
+trabádja,trabalha,Work,verb,common,false,3,0.00,false,true,dj<->lh|dj<->l,unsure:rule-medium
+trabésa,otro,Operason Opinion,noun,common,false,6,0.43,false,false,final:drop-a,reject:length-ratio
+tranka,manhan,Brace,verb,badiu,false,4,0.00,false,false,,reject:diff-first-letter
+trankilu,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.00,false,false,final:u<->o|final:drop-u|final:drop-i,reject:diff-first-letter
+transa,jemiu,Gola altu; Djoza Tweezers,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+transpira,berre,Swallow,verb,common,false,8,0.44,false,false,,reject:length-ratio
+trapadjádu,mau,Mean,adj,common,true,8,0.70,false,false,dj<->l,reject:in-wordset
+trapajdadu,ret,Direction,noun,common,false,9,0.70,false,false,final:drop-u,reject:length-ratio
+trapádja,mau,Mean,adj,common,true,7,0.63,false,false,dj<->l|final:drop-a,reject:in-wordset
+tras,tras,Ass,noun,badiu,true,0,0.00,false,true,,reject:in-wordset
+tremi,razu,Shadow,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+trena,manhan,Practice,verb,badiu,false,5,0.17,false,false,,reject:diff-first-letter
+trinka,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+trinsilim,pertu,Stretu; Pertádu Nastiness,noun,common,true,9,0.44,false,false,,reject:in-wordset
+tristi,trist,Sad,adj,common,false,1,0.17,false,true,final:drop-i,dialect:rule
+troka,razu,Change,verb,badiu,false,4,0.20,false,false,,reject:diff-first-letter
+troku,maltrata,Change,verb,badiu,false,6,0.38,false,false,,reject:diff-first-letter
+tromenta,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,5,0.38,false,false,,reject:diff-first-letter
+trosentu,fastent,Annoying,adj,common,false,5,0.13,false,false,final:drop-u,reject:diff-first-letter
+truki,manhan,Unha di pé Together,adj,common,false,6,0.17,false,false,,reject:diff-first-letter
+trus,jemiu,Briefs,noun,badiu,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+tráta,dividi,Deal,verb,badiu,false,6,0.17,false,false,final:drop-i,reject:diff-first-letter
+trósa,guardá,Join,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+tudu,sanpajudu,All,adv,common,false,6,0.56,false,false,,reject:length-ratio
+tudu kuze,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,9,0.44,false,false,,reject:length-ratio
+tufudja,just,Dizmaia; Dizmaia-pom (faint and fall hard) Fainted,adj,common,false,6,0.43,false,false,dj<->l|final:drop-a,reject:length-ratio
+turma,kriansa,Children,noun,common,true,6,0.29,false,false,final:drop-a,reject:in-wordset
+tuskia,kortá,Cut,verb,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+tutú,maltrata,Mirror,noun,common,false,6,0.50,false,false,,reject:length-ratio
+txabésku,b'ta,Threat,noun,common,false,7,0.50,false,false,final:drop-u,reject:length-ratio
+txada,lugar,Place,noun,common,true,5,0.00,false,false,final:drop-a,reject:in-wordset
+txapi-txapi ku pé,korda,Badiu Voyage,noun,common,false,16,0.71,false,false,,reject:length-ratio
+txeau di mas,ezato,Tudu santu dia (~ blessed day) Everything,noun,common,false,11,0.58,false,false,,reject:length-ratio
+txeia,korda,Badiu Voyage,noun,common,false,4,0.00,false,false,,reject:diff-first-letter
+txeka,oyá,Look,verb,common,false,5,0.40,false,false,final:drop-a,reject:diff-first-letter
+txeka,korda,Look,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+txera fedi,ainda,Step,verb,common,false,8,0.50,false,false,,reject:length-ratio
+txeren,kobra,Kovi Colleague,noun,common,true,5,0.17,false,false,,reject:in-wordset
+txeu,motiv,Lots,adv,badiu,false,5,0.20,false,false,final:drop-u,reject:diff-first-letter
+txiga tras,motiv,Back-up,verb,badiu,false,9,0.50,false,false,,reject:length-ratio
+txikra,motiv,Mother-in-law,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+txipi,baratu,Cheap,adj,common,true,6,0.17,false,false,final:drop-u,reject:in-wordset
+txoka,raiva,Xapeu/ Txapeu; Bune Hatch,verb,common,false,4,0.00,false,false,,reject:diff-first-letter
+txoma,tch'má,Call,verb,common,false,4,0.17,false,true,tx<->ch,unsure:rule-medium
+txopu,konki,Kitchen,noun,common,false,5,0.00,false,false,final:drop-i,reject:diff-first-letter
+txotxóka,maltrata,Mirror,noun,common,false,6,0.00,false,false,,reject:diff-first-letter
+txuki,strela,Poke,verb,badiu,false,5,0.17,false,false,,reject:diff-first-letter
+txumbu,mondá,Way,noun,common,false,6,0.17,false,false,final:drop-u,reject:diff-first-letter
+txumuska,kema,Burn,verb,common,true,6,0.50,false,false,,reject:in-wordset
+txuputi,niká,Pinch,verb,common,false,7,0.43,false,false,final:drop-i,reject:length-ratio
+txusi,sedu,Dynamite,noun,common,false,5,0.20,false,false,final:drop-i,reject:diff-first-letter
+txusi,jeral,Dynamite,noun,common,false,5,0.00,false,false,,reject:diff-first-letter
+txutxa,jeral,Gecko,noun,common,false,6,0.17,false,false,final:drop-a,reject:diff-first-letter
+txuva,txuva,Rain,noun,common,true,0,0.00,false,true,,reject:in-wordset
+txuva txobi,txuva,Rain,noun,common,true,6,0.55,false,true,final:drop-i,reject:in-wordset
+táku-táku,igual,Equal,adj,common,true,8,0.44,false,false,final:drop-u,reject:in-wordset
+tárdi,tardi,Afternoon,noun,common,false,1,0.00,true,true,,dialect:accent-only
+ultimu,konki,Kitchen,noun,common,false,6,0.17,false,false,final:drop-u,reject:diff-first-letter
+uma delisia,s'gui,Delicious,adj,badiu,false,10,0.55,false,false,final:drop-a,reject:length-ratio
+uza,usa,Use,verb,common,false,1,0.00,false,true,,unsure:close-no-rule
+vensi,ken é,Defeat,verb,badiu,false,3,0.00,false,false,,reject:diff-first-letter
+viga,ripa,Beam,noun,badiu,true,2,0.00,false,false,,reject:in-wordset
+vira,voltá,Return,verb,common,false,4,0.20,false,true,,reject:far-no-rule
+vivensia,prende,Lean,verb,common,false,6,0.25,false,false,final:drop-a,reject:diff-first-letter
+vizinhu,pertu,Stretu; Pertádu Nastiness,noun,common,true,6,0.29,false,false,,reject:in-wordset
+volta,manhan,Revolution,noun,badiu,false,5,0.17,false,false,,reject:diff-first-letter
+vontádi,vontad,Descendant,noun,common,false,2,0.14,false,true,final:drop-i,dialect:rule
+vá,jeral,Gecko,noun,common,false,5,0.60,false,false,,reject:length-ratio
+vés,b'ta,Threat,noun,common,false,4,0.25,false,false,final:drop-a,reject:diff-first-letter
+vés,manhan,Threat,noun,common,false,6,0.50,false,false,,reject:length-ratio
+vólta,voltá,Return,verb,common,false,2,0.00,true,true,,dialect:accent-only
+xata,fastent,Annoying,adj,common,false,5,0.43,false,false,,reject:length-ratio
+xeiu di si,mostrá,Shovel,noun,common,false,10,0.40,false,false,final:drop-i,reject:diff-first-letter
+xingua,xinga,Chewing gum,noun,common,false,1,0.17,false,true,,unsure:close-no-rule
+xinti,cinti,Da kumida Feel,verb,common,false,1,0.00,false,false,,reject:diff-first-letter
+xipinaiti,extenperau,Rum,noun,common,false,9,0.10,false,false,final:drop-u|final:drop-i,reject:diff-first-letter
+xulébra,pikinoti,Fatiâ (of food) Slide,verb,common,false,8,0.13,false,false,final:drop-i,reject:diff-first-letter
+xuxa,guardá,Join,verb,common,false,5,0.33,false,false,,reject:diff-first-letter
+xuxanti,guardá,Bullshiter,noun,badiu,false,5,0.14,false,false,,reject:diff-first-letter
+xuxu,vontad,Demon,noun,badiu,false,6,0.33,false,false,,reject:diff-first-letter
+xátu,fastent,Annoying,adj,common,false,6,0.43,false,false,,reject:length-ratio
+xéma,extenperau,Rum,noun,common,false,8,0.60,false,false,final:drop-u,reject:length-ratio
+zimola,jeral,Gecko,noun,common,false,5,0.17,false,false,final:drop-a,reject:diff-first-letter
+zinku,razu,Shadow,noun,common,false,4,0.20,false,false,,reject:diff-first-letter
+ñuli,oyá,Look,verb,common,false,4,0.25,false,false,final:drop-i,reject:diff-first-letter
+óbra,trabalha,Work,verb,common,false,6,0.50,false,false,br<->bl,reject:length-ratio
+óki,mondá,Way,noun,common,false,5,0.40,false,false,,reject:diff-first-letter
+óra,b'ta,Threat,noun,common,false,3,0.25,false,false,,reject:diff-first-letter
+óra,mondá,Threat,noun,common,false,5,0.40,false,false,,reject:diff-first-letter
+óra-p'ora,razu,Damn,intj,badiu,false,7,0.56,false,false,final:drop-a,reject:length-ratio

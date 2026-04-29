@@ -19,6 +19,8 @@ An ADR is a short document that captures an important architectural decision alo
 | [0007](./0007-asr-web-first-hybrid.md) | Web-First Hybrid Architecture for ASR | Accepted | 2026-01 |
 | [0008](./0008-english-ui-labels-mvp.md) | English UI Labels for MVP | Accepted | 2026-02 |
 | [0009](./0009-shared-ipv4-fly-io.md) | Shared IPv4 on Fly.io for Initial Deployment | Accepted | 2026-02 |
+| [0010](./0010-skrebe-app-domain-redirect.md) | Skrebe app domain redirect | Accepted | 2026-02 |
+| [0011](./0011-typed-variant-fields.md) | Typed Variant Fields in Wordlist Schema | Proposed | 2026-04 |
 
 ## Template
 

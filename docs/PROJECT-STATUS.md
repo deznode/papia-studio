@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
 **Last updated:** 2026-04-27
-**Branch:** `main` (`08799b9`)
-**Velocity:** 157 commits through April 2026
+**Branch:** `main` (`95d9d13`)
+**Velocity:** 158 commits through April 2026
 
 ---
 
@@ -38,7 +38,7 @@
 | **3e** | Glossary Management + Dictionary Browser | Done | Full CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser — PRs #32, #33, specs 022–025 |
 | **3f** | ALUPEC Phonology Rule | Done | Impossible digraph combinations — PR #31 |
 | **3g** | Brand Theming | Done | 4 switchable themes (Classic, DezNode, Kabuverdianu, Atlantic), Panu di Terra SVG pattern, CV FlagBar, TitleAccent component — `08799b9` |
-| **4** | TM + Eval | Done | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion. Case-insensitive TM matching via `normalizeTMKey` (PR #38). Bundle validation hardened (`1c1acf6`). Quality Sprint sub-plan Phases 1–2 done (`019d377`, PR #39). Eval harness + TM gutter shipped via spec 026: `pnpm eval` batch runner with baseline + diff regression tracking, per-segment TM gutter markers in editor with hover tooltips. Remaining Quality Sprint Phases 3–4 tracked separately. |
+| **4** | TM + Eval | Done | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion. Case-insensitive TM matching via `normalizeTMKey` (PR #38). Bundle validation hardened (`1c1acf6`). Quality Sprint sub-plan Phases 1–2 done (`019d377`, PR #39). Eval harness + TM gutter shipped via spec 026 (PR #41): `pnpm eval` batch runner with baseline + diff regression tracking, per-segment TM gutter markers in editor with hover tooltips; post-merge robustness fixes (TM gutter decoration remap, stale-band clear on manual edit). Remaining Quality Sprint Phases 3–4 tracked separately. |
 
 ### Production Infrastructure
 
@@ -181,7 +181,7 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 023 | Glossary UX Polish | Complete | Add-to-dictionary from annotations, scope toggle — PR #32 |
 | 024 | Glossary Gap Detection | Complete | Yellow underlines for missing translations — PR #32 |
 | 025 | Dictionary Browser | Complete | Pluggable providers, inline editing, patch export — PR #32 |
-| 026 | Eval Harness + TM Gutter | Complete | Phase 4 closure: `pnpm eval` runner with baseline + diff, TM gutter CodeMirror extension with hover tooltips, segment band exposure on `TMTranslationResult` |
+| 026 | Eval Harness + TM Gutter | Complete | Phase 4 closure (PR #41): `pnpm eval` runner with baseline + diff, TM gutter CodeMirror extension with hover tooltips, segment band exposure on `TMTranslationResult` |
 
 All 27 specs complete. No specs in-progress or blocked.
 

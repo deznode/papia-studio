@@ -42,7 +42,10 @@ class WordEntry(BaseModel):
     confidence: float = Field(default=0.8, description="Extraction confidence 0-1")
     sense: str | None = Field(
         default=None,
-        description="Parenthetical sense/usage hint from the dictionary (e.g. 'chewed out', '~ to go')",
+        description=(
+            "Parenthetical sense/usage hint from the dictionary "
+            "(e.g. 'chewed out', '~ to go')"
+        ),
     )
     origin: str | None = Field(
         default=None,
@@ -108,7 +111,7 @@ _OCR_ARTIFACT_CONFIDENCE = 0.1
 # Detects POS abbreviation prefix stuck on a word field
 POS_PREFIX_PATTERN = re.compile(r"^(adj|int|pn|onom|n|v|p|pr|con|adv|ia|pron)\.\s")
 
-# Single-letter origin tags appearing in Kriolu translations, e.g. "Zangadu (P)" → Portuguese loanword.
+# Single-letter origin tags in Kriolu translations, e.g. "Zangadu (P)" → Portuguese loanword.
 _ORIGIN_TAGS: dict[str, str] = {"P": "portuguese"}
 
 # Captures the FIRST parenthetical group; entries with multiple parens in the

@@ -1,8 +1,27 @@
 # Result — Spec 027: Docling Table-Structure Experiment
 
-**Outcome:** **FAIL** (per FR-005 success bar). **Disposition: partial keep.**
+**Outcome:** **FAIL** (per FR-005 success bar). **Disposition: full revert** (corrected from "partial keep" — see Post-Experiment Correction below).
 **Date:** 2026-04-29
-**Decided by:** Joaquim (operator), with skill-driven evidence collection across Waves 1–4.
+**Decided by:** Joaquim (operator), with skill-driven evidence collection across Waves 1–4 plus a follow-up probe.
+
+---
+
+## Post-Experiment Correction (2026-04-29, after initial close)
+
+The original disposition (above the line) was "partial keep — revert config and wordlist, keep `pyproject.toml` + `uv.lock`" on the assumption that the test-breaking regression was caused by the OCR backend swap (`ocrmac → rapidocr`) introduced by Wave 1's lock churn. That assumption was **wrong**.
+
+A follow-up probe ran two extra extractions on the kept lock (`docling==2.92.0`):
+
+| Probe | Config | test:core | Wordlist |
+|---|---|---|---|
+| 1 | `do_ocr=False` (text layer only) | ❌ FAIL 4/386 | 3,220 entries, identical to Wave 3 |
+| 2 | HEAD config (OCR=True, table_structure=False) | ❌ FAIL 4/386 | 3,220 entries, identical |
+
+The data-quality gates fail **regardless** of OCR/config knobs. The PDF has a usable text layer (175,077 chars extracted with OCR off), so `rapidocr` was effectively a no-op — it only runs on pages without a text layer. **Docling 2.92 itself parses the same PDF differently than Docling 2.69.1**, dropping 19 entries and introducing forbidden diacritics in `variants[]`. Wave 1's 93/93 pytest pass was misleading because pytest does not include the JS-side data-quality gates in `packages/text-core/src/alupec/wordlist.test.ts`.
+
+**Disposition revised to full revert.** `pyproject.toml` (`docling>=2.91,<3` → `docling>=2.0`) and `uv.lock` (`docling==2.92.0` → `docling==2.69.1`) reverted to HEAD via `git checkout --`. Repository state after full revert: `pnpm test:core` 386/386, `pytest` 93/93.
+
+The Docling 2.92 parser delta is now a separate follow-up — see "Follow-ups" below (item 1) and `arkhe/roadmap/next-actions.md` "User-Added".
 
 ---
 
@@ -55,9 +74,11 @@ The failing assertions check for forbidden diacritics (`ô`, `ê`, `ò`, `ì`) i
 
 ---
 
-## Disposition: partial keep
+## Disposition: ~~partial keep~~ → full revert (superseded by Post-Experiment Correction)
 
-Three options were on the table at the close of Wave 4. The chosen path is **option 3 — partial keep**:
+> **Note:** The partial-keep disposition described below was the *initial* close-out decision. It has been **superseded by full revert** following the post-close probe documented above. The text below is preserved for the audit trail. The actual final state is: all four experiment files reverted to HEAD; Docling at 2.69.1.
+
+Three options were on the table at the close of Wave 4. The initially-chosen path was **option 3 — partial keep**:
 
 | File | Wave-3 state | Disposition | Why |
 |---|---|---|---|
@@ -84,15 +105,15 @@ A short addendum has been added to ADR-0011 referencing this result so the same 
 
 ---
 
-## Files touched (final state, after partial-keep revert)
+## Files touched (final state, after full revert)
 
-**Kept (uncommitted, ready for a separate "Docling 2.92 lock bump" commit if desired):**
-- `packages/data-pipeline/pyproject.toml` (`docling>=2.0` → `docling>=2.91,<3`)
-- `uv.lock` (refresh; `docling==2.92.0`, `ocrmac` removed, `rapidocr` 3.8.1 added, plus transitive churn)
-
-**Reverted to HEAD:**
+**Reverted to HEAD (all four experiment files):**
+- `packages/data-pipeline/pyproject.toml` (back to `docling>=2.0`)
+- `uv.lock` (back to `docling==2.69.1` with `ocrmac` restored)
 - `packages/data-pipeline/src/extract_dictionary.py`
 - `packages/text-core/src/alupec/alupec-wordlist.json`
+
+**Verification of full-revert state:** `pnpm test:core` 386/386 passing; `cd packages/data-pipeline && uv run pytest tests/` 93/93 passing; `uv sync` clean.
 
 **Evidence retained (untracked, ready for staging if user wants the audit trail in-repo):**
 - `arkhe/audit/extraction-run-wave3.log`
@@ -112,7 +133,9 @@ A short addendum has been added to ADR-0011 referencing this result so the same 
 
 ## Follow-ups (for `arkhe/roadmap/next-actions.md`)
 
-1. **Decide on the kept Docling lock**: either commit the version-bump-only change (`pyproject.toml` + `uv.lock`) as its own small PR ("chore: bump Docling 2.69 → 2.92, no behavior change at HEAD") or revert it as part of cleaning the working tree — but if reverting, stage the decision separately from this experiment's docs.
-2. **Track the rapidocr-vs-ocrmac OCR-backend question** as a standalone item before the next planned re-extraction. The current lock will silently produce a different wordlist on the next pipeline run.
+> Items 1 and 2 below were rewritten on 2026-04-29 after the Post-Experiment Correction. Items 3 and 4 are unchanged.
+
+1. **Investigate the Docling 2.92 parser delta** — *new follow-up*, replaces the prior "kept lock disposition" and "rapidocr precondition" items (both were premised on the disproved hypothesis that the OCR backend was the culprit). Concrete unknowns: which transitive component (`docling-core` 2.60.1 → 2.74.1, `docling-parse` 4.7.3 → 5.10.1, `docling-ibm-models` 3.10.3 → 3.13.2, or the new `docling-slim` sibling) introduced the layout/text-segmentation change that drops 19 entries and adds forbidden diacritics in `variants[]`. Approach: bisect the version range (lock the four packages at intermediate versions, run extraction + `pnpm test:core` at each step), or read the changelogs/release notes for the relevant 2.69 → 2.92 window. Output: identify the delta and decide between (a) a downstream extraction-code adjustment (different patterns, normalization, layout strategy), (b) accepting the change and updating the JS data-quality gates, or (c) staying on Docling 2.69.x indefinitely. Likely deserves its own spec.
+2. **(Removed)** ~~Track the rapidocr-vs-ocrmac OCR-backend question~~ — superseded. The probe confirmed the PDF text layer is sufficient (175,077 chars extracted with `do_ocr=False`); rapidocr never runs on this corpus. This is no longer a precondition for re-extraction. The OCR config can stay at `do_ocr=True` for safety on hypothetical future image-only PDFs.
 3. **Resume ADR-0011 Phase 0** as planned: full scope, downstream cleanup of the 81-block gloss-leakage cohort. This experiment removed one possible shortcut from the planning surface but does not change the destination.
-4. **Optional**: stage `arkhe/audit/*` and `arkhe/specs/027-docling-table-structure/` into a `docs:` commit so the audit trail is preserved in git history. Recommended even though the experiment failed — the failure documentation has long-term value.
+4. **(Done)** ~~Stage `arkhe/audit/*` and `arkhe/specs/027-docling-table-structure/` into a `docs:` commit~~ — completed in commit `c28fa11`.

@@ -4,6 +4,7 @@
 **Wave:** 5 of 5
 **Generated:** 2026-04-29
 **Session:** completed
+**⚠ Superseded:** the "partial keep" disposition described below was revised to **full revert** post-close. See `result.md` "Post-Experiment Correction" section. This file is preserved as a historical snapshot.
 
 ---
 

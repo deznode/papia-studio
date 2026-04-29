@@ -125,6 +125,11 @@ class TestExtractPos:
         assert pos == "noun"
         assert rest == "Kaza"
 
+    def test_day_abbreviation(self):
+        pos, rest = extract_pos("d. Natal")
+        assert pos == "noun"
+        assert rest == "Natal"
+
 
 # --- parse_entry_line ---
 
@@ -223,6 +228,32 @@ class TestParseEntryLine:
         assert len(entries) == 1
         assert entries[0].dialect == "badiu"
 
+    def test_pos_with_space_before_period(self):
+        # Docling sometimes emits "adj ." instead of "adj." for the POS marker.
+        entries = parse_entry_line("Across adj . Través")
+        assert len(entries) == 1
+        assert entries[0].word == "través"
+        assert entries[0].english == "Across"
+        assert entries[0].pos == "adj"
+
+    def test_capitalized_pos_abbreviation(self):
+        # Some entries capitalize the POS abbreviation, e.g. "Int." for "int."
+        # POS_PATTERN already uses re.IGNORECASE so this should resolve.
+        entries = parse_entry_line("Hello Int. Olá")
+        assert len(entries) == 1
+        assert entries[0].english == "Hello"
+        assert entries[0].pos == "intj"
+
+    def test_day_abbreviation_short_kriolu(self):
+        # "d." marks compound English headwords like "Assumption Day d. …".
+        # Use a short Kriolu so the parser produces an entry rather than
+        # filtering it out by the multi-word phrase rule.
+        entries = parse_entry_line("Christmas Day d. Natal")
+        assert len(entries) == 1
+        assert entries[0].english == "Christmas Day"
+        assert entries[0].pos == "noun"
+        assert entries[0].word == "natal"
+
 
 # --- is_valid_kriolu_word ---
 
@@ -320,6 +351,23 @@ class TestCleanEntries:
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].word == "salmora"
+
+    def test_drops_variant_equal_to_word(self):
+        # Sanpajudu/Badiu coincidence: word "na" with variant "na" should dedupe.
+        entry = WordEntry(
+            word="na", english="In", variants=["na"], pos="prep"
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].variants == []
+
+    def test_keeps_distinct_variants_when_word_also_listed(self):
+        entry = WordEntry(
+            word="seta", english="Accept", variants=["seta", "seitá"], pos="verb"
+        )
+        result = clean_entries([entry])
+        assert len(result) == 1
+        assert result[0].variants == ["seitá"]
 
 
 # --- deduplicate_entries ---
@@ -464,6 +512,27 @@ class TestJoinContinuationLines:
         assert "English Badiu" not in result[1]
         assert "Antigu" in result[0]
         assert "Balon" in result[1]
+
+    def test_splits_pos_with_space_before_period(self):
+        text = "Acquire v. Ranja\nAcross adj . Través"
+        result = join_continuation_lines(text)
+        assert len(result) == 2
+        assert "Ranja" in result[0]
+        assert "Través" in result[1]
+
+    def test_splits_capitalized_pos_abbreviation(self):
+        text = "Agreement n. Tratu\nAh! Int. A"
+        result = join_continuation_lines(text)
+        assert len(result) == 2
+        assert "Tratu" in result[0]
+        assert "Ah!" in result[1]
+
+    def test_splits_day_compound_headword(self):
+        text = "Assistance n. Susti\nAssumption Day d. Dia di Nosa Sinhora"
+        result = join_continuation_lines(text)
+        assert len(result) == 2
+        assert "Susti" in result[0]
+        assert "Assumption Day" in result[1]
 
 
 # --- verify_entries ---

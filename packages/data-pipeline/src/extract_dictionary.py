@@ -40,6 +40,14 @@ class WordEntry(BaseModel):
     dialect: str = Field(default="badiu", description="Dialect: badiu, sanpajudu, common")
     alupec_verified: bool = Field(default=False, description="Manually verified ALUPEC")
     confidence: float = Field(default=0.8, description="Extraction confidence 0-1")
+    sense: str | None = Field(
+        default=None,
+        description="Parenthetical sense/usage hint from the dictionary (e.g. 'chewed out', '~ to go')",
+    )
+    origin: str | None = Field(
+        default=None,
+        description="Origin tag from dictionary; 'portuguese' for (P)",
+    )
 
 
 class WordList(BaseModel):
@@ -66,6 +74,9 @@ POS_MAP: dict[str, str] = {
     "pron.": "pron",
     "pn.": "pron",
     "onom.": "other",
+    # "d." is used in compound headwords like "Assumption Day d. Dia di…"
+    # — mapping to noun keeps the entry boundary detectable.
+    "d.": "noun",
 }
 
 # Regex for valid Kriolu words (Latin + ALUPEC diacritics + apostrophe + hyphen)
@@ -74,14 +85,47 @@ VALID_KRIOLU_PATTERN = re.compile(r"^[a-záéíóúàèìòùâêîôûãõñ' -
 # Detects POS abbreviation prefix stuck on a word field
 POS_PREFIX_PATTERN = re.compile(r"^(adj|int|pn|onom|n|v|p|pr|con|adv|ia|pron)\.\s")
 
-# Build pos_pattern from POS_MAP keys (sorted longest-first to avoid partial matches)
+# Single-letter origin tags appearing in Kriolu translations, e.g. "Zangadu (P)" → Portuguese loanword.
+_ORIGIN_TAGS: dict[str, str] = {"P": "portuguese"}
+
+# Captures the FIRST parenthetical group; entries with multiple parens in the
+# same Kriolu segment are rare in this dictionary (see 2-page survey).
+_PAREN_RE = re.compile(r"\s*\(([^)]+)\)\s*")
+
+
+def split_kriolu_with_paren(kriolu: str) -> tuple[str, str | None, str | None]:
+    """Split a Kriolu segment into (word, sense, origin).
+
+    Behaviour:
+    - "Flipadu (chewed out)"   → ("Flipadu", "chewed out", None)
+    - "Zangadu (P)"            → ("Zangadu", None, "portuguese")
+    - "Sakori (~ the sick)"    → ("Sakori", "~ the sick", None)
+    - "Asima"                  → ("Asima", None, None)
+    """
+    m = _PAREN_RE.search(kriolu)
+    if not m:
+        return kriolu.strip(), None, None
+    inner = m.group(1).strip()
+    word_only = (kriolu[: m.start()] + " " + kriolu[m.end() :]).strip()
+    if inner in _ORIGIN_TAGS:
+        return word_only, None, _ORIGIN_TAGS[inner]
+    return word_only, inner, None
+
+# Build pos_pattern from POS_MAP keys (sorted longest-first to avoid partial matches).
+# Each abbreviation tolerates optional whitespace before its trailing period
+# (e.g. "adj ." in addition to "adj.") — Docling occasionally inserts a space.
 _pos_abbrs = sorted(POS_MAP.keys(), key=len, reverse=True)
-_pos_escaped = [re.escape(a) for a in _pos_abbrs]
+_pos_escaped = [re.escape(a).replace(r"\.", r"\s*\.") for a in _pos_abbrs]
 POS_PATTERN = re.compile(r"\b(" + "|".join(_pos_escaped) + r")\s*", re.IGNORECASE)
 
-# Matches an uppercase headword followed by a POS abbreviation (entry boundary)
+# Matches an uppercase headword followed by a POS abbreviation (entry boundary).
+# Headword can be:
+#   - multi-letter capitalized   ("Abandon", "Across") via [A-Z][a-z]
+#   - single capital letter      ("A", "I")            via [A-Z](?=\s|\[)
+# The POS group is wrapped in (?i:...) so abbreviations match case-insensitively
+# (e.g. "Int.") while the headword's [A-Z] anchor stays case-sensitive.
 _HEADWORD_POS_PATTERN = re.compile(
-    r"^[A-Z][a-z].*\b(" + "|".join(_pos_escaped) + r")"
+    r"^[A-Z](?:[a-z]|(?=\s|\[)).*\b(?i:" + "|".join(_pos_escaped) + r")"
 )
 
 
@@ -127,6 +171,34 @@ def compute_confidence(has_pos: bool, word_len: int, english: str) -> float:
     return min(score, 1.0)
 
 
+# Page chrome: column-header line in any of the layouts Docling emits for this PDF.
+# Anchored to start/end of line so it cannot match inside longer entry content.
+_COLUMN_HEADER_LINE = re.compile(
+    r"^English\s*(?:\[[^\]]+\])?\s*(?:Badiu|Sanpajudu)\s*(?:\[[^\]]+\])?\s*$",
+    re.IGNORECASE,
+)
+
+
+def _is_chrome_line(stripped: str) -> bool:
+    """Return True if the line is page chrome (page title or column header).
+
+    The dictionary PDF repeats two pieces of chrome on every page that Docling
+    emits as separate lines:
+      1. `## English to Kriolu Dictionary`        (page title — markdown heading)
+      2. `## English [Sanpajudu] Badiu`            (column header — markdown heading
+                                                    OR plain text on later columns)
+
+    Dictionary entries themselves are never markdown headings (Docling renders
+    them as plain `Headword pos. Translation`), so any `#`-prefixed line is
+    safe to treat as chrome.
+    """
+    if not stripped:
+        return False
+    if stripped.startswith("#"):
+        return True
+    return bool(_COLUMN_HEADER_LINE.match(stripped))
+
+
 def _is_header_or_noise(line: str) -> bool:
     """Return True if the line is a column header, page marker, or noise."""
     stripped = line.strip()
@@ -135,9 +207,7 @@ def _is_header_or_noise(line: str) -> bool:
         return True
     if stripped.startswith("Page ") or stripped.isdigit():
         return True
-    if "English Badiu" in stripped or "English Sanpajudu" in stripped:
-        return True
-    return stripped.startswith("#")
+    return _is_chrome_line(stripped)
 
 
 def join_continuation_lines(text: str) -> list[str]:
@@ -155,8 +225,8 @@ def join_continuation_lines(text: str) -> list[str]:
         stripped = line.strip()
         if not stripped:
             continue
-        # Column headers are NOT continuations — treat as boundaries and discard
-        if "English Badiu" in stripped or "English Sanpajudu" in stripped:
+        # Page chrome (titles, column headers) — entry boundary, then discard
+        if _is_chrome_line(stripped):
             if current:
                 joined.append(current)
                 current = ""
@@ -218,9 +288,14 @@ def parse_entry_line(line: str) -> list[WordEntry]:
     # Find POS marker in the rest
     pos_match = POS_PATTERN.search(rest)
 
+    # The POS regex tolerates "adj ." → strip whitespace before the period
+    # so the captured group looks up cleanly in POS_MAP.
+    def _pos_lookup(group: str) -> str | None:
+        return POS_MAP.get(re.sub(r"\s+(?=\.)", "", group).lower())
+
     if english_part and pos_match:
         # Bold headword already gave us English; POS splits the rest
-        pos = POS_MAP.get(pos_match.group(1).lower())
+        pos = _pos_lookup(pos_match.group(1))
         kriolu_part = rest[pos_match.end() :].strip()
     elif english_part:
         # Bold headword, no POS — rest is Kriolu
@@ -229,7 +304,7 @@ def parse_entry_line(line: str) -> list[WordEntry]:
     elif pos_match:
         # No bold — everything before POS is English
         english_part = rest[: pos_match.start()].strip()
-        pos = POS_MAP.get(pos_match.group(1).lower())
+        pos = _pos_lookup(pos_match.group(1))
         kriolu_part = rest[pos_match.end() :].strip()
     else:
         # No bold, no POS — try to split (first word is English)
@@ -254,8 +329,8 @@ def parse_entry_line(line: str) -> list[WordEntry]:
         if not kriolu:
             continue
 
-        # Remove context notes in parentheses for the word
-        kriolu_clean = re.sub(r"\s*\([^)]*\)\s*", " ", kriolu).strip()
+        # Capture the parenthetical sense/origin tag instead of discarding it
+        kriolu_clean, sense, origin = split_kriolu_with_paren(kriolu)
 
         # Skip multi-word phrases (focus on single words / short compounds)
         if " " in kriolu_clean and len(kriolu_clean.split()) > 3:
@@ -273,9 +348,11 @@ def parse_entry_line(line: str) -> list[WordEntry]:
 
         variants: list[str] = []
         if sanpajudu:
-            normalized_sp = normalize_kriolu(sanpajudu)
-            if normalized_sp and is_valid_kriolu_word(normalized_sp):
-                variants.append(normalized_sp)
+            # Brackets may hold multiple Sanpajudu variants separated by ',' or '/'
+            for raw_v in re.split(r"[,/]", sanpajudu):
+                normalized_sp = normalize_kriolu(raw_v)
+                if normalized_sp and is_valid_kriolu_word(normalized_sp):
+                    variants.append(normalized_sp)
 
         confidence = compute_confidence(
             has_pos=pos is not None,
@@ -291,6 +368,8 @@ def parse_entry_line(line: str) -> list[WordEntry]:
             dialect="badiu" if not sanpajudu else "common",
             alupec_verified=False,
             confidence=confidence,
+            sense=sense,
+            origin=origin,
         )
         entries.append(entry)
 
@@ -414,13 +493,15 @@ def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
         if not is_valid_kriolu_word(entry.word):
             continue
 
-        # Move POS-like values from variants to pos
+        # Move POS-like values from variants to pos; drop any variant equal
+        # to the entry word itself (Sanpajudu/Badiu coincidences like
+        # `A [Na] ia. Un; Na` would otherwise produce variants=[na] for word=na).
         clean_variants: list[str] = []
         for v in entry.variants:
             if v in POS_MAP.values():
                 if not entry.pos:
                     entry.pos = v
-            else:
+            elif v != entry.word:
                 clean_variants.append(v)
         entry.variants = clean_variants
 

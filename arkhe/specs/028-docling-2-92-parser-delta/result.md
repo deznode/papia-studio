@@ -65,3 +65,42 @@ After (4), the Docling 2.92 bisection becomes meaningful again — any regressio
 ## Status of `plan.md` and `tasks.md`
 
 Both are left in place, untouched. If the programmatic-cleanup follow-up surfaces evidence that Docling 2.92 brings a meaningful new behaviour after the parser is clean, the bisection plan can be picked up as written. If not, this `result.md` supersedes them.
+
+---
+
+## Addendum — Bisection executed (2026-04-29)
+
+The "follow-up — programmatic wordlist cleanup" landed as commit `4085baf` (`feat(data-pipeline): Add ALUPEC normalization and cleanup gates`). With that in place, the bisection deferred above was executed in a worktree (`feat/028-docling-bisect`).
+
+**Headline:** the regression that motivated spec 028 does not reproduce on the parser-clean pipeline. Every Docling minor in the 2.69 → 2.92 range produces a wordlist that passes both gate suites (pytest 116/116, pnpm test:core 386/386, all 5 Data Quality Gates).
+
+### FR-001 reproduction at HEAD code + Docling 2.92.0
+3188 entries, both gates green. The originally-reported 4-gate failure was an artifact of pre-cleanup pipeline output, not a Docling parser regression in the strict sense.
+
+### FR-002 / FR-003 — bisection table
+
+Six docling minor versions tested (2.71, 2.75, 2.80, 2.85, 2.91, 2.92) plus a controlled mix-and-match. Full table and per-step run logs in `arkhe/audit/028-bisect-results.md` and `arkhe/audit/028-bisect-runs/`. Summary:
+
+| Docling | docling-parse | Entries | pytest | test:core |
+|---|---|---|---|---|
+| 2.69.1 | 4.7.3 | 3207 | 116/116 | 386/386 |
+| 2.71.0 | 4.7.3 (pinned) | 3207 | 116/116 | 386/386 |
+| 2.75.0–2.92.0 | 5.10.1 | 3188 | 116/116 | 386/386 |
+
+The -19 entry delta is fully explained by `docling-parse` 4.7.3 → 5.10.1. Holding docling at 2.71.0 and pinning docling-parse to 4.7.3 (with the rest of the transitive matrix at the new versions) reproduces the 2.69.1 baseline shape exactly (3207 entries, identical POS breakdown). docling-core (2.60.1 → 2.74.1) and docling-ibm-models (3.10.3 → 3.13.2) are not independently responsible.
+
+### FR-004 — pin-suspect feasibility
+
+`docling-parse==4.7.3` is **not** resolvable with any docling >= 2.75.0; those releases hard-pin `docling-parse>=5.3.2,<6.0.0` (and docling 2.92.0 transitively requires the same via its `docling-slim` sibling). The 4.x → 5.x docling-parse hard-pin moved into Docling between **2.71.0** (`>=4.7,<5.0`) and **2.75.0** (`>=5.3.2,<6.0`).
+
+### Behavioral characterization
+
+`docling-parse` 5.x produces marginally different layout segmentation: ~19 fewer unique entries after dedup (mostly verbs 920 → 906 and nouns 1695 → 1688), and +62 more pre-dedup `high_freq_duplicate` flags. Both numbers stay well inside the `[3100, 3500]` golden bounds and the cleanup pipeline absorbs the difference cleanly.
+
+### FR-006 — decision: path (a), already implemented
+
+Cleanup commit `4085baf` is the path-(a) "downstream extraction-code adjustment" the spec called for. The pipeline now handles both `docling-parse` 4.x and 5.x output shapes; no further code change is needed. The root `uv.lock` may stay at `docling==2.69.1` or be bumped to 2.92 — both produce gate-passing wordlists.
+
+### Worktree disposition
+
+`feat/028-docling-bisect` makes no source-code changes (only the rolling `028-bisect-results.md` and `028-bisect-runs/*.log` audit artifacts). The result.md addendum and audit artifacts will be brought back to `feat/028-docling-parser-delta` (and ultimately `main`) without merging the worktree's intermediate lock states.

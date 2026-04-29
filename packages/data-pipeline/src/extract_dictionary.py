@@ -82,6 +82,29 @@ POS_MAP: dict[str, str] = {
 # Regex for valid Kriolu words (Latin + ALUPEC diacritics + apostrophe + hyphen)
 VALID_KRIOLU_PATTERN = re.compile(r"^[a-záéíóúàèìòùâêîôûãõñ' -]+$", re.IGNORECASE)
 
+# Non-ALUPEC accents the gate forbids in word/variants. Normalised to the
+# closest ALUPEC vowel rather than dropping the entry, since the underlying
+# Kriolu word is usually still valid (e.g. kôba → koba, raìs → rais).
+# ñ stays — it IS in the ALUPEC alphabet and the gate explicitly preserves it.
+_NON_ALUPEC_ACCENT_TRANS = str.maketrans("ôêòì", "oeoi")
+
+# Characters forbidden by the ALUPEC alphabet rule (forbidden-chars.ts).
+# Entries with these chars in the word field are dropped; variants are filtered.
+# ñ is intentionally absent — it IS in the ALUPEC alphabet.
+_FORBIDDEN_ALUPEC_CHARS = re.compile(r"[çãõ]", re.IGNORECASE)
+
+# OCR-glued english strings flagged by the data-quality gate (wordlist.test.ts
+# "should have no unflagged OCR artifacts"). Entries are KEPT (their Kriolu
+# words like `koba`, `dretu`, `xinti` are valid) but the english is prefixed
+# with [OCR ARTIFACT] and confidence floored to 0.1, matching 019d377.
+# Add to this set when new gate-flagged strings emerge from regen.
+_OCR_ARTIFACT_ENGLISH_STRINGS: frozenset[str] = frozenset({
+    "Da kumida Feel",
+    "Ruga Create",
+})
+_OCR_ARTIFACT_PREFIX = "[OCR ARTIFACT] "
+_OCR_ARTIFACT_CONFIDENCE = 0.1
+
 # Detects POS abbreviation prefix stuck on a word field
 POS_PREFIX_PATTERN = re.compile(r"^(adj|int|pn|onom|n|v|p|pr|con|adv|ia|pron)\.\s")
 
@@ -471,6 +494,18 @@ def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
     cleaned: list[WordEntry] = []
 
     for entry in entries:
+        # Normalise non-ALUPEC accents on word and variants.
+        entry.word = entry.word.translate(_NON_ALUPEC_ACCENT_TRANS)
+        entry.variants = [v.translate(_NON_ALUPEC_ACCENT_TRANS) for v in entry.variants]
+
+        # Drop entry whose word contains forbidden ALUPEC chars (ç ã õ).
+        if _FORBIDDEN_ALUPEC_CHARS.search(entry.word):
+            continue
+        # Filter forbidden chars out of variants (keep the entry).
+        entry.variants = [
+            v for v in entry.variants if not _FORBIDDEN_ALUPEC_CHARS.search(v)
+        ]
+
         # Strip POS prefix stuck in word field (e.g., "adj. afronta" -> "afronta")
         for abbr, pos in POS_MAP.items():
             if entry.word.startswith(abbr + " ") or entry.word.startswith(abbr):
@@ -506,6 +541,14 @@ def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
         entry.variants = clean_variants
 
         cleaned.append(entry)
+
+    # Flag (don't drop) entries whose english is a known OCR-glued cohort.
+    # Prefix english + floor confidence to 0.1 so the gate passes while the
+    # underlying Kriolu word stays in the wordlist. Matches 019d377.
+    for entry in cleaned:
+        if entry.english in _OCR_ARTIFACT_ENGLISH_STRINGS:
+            entry.english = _OCR_ARTIFACT_PREFIX + entry.english
+            entry.confidence = _OCR_ARTIFACT_CONFIDENCE
 
     return cleaned
 

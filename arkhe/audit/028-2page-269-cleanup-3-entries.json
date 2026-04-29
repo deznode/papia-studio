@@ -1,0 +1,3720 @@
+[
+  {
+    "word": "un",
+    "english": "A",
+    "variants": [
+      "na"
+    ],
+    "pos": "art",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "na",
+    "english": "A",
+    "variants": [],
+    "pos": "art",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "txeu",
+    "english": "A lot",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kantu",
+    "english": "A lot",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "bokádu",
+    "english": "A lot",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "bazádu",
+    "english": "A lot",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fardu",
+    "english": "A lot",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "bandona",
+    "english": "Abandon",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "bariga",
+    "english": "Abdomen",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "djetu",
+    "english": "Ability",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "jeitu",
+    "english": "Ability",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kapás",
+    "english": "Able",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "abordu",
+    "english": "Aboard",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sobri",
+    "english": "About",
+    "variants": [],
+    "pos": "prep",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "serka",
+    "english": "About",
+    "variants": [],
+    "pos": "prep",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "time",
+    "origin": null
+  },
+  {
+    "word": "riba de hora",
+    "english": "About",
+    "variants": [],
+    "pos": "prep",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "~ to go",
+    "origin": null
+  },
+  {
+    "word": "asima",
+    "english": "Above",
+    "variants": [
+      "sima",
+      "riba"
+    ],
+    "pos": "prep",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "riba",
+    "english": "Above",
+    "variants": [
+      "sima"
+    ],
+    "pos": "prep",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "obusésu",
+    "english": "Abscess",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ka sta",
+    "english": "Absent",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "falta",
+    "english": "Absent",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "osenti",
+    "english": "Absent",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "skesedór",
+    "english": "Absent-minded",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "nsodadu",
+    "english": "Absent-minded",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "distracted",
+    "origin": null
+  },
+  {
+    "word": "nsoka",
+    "english": "Absorb",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "obusorson",
+    "english": "Absorption",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "abundansia",
+    "english": "Abundance",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "abusadu",
+    "english": "Abusive",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "mandon",
+    "english": "Abusive",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ngosta",
+    "english": "Abut",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "pegádu",
+    "english": "Abutted",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ngostadu",
+    "english": "Abutted",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "spinhera",
+    "english": "Acacia tree",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "nbulda",
+    "english": "Acacia tree",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "selera",
+    "english": "Accelerate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "selarador",
+    "english": "Accelerator",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "seta",
+    "english": "Accept",
+    "variants": [
+      "seitá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "dimiti",
+    "english": "Accept",
+    "variants": [
+      "seitá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "asidenti",
+    "english": "Accident",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "komoda",
+    "english": "Accommodate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kumpánha",
+    "english": "Accompany",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "konsigi",
+    "english": "Accomplish",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "alkansa",
+    "english": "Accomplish",
+    "variants": [
+      "konsigi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kunpri",
+    "english": "Accomplish",
+    "variants": [
+      "konsigi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "da kabamentu",
+    "english": "Accomplish",
+    "variants": [
+      "konsigi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kabamentu",
+    "english": "Accomplishment",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "realizason",
+    "english": "Accomplishment",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "konformi",
+    "english": "According",
+    "variants": [],
+    "pos": "conj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "gáita",
+    "english": "Accordion",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "da konta",
+    "english": "Account",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "give an ~ of",
+    "origin": null
+  },
+  {
+    "word": "muntia",
+    "english": "Accumulate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "djunta",
+    "english": "Accumulate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "akumula",
+    "english": "Accumulate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kustumadu",
+    "english": "Accustomed",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "abituadu",
+    "english": "Accustomed",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ás",
+    "english": "Ace",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "dór",
+    "english": "Ache",
+    "variants": [
+      "dor"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "alkansa",
+    "english": "Achieve",
+    "variants": [
+      "konsigi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "konsigi",
+    "english": "Achieve",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "finda",
+    "english": "Achieve",
+    "variants": [
+      "konsigi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kabamentu",
+    "english": "Achieve",
+    "variants": [
+      "konsigi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "da kabamentu",
+    "origin": null
+  },
+  {
+    "word": "kabamentu",
+    "english": "Achievement",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ranja",
+    "english": "Acquire",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "adikiri",
+    "english": "Acquire",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "através",
+    "english": "Across",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "atua",
+    "english": "Act",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ason",
+    "english": "Action",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "atividadi",
+    "english": "Activity",
+    "variants": [
+      "atividad"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "bruku-bruku",
+    "english": "Activity",
+    "variants": [
+      "atividad"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "garganton",
+    "english": "Adams apple",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "banána",
+    "english": "Adams apple",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "adapta",
+    "english": "Adapt",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "soma",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "math",
+    "origin": null
+  },
+  {
+    "word": "fazi konta",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "math",
+    "origin": null
+  },
+  {
+    "word": "djunta",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "put together",
+    "origin": null
+  },
+  {
+    "word": "omenta",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ to",
+    "origin": null
+  },
+  {
+    "word": "ngrosa",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kirsi",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "grow",
+    "origin": null
+  },
+  {
+    "word": "kirsenta",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fora",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ to",
+    "origin": null
+  },
+  {
+    "word": "poi",
+    "english": "Add",
+    "variants": [
+      "juntá",
+      "krexentá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "visuádu",
+    "english": "Addict",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "visuadesa",
+    "english": "Addiction",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "nderesu",
+    "english": "Address",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "postal",
+    "origin": null
+  },
+  {
+    "word": "djuntu",
+    "english": "Adjacent",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "pegádu",
+    "english": "Adjacent",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "touching",
+    "origin": null
+  },
+  {
+    "word": "adijetivu",
+    "english": "Adjective",
+    "variants": [
+      "adijetiv"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "justa",
+    "english": "Adjust",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "konpu",
+    "english": "Adjust",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "rugula",
+    "english": "Adjust",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "dimira",
+    "english": "Admire",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fan",
+    "english": "Admirer",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "gráma",
+    "english": "Adore",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "nfeta",
+    "english": "Adorn",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "dikora",
+    "english": "Adorn",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "adorna",
+    "english": "Adorn",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "avansa",
+    "english": "Advance",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "avansadu",
+    "english": "Advanced",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ben",
+    "english": "Advantage",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "vantagi",
+    "english": "Advantage",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "adiverbiu",
+    "english": "Adverb",
+    "variants": [
+      "adveb"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "adiversariu",
+    "english": "Adversary",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "indimingu",
+    "english": "Adversary",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "enemy",
+    "origin": null
+  },
+  {
+    "word": "konsedju",
+    "english": "Advise",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "divoga",
+    "english": "Advocate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "difendi",
+    "english": "Advocate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "asuntu",
+    "english": "Affair",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "issue",
+    "origin": null
+  },
+  {
+    "word": "fra na bekú",
+    "english": "Affair",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "euphamistic way to say extra marital ~",
+    "origin": null
+  },
+  {
+    "word": "afetu",
+    "english": "Affection",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "afrikanu",
+    "english": "African",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "mandjaku",
+    "english": "African",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "technically refers to a specific culture of Guinea-Bissau, but is used for any non-Cape Verdean African. Not PC.",
+    "origin": null
+  },
+  {
+    "word": "logu",
+    "english": "After",
+    "variants": [
+      "dipos"
+    ],
+    "pos": "adv",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "astanta",
+    "english": "After",
+    "variants": [
+      "dipos"
+    ],
+    "pos": "adv",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "déski",
+    "english": "After",
+    "variants": [
+      "dipos"
+    ],
+    "pos": "adv",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ that",
+    "origin": null
+  },
+  {
+    "word": "tárdi",
+    "english": "Afternoon",
+    "variants": [
+      "tardi"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kóntra",
+    "english": "Against",
+    "variants": [],
+    "pos": "prep",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "idadi",
+    "english": "Age",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "agrava",
+    "english": "Aggravate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "agresivu",
+    "english": "Aggressive",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ramantxa",
+    "english": "Aggressive",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sumuladu",
+    "english": "Aggressive",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "quiet but ~",
+    "origin": null
+  },
+  {
+    "word": "purturba",
+    "english": "Agitate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "flipa",
+    "english": "Agitate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "agita",
+    "english": "Agitate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "konkorda",
+    "english": "Agree",
+    "variants": [
+      "konkordá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sabi",
+    "english": "Agreeable",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "agradavel",
+    "english": "Agreeable",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "tratu",
+    "english": "Agreement",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "akordu",
+    "english": "Agreement",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "adianta",
+    "english": "Ahead",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "move ~ of",
+    "origin": null
+  },
+  {
+    "word": "pasa pa frenti",
+    "english": "Ahead",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "move ~ of",
+    "origin": null
+  },
+  {
+    "word": "adiantadu",
+    "english": "Ahead",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ of time",
+    "origin": null
+  },
+  {
+    "word": "apoiu",
+    "english": "Aid",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ajuda",
+    "english": "Aid",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "help",
+    "origin": null
+  },
+  {
+    "word": "sakori",
+    "english": "Aid",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ the sick",
+    "origin": null
+  },
+  {
+    "word": "raforsu",
+    "english": "Aid",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ajuda",
+    "english": "Aid",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "raforsu",
+    "english": "Aid",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "subusidiu",
+    "english": "Aid",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "finanacial",
+    "origin": null
+  },
+  {
+    "word": "smiru",
+    "english": "Aim",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "pontariâ",
+    "english": "Aim",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ar",
+    "english": "Air",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "avion",
+    "english": "Airplane",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "pista de avion",
+    "english": "Airplane",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "landing strip of ~",
+    "origin": null
+  },
+  {
+    "word": "eroportu",
+    "english": "Airport",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sára",
+    "english": "Ajar",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "to put ~",
+    "origin": null
+  },
+  {
+    "word": "alarmi",
+    "english": "Alarm",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "spertadór",
+    "english": "Alarm clock",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "enbora",
+    "english": "Albeit",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "alkol",
+    "english": "Alcohol",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "alerta",
+    "english": "Alert",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sienti",
+    "english": "Alert",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "limu",
+    "english": "Algae",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "viva",
+    "english": "Alive",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "tudu",
+    "english": "All",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "moku",
+    "english": "All",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "alerjia",
+    "english": "Allergy",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "alivia",
+    "english": "Alleviate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "béku",
+    "english": "Alley",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "permiti",
+    "english": "Allow",
+    "variants": [
+      "permití"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "amendua",
+    "english": "Almond",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kuázi",
+    "english": "Almost",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "riba di óra",
+    "english": "Almost",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "time for",
+    "origin": null
+  },
+  {
+    "word": "zimóla",
+    "english": "Alms",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "babósa",
+    "english": "Aloe",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sozinhu",
+    "english": "Alone",
+    "variants": [
+      "suzinh",
+      "só"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": "portuguese"
+  },
+  {
+    "word": "dja",
+    "english": "Already",
+    "variants": [
+      "já"
+    ],
+    "pos": "adv",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "tanbé",
+    "english": "Also",
+    "variants": [
+      "tambem"
+    ],
+    "pos": "adv",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "altera",
+    "english": "Alter",
+    "variants": [
+      "alterá",
+      "mudá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "senpri",
+    "english": "Always",
+    "variants": [
+      "senpre"
+    ],
+    "pos": "adv",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "senprifoi",
+    "english": "Always",
+    "variants": [
+      "senpre"
+    ],
+    "pos": "adv",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ was",
+    "origin": null
+  },
+  {
+    "word": "adimira",
+    "english": "Amaze",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "stránha",
+    "english": "Amaze",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "strange",
+    "origin": null
+  },
+  {
+    "word": "admiradu",
+    "english": "Amazed",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "spantandu",
+    "english": "Amazed",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "surprised",
+    "origin": null
+  },
+  {
+    "word": "stranhu",
+    "english": "Amazed",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "strange",
+    "origin": null
+  },
+  {
+    "word": "mérka",
+    "english": "America",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "mérkanu",
+    "english": "American",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "amuletu",
+    "english": "Amulet",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "divirti",
+    "english": "Amuse",
+    "variants": [
+      "dverti"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "dizinfada",
+    "english": "Amuse",
+    "variants": [
+      "dverti"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "nsoda",
+    "english": "Amuse",
+    "variants": [
+      "dverti"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "divirtidu",
+    "english": "Amusing",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "dizinfadadu",
+    "english": "Amusing",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "un",
+    "english": "An",
+    "variants": [],
+    "pos": "art",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fundia",
+    "english": "Anchor",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fundiádu",
+    "english": "Anchored",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "boat",
+    "origin": null
+  },
+  {
+    "word": "antigu",
+    "english": "Ancient",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "anidota",
+    "english": "Anecdote",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "raiba",
+    "english": "Anger",
+    "variants": [
+      "zangá",
+      "xatia"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "xatia",
+    "english": "Anger",
+    "variants": [
+      "zangá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "flipa",
+    "english": "Anger",
+    "variants": [
+      "zangá",
+      "xatia"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "chew out",
+    "origin": null
+  },
+  {
+    "word": "ira",
+    "english": "Anger",
+    "variants": [
+      "zangá",
+      "xatia"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ngispa",
+    "english": "Anger",
+    "variants": [
+      "zangá",
+      "xatia"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "to smolder",
+    "origin": null
+  },
+  {
+    "word": "grába",
+    "english": "Anger",
+    "variants": [
+      "zangá",
+      "xatia"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "tantrum",
+    "origin": null
+  },
+  {
+    "word": "zanga",
+    "english": "Anger",
+    "variants": [
+      "zangá",
+      "xatia"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": "portuguese"
+  },
+  {
+    "word": "sanha",
+    "english": "Anger",
+    "variants": [
+      "zangá",
+      "xatia"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "yell at",
+    "origin": null
+  },
+  {
+    "word": "raiba",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "xatiádu",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "flipadu",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "chewed out",
+    "origin": null
+  },
+  {
+    "word": "iradu",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ngispadu",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "to be smoldering",
+    "origin": null
+  },
+  {
+    "word": "perdi kabesa",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "go off on smone",
+    "origin": null
+  },
+  {
+    "word": "grábadu",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "tantrum",
+    "origin": null
+  },
+  {
+    "word": "sanhadu",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "yelling",
+    "origin": null
+  },
+  {
+    "word": "zangadu",
+    "english": "Angry",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": "portuguese"
+  },
+  {
+    "word": "animal",
+    "english": "Animal",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "limária",
+    "english": "Animal",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "bitxu",
+    "english": "Animal",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "small wild animal",
+    "origin": null
+  },
+  {
+    "word": "bitxinhu",
+    "english": "Animal",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "small animal, esp. bugs",
+    "origin": null
+  },
+  {
+    "word": "animadu",
+    "english": "Animated",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "tornozelu",
+    "english": "Ankle",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "odju di pé",
+    "english": "Ankle",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "ankle bone",
+    "origin": null
+  },
+  {
+    "word": "fastenta",
+    "english": "Annoy",
+    "variants": [
+      "inkomodá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "nkomoda",
+    "english": "Annoy",
+    "variants": [
+      "inkomodá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "purturba",
+    "english": "Annoy",
+    "variants": [
+      "inkomodá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "nérba",
+    "english": "Annoy",
+    "variants": [
+      "inkomodá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "get on smones nerves",
+    "origin": null
+  },
+  {
+    "word": "borisi",
+    "english": "Annoy",
+    "variants": [
+      "inkomodá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "bore",
+    "origin": null
+  },
+  {
+    "word": "pokenta",
+    "english": "Annoy",
+    "variants": [
+      "inkomodá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fastentura",
+    "english": "Annoyance",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "mariadu",
+    "english": "Annoyance",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fastentu",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "xátu",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "trosentu",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "briu",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fastiós",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kanhenhi",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "xata",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ female",
+    "origin": null
+  },
+  {
+    "word": "fastenta",
+    "english": "Annoying",
+    "variants": [
+      "fastent"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ female",
+    "origin": null
+  },
+  {
+    "word": "respondi",
+    "english": "Answer",
+    "variants": [
+      "kdi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kudi",
+    "english": "Answer",
+    "variants": [
+      "kdi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "resposta",
+    "english": "Answer",
+    "variants": [
+      "kdi"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "baga-baga",
+    "english": "Ant",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "large ~",
+    "origin": null
+  },
+  {
+    "word": "dundu",
+    "english": "Ant",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "large biting black ant",
+    "origin": null
+  },
+  {
+    "word": "kutumbembem",
+    "english": "Ant lion",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "winged insect whose larvae dig conical pits where they wait to catch prey. e.g. ants",
+    "origin": null
+  },
+  {
+    "word": "anténa",
+    "english": "Antenna",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "television or insect ~",
+    "origin": null
+  },
+  {
+    "word": "paraboliku",
+    "english": "Antenna",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "satalite dish",
+    "origin": null
+  },
+  {
+    "word": "antigu",
+    "english": "Antique",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "anti-sosial",
+    "english": "Antisocial",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "izoladu",
+    "english": "Antisocial",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "anus",
+    "english": "Anus",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "furu",
+    "english": "Anus",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kú",
+    "english": "Anus",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": "vulgar",
+    "origin": null
+  },
+  {
+    "word": "bigórnia",
+    "english": "Anvil",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kalkér",
+    "english": "Any",
+    "variants": [
+      "qualquer"
+    ],
+    "pos": "adj",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "timódi",
+    "english": "Anyways",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "si me",
+    "english": "Anyways",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "di kalker manera",
+    "english": "Anyways",
+    "variants": [],
+    "pos": "adv",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "apartamentu",
+    "english": "Apartment",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "pidi diskulpa",
+    "english": "Apologize",
+    "variants": [
+      "p'di desculpa"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "parsi",
+    "english": "Appear",
+    "variants": [
+      "parce"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "pinisiti",
+    "english": "Appendicitis",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fómi",
+    "english": "Appetite",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "pióku",
+    "english": "Appetite",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "small ~",
+    "origin": null
+  },
+  {
+    "word": "bafa",
+    "english": "Appetizer",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "usually small finger food",
+    "origin": null
+  },
+  {
+    "word": "bafiu",
+    "english": "Appetizer",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "salvo de palma",
+    "english": "Applause",
+    "variants": [
+      "salva"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "aplauzu",
+    "english": "Applause",
+    "variants": [
+      "salva"
+    ],
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "masan",
+    "english": "Apple",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "aplika",
+    "english": "Apply",
+    "variants": [
+      "apliká"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "gráma",
+    "english": "Appreciate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "apresia",
+    "english": "Appreciate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "agradesi",
+    "english": "Appreciate",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "prendi",
+    "english": "Apprehend",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "police",
+    "origin": null
+  },
+  {
+    "word": "deferi",
+    "english": "Approve",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "abril",
+    "english": "April",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "arku",
+    "english": "Arch",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "koskoba",
+    "english": "Arch",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ ones back",
+    "origin": null
+  },
+  {
+    "word": "kós-kós",
+    "english": "Arched",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "konkora",
+    "english": "Arched",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ spine",
+    "origin": null
+  },
+  {
+    "word": "kroka",
+    "english": "Arched",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ spine",
+    "origin": null
+  },
+  {
+    "word": "zóna",
+    "english": "Area",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "lugar",
+    "english": "Area",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "briga",
+    "english": "Argue",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "purfia",
+    "english": "Argue",
+    "variants": [
+      "briga"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ fiercely",
+    "origin": null
+  },
+  {
+    "word": "briga",
+    "english": "Argument",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sururú",
+    "english": "Argument",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "purfentu",
+    "english": "Argumentative",
+    "variants": [],
+    "pos": "adj",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "brasu",
+    "english": "Arm",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kotxi-kotxi",
+    "english": "Arm pit",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "baxu brasu",
+    "english": "Arm pit",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "djuga forsa",
+    "english": "Arm wrestle",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sobri-pé",
+    "english": "Armrest",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "of a chair",
+    "origin": null
+  },
+  {
+    "word": "sobri",
+    "english": "Around",
+    "variants": [],
+    "pos": "prep",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "serka",
+    "english": "Around",
+    "variants": [],
+    "pos": "prep",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "time",
+    "origin": null
+  },
+  {
+    "word": "avolta",
+    "english": "Around",
+    "variants": [],
+    "pos": "prep",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ruma",
+    "english": "Arrange",
+    "variants": [
+      "armá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "objects",
+    "origin": null
+  },
+  {
+    "word": "ranja",
+    "english": "Arrange",
+    "variants": [
+      "armá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "prepare",
+    "origin": null
+  },
+  {
+    "word": "organiza",
+    "english": "Arrange",
+    "variants": [
+      "armá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "organize",
+    "origin": null
+  },
+  {
+    "word": "kompu",
+    "english": "Arrange",
+    "variants": [
+      "armá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "adjust",
+    "origin": null
+  },
+  {
+    "word": "ndreta",
+    "english": "Arrange",
+    "variants": [
+      "armá"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "clothes",
+    "origin": null
+  },
+  {
+    "word": "prendi",
+    "english": "Arrest",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "police",
+    "origin": null
+  },
+  {
+    "word": "txiga",
+    "english": "Arrive",
+    "variants": [
+      "tx'ga"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "fletxa",
+    "english": "Arrow",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "veia",
+    "english": "Artery",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "sinzeru",
+    "english": "Ashtray",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "purgunta",
+    "english": "Ask",
+    "variants": [
+      "purguntá",
+      "sokor"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "Question",
+    "origin": null
+  },
+  {
+    "word": "pidi",
+    "english": "Ask",
+    "variants": [
+      "purguntá",
+      "sokor"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "request",
+    "origin": null
+  },
+  {
+    "word": "ntxotxa",
+    "english": "Ask",
+    "variants": [
+      "purguntá",
+      "sokor"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "request",
+    "origin": null
+  },
+  {
+    "word": "sukóru",
+    "english": "Ask",
+    "variants": [
+      "purguntá",
+      "sokor"
+    ],
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "~ for help",
+    "origin": null
+  },
+  {
+    "word": "batumu",
+    "english": "Asphalt",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "kú",
+    "english": "Ass",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "bunda",
+    "english": "Ass",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "booty",
+    "origin": null
+  },
+  {
+    "word": "polpa",
+    "english": "Ass",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "butt",
+    "origin": null
+  },
+  {
+    "word": "xasí",
+    "english": "Ass",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "butt",
+    "origin": null
+  },
+  {
+    "word": "tras",
+    "english": "Ass",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "back-side",
+    "origin": null
+  },
+  {
+    "word": "trazeru",
+    "english": "Ass",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "furu",
+    "english": "Ass",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": "anus",
+    "origin": null
+  },
+  {
+    "word": "mantegeru",
+    "english": "Ass kisser",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "engraxador",
+    "english": "Ass kisser",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "lenbedor",
+    "english": "Ass kisser",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "matadór",
+    "english": "Assassin",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "agridi",
+    "english": "Assault",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ndjusta",
+    "english": "Assemble",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "braku ku",
+    "english": "Asshole",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "furu",
+    "english": "Asshole",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "ajuda",
+    "english": "Assist",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "da asistensia",
+    "english": "Assist",
+    "variants": [],
+    "pos": "verb",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "susti",
+    "english": "Assistance",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "asma",
+    "english": "Asthma",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 1.0,
+    "sense": null,
+    "origin": null
+  },
+  {
+    "word": "petu kasadu",
+    "english": "Asthma",
+    "variants": [],
+    "pos": "noun",
+    "dialect": "badiu",
+    "alupec_verified": false,
+    "confidence": 0.95,
+    "sense": null,
+    "origin": null
+  }
+]

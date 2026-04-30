@@ -111,7 +111,9 @@ export function EditorView({
   // and clear the gutter we just populated).
   const skipNextTargetChangeRef = useRef(false);
 
-  const hasSourceText = bundle.source.text.trim().length > 0;
+  const hasSource = bundle.source !== undefined;
+  const sourceText = bundle.source?.text ?? "";
+  const hasSourceText = sourceText.trim().length > 0;
   const isDisabled = isTranslating || !hasSourceText;
 
   async function handleAutoTranslate(): Promise<void> {
@@ -123,17 +125,13 @@ export function EditorView({
       const result =
         tmEntries.length > 0
           ? await translateWithTM(
-              bundle.source.text,
+              sourceText,
               variant,
               tmEntries,
               translateOptions,
               tmFuzzyThreshold != null ? tmFuzzyThreshold / 100 : undefined
             )
-          : await translateToKriolu(
-              bundle.source.text,
-              variant,
-              translateOptions
-            );
+          : await translateToKriolu(sourceText, variant, translateOptions);
 
       // Show TM/AI breakdown when TM contributed
       if ("tmHits" in result) {
@@ -173,7 +171,7 @@ export function EditorView({
     }
   }
 
-  const hasTargetText = bundle.target.text.trim().length > 0;
+  const hasTargetText = (bundle.target?.text ?? "").trim().length > 0;
 
   const translateButton = (
     <button
@@ -281,8 +279,8 @@ export function EditorView({
       bundle={bundle}
       onSourceChange={handleSourceChange}
       onTargetChange={handleTargetChange}
-      targetHeaderActions={translateButton}
-      targetEmptyAction={translateCTA}
+      targetHeaderActions={hasSource ? translateButton : undefined}
+      targetEmptyAction={hasSource ? translateCTA : undefined}
       hasTargetText={hasTargetText}
       variant={variant}
       annotations={annotations}

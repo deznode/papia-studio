@@ -3,10 +3,26 @@ import { db } from "./db";
 import { BUNDLE_VERSION, LANGUAGE } from "@papia/text-core";
 import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 
-// Create a new bundle with generated ID
-export async function createBundle(title: string): Promise<DocumentBundle> {
+interface CreateBundleInput {
+  source?: string;
+  target?: string;
+  title?: string;
+}
+
+// Create a new bundle with generated ID.
+// Zero-arg call returns a bilingual empty bundle (back-compat).
+// When called with only one of source/target, the missing side is omitted entirely
+// (not present as `{ text: "" }`) so validation can distinguish absent from empty.
+export async function createBundle(
+  input: CreateBundleInput = {}
+): Promise<DocumentBundle> {
+  const { source, target, title = "Untitled Document" } = input;
   const now = new Date().toISOString();
   const bundleId = nanoid();
+
+  const isBilingual = source === undefined && target === undefined;
+  const hasSource = isBilingual || source !== undefined;
+  const hasTarget = isBilingual || target !== undefined;
 
   const bundle: DocumentBundle = {
     version: BUNDLE_VERSION,
@@ -15,12 +31,12 @@ export async function createBundle(title: string): Promise<DocumentBundle> {
       title,
       createdAt: now,
       updatedAt: now,
-      sourceLanguage: LANGUAGE.ENGLISH,
-      targetLanguage: LANGUAGE.KRIOLU,
+      ...(hasSource && { sourceLanguage: LANGUAGE.ENGLISH }),
+      ...(hasTarget && { targetLanguage: LANGUAGE.KRIOLU }),
       dialect_preference: "general",
     },
-    source: { text: "" },
-    target: { text: "" },
+    ...(hasSource && { source: { text: source ?? "" } }),
+    ...(hasTarget && { target: { text: target ?? "" } }),
     reviewLog: [
       {
         id: nanoid(),
@@ -96,14 +112,15 @@ export async function listBundlesWithPreview(): Promise<
       id: b.meta.id,
       title: b.meta.title,
       updatedAt: b.meta.updatedAt,
-      sourcePreview: b.source.text
+      sourcePreview: b.source?.text
         ? b.source.text.replace(/[#*`]/g, "").slice(0, 100)
         : undefined,
     }))
-    .sort(
-      (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    );
+    .sort((a, b) => {
+      const diff =
+        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      return diff !== 0 ? diff : a.id.localeCompare(b.id);
+    });
 }
 
 // Helper to add a review event immutably

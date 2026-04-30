@@ -290,7 +290,7 @@ function SidebarNav({
               <button
                 key={bundle.id}
                 onClick={() => onSelectBundle(bundle.id)}
-                className={`group flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium transition-all ${
+                className={`group flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
                   activeBundleId === bundle.id
                     ? "bg-primary/10 text-primary"
                     : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"

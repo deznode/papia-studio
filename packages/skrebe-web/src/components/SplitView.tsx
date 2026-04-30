@@ -90,6 +90,12 @@ export function SplitView({
   const isDragging = useRef(false);
   const isMobile = useIsMobile();
 
+  const hasSource = bundle.source !== undefined;
+  const hasTarget = bundle.target !== undefined;
+  const isSinglePane = !hasSource || !hasTarget;
+  const sourceText = bundle.source?.text ?? "";
+  const targetText = bundle.target?.text ?? "";
+
   const adjustPosition = useCallback((delta: number) => {
     setDividerPosition((prev) => clampPosition(prev + delta));
   }, []);
@@ -140,8 +146,132 @@ export function SplitView({
     }
   };
 
-  // Mobile: tabbed layout
+  // Header strip for single-pane target-only ("KRIOLU" + variant chip)
+  const targetOnlyHeader = (
+    <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
+      <div className="flex min-w-0 items-center gap-3 overflow-hidden">
+        <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-primary uppercase">
+          Kriolu
+        </span>
+        <span className="shrink-0 rounded-md border border-primary/10 bg-primary/5 px-1.5 py-0.5 text-[9px] font-black tracking-wider text-primary">
+          {variant?.toUpperCase() || "SOTAVENTO"}
+        </span>
+      </div>
+      {targetHeaderActions && (
+        <div className="shrink-0">{targetHeaderActions}</div>
+      )}
+    </div>
+  );
+
+  // Header strip for single-pane source-only ("SOURCE" + EN chip; no READ_ONLY_REF)
+  const sourceOnlyHeader = (
+    <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-background-secondary px-4">
+      <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+        <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-foreground-faint uppercase">
+          Source
+        </span>
+        <span className="shrink-0 rounded border border-border bg-background px-1.5 py-0.5 text-[9px] font-bold text-foreground-faint">
+          EN
+        </span>
+      </div>
+    </div>
+  );
+
+  const targetEditor = (
+    <div className="relative flex-1 overflow-hidden">
+      <Editor
+        ref={targetEditorRef}
+        value={targetText}
+        onChange={onTargetChange}
+        linting={true}
+        annotations={annotations}
+        segments={true}
+        segmentData={segmentData}
+        glossaryAutoComplete={!!glossaryEntries?.length}
+        glossaryEntries={glossaryEntries}
+        tmGutter={true}
+        tmGutterData={tmGutterData}
+      />
+      {!hasTargetText && targetEmptyAction && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
+          <div className="pointer-events-auto">{targetEmptyAction}</div>
+        </div>
+      )}
+      {!hasTargetText && !targetEmptyAction && (
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+          <p className="text-sm font-medium text-foreground-faint">
+            Start writing in Kriolu…
+          </p>
+        </div>
+      )}
+    </div>
+  );
+
+  const sourceEditor = (includeGap: boolean) => (
+    <div className="group relative flex-1 overflow-hidden">
+      <Editor
+        ref={sourceEditorRef}
+        value={sourceText}
+        onChange={onSourceChange}
+        readOnly={!onSourceChange}
+        glossaryHighlighting={!!glossaryEntries?.length}
+        glossaryEntries={glossaryEntries}
+        targetText={includeGap ? targetText : undefined}
+      />
+      {!sourceText && (
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+          {includeGap ? (
+            <>
+              <svg
+                className="mb-3 h-8 w-8 text-foreground-faint/50"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                />
+              </svg>
+              <p className="text-sm font-medium text-foreground-faint">
+                Paste or type your English source text
+              </p>
+              <p className="mt-1 text-xs text-foreground-faint/70">
+                This pane holds the original text for translation
+              </p>
+            </>
+          ) : (
+            <p className="text-sm font-medium text-foreground-faint">
+              Start writing in English…
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  // Mobile: tabbed layout (bilingual) or single-pane stacked (no TabBar)
   if (isMobile) {
+    if (isSinglePane) {
+      return (
+        <div className="flex flex-1 flex-col overflow-hidden">
+          {hasTarget ? (
+            <>
+              {targetOnlyHeader}
+              {targetEditor}
+            </>
+          ) : (
+            <>
+              {sourceOnlyHeader}
+              {sourceEditor(false)}
+            </>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="flex flex-1 flex-col overflow-hidden">
         <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
@@ -161,14 +291,14 @@ export function SplitView({
             <div className="group relative flex-1 overflow-hidden bg-background-secondary">
               <Editor
                 ref={sourceEditorRef}
-                value={bundle.source.text}
+                value={sourceText}
                 onChange={onSourceChange}
                 readOnly={!onSourceChange}
                 glossaryHighlighting={!!glossaryEntries?.length}
                 glossaryEntries={glossaryEntries}
-                targetText={bundle.target.text}
+                targetText={targetText}
               />
-              {!bundle.source.text && (
+              {!sourceText && (
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
                   <svg
                     className="mb-3 h-8 w-8 text-foreground-faint/50"
@@ -198,7 +328,7 @@ export function SplitView({
             <div className="relative flex-1 overflow-hidden">
               <Editor
                 ref={targetEditorRef}
-                value={bundle.target.text}
+                value={targetText}
                 onChange={onTargetChange}
                 linting={true}
                 annotations={annotations}
@@ -221,7 +351,28 @@ export function SplitView({
     );
   }
 
-  // Desktop: side-by-side split view
+  // Desktop single-pane: full-width sidebar-to-sidebar, no opposing pane, no divider
+  if (isSinglePane) {
+    return (
+      <div className="flex flex-1 overflow-hidden">
+        <div className="flex w-full flex-col">
+          {hasTarget ? (
+            <>
+              {targetOnlyHeader}
+              {targetEditor}
+            </>
+          ) : (
+            <>
+              {sourceOnlyHeader}
+              {sourceEditor(false)}
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Desktop bilingual: side-by-side split view
   return (
     <div ref={containerRef} className="flex flex-1 overflow-hidden">
       {/* Source Pane (Read-only) */}
@@ -242,40 +393,7 @@ export function SplitView({
             READ_ONLY_REF
           </span>
         </div>
-        <div className="group relative flex-1 overflow-hidden">
-          <Editor
-            ref={sourceEditorRef}
-            value={bundle.source.text}
-            onChange={onSourceChange}
-            readOnly={!onSourceChange}
-            glossaryHighlighting={!!glossaryEntries?.length}
-            glossaryEntries={glossaryEntries}
-            targetText={bundle.target.text}
-          />
-          {!bundle.source.text && (
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-              <svg
-                className="mb-3 h-8 w-8 text-foreground-faint/50"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                />
-              </svg>
-              <p className="text-sm font-medium text-foreground-faint">
-                Paste or type your English source text
-              </p>
-              <p className="mt-1 text-xs text-foreground-faint/70">
-                This pane holds the original text for translation
-              </p>
-            </div>
-          )}
-        </div>
+        {sourceEditor(true)}
       </div>
 
       {/* Resizable Divider */}
@@ -313,7 +431,7 @@ export function SplitView({
         <div className="relative flex-1 overflow-hidden">
           <Editor
             ref={targetEditorRef}
-            value={bundle.target.text}
+            value={targetText}
             onChange={onTargetChange}
             linting={true}
             annotations={annotations}

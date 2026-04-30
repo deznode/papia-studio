@@ -1,14 +1,24 @@
 /**
  * Bundle validation utilities
+ *
+ * Validates that imported data is a valid current-version DocumentBundle.
+ * Older versions (e.g., v0.2) are silently upgraded via `migrateBundle`
+ * before validation, so existing IndexedDB records load without manual steps.
  */
 
+import { BUNDLE_VERSION } from './constants';
+import { migrateBundle } from './migrate';
 import type { DocumentBundle } from './types';
 
 /**
- * Validate that imported data is a valid v0.2 DocumentBundle
+ * Validate that imported data is a valid v0.3 DocumentBundle.
+ *
+ * Pre-validation, the data is run through `migrateBundle` so older
+ * versions upgrade transparently on read. v0.3 bundles must have at
+ * least one of `source` or `target` (or both, for the bilingual case).
  *
  * @param data - Raw data to validate
- * @returns Validated DocumentBundle
+ * @returns Validated DocumentBundle (post-migration)
  * @throws Error if data is invalid or wrong version
  */
 export function validateBundle(data: unknown): DocumentBundle {
@@ -16,37 +26,45 @@ export function validateBundle(data: unknown): DocumentBundle {
     throw new Error('Invalid bundle: expected object');
   }
 
-  const raw = data as Record<string, unknown>;
+  const migrated = migrateBundle(data) as Record<string, unknown>;
 
-  // Require v0.2 format
-  if (raw.version !== '0.2') {
-    throw new Error(`Unsupported bundle version: ${raw.version}. Expected 0.2`);
+  if (migrated.version !== BUNDLE_VERSION) {
+    throw new Error(
+      `Unsupported bundle version: ${String(migrated.version)}. Expected ${BUNDLE_VERSION}`,
+    );
   }
 
-  if (!raw.meta || !raw.source || !raw.target) {
-    throw new Error('Invalid bundle: missing required fields (meta, source, target)');
+  if (!migrated.meta) {
+    throw new Error('Invalid bundle: missing required field (meta)');
+  }
+  if (migrated.source === undefined && migrated.target === undefined) {
+    throw new Error('Invalid bundle: must have at least one of source or target');
   }
 
-  const meta = raw.meta as Record<string, unknown>;
+  const meta = migrated.meta as Record<string, unknown>;
   if (typeof meta.id !== 'string' || !meta.id) {
     throw new Error('Invalid bundle: meta.id must be a non-empty string');
   }
-  if (typeof meta.sourceLanguage !== 'string') {
+  if (meta.sourceLanguage !== undefined && typeof meta.sourceLanguage !== 'string') {
     throw new Error('Invalid bundle: meta.sourceLanguage must be a string');
   }
-  if (typeof meta.targetLanguage !== 'string') {
+  if (meta.targetLanguage !== undefined && typeof meta.targetLanguage !== 'string') {
     throw new Error('Invalid bundle: meta.targetLanguage must be a string');
   }
 
-  const source = raw.source as Record<string, unknown>;
-  if (typeof source.text !== 'string') {
-    throw new Error('Invalid bundle: source.text must be a string');
+  if (migrated.source !== undefined) {
+    const source = migrated.source as Record<string, unknown>;
+    if (typeof source.text !== 'string') {
+      throw new Error('Invalid bundle: source.text must be a string');
+    }
   }
 
-  const target = raw.target as Record<string, unknown>;
-  if (typeof target.text !== 'string') {
-    throw new Error('Invalid bundle: target.text must be a string');
+  if (migrated.target !== undefined) {
+    const target = migrated.target as Record<string, unknown>;
+    if (typeof target.text !== 'string') {
+      throw new Error('Invalid bundle: target.text must be a string');
+    }
   }
 
-  return data as DocumentBundle;
+  return migrated as unknown as DocumentBundle;
 }

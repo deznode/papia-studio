@@ -31,6 +31,10 @@ export async function exportBundle(bundle: DocumentBundle): Promise<void> {
  * Export the target (Kriolu) text as a downloadable .md file
  */
 export function exportMarkdown(bundle: DocumentBundle): void {
+  if (!bundle.target?.text) {
+    throw new Error("Cannot export markdown: bundle has no target");
+  }
+
   const blob = new Blob([bundle.target.text], { type: "text/markdown" });
   const url = URL.createObjectURL(blob);
 

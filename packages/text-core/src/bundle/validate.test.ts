@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { validateBundle } from './validate';
 
-/** Minimal valid bundle for testing */
+/** Minimal valid bilingual v0.3 bundle for testing */
 function validBundle(overrides?: Record<string, unknown>) {
   return {
-    version: '0.2',
+    version: '0.3',
     meta: {
       id: 'test-id',
       title: 'Test',
@@ -22,8 +22,46 @@ function validBundle(overrides?: Record<string, unknown>) {
   };
 }
 
+/** Target-only v0.3 bundle (greenfield Kriolu) */
+function targetOnlyBundle(overrides?: Record<string, unknown>) {
+  return {
+    version: '0.3',
+    meta: {
+      id: 'target-only-id',
+      title: 'Greenfield Kriolu',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      targetLanguage: 'kea',
+    },
+    target: { text: 'Ola mundu' },
+    reviewLog: [],
+    versions: [],
+    glossary: [],
+    ...overrides,
+  };
+}
+
+/** Source-only v0.3 bundle (greenfield English) */
+function sourceOnlyBundle(overrides?: Record<string, unknown>) {
+  return {
+    version: '0.3',
+    meta: {
+      id: 'source-only-id',
+      title: 'Greenfield English',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+      sourceLanguage: 'en',
+    },
+    source: { text: 'Hello world' },
+    reviewLog: [],
+    versions: [],
+    glossary: [],
+    ...overrides,
+  };
+}
+
 describe('validateBundle', () => {
-  it('accepts a valid bundle', () => {
+  it('accepts a valid bilingual v0.3 bundle', () => {
     const bundle = validBundle();
     expect(validateBundle(bundle)).toBe(bundle);
   });
@@ -36,24 +74,50 @@ describe('validateBundle', () => {
     expect(() => validateBundle('string')).toThrow('expected object');
   });
 
-  it('rejects wrong version', () => {
+  it('rejects unknown version', () => {
     expect(() => validateBundle(validBundle({ version: '0.1' }))).toThrow('Unsupported bundle version');
   });
 
   it('rejects missing meta', () => {
-    expect(() => validateBundle(validBundle({ meta: undefined }))).toThrow('missing required fields');
+    expect(() => validateBundle(validBundle({ meta: undefined }))).toThrow('missing required field (meta)');
   });
 
-  it('rejects missing source', () => {
-    expect(() => validateBundle(validBundle({ source: undefined }))).toThrow('missing required fields');
+  it('rejects bundle with neither source nor target', () => {
+    expect(() => validateBundle(validBundle({ source: undefined, target: undefined }))).toThrow(
+      'must have at least one of source or target',
+    );
   });
 
-  it('rejects missing target', () => {
-    expect(() => validateBundle(validBundle({ target: undefined }))).toThrow('missing required fields');
+  it('accepts bundle with only target (greenfield Kriolu)', () => {
+    const bundle = targetOnlyBundle();
+    const result = validateBundle(bundle);
+    expect(result).toBe(bundle);
+    expect(result.version).toBe('0.3');
+  });
+
+  it('accepts bundle with only source (greenfield English)', () => {
+    const bundle = sourceOnlyBundle();
+    const result = validateBundle(bundle);
+    expect(result).toBe(bundle);
+    expect(result.version).toBe('0.3');
+  });
+
+  it('accepts bundle without meta.sourceLanguage and without meta.targetLanguage', () => {
+    const bundle = validBundle({
+      meta: {
+        id: 'test-id',
+        title: 'Test',
+        createdAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+      },
+    });
+    expect(validateBundle(bundle)).toBe(bundle);
   });
 
   it('rejects missing meta.id', () => {
-    expect(() => validateBundle(validBundle({ meta: { sourceLanguage: 'en', targetLanguage: 'kea' } }))).toThrow('meta.id must be a non-empty string');
+    expect(() =>
+      validateBundle(validBundle({ meta: { sourceLanguage: 'en', targetLanguage: 'kea' } })),
+    ).toThrow('meta.id must be a non-empty string');
   });
 
   it('rejects empty meta.id', () => {
@@ -68,20 +132,22 @@ describe('validateBundle', () => {
     expect(() => validateBundle(bundle)).toThrow('meta.id must be a non-empty string');
   });
 
-  it('rejects missing meta.sourceLanguage', () => {
+  it('rejects non-string meta.sourceLanguage when present', () => {
     const bundle = validBundle();
-    delete (bundle.meta as Record<string, unknown>).sourceLanguage;
+    (bundle.meta as Record<string, unknown>).sourceLanguage = 42;
     expect(() => validateBundle(bundle)).toThrow('meta.sourceLanguage must be a string');
   });
 
-  it('rejects missing meta.targetLanguage', () => {
+  it('rejects non-string meta.targetLanguage when present', () => {
     const bundle = validBundle();
-    delete (bundle.meta as Record<string, unknown>).targetLanguage;
+    (bundle.meta as Record<string, unknown>).targetLanguage = null;
     expect(() => validateBundle(bundle)).toThrow('meta.targetLanguage must be a string');
   });
 
   it('rejects non-string source.text', () => {
-    expect(() => validateBundle(validBundle({ source: { text: 42 } }))).toThrow('source.text must be a string');
+    expect(() => validateBundle(validBundle({ source: { text: 42 } }))).toThrow(
+      'source.text must be a string',
+    );
   });
 
   it('rejects missing source.text', () => {
@@ -89,7 +155,18 @@ describe('validateBundle', () => {
   });
 
   it('rejects non-string target.text', () => {
-    expect(() => validateBundle(validBundle({ target: { text: null } }))).toThrow('target.text must be a string');
+    expect(() => validateBundle(validBundle({ target: { text: null } }))).toThrow(
+      'target.text must be a string',
+    );
+  });
+
+  it('does not validate source.text when source is absent', () => {
+    // Sanity: a target-only bundle must not trip source.text validation.
+    expect(() => validateBundle(targetOnlyBundle())).not.toThrow();
+  });
+
+  it('does not validate target.text when target is absent', () => {
+    expect(() => validateBundle(sourceOnlyBundle())).not.toThrow();
   });
 
   it('accepts empty string source.text', () => {
@@ -97,7 +174,7 @@ describe('validateBundle', () => {
     expect(validateBundle(bundle)).toBe(bundle);
   });
 
-  it('accepts bundle with optional fields', () => {
+  it('accepts bundle with optional meta fields (dialect_preference)', () => {
     const bundle = validBundle({
       meta: {
         id: 'test-id',
@@ -110,5 +187,20 @@ describe('validateBundle', () => {
       },
     });
     expect(validateBundle(bundle)).toBe(bundle);
+  });
+
+  it('migrates a v0.2 bundle and accepts it as v0.3', () => {
+    const v02 = validBundle({ version: '0.2' });
+    const result = validateBundle(v02);
+    expect(result.version).toBe('0.3');
+    expect(result.meta).toEqual(v02.meta);
+    expect(result.source).toEqual(v02.source);
+    expect(result.target).toEqual(v02.target);
+  });
+
+  it('migrates a v0.2 bundle and rejects if structurally invalid post-migration', () => {
+    // v0.2 with bogus source.text — after migration, validation should still trip the type check.
+    const v02 = validBundle({ version: '0.2', source: { text: 99 } });
+    expect(() => validateBundle(v02)).toThrow('source.text must be a string');
   });
 });

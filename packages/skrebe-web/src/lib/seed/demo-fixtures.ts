@@ -22,6 +22,7 @@ import type { UserWord, WordCorrection } from "@/lib/storage/db";
 export const DEMO_BUNDLE_ID_1 = "demo-001-welcome-guide";
 export const DEMO_BUNDLE_ID_2 = "demo-002-mismatched-doc";
 export const DEMO_BUNDLE_ID_3 = "demo-003-empty-draft";
+export const DEMO_BUNDLE_ID_4 = "demo-004-greenfield-kriolu";
 export const DEMO_SENTINEL_ID = DEMO_BUNDLE_ID_1;
 
 const T0 = "2026-03-01T10:00:00.000Z";
@@ -193,7 +194,7 @@ const bundle1Glossary: GlossaryEntry[] = [
 ];
 
 export const DEMO_BUNDLE_1: DocumentBundle = {
-  version: "0.2",
+  version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_1,
     title: "Welcome Guide",
@@ -228,7 +229,7 @@ const BUNDLE_2_TARGET = [
 ].join("\n\n");
 
 export const DEMO_BUNDLE_2: DocumentBundle = {
-  version: "0.2",
+  version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_2,
     title: "Mismatched Document",
@@ -251,7 +252,7 @@ export const DEMO_BUNDLE_2: DocumentBundle = {
 const BUNDLE_3_SOURCE = [SOURCE_P1, SOURCE_P2, SOURCE_P3].join("\n\n");
 
 export const DEMO_BUNDLE_3: DocumentBundle = {
-  version: "0.2",
+  version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_3,
     title: "Empty Draft (TM Demo)",
@@ -264,6 +265,33 @@ export const DEMO_BUNDLE_3: DocumentBundle = {
   source: { text: BUNDLE_3_SOURCE },
   target: { text: "" },
   reviewLog: [{ id: "demo-rev-b3-001", type: "created", timestamp: T0 }],
+  versions: [],
+};
+
+// ---------------------------------------------------------------------------
+// Bundle 4: "Kel manhã na Brava" — greenfield Kriolu, target-only (no source)
+// ---------------------------------------------------------------------------
+
+const BUNDLE_4_TARGET = [
+  "Kel manhã na Brava staba friu, vento sa ta supra fórti pa la di mar.",
+  "Mininus sta ta brinka na rua, ta korê pa la di igreja sima ta ten un fésta.",
+  "Bisáu staba sintadu na bankinhu di pedra, ta konta storia di tenpu antigu pa nha netu.",
+  "Sol komesa ta bai poku-poku, i nha vizinhu Tcheka ta sai ku si lata di leti pa kasa.",
+  "Brava sa ta bira midjor kada dia ki pasa, mas mariza di mar ta sigi sénpri igual.",
+].join("\n\n");
+
+export const DEMO_BUNDLE_4: DocumentBundle = {
+  version: "0.3",
+  meta: {
+    id: DEMO_BUNDLE_ID_4,
+    title: "Kel manhã na Brava",
+    createdAt: T0,
+    updatedAt: T0,
+    targetLanguage: "kea",
+    dialect_preference: "sotavento",
+  },
+  target: { text: BUNDLE_4_TARGET },
+  reviewLog: [{ id: "demo-rev-b4-001", type: "created", timestamp: T0 }],
   versions: [],
 };
 

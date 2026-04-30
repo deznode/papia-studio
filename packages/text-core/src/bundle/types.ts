@@ -1,5 +1,5 @@
 /**
- * Document Bundle types for .papia.json format (v0.2)
+ * Document Bundle types for .papia.json format (v0.3)
  */
 
 import type { Annotation } from '../annotations';
@@ -7,7 +7,11 @@ import type { GlossaryEntry } from '../glossary';
 import type { TMEntry } from '../tm/types';
 
 /**
- * DocumentBundle v0.2 - Bilingual document with source/target split
+ * DocumentBundle v0.3 — bilingual or single-language documents.
+ *
+ * At least one of `source` or `target` must be present. v0.2 bundles
+ * (which always carried both) are silently upgraded on read via
+ * `migrateBundle()` before validation.
  */
 export interface DocumentBundle {
   /** Bundle format version */
@@ -16,11 +20,11 @@ export interface DocumentBundle {
   /** Bundle metadata */
   meta: BundleMeta;
 
-  /** Source document content (e.g., English) */
-  source: DocumentContent;
+  /** Source document content (e.g., English). Optional in v0.3+. */
+  source?: DocumentContent;
 
-  /** Target document content (e.g., Kriolu) */
-  target: DocumentContent;
+  /** Target document content (e.g., Kriolu). Optional in v0.3+. */
+  target?: DocumentContent;
 
   /** Review event log for approval workflow */
   reviewLog: ReviewEvent[];

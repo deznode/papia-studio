@@ -13,8 +13,8 @@ export function createVersion(
     id: nanoid(),
     timestamp: new Date().toISOString(),
     snapshot: {
-      source: bundle.source.text,
-      target: bundle.target.text,
+      source: bundle.source?.text ?? "",
+      target: bundle.target?.text ?? "",
     },
     ...(message !== undefined && { message }),
   };
@@ -58,8 +58,12 @@ export function restoreVersion(
 
   return {
     ...withSafety,
-    source: { ...withSafety.source, text: version.snapshot.source },
-    target: { ...withSafety.target, text: version.snapshot.target },
+    source: withSafety.source
+      ? { ...withSafety.source, text: version.snapshot.source }
+      : { text: version.snapshot.source },
+    target: withSafety.target
+      ? { ...withSafety.target, text: version.snapshot.target }
+      : { text: version.snapshot.target },
   };
 }
 
@@ -117,7 +121,7 @@ export function hasContentChanged(bundle: DocumentBundle): boolean {
   )[0];
 
   return (
-    latest.snapshot.source !== bundle.source.text ||
-    latest.snapshot.target !== bundle.target.text
+    latest.snapshot.source !== (bundle.source?.text ?? "") ||
+    latest.snapshot.target !== (bundle.target?.text ?? "")
   );
 }

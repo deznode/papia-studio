@@ -31,6 +31,7 @@ export async function seedDemo(): Promise<SeedResult> {
     fixtures.DEMO_BUNDLE_1,
     fixtures.DEMO_BUNDLE_2,
     fixtures.DEMO_BUNDLE_3,
+    fixtures.DEMO_BUNDLE_4,
   ]);
   await TranslationMemoryService.bulkImport(fixtures.DEMO_TM_ENTRIES);
   await db.userWords.bulkPut(fixtures.DEMO_USER_WORDS);

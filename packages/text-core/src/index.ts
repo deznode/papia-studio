@@ -16,7 +16,7 @@ export type {
   Version,
 } from './bundle';
 
-export { BUNDLE_VERSION, LANGUAGE, validateBundle } from './bundle';
+export { BUNDLE_VERSION, LANGUAGE, validateBundle, migrateBundle } from './bundle';
 export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './bundle';
 export { deriveSegments, reconcileSegments } from './bundle';
 

@@ -208,8 +208,8 @@ export default function EditorPage() {
           }
           setBundle(pruned);
           // Initialize last-saved snapshot
-          lastSavedSourceRef.current = pruned.source.text;
-          lastSavedTargetRef.current = pruned.target.text;
+          lastSavedSourceRef.current = pruned.source?.text ?? "";
+          lastSavedTargetRef.current = pruned.target?.text ?? "";
           setIsDirty(false);
           // Restore dialect preference from bundle
           if (pruned.meta.dialect_preference) {
@@ -249,8 +249,8 @@ export default function EditorPage() {
         await saveBundle(data);
         await refreshBundleList();
         // Update last-saved snapshot to clear dirty state
-        lastSavedSourceRef.current = data.source.text;
-        lastSavedTargetRef.current = data.target.text;
+        lastSavedSourceRef.current = data.source?.text ?? "";
+        lastSavedTargetRef.current = data.target?.text ?? "";
         setIsDirty(false);
       }
     },
@@ -265,7 +265,7 @@ export default function EditorPage() {
     summary: checkSummary,
     isChecking,
     runChecks,
-  } = useAnnotations(bundle?.source.text ?? "", bundle?.target.text ?? "", {
+  } = useAnnotations(bundle?.source?.text ?? "", bundle?.target?.text ?? "", {
     glossary: effectiveGlossary,
     dialect: variantToPreference(variant),
     userWords: allUserWords, // User words + corrections suppress false positives
@@ -292,8 +292,8 @@ export default function EditorPage() {
     hasFetchedAI,
   } = useSuggestions({
     annotations,
-    sourceText: bundle?.source.text ?? "",
-    targetText: bundle?.target.text ?? "",
+    sourceText: bundle?.source?.text ?? "",
+    targetText: bundle?.target?.text ?? "",
     variant,
     provider: settings.aiProvider,
     modelId: settings.aiModel,
@@ -324,7 +324,7 @@ export default function EditorPage() {
 
   // Handlers
   const handleNewBundle = async () => {
-    const newBundle = await createBundle("Untitled Document");
+    const newBundle = await createBundle({ title: "Untitled Document" });
     router.push(`/editor/${newBundle.meta.id}`);
   };
 
@@ -343,8 +343,11 @@ export default function EditorPage() {
   }, [createSnapshot, triggerSave]);
 
   const handleExport = () => {
-    if (bundle) {
+    if (!bundle) return;
+    try {
       exportMarkdown(bundle);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Export failed");
     }
   };
 
@@ -1173,7 +1176,7 @@ export default function EditorPage() {
                   onToggleExpanded={toggleIssuesPanel}
                   onNavigateToIssue={handleNavigateToIssue}
                   activeAnnotationId={activeAnnotationId}
-                  targetText={bundle.target.text}
+                  targetText={bundle.target?.text ?? ""}
                   getCandidates={getCandidates}
                   isLoadingAI={isSuggestionLoading}
                   hasFetchedAI={hasFetchedAI}
@@ -1262,11 +1265,14 @@ export default function EditorPage() {
               </span>
               <span className="h-3 w-px bg-border"></span>
               <span className="flex items-center gap-1.5 tracking-wider uppercase">
-                {bundle.source.text.length} chars
+                {bundle.source === undefined
+                  ? "—"
+                  : `${bundle.source.text.length} chars`}
               </span>
               <span className="flex items-center gap-1.5 font-bold tracking-wider text-primary uppercase">
-                {bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu
-                Words
+                {bundle.target === undefined
+                  ? "—"
+                  : `${bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words`}
               </span>
               {totalCount > 0 && (
                 <>
@@ -1313,7 +1319,7 @@ export default function EditorPage() {
                 onToggleExpanded={toggleIssuesPanel}
                 onNavigateToIssue={handleNavigateToIssue}
                 activeAnnotationId={activeAnnotationId}
-                targetText={bundle.target.text}
+                targetText={bundle.target?.text ?? ""}
                 getCandidates={getCandidates}
                 isLoadingAI={isSuggestionLoading}
                 hasFetchedAI={hasFetchedAI}

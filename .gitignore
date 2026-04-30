@@ -120,6 +120,9 @@ data/test/*.flac
 *.sublime-workspace
 *.sublime-project
 
+# Brainstorming visual companion artifacts
+.superpowers/
+
 # -----------------------------------------------------------------------------
 # OS Generated
 # -----------------------------------------------------------------------------

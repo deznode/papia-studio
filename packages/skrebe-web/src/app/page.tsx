@@ -34,7 +34,7 @@ export default function App() {
 
   // Handlers
   const handleNewBundle = async () => {
-    const bundle = await createBundle("Untitled Document");
+    const bundle = await createBundle({ title: "Untitled Document" });
     router.push(`/editor/${bundle.meta.id}`);
   };
 

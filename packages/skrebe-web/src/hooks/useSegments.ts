@@ -46,8 +46,8 @@ export function useSegments({
   const segments = useMemo<SegmentWithPosition[]>(() => {
     if (!bundle) return [];
 
-    const text = bundle.target.text;
-    const stored = bundle.target.segments ?? [];
+    const text = bundle.target?.text ?? "";
+    const stored = bundle.target?.segments ?? [];
     const paragraphs = deriveSegments(text);
 
     // Match paragraphs to stored segments
@@ -70,10 +70,12 @@ export function useSegments({
 
   // Keep a ref to onReviewEvent to avoid stale closures in the debounce timer
   const onReviewEventRef = useRef(onReviewEvent);
-  onReviewEventRef.current = onReviewEvent;
+  useEffect(() => {
+    onReviewEventRef.current = onReviewEvent;
+  }, [onReviewEvent]);
 
   // Debounced reconciliation: watch text changes and persist segments to bundle
-  const targetText = bundle?.target.text;
+  const targetText = bundle?.target?.text;
   useEffect(() => {
     if (targetText === undefined) return;
 
@@ -93,8 +95,11 @@ export function useSegments({
     debounceTimer.current = setTimeout(() => {
       // Use functional updater to get fresh bundle state
       onBundleChange((prev) => {
-        const paragraphs = deriveSegments(prev.target.text);
-        const stored = prev.target.segments ?? [];
+        const prevTarget = prev.target;
+        if (!prevTarget) return prev;
+
+        const paragraphs = deriveSegments(prevTarget.text);
+        const stored = prevTarget.segments ?? [];
         const { segments: newSegments, transitions } = reconcileSegments(
           paragraphs,
           stored
@@ -109,7 +114,7 @@ export function useSegments({
           });
         }
 
-        return { ...prev, target: { ...prev.target, segments: newSegments } };
+        return { ...prev, target: { ...prevTarget, segments: newSegments } };
       });
     }, debounceMs);
 
@@ -123,11 +128,13 @@ export function useSegments({
   const approveSegment = useCallback(
     (id: string) => {
       onBundleChange((prev) => {
-        const stored = prev.target.segments ?? [];
+        const prevTarget = prev.target;
+        if (!prevTarget) return prev;
+        const stored = prevTarget.segments ?? [];
         const newSegments = stored.map((s) =>
           s.id === id ? { ...s, status: "approved" as const } : s
         );
-        return { ...prev, target: { ...prev.target, segments: newSegments } };
+        return { ...prev, target: { ...prevTarget, segments: newSegments } };
       });
 
       onReviewEvent({
@@ -141,11 +148,13 @@ export function useSegments({
   const unapproveSegment = useCallback(
     (id: string) => {
       onBundleChange((prev) => {
-        const stored = prev.target.segments ?? [];
+        const prevTarget = prev.target;
+        if (!prevTarget) return prev;
+        const stored = prevTarget.segments ?? [];
         const newSegments = stored.map((s) =>
           s.id === id ? { ...s, status: "edited" as const } : s
         );
-        return { ...prev, target: { ...prev.target, segments: newSegments } };
+        return { ...prev, target: { ...prevTarget, segments: newSegments } };
       });
     },
     [onBundleChange]

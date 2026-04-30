@@ -68,7 +68,7 @@ export function useVersionHistory({
     if (!selectedVersion || !bundle) return null;
     return diff(
       selectedVersion.snapshot.target,
-      bundle.target.text
+      bundle.target?.text ?? ""
     ) as DiffSegment[];
   }, [selectedVersion, bundle]);
 
@@ -77,7 +77,7 @@ export function useVersionHistory({
     if (!selectedVersion || !bundle) return null;
     return diff(
       selectedVersion.snapshot.source,
-      bundle.source.text
+      bundle.source?.text ?? ""
     ) as DiffSegment[];
   }, [selectedVersion, bundle]);
 

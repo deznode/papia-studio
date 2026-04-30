@@ -3,7 +3,7 @@
  */
 
 /** Current bundle format version */
-export const BUNDLE_VERSION = '0.2';
+export const BUNDLE_VERSION = '0.3';
 
 /** Language codes */
 export const LANGUAGE = {

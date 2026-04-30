@@ -37,8 +37,8 @@ export function useTMIngestion(
   const { sourceParas, targetParas } = useMemo(() => {
     if (!bundle) return { sourceParas: [], targetParas: [] };
     return {
-      sourceParas: deriveSegments(bundle.source.text),
-      targetParas: deriveSegments(bundle.target.text),
+      sourceParas: deriveSegments(bundle.source?.text ?? ""),
+      targetParas: deriveSegments(bundle.target?.text ?? ""),
     };
   }, [bundle]);
 
@@ -64,7 +64,7 @@ export function useTMIngestion(
         return;
       }
 
-      const storedSegments = b.target.segments ?? [];
+      const storedSegments = b.target?.segments ?? [];
       const segmentIndex = storedSegments.findIndex((s) => s.id === segmentId);
       if (segmentIndex === -1) {
         console.warn(`[TM] Segment ${segmentId} not found in bundle`);

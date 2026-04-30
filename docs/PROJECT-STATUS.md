@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-04-27
-**Branch:** `main` (`95d9d13`)
-**Velocity:** 158 commits through April 2026
+**Last updated:** 2026-04-30
+**Branch:** `main` (`c222fa1`)
+**Velocity:** 163 commits through April 2026
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
-| `skrebe-web` | Active | 3 API routes | 5 routes, ~65 components, 15 hooks | 24 unit test files + 3 E2E suites | **Production Ready** |
-| `text-core` | Active | N/A | N/A | 19 test files | **Production Ready** |
+| `skrebe-web` | Active | 3 API routes | 5 routes, ~65 components, 15 hooks | 26 unit test files + 3 E2E suites | **Production Ready** |
+| `text-core` | Active | N/A | N/A | 22 test files | **Production Ready** |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
-| `data-pipeline` | Scaffold | 1 extraction script | N/A | 1 test | **Domain Started** |
+| `data-pipeline` | Scaffold | 1 extraction script | N/A | 2 pytest files | **Domain Started** |
 | `training` | Scaffold | Empty `__init__.py` | N/A | 0 tests | **Stub** |
 
 ---
@@ -39,6 +39,8 @@
 | **3f** | ALUPEC Phonology Rule | Done | Impossible digraph combinations — PR #31 |
 | **3g** | Brand Theming | Done | 4 switchable themes (Classic, DezNode, Kabuverdianu, Atlantic), Panu di Terra SVG pattern, CV FlagBar, TitleAccent component — `08799b9` |
 | **4** | TM + Eval | Done | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion. Case-insensitive TM matching via `normalizeTMKey` (PR #38). Bundle validation hardened (`1c1acf6`). Quality Sprint sub-plan Phases 1–2 done (`019d377`, PR #39). Eval harness + TM gutter shipped via spec 026 (PR #41): `pnpm eval` batch runner with baseline + diff regression tracking, per-segment TM gutter markers in editor with hover tooltips; post-merge robustness fixes (TM gutter decoration remap, stale-band clear on manual edit). Remaining Quality Sprint Phases 3–4 tracked separately. |
+| **5 (ADR-0012 P0.5)** | Optional source/target + single-pane UI | Done | Spec 029: bundle schema v0.2 → v0.3, `migrateBundle()` helper in `text-core`, single-pane EditorView/SplitView/Sidebar, silent on-load v0.2 → v0.3 migration with write-back, restoreVersion preserves single-pane — commits `e94889e`, `5d65ec4`, `c222fa1` |
+| **5 (ADR-0012 Q4/Q8)** | papia.config schema + local-mode auth bypass | Done | `@papia/text-core/config` (Zod schema + `env > config-file > OS-keychain` resolver), `PAPIA_LOCAL_MODE` flag guarded by `!FLY_APP_NAME && !VERCEL` for defense-in-depth, middleware + `api-auth.ts` wired, API-key guard hardened — commits `1b31c16`, `6368f95` |
 
 ### Production Infrastructure
 
@@ -182,8 +184,11 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 024 | Glossary Gap Detection | Complete | Yellow underlines for missing translations — PR #32 |
 | 025 | Dictionary Browser | Complete | Pluggable providers, inline editing, patch export — PR #32 |
 | 026 | Eval Harness + TM Gutter | Complete | Phase 4 closure (PR #41): `pnpm eval` runner with baseline + diff, TM gutter CodeMirror extension with hover tooltips, segment band exposure on `TMTranslationResult` |
+| 027 | Docling Table-Structure Experiment | Reverted | Full revert per `arkhe/specs/027-docling-table-structure/result.md`; Docling held at 2.69.1; informed Spec 028 framing |
+| 028 | Docling 2.92 Parser-Delta Investigation | Complete | PR #43: Docling 2.92.0 + ALUPEC normalization + cleanup gates in `extract_dictionary.py`; pytest 116/116, `pnpm test:core` 405/405 — `4debc83`, `36364b5` |
+| 029 | ADR-0012 Phase 1 — Optional source/target | Complete | Bundle schema v0.2 → v0.3, single-pane editor, on-load migration with write-back — `e94889e`, `5d65ec4`, `c222fa1` |
 
-All 27 specs complete. No specs in-progress or blocked.
+30 specs total: 28 complete, 1 reverted (027), 1 superseded by ADR direction. No specs in-progress or blocked.
 
 ---
 
@@ -201,6 +206,8 @@ All 27 specs complete. No specs in-progress or blocked.
 | 0008 | English UI labels for MVP | Active |
 | 0009 | Shared IPv4 on Fly.io | Active |
 | 0010 | skrebe.app → papia.studio 301 redirect | Active |
+| 0011 | Typed Variant Fields | Proposed |
+| 0012 | IDE-First Platform Architecture | Accepted (amends 0004, 0005) |
 
 ---
 
@@ -231,16 +238,20 @@ All 27 specs complete. No specs in-progress or blocked.
 
 ### Documentation Debt
 
-6 spec files have stale `Status:` headers that were never updated to "Complete" after implementation shipped: 000-trust-guards, 04-mvp-enhancement-sprint, 06-sidebar-collapse, 011-review-log-approvals, 019-p2-test-coverage, 024-glossary-gap-detection. PROJECT-STATUS.md remains the authoritative source for spec completion status.
+8 spec files have stale `Status:` headers that don't reflect actual delivery: 000-trust-guards, 04-mvp-enhancement-sprint, 06-sidebar-collapse, 011-review-log-approvals, 019-p2-test-coverage, 024-glossary-gap-detection (all "Complete" but header says otherwise), 027-docling-table-structure (header still "Draft" but spec was reverted), 029-adr0012-target-optional (header still "In Progress" but shipped). PROJECT-STATUS.md remains the authoritative source for spec completion status.
 
 ---
 
 ## Recommended Next Actions
 
+Live priorities are tracked in [`arkhe/roadmap/next-actions.md`](../arkhe/roadmap/next-actions.md). Mirror snapshot:
+
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Quality Sprint Phase 3: Dialect consistency | Medium | Promote ~1,098 Sanpajudu variants to entries; add `mapping.test.ts`; verify `filterByDialect` end-to-end (`docs/skrebe/quality-sprint-plan.md`) |
-| 2 | Quality Sprint Phase 4: Extraction pipeline hardening | Medium | Add OCR artifact detection, accent normalization, and Portuguese calque filter to `extract_dictionary.py` to prevent regressions on re-extraction |
-| 3 | Run `pnpm eval` to bootstrap a baseline | Medium | Spec 026 ships the harness; the first run on a quiet branch establishes `arkhe/eval/<model>-baseline.json` so regressions can be detected from the next commit forward |
-| 4 | Eval harness CI integration | Low | Spec 026 explicitly defers CI to a follow-up spec (cost + flakiness rationale); current path is manual `pnpm eval` |
-| 5 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| 1 | Quality Sprint Phase 3: Typed variant schema (ADR-0011) | High | Phase 0 gloss-leakage probe → typed `dialect_variants`/`orthographic_variants`/`synonyms` rewrite; supersedes earlier "promote 1,098 variants" plan after probe showed only ~39 high-confidence dialect spellings |
+| 2 | Run `pnpm eval` to bootstrap baseline | Medium | One-shot, no design work; establishes `arkhe/eval/<model>-baseline.json` so regressions can be detected from next commit forward |
+| 3 | Quality Sprint Phase 4: verify + close | Medium | Spec 028 (PR #43) shipped programmatic equivalents of the manual `019d377` cleanup; cross-check against `docs/skrebe/quality-sprint-plan.md` Phase 4 scope — likely closes the entire phase |
+| 4 | Harden production health endpoint + rate limiter | Medium | Open Medium-severity risks: `/api/health` is static no-op; rate limiter is in-process Map wiped on every Fly.io cold start. With `PAPIA_LOCAL_MODE` isolating dev, production migration is safer to schedule |
+| 5 | ADR-0012 Phase 2 (P0): VS Code extension | Medium | Next chunk on the IDE-first arc (10–15h estimate; Author's Notes flag 1.5–2× risk for first marketplace publish); P0.5 just shipped, P0 is unblocked |
+| 6 | Eval harness CI integration | Low | Once baseline exists (item #2), wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
+| 7 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

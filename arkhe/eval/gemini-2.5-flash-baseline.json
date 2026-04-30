@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-04-30T22:52:41.338Z",
-  "commit": "5e8a9ac",
+  "generatedAt": "2026-04-30T23:05:04.048Z",
+  "commit": "59fab66",
   "branch": "main",
   "model": "gemini-2.5-flash",
   "totalPairs": 18,
@@ -35,12 +35,12 @@
       "id": "gp-002",
       "description": "Sentence with number preservation",
       "sourceText": "There are 25 students in the class.",
-      "translation": "Ten vinte i sinku studanti na aula.",
+      "translation": "Ten 25 studanti na aula.",
       "keywordHits": {
-        "found": [],
-        "missing": [
+        "found": [
           "25"
-        ]
+        ],
+        "missing": []
       },
       "acceptableHits": {
         "matched": true,
@@ -49,9 +49,9 @@
       "forbiddenHits": {
         "found": []
       },
-      "alupecScore": 86,
-      "alupecViolations": 1,
-      "pass": false
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
     },
     {
       "id": "gp-003",
@@ -79,7 +79,7 @@
       "id": "gp-004",
       "description": "ALUPEC word for small (pikenu not txu)",
       "sourceText": "The dog is small.",
-      "translation": "Es kan e pkinu.",
+      "translation": "Es kan e pikinoti.",
       "keywordHits": {
         "found": [],
         "missing": [
@@ -123,7 +123,7 @@
       "id": "gp-006",
       "description": "Plural nouns",
       "sourceText": "The children are playing in the streets.",
-      "translation": "Es mininu sa ta djuga na ruas.",
+      "translation": "Es mininu sa ta djuga na rua.",
       "keywordHits": {
         "found": [
           "mininu"
@@ -145,7 +145,7 @@
       "id": "gp-007",
       "description": "TMA progressive marker (ta)",
       "sourceText": "She is eating rice right now.",
-      "translation": "El sa ta kume arroz gora.",
+      "translation": "El sa ta kume aroz agora.",
       "keywordHits": {
         "found": [
           "ta"
@@ -189,7 +189,7 @@
       "id": "gp-009",
       "description": "Multi-sentence paragraph",
       "sourceText": "The sun is shining. The birds are singing. It is a beautiful day.",
-      "translation": "Sol sa ta brilha. Es pasadus sa ta kanta. E un dia bunitu.",
+      "translation": "Sol sa ta brilha. Es passarinus sa ta kanta. E un dia bunitu.",
       "keywordHits": {
         "found": [
           "sol",
@@ -212,7 +212,7 @@
       "id": "gp-010",
       "description": "Possessive construction",
       "sourceText": "My mother's house is near the sea.",
-      "translation": "Kaza di nha mai sta perto di mar.",
+      "translation": "Kaza di nha mai sta pertu di mar.",
       "keywordHits": {
         "found": [
           "mar"
@@ -236,7 +236,7 @@
       "id": "gp-011",
       "description": "Question formation",
       "sourceText": "Where is the school?",
-      "translation": "Undi sta skola?",
+      "translation": "Unde sta skola?",
       "keywordHits": {
         "found": [
           "skola"
@@ -280,7 +280,7 @@
       "id": "gp-013",
       "description": "Glossary enforcement (water = agu)",
       "sourceText": "Please bring me a glass of water.",
-      "translation": "Pa favor, traze'm un kopu di agu.",
+      "translation": "Pur favor, traze-m un kopu di agu.",
       "keywordHits": {
         "found": [
           "agu"
@@ -349,13 +349,14 @@
       "id": "gp-016",
       "description": "Comparative with mas...ki",
       "sourceText": "This house is bigger than that one.",
-      "translation": "Es kaza e mas grandi ki kel la.",
+      "translation": "Es kaza e más grandi ki kel-la.",
       "keywordHits": {
         "found": [
-          "mas",
           "grandi"
         ],
-        "missing": []
+        "missing": [
+          "mas"
+        ]
       },
       "acceptableHits": {
         "matched": true,
@@ -364,15 +365,15 @@
       "forbiddenHits": {
         "found": []
       },
-      "alupecScore": 88,
-      "alupecViolations": 1,
-      "pass": true
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": false
     },
     {
       "id": "gp-017",
       "description": "Subordinate clause with ki",
       "sourceText": "The woman who lives here is my mother.",
-      "translation": "Es mudjer ki ta mora li e nhas mai.",
+      "translation": "A mudjer ki ta mora li e nha mai.",
       "keywordHits": {
         "found": [
           "mudjer",
@@ -395,7 +396,7 @@
       "id": "gp-018",
       "description": "Reported speech with fram",
       "sourceText": "He told me that he is leaving tomorrow.",
-      "translation": "El fla-m ma el al ba manha.",
+      "translation": "El fla-m ma el sa ta ba manha.",
       "keywordHits": {
         "found": [
           "manha"

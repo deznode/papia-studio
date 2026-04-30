@@ -29,6 +29,12 @@ describe("buildTranslateSystemPrompt", () => {
     expect(prompt).toContain("Cape Verdean Kriolu");
   });
 
+  it("instructs the model to preserve numerals verbatim", () => {
+    const prompt = buildTranslateSystemPrompt("Sotavento");
+    expect(prompt).toContain("Preserve numerals");
+    expect(prompt).toContain("verbatim");
+  });
+
   it("is deterministic (same input → same output)", () => {
     const a = buildTranslateSystemPrompt("Sotavento");
     const b = buildTranslateSystemPrompt("Sotavento");

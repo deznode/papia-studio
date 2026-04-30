@@ -28,6 +28,10 @@ export const TRANSLATION_EXAMPLES: TranslationExample[] = [
     source: "I do not want to go because it is raining.",
     target: "N ka kre ba pamodi sa ta txobe.",
   },
+  {
+    source: "There are 25 students in the class.",
+    target: "Ten 25 studanti na aula.",
+  },
 ];
 
 export const SUGGESTION_EXAMPLES: SuggestionExample[] = [

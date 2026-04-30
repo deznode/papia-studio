@@ -48,4 +48,13 @@ describe("isLocalMode", () => {
 
     expect(isLocalMode()).toBe(false);
   });
+
+  it("returns false when NODE_ENV=production, even with PAPIA_LOCAL_MODE=1 and no platform vars", () => {
+    vi.stubEnv("PAPIA_LOCAL_MODE", "1");
+    vi.stubEnv("FLY_APP_NAME", "");
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("NODE_ENV", "production");
+
+    expect(isLocalMode()).toBe(false);
+  });
 });

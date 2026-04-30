@@ -6,6 +6,10 @@ vi.mock("@/lib/api-auth", () => ({
   withRateLimitHeaders: vi.fn((response: unknown) => response),
 }));
 
+vi.mock("@/lib/local-mode", () => ({
+  isLocalMode: vi.fn(() => false),
+}));
+
 vi.mock("ai", () => ({
   generateText: vi.fn(),
 }));
@@ -30,6 +34,7 @@ vi.mock("@/lib/model-factory", () => ({
 
 import { POST } from "./route";
 import { checkAuthAndRateLimit, withRateLimitHeaders } from "@/lib/api-auth";
+import { isLocalMode } from "@/lib/local-mode";
 import { generateText } from "ai";
 import { getModel, isAuthError } from "@/lib/model-factory";
 
@@ -142,6 +147,29 @@ describe("POST /api/translate", () => {
       5,
       expect.any(Number)
     );
+  });
+
+  describe("local mode (PAPIA_LOCAL_MODE=1)", () => {
+    it("skips withRateLimitHeaders when checkAuthAndRateLimit returns null", async () => {
+      vi.mocked(checkAuthAndRateLimit).mockResolvedValue(null);
+      vi.mocked(generateText).mockResolvedValue({ text: "Ola" } as never);
+
+      const res = await POST(makeRequest({ text: "Hello" }));
+
+      expect(res.status).toBe(200);
+      expect(withRateLimitHeaders).not.toHaveBeenCalled();
+    });
+
+    it("skips the server API-key guard so missing GOOGLE_GENERATIVE_AI_API_KEY does not 500", async () => {
+      vi.mocked(isLocalMode).mockReturnValue(true);
+      vi.mocked(checkAuthAndRateLimit).mockResolvedValue(null);
+      delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+      vi.mocked(generateText).mockResolvedValue({ text: "Ola" } as never);
+
+      const res = await POST(makeRequest({ text: "Hello" }));
+
+      expect(res.status).toBe(200);
+    });
   });
 
   it("returns 500 when generateText throws", async () => {

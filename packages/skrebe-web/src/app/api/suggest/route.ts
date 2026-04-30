@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import type { Variant } from "@/types";
 import { checkAuthAndRateLimit, withRateLimitHeaders } from "@/lib/api-auth";
+import { isLocalMode } from "@/lib/local-mode";
 import {
   getModel,
   ProviderKeyRequiredError,
@@ -103,8 +104,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
 
+    // ADR-0012 Principle 2: skip the server-key guard in local mode so a
+    // fresh-clone developer falls through to the SDK's own descriptive error
+    // (which names the env var) instead of a generic 500.
     if (
       !byok &&
+      !isLocalMode() &&
       provider === "google" &&
       !process.env.GOOGLE_GENERATIVE_AI_API_KEY
     ) {

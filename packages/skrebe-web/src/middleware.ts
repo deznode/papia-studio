@@ -1,6 +1,7 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import type { NextFetchEvent, NextRequest } from "next/server";
+import { isLocalMode } from "@/lib/local-mode";
 
 const REDIRECT_DOMAINS = new Set(["skrebe.app", "www.skrebe.app"]);
 const PRIMARY_DOMAIN = "papia.studio";
@@ -21,6 +22,11 @@ export default function middleware(
     url.port = "";
     url.protocol = "https:";
     return NextResponse.redirect(url, 301);
+  }
+
+  // ADR-0012 Principle 2: skip auth on a developer's machine
+  if (isLocalMode()) {
+    return NextResponse.next();
   }
 
   // All other requests go through Clerk auth

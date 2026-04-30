@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import { RATE_LIMIT_CONFIG } from "@/lib/rate-limit-config";
+import { isLocalMode } from "@/lib/local-mode";
 
 interface AuthResult {
   userId: string | null;
@@ -13,7 +14,10 @@ interface AuthResult {
 
 export async function checkAuthAndRateLimit(
   request: NextRequest
-): Promise<AuthResult> {
+): Promise<AuthResult | null> {
+  // ADR-0012 Principle 2: no auth or rate-limit on a developer's machine
+  if (isLocalMode()) return null;
+
   const { userId } = await auth();
 
   const tier = userId ? RATE_LIMIT_CONFIG.auth : RATE_LIMIT_CONFIG.anon;

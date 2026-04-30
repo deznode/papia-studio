@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
 
 vi.mock("@clerk/nextjs/server", () => ({
@@ -22,7 +22,15 @@ function makeRequest(): NextRequest {
 
 describe("checkAuthAndRateLimit", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.mocked(getClientIp).mockReturnValue("203.0.113.1");
+    vi.unstubAllEnvs();
+    // Ensure tests don't pick up local mode from the host environment
+    vi.stubEnv("PAPIA_LOCAL_MODE", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("rate-limits authenticated users at 50/day by user:{id} key", async () => {
@@ -38,11 +46,12 @@ describe("checkAuthAndRateLimit", () => {
     const result = await checkAuthAndRateLimit(makeRequest());
 
     expect(rateLimit).toHaveBeenCalledWith("user:user-123", 50, 86_400_000);
-    expect(result.userId).toBe("user-123");
-    expect(result.remaining).toBe(49);
-    expect(result.limit).toBe(50);
-    expect(result.resetAt).toBeGreaterThan(Date.now());
-    expect(result.errorResponse).toBeUndefined();
+    expect(result).not.toBeNull();
+    expect(result!.userId).toBe("user-123");
+    expect(result!.remaining).toBe(49);
+    expect(result!.limit).toBe(50);
+    expect(result!.resetAt).toBeGreaterThan(Date.now());
+    expect(result!.errorResponse).toBeUndefined();
   });
 
   it("rate-limits anonymous users at 5/hr by ip:{ip} key", async () => {
@@ -58,11 +67,12 @@ describe("checkAuthAndRateLimit", () => {
     const result = await checkAuthAndRateLimit(makeRequest());
 
     expect(rateLimit).toHaveBeenCalledWith("ip:203.0.113.1", 5, 3_600_000);
-    expect(result.userId).toBeNull();
-    expect(result.remaining).toBe(4);
-    expect(result.limit).toBe(5);
-    expect(result.resetAt).toBeGreaterThan(Date.now());
-    expect(result.errorResponse).toBeUndefined();
+    expect(result).not.toBeNull();
+    expect(result!.userId).toBeNull();
+    expect(result!.remaining).toBe(4);
+    expect(result!.limit).toBe(5);
+    expect(result!.resetAt).toBeGreaterThan(Date.now());
+    expect(result!.errorResponse).toBeUndefined();
   });
 
   it('returns 429 with "Daily limit reached" for authenticated users', async () => {
@@ -77,9 +87,10 @@ describe("checkAuthAndRateLimit", () => {
 
     const result = await checkAuthAndRateLimit(makeRequest());
 
-    expect(result.errorResponse).toBeDefined();
-    expect(result.errorResponse!.status).toBe(429);
-    const body = await result.errorResponse!.json();
+    expect(result).not.toBeNull();
+    expect(result!.errorResponse).toBeDefined();
+    expect(result!.errorResponse!.status).toBe(429);
+    const body = await result!.errorResponse!.json();
     expect(body.error).toMatch(/Daily limit reached/);
   });
 
@@ -95,11 +106,44 @@ describe("checkAuthAndRateLimit", () => {
 
     const result = await checkAuthAndRateLimit(makeRequest());
 
-    expect(result.errorResponse).toBeDefined();
-    expect(result.errorResponse!.status).toBe(429);
-    const body = await result.errorResponse!.json();
+    expect(result).not.toBeNull();
+    expect(result!.errorResponse).toBeDefined();
+    expect(result!.errorResponse!.status).toBe(429);
+    const body = await result!.errorResponse!.json();
     expect(body.error).toMatch(/Demo limit reached/);
     expect(body.error).toMatch(/Sign in/);
+  });
+
+  it("returns null in local mode (PAPIA_LOCAL_MODE=1, no production env)", async () => {
+    vi.stubEnv("PAPIA_LOCAL_MODE", "1");
+    vi.stubEnv("FLY_APP_NAME", "");
+    vi.stubEnv("VERCEL", "");
+
+    const result = await checkAuthAndRateLimit(makeRequest());
+
+    expect(result).toBeNull();
+    expect(auth).not.toHaveBeenCalled();
+    expect(rateLimit).not.toHaveBeenCalled();
+  });
+
+  it("does not honor PAPIA_LOCAL_MODE when FLY_APP_NAME is set (defense-in-depth)", async () => {
+    vi.stubEnv("PAPIA_LOCAL_MODE", "1");
+    vi.stubEnv("FLY_APP_NAME", "papia-studio");
+
+    vi.mocked(auth).mockResolvedValue({ userId: null } as never);
+    vi.mocked(rateLimit).mockReturnValue({
+      allowed: true,
+      remaining: 4,
+      limit: 5,
+      resetAt: Date.now() + 3_600_000,
+      retryAfterSeconds: 0,
+    });
+
+    const result = await checkAuthAndRateLimit(makeRequest());
+
+    expect(result).not.toBeNull();
+    expect(auth).toHaveBeenCalled();
+    expect(rateLimit).toHaveBeenCalled();
   });
 
   it("sets rate-limit headers on 429 response", async () => {
@@ -114,7 +158,8 @@ describe("checkAuthAndRateLimit", () => {
 
     const result = await checkAuthAndRateLimit(makeRequest());
 
-    const headers = result.errorResponse!.headers;
+    expect(result).not.toBeNull();
+    const headers = result!.errorResponse!.headers;
     expect(headers.get("Retry-After")).toBe("3600");
     expect(headers.get("X-RateLimit-Limit")).toBe("5");
     expect(headers.get("X-RateLimit-Remaining")).toBe("0");

@@ -102,3 +102,23 @@ export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm';
 // Eval module
 export type { ALUPECComplianceResult } from './eval';
 export { scoreALUPECCompliance } from './eval';
+
+// Configuration schema (papia.config.json) — per ADR-0012 Open Question 4
+export type {
+  AIProvider,
+  ApiKeySource,
+  ApiKeyResolverDeps,
+  PapiaConfig,
+  ParsePapiaConfigError,
+  ParsePapiaConfigResult,
+  ParsePapiaConfigSuccess,
+} from './config';
+export {
+  aiProviderSchema,
+  apiKeySourceSchema,
+  papiaConfigSchema,
+  parsePapiaConfig,
+  resolveApiKey,
+  DEFAULT_API_KEY_ENV_VAR,
+  PAPIA_CONFIG_VERSION,
+} from './config';

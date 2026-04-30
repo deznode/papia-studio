@@ -1,6 +1,6 @@
 import { nanoid } from "nanoid";
 import { db } from "./db";
-import { BUNDLE_VERSION, LANGUAGE } from "@papia/text-core";
+import { BUNDLE_VERSION, LANGUAGE, migrateBundle } from "@papia/text-core";
 import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 
 interface CreateBundleInput {
@@ -64,11 +64,20 @@ export async function saveBundle(bundle: DocumentBundle): Promise<void> {
   await db.bundles.put(updated);
 }
 
-// Load bundle by ID
+// Load bundle by ID. Migrates pre-v0.3 records to the current bundle version
+// and writes the upgraded record back to Dexie so on-disk state stays in sync
+// (the schema-bump path doesn't run because v0.2 → v0.3 is a record-shape
+// change, not a Dexie-store change).
 export async function loadBundle(
   id: string
 ): Promise<DocumentBundle | undefined> {
-  return await db.bundles.get(id);
+  const raw = await db.bundles.get(id);
+  if (!raw) return undefined;
+  const migrated = migrateBundle(raw) as DocumentBundle;
+  if (migrated.version !== raw.version) {
+    await db.bundles.put(migrated);
+  }
+  return migrated;
 }
 
 // List all bundles (id, title, updatedAt) sorted by most recent

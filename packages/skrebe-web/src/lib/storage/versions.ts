@@ -45,6 +45,11 @@ export function renameVersion(
  * Restore bundle content from a version.
  * Creates a safety snapshot of the current state first,
  * then replaces source + target from the selected version.
+ *
+ * An empty snapshot string for a side that was absent on the live bundle
+ * is treated as the "absent at snapshot time" sentinel — leave the side
+ * undefined rather than materializing { text: "" }, which would silently
+ * flip a single-pane bundle (target-only or source-only) to bilingual.
  */
 export function restoreVersion(
   bundle: DocumentBundle,
@@ -56,15 +61,27 @@ export function restoreVersion(
   // Create safety snapshot before restoring
   const withSafety = createVersion(bundle, "Before restore");
 
-  return {
+  const restored: DocumentBundle = {
     ...withSafety,
-    source: withSafety.source
-      ? { ...withSafety.source, text: version.snapshot.source }
-      : { text: version.snapshot.source },
-    target: withSafety.target
-      ? { ...withSafety.target, text: version.snapshot.target }
-      : { text: version.snapshot.target },
   };
+
+  if (withSafety.source) {
+    restored.source = { ...withSafety.source, text: version.snapshot.source };
+  } else if (version.snapshot.source !== "") {
+    restored.source = { text: version.snapshot.source };
+  } else {
+    delete restored.source;
+  }
+
+  if (withSafety.target) {
+    restored.target = { ...withSafety.target, text: version.snapshot.target };
+  } else if (version.snapshot.target !== "") {
+    restored.target = { text: version.snapshot.target };
+  } else {
+    delete restored.target;
+  }
+
+  return restored;
 }
 
 /**

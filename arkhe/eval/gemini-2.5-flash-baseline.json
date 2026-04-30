@@ -1,0 +1,420 @@
+{
+  "schemaVersion": "1",
+  "generatedAt": "2026-04-30T22:52:41.338Z",
+  "commit": "5e8a9ac",
+  "branch": "main",
+  "model": "gemini-2.5-flash",
+  "totalPairs": 18,
+  "passCount": 13,
+  "failCount": 5,
+  "pairs": [
+    {
+      "id": "gp-001",
+      "description": "Simple greeting",
+      "sourceText": "Good morning, how are you?",
+      "translation": "Bon dia, kuma bu sta?",
+      "keywordHits": {
+        "found": [
+          "bon",
+          "dia"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-002",
+      "description": "Sentence with number preservation",
+      "sourceText": "There are 25 students in the class.",
+      "translation": "Ten vinte i sinku studanti na aula.",
+      "keywordHits": {
+        "found": [],
+        "missing": [
+          "25"
+        ]
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 86,
+      "alupecViolations": 1,
+      "pass": false
+    },
+    {
+      "id": "gp-003",
+      "description": "Sentence with glossary term (thank you)",
+      "sourceText": "Thank you for helping me today.",
+      "translation": "Obrigadu pa djuda-m oji.",
+      "keywordHits": {
+        "found": [
+          "obrigadu"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-004",
+      "description": "ALUPEC word for small (pikenu not txu)",
+      "sourceText": "The dog is small.",
+      "translation": "Es kan e pkinu.",
+      "keywordHits": {
+        "found": [],
+        "missing": [
+          "pikenu"
+        ]
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": false
+    },
+    {
+      "id": "gp-005",
+      "description": "Markdown heading preserved",
+      "sourceText": "## Introduction\n\nThis is the first chapter.",
+      "translation": "## Introduson\n\nEs e primeru kapitulu.",
+      "keywordHits": {
+        "found": [
+          "##"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-006",
+      "description": "Plural nouns",
+      "sourceText": "The children are playing in the streets.",
+      "translation": "Es mininu sa ta djuga na ruas.",
+      "keywordHits": {
+        "found": [
+          "mininu"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-007",
+      "description": "TMA progressive marker (ta)",
+      "sourceText": "She is eating rice right now.",
+      "translation": "El sa ta kume arroz gora.",
+      "keywordHits": {
+        "found": [
+          "ta"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-008",
+      "description": "Negation with ka",
+      "sourceText": "I do not want to go to the market.",
+      "translation": "N ka kre ba pa merkadu.",
+      "keywordHits": {
+        "found": [
+          "ka"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-009",
+      "description": "Multi-sentence paragraph",
+      "sourceText": "The sun is shining. The birds are singing. It is a beautiful day.",
+      "translation": "Sol sa ta brilha. Es pasadus sa ta kanta. E un dia bunitu.",
+      "keywordHits": {
+        "found": [
+          "sol",
+          "dia"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-010",
+      "description": "Possessive construction",
+      "sourceText": "My mother's house is near the sea.",
+      "translation": "Kaza di nha mai sta perto di mar.",
+      "keywordHits": {
+        "found": [
+          "mar"
+        ],
+        "missing": [
+          "kasa"
+        ]
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": false
+    },
+    {
+      "id": "gp-011",
+      "description": "Question formation",
+      "sourceText": "Where is the school?",
+      "translation": "Undi sta skola?",
+      "keywordHits": {
+        "found": [
+          "skola"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-012",
+      "description": "Past tense (completive aspect)",
+      "sourceText": "Yesterday I went to the beach.",
+      "translation": "Onti N ba pa praia.",
+      "keywordHits": {
+        "found": [
+          "onti"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-013",
+      "description": "Glossary enforcement (water = agu)",
+      "sourceText": "Please bring me a glass of water.",
+      "translation": "Pa favor, traze'm un kopu di agu.",
+      "keywordHits": {
+        "found": [
+          "agu"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-014",
+      "description": "Idiomatic expression",
+      "sourceText": "He works very hard every day.",
+      "translation": "El ta trabadja mtu duru tudu dia.",
+      "keywordHits": {
+        "found": [
+          "trabadja"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-015",
+      "description": "Conditional sentence with si",
+      "sourceText": "If it rains, I will stay home.",
+      "translation": "Si txobe, N al fika na kaza.",
+      "keywordHits": {
+        "found": [
+          "si",
+          "txobe"
+        ],
+        "missing": [
+          "kasa"
+        ]
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": false
+    },
+    {
+      "id": "gp-016",
+      "description": "Comparative with mas...ki",
+      "sourceText": "This house is bigger than that one.",
+      "translation": "Es kaza e mas grandi ki kel la.",
+      "keywordHits": {
+        "found": [
+          "mas",
+          "grandi"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 88,
+      "alupecViolations": 1,
+      "pass": true
+    },
+    {
+      "id": "gp-017",
+      "description": "Subordinate clause with ki",
+      "sourceText": "The woman who lives here is my mother.",
+      "translation": "Es mudjer ki ta mora li e nhas mai.",
+      "keywordHits": {
+        "found": [
+          "mudjer",
+          "mora"
+        ],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-018",
+      "description": "Reported speech with fram",
+      "sourceText": "He told me that he is leaving tomorrow.",
+      "translation": "El fla-m ma el al ba manha.",
+      "keywordHits": {
+        "found": [
+          "manha"
+        ],
+        "missing": [
+          "fram",
+          "bai"
+        ]
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": false
+    }
+  ]
+}

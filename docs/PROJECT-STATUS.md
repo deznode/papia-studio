@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
 **Last updated:** 2026-04-30
-**Branch:** `main` (`c222fa1`)
-**Velocity:** 163 commits through April 2026
+**Branch:** `main` (`ab8613d`)
+**Velocity:** 167 commits through April 2026
 
 ---
 
@@ -38,7 +38,7 @@
 | **3e** | Glossary Management + Dictionary Browser | Done | Full CRUD, CSV/JSON I/O, inline highlighting, autocomplete, gap detection, dictionary browser — PRs #32, #33, specs 022–025 |
 | **3f** | ALUPEC Phonology Rule | Done | Impossible digraph combinations — PR #31 |
 | **3g** | Brand Theming | Done | 4 switchable themes (Classic, DezNode, Kabuverdianu, Atlantic), Panu di Terra SVG pattern, CV FlagBar, TitleAccent component — `08799b9` |
-| **4** | TM + Eval | Done | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion. Case-insensitive TM matching via `normalizeTMKey` (PR #38). Bundle validation hardened (`1c1acf6`). Quality Sprint sub-plan Phases 1–2 done (`019d377`, PR #39). Eval harness + TM gutter shipped via spec 026 (PR #41): `pnpm eval` batch runner with baseline + diff regression tracking, per-segment TM gutter markers in editor with hover tooltips; post-merge robustness fixes (TM gutter decoration remap, stale-band clear on manual edit). Remaining Quality Sprint Phases 3–4 tracked separately. |
+| **4** | TM + Eval | Done | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion. Case-insensitive TM matching via `normalizeTMKey` (PR #38). Bundle validation hardened (`1c1acf6`). Quality Sprint sub-plan Phases 1–2 done (`019d377`, PR #39). Eval harness + TM gutter shipped via spec 026 (PR #41): `pnpm eval` batch runner with baseline + diff regression tracking, per-segment TM gutter markers in editor with hover tooltips; post-merge robustness fixes (TM gutter decoration remap, stale-band clear on manual edit). Post-026 stability (commits `59fab66`, `b235c81`, `17c2a8f`): gemini-2.5-flash baseline established at `arkhe/eval/gemini-2.5-flash-baseline.json` (14/18 pass after numerals fix); `X-Eval-Run` header pins eval-time temperature=0/topK=1 while production stays at 0.3; runner defaults to `--repeat=3` with strict-majority pass + median ALUPEC scoring. Remaining Quality Sprint Phases 3–4 tracked separately. |
 | **5 (ADR-0012 P0.5)** | Optional source/target + single-pane UI | Done | Spec 029: bundle schema v0.2 → v0.3, `migrateBundle()` helper in `text-core`, single-pane EditorView/SplitView/Sidebar, silent on-load v0.2 → v0.3 migration with write-back, restoreVersion preserves single-pane — commits `e94889e`, `5d65ec4`, `c222fa1` |
 | **5 (ADR-0012 Q4/Q8)** | papia.config schema + local-mode auth bypass | Done | `@papia/text-core/config` (Zod schema + `env > config-file > OS-keychain` resolver), `PAPIA_LOCAL_MODE` flag guarded by `!FLY_APP_NAME && !VERCEL` for defense-in-depth, middleware + `api-auth.ts` wired, API-key guard hardened — commits `1b31c16`, `6368f95` |
 
@@ -60,7 +60,7 @@
 | Area | Files | Notes |
 |------|-------|-------|
 | API routes | `route.test.ts` for `/api/translate` and `/api/suggest` | Mocked LLM responses |
-| Prompts | `translate-prompt.test.ts`, `suggest-prompt.test.ts`, `glossary-formatter.test.ts` | Prompt construction and formatting |
+| Prompts | `translate-prompt.test.ts`, `suggest-prompt.test.ts`, `glossary-formatter.test.ts` | Prompt construction, formatting, and persona directives (preserve-numerals assertion added with `b235c81`) |
 | Model | `model-factory.test.ts` | Multi-provider model creation (Google, Anthropic, OpenAI, BYOK) |
 | Hooks | `useSuggestions.test.ts`, `useReviewLog.test.ts`, `useIsMobile.test.ts` | Core interaction hooks + responsive |
 | Services | `translationService.test.ts`, `suggestService.test.ts`, `translateWithTM.test.ts` | Service layer + TM-augmented translation |
@@ -183,7 +183,7 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 023 | Glossary UX Polish | Complete | Add-to-dictionary from annotations, scope toggle — PR #32 |
 | 024 | Glossary Gap Detection | Complete | Yellow underlines for missing translations — PR #32 |
 | 025 | Dictionary Browser | Complete | Pluggable providers, inline editing, patch export — PR #32 |
-| 026 | Eval Harness + TM Gutter | Complete | Phase 4 closure (PR #41): `pnpm eval` runner with baseline + diff, TM gutter CodeMirror extension with hover tooltips, segment band exposure on `TMTranslationResult` |
+| 026 | Eval Harness + TM Gutter | Complete | Phase 4 closure (PR #41): `pnpm eval` runner with baseline + diff, TM gutter CodeMirror extension with hover tooltips, segment band exposure on `TMTranslationResult`; gemini-2.5-flash baseline + variance suppression shipped 2026-04-30 (commits `59fab66`, `b235c81`, `17c2a8f`) |
 | 027 | Docling Table-Structure Experiment | Reverted | Full revert per `arkhe/specs/027-docling-table-structure/result.md`; Docling held at 2.69.1; informed Spec 028 framing |
 | 028 | Docling 2.92 Parser-Delta Investigation | Complete | PR #43: Docling 2.92.0 + ALUPEC normalization + cleanup gates in `extract_dictionary.py`; pytest 116/116, `pnpm test:core` 405/405 — `4debc83`, `36364b5` |
 | 029 | ADR-0012 Phase 1 — Optional source/target | Complete | Bundle schema v0.2 → v0.3, single-pane editor, on-load migration with write-back — `e94889e`, `5d65ec4`, `c222fa1` |
@@ -227,6 +227,7 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | ~~`docs/skrebe/roadmap.md` lists resolved risks as Open~~ | — | — | **Closed** | Updated risk entries in skrebe + ASR roadmap files |
 | ~~TM fuzzy matching has no UX surface yet~~ | — | — | **Closed** | Per-segment TM gutter markers shipped via spec 026 (band-coded dots with hover tooltip) |
 | ~~TM case-sensitive matching~~ | — | — | **Closed** | `normalizeTMKey()` provides case-insensitive exact matching (PR #38) |
+| ~~Eval baseline variance from LLM nondeterminism~~ | — | — | **Closed** | Best-of-N (`--repeat=3`) + eval-time temp=0/topK=1 via `X-Eval-Run` header (`17c2a8f`); remaining gp-014/gp-015/gp-018 failures are orthographic-variant cases tracked under ADR-0011 typed variant work |
 | Rate limiter is in-process Map only | Medium | Medium | **Medium** | Module-scoped `Map` in `rate-limit.ts` — wiped on every Fly.io cold start (min 0 machines). 50 req/day limit unenforced across restarts. Migrate to Upstash Redis or accept at current scale. |
 | `/api/health` is a static no-op | Low | Medium | **Medium** | Returns `{status: "ok"}` unconditionally — no Clerk, Gemini, or DB checks. Fly.io health checks always pass. |
 | ~~`dialect_preference` not set in `createBundle()`~~ | — | — | **Closed** | `createBundle()` now sets `dialect_preference: 'general'` default (`1c1acf6`) |
@@ -248,10 +249,9 @@ Live priorities are tracked in [`arkhe/roadmap/next-actions.md`](../arkhe/roadma
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Quality Sprint Phase 3: Typed variant schema (ADR-0011) | High | Phase 0 gloss-leakage probe → typed `dialect_variants`/`orthographic_variants`/`synonyms` rewrite; supersedes earlier "promote 1,098 variants" plan after probe showed only ~39 high-confidence dialect spellings |
-| 2 | Run `pnpm eval` to bootstrap baseline | Medium | One-shot, no design work; establishes `arkhe/eval/<model>-baseline.json` so regressions can be detected from next commit forward |
-| 3 | Quality Sprint Phase 4: verify + close | Medium | Spec 028 (PR #43) shipped programmatic equivalents of the manual `019d377` cleanup; cross-check against `docs/skrebe/quality-sprint-plan.md` Phase 4 scope — likely closes the entire phase |
-| 4 | Harden production health endpoint + rate limiter | Medium | Open Medium-severity risks: `/api/health` is static no-op; rate limiter is in-process Map wiped on every Fly.io cold start. With `PAPIA_LOCAL_MODE` isolating dev, production migration is safer to schedule |
-| 5 | ADR-0012 Phase 2 (P0): VS Code extension | Medium | Next chunk on the IDE-first arc (10–15h estimate; Author's Notes flag 1.5–2× risk for first marketplace publish); P0.5 just shipped, P0 is unblocked |
-| 6 | Eval harness CI integration | Low | Once baseline exists (item #2), wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
-| 7 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| 1 | Quality Sprint Phase 3: Typed variant schema (ADR-0011) | High | Phase 0 gloss-leakage probe → typed `dialect_variants`/`orthographic_variants`/`synonyms` rewrite; supersedes earlier "promote 1,098 variants" plan after probe showed only ~39 high-confidence dialect spellings. Eval baseline (14/18) shows gp-014/gp-015/gp-018 still failing on orthographic-variant cases — direct ADR-0011 territory. |
+| 2 | Quality Sprint Phase 4: verify + close | Medium | Spec 028 (PR #43) shipped programmatic equivalents of the manual `019d377` cleanup; cross-check against `docs/skrebe/quality-sprint-plan.md` Phase 4 scope — likely closes the entire phase |
+| 3 | Harden production health endpoint + rate limiter | Medium | Open Medium-severity risks: `/api/health` is static no-op; rate limiter is in-process Map wiped on every Fly.io cold start. With `PAPIA_LOCAL_MODE` isolating dev, production migration is safer to schedule |
+| 4 | ADR-0012 Phase 2 (P0): VS Code extension | Medium | Next chunk on the IDE-first arc (10–15h estimate; Author's Notes flag 1.5–2× risk for first marketplace publish); P0.5 just shipped, P0 is unblocked |
+| 5 | Eval harness CI integration | Low | Baseline exists (`arkhe/eval/gemini-2.5-flash-baseline.json`, 14/18); wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
+| 6 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Eval baseline: gemini-2.5-flash baseline at `arkhe/eval/gemini-2.5-flash-baseline.json` (14/18 pass) establishing the regression floor for the spec 026 harness
+- Eval variance suppression: runner defaults to `--repeat=3` with strict-majority pass + median ALUPEC scoring; `X-Eval-Run` header pins eval-time `temperature: 0` and `topK: 1` while production stays at 0.3
 - Eval harness: `pnpm eval` batch runner over the 18 golden pairs, with per-model baselines under `arkhe/eval/<model>-baseline.json`, regression diff reports, and `--update-baseline` / `--write-baseline` flags (spec 026)
 - TM gutter markers: per-segment colored dots in the target editor showing TM match band (100%, 95–99%, 85–94%, 75–84%) with hover tooltip surfacing the matched source/target text (spec 026)
 - `TMTranslationResult.segmentBands` and `TMTranslationResult.segmentMatches` to expose per-paragraph TM match metadata to the UI
@@ -17,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Translation prompt: numerals, dates, URLs, code spans, and proper nouns now preserved verbatim — added a fourth few-shot example and a persona directive (closes baseline failure gp-002, where "25" was being spelled out as "vinte i sinku")
 - Bundle validation: field-level checks in `validateBundle()` for `meta.id`, `sourceLanguage`, `targetLanguage`, `source.text`, `target.text`; `dialect_preference: 'general'` default in `createBundle()`
 - Wordlist Phase 1 cleanup: 29 OCR artifacts flagged, Portuguese calque removed, 11 word/variant accents normalized; 3,240 → 3,239 entries with regression test coverage
 

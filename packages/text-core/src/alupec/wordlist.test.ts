@@ -177,15 +177,17 @@ describe('TX Digraph Words', () => {
 
 describe('Data Quality Gates', () => {
   it('should have no unflagged OCR artifacts', () => {
-    // Match by substring: regenerated entries are prefixed with
-    // "[OCR ARTIFACT] " (extract_dictionary.py:551-554). The flag is
-    // *required* to be present and confidence floored to 0.1 — assert both.
+    // Match by substring: regenerated entries carry the "[OCR ARTIFACT] "
+    // marker (extract_dictionary.py:551-554). They may also carry a leading
+    // "[GLOSS LEAKAGE] " marker if a signature collision was also detected
+    // (blank_leaked_glosses), so test for marker *presence*, not prefix.
+    // Confidence is floored to 0.1 (OCR) or 0.0 (gloss leakage) — both ≤ 0.1.
     const wordlist = getWordList();
     const ocrArtifacts = wordlist.entries.filter((e) =>
       /\b(Da kumida Feel|Ruga Create)\b/.test(e.english ?? '')
     );
     const unflagged = ocrArtifacts.filter(
-      (e) => !e.english.startsWith('[OCR ARTIFACT] ')
+      (e) => !e.english.includes('[OCR ARTIFACT] ')
     );
     expect(unflagged).toHaveLength(0);
     expect(ocrArtifacts.every((e) => e.confidence <= 0.1)).toBe(true);

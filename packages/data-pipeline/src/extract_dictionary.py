@@ -109,6 +109,14 @@ _OCR_ARTIFACT_ENGLISH_STRINGS: frozenset[str] = frozenset(
 _OCR_ARTIFACT_PREFIX = "[OCR ARTIFACT] "
 _OCR_ARTIFACT_CONFIDENCE = 0.1
 
+# Marker for entries flagged by blank_leaked_glosses (signature-collision
+# detection). Prefixing — rather than wiping english="" — preserves the audit
+# trail so probe-gloss-leakage.mjs can re-derive the leakage list on demand
+# (the probe's signatureFor() short-circuits on empty english, so wiping
+# would make blanked entries invisible to the very tool that found them).
+_GLOSS_LEAKAGE_PREFIX = "[GLOSS LEAKAGE] "
+_GLOSS_LEAKAGE_CONFIDENCE = 0.0
+
 # Detects POS abbreviation prefix stuck on a word field
 POS_PREFIX_PATTERN = re.compile(r"^(adj|int|pn|onom|n|v|p|pr|con|adv|ia|pron)\.\s")
 
@@ -637,23 +645,36 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
 
 
 def blank_leaked_glosses(entries: list[WordEntry], min_parents: int = 3) -> list[WordEntry]:
-    """Blank english + zero confidence on entries whose (english, variants)
-    signature collides across many unrelated parent words.
+    """Tag entries whose (english, variants) signature collides across many
+    unrelated parent words by prefixing english with [GLOSS LEAKAGE] and
+    zeroing confidence.
 
     These collisions are OCR/column-break leakage from upstream extraction:
     a single gloss/variant pair gets attached to a whole block of unrelated
     Kriolu words (e.g., english="Kitchen" + variants=["konki"] showing up on
-    17 different parents). We blank the english field (set to "") and zero
-    the confidence so downstream consumers stop treating the gloss as truth,
-    while keeping the Kriolu word in the wordlist for linting.
+    17 different parents). The prefix marks the entry as untrusted (matches
+    the [OCR ARTIFACT] precedent at clean_entries:551-554) while preserving
+    the original gloss as audit trail. Downstream consumers gate on
+    confidence (>= 0.5 for findDjForm); zeroing it removes the gloss from
+    suggestion paths without destroying the signal needed to re-detect
+    leakage from the wordlist.
 
-    Mirrors scripts/audit/probe-gloss-leakage.mjs detection logic — both must
-    move together if the threshold or signature definition changes.
+    Idempotent: entries already prefixed with [GLOSS LEAKAGE] are skipped
+    when computing collision groups (their signature would otherwise differ
+    from the unprefixed copies of the same leak).
+
+    Mirrors scripts/audit/probe-gloss-leakage.mjs detection logic — both
+    must move together if the threshold or signature definition changes.
+    The probe additionally skips [GLOSS LEAKAGE]-prefixed entries when
+    counting collisions, so a re-run after this function leaves no
+    detectable leakage.
     """
     groups: dict[str, list[WordEntry]] = {}
     for entry in entries:
         english = (entry.english or "").strip()
         if not english:
+            continue
+        if english.startswith(_GLOSS_LEAKAGE_PREFIX):
             continue
         if not entry.variants:
             continue
@@ -661,7 +682,7 @@ def blank_leaked_glosses(entries: list[WordEntry], min_parents: int = 3) -> list
         key = f"{english.lower()}\x1f{variants_key}"
         groups.setdefault(key, []).append(entry)
 
-    blanked = 0
+    tagged = 0
     signatures = 0
     for members in groups.values():
         distinct_parents = {m.word for m in members}
@@ -669,11 +690,11 @@ def blank_leaked_glosses(entries: list[WordEntry], min_parents: int = 3) -> list
             continue
         signatures += 1
         for entry in members:
-            entry.english = ""
-            entry.confidence = 0.0
-            blanked += 1
+            entry.english = f"{_GLOSS_LEAKAGE_PREFIX}{entry.english}"
+            entry.confidence = _GLOSS_LEAKAGE_CONFIDENCE
+            tagged += 1
 
-    print(f"Blanked {blanked} entries across {signatures} leakage signatures")
+    print(f"Tagged {tagged} entries across {signatures} leakage signatures")
     return entries
 
 
@@ -746,8 +767,10 @@ def main() -> int:
     entries = deduplicate_entries(entries)
     print(f"After deduplication: {len(entries)} entries")
 
-    # Blank glosses whose (english, variants) signature leaked across many
-    # unrelated parent words (OCR/column-break artifacts).
+    # Tag glosses whose (english, variants) signature leaked across many
+    # unrelated parent words (OCR/column-break artifacts) with a
+    # [GLOSS LEAKAGE] prefix and zero confidence. The prefix preserves the
+    # original gloss so probe-gloss-leakage.mjs can audit-trail re-detect.
     entries = blank_leaked_glosses(entries)
 
     # Sort alphabetically

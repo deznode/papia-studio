@@ -519,7 +519,7 @@ class TestDeduplicateEntries:
 
 
 class TestBlankLeakedGlosses:
-    def test_blanks_signature_collision(self):
+    def test_tags_signature_collision(self):
         # 3 distinct parents share english="Kitchen" + variants=["konki"] —
         # classic OCR/column-break leakage.
         entries = [
@@ -528,7 +528,7 @@ class TestBlankLeakedGlosses:
             WordEntry(word="grása", english="Kitchen", variants=["konki"]),
         ]
         result = blank_leaked_glosses(entries)
-        assert all(e.english == "" for e in result)
+        assert all(e.english == "[GLOSS LEAKAGE] Kitchen" for e in result)
         assert all(e.confidence == 0.0 for e in result)
         # Kriolu words preserved (still useful for linting).
         assert [e.word for e in result] == ["abajour", "dorminhoka", "grása"]
@@ -546,7 +546,8 @@ class TestBlankLeakedGlosses:
     def test_idempotent(self):
         # WordEntry is mutable (Pydantic BaseModel) and the function mutates
         # in place — snapshot scalars before the second call so we compare
-        # state-then vs state-now, not object identity.
+        # state-then vs state-now, not object identity. Idempotence relies
+        # on already-prefixed entries being skipped during grouping.
         entries = [
             WordEntry(word="abajour", english="Kitchen", variants=["konki"]),
             WordEntry(word="dorminhoka", english="Kitchen", variants=["konki"]),
@@ -558,6 +559,55 @@ class TestBlankLeakedGlosses:
         second = blank_leaked_glosses(first)
         actual = [(e.english, e.confidence) for e in second]
         assert actual == snapshot
+        # Confirm no double-prefixing: english should start with the marker
+        # exactly once.
+        for e in second:
+            if e.english:
+                assert e.english.count("[GLOSS LEAKAGE] ") <= 1
+
+    def test_preserves_original_english_for_audit(self):
+        # The probe at scripts/audit/probe-gloss-leakage.mjs needs to be able
+        # to re-derive the leakage list from the wordlist alone. Verify the
+        # original english survives behind the prefix.
+        entries = [
+            WordEntry(word="adios", english="Gecko", variants=["jeral"]),
+            WordEntry(word="bodéku", english="Gecko", variants=["jeral"]),
+            WordEntry(word="dgrau", english="Gecko", variants=["jeral"]),
+        ]
+        result = blank_leaked_glosses(entries)
+        for e in result:
+            assert e.english.endswith("Gecko")
+            assert e.english.startswith("[GLOSS LEAKAGE] ")
+
+    def test_composes_with_ocr_artifact_prefix(self):
+        # Entries already prefixed by clean_entries with [OCR ARTIFACT] keep
+        # that flag and additionally pick up [GLOSS LEAKAGE] when caught by
+        # signature collision. Both flags are meaningful; both must remain
+        # discoverable by substring search.
+        entries = [
+            WordEntry(
+                word="abandona",
+                english="[OCR ARTIFACT] Da kumida Feel",
+                variants=["cinti"],
+                confidence=0.1,
+            ),
+            WordEntry(
+                word="abonu",
+                english="[OCR ARTIFACT] Da kumida Feel",
+                variants=["cinti"],
+                confidence=0.1,
+            ),
+            WordEntry(
+                word="alguri",
+                english="[OCR ARTIFACT] Da kumida Feel",
+                variants=["cinti"],
+                confidence=0.1,
+            ),
+        ]
+        result = blank_leaked_glosses(entries)
+        for e in result:
+            assert e.english == "[GLOSS LEAKAGE] [OCR ARTIFACT] Da kumida Feel"
+            assert e.confidence == 0.0
 
 
 # --- compute_stats ---
@@ -940,5 +990,21 @@ class TestGoldenFile:
         levels = {round(e["confidence"], 1) for e in entries}
         assert len(levels) >= 3, f"Expected >=3 confidence levels, got {len(levels)}: {levels}"
 
-        min_conf = min(e["confidence"] for e in entries)
-        assert min_conf >= 0.1, f"Confidence below floor: {min_conf}"
+        # 0.0 is the sentinel for [GLOSS LEAKAGE]-prefixed entries
+        # (extract_dictionary.py:blank_leaked_glosses). Legitimate entries
+        # must stay above the 0.1 OCR floor enforced by clean/verify_entries.
+        non_leakage = [
+            e for e in entries if not (e.get("english") or "").startswith("[GLOSS LEAKAGE] ")
+        ]
+        min_non_leakage = min(e["confidence"] for e in non_leakage)
+        assert min_non_leakage >= 0.1, f"Non-leakage confidence below floor: {min_non_leakage}"
+
+        unflagged_zero = [
+            e
+            for e in entries
+            if e["confidence"] == 0.0
+            and not (e.get("english") or "").startswith("[GLOSS LEAKAGE] ")
+        ]
+        assert unflagged_zero == [], (
+            f"Found {len(unflagged_zero)} entries at confidence=0.0 without [GLOSS LEAKAGE] marker"
+        )

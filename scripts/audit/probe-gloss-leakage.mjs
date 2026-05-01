@@ -21,12 +21,18 @@ const WORDLIST_PATH = resolve(
 const OUT_PATH = resolve(process.cwd(), 'arkhe/audit/gloss-leakage.csv');
 
 const MIN_PARENTS = 3;
+const GLOSS_LEAKAGE_PREFIX = '[GLOSS LEAKAGE] ';
 
 const wordlist = JSON.parse(readFileSync(WORDLIST_PATH, 'utf-8'));
 
 function signatureFor(entry) {
   const english = entry.english == null ? '' : String(entry.english).trim();
   if (!english) return null;
+  // Skip entries already tagged by extract_dictionary.py's
+  // blank_leaked_glosses — the marker means the leakage was already
+  // detected and recorded, so re-flagging would double-count.
+  // Mirror this skip in the Python implementation if either changes.
+  if (english.startsWith(GLOSS_LEAKAGE_PREFIX)) return null;
   if (!entry.variants || entry.variants.length === 0) return null;
   const variants = [...entry.variants].map((v) => v.toLowerCase()).sort();
   return {

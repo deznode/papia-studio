@@ -90,8 +90,11 @@ describe('DJ Digraph Words', () => {
 
   describe('findDjForm', () => {
     it('should find DJ form for words starting with j', () => {
-      // If "djanta" exists in word list, "janta" should find it
-      if (hasWord('djanta')) {
+      // findDjForm requires confidence >= 0.5; gate test on usability,
+      // not bare existence (entries blanked by gloss-leakage cleanup
+      // remain in the wordlist with confidence 0).
+      const djantaEntry = getEntry('djanta');
+      if (djantaEntry && djantaEntry.confidence >= 0.5) {
         expect(findDjForm('janta')).toBe('djanta');
       }
     });

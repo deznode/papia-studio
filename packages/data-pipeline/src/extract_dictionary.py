@@ -636,6 +636,47 @@ def verify_entries(entries: list[WordEntry]) -> list[WordEntry]:
     return entries
 
 
+def blank_leaked_glosses(entries: list[WordEntry], min_parents: int = 3) -> list[WordEntry]:
+    """Blank english + zero confidence on entries whose (english, variants)
+    signature collides across many unrelated parent words.
+
+    These collisions are OCR/column-break leakage from upstream extraction:
+    a single gloss/variant pair gets attached to a whole block of unrelated
+    Kriolu words (e.g., english="Kitchen" + variants=["konki"] showing up on
+    17 different parents). We blank the english field (set to "") and zero
+    the confidence so downstream consumers stop treating the gloss as truth,
+    while keeping the Kriolu word in the wordlist for linting.
+
+    Mirrors scripts/audit/probe-gloss-leakage.mjs detection logic — both must
+    move together if the threshold or signature definition changes.
+    """
+    groups: dict[str, list[WordEntry]] = {}
+    for entry in entries:
+        english = (entry.english or "").strip()
+        if not english:
+            continue
+        if not entry.variants:
+            continue
+        variants_key = "|".join(sorted(v.lower() for v in entry.variants))
+        key = f"{english.lower()}\x1f{variants_key}"
+        groups.setdefault(key, []).append(entry)
+
+    blanked = 0
+    signatures = 0
+    for members in groups.values():
+        distinct_parents = {m.word for m in members}
+        if len(distinct_parents) < min_parents:
+            continue
+        signatures += 1
+        for entry in members:
+            entry.english = ""
+            entry.confidence = 0.0
+            blanked += 1
+
+    print(f"Blanked {blanked} entries across {signatures} leakage signatures")
+    return entries
+
+
 def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     """Compute statistics for the word list."""
     pos_counts = Counter(e.pos or "unknown" for e in entries)
@@ -704,6 +745,10 @@ def main() -> int:
     # Deduplicate
     entries = deduplicate_entries(entries)
     print(f"After deduplication: {len(entries)} entries")
+
+    # Blank glosses whose (english, variants) signature leaked across many
+    # unrelated parent words (OCR/column-break artifacts).
+    entries = blank_leaked_glosses(entries)
 
     # Sort alphabetically
     entries.sort(key=lambda e: e.word)

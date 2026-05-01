@@ -1,0 +1,51 @@
+parent,variant,english,pos,parent_dialect,in_wordset,raw_distance,len_ratio,accent_only,shared_first,rule_hits,bucket,confidence,reason,canonical,accented_variants,canonical_derived,dialect_bucket,verdict,verdict_notes
+atividadi,atividad,Activity,noun,common,false,1,0.11,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,atividadi,atividad,false,sanpajudu,agree,
+fastentu,fastent,[GLOSS LEAKAGE] Annoying,adj,common,false,1,0.13,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=1,fastentu,fastent,false,sanpajudu,agree,
+kapasidadi,kapasidade,Capacity,noun,common,false,1,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,kapasidadi,kapasidade,false,sanpajudu,agree,
+mordi,morde,[GLOSS LEAKAGE] Bite,verb,common,false,1,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,mordi,morde,false,sanpajudu,agree,
+obijetu,obijet,[GLOSS LEAKAGE] Badiu Object,noun,common,false,1,0.14,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=1,obijetu,obijet,false,sanpajudu,agree,
+podi,pode,Can,verb,common,false,1,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,podi,pode,false,sanpajudu,agree,
+ramedi,ramed,Remedy,noun,common,false,1,0.17,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,ramedi,ramed,false,sanpajudu,agree,
+rialidádi,rialidad,Reality,noun,common,false,2,0.11,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=2,rialidádi,rialidad,false,sanpajudu,agree,
+roxu,rox,Purple,adj,common,false,1,0.25,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=1,roxu,rox,false,sanpajudu,agree,
+sozinhu,suzinh,Alone,adj,common,false,2,0.14,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=2,sozinhu,suzinh,false,sanpajudu,agree,
+banhu,boin,Bath,noun,common,false,4,0.20,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=4 (medium),banhu,boin,false,sanpajudu,drop,not a phonological alternant
+boti,barku,Boat,noun,common,false,4,0.20,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=4 (medium),boti,barku,false,sanpajudu,wrong-bucket:synonym,different etymons (boat vs ship)
+estragadu,estrogod,Ruin,verb,common,false,3,0.11,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=3 (medium),estragadu,estrogod,false,sanpajudu,drop,looks like typo/OCR garble of estragadu
+kimadura,kemad,Burnt,adj,common,false,4,0.38,false,true,final:drop-a,dialect_variant,0.70,rule:final:drop-a dist=4 (medium),kimadura,kemad,false,sanpajudu,drop,
+koxu,konki,[GLOSS LEAKAGE] Kitchen,noun,common,false,3,0.20,false,true,final:drop-i,dialect_variant,0.70,rule:final:drop-i dist=3 (medium),koxu,konki,false,sanpajudu,drop,
+manduxu,manhan,[GLOSS LEAKAGE] Unha di pé Together,adj,common,false,4,0.14,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=4 (medium),manduxu,manhan,false,sanpajudu,drop,
+odja,oyá,[GLOSS LEAKAGE] Look,verb,common,false,3,0.25,false,true,dj<->l|final:drop-a,dialect_variant,0.70,rule:dj<->l|final:drop-a dist=3 (medium),odja,oyá,false,sanpajudu,wrong-bucket:orthographic_variant,
+rapazeti,rapas,Boy,noun,common,false,4,0.38,false,true,final:drop-i,dialect_variant,0.70,rule:final:drop-i dist=4 (medium),rapazeti,rapas,false,sanpajudu,flag-dictionary,rapas should be canonical not rapazeti
+roládu,rodod,Rolled up,adj,common,false,3,0.17,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=3 (medium),roládu,rodod,false,sanpajudu,drop,rodod looks like typo of rolad
+sabadu,sapt,Saturday,noun,common,false,4,0.33,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=4 (medium),sabadu,sapt,false,sanpajudu,drop,sapt is garbled extraction
+sabru,sapt,Saturday,noun,common,false,3,0.20,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=3 (medium),sabru,sapt,false,sanpajudu,drop,sapt is garbled extraction; sabru also unusual
+senprifoi,senpre,Always,adv,common,false,4,0.33,false,true,final:i<->e|final:drop-i,dialect_variant,0.70,rule:final:i<->e|final:drop-i dist=4 (medium),senprifoi,senpre,false,sanpajudu,flag-dictionary,senprifoi appears to be contraction of senpri foi (multi-word entry)
+sukura,skor,Dark,verb,common,false,3,0.33,false,true,final:drop-a,dialect_variant,0.70,rule:final:drop-a dist=3 (medium),sukura,skor,false,sanpajudu,drop,skor unrelated to sukura
+sukóru,sokor,[GLOSS LEAKAGE] Ask,verb,common,false,3,0.17,false,true,final:drop-u,dialect_variant,0.70,rule:final:drop-u dist=3 (medium),sukóru,sokor,false,sanpajudu,drop,gloss-leakage + POS mismatch; uncertain pair
+trabádja,trabalha,[GLOSS LEAKAGE] Work,verb,common,false,3,0.00,false,true,dj<->lh|dj<->l,dialect_variant,0.70,rule:dj<->lh|dj<->l dist=3 (medium),trabádja,trabalha,false,sanpajudu,agree,real dj<->lh badiu/sanpajudu alternation
+ama,amor,Love,verb,common,false,2,0.25,false,true,,orthographic_variant,0.60,close-no-rule dist=2,ama,amor,false,,drop,POS mismatch (verb vs noun); morphological derivation not variation
+bota sangi,b'ta sangr,Bleed,verb,common,false,2,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=2,bota sangi,b'ta sangr,false,,wrong-bucket:dialect_variant,apostrophe-elision is dialectal Sanpajudu form; multi-word
+fla,falá,Say,verb,common,false,2,0.25,false,true,,orthographic_variant,0.60,close-no-rule dist=2,fla,falá,false,,agree,vowel syncope reduction
+kaxa,kaixa,Box,noun,common,false,1,0.20,false,true,,orthographic_variant,0.60,close-no-rule dist=1,kaxa,kaixa,false,,agree,
+kunpridu,kunpridi,Long,adj,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1,kunpridu,kunpridi,false,,wrong-bucket:dialect_variant,canonical -u/-i alternation; classifier missing final:u<->i rule
+leba,levá,Carry,verb,common,false,2,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=2,leba,levá,false,,agree,
+madja,marra,Bind,verb,common,false,2,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=2,madja,marra,false,,wrong-bucket:synonym,
+mára,marra,Bind,verb,common,false,2,0.20,false,true,,orthographic_variant,0.60,close-no-rule dist=2,mára,marra,false,,wrong-bucket:synonym,mára does not look like ALUPEC marra
+pruveitu,pruveitá,Profit,noun,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1,pruveitu,pruveitá,false,,drop,POS/derivation mismatch (noun vs verb)
+rivista,revista,Magazine,noun,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1,rivista,revista,false,,agree,
+rubera,r'bera,Canyon,noun,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1,rubera,r'bera,false,,wrong-bucket:dialect_variant,apostrophe-elision Sanpajudu form
+sandis,sandx,Sandwich,noun,common,false,2,0.17,false,true,,orthographic_variant,0.60,close-no-rule dist=2,sandis,sandx,false,,drop,sandx looks like garbled extraction
+sirbi,sirvi,[GLOSS LEAKAGE] Serve,verb,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1,sirbi,sirvi,false,,agree,b<->v ALUPEC vs PT-influenced
+tetu,téte,Ceiling,noun,common,false,2,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=2,tetu,téte,false,,wrong-bucket:dialect_variant,-u/-e final-vowel alternation; classifier missing final:u<->e rule
+uza,usa,Use,verb,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1,uza,usa,false,,agree,z<->s ALUPEC vs PT-influenced
+abastesi,ainda,[GLOSS LEAKAGE] Step,verb,common,false,7,0.38,false,true,final:drop-i,noise,0.20,far-no-rule,abastesi,ainda,false,,agree,
+diridji,d'zenha,[GLOSS LEAKAGE] Sangi-drága Dragonfly,noun,common,false,6,0.00,false,true,dj<->lh,noise,0.20,far-no-rule,diridji,d'zenha,false,,agree,
+folia,festa,"Ruma; Santa (Pack down (dirt, etc.)) Package",noun,common,false,3,0.00,false,true,,noise,0.20,far-no-rule,folia,festa,false,,wrong-bucket:synonym,both mean party/celebration
+karáka,korda,[GLOSS LEAKAGE] Badiu Voyage,noun,common,false,3,0.17,false,true,,noise,0.20,far-no-rule,karáka,korda,false,,agree,
+kunfiansa,kredita,Belief,noun,badiu,false,6,0.22,false,true,,noise,0.20,far-no-rule,kunfiansa,kredita,false,,wrong-bucket:synonym,both mean belief/trust
+munótu,motiv,[GLOSS LEAKAGE] Mother-in-law,noun,common,false,5,0.17,false,true,final:drop-u,noise,0.20,far-no-rule,munótu,motiv,false,,agree,
+paduku,pikinoti,Fatiâ (of food) Slide,verb,common,false,7,0.25,false,true,final:u<->o|final:drop-i,noise,0.20,far-no-rule,paduku,pikinoti,false,,agree,
+planu,pikinoti,Plan,verb,badiu,false,6,0.38,false,true,final:u<->o|final:drop-i,noise,0.20,far-no-rule,planu,pikinoti,false,,agree,
+sangi piladu,sang psod,Blood blister,noun,common,false,5,0.25,false,true,final:drop-u,noise,0.20,far-no-rule,sangi piladu,sang psod,false,,agree,
+sura,sedu,Bray,noun,badiu,false,3,0.00,false,true,,noise,0.20,far-no-rule,sura,sedu,false,,agree,

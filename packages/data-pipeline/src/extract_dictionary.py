@@ -5,6 +5,14 @@ Uses Docling (IBM Research) for CV-based layout detection and extraction.
 
 Output: JSON word list for ALUPEC linting rules in packages/text-core.
 
+Build ordering (ADR-0011 Phase 1): the typed-variant pass consumes
+arkhe/audit/variant-classification.csv produced by
+scripts/audit/classify-variants.mjs. When the wordset changes, regenerate
+the CSV first, then run this extractor:
+
+    node scripts/audit/classify-variants.mjs       # writes variant-classification.csv
+    cd packages/data-pipeline && uv run python -m src.extract_dictionary
+
 Usage:
     cd packages/data-pipeline
     uv run python -m src.extract_dictionary
@@ -16,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import sys
@@ -49,6 +58,21 @@ class WordEntry(BaseModel):
     origin: str | None = Field(
         default=None,
         description="Origin tag from dictionary; 'portuguese' for (P)",
+    )
+    dialect_variants: dict[str, list[str]] = Field(
+        default_factory=dict,
+        description=(
+            "Variants grouped by dialect bucket (ADR-0011). "
+            "Example: {'sanpajudu': ['atividad']} for canonical 'atividadi'."
+        ),
+    )
+    orthographic_variants: list[str] = Field(
+        default_factory=list,
+        description="Same-dialect spelling alternants (ADR-0011, populated in Phase 1.5+).",
+    )
+    synonyms: list[str] = Field(
+        default_factory=list,
+        description="Distinct lexemes sharing a gloss (ADR-0011, populated in Phase 1.5+).",
     )
 
 
@@ -698,6 +722,80 @@ def blank_leaked_glosses(entries: list[WordEntry], min_parents: int = 3) -> list
     return entries
 
 
+def apply_typed_variants_from_csv(
+    entries: list[WordEntry],
+    csv_path: Path,
+    *,
+    min_confidence: float = 0.95,
+    buckets: tuple[str, ...] = ("dialect_variant",),
+) -> list[WordEntry]:
+    """Populate typed variant fields on canonical entries from classifier CSV (ADR-0011 Phase 1).
+
+    Reads the variant-classification CSV produced by
+    scripts/audit/classify-variants.mjs and, for each row matching the
+    bucket/confidence filter, appends the variant string to the canonical
+    entry's typed field:
+
+      - bucket == 'dialect_variant'        -> entry.dialect_variants[<dialect_bucket>]
+      - bucket == 'orthographic_variant'   -> entry.orthographic_variants
+      - bucket == 'synonym'                -> entry.synonyms
+
+    Phase 1 ships only `dialect_variant` rows at confidence >= 0.95
+    (validated 10/10 in arkhe/audit/variant-validation-sample.csv with no
+    false positives observed). Lower-confidence buckets and orthographic/
+    synonym buckets are deferred to Phase 1.5 once additional classifier
+    rules (final:u<->i, final:u<->e, apostrophe-elision) and POS-equality
+    filtering are in place.
+
+    Legacy `variants[]` is left untouched — both shapes coexist in Phase 1.
+    Phase 2 (ADR-0011) will remove the legacy field.
+
+    Idempotent only against unique (canonical, variant) pairs; running twice
+    against the same CSV will duplicate entries in the typed lists. Callers
+    should treat this as a single-pass transformation during regeneration.
+    """
+    by_word = {e.word: e for e in entries}
+    applied = 0
+    skipped_unknown_canonical = 0
+    skipped_filter = 0
+
+    with open(csv_path, encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            bucket = row["bucket"]
+            try:
+                confidence = float(row["confidence"])
+            except (KeyError, ValueError):
+                skipped_filter += 1
+                continue
+
+            if bucket not in buckets or confidence < min_confidence:
+                skipped_filter += 1
+                continue
+
+            canonical = row["canonical"]
+            entry = by_word.get(canonical)
+            if entry is None:
+                skipped_unknown_canonical += 1
+                continue
+
+            variant = row["variant"]
+            if bucket == "dialect_variant":
+                bucket_key = row.get("dialect_bucket") or "unspecified"
+                entry.dialect_variants.setdefault(bucket_key, []).append(variant)
+            elif bucket == "orthographic_variant":
+                entry.orthographic_variants.append(variant)
+            elif bucket == "synonym":
+                entry.synonyms.append(variant)
+            applied += 1
+
+    print(
+        f"Typed variants applied: {applied} "
+        f"(filtered: {skipped_filter}, unknown canonical: {skipped_unknown_canonical})"
+    )
+    return entries
+
+
 def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     """Compute statistics for the word list."""
     pos_counts = Counter(e.pos or "unknown" for e in entries)
@@ -705,6 +803,9 @@ def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     return {
         "total_entries": len(entries),
         "with_variants": sum(1 for e in entries if e.variants),
+        "with_dialect_variants": sum(1 for e in entries if e.dialect_variants),
+        "with_orthographic_variants": sum(1 for e in entries if e.orthographic_variants),
+        "with_synonyms": sum(1 for e in entries if e.synonyms),
         "by_pos": dict(pos_counts),
         "unique_words": len(set(e.word for e in entries)),
     }
@@ -723,6 +824,12 @@ def main() -> int:
         / "alupec"
         / "alupec-wordlist.json"
     )
+    default_variant_csv = (
+        Path(__file__).parent.parent.parent.parent
+        / "arkhe"
+        / "audit"
+        / "variant-classification.csv"
+    )
     parser.add_argument(
         "--input",
         "-i",
@@ -736,6 +843,16 @@ def main() -> int:
         type=Path,
         default=default_output,
         help="Output JSON path",
+    )
+    parser.add_argument(
+        "--variant-classification-csv",
+        type=Path,
+        default=default_variant_csv,
+        help=(
+            "Path to classifier output CSV (from scripts/audit/classify-variants.mjs); "
+            "consumed to populate typed variant fields per ADR-0011 Phase 1. "
+            "Pass an empty path or non-existent file to skip the typed-variant pass."
+        ),
     )
     args = parser.parse_args()
 
@@ -772,6 +889,15 @@ def main() -> int:
     # [GLOSS LEAKAGE] prefix and zero confidence. The prefix preserves the
     # original gloss so probe-gloss-leakage.mjs can audit-trail re-detect.
     entries = blank_leaked_glosses(entries)
+
+    # Populate typed variant fields from the classifier CSV (ADR-0011 Phase 1).
+    # JS classifier produces the CSV; Python emitter reads it. This introduces
+    # a soft build dependency: classifier must run before extractor when the
+    # wordset changes. See module docstring for invocation order.
+    if args.variant_classification_csv and args.variant_classification_csv.exists():
+        entries = apply_typed_variants_from_csv(entries, args.variant_classification_csv)
+    else:
+        print(f"Skipping typed-variant pass (CSV not found at {args.variant_classification_csv})")
 
     # Sort alphabetically
     entries.sort(key=lambda e: e.word)

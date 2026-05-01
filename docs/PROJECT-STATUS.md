@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-04-30
-**Branch:** `main` (`ab8613d`)
-**Velocity:** 167 commits through April 2026
+**Last updated:** 2026-05-01
+**Branch:** `main` (`accd7f1`)
+**Velocity:** 181 commits through 2026-05-01
 
 ---
 
@@ -11,10 +11,10 @@
 | Package | Status | Backend | Frontend | Tests | Maturity |
 |---------|--------|---------|----------|-------|----------|
 | `skrebe-web` | Active | 3 API routes | 5 routes, ~65 components, 15 hooks | 26 unit test files + 3 E2E suites | **Production Ready** |
-| `text-core` | Active | N/A | N/A | 22 test files | **Production Ready** |
+| `text-core` | Active | N/A | N/A | 22 test files (420 tests; strict null-checks via `noUncheckedIndexedAccess`) | **Production Ready** |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
-| `data-pipeline` | Scaffold | 1 extraction script | N/A | 2 pytest files | **Domain Started** |
+| `data-pipeline` | Scaffold | 1 extraction script + gloss-leakage cleanup pass (ADR-0011 Phase 0) | N/A | 2 pytest files (119 tests) | **Domain Started** |
 | `training` | Scaffold | Empty `__init__.py` | N/A | 0 tests | **Stub** |
 
 ---
@@ -41,6 +41,8 @@
 | **4** | TM + Eval | Done | TM core shipped (PR #35): storage, lookup, fuzzy matching, pre-translate, TMX export, segment approval ingestion. Case-insensitive TM matching via `normalizeTMKey` (PR #38). Bundle validation hardened (`1c1acf6`). Quality Sprint sub-plan Phases 1–2 done (`019d377`, PR #39). Eval harness + TM gutter shipped via spec 026 (PR #41): `pnpm eval` batch runner with baseline + diff regression tracking, per-segment TM gutter markers in editor with hover tooltips; post-merge robustness fixes (TM gutter decoration remap, stale-band clear on manual edit). Post-026 stability (commits `59fab66`, `b235c81`, `17c2a8f`): gemini-2.5-flash baseline established at `arkhe/eval/gemini-2.5-flash-baseline.json` (14/18 pass after numerals fix); `X-Eval-Run` header pins eval-time temperature=0/topK=1 while production stays at 0.3; runner defaults to `--repeat=3` with strict-majority pass + median ALUPEC scoring. Remaining Quality Sprint Phases 3–4 tracked separately. |
 | **5 (ADR-0012 P0.5)** | Optional source/target + single-pane UI | Done | Spec 029: bundle schema v0.2 → v0.3, `migrateBundle()` helper in `text-core`, single-pane EditorView/SplitView/Sidebar, silent on-load v0.2 → v0.3 migration with write-back, restoreVersion preserves single-pane — commits `e94889e`, `5d65ec4`, `c222fa1` |
 | **5 (ADR-0012 Q4/Q8)** | papia.config schema + local-mode auth bypass | Done | `@papia/text-core/config` (Zod schema + `env > config-file > OS-keychain` resolver), `PAPIA_LOCAL_MODE` flag guarded by `!FLY_APP_NAME && !VERCEL` for defense-in-depth, middleware + `api-auth.ts` wired, API-key guard hardened — commits `1b31c16`, `6368f95` |
+| **Quality Sprint Phase 3 / ADR-0011 Phase 0** | Blank gloss-leakage signatures in extracted wordlist | Done | `blank_leaked_glosses` runs after `deduplicate_entries` in `packages/data-pipeline/src/extract_dictionary.py`; 755 entries blanked across 87 `(english, variants[])` collisions across ≥3 unrelated parents; Kriolu word side preserved; `linter.test.ts`/`wordlist.test.ts` tightened to `confidence ≥ 0.5` alongside `hasWord()`; `scripts/audit/probe-gloss-leakage.mjs` reports 0 suspect blocks; pytest 119/119, `pnpm test:core` 420/420, `pnpm test:web` 335/335 — PR #53 (`accd7f1`). Unblocks Phase 1 typed variant classifier. |
+| **TypeScript strictness** | `noUncheckedIndexedAccess` adoption in JS packages | Done | Flag enabled in `packages/text-core/tsconfig.json` and `packages/skrebe-web/tsconfig.json` (already on in `packages/desktop`); 215+88 errors fixed; explicit guards landed in `versions.ts` (`hasContentChanged` fail-safe to "needs snapshot"), `glossary-io.ts` CSV row guard, `translateWithTM.ts` TM-result guards, `linter.ts:43` `preserveCase()` empty-string defense — PR #52 (`15671a5`) |
 
 ### Production Infrastructure
 
@@ -73,12 +75,12 @@
 | text-core Tokenizer | `normalize.test.ts`, `phrases.test.ts`, `pipeline.test.ts`, `segment-sentences.test.ts`, `tokenize-words.test.ts` | Full tokenization pipeline |
 | text-core Eval | `alupec-score.test.ts` | ALUPEC compliance scoring |
 | text-core Bundle | `validate.test.ts` | Field-level checks: `meta.id`, `sourceLanguage`, `targetLanguage`, `source.text`, `target.text` (17 tests, `1c1acf6`) |
-| text-core Wordlist | `wordlist.test.ts` | Includes 5 Phase 1 cleanup regressions: OCR=0, calques=0, word/variant accents normalized, ñ preserved (`019d377`) |
+| text-core Wordlist | `wordlist.test.ts` | Includes 5 Phase 1 cleanup regressions: OCR=0, calques=0, word/variant accents normalized, ñ preserved (`019d377`); ADR-0011 Phase 0 added confidence-gated `hasWord` assertions, 755 leakage entries blanked (`accd7f1`) |
 | E2E | `phase0-acceptance.spec.ts` | Bundle CRUD (F1-F4, F10) |
 | E2E | `enhanced-prompts.spec.ts` | 9 steps: prompt threading, lint CSS assertions (P2-002), review log accepted event (P2-003), dismiss + rejected event (P2-004) |
 | E2E | `llm-regression.spec.ts` | 18 golden pairs from `golden-pairs.json` against `/api/translate` (tagged `@llm-regression`, spec 019; expanded with conditional, comparative, subordinate, reported speech in PR #39) |
 
-**Totals:** 24 Vitest unit test files (skrebe-web) + 19 test files (text-core), 19 pytest tests, 3 Playwright E2E suites
+**Totals:** 24 Vitest unit test files (skrebe-web, 335 tests) + 19 test files (text-core, 420 tests), 119 pytest tests across `inference` + `data-pipeline`, 3 Playwright E2E suites
 **Scripts:** `pnpm test:e2e` (all E2E), `pnpm test:llm-regression` (LLM-only)
 
 ---
@@ -206,7 +208,7 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 0008 | English UI labels for MVP | Active |
 | 0009 | Shared IPv4 on Fly.io | Active |
 | 0010 | skrebe.app → papia.studio 301 redirect | Active |
-| 0011 | Typed Variant Fields | Proposed |
+| 0011 | Typed Variant Fields | Proposed (Phase 0 shipped 2026-05-01) |
 | 0012 | IDE-First Platform Architecture | Accepted (amends 0004, 0005) |
 
 ---
@@ -249,9 +251,9 @@ Live priorities are tracked in [`arkhe/roadmap/next-actions.md`](../arkhe/roadma
 
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
-| 1 | Quality Sprint Phase 3: Typed variant schema (ADR-0011) | High | Phase 0 gloss-leakage probe → typed `dialect_variants`/`orthographic_variants`/`synonyms` rewrite; supersedes earlier "promote 1,098 variants" plan after probe showed only ~39 high-confidence dialect spellings. Eval baseline (14/18) shows gp-014/gp-015/gp-018 still failing on orthographic-variant cases — direct ADR-0011 territory. |
-| 2 | Quality Sprint Phase 4: verify + close | Medium | Spec 028 (PR #43) shipped programmatic equivalents of the manual `019d377` cleanup; cross-check against `docs/skrebe/quality-sprint-plan.md` Phase 4 scope — likely closes the entire phase |
-| 3 | Harden production health endpoint + rate limiter | Medium | Open Medium-severity risks: `/api/health` is static no-op; rate limiter is in-process Map wiped on every Fly.io cold start. With `PAPIA_LOCAL_MODE` isolating dev, production migration is safer to schedule |
-| 4 | ADR-0012 Phase 2 (P0): VS Code extension | Medium | Next chunk on the IDE-first arc (10–15h estimate; Author's Notes flag 1.5–2× risk for first marketplace publish); P0.5 just shipped, P0 is unblocked |
-| 5 | Eval harness CI integration | Low | Baseline exists (`arkhe/eval/gemini-2.5-flash-baseline.json`, 14/18); wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
-| 6 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| 1 | Quality Sprint Phase 3: Typed variant schema (ADR-0011) | High | **Phase 0 shipped via PR #53 (`accd7f1`)** — 755 entries blanked across 87 leakage signatures, probe reports 0 suspect blocks. Phase 1 now active: classify-variants.mjs classifier (in progress), hand-triage 32 accent-only rows (truth set at `arkhe/audit/accent-only-32.truth.csv`), regenerate wordlist with typed `dialect_variants`/`orthographic_variants`/`synonyms`. Eval baseline (14/18) shows gp-014/gp-015/gp-018 still failing on orthographic-variant cases — direct ADR-0011 territory. |
+| 2 | Harden production health endpoint + rate limiter | Medium | Open Medium-severity risks: `/api/health` is static no-op; rate limiter is in-process Map wiped on every Fly.io cold start. With `PAPIA_LOCAL_MODE` isolating dev, production migration is safer to schedule |
+| 3 | ADR-0012 Phase 2 (P0): VS Code extension | Medium | Next chunk on the IDE-first arc (10–15h estimate; Author's Notes flag 1.5–2× risk for first marketplace publish); P0.5 just shipped, P0 is unblocked |
+| 4 | Eval harness CI integration | Low | Baseline exists (`arkhe/eval/gemini-2.5-flash-baseline.json`, 14/18); wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
+| 5 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| ✓ | ~~Quality Sprint Phase 4: verify + close~~ | Done | Closed 2026-05-01: spec 028 (PR #43) shipped programmatic equivalents of all three Phase 4 sub-items; carry-overs decided (multi_word inline, `_ORIGIN_TAGS` scoped-down for v1); Phase 3 superseded by ADR-0011 |

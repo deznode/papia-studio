@@ -1,0 +1,33 @@
+parent,variant,english,pos,parent_dialect,in_wordset,raw_distance,len_ratio,accent_only,shared_first,rule_hits,tag
+amór,amor,Love,verb,common,false,1,0.00,true,true,,dialect:accent-only
+aplika,apliká,Apply,verb,common,false,1,0.00,true,true,,dialect:accent-only
+brinka,brinká,Play,verb,common,false,1,0.00,true,true,,dialect:accent-only
+bárku,barku,Boat,noun,common,false,1,0.00,true,true,,dialect:accent-only
+dansa,dansá,Dance,verb,common,false,1,0.00,true,true,,dialect:accent-only
+grita,gritá,Scream,verb,common,false,1,0.00,true,true,,dialect:accent-only
+kansela,kanselá,Cancel,verb,common,false,1,0.00,true,true,,dialect:accent-only
+karega,karegá,Pick up,verb,common,false,1,0.00,true,true,,dialect:accent-only
+kebra,kebrá,Break,verb,common,false,1,0.00,true,true,,dialect:accent-only
+konkorda,konkordá,Agree,verb,common,false,1,0.00,true,true,,dialect:accent-only
+káru,karu,Car,noun,common,false,1,0.00,true,true,,dialect:accent-only
+káza,kaza,Marry,verb,common,false,1,0.00,true,true,,dialect:accent-only
+kórta,kortá,Cut,verb,common,false,2,0.00,true,true,,dialect:accent-only
+luta,lutá,Struggle,verb,common,false,1,0.00,true,true,,dialect:accent-only
+lé,le,Read,verb,common,false,1,0.00,true,true,,dialect:accent-only
+manda,mandá,Operason Opinion,noun,common,false,1,0.00,true,true,,dialect:accent-only
+permiti,permití,Allow,verb,common,false,1,0.00,true,true,,dialect:accent-only
+piór,pior,Worse,adj,common,false,1,0.00,true,true,,dialect:accent-only
+preokupa,preokupá,Bother,verb,common,false,1,0.00,true,true,,dialect:accent-only
+puxa,puxá,Pull,verb,common,false,1,0.00,true,true,,dialect:accent-only
+pága,pagá,Children,noun,common,false,2,0.00,true,true,,dialect:accent-only
+pás,pas,Peace,noun,common,false,1,0.00,true,true,,dialect:accent-only
+rapás,rapas,Bachelor,noun,badiu,false,1,0.00,true,true,,dialect:accent-only
+responsável,responsavel,Boss,noun,badiu,false,1,0.00,true,true,,dialect:accent-only
+reza,rezá,Pray,verb,common,false,1,0.00,true,true,,dialect:accent-only
+rispira,rispirá,Breathe,verb,common,false,1,0.00,true,true,,dialect:accent-only
+rátxa,ratxá,Konfundi; Trapádja Confused,adj,common,false,2,0.00,true,true,,dialect:accent-only
+sánha,sanhá,Chew out,verb,badiu,false,2,0.00,true,true,,dialect:accent-only
+talvés,talves,Maybe,adv,common,false,1,0.00,true,true,,dialect:accent-only
+torna,torná,Become,verb,common,false,1,0.00,true,true,,dialect:accent-only
+tárdi,tardi,Afternoon,noun,common,false,1,0.00,true,true,,dialect:accent-only
+vólta,voltá,Return,verb,common,false,2,0.00,true,true,,dialect:accent-only

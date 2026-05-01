@@ -9,6 +9,7 @@ import pytest
 from src.extract_dictionary import (
     SUPPLEMENTAL_WORDS,
     WordEntry,
+    apply_typed_variants_from_csv,
     blank_leaked_glosses,
     clean_entries,
     compute_confidence,
@@ -608,6 +609,125 @@ class TestBlankLeakedGlosses:
         for e in result:
             assert e.english == "[GLOSS LEAKAGE] [OCR ARTIFACT] Da kumida Feel"
             assert e.confidence == 0.0
+
+
+# --- apply_typed_variants_from_csv ---
+
+
+_TYPED_VARIANTS_CSV_HEADER = (
+    "parent,variant,english,pos,parent_dialect,in_wordset,raw_distance,len_ratio,"
+    "accent_only,shared_first,rule_hits,bucket,confidence,reason,canonical,"
+    "accented_variants,canonical_derived,dialect_bucket\n"
+)
+
+
+def _write_csv(path: Path, rows: list[str]) -> None:
+    path.write_text(_TYPED_VARIANTS_CSV_HEADER + "".join(r + "\n" for r in rows))
+
+
+class TestApplyTypedVariantsFromCsv:
+    def test_dialect_variant_at_threshold_is_applied(self, tmp_path: Path):
+        entries = [WordEntry(word="atividadi", english="Activity", variants=["atividad"])]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "atividadi,atividad,Activity,noun,common,false,1,0.11,false,true,"
+                "final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,"
+                "atividadi,atividad,false,sanpajudu"
+            ],
+        )
+        result = apply_typed_variants_from_csv(entries, csv_path)
+        assert result[0].dialect_variants == {"sanpajudu": ["atividad"]}
+        # Legacy variants[] is untouched per Phase 1 ADR.
+        assert result[0].variants == ["atividad"]
+
+    def test_below_min_confidence_is_skipped(self, tmp_path: Path):
+        entries = [WordEntry(word="banhu", english="Bath", variants=["boin"])]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "banhu,boin,Bath,noun,common,false,4,0.20,false,true,final:drop-u,"
+                "dialect_variant,0.70,rule:final:drop-u dist=4 (medium),banhu,boin,"
+                "false,sanpajudu"
+            ],
+        )
+        result = apply_typed_variants_from_csv(entries, csv_path)
+        assert result[0].dialect_variants == {}
+
+    def test_non_dialect_buckets_filtered_by_default(self, tmp_path: Path):
+        entries = [WordEntry(word="kaxa", english="Box", variants=["kaixa"])]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "kaxa,kaixa,Box,noun,common,false,1,0.20,false,true,,"
+                "orthographic_variant,0.60,close-no-rule dist=1,kaxa,kaixa,false,"
+            ],
+        )
+        result = apply_typed_variants_from_csv(entries, csv_path)
+        # Default Phase 1 filter ships only dialect_variant; orthographic stays empty.
+        assert result[0].orthographic_variants == []
+        assert result[0].dialect_variants == {}
+
+    def test_unknown_canonical_is_skipped_gracefully(self, tmp_path: Path):
+        entries = [WordEntry(word="kaza", english="House")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "ghost,gho,X,noun,common,false,1,0.0,false,true,final:drop-st,"
+                "dialect_variant,0.95,rule:x,ghost,gho,false,sanpajudu"
+            ],
+        )
+        # Should not raise; entry without a matching canonical is just counted.
+        result = apply_typed_variants_from_csv(entries, csv_path)
+        assert result[0].dialect_variants == {}
+
+    def test_multiple_variants_accumulate_in_dialect_bucket(self, tmp_path: Path):
+        entries = [WordEntry(word="kapasidadi", english="Capacity")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "kapasidadi,kapasidade,Capacity,noun,common,false,1,0.00,false,true,"
+                "final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,kapasidadi,"
+                "kapasidade,false,sanpajudu",
+                "kapasidadi,kapasidad,Capacity,noun,common,false,1,0.11,false,true,"
+                "final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,"
+                "kapasidadi,kapasidad,false,sanpajudu",
+            ],
+        )
+        result = apply_typed_variants_from_csv(entries, csv_path)
+        assert result[0].dialect_variants == {"sanpajudu": ["kapasidade", "kapasidad"]}
+
+    def test_explicit_buckets_argument_routes_correctly(self, tmp_path: Path):
+        entries = [WordEntry(word="kaxa", english="Box")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "kaxa,kaixa,Box,noun,common,false,1,0.20,false,true,,"
+                "orthographic_variant,0.60,close-no-rule dist=1,kaxa,kaixa,false,"
+            ],
+        )
+        result = apply_typed_variants_from_csv(
+            entries,
+            csv_path,
+            min_confidence=0.6,
+            buckets=("orthographic_variant",),
+        )
+        assert result[0].orthographic_variants == ["kaixa"]
+        assert result[0].dialect_variants == {}
+
+    def test_empty_csv_is_a_noop(self, tmp_path: Path):
+        entries = [WordEntry(word="kaza", english="House", variants=["kasa"])]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(csv_path, [])
+        result = apply_typed_variants_from_csv(entries, csv_path)
+        assert result[0].dialect_variants == {}
+        assert result[0].variants == ["kasa"]
 
 
 # --- compute_stats ---

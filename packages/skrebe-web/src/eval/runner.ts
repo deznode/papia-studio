@@ -77,7 +77,11 @@ function parseFlags(argv: string[]): CliFlags {
  * temperature: 0 + topK: 1.
  */
 function aggregateAttempts(attempts: PairResult[]): PairResult {
-  if (attempts.length === 1) return attempts[0];
+  const first = attempts[0];
+  if (!first) {
+    throw new Error("aggregateAttempts called with empty attempts array");
+  }
+  if (attempts.length === 1) return first;
 
   const passAttempts = attempts.filter((a) => a.pass).length;
   // Strict majority: 2-of-3, 3-of-5, etc. Ties (even N) resolve to fail.
@@ -85,11 +89,11 @@ function aggregateAttempts(attempts: PairResult[]): PairResult {
 
   // Pick a representative attempt that matches the majority verdict so the
   // saved `translation` is consistent with `pass`.
-  const representative = attempts.find((a) => a.pass === pass) ?? attempts[0];
+  const representative = attempts.find((a) => a.pass === pass) ?? first;
 
   // Median is more robust to a single outlier than mean across drift.
   const sortedScores = attempts.map((a) => a.alupecScore).sort((a, b) => a - b);
-  const alupecScore = sortedScores[Math.floor(sortedScores.length / 2)];
+  const alupecScore = sortedScores[Math.floor(sortedScores.length / 2)] ?? 0;
 
   const distinctOthers = Array.from(
     new Set(
@@ -273,6 +277,7 @@ async function main(): Promise<void> {
 
   for (let i = 0; i < pairs.length; i++) {
     const pair = pairs[i];
+    if (!pair) continue;
     const attempts: PairResult[] = [];
 
     for (let r = 0; r < flags.repeat; r++) {

@@ -9,10 +9,14 @@ import {
   FLAG_OPTIONS,
 } from "@/lib/dictionary-constants";
 
+const DIALECT_COMMON = {
+  bg: "bg-foreground-faint/10",
+  text: "text-foreground-muted",
+};
 const DIALECT_COLORS: Record<string, { bg: string; text: string }> = {
   santiago: { bg: "bg-warning/10", text: "text-warning" },
   "sao-vicente": { bg: "bg-primary/10", text: "text-primary" },
-  common: { bg: "bg-foreground-faint/10", text: "text-foreground-muted" },
+  common: DIALECT_COMMON,
 };
 
 interface DictionaryEntryRowProps {
@@ -39,7 +43,7 @@ export function DictionaryEntryRow({
   const definition = entry.definitions[0];
   const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
   const dialectTag = entry.dialects[0] ?? "common";
-  const dialectColor = DIALECT_COLORS[dialectTag] ?? DIALECT_COLORS.common;
+  const dialectColor = DIALECT_COLORS[dialectTag] ?? DIALECT_COMMON;
   const hasCorrection =
     correction && Object.keys(correction.corrections).length > 0;
   const hasFlags = correction && correction.flags.length > 0;

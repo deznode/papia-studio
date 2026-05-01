@@ -137,6 +137,10 @@ export function hasContentChanged(bundle: DocumentBundle): boolean {
     (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
   )[0];
 
+  // versions.length > 0 was checked above, so latest is defined; guard
+  // explicitly to satisfy noUncheckedIndexedAccess and fail-safe on corrupt data.
+  if (!latest) return true;
+
   return (
     latest.snapshot.source !== (bundle.source?.text ?? "") ||
     latest.snapshot.target !== (bundle.target?.text ?? "")

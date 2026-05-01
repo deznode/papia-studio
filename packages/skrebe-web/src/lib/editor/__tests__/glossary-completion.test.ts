@@ -50,11 +50,11 @@ describe("buildGlossarySource", () => {
     const result = source(mockContext("ol", 2)) as CompletionResult;
     expect(result).not.toBeNull();
     expect(result.options).toHaveLength(1); // only "olá" starts with "ol"
-    expect(result.options[0].label).toBe("olá");
-    expect(result.options[0].detail).toBe("hello");
-    expect(result.options[0].type).toBe("glossary");
-    expect(result.options[0].boost).toBe(10);
-    expect(result.options[0].section).toEqual({ name: "Glossary", rank: 1 });
+    expect(result.options[0]!.label).toBe("olá");
+    expect(result.options[0]!.detail).toBe("hello");
+    expect(result.options[0]!.type).toBe("glossary");
+    expect(result.options[0]!.boost).toBe(10);
+    expect(result.options[0]!.section).toEqual({ name: "Glossary", rank: 1 });
   });
 
   it("filters correctly by prefix", () => {
@@ -65,7 +65,7 @@ describe("buildGlossarySource", () => {
     const result = source(mockContext("ga", 2)) as CompletionResult;
     expect(result).not.toBeNull();
     expect(result.options).toHaveLength(1);
-    expect(result.options[0].label).toBe("gatu");
+    expect(result.options[0]!.label).toBe("gatu");
   });
 
   it("returns null for empty glossary", () => {
@@ -84,7 +84,7 @@ describe("buildGlossarySource", () => {
     const source = buildGlossarySource(() => [entry("year", ["año"])]);
     const result = source(mockContext("añ", 2)) as CompletionResult;
     expect(result).not.toBeNull();
-    expect(result.options[0].label).toBe("año");
+    expect(result.options[0]!.label).toBe("año");
   });
 
   it("has validFor pattern in result", () => {
@@ -100,6 +100,6 @@ describe("buildGlossarySource", () => {
     expect(result).not.toBeNull();
     // "oi" starts with "oi"
     expect(result.options).toHaveLength(1);
-    expect(result.options[0].label).toBe("oi");
+    expect(result.options[0]!.label).toBe("oi");
   });
 });

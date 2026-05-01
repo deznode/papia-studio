@@ -123,7 +123,7 @@ export function useAudioAnalysis({
             let sum = 0;
 
             for (let j = startIndex; j < endIndex; j++) {
-              sum += dataArray[j];
+              sum += dataArray[j]!;
             }
 
             // Normalize to 0-1 range

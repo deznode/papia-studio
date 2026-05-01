@@ -14,7 +14,7 @@ function makeTokens(text: string): Token[] {
 
   for (let i = 0; i < parts.length; i++) {
     if (i > 0) offset++; // account for space separator
-    const part = parts[i];
+    const part = parts[i]!;
     const isPunctuation = /^[.,;!?:]+$/.test(part);
     tokens.push({
       text: part,
@@ -79,8 +79,8 @@ describe('detectPhrases', () => {
 
       const phrases = result.filter((t) => t.type === 'phrase');
       expect(phrases).toHaveLength(2);
-      expect(phrases[0].text).toBe('dja ki');
-      expect(phrases[1].text).toBe('pa modi');
+      expect(phrases[0]!.text).toBe('dja ki');
+      expect(phrases[1]!.text).toBe('pa modi');
     });
   });
 
@@ -116,9 +116,9 @@ describe('detectPhrases', () => {
       const tokens = makeTokens('pa modi e bai');
       const result = detectPhrases(tokens);
 
-      expect(result[0].type).toBe('phrase');
-      expect(result[0].text).toBe('pa modi');
-      expect(result[0].start).toBe(0);
+      expect(result[0]!.type).toBe('phrase');
+      expect(result[0]!.text).toBe('pa modi');
+      expect(result[0]!.start).toBe(0);
     });
   });
 
@@ -128,8 +128,8 @@ describe('detectPhrases', () => {
       const result = detectPhrases(tokens);
 
       const last = result[result.length - 1];
-      expect(last.type).toBe('phrase');
-      expect(last.text).toBe('pa modi');
+      expect(last!.type).toBe('phrase');
+      expect(last!.text).toBe('pa modi');
     });
   });
 
@@ -138,12 +138,12 @@ describe('detectPhrases', () => {
       const tokens = makeTokens('dja ki sta ta bai');
       const result = detectPhrases(tokens);
 
-      expect(result[0].type).toBe('phrase');
-      expect(result[0].text).toBe('dja ki');
-      expect(result[1].type).toBe('phrase');
-      expect(result[1].text).toBe('sta ta');
-      expect(result[2].type).toBe('word');
-      expect(result[2].text).toBe('bai');
+      expect(result[0]!.type).toBe('phrase');
+      expect(result[0]!.text).toBe('dja ki');
+      expect(result[1]!.type).toBe('phrase');
+      expect(result[1]!.text).toBe('sta ta');
+      expect(result[2]!.type).toBe('word');
+      expect(result[2]!.text).toBe('bai');
       expect(result).toHaveLength(3);
     });
   });
@@ -175,11 +175,11 @@ describe('detectPhrases', () => {
       const result = detectPhrases(tokens);
 
       // "bai" should be unchanged
-      expect(result[0].start).toBe(0);
-      expect(result[0].end).toBe(3);
+      expect(result[0]!.start).toBe(0);
+      expect(result[0]!.end).toBe(3);
       // "agora" should be unchanged
-      expect(result[2].start).toBe(12);
-      expect(result[2].end).toBe(17);
+      expect(result[2]!.start).toBe(12);
+      expect(result[2]!.end).toBe(17);
     });
   });
 

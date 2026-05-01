@@ -36,7 +36,7 @@ export function formatGlossary(entries: GlossaryContext[]): string {
 
   for (const { key, label } of POLICY_LABELS) {
     const entries = grouped[key];
-    if (entries.length > 0) {
+    if (entries && entries.length > 0) {
       sections.push(`${label}:\n${entries.map(formatEntry).join("\n")}`);
     }
   }

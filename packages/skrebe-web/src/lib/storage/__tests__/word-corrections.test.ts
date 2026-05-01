@@ -85,7 +85,7 @@ describe("WordCorrectionService", () => {
 
       const pcOnly = await WordCorrectionService.getBySource("peace-corps");
       expect(pcOnly).toHaveLength(1);
-      expect(pcOnly[0].sourceId).toBe("peace-corps");
+      expect(pcOnly[0]!.sourceId).toBe("peace-corps");
     });
   });
 
@@ -105,7 +105,7 @@ describe("WordCorrectionService", () => {
 
       const flagged = await WordCorrectionService.getAllFlagged();
       expect(flagged).toHaveLength(1);
-      expect(flagged[0].flags).toContain("ocr-artifact");
+      expect(flagged[0]!.flags).toContain("ocr-artifact");
     });
   });
 
@@ -183,7 +183,7 @@ describe("WordCorrectionService", () => {
       expect(patch.sourceId).toBe("peace-corps");
       expect(patch.exportedAt).toBeDefined();
       expect(patch.corrections).toHaveLength(1);
-      expect(patch.corrections[0].originalWord).toBe("abandona");
+      expect(patch.corrections[0]!.originalWord).toBe("abandona");
       expect(patch.flags).toHaveLength(1);
       expect(patch.stats.totalCorrections).toBe(1);
       expect(patch.stats.totalFlagged).toBe(1);
@@ -206,8 +206,8 @@ describe("WordCorrectionService", () => {
 
       const all = await WordCorrectionService.getAll();
       expect(all).toHaveLength(1);
-      expect(all[0].corrections.english).toBe("test");
-      expect(all[0].flags).toContain("needs-review");
+      expect(all[0]!.corrections.english).toBe("test");
+      expect(all[0]!.flags).toContain("needs-review");
     });
 
     it("round-trips export/import", async () => {

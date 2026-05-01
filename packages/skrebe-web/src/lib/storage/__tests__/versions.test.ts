@@ -59,7 +59,7 @@ describe("restoreVersion (single-pane preservation)", () => {
   it("preserves target-only mode through createVersion → restoreVersion", () => {
     const initial = targetOnlyBundle();
     const withSnapshot = createVersion(initial, "snap-1");
-    const versionId = withSnapshot.versions[0].id;
+    const versionId = withSnapshot.versions[0]!.id;
 
     const restored = restoreVersion(withSnapshot, versionId);
 
@@ -71,7 +71,7 @@ describe("restoreVersion (single-pane preservation)", () => {
   it("preserves source-only mode through createVersion → restoreVersion", () => {
     const initial = sourceOnlyBundle();
     const withSnapshot = createVersion(initial, "snap-1");
-    const versionId = withSnapshot.versions[0].id;
+    const versionId = withSnapshot.versions[0]!.id;
 
     const restored = restoreVersion(withSnapshot, versionId);
 
@@ -83,7 +83,7 @@ describe("restoreVersion (single-pane preservation)", () => {
   it("preserves bilingual mode through createVersion → restoreVersion", () => {
     const initial = bilingualBundle();
     const withSnapshot = createVersion(initial, "snap-1");
-    const versionId = withSnapshot.versions[0].id;
+    const versionId = withSnapshot.versions[0]!.id;
 
     const restored = restoreVersion(withSnapshot, versionId);
 
@@ -95,7 +95,7 @@ describe("restoreVersion (single-pane preservation)", () => {
   it("restores actual content for a bilingual bundle whose live state has diverged from the snapshot", () => {
     const initial = bilingualBundle();
     const withSnapshot = createVersion(initial, "snap-1");
-    const versionId = withSnapshot.versions[0].id;
+    const versionId = withSnapshot.versions[0]!.id;
 
     const edited: DocumentBundle = {
       ...withSnapshot,

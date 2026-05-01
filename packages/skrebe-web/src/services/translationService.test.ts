@@ -70,8 +70,8 @@ describe("translateToKriolu", () => {
     ];
     await translateToKriolu("Hello", "Sotavento", { glossary });
 
-    const call = mockFetch.mock.calls[0];
-    const body = JSON.parse(call[1].body);
+    const call = mockFetch.mock.calls[0]!;
+    const body = JSON.parse(call[1]!.body);
     expect(body.glossary).toEqual(glossary);
   });
 
@@ -85,8 +85,8 @@ describe("translateToKriolu", () => {
     const userWords = [{ word: "txuba" }];
     await translateToKriolu("Hello", "Sotavento", { userWords });
 
-    const call = mockFetch.mock.calls[0];
-    const body = JSON.parse(call[1].body);
+    const call = mockFetch.mock.calls[0]!;
+    const body = JSON.parse(call[1]!.body);
     expect(body.userWords).toEqual(userWords);
   });
 
@@ -102,8 +102,8 @@ describe("translateToKriolu", () => {
       userWords: [],
     });
 
-    const call = mockFetch.mock.calls[0];
-    const body = JSON.parse(call[1].body);
+    const call = mockFetch.mock.calls[0]!;
+    const body = JSON.parse(call[1]!.body);
     expect(body.glossary).toBeUndefined();
     expect(body.userWords).toBeUndefined();
   });

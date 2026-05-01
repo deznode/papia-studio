@@ -216,7 +216,7 @@ describe('Variant Handling', () => {
 
     if (entryWithVariants) {
       const variant = entryWithVariants.variants[0];
-      expect(isVariant(variant)).toBe(true);
+      expect(isVariant(variant!)).toBe(true);
     }
   });
 
@@ -228,7 +228,7 @@ describe('Variant Handling', () => {
 
     if (entryWithVariants) {
       const variant = entryWithVariants.variants[0];
-      const correctSpelling = getCorrectSpelling(variant);
+      const correctSpelling = getCorrectSpelling(variant!);
       // The variant should map to some word in the dictionary
       expect(correctSpelling).toBeDefined();
       expect(hasWord(correctSpelling!)).toBe(true);

@@ -38,7 +38,9 @@ export function importGlossaryCSV(text: string): GlossaryEntry[] {
   const entries: GlossaryEntry[] = [];
 
   for (let i = 1; i < lines.length; i++) {
-    const fields = parseCSVLine(lines[i]);
+    const line = lines[i];
+    if (line === undefined) continue;
+    const fields = parseCSVLine(line);
     if (fields.length < 3) continue;
 
     const [source, targets, policy, notes] = fields;

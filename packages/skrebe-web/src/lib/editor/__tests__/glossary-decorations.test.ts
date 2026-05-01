@@ -132,7 +132,7 @@ describe("buildGlossaryDecorations", () => {
       covered
     );
     expect(result).toHaveLength(1);
-    expect(result[0].isCovered).toBe(true);
+    expect(result[0]!.isCovered).toBe(true);
   });
 
   it("marks entries as not covered when source is missing from coveredSources", () => {
@@ -143,7 +143,7 @@ describe("buildGlossaryDecorations", () => {
       covered
     );
     expect(result).toHaveLength(1);
-    expect(result[0].isCovered).toBe(false);
+    expect(result[0]!.isCovered).toBe(false);
   });
 
   it("avoid entries are always marked as covered", () => {
@@ -154,13 +154,13 @@ describe("buildGlossaryDecorations", () => {
       covered
     );
     expect(result).toHaveLength(1);
-    expect(result[0].isCovered).toBe(true);
-    expect(result[0].policy).toBe("avoid");
+    expect(result[0]!.isCovered).toBe(true);
+    expect(result[0]!.policy).toBe("avoid");
   });
 
   it("defaults to empty coverage when coveredSources is undefined", () => {
     const result = buildGlossaryDecorations([entry("hello")], "hello world");
     expect(result).toHaveLength(1);
-    expect(result[0].isCovered).toBe(false);
+    expect(result[0]!.isCovered).toBe(false);
   });
 });

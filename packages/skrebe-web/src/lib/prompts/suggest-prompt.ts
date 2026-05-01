@@ -23,10 +23,12 @@ Dialect: ${variant}`;
 
 function buildOutputFormatSection(): string {
   const example = SUGGESTION_EXAMPLES[0];
+  const suggestion = example?.suggestion ?? "alternative";
+  const confidence = example?.confidence ?? 0.9;
   return `## Output Format
 
 Respond ONLY with a JSON array of objects, each with "text" (the alternative) and "confidence" (0.0-1.0).
-Example: [{"text": "${example.suggestion}", "confidence": ${example.confidence}}]
+Example: [{"text": "${suggestion}", "confidence": ${confidence}}]
 
 Do NOT include any explanation, markdown, or text outside the JSON array.`;
 }

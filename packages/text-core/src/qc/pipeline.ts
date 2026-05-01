@@ -119,7 +119,7 @@ export class CheckPipeline {
         let dominated = false;
 
         for (let i = kept.length - 1; i >= 0; i--) {
-          const existing = kept[i];
+          const existing = kept[i]!;
 
           // Check for overlap
           if (this.overlaps(current, existing)) {

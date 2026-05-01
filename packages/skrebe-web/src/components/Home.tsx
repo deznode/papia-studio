@@ -35,7 +35,9 @@ export function Home({
     const el = titleRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setHeroInView(entry.isIntersecting),
+      ([entry]) => {
+        if (entry) setHeroInView(entry.isIntersecting);
+      },
       { threshold: 0 }
     );
     observer.observe(el);

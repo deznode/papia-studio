@@ -25,10 +25,10 @@ describe('tmLookupExact', () => {
     const results = tmLookupExact('hello world', entries);
 
     expect(results).toHaveLength(1);
-    expect(results[0].entry.targetText).toBe('Ola mundu');
-    expect(results[0].matchType).toBe('exact');
-    expect(results[0].score).toBe(1.0);
-    expect(results[0].band).toBe('100%');
+    expect(results[0]!.entry.targetText).toBe('Ola mundu');
+    expect(results[0]!.matchType).toBe('exact');
+    expect(results[0]!.score).toBe(1.0);
+    expect(results[0]!.band).toBe('100%');
   });
 
   it('returns empty array for no match', () => {
@@ -46,8 +46,8 @@ describe('tmLookupExact', () => {
     const results = tmLookupExact('hello world', entries);
 
     expect(results).toHaveLength(2);
-    expect(results[0].entry.id).toBe('new');
-    expect(results[1].entry.id).toBe('old');
+    expect(results[0]!.entry.id).toBe('new');
+    expect(results[1]!.entry.id).toBe('old');
   });
 
   it('returns empty array for empty entries', () => {
@@ -67,8 +67,8 @@ describe('tmLookup', () => {
     const results = tmLookup('hello world', entries);
 
     expect(results).toHaveLength(1);
-    expect(results[0].matchType).toBe('exact');
-    expect(results[0].score).toBe(1.0);
+    expect(results[0]!.matchType).toBe('exact');
+    expect(results[0]!.score).toBe(1.0);
   });
 
   it('falls back to fuzzy when no exact match', () => {
@@ -78,8 +78,8 @@ describe('tmLookup', () => {
     const results = tmLookup('hello big world today', entries);
 
     expect(results).toHaveLength(1);
-    expect(results[0].matchType).toBe('fuzzy');
-    expect(results[0].score).toBeGreaterThanOrEqual(0.75);
+    expect(results[0]!.matchType).toBe('fuzzy');
+    expect(results[0]!.score).toBeGreaterThanOrEqual(0.75);
   });
 
   it('prefers exact over fuzzy when both could match', () => {
@@ -89,8 +89,8 @@ describe('tmLookup', () => {
     ];
     const results = tmLookup('hello world', entries);
 
-    expect(results[0].matchType).toBe('exact');
-    expect(results[0].entry.id).toBe('exact');
+    expect(results[0]!.matchType).toBe('exact');
+    expect(results[0]!.entry.id).toBe('exact');
   });
 
   it('returns empty array when nothing matches', () => {

@@ -252,11 +252,12 @@ test("Enhanced AI Translation Prompts — full workflow", async ({ page }) => {
         });
 
         // Verify the suggest request included glossary and userWords
-        if (capturedSuggestBody) {
-          expect(capturedSuggestBody.glossary).toBeDefined();
-          expect(Array.isArray(capturedSuggestBody.glossary)).toBe(true);
-          expect(capturedSuggestBody.userWords).toBeDefined();
-          expect(Array.isArray(capturedSuggestBody.userWords)).toBe(true);
+        const body = capturedSuggestBody as Record<string, unknown> | null;
+        if (body) {
+          expect(body.glossary).toBeDefined();
+          expect(Array.isArray(body.glossary)).toBe(true);
+          expect(body.userWords).toBeDefined();
+          expect(Array.isArray(body.userWords)).toBe(true);
         }
       }
     }

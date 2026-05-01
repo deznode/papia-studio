@@ -159,7 +159,7 @@ test.describe("Phase 0 Acceptance Criteria", () => {
 
       // Step 1: Create 3 documents with different content
       for (let i = 0; i < bundles.length; i++) {
-        const bundle = bundles[i];
+        const bundle = bundles[i]!;
 
         await page.goto("/");
         await page.getByRole("button", { name: /new/i }).first().click();
@@ -185,9 +185,9 @@ test.describe("Phase 0 Acceptance Criteria", () => {
 
       // Step 2: Navigate back to each URL and verify content is preserved
       for (let i = 0; i < bundles.length; i++) {
-        const bundle = bundles[i];
+        const bundle = bundles[i]!;
 
-        await page.goto(bundleUrls[i]);
+        await page.goto(bundleUrls[i]!);
 
         // Wait for editor to load
         await expect(page.locator(".cm-editor").last()).toBeVisible();

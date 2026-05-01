@@ -19,9 +19,9 @@ describe('TMA Consistency Rule', () => {
       const anns = tmaAnnotations(text);
 
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('ta');
-      expect(anns[0].data?.expected).toBe('sta');
-      expect(anns[0].severity).toBe('warning');
+      expect(anns[0]!.data?.found).toBe('ta');
+      expect(anns[0]!.data?.expected).toBe('sta');
+      expect(anns[0]!.severity).toBe('warning');
     });
 
     it('should flag sta when ta is dominant (3 ta + 1 sta)', () => {
@@ -29,8 +29,8 @@ describe('TMA Consistency Rule', () => {
       const anns = tmaAnnotations(text);
 
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('sta');
-      expect(anns[0].data?.expected).toBe('ta');
+      expect(anns[0]!.data?.found).toBe('sta');
+      expect(anns[0]!.data?.expected).toBe('ta');
     });
 
     it('should flag sa when ta is dominant (3 ta + 1 sa)', () => {
@@ -38,8 +38,8 @@ describe('TMA Consistency Rule', () => {
       const anns = tmaAnnotations(text);
 
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('sa');
-      expect(anns[0].data?.expected).toBe('ta');
+      expect(anns[0]!.data?.found).toBe('sa');
+      expect(anns[0]!.data?.expected).toBe('ta');
     });
 
     it('should flag with strong dominance (5 sta + 1 ta)', () => {
@@ -48,8 +48,8 @@ describe('TMA Consistency Rule', () => {
       const anns = tmaAnnotations(text);
 
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('ta');
-      expect(anns[0].data?.expected).toBe('sta');
+      expect(anns[0]!.data?.found).toBe('ta');
+      expect(anns[0]!.data?.expected).toBe('sta');
     });
   });
 
@@ -129,7 +129,7 @@ describe('TMA Consistency Rule', () => {
 
       expect(anns).toHaveLength(1);
       const ann = anns[0];
-      const slice = text.slice(ann.range.start, ann.range.end);
+      const slice = text.slice(ann!.range.start, ann!.range.end);
       expect(slice).toBe('ta');
     });
 
@@ -139,7 +139,7 @@ describe('TMA Consistency Rule', () => {
       const anns = tmaAnnotations(text);
 
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('Ta');
+      expect(anns[0]!.data?.found).toBe('Ta');
     });
   });
 
@@ -149,7 +149,7 @@ describe('TMA Consistency Rule', () => {
       const anns = tmaAnnotations(text);
 
       expect(anns).toHaveLength(1);
-      const fixed = linter.applyFix(text, anns[0]);
+      const fixed = linter.applyFix(text, anns[0]!);
       expect(fixed).toBe('N sta kume. El sta bebe. Bu sta kanta. Nos sta traba.');
     });
   });

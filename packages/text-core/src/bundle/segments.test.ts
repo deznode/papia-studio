@@ -46,8 +46,8 @@ describe('deriveSegments', () => {
     const result = deriveSegments(text);
 
     expect(result).toHaveLength(2);
-    expect(result[0].text).toBe('Para one');
-    expect(result[1].text).toBe('Para two');
+    expect(result[0]!.text).toBe('Para one');
+    expect(result[1]!.text).toBe('Para two');
   });
 
   it('handles trailing newlines', () => {
@@ -55,8 +55,8 @@ describe('deriveSegments', () => {
     const result = deriveSegments(text);
 
     expect(result).toHaveLength(2);
-    expect(result[0].text).toBe('First');
-    expect(result[1].text).toBe('Second');
+    expect(result[0]!.text).toBe('First');
+    expect(result[1]!.text).toBe('Second');
   });
 
   it('handles leading newlines', () => {
@@ -64,8 +64,8 @@ describe('deriveSegments', () => {
     const result = deriveSegments(text);
 
     expect(result).toHaveLength(2);
-    expect(result[0].text).toBe('First');
-    expect(result[1].text).toBe('Second');
+    expect(result[0]!.text).toBe('First');
+    expect(result[1]!.text).toBe('Second');
   });
 
   it('preserves multi-line paragraphs (single newlines)', () => {
@@ -73,8 +73,8 @@ describe('deriveSegments', () => {
     const result = deriveSegments(text);
 
     expect(result).toHaveLength(2);
-    expect(result[0].text).toBe('Line one\nLine two');
-    expect(result[1].text).toBe('Second para');
+    expect(result[0]!.text).toBe('Line one\nLine two');
+    expect(result[1]!.text).toBe('Second para');
   });
 
   it('computes correct offsets for three paragraphs', () => {
@@ -134,7 +134,7 @@ describe('reconcileSegments', () => {
 
     expect(result.segments).toHaveLength(2);
     expect(result.segments[0]).toMatchObject({ id: 'seg-1', status: 'approved' });
-    expect(result.segments[1].status).toBe('draft');
+    expect(result.segments[1]!.status).toBe('draft');
   });
 
   it('drops deleted paragraphs', () => {
@@ -201,7 +201,7 @@ describe('reconcileSegments', () => {
 
     expect(result.segments).toHaveLength(3);
     expect(result.segments[0]).toMatchObject({ id: 'seg-1', status: 'approved' });
-    expect(result.segments[1].status).toBe('draft'); // new
+    expect(result.segments[1]!.status).toBe('draft'); // new
     expect(result.segments[2]).toMatchObject({ id: 'seg-2', status: 'approved' });
   });
 });

@@ -21,26 +21,26 @@ describe('NPI_CONCORD Rule', () => {
     it('should flag ningen without ka', () => {
       const anns = npiAnns('Ningen ben.');
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('Ningen');
-      expect(anns[0].severity).toBe('error');
+      expect(anns[0]!.data?.found).toBe('Ningen');
+      expect(anns[0]!.severity).toBe('error');
     });
 
     it('should flag nada without ka', () => {
       const anns = npiAnns('N kume nada.');
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('nada');
+      expect(anns[0]!.data?.found).toBe('nada');
     });
 
     it('should flag nunka without ka', () => {
       const anns = npiAnns('El nunka faze es.');
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('nunka');
+      expect(anns[0]!.data?.found).toBe('nunka');
     });
 
     it('should flag ninhun without ka', () => {
       const anns = npiAnns('Ninhun omi ben.');
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('Ninhun');
+      expect(anns[0]!.data?.found).toBe('Ninhun');
     });
 
     it('should flag multiple NPIs in same sentence', () => {
@@ -68,7 +68,7 @@ describe('NPI_CONCORD Rule', () => {
       // ka in first sentence, but ningen in second sentence has no ka
       const anns = npiAnns('N ka kume. Ningen ben.');
       expect(anns).toHaveLength(1);
-      expect(anns[0].data?.found).toBe('Ningen');
+      expect(anns[0]!.data?.found).toBe('Ningen');
     });
 
     it('should handle sentences across multiple lines', () => {
@@ -87,7 +87,7 @@ describe('NPI_CONCORD Rule', () => {
       const text = 'El nunka faze es.';
       const anns = npiAnns(text);
       expect(anns).toHaveLength(1);
-      const slice = text.slice(anns[0].range.start, anns[0].range.end);
+      const slice = text.slice(anns[0]!.range.start, anns[0]!.range.end);
       expect(slice).toBe('nunka');
     });
   });
@@ -135,8 +135,8 @@ describe('KA_POSITION Rule', () => {
       // "konxi" is a noun in the word list
       const anns = kaAnns('N ka konxi.');
       expect(anns).toHaveLength(1);
-      expect(anns[0].severity).toBe('warning');
-      expect(anns[0].data?.found?.toLowerCase()).toBe('ka');
+      expect(anns[0]!.severity).toBe('warning');
+      expect(anns[0]!.data?.found?.toLowerCase()).toBe('ka');
     });
   });
 
@@ -158,7 +158,7 @@ describe('KA_POSITION Rule', () => {
       const text = 'N ka konxi.';
       const anns = kaAnns(text);
       expect(anns).toHaveLength(1);
-      const slice = text.slice(anns[0].range.start, anns[0].range.end);
+      const slice = text.slice(anns[0]!.range.start, anns[0]!.range.end);
       expect(slice.toLowerCase()).toBe('ka');
     });
   });

@@ -46,7 +46,7 @@ export function tokenizeWords(text: string): Token[] {
 function tokenizeChunk(chunk: string, chunkStart: number, tokens: Token[]): void {
   // Determine leading punctuation boundary
   let leadEnd = 0;
-  while (leadEnd < chunk.length && PUNCT_CHARS.has(chunk[leadEnd])) {
+  while (leadEnd < chunk.length && PUNCT_CHARS.has(chunk[leadEnd]!)) {
     // Special case: apostrophe followed by a word character is NOT leading punct
     // — it starts the word (e.g. the apostrophe in 'hello should detach, but
     // if there were a case like 'N then the apostrophe would detach).
@@ -60,13 +60,13 @@ function tokenizeChunk(chunk: string, chunkStart: number, tokens: Token[]): void
 
   // Determine trailing punctuation boundary
   let trailStart = chunk.length;
-  while (trailStart > leadEnd && PUNCT_CHARS.has(chunk[trailStart - 1])) {
+  while (trailStart > leadEnd && PUNCT_CHARS.has(chunk[trailStart - 1]!)) {
     // Special case: don't detach trailing apostrophe if preceded by word char(s)
     // Examples: N' → keep apostrophe with word; don't → keep apostrophe with word
     if (chunk[trailStart - 1] === "'") {
       // Check if there's a word character before this position
       const beforeIdx = trailStart - 2;
-      if (beforeIdx >= leadEnd && isWordChar(chunk[beforeIdx])) {
+      if (beforeIdx >= leadEnd && isWordChar(chunk[beforeIdx]!)) {
         // Apostrophe is part of the word — stop consuming trailing punct here
         break;
       }

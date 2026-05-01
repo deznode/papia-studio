@@ -126,7 +126,7 @@ describe('CheckPipeline', () => {
       const result = pipeline.run({ source: '', target: '' });
       // Higher severity (error) wins overlap, so only "short" survives
       expect(result.annotations).toHaveLength(1);
-      expect(result.annotations[0].id).toBe('short');
+      expect(result.annotations[0]!.id).toBe('short');
     });
   });
 
@@ -150,7 +150,7 @@ describe('CheckPipeline', () => {
 
       const result = pipeline.run({ source: '', target: '' });
       expect(result.annotations).toHaveLength(1);
-      expect(result.annotations[0].id).toBe('high');
+      expect(result.annotations[0]!.id).toBe('high');
     });
 
     it('keeps first when equal severity overlaps', () => {
@@ -172,7 +172,7 @@ describe('CheckPipeline', () => {
 
       const result = pipeline.run({ source: '', target: '' });
       expect(result.annotations).toHaveLength(1);
-      expect(result.annotations[0].id).toBe('first');
+      expect(result.annotations[0]!.id).toBe('first');
     });
 
     it('does not resolve overlaps across different sides', () => {

@@ -46,7 +46,7 @@ const CONFIDENCE_THRESHOLD = 0.7;
 
 function collectTMAMarkers(
   text: string,
-  markers: readonly TMAMarker[] = DIALECT_MARKERS.general
+  markers: readonly TMAMarker[] = DIALECT_MARKERS.general!
 ): Map<TMAMarker, Array<{ index: number; length: number }>> {
   const occurrences = new Map<TMAMarker, Array<{ index: number; length: number }>>();
   for (const m of markers) {

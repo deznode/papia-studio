@@ -191,7 +191,7 @@ describe("POST /api/translate", () => {
       })
     );
 
-    const call = vi.mocked(generateText).mock.calls[0][0];
+    const call = vi.mocked(generateText).mock.calls[0]![0];
     expect(call.prompt).toContain("hello");
     expect(call.prompt).toContain("ola");
     expect(call.prompt).toContain("MUST");
@@ -207,7 +207,7 @@ describe("POST /api/translate", () => {
       })
     );
 
-    const call = vi.mocked(generateText).mock.calls[0][0];
+    const call = vi.mocked(generateText).mock.calls[0]![0];
     expect(call.prompt).toContain("txuba");
     expect(call.prompt).toContain("<accepted_vocabulary>");
   });
@@ -217,7 +217,7 @@ describe("POST /api/translate", () => {
 
     await POST(makeRequest({ text: "Hello" }));
 
-    const call = vi.mocked(generateText).mock.calls[0][0];
+    const call = vi.mocked(generateText).mock.calls[0]![0];
     expect(call.system).toContain("ALUPEC Orthography Rules");
   });
 
@@ -232,7 +232,7 @@ describe("POST /api/translate", () => {
 
     await POST(makeRequest({ text: "Hello", glossary }));
 
-    const call = vi.mocked(generateText).mock.calls[0][0];
+    const call = vi.mocked(generateText).mock.calls[0]![0];
     // term49 should be included (index 49 = 50th entry)
     expect(call.prompt).toContain("term49");
     // term50 should NOT be included (capped at 50)

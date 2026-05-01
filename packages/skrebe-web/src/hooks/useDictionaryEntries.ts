@@ -152,12 +152,15 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       const correction = correctionMap.get(e.headword.toLowerCase());
       if (!correction || Object.keys(correction.corrections).length === 0)
         return e;
+      const firstDef = e.definitions[0];
+      const englishCorrection = correction.corrections.english;
       return {
         ...e,
         headword: correction.corrections.word ?? e.headword,
-        definitions: correction.corrections.english
-          ? [{ ...e.definitions[0], gloss: correction.corrections.english }]
-          : e.definitions,
+        definitions:
+          englishCorrection && firstDef
+            ? [{ ...firstDef, gloss: englishCorrection }]
+            : e.definitions,
         pos: correction.corrections.pos ?? e.pos,
       };
     });

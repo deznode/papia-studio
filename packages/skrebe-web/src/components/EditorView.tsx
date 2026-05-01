@@ -54,11 +54,13 @@ function buildGutterDecorations(
   const decorations: TMGutterDecoration[] = [];
   for (let i = 0; i < bands.length; i++) {
     const band = bands[i];
-    if (band === null) continue;
+    if (!band) continue;
+    const para = targetParas[i];
+    if (!para) continue;
     const match = matches?.[i] ?? null;
     decorations.push({
-      start: targetParas[i].start,
-      end: targetParas[i].end,
+      start: para.start,
+      end: para.end,
       band,
       matchedSource: match?.source,
       matchedTarget: match?.target,

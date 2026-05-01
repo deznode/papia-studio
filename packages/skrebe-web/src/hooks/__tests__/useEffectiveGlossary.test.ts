@@ -15,16 +15,16 @@ describe("mergeGlossaries", () => {
     const bundle = [entry("b1", "hello")];
     const result = mergeGlossaries([], bundle);
     expect(result).toHaveLength(1);
-    expect(result[0]._origin).toBe("bundle");
-    expect(result[0].source).toBe("hello");
+    expect(result[0]!._origin).toBe("bundle");
+    expect(result[0]!.source).toBe("hello");
   });
 
   it("returns global entries only when bundle is empty", () => {
     const global = [entry("g1", "world")];
     const result = mergeGlossaries(global, []);
     expect(result).toHaveLength(1);
-    expect(result[0]._origin).toBe("global");
-    expect(result[0].source).toBe("world");
+    expect(result[0]!._origin).toBe("global");
+    expect(result[0]!.source).toBe("world");
   });
 
   it("returns empty when both are empty", () => {
@@ -37,8 +37,8 @@ describe("mergeGlossaries", () => {
     const bundle = [entry("b1", "hello")];
     const result = mergeGlossaries(global, bundle);
     expect(result).toHaveLength(1);
-    expect(result[0].id).toBe("b1");
-    expect(result[0]._origin).toBe("bundle");
+    expect(result[0]!.id).toBe("b1");
+    expect(result[0]!._origin).toBe("bundle");
   });
 
   it("includes both when sources differ", () => {

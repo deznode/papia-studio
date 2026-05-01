@@ -120,7 +120,11 @@ export function useAnnotations(
             acc[a.severity]++;
             return acc;
           },
-          { error: 0, warning: 0, info: 0 } as Record<string, number>
+          { error: 0, warning: 0, info: 0 } as {
+            error: number;
+            warning: number;
+            info: number;
+          }
         );
 
         const newSummary: CheckSummary = {

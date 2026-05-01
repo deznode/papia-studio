@@ -252,9 +252,9 @@ describe('Annotation Structure', () => {
     const annotations = linter.lint('pan i kafe');
     const annotation = annotations[0];
 
-    expect(annotation.range.start).toBeGreaterThanOrEqual(0);
-    expect(annotation.range.end).toBeGreaterThan(annotation.range.start);
-    expect(annotation.range.side).toBe('target');
+    expect(annotation!.range.start).toBeGreaterThanOrEqual(0);
+    expect(annotation!.range.end).toBeGreaterThan(annotation!.range.start);
+    expect(annotation!.range.side).toBe('target');
   });
 
   it('should have unique IDs', () => {
@@ -638,10 +638,10 @@ describe('Safe Autofix - Position-Based Replacement', () => {
       expect(iAnnotations).toHaveLength(2);
 
       // First "i" at position 11
-      expect(text.slice(iAnnotations[0].range.start, iAnnotations[0].range.end)).toBe('i');
+      expect(text.slice(iAnnotations[0]!.range.start, iAnnotations[0]!.range.end)).toBe('i');
 
       // Second "i" at position 18
-      expect(text.slice(iAnnotations[1].range.start, iAnnotations[1].range.end)).toBe('i');
+      expect(text.slice(iAnnotations[1]!.range.start, iAnnotations[1]!.range.end)).toBe('i');
     });
 
     it('should handle multi-byte characters correctly', () => {
@@ -682,12 +682,12 @@ describe('Safe Autofix - Position-Based Replacement', () => {
         .sort((a, b) => b.range.start - a.range.start);
 
       // Verify positions before fixing
-      expect(iAnnotations[0].range.start).toBeGreaterThan(iAnnotations[1].range.start);
+      expect(iAnnotations[0]!.range.start).toBeGreaterThan(iAnnotations[1]!.range.start);
 
       // First fix (second "i" in original text)
-      let text = linter.applyFix(original, iAnnotations[0]);
+      let text = linter.applyFix(original, iAnnotations[0]!);
       // Second fix - position should still be valid
-      text = linter.applyFix(text, iAnnotations[1]);
+      text = linter.applyFix(text, iAnnotations[1]!);
 
       expect(text).toBe('pai e mae e fidju');
     });

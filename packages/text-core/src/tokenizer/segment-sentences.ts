@@ -19,7 +19,7 @@ function precedingWord(text: string, dotIndex: number): string {
     i--;
   }
   end = i + 1;
-  while (i >= 0 && /[a-zA-ZÀ-ÿ]/.test(text[i])) {
+  while (i >= 0 && /[a-zA-ZÀ-ÿ]/.test(text[i]!)) {
     i--;
   }
   const start = i + 1;
@@ -52,7 +52,7 @@ export function segmentSentences(text: string): SentenceInfo[] {
   let i = 0;
 
   // Skip leading whitespace to find the start of the first sentence
-  while (i < len && /\s/.test(text[i])) {
+  while (i < len && /\s/.test(text[i]!)) {
     i++;
   }
   if (i >= len) return [];
@@ -73,12 +73,12 @@ export function segmentSentences(text: string): SentenceInfo[] {
         if (dotCount >= 3) {
           // Ellipsis: this IS a sentence boundary
           // Check if followed by whitespace or end-of-string
-          if (dotsEnd >= len || /\s/.test(text[dotsEnd])) {
+          if (dotsEnd >= len || /\s/.test(text[dotsEnd]!)) {
             const sentenceText = text.slice(sentenceStart, dotsEnd).trim();
             if (sentenceText) {
               // Find exact trimmed start
               let trimStart = sentenceStart;
-              while (trimStart < dotsEnd && /\s/.test(text[trimStart])) {
+              while (trimStart < dotsEnd && /\s/.test(text[trimStart]!)) {
                 trimStart++;
               }
               sentences.push({
@@ -90,7 +90,7 @@ export function segmentSentences(text: string): SentenceInfo[] {
             }
             // Skip whitespace to next sentence
             i = dotsEnd;
-            while (i < len && /\s/.test(text[i])) {
+            while (i < len && /\s/.test(text[i]!)) {
               i++;
             }
             sentenceStart = i;
@@ -107,7 +107,7 @@ export function segmentSentences(text: string): SentenceInfo[] {
       }
 
       // Check for decimal: digit.digit
-      if (i > 0 && i + 1 < len && /\d/.test(text[i - 1]) && /\d/.test(text[i + 1])) {
+      if (i > 0 && i + 1 < len && /\d/.test(text[i - 1]!) && /\d/.test(text[i + 1]!)) {
         i++;
         continue;
       }
@@ -120,12 +120,12 @@ export function segmentSentences(text: string): SentenceInfo[] {
       }
 
       // Regular period: check if followed by whitespace or end-of-string
-      if (i + 1 >= len || /\s/.test(text[i + 1])) {
+      if (i + 1 >= len || /\s/.test(text[i + 1]!)) {
         const endPos = i + 1;
         const sentenceText = text.slice(sentenceStart, endPos).trim();
         if (sentenceText) {
           let trimStart = sentenceStart;
-          while (trimStart < endPos && /\s/.test(text[trimStart])) {
+          while (trimStart < endPos && /\s/.test(text[trimStart]!)) {
             trimStart++;
           }
           sentences.push({
@@ -136,7 +136,7 @@ export function segmentSentences(text: string): SentenceInfo[] {
           });
         }
         i = endPos;
-        while (i < len && /\s/.test(text[i])) {
+        while (i < len && /\s/.test(text[i]!)) {
           i++;
         }
         sentenceStart = i;
@@ -156,11 +156,11 @@ export function segmentSentences(text: string): SentenceInfo[] {
       }
 
       // Check if followed by whitespace or end-of-string
-      if (punctEnd >= len || /\s/.test(text[punctEnd])) {
+      if (punctEnd >= len || /\s/.test(text[punctEnd]!)) {
         const sentenceText = text.slice(sentenceStart, punctEnd).trim();
         if (sentenceText) {
           let trimStart = sentenceStart;
-          while (trimStart < punctEnd && /\s/.test(text[trimStart])) {
+          while (trimStart < punctEnd && /\s/.test(text[trimStart]!)) {
             trimStart++;
           }
           sentences.push({
@@ -171,7 +171,7 @@ export function segmentSentences(text: string): SentenceInfo[] {
           });
         }
         i = punctEnd;
-        while (i < len && /\s/.test(text[i])) {
+        while (i < len && /\s/.test(text[i]!)) {
           i++;
         }
         sentenceStart = i;
@@ -191,11 +191,11 @@ export function segmentSentences(text: string): SentenceInfo[] {
     const sentenceText = text.slice(sentenceStart).trim();
     if (sentenceText) {
       let trimStart = sentenceStart;
-      while (trimStart < len && /\s/.test(text[trimStart])) {
+      while (trimStart < len && /\s/.test(text[trimStart]!)) {
         trimStart++;
       }
       let trimEnd = len;
-      while (trimEnd > trimStart && /\s/.test(text[trimEnd - 1])) {
+      while (trimEnd > trimStart && /\s/.test(text[trimEnd - 1]!)) {
         trimEnd--;
       }
       sentences.push({

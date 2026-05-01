@@ -27,8 +27,8 @@ const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
 function getFullWord(text: string, start: number, end: number): string {
   let wordStart = start;
   let wordEnd = end;
-  while (wordStart > 0 && /\w/.test(text[wordStart - 1])) wordStart--;
-  while (wordEnd < text.length && /\w/.test(text[wordEnd])) wordEnd++;
+  while (wordStart > 0 && /\w/.test(text[wordStart - 1]!)) wordStart--;
+  while (wordEnd < text.length && /\w/.test(text[wordEnd]!)) wordEnd++;
   return text.slice(wordStart, wordEnd);
 }
 
@@ -38,13 +38,18 @@ function getFullWord(text: string, start: number, end: number): string {
  * Single uppercase letters are treated as Title Case, not ALL CAPS.
  */
 function preserveCase(source: string, target: string): string {
+  // Empty source or target means there is no case pattern to preserve.
+  // Return target unchanged rather than dereferencing index 0.
+  if (source.length === 0 || target.length === 0) return target;
+
   // Only treat as ALL CAPS if at least 2 uppercase letters
   const uppercaseCount = (source.match(/[A-Z]/g) || []).length;
   const isAllCaps = uppercaseCount >= 2 && source === source.toUpperCase();
   if (isAllCaps) return target.toUpperCase();
 
-  const isTitleCase = source[0] === source[0].toUpperCase();
-  if (isTitleCase) return target[0].toUpperCase() + target.slice(1);
+  const sourceFirst = source[0]!;
+  const isTitleCase = sourceFirst === sourceFirst.toUpperCase();
+  if (isTitleCase) return target[0]!.toUpperCase() + target.slice(1);
 
   return target;
 }

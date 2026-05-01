@@ -98,8 +98,8 @@ describe("useReviewLog", () => {
 
       const timestamps = result.current.events.map((e) => e.timestamp);
       for (let i = 0; i < timestamps.length - 1; i++) {
-        expect(new Date(timestamps[i]).getTime()).toBeGreaterThanOrEqual(
-          new Date(timestamps[i + 1]).getTime()
+        expect(new Date(timestamps[i]!).getTime()).toBeGreaterThanOrEqual(
+          new Date(timestamps[i + 1]!).getTime()
         );
       }
     });
@@ -114,8 +114,8 @@ describe("useReviewLog", () => {
       });
 
       const timestamps = result.current.events.map((e) => e.timestamp);
-      expect(new Date(timestamps[0]).getTime()).toBeGreaterThan(
-        new Date(timestamps[1]).getTime()
+      expect(new Date(timestamps[0]!).getTime()).toBeGreaterThan(
+        new Date(timestamps[1]!).getTime()
       );
     });
   });

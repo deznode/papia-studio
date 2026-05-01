@@ -62,14 +62,14 @@ describe('GlossaryCheck', () => {
     it('produces error when source present but no target translation', () => {
       const result = check.run(makeContext('water is life', 'likidu e vida', [entry]));
       expect(result).toHaveLength(1);
-      expect(result[0].severity).toBe('error');
-      expect(result[0].rule_id).toBe('GLOSSARY_MUST_test-entry');
+      expect(result[0]!.severity).toBe('error');
+      expect(result[0]!.rule_id).toBe('GLOSSARY_MUST_test-entry');
     });
 
     it('uses document-level sentinel position (0,0) for must violations', () => {
       const result = check.run(makeContext('water is life', 'likidu e vida', [entry]));
-      expect(result[0].range.start).toBe(0);
-      expect(result[0].range.end).toBe(0);
+      expect(result[0]!.range.start).toBe(0);
+      expect(result[0]!.range.end).toBe(0);
     });
 
     it('produces no annotation when source term is absent', () => {
@@ -93,7 +93,7 @@ describe('GlossaryCheck', () => {
     it('produces warning when non-preferred target is used', () => {
       const result = check.run(makeContext('the house is big', 'kaza e grandi', [entry]));
       expect(result.length).toBeGreaterThanOrEqual(1);
-      expect(result[0].severity).toBe('warning');
+      expect(result[0]!.severity).toBe('warning');
     });
 
     it('points at the actual non-preferred term position', () => {
@@ -101,8 +101,8 @@ describe('GlossaryCheck', () => {
       const result = check.run(makeContext('the house is big', target, [entry]));
       expect(result.length).toBeGreaterThanOrEqual(1);
       // The annotation should point at "kaza" which starts at position 0
-      expect(result[0].range.start).toBe(0);
-      expect(result[0].range.end).toBe(4); // length of "kaza"
+      expect(result[0]!.range.start).toBe(0);
+      expect(result[0]!.range.end).toBe(4); // length of "kaza"
     });
 
     it('produces no annotation when no target is present', () => {
@@ -128,16 +128,16 @@ describe('GlossaryCheck', () => {
     it('produces error when avoided term is found in target', () => {
       const result = check.run(makeContext('', 'N bebe agua', [entry]));
       expect(result).toHaveLength(1);
-      expect(result[0].severity).toBe('error');
-      expect(result[0].message).toContain('agua');
-      expect(result[0].message).toContain('Use Kriolu spelling');
+      expect(result[0]!.severity).toBe('error');
+      expect(result[0]!.message).toContain('agua');
+      expect(result[0]!.message).toContain('Use Kriolu spelling');
     });
 
     it('points at the exact position of the avoided term', () => {
       const target = 'N bebe agua';
       const result = check.run(makeContext('', target, [entry]));
-      expect(result[0].range.start).toBe(7); // "agua" starts at index 7
-      expect(result[0].range.end).toBe(11);
+      expect(result[0]!.range.start).toBe(7); // "agua" starts at index 7
+      expect(result[0]!.range.end).toBe(11);
     });
 
     it('flags multiple avoided terms', () => {

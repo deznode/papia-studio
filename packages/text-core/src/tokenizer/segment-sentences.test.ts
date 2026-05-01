@@ -5,8 +5,8 @@ import { segmentSentences } from './segment-sentences';
 function verifyOffsets(input: string, sentences: ReturnType<typeof segmentSentences>) {
   for (let i = 0; i < sentences.length; i++) {
     const s = sentences[i];
-    expect(s.index).toBe(i);
-    expect(input.slice(s.start, s.end)).toBe(s.text);
+    expect(s!.index).toBe(i);
+    expect(input.slice(s!.start, s!.end)).toBe(s!.text);
   }
 }
 
@@ -16,8 +16,8 @@ describe('segmentSentences', () => {
       const input = 'Hello. World.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('Hello.');
-      expect(result[1].text).toBe('World.');
+      expect(result[0]!.text).toBe('Hello.');
+      expect(result[1]!.text).toBe('World.');
       verifyOffsets(input, result);
     });
 
@@ -25,8 +25,8 @@ describe('segmentSentences', () => {
       const input = 'Hello! World?';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('Hello!');
-      expect(result[1].text).toBe('World?');
+      expect(result[0]!.text).toBe('Hello!');
+      expect(result[1]!.text).toBe('World?');
       verifyOffsets(input, result);
     });
 
@@ -34,9 +34,9 @@ describe('segmentSentences', () => {
       const input = 'One. Two. Three.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(3);
-      expect(result[0].text).toBe('One.');
-      expect(result[1].text).toBe('Two.');
-      expect(result[2].text).toBe('Three.');
+      expect(result[0]!.text).toBe('One.');
+      expect(result[1]!.text).toBe('Two.');
+      expect(result[2]!.text).toBe('Three.');
       verifyOffsets(input, result);
     });
 
@@ -44,9 +44,9 @@ describe('segmentSentences', () => {
       const input = 'First. Second! Third?';
       const result = segmentSentences(input);
       expect(result).toHaveLength(3);
-      expect(result[0].text).toBe('First.');
-      expect(result[1].text).toBe('Second!');
-      expect(result[2].text).toBe('Third?');
+      expect(result[0]!.text).toBe('First.');
+      expect(result[1]!.text).toBe('Second!');
+      expect(result[2]!.text).toBe('Third?');
       verifyOffsets(input, result);
     });
   });
@@ -56,7 +56,7 @@ describe('segmentSentences', () => {
       const input = 'O Sr. Silva ta bai.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('O Sr. Silva ta bai.');
+      expect(result[0]!.text).toBe('O Sr. Silva ta bai.');
       verifyOffsets(input, result);
     });
 
@@ -64,7 +64,7 @@ describe('segmentSentences', () => {
       const input = 'Sra. Maria ta mora li.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Sra. Maria ta mora li.');
+      expect(result[0]!.text).toBe('Sra. Maria ta mora li.');
       verifyOffsets(input, result);
     });
 
@@ -72,7 +72,7 @@ describe('segmentSentences', () => {
       const input = 'Dr. Jones ta trata el.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Dr. Jones ta trata el.');
+      expect(result[0]!.text).toBe('Dr. Jones ta trata el.');
       verifyOffsets(input, result);
     });
 
@@ -80,7 +80,7 @@ describe('segmentSentences', () => {
       const input = 'E ten livru, etc. na mesa.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('E ten livru, etc. na mesa.');
+      expect(result[0]!.text).toBe('E ten livru, etc. na mesa.');
       verifyOffsets(input, result);
     });
 
@@ -88,7 +88,7 @@ describe('segmentSentences', () => {
       const input = 'Ver p. 42 di livru.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Ver p. 42 di livru.');
+      expect(result[0]!.text).toBe('Ver p. 42 di livru.');
       verifyOffsets(input, result);
     });
 
@@ -96,7 +96,7 @@ describe('segmentSentences', () => {
       const input = 'Ver fig. 3.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Ver fig. 3.');
+      expect(result[0]!.text).toBe('Ver fig. 3.');
       verifyOffsets(input, result);
     });
 
@@ -113,7 +113,7 @@ describe('segmentSentences', () => {
       const input = 'E kusta 3.14 eskudus.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('E kusta 3.14 eskudus.');
+      expect(result[0]!.text).toBe('E kusta 3.14 eskudus.');
       verifyOffsets(input, result);
     });
 
@@ -121,7 +121,7 @@ describe('segmentSentences', () => {
       const input = 'Ten 25.000 pesoa.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Ten 25.000 pesoa.');
+      expect(result[0]!.text).toBe('Ten 25.000 pesoa.');
       verifyOffsets(input, result);
     });
   });
@@ -131,8 +131,8 @@ describe('segmentSentences', () => {
       const input = 'E ta pensa... ma e bai.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('E ta pensa...');
-      expect(result[1].text).toBe('ma e bai.');
+      expect(result[0]!.text).toBe('E ta pensa...');
+      expect(result[1]!.text).toBe('ma e bai.');
       verifyOffsets(input, result);
     });
 
@@ -140,7 +140,7 @@ describe('segmentSentences', () => {
       const input = 'Sabi...';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Sabi...');
+      expect(result[0]!.text).toBe('Sabi...');
       verifyOffsets(input, result);
     });
 
@@ -148,8 +148,8 @@ describe('segmentSentences', () => {
       const input = 'Wait..... Really?';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('Wait.....');
-      expect(result[1].text).toBe('Really?');
+      expect(result[0]!.text).toBe('Wait.....');
+      expect(result[1]!.text).toBe('Really?');
       verifyOffsets(input, result);
     });
   });
@@ -159,8 +159,8 @@ describe('segmentSentences', () => {
       const input = 'Verdadi?! E ta bai.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('Verdadi?!');
-      expect(result[1].text).toBe('E ta bai.');
+      expect(result[0]!.text).toBe('Verdadi?!');
+      expect(result[1]!.text).toBe('E ta bai.');
       verifyOffsets(input, result);
     });
 
@@ -168,8 +168,8 @@ describe('segmentSentences', () => {
       const input = 'Nau!! E ka ta bai.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('Nau!!');
-      expect(result[1].text).toBe('E ka ta bai.');
+      expect(result[0]!.text).toBe('Nau!!');
+      expect(result[1]!.text).toBe('E ka ta bai.');
       verifyOffsets(input, result);
     });
 
@@ -177,8 +177,8 @@ describe('segmentSentences', () => {
       const input = 'What?!? Incredible.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('What?!?');
-      expect(result[1].text).toBe('Incredible.');
+      expect(result[0]!.text).toBe('What?!?');
+      expect(result[1]!.text).toBe('Incredible.');
       verifyOffsets(input, result);
     });
   });
@@ -188,7 +188,7 @@ describe('segmentSentences', () => {
       const input = 'Single sentence';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Single sentence');
+      expect(result[0]!.text).toBe('Single sentence');
       verifyOffsets(input, result);
     });
 
@@ -196,8 +196,8 @@ describe('segmentSentences', () => {
       const input = 'First. Second sentence without punctuation';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('First.');
-      expect(result[1].text).toBe('Second sentence without punctuation');
+      expect(result[0]!.text).toBe('First.');
+      expect(result[1]!.text).toBe('Second sentence without punctuation');
       verifyOffsets(input, result);
     });
   });
@@ -216,8 +216,8 @@ describe('segmentSentences', () => {
       const input = 'Hello';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Hello');
-      expect(result[0].index).toBe(0);
+      expect(result[0]!.text).toBe('Hello');
+      expect(result[0]!.index).toBe(0);
       verifyOffsets(input, result);
     });
 
@@ -225,7 +225,7 @@ describe('segmentSentences', () => {
       const input = 'Hello.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(1);
-      expect(result[0].text).toBe('Hello.');
+      expect(result[0]!.text).toBe('Hello.');
       verifyOffsets(input, result);
     });
 
@@ -233,8 +233,8 @@ describe('segmentSentences', () => {
       const input = 'Hello.   World.';
       const result = segmentSentences(input);
       expect(result).toHaveLength(2);
-      expect(result[0].text).toBe('Hello.');
-      expect(result[1].text).toBe('World.');
+      expect(result[0]!.text).toBe('Hello.');
+      expect(result[1]!.text).toBe('World.');
       verifyOffsets(input, result);
     });
   });
@@ -243,33 +243,33 @@ describe('segmentSentences', () => {
     it('offsets are correct for all basic cases', () => {
       const input = 'Hello. World.';
       const result = segmentSentences(input);
-      expect(result[0].start).toBe(0);
-      expect(result[0].end).toBe(6);
-      expect(result[1].start).toBe(7);
-      expect(result[1].end).toBe(13);
+      expect(result[0]!.start).toBe(0);
+      expect(result[0]!.end).toBe(6);
+      expect(result[1]!.start).toBe(7);
+      expect(result[1]!.end).toBe(13);
       verifyOffsets(input, result);
     });
 
     it('indices are sequential starting from zero', () => {
       const input = 'One. Two. Three.';
       const result = segmentSentences(input);
-      expect(result[0].index).toBe(0);
-      expect(result[1].index).toBe(1);
-      expect(result[2].index).toBe(2);
+      expect(result[0]!.index).toBe(0);
+      expect(result[1]!.index).toBe(1);
+      expect(result[2]!.index).toBe(2);
     });
 
     it('offsets work with ellipsis split', () => {
       const input = 'E ta pensa... ma e bai.';
       const result = segmentSentences(input);
-      expect(input.slice(result[0].start, result[0].end)).toBe('E ta pensa...');
-      expect(input.slice(result[1].start, result[1].end)).toBe('ma e bai.');
+      expect(input.slice(result[0]!.start, result[0]!.end)).toBe('E ta pensa...');
+      expect(input.slice(result[1]!.start, result[1]!.end)).toBe('ma e bai.');
     });
 
     it('offsets work with consecutive punctuation', () => {
       const input = 'Verdadi?! E ta bai.';
       const result = segmentSentences(input);
-      expect(input.slice(result[0].start, result[0].end)).toBe('Verdadi?!');
-      expect(input.slice(result[1].start, result[1].end)).toBe('E ta bai.');
+      expect(input.slice(result[0]!.start, result[0]!.end)).toBe('Verdadi?!');
+      expect(input.slice(result[1]!.start, result[1]!.end)).toBe('E ta bai.');
     });
   });
 });

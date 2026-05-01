@@ -18,15 +18,15 @@ export function wordEditDistance(a: string[], b: string[]): number {
     curr[0] = i;
     for (let j = 1; j <= n; j++) {
       if (a[i - 1] === b[j - 1]) {
-        curr[j] = prev[j - 1];
+        curr[j] = prev[j - 1]!;
       } else {
-        curr[j] = 1 + Math.min(prev[j], curr[j - 1], prev[j - 1]);
+        curr[j] = 1 + Math.min(prev[j]!, curr[j - 1]!, prev[j - 1]!);
       }
     }
     [prev, curr] = [curr, prev];
   }
 
-  return prev[n];
+  return prev[n]!;
 }
 
 /** Map a similarity score (0-1) to an industry-standard match band. */

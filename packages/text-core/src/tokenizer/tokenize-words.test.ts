@@ -224,9 +224,9 @@ describe('tokenizeWords', () => {
       // Verify all tokens are contiguous when sorted by start
       const sorted = [...tokens].sort((a, b) => a.start - b.start);
       for (let i = 0; i < sorted.length; i++) {
-        expect(sorted[i].start).toBeGreaterThanOrEqual(0);
-        expect(sorted[i].end).toBeLessThanOrEqual(text.length);
-        expect(sorted[i].end).toBeGreaterThan(sorted[i].start);
+        expect(sorted[i]!.start).toBeGreaterThanOrEqual(0);
+        expect(sorted[i]!.end).toBeLessThanOrEqual(text.length);
+        expect(sorted[i]!.end).toBeGreaterThan(sorted[i]!.start);
       }
     });
 

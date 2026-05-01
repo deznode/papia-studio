@@ -26,7 +26,7 @@ describe('PeaceCorpsProvider', () => {
       expect(entry!.headword).toBe('abandona');
       expect(entry!.sourceId).toBe('peace-corps');
       expect(entry!.definitions.length).toBeGreaterThan(0);
-      expect(entry!.definitions[0].targetLang).toBe('en');
+      expect(entry!.definitions[0]!.targetLang).toBe('en');
     });
 
     it('returns undefined for an unknown word', () => {
@@ -90,10 +90,10 @@ describe('PeaceCorpsProvider', () => {
     it('maps WordEntry fields to DictEntry correctly', () => {
       const entries = provider.listEntries(0, 1);
       const entry = entries[0];
-      expect(entry.headword).toBeDefined();
-      expect(entry.sourceId).toBe('peace-corps');
-      expect(entry.definitions).toBeDefined();
-      expect(entry.dialects).toBeDefined();
+      expect(entry!.headword).toBeDefined();
+      expect(entry!.sourceId).toBe('peace-corps');
+      expect(entry!.definitions).toBeDefined();
+      expect(entry!.dialects).toBeDefined();
     });
   });
 });

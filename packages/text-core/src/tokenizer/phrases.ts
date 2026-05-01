@@ -38,16 +38,16 @@ export function detectPhrases(tokens: Token[]): Token[] {
       // Check that all candidate tokens are words with matching text
       let isMatch = true;
       for (let j = 0; j < n; j++) {
-        const tok = tokens[i + j];
-        if (tok.type !== 'word' || tok.text.toLowerCase() !== pattern[j]) {
+        const tok = tokens[i + j]!;
+        if (tok.type !== 'word' || tok.text.toLowerCase() !== pattern[j]!) {
           isMatch = false;
           break;
         }
       }
 
       if (isMatch) {
-        const first = tokens[i];
-        const last = tokens[i + n - 1];
+        const first = tokens[i]!;
+        const last = tokens[i + n - 1]!;
         const mergedText = tokens
           .slice(i, i + n)
           .map((t) => t.text)
@@ -67,7 +67,7 @@ export function detectPhrases(tokens: Token[]): Token[] {
     }
 
     if (!matched) {
-      result.push(tokens[i]);
+      result.push(tokens[i]!);
       i++;
     }
   }

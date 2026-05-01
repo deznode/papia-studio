@@ -105,7 +105,7 @@ describe("deduplicateCandidates", () => {
       { text: "txeu", source: "alupec" },
     ]);
     expect(result).toHaveLength(1);
-    expect(result[0].source).toBe("alupec");
+    expect(result[0]!.source).toBe("alupec");
   });
 
   it("trims whitespace for dedup comparison", () => {
@@ -114,7 +114,7 @@ describe("deduplicateCandidates", () => {
       { text: "txeu", source: "glossary" },
     ]);
     expect(result).toHaveLength(1);
-    expect(result[0].source).toBe("glossary");
+    expect(result[0]!.source).toBe("glossary");
   });
 
   it("returns empty array for empty input", () => {
@@ -136,8 +136,8 @@ describe("deduplicateCandidates", () => {
       { text: "txeu", source: "ai", confidence: 0.9 },
       { text: "txeu", source: "alupec" },
     ]);
-    expect(result[0].source).toBe("alupec");
-    expect(result[0].confidence).toBeUndefined();
+    expect(result[0]!.source).toBe("alupec");
+    expect(result[0]!.confidence).toBeUndefined();
   });
 });
 

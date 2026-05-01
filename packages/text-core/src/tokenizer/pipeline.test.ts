@@ -39,8 +39,8 @@ describe('tokenize', () => {
       const result = tokenize(input);
 
       expect(result.sentences).toHaveLength(2);
-      expect(result.sentences[0].text).toBe('E bai kasa.');
-      expect(result.sentences[1].text).toBe('E ta kume.');
+      expect(result.sentences[0]!.text).toBe('E bai kasa.');
+      expect(result.sentences[1]!.text).toBe('E ta kume.');
 
       verifyOffsets(normalizeText(input), result);
     });
@@ -87,7 +87,7 @@ describe('tokenize', () => {
 
       const phrases = result.tokens.filter((t) => t.type === 'phrase');
       expect(phrases).toHaveLength(1);
-      expect(phrases[0].text).toBe('sta ta');
+      expect(phrases[0]!.text).toBe('sta ta');
 
       verifyOffsets(normalizeText(input), result);
     });
@@ -98,7 +98,7 @@ describe('tokenize', () => {
 
       const phrases = result.tokens.filter((t) => t.type === 'phrase');
       expect(phrases).toHaveLength(1);
-      expect(phrases[0].text).toBe('Txeu bes');
+      expect(phrases[0]!.text).toBe('Txeu bes');
 
       verifyOffsets(normalizeText(input), result);
     });
@@ -111,8 +111,8 @@ describe('tokenize', () => {
 
       const phrases = result.tokens.filter((t) => t.type === 'phrase');
       expect(phrases).toHaveLength(2);
-      expect(phrases[0].text).toBe('pa modi');
-      expect(phrases[1].text).toBe('Dja ki');
+      expect(phrases[0]!.text).toBe('pa modi');
+      expect(phrases[1]!.text).toBe('Dja ki');
 
       verifyOffsets(normalizeText(input), result);
     });
@@ -134,7 +134,7 @@ describe('tokenize', () => {
 
       expect(result.sentences).toHaveLength(3);
       for (let i = 0; i < result.sentences.length; i++) {
-        expect(result.sentences[i].index).toBe(i);
+        expect(result.sentences[i]!.index).toBe(i);
       }
       verifyOffsets(normalized, result);
     });

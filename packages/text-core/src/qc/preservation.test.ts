@@ -110,13 +110,13 @@ describe('PreservationCheck', () => {
     it('uses position (0,0) for missing items', () => {
       const result = check.run(makeContext('Visit https://example.com', 'Vizita website'));
       const ann = result[0];
-      expect(ann.range.start).toBe(0);
-      expect(ann.range.end).toBe(0);
+      expect(ann!.range.start).toBe(0);
+      expect(ann!.range.end).toBe(0);
     });
 
     it('sets side to target', () => {
       const result = check.run(makeContext('Number 42', 'Numeru'));
-      expect(result[0].range.side).toBe('target');
+      expect(result[0]!.range.side).toBe('target');
     });
   });
 

@@ -76,8 +76,8 @@ describe("TranslationMemoryService", () => {
       const results = await TranslationMemoryService.findExact("hello world");
 
       expect(results).toHaveLength(2);
-      expect(results[0].bundleId).toBe("bundle-new");
-      expect(results[1].bundleId).toBe("bundle-old");
+      expect(results[0]!.bundleId).toBe("bundle-new");
+      expect(results[1]!.bundleId).toBe("bundle-old");
     });
 
     it("returns empty array for no match", async () => {

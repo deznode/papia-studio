@@ -152,7 +152,7 @@ describe("POST /api/suggest", () => {
       })
     );
 
-    const call = vi.mocked(generateText).mock.calls[0][0];
+    const call = vi.mocked(generateText).mock.calls[0]![0];
     expect(call.prompt).toContain("thank you");
     expect(call.prompt).toContain("obrigadu");
     expect(call.prompt).toContain("MUST");
@@ -170,7 +170,7 @@ describe("POST /api/suggest", () => {
       })
     );
 
-    const call = vi.mocked(generateText).mock.calls[0][0];
+    const call = vi.mocked(generateText).mock.calls[0]![0];
     expect(call.prompt).toContain("txuba");
     expect(call.prompt).toContain("Accepted Vocabulary");
   });
@@ -182,7 +182,7 @@ describe("POST /api/suggest", () => {
 
     await POST(makeRequest(validBody));
 
-    const call = vi.mocked(generateText).mock.calls[0][0];
+    const call = vi.mocked(generateText).mock.calls[0]![0];
     expect(call.system).toContain("ALUPEC Orthography Rules");
   });
 

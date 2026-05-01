@@ -250,7 +250,7 @@ export const glossaryTooltip = hoverTooltip(
     if (matchedEntries.length === 0) return null;
 
     // Find the range that covers pos for tooltip positioning
-    const firstEntry = matchedEntries[0];
+    const firstEntry = matchedEntries[0]!;
     const escaped = escapeRegExp(firstEntry.source);
     const regex = new RegExp(`\\b${escaped}\\b`, "gi");
     let tooltipPos = pos;

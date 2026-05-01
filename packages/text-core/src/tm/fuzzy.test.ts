@@ -59,9 +59,9 @@ describe('tmLookupFuzzy', () => {
     const results = tmLookupFuzzy('the dog sat on the mat', entries);
 
     expect(results).toHaveLength(1);
-    expect(results[0].matchType).toBe('fuzzy');
-    expect(results[0].score).toBeCloseTo(1 - 1 / 6, 4); // ~0.8333
-    expect(results[0].band).toBe('75-84%');
+    expect(results[0]!.matchType).toBe('fuzzy');
+    expect(results[0]!.score).toBeCloseTo(1 - 1 / 6, 4); // ~0.8333
+    expect(results[0]!.band).toBe('75-84%');
   });
 
   it('assigns correct band for 85-94% range', () => {
@@ -70,7 +70,7 @@ describe('tmLookupFuzzy', () => {
     const entries = [makeTMEntry()];
     const results = tmLookupFuzzy('the cat sat on the big mat', entries);
     expect(results).toHaveLength(1);
-    expect(results[0].band).toBe('85-94%');
+    expect(results[0]!.band).toBe('85-94%');
   });
 
   it('respects custom threshold', () => {
@@ -99,7 +99,7 @@ describe('tmLookupFuzzy', () => {
     // vs "the cat sat on the mat" — 2 subs in 6 = 66.7% → below 75%
     const results = tmLookupFuzzy('the cat sat on a rug', entries);
     expect(results).toHaveLength(1);
-    expect(results[0].entry.id).toBe('close');
+    expect(results[0]!.entry.id).toBe('close');
   });
 
   it('skips entries where word count ratio rules out a match', () => {
@@ -112,7 +112,7 @@ describe('tmLookupFuzzy', () => {
     const entries = [makeTMEntry({ sourceNormalized: 'the cat sat on the mat' })];
     const results = tmLookupFuzzy('the  cat  sat  on  the  mat', entries);
     expect(results).toHaveLength(1);
-    expect(results[0].score).toBeCloseTo(1.0, 4);
+    expect(results[0]!.score).toBeCloseTo(1.0, 4);
   });
 
   it('handles 10K entries under 100ms', () => {

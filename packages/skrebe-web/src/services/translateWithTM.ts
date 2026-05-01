@@ -76,10 +76,12 @@ export async function translateWithTM(
   let tmHits = 0;
 
   for (let i = 0; i < totalParagraphs; i++) {
-    const normalized = normalizeTMKey(sourceParagraphs[i].text);
+    const paragraph = sourceParagraphs[i];
+    if (!paragraph) continue;
+    const normalized = normalizeTMKey(paragraph.text);
     const matches = tmLookup(normalized, tmEntries, fuzzyOptions);
-    if (matches.length > 0) {
-      const top = matches[0];
+    const top = matches[0];
+    if (top) {
       results[i] = top.entry.targetText;
       segmentBands[i] = top.band;
       segmentMatches[i] = {
@@ -98,7 +100,7 @@ export async function translateWithTM(
   let llmResult: TranslationResult | undefined;
   if (llmHits > 0) {
     const textToTranslate = unmatchedIndices
-      .map((i) => sourceParagraphs[i].text)
+      .map((i) => sourceParagraphs[i]?.text ?? "")
       .join("\n\n");
 
     llmResult = await translateToKriolu(textToTranslate, variant, options);
@@ -108,7 +110,9 @@ export async function translateWithTM(
 
     // Map LLM paragraphs back to their original indices
     for (let j = 0; j < unmatchedIndices.length; j++) {
-      results[unmatchedIndices[j]] = llmParagraphs[j]?.text ?? "";
+      const targetIdx = unmatchedIndices[j];
+      if (targetIdx === undefined) continue;
+      results[targetIdx] = llmParagraphs[j]?.text ?? "";
     }
   }
 

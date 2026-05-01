@@ -40,7 +40,7 @@ function splitSentences(text: string): Array<{ text: string; start: number }> {
 function nextWord(text: string, afterPos: number): string | null {
   const rest = text.slice(afterPos);
   const m = rest.match(/^\s+([a-záéíóúàèìòùâêîôû']+)/i);
-  return m ? m[1].toLowerCase() : null;
+  return m ? m[1]!.toLowerCase() : null;
 }
 
 // ── Rule A: NPI Negative Concord ─────────────────────────────────

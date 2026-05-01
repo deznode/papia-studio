@@ -43,7 +43,7 @@ describe('DictionaryRegistry', () => {
 
       const providers = registry.listProviders();
       expect(providers).toHaveLength(1);
-      expect(providers[0].id).toBe('test');
+      expect(providers[0]!.id).toBe('test');
     });
 
     it('supports multiple providers', () => {
@@ -63,8 +63,8 @@ describe('DictionaryRegistry', () => {
 
       const results = registry.lookup('abandona');
       expect(results).toHaveLength(2);
-      expect(results[0].sourceId).toBe('src1');
-      expect(results[1].sourceId).toBe('src2');
+      expect(results[0]!.sourceId).toBe('src1');
+      expect(results[1]!.sourceId).toBe('src2');
     });
 
     it('returns empty array when no provider has the word', () => {

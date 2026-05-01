@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createLinter, ALUPECLinter } from './linter';
 import { ALL_ALUPEC_RULES } from './index';
-import { hasWord } from './wordlist';
+import { getEntry } from './wordlist';
 import { I_TO_E_RULE } from './rules/function-words';
 import { J_TO_DJ_RULE } from './rules/digraphs';
 import { PHONOLOGY_RULE } from './rules/phonology';
@@ -75,8 +75,10 @@ describe('DJ Digraph Rule', () => {
   });
 
   it('should flag j-words when dj-form exists in word list', () => {
-    // Only flag if "djanta" exists in word list
-    if (hasWord('djanta')) {
+    // The DJ rule consults findDjForm, which requires confidence >= 0.5.
+    // Gate on usability so blanked entries (gloss-leakage cleanup) skip.
+    const djantaEntry = getEntry('djanta');
+    if (djantaEntry && djantaEntry.confidence >= 0.5) {
       const annotations = linter.lint('N kume janta na kasa.');
       const djAnnotation = annotations.find(
         (a) => a.rule_id === 'ALUPEC_DIGRAPH_DJ'

@@ -9,6 +9,7 @@ import pytest
 from src.extract_dictionary import (
     SUPPLEMENTAL_WORDS,
     WordEntry,
+    blank_leaked_glosses,
     clean_entries,
     compute_confidence,
     compute_stats,
@@ -313,9 +314,7 @@ class TestCleanEntries:
         assert len(result) == 0
 
     def test_moves_pos_from_variants(self):
-        entry = WordEntry(
-            word="korida", english="Run", variants=["verb", "kurida"], pos=None
-        )
+        entry = WordEntry(word="korida", english="Run", variants=["verb", "kurida"], pos=None)
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].pos == "verb"
@@ -354,17 +353,13 @@ class TestCleanEntries:
 
     def test_drops_variant_equal_to_word(self):
         # Sanpajudu/Badiu coincidence: word "na" with variant "na" should dedupe.
-        entry = WordEntry(
-            word="na", english="In", variants=["na"], pos="prep"
-        )
+        entry = WordEntry(word="na", english="In", variants=["na"], pos="prep")
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].variants == []
 
     def test_keeps_distinct_variants_when_word_also_listed(self):
-        entry = WordEntry(
-            word="seta", english="Accept", variants=["seta", "seitá"], pos="verb"
-        )
+        entry = WordEntry(word="seta", english="Accept", variants=["seta", "seitá"], pos="verb")
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].variants == ["seitá"]
@@ -384,9 +379,7 @@ class TestCleanEntries:
         assert result[0].word == "rais"
 
     def test_normalises_accents_in_variants(self):
-        entry = WordEntry(
-            word="raiz", english="Root", variants=["raìs", "rôtxa"], pos="noun"
-        )
+        entry = WordEntry(word="raiz", english="Root", variants=["raìs", "rôtxa"], pos="noun")
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].variants == ["rais", "rotxa"]
@@ -446,9 +439,7 @@ class TestCleanEntries:
     # underlying valid Kriolu word. Mirrors the 019d377 manual cleanup.
 
     def test_flags_entries_with_da_kumida_feel_english(self):
-        entry = WordEntry(
-            word="abonu", english="Da kumida Feel", pos="noun", confidence=1.0
-        )
+        entry = WordEntry(word="abonu", english="Da kumida Feel", pos="noun", confidence=1.0)
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].word == "abonu"
@@ -456,9 +447,7 @@ class TestCleanEntries:
         assert result[0].confidence == 0.1
 
     def test_flags_entries_with_ruga_create_english(self):
-        entry = WordEntry(
-            word="koba", english="Ruga Create", pos="noun", confidence=1.0
-        )
+        entry = WordEntry(word="koba", english="Ruga Create", pos="noun", confidence=1.0)
         result = clean_entries([entry])
         assert len(result) == 1
         assert result[0].word == "koba"
@@ -483,7 +472,9 @@ class TestCleanEntries:
     def test_flag_list_requires_exact_match(self):
         # Substring match must NOT trigger the prefix.
         entry = WordEntry(
-            word="kasa", english="Ruga Create something else", pos="noun",
+            word="kasa",
+            english="Ruga Create something else",
+            pos="noun",
             confidence=1.0,
         )
         result = clean_entries([entry])
@@ -522,6 +513,101 @@ class TestDeduplicateEntries:
         e2 = WordEntry(word="kaza", english="House")
         result = deduplicate_entries([e1, e2])
         assert len(result) == 2
+
+
+# --- blank_leaked_glosses ---
+
+
+class TestBlankLeakedGlosses:
+    def test_tags_signature_collision(self):
+        # 3 distinct parents share english="Kitchen" + variants=["konki"] —
+        # classic OCR/column-break leakage.
+        entries = [
+            WordEntry(word="abajour", english="Kitchen", variants=["konki"]),
+            WordEntry(word="dorminhoka", english="Kitchen", variants=["konki"]),
+            WordEntry(word="grása", english="Kitchen", variants=["konki"]),
+        ]
+        result = blank_leaked_glosses(entries)
+        assert all(e.english == "[GLOSS LEAKAGE] Kitchen" for e in result)
+        assert all(e.confidence == 0.0 for e in result)
+        # Kriolu words preserved (still useful for linting).
+        assert [e.word for e in result] == ["abajour", "dorminhoka", "grása"]
+
+    def test_leaves_below_threshold_alone(self):
+        # 2 parents share a signature — below default min_parents=3.
+        entries = [
+            WordEntry(word="kaza", english="House", variants=["kasa"]),
+            WordEntry(word="kasa", english="House", variants=["kasa"]),
+        ]
+        result = blank_leaked_glosses(entries)
+        assert all(e.english == "House" for e in result)
+        assert all(e.confidence == 0.8 for e in result)
+
+    def test_idempotent(self):
+        # WordEntry is mutable (Pydantic BaseModel) and the function mutates
+        # in place — snapshot scalars before the second call so we compare
+        # state-then vs state-now, not object identity. Idempotence relies
+        # on already-prefixed entries being skipped during grouping.
+        entries = [
+            WordEntry(word="abajour", english="Kitchen", variants=["konki"]),
+            WordEntry(word="dorminhoka", english="Kitchen", variants=["konki"]),
+            WordEntry(word="grása", english="Kitchen", variants=["konki"]),
+            WordEntry(word="kaza", english="House"),
+        ]
+        first = blank_leaked_glosses(entries)
+        snapshot = [(e.english, e.confidence) for e in first]
+        second = blank_leaked_glosses(first)
+        actual = [(e.english, e.confidence) for e in second]
+        assert actual == snapshot
+        # Confirm no double-prefixing: english should start with the marker
+        # exactly once.
+        for e in second:
+            if e.english:
+                assert e.english.count("[GLOSS LEAKAGE] ") <= 1
+
+    def test_preserves_original_english_for_audit(self):
+        # The probe at scripts/audit/probe-gloss-leakage.mjs needs to be able
+        # to re-derive the leakage list from the wordlist alone. Verify the
+        # original english survives behind the prefix.
+        entries = [
+            WordEntry(word="adios", english="Gecko", variants=["jeral"]),
+            WordEntry(word="bodéku", english="Gecko", variants=["jeral"]),
+            WordEntry(word="dgrau", english="Gecko", variants=["jeral"]),
+        ]
+        result = blank_leaked_glosses(entries)
+        for e in result:
+            assert e.english.endswith("Gecko")
+            assert e.english.startswith("[GLOSS LEAKAGE] ")
+
+    def test_composes_with_ocr_artifact_prefix(self):
+        # Entries already prefixed by clean_entries with [OCR ARTIFACT] keep
+        # that flag and additionally pick up [GLOSS LEAKAGE] when caught by
+        # signature collision. Both flags are meaningful; both must remain
+        # discoverable by substring search.
+        entries = [
+            WordEntry(
+                word="abandona",
+                english="[OCR ARTIFACT] Da kumida Feel",
+                variants=["cinti"],
+                confidence=0.1,
+            ),
+            WordEntry(
+                word="abonu",
+                english="[OCR ARTIFACT] Da kumida Feel",
+                variants=["cinti"],
+                confidence=0.1,
+            ),
+            WordEntry(
+                word="alguri",
+                english="[OCR ARTIFACT] Da kumida Feel",
+                variants=["cinti"],
+                confidence=0.1,
+            ),
+        ]
+        result = blank_leaked_glosses(entries)
+        for e in result:
+            assert e.english == "[GLOSS LEAKAGE] [OCR ARTIFACT] Da kumida Feel"
+            assert e.confidence == 0.0
 
 
 # --- compute_stats ---
@@ -574,9 +660,7 @@ class TestComputeConfidence:
         assert score == pytest.approx(0.95)
 
     def test_header_in_english(self):
-        score = compute_confidence(
-            has_pos=True, word_len=5, english="English Badiu test"
-        )
+        score = compute_confidence(has_pos=True, word_len=5, english="English Badiu test")
         assert score == pytest.approx(0.9)
 
     def test_minimum_score(self):
@@ -664,44 +748,33 @@ class TestVerifyEntries:
     """Test quality verification and confidence adjustments."""
 
     def test_semicolon_penalty(self):
-        entry = WordEntry(
-            word="balenti", english="Konfundi; Trapádja", confidence=1.0
-        )
+        entry = WordEntry(word="balenti", english="Konfundi; Trapádja", confidence=1.0)
         result = verify_entries([entry])
         assert len(result) == 1
         # -0.3 semicolon, -0.3 accented = 0.4
         assert result[0].confidence == pytest.approx(0.4)
 
     def test_accented_chars_penalty(self):
-        entry = WordEntry(
-            word="andexu", english="Unha di pé Together", confidence=1.0
-        )
+        entry = WordEntry(word="andexu", english="Unha di pé Together", confidence=1.0)
         result = verify_entries([entry])
         assert len(result) == 1
         assert result[0].confidence == pytest.approx(0.7)
 
     def test_header_leak_penalty(self):
-        entry = WordEntry(
-            word="akesi", english="Badiu Voyage", confidence=1.0
-        )
+        entry = WordEntry(word="akesi", english="Badiu Voyage", confidence=1.0)
         result = verify_entries([entry])
         assert len(result) == 1
         assert result[0].confidence == pytest.approx(0.6)
 
     def test_high_freq_duplicate_penalty(self):
-        entries = [
-            WordEntry(word=f"word{i}", english="Gecko", confidence=1.0)
-            for i in range(12)
-        ]
+        entries = [WordEntry(word=f"word{i}", english="Gecko", confidence=1.0) for i in range(12)]
         result = verify_entries(entries)
         assert len(result) == 12
         for e in result:
             assert e.confidence == pytest.approx(0.8)
 
     def test_multi_word_penalty(self):
-        entry = WordEntry(
-            word="kaxa automatiku", english="ATM", confidence=1.0
-        )
+        entry = WordEntry(word="kaxa automatiku", english="ATM", confidence=1.0)
         result = verify_entries([entry])
         assert len(result) == 1
         assert result[0].confidence == pytest.approx(0.95)
@@ -728,9 +801,7 @@ class TestVerifyEntries:
         assert result[0].confidence == pytest.approx(0.1)
 
     def test_clean_entry_keeps_confidence(self):
-        entry = WordEntry(
-            word="bandona", english="Abandon", pos="verb", confidence=1.0
-        )
+        entry = WordEntry(word="bandona", english="Abandon", pos="verb", confidence=1.0)
         result = verify_entries([entry])
         assert len(result) == 1
         assert result[0].confidence == pytest.approx(1.0)
@@ -747,32 +818,22 @@ class TestVerifyEntries:
 
     def test_threshold_boundary(self):
         # 9 duplicates — no penalty
-        entries_9 = [
-            WordEntry(word=f"w{i}", english="Rare", confidence=1.0)
-            for i in range(9)
-        ]
+        entries_9 = [WordEntry(word=f"w{i}", english="Rare", confidence=1.0) for i in range(9)]
         for e in verify_entries(entries_9):
             assert e.confidence == pytest.approx(1.0)
 
         # 10 duplicates — penalty
-        entries_10 = [
-            WordEntry(word=f"w{i}", english="Common", confidence=1.0)
-            for i in range(10)
-        ]
+        entries_10 = [WordEntry(word=f"w{i}", english="Common", confidence=1.0) for i in range(10)]
         for e in verify_entries(entries_10):
             assert e.confidence == pytest.approx(0.8)
 
     def test_header_detection_case_sensitive(self):
         # Capitalized "Badiu" triggers
-        entry_cap = WordEntry(
-            word="test", english="Badiu voyage", confidence=1.0
-        )
+        entry_cap = WordEntry(word="test", english="Badiu voyage", confidence=1.0)
         assert verify_entries([entry_cap])[0].confidence == pytest.approx(0.6)
 
         # Lowercase "badiu" does not trigger
-        entry_lower = WordEntry(
-            word="test", english="badiu voyage", confidence=1.0
-        )
+        entry_lower = WordEntry(word="test", english="badiu voyage", confidence=1.0)
         assert verify_entries([entry_lower])[0].confidence == pytest.approx(1.0)
 
 
@@ -841,21 +902,32 @@ Fazi konta (math); Djunta (put together)
 # --- Golden File Regression ---
 
 WORDLIST_PATH = (
-    Path(__file__).parent.parent.parent
-    / "text-core"
-    / "src"
-    / "alupec"
-    / "alupec-wordlist.json"
+    Path(__file__).parent.parent.parent / "text-core" / "src" / "alupec" / "alupec-wordlist.json"
 )
 
 GOLDEN_STATS = {
     "min_entries": 3100,
     "max_entries": 3500,
     "required_words": [
-        "fidju", "pai", "abandona", "kasa", "familha", "djanta", "dja", "txiga",
+        "fidju",
+        "pai",
+        "abandona",
+        "kasa",
+        "familha",
+        "djanta",
+        "dja",
+        "txiga",
     ],
     "required_pos": [
-        "noun", "verb", "adj", "adv", "prep", "conj", "intj", "art", "pron",
+        "noun",
+        "verb",
+        "adj",
+        "adv",
+        "prep",
+        "conj",
+        "intj",
+        "art",
+        "pron",
     ],
 }
 
@@ -916,9 +988,23 @@ class TestGoldenFile:
         )
 
         levels = {round(e["confidence"], 1) for e in entries}
-        assert len(levels) >= 3, (
-            f"Expected >=3 confidence levels, got {len(levels)}: {levels}"
-        )
+        assert len(levels) >= 3, f"Expected >=3 confidence levels, got {len(levels)}: {levels}"
 
-        min_conf = min(e["confidence"] for e in entries)
-        assert min_conf >= 0.1, f"Confidence below floor: {min_conf}"
+        # 0.0 is the sentinel for [GLOSS LEAKAGE]-prefixed entries
+        # (extract_dictionary.py:blank_leaked_glosses). Legitimate entries
+        # must stay above the 0.1 OCR floor enforced by clean/verify_entries.
+        non_leakage = [
+            e for e in entries if not (e.get("english") or "").startswith("[GLOSS LEAKAGE] ")
+        ]
+        min_non_leakage = min(e["confidence"] for e in non_leakage)
+        assert min_non_leakage >= 0.1, f"Non-leakage confidence below floor: {min_non_leakage}"
+
+        unflagged_zero = [
+            e
+            for e in entries
+            if e["confidence"] == 0.0
+            and not (e.get("english") or "").startswith("[GLOSS LEAKAGE] ")
+        ]
+        assert unflagged_zero == [], (
+            f"Found {len(unflagged_zero)} entries at confidence=0.0 without [GLOSS LEAKAGE] marker"
+        )

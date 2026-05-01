@@ -53,19 +53,73 @@ interface TranslateResponse {
 interface CliFlags {
   updateBaseline: boolean;
   writeBaseline: boolean;
+  repeat: number;
 }
 
 function parseFlags(argv: string[]): CliFlags {
+  const repeatArg = argv.find((a) => a.startsWith("--repeat="));
+  const parsed = repeatArg ? Number(repeatArg.slice("--repeat=".length)) : 3;
+  const repeat =
+    Number.isFinite(parsed) && parsed >= 1 ? Math.floor(parsed) : 3;
   return {
     updateBaseline: argv.includes("--update-baseline"),
     writeBaseline: argv.includes("--write-baseline"),
+    repeat,
+  };
+}
+
+/**
+ * Aggregate N independent scoring attempts of the same golden pair into a
+ * single `PairResult` via majority vote on `pass` and median on `alupecScore`.
+ * Reason: Gemini's hosted API has irreducible non-determinism (GPU FP
+ * non-associativity, load-balancer routing) that no client-side parameter
+ * pin eliminates; a single sample can flip pass/fail across runs even with
+ * temperature: 0 + topK: 1.
+ */
+function aggregateAttempts(attempts: PairResult[]): PairResult {
+  if (attempts.length === 1) return attempts[0];
+
+  const passAttempts = attempts.filter((a) => a.pass).length;
+  // Strict majority: 2-of-3, 3-of-5, etc. Ties (even N) resolve to fail.
+  const pass = passAttempts > attempts.length / 2;
+
+  // Pick a representative attempt that matches the majority verdict so the
+  // saved `translation` is consistent with `pass`.
+  const representative = attempts.find((a) => a.pass === pass) ?? attempts[0];
+
+  // Median is more robust to a single outlier than mean across drift.
+  const sortedScores = attempts.map((a) => a.alupecScore).sort((a, b) => a - b);
+  const alupecScore = sortedScores[Math.floor(sortedScores.length / 2)];
+
+  const distinctOthers = Array.from(
+    new Set(
+      attempts
+        .map((a) => a.translation)
+        .filter((t) => t !== representative.translation)
+    )
+  );
+
+  return {
+    ...representative,
+    pass,
+    alupecScore,
+    attempts: attempts.length,
+    passAttempts,
+    ...(distinctOthers.length > 0 && {
+      alternateTranslations: distinctOthers,
+    }),
   };
 }
 
 async function callTranslate(text: string): Promise<TranslateResponse> {
   const response = await fetch(API_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      // Pins temperature to 0 server-side so eval runs are deterministic.
+      // See arkhe/eval/README.md ("Determinism").
+      "X-Eval-Run": "1",
+    },
     body: JSON.stringify({
       text,
       variant: "Sotavento",
@@ -209,8 +263,9 @@ async function main(): Promise<void> {
   const startedAt = Date.now();
   const generatedAt = new Date().toISOString();
 
+  const repeatSuffix = flags.repeat > 1 ? ` × ${flags.repeat}` : "";
   console.log(
-    `Running ${pairs.length} golden pairs against ${API_URL} (${branch}@${commit})`
+    `Running ${pairs.length} golden pairs${repeatSuffix} against ${API_URL} (${branch}@${commit})`
   );
 
   const results: PairResult[] = [];
@@ -218,26 +273,35 @@ async function main(): Promise<void> {
 
   for (let i = 0; i < pairs.length; i++) {
     const pair = pairs[i];
-    let translation: string;
-    try {
-      const resp = await callTranslate(pair.sourceText);
-      translation = resp.translation;
-      if (!detectedModel && resp.model) detectedModel = resp.model;
-    } catch (e) {
-      if (isConnectionError(e)) {
-        console.error(
-          `Failed to reach ${API_URL}. Is the dev server running? (pnpm dev:web)`
-        );
-        process.exit(2);
+    const attempts: PairResult[] = [];
+
+    for (let r = 0; r < flags.repeat; r++) {
+      let translation: string;
+      try {
+        const resp = await callTranslate(pair.sourceText);
+        translation = resp.translation;
+        if (!detectedModel && resp.model) detectedModel = resp.model;
+      } catch (e) {
+        if (isConnectionError(e)) {
+          console.error(
+            `Failed to reach ${API_URL}. Is the dev server running? (pnpm dev:web)`
+          );
+          process.exit(2);
+        }
+        throw e;
       }
-      throw e;
+
+      attempts.push(scoreGoldenPair(pair, translation));
+      if (r < flags.repeat - 1) await sleep(INTER_CALL_DELAY_MS);
     }
 
-    const result = scoreGoldenPair(pair, translation);
+    const result = aggregateAttempts(attempts);
     results.push(result);
     const mark = result.pass ? "✓" : "✗";
     const idx = String(i + 1).padStart(String(pairs.length).length, " ");
-    console.log(`[${idx}/${pairs.length}] ${pair.id} ${mark}`);
+    const tally =
+      flags.repeat > 1 ? ` (${result.passAttempts}/${result.attempts})` : "";
+    console.log(`[${idx}/${pairs.length}] ${pair.id} ${mark}${tally}`);
 
     if (i < pairs.length - 1) await sleep(INTER_CALL_DELAY_MS);
   }

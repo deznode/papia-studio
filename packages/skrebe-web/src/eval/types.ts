@@ -27,6 +27,12 @@ export interface PairResult {
   alupecScore: number;
   alupecViolations: number;
   pass: boolean;
+  /** Total API calls made for this pair (1 unless --repeat=N). Optional for back-compat. */
+  attempts?: number;
+  /** Number of those attempts that scored as pass. Optional for back-compat. */
+  passAttempts?: number;
+  /** Distinct translations from non-representative attempts (when --repeat>1 produces drift). */
+  alternateTranslations?: string[];
 }
 
 export interface EvalSummary {

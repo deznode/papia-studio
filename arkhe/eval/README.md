@@ -104,6 +104,42 @@ In CI / piped stdin, combine with `--write-baseline` to skip the prompt:
 pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ```
 
+## Determinism
+
+Two layers reduce noise across runs:
+
+1. **Sampling pin (server-side).** The runner sends `X-Eval-Run: 1` on
+   every request to `/api/translate`. The route honors this by setting
+   `temperature: 0` and `topK: 1` for that call only; production traffic
+   continues to use `temperature: 0.3`.
+2. **Best-of-N majority vote (client-side).** Even with `temp:0 + topK:1`,
+   Gemini's hosted API has irreducible non-determinism (GPU FP
+   non-associativity, load-balancer routing). The runner defaults to
+   `--repeat=3`: each pair is called 3 times, scored independently, and
+   the pair `pass`es if a strict majority of attempts pass. Median
+   `alupecScore` is reported. `attempts` and `passAttempts` are written
+   to the snapshot for inspection.
+
+To run faster (no determinism guarantees) for quick iteration:
+
+```bash
+pnpm -C packages/skrebe-web eval -- --repeat=1
+```
+
+### Known borderline pairs
+
+`gp-014` and `gp-015` sit at the edge of the best-of-3 majority because
+the model legitimately produces both orthographic variants (`trabaja`/
+`trabadja`, `kasa`/`kaza`) at roughly equal rates. Their `pass`/`fail`
+outcome can flip across baseline regenerations even with `--repeat=3`.
+
+This is not harness flake — it is a scoring-rule limitation. The
+principled fix is ADR-0011 (orthographic equivalents in the keyword
+matcher) so both variants count as a hit. Until that lands, treat any
+"newly failing" / "newly passing" diff on these two pair IDs as
+expected noise rather than a regression. Real regressions will show
+up on stable pairs (3/3 or 0/3 outcomes).
+
 ## See also
 
 - `packages/skrebe-web/README.md` — script reference

@@ -77,6 +77,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const cappedGlossary = glossary?.slice(0, MAX_GLOSSARY_ENTRIES);
     const cappedUserWords = userWords?.slice(0, MAX_USER_WORDS);
 
+    // Eval harness pins sampling to greedy decode (temperature: 0, topK: 1)
+    // to reduce variance that otherwise flips pass/fail across runs.
+    // Temperature alone is insufficient for Gemini; topK: 1 forces top-1
+    // token at each step.
+    const isEvalRun = request.headers.get("x-eval-run") === "1";
+
     const { text: rawTranslation } = await generateText({
       model,
       system: buildTranslateSystemPrompt(variant),
@@ -84,7 +90,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         glossary: cappedGlossary,
         userWords: cappedUserWords,
       }),
-      temperature: 0.3,
+      temperature: isEvalRun ? 0 : 0.3,
+      ...(isEvalRun && { topK: 1 }),
     });
 
     // Strip any leaked XML tags from the model output (belt-and-suspenders)

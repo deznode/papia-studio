@@ -1,24 +1,25 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-04-30T23:05:04.048Z",
-  "commit": "59fab66",
+  "generatedAt": "2026-05-01T01:44:39.175Z",
+  "commit": "b235c81",
   "branch": "main",
   "model": "gemini-2.5-flash",
   "totalPairs": 18,
-  "passCount": 13,
-  "failCount": 5,
+  "passCount": 14,
+  "failCount": 4,
   "pairs": [
     {
       "id": "gp-001",
       "description": "Simple greeting",
       "sourceText": "Good morning, how are you?",
-      "translation": "Bon dia, kuma bu sta?",
+      "translation": "Bom dia, kuma bu sta?",
       "keywordHits": {
         "found": [
-          "bon",
           "dia"
         ],
-        "missing": []
+        "missing": [
+          "bon"
+        ]
       },
       "acceptableHits": {
         "matched": true,
@@ -29,7 +30,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
     },
     {
       "id": "gp-002",
@@ -51,13 +54,15 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-003",
       "description": "Sentence with glossary term (thank you)",
       "sourceText": "Thank you for helping me today.",
-      "translation": "Obrigadu pa djuda-m oji.",
+      "translation": "Obrigadu pa djuda-N ozi.",
       "keywordHits": {
         "found": [
           "obrigadu"
@@ -73,13 +78,18 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3,
+      "alternateTranslations": [
+        "Obrigadu pa bu djuda-N ozi."
+      ]
     },
     {
       "id": "gp-004",
       "description": "ALUPEC word for small (pikenu not txu)",
       "sourceText": "The dog is small.",
-      "translation": "Es kan e pikinoti.",
+      "translation": "Kan e pikinoti.",
       "keywordHits": {
         "found": [],
         "missing": [
@@ -95,7 +105,12 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0,
+      "alternateTranslations": [
+        "Kan e pkinu."
+      ]
     },
     {
       "id": "gp-005",
@@ -117,7 +132,12 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3,
+      "alternateTranslations": [
+        "## Introduson\n\nEs e primeru kapítulu."
+      ]
     },
     {
       "id": "gp-006",
@@ -139,7 +159,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-007",
@@ -161,7 +183,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-008",
@@ -183,13 +207,15 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-009",
       "description": "Multi-sentence paragraph",
       "sourceText": "The sun is shining. The birds are singing. It is a beautiful day.",
-      "translation": "Sol sa ta brilha. Es passarinus sa ta kanta. E un dia bunitu.",
+      "translation": "Sol sa ta brilha. Es pásaru sa ta kanta. E un dia bunitu.",
       "keywordHits": {
         "found": [
           "sol",
@@ -206,7 +232,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-010",
@@ -230,13 +258,18 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0,
+      "alternateTranslations": [
+        "Kaza di nha mai e pertu di mar."
+      ]
     },
     {
       "id": "gp-011",
       "description": "Question formation",
       "sourceText": "Where is the school?",
-      "translation": "Unde sta skola?",
+      "translation": "Undi e skola?",
       "keywordHits": {
         "found": [
           "skola"
@@ -252,7 +285,12 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3,
+      "alternateTranslations": [
+        "Undi sta skola?"
+      ]
     },
     {
       "id": "gp-012",
@@ -274,7 +312,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-013",
@@ -296,13 +336,15 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-014",
       "description": "Idiomatic expression",
       "sourceText": "He works very hard every day.",
-      "translation": "El ta trabadja mtu duru tudu dia.",
+      "translation": "El ta trabadja mutu duru tudu dia.",
       "keywordHits": {
         "found": [
           "trabadja"
@@ -318,21 +360,25 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 2,
+      "alternateTranslations": [
+        "El ta trabaja mtu duru tudu dia."
+      ]
     },
     {
       "id": "gp-015",
       "description": "Conditional sentence with si",
       "sourceText": "If it rains, I will stay home.",
-      "translation": "Si txobe, N al fika na kaza.",
+      "translation": "Si txobe, N al fika na kasa.",
       "keywordHits": {
         "found": [
           "si",
-          "txobe"
-        ],
-        "missing": [
+          "txobe",
           "kasa"
-        ]
+        ],
+        "missing": []
       },
       "acceptableHits": {
         "matched": true,
@@ -343,20 +389,24 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 2,
+      "alternateTranslations": [
+        "Si txobe, N al fika na kaza."
+      ]
     },
     {
       "id": "gp-016",
       "description": "Comparative with mas...ki",
       "sourceText": "This house is bigger than that one.",
-      "translation": "Es kaza e más grandi ki kel-la.",
+      "translation": "Es kaza e mas grandi ki kel la.",
       "keywordHits": {
         "found": [
+          "mas",
           "grandi"
         ],
-        "missing": [
-          "mas"
-        ]
+        "missing": []
       },
       "acceptableHits": {
         "matched": true,
@@ -365,15 +415,17 @@
       "forbiddenHits": {
         "found": []
       },
-      "alupecScore": 100,
-      "alupecViolations": 0,
-      "pass": false
+      "alupecScore": 88,
+      "alupecViolations": 1,
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
     },
     {
       "id": "gp-017",
       "description": "Subordinate clause with ki",
       "sourceText": "The woman who lives here is my mother.",
-      "translation": "A mudjer ki ta mora li e nha mai.",
+      "translation": "A mudjer ki ta mora li e nhas mai.",
       "keywordHits": {
         "found": [
           "mudjer",
@@ -390,13 +442,18 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": true
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3,
+      "alternateTranslations": [
+        "A mudjer ki ta mora li e nha mai."
+      ]
     },
     {
       "id": "gp-018",
       "description": "Reported speech with fram",
       "sourceText": "He told me that he is leaving tomorrow.",
-      "translation": "El fla-m ma el sa ta ba manha.",
+      "translation": "El fla-m ma el sa ta sai manha.",
       "keywordHits": {
         "found": [
           "manha"
@@ -415,7 +472,12 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0,
+      "alternateTranslations": [
+        "El fla-m ma el sa ta ba manha."
+      ]
     }
   ]
 }

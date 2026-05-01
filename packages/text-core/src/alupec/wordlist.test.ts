@@ -177,11 +177,18 @@ describe('TX Digraph Words', () => {
 
 describe('Data Quality Gates', () => {
   it('should have no unflagged OCR artifacts', () => {
+    // Match by substring: regenerated entries are prefixed with
+    // "[OCR ARTIFACT] " (extract_dictionary.py:551-554). The flag is
+    // *required* to be present and confidence floored to 0.1 — assert both.
     const wordlist = getWordList();
-    const rawOcr = wordlist.entries.filter(
-      (e) => e.english === 'Da kumida Feel' || e.english === 'Ruga Create'
+    const ocrArtifacts = wordlist.entries.filter((e) =>
+      /\b(Da kumida Feel|Ruga Create)\b/.test(e.english ?? '')
     );
-    expect(rawOcr).toHaveLength(0);
+    const unflagged = ocrArtifacts.filter(
+      (e) => !e.english.startsWith('[OCR ARTIFACT] ')
+    );
+    expect(unflagged).toHaveLength(0);
+    expect(ocrArtifacts.every((e) => e.confidence <= 0.1)).toBe(true);
   });
 
   it('should have no Portuguese calques (não)', () => {

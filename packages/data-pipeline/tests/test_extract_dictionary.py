@@ -544,17 +544,20 @@ class TestBlankLeakedGlosses:
         assert all(e.confidence == 0.8 for e in result)
 
     def test_idempotent(self):
+        # WordEntry is mutable (Pydantic BaseModel) and the function mutates
+        # in place — snapshot scalars before the second call so we compare
+        # state-then vs state-now, not object identity.
         entries = [
             WordEntry(word="abajour", english="Kitchen", variants=["konki"]),
             WordEntry(word="dorminhoka", english="Kitchen", variants=["konki"]),
             WordEntry(word="grása", english="Kitchen", variants=["konki"]),
             WordEntry(word="kaza", english="House"),
         ]
-        first = blank_leaked_glosses(list(entries))
-        second = blank_leaked_glosses(list(first))
-        for a, b in zip(first, second, strict=True):
-            assert a.english == b.english
-            assert a.confidence == b.confidence
+        first = blank_leaked_glosses(entries)
+        snapshot = [(e.english, e.confidence) for e in first]
+        second = blank_leaked_glosses(first)
+        actual = [(e.english, e.confidence) for e in second]
+        assert actual == snapshot
 
 
 # --- compute_stats ---

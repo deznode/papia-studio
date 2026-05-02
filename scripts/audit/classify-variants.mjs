@@ -2,8 +2,14 @@
 /**
  * ADR-0011 Phase 1 classifier: sort each variant pair into a typed bucket
  * (dialect_variant / orthographic_variant / synonym / noise / duplicate)
- * and pick a canonical spelling. Output is the source of truth for the
+ * and pick a canonical spelling. Output was the source of truth for the
  * Python wordlist regenerator (`extract_dictionary.py`).
+ *
+ * STATUS: legacy / one-time migration tool. The wordlist is now schema v2 and
+ * the flat `entry.variants` field this script consumes was removed. Running
+ * against v2 input is rejected (exit 2) to prevent silent zero-row CSVs that
+ * would corrupt the downstream wordlist when fed to extract_dictionary.py.
+ * Restore a v1 wordlist on a side branch to re-run.
  *
  * Modes:
  *   node scripts/audit/classify-variants.mjs              # full classification → variant-classification.csv
@@ -13,6 +19,7 @@
  * Exit codes:
  *   0 — success
  *   1 — truth-set mismatch (--check-truth) or unknown flag
+ *   2 — wordlist schema is v2+ (script no longer applicable)
  */
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -39,6 +46,32 @@ for (const a of args) {
 }
 
 const wordlist = JSON.parse(readFileSync(WORDLIST_PATH, 'utf-8'));
+
+// Fail-fast guard: this script consumed the legacy flat `entry.variants` field,
+// which was removed when the wordlist moved to schema v2 (typed buckets live in
+// `dialect_variants` / `orthographic_variants` / `synonyms`). Without this guard
+// the loop below silently skips every entry and writes a header-only CSV, which
+// then propagates into extract_dictionary.py and produces an empty-bucket
+// wordlist on regeneration.
+const schemaVersion = wordlist.schema_version ?? 1;
+if (schemaVersion >= 2) {
+  console.error(
+    [
+      `classify-variants.mjs is legacy ADR-0011 Phase 1 migration tooling.`,
+      ``,
+      `Refusing to run: ${WORDLIST_PATH}`,
+      `is schema_version=${schemaVersion}. Typed variants now live on each entry as`,
+      `\`dialect_variants\` / \`orthographic_variants\` / \`synonyms\`; the flat`,
+      `\`entry.variants\` field this script consumes was removed.`,
+      ``,
+      `If you need to re-classify, restore a v1 wordlist on a side branch and run`,
+      `there. See arkhe/specs/030-adr0011-close/plan.md for the pipeline that`,
+      `produced the current v2 wordlist.`,
+    ].join('\n')
+  );
+  process.exit(2);
+}
+
 const wordSet = new Set(wordlist.entries.map((e) => e.word.toLowerCase()));
 const wordPosMap = new Map(wordlist.entries.map((e) => [e.word.toLowerCase(), e.pos ?? null]));
 

@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-05-02T17:44:03.837Z",
-  "commit": "3a99c62",
+  "generatedAt": "2026-05-02T18:03:07.982Z",
+  "commit": "d007b14",
   "branch": "feat/030-adr0011-pr2-eval-docs",
   "model": "gemini-2.5-flash",
   "totalPairs": 18,
-  "passCount": 15,
-  "failCount": 3,
+  "passCount": 16,
+  "failCount": 2,
   "pairs": [
     {
       "id": "gp-001",
@@ -89,7 +89,7 @@
       "id": "gp-004",
       "description": "ALUPEC word for small (pikenu not txu)",
       "sourceText": "The dog is small.",
-      "translation": "Kan e pikinoti.",
+      "translation": "Kan e pkinu.",
       "keywordHits": {
         "found": [],
         "missing": [
@@ -109,14 +109,14 @@
       "attempts": 3,
       "passAttempts": 0,
       "alternateTranslations": [
-        "Kan e pkinu."
+        "Kan e pikinoti."
       ]
     },
     {
       "id": "gp-005",
       "description": "Markdown heading preserved",
       "sourceText": "## Introduction\n\nThis is the first chapter.",
-      "translation": "## Introduson\n\nEs e primeru kapítulu.",
+      "translation": "## Introduson\n\nEs e primeru kapitulu.",
       "keywordHits": {
         "found": [
           "##"
@@ -136,7 +136,7 @@
       "attempts": 3,
       "passAttempts": 3,
       "alternateTranslations": [
-        "## Introduson\n\nEs e primeru kapitulu."
+        "## Introduson\n\nEs e primeru kapítulu."
       ]
     },
     {
@@ -259,10 +259,7 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 3,
-      "alternateTranslations": [
-        "Kaza di nha mai e pertu di mar."
-      ]
+      "passAttempts": 3
     },
     {
       "id": "gp-011",
@@ -319,7 +316,7 @@
       "id": "gp-013",
       "description": "Glossary enforcement (water = agu)",
       "sourceText": "Please bring me a glass of water.",
-      "translation": "Pur favor, traze-m un kopu di agu.",
+      "translation": "Pa favor, traze-m un kopu di agu.",
       "keywordHits": {
         "found": [
           "agu"
@@ -339,7 +336,7 @@
       "attempts": 3,
       "passAttempts": 3,
       "alternateTranslations": [
-        "Pa favor, traze-m un kopu di agu."
+        "Pur favor, traze-m un kopu di agu."
       ]
     },
     {
@@ -446,7 +443,10 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 3
+      "passAttempts": 3,
+      "alternateTranslations": [
+        "A mudjer ki ta mora li e nha mai."
+      ]
     },
     {
       "id": "gp-018",
@@ -458,9 +458,7 @@
           "fram",
           "manha"
         ],
-        "missing": [
-          "bai"
-        ]
+        "missing": []
       },
       "acceptableHits": {
         "matched": true,
@@ -471,12 +469,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false,
+      "pass": true,
       "attempts": 3,
-      "passAttempts": 0,
-      "alternateTranslations": [
-        "El fla-m ma el sa ta sai manha."
-      ]
+      "passAttempts": 3
     }
   ]
 }

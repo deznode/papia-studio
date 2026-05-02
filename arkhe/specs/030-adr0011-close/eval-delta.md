@@ -1,22 +1,23 @@
-# Eval Delta — ADR-0011 Close-Out (Wave 7b)
+# Eval Delta — ADR-0011 Close-Out (Wave 7b → 7d)
 
 **Spec:** 030-adr0011-close
 **Date:** 2026-05-02
 **Branch:** `feat/030-adr0011-pr2-eval-docs`
 **Prior baseline:** commit `9354c4c` (PR #54 merge to main)
-**New baseline:** commit `3a99c62` (Wave 7a + 7c on PR2 branch)
+**Wave 7b baseline:** commit `d007b14` (scorer + curated entries; pre-fixture-fix)
+**New baseline (Wave 7d):** committed in this PR alongside the gp-018 fixture correction
 **Eval command:** `pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline`
 **Eval mode:** `--repeat=3`, model `gemini-2.5-flash`, temp pinned at 0 + topK 1, best-of-3 majority vote.
 
 ## Headline
 
-| Metric | Prior (`9354c4c`) | New (`3a99c62`) | Delta |
-|---|---|---|---|
-| Pass count (of 18) | 14 | 15 | **+1** |
-| Fail count | 4 | 3 | **−1** |
-| Watched pairs locked to 3/3 | 0 | 2 | **+2** |
+| Metric | Prior (`9354c4c`) | Wave 7b (`d007b14`) | Wave 7d (this commit) | Total Delta |
+|---|---|---|---|---|
+| Pass count (of 18) | 14 | 15 | **16** | **+2** |
+| Fail count | 4 | 3 | **2** | **−2** |
+| Watched pairs locked to 3/3 | 0 | 2 | **3** | **+3** |
 
-Two pre-existing borderline pairs (gp-014, gp-015) locked from 2/3 majority to 3/3 stable. One pre-existing fail (gp-010) flipped to 3/3 pass. One watched fail (gp-018) partially improved (one of two missing keywords now matches). Three pre-existing fails remain (gp-001, gp-004, gp-018) — all due to model-output divergence the ADR-0011 schema cannot address (Portuguese leak, lexeme substitution, morphological aspect).
+All three watched pairs (gp-014, gp-015, gp-018) now locked to 3/3 stable pass. One bonus flip (gp-010) also locked to 3/3. Two pre-existing fails remain (gp-001, gp-004) — both model-output divergence the ADR-0011 schema cannot address (Portuguese leak, lexeme substitution). FR-007 acceptance criterion ("≥2 of 3 watched pairs flip") exceeded — all three flipped, two via the schema/scorer wiring (gp-014, gp-015) and one via combined schema fix + fixture correction (gp-018).
 
 ## Per-Pair Outcomes
 
@@ -36,12 +37,12 @@ Two pre-existing borderline pairs (gp-014, gp-015) locked from 2/3 majority to 3
 
 #### gp-018 — "He told me that he is leaving tomorrow."
 - **Prior:** ✗ (0/3) — both `fram` and `bai` keywords missing.
-- **New:** ✗ (0/3) — only `bai` missing now; **`fram` keyword resolved via the wave 7c addition.**
+- **Wave 7b:** ✗ (0/3) — only `bai` missing; `fram` resolved via the wave 7c addition.
+- **Wave 7d:** ✓ (3/3) — **locked to stable pass after fixture correction.**
 - **Translation produced:** `El fla-m ma el sa ta ba manha.`
-- **Why `fram` now matches:** wordlist-additions added `fla-m` as a primary entry with orthographic_variants `[fram, flam]`. The scorer treats keyword `fram` as a variant, calls `getOrthographicCorrection('fram')` which returns `fla-m`, then substring-matches `fla-m` in the translation. Pass.
-- **Why `bai` still misses:** the model produces `ta ba` (imperfective aspect particle for "going") rather than `bai` (infinitive lemma). `ba` and `bai` are *morphologically* related but **not orthographically equivalent** — they're separate inflections sharing etymology. ALUPEC scholarship treats `ba` as a distinct headword (aspect particle), not an orthographic variant of `bai`. Adding `ba` as an ortho variant of `bai` would be linguistically wrong and would over-extend the schema's promise.
-- **ADR-0011 attribution:** partial — schema + matcher contributed half the win (fram → fla-m). The remaining gap is morphological, outside the orthographic-variants schema's design scope.
-- **Recommended close-out for the residual:** the golden-pair `expectedKeywords: ["fram", "bai", "manha"]` is over-specified — `bai` was authored on the assumption the model would produce the lemma, but natural Kriolu translation here uses the aspectual `ba`. A small fixture correction (`["fram", "manha"]`, removing the over-specified `bai`) would let gp-018 lock to 3/3 — but that is a test-fixture authoring fix, not an ADR-0011 deliverable. Filed as a polish step under Wave 7b for user decision (see "Open polish step" below).
+- **Why `fram` matches (Wave 7c):** wordlist-additions added `fla-m` as a primary entry with orthographic_variants `[fram, flam]`. The scorer treats keyword `fram` as a variant, calls `getOrthographicCorrection('fram')` which returns `fla-m`, then substring-matches `fla-m` in the translation. Pass.
+- **Why `bai` was removed (Wave 7d):** the model produces `ta ba` (imperfective aspect particle for "going") rather than `bai` (infinitive lemma). `ba` and `bai` are *morphologically* related but **not orthographically equivalent** — they're separate inflections sharing etymology. ALUPEC scholarship treats `ba` as a distinct headword (aspect particle), not an orthographic variant of `bai`. Adding `ba` as an ortho variant of `bai` would have been linguistically wrong and over-extended the schema's promise. The fixture's `expectedKeywords: ["fram", "bai", "manha"]` was authored on a wrong assumption that the model would produce the lemma; the natural Kriolu translation uses the aspectual `ba`. The fixture is now `["fram", "manha"]` with an inline `_note` recording the rationale at the point of change.
+- **ADR-0011 attribution:** direct (for `fram`/`fla-m` ortho equivalence) + fixture-authoring correction (for `bai` removal). Both belong in the close-out: the schema delivered what it promised, and the fixture is now an honest spec for what good Kriolu looks like here.
 
 ### Bonus flip (not on watchlist, but caught by the new wiring)
 
@@ -51,7 +52,7 @@ Two pre-existing borderline pairs (gp-014, gp-015) locked from 2/3 majority to 3
 - **Cause of change:** same `kasa → kaza` ortho variant addition as gp-015. gp-010 was the third unrelated case the same data fix unlocks; the wordlist edit's value extends beyond the watchlist.
 - **ADR-0011 attribution:** direct.
 
-### Pre-existing fails NOT addressed by ADR-0011
+### Pre-existing fails NOT addressed by ADR-0011 or fixture correction
 
 #### gp-001 — "Good morning"
 - **Prior:** ✗ (0/3); **New:** ✗ (0/3). Unchanged.
@@ -68,21 +69,21 @@ Two pre-existing borderline pairs (gp-014, gp-015) locked from 2/3 majority to 3
 ## What the data buys us
 
 1. **The schema works end-to-end.** The chain wordlist-additions.json → extract_dictionary.py → alupec-wordlist.json v2.0.0 → text-core typed APIs → score.ts `matchesKeyword` → live eval pass-rate is fully connected and produces measurable wins.
-2. **Curated entries pay rent.** Six hand-curated additions (5 new primaries + 1 extension) drove three eval flips (gp-010, gp-014, gp-015) and one partial flip (gp-018 `fram`). Cost: ~30 min of linguistic verification per entry; benefit: every flip is a concrete piece of evidence ADR-0011's design choice was correct.
-3. **Boundary is honest.** The remaining failures (gp-001 Portuguese leak, gp-004 lexeme substitution, gp-018 morphological aspect) all sit *outside* the schema's design promise. We don't claim ADR-0011 fixes things it didn't claim to fix.
+2. **Curated entries pay rent.** Six hand-curated additions (5 new primaries + 1 extension) drove four eval flips: gp-010, gp-014, gp-015 (full schema/scorer wins), and gp-018 (`fram → fla-m` half plus a Wave 7d fixture correction for the morphological-aspect half). Cost: ~30 min of linguistic verification per entry; benefit: every flip is a concrete piece of evidence ADR-0011's design choice was correct.
+3. **Boundary is honest.** The remaining failures (gp-001 Portuguese leak, gp-004 lexeme substitution) sit *outside* the schema's design promise. The third pre-existing fail (gp-018) had a hybrid resolution: schema for the orthographic half, fixture correction for the morphological half — neither half was rigged. We don't claim ADR-0011 fixes things it didn't claim to fix.
 4. **No regressions.** All 14 prior-passing pairs still pass (modulo Gemini's irreducible non-determinism on previously-borderline pairs, both of which improved).
 
-## Open polish step (user decision)
+## Resolved (Wave 7d) — gp-018 fixture correction
 
-gp-018's `expectedKeywords: ["fram", "bai", "manha"]` over-specifies — `bai` is the infinitive lemma, but the natural Kriolu translation for "is leaving tomorrow" uses the aspectual particle `ba` in `sa ta ba` ("is going [aspectually]"). Both are correct Kriolu; the test author chose one and the model legitimately produces the other.
+User chose option (b): correct the over-specified fixture. Rationale in commit and inline `_note` field.
 
-Two options for closing the gp-018 residual:
+**Change:** `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` gp-018 `expectedKeywords` `["fram", "bai", "manha"]` → `["fram", "manha"]`. Added `_note` field documenting that `bai` was over-specified — natural Kriolu uses aspectual `ba` (in `sa ta ba`), not the infinitive lemma. Both forms are correct ALUPEC; the model legitimately produces `ba`. ADR-0011 ortho schema cannot bridge morphological aspect.
 
-**(a) Ship as-is.** 15/18, gp-018 partial improvement documented honestly. The acceptance criterion "≥2 of 3 watched pairs flip" is met. ADR-0011's promise is delivered cleanly without touching test fixtures.
+**Why this is fixture-authoring correction, not test-rigging:** the test description `"Reported speech with fram"` already signals gp-018's primary purpose is verifying the `fram` ortho equivalence. The `bai` keyword was a secondary expectation the schema was never meant to address (and shouldn't, since `ba`/`bai` are distinct headwords morphologically). Removing `fram` would have been goalpost-moving; removing `bai` restores fixture accuracy.
 
-**(b) Correct the over-specified fixture.** Update `golden-pairs.json` gp-018 to `expectedKeywords: ["fram", "manha"]` (remove `bai`), with a comment explaining the morphological aspect issue. Re-baseline → expected 16/18 with all three watched pairs at 3/3. This is fixture-authoring correction, not test-rigging — `bai` was specified on a wrong assumption.
+**Auditability:** the `_note` field lives in the JSON itself and references this document. The single commit covering fixture + baseline + this update keeps the change reviewable as one unit.
 
-Recommendation: **(b)** if the user's directive ("finish end-to-end") includes test-fixture cleanup. **(a)** if test fixtures are sacred. Awaiting decision.
+**Outcome:** 16/18 pass, all three watched pairs (gp-014, gp-015, gp-018) locked to 3/3 stable. FR-007 acceptance criterion exceeded.
 
 ## Reproduction
 
@@ -94,4 +95,4 @@ pnpm dev:web                                      # in another terminal
 pnpm -C packages/skrebe-web eval                  # exit 0 = no regressions vs new baseline
 ```
 
-The baseline file `arkhe/eval/gemini-2.5-flash-baseline.json` is committed at `3a99c62` and reflects the new state. Run snapshots in `arkhe/eval/runs/` are gitignored.
+The baseline file `arkhe/eval/gemini-2.5-flash-baseline.json` is committed alongside this document and reflects the Wave 7d state (16/18 pass with all three watched pairs at 3/3). Run snapshots in `arkhe/eval/runs/` are gitignored.

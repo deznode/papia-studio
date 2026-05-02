@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-05-01T01:44:39.175Z",
-  "commit": "b235c81",
-  "branch": "main",
+  "generatedAt": "2026-05-02T17:44:03.837Z",
+  "commit": "3a99c62",
+  "branch": "feat/030-adr0011-pr2-eval-docs",
   "model": "gemini-2.5-flash",
   "totalPairs": 18,
-  "passCount": 14,
-  "failCount": 4,
+  "passCount": 15,
+  "failCount": 3,
   "pairs": [
     {
       "id": "gp-001",
@@ -62,7 +62,7 @@
       "id": "gp-003",
       "description": "Sentence with glossary term (thank you)",
       "sourceText": "Thank you for helping me today.",
-      "translation": "Obrigadu pa djuda-N ozi.",
+      "translation": "Obrigadu pa bu djuda-N ozi.",
       "keywordHits": {
         "found": [
           "obrigadu"
@@ -82,7 +82,7 @@
       "attempts": 3,
       "passAttempts": 3,
       "alternateTranslations": [
-        "Obrigadu pa bu djuda-N ozi."
+        "Obrigadu pa djuda-N ozi."
       ]
     },
     {
@@ -116,7 +116,7 @@
       "id": "gp-005",
       "description": "Markdown heading preserved",
       "sourceText": "## Introduction\n\nThis is the first chapter.",
-      "translation": "## Introduson\n\nEs e primeru kapitulu.",
+      "translation": "## Introduson\n\nEs e primeru kapítulu.",
       "keywordHits": {
         "found": [
           "##"
@@ -136,7 +136,7 @@
       "attempts": 3,
       "passAttempts": 3,
       "alternateTranslations": [
-        "## Introduson\n\nEs e primeru kapítulu."
+        "## Introduson\n\nEs e primeru kapitulu."
       ]
     },
     {
@@ -243,11 +243,10 @@
       "translation": "Kaza di nha mai sta pertu di mar.",
       "keywordHits": {
         "found": [
+          "kasa",
           "mar"
         ],
-        "missing": [
-          "kasa"
-        ]
+        "missing": []
       },
       "acceptableHits": {
         "matched": true,
@@ -258,9 +257,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false,
+      "pass": true,
       "attempts": 3,
-      "passAttempts": 0,
+      "passAttempts": 3,
       "alternateTranslations": [
         "Kaza di nha mai e pertu di mar."
       ]
@@ -269,7 +268,7 @@
       "id": "gp-011",
       "description": "Question formation",
       "sourceText": "Where is the school?",
-      "translation": "Undi e skola?",
+      "translation": "Undi sta skola?",
       "keywordHits": {
         "found": [
           "skola"
@@ -289,7 +288,7 @@
       "attempts": 3,
       "passAttempts": 3,
       "alternateTranslations": [
-        "Undi sta skola?"
+        "Undi e skola?"
       ]
     },
     {
@@ -338,7 +337,10 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 3
+      "passAttempts": 3,
+      "alternateTranslations": [
+        "Pa favor, traze-m un kopu di agu."
+      ]
     },
     {
       "id": "gp-014",
@@ -362,7 +364,7 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 2,
+      "passAttempts": 3,
       "alternateTranslations": [
         "El ta trabaja mtu duru tudu dia."
       ]
@@ -371,7 +373,7 @@
       "id": "gp-015",
       "description": "Conditional sentence with si",
       "sourceText": "If it rains, I will stay home.",
-      "translation": "Si txobe, N al fika na kasa.",
+      "translation": "Si txobe, N al fika na kaza.",
       "keywordHits": {
         "found": [
           "si",
@@ -391,9 +393,9 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 2,
+      "passAttempts": 3,
       "alternateTranslations": [
-        "Si txobe, N al fika na kaza."
+        "Si txobe, N al fika na kasa."
       ]
     },
     {
@@ -444,22 +446,19 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 3,
-      "alternateTranslations": [
-        "A mudjer ki ta mora li e nha mai."
-      ]
+      "passAttempts": 3
     },
     {
       "id": "gp-018",
       "description": "Reported speech with fram",
       "sourceText": "He told me that he is leaving tomorrow.",
-      "translation": "El fla-m ma el sa ta sai manha.",
+      "translation": "El fla-m ma el sa ta ba manha.",
       "keywordHits": {
         "found": [
+          "fram",
           "manha"
         ],
         "missing": [
-          "fram",
           "bai"
         ]
       },
@@ -476,7 +475,7 @@
       "attempts": 3,
       "passAttempts": 0,
       "alternateTranslations": [
-        "El fla-m ma el sa ta ba manha."
+        "El fla-m ma el sa ta sai manha."
       ]
     }
   ]

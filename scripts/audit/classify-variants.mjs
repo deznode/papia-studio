@@ -40,6 +40,7 @@ for (const a of args) {
 
 const wordlist = JSON.parse(readFileSync(WORDLIST_PATH, 'utf-8'));
 const wordSet = new Set(wordlist.entries.map((e) => e.word.toLowerCase()));
+const wordPosMap = new Map(wordlist.entries.map((e) => [e.word.toLowerCase(), e.pos ?? null]));
 
 const SIGNAL_RULES = [
   { kind: 'sub', from: 'dj', to: 'lh', label: 'dj<->lh' },
@@ -49,9 +50,12 @@ const SIGNAL_RULES = [
   { kind: 'sub', from: 'br', to: 'bl', label: 'br<->bl' },
   { kind: 'final-pair', from: 'i', to: 'e', label: 'final:i<->e' },
   { kind: 'final-pair', from: 'u', to: 'o', label: 'final:u<->o' },
+  { kind: 'final-pair', from: 'u', to: 'i', label: 'final:u<->i' },
+  { kind: 'final-pair', from: 'u', to: 'e', label: 'final:u<->e' },
   { kind: 'final-drop', vowel: 'u', label: 'final:drop-u' },
   { kind: 'final-drop', vowel: 'i', label: 'final:drop-i' },
   { kind: 'final-drop', vowel: 'a', label: 'final:drop-a' },
+  { kind: 'apostrophe-elision', label: 'apostrophe-elision' },
 ];
 
 function stripAccents(s) {
@@ -93,6 +97,27 @@ function detectRuleHits(a, b) {
     } else if (rule.kind === 'final-drop') {
       if (a.endsWith(rule.vowel)) candidates.push(a.slice(0, -1));
       if (b.endsWith(rule.vowel)) candidates.push(a + rule.vowel);
+    } else if (rule.kind === 'apostrophe-elision') {
+      // Apostrophe-elision: sanpajudu often elides an internal vowel and marks it
+      // with an apostrophe (e.g., bota → b'ta, sigui → s'gui). Detect by stripping
+      // the apostrophe from one side; if that strip + a vowel insertion brings
+      // the forms within a small edit distance, the rule fires.
+      if (a.includes("'")) {
+        // Strip apostrophe alone (a → bta from b'ta), then we can also insert any
+        // vowel at the apostrophe position to test against b
+        candidates.push(a.replaceAll("'", ''));
+        for (const v of ['a', 'e', 'i', 'o', 'u']) {
+          candidates.push(a.replaceAll("'", v));
+        }
+      }
+      if (b.includes("'")) {
+        // Symmetric: insert vowels into b's apostrophe slot, see if any matches a
+        for (const v of ['a', 'e', 'i', 'o', 'u']) {
+          if (a === b.replaceAll("'", v)) candidates.push(a);
+        }
+        // Also test the simple strip
+        if (a === b.replaceAll("'", '')) candidates.push(a);
+      }
     }
     for (const cand of candidates) {
       if (levenshtein(cand, b) < baseDist) {
@@ -140,7 +165,10 @@ function pickCanonical(a, b, accentOnly) {
  *   - noise               : OCR/extraction garbage
  */
 function classify(signals) {
-  const { inWordSet, raw, lenRatio, ruleHits, accentOnly, sharedFirst } = signals;
+  const {
+    inWordSet, raw, lenRatio, ruleHits, accentOnly, sharedFirst,
+    parentPos, variantPos, sharedFirst3,
+  } = signals;
 
   if (inWordSet) {
     return { bucket: 'duplicate', confidence: 1.0, reason: 'variant exists as standalone entry' };
@@ -157,11 +185,16 @@ function classify(signals) {
   if (ruleHits.length > 0 && raw <= 2) {
     return { bucket: 'dialect_variant', confidence: 0.95, reason: `rule:${ruleHits.join('|')} dist=${raw}` };
   }
-  if (ruleHits.length > 0 && raw <= 4) {
-    return { bucket: 'dialect_variant', confidence: 0.7, reason: `rule:${ruleHits.join('|')} dist=${raw} (medium)` };
-  }
-  if (raw <= 2) {
-    return { bucket: 'orthographic_variant', confidence: 0.6, reason: `close-no-rule dist=${raw}` };
+  // Per FR-001: dialect_variant @ 0.70 bucket dropped (was kept-by-rule with raw 3-4).
+  // Rule-fires-but-too-far now falls through to the close-no-rule path or to noise.
+  if (raw === 1 && sharedFirst3) {
+    // Tightened orthographic gate: require dist=1 + shared 3-char prefix + same POS
+    // (or unknown variant POS, since variant POS is only resolvable via wordSet
+    // and most close-no-rule variants are NOT standalone entries).
+    if (variantPos !== null && parentPos !== null && variantPos !== parentPos) {
+      return { bucket: 'synonym', confidence: 0.4, reason: `pos-mismatch (${parentPos}/${variantPos})` };
+    }
+    return { bucket: 'orthographic_variant', confidence: 0.6, reason: `close-no-rule dist=1 sharedFirst3` };
   }
   return { bucket: 'noise', confidence: 0.2, reason: 'far-no-rule' };
 }
@@ -199,10 +232,16 @@ for (const entry of wordlist.entries) {
     const lenRatio = maxLen === 0 ? 0 : Math.abs(a.length - b.length) / maxLen;
     const ruleHits = detectRuleHits(a, b);
     const accentOnly = isAccentOnly(a, b);
-    const sharedFirst = stripAccents(a)[0] === stripAccents(b)[0];
+    const aBase = stripAccents(a);
+    const bBase = stripAccents(b);
+    const sharedFirst = aBase[0] === bBase[0];
+    const sharedFirst3 = aBase.slice(0, 3) === bBase.slice(0, 3);
+    const parentPos = entry.pos ?? null;
+    const variantPos = wordPosMap.get(b) ?? null;
 
     const { bucket, confidence, reason } = classify({
       inWordSet, raw, lenRatio, ruleHits, accentOnly, sharedFirst,
+      sharedFirst3, parentPos, variantPos,
     });
 
     const canonicalInfo = pickCanonical(a, b, accentOnly);
@@ -319,11 +358,15 @@ if (MODE_CHECK_TRUTH) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 if (MODE_SAMPLE) {
-  // Stratification:
-  //   10 dialect_variant @ confidence=0.95 (high confidence; spot-check)
-  //   15 dialect_variant @ confidence=0.7  (medium; needs human call)
-  //   15 orthographic_variant @ confidence=0.6 (close-no-rule; ambiguous)
+  // Stratification (post-Wave-1 tightening, per arkhe/specs/030-adr0011-close/plan.md):
+  //   25 dialect_variant @ confidence=0.95 (only remaining dialect bucket; widened
+  //                                         from 10 to tighten the precision CI on
+  //                                         the ADR's enforced gate)
+  //   15 orthographic_variant @ confidence=0.6 (close-no-rule + dist=1 + sharedFirst3
+  //                                             + same-POS, post-T-02; ambiguous
+  //                                             rows that need human call)
   //   10 noise @ confidence=0.2 (far-no-rule; verify they really are noise)
+  // dialect_variant @ 0.70 stratum dropped in T-02 (bucket no longer produced).
   function pickN(predicate, n) {
     const candidates = rows.filter(predicate);
     // Deterministic sample: stride through the population
@@ -335,8 +378,7 @@ if (MODE_SAMPLE) {
   }
 
   const sample = [
-    ...pickN((r) => r.bucket === 'dialect_variant' && r.confidence === '0.95', 10),
-    ...pickN((r) => r.bucket === 'dialect_variant' && r.confidence === '0.70', 15),
+    ...pickN((r) => r.bucket === 'dialect_variant' && r.confidence === '0.95', 25),
     ...pickN((r) => r.bucket === 'orthographic_variant' && !r.accentOnly && r.confidence === '0.60', 15),
     ...pickN((r) => r.bucket === 'noise' && r.reason === 'far-no-rule', 10),
   ];

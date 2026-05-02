@@ -34,6 +34,15 @@ function mapDialect(dialect: Dialect): DialectTag[] {
 
 /** Convert a WordEntry to a DictEntry */
 function toEntry(entry: WordEntry): DictEntry {
+  // Provider's flat `variants[]` surfaces alternative spellings of the SAME
+  // word — orthographic + per-dialect buckets. Synonyms are distinct words
+  // and intentionally excluded (per ADR-0011 §Decision).
+  const flatVariants = [
+    ...entry.orthographic_variants,
+    ...entry.dialect_variants.badiu,
+    ...entry.dialect_variants.sanpajudu,
+  ];
+
   return {
     headword: entry.word,
     definitions: [
@@ -45,7 +54,7 @@ function toEntry(entry: WordEntry): DictEntry {
     ],
     dialects: mapDialect(entry.dialect),
     sourceId: 'peace-corps',
-    variants: entry.variants.length > 0 ? entry.variants : undefined,
+    variants: flatVariants.length > 0 ? flatVariants : undefined,
     pos: entry.pos,
   };
 }

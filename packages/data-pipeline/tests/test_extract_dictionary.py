@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 from src.extract_dictionary import (
     SUPPLEMENTAL_WORDS,
+    DialectVariants,
     WordEntry,
     apply_typed_variants_from_csv,
     blank_leaked_glosses,
@@ -611,6 +613,26 @@ class TestBlankLeakedGlosses:
             assert e.confidence == 0.0
 
 
+# --- DialectVariants submodel ---
+
+
+class TestDialectVariants:
+    def test_default_factory_yields_both_buckets_empty(self):
+        dv = DialectVariants()
+        assert dv.badiu == []
+        assert dv.sanpajudu == []
+
+    def test_extra_keys_rejected(self):
+        with pytest.raises(ValidationError):
+            DialectVariants(badiu=[], sanpajudu=[], fogo=["fooba"])  # type: ignore[call-arg]
+
+    def test_word_entry_default_dialect_variants_is_empty_submodel(self):
+        e = WordEntry(word="kaza", english="House")
+        assert isinstance(e.dialect_variants, DialectVariants)
+        assert e.dialect_variants.badiu == []
+        assert e.dialect_variants.sanpajudu == []
+
+
 # --- apply_typed_variants_from_csv ---
 
 
@@ -638,7 +660,8 @@ class TestApplyTypedVariantsFromCsv:
             ],
         )
         result = apply_typed_variants_from_csv(entries, csv_path)
-        assert result[0].dialect_variants == {"sanpajudu": ["atividad"]}
+        assert result[0].dialect_variants.sanpajudu == ["atividad"]
+        assert result[0].dialect_variants.badiu == []
         # Legacy variants[] is untouched per Phase 1 ADR.
         assert result[0].variants == ["atividad"]
 
@@ -654,7 +677,8 @@ class TestApplyTypedVariantsFromCsv:
             ],
         )
         result = apply_typed_variants_from_csv(entries, csv_path)
-        assert result[0].dialect_variants == {}
+        assert result[0].dialect_variants.badiu == []
+        assert result[0].dialect_variants.sanpajudu == []
 
     def test_non_dialect_buckets_filtered_by_default(self, tmp_path: Path):
         entries = [WordEntry(word="kaxa", english="Box", variants=["kaixa"])]
@@ -669,7 +693,8 @@ class TestApplyTypedVariantsFromCsv:
         result = apply_typed_variants_from_csv(entries, csv_path)
         # Default Phase 1 filter ships only dialect_variant; orthographic stays empty.
         assert result[0].orthographic_variants == []
-        assert result[0].dialect_variants == {}
+        assert result[0].dialect_variants.badiu == []
+        assert result[0].dialect_variants.sanpajudu == []
 
     def test_unknown_canonical_is_skipped_gracefully(self, tmp_path: Path):
         entries = [WordEntry(word="kaza", english="House")]
@@ -683,7 +708,8 @@ class TestApplyTypedVariantsFromCsv:
         )
         # Should not raise; entry without a matching canonical is just counted.
         result = apply_typed_variants_from_csv(entries, csv_path)
-        assert result[0].dialect_variants == {}
+        assert result[0].dialect_variants.badiu == []
+        assert result[0].dialect_variants.sanpajudu == []
 
     def test_multiple_variants_accumulate_in_dialect_bucket(self, tmp_path: Path):
         entries = [WordEntry(word="kapasidadi", english="Capacity")]
@@ -700,7 +726,8 @@ class TestApplyTypedVariantsFromCsv:
             ],
         )
         result = apply_typed_variants_from_csv(entries, csv_path)
-        assert result[0].dialect_variants == {"sanpajudu": ["kapasidade", "kapasidad"]}
+        assert result[0].dialect_variants.sanpajudu == ["kapasidade", "kapasidad"]
+        assert result[0].dialect_variants.badiu == []
 
     def test_explicit_buckets_argument_routes_correctly(self, tmp_path: Path):
         entries = [WordEntry(word="kaxa", english="Box")]
@@ -719,15 +746,135 @@ class TestApplyTypedVariantsFromCsv:
             buckets=("orthographic_variant",),
         )
         assert result[0].orthographic_variants == ["kaixa"]
-        assert result[0].dialect_variants == {}
+        assert result[0].dialect_variants.badiu == []
+        assert result[0].dialect_variants.sanpajudu == []
 
     def test_empty_csv_is_a_noop(self, tmp_path: Path):
         entries = [WordEntry(word="kaza", english="House", variants=["kasa"])]
         csv_path = tmp_path / "v.csv"
         _write_csv(csv_path, [])
         result = apply_typed_variants_from_csv(entries, csv_path)
-        assert result[0].dialect_variants == {}
+        assert result[0].dialect_variants.badiu == []
+        assert result[0].dialect_variants.sanpajudu == []
         assert result[0].variants == ["kasa"]
+
+
+_CURATION_HEADER = "parent,variant,english,dialect_bucket,decision,notes\n"
+
+
+def _write_curation(path: Path, rows: list[str]) -> None:
+    path.write_text(_CURATION_HEADER + "".join(r + "\n" for r in rows))
+
+
+class TestApplyTypedVariantsCuration:
+    """Curation drop-set gating (ADR-0011 Phase 2 hybrid policy)."""
+
+    def test_dialect_curation_drops_listed_pair(self, tmp_path: Path):
+        entries = [WordEntry(word="atividadi", english="Activity")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "atividadi,atividad,Activity,noun,common,false,1,0.11,false,true,"
+                "final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,"
+                "atividadi,atividad,false,sanpajudu"
+            ],
+        )
+        curated = tmp_path / "dialect-curated.csv"
+        _write_curation(
+            curated,
+            ["atividadi,atividad,Activity,sanpajudu,drop,test-only forced drop"],
+        )
+        result = apply_typed_variants_from_csv(entries, csv_path, dialect_curated_csv=curated)
+        assert result[0].dialect_variants.sanpajudu == []
+
+    def test_dialect_curation_keeps_unlisted_pair(self, tmp_path: Path):
+        entries = [WordEntry(word="atividadi", english="Activity")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "atividadi,atividad,Activity,noun,common,false,1,0.11,false,true,"
+                "final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,"
+                "atividadi,atividad,false,sanpajudu"
+            ],
+        )
+        curated = tmp_path / "dialect-curated.csv"
+        # Only 'keep' rows in curation — does not block the pair from shipping
+        _write_curation(
+            curated,
+            ["atividadi,atividad,Activity,sanpajudu,keep,real sanpajudu form"],
+        )
+        result = apply_typed_variants_from_csv(entries, csv_path, dialect_curated_csv=curated)
+        assert result[0].dialect_variants.sanpajudu == ["atividad"]
+
+    def test_orthographic_curation_drops_listed_pair(self, tmp_path: Path):
+        entries = [WordEntry(word="kaxa", english="Box")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "kaxa,kaixa,Box,noun,common,false,1,0.20,false,true,,"
+                "orthographic_variant,0.60,close-no-rule dist=1,kaxa,kaixa,false,"
+            ],
+        )
+        curated = tmp_path / "ortho-curated.csv"
+        _write_curation(curated, ["kaxa,kaixa,Box,,drop,test-only forced drop"])
+        result = apply_typed_variants_from_csv(
+            entries,
+            csv_path,
+            min_confidence=0.6,
+            buckets=("orthographic_variant",),
+            orthographic_curated_csv=curated,
+        )
+        assert result[0].orthographic_variants == []
+
+    def test_missing_curation_file_is_noop(self, tmp_path: Path):
+        entries = [WordEntry(word="atividadi", english="Activity")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "atividadi,atividad,Activity,noun,common,false,1,0.11,false,true,"
+                "final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,"
+                "atividadi,atividad,false,sanpajudu"
+            ],
+        )
+        missing = tmp_path / "does-not-exist.csv"
+        result = apply_typed_variants_from_csv(entries, csv_path, dialect_curated_csv=missing)
+        assert result[0].dialect_variants.sanpajudu == ["atividad"]
+
+
+class TestV2SchemaShape:
+    """ADR-0011 Phase 2 hard cutover: schema_version=2, version=2.0.0,
+    legacy variants[] excluded from JSON output."""
+
+    def test_word_entry_variants_excluded_from_json(self):
+        e = WordEntry(word="kaza", english="House", variants=["kasa"])
+        # In-memory attribute is preserved (used by extraction + leakage probe)
+        assert e.variants == ["kasa"]
+        # JSON dump strips the legacy field
+        dumped = e.model_dump()
+        assert "variants" not in dumped
+
+    def test_wordlist_default_version_and_schema_version(self):
+        from src.extract_dictionary import WordList
+
+        wl = WordList()
+        assert wl.version == "2.0.0"
+        assert wl.schema_version == 2
+
+    def test_word_list_json_includes_schema_version(self):
+        from src.extract_dictionary import WordList
+
+        wl = WordList(entries=[WordEntry(word="kaza", english="House")])
+        dumped = wl.model_dump()
+        assert dumped["version"] == "2.0.0"
+        assert dumped["schema_version"] == 2
+        # Also verifies typed fields are present in entry dump
+        assert "dialect_variants" in dumped["entries"][0]
+        assert dumped["entries"][0]["dialect_variants"] == {"badiu": [], "sanpajudu": []}
+        assert "variants" not in dumped["entries"][0]
 
 
 # --- compute_stats ---
@@ -749,13 +896,17 @@ class TestComputeStats:
         assert stats["by_pos"]["unknown"] == 1
         assert stats["unique_words"] == 4
 
-    def test_with_variants(self):
+    def test_legacy_with_variants_stat_removed_in_v2(self):
+        """Per ADR-0011 v2 hard cutover, the legacy `with_variants` stat is removed."""
         entries = [
-            WordEntry(word="seta", english="Accept", variants=["seitá"]),
-            WordEntry(word="bandona", english="Abandon", variants=[]),
+            WordEntry(word="seta", english="Accept"),
+            WordEntry(word="bandona", english="Abandon"),
         ]
         stats = compute_stats(entries)
-        assert stats["with_variants"] == 1
+        assert "with_variants" not in stats
+        assert "with_dialect_variants" in stats
+        assert "with_orthographic_variants" in stats
+        assert "with_synonyms" in stats
 
     def test_empty(self):
         stats = compute_stats([])

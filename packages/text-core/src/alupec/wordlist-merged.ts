@@ -14,6 +14,7 @@ import type { Dialect } from '../dialect/mapping';
 import { isDialectCompatible } from '../dialect/mapping';
 import {
   type WordEntry,
+  type DialectVariants,
   type PartOfSpeech,
   hasWord as bundledHasWord,
   getEntry as bundledGetEntry,
@@ -43,13 +44,18 @@ export interface WordCorrectionOverlay {
   sourceId: string;
   /** Original headword being corrected */
   originalWord: string;
-  /** Corrected field values (only changed fields present) */
+  /**
+   * Corrected field values (only changed fields present).
+   * Variant fields follow schema v2 (per ADR-0011) — typed buckets, not a flat list.
+   */
   corrections: {
     word?: string;
     english?: string;
     pos?: PartOfSpeech;
     dialect?: Dialect;
-    variants?: string[];
+    dialect_variants?: DialectVariants;
+    orthographic_variants?: string[];
+    synonyms?: string[];
   };
 }
 

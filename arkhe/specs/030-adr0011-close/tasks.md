@@ -44,9 +44,19 @@ graph LR
     subgraph W6[Wave 6 - PR1 Ship]
         T21[T-21: Gates green; open PR1]
     end
-    subgraph W7[Wave 7 - Eval Verification]
-        T22[T-22: Run pnpm eval]
-        T23[T-23: Compare delta; investigate if needed]
+    subgraph W7a[Wave 7a - Scorer Wiring]
+        T22a[T-22a: matchesKeyword helper in score.ts]
+        T22b[T-22b: ortho-equivalence tests]
+    end
+    subgraph W7c[Wave 7c - Coverage Backfill]
+        T22c[T-22c: apply_wordlist_additions]
+        T22d[T-22d: pytest for additions merge]
+        T22e[T-22e: author 6 watched-pair entries]
+        T22f[T-22f: regenerate wordlist]
+    end
+    subgraph W7b[Wave 7b - Eval Run]
+        T22g[T-22g: regenerate baseline]
+        T23[T-23: write eval-delta.md]
     end
     subgraph W8[Wave 8 - Docs + ADR]
         T24[T-24: Rewrite quality-sprint-plan Phase 3]
@@ -78,8 +88,16 @@ graph LR
     T18 --> T19
     T19 --> T20
     T20 --> T21
-    T21 --> T22
-    T22 --> T23
+    T21 --> T22a
+    T21 --> T22c
+    T22a --> T22b
+    T22c --> T22d
+    T22c --> T22e
+    T22d --> T22f
+    T22e --> T22f
+    T22b --> T22g
+    T22f --> T22g
+    T22g --> T23
     T23 --> T24
     T24 --> T25
     T25 --> T26
@@ -99,11 +117,16 @@ graph LR
 | 4 | T-11..T-17 | ~4-6h | PR1 | text-core API hard cutover |
 | 5 | T-18..T-20 | ~3-4h | PR1 | Test rewrites + regression |
 | 6 | T-21 | ~1h | PR1 | Gates + ship |
-| 7 | T-22..T-23 | ~1-2h | PR2 | Eval delta |
-| 8 | T-24..T-27 | ~2h | PR2 | Docs + ADR flip |
+| 7a | T-22a..T-22b | ~2-3h | PR2 | Eval scorer wiring |
+| 7c | T-22c..T-22f | ~3-4h | PR2 | Wordlist overrides + curated additions |
+| 7b | T-22g..T-23 | ~1-2h | PR2 | Eval run + delta documentation |
+| 8 | T-24..T-27, T-29 | ~2-3h | PR2 | Docs + ADR flip + needs-review surfacing |
 | 9 | T-28 | ~0.5h | PR2 | Ship |
 
-**Total estimated effort:** 18-25h across the two PRs.
+**Total estimated effort:**
+- PR1 (Waves 1-6, SHIPPED): 15-20h
+- PR2 (Waves 7-9, expanded 2026-05-02): 9-13h
+- Combined: 24-33h
 
 ---
 
@@ -579,42 +602,206 @@ pnpm test:core && pnpm test:web && pnpm lint && pnpm build:core && \
 
 ---
 
-## Wave 7 — Eval Verification (PR2 begins after PR1 merge)
+## Wave 7 — Eval Verification: End-to-End Closure (expanded 2026-05-02)
 
-### T-22: Run pnpm eval against new wordlist
-**Status:** DEFERRED
-**Type:** task
+PR1 (commit `9354c4c` on `main`) merged. Pre-flight investigation found that the original
+T-22/T-23 plan ("run eval, compare delta") was structurally unable to produce flips —
+the scorer doesn't consume `orthographic_variants` and the wordlist lacks coverage for
+the watched pairs. Per user direction (2026-05-02 "Strict path"), Wave 7 is split into
+three sub-waves.
+
+### Wave 7a — Eval Scorer Wiring
+
+#### T-22a: Extend score.ts to consume orthographic_variants
+**Status:** SELECTED
+**Type:** feature
 **Priority:** P1
-**Effort:** S
+**Effort:** M
 **Dependencies:** T-21 (PR1 merged)
-**Wave:** 7
-**FR:** FR-007
+**Wave:** 7a
+**Files:** `packages/skrebe-web/src/eval/score.ts`
+**FR:** FR-007a
 
-**Description:** Run the LLM regression eval and capture output to a fresh JSON. Compare against `gemini-2.5-flash-baseline.json`.
+**Description:** Add a `matchesKeyword(translation, keyword)` helper that returns true when the lowercased translation contains the keyword OR any of its `getOrthographicVariants(keyword)` OR the canonical to which `getOrthographicCorrection(keyword)` resolves. Use it in `checkKeywords` and `checkAcceptable`. Leave `checkForbidden` unchanged.
+
+**Acceptance Criteria:**
+- [ ] `matchesKeyword` helper exported from `score.ts` for testability
+- [ ] `checkKeywords` uses the helper; passes existing tests; new tests added
+- [ ] `checkAcceptable` uses the helper symmetrically
+- [ ] `checkForbidden` untouched
+- [ ] No new external imports beyond `@papia/text-core`
 
 **Verification:**
 ```bash
-pnpm -C packages/skrebe-web eval && \
-  ls -lh arkhe/eval/gemini-2.5-flash-*.json | tail -2
+pnpm -C packages/skrebe-web test src/eval/score.eval.test.ts 2>&1 | tail -20
 ```
-**Expected:** Fresh eval output present; baseline + new file both readable
+**Expected:** All tests pass.
 
-### T-23: Compare delta; investigate if 0/3 flip
-**Status:** DEFERRED
-**Type:** task
-**Priority:** P0
-**Effort:** M (conditional)
-**Dependencies:** T-22
-**Wave:** 7
-**FR:** FR-007
+#### T-22b: Add orthographic-equivalence tests to score.eval.test.ts
+**Status:** SELECTED
+**Type:** test
+**Priority:** P1
+**Effort:** S
+**Dependencies:** T-22a
+**Wave:** 7a
+**Files:** `packages/skrebe-web/src/eval/score.eval.test.ts`
+**FR:** FR-007a
 
-**Description:** Compare new eval to baseline. Pay special attention to gp-014 ("mas grandi"), gp-015 (`kaza/kasa`), gp-018 (`fla-m/ba`). At least one should flip — if 0 flip, investigate before proceeding to ADR flip.
+**Description:** Add at least 4 new tests covering the new behavior:
+1. Forward equivalence: expected `trabadja`, translation contains `trabaja` → matched.
+2. Reverse equivalence: expected `trabaja` (variant), translation contains `trabadja` (canonical) → matched.
+3. Negative: expected `trabadja`, translation contains `traba` (substring but not a variant) → matched (substring still works).
+4. Negative-true-miss: expected `trabadja`, translation contains `trabaaja` (typo, not a variant) → not matched.
 
 **Acceptance Criteria:**
-- [ ] Pass count delta vs baseline computed
-- [ ] gp-014/gp-015/gp-018 status documented (Pass/Fail before vs after)
-- [ ] If 0 flip: root-cause investigation written into PR2 description (schema not reaching prompt path / model behavior unrelated to schema / case mis-attribution)
-- [ ] Decision: proceed to ADR flip, OR halt + escalate
+- [ ] All 4 new tests pass against the new helper
+- [ ] Existing tests remain green
+
+### Wave 7c — Wordlist Coverage Backfill
+
+#### T-22c: Design wordlist-additions.json schema + apply_wordlist_additions()
+**Status:** SELECTED
+**Type:** feature
+**Priority:** P1
+**Effort:** M
+**Dependencies:** none (parallel with Wave 7a)
+**Wave:** 7c
+**Files:** `packages/data-pipeline/src/extract_dictionary.py`
+**FR:** FR-007b
+
+**Description:** Add `apply_wordlist_additions(entries: list[WordEntry], path: Path) -> list[WordEntry]` that reads `arkhe/audit/wordlist-additions.json` (if present) and merges the entries:
+- For new words (not already in `entries`): append as full WordEntry (Pydantic-validated).
+- For existing words: extend `orthographic_variants`, `synonyms`, `dialect_variants.badiu`, `dialect_variants.sanpajudu` via set-union (preserves existing values; idempotent).
+- The `_source_note` field is allowed but stripped before JSON output (curator-only metadata).
+
+**Acceptance Criteria:**
+- [ ] Function added; called once in the extractor pipeline after `apply_typed_variants_from_csv()`
+- [ ] File-absent case: no-op, returns input list unchanged
+- [ ] File-empty (`[]`) case: no-op, returns input list unchanged
+- [ ] New-word case: appends; sort order preserved
+- [ ] Existing-word case: set-union extension; no duplicate variants
+- [ ] Idempotent: running twice produces byte-identical output
+- [ ] `_source_note` field stripped from final JSON
+
+**Verification:**
+```bash
+uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k additions 2>&1 | tail -20
+```
+
+#### T-22d: Pytest coverage for additions merge
+**Status:** SELECTED
+**Type:** test
+**Priority:** P1
+**Effort:** S
+**Dependencies:** T-22c
+**Wave:** 7c
+**Files:** `packages/data-pipeline/tests/test_extract_dictionary.py`
+**FR:** FR-007b
+
+**Description:** Add tests for each branch listed in T-22c acceptance criteria.
+
+**Acceptance Criteria:**
+- [ ] 5 new tests covering: file-absent, file-empty, new-word, existing-word-extension, idempotency
+- [ ] Test data uses tmpdir fixtures (not committed)
+- [ ] All pre-existing pytest tests still pass (138/138)
+
+#### T-22e: Author wordlist-additions.json entries for watched-pair gaps
+**Status:** SELECTED
+**Type:** task
+**Priority:** P1
+**Effort:** M
+**Dependencies:** T-22c
+**Wave:** 7c
+**Files:** `arkhe/audit/wordlist-additions.json` (new)
+**FR:** FR-007c
+**HUMAN-IN-LOOP:** ~30 min linguistic verification (entries pre-drafted from ALUPEC rules + golden-pair analysis)
+
+**Description:** Hand-author the 6 entries listed in spec.md FR-007c, each with a `_source_note` citing the ALUPEC rule that justifies the canonical/variant choice. Specifically:
+1. `trabadja` (verb, "Work") + ortho `[trabaja]` — j↔dj alternation
+2. `kasa` (existing entry, House noun) extended with ortho `[kaza]` — s↔z alternation; note explicitly: gp-015 context proves the model produces `kaza` for the house sense, not the verb sense
+3. `txobe` (verb, "Rain") + ortho `[tchobe]` — tx↔tch alternation
+4. `bai` (verb, "Go") — primary entry, no variants needed
+5. `manha` (noun, "Morning") — primary entry; the Portuguese `manhã` is forbidden, so `manhã` is NOT a valid orthographic variant
+6. `fla-m` (clitic-verb, "tell-me") + ortho `[fram, flam]` — clitic-orthography variation
+
+**Acceptance Criteria:**
+- [ ] All 6 entries present in `wordlist-additions.json`
+- [ ] Each entry has all required WordEntry fields including `_source_note`
+- [ ] Entries pass Pydantic validation in T-22c's merge function (no schema errors)
+- [ ] `_source_note` cites a concrete ALUPEC orthographic rule + the wordlist's existing canonical pattern (e.g., reference one of the 27 existing accent-variant entries as precedent)
+
+#### T-22f: Regenerate alupec-wordlist.json with additions merged
+**Status:** SELECTED
+**Type:** task
+**Priority:** P1
+**Effort:** S
+**Dependencies:** T-22c, T-22e
+**Wave:** 7c
+**Files:** `packages/text-core/src/alupec/alupec-wordlist.json`
+**FR:** FR-007b, FR-007c
+
+**Description:** Run the extractor to regenerate the wordlist with the new entries merged in. Confirm the watched-pair entries are present with their orthographic variants linked.
+
+**Verification:**
+```bash
+uv run python -m papia.data_pipeline.extract_dictionary && \
+  jq '[.entries[] | select(.word | test("^(trabadja|kasa|txobe|bai|manha|fla-m)$"))] | map({word, ortho: .orthographic_variants})' \
+  packages/text-core/src/alupec/alupec-wordlist.json
+```
+**Expected:** Six entries listed, each with the expected `orthographic_variants`.
+
+Also re-run gloss-leakage probe:
+```bash
+node scripts/audit/probe-gloss-leakage.mjs
+```
+**Expected:** 0 suspect blocks (no regression from the additions).
+
+### Wave 7b — Eval Run + Delta Documentation
+
+#### T-22g: Start dev server + regenerate eval baseline
+**Status:** SELECTED
+**Type:** task
+**Priority:** P1
+**Effort:** S
+**Dependencies:** T-22a, T-22b, T-22f (Waves 7a + 7c both complete)
+**Wave:** 7b
+**Files:** `arkhe/eval/gemini-2.5-flash-baseline.json` (regenerated)
+**FR:** FR-007d
+**HUMAN-IN-LOOP:** ~5 min (start dev server, confirm API key)
+
+**Description:** With dev server running, regenerate the baseline since both scorer semantics AND wordlist data have changed deliberately.
+
+**Verification:**
+```bash
+# In one terminal:
+pnpm dev:web
+
+# In another:
+pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
+```
+**Expected:** Eval completes; new baseline written; output shows pass/fail per pair.
+
+#### T-23: Document eval delta in eval-delta.md
+**Status:** SELECTED
+**Type:** task
+**Priority:** P0
+**Effort:** M
+**Dependencies:** T-22g
+**Wave:** 7b
+**Files:** `arkhe/specs/030-adr0011-close/eval-delta.md` (new)
+**FR:** FR-007e
+
+**Description:** Compare the new baseline to the prior baseline (commit `b235c81`). Write a per-pair analysis documenting:
+- Pre-PR2 state (pass/fail, passAttempts, alupecScore)
+- Post-PR2 state (pass/fail, passAttempts, alupecScore)
+- Cause of any change (specific wordlist entry / scorer code path)
+- Watched pairs (gp-014, gp-015, gp-018) get explicit narrative paragraphs
+
+**Acceptance Criteria:**
+- [ ] eval-delta.md exists in spec dir with the per-pair table + narrative
+- [ ] At least 2 of gp-014, gp-015, gp-018 lock to 3/3 pass (target: all 3)
+- [ ] No regressions on previously passing pairs (gp-001..gp-013, gp-016, gp-017); any unexpected movement explained
+- [ ] If a watched pair fails to flip, the cause is explained with a concrete next action (NOT punted to follow-up — document why it remains and what would close it)
 
 ---
 

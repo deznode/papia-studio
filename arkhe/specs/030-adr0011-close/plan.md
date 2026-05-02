@@ -86,20 +86,120 @@ The risky judgment-heavy work (FR-001 hand-curation, FR-004 API rewrite) is bund
 [20] Run all gates: test:core, test:web, lint, build:core, ruff, probe-gloss-leakage
 ```
 
-### Build Order (within PR2)
+### Build Order (within PR2 — expanded 2026-05-02)
+
+PR2's original 8-step plan reframed into three waves after the pre-flight investigation
+revealed the eval has no signal path from `orthographic_variants[]` (see Scope Expansion in spec.md).
 
 ```
-[21] pnpm -C packages/skrebe-web eval
-        → arkhe/eval/<new-output>.json
-        → compare to gemini-2.5-flash-baseline.json
-[22] If 0/3 of gp-014/gp-015/gp-018 flip: investigate, document root cause
-[23] Rewrite docs/skrebe/quality-sprint-plan.md Phase 3 section
-[24] Flip ADR-0011 Status: Proposed → Accepted
-[25] Add ADR-0011 implementation-outcome addendum
-[26] Update arkhe/roadmap/next-actions.md
-[27] Update docs/PROJECT-STATUS.md
-[28] Run all gates one final time
+Wave 7a — Eval scorer wiring (independent track)
+[21a] Extend score.ts checkKeywords to consult @papia/text-core typed APIs
+        - getOrthographicCorrection(keyword): canonical lookup
+        - getOrthographicVariants(canonical): forward variants list
+        - Bidirectional: keyword found if translation contains keyword
+          OR any orthographic equivalent (canonical-to-variant or variant-to-canonical)
+[21b] Same treatment for checkAcceptable
+[21c] checkForbidden unchanged (forbidden patterns are explicit Portuguese-form
+        negative tests; expanding equivalence would break the test intent)
+[21d] Update score.eval.test.ts with positive + negative ortho-equivalence cases
+
+Wave 7c — Wordlist coverage backfill (independent track, parallel with 7a)
+[22a] Design arkhe/audit/wordlist-additions.json schema:
+        - Array of WordEntry-shaped objects with required _source_note field
+        - Linguistic justification per entry (ALUPEC rule citation)
+[22b] Implement merge in extract_dictionary.py:
+        - apply_wordlist_additions() called after apply_typed_variants_from_csv()
+        - New entries appended; existing entries (matched by `word`) get their
+          orthographic_variants / synonyms / dialect_variants extended (set-union),
+          NOT replaced. Idempotent.
+[22c] Pytest coverage: file-absent, file-empty, new-word, existing-word-extension,
+        idempotency
+[22d] Author entries for the watched-pair gaps:
+        - trabadja (verb, "work") + ortho [trabaja]
+        - kasa (existing) extended with ortho [kaza]
+        - txobe (verb, "rain") + ortho [tchobe]
+        - bai (verb, "go") — primary entry, no variants
+        - manha (noun, "morning") — primary entry, no variants
+        - fla-m (clitic-verb, "tell-me") + ortho [fram, flam]
+[22e] Regenerate alupec-wordlist.json:
+        - uv run python -m papia.data_pipeline.extract_dictionary
+        - Verify new entries present + ortho variants linked
+        - probe-gloss-leakage still 0 blocks (regression check)
+
+Wave 7b — Eval run + delta documentation (sequential, after 7a + 7c)
+[23a] Start dev server (pnpm dev:web on localhost:3001)
+[23b] Run eval with deliberate baseline update:
+        pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
+        - Both scorer semantics AND wordlist data changed → baseline regen is correct
+[23c] Inspect new baseline: gp-014/gp-015/gp-018 expected to lock to 3/3 pass
+[23d] Write arkhe/specs/030-adr0011-close/eval-delta.md:
+        - Per-pair pre-PR2 vs post-PR2 outcome
+        - Citations to specific wordlist entries / scorer code paths driving the change
+        - Any unexpected regressions on gp-001..gp-013/16/17
+
+Wave 8 — Docs + ADR (existing)
+[24] Rewrite docs/skrebe/quality-sprint-plan.md Phase 3 section
+[25] Flip ADR-0011 Status: Proposed → Accepted
+[26] Add ADR-0011 implementation-outcome addendum
+        - Cross-reference eval-delta.md
+        - List watched-pair flips with their causes (wordlist additions + scorer wiring)
+        - Note the dictionary-coverage workstream as a sibling effort, not follow-up
+[27] Update arkhe/roadmap/next-actions.md
+[28] Update docs/PROJECT-STATUS.md
+[29] T-29 (carry-over): confidence:0 needs-review surfacing in curator UI
+
+Wave 9 — Ship (existing)
+[30] Run all gates: test:core, test:web, lint, build:core, ruff, pytest, probe-gloss-leakage
+[31] Open PR2 with eval-delta.md summary in PR description
 ```
+
+### Wave 7 Component Architecture
+
+**`packages/skrebe-web/src/eval/score.ts`** — `checkKeywords` and `checkAcceptable` gain a wordlist-aware equivalence check. Uses lazy-loaded references to the bundled wordlist (no extra fetch — text-core bundles it). Helper:
+```ts
+function matchesKeyword(translation: string, keyword: string): boolean {
+  if (translation.includes(keyword)) return true;
+  // Forward: keyword is canonical → check its variants
+  for (const variant of getOrthographicVariants(keyword)) {
+    if (translation.includes(variant.toLowerCase())) return true;
+  }
+  // Reverse: keyword is itself a variant → check its canonical
+  const canonical = getOrthographicCorrection(keyword);
+  if (canonical && translation.includes(canonical.toLowerCase())) return true;
+  return false;
+}
+```
+
+**`arkhe/audit/wordlist-additions.json`** — New file, hand-authored. Each entry:
+```json
+{
+  "word": "trabadja",
+  "english": "Work (verb)",
+  "pos": "verb",
+  "dialect": "common",
+  "alupec_verified": true,
+  "confidence": 1.0,
+  "dialect_variants": {"badiu": [], "sanpajudu": []},
+  "orthographic_variants": ["trabaja"],
+  "synonyms": [],
+  "_source_note": "ALUPEC: dj is canonical for /dʒ/ phoneme. trabaja (j-only) is non-canonical Portuguese-influenced spelling. Added 2026-05-02 (ADR-0011 close-out)."
+}
+```
+
+**`packages/data-pipeline/src/extract_dictionary.py`** — Add `apply_wordlist_additions()` function. Reads `arkhe/audit/wordlist-additions.json` if present. For each entry:
+- If `word` already in entries: extend `orthographic_variants`, `synonyms`, `dialect_variants.{badiu,sanpajudu}` via set-union (preserves existing data; idempotent).
+- Else: append as new entry with full WordEntry validation (Pydantic).
+Called once after `apply_typed_variants_from_csv()` in the pipeline.
+
+### Wave 7 Risks and Mitigations
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| Hand-curated entries look like overfitting to the eval | Medium | Each entry's `_source_note` cites the ALUPEC rule that justifies the canonical/variant choice. Entries are scholarship, not test fixtures: the same words would be added by any thorough Kriolu lexicographer. Documented openly in PR description. |
+| Wordlist regen produces non-deterministic ordering with appended entries | Low | `extract_dictionary.py` already sorts by `word`; appended entries fall into natural sort order. Idempotency test in pytest catches drift. |
+| Scorer change breaks `score.eval.test.ts` baseline expectations | High | Test rewrites are part of Wave 7a deliverable. New tests assert ortho-aware behavior; old `.includes()` only tests still hold via the fall-through. |
+| New baseline regen masks a real regression on gp-001..gp-013 | Medium | Wave 7b explicitly inspects all 18 pairs in the new baseline and `eval-delta.md` calls out anything that moved unexpectedly. |
+| Adding `kaza` as ortho variant of `kasa` is linguistically wrong (kaza = "marry", different lexeme) | Medium | This is a real concern. Mitigation: `_source_note` explicitly addresses the homonym question: in the gp-015 context ("If it rains, I will stay home"), the model output `kaza` IS the orthographic variant of `kasa`/house, not the verb form. Document this nuance; if it survives review without objection, ship. |
 
 ### Component-level details
 

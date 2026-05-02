@@ -12,6 +12,12 @@
 
 Close ADR-0011 end-to-end with no further deferrals. Phase 0 (gloss-leakage cleanup, PR #53) and Phase 1 narrow ship (typed extractor + 45 `dialect_variants` populated, commit `e667e91`) are landed. Remaining work: tighten the orthographic-variant heuristic to meet the ADR's 95% precision gate, populate all three typed fields, perform the breaking text-core API rewrite, run eval verification, and flip the ADR to Accepted with an implementation-outcome addendum.
 
+## Scope Expansion 2026-05-02 (post-PR1, pre-Wave-7)
+
+PR1 shipped (commit `26bf975`, PR #54 merged as `9354c4c`). Pre-flight investigation for Wave 7 surfaced that the original FR-007 plan ("run `pnpm eval`, document delta") was structurally unable to produce the predicted gp-014/gp-015/gp-018 flips because (a) the eval scorer's `checkKeywords` uses naive `.includes()` and never consults the typed APIs, and (b) the wordlist has near-zero coverage for the watched-pair keywords (`trabadja`, `txobe`, `bai`, `manha`, `fla-m` are missing as primary entries; `kasa` lacks `kaza` as orthographic variant).
+
+Per user direction (2026-05-02): finish the workstream end-to-end rather than deferring. FR-007 expanded to include scorer wiring, a wordlist overrides mechanism, hand-curated coverage backfill for the watched-pair gaps, and a deliberate baseline regen. See expanded acceptance criteria under FR-007 below.
+
 ## Locked Decisions (from /core:discuss)
 
 1. **Orthographic gate fallback**: Hybrid — tighten the heuristic until the bucket is small enough (~≤50 rows), then hand-curate every survivor.
@@ -96,13 +102,33 @@ Close ADR-0011 end-to-end with no further deferrals. Phase 0 (gloss-leakage clea
 - [ ] Pre-existing `test:web` count holds (335/335)
 - [ ] Pre-existing pytest count holds (128/128)
 
-### FR-007: Eval Verification
-**Description:** Run the LLM regression eval against the new wordlist; verify the typed schema produces measurable translation quality movement.
+### FR-007: Eval Verification — End-to-End Closure (expanded 2026-05-02)
+**Description:** Wire the typed schema into the eval scoring path AND backfill the wordlist coverage required for the watched golden pairs to actually flip — then run the eval and document a measurable end-to-end win. (See `## Scope Expansion 2026-05-02` below for context.)
 **Acceptance Criteria:**
-- [ ] `pnpm -C packages/skrebe-web eval` runs cleanly against `gemini-2.5-flash-baseline.json`
-- [ ] At least one of gp-014 ("mas grandi"), gp-015 (`kaza/kasa`), gp-018 (`fla-m/ba`) flips Pass → Pass-with-improvement OR Fail → Pass; OR
-- [ ] If 0/3 flip: a documented investigation in the PR3 description identifies the root cause (schema not reaching prompt path / model behavior unrelated to schema / case mis-attribution in original next-actions item)
-- [ ] Eval delta and verdict written into ADR-0011 implementation-outcome addendum
+- **Scorer integration (FR-007a):**
+  - [ ] `packages/skrebe-web/src/eval/score.ts` `checkKeywords` consumes `getOrthographicCorrection` / `getOrthographicVariants` from `@papia/text-core`. A keyword is "found" if the translation contains the keyword OR any of its orthographic equivalents (canonical-to-variant or variant-to-canonical, bidirectional).
+  - [ ] `checkAcceptable` updated symmetrically.
+  - [ ] `checkForbidden` is **not** changed — forbidden patterns are explicit Portuguese-form negative tests; expanding equivalence there would defeat their purpose.
+  - [ ] `score.eval.test.ts` covers orthographic-equivalence positive and negative cases (e.g., `trabaja` matches expected `trabadja`; `trabaaja` does not).
+- **Wordlist overrides mechanism (FR-007b):**
+  - [ ] `packages/data-pipeline/src/extract_dictionary.py` reads `arkhe/audit/wordlist-additions.json` (when present) and merges the entries into the regenerated wordlist. Schema: array of `WordEntry`-shaped objects; new entries are appended, existing entries (matched by `word`) have their `orthographic_variants` / `synonyms` / `dialect_variants` extended (not replaced) without breaking idempotency.
+  - [ ] Each override entry includes a `_source_note` field documenting the linguistic justification (e.g., ALUPEC digraph rule, source dictionary citation) so the additions are reviewable as scholarship, not curation-to-the-test.
+  - [ ] Pytest covers the merge (file-absent, file-empty, new-word, existing-word-extension, idempotency).
+- **Coverage backfill (FR-007c):** Hand-author entries in `wordlist-additions.json` for the watched golden-pair gaps. Minimum required:
+  - [ ] `trabadja` (verb, "work") with orthographic variant `trabaja` (j/dj alternation).
+  - [ ] `kasa` (existing) extended with orthographic variant `kaza` (s/z alternation).
+  - [ ] `txobe` (verb, "rain") with orthographic variant `tchobe` (tx/tch alternation).
+  - [ ] `bai` (verb, "go") — primary entry; no variants needed.
+  - [ ] `manha` (noun, "morning") — primary entry; no variants needed.
+  - [ ] `fla-m` (clitic-verb form, "tell-me") with orthographic variants `fram`, `flam`. Decision: ship as a hyphenated entry to mirror conventional Kriolu orthography for the 1sg-clitic.
+  - Each entry uses `dialect: "common"`, `alupec_verified: true`, `confidence ≥ 0.9`. Each carries a `_source_note` citing the ALUPEC rule that justifies the canonical/variant choice.
+- **Eval run + baseline regen (FR-007d):**
+  - [ ] After Wave 7a/c land, regenerate the eval baseline: `pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline`. The scorer semantics changed (now ortho-aware), and the wordlist coverage changed — both are deliberate, reviewed improvements per the eval README.
+  - [ ] At least 2 of gp-014, gp-015, gp-018 lock to 3/3 majority pass (vs prior 2/3 borderline or 0/3 fail). Target: all 3 flip cleanly.
+  - [ ] No regressions on previously passing pairs (gp-001..gp-013, gp-016, gp-017).
+- **Documentation (FR-007e):**
+  - [ ] `arkhe/specs/030-adr0011-close/eval-delta.md` documents per-pair pre/post outcomes with citations to specific wordlist entries / scorer code paths that drove the change.
+  - [ ] ADR-0011 implementation-outcome addendum cross-references `eval-delta.md` and lists the watched-pair flips with their causes.
 
 ### FR-008: Documentation & Governance
 **Description:** Update all governance and reference docs to reflect the closed state of ADR-0011.

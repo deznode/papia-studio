@@ -548,7 +548,7 @@ pnpm -C packages/text-core test mapping 2>&1 | tail -20
 ## Wave 6 — PR1 Ship
 
 ### T-21: Run all gates green; open PR1
-**Status:** DEFERRED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S
@@ -680,6 +680,27 @@ pnpm -C packages/skrebe-web eval && \
 
 ---
 
+### T-29: Surface confidence:0 entries via virtual `needs-review` flag
+**Status:** DEFERRED
+**Type:** task
+**Priority:** P2
+**Effort:** S
+**Dependencies:** T-21 (PR1 merged)
+**Wave:** 8
+**Files:** `packages/skrebe-web/src/hooks/useDictionaryEntries.ts`, `packages/skrebe-web/src/components/Dictionary/DictionaryEntryRow.tsx` (optional)
+**FR:** (no new FR; carry-over from PR1 review on 2026-05-02)
+
+**Description:** Surface the 755 confidence:0 wordlist entries (24% of total) — which Phase 0 marked with `[GLOSS LEAKAGE]` prefix and `confidence: 0` — in the existing curator UI via the existing `needs-review` `CorrectionFlag` mechanism. Read-time virtual flag approach: extend `useDictionaryEntries.ts:143-147` so the `flagsOnly` filter branch treats `bundledEntry.confidence === 0` as a virtual `needs-review` flag. No `WordCorrection` schema change, no `MergedWordEntry` schema change, no IndexedDB seeding. Optionally render a `needs-review` badge in `DictionaryEntryRow.tsx:88-96` for confidence:0 entries even when no IndexedDB correction exists.
+
+**Acceptance Criteria:**
+- [ ] Curator UI's "Flagged only" filter (`DictionaryFilters.tsx:54-64`) surfaces all 755 confidence:0 entries
+- [ ] No `WordCorrection` schema change
+- [ ] No `MergedWordEntry` schema change
+- [ ] Existing IndexedDB user corrections continue to render correctly
+- [ ] `pnpm test:web` passes (add a test for the virtual flag if feasible)
+
+---
+
 ## Wave 9 — PR2 Ship
 
 ### T-28: Run all gates green; open PR2
@@ -687,14 +708,38 @@ pnpm -C packages/skrebe-web eval && \
 **Type:** task
 **Priority:** P0
 **Effort:** S
-**Dependencies:** T-27
+**Dependencies:** T-27, T-29
 **Wave:** 9
 **FR:** FR-009
 
-**Description:** Final gate run on PR2 changes (eval + docs). Open PR2 with eval delta in description.
+**Description:** Final gate run on PR2 changes (eval + docs + needs-review surfacing). Open PR2 with eval delta in description.
 
 **Verification:**
 ```bash
 pnpm test:core && pnpm test:web && pnpm lint && pnpm build:core
 ```
 **Expected:** All commands exit 0
+
+---
+
+## Post-Spec Backlog (handoff to future iterations)
+
+### T-30: Add apostrophe-elision rule to classify-variants.mjs
+**Status:** BACKLOG
+**Type:** task
+**Priority:** P2
+**Effort:** M
+**Dependencies:** None (independent of PR2; out of ADR-0011 close scope)
+**Wave:** post-9
+**Files:** `scripts/audit/classify-variants.mjs`, `arkhe/audit/variant-classification.csv`, `arkhe/audit/dialect-residual-curated.csv`, `packages/text-core/src/alupec/alupec-wordlist.json`
+**FR:** (no FR; surfaced during PR1 review on 2026-05-02)
+
+**Description:** Validation sample row 40 in `arkhe/audit/variant-validation-sample.csv` (`rubera/r'bera`, "Canyon") was misclassified as `noise @ 0.20` but the user verdict notes confirm it's a real `dialect_variant` — *"apostrophe-elision rule should catch this but classifier kept it as noise"*. The current rule set in `classify-variants.mjs` lacks an apostrophe-elision phonological rule, so real Sotavento-style elision pairs (parent V1CV2 → V1'CV2 where C ∈ b/d/g/k/r/t-class) silently fall into the noise bucket and are excluded from `dialect_variants.sanpajudu` admission at wordlist regen. **Impact**: recall regression, not precision — kept entries remain correct, but real variants are excluded. False-negative rate in the 11-row noise sample was 1/11 = ~9%; true rate unknown (small sample).
+
+**Acceptance Criteria:**
+- [ ] New rule added (e.g., `final:apostrophe-elision` for V1CV2 → V1'CV2 patterns)
+- [ ] `variant-classification.csv` regenerated against the new rule
+- [ ] Stratified validation sample re-run focused on noise-bucket re-classifications
+- [ ] Kept entries propagated into `dialect-residual-curated.csv`
+- [ ] Wordlist regenerated; `pnpm test:core` and `pnpm test:web` remain green
+- [ ] `node scripts/audit/probe-gloss-leakage.mjs` continues to report 0 suspect blocks

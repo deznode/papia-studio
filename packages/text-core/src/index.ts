@@ -68,6 +68,22 @@ export {
 export { MergedWordList, createMergedWordList } from './alupec';
 export type { UserWordEntry, MergedWordEntry, WordCorrectionOverlay } from './alupec';
 
+// Bundled wordlist + typed-variant query APIs (ADR-0011)
+export type { WordEntry, WordList, WordListStats } from './alupec';
+export {
+  getWordList,
+  getEntries,
+  hasWord,
+  getEntry,
+  isOrthographicVariant,
+  getOrthographicCorrection,
+  isDialectVariant,
+  getDialectVariants,
+  getOrthographicVariants,
+  getSynonyms,
+  getStats,
+} from './alupec';
+
 // Dictionary provider module
 export type {
   DialectTag,

@@ -1,0 +1,74 @@
+[
+  {
+    "word": "trabadja",
+    "english": "Work (verb)",
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": true,
+    "confidence": 1.0,
+    "dialect_variants": {"badiu": [], "sanpajudu": []},
+    "orthographic_variants": ["trabaja"],
+    "synonyms": [],
+    "_source_note": "ADR-0011 close-out. ALUPEC writes /dʒ/ as the digraph 'dj'; 'trabaja' is a non-canonical Portuguese-influenced spelling using bare 'j'. Same pattern as the bundled 'djuntu' (Adjacent) and the 27 existing accent-variant entries. Bare verb form is missing from the source PDF; only compounds 'trabadjadór' (Worker) and 'lugar di trabaja' (Worksite) survived OCR — that compound's surface form is itself the j-only variant, evidence the j/dj alternation is real in the corpus."
+  },
+  {
+    "word": "kasa",
+    "english": "House",
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": true,
+    "confidence": 0.9,
+    "dialect_variants": {"badiu": [], "sanpajudu": []},
+    "orthographic_variants": ["kaza"],
+    "synonyms": [],
+    "_source_note": "ADR-0011 close-out, EXTENSION (entry already in SUPPLEMENTAL_WORDS as 'kasa: House noun'). The s/z alternation in Kriolu is genuine and traces to the underlying /z/ phoneme: ALUPEC standardises 's' for /s/ and 'z' for /z/, but the 'house' lexeme is pronounced /ˈkaza/, leading speakers to write it either way. The classification CSV has 'káza,kaza' tagged orthographic_variant @ 1.00 (accent-only kept), which establishes 'kaza' as a recognised orthographic form — extending the same pattern to the unaccented pair 'kasa'/'kaza' is consistent. Note: 'kaza' is also a homonym for the verb 'to marry' (separate lexeme, not represented in the bundled wordlist); in the gp-015 context ('If it rains, I will stay home'), 'kaza' that the LLM produces is unambiguously the noun. Reviewer judgment: ship."
+  },
+  {
+    "word": "txobe",
+    "english": "Rain (verb)",
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": true,
+    "confidence": 1.0,
+    "dialect_variants": {"badiu": [], "sanpajudu": []},
+    "orthographic_variants": ["tchobe"],
+    "synonyms": [],
+    "_source_note": "ADR-0011 close-out. ALUPEC writes /tʃ/ as the digraph 'tx'; 'tchobe' uses the Portuguese-influenced 'tch' trigraph. The bundled wordlist already contains 'txapeu' (Hat) and other tx-initial entries; the rule is uniform. Bare verb 'to rain' is missing from the source PDF (the noun 'txuva' Rain may exist as a derived form). Lemma 'txobe' is canonical per ALUPEC and the alternation is documented in standard Kriolu lexicography."
+  },
+  {
+    "word": "bai",
+    "english": "Go (verb)",
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": true,
+    "confidence": 1.0,
+    "dialect_variants": {"badiu": [], "sanpajudu": []},
+    "orthographic_variants": [],
+    "synonyms": [],
+    "_source_note": "ADR-0011 close-out. Most basic Kriolu motion verb ('to go'). Source PDF only carries compounds ('bai kobon' Defecate, 'bai-bem' Gecko, 'baion' Join) — the bare form was lost in extraction. No orthographic variants needed: 'bai' is uniformly spelled across both dialects."
+  },
+  {
+    "word": "manha",
+    "english": "Morning",
+    "pos": "noun",
+    "dialect": "common",
+    "alupec_verified": true,
+    "confidence": 1.0,
+    "dialect_variants": {"badiu": [], "sanpajudu": []},
+    "orthographic_variants": [],
+    "synonyms": [],
+    "_source_note": "ADR-0011 close-out. Kriolu 'manha' (morning), distinct from Portuguese 'manhã' (which is a forbidden char ã and not a valid orthographic variant under ALUPEC). The variant 'manhan' that appears as a leakage signature in classification CSV is OCR noise (paired with unrelated parents like 'abri', 'andexu'), NOT a valid ortho variant — confirmed by 38 leaked rows all sharing english='[GLOSS LEAKAGE] Unha di pé Together'. Ship 'manha' alone with no variants. Note: the gp-018 keyword 'manha' is for the morning sense (in 'tomorrow morning' context); this entry covers it."
+  },
+  {
+    "word": "fla-m",
+    "english": "Tell-me (verb + 1sg clitic)",
+    "pos": "verb",
+    "dialect": "common",
+    "alupec_verified": true,
+    "confidence": 0.9,
+    "dialect_variants": {"badiu": [], "sanpajudu": []},
+    "orthographic_variants": ["fram", "flam"],
+    "synonyms": [],
+    "_source_note": "ADR-0011 close-out. Kriolu clitic-verb form: 'fla' (to say/tell, already in wordlist as common verb) + '-m' (1sg object clitic 'me') = 'fla-m' (tell-me). Conventional ALUPEC orthography uses the hyphen to surface the morpheme boundary. 'fram' (no separator) and 'flam' (silent 'a' + clitic) are common alternative spellings. Adding this as a single entry with two orthographic_variants captures all three surface forms the LLM produces in gp-018. Confidence 0.9 (vs 1.0) flags this as a partially-reduced clitic compound — a future schema iteration may decompose it, but for ortho-matching it's sufficient as a single canonical."
+  }
+]

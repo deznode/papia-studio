@@ -12,6 +12,7 @@ from src.extract_dictionary import (
     DialectVariants,
     WordEntry,
     apply_typed_variants_from_csv,
+    apply_wordlist_additions,
     blank_leaked_glosses,
     clean_entries,
     compute_confidence,
@@ -1329,3 +1330,141 @@ class TestGoldenFile:
         assert unflagged_zero == [], (
             f"Found {len(unflagged_zero)} entries at confidence=0.0 without [GLOSS LEAKAGE] marker"
         )
+
+
+# --- apply_wordlist_additions (ADR-0011 close-out, 2026-05-02) ---
+
+
+class TestApplyWordlistAdditions:
+    """Hand-curated additions JSON merge — see apply_wordlist_additions docstring."""
+
+    def test_file_absent_is_a_noop(self, tmp_path: Path):
+        entries = [WordEntry(word="kasa", english="House", pos="noun")]
+        path = tmp_path / "does-not-exist.json"
+        result = apply_wordlist_additions(entries, path)
+        assert len(result) == 1
+        assert result[0].word == "kasa"
+        assert result[0].orthographic_variants == []
+
+    def test_empty_file_is_a_noop(self, tmp_path: Path):
+        entries = [WordEntry(word="kasa", english="House", pos="noun")]
+        path = tmp_path / "empty.json"
+        path.write_text("[]", encoding="utf-8")
+        result = apply_wordlist_additions(entries, path)
+        assert len(result) == 1
+        assert result[0].orthographic_variants == []
+
+    def test_new_word_is_appended(self, tmp_path: Path):
+        entries = [WordEntry(word="kasa", english="House", pos="noun")]
+        additions = [
+            {
+                "word": "trabadja",
+                "english": "Work",
+                "pos": "verb",
+                "dialect": "common",
+                "alupec_verified": True,
+                "confidence": 1.0,
+                "orthographic_variants": ["trabaja"],
+                "_source_note": "j↔dj alternation",
+            }
+        ]
+        path = tmp_path / "additions.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        result = apply_wordlist_additions(entries, path)
+        assert len(result) == 2
+        new = next(e for e in result if e.word == "trabadja")
+        assert new.orthographic_variants == ["trabaja"]
+        assert new.pos == "verb"
+        # _source_note must not survive Pydantic
+        assert not hasattr(new, "_source_note")
+
+    def test_existing_word_extended_via_set_union(self, tmp_path: Path):
+        entries = [
+            WordEntry(
+                word="kasa",
+                english="House",
+                pos="noun",
+                orthographic_variants=["kazá"],
+            )
+        ]
+        additions = [
+            {
+                "word": "kasa",
+                "english": "House",
+                "pos": "noun",
+                "orthographic_variants": ["kaza", "kazá"],  # `kazá` is duplicate
+                "_source_note": "s/z alternation",
+            }
+        ]
+        path = tmp_path / "additions.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        result = apply_wordlist_additions(entries, path)
+        assert len(result) == 1
+        # Existing `kazá` preserved, new `kaza` appended, no dupes
+        assert result[0].orthographic_variants == ["kazá", "kaza"]
+
+    def test_idempotent_under_repeated_application(self, tmp_path: Path):
+        entries = [
+            WordEntry(word="kasa", english="House", pos="noun"),
+            WordEntry(word="manda", english="Send", pos="verb"),
+        ]
+        additions = [
+            {
+                "word": "kasa",
+                "english": "House",
+                "pos": "noun",
+                "orthographic_variants": ["kaza"],
+                "synonyms": ["lar"],
+                "dialect_variants": {"badiu": ["kaza-dial"], "sanpajudu": []},
+            },
+            {
+                "word": "trabadja",
+                "english": "Work",
+                "pos": "verb",
+                "orthographic_variants": ["trabaja"],
+            },
+        ]
+        path = tmp_path / "additions.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        first = apply_wordlist_additions(entries, path)
+        first_dump = [e.model_dump() for e in first]
+        second = apply_wordlist_additions(first, path)
+        second_dump = [e.model_dump() for e in second]
+        assert first_dump == second_dump
+        # Confirm extension actually happened on first pass
+        kasa = next(e for e in second if e.word == "kasa")
+        assert kasa.orthographic_variants == ["kaza"]
+        assert kasa.synonyms == ["lar"]
+        assert kasa.dialect_variants.badiu == ["kaza-dial"]
+        # And the new word landed
+        assert any(e.word == "trabadja" for e in second)
+
+    def test_invalid_json_root_raises(self, tmp_path: Path):
+        path = tmp_path / "bad.json"
+        path.write_text('{"word": "trabadja"}', encoding="utf-8")  # object, not array
+        with pytest.raises(ValueError, match="JSON array"):
+            apply_wordlist_additions([], path)
+
+    def test_addition_missing_word_raises(self, tmp_path: Path):
+        path = tmp_path / "bad.json"
+        path.write_text('[{"english": "Work"}]', encoding="utf-8")
+        with pytest.raises(ValueError, match="missing valid `word`"):
+            apply_wordlist_additions([], path)
+
+    def test_underscore_metadata_field_is_dropped_at_output(self, tmp_path: Path):
+        """`_source_note` must not appear in the JSON output of an entry."""
+        additions = [
+            {
+                "word": "trabadja",
+                "english": "Work",
+                "pos": "verb",
+                "_source_note": "secret curator metadata",
+                "_internal_id": "abc",
+            }
+        ]
+        path = tmp_path / "additions.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        result = apply_wordlist_additions([], path)
+        dumped = result[0].model_dump()
+        assert "_source_note" not in dumped
+        assert "_internal_id" not in dumped

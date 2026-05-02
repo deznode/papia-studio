@@ -1,4 +1,8 @@
-import { scoreALUPECCompliance } from "@papia/text-core";
+import {
+  getOrthographicCorrection,
+  getOrthographicVariants,
+  scoreALUPECCompliance,
+} from "@papia/text-core";
 import type { GoldenPair, PairResult } from "./types";
 
 /**
@@ -6,6 +10,33 @@ import type { GoldenPair, PairResult } from "./types";
  * Mirrors the threshold previously hardcoded in `e2e/llm-regression.spec.ts`.
  */
 export const ALUPEC_PASS_THRESHOLD = 0.7;
+
+/**
+ * ADR-0011: a keyword counts as found when the translation contains either
+ * the keyword itself OR any of its orthographic equivalents from the bundled
+ * wordlist. Bidirectional: keyword may be the canonical (look up its variants)
+ * or itself a variant (look up its canonical). Case-insensitive throughout.
+ *
+ * `lowerTranslation` must be pre-lowercased by the caller (avoids re-doing the
+ * work on every keyword in checkKeywords/checkAcceptable loops).
+ */
+export function matchesKeyword(
+  lowerTranslation: string,
+  keyword: string
+): boolean {
+  const lowerKw = keyword.toLowerCase();
+  if (lowerTranslation.includes(lowerKw)) return true;
+  // Forward: keyword is canonical → check its declared orthographic variants.
+  for (const variant of getOrthographicVariants(lowerKw)) {
+    if (lowerTranslation.includes(variant.toLowerCase())) return true;
+  }
+  // Reverse: keyword is itself a variant → check its canonical.
+  const canonical = getOrthographicCorrection(lowerKw);
+  if (canonical && lowerTranslation.includes(canonical.toLowerCase())) {
+    return true;
+  }
+  return false;
+}
 
 export function checkKeywords(
   translation: string,
@@ -15,7 +46,7 @@ export function checkKeywords(
   const found: string[] = [];
   const missing: string[] = [];
   for (const keyword of expected) {
-    if (lower.includes(keyword.toLowerCase())) {
+    if (matchesKeyword(lower, keyword)) {
       found.push(keyword);
     } else {
       missing.push(keyword);
@@ -33,7 +64,7 @@ export function checkAcceptable(
   }
   const lower = translation.toLowerCase();
   for (const kw of acceptable) {
-    if (lower.includes(kw.toLowerCase())) {
+    if (matchesKeyword(lower, kw)) {
       return { matched: true, firstMatch: kw };
     }
   }

@@ -1468,3 +1468,38 @@ class TestApplyWordlistAdditions:
         dumped = result[0].model_dump()
         assert "_source_note" not in dumped
         assert "_internal_id" not in dumped
+
+    def test_existing_entry_string_orthographic_variants_raises(self, tmp_path: Path):
+        """A bare string in orthographic_variants must raise, not char-iterate."""
+        entries = [WordEntry(word="kasa", english="House", pos="noun")]
+        additions = [{"word": "kasa", "orthographic_variants": "kaza"}]
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        with pytest.raises(ValueError, match="orthographic_variants"):
+            apply_wordlist_additions(entries, path)
+        # And the entry must be untouched (no character-level pollution).
+        assert entries[0].orthographic_variants == []
+
+    def test_existing_entry_string_synonyms_raises(self, tmp_path: Path):
+        entries = [WordEntry(word="kasa", english="House", pos="noun")]
+        additions = [{"word": "kasa", "synonyms": "lar"}]
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        with pytest.raises(ValueError, match="synonyms"):
+            apply_wordlist_additions(entries, path)
+
+    def test_existing_entry_string_dialect_badiu_raises(self, tmp_path: Path):
+        entries = [WordEntry(word="kasa", english="House", pos="noun")]
+        additions = [{"word": "kasa", "dialect_variants": {"badiu": "kaza-dial"}}]
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        with pytest.raises(ValueError, match="dialect_variants.badiu"):
+            apply_wordlist_additions(entries, path)
+
+    def test_existing_entry_string_dialect_sanpajudu_raises(self, tmp_path: Path):
+        entries = [WordEntry(word="kasa", english="House", pos="noun")]
+        additions = [{"word": "kasa", "dialect_variants": {"sanpajudu": "kaza-sp"}}]
+        path = tmp_path / "bad.json"
+        path.write_text(json.dumps(additions), encoding="utf-8")
+        with pytest.raises(ValueError, match="dialect_variants.sanpajudu"):
+            apply_wordlist_additions(entries, path)

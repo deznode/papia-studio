@@ -896,6 +896,23 @@ def _extend_unique(target: list[str], additions: list[str]) -> None:
             seen.add(item)
 
 
+def _coerce_addition_str_list(value: Any, *, field: str, word: str) -> list[str]:
+    """Validate that an addition's variant field is a list of strings.
+
+    The existing-entry merge path in `apply_wordlist_additions` bypasses
+    Pydantic, so a curator typo like `"orthographic_variants": "kaza"` would
+    otherwise reach `list(...)` and become character-level variants
+    (`["k","a","z","a"]`), silently corrupting the wordlist. Raise instead.
+    """
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise ValueError(
+            f"Addition for {word!r} field {field!r} must be a list of strings; got {value!r}"
+        )
+    return value
+
+
 def apply_wordlist_additions(
     entries: list[WordEntry],
     additions_path: Path,
@@ -971,18 +988,40 @@ def apply_wordlist_additions(
         # Existing entry: extend variant lists via set-union. Other scalar
         # fields are preserved (curator can't silently rewrite the canonical
         # gloss/pos through this path — that would be a data-quality footgun).
+        # Each list field is shape-validated via `_coerce_addition_str_list`
+        # to avoid the Pydantic-bypass footgun where a bare string would be
+        # silently iterated into character-level variants.
         addition_dialect = sanitized.get("dialect_variants") or {}
         if isinstance(addition_dialect, dict):
-            badiu_additions = addition_dialect.get("badiu", []) or []
-            sanpa_additions = addition_dialect.get("sanpajudu", []) or []
-            _extend_unique(existing.dialect_variants.badiu, list(badiu_additions))
-            _extend_unique(existing.dialect_variants.sanpajudu, list(sanpa_additions))
+            _extend_unique(
+                existing.dialect_variants.badiu,
+                _coerce_addition_str_list(
+                    addition_dialect.get("badiu"),
+                    field="dialect_variants.badiu",
+                    word=word,
+                ),
+            )
+            _extend_unique(
+                existing.dialect_variants.sanpajudu,
+                _coerce_addition_str_list(
+                    addition_dialect.get("sanpajudu"),
+                    field="dialect_variants.sanpajudu",
+                    word=word,
+                ),
+            )
 
-        ortho_additions = sanitized.get("orthographic_variants", []) or []
-        _extend_unique(existing.orthographic_variants, list(ortho_additions))
-
-        syn_additions = sanitized.get("synonyms", []) or []
-        _extend_unique(existing.synonyms, list(syn_additions))
+        _extend_unique(
+            existing.orthographic_variants,
+            _coerce_addition_str_list(
+                sanitized.get("orthographic_variants"),
+                field="orthographic_variants",
+                word=word,
+            ),
+        )
+        _extend_unique(
+            existing.synonyms,
+            _coerce_addition_str_list(sanitized.get("synonyms"), field="synonyms", word=word),
+        )
         extended += 1
 
     print(f"Wordlist additions: {appended} new entry(ies), {extended} existing entry(ies) extended")

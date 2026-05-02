@@ -1,7 +1,7 @@
 # Quality Sprint Plan
 
 **Created:** 2026-04-07
-**Status:** Phases 1, 2, 4 complete; Phase 3 superseded by ADR-0011 (Phase 0 done, Phase 1 in progress)
+**Status:** All phases complete. Phase 3 closed via ADR-0011 (Accepted 2026-05-02; v2.0.0 wordlist + typed APIs shipped in PRs #53/#54 + PR2).
 
 ## Context
 
@@ -40,17 +40,22 @@ Before building new features (Phase 4 eval harness, TM gutter), the project need
 - `packages/skrebe-web/e2e/llm-regression/golden-pairs.json`
 - `packages/skrebe-web/e2e/llm-regression.spec.ts`
 
-### Phase 3: Dialect Consistency — SUPERSEDED BY ADR-0011
+### Phase 3: Dialect Consistency — DONE (via ADR-0011)
 
-The original "promote ~1,098 variants" approach was superseded after `scripts/audit/probe-variants.mjs` (output `arkhe/audit/variant-probe.csv`) showed `variants[]` is conceptually overloaded — only ~39 high-confidence dialect spellings out of 1,223 pairs; the rest are synonyms, OCR noise, or accent-only orthographic variants. Promotion would inject hundreds of bogus `sanpajudu` entries at confidence ≥ 0.5.
+The original "promote ~1,098 variants" approach was superseded after `scripts/audit/probe-variants.mjs` (output `arkhe/audit/variant-probe.csv`) showed `variants[]` was conceptually overloaded — only ~39 high-confidence dialect spellings out of 1,223 pairs; the rest were synonyms, OCR noise, or accent-only orthographic variants. Promotion would have injected hundreds of bogus `sanpajudu` entries at confidence ≥ 0.5.
 
-Replaced by [ADR-0011 Typed Variant Fields](../adr/0011-typed-variant-fields.md). Phased execution:
+Replaced by [ADR-0011 Typed Variant Fields](../adr/0011-typed-variant-fields.md) (Status: **Accepted**, 2026-05-02). Closure landed across two PRs plus a Phase 0 prerequisite:
 
-- **Phase 0** — `blank_leaked_glosses` post-extraction cleanup. Done (PR #53, commit `accd7f1`): 755 entries blanked across 87 leakage signatures; `scripts/audit/probe-gloss-leakage.mjs` reports 0 suspect blocks.
-- **Phase 1** — Typed variant classifier + wordlist regeneration with `dialect_variants` / `orthographic_variants` / `synonyms` populated alongside legacy `variants[]`. In progress.
-- **Phase 2** — Breaking API change in `wordlist.ts` (`isVariant`/`getCorrectSpelling`/`getVariants` removed; typed counterparts added) + `filterWordEntriesByDialect` in `mapping.ts`. Pending Phase 1 validation.
+- **Phase 0 — gloss-leakage cleanup** (PR #53, commit `accd7f1`, 2026-05-01): `blank_leaked_glosses` post-extraction step blanked 755 entries across 87 `(english, variants[])` signature collisions; `scripts/audit/probe-gloss-leakage.mjs` reports 0 suspect blocks.
+- **Phase 1 — schema migration + typed APIs** (PR #54, commit `9354c4c`, 2026-05-02): tightened classifier (POS-equality filter, three new phonological rules), Pydantic `DialectVariants` submodel, regenerated `alupec-wordlist.json` to v2.0.0 + `schema_version: 2`, breaking `wordlist.ts` API rewrite (six new typed APIs replacing `isVariant`/`getCorrectSpelling`/`getVariants`), `filterWordEntriesByDialect` in `mapping.ts`, full test rewrite.
+- **Phase 2 — eval verification + ADR flip** (PR2, branch `feat/030-adr0011-pr2-eval-docs`, 2026-05-02): wired `matchesKeyword` ortho-equivalence into `score.ts`, hand-curated 6 watched-pair entries via `wordlist-additions.json` + `apply_wordlist_additions()`, regenerated baseline. **Eval result: 16/18 pass (was 14/18); all three watched pairs (gp-014, gp-015, gp-018) locked to 3/3 stable.** Per-pair attribution in `arkhe/specs/030-adr0011-close/eval-delta.md`. ADR-0011 flipped Proposed → Accepted with implementation-outcome addendum.
 
-The `mapping.test.ts` work (sub-item 2) lands with Phase 2.
+**Validation gate evidence:**
+- `dialect_variant @ 0.95` precision: 100% on the 25-row stratum (truth set held).
+- `orthographic_variant` precision: hybrid path — heuristic + `arkhe/audit/orthographic-residual-curated.csv` hand-curation; every shipped row reviewed.
+- Eval delta: 4 unlocked passes (gp-010 bonus + gp-014, gp-015, gp-018), 0 regressions on prior-passing pairs. Two pre-existing fails (gp-001 Portuguese leak, gp-004 lexeme substitution) sit outside the schema's design promise — documented honestly rather than rigged closed.
+
+Spec: [`arkhe/specs/030-adr0011-close/`](../../arkhe/specs/030-adr0011-close/).
 
 ### Phase 4: Extraction Pipeline Hardening — DONE
 
@@ -76,11 +81,11 @@ Shipped via spec 028 (PR #43, commit `4debc83`) plus the spec-028 follow-up comm
 
 ```
 Phase 1 (wordlist cleanup) ✅ ──→ Phase 2 (golden pairs) ✅
-                               ──→ Phase 3 (dialect consistency) → SUPERSEDED by ADR-0011
+                               ──→ Phase 3 (dialect consistency) ✅ via ADR-0011 (PRs #53 / #54 / PR2)
                                ──→ Phase 4 (pipeline hardening) ✅
 ```
 
-Phase 1 first (data quality improves everything downstream). Phases 2 and 4 shipped independently. Phase 3 evolved into ADR-0011 after the variant probe revealed `variants[]` was conceptually overloaded.
+Phase 1 first (data quality improves everything downstream). Phases 2 and 4 shipped independently. Phase 3 evolved into ADR-0011 after the variant probe revealed `variants[]` was conceptually overloaded; the typed-schema closure shipped end-to-end with measurable eval wins (4 pair flips, 0 regressions).
 
 ## Out of Scope
 

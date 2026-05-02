@@ -1,9 +1,10 @@
 # Close ADR-0011 (Typed Variant Fields) End-to-End — Tasks
 
 **Spec:** 030-adr0011-close
-**Status:** In Progress
+**Status:** In Progress (Wave 9 — PR2 ship in flight)
 **Created:** 2026-05-01
-**PR Strategy:** Option C — bundled PR1 (Waves 1-6) + docs/eval PR2 (Waves 7-9)
+**Last updated:** 2026-05-02
+**PR Strategy:** Option C — bundled PR1 (Waves 1-6, merged as `9354c4c` via PR #54) + docs/eval PR2 (Waves 7-9, branch `feat/030-adr0011-pr2-eval-docs`)
 
 ---
 
@@ -613,7 +614,7 @@ three sub-waves.
 ### Wave 7a — Eval Scorer Wiring
 
 #### T-22a: Extend score.ts to consume orthographic_variants
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** feature
 **Priority:** P1
 **Effort:** M
@@ -638,7 +639,7 @@ pnpm -C packages/skrebe-web test src/eval/score.eval.test.ts 2>&1 | tail -20
 **Expected:** All tests pass.
 
 #### T-22b: Add orthographic-equivalence tests to score.eval.test.ts
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** test
 **Priority:** P1
 **Effort:** S
@@ -660,7 +661,7 @@ pnpm -C packages/skrebe-web test src/eval/score.eval.test.ts 2>&1 | tail -20
 ### Wave 7c — Wordlist Coverage Backfill
 
 #### T-22c: Design wordlist-additions.json schema + apply_wordlist_additions()
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** feature
 **Priority:** P1
 **Effort:** M
@@ -689,7 +690,7 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k addi
 ```
 
 #### T-22d: Pytest coverage for additions merge
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** test
 **Priority:** P1
 **Effort:** S
@@ -706,7 +707,7 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k addi
 - [ ] All pre-existing pytest tests still pass (138/138)
 
 #### T-22e: Author wordlist-additions.json entries for watched-pair gaps
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P1
 **Effort:** M
@@ -731,7 +732,7 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k addi
 - [ ] `_source_note` cites a concrete ALUPEC orthographic rule + the wordlist's existing canonical pattern (e.g., reference one of the 27 existing accent-variant entries as precedent)
 
 #### T-22f: Regenerate alupec-wordlist.json with additions merged
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P1
 **Effort:** S
@@ -759,7 +760,7 @@ node scripts/audit/probe-gloss-leakage.mjs
 ### Wave 7b — Eval Run + Delta Documentation
 
 #### T-22g: Start dev server + regenerate eval baseline
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P1
 **Effort:** S
@@ -782,7 +783,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **Expected:** Eval completes; new baseline written; output shows pass/fail per pair.
 
 #### T-23: Document eval delta in eval-delta.md
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** M
@@ -808,7 +809,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ## Wave 8 — Docs + ADR Flip
 
 ### T-24: Rewrite quality-sprint-plan.md Phase 3 section
-**Status:** DEFERRED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P1
 **Effort:** S
@@ -825,7 +826,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 - [ ] Notes the closed status
 
 ### T-25: Flip ADR-0011 status to Accepted + add implementation-outcome addendum
-**Status:** DEFERRED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S
@@ -842,7 +843,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 - [ ] Cross-reference: link to `arkhe/specs/030-adr0011-close/` for implementation history
 
 ### T-26: Update next-actions.md
-**Status:** DEFERRED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P2
 **Effort:** S
@@ -854,7 +855,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **Description:** Mark variant-handling items (item #1 etc.) closed. Reference the eval delta and ADR closure.
 
 ### T-27: Update PROJECT-STATUS.md
-**Status:** DEFERRED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P2
 **Effort:** S
@@ -868,7 +869,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ---
 
 ### T-29: Surface confidence:0 entries via virtual `needs-review` flag
-**Status:** DEFERRED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P2
 **Effort:** S
@@ -891,7 +892,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ## Wave 9 — PR2 Ship
 
 ### T-28: Run all gates green; open PR2
-**Status:** DEFERRED
+**Status:** SELECTED
 **Type:** task
 **Priority:** P0
 **Effort:** S

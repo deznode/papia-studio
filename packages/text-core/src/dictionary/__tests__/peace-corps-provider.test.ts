@@ -96,4 +96,24 @@ describe('PeaceCorpsProvider', () => {
       expect(entry!.dialects).toBeDefined();
     });
   });
+
+  describe('confidence propagation (ADR-0011 Phase 0 needs-review surfacing)', () => {
+    it('propagates WordEntry.confidence onto DictEntry', () => {
+      const sample = provider.listEntries(0, 50);
+      for (const entry of sample) {
+        expect(typeof entry.confidence).toBe('number');
+      }
+    });
+
+    it('exposes at least some confidence:0 entries (gloss-leakage cleanup)', () => {
+      // Phase 0 of ADR-0011 blanked 755 entries to confidence:0; the curator
+      // UI's "Flagged only" filter relies on this signal to surface them.
+      let zeroConfidenceCount = 0;
+      const all = provider.listEntries(0, provider.meta.entryCount);
+      for (const entry of all) {
+        if (entry.confidence === 0) zeroConfidenceCount += 1;
+      }
+      expect(zeroConfidenceCount).toBeGreaterThan(0);
+    });
+  });
 });

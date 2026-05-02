@@ -143,7 +143,11 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     if (filters.flagsOnly) {
       result = result.filter((e) => {
         const correction = correctionMap.get(e.headword.toLowerCase());
-        return correction && correction.flags.length > 0;
+        if (correction && correction.flags.length > 0) return true;
+        // Virtual `needs-review` flag for entries blanked by the gloss-leakage
+        // cleanup (ADR-0011 Phase 0). Surfaces 755 entries with confidence:0
+        // through the existing "Flagged only" filter without an IndexedDB seed.
+        return e.confidence === 0;
       });
     }
 

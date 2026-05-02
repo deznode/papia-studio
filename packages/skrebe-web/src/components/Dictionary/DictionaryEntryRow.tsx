@@ -47,6 +47,9 @@ export function DictionaryEntryRow({
   const hasCorrection =
     correction && Object.keys(correction.corrections).length > 0;
   const hasFlags = correction && correction.flags.length > 0;
+  const hasUserNeedsReview =
+    correction?.flags.includes("needs-review") ?? false;
+  const showVirtualNeedsReview = entry.confidence === 0 && !hasUserNeedsReview;
 
   return (
     <div className="border-b border-border">
@@ -94,6 +97,14 @@ export function DictionaryEntryRow({
                     {flag}
                   </span>
                 ))}
+              {showVirtualNeedsReview && (
+                <span
+                  title="Gloss blanked by ADR-0011 Phase 0 cleanup (signature collision)."
+                  className="rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-bold text-warning"
+                >
+                  needs-review
+                </span>
+              )}
             </div>
             {definition && (
               <p className="mt-1 truncate text-xs text-foreground-muted">

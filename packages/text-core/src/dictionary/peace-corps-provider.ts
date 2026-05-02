@@ -56,6 +56,7 @@ function toEntry(entry: WordEntry): DictEntry {
     sourceId: 'peace-corps',
     variants: flatVariants.length > 0 ? flatVariants : undefined,
     pos: entry.pos,
+    confidence: entry.confidence,
   };
 }
 

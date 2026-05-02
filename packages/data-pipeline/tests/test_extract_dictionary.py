@@ -829,6 +829,56 @@ class TestApplyTypedVariantsCuration:
         )
         assert result[0].orthographic_variants == []
 
+    def test_orthographic_curation_drops_when_parent_differs_from_canonical(self, tmp_path: Path):
+        # Regression: accent-only ortho rows have canonical != parent
+        # (pickCanonical strips accents). The drop set is keyed by parent
+        # to match the curator-facing CSV schema; the lookup must agree.
+        entries = [WordEntry(word="korta", english="Cut")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "kórta,kortá,Cut,verb,common,false,2,0.00,true,true,,"
+                "orthographic_variant,1.00,accent-only difference,korta,kórta|kortá,"
+                "true,"
+            ],
+        )
+        curated = tmp_path / "ortho-curated.csv"
+        # Curator types `parent` (the form they see), not the classifier-internal canonical.
+        _write_curation(curated, ["kórta,kortá,Cut,,drop,test-only forced drop"])
+        result = apply_typed_variants_from_csv(
+            entries,
+            csv_path,
+            min_confidence=0.6,
+            buckets=("orthographic_variant",),
+            orthographic_curated_csv=curated,
+        )
+        assert result[0].orthographic_variants == []
+
+    def test_orthographic_curation_ships_when_parent_differs_and_not_dropped(self, tmp_path: Path):
+        # Companion to the regression above: same parent != canonical row,
+        # no drop entry in the curation file → variant ships normally.
+        entries = [WordEntry(word="korta", english="Cut")]
+        csv_path = tmp_path / "v.csv"
+        _write_csv(
+            csv_path,
+            [
+                "kórta,kortá,Cut,verb,common,false,2,0.00,true,true,,"
+                "orthographic_variant,1.00,accent-only difference,korta,kórta|kortá,"
+                "true,"
+            ],
+        )
+        curated = tmp_path / "ortho-curated.csv"
+        _write_curation(curated, ["kórta,kortá,Cut,,keep,test-only kept pair"])
+        result = apply_typed_variants_from_csv(
+            entries,
+            csv_path,
+            min_confidence=0.6,
+            buckets=("orthographic_variant",),
+            orthographic_curated_csv=curated,
+        )
+        assert result[0].orthographic_variants == ["kortá"]
+
     def test_missing_curation_file_is_noop(self, tmp_path: Path):
         entries = [WordEntry(word="atividadi", english="Activity")]
         csv_path = tmp_path / "v.csv"

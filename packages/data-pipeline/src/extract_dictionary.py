@@ -834,15 +834,23 @@ def apply_typed_variants_from_csv(
                 continue
 
             canonical = row["canonical"]
+            parent = row.get("parent", canonical)
             variant = row["variant"]
 
             # Curation drop sets: human-curated exclusions take precedence
             # over classifier confidence. Pairs flagged drop in the curation
             # file are excluded regardless of classifier rule strength.
-            if bucket == "dialect_variant" and (canonical, variant) in dialect_drops:
+            #
+            # Drop sets are keyed by (parent, variant) to match the
+            # curator-facing CSV schema (which carries `parent` only).
+            # `canonical` is a classifier-internal artifact of pickCanonical()
+            # — for accent-only rows in the orthographic bucket it strips
+            # accents, so canonical may diverge from parent. Keying lookups
+            # by canonical there silently bypasses the curator's drop.
+            if bucket == "dialect_variant" and (parent, variant) in dialect_drops:
                 skipped_curation += 1
                 continue
-            if bucket == "orthographic_variant" and (canonical, variant) in ortho_drops:
+            if bucket == "orthographic_variant" and (parent, variant) in ortho_drops:
                 skipped_curation += 1
                 continue
 

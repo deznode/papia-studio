@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1",
-  "generatedAt": "2026-05-01T01:44:39.175Z",
-  "commit": "b235c81",
-  "branch": "main",
+  "generatedAt": "2026-05-02T18:03:07.982Z",
+  "commit": "d007b14",
+  "branch": "feat/030-adr0011-pr2-eval-docs",
   "model": "gemini-2.5-flash",
   "totalPairs": 18,
-  "passCount": 14,
-  "failCount": 4,
+  "passCount": 16,
+  "failCount": 2,
   "pairs": [
     {
       "id": "gp-001",
@@ -62,7 +62,7 @@
       "id": "gp-003",
       "description": "Sentence with glossary term (thank you)",
       "sourceText": "Thank you for helping me today.",
-      "translation": "Obrigadu pa djuda-N ozi.",
+      "translation": "Obrigadu pa bu djuda-N ozi.",
       "keywordHits": {
         "found": [
           "obrigadu"
@@ -82,14 +82,14 @@
       "attempts": 3,
       "passAttempts": 3,
       "alternateTranslations": [
-        "Obrigadu pa bu djuda-N ozi."
+        "Obrigadu pa djuda-N ozi."
       ]
     },
     {
       "id": "gp-004",
       "description": "ALUPEC word for small (pikenu not txu)",
       "sourceText": "The dog is small.",
-      "translation": "Kan e pikinoti.",
+      "translation": "Kan e pkinu.",
       "keywordHits": {
         "found": [],
         "missing": [
@@ -109,7 +109,7 @@
       "attempts": 3,
       "passAttempts": 0,
       "alternateTranslations": [
-        "Kan e pkinu."
+        "Kan e pikinoti."
       ]
     },
     {
@@ -243,11 +243,10 @@
       "translation": "Kaza di nha mai sta pertu di mar.",
       "keywordHits": {
         "found": [
+          "kasa",
           "mar"
         ],
-        "missing": [
-          "kasa"
-        ]
+        "missing": []
       },
       "acceptableHits": {
         "matched": true,
@@ -258,18 +257,15 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false,
+      "pass": true,
       "attempts": 3,
-      "passAttempts": 0,
-      "alternateTranslations": [
-        "Kaza di nha mai e pertu di mar."
-      ]
+      "passAttempts": 3
     },
     {
       "id": "gp-011",
       "description": "Question formation",
       "sourceText": "Where is the school?",
-      "translation": "Undi e skola?",
+      "translation": "Undi sta skola?",
       "keywordHits": {
         "found": [
           "skola"
@@ -289,7 +285,7 @@
       "attempts": 3,
       "passAttempts": 3,
       "alternateTranslations": [
-        "Undi sta skola?"
+        "Undi e skola?"
       ]
     },
     {
@@ -320,7 +316,7 @@
       "id": "gp-013",
       "description": "Glossary enforcement (water = agu)",
       "sourceText": "Please bring me a glass of water.",
-      "translation": "Pur favor, traze-m un kopu di agu.",
+      "translation": "Pa favor, traze-m un kopu di agu.",
       "keywordHits": {
         "found": [
           "agu"
@@ -338,7 +334,10 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 3
+      "passAttempts": 3,
+      "alternateTranslations": [
+        "Pur favor, traze-m un kopu di agu."
+      ]
     },
     {
       "id": "gp-014",
@@ -362,7 +361,7 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 2,
+      "passAttempts": 3,
       "alternateTranslations": [
         "El ta trabaja mtu duru tudu dia."
       ]
@@ -371,7 +370,7 @@
       "id": "gp-015",
       "description": "Conditional sentence with si",
       "sourceText": "If it rains, I will stay home.",
-      "translation": "Si txobe, N al fika na kasa.",
+      "translation": "Si txobe, N al fika na kaza.",
       "keywordHits": {
         "found": [
           "si",
@@ -391,9 +390,9 @@
       "alupecViolations": 0,
       "pass": true,
       "attempts": 3,
-      "passAttempts": 2,
+      "passAttempts": 3,
       "alternateTranslations": [
-        "Si txobe, N al fika na kaza."
+        "Si txobe, N al fika na kasa."
       ]
     },
     {
@@ -453,15 +452,13 @@
       "id": "gp-018",
       "description": "Reported speech with fram",
       "sourceText": "He told me that he is leaving tomorrow.",
-      "translation": "El fla-m ma el sa ta sai manha.",
+      "translation": "El fla-m ma el sa ta ba manha.",
       "keywordHits": {
         "found": [
+          "fram",
           "manha"
         ],
-        "missing": [
-          "fram",
-          "bai"
-        ]
+        "missing": []
       },
       "acceptableHits": {
         "matched": true,
@@ -472,12 +469,9 @@
       },
       "alupecScore": 100,
       "alupecViolations": 0,
-      "pass": false,
+      "pass": true,
       "attempts": 3,
-      "passAttempts": 0,
-      "alternateTranslations": [
-        "El fla-m ma el sa ta ba manha."
-      ]
+      "passAttempts": 3
     }
   ]
 }

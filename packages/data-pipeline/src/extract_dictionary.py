@@ -883,6 +883,151 @@ def apply_typed_variants_from_csv(
     return entries
 
 
+def _extend_unique(target: list[str], additions: list[str]) -> None:
+    """Append items from `additions` to `target` preserving order, skipping duplicates.
+
+    In-place set-union semantics for variant lists: existing data is preserved,
+    new variants are appended, repeated runs are idempotent.
+    """
+    seen = set(target)
+    for item in additions:
+        if item not in seen:
+            target.append(item)
+            seen.add(item)
+
+
+def _coerce_addition_str_list(value: Any, *, field: str, word: str) -> list[str]:
+    """Validate that an addition's variant field is a list of strings.
+
+    The existing-entry merge path in `apply_wordlist_additions` bypasses
+    Pydantic, so a curator typo like `"orthographic_variants": "kaza"` would
+    otherwise reach `list(...)` and become character-level variants
+    (`["k","a","z","a"]`), silently corrupting the wordlist. Raise instead.
+    """
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+        raise ValueError(
+            f"Addition for {word!r} field {field!r} must be a list of strings; got {value!r}"
+        )
+    return value
+
+
+def apply_wordlist_additions(
+    entries: list[WordEntry],
+    additions_path: Path,
+) -> list[WordEntry]:
+    """Merge hand-curated entries from a JSON additions file into the wordlist.
+
+    Companion to `apply_typed_variants_from_csv`: the CSV path injects
+    classifier-derived variants on already-extracted entries; this path injects
+    or extends entries that the source dictionary lacks (e.g., common verbs
+    missing as standalone headwords) or links orthographic variants the
+    classifier couldn't capture (because both forms aren't in the wordSet).
+
+    Schema (`arkhe/audit/wordlist-additions.json` — array of objects):
+        {
+          "word": "trabadja",
+          "english": "Work (verb)",
+          "pos": "verb",
+          "dialect": "common",
+          "alupec_verified": true,
+          "confidence": 1.0,
+          "dialect_variants": {"badiu": [], "sanpajudu": []},
+          "orthographic_variants": ["trabaja"],
+          "synonyms": [],
+          "_source_note": "ALUPEC: dj is canonical for /dʒ/."
+        }
+
+    Merge rules:
+        - If `addition.word` already in `entries`: extend `orthographic_variants`,
+          `synonyms`, `dialect_variants.badiu`, `dialect_variants.sanpajudu` via
+          set-union (order-preserving). Other fields on the existing entry are
+          left untouched.
+        - Else: append a new WordEntry validated by Pydantic.
+
+    The `_source_note` field is curator-only metadata and is dropped before
+    Pydantic validation so it never reaches the JSON output.
+
+    File-absent / file-empty cases are no-ops (silent). Idempotent: running
+    twice produces byte-identical entries.
+    """
+    if not additions_path.exists():
+        print(f"Skipping wordlist additions (no file at {additions_path})")
+        return entries
+
+    with open(additions_path, encoding="utf-8") as f:
+        raw = json.load(f)
+    if not isinstance(raw, list):
+        raise ValueError(f"{additions_path} must contain a JSON array of WordEntry-shaped objects")
+
+    by_word = {e.word: e for e in entries}
+    appended = 0
+    extended = 0
+
+    for raw_entry in raw:
+        if not isinstance(raw_entry, dict):
+            kind = type(raw_entry).__name__
+            raise ValueError(f"Each entry in {additions_path} must be a JSON object; got {kind}")
+        # Strip curator-only metadata before Pydantic parses (model is non-strict
+        # so unknown keys are ignored, but explicit removal makes intent loud).
+        sanitized = {k: v for k, v in raw_entry.items() if not k.startswith("_")}
+        word = sanitized.get("word")
+        if not isinstance(word, str) or not word:
+            raise ValueError(f"Addition entry missing valid `word`: {raw_entry!r}")
+
+        existing = by_word.get(word)
+        if existing is None:
+            # New entry: full Pydantic validation.
+            new_entry = WordEntry(**sanitized)
+            entries.append(new_entry)
+            by_word[word] = new_entry
+            appended += 1
+            continue
+
+        # Existing entry: extend variant lists via set-union. Other scalar
+        # fields are preserved (curator can't silently rewrite the canonical
+        # gloss/pos through this path — that would be a data-quality footgun).
+        # Each list field is shape-validated via `_coerce_addition_str_list`
+        # to avoid the Pydantic-bypass footgun where a bare string would be
+        # silently iterated into character-level variants.
+        addition_dialect = sanitized.get("dialect_variants") or {}
+        if isinstance(addition_dialect, dict):
+            _extend_unique(
+                existing.dialect_variants.badiu,
+                _coerce_addition_str_list(
+                    addition_dialect.get("badiu"),
+                    field="dialect_variants.badiu",
+                    word=word,
+                ),
+            )
+            _extend_unique(
+                existing.dialect_variants.sanpajudu,
+                _coerce_addition_str_list(
+                    addition_dialect.get("sanpajudu"),
+                    field="dialect_variants.sanpajudu",
+                    word=word,
+                ),
+            )
+
+        _extend_unique(
+            existing.orthographic_variants,
+            _coerce_addition_str_list(
+                sanitized.get("orthographic_variants"),
+                field="orthographic_variants",
+                word=word,
+            ),
+        )
+        _extend_unique(
+            existing.synonyms,
+            _coerce_addition_str_list(sanitized.get("synonyms"), field="synonyms", word=word),
+        )
+        extended += 1
+
+    print(f"Wordlist additions: {appended} new entry(ies), {extended} existing entry(ies) extended")
+    return entries
+
+
 def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     """Compute statistics for the word list."""
     pos_counts = Counter(e.pos or "unknown" for e in entries)
@@ -916,6 +1061,7 @@ def main() -> int:
     default_variant_csv = audit_dir / "variant-classification.csv"
     default_dialect_curated_csv = audit_dir / "dialect-residual-curated.csv"
     default_ortho_curated_csv = audit_dir / "orthographic-residual-curated.csv"
+    default_wordlist_additions = audit_dir / "wordlist-additions.json"
     parser.add_argument(
         "--input",
         "-i",
@@ -958,6 +1104,16 @@ def main() -> int:
             "Path to orthographic-bucket curation CSV; rows with decision=drop are "
             "excluded from typed orthographic_variants. Optional — missing file disables "
             "curation gating."
+        ),
+    )
+    parser.add_argument(
+        "--wordlist-additions",
+        type=Path,
+        default=default_wordlist_additions,
+        help=(
+            "Path to JSON file of hand-curated additions/extensions (ADR-0011 close-out). "
+            "Adds entries the source PDF lacks AND extends orthographic_variants/synonyms "
+            "on existing entries via set-union. Optional — missing file is a no-op."
         ),
     )
     args = parser.parse_args()
@@ -1017,6 +1173,11 @@ def main() -> int:
         )
     else:
         print(f"Skipping typed-variant pass (CSV not found at {args.variant_classification_csv})")
+
+    # Hand-curated additions / extensions (ADR-0011 close-out, 2026-05-02).
+    # Runs AFTER the CSV-driven typed-variant pass so additions can extend
+    # variant lists that were just populated. File-absent is a no-op.
+    entries = apply_wordlist_additions(entries, args.wordlist_additions)
 
     # Sort alphabetically
     entries.sort(key=lambda e: e.word)

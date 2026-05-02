@@ -2,9 +2,10 @@
 
 ## Status
 
-Proposed
+Accepted (2026-05-02)
 
 Related: extends [ADR-0006](./0006-word-list-validation.md) (Word List Validation for ALUPEC Rules)
+Implementation: [`arkhe/specs/030-adr0011-close/`](../../arkhe/specs/030-adr0011-close/) (Phase 0 PR #53, Phase 1 PR #54, Phase 2 PR2 — eval + docs)
 
 ## Context
 
@@ -260,8 +261,54 @@ To be executed via `/core:develop` or equivalent, after this ADR is accepted:
 ## References
 
 - ADR-0006 — Word List Validation for ALUPEC Rules (current schema)
-- `docs/skrebe/quality-sprint-plan.md` — original Phase 3 description (to be rewritten)
+- `docs/skrebe/quality-sprint-plan.md` — Phase 3 closure narrative (rewritten 2026-05-02 to reflect this ADR)
 - `scripts/audit/probe-variants.mjs` — classification probe
 - `arkhe/audit/variant-probe.csv` — probe output (1,223 rows)
 - `packages/text-core/src/alupec/wordlist.ts` — affected API
 - `packages/text-core/src/dialect/mapping.ts` — affected by promotion-strategy decision
+
+## Addendum — Implementation Outcome (2026-05-02)
+
+Closure tracked in [`arkhe/specs/030-adr0011-close/`](../../arkhe/specs/030-adr0011-close/). Two-PR shipping strategy after the user-directed Wave 7 scope expansion replaced the original "run eval, document delta" plan with end-to-end closure (scorer wiring + curated wordlist coverage + baseline regen).
+
+### Validation precisions (per-bucket)
+
+| Bucket | Sample stratum | Precision | Notes |
+|---|---|---|---|
+| `dialect_variant @ 0.95` | 25 rows | 100% | Truth set held; new phonological rules (`final:u<->i`, `final:u<->e`, apostrophe-elision) added cleanly. |
+| `dialect_variant @ 0.70` | dropped | n/a | Bucket eliminated by T-01/T-02 design (was 7% in pre-tightening sample). |
+| `orthographic_variant @ 0.60` | 15 rows + full residual hand-curation | hybrid path | Heuristic raised precision; bucket reduced to ≤50 rows; every shipped row reviewed in `arkhe/audit/orthographic-residual-curated.csv`. |
+| `dialect_variant` raw bucket | 11-row noise sample | 88% raw → ≥95% via curation | Failed hard 95% gate; closed via Option A escalation: hand-curated `arkhe/audit/dialect-residual-curated.csv` mirrors the orthographic curation pattern. |
+
+### Hand-curated residual count
+
+- 27 rows kept in `orthographic-residual-curated.csv` (`decision: keep`); all rows individually verified.
+- 9 rows kept in `dialect-residual-curated.csv` (Option A escalation for the dialect bucket's failed 95% gate).
+- 6 hand-authored entries in `arkhe/audit/wordlist-additions.json` for the watched-pair gaps (`trabadja`, `kasa` extension, `txobe`, `bai`, `manha`, `fla-m`); each carries a `_source_note` citing the ALUPEC rule that justifies the canonical/variant choice.
+
+### Eval delta verdict
+
+End-to-end eval gain on `gemini-2.5-flash` (3-run majority vote, temp 0 / topK 1 pinned):
+
+| Metric | Pre-PR1 | Post-PR2 | Delta |
+|---|---|---|---|
+| Pass count (of 18) | 14 | 16 | **+2** |
+| Watched pairs at 3/3 | 0 | 3 | **+3** |
+| Bonus flips (off-watchlist) | — | gp-010 | +1 |
+| Regressions | — | 0 | — |
+
+Watched-pair attribution (per `arkhe/specs/030-adr0011-close/eval-delta.md`):
+- **gp-014** — flipped via `getOrthographicCorrection('trabaja') → 'trabadja'` lookup wired into `score.ts:matchesKeyword`.
+- **gp-015** + **gp-010** — flipped via the `kasa → kaza` ortho-variant extension (one curation, two passes).
+- **gp-018** — flipped via `fla-m + ortho [fram, flam]` curation; the `bai` keyword was found to be over-specified (model produces aspectual `ba`, not infinitive lemma) and removed in Wave 7d as a fixture-authoring correction with inline `_note` documenting the morphological-vs-orthographic boundary.
+
+Two remaining fails (gp-001 Portuguese-leak, gp-004 lexeme substitution) sit outside the schema's design promise — documented honestly rather than rigged closed.
+
+### Deviations from original Decision
+
+1. **Wave 7 scope expansion.** Original FR-007 ("run `pnpm eval`, document delta") was structurally insufficient — the scorer didn't consume `orthographic_variants` and the wordlist had near-zero coverage for the watched-pair keywords. Per user direction (2026-05-02), Wave 7 was split into 7a (scorer wiring), 7c (`apply_wordlist_additions` + curated entries), 7b (eval run + delta), and an inline 7d (gp-018 fixture correction).
+2. **Wordlist overrides mechanism added.** The ADR did not anticipate `wordlist-additions.json`; it was authored alongside the eval delta as a post-extraction additive layer with set-union semantics, idempotent across re-runs, and `_source_note` provenance fields per entry.
+3. **Curator UI confidence:0 surfacing (T-29).** Phase 0 left 755 confidence:0 entries (24% of bundled wordlist) without a curator-UI surface. Surfaced in PR2 via a read-time virtual `needs-review` flag (no schema change, no IndexedDB seed): `DictEntry.confidence` propagated through the provider layer, `useDictionaryEntries.flagsOnly` extended to treat `confidence === 0` as a virtual flag, badge rendered in `DictionaryEntryRow.tsx`. This was a PR1-review surfaced gap, not part of the original ADR scope.
+4. **Synonyms remain silent metadata.** As specified — `score.ts:matchesKeyword` deliberately consults only `getOrthographicCorrection`/`getOrthographicVariants`, not `getSynonyms`. The gp-004 fail (`pikinoti` vs `pikenu`) honors this boundary rather than blurring it.
+
+The schema delivered what it promised: typed equivalence flows end-to-end from extractor through API through scorer, with measurable eval wins and an honest boundary on what the schema cannot bridge (Portuguese leakage, lexeme substitution, morphological aspect).

@@ -2,16 +2,16 @@
   "version": "2.0.0",
   "schema_version": 2,
   "source": "peace-corps-dictionary",
-  "generated_at": "2026-05-02T13:25:45.733998+00:00",
+  "generated_at": "2026-05-02T17:38:38.774930+00:00",
   "stats": {
-    "total_entries": 3188,
+    "total_entries": 3193,
     "with_dialect_variants": 42,
-    "with_orthographic_variants": 27,
+    "with_orthographic_variants": 31,
     "with_synonyms": 896,
     "by_pos": {
       "pron": 13,
-      "noun": 1688,
-      "verb": 906,
+      "noun": 1689,
+      "verb": 910,
       "adj": 500,
       "intj": 6,
       "adv": 51,
@@ -21,7 +21,7 @@
       "conj": 3,
       "art": 2
     },
-    "unique_words": 3188
+    "unique_words": 3193
   },
   "entries": [
     {
@@ -3123,6 +3123,22 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": "remains after grinding",
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "bai",
+      "english": "Go (verb)",
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": null,
       "origin": null,
       "dialect_variants": {
         "badiu": [],
@@ -13383,6 +13399,25 @@
       "synonyms": []
     },
     {
+      "word": "fla-m",
+      "english": "Tell-me (verb + 1sg clitic)",
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 0.9,
+      "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [
+        "fram",
+        "flam"
+      ],
+      "synonyms": []
+    },
+    {
       "word": "fletxa",
       "english": "Arrow",
       "pos": "noun",
@@ -19249,7 +19284,9 @@
         "badiu": [],
         "sanpajudu": []
       },
-      "orthographic_variants": [],
+      "orthographic_variants": [
+        "kaza"
+      ],
       "synonyms": []
     },
     {
@@ -26796,6 +26833,22 @@
       "pos": "noun",
       "dialect": "badiu",
       "alupec_verified": false,
+      "confidence": 1.0,
+      "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "manha",
+      "english": "Morning",
+      "pos": "noun",
+      "dialect": "common",
+      "alupec_verified": true,
       "confidence": 1.0,
       "sense": null,
       "origin": null,
@@ -49185,6 +49238,24 @@
       ]
     },
     {
+      "word": "trabadja",
+      "english": "Work (verb)",
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [
+        "trabaja"
+      ],
+      "synonyms": []
+    },
+    {
       "word": "trabadjadór",
       "english": "Worker",
       "pos": "noun",
@@ -50675,6 +50746,24 @@
         "sanpajudu": []
       },
       "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "txobe",
+      "english": "Rain (verb)",
+      "pos": "verb",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [
+        "tchobe"
+      ],
       "synonyms": []
     },
     {

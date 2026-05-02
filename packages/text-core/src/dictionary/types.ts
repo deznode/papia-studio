@@ -64,6 +64,13 @@ export interface DictEntry {
   variants?: string[];
   /** Part of speech (primary, for filtering) */
   pos?: PartOfSpeech | null;
+  /**
+   * Extraction confidence (0-1). Entries with confidence===0 were blanked by
+   * the gloss-leakage cleanup (ADR-0011 Phase 0) and are surfaced as virtual
+   * `needs-review` in the curator UI. Optional because not all providers
+   * carry confidence metadata.
+   */
+  confidence?: number;
 }
 
 /**

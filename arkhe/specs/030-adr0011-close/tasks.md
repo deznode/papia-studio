@@ -1,10 +1,10 @@
 # Close ADR-0011 (Typed Variant Fields) End-to-End — Tasks
 
 **Spec:** 030-adr0011-close
-**Status:** In Progress (Wave 9 — PR2 ship in flight)
+**Status:** PR2 OPEN — pending CI / review / merge ([PR #55](https://github.com/deznode/papia-studio/pull/55))
 **Created:** 2026-05-01
 **Last updated:** 2026-05-02
-**PR Strategy:** Option C — bundled PR1 (Waves 1-6, merged as `9354c4c` via PR #54) + docs/eval PR2 (Waves 7-9, branch `feat/030-adr0011-pr2-eval-docs`)
+**PR Strategy:** Option C — bundled PR1 (Waves 1-6, merged as `9354c4c` via [PR #54](https://github.com/deznode/papia-studio/pull/54)) + docs/eval PR2 (Waves 7-9, [PR #55](https://github.com/deznode/papia-studio/pull/55))
 
 ---
 
@@ -892,7 +892,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ## Wave 9 — PR2 Ship
 
 ### T-28: Run all gates green; open PR2
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S

@@ -1,0 +1,48 @@
+parent,variant,english,dialect_bucket,decision,notes
+atividadi,atividad,Activity,sanpajudu,keep,
+duru,dur,[GLOSS LEAKAGE] Hard,sanpajudu,keep,flag-gloss
+entri,entre,Between,sanpajudu,keep,
+fastenta,fastent,Annoy,sanpajudu,drop,fastenta is real but fastent is not a real variant (user)
+fastentu,fastent,[GLOSS LEAKAGE] Annoying,sanpajudu,drop,fastent variant invalid (same pattern as fastenta/fastent dropped in sample)
+frazi,fraz,Sentence,sanpajudu,keep,
+fundu,fund,Bottom,sanpajudu,keep,
+igualmenti,igualment,Equally,sanpajudu,keep,POS in dict says noun but real POS is adverb (orthogonal to bucket call)
+kamada,kemad,Burnt,sanpajudu,drop,parent kamada is misspelled per user; canonical is kemada or kema
+kapasidadi,kapasidade,Capacity,sanpajudu,keep,
+keju,kej,Cheese,sanpajudu,keep,
+kuidadu,kuidod,Caution,sanpajudu,keep,user notes canonical badiu is normally kudado; pair valid as-is
+kunpridu,kunpridi,Long,sanpajudu,keep,
+malkriádu,malkriod,[GLOSS LEAKAGE] Rude,sanpajudu,keep,flag-gloss
+mordi,morde,[GLOSS LEAKAGE] Bite,sanpajudu,keep,
+mutu,mut,[GLOSS LEAKAGE] Many,sanpajudu,keep,flag-gloss
+mézmu,mezm,Same,sanpajudu,keep,
+mórti,mort,Death,sanpajudu,keep,
+nasi,nasce,Birth,sanpajudu,drop,canonical sanpajudu is nase (not nasce); variant is misspelled
+obijetu,obijet,[GLOSS LEAKAGE] Badiu Object,sanpajudu,keep,
+parsi,parce,Appear,sanpajudu,keep,
+perdi,perde,[GLOSS LEAKAGE] Lose,sanpajudu,keep,
+pertu,pertod,[GLOSS LEAKAGE] Granpu Clippers,sanpajudu,drop,pertu means near; pertod is incorrect (user); plus gloss leakage
+podi,pode,Can,sanpajudu,keep,
+podri,podre,Rot,sanpajudu,keep,
+prigozu,prigoz,Dangerous,sanpajudu,keep,
+progresivu,prugresiv,Progressive,sanpajudu,keep,
+póbri,pobre,Poor,sanpajudu,keep,
+ramedi,ramed,Remedy,sanpajudu,keep,
+redondu,rdond,Round,sanpajudu,keep,
+resebi,resebe,Receive,sanpajudu,keep,
+respondi,responde,Answer,sanpajudu,keep,
+rialidádi,rialidad,Reality,sanpajudu,keep,
+riku,rik,Rich,sanpajudu,keep,
+ripiti,repite,Repeat,sanpajudu,keep,
+robi,rob,Bath Robe,sanpajudu,keep,
+rodondu,rdond,Round,sanpajudu,keep,
+roxu,rox,Purple,sanpajudu,keep,
+réstu,rest,Remainder,sanpajudu,keep,
+sangi,sang,Blood,sanpajudu,keep,
+senpri,senpre,Always,sanpajudu,keep,
+sozinhu,suzinh,Alone,sanpajudu,keep,
+surdu,surd,Deaf,sanpajudu,keep,
+tetu,téte,Ceiling,sanpajudu,keep,
+tristi,trist,Sad,sanpajudu,keep,
+viva,viv,Alive,sanpajudu,keep,
+vontádi,vontad,[GLOSS LEAKAGE] Descendant,sanpajudu,keep,

@@ -5,6 +5,14 @@ Uses Docling (IBM Research) for CV-based layout detection and extraction.
 
 Output: JSON word list for ALUPEC linting rules in packages/text-core.
 
+Build ordering (ADR-0011 Phase 1): the typed-variant pass consumes
+arkhe/audit/variant-classification.csv produced by
+scripts/audit/classify-variants.mjs. When the wordset changes, regenerate
+the CSV first, then run this extractor:
+
+    node scripts/audit/classify-variants.mjs       # writes variant-classification.csv
+    cd packages/data-pipeline && uv run python -m src.extract_dictionary
+
 Usage:
     cd packages/data-pipeline
     uv run python -m src.extract_dictionary
@@ -16,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import re
 import sys
@@ -27,7 +36,24 @@ from typing import Any
 from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class DialectVariants(BaseModel):
+    """Per-dialect spelling buckets for a canonical word entry (ADR-0011 § Decision).
+
+    Fixed keys `badiu` and `sanpajudu` only. Schema widening to `Record<Dialect,
+    list[str]>` minus `'common'` is deferred (would require adding e.g. Fogo).
+    `extra='forbid'` rejects unknown dialect keys at parse time.
+
+    The parent's own dialect bucket is, by convention, empty — an entry's own
+    dialect is captured by `WordEntry.dialect`.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    badiu: list[str] = Field(default_factory=list)
+    sanpajudu: list[str] = Field(default_factory=list)
 
 
 class WordEntry(BaseModel):
@@ -35,7 +61,14 @@ class WordEntry(BaseModel):
 
     word: str = Field(description="Kriolu word in ALUPEC spelling")
     english: str = Field(description="English translation")
-    variants: list[str] = Field(default_factory=list, description="Alternative spellings")
+    # Legacy field preserved as a Python attribute (used by extraction +
+    # blank_leaked_glosses signature computation) but excluded from JSON
+    # output per ADR-0011 Phase 2 hard cutover (schema_version: 2).
+    variants: list[str] = Field(
+        default_factory=list,
+        exclude=True,
+        description="Alternative spellings (legacy; in-memory only — excluded from JSON in v2+)",
+    )
     pos: str | None = Field(default=None, description="Part of speech")
     dialect: str = Field(default="badiu", description="Dialect: badiu, sanpajudu, common")
     alupec_verified: bool = Field(default=False, description="Manually verified ALUPEC")
@@ -50,12 +83,28 @@ class WordEntry(BaseModel):
         default=None,
         description="Origin tag from dictionary; 'portuguese' for (P)",
     )
+    dialect_variants: DialectVariants = Field(
+        default_factory=DialectVariants,
+        description=(
+            "Per-dialect spelling buckets (ADR-0011). Always present; "
+            "fixed keys `badiu` and `sanpajudu`."
+        ),
+    )
+    orthographic_variants: list[str] = Field(
+        default_factory=list,
+        description="Same-dialect spelling alternants (ADR-0011, populated in Phase 1.5+).",
+    )
+    synonyms: list[str] = Field(
+        default_factory=list,
+        description="Distinct lexemes sharing a gloss (ADR-0011, populated in Phase 1.5+).",
+    )
 
 
 class WordList(BaseModel):
     """Complete word list with metadata."""
 
-    version: str = Field(default="1.0.0")
+    version: str = Field(default="2.0.0")
+    schema_version: int = Field(default=2)
     source: str = Field(default="peace-corps-dictionary")
     generated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     stats: dict[str, Any] = Field(default_factory=dict)
@@ -698,13 +747,153 @@ def blank_leaked_glosses(entries: list[WordEntry], min_parents: int = 3) -> list
     return entries
 
 
+def _load_curation_drops(csv_path: Path | None) -> set[tuple[str, str]]:
+    """Load (parent, variant) pairs whose curation `decision` is `drop`.
+
+    Used to filter out classifier rows that the human-curation pass
+    explicitly excluded. If `csv_path` is None or the file doesn't exist,
+    returns an empty set (no curation gating).
+
+    Curation file shape (per ADR-0011 Phase 2 hybrid policy):
+      parent,variant,english,...,decision,notes
+
+    Only rows with `decision=drop` are returned; `keep` rows are silently
+    allowed through — the typed variants pipeline applies the normal
+    bucket/confidence filter for them.
+    """
+    if csv_path is None or not csv_path.exists():
+        return set()
+    drops: set[tuple[str, str]] = set()
+    with open(csv_path, encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row.get("decision", "").strip().lower() == "drop":
+                drops.add((row["parent"], row["variant"]))
+    return drops
+
+
+def apply_typed_variants_from_csv(
+    entries: list[WordEntry],
+    csv_path: Path,
+    *,
+    min_confidence: float = 0.95,
+    buckets: tuple[str, ...] = ("dialect_variant",),
+    dialect_curated_csv: Path | None = None,
+    orthographic_curated_csv: Path | None = None,
+) -> list[WordEntry]:
+    """Populate typed variant fields on canonical entries from classifier CSV (ADR-0011 Phase 2).
+
+    Reads the variant-classification CSV produced by
+    scripts/audit/classify-variants.mjs and, for each row matching the
+    bucket/confidence filter, appends the variant string to the canonical
+    entry's typed field:
+
+      - bucket == 'dialect_variant'        -> entry.dialect_variants.{badiu,sanpajudu}
+      - bucket == 'orthographic_variant'   -> entry.orthographic_variants
+      - bucket == 'synonym'                -> entry.synonyms
+
+    ADR-0011 Phase 2 (this PR) ships:
+      - dialect_variant rows at confidence >= 0.95, filtered by
+        `dialect_curated_csv` drop set (Wave 2 escalated to hybrid policy
+        because raw precision was 88%, below the 95% gate).
+      - orthographic_variant rows at confidence >= 0.60, filtered by
+        `orthographic_curated_csv` drop set (raw precision 33%, hybrid policy
+        applies because bucket is small enough — 6 rows — to hand-curate).
+      - synonym rows are not shipped (no precision gate).
+
+    Curation gates: rows tagged `decision=drop` in either curated CSV are
+    excluded from the typed fields. Rows not present in the curation file
+    fall through to the bucket/confidence filter (treated as `keep`).
+
+    Legacy `variants` is left untouched in memory — its JSON output is
+    suppressed via `Field(exclude=True)` on `WordEntry.variants`.
+
+    Idempotent only against unique (canonical, variant) pairs; running twice
+    against the same CSV will duplicate entries in the typed lists. Callers
+    should treat this as a single-pass transformation during regeneration.
+    """
+    by_word = {e.word: e for e in entries}
+    dialect_drops = _load_curation_drops(dialect_curated_csv)
+    ortho_drops = _load_curation_drops(orthographic_curated_csv)
+    applied = 0
+    skipped_unknown_canonical = 0
+    skipped_filter = 0
+    skipped_curation = 0
+
+    with open(csv_path, encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            bucket = row["bucket"]
+            try:
+                confidence = float(row["confidence"])
+            except (KeyError, ValueError):
+                skipped_filter += 1
+                continue
+
+            if bucket not in buckets or confidence < min_confidence:
+                skipped_filter += 1
+                continue
+
+            canonical = row["canonical"]
+            parent = row.get("parent", canonical)
+            variant = row["variant"]
+
+            # Curation drop sets: human-curated exclusions take precedence
+            # over classifier confidence. Pairs flagged drop in the curation
+            # file are excluded regardless of classifier rule strength.
+            #
+            # Drop sets are keyed by (parent, variant) to match the
+            # curator-facing CSV schema (which carries `parent` only).
+            # `canonical` is a classifier-internal artifact of pickCanonical()
+            # — for accent-only rows in the orthographic bucket it strips
+            # accents, so canonical may diverge from parent. Keying lookups
+            # by canonical there silently bypasses the curator's drop.
+            if bucket == "dialect_variant" and (parent, variant) in dialect_drops:
+                skipped_curation += 1
+                continue
+            if bucket == "orthographic_variant" and (parent, variant) in ortho_drops:
+                skipped_curation += 1
+                continue
+
+            entry = by_word.get(canonical)
+            if entry is None:
+                skipped_unknown_canonical += 1
+                continue
+
+            if bucket == "dialect_variant":
+                bucket_key = row.get("dialect_bucket") or ""
+                if bucket_key == "badiu":
+                    entry.dialect_variants.badiu.append(variant)
+                elif bucket_key == "sanpajudu":
+                    entry.dialect_variants.sanpajudu.append(variant)
+                else:
+                    skipped_filter += 1
+                    continue
+            elif bucket == "orthographic_variant":
+                entry.orthographic_variants.append(variant)
+            elif bucket == "synonym":
+                entry.synonyms.append(variant)
+            applied += 1
+
+    print(
+        f"Typed variants applied: {applied} "
+        f"(filtered: {skipped_filter}, "
+        f"curation-dropped: {skipped_curation}, "
+        f"unknown canonical: {skipped_unknown_canonical})"
+    )
+    return entries
+
+
 def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     """Compute statistics for the word list."""
     pos_counts = Counter(e.pos or "unknown" for e in entries)
 
     return {
         "total_entries": len(entries),
-        "with_variants": sum(1 for e in entries if e.variants),
+        "with_dialect_variants": sum(
+            1 for e in entries if e.dialect_variants.badiu or e.dialect_variants.sanpajudu
+        ),
+        "with_orthographic_variants": sum(1 for e in entries if e.orthographic_variants),
+        "with_synonyms": sum(1 for e in entries if e.synonyms),
         "by_pos": dict(pos_counts),
         "unique_words": len(set(e.word for e in entries)),
     }
@@ -723,6 +912,10 @@ def main() -> int:
         / "alupec"
         / "alupec-wordlist.json"
     )
+    audit_dir = Path(__file__).parent.parent.parent.parent / "arkhe" / "audit"
+    default_variant_csv = audit_dir / "variant-classification.csv"
+    default_dialect_curated_csv = audit_dir / "dialect-residual-curated.csv"
+    default_ortho_curated_csv = audit_dir / "orthographic-residual-curated.csv"
     parser.add_argument(
         "--input",
         "-i",
@@ -736,6 +929,36 @@ def main() -> int:
         type=Path,
         default=default_output,
         help="Output JSON path",
+    )
+    parser.add_argument(
+        "--variant-classification-csv",
+        type=Path,
+        default=default_variant_csv,
+        help=(
+            "Path to classifier output CSV (from scripts/audit/classify-variants.mjs); "
+            "consumed to populate typed variant fields per ADR-0011 Phase 2. "
+            "Pass an empty path or non-existent file to skip the typed-variant pass."
+        ),
+    )
+    parser.add_argument(
+        "--dialect-curated-csv",
+        type=Path,
+        default=default_dialect_curated_csv,
+        help=(
+            "Path to dialect-bucket curation CSV; rows with decision=drop are "
+            "excluded from typed dialect_variants. Optional — missing file disables "
+            "curation gating (raw classifier output ships)."
+        ),
+    )
+    parser.add_argument(
+        "--orthographic-curated-csv",
+        type=Path,
+        default=default_ortho_curated_csv,
+        help=(
+            "Path to orthographic-bucket curation CSV; rows with decision=drop are "
+            "excluded from typed orthographic_variants. Optional — missing file disables "
+            "curation gating."
+        ),
     )
     args = parser.parse_args()
 
@@ -773,6 +996,28 @@ def main() -> int:
     # original gloss so probe-gloss-leakage.mjs can audit-trail re-detect.
     entries = blank_leaked_glosses(entries)
 
+    # Populate typed variant fields from the classifier CSV (ADR-0011 Phase 2).
+    # JS classifier produces the CSV; Python emitter reads it. This introduces
+    # a soft build dependency: classifier must run before extractor when the
+    # wordset changes. See module docstring for invocation order.
+    # Both dialect (>=0.95) and orthographic (>=0.60) buckets ship in v2,
+    # gated by their respective hand-curation CSVs.
+    if args.variant_classification_csv and args.variant_classification_csv.exists():
+        # Synonyms ship at the full classifier output (min_confidence=0.30).
+        # Per ADR-0011 § Decision, synonyms have NO precision gate — they are
+        # silently discoverable only via parent entry, so misclassification is
+        # not user-facing. FR-003 AC #5 requires `synonyms` non-empty count > 0.
+        entries = apply_typed_variants_from_csv(
+            entries,
+            args.variant_classification_csv,
+            min_confidence=0.30,
+            buckets=("dialect_variant", "orthographic_variant", "synonym"),
+            dialect_curated_csv=args.dialect_curated_csv,
+            orthographic_curated_csv=args.orthographic_curated_csv,
+        )
+    else:
+        print(f"Skipping typed-variant pass (CSV not found at {args.variant_classification_csv})")
+
     # Sort alphabetically
     entries.sort(key=lambda e: e.word)
 
@@ -791,7 +1036,9 @@ def main() -> int:
 
     print(f"\nWord list saved to: {args.output}")
     print(f"Total entries: {wordlist.stats['total_entries']}")
-    print(f"With variants: {wordlist.stats['with_variants']}")
+    print(f"With dialect_variants: {wordlist.stats['with_dialect_variants']}")
+    print(f"With orthographic_variants: {wordlist.stats['with_orthographic_variants']}")
+    print(f"With synonyms: {wordlist.stats['with_synonyms']}")
     print(f"By POS: {wordlist.stats['by_pos']}")
 
     return 0

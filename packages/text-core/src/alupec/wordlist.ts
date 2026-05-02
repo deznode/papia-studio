@@ -4,8 +4,8 @@
  * Provides lookup functions for validating Kriolu words against
  * the extracted Peace Corps Dictionary word list.
  *
- * Used by word-list-aware rules (digraphs, etc.) to validate matches
- * and reduce false positives.
+ * Schema v2 (per ADR-0011): variants are typed into three buckets —
+ * dialect_variants (per-dialect), orthographic_variants, and synonyms.
  */
 
 import wordlistData from './alupec-wordlist.json';
@@ -32,15 +32,22 @@ export type PartOfSpeech =
 export type Dialect = 'badiu' | 'sanpajudu' | 'common';
 
 /**
- * A single word entry from the dictionary
+ * Per-dialect variant buckets. Always present on every WordEntry (may be empty).
+ * Per ADR-0011: keyed exclusively by 'badiu' and 'sanpajudu' (no 'common' bucket).
+ */
+export interface DialectVariants {
+  badiu: string[];
+  sanpajudu: string[];
+}
+
+/**
+ * A single word entry from the dictionary (schema v2)
  */
 export interface WordEntry {
   /** Kriolu word in ALUPEC spelling */
   word: string;
   /** English translation */
   english: string;
-  /** Alternative spellings (non-ALUPEC variants) */
-  variants: string[];
   /** Part of speech */
   pos?: PartOfSpeech | null;
   /** Dialect origin */
@@ -49,14 +56,22 @@ export interface WordEntry {
   alupec_verified: boolean;
   /** Extraction confidence 0-1 */
   confidence: number;
+  /** Per-dialect variant spellings (badiu / sanpajudu buckets) */
+  dialect_variants: DialectVariants;
+  /** Spelling-only variants (typo/orthographic differences of the same word) */
+  orthographic_variants: string[];
+  /** Distinct words with overlapping meaning (no reverse lookup map) */
+  synonyms: string[];
 }
 
 /**
- * Word list statistics
+ * Word list statistics (schema v2)
  */
 export interface WordListStats {
   total_entries: number;
-  with_variants: number;
+  with_dialect_variants: number;
+  with_orthographic_variants: number;
+  with_synonyms: number;
   by_pos: Record<string, number>;
   unique_words: number;
 }
@@ -66,6 +81,7 @@ export interface WordListStats {
  */
 export interface WordList {
   version: string;
+  schema_version: number;
   source: string;
   generated_at: string;
   stats: WordListStats;
@@ -77,17 +93,37 @@ const wordlist = wordlistData as WordList;
 
 // Pre-compute lookup sets for O(1) access
 const wordSet = new Set<string>(wordlist.entries.map((e) => e.word.toLowerCase()));
-const variantToWord = new Map<string, string>();
 const wordToEntry = new Map<string, WordEntry>();
 
-// Build variant lookup and word-to-entry map
+/**
+ * Reverse lookup: orthographic-variant spelling → canonical word.
+ * Built from each entry's `orthographic_variants[]`.
+ */
+const orthographicToWord = new Map<string, string>();
+
+/**
+ * Reverse lookup: dialect-variant spelling → canonical word + originating dialect bucket.
+ * Built from each entry's `dialect_variants.badiu` and `dialect_variants.sanpajudu`.
+ *
+ * NOTE: Synonyms intentionally have no reverse map (per ADR-0011 §Decision —
+ * synonyms are discoverable only via parent entry).
+ */
+const dialectVariantToWord = new Map<string, { word: string; dialect: Dialect }>();
+
+// Build word-to-entry, orthographic, and dialect variant lookup maps.
 for (const entry of wordlist.entries) {
   const lowerWord = entry.word.toLowerCase();
   wordToEntry.set(lowerWord, entry);
 
-  for (const variant of entry.variants) {
-    const lowerVariant = variant.toLowerCase();
-    variantToWord.set(lowerVariant, lowerWord);
+  for (const variant of entry.orthographic_variants) {
+    orthographicToWord.set(variant.toLowerCase(), lowerWord);
+  }
+
+  for (const variant of entry.dialect_variants.badiu) {
+    dialectVariantToWord.set(variant.toLowerCase(), { word: lowerWord, dialect: 'badiu' });
+  }
+  for (const variant of entry.dialect_variants.sanpajudu) {
+    dialectVariantToWord.set(variant.toLowerCase(), { word: lowerWord, dialect: 'sanpajudu' });
   }
 }
 
@@ -135,28 +171,69 @@ export function getEntry(word: string): WordEntry | undefined {
   return wordToEntry.get(word.toLowerCase());
 }
 
+// ---------------------------------------------------------------------------
+// Typed variant APIs (schema v2 — per ADR-0011)
+// ---------------------------------------------------------------------------
+
 /**
- * Check if a string is a known variant of a word
+ * Check if a string is a known orthographic variant (spelling-only) of a word.
  */
-export function isVariant(text: string): boolean {
-  return variantToWord.has(text.toLowerCase());
+export function isOrthographicVariant(text: string): boolean {
+  return orthographicToWord.has(text.toLowerCase());
 }
 
 /**
- * Get the correct ALUPEC spelling for a variant
- * Returns undefined if not a known variant
+ * Get the canonical ALUPEC spelling for an orthographic variant.
+ * Returns undefined if not a known orthographic variant.
  */
-export function getCorrectSpelling(variant: string): string | undefined {
-  return variantToWord.get(variant.toLowerCase());
+export function getOrthographicCorrection(variant: string): string | undefined {
+  return orthographicToWord.get(variant.toLowerCase());
 }
 
 /**
- * Get all variants for a word
+ * Check if a string is a known dialect variant. If yes, returns the canonical
+ * word along with the dialect bucket the variant came from. Returns undefined
+ * if not a known dialect variant.
  */
-export function getVariants(word: string): string[] {
+export function isDialectVariant(
+  text: string,
+): { word: string; dialect: Dialect } | undefined {
+  return dialectVariantToWord.get(text.toLowerCase());
+}
+
+/**
+ * Get dialect variants for a word. Without a `dialect` argument, returns
+ * the flattened union of badiu + sanpajudu. With a dialect, returns only
+ * that bucket. Returns [] if the word is unknown or has no dialect variants.
+ */
+export function getDialectVariants(word: string, dialect?: Dialect): string[] {
   const entry = getEntry(word);
-  return entry?.variants ?? [];
+  if (!entry) return [];
+  if (dialect === 'badiu') return [...entry.dialect_variants.badiu];
+  if (dialect === 'sanpajudu') return [...entry.dialect_variants.sanpajudu];
+  if (dialect === 'common') return [];
+  return [...entry.dialect_variants.badiu, ...entry.dialect_variants.sanpajudu];
 }
+
+/**
+ * Get orthographic variants for a word. Returns [] if word is unknown or has none.
+ */
+export function getOrthographicVariants(word: string): string[] {
+  const entry = getEntry(word);
+  return entry ? [...entry.orthographic_variants] : [];
+}
+
+/**
+ * Get synonyms for a word. Returns [] if word is unknown or has none.
+ */
+export function getSynonyms(word: string): string[] {
+  const entry = getEntry(word);
+  return entry ? [...entry.synonyms] : [];
+}
+
+// ---------------------------------------------------------------------------
+// Digraph + POS utilities
+// ---------------------------------------------------------------------------
 
 /**
  * Check if a word contains a specific digraph
@@ -241,8 +318,8 @@ export function findDjForm(word: string): string | undefined {
     }
   }
 
-  // Check if the word itself is in variants pointing to a dj-word
-  const correct = getCorrectSpelling(lowerWord);
+  // Check if the word itself is a known orthographic variant pointing to a dj-word
+  const correct = getOrthographicCorrection(lowerWord);
   if (correct && correct.includes('dj') && meetsConfidence(correct)) {
     return correct;
   }

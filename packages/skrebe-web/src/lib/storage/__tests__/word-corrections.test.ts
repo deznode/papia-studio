@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { db } from "../db";
 import { WordCorrectionService } from "../word-corrections";
 
@@ -111,19 +111,26 @@ describe("WordCorrectionService", () => {
 
   describe("update()", () => {
     it("updates correction fields", async () => {
-      const created = await WordCorrectionService.create({
-        sourceId: "peace-corps",
-        originalWord: "word1",
-        corrections: { english: "old" },
-      });
+      vi.useFakeTimers({ toFake: ["Date"] });
+      try {
+        vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+        const created = await WordCorrectionService.create({
+          sourceId: "peace-corps",
+          originalWord: "word1",
+          corrections: { english: "old" },
+        });
 
-      const updated = await WordCorrectionService.update(created.id, {
-        corrections: { english: "new" },
-      });
+        vi.setSystemTime(new Date("2026-01-01T00:00:00.001Z"));
+        const updated = await WordCorrectionService.update(created.id, {
+          corrections: { english: "new" },
+        });
 
-      expect(updated).toBeDefined();
-      expect(updated!.corrections.english).toBe("new");
-      expect(updated!.updatedAt).not.toBe(created.updatedAt);
+        expect(updated).toBeDefined();
+        expect(updated!.corrections.english).toBe("new");
+        expect(updated!.updatedAt).not.toBe(created.updatedAt);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("returns undefined for non-existent id", async () => {

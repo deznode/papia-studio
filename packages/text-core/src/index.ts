@@ -88,6 +88,7 @@ export {
   preferenceToWordlistDialects,
   isDialectCompatible,
   filterByDialect,
+  filterWordEntriesByDialect,
 } from './dialect/mapping';
 
 // Tokenizer module

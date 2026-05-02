@@ -12,6 +12,7 @@
  */
 
 import type { DialectPreference } from '../alupec/types';
+import type { WordEntry } from '../alupec/wordlist';
 
 /** UI-facing dialect variant names (capitalized, geographic) */
 export type DialectVariant = 'Sotavento' | 'Barlavento';
@@ -98,4 +99,32 @@ export function filterByDialect<T extends { dialect: Dialect }>(
 
   const allowedDialects = preferenceToWordlistDialects(preference);
   return entries.filter((e) => allowedDialects.includes(e.dialect));
+}
+
+/**
+ * Filter v2 WordEntry list by dialect preference.
+ *
+ * Per ADR-0011: an entry matches a preference if its parent dialect is in
+ * the preference's allowed set OR if its dialect_variants contain a non-empty
+ * bucket for any preference-allowed dialect.
+ *
+ * @example
+ * filterWordEntriesByDialect(entries, 'sotavento')
+ * // Returns entries with dialect 'badiu'/'common' OR with any badiu variants.
+ */
+export function filterWordEntriesByDialect(
+  entries: WordEntry[],
+  preference: DialectPreference
+): WordEntry[] {
+  if (preference === 'general') {
+    return entries;
+  }
+
+  const allowedDialects = preferenceToWordlistDialects(preference);
+  return entries.filter((e) => {
+    if (allowedDialects.includes(e.dialect)) return true;
+    if (allowedDialects.includes('badiu') && e.dialect_variants.badiu.length > 0) return true;
+    if (allowedDialects.includes('sanpajudu') && e.dialect_variants.sanpajudu.length > 0) return true;
+    return false;
+  });
 }

@@ -1,0 +1,42 @@
+parent,variant,english,pos,parent_dialect,in_wordset,raw_distance,len_ratio,accent_only,shared_first,rule_hits,bucket,confidence,reason,canonical,accented_variants,canonical_derived,dialect_bucket,verdict,verdict_notes
+atividadi,atividad,Activity,noun,common,false,1,0.11,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,atividadi,atividad,false,sanpajudu,agree,
+duru,dur,[GLOSS LEAKAGE] Hard,adj,common,false,1,0.25,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=1,duru,dur,false,sanpajudu,agree,flag-gloss
+fastenta,fastent,Annoy,verb,common,false,1,0.13,false,true,final:drop-a,dialect_variant,0.95,rule:final:drop-a dist=1,fastenta,fastent,false,sanpajudu,drop,fastenta is real but fastent is not a real variant (user)
+frazi,fraz,Sentence,noun,common,false,1,0.20,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,frazi,fraz,false,sanpajudu,agree,
+igualmenti,igualment,Equally,noun,common,false,1,0.10,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,igualmenti,igualment,false,sanpajudu,agree,POS in dict says noun but real POS is adverb (orthogonal to bucket call)
+kapasidadi,kapasidade,Capacity,noun,common,false,1,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,kapasidadi,kapasidade,false,sanpajudu,agree,
+kuidadu,kuidod,Caution,verb,common,false,2,0.14,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=2,kuidadu,kuidod,false,sanpajudu,agree,user notes canonical badiu is normally kudado; pair valid as-is
+malkriádu,malkriod,[GLOSS LEAKAGE] Rude,adj,common,false,2,0.11,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=2,malkriádu,malkriod,false,sanpajudu,agree,flag-gloss
+mutu,mut,[GLOSS LEAKAGE] Many,adv,common,false,1,0.25,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=1,mutu,mut,false,sanpajudu,agree,flag-gloss
+mézmu,mezm,Same,adj,common,false,2,0.20,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=2,mézmu,mezm,false,sanpajudu,agree,
+nasi,nasce,Birth,noun,badiu,false,2,0.20,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=2,nasi,nasce,false,sanpajudu,drop,canonical sanpajudu is nase (not nasce); variant is misspelled
+parsi,parce,Appear,verb,common,false,2,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=2,parsi,parce,false,sanpajudu,agree,
+pertu,pertod,[GLOSS LEAKAGE] Granpu Clippers,noun,common,false,2,0.17,false,true,final:u<->o,dialect_variant,0.95,rule:final:u<->o dist=2,pertu,pertod,false,sanpajudu,drop,pertu means near; pertod is incorrect (user); plus gloss leakage
+podri,podre,Rot,noun,badiu,false,1,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,podri,podre,false,sanpajudu,agree,
+progresivu,prugresiv,Progressive,adj,common,false,2,0.10,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=2,progresivu,prugresiv,false,sanpajudu,agree,
+ramedi,ramed,Remedy,noun,common,false,1,0.17,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,ramedi,ramed,false,sanpajudu,agree,
+resebi,resebe,Receive,verb,common,false,1,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,resebi,resebe,false,sanpajudu,agree,
+respondi,responde,Answer,verb,common,false,1,0.00,false,true,final:i<->e,dialect_variant,0.95,rule:final:i<->e dist=1,respondi,responde,false,sanpajudu,agree,
+riku,rik,Rich,adj,common,false,1,0.25,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=1,riku,rik,false,sanpajudu,agree,
+robi,rob,Bath Robe,noun,common,false,1,0.25,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,robi,rob,false,sanpajudu,agree,
+roxu,rox,Purple,adj,common,false,1,0.25,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=1,roxu,rox,false,sanpajudu,agree,
+sangi,sang,Blood,noun,common,false,1,0.20,false,true,final:drop-i,dialect_variant,0.95,rule:final:drop-i dist=1,sangi,sang,false,sanpajudu,agree,
+sozinhu,suzinh,Alone,adj,common,false,2,0.14,false,true,final:drop-u,dialect_variant,0.95,rule:final:drop-u dist=2,sozinhu,suzinh,false,sanpajudu,agree,
+tetu,téte,Ceiling,noun,common,false,2,0.00,false,true,final:u<->e,dialect_variant,0.95,rule:final:u<->e dist=2,tetu,téte,false,sanpajudu,agree,
+viva,viv,Alive,adj,badiu,false,1,0.25,false,true,final:drop-a,dialect_variant,0.95,rule:final:drop-a dist=1,viva,viv,false,sanpajudu,agree,
+kalmú,kalm,[GLOSS LEAKAGE] Calm,adj,common,false,1,0.20,false,true,,orthographic_variant,0.60,close-no-rule dist=1 sharedFirst3,kalmú,kalm,false,,drop,parent malformed; kalma is canonical Kriolu for calm
+konxi,konki,[GLOSS LEAKAGE] Kitchen,noun,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1 sharedFirst3,konxi,konki,false,,drop,ADR-0011 flagship leakage block; not a real spelling pair
+pruveitu,pruveitá,Profit,noun,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1 sharedFirst3,pruveitu,pruveitá,false,,wrong-bucket:synonym,noun vs verb infinitive (different POS)
+sirbi,sirvi,[GLOSS LEAKAGE] Serve,verb,common,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1 sharedFirst3,sirbi,sirvi,false,,agree,real b/v ortho alternation within badiu; flag-gloss
+viva,vive,Alive,adj,badiu,false,1,0.00,false,true,,orthographic_variant,0.60,close-no-rule dist=1 sharedFirst3,viva,vive,false,,wrong-bucket:synonym,viva (adj) vs vive (verb 3sg) - different lexemes
+xingua,xinga,Chewing gum,noun,common,false,1,0.17,false,true,,orthographic_variant,0.60,close-no-rule dist=1 sharedFirst3,xingua,xinga,false,,agree,vowel epenthesis ortho within same dialect
+abastesi,ainda,[GLOSS LEAKAGE] Step,verb,common,false,7,0.38,false,true,final:drop-i,noise,0.20,far-no-rule,abastesi,ainda,false,,agree,
+diridji,d'zenha,[GLOSS LEAKAGE] Sangi-drága Dragonfly,noun,common,false,6,0.00,false,true,dj<->lh,noise,0.20,far-no-rule,diridji,d'zenha,false,,agree,
+kafuka,konki,[GLOSS LEAKAGE] Kitchen,noun,common,false,4,0.17,false,true,,noise,0.20,far-no-rule,kafuka,konki,false,,agree,
+koba,krus,[GLOSS LEAKAGE] [OCR ARTIFACT] Ruga Create,verb,common,false,3,0.00,false,true,,noise,0.20,far-no-rule,koba,krus,false,,agree,
+madja,marra,Bind,verb,common,false,2,0.00,false,true,,noise,0.20,far-no-rule,madja,marra,false,,agree,user unsure of madja meaning
+móda,mostrá,Like,verb,badiu,false,5,0.33,false,true,,noise,0.20,far-no-rule,móda,mostrá,false,,agree,user confirms different lexemes (not related)
+piodju,prende,[GLOSS LEAKAGE] Lean,verb,common,false,5,0.00,false,true,final:u<->e|final:drop-u,noise,0.20,far-no-rule,piodju,prende,false,,agree,
+rubera,r'bera,Canyon,noun,common,false,1,0.00,false,true,,noise,0.20,far-no-rule,rubera,r'bera,false,,wrong-bucket:dialect_variant,user confirms similar variant; apostrophe-elision rule should catch this but classifier kept it as noise
+senprifoi,senpre,Always,adv,common,false,4,0.33,false,true,final:i<->e|final:drop-i,noise,0.20,far-no-rule,senprifoi,senpre,false,,flag-dictionary,user confirms parent is corruption entry (likely 'senpri foi' two words glued)
+sura,sedu,Bray,noun,badiu,false,3,0.00,false,true,,noise,0.20,far-no-rule,sura,sedu,false,,agree,

@@ -3,6 +3,7 @@ import type {
   GlossaryContext,
   SuggestOptions,
   SuggestionResult,
+  UserWordContext,
 } from '@papia/llm-core';
 import type { DialectPreference } from '@papia/text-core';
 
@@ -30,7 +31,7 @@ export interface ResolvedSuggestConfig {
   dialect: DialectPreference;
   model: string | undefined;
   glossary?: GlossaryContext[];
-  userWords?: string[];
+  userWords?: UserWordContext[];
 }
 
 export interface SuggestRunDeps {

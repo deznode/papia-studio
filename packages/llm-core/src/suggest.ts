@@ -35,7 +35,7 @@ export async function suggest(
     message: opts.message ?? "ALUPEC orthography violation",
     ruleId: opts.ruleId ?? "",
     glossary: opts.glossary,
-    userWords: opts.userWords?.map((word) => ({ word })),
+    userWords: opts.userWords,
   });
 
   const raw = await provider.generate(system, user, opts.signal);

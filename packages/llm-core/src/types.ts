@@ -15,7 +15,7 @@ export interface SuggestOptions {
   /** Active glossary entries to ground the suggestion. */
   glossary: GlossaryContext[];
   /** User-accepted vocabulary the LLM must not flag or alter. */
-  userWords?: string[];
+  userWords?: UserWordContext[];
   /** Surrounding text snippet (defaults to `text` when not provided). */
   context?: string;
   /** Original-language source text when available (defaults to `text`). */

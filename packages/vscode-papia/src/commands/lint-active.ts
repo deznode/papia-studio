@@ -49,8 +49,6 @@ export function isSupportedDocument(doc: vscode.TextDocument): boolean {
 export interface LintActiveDeps {
   /** Resolves the active dialect + warnings policy. Re-evaluated per lint cycle so settings changes take effect. */
   resolveOptions: (doc: vscode.TextDocument) => Pick<LintTextOptions, 'dialect' | 'treatWarningsAsErrors'>;
-  /** Optional sink for stale-version log messages. */
-  log?: (msg: string) => void;
   /** Debounce window in ms (default: 300). */
   debounceMs?: number;
 }
@@ -74,14 +72,9 @@ export function registerLintActive(
 
   const lintAndSet = (doc: vscode.TextDocument): void => {
     if (!isSupportedDocument(doc)) return;
-    const captured = doc.version;
     const options = deps.resolveOptions(doc);
     const isMdx = doc.languageId === 'mdx';
     const diagnostics = lintText(doc.getText(), { isMdx, ...options });
-    if (doc.version !== captured) {
-      deps.log?.(`Skipped stale lint result for ${doc.uri.toString()} (version ${captured} → ${doc.version})`);
-      return;
-    }
     collection.set(doc.uri, diagnostics);
   };
 

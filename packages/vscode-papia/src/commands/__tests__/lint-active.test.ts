@@ -179,34 +179,6 @@ describe('registerLintActive', () => {
     expect(lintSpy).not.toHaveBeenCalled();
   });
 
-  it('skips stale results when document version changes mid-flight', () => {
-    const log = vi.fn();
-    registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
-      resolveOptions: () => ({}),
-      log,
-    });
-
-    const doc = makeDoc('Eu vou à praça.', { version: 5 }) as unknown as FakeDoc;
-
-    // Simulate version bump between getText() reading and pipeline finishing by mutating the doc
-    // mid-call. We can do this by wrapping getText to bump version on read.
-    let bumped = false;
-    const original = doc.getText.bind(doc);
-    doc.getText = () => {
-      const text = original();
-      if (!bumped) {
-        bumped = true;
-        (doc as unknown as { version: number }).version = 6;
-      }
-      return text;
-    };
-
-    openEmitter.fire(doc as unknown as vscode.TextDocument);
-
-    expect(collection.has(doc.uri)).toBe(false);
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('Skipped stale'));
-  });
-
   it('clears diagnostics on close and cancels pending debounce', () => {
     registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
       resolveOptions: () => ({}),

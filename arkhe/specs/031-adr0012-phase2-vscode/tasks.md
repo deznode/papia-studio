@@ -58,28 +58,30 @@ pnpm -C packages/llm-core build && test -f packages/llm-core/dist/index.js
 **Status**: SELECTED
 **Dependencies**: [T-01]
 **Wave**: 1
-**Files**: `packages/llm-core/src/prompts/translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `index.ts`, `packages/llm-core/src/types.ts`
+**Files**: `packages/llm-core/src/prompts/translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `alupec-rules.ts`, `index.ts`, `packages/llm-core/src/types.ts`
 
 #### Description
 Move (don't copy) the following from `packages/skrebe-web/src/lib/prompts/` to `packages/llm-core/src/prompts/`:
-- `translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `types.ts`
+- `translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `alupec-rules.ts`, `types.ts`
 
-Re-export all builders from `packages/llm-core/src/index.ts`: `buildTranslateSystemPrompt`, `buildTranslateUserPrompt`, `buildSuggestSystemPrompt`, `buildSuggestUserPrompt`, `formatGlossary`, `formatUserWords`. Re-export shared types: `GlossaryContext`, `UserWordContext`. Keep `alupec-rules.ts` in text-core (consumed by llm-core via import).
+Re-export all builders from `packages/llm-core/src/index.ts`: `buildTranslateSystemPrompt`, `buildTranslateUserPrompt`, `buildSuggestSystemPrompt`, `buildSuggestUserPrompt`, `formatGlossary`, `formatUserWords`. Re-export shared types: `GlossaryContext`, `UserWordContext`. (`alupec-rules.ts` lives in skrebe-web today — verified via `find packages -name alupec-rules.ts` — and moves with the prompt builders since it's prompt-construction context, not engine code.)
 
 #### Acceptance Criteria
-- [ ] All five files moved (deleted from skrebe-web, present in llm-core)
+- [ ] All six files moved (deleted from skrebe-web, present in llm-core)
 - [ ] `packages/llm-core/src/index.ts` re-exports all public builders + types
 - [ ] `pnpm -C packages/llm-core build` clean
 - [ ] No duplicate logic remains in skrebe-web
 
 #### Technical Notes
 - Use `git mv` so history is preserved
-- Imports inside the moved files that referenced relative `../alupec-rules` need to switch to `@papia/text-core`
+- Imports inside the moved files that referenced relative `../alupec-rules` continue to resolve as `./alupec-rules` (intra-package relative path inside `prompts/`)
 
 #### Verification
 ```bash
 test ! -f packages/skrebe-web/src/lib/prompts/translate-prompt.ts && \
+test ! -f packages/skrebe-web/src/lib/prompts/alupec-rules.ts && \
 test -f packages/llm-core/src/prompts/translate-prompt.ts && \
+test -f packages/llm-core/src/prompts/alupec-rules.ts && \
 pnpm -C packages/llm-core build
 ```
 **Expected:** exit 0.
@@ -141,7 +143,7 @@ type SuggestOptions = {
   text: string;
   sourceLanguage: "en";
   targetLanguage: "kv";
-  variant: "brava" | "santiago" | "saovicente";
+  variant: DialectPreference; // "general" | "sotavento" | "barlavento" — re-exported from @papia/text-core
   glossary: GlossaryContext[];
   userWords?: string[];
   apiKey: string;
@@ -600,7 +602,7 @@ pnpm -C packages/vscode-papia test -- suggest
 **Files**: `packages/vscode-papia/src/commands/select-dialect.ts`
 
 #### Description
-`alupec.selectDialect`: `showQuickPick(["brava", "santiago", "saovicente"])`; ask scope (`User` / `Workspace`); persist via `workspace.getConfiguration("alupec").update("dialect", value, target)`. Trigger relint of all open `markdown`/`mdx` editors.
+`alupec.selectDialect`: `showQuickPick(["general", "sotavento", "barlavento"])` (matches `DialectPreference` enum from `@papia/text-core`); ask scope (`User` / `Workspace`); persist via `workspace.getConfiguration("alupec").update("dialect", value, target)`. Trigger relint of all open `markdown`/`mdx` editors.
 
 #### Acceptance Criteria
 - [ ] Dialect persists across reload
@@ -631,7 +633,7 @@ Covered by Wave 5 manual smoke.
   "aiProvider": "google",
   "aiModel": "gemini-2.5-flash",
   "apiKey": { "envVar": "GOOGLE_GENERATIVE_AI_API_KEY" },
-  "dialect": "brava"
+  "dialect": "general"
 }
 ```
 
@@ -785,7 +787,7 @@ await esbuild.build({
   outfile: "dist/extension.js",
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node18",         // matches Node 18.15 shipped with VS Code 1.85; bump to node20 only when engines.vscode is bumped to ^1.89.0
   format: "cjs",
   external: ["vscode"],
   minify: process.env.NODE_ENV === "production",

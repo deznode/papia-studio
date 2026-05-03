@@ -169,7 +169,7 @@ packages/llm-core/
 │   │   ├── examples.ts               # MOVED
 │   │   └── index.ts
 │   ├── providers/
-│   │   ├── gemini.ts                 # Google Gemini via Vercel AI SDK
+│   │   ├── gemini.ts                 # Google Gemini via @google/generative-ai SDK
 │   │   └── types.ts                  # LLMProvider interface
 │   ├── suggest.ts                    # Public suggest() function
 │   └── __tests__/
@@ -207,7 +207,7 @@ export async function suggest(opts: SuggestOptions): Promise<SuggestionResult[]>
   //   text: string              — word or phrase to suggest replacements for
   //   sourceLanguage: "en"      — currently fixed
   //   targetLanguage: "kv"      — currently fixed
-  //   variant: "brava" | ...    — dialect
+  //   variant: DialectPreference — "general" | "sotavento" | "barlavento" (from @papia/text-core)
   //   glossary: GlossaryContext[]
   //   userWords?: string[]      — entries to avoid touching
   //   apiKey: string            — resolved upstream
@@ -257,7 +257,7 @@ await esbuild.build({
   outfile: "dist/extension.js",
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node18",         // VS Code 1.85 ships Node 18.15; bump to node20 only when engines.vscode is bumped to ^1.89.0
   format: "cjs",                 // VS Code requires CommonJS
   external: ["vscode"],          // Provided by host
   minify: process.env.NODE_ENV === "production",
@@ -295,7 +295,7 @@ await esbuild.build({
         "alupec.debounceMs": { "type": "number", "default": 300, "minimum": 100 },
         "alupec.treatWarningsAsErrors": { "type": "boolean", "default": false },
         "alupec.enableLLMSuggest": { "type": "boolean", "default": true },
-        "alupec.dialect": { "type": "string", "default": "brava", "enum": ["brava", "santiago", "saovicente"] },
+        "alupec.dialect": { "type": "string", "default": "general", "enum": ["general", "sotavento", "barlavento"], "description": "Fallback dialect (matches DialectPreference in @papia/text-core)" },
         "alupec.lintWorkspaceConcurrency": { "type": "number", "default": 4, "minimum": 1, "maximum": 16 }
       }
     }
@@ -421,4 +421,6 @@ Process:
 ✅ **Phase 0 complete:** Reuse matrix saved  
 ✅ **Phase 1 complete:** Requirements (FR-1 through FR-7) finalized  
 ✅ **Phase 2 complete:** Architecture Option A approved 2026-05-02  
-⏭️ **Next:** Phase 3 — Workstream breakdown (`tasks.md`)
+✅ **Phase 3 complete:** Task breakdown (`tasks.md`, 28 tasks across 5 waves)  
+✅ **Plan review (2026-05-02):** Resolved dialect-enum mismatch (now `general/sotavento/barlavento` matching `DialectPreference` in text-core), `alupec-rules.ts` move target (now `llm-core/src/prompts/`), LLM SDK lock-in (`@google/generative-ai`), engine-frozen reconciliation (dropped `Annotation` ENHANCE), and esbuild target (`node18`).  
+⏭️ **Next:** Phase 4 — Wave 1 (T-01..T-07: extract `@papia/llm-core`)

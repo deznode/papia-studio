@@ -38,10 +38,7 @@ All foundational abstractions already exist and are reusable. No architectural b
 
 ### ENHANCE: Extend in Place
 
-| Component | Location | Enhancement | Rationale |
-|-----------|----------|--------------|-----------|
-| **Annotation types** | `packages/text-core/src/annotations.ts` | Add `source_offset: { line, col }` for Markdown positioning | VS Code diagnostics require line/col; char offsets alone insufficient for multi-line tracking |
-| **Provider config** | `packages/text-core/src/config/` | Extract provider metadata (names, models, key patterns) | CLI + extension need provider metadata without Vercel AI SDK dependency |
+_None._ Engine API is frozen for v0 (per Wave Acceptance Gate in `tasks.md`). Line/col positioning is built in the extension via `markdown-parser.mapCharOffsetToLineCol` (T-10) and consumed by `diagnostic-adapter` (T-11) — no `Annotation` field changes required. Provider metadata stays inline in `@papia/llm-core` for v0 (no text-core extraction).
 
 ### REFERENCE: Architecture Pattern Only
 
@@ -74,7 +71,7 @@ packages/skrebe-web/src/lib/prompts/
 ├── translate-prompt.ts         → packages/llm-core/src/prompts/translate-prompt.ts
 ├── suggest-prompt.ts           → packages/llm-core/src/prompts/suggest-prompt.ts
 ├── glossary-formatter.ts       → packages/llm-core/src/prompts/glossary-formatter.ts
-├── alupec-rules.ts            → (stays in text-core; llm-core imports)
+├── alupec-rules.ts            → packages/llm-core/src/prompts/alupec-rules.ts
 ├── examples.ts                → packages/llm-core/src/prompts/examples.ts
 └── types.ts                   → packages/llm-core/src/types.ts
 ```
@@ -99,9 +96,7 @@ packages/llm-core/src/
 **llm-core will have:**
 - `@papia/text-core` (for linter, annotations, rules)
 - `zod` (validation)
-- **No LLM SDK** in v0 (signature only; consumers bring their own)
-  - Or: optional `@anthropic-ai/sdk` (lightweight single dep)
-  - Keep Vercel AI SDK in skrebe-web (heavier, not needed by CLI/extension)
+- `@google/generative-ai` (~40KB — Gemini provider; locked v0 choice). Vercel AI SDK is **not** depended on by llm-core; skrebe-web continues to use Vercel AI SDK independently in its API routes.
 
 **Skrebe-web will continue using:**
 - `ai/` (Vercel AI SDK) for `generateText()` integration

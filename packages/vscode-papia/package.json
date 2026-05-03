@@ -27,6 +27,13 @@
     "Linters",
     "Programming Languages"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Linting works in untrusted workspaces. Features that resolve API keys from environment variables (suggest command, custom configPath) are gated until the workspace is trusted.",
+      "restrictedConfigurations": ["alupec.configPath"]
+    }
+  },
   "contributes": {
     "commands": [
       { "command": "alupec.lint", "title": "ALUPEC: Lint Active File" },
@@ -41,8 +48,9 @@
       "properties": {
         "alupec.configPath": {
           "type": "string",
+          "scope": "machine",
           "default": "",
-          "description": "Custom path to papia.config.json (overrides workspace root auto-discover). Empty string = auto-discover."
+          "description": "Custom path to papia.config.json (overrides workspace root auto-discover). Empty string = auto-discover. Settable in User settings only — workspace overrides are blocked for security."
         },
         "alupec.debounceMs": {
           "type": "number",

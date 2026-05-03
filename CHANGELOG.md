@@ -9,7 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Eval baseline: gemini-2.5-flash baseline at `arkhe/eval/gemini-2.5-flash-baseline.json` (14/18 pass) establishing the regression floor for the spec 026 harness
+- **vscode-papia v0.1.0**: VS Code / Cursor extension delivering inline ALUPEC linting and quick-fix code actions in `.md` / `.mdx` files. Sideload-only via `.vsix` (139.69 KB). Includes 6 commands (Lint, Lint Workspace, Fix, Suggest, Select Dialect, toggle LLM), compact status bar with rich tooltip, LLM-backed `suggest` action via gemini-2.5-flash, GitHub Releases workflow tagged `vscode-papia-v*` with draft release publication ([#56](../../pull/56), ADR-0012 Phase 2)
+- **`@papia/llm-core` package**: extracted LLM-suggest engine using `@google/generative-ai` SDK directly (lighter than Vercel AI SDK); reused by vscode-papia. 48 unit tests across 6 files
+- Typed variant fields v2.0.0 wordlist (ADR-0011): `DialectVariants` Pydantic submodel + tightened classifier (POS-equality + 3 new phonological rules), 50-row stratified validation sample at 100% on `dialect_variant @ 0.95`, six new typed APIs (`isOrthographicVariant`, `getOrthographicCorrection`, `isDialectVariant`, `getDialectVariants`, `getOrthographicVariants`, `getSynonyms`) replacing the old `isVariant`/`getCorrectSpelling`/`getVariants`, plus `filterWordEntriesByDialect` ([#54](../../pull/54))
+- Ortho-equivalence keyword matching in eval harness (`matchesKeyword` in `score.ts`) and post-extraction wordlist additions merge with `_source_note` provenance, including 6 hand-curated watched-pair entries; ADR-0011 flipped Proposed → Accepted with implementation-outcome addendum ([#55](../../pull/55))
+- `needs-review` virtual flag in dictionary browser surfacing 755 confidence:0 entries via `DictEntry.confidence` propagation and `useDictionaryEntries.flagsOnly` extension ([#55](../../pull/55))
+- Bundle schema v0.2 → v0.3 with optional source/target sides; `migrateBundle()` helper in text-core; single-pane EditorView/SplitView/Sidebar with silent on-load migration + write-back (ADR-0012 Phase 1, spec 029)
+- `@papia/text-core/config` papia.config.json schema (Zod) with `env > config-file > OS-keychain` resolver; `PAPIA_LOCAL_MODE` flag (production-guarded by `!FLY_APP_NAME && !VERCEL`) for local-mode auth bypass
+- Eval baseline: gemini-2.5-flash baseline at `arkhe/eval/gemini-2.5-flash-baseline.json` (14/18 → 16/18 post-PR2) establishing the regression floor for the spec 026 harness
 - Eval variance suppression: runner defaults to `--repeat=3` with strict-majority pass + median ALUPEC scoring; `X-Eval-Run` header pins eval-time `temperature: 0` and `topK: 1` while production stays at 0.3
 - Eval harness: `pnpm eval` batch runner over the 18 golden pairs, with per-model baselines under `arkhe/eval/<model>-baseline.json`, regression diff reports, and `--update-baseline` / `--write-baseline` flags (spec 026)
 - TM gutter markers: per-segment colored dots in the target editor showing TM match band (100%, 95–99%, 85–94%, 75–84%) with hover tooltip surfacing the matched source/target text (spec 026)
@@ -17,8 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Brand theming system: 4 switchable themes (Classic, DezNode, Kabuverdianu, Atlantic) with Cabo Verdean cultural elements (Panu di Terra pattern, FlagBar, TitleAccent)
 - Golden pairs review: expanded from 14 → 18 pairs (conditional, comparative, subordinate clause, reported speech) with `acceptableKeywords` schema support ([#39](../../pull/39))
 
+### Changed
+
+- **BREAKING (text-core v2.0.0)**: removed legacy `isVariant`/`getCorrectSpelling`/`getVariants` APIs in favor of the six typed variant APIs above. Wordlist `schema_version: 2`. Migration: typed call sites replace polymorphic ones based on whether the variant is orthographic or dialectal ([#54](../../pull/54))
+- **BREAKING (text-core)**: `noUncheckedIndexedAccess` enabled in `packages/text-core/tsconfig.json` and `packages/skrebe-web/tsconfig.json`; 215+88 errors fixed with explicit guards in `versions.ts`, `glossary-io.ts`, `translateWithTM.ts`, `linter.ts` ([#52](../../pull/52))
+
 ### Fixed
 
+- Blank gloss-leakage signatures in extracted wordlist: `blank_leaked_glosses` now runs after `deduplicate_entries` in `extract_dictionary.py`; 755 entries blanked across 87 collisions; Kriolu word side preserved; tightened `linter.test.ts`/`wordlist.test.ts` to `confidence ≥ 0.5` alongside `hasWord()` ([#53](../../pull/53))
 - Translation prompt: numerals, dates, URLs, code spans, and proper nouns now preserved verbatim — added a fourth few-shot example and a persona directive (closes baseline failure gp-002, where "25" was being spelled out as "vinte i sinku")
 - Bundle validation: field-level checks in `validateBundle()` for `meta.id`, `sourceLanguage`, `targetLanguage`, `source.text`, `target.text`; `dialect_preference: 'general'` default in `createBundle()`
 - Wordlist Phase 1 cleanup: 29 OCR artifacts flagged, Portuguese calque removed, 11 word/variant accents normalized; 3,240 → 3,239 entries with regression test coverage

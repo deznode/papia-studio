@@ -8,13 +8,13 @@
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "https://github.com/joaquimscosta/papia-studio.git",
+    "url": "https://github.com/deznode/papia-studio.git",
     "directory": "packages/vscode-papia"
   },
   "bugs": {
-    "url": "https://github.com/joaquimscosta/papia-studio/issues"
+    "url": "https://github.com/deznode/papia-studio/issues"
   },
-  "homepage": "https://github.com/joaquimscosta/papia-studio/tree/main/packages/vscode-papia#readme",
+  "homepage": "https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia#readme",
   "engines": {
     "vscode": "^1.85.0"
   },

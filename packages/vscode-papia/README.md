@@ -16,14 +16,14 @@ Skrebe (`@papia/text-core`) and offers quick-fix code actions plus an LLM-backed
   - **LLM Suggest** — context-aware replacements via Google Gemini (opt-in).
 - `ALUPEC: Lint Workspace` command — bulk lint every Markdown file.
 - `ALUPEC: Fix All in Active File` — apply every engine fix as one undo step.
-- Status bar showing `N errors, M warnings · {dialect} · {config-source}`.
+- Compact status bar: `ALUPEC $(check)` when clean, `ALUPEC $(error) N $(warning) M` with issues. Hover tooltip shows full counts, dialect, and config source.
 - Per-workspace dialect picker (general / sotavento / barlavento).
 - Reads optional `papia.config.json` for project-level dialect, glossary, API key.
 
 ## Install (sideload)
 
 1. Download the latest `vscode-papia-<version>.vsix` from the
-   [Releases page](https://github.com/joaquimscosta/papia-studio/releases).
+   [Releases page](https://github.com/deznode/papia-studio/releases).
 2. Install from the command line:
 
    ```sh
@@ -144,4 +144,4 @@ pnpm -C packages/vscode-papia dev:host
 
 ## License
 
-UNLICENSED — see the root [`papia-studio`](https://github.com/joaquimscosta/papia-studio) repository for terms.
+UNLICENSED — see the root [`papia-studio`](https://github.com/deznode/papia-studio) repository for terms.

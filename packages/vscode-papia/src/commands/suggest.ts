@@ -147,9 +147,20 @@ function isAbortError(err: unknown): boolean {
 }
 
 function extractMessage(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  if (typeof err === 'string') return err;
-  return 'unknown error';
+  const parts: string[] = [];
+  const seen = new Set<unknown>();
+  let current: unknown = err;
+  while (current != null && !seen.has(current)) {
+    seen.add(current);
+    if (current instanceof Error) {
+      if (current.message) parts.push(current.message);
+      current = (current as Error & { cause?: unknown }).cause;
+    } else {
+      parts.push(typeof current === 'string' ? current : String(current));
+      break;
+    }
+  }
+  return parts.join(' | ') || 'unknown error';
 }
 
 function scrubApiKey(message: string, apiKey: string | undefined): string {

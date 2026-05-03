@@ -179,6 +179,28 @@ describe('runSuggest', () => {
     }
   });
 
+  it('scrubs the API key when it leaks via err.cause (nested SDK error)', async () => {
+    const log: string[] = [];
+    const deps = makeDeps({
+      callSuggest: vi.fn(async () => {
+        // Simulate @google/generative-ai wrapping a low-level fetch error
+        // whose .message embeds the apiKey via the request URL query string.
+        const inner = new Error(
+          `fetch https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${SAMPLE_API_KEY} failed`,
+        );
+        throw new Error('[400 Bad Request]', { cause: inner });
+      }),
+      showError: vi.fn((msg: string) => log.push(`[error] ${msg}`)),
+      showInfo: vi.fn((msg: string) => log.push(`[info] ${msg}`)),
+      log: vi.fn((msg: string) => log.push(`[log] ${msg}`)),
+    });
+    await runSuggest(makeArgs(), deps);
+    expect(log.length).toBeGreaterThan(0); // ensure we asserted on at least one captured line
+    for (const line of log) {
+      expect(line).not.toContain(SAMPLE_API_KEY);
+    }
+  });
+
   it('passes word + variant + glossary to callSuggest', async () => {
     const deps = makeDeps({
       resolveConfig: vi.fn(async () => ({

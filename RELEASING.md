@@ -1,0 +1,74 @@
+# Releasing
+
+This monorepo uses **two parallel release schemes**. Pick the one that matches what you're shipping.
+
+| Scheme | Tag pattern | Workflow | Artifact | Notes source |
+|---|---|---|---|---|
+| **Umbrella narrative** | `vX.Y.Z` | `release.yml` (manual) | none | root `CHANGELOG.md` |
+| **Per-package artifact** | `<package>-vX.Y.Z` | `release-<package>.yml` (push-on-tag) | shippable build | per-package `CHANGELOG.md` |
+
+The two are independent. Umbrella tag versions and per-package versions don't have to agree — they describe different things.
+
+## What ships, what doesn't
+
+| Package | Distribution | Release scheme |
+|---|---|---|
+| `vscode-papia` | Public sideload `.vsix` via GitHub Releases | Per-package — `vscode-papia-vX.Y.Z` |
+| `skrebe-web` | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`) | None — `git rev-parse HEAD` is what's running |
+| `text-core` | Internal workspace package (`private: true`) | None |
+| `llm-core` | Internal workspace package (`private: true`) | None |
+| `inference` (Python) | Internal — runs locally | None |
+| `data-pipeline` (Python) | Internal scripts | None |
+| `desktop` | Deprioritized (ADR-0007), excluded from workspace | None |
+
+The umbrella `vX.Y.Z` tag is a **project state snapshot** that aggregates work across packages — useful for narrative milestones, retrospectives, and changelog roll-ups.
+
+## Cutting an umbrella release (`vX.Y.Z`)
+
+1. Make sure `[Unreleased]` in the root `CHANGELOG.md` has accumulated everything you want to release.
+2. Replace `## [Unreleased]` with `## [X.Y.Z] - YYYY-MM-DD` and add a fresh empty `## [Unreleased]` above it.
+3. Commit + push to `main`.
+4. Trigger the workflow:
+   ```sh
+   gh workflow run release.yml -f version=X.Y.Z
+   ```
+5. The workflow validates the CHANGELOG entry, extracts the section, creates the tag, and publishes the GitHub release with those notes. No artifacts are attached — the release IS the changelog.
+
+Helper scripts live at `.github/workflows/scripts/`:
+- `validate-changelog.sh` — fails if `## [X.Y.Z]` doesn't exist
+- `extract-release-notes.sh` — pulls the section between `## [X.Y.Z]` and the next `## [`
+- `create-github-release.sh` — runs `gh release create`
+
+## Cutting a per-package release (`vscode-papia-vX.Y.Z`)
+
+Walked through end-to-end at [`arkhe/specs/031-adr0012-phase2-vscode/wave-5-context.md`](arkhe/specs/031-adr0012-phase2-vscode/wave-5-context.md). Summary:
+
+1. Bump `packages/vscode-papia/package.json` `version` to `X.Y.Z`.
+2. Replace `## [Unreleased]` in `packages/vscode-papia/CHANGELOG.md` with `## [X.Y.Z] - YYYY-MM-DD` and add a fresh `## [Unreleased]` above it.
+3. Commit + push to `main`.
+4. Run the manual smoke (`packages/vscode-papia/src/__tests__/fixtures/smoke/SMOKE.md`) — Run A (Extension Development Host), Run B (clean `.vsix` install), Run C (Cursor).
+5. Optionally dry-run the workflow with a throwaway tag like `vscode-papia-v0.0.0-test` on a temp branch (delete after).
+6. Tag and push:
+   ```sh
+   git tag vscode-papia-vX.Y.Z
+   git push origin vscode-papia-vX.Y.Z
+   ```
+7. The workflow builds `text-core` → `llm-core` → `vscode-papia`, packages the `.vsix`, verifies size <2 MB, and creates a **draft** GitHub release with the `.vsix` attached.
+8. Edit the auto-generated release notes (first run will include every commit in the monorepo — replace with a polished version drawn from the per-package CHANGELOG).
+9. Publish the release via the GitHub UI.
+
+The workflow's tag-vs-`package.json` version check (`release-vscode-papia.yml:42-51`) fails fast if the tag and `version` don't match — a misnamed tag won't ship publicly.
+
+## Adding a new per-package release track
+
+When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0012 P1):
+
+1. Copy `.github/workflows/release-vscode-papia.yml` to `.github/workflows/release-<name>.yml`.
+2. Update the tag pattern (`<name>-v*`), the build steps (`pnpm -C packages/<name> build`), and the artifact path.
+3. Add `packages/<name>/CHANGELOG.md` following the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
+4. Document the new track in this file's **What ships, what doesn't** table.
+5. Cut the first release following the per-package flow above.
+
+## Internal packages
+
+`text-core`, `llm-core`, `inference`, `data-pipeline` are `private: true` workspace packages with no external publish path. Their `package.json` `version` field is unused outside the monorepo — leave it as-is. If/when one of them gets published to npm or PyPI, follow the **Adding a new per-package release track** section.

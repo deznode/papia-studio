@@ -545,9 +545,28 @@ Conclusion: the packaged `.vsix` is shippable.
 
 ### Run C — Cursor compatibility
 
-**Skipped this session.** Run B already validated the packaged artefact in a
-clean install path. Cursor compatibility can be exercised by the operator
-before tagging `vscode-papia-v0.1.0` (`cursor --install-extension <vsix>`).
+**PASS — executed by operator on 2026-05-03 prior to `vscode-papia-v0.1.0` tag.**
+`cursor --install-extension packages/vscode-papia/vscode-papia-0.1.0.vsix`
+followed by SMOKE.md steps 5–14 against the smoke fixture folder. Operator
+reported all-pass with no Cursor-specific divergences. Combined with Run A +
+Run B, all three runs of the 14-step smoke are now green.
+
+### Workflow dry-run — pre-tag verification (Run D)
+
+**PASS — executed 2026-05-03 prior to `vscode-papia-v0.1.0` tag.** Throwaway
+branch `tmp/vscode-papia-dryrun` (commit `a95bf60`) carried a `0.0.0-test`
+version bump; tag `vscode-papia-v0.0.0-test` fired the
+`release-vscode-papia.yml` workflow which completed green in 54s (run
+`25293023277`). Job confirmed: setup-node-pnpm composite OK, text-core +
+llm-core + vscode-papia builds green, tag-vs-package-version verification
+passed, `vscode-papia-0.0.0-test.vsix` packaged at 146,973 bytes (~143 KB,
+within the 2 MB ceiling), draft release created with the `.vsix` attached
+(`draft: true`, `generate_release_notes: true`). Two informational
+annotations: Node 20 deprecation (not blocking until June 2026) and
+`LICENSE not found` (already documented in CHANGELOG as accepted v0
+posture). Cleanup: draft release deleted, origin tag deleted, origin branch
+deleted, local tag/branch deleted; main is clean at `93ecaf3` with
+`package.json` version `0.1.0`.
 
 ### Test totals (after fixes)
 

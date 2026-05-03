@@ -6,11 +6,12 @@
   "author": "Joaquim Costa",
   "license": "UNLICENSED",
   "scripts": {
-    "postinstall": "pnpm build:core",
+    "postinstall": "pnpm build:core && pnpm build:llm-core",
     "dev:web": "pnpm --filter @papia/skrebe-web dev",
     "dev:inference": "cd packages/inference && uv run python -m src.http_server",
     "build:web": "pnpm --filter @papia/skrebe-web build",
     "build:core": "pnpm --filter @papia/text-core build",
+    "build:llm-core": "pnpm --filter @papia/llm-core build",
     "lint": "pnpm -r lint",
     "lint:web": "pnpm --filter @papia/skrebe-web lint",
     "test": "pnpm -r test && pnpm test:inference",

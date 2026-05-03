@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "aiProvider": "google",
+  "aiModel": "gemini-2.5-flash",
+  "apiKey": { "envVar": "GOOGLE_GENERATIVE_AI_API_KEY" },
+  "dialect": "general"
+}

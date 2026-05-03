@@ -1,8 +1,9 @@
 # ADR-0012 Phase 2 (P0): VS Code Extension (vscode-papia) Specification
 
 **Spec ID:** 031-adr0012-phase2-vscode  
-**Status:** In Progress  
+**Status:** Complete  
 **Created:** 2026-05-01  
+**Completed:** 2026-05-03  
 **Branch:** feat/031-adr0012-phase2-vscode  
 **Worktree:** .worktrees/031-vscode-papia
 
@@ -10,7 +11,7 @@
 
 ## Summary
 
-Build `vscode-papia`: a VS Code/Cursor extension delivering inline ALUPEC linting and quick-fix code actions to translators working in Markdown files. V0 is sideload-only (`.vsix` via GitHub Releases), with LLM-backed `suggest` actions powered by a new `@papia/llm-core` package extraction. Engine fixes apply directly; LLM suggestions use Vercel AI SDK for Gemini provider integration.
+Build `vscode-papia`: a VS Code/Cursor extension delivering inline ALUPEC linting and quick-fix code actions to translators working in Markdown files. V0 is sideload-only (`.vsix` via GitHub Releases), with LLM-backed `suggest` actions powered by a new `@papia/llm-core` package extraction. Engine fixes apply directly; LLM suggestions use the `@google/generative-ai` SDK (lighter bundle than Vercel AI SDK; skrebe-web continues to use Vercel AI SDK independently for its own routes).
 
 ---
 
@@ -78,7 +79,7 @@ Build `vscode-papia`: a VS Code/Cursor extension delivering inline ALUPEC lintin
   - `alupec.lintWorkspace` — Lint all `.md`/`.mdx` files in workspace (read-only; see FR-7)
   - `alupec.fix` — Apply all fixable diagnostics in active editor
   - `alupec.suggest` — Suggest corrections for selection (if LLM-backed)
-  - `alupec.selectDialect` — Switch active dialect (Brava, Santiago, …)
+  - `alupec.selectDialect` — Switch active dialect (general / sotavento / barlavento)
   - `alupec.openConfig` — Open `papia.config.json` in editor (or create if missing)
 
 **FR-5: Configuration**
@@ -92,7 +93,7 @@ Build `vscode-papia`: a VS Code/Cursor extension delivering inline ALUPEC lintin
   - `alupec.debounceMs`: Diagnostic debounce in milliseconds (default: 300, minimum: 100)
   - `alupec.treatWarningsAsErrors`: Boolean (default: false)
   - `alupec.enableLLMSuggest`: Boolean (default: true)
-  - `alupec.dialect`: Fallback dialect if config unresolvable (default: "brava")
+  - `alupec.dialect`: Fallback dialect if config unresolvable. Enum `"general" | "sotavento" | "barlavento"` (matches `DialectPreference` in `@papia/text-core`); default `"general"`
   - `alupec.lintWorkspaceConcurrency`: Parallel file count for workspace lint (default: 4, range: 1–16)
 
 **FR-6: Activation**
@@ -102,7 +103,7 @@ Build `vscode-papia`: a VS Code/Cursor extension delivering inline ALUPEC lintin
 
 **FR-7: Workspace Lint (Read-Only)**
 - Command: `alupec.lintWorkspace` — Lint all `.md` and `.mdx` files in the workspace
-- Discovery: `vscode.workspace.findFiles("**/*.{md,mdx}", "**/node_modules/**")` (also exclude `.git/`, `dist/`, `build/`)
+- Discovery: `vscode.workspace.findFiles("**/*.{md,mdx}", "**/{node_modules,.git,dist,build,.next}/**")`
 - Concurrency: process up to N files in parallel (N=4 default; configurable via `alupec.lintWorkspaceConcurrency`)
 - Diagnostics: populate `DiagnosticCollection` per file; surfaces in VS Code Problems panel with all results aggregated
 - Progress: `vscode.window.withProgress({ location: Notification, cancellable: true })` — show file count, current file, support cancellation
@@ -110,7 +111,7 @@ Build `vscode-papia`: a VS Code/Cursor extension delivering inline ALUPEC lintin
 - Acceptance:
   - [ ] Running command on a 50-file workspace completes in <10s (with default concurrency)
   - [ ] Cancellation stops mid-run cleanly (no partial state, no orphan listeners)
-  - [ ] Files matching `node_modules/`, `.git/`, `dist/`, `build/` are skipped
+  - [ ] Files matching `node_modules/`, `.git/`, `dist/`, `build/`, `.next/` are skipped
   - [ ] Diagnostics aggregate in Problems panel, navigable via "Go to Next Problem"
   - [ ] Per-file diagnostics persist after the command completes (do not auto-clear)
 

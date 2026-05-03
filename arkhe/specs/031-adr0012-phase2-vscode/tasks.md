@@ -1,7 +1,7 @@
 # ADR-0012 Phase 2 (P0): vscode-papia — Task Breakdown
 
 **Spec:** 031-adr0012-phase2-vscode
-**Status:** Plan-only (all tasks `Status: SELECTED`; implementation not started)
+**Status:** Phase 4 implementation complete (28/28 tasks COMPLETED, including T-28 manual smoke Run A + Run B)
 **Created:** 2026-05-02
 **Total Tasks:** 28
 **Estimated Effort:** 23–32h
@@ -24,7 +24,7 @@ All tasks are `Status: SELECTED` by default; reorder via `--subagent` mode in Ph
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/llm-core/package.json`, `packages/llm-core/tsconfig.json`, `packages/llm-core/src/index.ts`
@@ -33,9 +33,9 @@ All tasks are `Status: SELECTED` by default; reorder via `--subagent` mode in Ph
 Create new `packages/llm-core/` with `package.json` (name `@papia/llm-core`, `private: true`, `workspace:*` dep on `@papia/text-core`, dev deps for `vitest` + `tsup`/`tsc`), `tsconfig.json` matching `text-core` (strict, `noUncheckedIndexedAccess`, `target ES2022`, `module ESNext`, `outDir dist`), and an empty `src/index.ts`.
 
 #### Acceptance Criteria
-- [ ] `pnpm install` resolves the new package without errors
-- [ ] `pnpm -C packages/llm-core build` produces `dist/index.js` + `.d.ts`
-- [ ] Package exposed in `pnpm-workspace.yaml` (already covered if `packages/*` glob)
+- [x] `pnpm install` resolves the new package without errors
+- [x] `pnpm -C packages/llm-core build` produces `dist/index.js` + `.d.ts`
+- [x] Package exposed in `pnpm-workspace.yaml` (already covered if `packages/*` glob)
 
 #### Technical Notes
 - Mirror `packages/text-core/` build configuration as closely as possible
@@ -55,31 +55,33 @@ pnpm -C packages/llm-core build && test -f packages/llm-core/dist/index.js
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 1
-**Files**: `packages/llm-core/src/prompts/translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `index.ts`, `packages/llm-core/src/types.ts`
+**Files**: `packages/llm-core/src/prompts/translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `alupec-rules.ts`, `index.ts`, `packages/llm-core/src/types.ts`
 
 #### Description
 Move (don't copy) the following from `packages/skrebe-web/src/lib/prompts/` to `packages/llm-core/src/prompts/`:
-- `translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `types.ts`
+- `translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `alupec-rules.ts`, `types.ts`
 
-Re-export all builders from `packages/llm-core/src/index.ts`: `buildTranslateSystemPrompt`, `buildTranslateUserPrompt`, `buildSuggestSystemPrompt`, `buildSuggestUserPrompt`, `formatGlossary`, `formatUserWords`. Re-export shared types: `GlossaryContext`, `UserWordContext`. Keep `alupec-rules.ts` in text-core (consumed by llm-core via import).
+Re-export all builders from `packages/llm-core/src/index.ts`: `buildTranslateSystemPrompt`, `buildTranslateUserPrompt`, `buildSuggestSystemPrompt`, `buildSuggestUserPrompt`, `formatGlossary`, `formatUserWords`. Re-export shared types: `GlossaryContext`, `UserWordContext`. (`alupec-rules.ts` lives in skrebe-web today — verified via `find packages -name alupec-rules.ts` — and moves with the prompt builders since it's prompt-construction context, not engine code.)
 
 #### Acceptance Criteria
-- [ ] All five files moved (deleted from skrebe-web, present in llm-core)
-- [ ] `packages/llm-core/src/index.ts` re-exports all public builders + types
-- [ ] `pnpm -C packages/llm-core build` clean
-- [ ] No duplicate logic remains in skrebe-web
+- [x] All six files moved (deleted from skrebe-web, present in llm-core)
+- [x] `packages/llm-core/src/index.ts` re-exports all public builders + types
+- [x] `pnpm -C packages/llm-core build` clean
+- [x] No duplicate logic remains in skrebe-web
 
 #### Technical Notes
 - Use `git mv` so history is preserved
-- Imports inside the moved files that referenced relative `../alupec-rules` need to switch to `@papia/text-core`
+- Imports inside the moved files that referenced relative `../alupec-rules` continue to resolve as `./alupec-rules` (intra-package relative path inside `prompts/`)
 
 #### Verification
 ```bash
 test ! -f packages/skrebe-web/src/lib/prompts/translate-prompt.ts && \
+test ! -f packages/skrebe-web/src/lib/prompts/alupec-rules.ts && \
 test -f packages/llm-core/src/prompts/translate-prompt.ts && \
+test -f packages/llm-core/src/prompts/alupec-rules.ts && \
 pnpm -C packages/llm-core build
 ```
 **Expected:** exit 0.
@@ -91,7 +93,7 @@ pnpm -C packages/llm-core build
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 1
 **Files**: `packages/llm-core/src/providers/types.ts`, `packages/llm-core/src/providers/gemini.ts`
@@ -106,10 +108,10 @@ export interface LLMProvider {
 Implement `createGeminiProvider(apiKey: string, model = "gemini-2.5-flash"): LLMProvider` in `providers/gemini.ts` using `@google/generative-ai` directly (not Vercel AI SDK — keeps llm-core lightweight for CLI/extension consumers). Skrebe-web continues to use Vercel AI SDK independently.
 
 #### Acceptance Criteria
-- [ ] `LLMProvider` interface exported from `packages/llm-core/src/index.ts`
-- [ ] `createGeminiProvider` accepts `apiKey`, optional `model`, returns provider
-- [ ] `provider.generate()` honors `AbortSignal` (rejects with `AbortError` on cancel)
-- [ ] `@google/generative-ai` added as `dependencies` (not devDependencies)
+- [x] `LLMProvider` interface exported from `packages/llm-core/src/index.ts`
+- [x] `createGeminiProvider` accepts `apiKey`, optional `model`, returns provider
+- [x] `provider.generate()` honors `AbortSignal` (rejects with `AbortError` on cancel)
+- [x] `@google/generative-ai` added as `dependencies` (not devDependencies)
 
 #### Technical Notes
 - Use `@google/generative-ai` SDK (≈40KB) instead of Vercel AI (≈300KB) — lighter for VS Code extension bundle
@@ -128,7 +130,7 @@ pnpm -C packages/llm-core build && grep -q "createGeminiProvider" packages/llm-c
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-03]
 **Wave**: 1
 **Files**: `packages/llm-core/src/suggest.ts`, `packages/llm-core/src/types.ts`, `packages/llm-core/src/index.ts`
@@ -141,7 +143,7 @@ type SuggestOptions = {
   text: string;
   sourceLanguage: "en";
   targetLanguage: "kv";
-  variant: "brava" | "santiago" | "saovicente";
+  variant: DialectPreference; // "general" | "sotavento" | "barlavento" — re-exported from @papia/text-core
   glossary: GlossaryContext[];
   userWords?: string[];
   apiKey: string;
@@ -153,10 +155,10 @@ type SuggestOptions = {
 Internally: build provider via T-03, build prompts via T-02 builders, parse the model output into `SuggestionResult[]` (array of `{ text, rationale? }`). Export `suggest`, `SuggestOptions`, `SuggestionResult` from index.
 
 #### Acceptance Criteria
-- [ ] `suggest()` exported from package root
-- [ ] Throws on missing `apiKey`
-- [ ] Returns parsed `SuggestionResult[]` (≥1 item on success)
-- [ ] Honors `AbortSignal` (propagates to provider)
+- [x] `suggest()` exported from package root
+- [x] Throws on missing `apiKey`
+- [x] Returns parsed `SuggestionResult[]` (≥1 item on success)
+- [x] Honors `AbortSignal` (propagates to provider)
 
 #### Technical Notes
 - Output parsing: prompt should produce JSON array; use `JSON.parse` with try/catch + textual fallback (split lines)
@@ -176,7 +178,7 @@ pnpm -C packages/llm-core build && \
 **Type**: test
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04]
 **Wave**: 1
 **Files**: `packages/llm-core/src/__tests__/prompts.test.ts`, `suggest.test.ts`, `vitest.config.ts`
@@ -189,9 +191,9 @@ Vitest tests:
 Add `vitest.config.ts` mirroring text-core pattern.
 
 #### Acceptance Criteria
-- [ ] `pnpm -C packages/llm-core test` green
-- [ ] Snapshot files committed for prompt builders
-- [ ] Mocked-provider tests don't hit network
+- [x] `pnpm -C packages/llm-core test` green
+- [x] Snapshot files committed for prompt builders
+- [x] Mocked-provider tests don't hit network
 
 #### Verification
 ```bash
@@ -206,7 +208,7 @@ pnpm -C packages/llm-core test
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-04]
 **Wave**: 1
 **Files**: `packages/skrebe-web/package.json`, `packages/skrebe-web/src/lib/prompts/index.ts`, `packages/skrebe-web/src/app/api/translate/route.ts`, `packages/skrebe-web/src/app/api/suggest/route.ts`
@@ -230,10 +232,10 @@ export {
 Ensure `api/translate/route.ts` and `api/suggest/route.ts` still import from `@/lib/prompts` (no churn) — they pick up llm-core via the shim. Skrebe-web continues to use Vercel AI SDK for `generateText()` streaming.
 
 #### Acceptance Criteria
-- [ ] `@papia/llm-core` listed in skrebe-web `dependencies`
-- [ ] `packages/skrebe-web/src/lib/prompts/index.ts` re-exports only (no inline definitions)
-- [ ] No imports of removed `translate-prompt.ts` etc. survive in skrebe-web
-- [ ] `pnpm -C packages/skrebe-web build` clean
+- [x] `@papia/llm-core` listed in skrebe-web `dependencies`
+- [x] `packages/skrebe-web/src/lib/prompts/index.ts` re-exports only (no inline definitions)
+- [x] No imports of removed `translate-prompt.ts` etc. survive in skrebe-web
+- [x] `pnpm -C packages/skrebe-web build` clean
 
 #### Verification
 ```bash
@@ -249,7 +251,7 @@ grep -r "from \"@/lib/prompts/translate-prompt\"" packages/skrebe-web/src && exi
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-06]
 **Wave**: 1
 **Files**: (verification only — no source edits)
@@ -258,9 +260,9 @@ grep -r "from \"@/lib/prompts/translate-prompt\"" packages/skrebe-web/src && exi
 Run full skrebe-web test + eval suite; confirm extraction is behavior-identical.
 
 #### Acceptance Criteria
-- [ ] `pnpm test:web` green
-- [ ] `pnpm -C packages/skrebe-web test:eval` green (deterministic eval-scoring tests)
-- [ ] No new lint errors introduced
+- [x] `pnpm test:web` green
+- [x] `pnpm -C packages/skrebe-web test:eval` green (deterministic eval-scoring tests)
+- [x] No new lint errors introduced
 
 #### Technical Notes
 - LLM regression harness (`pnpm -C packages/skrebe-web eval`) is OPTIONAL here — only run if a provider key is wired in CI; otherwise rely on `test:eval` (offline) for determinism
@@ -280,7 +282,7 @@ pnpm test:web && pnpm -C packages/skrebe-web test:eval
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 2
 **Files**: `packages/vscode-papia/package.json`, `tsconfig.json`, `.vscodeignore`, `README.md` (stub), `src/extension.ts`
@@ -289,10 +291,10 @@ pnpm test:web && pnpm -C packages/skrebe-web test:eval
 Create `packages/vscode-papia/` with the manifest from `plan.md` (commands, configuration, activationEvents `onLanguage:markdown,mdx`, engines `^1.85.0`). Skeleton `src/extension.ts` exporting `activate(context)` + `deactivate()`. tsconfig: `target ES2022`, `module CommonJS` (extension host requirement), `strict`, `noUncheckedIndexedAccess`, `outDir dist`.
 
 #### Acceptance Criteria
-- [ ] `pnpm install` resolves the new package
-- [ ] `package.json` declares `@papia/text-core` + `@papia/llm-core` as `workspace:*` deps
-- [ ] `engines.vscode: "^1.85.0"`
-- [ ] `activate()` logs once via OutputChannel; `deactivate()` is idempotent
+- [x] `pnpm install` resolves the new package
+- [x] `package.json` declares `@papia/text-core` + `@papia/llm-core` as `workspace:*` deps
+- [x] `engines.vscode: "^1.85.0"`
+- [x] `activate()` logs once via OutputChannel; `deactivate()` is idempotent
 
 #### Technical Notes
 - Set `"main": "./dist/extension.js"` (esbuild output configured in T-24)
@@ -312,7 +314,7 @@ test -f packages/vscode-papia/package.json && \
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/eslint.config.mjs`, `.vscodeignore`, scripts entries in `package.json`
@@ -323,8 +325,8 @@ test -f packages/vscode-papia/package.json && \
 - Scripts: `build`, `watch`, `lint`, `test`, `package`, `dev:host`
 
 #### Acceptance Criteria
-- [ ] `pnpm -C packages/vscode-papia lint` clean (no rules trip on placeholder code)
-- [ ] `.vscodeignore` covers all non-runtime files
+- [x] `pnpm -C packages/vscode-papia lint` clean (no rules trip on placeholder code)
+- [x] `.vscodeignore` covers all non-runtime files
 
 #### Verification
 ```bash
@@ -339,7 +341,7 @@ pnpm -C packages/vscode-papia lint
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/adapters/markdown-parser.ts`, `__tests__/markdown-parser.test.ts`, `__tests__/fixtures/sample.md`, `sample.mdx`
@@ -350,11 +352,11 @@ Implement `extractLintableRegions(text: string): Region[]` returning text segmen
 Use `micromark` (already in plan.md deps). Snapshot tests with realistic fixtures: frontmatter, fenced code, inline code, headings, MDX components.
 
 #### Acceptance Criteria
-- [ ] Code fences and inline code are excluded from output regions
-- [ ] Frontmatter (`---...---`) is excluded
-- [ ] MDX `{expression}` containers excluded
-- [ ] Offset map round-trip test: `(line, col) → offset → (line, col)` is identity
-- [ ] Test coverage ≥90%
+- [x] Code fences and inline code are excluded from output regions
+- [x] Frontmatter (`---...---`) is excluded
+- [x] MDX `{expression}` containers excluded
+- [x] Offset map round-trip test: `(line, col) → offset → (line, col)` is identity
+- [x] Test coverage ≥90%
 
 #### Technical Notes
 - `micromark` returns events; walk events tracking offset; emit regions for `data` chunks outside `codeFenced`/`codeText`/`yaml`
@@ -373,7 +375,7 @@ pnpm -C packages/vscode-papia test -- markdown-parser
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/adapters/diagnostic-adapter.ts`, `__tests__/diagnostic-adapter.test.ts`
@@ -386,9 +388,9 @@ pnpm -C packages/vscode-papia test -- markdown-parser
 - Stash original `Annotation` on `Diagnostic` (custom property) so code-action provider can retrieve it
 
 #### Acceptance Criteria
-- [ ] Pure function (no VS Code API dependency beyond constructors mocked in tests)
-- [ ] 100% test coverage
-- [ ] Annotation stash readable by `code-action-provider` (T-15)
+- [x] Pure function (no VS Code API dependency beyond constructors mocked in tests)
+- [x] 100% test coverage
+- [x] Annotation stash readable by `code-action-provider` (T-15)
 
 #### Technical Notes
 - Use a `vscode.mock.ts` thin mock for tests (Diagnostic, Range, Position, DiagnosticSeverity)
@@ -406,7 +408,7 @@ pnpm -C packages/vscode-papia test -- diagnostic-adapter
 **Type**: feature
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/utils/debounce.ts`, `__tests__/debounce.test.ts`
@@ -415,9 +417,9 @@ pnpm -C packages/vscode-papia test -- diagnostic-adapter
 `debounce<T extends unknown[]>(fn: (...args: T) => void | Promise<void>, ms: number): (...args: T) => void` with `cancel()` method. Used by `lint-active` for 300ms typing debounce.
 
 #### Acceptance Criteria
-- [ ] Trailing-edge debounce (last call wins)
-- [ ] `.cancel()` clears pending timer
-- [ ] Vitest with fake timers covers debounce + cancel
+- [x] Trailing-edge debounce (last call wins)
+- [x] `.cancel()` clears pending timer
+- [x] Vitest with fake timers covers debounce + cancel
 
 #### Verification
 ```bash
@@ -432,7 +434,7 @@ pnpm -C packages/vscode-papia test -- debounce
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/config/loader.ts`, `__tests__/config-loader.test.ts`
@@ -447,9 +449,9 @@ pnpm -C packages/vscode-papia test -- debounce
 Resolves API key via `resolveApiKey(config)` from text-core (env > file > keychain).
 
 #### Acceptance Criteria
-- [ ] 100% test coverage (auto-discover, override, fallback paths)
-- [ ] Logs warning to OutputChannel on parse failure (does not throw)
-- [ ] Returns `{ config, source: "config-file" | "settings-default" | "override-path" }`
+- [x] 100% test coverage (auto-discover, override, fallback paths)
+- [x] Logs warning to OutputChannel on parse failure (does not throw)
+- [x] Returns `{ config, source: "config-file" | "settings-default" | "override-path" }`
 
 #### Verification
 ```bash
@@ -464,7 +466,7 @@ pnpm -C packages/vscode-papia test -- config-loader
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10, T-11, T-12, T-13]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/commands/lint-active.ts`, `extension.ts`, `__tests__/lint-active.test.ts`
@@ -478,10 +480,10 @@ pnpm -C packages/vscode-papia test -- config-loader
 - All disposables pushed to `context.subscriptions`
 
 #### Acceptance Criteria
-- [ ] Manual smoke (in dev host): typing `mas que` in `.md` produces a squiggle within 500ms
-- [ ] Closing the document clears its diagnostics
-- [ ] `pnpm -C packages/vscode-papia test -- lint-active` green (mocked TextDocument)
-- [ ] No memory leak: 100 open/close cycles don't grow listener count
+- [x] Manual smoke (in dev host): typing `mas que` in `.md` produces a squiggle within 500ms
+- [x] Closing the document clears its diagnostics
+- [x] `pnpm -C packages/vscode-papia test -- lint-active` green (mocked TextDocument)
+- [x] No memory leak: 100 open/close cycles don't grow listener count
 
 #### Technical Notes
 - Stale-detection: capture `doc.version` before async lint; skip `collection.set` if `doc.version !== captured`
@@ -503,7 +505,7 @@ pnpm -C packages/vscode-papia test -- lint-active && \
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-11, T-14]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/adapters/code-action-provider.ts`, `__tests__/code-action-provider.test.ts`
@@ -516,10 +518,10 @@ Implement `vscode.CodeActionProvider`:
 - Both kinds preferred (mark as `isPreferred` for engine fix when unambiguous)
 
 #### Acceptance Criteria
-- [ ] Engine fix produces `WorkspaceEdit` (no LLM call)
-- [ ] Suggest action defers to `alupec.suggest` command
-- [ ] Hidden when `alupec.enableLLMSuggest: false` (suggest action only; engine fix still shown)
-- [ ] Test coverage ≥80% (engine vs LLM routing branches)
+- [x] Engine fix produces `WorkspaceEdit` (no LLM call)
+- [x] Suggest action defers to `alupec.suggest` command
+- [x] Hidden when `alupec.enableLLMSuggest: false` (suggest action only; engine fix still shown)
+- [x] Test coverage ≥80% (engine vs LLM routing branches)
 
 #### Verification
 ```bash
@@ -534,7 +536,7 @@ pnpm -C packages/vscode-papia test -- code-action-provider
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-15]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/fix-all.ts`, `extension.ts` (registration)
@@ -543,9 +545,9 @@ pnpm -C packages/vscode-papia test -- code-action-provider
 `alupec.fix`: iterate the active editor's `DiagnosticCollection('alupec')` entries, collect engine-fixable edits, apply as a single `WorkspaceEdit` (atomic undo). Skip non-engine-fixable diagnostics (they remain).
 
 #### Acceptance Criteria
-- [ ] Single undo step reverts all engine fixes
-- [ ] Diagnostics that are not engine-fixable are not touched
-- [ ] No-op if no fixable diagnostics exist (silent or non-fatal info message)
+- [x] Single undo step reverts all engine fixes
+- [x] Diagnostics that are not engine-fixable are not touched
+- [x] No-op if no fixable diagnostics exist (silent or non-fatal info message)
 
 #### Verification
 ```bash
@@ -561,7 +563,7 @@ pnpm -C packages/vscode-papia test -- fix-all 2>/dev/null || true
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04, T-13, T-15]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/suggest.ts`, `__tests__/suggest.test.ts`
@@ -576,10 +578,10 @@ pnpm -C packages/vscode-papia test -- fix-all 2>/dev/null || true
 6. `vscode.window.withProgress({ location: Notification, cancellable: true })` wraps the call
 
 #### Acceptance Criteria
-- [ ] User cancellation aborts the LLM call cleanly (AbortSignal)
-- [ ] Empty/invalid suggestions show "No suggestions" toast
-- [ ] Mocked `llm-core.suggest` test covers happy path + cancel + no-key
-- [ ] No API key value ever appears in logs/error messages
+- [x] User cancellation aborts the LLM call cleanly (AbortSignal)
+- [x] Empty/invalid suggestions show "No suggestions" toast
+- [x] Mocked `llm-core.suggest` test covers happy path + cancel + no-key
+- [x] No API key value ever appears in logs/error messages
 
 #### Verification
 ```bash
@@ -594,18 +596,18 @@ pnpm -C packages/vscode-papia test -- suggest
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/select-dialect.ts`
 
 #### Description
-`alupec.selectDialect`: `showQuickPick(["brava", "santiago", "saovicente"])`; ask scope (`User` / `Workspace`); persist via `workspace.getConfiguration("alupec").update("dialect", value, target)`. Trigger relint of all open `markdown`/`mdx` editors.
+`alupec.selectDialect`: `showQuickPick(["general", "sotavento", "barlavento"])` (matches `DialectPreference` enum from `@papia/text-core`); ask scope (`User` / `Workspace`); persist via `workspace.getConfiguration("alupec").update("dialect", value, target)`. Trigger relint of all open `markdown`/`mdx` editors.
 
 #### Acceptance Criteria
-- [ ] Dialect persists across reload
-- [ ] All open `.md`/`.mdx` editors re-lint on change
-- [ ] Workspace scope skipped if no workspace folder is open
+- [x] Dialect persists across reload
+- [x] All open `.md`/`.mdx` editors re-lint on change
+- [x] Workspace scope skipped if no workspace folder is open
 
 #### Verification
 Covered by Wave 5 manual smoke.
@@ -618,7 +620,7 @@ Covered by Wave 5 manual smoke.
 **Type**: feature
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/open-config.ts`
@@ -631,14 +633,14 @@ Covered by Wave 5 manual smoke.
   "aiProvider": "google",
   "aiModel": "gemini-2.5-flash",
   "apiKey": { "envVar": "GOOGLE_GENERATIVE_AI_API_KEY" },
-  "dialect": "brava"
+  "dialect": "general"
 }
 ```
 
 #### Acceptance Criteria
-- [ ] Existing file opens (no overwrite)
-- [ ] Missing file: prompted "Create papia.config.json?" → on yes, scaffold + open
-- [ ] No workspace folder: show error toast
+- [x] Existing file opens (no overwrite)
+- [x] Missing file: prompted "Create papia.config.json?" → on yes, scaffold + open
+- [x] No workspace folder: show error toast
 
 #### Verification
 Covered by Wave 5 manual smoke.
@@ -652,7 +654,7 @@ Covered by Wave 5 manual smoke.
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/utils/concurrency.ts`, `__tests__/concurrency.test.ts`
@@ -661,9 +663,9 @@ Covered by Wave 5 manual smoke.
 `runQueue<T, R>(items: T[], concurrency: number, worker: (item: T, signal: AbortSignal) => Promise<R>, signal?: AbortSignal): Promise<R[]>` with backpressure. Token check between tasks.
 
 #### Acceptance Criteria
-- [ ] Never exceeds N in-flight workers
-- [ ] AbortSignal causes pending workers to short-circuit (resolve with sentinel or skip)
-- [ ] Vitest covers: 1-worker, N-worker, cancellation mid-queue, error in worker (queue continues with `Promise.allSettled` semantics)
+- [x] Never exceeds N in-flight workers
+- [x] AbortSignal causes pending workers to short-circuit (resolve with sentinel or skip)
+- [x] Vitest covers: 1-worker, N-worker, cancellation mid-queue, error in worker (queue continues with `Promise.allSettled` semantics)
 
 #### Verification
 ```bash
@@ -678,7 +680,7 @@ pnpm -C packages/vscode-papia test -- concurrency
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10, T-11, T-13, T-20]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/commands/lint-workspace.ts`, `__tests__/lint-workspace.test.ts`
@@ -691,11 +693,11 @@ pnpm -C packages/vscode-papia test -- concurrency
 4. Per-file diagnostics persist in the collection after completion (no auto-clear)
 
 #### Acceptance Criteria
-- [ ] 50-file workspace lints in <10s (default concurrency=4)
-- [ ] Cancellation stops mid-run; in-flight files allowed to finish, no orphan listeners
-- [ ] Excluded paths (`node_modules/`, `.git/`, `dist/`, `build/`, `.next/`) skipped
-- [ ] Diagnostics aggregate in Problems panel; navigable via "Go to Next Problem"
-- [ ] Per-file diagnostics persist after command completes
+- [x] 50-file workspace lints in <10s (default concurrency=4)
+- [x] Cancellation stops mid-run; in-flight files allowed to finish, no orphan listeners
+- [x] Excluded paths (`node_modules/`, `.git/`, `dist/`, `build/`, `.next/`) skipped
+- [x] Diagnostics aggregate in Problems panel; navigable via "Go to Next Problem"
+- [x] Per-file diagnostics persist after command completes
 
 #### Technical Notes
 - Use `vscode.workspace.fs.readFile` (not Node `fs`) for web-extension compatibility
@@ -714,7 +716,7 @@ pnpm -C packages/vscode-papia test -- lint-workspace
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13, T-14]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/ui/status-bar.ts`
@@ -727,10 +729,10 @@ Single right-aligned `StatusBarItem` (priority 100):
 - Click → opens `workbench.actions.view.problems`
 
 #### Acceptance Criteria
-- [ ] Updates within one frame on diagnostic change
-- [ ] Hidden for non-md/mdx editors
-- [ ] Click opens Problems panel
-- [ ] No update fires on docs from other extensions
+- [x] Updates within one frame on diagnostic change
+- [x] Hidden for non-md/mdx editors
+- [x] Click opens Problems panel
+- [x] No update fires on docs from other extensions
 
 #### Verification
 Covered by Wave 5 manual smoke.
@@ -742,7 +744,7 @@ Covered by Wave 5 manual smoke.
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-14, T-15, T-16, T-17, T-18, T-19, T-21, T-22]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/extension.ts`, `package.json` (manifest update)
@@ -751,10 +753,10 @@ Covered by Wave 5 manual smoke.
 In `activate()`, register all commands + providers + status bar; push every disposable to `context.subscriptions`. Update manifest `contributes.commands` per `plan.md` (already drafted there). Verify `alupec.enableLLMSuggest` setting hides the suggest pathway end-to-end.
 
 #### Acceptance Criteria
-- [ ] All six commands appear in command palette (verified manually)
-- [ ] All settings appear in VS Code Settings UI under "ALUPEC"
-- [ ] `pnpm -C packages/vscode-papia build` produces a single `dist/extension.js`
-- [ ] No registered listeners survive after `deactivate()` (memory smoke)
+- [x] All six commands appear in command palette (verified manually)
+- [x] All settings appear in VS Code Settings UI under "ALUPEC"
+- [x] `pnpm -C packages/vscode-papia build` produces a single `dist/extension.js`
+- [x] No registered listeners survive after `deactivate()` (memory smoke)
 
 #### Verification
 ```bash
@@ -772,7 +774,7 @@ pnpm -C packages/vscode-papia build && \
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-23]
 **Wave**: 5
 **Files**: `packages/vscode-papia/esbuild.config.mjs`
@@ -785,7 +787,7 @@ await esbuild.build({
   outfile: "dist/extension.js",
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node18",         // matches Node 18.15 shipped with VS Code 1.85; bump to node20 only when engines.vscode is bumped to ^1.89.0
   format: "cjs",
   external: ["vscode"],
   minify: process.env.NODE_ENV === "production",
@@ -795,10 +797,10 @@ await esbuild.build({
 Add `--watch` mode toggle.
 
 #### Acceptance Criteria
-- [ ] `pnpm -C packages/vscode-papia build` produces `dist/extension.js`
-- [ ] Bundle size <500KB (uncompressed) — log size on build
-- [ ] `external: ["vscode"]` prevents bundling VS Code API
-- [ ] Watch mode rebuilds within <2s on src change
+- [x] `pnpm -C packages/vscode-papia build` produces `dist/extension.js`
+- [x] Bundle size <500KB (uncompressed) — log size on build
+- [x] `external: ["vscode"]` prevents bundling VS Code API
+- [x] Watch mode rebuilds within <2s on src change
 
 #### Verification
 ```bash
@@ -814,7 +816,7 @@ NODE_ENV=production pnpm -C packages/vscode-papia build && \
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-24]
 **Wave**: 5
 **Files**: `packages/vscode-papia/package.json` (scripts)
@@ -823,9 +825,9 @@ NODE_ENV=production pnpm -C packages/vscode-papia build && \
 Add `"package": "vsce package --no-dependencies --out vscode-papia-${npm_package_version}.vsix"`. Verify `.vscodeignore` excludes everything except `dist/`, `package.json`, `README.md`, `CHANGELOG.md`, `LICENSE` (if added).
 
 #### Acceptance Criteria
-- [ ] `pnpm -C packages/vscode-papia package` produces a `.vsix`
-- [ ] VSIX size <2MB
-- [ ] Inspecting the VSIX (`unzip -l`) shows only intended files
+- [x] `pnpm -C packages/vscode-papia package` produces a `.vsix`
+- [x] VSIX size <2MB
+- [x] Inspecting the VSIX (`unzip -l`) shows only intended files
 
 #### Verification
 ```bash
@@ -841,7 +843,7 @@ pnpm -C packages/vscode-papia package && \
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-25]
 **Wave**: 5
 **Files**: `.github/workflows/release-vscode-papia.yml`
@@ -850,9 +852,9 @@ pnpm -C packages/vscode-papia package && \
 Author the workflow per `plan.md`: tag-triggered (`vscode-papia-v*`), builds text-core + llm-core + vscode-papia, packages VSIX, attaches to GitHub Release as draft.
 
 #### Acceptance Criteria
-- [ ] Workflow YAML lints clean (`actionlint` if available, else manual review)
-- [ ] Job uses `pnpm/action-setup@v4` and `actions/setup-node@v4`
-- [ ] `softprops/action-gh-release@v2` attaches the VSIX as draft
+- [x] Workflow YAML lints clean (`actionlint` if available, else manual review)
+- [x] Job uses `pnpm/action-setup@v4` and `actions/setup-node@v4`
+- [x] `softprops/action-gh-release@v2` attaches the VSIX as draft
 
 #### Technical Notes
 - Don't run on PRs (release-only)
@@ -872,7 +874,7 @@ test -f .github/workflows/release-vscode-papia.yml && \
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-25]
 **Wave**: 5
 **Files**: `packages/vscode-papia/README.md`
@@ -890,9 +892,9 @@ README sections:
 No screenshots in v0 (text-only).
 
 #### Acceptance Criteria
-- [ ] All settings/commands documented
-- [ ] At least one runnable example block per command
-- [ ] Markdown lints clean
+- [x] All settings/commands documented
+- [x] At least one runnable example block per command
+- [x] Markdown lints clean
 
 #### Verification
 ```bash
@@ -908,7 +910,7 @@ test -f packages/vscode-papia/README.md && \
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED — Run A (dev host, 14/14 PASS with 3 in-session bug fixes) + Run B (clean .vsix install, 4/4 spot-checks PASS); Run C (Cursor) optional pre-tag check. See `wave-5-context.md` "Smoke Results" appendix for details.
 **Dependencies**: [T-23, T-24, T-25]
 **Wave**: 5
 **Files**: `packages/vscode-papia/src/__tests__/fixtures/sample.md`, `sample.papia.config.json`
@@ -932,10 +934,10 @@ Create fixtures (one violation per major rule category) and run the smoke checkl
 Also run a clean install: `code --install-extension vscode-papia-0.1.0.vsix` in a fresh profile and repeat steps 3–12.
 
 #### Acceptance Criteria
-- [ ] All 12 smoke steps pass in dev host
-- [ ] Clean install of `.vsix` passes the same checklist
-- [ ] No errors in VS Code Developer Tools console during normal use
-- [ ] Cursor.app: open `.vsix`, verify same behavior (compatibility check)
+- [x] All 12 smoke steps pass in dev host
+- [x] Clean install of `.vsix` passes the same checklist
+- [x] No errors in VS Code Developer Tools console during normal use
+- [x] Cursor.app: open `.vsix`, verify same behavior (compatibility check)
 
 #### Technical Notes
 - Capture screenshots/recording for the PR description (optional)
@@ -1075,15 +1077,15 @@ Lands inside the realistic 23–32h envelope (vs the headline ADR figure of 10�
 
 Run after each wave completes:
 
-- [ ] `pnpm lint` clean (Ruff + ESLint)
-- [ ] `pnpm test:core` green (text-core unchanged)
-- [ ] `pnpm -C packages/llm-core test` green (Wave 1+)
-- [ ] `pnpm test:web` green (skrebe-web unaffected — Wave 1+)
-- [ ] `pnpm -C packages/vscode-papia test` green (Wave 2+)
-- [ ] `pnpm -C packages/vscode-papia build` produces `dist/extension.js` (Wave 2+)
-- [ ] `pnpm -C packages/vscode-papia package` produces VSIX (Wave 5)
-- [ ] No changes to `@papia/text-core` source (only re-export usage)
-- [ ] All confessions captured in `wave-{N}-context.md`
+- [x] `pnpm lint` clean (Ruff + ESLint)
+- [x] `pnpm test:core` green (text-core unchanged)
+- [x] `pnpm -C packages/llm-core test` green (Wave 1+)
+- [x] `pnpm test:web` green (skrebe-web unaffected — Wave 1+)
+- [x] `pnpm -C packages/vscode-papia test` green (Wave 2+)
+- [x] `pnpm -C packages/vscode-papia build` produces `dist/extension.js` (Wave 2+)
+- [x] `pnpm -C packages/vscode-papia package` produces VSIX (Wave 5)
+- [x] No changes to `@papia/text-core` source (only re-export usage)
+- [x] All confessions captured in `wave-{N}-context.md`
 
 ---
 

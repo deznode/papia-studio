@@ -1,0 +1,116 @@
+{
+  "name": "vscode-papia",
+  "displayName": "ALUPEC for Cape Verdean Kriolu",
+  "description": "Inline ALUPEC orthography linting and quick-fix code actions for Markdown.",
+  "version": "0.1.0",
+  "publisher": "joaquimscosta",
+  "private": true,
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joaquimscosta/papia-studio.git",
+    "directory": "packages/vscode-papia"
+  },
+  "bugs": {
+    "url": "https://github.com/joaquimscosta/papia-studio/issues"
+  },
+  "homepage": "https://github.com/joaquimscosta/papia-studio/tree/main/packages/vscode-papia#readme",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onLanguage:mdx"
+  ],
+  "categories": [
+    "Linters",
+    "Programming Languages"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Linting works in untrusted workspaces. Features that resolve API keys from environment variables (suggest command, custom configPath) are gated until the workspace is trusted.",
+      "restrictedConfigurations": ["alupec.configPath"]
+    }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "alupec.lint", "title": "ALUPEC: Lint Active File" },
+      { "command": "alupec.lintWorkspace", "title": "ALUPEC: Lint Workspace" },
+      { "command": "alupec.fix", "title": "ALUPEC: Fix All in Active File" },
+      { "command": "alupec.suggest", "title": "ALUPEC: Suggest Replacement" },
+      { "command": "alupec.selectDialect", "title": "ALUPEC: Select Dialect" },
+      { "command": "alupec.openConfig", "title": "ALUPEC: Open papia.config.json" }
+    ],
+    "configuration": {
+      "title": "ALUPEC",
+      "properties": {
+        "alupec.configPath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Custom path to papia.config.json (overrides workspace root auto-discover). Empty string = auto-discover. Settable in User settings only — workspace overrides are blocked for security."
+        },
+        "alupec.debounceMs": {
+          "type": "number",
+          "default": 300,
+          "minimum": 100,
+          "description": "Debounce delay in milliseconds before re-linting on type."
+        },
+        "alupec.treatWarningsAsErrors": {
+          "type": "boolean",
+          "default": false,
+          "description": "Promote linter warnings to errors."
+        },
+        "alupec.enableLLMSuggest": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable LLM-backed suggest code actions (requires API key)."
+        },
+        "alupec.dialect": {
+          "type": "string",
+          "default": "general",
+          "enum": ["general", "sotavento", "barlavento"],
+          "description": "Fallback ALUPEC dialect when papia.config.json does not specify one. Matches DialectPreference in @papia/text-core."
+        },
+        "alupec.lintWorkspaceConcurrency": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 16,
+          "description": "Number of files linted in parallel by ALUPEC: Lint Workspace."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "NODE_ENV=production node esbuild.config.mjs",
+    "build:dev": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "package": "NODE_ENV=production node esbuild.config.mjs && vsce package --no-dependencies --out vscode-papia-$npm_package_version.vsix",
+    "dev:host": "code --extensionDevelopmentPath=$PWD"
+  },
+  "dependencies": {
+    "@papia/llm-core": "workspace:*",
+    "@papia/text-core": "workspace:*",
+    "micromark": "^4.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vitest/coverage-v8": "^4.1.5",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.20.0",
+    "eslint": "^9.16.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.54.0",
+    "vitest": "^4.1.5"
+  }
+}

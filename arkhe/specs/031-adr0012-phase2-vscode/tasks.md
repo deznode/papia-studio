@@ -24,7 +24,7 @@ All tasks are `Status: SELECTED` by default; reorder via `--subagent` mode in Ph
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/llm-core/package.json`, `packages/llm-core/tsconfig.json`, `packages/llm-core/src/index.ts`
@@ -55,7 +55,7 @@ pnpm -C packages/llm-core build && test -f packages/llm-core/dist/index.js
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 1
 **Files**: `packages/llm-core/src/prompts/translate-prompt.ts`, `suggest-prompt.ts`, `glossary-formatter.ts`, `examples.ts`, `alupec-rules.ts`, `index.ts`, `packages/llm-core/src/types.ts`
@@ -93,7 +93,7 @@ pnpm -C packages/llm-core build
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 1
 **Files**: `packages/llm-core/src/providers/types.ts`, `packages/llm-core/src/providers/gemini.ts`
@@ -130,7 +130,7 @@ pnpm -C packages/llm-core build && grep -q "createGeminiProvider" packages/llm-c
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-03]
 **Wave**: 1
 **Files**: `packages/llm-core/src/suggest.ts`, `packages/llm-core/src/types.ts`, `packages/llm-core/src/index.ts`
@@ -178,7 +178,7 @@ pnpm -C packages/llm-core build && \
 **Type**: test
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04]
 **Wave**: 1
 **Files**: `packages/llm-core/src/__tests__/prompts.test.ts`, `suggest.test.ts`, `vitest.config.ts`
@@ -208,7 +208,7 @@ pnpm -C packages/llm-core test
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-04]
 **Wave**: 1
 **Files**: `packages/skrebe-web/package.json`, `packages/skrebe-web/src/lib/prompts/index.ts`, `packages/skrebe-web/src/app/api/translate/route.ts`, `packages/skrebe-web/src/app/api/suggest/route.ts`
@@ -251,7 +251,7 @@ grep -r "from \"@/lib/prompts/translate-prompt\"" packages/skrebe-web/src && exi
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-06]
 **Wave**: 1
 **Files**: (verification only — no source edits)
@@ -282,7 +282,7 @@ pnpm test:web && pnpm -C packages/skrebe-web test:eval
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01]
 **Wave**: 2
 **Files**: `packages/vscode-papia/package.json`, `tsconfig.json`, `.vscodeignore`, `README.md` (stub), `src/extension.ts`
@@ -314,7 +314,7 @@ test -f packages/vscode-papia/package.json && \
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/eslint.config.mjs`, `.vscodeignore`, scripts entries in `package.json`
@@ -341,7 +341,7 @@ pnpm -C packages/vscode-papia lint
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/adapters/markdown-parser.ts`, `__tests__/markdown-parser.test.ts`, `__tests__/fixtures/sample.md`, `sample.mdx`
@@ -375,7 +375,7 @@ pnpm -C packages/vscode-papia test -- markdown-parser
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/adapters/diagnostic-adapter.ts`, `__tests__/diagnostic-adapter.test.ts`
@@ -408,7 +408,7 @@ pnpm -C packages/vscode-papia test -- diagnostic-adapter
 **Type**: feature
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/utils/debounce.ts`, `__tests__/debounce.test.ts`
@@ -434,7 +434,7 @@ pnpm -C packages/vscode-papia test -- debounce
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/config/loader.ts`, `__tests__/config-loader.test.ts`
@@ -466,7 +466,7 @@ pnpm -C packages/vscode-papia test -- config-loader
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10, T-11, T-12, T-13]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/commands/lint-active.ts`, `extension.ts`, `__tests__/lint-active.test.ts`
@@ -505,7 +505,7 @@ pnpm -C packages/vscode-papia test -- lint-active && \
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-11, T-14]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/adapters/code-action-provider.ts`, `__tests__/code-action-provider.test.ts`
@@ -536,7 +536,7 @@ pnpm -C packages/vscode-papia test -- code-action-provider
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-15]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/fix-all.ts`, `extension.ts` (registration)
@@ -563,7 +563,7 @@ pnpm -C packages/vscode-papia test -- fix-all 2>/dev/null || true
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04, T-13, T-15]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/suggest.ts`, `__tests__/suggest.test.ts`
@@ -596,7 +596,7 @@ pnpm -C packages/vscode-papia test -- suggest
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/select-dialect.ts`
@@ -620,7 +620,7 @@ Covered by Wave 5 manual smoke.
 **Type**: feature
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/open-config.ts`
@@ -654,7 +654,7 @@ Covered by Wave 5 manual smoke.
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-08]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/utils/concurrency.ts`, `__tests__/concurrency.test.ts`
@@ -680,7 +680,7 @@ pnpm -C packages/vscode-papia test -- concurrency
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-10, T-11, T-13, T-20]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/commands/lint-workspace.ts`, `__tests__/lint-workspace.test.ts`
@@ -716,7 +716,7 @@ pnpm -C packages/vscode-papia test -- lint-workspace
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-13, T-14]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/ui/status-bar.ts`
@@ -744,7 +744,7 @@ Covered by Wave 5 manual smoke.
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-14, T-15, T-16, T-17, T-18, T-19, T-21, T-22]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/extension.ts`, `package.json` (manifest update)
@@ -774,7 +774,7 @@ pnpm -C packages/vscode-papia build && \
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-23]
 **Wave**: 5
 **Files**: `packages/vscode-papia/esbuild.config.mjs`
@@ -816,7 +816,7 @@ NODE_ENV=production pnpm -C packages/vscode-papia build && \
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-24]
 **Wave**: 5
 **Files**: `packages/vscode-papia/package.json` (scripts)
@@ -843,7 +843,7 @@ pnpm -C packages/vscode-papia package && \
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-25]
 **Wave**: 5
 **Files**: `.github/workflows/release-vscode-papia.yml`
@@ -874,7 +874,7 @@ test -f .github/workflows/release-vscode-papia.yml && \
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-25]
 **Wave**: 5
 **Files**: `packages/vscode-papia/README.md`
@@ -910,7 +910,7 @@ test -f packages/vscode-papia/README.md && \
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-23, T-24, T-25]
 **Wave**: 5
 **Files**: `packages/vscode-papia/src/__tests__/fixtures/sample.md`, `sample.papia.config.json`

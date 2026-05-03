@@ -1,0 +1,192 @@
+import * as vscode from 'vscode';
+import type { DialectPreference } from '@papia/text-core';
+import { suggest as llmSuggest } from '@papia/llm-core';
+import { registerLintActive } from './commands/lint-active.js';
+import { fixAll } from './commands/fix-all.js';
+import { runSuggest, type SuggestRunArgs } from './commands/suggest.js';
+import { runSelectDialect } from './commands/select-dialect.js';
+import { runOpenConfig } from './commands/open-config.js';
+import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
+import { loadConfig } from './config/loader.js';
+
+let outputChannel: vscode.OutputChannel | undefined;
+let collection: vscode.DiagnosticCollection | undefined;
+
+const SETTINGS_SECTION = 'alupec';
+const SUPPORTED_LANGUAGES = ['markdown', 'mdx'] as const;
+
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
+  outputChannel = vscode.window.createOutputChannel('ALUPEC');
+  collection = vscode.languages.createDiagnosticCollection('alupec');
+  context.subscriptions.push(outputChannel, collection);
+
+  outputChannel.appendLine('ALUPEC extension activated');
+
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  const resolved = await loadConfig(folder, {
+    readFile: (uri) => Promise.resolve(vscode.workspace.fs.readFile(uri)).then((v) => v as Uint8Array),
+    getEnv: (name) => process.env[name],
+    log: (msg) => outputChannel?.appendLine(msg),
+  });
+
+  outputChannel.appendLine(
+    `Config: source=${resolved.source} dialect=${resolved.dialect} apiKey=${resolved.apiKey ? '<resolved>' : '<none>'}`,
+  );
+
+  const debounceMs = vscode.workspace
+    .getConfiguration(SETTINGS_SECTION)
+    .get<number>('debounceMs', 300);
+
+  const lintActive = registerLintActive(collection, {
+    debounceMs,
+    log: (msg) => outputChannel?.appendLine(msg),
+    resolveOptions: () => readLintOptions(resolved.dialect),
+  });
+  context.subscriptions.push(lintActive);
+
+  // T-15: Code action provider — engine fixes + LLM suggest routing.
+  const codeActionProvider = new AlupecCodeActionProvider({
+    isLLMSuggestEnabled: () =>
+      vscode.workspace
+        .getConfiguration(SETTINGS_SECTION)
+        .get<boolean>('enableLLMSuggest', true) ?? true,
+  });
+  for (const language of SUPPORTED_LANGUAGES) {
+    context.subscriptions.push(
+      vscode.languages.registerCodeActionsProvider(
+        { language, scheme: 'file' },
+        codeActionProvider,
+        { providedCodeActionKinds: AlupecCodeActionProvider.providedCodeActionKinds },
+      ),
+    );
+  }
+
+  // alupec.lint — manual re-lint of the active editor.
+  context.subscriptions.push(
+    vscode.commands.registerCommand('alupec.lint', () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) return;
+      const doc = editor.document;
+      if (doc.languageId !== 'markdown' && doc.languageId !== 'mdx') return;
+      const opts = readLintOptions(resolved.dialect);
+      void import('./commands/lint-active.js').then(({ lintText }) => {
+        const isMdx = doc.languageId === 'mdx';
+        const diagnostics = lintText(doc.getText(), { isMdx, ...opts });
+        collection?.set(doc.uri, diagnostics);
+      });
+    }),
+  );
+
+  // T-16: alupec.fix — apply all engine fixes in active editor as one undo step.
+  context.subscriptions.push(
+    vscode.commands.registerCommand('alupec.fix', async () =>
+      fixAll({
+        getActiveEditor: () => vscode.window.activeTextEditor,
+        getDiagnostics: (uri) => collection?.get(uri) ?? [],
+        applyEdit: (edit) => Promise.resolve(vscode.workspace.applyEdit(edit)),
+        showInfo: (msg) => void vscode.window.showInformationMessage(msg),
+      }),
+    ),
+  );
+
+  // T-17: alupec.suggest — LLM-backed replacement suggestions.
+  context.subscriptions.push(
+    vscode.commands.registerCommand('alupec.suggest', async (args: SuggestRunArgs) =>
+      runSuggest(args, {
+        resolveConfig: async () => {
+          const fresh = await loadConfig(vscode.workspace.workspaceFolders?.[0], {
+            readFile: (uri) => Promise.resolve(vscode.workspace.fs.readFile(uri)).then((v) => v as Uint8Array),
+            getEnv: (name) => process.env[name],
+            log: (msg) => outputChannel?.appendLine(msg),
+          });
+          const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+          const dialect = (settings.get<string>('dialect', fresh.dialect) ?? fresh.dialect) as DialectPreference;
+          return {
+            apiKey: fresh.apiKey,
+            dialect,
+            model: fresh.config?.aiModel,
+          };
+        },
+        callSuggest: (opts) => llmSuggest(opts),
+        showQuickPick: (items, options) => Promise.resolve(vscode.window.showQuickPick(items, options)),
+        showError: (msg) => void vscode.window.showErrorMessage(msg),
+        showInfo: (msg) => void vscode.window.showInformationMessage(msg),
+        applyEdit: (edit) => Promise.resolve(vscode.workspace.applyEdit(edit)),
+        withProgress: (options, task) => Promise.resolve(vscode.window.withProgress(options, task)),
+        log: (msg) => outputChannel?.appendLine(msg),
+      }),
+    ),
+  );
+
+  // T-18: alupec.selectDialect — pick dialect + scope, persist, relint.
+  context.subscriptions.push(
+    vscode.commands.registerCommand('alupec.selectDialect', async () =>
+      runSelectDialect({
+        showQuickPick: (items, options) => Promise.resolve(vscode.window.showQuickPick(items, options)),
+        updateConfig: (key, value, target) =>
+          Promise.resolve(
+            vscode.workspace.getConfiguration(SETTINGS_SECTION).update(key, value, target),
+          ),
+        hasWorkspaceFolder: () => Boolean(vscode.workspace.workspaceFolders?.length),
+        relintOpenDocuments: () => lintActive.relintAll(),
+        showInfo: (msg) => void vscode.window.showInformationMessage(msg),
+        log: (msg) => outputChannel?.appendLine(msg),
+      }),
+    ),
+  );
+
+  // T-19: alupec.openConfig — open or scaffold papia.config.json.
+  context.subscriptions.push(
+    vscode.commands.registerCommand('alupec.openConfig', async () =>
+      runOpenConfig({
+        getWorkspaceFolder: () => vscode.workspace.workspaceFolders?.[0],
+        fileExists: async (uri) => {
+          try {
+            await vscode.workspace.fs.stat(uri);
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        writeFile: (uri, content) => Promise.resolve(vscode.workspace.fs.writeFile(uri, content)),
+        openTextDocument: (uri) => Promise.resolve(vscode.workspace.openTextDocument(uri)),
+        showTextDocument: (doc) => Promise.resolve(vscode.window.showTextDocument(doc)),
+        showInfo: (msg) => void vscode.window.showInformationMessage(msg),
+        showWarning: (msg) => void vscode.window.showWarningMessage(msg),
+        showError: (msg) => void vscode.window.showErrorMessage(msg),
+        confirm: async (prompt) => {
+          const choice = await vscode.window.showInformationMessage(prompt, 'Create', 'Cancel');
+          return choice === 'Create';
+        },
+        log: (msg) => outputChannel?.appendLine(msg),
+      }),
+    ),
+  );
+
+  // Re-lint open documents whenever ALUPEC settings change so dialect/threshold
+  // toggles take effect without needing a manual edit.
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration(SETTINGS_SECTION)) {
+        lintActive.relintAll();
+      }
+    }),
+  );
+}
+
+function readLintOptions(fallbackDialect: DialectPreference): {
+  dialect: DialectPreference;
+  treatWarningsAsErrors: boolean;
+} {
+  const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+  const dialect = (settings.get<string>('dialect', fallbackDialect) ?? fallbackDialect) as DialectPreference;
+  const treatWarningsAsErrors = settings.get<boolean>('treatWarningsAsErrors', false);
+  return { dialect, treatWarningsAsErrors };
+}
+
+export function deactivate(): void {
+  collection?.dispose();
+  collection = undefined;
+  outputChannel?.dispose();
+  outputChannel = undefined;
+}

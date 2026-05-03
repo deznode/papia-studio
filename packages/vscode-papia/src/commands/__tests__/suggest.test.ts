@@ -63,6 +63,22 @@ describe('runSuggest', () => {
     vi.clearAllMocks();
   });
 
+  it('shows info hint and bails when invoked from the Command Palette (args undefined)', async () => {
+    const deps = makeDeps();
+    await runSuggest(undefined as unknown as SuggestRunArgs, deps);
+    expect(deps.showInfo).toHaveBeenCalledWith(expect.stringMatching(/code action/i));
+    expect(deps.resolveConfig).not.toHaveBeenCalled();
+    expect(deps.callSuggest).not.toHaveBeenCalled();
+    expect(deps.applyEdit).not.toHaveBeenCalled();
+  });
+
+  it('shows info hint and bails when args.word is empty', async () => {
+    const deps = makeDeps();
+    await runSuggest(makeArgs({ word: '' }), deps);
+    expect(deps.showInfo).toHaveBeenCalledWith(expect.stringMatching(/code action/i));
+    expect(deps.callSuggest).not.toHaveBeenCalled();
+  });
+
   it('happy path: applies the chosen suggestion as a WorkspaceEdit', async () => {
     const deps = makeDeps();
     const args = makeArgs();

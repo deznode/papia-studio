@@ -64,6 +64,15 @@ interface SuggestionPickItem extends vscode.QuickPickItem {
  * supplies real `vscode.workspace.applyEdit`, etc.
  */
 export async function runSuggest(args: SuggestRunArgs, deps: SuggestRunDeps): Promise<void> {
+  // Command Palette invocation passes no arguments; surface a clear hint
+  // instead of a generic failure when args are missing.
+  if (!args || typeof args.word !== 'string' || args.word.length === 0) {
+    deps.showInfo(
+      'ALUPEC: Run "Suggest Replacement" from a code action on a flagged word.',
+    );
+    return;
+  }
+
   const config = await deps.resolveConfig();
   if (!config.apiKey) {
     deps.showError(

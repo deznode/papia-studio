@@ -23,10 +23,9 @@ export interface FixAllDeps {
  */
 export function buildFixAllEdit(
   document: vscode.TextDocument,
-  collection: vscode.DiagnosticCollection,
+  diagnostics: readonly vscode.Diagnostic[],
 ): vscode.WorkspaceEdit {
   const edit = new vscode.WorkspaceEdit();
-  const diagnostics = collection.get(document.uri) ?? [];
   for (const diagnostic of diagnostics) {
     if (diagnostic.source !== 'alupec') continue;
     const annotation = (diagnostic as AlupecDiagnostic).alupecAnnotation;
@@ -57,30 +56,11 @@ export async function fixAll(deps: FixAllDeps): Promise<void> {
 
   const document = editor.document;
   const diagnostics = deps.getDiagnostics(document.uri);
-  const edit = buildEditFromDiagnostics(document, diagnostics);
+  const edit = buildFixAllEdit(document, diagnostics);
   if (edit.size === 0) {
     deps.showInfo('ALUPEC: No fixable diagnostics in this file.');
     return;
   }
 
   await deps.applyEdit(edit);
-}
-
-function buildEditFromDiagnostics(
-  document: vscode.TextDocument,
-  diagnostics: readonly vscode.Diagnostic[],
-): vscode.WorkspaceEdit {
-  const edit = new vscode.WorkspaceEdit();
-  for (const diagnostic of diagnostics) {
-    if (diagnostic.source !== 'alupec') continue;
-    const annotation = (diagnostic as AlupecDiagnostic).alupecAnnotation;
-    if (!annotation) continue;
-    const expected = annotation.data?.expected;
-    const found = annotation.data?.found;
-    if (typeof expected !== 'string' || typeof found !== 'string') continue;
-    const currentText = document.getText(diagnostic.range);
-    if (currentText !== found) continue;
-    edit.replace(document.uri, diagnostic.range, expected);
-  }
-  return edit;
 }

@@ -55,7 +55,10 @@ describe('buildFixAllEdit', () => {
   it('returns an empty edit when collection has no diagnostics', () => {
     const collection = new DiagnosticCollectionMock();
     const doc = makeDoc('hello');
-    const edit = buildFixAllEdit(doc as unknown as vscode.TextDocument, collection as unknown as vscode.DiagnosticCollection);
+    const edit = buildFixAllEdit(
+      doc as unknown as vscode.TextDocument,
+      collection.get(doc.uri) ?? [],
+    );
     expect(edit.size).toBe(0);
   });
 
@@ -83,7 +86,7 @@ describe('buildFixAllEdit', () => {
 
     const edit = buildFixAllEdit(
       doc as unknown as vscode.TextDocument,
-      collection as unknown as vscode.DiagnosticCollection,
+      collection.get(doc.uri) ?? [],
     );
     expect(edit.size).toBe(2);
     const entries = (edit as unknown as { entries(): { uri: vscode.Uri; range: vscode.Range; newText: string }[] }).entries();
@@ -107,7 +110,7 @@ describe('buildFixAllEdit', () => {
 
     const edit = buildFixAllEdit(
       doc as unknown as vscode.TextDocument,
-      collection as unknown as vscode.DiagnosticCollection,
+      collection.get(doc.uri) ?? [],
     );
     expect(edit.size).toBe(1);
   });
@@ -123,7 +126,7 @@ describe('buildFixAllEdit', () => {
 
     const edit = buildFixAllEdit(
       doc as unknown as vscode.TextDocument,
-      collection as unknown as vscode.DiagnosticCollection,
+      collection.get(doc.uri) ?? [],
     );
     expect(edit.size).toBe(0);
   });
@@ -139,7 +142,7 @@ describe('buildFixAllEdit', () => {
 
     const edit = buildFixAllEdit(
       doc as unknown as vscode.TextDocument,
-      collection as unknown as vscode.DiagnosticCollection,
+      collection.get(doc.uri) ?? [],
     );
     expect(edit.size).toBe(0);
   });
@@ -157,7 +160,7 @@ describe('buildFixAllEdit', () => {
 
     const edit = buildFixAllEdit(
       doc as unknown as vscode.TextDocument,
-      collection as unknown as vscode.DiagnosticCollection,
+      collection.get(doc.uri) ?? [],
     );
     expect(edit.size).toBe(0);
   });

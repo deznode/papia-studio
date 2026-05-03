@@ -82,10 +82,14 @@ The same schema is consumed by Skrebe and the future CLI.
   "version": 1,
   "aiProvider": "google",
   "aiModel": "gemini-2.5-flash",
-  "apiKey": { "envVar": "GOOGLE_GENERATIVE_AI_API_KEY" },
-  "dialect": "general"
+  "apiKey": { "envVar": "GOOGLE_GENERATIVE_AI_API_KEY" }
 }
 ```
+
+> The schema is strict — unknown keys cause the file to be rejected and
+> `apiKey` resolution silently falls back to defaults. Dialect preference
+> is not a `papia.config.json` field; set it via the `alupec.dialect` VS Code
+> setting (or the `ALUPEC: Select Dialect` command).
 
 ### API key resolution
 

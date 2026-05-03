@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
 **Last updated:** 2026-05-03
-**Branch:** `main` at `5490d77` (after PR #56 merge)
-**Velocity:** 187 commits through 2026-05-03
+**Branch:** `main` at `d353f1d` (after `vscode-papia-v0.1.0` release + dual-track docs)
+**Velocity:** 192 commits through 2026-05-03
 
 ---
 
@@ -12,7 +12,7 @@
 |---------|--------|---------|----------|-------|----------|
 | `skrebe-web` | Active | 3 API routes | 5 routes, ~65 components, 15 hooks | 26 unit test files + 3 E2E suites | **Production Ready** |
 | `text-core` | Active | N/A | N/A | 23 test files (465 tests; strict null-checks via `noUncheckedIndexedAccess`; v2.0.0 wordlist with typed variant fields per ADR-0011) | **Production Ready** |
-| `vscode-papia` | Active | Extension entry + 6 commands | Inline ALUPEC squiggles + quick-fix actions + workspace lint + status bar | 13 test files (136 tests) | **Tested** (v0.1.0 sideload, ADR-0012 Phase 2) |
+| `vscode-papia` | Active | Extension entry + 6 commands | Inline ALUPEC squiggles + quick-fix actions + workspace lint + status bar | 13 test files (136 tests) | **Released** ([v0.1.0](https://github.com/deznode/papia-studio/releases/tag/vscode-papia-v0.1.0) sideload, 146,968 bytes; ADR-0012 Phase 2) |
 | `llm-core` | Active | `@google/generative-ai`-backed `suggest` engine | N/A | 6 test files (48 tests) | **Tested** (extracted from skrebe-web) |
 | `inference` | Active | FastAPI (4 Python files) | N/A | 2 pytest files (19 tests) | **Tested** |
 | `desktop` | Deprioritized | Electron main process | React scaffold | 0 tests | **Stub** (ADR-0007, excluded from workspace) |
@@ -259,9 +259,11 @@ Live priorities are tracked in [`arkhe/roadmap/next-actions.md`](../arkhe/roadma
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
 | 1 | Harden production health endpoint + rate limiter | Medium | Open Medium-severity risks: `/api/health` is static no-op; rate limiter is in-process Map wiped on every Fly.io cold start. With `PAPIA_LOCAL_MODE` isolating dev, production migration is safer to schedule |
-| 2 | Tag `vscode-papia-v0.1.0` + first sideload distribution | Medium | Workflow `release-vscode-papia.yml` ready and structurally validated (yq); operator must dry-run via `act` (or throwaway tag on a fork), execute Run C (Cursor compatibility) per `arkhe/specs/031-adr0012-phase2-vscode/wave-5-context.md`, decide LICENSE posture (currently `UNLICENSED` matching root; vsce emits informational warning), then push the tag to fire the draft release |
+| 2 | Eval harness CI integration | Low | Baseline exists (`arkhe/eval/gemini-2.5-flash-baseline.json`, **16/18 post-PR2**); wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
+| 3 | Plan ADR-0012 Phase 3 (`skrebe-cli` P1) | Medium | Continues IDE-first arc with a `papia` Node CLI over `@papia/text-core` + `@papia/llm-core`; 14–16h budget; pure-stateless filter vs filesystem-backed scoping decision pending |
+| 4 | Cut umbrella `v0.8.0` release | Low | Root `CHANGELOG.md` `[Unreleased]` is fully populated; trigger `gh workflow run release.yml -f version=0.8.0` per [`RELEASING.md`](../RELEASING.md) — narrative-only, no artifacts |
+| ✓ | ~~Tag `vscode-papia-v0.1.0` + first sideload distribution~~ | Done | Closed 2026-05-03: tag `vscode-papia-v0.1.0` on `a60bc5e` fired workflow run `25293246275` (green in 53s), draft published at https://github.com/deznode/papia-studio/releases/tag/vscode-papia-v0.1.0 (146,968 bytes). Three pre-tag gates passed (LICENSE posture documented, workflow dry-run via `vscode-papia-v0.0.0-test` throwaway, Run C Cursor smoke all-pass). Drift fixes also landed: status bar text + `joaquimscosta` → `deznode` URL alignment (`1d349df`, `93ecaf3`). New `RELEASING.md` (`d353f1d`) documents dual-track release scheme |
 | ✓ | ~~ADR-0012 Phase 2 (P0): VS Code extension~~ | Done | Closed 2026-05-03 in PR #56 — vscode-papia v0.1.0 sideload-ready (.vsix 139.69 KB / 1011 KB unpacked), `@papia/llm-core` extracted, inline ALUPEC + quick-fixes + LLM `suggest`, compact status bar, GitHub Releases workflow, 14-step manual smoke Run A + Run B all-pass; 3 in-session bug fixes |
-| 3 | Eval harness CI integration | Low | Baseline exists (`arkhe/eval/gemini-2.5-flash-baseline.json`, **16/18 post-PR2**); wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
-| 4 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
+| 5 | Deploy Modal endpoint (P3-001 to P3-003) | Deferred | Cloud ASR deprioritized; local FastAPI sufficient for now |
 | ✓ | ~~Quality Sprint Phase 3: Typed variant schema (ADR-0011)~~ | Done | Closed 2026-05-02 across PR #53 (gloss-leakage), PR #54 (v2.0.0 wordlist + typed APIs), PR2 (eval verification + ADR flip + needs-review). Eval delta 14/18 → 16/18; all three watched pairs locked to 3/3. Implementation-outcome addendum in ADR with per-bucket precisions and 4 explicit deviations from original Decision. |
 | ✓ | ~~Quality Sprint Phase 4: verify + close~~ | Done | Closed 2026-05-01: spec 028 (PR #43) shipped programmatic equivalents of all three Phase 4 sub-items; carry-overs decided (multi_word inline, `_ORIGIN_TAGS` scoped-down for v1); Phase 3 closed via ADR-0011 |

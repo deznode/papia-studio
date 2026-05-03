@@ -41,7 +41,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   const lintActive = registerLintActive(collection, {
     debounceMs,
-    log: (msg) => outputChannel?.appendLine(msg),
     resolveOptions: () => readLintOptions(resolved.dialect),
   });
   context.subscriptions.push(lintActive);

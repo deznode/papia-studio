@@ -6,7 +6,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-## [0.1.0] — 2026-05-02
+## [0.1.0] — 2026-05-03
 
 Initial sideload release (ADR-0012 Phase 2).
 
@@ -23,7 +23,7 @@ Initial sideload release (ADR-0012 Phase 2).
   - `ALUPEC: Suggest Replacement`.
   - `ALUPEC: Select Dialect`.
   - `ALUPEC: Open papia.config.json`.
-- Status bar: `ALUPEC: N errors, M warnings · {dialect} · {source}` for `.md`/`.mdx` editors.
+- Status bar (compact): `ALUPEC $(check)` when clean / `ALUPEC $(error) N $(warning) M` with issues, for `.md`/`.mdx` editors. Full counts, dialect, and config source surface in the hover tooltip.
 - Settings: `alupec.{configPath, debounceMs, treatWarningsAsErrors, enableLLMSuggest, dialect, lintWorkspaceConcurrency}`.
 - `papia.config.json` discovery (workspace root) + override path setting.
 - API-key resolution via env var or config file.
@@ -31,4 +31,5 @@ Initial sideload release (ADR-0012 Phase 2).
 ### Notes
 
 - Sideload only via `.vsix` from GitHub Releases. Not on Marketplace.
+- License: `UNLICENSED`. Source available via the repository; the VSIX is sideload-only and the parent monorepo carries no LICENSE file. `vsce` emits an informational `LICENSE not found` warning on package — accepted for v0.
 - Bundled with esbuild (`format: cjs`, `target: node18`); `vscode` API external.

@@ -175,6 +175,25 @@ export interface MessageItem {
   isCloseAffordance?: boolean;
 }
 
+export const StatusBarAlignment = {
+  Left: 1,
+  Right: 2,
+} as const;
+
+export type StatusBarAlignmentValue =
+  (typeof StatusBarAlignment)[keyof typeof StatusBarAlignment];
+
+export interface StatusBarItem {
+  text: string;
+  tooltip?: string | unknown;
+  command?: string | unknown;
+  alignment: StatusBarAlignmentValue;
+  priority?: number;
+  show(): void;
+  hide(): void;
+  dispose(): void;
+}
+
 export const window = {
   activeTextEditor: undefined as unknown,
   visibleTextEditors: [] as unknown[],
@@ -186,6 +205,22 @@ export const window = {
     dispose: (): void => undefined,
     name: _name,
   }),
+  createStatusBarItem: (
+    alignment?: StatusBarAlignmentValue,
+    priority?: number,
+  ): StatusBarItem => ({
+    text: '',
+    tooltip: undefined,
+    command: undefined,
+    alignment: alignment ?? StatusBarAlignment.Right,
+    priority,
+    show: (): void => undefined,
+    hide: (): void => undefined,
+    dispose: (): void => undefined,
+  }),
+  onDidChangeActiveTextEditor: (
+    _listener: (editor: unknown) => void,
+  ): { dispose: () => void } => ({ dispose: () => undefined }),
   showQuickPick: async <T>(
     items: T[] | Promise<T[]>,
     _options?: unknown,
@@ -283,6 +318,9 @@ export const languages = {
     _selector: unknown,
     _provider: unknown,
     _metadata?: unknown,
+  ): Disposable => ({ dispose: () => undefined }),
+  onDidChangeDiagnostics: (
+    _listener: (event: { uris: readonly Uri[] }) => void,
   ): Disposable => ({ dispose: () => undefined }),
 };
 
@@ -419,6 +457,7 @@ export default {
   CancellationTokenSource,
   ConfigurationTarget,
   ProgressLocation,
+  StatusBarAlignment,
   CodeActionKind,
   CodeAction,
   WorkspaceEdit,

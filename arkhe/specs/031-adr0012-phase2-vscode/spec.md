@@ -1,8 +1,9 @@
 # ADR-0012 Phase 2 (P0): VS Code Extension (vscode-papia) Specification
 
 **Spec ID:** 031-adr0012-phase2-vscode  
-**Status:** In Progress  
+**Status:** Complete  
 **Created:** 2026-05-01  
+**Completed:** 2026-05-03  
 **Branch:** feat/031-adr0012-phase2-vscode  
 **Worktree:** .worktrees/031-vscode-papia
 

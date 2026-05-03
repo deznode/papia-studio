@@ -1,31 +1,143 @@
 # vscode-papia
 
-Inline ALUPEC orthography linting for Cape Verdean Kriolu inside VS Code and Cursor.
+Inline ALUPEC orthography linting for **Cape Verdean Kriolu** (Kabuverdianu) inside
+VS Code and Cursor. Lints `.md` and `.mdx` files using the same engine that powers
+Skrebe (`@papia/text-core`) and offers quick-fix code actions plus an LLM-backed
+"Suggest replacement" command.
 
-> **Status:** scaffold. Full feature set lands across Waves 2-5 of spec
-> [`031-adr0012-phase2-vscode`](../../arkhe/specs/031-adr0012-phase2-vscode/).
+> **v0 — sideload only.** Distributed as a `.vsix` from GitHub Releases; not
+> published to the Marketplace yet.
 
-## What it does
+## Features
 
-Lints `.md` and `.mdx` files for ALUPEC orthography violations using
-`@papia/text-core` and surfaces results as VS Code diagnostics.
-Quick-fix code actions and an LLM-backed `suggest` command land in Wave 3.
+- Inline diagnostics on `.md` and `.mdx` files (debounced 300ms while typing).
+- Quick-fix code actions:
+  - **Engine fixes** — deterministic replacements (e.g., `ç → s`, `ãn → an`).
+  - **LLM Suggest** — context-aware replacements via Google Gemini (opt-in).
+- `ALUPEC: Lint Workspace` command — bulk lint every Markdown file.
+- `ALUPEC: Fix All in Active File` — apply every engine fix as one undo step.
+- Status bar showing `N errors, M warnings · {dialect} · {config-source}`.
+- Per-workspace dialect picker (general / sotavento / barlavento).
+- Reads optional `papia.config.json` for project-level dialect, glossary, API key.
 
 ## Install (sideload)
 
-Once a `.vsix` artifact is published (Wave 5), install it via:
+1. Download the latest `vscode-papia-<version>.vsix` from the
+   [Releases page](https://github.com/joaquimscosta/papia-studio/releases).
+2. Install from the command line:
+
+   ```sh
+   code --install-extension vscode-papia-<version>.vsix
+   # or for Cursor:
+   cursor --install-extension vscode-papia-<version>.vsix
+   ```
+
+3. Reload the window (`Developer: Reload Window`).
+
+To uninstall: `code --uninstall-extension joaquimscosta.vscode-papia`.
+
+## Settings
+
+Search "ALUPEC" in VS Code Settings UI, or edit `settings.json`:
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `alupec.configPath` | string | `""` | Custom path to `papia.config.json`. Empty = auto-discover at workspace root. |
+| `alupec.debounceMs` | number | `300` | Debounce delay (ms) before re-linting on type. Min 100. |
+| `alupec.treatWarningsAsErrors` | boolean | `false` | Promote linter warnings to errors. |
+| `alupec.enableLLMSuggest` | boolean | `true` | Enable LLM-backed `Suggest replacement` actions (requires API key). |
+| `alupec.dialect` | enum | `"general"` | Fallback dialect when `papia.config.json` is absent. One of `general`, `sotavento`, `barlavento`. |
+| `alupec.lintWorkspaceConcurrency` | number | `4` | Files linted in parallel by `ALUPEC: Lint Workspace`. Range 1-16. |
+
+Example `settings.json`:
+
+```json
+{
+  "alupec.dialect": "sotavento",
+  "alupec.enableLLMSuggest": true,
+  "alupec.lintWorkspaceConcurrency": 8
+}
+```
+
+## Commands
+
+All commands appear in the Command Palette (`Cmd/Ctrl+Shift+P`) under the **ALUPEC** prefix.
+
+| Command | What it does |
+|---------|--------------|
+| `ALUPEC: Lint Active File` | Manually re-lint the focused `.md`/`.mdx` editor. |
+| `ALUPEC: Lint Workspace` | Lint every `.md`/`.mdx` in the workspace. Diagnostics persist in the Problems panel. |
+| `ALUPEC: Fix All in Active File` | Apply every engine fix in the focused editor as a single undo step. |
+| `ALUPEC: Suggest Replacement` | Trigger the LLM `suggest` flow at the cursor. Surfaced as a code-action lightbulb. |
+| `ALUPEC: Select Dialect` | Pick a dialect (general/sotavento/barlavento) and persist to user or workspace settings. |
+| `ALUPEC: Open papia.config.json` | Open the workspace `papia.config.json` (scaffolds a default one if missing). |
+
+## Configuration: `papia.config.json`
+
+Drop a `papia.config.json` at your workspace root for per-project settings.
+The same schema is consumed by Skrebe and the future CLI.
+
+```json
+{
+  "version": 1,
+  "aiProvider": "google",
+  "aiModel": "gemini-2.5-flash",
+  "apiKey": { "envVar": "GOOGLE_GENERATIVE_AI_API_KEY" },
+  "dialect": "general"
+}
+```
+
+### API key resolution
+
+The extension resolves the LLM API key in this order (first hit wins):
+
+1. `apiKey.envVar` — read from the named env var (recommended).
+2. `apiKey.literal` — inline string (only for ad-hoc local testing; never commit).
+3. `apiKey` — VS Code keychain entry (future).
+
+Set the env var before launching VS Code so the extension host inherits it:
 
 ```sh
-code --install-extension vscode-papia-<version>.vsix
+export GOOGLE_GENERATIVE_AI_API_KEY=...
+code .
 ```
+
+If no key is set, `Suggest Replacement` shows an error toast — engine fixes
+still work without a key.
+
+## Known limitations (v0)
+
+- **No Marketplace listing.** Sideload only.
+- **No Language Server Protocol.** Linting runs in the extension host; very
+  large workspaces (10k+ files) may benefit from a future LSP move.
+- **No `.papia.json` sidecar/AST awareness.** Lint operates on raw Markdown text
+  with code fences and frontmatter excluded.
+- **Single LLM provider.** Only Google Gemini is wired; other providers need
+  `@papia/llm-core` to register them.
+- **Cursor compatibility:** verified to load and lint correctly. Marketplace
+  publishing is independent.
 
 ## Development
 
+This package lives inside the `papia-studio` monorepo.
+
 ```sh
 pnpm install
-pnpm -C packages/vscode-papia build
-pnpm -C packages/vscode-papia test
+pnpm -C packages/vscode-papia build         # esbuild → dist/extension.js
+pnpm -C packages/vscode-papia test          # vitest
+pnpm -C packages/vscode-papia typecheck     # tsc --noEmit
+pnpm -C packages/vscode-papia package       # build + .vsix
 ```
 
-Press `F5` from VS Code at the package root to launch an Extension Development Host
-once the esbuild config (T-24) is in place.
+To launch the Extension Development Host:
+
+```sh
+pnpm -C packages/vscode-papia build
+pnpm -C packages/vscode-papia dev:host
+```
+
+…or open `packages/vscode-papia/` in VS Code and press `F5`.
+
+## License
+
+UNLICENSED — see the root [`papia-studio`](https://github.com/joaquimscosta/papia-studio) repository for terms.

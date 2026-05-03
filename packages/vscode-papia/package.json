@@ -5,7 +5,16 @@
   "version": "0.1.0",
   "publisher": "joaquimscosta",
   "private": true,
-  "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joaquimscosta/papia-studio.git",
+    "directory": "packages/vscode-papia"
+  },
+  "bugs": {
+    "url": "https://github.com/joaquimscosta/papia-studio/issues"
+  },
+  "homepage": "https://github.com/joaquimscosta/papia-studio/tree/main/packages/vscode-papia#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -68,13 +77,15 @@
     }
   },
   "scripts": {
-    "build": "tsc",
-    "watch": "tsc --watch",
+    "build": "NODE_ENV=production node esbuild.config.mjs",
+    "build:dev": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "package": "vsce package --no-dependencies --out vscode-papia-$npm_package_version.vsix",
+    "package": "NODE_ENV=production node esbuild.config.mjs && vsce package --no-dependencies --out vscode-papia-$npm_package_version.vsix",
     "dev:host": "code --extensionDevelopmentPath=$PWD"
   },
   "dependencies": {

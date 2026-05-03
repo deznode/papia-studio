@@ -6,7 +6,9 @@ import { fixAll } from './commands/fix-all.js';
 import { runSuggest, type SuggestRunArgs } from './commands/suggest.js';
 import { runSelectDialect } from './commands/select-dialect.js';
 import { runOpenConfig } from './commands/open-config.js';
+import { runLintWorkspace } from './commands/lint-workspace.js';
 import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
+import { attachStatusBar, type ConfigSource as StatusBarConfigSource } from './ui/status-bar.js';
 import { loadConfig } from './config/loader.js';
 
 let outputChannel: vscode.OutputChannel | undefined;
@@ -23,7 +25,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   outputChannel.appendLine('ALUPEC extension activated');
 
   const folder = vscode.workspace.workspaceFolders?.[0];
-  const resolved = await loadConfig(folder, {
+  let resolved = await loadConfig(folder, {
     readFile: (uri) => Promise.resolve(vscode.workspace.fs.readFile(uri)).then((v) => v as Uint8Array),
     getEnv: (name) => process.env[name],
     log: (msg) => outputChannel?.appendLine(msg),
@@ -163,12 +165,56 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ),
   );
 
-  // Re-lint open documents whenever ALUPEC settings change so dialect/threshold
-  // toggles take effect without needing a manual edit.
+  // T-21: alupec.lintWorkspace — lint every .md/.mdx in the workspace.
   context.subscriptions.push(
-    vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration(SETTINGS_SECTION)) {
-        lintActive.relintAll();
+    vscode.commands.registerCommand('alupec.lintWorkspace', async () => {
+      const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+      const concurrency = settings.get<number>('lintWorkspaceConcurrency', 4) ?? 4;
+      const opts = readLintOptions(resolved.dialect);
+      await runLintWorkspace({
+        concurrency,
+        dialect: opts.dialect,
+        treatWarningsAsErrors: opts.treatWarningsAsErrors,
+        findFiles: (include, exclude) =>
+          Promise.resolve(vscode.workspace.findFiles(include, exclude)).then((u) => [...u]),
+        readFile: (uri) =>
+          Promise.resolve(vscode.workspace.fs.readFile(uri)).then((v) => v as Uint8Array),
+        setDiagnostics: (uri, diagnostics) => collection?.set(uri, diagnostics),
+        withProgress: (options, task) => Promise.resolve(vscode.window.withProgress(options, task)),
+        showInfo: (msg) => void vscode.window.showInformationMessage(msg),
+        showWarning: (msg) => void vscode.window.showWarningMessage(msg),
+        log: (msg) => outputChannel?.appendLine(msg),
+      });
+    }),
+  );
+
+  // T-22: status bar — `$(icon) ALUPEC: N errors, M warnings · dialect · source`.
+  context.subscriptions.push(
+    attachStatusBar({
+      getDiagnostics: (uri) => collection?.get(uri) ?? [],
+      getSnapshotState: () => {
+        const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+        const dialect = (settings.get<string>('dialect', resolved.dialect) ?? resolved.dialect) as DialectPreference;
+        return { dialect, configSource: resolved.source as StatusBarConfigSource };
+      },
+    }),
+  );
+
+  // Re-lint open documents whenever ALUPEC settings change so dialect/threshold
+  // toggles take effect without needing a manual edit. Also re-resolve the
+  // config when alupec.configPath flips so workspace-lint + status-bar pick
+  // up the new source label.
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration(async (event) => {
+      if (!event.affectsConfiguration(SETTINGS_SECTION)) return;
+      lintActive.relintAll();
+      if (event.affectsConfiguration(`${SETTINGS_SECTION}.configPath`)) {
+        resolved = await loadConfig(vscode.workspace.workspaceFolders?.[0], {
+          readFile: (uri) =>
+            Promise.resolve(vscode.workspace.fs.readFile(uri)).then((v) => v as Uint8Array),
+          getEnv: (name) => process.env[name],
+          log: (msg) => outputChannel?.appendLine(msg),
+        });
       }
     }),
   );

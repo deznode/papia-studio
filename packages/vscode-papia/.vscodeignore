@@ -7,12 +7,14 @@ src/**
 **/*.map
 **/*.tsbuildinfo
 node_modules/**
+coverage/**
 tsconfig.json
 vitest.config.ts
 esbuild.config.mjs
 eslint.config.mjs
 .gitignore
 .eslintrc*
+**/*.vsix
 **/*.md
 !README.md
 !CHANGELOG.md

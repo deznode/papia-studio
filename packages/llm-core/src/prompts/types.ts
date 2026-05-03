@@ -1,5 +1,4 @@
 import type { GlossaryEntry } from "@papia/text-core";
-import type { UserWord } from "@/lib/storage/db";
 
 /**
  * Lightweight glossary context for API requests.
@@ -30,7 +29,10 @@ export function toGlossaryContext(entry: GlossaryEntry): GlossaryContext {
   };
 }
 
-/** Convert a full UserWord to a lightweight UserWordContext. */
-export function toUserWordContext(word: UserWord): UserWordContext {
+/**
+ * Convert a user word record to a lightweight UserWordContext.
+ * Accepts any object with a `word: string` field for cross-package compatibility.
+ */
+export function toUserWordContext(word: { word: string }): UserWordContext {
   return { word: word.word };
 }

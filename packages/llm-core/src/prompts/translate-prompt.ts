@@ -1,4 +1,3 @@
-import type { Variant } from "@/types";
 import type { GlossaryContext, UserWordContext } from "./types";
 import { ALUPEC_RULES_SUMMARY } from "./alupec-rules";
 import { TRANSLATION_EXAMPLES } from "./examples";
@@ -9,7 +8,7 @@ export interface TranslatePromptOptions {
   userWords?: UserWordContext[];
 }
 
-function buildPersonaSection(variant: Variant): string {
+function buildPersonaSection(variant: string): string {
   return `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu), ${variant} dialect.
 Your task: translate the provided English/Portuguese text into ${variant} Kriolu.
 Maintain the markdown formatting of the original text.
@@ -31,7 +30,7 @@ function buildExamplesSection(): string {
  * Contains persona, ALUPEC rules, and few-shot examples.
  * This part is stable to enable Gemini's implicit prompt caching.
  */
-export function buildTranslateSystemPrompt(variant: Variant): string {
+export function buildTranslateSystemPrompt(variant: string): string {
   return [
     buildPersonaSection(variant),
     ALUPEC_RULES_SUMMARY,

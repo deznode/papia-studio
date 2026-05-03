@@ -1,4 +1,3 @@
-import type { Variant } from "@/types";
 import type { GlossaryContext, UserWordContext } from "./types";
 import { ALUPEC_RULES_SUMMARY } from "./alupec-rules";
 import { SUGGESTION_EXAMPLES } from "./examples";
@@ -14,7 +13,7 @@ export interface SuggestPromptOptions {
   userWords?: UserWordContext[];
 }
 
-function buildPersonaSection(variant: Variant): string {
+function buildPersonaSection(variant: string): string {
   return `You are an expert in Cape Verdean Kriolu (Kabverdianu) with deep knowledge of ALUPEC orthography.
 Your task: given a flagged text span, its context, and the quality issue, suggest 2-3 alternative translations that fix the issue.
 
@@ -38,7 +37,7 @@ Do NOT include any explanation, markdown, or text outside the JSON array.`;
  * Contains persona, ALUPEC rules, and output format.
  * This part is stable to enable Gemini's implicit prompt caching.
  */
-export function buildSuggestSystemPrompt(variant: Variant): string {
+export function buildSuggestSystemPrompt(variant: string): string {
   return [
     buildPersonaSection(variant),
     ALUPEC_RULES_SUMMARY,

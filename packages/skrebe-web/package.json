@@ -29,6 +29,7 @@
     "@codemirror/state": "^6.5.3",
     "@codemirror/view": "^6.39.9",
     "@lezer/highlight": "^1.2.3",
+    "@papia/llm-core": "workspace:*",
     "@papia/text-core": "workspace:*",
     "@radix-ui/react-slot": "^1.2.4",
     "ai": "^6.0.70",

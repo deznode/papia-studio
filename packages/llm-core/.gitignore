@@ -1,0 +1,7 @@
+dist/
+node_modules/
+coverage/
+
+# Snapshots are intentionally tracked here for prompt-regression protection
+# (overrides the repo-wide `*.snap` ignore in /.gitignore).
+!src/**/__snapshots__/*.snap

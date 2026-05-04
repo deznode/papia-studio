@@ -415,17 +415,12 @@ export default function EditorPage() {
   const handleTogglePane = useCallback(
     (action: PaneToggleAction) => {
       if (!bundle) return;
-      if (action === "removeSource") {
-        const hasContent = (bundle.source?.text ?? "").trim().length > 0;
-        if (hasContent) {
-          setPendingPaneRemoval("removeSource");
-          return;
-        }
-      }
-      if (action === "removeTarget") {
-        const hasContent = (bundle.target?.text ?? "").trim().length > 0;
-        if (hasContent) {
-          setPendingPaneRemoval("removeTarget");
+      // Confirm before discarding non-empty content; otherwise apply directly.
+      if (action === "removeSource" || action === "removeTarget") {
+        const text =
+          action === "removeSource" ? bundle.source?.text : bundle.target?.text;
+        if (text && text.trim().length > 0) {
+          setPendingPaneRemoval(action);
           return;
         }
       }

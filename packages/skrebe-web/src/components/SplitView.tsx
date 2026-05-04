@@ -110,6 +110,41 @@ export function SplitView({
   const sourceText = bundle.source?.text ?? "";
   const targetText = bundle.target?.text ?? "";
 
+  // Tiny "X" close icon shared by both pane-removal buttons.
+  const removePaneIcon = (
+    <svg
+      className="h-3.5 w-3.5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M6 18L18 6M6 6l12 12"
+      />
+    </svg>
+  );
+
+  function renderRemovePaneButton(
+    action: "removeSource" | "removeTarget",
+    label: string
+  ) {
+    if (!onTogglePane) return null;
+    return (
+      <button
+        type="button"
+        onClick={() => onTogglePane(action)}
+        aria-label={label}
+        title={label}
+        className="flex h-5 w-5 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
+      >
+        {removePaneIcon}
+      </button>
+    );
+  }
+
   const adjustPosition = useCallback((delta: number) => {
     setDividerPosition((prev) => clampPosition(prev + delta));
   }, []);
@@ -429,28 +464,9 @@ export function SplitView({
             <span className="font-mono text-[9px] font-bold tracking-widest whitespace-nowrap text-foreground-faint">
               READ_ONLY_REF
             </span>
-            {onTogglePane && (
-              <button
-                type="button"
-                onClick={() => onTogglePane("removeSource")}
-                aria-label="Remove English source pane"
-                title="Remove English source pane"
-                className="flex h-5 w-5 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
-              >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
+            {renderRemovePaneButton(
+              "removeSource",
+              "Remove English source pane"
             )}
           </div>
         </div>
@@ -489,28 +505,9 @@ export function SplitView({
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {targetHeaderActions}
-            {onTogglePane && (
-              <button
-                type="button"
-                onClick={() => onTogglePane("removeTarget")}
-                aria-label="Remove Kriolu translation pane"
-                title="Remove Kriolu translation pane"
-                className="flex h-5 w-5 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
-              >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
+            {renderRemovePaneButton(
+              "removeTarget",
+              "Remove Kriolu translation pane"
             )}
           </div>
         </div>

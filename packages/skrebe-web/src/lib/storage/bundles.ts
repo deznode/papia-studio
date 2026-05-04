@@ -10,12 +10,9 @@ interface CreateBundleInput {
 }
 
 // Create a new bundle with generated ID.
-// Zero-arg call returns a Kriolu-only single-pane bundle (matches the
-// "Kriolu Translation Editor" product framing — greenfield Kriolu writing
-// is the dominant new-doc case). Bilingual is reachable via
-// `createBundle({ source: "", target: "" })`; English-only via
-// `createBundle({ source: "" })`. When called with only one of source/target,
-// the missing side is omitted entirely (not present as `{ text: "" }`) so
+// Zero-arg defaults to a Kriolu-only single-pane bundle (the dominant
+// "greenfield Kriolu writing" case). Pass explicit `source`/`target` to opt
+// into bilingual or English-only. Sides not requested are omitted entirely so
 // validation can distinguish absent from empty.
 export async function createBundle(
   input: CreateBundleInput = {}

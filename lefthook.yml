@@ -43,3 +43,29 @@ pre-commit:
       glob: "packages/**/*.py"
       run: uv run ruff format {staged_files}
       stage_fixed: true
+
+# Type-checking runs on pre-push (not pre-commit) because tsc walks the whole
+# project and is too slow for every commit. Each command's glob fires only when
+# the pushed commits touched that package, so most pushes are fast.
+pre-push:
+  parallel: true
+  commands:
+    typecheck-text-core:
+      glob: "packages/text-core/**/*.{ts,tsx,json}"
+      root: "packages/text-core/"
+      run: pnpm typecheck
+
+    typecheck-llm-core:
+      glob: "packages/llm-core/**/*.{ts,tsx,json}"
+      root: "packages/llm-core/"
+      run: pnpm typecheck
+
+    typecheck-skrebe-web:
+      glob: "packages/skrebe-web/**/*.{ts,tsx,json}"
+      root: "packages/skrebe-web/"
+      run: pnpm typecheck
+
+    typecheck-vscode-papia:
+      glob: "packages/vscode-papia/**/*.{ts,tsx,json}"
+      root: "packages/vscode-papia/"
+      run: pnpm typecheck

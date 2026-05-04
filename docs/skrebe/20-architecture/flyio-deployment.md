@@ -202,7 +202,7 @@ The `.app` TLD requires HTTPS (HSTS preloaded), so TLS certs must be provisioned
 
 ### Redirect Implementation
 
-The redirect is handled in Next.js middleware (`packages/skrebe-web/src/middleware.ts`). Requests with `Host: skrebe.app` or `Host: www.skrebe.app` receive a 301 redirect to `papia.studio` with the path and query string preserved. The redirect runs before Clerk auth middleware, so no authentication processing occurs for redirected requests.
+The redirect is handled in the Next.js proxy (`packages/skrebe-web/src/proxy.ts`, the Next.js 16 successor to the `middleware.ts` file convention). Requests with `Host: skrebe.app` or `Host: www.skrebe.app` receive a 301 redirect to `papia.studio` with the path and query string preserved. The redirect runs before Clerk auth, so no authentication processing occurs for redirected requests.
 
 See [ADR-0010](../../adr/0010-skrebe-app-domain-redirect.md) for the decision rationale.
 
@@ -214,7 +214,7 @@ See [ADR-0010](../../adr/0010-skrebe-app-domain-redirect.md) for the decision ra
 | `packages/skrebe-web/Dockerfile` | Multi-stage Docker build |
 | `scripts/deploy-skrebe.sh` | Deploy script with pre-flight checks |
 | `packages/skrebe-web/src/app/api/health/route.ts` | Health check endpoint |
-| `packages/skrebe-web/src/middleware.ts` | Domain redirect + Clerk auth middleware |
+| `packages/skrebe-web/src/proxy.ts` | Domain redirect + Clerk auth (Next.js 16 proxy convention) |
 
 ## Useful Commands
 

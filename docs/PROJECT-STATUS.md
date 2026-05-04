@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
 **Last updated:** 2026-05-04
-**Branch:** `main` at `2a8c585` (after `vscode-papia-v0.2.0` release + spec 032 Kriolu detection gate)
-**Velocity:** 196 commits through 2026-05-04
+**Branch:** `main` at `951671d` (post-`vscode-papia-v0.2.0`: CI hygiene — CI-aware perf budgets + pre-push typecheck hook)
+**Velocity:** 199 commits through 2026-05-04
 
 ---
 
@@ -62,6 +62,7 @@
 - **Secrets:** SOPS + age for encrypted secrets management (PR #34)
 - **Framework:** Next.js 16 + React 19 (upgraded from Next.js 15 in PR #36)
 - **CI:** GitHub Actions workflow with 3 parallel jobs — lint (ESLint + Ruff), test-js (Vitest), test-python (pytest) — triggered on PRs and pushes to main (PR #37)
+- **Pre-push typecheck:** `lefthook.yml` runs `pnpm typecheck` per touched package (text-core, llm-core, skrebe-web; vscode-papia already had one) before push, catching type regressions before CI; perf wall-clock assertions in `fuzzy.test.ts` + `lint-workspace.test.ts` are CI-aware via `process.env.CI` (`cf98939`, `951671d`)
 
 ### Test Coverage
 

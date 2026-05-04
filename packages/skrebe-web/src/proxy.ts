@@ -8,10 +8,7 @@ const PRIMARY_DOMAIN = "papia.studio";
 
 const clerk = clerkMiddleware();
 
-export default function middleware(
-  request: NextRequest,
-  event: NextFetchEvent
-) {
+export default function proxy(request: NextRequest, event: NextFetchEvent) {
   // Use Host header — nextUrl.hostname is always "localhost" on self-hosted (Fly.io)
   const hostname = (request.headers.get("host") || "").replace(/:\d+$/, "");
 

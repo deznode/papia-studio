@@ -46,7 +46,8 @@ export async function resolveApiKey(
   }
 
   if (aiProvider) {
-    return deps.getEnv(DEFAULT_API_KEY_ENV_VAR[aiProvider]);
+    const envVar = DEFAULT_API_KEY_ENV_VAR[aiProvider];
+    if (envVar) return deps.getEnv(envVar);
   }
 
   return undefined;

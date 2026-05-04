@@ -7,9 +7,10 @@ WORKDIR /app
 # Copy workspace config files
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY packages/text-core/package.json ./packages/text-core/
+COPY packages/llm-core/package.json ./packages/llm-core/
 COPY packages/skrebe-web/package.json ./packages/skrebe-web/
 
-# Skip postinstall (builds text-core) — source isn't available yet
+# Skip postinstall (builds text-core + llm-core) — sources aren't available yet
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
 # Stage 2: Build
@@ -20,6 +21,7 @@ WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/text-core/node_modules ./packages/text-core/node_modules
+COPY --from=deps /app/packages/llm-core/node_modules ./packages/llm-core/node_modules
 COPY --from=deps /app/packages/skrebe-web/node_modules ./packages/skrebe-web/node_modules
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 
@@ -32,6 +34,10 @@ ENV NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 # Build text-core first (workspace dependency)
 COPY packages/text-core/ ./packages/text-core/
 RUN pnpm --filter @papia/text-core build
+
+# Build llm-core (depends on @papia/text-core)
+COPY packages/llm-core/ ./packages/llm-core/
+RUN pnpm --filter @papia/llm-core build
 
 # Build skrebe-web
 COPY packages/skrebe-web/ ./packages/skrebe-web/

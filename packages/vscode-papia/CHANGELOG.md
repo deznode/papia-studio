@@ -6,6 +6,29 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-05-03
+
+Kriolu detection gate (spec 032).
+
+### Breaking
+
+- Linting is now scoped to documents marked as Kriolu. By default the extension is **silent** on Markdown/MDX files with no Kriolu marker, so users editing English/Portuguese docs in mixed-language repos no longer see ALUPEC diagnostics.
+- A document is treated as Kriolu when **any** of the following is true:
+  - filename matches `*.kea.{md,mdx}` or `kea.{md,mdx}` (e.g., `intro.kea.md`, `kea.mdx`),
+  - YAML frontmatter contains `language: kea` (alias: `lang: kea`),
+  - the new setting `alupec.detectKriolu` is `"always"`.
+- **Migration:** to restore v0.1.0 behavior in a Kriolu-only workspace, set `"alupec.detectKriolu": "always"` in workspace settings. Alternatively, add `language: kea` frontmatter to existing files or rename them to `*.kea.{md,mdx}`.
+
+### Added
+
+- New setting `alupec.detectKriolu`: `"auto" | "always" | "never"` (default `"auto"`). Controls how the extension decides whether to lint a document.
+- `ALUPEC: Lint Workspace` summary now reports the count of files skipped because they were not detected as Kriolu (e.g., `Linted 12/30 Kriolu files, 18 skipped non-Kriolu`).
+- Companion workspace package `@papia/cspell-kea` ships a CSpell-compatible Kriolu dictionary generated from the `@papia/text-core` ALUPEC wordlist. Add it to your `.cspell.json` to silence false positives from `streetsidesoftware.code-spell-checker` on Kriolu prose.
+
+### Changed
+
+- The status bar item is now hidden for Markdown/MDX documents that aren't detected as Kriolu in `auto` mode (instead of showing zero-count counts).
+
 ## [0.1.0] — 2026-05-03
 
 Initial sideload release (ADR-0012 Phase 2).

@@ -165,3 +165,34 @@ Build `vscode-papia`: a VS Code/Cursor extension delivering inline ALUPEC lintin
 ✅ **Phase 0 complete:** Existing implementations mapped (see `reuse-matrix.md`)  
 ✅ **Phase 1 complete:** Requirements finalized 2026-05-02; FR-1 through FR-7 + NFR-1 through NFR-3 locked  
 ⏭️ **Next:** Phase 2 — Architecture design
+
+---
+
+## v0.2 Addendum — Kriolu Scoping (Spec 032)
+
+**Status:** Implemented 2026-05-03. See [spec 032](../032-vscode-papia-kriolu-detection/spec.md).
+
+The v0.1.0 release linted **every** Markdown/MDX file unconditionally, which produced noise for users editing English/Portuguese docs in mixed-language repos and conflicted with the popular `streetsidesoftware.code-spell-checker` extension.
+
+v0.2.0 narrows the lint scope to documents identified as Kriolu and ships a CSpell-compatible dictionary so both extensions can coexist.
+
+### Detection rules
+
+A document is treated as Kriolu when **any** of:
+1. Filename matches `*.kea.{md,mdx}` or equals `kea.{md,mdx}` (e.g., `intro.kea.md`, `lessons/01-intro/kea.mdx`).
+2. YAML frontmatter contains `language: kea` (alias: `lang: kea`).
+3. New setting `alupec.detectKriolu` is `"always"` (legacy v0.1.0 lint scope).
+
+The default is `"auto"` (rules 1 + 2). `"never"` disables linting entirely.
+
+### Status bar update
+
+The status bar item is now hidden for Markdown/MDX documents that aren't Kriolu in `auto` mode, replacing the previous behavior of showing zero-count counts.
+
+### CSpell coexistence
+
+A new sibling workspace package `@papia/cspell-kea` ships a CSpell-compatible dictionary (~3265 entries) generated from the `@papia/text-core` ALUPEC wordlist. Users add it to `.cspell.json` to silence false positives.
+
+### Migration
+
+To restore v0.1.0 behavior in a Kriolu-only workspace, set `"alupec.detectKriolu": "always"` in workspace settings. To opt files in to the new gating, either rename them to `*.kea.{md,mdx}` or add `language: kea` frontmatter.

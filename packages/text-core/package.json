@@ -18,7 +18,8 @@
     "lint": "eslint src",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "build:cspell-dict": "node scripts/build-cspell-dict.mjs"
   },
   "dependencies": {
     "nanoid": "^5.1.11",

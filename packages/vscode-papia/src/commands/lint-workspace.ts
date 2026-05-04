@@ -3,6 +3,7 @@ import type { DialectPreference } from '@papia/text-core';
 import { lintText, type LintTextOptions } from './lint-active.js';
 import { runQueue } from '../utils/concurrency.js';
 import type { AlupecDiagnostic } from '../adapters/diagnostic-adapter.js';
+import { isKrioluDocument, type DetectionMode } from '../utils/kriolu-detection.js';
 
 /** Glob patterns surfaced for the search. Inline-listed in package metadata too (FR-7). */
 export const LINT_WORKSPACE_INCLUDE = '**/*.{md,mdx}';
@@ -15,6 +16,8 @@ export interface LintWorkspaceDeps {
   dialect: DialectPreference;
   /** Promote warnings to errors. */
   treatWarningsAsErrors?: boolean;
+  /** Resolves the Kriolu detection mode. Files that are not Kriolu in `auto` mode are counted as `skipped`. */
+  resolveDetectionMode: () => DetectionMode;
   /** File discovery — production wires `vscode.workspace.findFiles`. */
   findFiles: (include: string, exclude: string) => Promise<vscode.Uri[]>;
   /** File read — production wires `vscode.workspace.fs.readFile`. */
@@ -39,6 +42,8 @@ export interface LintWorkspaceDeps {
 export interface LintWorkspaceSummary {
   total: number;
   linted: number;
+  /** Files skipped because they were not detected as Kriolu (auto mode). */
+  skipped: number;
   failed: number;
   cancelled: boolean;
   durationMs: number;
@@ -67,7 +72,7 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
 
   if (uris.length === 0) {
     deps.showInfo('ALUPEC: No Markdown files found in workspace.');
-    return { total: 0, linted: 0, failed: 0, cancelled: false, durationMs: Date.now() - start };
+    return { total: 0, linted: 0, skipped: 0, failed: 0, cancelled: false, durationMs: Date.now() - start };
   }
 
   const summary = await deps.withProgress(
@@ -81,6 +86,7 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
       const cancelSub = token.onCancellationRequested(() => ac.abort());
       const total = uris.length;
       let linted = 0;
+      let skipped = 0;
       let failed = 0;
       let lastReportedPercent = 0;
 
@@ -92,11 +98,20 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
           worker: async (uri, signal) => {
             if (signal.aborted) throw newAbortError();
             const language = inferLanguage(uri);
-            if (!language) return;
+            if (!language) return { skipped: false };
 
             const bytes = await deps.readFile(uri);
             if (signal.aborted) throw newAbortError();
             const text = TEXT_DECODER.decode(bytes);
+            if (
+              !isKrioluDocument({
+                fsPath: uri.fsPath,
+                getText: () => text,
+                mode: deps.resolveDetectionMode(),
+              })
+            ) {
+              return { skipped: true };
+            }
             const options: LintTextOptions = {
               isMdx: language === 'mdx',
               dialect: deps.dialect,
@@ -105,10 +120,13 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
             const diagnostics = lintText(text, options);
             if (signal.aborted) throw newAbortError();
             deps.setDiagnostics(uri, diagnostics);
+            return { skipped: false };
           },
           onProgress: ({ index, result, doneCount }) => {
-            if (result.status === 'fulfilled') linted++;
-            else if (result.status === 'rejected') {
+            if (result.status === 'fulfilled') {
+              if (result.value?.skipped) skipped++;
+              else linted++;
+            } else if (result.status === 'rejected') {
               if (!isAbortError(result.reason)) {
                 failed++;
                 deps.log?.(
@@ -120,7 +138,7 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
             const increment = percent - lastReportedPercent;
             lastReportedPercent = percent;
             progress.report({
-              message: `${doneCount}/${total} · ${linted} linted${failed > 0 ? `, ${failed} failed` : ''}`,
+              message: `${doneCount}/${total} · ${linted} linted${skipped > 0 ? `, ${skipped} skipped` : ''}${failed > 0 ? `, ${failed} failed` : ''}`,
               increment,
             });
           },
@@ -132,6 +150,7 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
       return {
         total,
         linted,
+        skipped,
         failed,
         cancelled: token.isCancellationRequested,
         durationMs: Date.now() - start,
@@ -139,16 +158,17 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
     },
   );
 
+  const skipNote = summary.skipped > 0 ? `, ${summary.skipped} skipped non-Kriolu` : '';
   if (summary.cancelled) {
     deps.showWarning?.(
-      `ALUPEC: Lint workspace cancelled. ${summary.linted}/${summary.total} files linted.`,
+      `ALUPEC: Lint workspace cancelled. ${summary.linted}/${summary.total} files linted${skipNote}.`,
     );
   } else if (summary.failed > 0) {
     deps.showWarning?.(
-      `ALUPEC: Linted ${summary.linted}/${summary.total} files (${summary.failed} failed — see ALUPEC output channel).`,
+      `ALUPEC: Linted ${summary.linted}/${summary.total} files (${summary.failed} failed${skipNote} — see ALUPEC output channel).`,
     );
   } else {
-    deps.showInfo(`ALUPEC: Linted ${summary.linted}/${summary.total} Markdown files.`);
+    deps.showInfo(`ALUPEC: Linted ${summary.linted}/${summary.total} Kriolu files${skipNote}.`);
   }
   return summary;
 }

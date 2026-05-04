@@ -10,6 +10,7 @@ import {
   type AlupecDiagnostic,
 } from '../adapters/diagnostic-adapter.js';
 import { debounce } from '../utils/debounce.js';
+import { isKrioluDocument, type DetectionMode } from '../utils/kriolu-detection.js';
 
 export interface LintTextOptions {
   isMdx: boolean;
@@ -49,6 +50,8 @@ export function isSupportedDocument(doc: vscode.TextDocument): boolean {
 export interface LintActiveDeps {
   /** Resolves the active dialect + warnings policy. Re-evaluated per lint cycle so settings changes take effect. */
   resolveOptions: (doc: vscode.TextDocument) => Pick<LintTextOptions, 'dialect' | 'treatWarningsAsErrors'>;
+  /** Resolves the Kriolu detection mode. Re-evaluated per lint cycle so the `alupec.detectKriolu` setting takes effect immediately. */
+  resolveDetectionMode: () => DetectionMode;
   /** Debounce window in ms (default: 300). */
   debounceMs?: number;
 }
@@ -72,6 +75,16 @@ export function registerLintActive(
 
   const lintAndSet = (doc: vscode.TextDocument): void => {
     if (!isSupportedDocument(doc)) return;
+    if (
+      !isKrioluDocument({
+        fsPath: doc.uri.fsPath,
+        getText: () => doc.getText(),
+        mode: deps.resolveDetectionMode(),
+      })
+    ) {
+      collection.delete(doc.uri);
+      return;
+    }
     const options = deps.resolveOptions(doc);
     const isMdx = doc.languageId === 'mdx';
     const diagnostics = lintText(doc.getText(), { isMdx, ...options });

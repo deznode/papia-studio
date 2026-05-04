@@ -52,32 +52,88 @@ function clampPosition(value: number): number {
 function TabBar({
   activeTab,
   onTabChange,
+  onRemoveSource,
+  onRemoveTarget,
 }: {
   activeTab: "source" | "target";
   onTabChange: (tab: "source" | "target") => void;
+  onRemoveSource?: () => void;
+  onRemoveTarget?: () => void;
 }) {
+  const removeIcon = (
+    <svg
+      className="h-3.5 w-3.5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M6 18L18 6M6 6l12 12"
+      />
+    </svg>
+  );
+
   return (
-    <div className="flex shrink-0 items-center border-b border-border bg-background">
-      <button
-        onClick={() => onTabChange("source")}
-        className={`flex-1 py-2.5 text-xs font-bold tracking-wider uppercase transition-colors ${
+    <div className="flex shrink-0 items-stretch border-b border-border bg-background">
+      <div
+        className={`flex flex-1 items-center justify-center gap-2 ${
           activeTab === "source"
-            ? "border-b-2 border-primary bg-background-secondary text-foreground"
-            : "text-foreground-faint hover:text-foreground-muted"
+            ? "border-b-2 border-primary bg-background-secondary"
+            : ""
         }`}
       >
-        Source
-      </button>
-      <button
-        onClick={() => onTabChange("target")}
-        className={`flex-1 py-2.5 text-xs font-bold tracking-wider uppercase transition-colors ${
-          activeTab === "target"
-            ? "border-b-2 border-primary text-primary"
-            : "text-foreground-faint hover:text-foreground-muted"
+        <button
+          onClick={() => onTabChange("source")}
+          className={`flex-1 py-2.5 text-xs font-bold tracking-wider uppercase transition-colors ${
+            activeTab === "source"
+              ? "text-foreground"
+              : "text-foreground-faint hover:text-foreground-muted"
+          }`}
+        >
+          Source
+        </button>
+        {onRemoveSource && (
+          <button
+            type="button"
+            onClick={onRemoveSource}
+            aria-label="Remove English source pane"
+            title="Remove English source pane"
+            className="mr-2 flex h-5 w-5 shrink-0 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
+          >
+            {removeIcon}
+          </button>
+        )}
+      </div>
+      <div
+        className={`flex flex-1 items-center justify-center gap-2 ${
+          activeTab === "target" ? "border-b-2 border-primary" : ""
         }`}
       >
-        Kriolu
-      </button>
+        <button
+          onClick={() => onTabChange("target")}
+          className={`flex-1 py-2.5 text-xs font-bold tracking-wider uppercase transition-colors ${
+            activeTab === "target"
+              ? "text-primary"
+              : "text-foreground-faint hover:text-foreground-muted"
+          }`}
+        >
+          Kriolu
+        </button>
+        {onRemoveTarget && (
+          <button
+            type="button"
+            onClick={onRemoveTarget}
+            aria-label="Remove Kriolu translation pane"
+            title="Remove Kriolu translation pane"
+            className="mr-2 flex h-5 w-5 shrink-0 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
+          >
+            {removeIcon}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -345,7 +401,16 @@ export function SplitView({
 
     return (
       <div className="flex flex-1 flex-col overflow-hidden">
-        <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
+        <TabBar
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onRemoveSource={
+            onTogglePane ? () => onTogglePane("removeSource") : undefined
+          }
+          onRemoveTarget={
+            onTogglePane ? () => onTogglePane("removeTarget") : undefined
+          }
+        />
 
         {/* Translate button strip for mobile — only when target has content (re-translate) */}
         {activeTab === "target" && targetHeaderActions && hasTargetText && (

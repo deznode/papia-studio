@@ -107,7 +107,9 @@ export async function deleteBundle(id: string): Promise<void> {
   await db.bundles.delete(id);
 }
 
-// List all bundles with source preview for card display
+// List all bundles with content preview for card display.
+// Prefers source text (English) when present; falls back to target text (Kriolu)
+// so target-only bundles still get a preview snippet and remain searchable by body.
 export async function listBundlesWithPreview(): Promise<
   Array<{
     id: string;
@@ -118,14 +120,17 @@ export async function listBundlesWithPreview(): Promise<
 > {
   const bundles = await db.bundles.toArray();
   return bundles
-    .map((b) => ({
-      id: b.meta.id,
-      title: b.meta.title,
-      updatedAt: b.meta.updatedAt,
-      sourcePreview: b.source?.text
-        ? b.source.text.replace(/[#*`]/g, "").slice(0, 100)
-        : undefined,
-    }))
+    .map((b) => {
+      const previewText = b.source?.text || b.target?.text;
+      return {
+        id: b.meta.id,
+        title: b.meta.title,
+        updatedAt: b.meta.updatedAt,
+        sourcePreview: previewText
+          ? previewText.replace(/[#*`]/g, "").slice(0, 100)
+          : undefined,
+      };
+    })
     .sort((a, b) => {
       const diff =
         new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();

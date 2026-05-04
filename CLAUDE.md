@@ -119,6 +119,10 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 - **Python**: Ruff with rules E, F, I, UP, B, SIM. Line length 100. Python 3.11+. Strict mypy.
 - **TypeScript**: ESLint. React 19 with TypeScript strict mode.
 
+## Testing
+
+- **No hard wall-clock budgets in unit tests**. CI runs on shared `ubuntu-latest` runners that are ~3–5× slower than dev Apple Silicon. If a perf guard is needed, gate the threshold on `process.env.CI` (e.g. `const budgetMs = process.env.CI ? 1500 : 300`) or move it to a dedicated `bench` suite. Polling helpers (`waitFor`) should use ≥500ms timeouts for the same reason.
+
 ## Documentation
 
 Documentation lives in `docs/` and uses the [Johnny.Decimal](https://johnnydecimal.com/) numbering convention:

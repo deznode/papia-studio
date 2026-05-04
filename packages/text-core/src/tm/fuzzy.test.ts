@@ -115,7 +115,7 @@ describe('tmLookupFuzzy', () => {
     expect(results[0]!.score).toBeCloseTo(1.0, 4);
   });
 
-  it('handles 10K entries under 100ms', () => {
+  it('completes 10K entries within budget', () => {
     const entries: TMEntry[] = [];
     for (let i = 0; i < 10_000; i++) {
       entries.push(
@@ -129,7 +129,10 @@ describe('tmLookupFuzzy', () => {
     const results = tmLookupFuzzy('sentence number 42 with some extra words here', entries);
     const elapsed = performance.now() - start;
 
-    expect(elapsed).toBeLessThan(200);
+    // Guards algorithmic regressions, not micro-perf. Loose CI budget absorbs
+    // shared-runner variance (GHA ubuntu-latest is ~3-5x slower than dev Apple Silicon).
+    const budgetMs = process.env.CI ? 1500 : 300;
+    expect(elapsed).toBeLessThan(budgetMs);
     expect(results.length).toBeGreaterThan(0);
   });
 });

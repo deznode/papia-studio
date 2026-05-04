@@ -235,7 +235,7 @@ describe('runLintWorkspace', () => {
     // = true, total - linted - failed > 0 means skipped.
     const promise = runLintWorkspace(deps);
     // Allow the first batch to hit readFile.
-    await waitFor(() => readFile.mock.calls.length >= 2, 100);
+    await waitFor(() => readFile.mock.calls.length >= 2, 500);
     abortRequested?.();
     const summary = await promise;
 

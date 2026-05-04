@@ -10,7 +10,7 @@ import {
   type GlossaryEntry,
   type TMBand,
 } from "@papia/text-core";
-import { SplitView } from "./SplitView";
+import { SplitView, type PaneToggleAction } from "./SplitView";
 import type { EditorHandle } from "./Editor";
 import {
   translateToKriolu,
@@ -90,6 +90,8 @@ interface EditorViewProps {
   glossaryEntries?: GlossaryEntry[];
   /** TM fuzzy match threshold (0-100), passed to translateWithTM */
   tmFuzzyThreshold?: number;
+  /** Add or remove a pane from the bundle. See SplitView for semantics. */
+  onTogglePane?: (action: PaneToggleAction) => void;
 }
 
 export function EditorView({
@@ -105,6 +107,7 @@ export function EditorView({
   translateOptions,
   glossaryEntries,
   tmFuzzyThreshold,
+  onTogglePane,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -291,6 +294,7 @@ export function EditorView({
       segmentData={segmentData}
       glossaryEntries={glossaryEntries}
       tmGutterData={tmGutterData}
+      onTogglePane={onTogglePane}
     />
   );
 }

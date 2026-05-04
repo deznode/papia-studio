@@ -10,9 +10,13 @@ interface CreateBundleInput {
 }
 
 // Create a new bundle with generated ID.
-// Zero-arg call returns a bilingual empty bundle (back-compat).
-// When called with only one of source/target, the missing side is omitted entirely
-// (not present as `{ text: "" }`) so validation can distinguish absent from empty.
+// Zero-arg call returns a Kriolu-only single-pane bundle (matches the
+// "Kriolu Translation Editor" product framing — greenfield Kriolu writing
+// is the dominant new-doc case). Bilingual is reachable via
+// `createBundle({ source: "", target: "" })`; English-only via
+// `createBundle({ source: "" })`. When called with only one of source/target,
+// the missing side is omitted entirely (not present as `{ text: "" }`) so
+// validation can distinguish absent from empty.
 export async function createBundle(
   input: CreateBundleInput = {}
 ): Promise<DocumentBundle> {
@@ -20,9 +24,9 @@ export async function createBundle(
   const now = new Date().toISOString();
   const bundleId = nanoid();
 
-  const isBilingual = source === undefined && target === undefined;
-  const hasSource = isBilingual || source !== undefined;
-  const hasTarget = isBilingual || target !== undefined;
+  const isZeroArg = source === undefined && target === undefined;
+  const hasSource = source !== undefined;
+  const hasTarget = isZeroArg || target !== undefined;
 
   const bundle: DocumentBundle = {
     version: BUNDLE_VERSION,

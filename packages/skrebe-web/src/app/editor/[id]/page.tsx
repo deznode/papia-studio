@@ -10,13 +10,15 @@ import type {
   ReviewEvent,
   SuggestionCandidate,
 } from "@papia/text-core";
-import { variantToPreference } from "@papia/text-core";
+import { LANGUAGE, variantToPreference } from "@papia/text-core";
 import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
 import { EditorView as CMEditorView } from "@codemirror/view";
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
 import { EditorView } from "@/components/EditorView";
+import type { PaneToggleAction } from "@/components/SplitView";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { IssuesPanel } from "@/components/IssuesPanel";
 import { ReviewLogPanel } from "@/components/ReviewLogPanel";
 import { VersionHistoryPanel } from "@/components/VersionHistoryPanel";
@@ -166,6 +168,11 @@ export default function EditorPage() {
   const lastSavedSourceRef = useRef<string>("");
   const lastSavedTargetRef = useRef<string>("");
   const [isDirty, setIsDirty] = useState(false);
+
+  // Pending pane removal awaiting user confirmation (when the pane has content).
+  const [pendingPaneRemoval, setPendingPaneRemoval] = useState<
+    "removeSource" | "removeTarget" | null
+  >(null);
 
   // Load bundle list for sidebar
   const refreshBundleList = useCallback(async () => {
@@ -375,6 +382,57 @@ export default function EditorPage() {
     });
     setIsDirty(true);
   }, []);
+
+  const applyPaneToggle = useCallback((action: PaneToggleAction) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      const next: DocumentBundle = { ...prev };
+      const meta = { ...prev.meta };
+      switch (action) {
+        case "addSource":
+          next.source = { text: "" };
+          meta.sourceLanguage = LANGUAGE.ENGLISH;
+          break;
+        case "addTarget":
+          next.target = { text: "" };
+          meta.targetLanguage = LANGUAGE.KRIOLU;
+          break;
+        case "removeSource":
+          delete next.source;
+          delete meta.sourceLanguage;
+          break;
+        case "removeTarget":
+          delete next.target;
+          delete meta.targetLanguage;
+          break;
+      }
+      next.meta = meta;
+      return next;
+    });
+    setIsDirty(true);
+  }, []);
+
+  const handleTogglePane = useCallback(
+    (action: PaneToggleAction) => {
+      if (!bundle) return;
+      if (action === "removeSource") {
+        const hasContent = (bundle.source?.text ?? "").trim().length > 0;
+        if (hasContent) {
+          setPendingPaneRemoval("removeSource");
+          return;
+        }
+      }
+      if (action === "removeTarget") {
+        const hasContent = (bundle.target?.text ?? "").trim().length > 0;
+        if (hasContent) {
+          setPendingPaneRemoval("removeTarget");
+          return;
+        }
+      }
+      applyPaneToggle(action);
+    },
+    [bundle, applyPaneToggle]
+  );
 
   const handleVariantChange = useCallback((v: Variant) => {
     setVariant(v);
@@ -1165,6 +1223,7 @@ export default function EditorPage() {
               }}
               glossaryEntries={effectiveGlossary}
               tmFuzzyThreshold={settings.tmFuzzyThreshold}
+              onTogglePane={handleTogglePane}
             />
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (
@@ -1539,6 +1598,29 @@ export default function EditorPage() {
               setUserWordFormEntry(undefined);
               setUserWordInitialText(undefined);
             }}
+          />
+        )}
+
+        {/* Pane removal confirmation (only when the pane has content) */}
+        {pendingPaneRemoval && (
+          <ConfirmDialog
+            title={
+              pendingPaneRemoval === "removeSource"
+                ? "Remove the English source pane?"
+                : "Remove the Kriolu translation pane?"
+            }
+            message={
+              pendingPaneRemoval === "removeSource"
+                ? "The English source content will be deleted from this document. You can add it back later, but the text won't be recovered."
+                : "The Kriolu translation will be deleted from this document. You can add it back later, but the text won't be recovered."
+            }
+            confirmLabel="Remove pane"
+            variant="destructive"
+            onConfirm={() => {
+              applyPaneToggle(pendingPaneRemoval);
+              setPendingPaneRemoval(null);
+            }}
+            onCancel={() => setPendingPaneRemoval(null)}
           />
         )}
       </div>

@@ -11,6 +11,12 @@ import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
 import type { TMGutterDecoration } from "@/lib/editor/tm-gutter";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
+export type PaneToggleAction =
+  | "addSource"
+  | "addTarget"
+  | "removeSource"
+  | "removeTarget";
+
 interface SplitViewProps {
   bundle: DocumentBundle;
   onSourceChange?: (text: string) => void;
@@ -27,6 +33,13 @@ interface SplitViewProps {
   glossaryEntries?: GlossaryEntry[];
   /** TM gutter decorations for the target editor */
   tmGutterData?: TMGutterDecoration[];
+  /**
+   * Add or remove a pane. When supplied, the SplitView shows
+   * "+ Add ..." affordances in single-pane headers and "Remove pane"
+   * affordances in bilingual pane headers. The handler owns confirm-on-discard
+   * for panes that contain text.
+   */
+  onTogglePane?: (action: PaneToggleAction) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -83,6 +96,7 @@ export function SplitView({
   segmentData,
   glossaryEntries,
   tmGutterData,
+  onTogglePane,
 }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
@@ -157,9 +171,20 @@ export function SplitView({
           {variant?.toUpperCase() || "SOTAVENTO"}
         </span>
       </div>
-      {targetHeaderActions && (
-        <div className="shrink-0">{targetHeaderActions}</div>
-      )}
+      <div className="flex shrink-0 items-center gap-2">
+        {onTogglePane && (
+          <button
+            type="button"
+            onClick={() => onTogglePane("addSource")}
+            className="flex items-center gap-1 rounded-md border border-border px-2 py-0.5 text-[10px] font-semibold tracking-wide whitespace-nowrap text-foreground-muted transition-all hover:border-border hover:bg-background-secondary hover:text-foreground"
+            title="Add an English source pane to translate from"
+          >
+            <span aria-hidden="true">+</span>
+            <span>Add English source</span>
+          </button>
+        )}
+        {targetHeaderActions}
+      </div>
     </div>
   );
 
@@ -174,6 +199,17 @@ export function SplitView({
           EN
         </span>
       </div>
+      {onTogglePane && (
+        <button
+          type="button"
+          onClick={() => onTogglePane("addTarget")}
+          className="flex shrink-0 items-center gap-1 rounded-md border border-primary/20 bg-primary/5 px-2 py-0.5 text-[10px] font-semibold tracking-wide whitespace-nowrap text-primary transition-all hover:border-primary/40 hover:bg-primary/10"
+          title="Add a Kriolu translation pane"
+        >
+          <span aria-hidden="true">+</span>
+          <span>Add Kriolu translation</span>
+        </button>
+      )}
     </div>
   );
 
@@ -389,9 +425,34 @@ export function SplitView({
               EN/PT
             </span>
           </div>
-          <span className="shrink-0 font-mono text-[9px] font-bold tracking-widest whitespace-nowrap text-foreground-faint">
-            READ_ONLY_REF
-          </span>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="font-mono text-[9px] font-bold tracking-widest whitespace-nowrap text-foreground-faint">
+              READ_ONLY_REF
+            </span>
+            {onTogglePane && (
+              <button
+                type="button"
+                onClick={() => onTogglePane("removeSource")}
+                aria-label="Remove English source pane"
+                title="Remove English source pane"
+                className="flex h-5 w-5 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
         {sourceEditor(true)}
       </div>
@@ -426,7 +487,32 @@ export function SplitView({
               {variant?.toUpperCase() || "SOTAVENTO"}
             </span>
           </div>
-          <div className="shrink-0">{targetHeaderActions}</div>
+          <div className="flex shrink-0 items-center gap-2">
+            {targetHeaderActions}
+            {onTogglePane && (
+              <button
+                type="button"
+                onClick={() => onTogglePane("removeTarget")}
+                aria-label="Remove Kriolu translation pane"
+                title="Remove Kriolu translation pane"
+                className="flex h-5 w-5 items-center justify-center rounded text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive"
+              >
+                <svg
+                  className="h-3.5 w-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
         <div className="relative flex-1 overflow-hidden">
           <Editor

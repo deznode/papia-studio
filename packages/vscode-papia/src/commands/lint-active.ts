@@ -10,7 +10,7 @@ import {
   type AlupecDiagnostic,
 } from '../adapters/diagnostic-adapter.js';
 import { debounce } from '../utils/debounce.js';
-import { isKrioluDocument, type DetectionMode } from '../utils/kriolu-detection.js';
+import { isKrioluTextDocument, type DetectionMode } from '../utils/kriolu-detection.js';
 
 export interface LintTextOptions {
   isMdx: boolean;
@@ -75,13 +75,7 @@ export function registerLintActive(
 
   const lintAndSet = (doc: vscode.TextDocument): void => {
     if (!isSupportedDocument(doc)) return;
-    if (
-      !isKrioluDocument({
-        fsPath: doc.uri.fsPath,
-        getText: () => doc.getText(),
-        mode: deps.resolveDetectionMode(),
-      })
-    ) {
+    if (!isKrioluTextDocument(doc, deps.resolveDetectionMode())) {
       collection.delete(doc.uri);
       return;
     }

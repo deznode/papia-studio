@@ -13,13 +13,11 @@ export function hasKrioluFilename(fsPath: string): boolean {
 }
 
 export function parseFrontmatterLang(text: string): string | undefined {
-  const fm = text.match(FRONTMATTER_RE);
-  if (!fm || fm.index !== 0) return undefined;
-  const body = fm[1];
+  // Regex is anchored with `^` and has no `m` flag, so a successful match is
+  // guaranteed to start at offset 0.
+  const body = text.match(FRONTMATTER_RE)?.[1];
   if (body === undefined) return undefined;
-  const lang = body.match(FRONTMATTER_LANG_RE);
-  if (!lang) return undefined;
-  const value = lang[1];
+  const value = body.match(FRONTMATTER_LANG_RE)?.[1];
   return value === undefined ? undefined : value.toLowerCase();
 }
 
@@ -34,4 +32,20 @@ export function isKrioluDocument(input: IsKrioluDocumentInput): boolean {
   if (input.mode === 'always') return true;
   if (hasKrioluFilename(input.fsPath)) return true;
   return parseFrontmatterLang(input.getText()) === 'kea';
+}
+
+/**
+ * Convenience adapter for VS Code `TextDocument` (or any object exposing
+ * `.uri.fsPath` + `.getText()`). Resolves the detection mode lazily so callers
+ * can pass a `() => DetectionMode` reader that re-reads settings every cycle.
+ */
+export function isKrioluTextDocument(
+  doc: { uri: { fsPath: string }; getText: () => string },
+  mode: DetectionMode,
+): boolean {
+  return isKrioluDocument({
+    fsPath: doc.uri.fsPath,
+    getText: () => doc.getText(),
+    mode,
+  });
 }

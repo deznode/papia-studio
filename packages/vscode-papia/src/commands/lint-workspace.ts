@@ -137,8 +137,11 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
             const percent = Math.floor((doneCount / total) * 100);
             const increment = percent - lastReportedPercent;
             lastReportedPercent = percent;
+            const parts = [`${linted} linted`];
+            if (skipped > 0) parts.push(`${skipped} skipped`);
+            if (failed > 0) parts.push(`${failed} failed`);
             progress.report({
-              message: `${doneCount}/${total} · ${linted} linted${skipped > 0 ? `, ${skipped} skipped` : ''}${failed > 0 ? `, ${failed} failed` : ''}`,
+              message: `${doneCount}/${total} · ${parts.join(', ')}`,
               increment,
             });
           },

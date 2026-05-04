@@ -1,5 +1,7 @@
 # Theme 1: Translation Memory + Eval Harness
 
+> **Status: SHIPPED (2026-05-04)** — historical record. All phases (1A, 2, 3, 5, 6) and Phase E (eval harness) are merged on `main` via PRs [#35](../../../pull/35), [#38](../../../pull/38), [#39](../../../pull/39), [#41](../../../pull/41), and follow-up commits through May 2026. The implementation is complete; this file is preserved for context, design rationale, and traceability. New TM-related work should land via fresh specs/RFCs, not by amending this plan.
+
 ## Context
 
 Skrebe's MVP is complete (Phases 0-3f). The next strategic milestone on Track A is Translation Memory: reuse human-approved translations instead of generating fresh LLM drafts for every segment. Every approved translation is valuable for a low-resource language like Kriolu and should be stored, searchable, and portable.

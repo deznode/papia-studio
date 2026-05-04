@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-05-04
+
 ### Added
 
+- **vscode-papia v0.2.0**: automatic Kriolu detection gate — extension activates inline ALUPEC linting only when the active `.md`/`.mdx` file scores as Kriolu via the new `@papia/cspell-kea` dictionary, eliminating false positives in non-Kriolu workspaces ([#58](../../pull/58), spec 032)
+- **`@papia/cspell-kea` package**: cspell-format Kriolu dictionary generator + curated wordlist powering the vscode-papia detection gate
 - **vscode-papia v0.1.0**: VS Code / Cursor extension delivering inline ALUPEC linting and quick-fix code actions in `.md` / `.mdx` files. Sideload-only via `.vsix` (139.69 KB). Includes 6 commands (Lint, Lint Workspace, Fix, Suggest, Select Dialect, toggle LLM), compact status bar with rich tooltip, LLM-backed `suggest` action via gemini-2.5-flash, GitHub Releases workflow tagged `vscode-papia-v*` with draft release publication ([#56](../../pull/56), ADR-0012 Phase 2)
 - **`@papia/llm-core` package**: extracted LLM-suggest engine using `@google/generative-ai` SDK directly (lighter than Vercel AI SDK); reused by vscode-papia. 48 unit tests across 6 files
 - Typed variant fields v2.0.0 wordlist (ADR-0011): `DialectVariants` Pydantic submodel + tightened classifier (POS-equality + 3 new phonological rules), 50-row stratified validation sample at 100% on `dialect_variant @ 0.95`, six new typed APIs (`isOrthographicVariant`, `getOrthographicCorrection`, `isDialectVariant`, `getDialectVariants`, `getOrthographicVariants`, `getSynonyms`) replacing the old `isVariant`/`getCorrectSpelling`/`getVariants`, plus `filterWordEntriesByDialect` ([#54](../../pull/54))
@@ -23,11 +27,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TMTranslationResult.segmentBands` and `TMTranslationResult.segmentMatches` to expose per-paragraph TM match metadata to the UI
 - Brand theming system: 4 switchable themes (Classic, DezNode, Kabuverdianu, Atlantic) with Cabo Verdean cultural elements (Panu di Terra pattern, FlagBar, TitleAccent)
 - Golden pairs review: expanded from 14 → 18 pairs (conditional, comparative, subordinate clause, reported speech) with `acceptableKeywords` schema support ([#39](../../pull/39))
+- CI workflow for lint + unit tests on push/PR ([#37](../../pull/37))
+- Lefthook pre-push typecheck: project-wide TypeScript check now gates pushes; tests excluded from text-core tsc run (`951671d`)
+- Pane toggle UX simplification in EditorView/SplitView ([#64](../../pull/64))
+- Next.js 15 → 16 upgrade ([#36](../../pull/36))
+- Domain redirect + Clerk auth middleware consolidated into Next.js proxy (`757ff97`)
 
 ### Changed
 
 - **BREAKING (text-core v2.0.0)**: removed legacy `isVariant`/`getCorrectSpelling`/`getVariants` APIs in favor of the six typed variant APIs above. Wordlist `schema_version: 2`. Migration: typed call sites replace polymorphic ones based on whether the variant is orthographic or dialectal ([#54](../../pull/54))
 - **BREAKING (text-core)**: `noUncheckedIndexedAccess` enabled in `packages/text-core/tsconfig.json` and `packages/skrebe-web/tsconfig.json`; 215+88 errors fixed with explicit guards in `versions.ts`, `glossary-io.ts`, `translateWithTM.ts`, `linter.ts` ([#52](../../pull/52))
+- CI-aware wall-clock perf assertions: `process.env.CI` gate raises thresholds in `fuzzy.test.ts` and `lint-workspace.test.ts` to prevent flake on shared GitHub runners (`cf98939`)
 
 ### Fixed
 
@@ -35,6 +45,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Translation prompt: numerals, dates, URLs, code spans, and proper nouns now preserved verbatim — added a fourth few-shot example and a persona directive (closes baseline failure gp-002, where "25" was being spelled out as "vinte i sinku")
 - Bundle validation: field-level checks in `validateBundle()` for `meta.id`, `sourceLanguage`, `targetLanguage`, `source.text`, `target.text`; `dialect_preference: 'general'` default in `createBundle()`
 - Wordlist Phase 1 cleanup: 29 OCR artifacts flagged, Portuguese calque removed, 11 word/variant accents normalized; 3,240 → 3,239 entries with regression test coverage
+- @lezer/common dedup: pinned to 1.5.2 via `pnpm.overrides` to resolve CodeMirror "tags is not iterable" runtime error from duplicate transitive copies (`ee78fec`)
+- Docker build: include `llm-core` package in build context; `text-core` config guards env-var fetch when undefined (`d5b703b`)
+- Local-mode auth: close API-key guard gap and add `NODE_ENV` defense-in-depth so `PAPIA_LOCAL_MODE` cannot accidentally bypass auth in production (`6368f95`)
+- Versions: preserve single-pane mode through `restoreVersion` (`c222fa1`)
+- Storage: silent v0.2 → v0.3 bundle migration on Dexie load with write-back (`5d65ec4`)
+
+### Documentation
+
+- ADR-0012 IDE-First Platform Architecture flipped Proposed → Accepted (2026-04-30); resolved Open Questions Q4 (papia.config.json schema), Q7 (annotation landing site = lazy-create sidecar), Q8 (Clerk localhost bypass via `PAPIA_LOCAL_MODE`)
+- `RELEASING.md` documenting the dual-track release scheme (umbrella `vX.Y.Z` + per-package `<package>-vX.Y.Z`)
+
+### Infrastructure
+
+- 16 dependabot dependency bumps across the prod-minor-patch group, plus targeted upgrades: `@clerk/nextjs` 6.38 → 7.3 ([#63](../../pull/63)), `lucide-react` 0.562 → 1.14 ([#62](../../pull/62)), `zod` 4.4.2 → 4.4.3 ([#61](../../pull/61)), `softprops/action-gh-release` 2 → 3 ([#60](../../pull/60)), `actions/checkout` 4 → 6 ([#44](../../pull/44), [#59](../../pull/59)), `@types/node` 20.19 → 25.6 ([#48](../../pull/48)), `@vitejs/plugin-react` 4.7 → 6.0 ([#49](../../pull/49))
 
 ## [0.7.0] - 2026-03-29
 
@@ -220,7 +244,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/deznode/papia-studio/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/deznode/papia-studio/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/deznode/papia-studio/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/deznode/papia-studio/compare/v0.5.0...v0.6.0

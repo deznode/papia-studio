@@ -1,0 +1,15 @@
+{
+  "id": "papia-cspell-kea",
+  "name": "@papia/cspell-kea",
+  "description": "Cape Verdean Kriolu (Kabuverdianu, kea) dictionary for CSpell.",
+  "version": "0.2",
+  "dictionaryDefinitions": [
+    {
+      "name": "kea",
+      "description": "Kriolu (Kabuverdianu) words from the ALUPEC wordlist.",
+      "path": "./kea.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": []
+}

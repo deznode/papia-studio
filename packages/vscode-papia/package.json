@@ -2,7 +2,7 @@
   "name": "vscode-papia",
   "displayName": "ALUPEC for Cape Verdean Kriolu",
   "description": "Inline ALUPEC orthography linting and quick-fix code actions for Markdown.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "joaquimscosta",
   "private": true,
   "license": "UNLICENSED",
@@ -80,6 +80,17 @@
           "minimum": 1,
           "maximum": 16,
           "description": "Number of files linted in parallel by ALUPEC: Lint Workspace."
+        },
+        "alupec.detectKriolu": {
+          "type": "string",
+          "default": "auto",
+          "enum": ["auto", "always", "never"],
+          "enumDescriptions": [
+            "Lint files marked as Kriolu — filename matches *.kea.{md,mdx} or kea.{md,mdx}, or YAML frontmatter has `language: kea` (alias: `lang: kea`).",
+            "Lint every Markdown/MDX file (legacy v0.1.0 behavior — restores the broad scope).",
+            "Disable ALUPEC linting entirely."
+          ],
+          "description": "Kriolu detection mode for the ALUPEC linter. Defaults to 'auto'. Set to 'always' to restore the v0.1.0 behavior of linting every Markdown file."
         }
       }
     }

@@ -99,6 +99,8 @@ export interface StatusBarDeps {
   getDiagnostics: (uri: vscode.Uri) => readonly vscode.Diagnostic[];
   /** Live read of the resolved dialect/config source. Re-evaluated on each refresh. */
   getSnapshotState: () => Pick<StatusBarSnapshot, 'dialect' | 'configSource'>;
+  /** Optional Kriolu detection predicate. When provided and returning false, the status bar hides even if the active editor is `.md`/`.mdx`. */
+  isKrioluActive?: () => boolean;
 }
 
 /**
@@ -107,7 +109,8 @@ export interface StatusBarDeps {
  */
 export function refreshStatusBar(deps: StatusBarDeps): StatusBarSnapshot {
   const editor = deps.getActiveEditor();
-  if (!editor || !isSupportedEditorLanguage(editor.document.languageId)) {
+  const krioluVisible = deps.isKrioluActive ? deps.isKrioluActive() : true;
+  if (!editor || !isSupportedEditorLanguage(editor.document.languageId) || !krioluVisible) {
     deps.item.hide();
     const stateBlank = deps.getSnapshotState();
     return {
@@ -140,6 +143,8 @@ export interface AttachStatusBarOptions {
   getSnapshotState: () => Pick<StatusBarSnapshot, 'dialect' | 'configSource'>;
   /** Read the alupec collection's diagnostics for a given uri. */
   getDiagnostics: (uri: vscode.Uri) => readonly vscode.Diagnostic[];
+  /** Optional Kriolu detection predicate. When false, the status bar hides for the active document. */
+  isKrioluActive?: () => boolean;
   /** Used in tests to swap the StatusBarItem factory. Defaults to `vscode.window.createStatusBarItem`. */
   createItem?: () => StatusBarItemLike;
 }
@@ -165,6 +170,7 @@ export function attachStatusBar(options: AttachStatusBarOptions): vscode.Disposa
     },
     getDiagnostics: options.getDiagnostics,
     getSnapshotState: options.getSnapshotState,
+    isKrioluActive: options.isKrioluActive,
   };
 
   const subs: vscode.Disposable[] = [];

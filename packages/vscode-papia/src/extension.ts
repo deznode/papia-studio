@@ -10,6 +10,7 @@ import { runLintWorkspace } from './commands/lint-workspace.js';
 import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
 import { attachStatusBar, type ConfigSource as StatusBarConfigSource } from './ui/status-bar.js';
 import { loadConfig } from './config/loader.js';
+import { isKrioluTextDocument, type DetectionMode } from './utils/kriolu-detection.js';
 
 let outputChannel: vscode.OutputChannel | undefined;
 let collection: vscode.DiagnosticCollection | undefined;
@@ -42,6 +43,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const lintActive = registerLintActive(collection, {
     debounceMs,
     resolveOptions: () => readLintOptions(resolved.dialect),
+    resolveDetectionMode: () => readDetectionMode(),
   });
   context.subscriptions.push(lintActive);
 
@@ -69,6 +71,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (!editor) return;
       const doc = editor.document;
       if (doc.languageId !== 'markdown' && doc.languageId !== 'mdx') return;
+      if (!isKrioluTextDocument(doc, readDetectionMode())) {
+        collection?.delete(doc.uri);
+        return;
+      }
       const opts = readLintOptions(resolved.dialect);
       void import('./commands/lint-active.js').then(({ lintText }) => {
         const isMdx = doc.languageId === 'mdx';
@@ -113,6 +119,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         showError: (msg) => void vscode.window.showErrorMessage(msg),
         showInfo: (msg) => void vscode.window.showInformationMessage(msg),
         applyEdit: (edit) => Promise.resolve(vscode.workspace.applyEdit(edit)),
+        getCurrentText: async (uri, range) => {
+          try {
+            const doc = await vscode.workspace.openTextDocument(uri);
+            return doc.getText(range);
+          } catch {
+            return undefined;
+          }
+        },
         withProgress: (options, task) => Promise.resolve(vscode.window.withProgress(options, task)),
         log: (msg) => outputChannel?.appendLine(msg),
       }),
@@ -174,6 +188,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         concurrency,
         dialect: opts.dialect,
         treatWarningsAsErrors: opts.treatWarningsAsErrors,
+        resolveDetectionMode: () => readDetectionMode(),
         findFiles: (include, exclude) =>
           Promise.resolve(vscode.workspace.findFiles(include, exclude)).then((u) => [...u]),
         readFile: (uri) =>
@@ -195,6 +210,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
         const dialect = (settings.get<string>('dialect', resolved.dialect) ?? resolved.dialect) as DialectPreference;
         return { dialect, configSource: resolved.source as StatusBarConfigSource };
+      },
+      isKrioluActive: () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) return false;
+        return isKrioluTextDocument(editor.document, readDetectionMode());
       },
     }),
   );
@@ -227,6 +247,13 @@ function readLintOptions(fallbackDialect: DialectPreference): {
   const dialect = (settings.get<string>('dialect', fallbackDialect) ?? fallbackDialect) as DialectPreference;
   const treatWarningsAsErrors = settings.get<boolean>('treatWarningsAsErrors', false);
   return { dialect, treatWarningsAsErrors };
+}
+
+function readDetectionMode(): DetectionMode {
+  const value = vscode.workspace
+    .getConfiguration(SETTINGS_SECTION)
+    .get<string>('detectKriolu', 'auto');
+  return value === 'always' || value === 'never' ? value : 'auto';
 }
 
 export function deactivate(): void {

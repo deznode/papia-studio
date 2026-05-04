@@ -20,6 +20,10 @@ function makeDeps(overrides: Partial<LintWorkspaceDeps> = {}): LintWorkspaceDeps
   return {
     concurrency: 4,
     dialect: 'general',
+    // Default to 'always' so the existing queue-mechanics tests don't have to
+    // sprinkle Kriolu frontmatter into every fixture. Detection-aware tests
+    // override this explicitly.
+    resolveDetectionMode: () => 'always',
     findFiles: async () => [],
     readFile: async () => ENC.encode(''),
     setDiagnostics: vi.fn(),
@@ -123,6 +127,66 @@ describe('runLintWorkspace', () => {
     expect(setDiagnostics).toHaveBeenCalledTimes(1);
     expect(log).toHaveBeenCalledWith(expect.stringContaining('a.md'));
     expect(showWarning).toHaveBeenCalledWith(expect.stringContaining('1 failed'));
+  });
+
+  it('skips non-Kriolu files in auto mode and reports skipped count', async () => {
+    const aUri = vscode.Uri.file('/ws/a.md');           // plain — no marker
+    const bUri = vscode.Uri.file('/ws/b.kea.md');       // suffix marker
+    const cUri = vscode.Uri.file('/ws/kea.mdx');        // bare marker
+    const dUri = vscode.Uri.file('/ws/d.md');           // frontmatter marker
+    const findFiles = vi.fn(async () => [aUri, bUri, cUri, dUri]);
+    const readFile = vi.fn(async (uri: vscode.Uri) => {
+      if (uri.fsPath.endsWith('d.md')) return ENC.encode('---\nlanguage: kea\n---\n# Bemvindu.\n');
+      return ENC.encode('plain content\n');
+    });
+    const setDiagnostics = vi.fn<(uri: vscode.Uri, d: AlupecDiagnostic[]) => void>();
+    const showInfo = vi.fn();
+
+    const summary = await runLintWorkspace(
+      makeDeps({
+        findFiles,
+        readFile,
+        setDiagnostics,
+        showInfo,
+        resolveDetectionMode: () => 'auto',
+      }),
+    );
+
+    expect(summary.total).toBe(4);
+    expect(summary.linted).toBe(3);
+    expect(summary.skipped).toBe(1);
+    expect(summary.failed).toBe(0);
+    // 3 lint calls + 1 clear-stale call for the skipped file (a.md).
+    expect(setDiagnostics).toHaveBeenCalledTimes(4);
+    const skipCall = setDiagnostics.mock.calls.find(([u]) => u.fsPath === aUri.fsPath);
+    expect(skipCall).toBeDefined();
+    expect(skipCall?.[1]).toEqual([]);
+    expect(showInfo).toHaveBeenCalledWith(
+      expect.stringContaining('1 skipped'),
+    );
+  });
+
+  it('skips every md/mdx file when detectKriolu is never and clears stale diagnostics', async () => {
+    const keaUri = vscode.Uri.file('/ws/kea.md');
+    const introUri = vscode.Uri.file('/ws/intro.md');
+    const findFiles = vi.fn(async () => [keaUri, introUri]);
+    const readFile = vi.fn(async () => ENC.encode('---\nlanguage: kea\n---\n# Hello.\n'));
+    const setDiagnostics = vi.fn<(uri: vscode.Uri, d: AlupecDiagnostic[]) => void>();
+    const summary = await runLintWorkspace(
+      makeDeps({
+        findFiles,
+        readFile,
+        setDiagnostics,
+        resolveDetectionMode: () => 'never',
+      }),
+    );
+    expect(summary.linted).toBe(0);
+    expect(summary.skipped).toBe(2);
+    // Every skipped file gets an empty-array clear so prior diagnostics drop off.
+    expect(setDiagnostics).toHaveBeenCalledTimes(2);
+    for (const [, diagnostics] of setDiagnostics.mock.calls) {
+      expect(diagnostics).toEqual([]);
+    }
   });
 
   it('honors cancellation: in-flight worker aborts and pending items are skipped', async () => {

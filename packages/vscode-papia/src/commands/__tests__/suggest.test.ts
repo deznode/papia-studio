@@ -17,7 +17,10 @@ function makeArgs(overrides: Partial<SuggestRunArgs> = {}): SuggestRunArgs {
   };
 }
 
-function makeDeps(overrides: Partial<SuggestRunDeps> = {}): SuggestRunDeps {
+function makeDeps(
+  overrides: Partial<SuggestRunDeps> = {},
+  context: { word?: string } = {},
+): SuggestRunDeps {
   const log: string[] = [];
   return {
     resolveConfig: vi.fn(async () => ({
@@ -36,6 +39,8 @@ function makeDeps(overrides: Partial<SuggestRunDeps> = {}): SuggestRunDeps {
       log.push(msg);
     }),
     applyEdit: vi.fn(async () => true),
+    // Default: no drift — return whatever word the test expects so the apply path runs.
+    getCurrentText: vi.fn(async () => context.word ?? 'mas'),
     withProgress: async <R>(
       _options: vscode.ProgressOptions,
       task: (
@@ -215,6 +220,35 @@ describe('runSuggest', () => {
     for (const line of log) {
       expect(line).not.toContain(SAMPLE_API_KEY);
     }
+  });
+
+  it('drift guard: skips the edit and shows an info hint when the document text at args.range no longer matches args.word', async () => {
+    // Simulates: lightbulb built when text was "mas" → user clicked Suggest →
+    // LLM call ran → during the wait, another quick-fix changed the document
+    // (or the user typed) so the range now contains different text.
+    const deps = makeDeps({
+      getCurrentText: vi.fn(async () => 'frasão'), // anything ≠ args.word
+    });
+    await runSuggest(makeArgs(), deps);
+
+    expect(deps.callSuggest).toHaveBeenCalledTimes(1);
+    expect(deps.showQuickPick).toHaveBeenCalledTimes(1);
+    expect(deps.applyEdit).not.toHaveBeenCalled();
+    expect(deps.showInfo).toHaveBeenCalledWith(
+      expect.stringMatching(/document changed/i),
+    );
+  });
+
+  it('drift guard: skips the edit when getCurrentText returns undefined (document unreadable)', async () => {
+    const deps = makeDeps({
+      getCurrentText: vi.fn(async () => undefined),
+    });
+    await runSuggest(makeArgs(), deps);
+
+    expect(deps.applyEdit).not.toHaveBeenCalled();
+    expect(deps.showInfo).toHaveBeenCalledWith(
+      expect.stringMatching(/document changed/i),
+    );
   });
 
   it('passes word + variant + glossary to callSuggest', async () => {

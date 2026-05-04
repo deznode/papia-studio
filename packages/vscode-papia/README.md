@@ -10,15 +10,46 @@ Skrebe (`@papia/text-core`) and offers quick-fix code actions plus an LLM-backed
 
 ## Features
 
-- Inline diagnostics on `.md` and `.mdx` files (debounced 300ms while typing).
+- Inline diagnostics on Kriolu Markdown/MDX files (debounced 300ms while typing). The extension is silent on non-Kriolu docs by default — see [Detection](#detection).
 - Quick-fix code actions:
   - **Engine fixes** — deterministic replacements (e.g., `ç → s`, `ãn → an`).
   - **LLM Suggest** — context-aware replacements via Google Gemini (opt-in).
-- `ALUPEC: Lint Workspace` command — bulk lint every Markdown file.
+- `ALUPEC: Lint Workspace` command — bulk lint every detected Kriolu file.
 - `ALUPEC: Fix All in Active File` — apply every engine fix as one undo step.
-- Compact status bar: `ALUPEC $(check)` when clean, `ALUPEC $(error) N $(warning) M` with issues. Hover tooltip shows full counts, dialect, and config source.
+- Compact status bar: `ALUPEC $(check)` when clean, `ALUPEC $(error) N $(warning) M` with issues. Hidden for non-Kriolu docs.
 - Per-workspace dialect picker (general / sotavento / barlavento).
 - Reads optional `papia.config.json` for project-level dialect, glossary, API key.
+
+## Detection
+
+Since v0.2.0 the extension only lints Markdown/MDX files it identifies as Kriolu. A document is treated as Kriolu when **any** of the following is true:
+
+| Signal | Example |
+|---|---|
+| Filename ends in `.kea.md` or `.kea.mdx` | `intro.kea.md`, `lesson-01.kea.mdx` |
+| Filename equals `kea.md` or `kea.mdx` | `lessons/01-intro/kea.mdx` |
+| YAML frontmatter has `language: kea` | `---\nlanguage: kea\n---` |
+| YAML frontmatter has `lang: kea` (alias) | `---\nlang: kea\n---` |
+| `alupec.detectKriolu: "always"` | every `.md`/`.mdx` is treated as Kriolu |
+
+Files with no marker produce no diagnostics — useful for repos that mix Kriolu content with English READMEs and architecture docs.
+
+To restore the v0.1.0 behavior of linting every Markdown/MDX file in a Kriolu-only workspace, set `"alupec.detectKriolu": "always"`.
+
+## CSpell coexistence
+
+If you use [`streetsidesoftware.code-spell-checker`](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker), valid Kriolu words will be flagged as misspelled because CSpell has no Kriolu dictionary. The companion package [`@papia/cspell-kea`](../cspell-kea/README.md) (shipped from this monorepo) provides one, generated from the ALUPEC wordlist. Add it to your `.cspell.json`:
+
+```jsonc
+{
+  "import": ["@papia/cspell-kea/cspell-ext.json"],
+  "overrides": [
+    { "filename": "**/{*.kea,kea}.{md,mdx}", "dictionaries": ["kea"] }
+  ]
+}
+```
+
+The dictionary covers ~3000 entries from `@papia/text-core`. Proper nouns, neologisms, and unverified dialect words may still flag — add them to your project-level CSpell `words` list as you encounter them.
 
 ## Install (sideload)
 
@@ -48,6 +79,7 @@ Search "ALUPEC" in VS Code Settings UI, or edit `settings.json`:
 | `alupec.enableLLMSuggest` | boolean | `true` | Enable LLM-backed `Suggest replacement` actions (requires API key). |
 | `alupec.dialect` | enum | `"general"` | Fallback dialect when `papia.config.json` is absent. One of `general`, `sotavento`, `barlavento`. |
 | `alupec.lintWorkspaceConcurrency` | number | `4` | Files linted in parallel by `ALUPEC: Lint Workspace`. Range 1-16. |
+| `alupec.detectKriolu` | enum | `"auto"` | Kriolu detection mode. One of `auto`, `always`, `never`. See [Detection](#detection). |
 
 Example `settings.json`:
 

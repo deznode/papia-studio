@@ -44,6 +44,13 @@ export interface SuggestRunDeps {
   showError: (message: string) => void;
   showInfo: (message: string) => void;
   applyEdit: (edit: vscode.WorkspaceEdit) => Promise<boolean>;
+  /**
+   * Read the document text at the given range. Used as a drift guard: the LLM
+   * call is async (often multi-second), and the document can change while the
+   * user picks from the QuickPick. Re-validating right before `applyEdit`
+   * prevents the chosen replacement from landing at a stale offset.
+   */
+  getCurrentText: (uri: vscode.Uri, range: vscode.Range) => Promise<string | undefined>;
   withProgress: <R>(
     options: vscode.ProgressOptions,
     task: (
@@ -139,6 +146,19 @@ export async function runSuggest(args: SuggestRunArgs, deps: SuggestRunDeps): Pr
     },
   );
   if (!picked) return;
+
+  // Drift guard: while the LLM was running and the user was picking, the
+  // document may have been edited (e.g. another quick-fix applied). Re-read
+  // the text at `args.range` and bail if it no longer matches `args.word`,
+  // otherwise the picked replacement would land at a stale offset and could
+  // corrupt unrelated content.
+  const currentText = await deps.getCurrentText(args.uri, args.range);
+  if (currentText !== args.word) {
+    deps.showInfo(
+      'ALUPEC: Document changed during suggestion; re-run from the lightbulb.',
+    );
+    return;
+  }
 
   const edit = new vscode.WorkspaceEdit();
   edit.replace(args.uri, args.range, picked.text);

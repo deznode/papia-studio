@@ -140,6 +140,7 @@ describe('registerLintActive', () => {
 
     registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
       resolveOptions: () => ({ dialect: 'general' }),
+      resolveDetectionMode: () => 'always',
     });
 
     expect(collection.has(doc.uri)).toBe(true);
@@ -149,6 +150,7 @@ describe('registerLintActive', () => {
   it('lints on open event', () => {
     registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
       resolveOptions: () => ({}),
+      resolveDetectionMode: () => 'always',
     });
 
     const doc = makeDoc('Plain prose.') as unknown as vscode.TextDocument;
@@ -161,6 +163,7 @@ describe('registerLintActive', () => {
     const lintSpy = vi.fn();
     registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
       resolveOptions: () => ({}),
+      resolveDetectionMode: () => 'always',
       debounceMs: 200,
     });
 
@@ -182,6 +185,7 @@ describe('registerLintActive', () => {
   it('clears diagnostics on close and cancels pending debounce', () => {
     registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
       resolveOptions: () => ({}),
+      resolveDetectionMode: () => 'always',
       debounceMs: 100,
     });
 
@@ -200,6 +204,7 @@ describe('registerLintActive', () => {
   it('ignores documents with unsupported language IDs', () => {
     registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
       resolveOptions: () => ({}),
+      resolveDetectionMode: () => 'always',
     });
 
     const tsDoc = makeDoc('const x = 1;', { languageId: 'typescript' }) as unknown as vscode.TextDocument;
@@ -207,10 +212,49 @@ describe('registerLintActive', () => {
     expect(collection.has(tsDoc.uri)).toBe(false);
   });
 
+  it('skips non-Kriolu documents in auto mode and clears prior diagnostics', () => {
+    registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
+      resolveOptions: () => ({}),
+      resolveDetectionMode: () => 'auto',
+    });
+
+    // Plain markdown without Kriolu marker → should not be linted in auto mode.
+    const plainDoc = makeDoc('Eu vou à praça.', { path: '/tmp/intro.md' }) as unknown as vscode.TextDocument;
+    openEmitter.fire(plainDoc);
+    expect(collection.has(plainDoc.uri)).toBe(false);
+  });
+
+  it('lints Kriolu documents in auto mode (filename match)', () => {
+    registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
+      resolveOptions: () => ({}),
+      resolveDetectionMode: () => 'auto',
+    });
+
+    const krDoc = makeDoc('Eu vou à praça.', { path: '/tmp/kea.md' }) as unknown as vscode.TextDocument;
+    openEmitter.fire(krDoc);
+    expect(collection.has(krDoc.uri)).toBe(true);
+    expect(collection.get(krDoc.uri)?.length).toBeGreaterThan(0);
+  });
+
+  it('lints Kriolu documents in auto mode (frontmatter match)', () => {
+    registerLintActive(collection as unknown as vscode.DiagnosticCollection, {
+      resolveOptions: () => ({}),
+      resolveDetectionMode: () => 'auto',
+    });
+
+    const krDoc = makeDoc(
+      '---\nlanguage: kea\n---\n\nEu vou à praça.',
+      { path: '/tmp/intro.md' },
+    ) as unknown as vscode.TextDocument;
+    openEmitter.fire(krDoc);
+    expect(collection.has(krDoc.uri)).toBe(true);
+    expect(collection.get(krDoc.uri)?.length).toBeGreaterThan(0);
+  });
+
   it('100 open/close cycles do not leak listeners', () => {
     const disposable: Disposable = registerLintActive(
       collection as unknown as vscode.DiagnosticCollection,
-      { resolveOptions: () => ({}), debounceMs: 50 },
+      { resolveOptions: () => ({}), resolveDetectionMode: () => 'always', debounceMs: 50 },
     );
 
     for (let i = 0; i < 100; i++) {
@@ -228,7 +272,7 @@ describe('registerLintActive', () => {
   it('disposing the registration dispose all subscriptions', () => {
     const disposable = registerLintActive(
       collection as unknown as vscode.DiagnosticCollection,
-      { resolveOptions: () => ({}) },
+      { resolveOptions: () => ({}), resolveDetectionMode: () => 'always' },
     );
 
     disposable.dispose();

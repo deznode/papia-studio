@@ -1,0 +1,3269 @@
+# Kriolu (Kabuverdianu, ISO 639-3: kea) CSpell dictionary
+# Generated from @papia/text-core wordlist v2.0.0 — do not edit by hand.
+# Source: packages/text-core/src/alupec/alupec-wordlist.json
+# Entries: 3265
+a-mi
+a-nhos
+abajour
+abakáti
+abandona
+abastesi
+abelia
+abensua
+abitu
+abituadu
+abo
+abonu
+abordu
+aboresidu
+abrázu
+abri
+abridor di garafa
+abril
+abundansia
+aburisidu
+abusadu
+adapta
+adianta
+adiantadu
+adijetivu
+adikiri
+adimira
+adios
+admiradu
+afasta
+afetu
+afiadu
+afrikanu
+agita
+agora
+agostu
+agradavel
+agradesi
+agrava
+agresivu
+agridi
+agu ferbedu
+agu korenti
+aguenta
+ai kanahdja
+aian
+aipu
+ajenda
+ajuda
+akesi
+akordu
+akumula
+alampra
+alarga
+alarmi
+albarda
+alegria
+alerjia
+alerta
+alfandiga
+alfineti
+algen
+alguri
+aliansa
+alias
+alikati
+alilas
+alivia
+aljema
+alkansa
+alkol
+almosu
+almufada
+alsa
+alsapon
+alsinha
+altera
+alterá
+áltu
+alunu
+ama
+amas
+amburga
+amendua
+amizadi
+amór
+amortiza
+amuletu
+ananas
+anda
+anda manku
+andár
+andaroda
+andaroda kabesa
+andexu
+aneksa
+aneksadu
+anel
+anelar
+anidota
+anima
+animadu
+animal
+anténa
+antigamenti
+antigu
+apagador
+aparelhu di cd
+apartamentu
+apilidu
+aplauzu
+aplika
+apliká
+apoiu
+apresia
+aproveta
+ar
+ara
+arami farapadu
+aranka
+arbenku
+árbitu
+ardi
+areia
+argi
+argóla
+arkiva
+arku
+arkuadu
+arkudabedja
+arkuiris
+arma
+armadu
+armadu en bon
+armadura
+armum
+aroganti
+aros
+arpon
+artifisial
+aruda
+ás
+aseriu
+asi
+asidenti
+asima
+asma
+asnera
+ason
+astanta
+ástia
+asu
+asukra
+asuntu
+asustadu
+ataka
+ate
+atempus
+atensiosu
+atenson
+atividad
+atividadi
+ator
+atrabés
+através
+atrividu
+atua
+atxa
+avaliason
+avareza
+avenidu
+avi
+aviariu
+avion
+avolta
+axix
+aza
+aza di galinha
+azar
+azaradu
+azpradu
+azul
+azul bebe
+azul klaru
+azul sukuru
+babeti
+babósa
+bábu
+badeju
+badja
+badju
+bafa
+bafiu
+bafu
+baga-baga
+bagas
+bai
+bai kobon
+bai manenti
+bai-bem
+baion
+bakan
+bakandesa
+bála
+bála-mitra
+balansa
+báldi
+baldi di lixu
+baléi
+balenti
+balon
+bambu
+bana na bentu
+banana
+banána
+banána berdi
+banána madur
+banána platanu
+banda
+bandera
+bandoba
+bandona
+banhada
+banhera
+banhu
+bankada
+bankinhu
+banku
+bara
+baradju
+baraj
+barapó
+barapuada
+baratu
+barba
+barbari
+barbariâ
+barberu
+barbitxi
+barbudu
+bariga
+bariga dizandádu
+baril
+bárku
+baroti
+baróti
+bársi
+barudju
+barusku
+basi
+basia
+basiâ
+baskudja
+basora
+basta
+básta
+bastadu
+bastanti
+bastisi
+bataria
+batata
+batáta
+batáta inglesa
+batáto dosi
+bati
+batimentu
+batiza
+batizadu
+batizmu
+batota
+batumu
+batunera
+baxarel
+baxinha
+baxu
+baxu brasu
+baxul
+baza
+bazádu
+bazofu
+bebe
+bebedu
+beberon
+bedja
+bedju koti-koti
+bedju na tempo
+behki
+beju seku
+béku
+beleza
+bem ka
+ben
+ben fetu
+benda
+bendi
+bendito
+benenu
+benka
+bensi
+benson
+benx
+bera
+bera di mar
+berdi
+berdura
+bés
+béspra
+besta
+bésta
+betarába
+beton
+bexiga
+bexon
+bexu
+bianda
+biata
+bibi
+bibitxu
+biblia
+bididó
+bidjáku
+bidóli
+bidon
+bife di baka
+bigórnia
+bika
+bikini
+biku
+bioku
+bira
+birnís
+biróti
+bisbiliota
+biska
+biskaiti
+biskleta
+bisós
+bispu
+bitxa
+bitxinhu
+bitxu
+bitxu fijon
+bitxu kastu
+bixeru
+bizia
+blokia
+blokiadu
+bo
+bo kabesa
+bo mesmo
+bo propi
+bobra
+bobrinha
+bodeku
+bodéku
+bódi
+bodóna
+boduku
+boi
+bóita
+bóka baxu
+bóka bedju
+bóka fedi
+boka kumpridu
+boka rixu
+bóka rixu
+bokadinhu
+bokádu
+bokudu
+bóla
+bolha de pele
+bolia
+bolon-bolu
+bolsa
+bolsa de studu
+bolsu
+bolu
+bomba
+bonbu
+bondádi
+bongolon
+bonku di areia
+borboléta
+bordadu
+borisi
+boronsera
+bóta
+bota sangi
+boti
+boton di flor
+boxer
+brabu
+braku ku
+bran
+brandu
+branku
+brasileti
+brasu
+bridja
+briga
+brigador
+brinka
+brinká
+brinkadera
+brinkalion
+brita
+briu
+briza
+bruku-bruku
+brunga-brunga
+bruta
+brutalidadi
+buâ di ro'txa
+buâ na mi
+buati
+buáti
+buei
+bufa-bufa
+bugu-bugu
+bul-bul
+buleia
+buli
+bulor
+buluza
+bunda
+bunitu
+buraxa
+buraxu
+buráxu
+bureza
+burgádju boi
+burmedja
+burmedju
+buron
+buru
+buska
+busu
+butikin
+butxu
+buzina
+d'sima d'ora
+da
+da asistensia
+da folgu
+da kabamentu
+da klaki
+da konta
+da kontron
+da krau
+da lugar
+da luz
+da mamá
+da na el
+da pankada
+da porada
+da raiba
+da spidienti
+da um jeitinhu
+da volta
+da xo
+dádji
+daguma
+dama
+dana
+daninhu
+dansa
+dansá
+danu
+dáta
+data di meti
+data di ntrega
+de serteza
+debi sér
+dedikadu
+dedinhu
+dedinhu di pé
+dedon di pe
+deferi
+deformadu
+deka
+delisia
+demokrasia
+demonstra
+densu
+dentáda
+dentu
+deposita
+derete
+déri
+derotadu
+desempenha
+desemportadu
+desfadiga
+desfadigadu
+desfiadu
+desgadja
+deskadidja
+deskaradu
+déski
+desligadu
+deta
+detadu
+determinadu
+detras
+dexa
+dexa di bebi
+dezisti
+dezodorizanti
+dgrau
+di bo
+di kalker manera
+di kazu
+di klama
+di nada
+di nhos
+di pal besa
+di propositu
+di rapenti
+di sel
+diâ
+dia di liberdadi
+diabu
+diábu
+diante
+diáxi
+dibra
+difendi
+diferensa
+difesa
+difisil
+difísil
+difóra
+digigi
+dikansa
+dikora
+dikorason
+dilubri
+diluviu
+diminui
+dimira
+dimiti
+dimoniu
+dimora
+dina
+dinheru
+dipartimentu
+diprendi
+dipreson
+diprimidu
+direson
+diretu
+diridji
+disabitua
+disafia
+disanima
+disaraska
+disburdia
+disdjondja
+disfrado
+disgetos
+disgetós
+disgobedja
+disgobeja
+disgota
+disgrasadésa
+disidi
+disiplina
+diskabesia
+diskabrésta
+diskansa
+diskman
+diskonfia
+diskonta
+diskontenti
+diskontra
+diskontradu
+diskontrola
+diskonxedu
+diskuidadu
+diskunfia
+diskunfiadu
+diskunfiansa
+diskuti
+disliga
+dismantxa
+dismara
+dismaranhadu
+dismarka
+disminhongui
+dismonhongui
+dismopi
+dismuda
+disnortia
+disordidja
+disparati
+dispasa
+dispensa
+dispista
+dispixa
+disprega
+dispreza
+disprezador
+disprigisa
+disrabida
+disroka
+disrola
+distampa
+distápa
+distendi
+distorsi
+distranka
+distrankadu
+distráta
+distrombedjadu
+distrui
+divagarozu
+divagoa
+divirti
+divirtidu
+divoga
+dixi
+dizabilita
+dizágua
+dizaguadu
+dizanimadu
+dizaráska
+dizaseti
+dizeja
+dizeju seksual
+dizembru
+dizenbarasadu
+dizenha
+dizimbura
+dizimburdia
+dizinfada
+dizinfadadu
+dizintxi
+dizkontrola
+dizliza
+dja
+dja labanta
+dja subi
+dja txiga
+dja-n fronta
+djagasida
+djaki
+djangáda
+djangrabi
+djanta
+djáta
+djátu
+djetu
+djetu fedi
+djinda
+djobi
+djondja
+djongu
+djuga
+djuga forsa
+djuguta
+djunta
+djunta mo
+djuntu
+djuntu di
+djurdjur
+djurdjuridu
+dobra
+dodesa
+dodu
+dogola
+domina
+don
+donu
+dor
+dór
+dor di kotubelu
+dorminhoka
+dotor
+dóxi
+doxura
+dóza
+dretu
+dróps
+duas
+dubrunsa
+duedjáda
+dumingu
+dundu
+dur
+dura
+durba
+duru
+edifisiu
+ekipa
+ekran
+embarasadu
+emigranti
+en
+enbora
+enbrudja
+enflizimenti
+engraxador
+entra
+entrada
+entre
+entri
+eradu
+eropeo
+eroportu
+eru
+ervilia
+esgotu
+estason
+estragadu
+evita
+exselenti
+ezempla
+ezijentu
+eziji
+fadiga
+fadigadu
+faiska
+faíska
+fakáda
+fála
+fálfa
+fali
+falidu
+falta
+fáma
+familha
+fanádu
+fanaru
+farápa
+farapu
+fárda
+farda di trabadju
+fardu
+fari
+farinhenta
+faról
+faronpa
+faronperu
+fartu
+fasil
+fasilitu
+fastenta
+fastentu
+fastentura
+fastiós
+fastiu
+fatela
+fatia
+fatiâ
+fatiota
+fátu
+fátu di bánhu
+fáxi
+fazedu
+fazenda
+fazi amor
+fazi di konta
+fazi konta
+fazi moia
+fazi nesesidade
+fazi seksu
+fazi sentidu
+felisidadi
+ferbi
+ferenha
+ferese
+ferferi
+ferga
+férga
+fergóti
+féria
+feruxa
+fésta
+feti-feti
+feti-fiti
+fetisu
+fetu
+fétu
+fetxu
+fexu
+fiâ
+fiada
+fiádu
+fianbri
+fiansa
+fiása
+fidálgu
+fidju
+fiél
+figadu
+figu
+fijon pedra
+fijuada
+fika
+fika bon
+fika ta sabi
+fiksa
+fila
+filís
+filísmenti
+finalidadi
+finda
+finji
+finka
+finkáda
+finu
+firia
+firmi
+fisga
+fiskaliza
+fita
+fitera
+fitxa
+fitxa kú
+fiu
+fiu dental
+fivela
+fixi
+fixola
+fla
+fla-m
+flam
+fletxa
+flipa
+flipadu
+floresti negri
+flutna
+fodi
+fodjada
+fofokeru
+fóga
+fogu
+foi
+foka
+fola
+folga
+folgadu
+folgu
+folia
+folia apoiu
+folia di ezersisiu
+fómi
+fonfon
+fora
+foradu
+forádu
+forma
+formásia
+forna
+fornádja
+fornesi
+forsa
+fórsa
+forsudu
+forti
+fórti
+foru
+fós
+fosa
+fótu
+fra
+fra na bekú
+fradinha
+fradór
+fragamentadu
+fralda
+frálda
+fram
+frangu
+fraz
+frazi
+frega
+fregeza
+freu
+fri
+frida
+frigorifiku
+fronha
+frontadu
+froxa
+frunku
+frutxi-frutxi
+fuji
+fulia
+fulia kadera
+fund
+fundéza
+fundia
+fundiádu
+fundu
+fundu di boti
+funsiona
+funson
+furmentu
+furna
+furu
+fusil
+futi-futi
+gabineti
+gadánha
+gagixa
+gáita
+galanti
+galinha
+galon
+galú
+galux
+ganá
+ganga
+gánha
+gani
+ganxu
+gaoseru
+garáfa
+garbáta
+gargantilha
+garganton
+gas
+gatinha
+gatu
+gazádju
+gentis
+gintxu
+goberna
+golu
+gordon
+gorduxu
+gósta
+goza
+gozanti
+gozu
+grába
+grábadu
+gram-gram
+gráma
+gran di biku
+grána
+grandi
+granpa
+grása
+grava
+gravador
+gravida
+gráxa
+grelha
+grená
+grita
+gritá
+gródi
+grógu
+grós
+grosaria
+grupu di ators
+guarda
+guarda di siguransa
+gudu
+gula
+gumita
+gurgunha
+guza
+iâ
+idadi
+igual
+igualment
+igualmenti
+iguista
+ila
+ilastiku
+ilogia
+ilojia
+ilux
+imajina
+imbala
+imborkadu
+imigra
+imita
+impena
+impidi
+importa
+importanti
+impura
+in farinha
+in po
+inagora
+inala
+inburdia
+inda
+indimingu
+indis
+indom
+induvidu
+infrenta
+ingana
+inganadu
+ingis
+inimigu
+inisiu
+inkaderna
+inkapás
+inkomenda
+inkomprensivel
+inkoraja
+inofensivu
+insiri
+insulta
+intxasu
+intxi
+intxidu
+inutil
+inveja
+invejosu
+investiga
+ira
+iradu
+irmon
+irupson
+iska
+iternidadu
+ivita
+ivitá
+izoladu
+jardin infantil
+jaru
+jeitu
+jela
+jeri
+jesu
+jilera
+jileti
+jira disku
+jis
+joven
+jugu di kárta
+jura
+ka sabi
+ka sta
+ka ta da
+ka ta importa
+ka ten piada
+ka verdadi
+ká'
+kaba
+kába
+kabali
+kabalindadi
+kabamentu
+kabelu
+kabelu pubiku
+kabelu spetádu
+kabésa pa baxu
+kabesa rixu
+kabesada
+kabesal
+kabidi
+kabrestu
+kabrítu
+kabrón
+kabu
+kábu
+kabula
+kadábra
+kadeâ
+kadela
+kadera
+kadera di balansu
+kadera lisu
+kaderinha
+kaderninhu
+kaderona
+kadiadu
+kadiatu di biskleta
+kadosi
+kadoxi
+kafé
+kafuka
+kaga
+kaju
+kaka
+kakau
+kakutu
+kála
+kala bóka
+kála bóka
+kaladu
+kalafati
+kalapatxi
+kalaron
+kaldu
+káldu
+kalendariu
+kalipi
+kalka
+kálka
+kálka odju
+kalkér
+kalkula
+kalmu
+kalmú
+kaloka
+kalsa pe kurtu
+kalseta
+kalsinha
+kalson
+kalu
+kam
+kama
+kamada
+kamalion
+kamazinha
+kaminha
+kaminhu
+kaminhu d'agu
+kamoka
+kampamentu
+kampu di djogu
+kampunes
+kampuni
+kamuga
+kana
+kana-kana
+kanal
+kanapé
+kanba
+kanderu
+kandidiasi
+kaneta
+kanfra
+kanga
+kangásu
+kanhenhi
+kanhotu
+kaniveti
+kankaluta
+kankaran
+kankroidi
+kankromoli
+kankru
+kanpagnha
+kanpia
+kansa
+kansela
+kanselá
+kantu
+kápa
+kapadu
+kapas
+kapás
+kapasidade
+kapasidadi
+kapatás
+kapela
+kapin
+kapiton
+kapon
+kapri
+kápsi
+kára
+karádju
+karáka
+karamuxa
+karanbóla
+karapati
+karapita
+karbon
+kardumu
+karega
+karegá
+kareka
+karéka
+karépa
+kárga
+karidadi
+karimbo
+karinha
+karinhosu
+karis
+karmusina
+karni di porku
+karóka
+karokol
+karós
+karósa
+kárta
+kartilaji
+kartuxu
+káru
+karverna
+kasa
+kása
+kasadera
+kaseti
+kási
+káska
+kaskaron di naris
+kastanha
+kastanhu
+kastiga
+kastigu
+káta
+katálku
+katána
+katastâ
+kati-kati
+katikati
+katóliku
+katota
+katóti
+katrapila
+katrisa
+katstrof
+katxampóra
+katxás
+kátxu
+kau
+kau mau
+kavalu
+kaxa
+kaxa automatiku
+kaxaráma
+kaxeru
+kaximbu
+kaxina
+kaxkol
+kaxote
+kaxoti
+kaza
+káza
+káza de banhu
+kazadu
+kazamentu
+ke-la
+ke-li
+kebra
+kebrá
+kebra djudjum
+kebradu
+kej
+keju
+keki
+kel me
+kema
+kemadura
+kenti
+kera
+kétu
+kexa
+kexáda
+kexu
+ki óra
+ki pena
+ki témpu
+kietu
+kimadura
+kinsenta
+kintal
+kirsenta
+kirsi
+klara
+klarésa
+klarisi
+klaro
+klubi
+koba
+kobonsinhu
+kobra
+kodé
+kodigo
+kodje
+kodjéta
+kofu
+koidádu
+koitádu
+kóka
+kokó
+koko di boi
+kokoróta
+kokorota di naris
+koku baládu
+kola
+kóla
+kolabora
+kolaborason
+koladu
+kolega
+kolidadi
+kolidádi
+koloka
+koltxa
+koltxon
+komésu
+komo
+komoda
+kompasu
+kompitenti
+komporta
+komportamentu
+komprendi
+kompu
+kómuda
+kon serteza
+konboi
+konboiu
+kondutór
+konduzi
+konfiri
+konformi
+konfundidu
+konfuzon
+konjela
+konkluir
+konkora
+konkorda
+konkordá
+konku
+konprimenta
+konpu
+konsedju
+konselu
+konsérba
+konsigi
+konta
+konta grasa
+konta partes
+konta piada
+kontenti
+kontía
+kontinu
+kontinua
+kontise
+kontisimentu
+kóntra
+kóntre fé
+kontu
+konvensidu
+konvinsi
+konxi
+kopia
+kora
+koráji
+kórda
+kordadu
+kóre
+kore risku
+koreiu
+kori
+kori prigu
+kori risku
+korida
+koridór
+koronháda
+korótxi
+korpu
+korpu linpa
+kórta
+kortadera
+kortél
+koru
+kós-kós
+kosa
+koskoba
+kosta
+kósta
+kostela
+kostoléta
+kostoléta di porku
+kota
+kóta
+kotom
+kotóta
+kototia
+kotubelada
+kotxada
+kotxi
+kotxi-kotxi
+kotxu
+koxa
+koxi
+koxia
+koxu
+kozi
+kráki
+kram
+krankru duru
+krapu
+krátxi
+krau
+kré
+kré me
+kréka
+kremi
+krensa
+krenti
+kresi
+krespu
+kretxeu
+krétxeu
+kria
+kria folgu
+kriada
+kriansa
+kriansas
+kriason
+krika
+kroka
+krokoti
+kros
+krotxeti
+kru
+ku
+kú
+ku medu
+ku pezaru
+kua
+kuádru
+kuadru di jis
+kuadru di skola
+kuantidadi
+kuártu
+kuartu di durmi
+kuártu di kama
+kuázi
+kubérta
+kubertór
+kubisa
+kubisariâ
+kubri
+kuda
+kudi
+kudida
+kuedju
+kueka
+kuida
+kuidadosu
+kuidadu
+kuidádu
+kuidod
+kuka
+kuma
+kumandanti
+kumbú
+kumera
+kumesa
+kumesa di nobu
+kumpánha
+kumprimisu
+kumun
+kumutádu
+kunfiadu
+kunfiansa
+kunhadu
+kunpri
+kunpridi
+kunpridu
+kuradjozu
+kurimixu
+kurti
+kurti di kabelu
+kurtisa corn midju
+kurva
+kusa
+kuspinhu
+kustamason
+kustuma
+kustumadu
+kustura
+kutumbembem
+kuzas
+kuzinha
+laba
+labáda
+labadinha
+labanta
+labi-labi
+labilabi
+labradór
+labuta
+ládra
+ladridja
+ladron
+ládu
+lagadjidu
+lagartixa
+lagártu
+lagi-lagi
+lagosta
+laja
+lakrau
+lakrau badiu
+lama
+lambiki
+lambuxa
+lamenta
+lamina
+lampida
+lanbu
+langa-langa
+langi-lang
+langi-langidu
+lánha
+lanhu
+lansa
+lantax
+lantxa
+lapi
+lápis
+lapizera
+larga
+largu
+laska
+lata
+lavanta
+lavantamenta
+láxa
+lé
+leba
+legra
+leki
+lelon
+lembedu
+len
+lenbedor
+lenbra
+lendia
+lensol
+lensu
+lentu
+lentxu
+lepeté
+leti durmidu
+leti dutxi
+leti inpo
+li-sin
+libra
+lida
+liga
+ligason
+líkidu
+limária
+limia
+limu
+linda
+linfogranuloma
+lingua di fitchadura
+lingua konpridu
+linha
+linhagem
+linhu
+lion
+lisensa
+lista
+liton
+litru
+livru
+lixa
+lixivia
+lixonxa
+lizu
+lobu
+logu
+logu sedu
+lokal
+lokoti
+lolondi
+lonba
+lonbu
+longa
+longa vida
+longisa
+lopeta
+lopu
+lora
+lorisu
+lóti
+loti-loti
+lubrun
+luga
+lugadu
+lugar
+lugar di trabaja
+lukru
+luneta
+lus
+lusiferu
+luta
+lutá
+luxozu
+luxu
+ma
+madera
+madja
+madja bóka
+madura
+maduru
+maestro
+maganífiku
+magiku
+magru
+magua
+maguadu
+maionezi
+máiu
+mákina
+mal
+mala
+mála
+malandru
+maldison
+malisom
+malisuádu
+malkriadésa
+malkriádu
+malkriason
+malkriod
+malmuleru
+maluka
+maluku
+malvádu
+mamá
+máma
+mama katota
+mama lingua
+mama obu
+mama pitada
+mama sedju
+mamainia
+mamona
+manbá
+manda
+mandá
+manda boka
+mandadór
+mandádu
+mandióka
+mandjaku
+mandon
+manduxu
+manera
+maneti
+mangi
+manha
+manjerikon
+manjerona
+mankára
+mansinhu
+mantega
+mantegeru
+manti
+mantu
+mantxa
+manxeda
+manxi
+már
+mára
+mára bóka
+maradu
+marakujá
+maranhadu
+maraziâ
+maria
+mariadu
+marinba
+marinheru
+marka
+márka
+marka inkontru
+marlita
+marmélu
+marmita
+marotu
+marsu
+martelu
+mas
+mas tardi
+mása
+masáda
+masáji
+masakri
+masan
+masan di rostu
+masiu
+maskábu
+maskádja
+maskadjon
+maskaradu
+maskóti
+mástru
+máta kabesa
+mata porku
+matadór
+matimatika
+matrilhadóra
+matuta
+matutanu
+matxádu
+matxikádu
+matxon
+mátxu
+mau
+mau nomi
+mau óra
+mau palavra
+maxin
+maxisila di travon
+maxizmu
+mé
+medonhu
+melhor
+menbra
+mendigu
+menór
+mérda
+meresimentu
+mérka
+merkadoria
+merkadu
+mérkanu
+mesa
+metádi
+meti
+meti medu
+meu
+mexi
+mexi ku
+mezm
+mézmu
+mi
+mi gó
+midjinha
+midjora pa bo
+midju berdi
+mimorizadu
+mingua
+minhóka
+minis
+minti
+mintirosu
+miolu
+misa
+misanga
+misar
+misil
+miudu
+mixa
+mó
+móda
+módja
+modjadu
+modjádu
+modju
+mofa
+mofinu
+moia
+moka
+moku
+molga
+molhu
+moli
+moliu
+moloiu
+molsi
+mon
+mon xeiu
+mondon
+mondu
+monhongi
+monhongidu
+monta
+mopi
+mopidu
+mora
+morde
+mordedura
+mordi
+morgadu
+mort
+mórti
+mortu
+mos
+mós
+mosgedja
+mostra
+motxa
+motxoka
+movímenta
+mozáda
+muda
+muito
+multa
+mundu
+munhi-munhi
+munótu
+muntia
+murangu
+murgudja
+muringu
+mursegu
+muskitu
+musklu
+mut
+mutu
+mutxuku
+muxila di kosta
+n'hapáti
+n'hapatidu
+na
+na kel altura
+na meiu
+nabadja
+nabádja
+nad'aver
+nad'avér
+nada avér
+nafrága
+namora
+namoradu
+nasi
+natural
+nbala
+nbála
+nbarka
+nbarkason
+nbáxa
+nbérna
+nbérti
+nbidja
+nbika
+nbitxa
+nboli-nboli
+nborkádu
+nbosta
+nbrabisi
+nbruxa
+nbulda
+nbutxa
+nderesu
+nderia
+ndjusta
+ndjutu
+ndoga
+ndogadu
+ndreta
+nébua
+nega
+négua
+nel
+nen
+nenhum
+nérba
+nfastia
+nfeliz
+nfelizmenti
+nfeta
+nfetu
+nforka
+ngába
+ngana
+nganadu
+ngánu
+ngátxa
+ngeta
+ngisa
+ngispa
+ngispadu
+ngoda
+ngolfádu
+ngosta
+ngostadu
+ngrosa
+nguka
+nguniádu
+nha
+nháku
+nhámi
+nhámu-nhámu
+nhas-nhas
+nhemi
+nhó
+nhoki
+nhordés
+nhoris
+nhós
+nhós kabesas
+nhós propi
+nhu
+ninhu
+ninhun
+njua
+nkádja
+nkárdi
+nklisa
+nkomoda
+nkontra
+nkotxa
+nkotxadu
+nkrenka
+nkroka
+nkuantu
+nkunha
+nkurta
+nobega
+nóbu
+noda
+nogosia
+noiva
+nomada
+nonsi
+norostia
+nosentésa
+nosenti
+nota
+noxu
+npedra
+npipi
+npregada
+nprista
+nsoda
+nsodadu
+nsoka
+nsoli
+ntendi
+ntera
+nteradu
+nteresa
+ntéru
+nton
+ntorta
+ntortadu
+ntrega
+ntridja
+ntrivioti
+ntxotxa
+num
+nxofri
+obi
+obijet
+obijetu
+óbra
+obusésu
+obusorson
+odimóni
+odja
+odjon
+odju di pé
+odju largu
+odju ragaladu
+óki
+oklus
+oku
+okupadu
+omenta
+ómi
+omon
+omoseksual
+ondaladu
+onti
+opera
+óra
+óra-p'ora
+orason
+ordi
+órdi
+ordidja
+oreidjon
+oréla
+organiza
+orienta
+orina
+orisu
+orombu
+orsamentu
+osenti
+osu
+otokaru
+otoritáriu
+otorizason
+ovu fervedu
+ovu mexedu
+ovu streladu
+ozérba
+pa la
+pa ladu
+pabióla
+padaria
+padas
+padás
+padas di panu
+padasinhu
+paderu
+padisi
+padjinha
+padri
+pádri
+paduku
+pága
+paga lumi
+pagamentu
+pai
+pai natal
+páka
+pála
+palávra
+palbésa
+palerma
+palérma
+palermisa
+palpa
+paludismu
+palumenu
+pamódi
+panéla
+panéla preson
+panha
+pánha
+pankáda
+pankadiádu
+panográfiku
+pansdreta
+papá
+pápa
+papaláma
+papélon
+papia
+papia kontra
+par
+paraboliku
+parafuzu
+paraji
+parapetu
+paraseiu
+parbésa
+párbu
+parce
+pari
+pári
+parida
+paridura
+parmanhan
+parodia
+parsi
+parti
+partidu
+parvisa
+parvu
+pás
+pasa
+pása
+pása di uva
+pasa pa frenti
+pásapórti
+pasaru
+pasia
+pastelon
+pastilha
+pasu
+pásu
+pateta
+patetariâ
+pati
+pati-pati
+patron
+pavinentu
+paxenxa
+paxom
+pazigua
+pé di galú
+pé na txon
+pe pa riba
+pedofilia
+pedofilu
+pédra
+pedrona
+pega
+pegá
+pegadu
+pegádu
+pela
+peladu
+pena
+péna
+pendi
+penis
+pensamentu
+pensu
+pensu rapidu
+pentedju
+pera
+pérda
+perde
+perdi
+perdi kabesa
+permiti
+permití
+perna di galinha
+perpétu
+persebi
+persigi
+persuadi
+pertu
+pértu
+perversu
+pésigu
+pesoa
+petu
+petu di galinha
+petu kasadu
+petural
+pexi e marisku
+pexinhu
+piáda
+pidi
+pidi diskulpa
+pidi praga
+pika
+pikanti
+pikareta
+pikena
+pikéna
+pikinotinhu
+piku
+pila
+pila badju
+pila kuza
+piladu
+pilar
+pilia pilia seka
+pilidu
+pilon
+pilorinhu
+pilotu
+pimentu
+pinera
+pineu
+pingi-pongi
+pingo
+pingodera
+pingu-pingu
+pinisiti
+pinta burmedju
+pinton
+pintu
+pintxa
+pintxu
+pinu
+piodju
+pióku
+piór
+piora
+pipé
+pipixu
+piram
+piran
+piráta
+piris
+pirmiti
+pirsigidu
+piska odju
+piskiza
+pisoa
+pista de avion
+pistóla
+pisual
+pita
+pitáda
+pitansa
+piteu
+pitrolio
+pitrólio
+piu
+pixinginha
+pixóti
+piza
+pizadu
+pizadura
+pláina
+planta
+planu
+planu di aktividad
+plastika
+platu
+plóva
+pluma
+po
+pó
+pó na biku
+pó na rabu
+pobre
+pobreza
+pobri
+póbri
+poda
+pode
+podedu
+poder
+podi
+podi sér
+podogó
+podre
+podri
+poi
+poi medu
+poi na mostra
+pokenta
+poku
+pólba
+politiku
+polpa
+pomáda
+pon
+ponta
+ponta di oredja
+ponta di ruâ
+pontariâ
+ponteru
+pontu
+pontu final
+pontxi
+popa
+popansa
+populason
+por enkuantu
+pora
+porka
+porketi
+porku
+porta
+portu
+posáda
+posi
+posivel
+posivelmenti
+posivi
+pósti
+postu
+postura
+povu
+poxa
+poziâ
+prága
+praia
+prála
+prátika
+prátu
+prátu fundu
+prazér
+prazu
+prediu
+prega
+pregadór
+pregadór du kabelu
+prekosi
+premi
+premiu
+prendi
+prenháda
+prensa
+preokupa
+preokupá
+preokupadu
+preokupanti
+prepara
+presenta
+presenti
+presizu
+preson
+présta
+présu
+prezu
+prifiri
+prigoz
+prigozu
+prigu
+prikonseitu
+primero
+prinda
+prindadu
+prindante
+prinséza
+prinsipi
+prinsipiu
+prista
+pritolio
+privádu
+privini
+prizidenti
+prizon
+proa
+proba
+problema
+produson
+produzi
+produzidu
+programa
+progresivu
+progrésu
+projektil
+projektu
+pronomi
+pronomi pusisivu
+prontu
+propetáriu
+propina
+própri
+propriedadi
+propulsor
+prosimo
+prosperidadi
+prosti
+prosti dentadi
+protegidu
+proteji
+proteson
+provavelmenti
+proveta
+provitoso
+provoka
+provokanti
+prubléma
+prudutu
+prufison
+prufundu
+prugresiv
+prujeson
+prumeti
+prupoi
+prustituta
+prutxi
+pruveitu
+pruverviu
+puderosu
+pudin
+pudja
+pufa
+pulba
+puleru
+puli
+pulisia
+pulítika
+pulítiku
+pulmon
+pulsera
+pulsu
+puluta
+pundi
+punheta
+pupa
+pupú
+pur favor
+purada
+purba
+purbeta
+purburadu
+purfentu
+purfia
+purfumu
+purfunda
+purgunta
+purguntá
+purjuís
+purkurason
+pursebix
+purturba
+puru
+pus
+pusilga
+puta
+putaria
+putenti
+puxa
+puxá
+puxador
+puxadura
+rabaneti
+rabáxa
+rabeladu
+rabeldi
+rabendi
+rabenta
+rabentóla
+rabentu
+rabés
+rabesindádi
+rabida
+rabidanti
+rabiska
+rabista
+raboka
+rabolisentu
+rabolisu
+rábu kabelu
+rádiu
+rádja
+rafila
+rafodja
+rafonha
+raforma
+raformadu
+raforsu
+rafréska
+ragala odju
+ragánha
+raganhadu
+raiba
+raínha
+rais
+ráiu
+ráiu di luz
+rajeta
+rakatxa
+rakedi
+rakendi
+rakexon
+rákua
+rakumenda
+rakupeladu
+ramanga
+ramantxa
+ramáta
+ramatismu
+ramed
+ramedi
+rámu
+ranha
+ránha
+ranhura
+ranja
+ranka
+ransos
+ranxadu
+rapára
+raparason
+rapariga
+rapariginha
+raparti
+rapás
+rapasinhu
+rapatiadu
+rapazeti
+rapendi
+rapidu
+raporta
+raprendi
+ráru
+rása
+rasekadu
+raseta
+rasindi
+rasismu
+rasista
+raskon
+raskunha
+raskunhu
+raspa
+rasposta
+rastixu di polvura
+rastora
+rástu
+ratisida
+ratóki
+ratólku
+raton
+rátu
+rátu boadór
+ratxa
+ratxá
+rátxa
+ratxadu
+rátxadu
+ratxuéla
+ravolta
+razmunga
+razon
+rdond
+ré
+realizason
+reaviva
+redondu
+reforsa
+regaladu
+regu
+régu
+regua
+reia
+reidi
+reitu
+rekadu
+rekuza
+relenbra
+reliza
+rema
+renda
+renkia
+reorganiza
+repara
+repite
+repolhu
+reprisenta
+resebe
+resebi
+resensia
+respeta
+responde
+respondi
+responsável
+resposta
+rest
+resta
+réstu
+resturante
+reve
+revela
+reza
+rezá
+rialidad
+rialidádi
+riba
+riba de hora
+riba di óra
+riba pa baxu
+ridikulu
+riduzi
+rifiri
+rifleksu
+riforsu
+rigidu
+rigista
+rigorosu
+rik
+rikeza
+rikisi
+rikiza
+rikonsidera
+rikonsila
+riku
+rikupira
+rikuza
+rilasionamentu
+rilata
+rilatóriu
+rilaxa
+rimór
+rimorsu
+rinka
+rinkáda
+ripa
+ripiti
+riprimi
+ripruduzi
+riputason
+risentimenti
+risgata
+risifi
+risikladu
+risisti
+riska
+risku
+rispira
+rispirá
+risposta
+rista
+rítimu
+rivista
+rivoluson
+rixu
+rizerva
+rizolvi
+rob
+roba
+robi
+róda
+rodidja
+rodidju
+rodondu
+roka
+rola
+roladinha
+roládu
+rolu
+romba
+rosa
+roska
+roston
+rostu kompridu
+rostu rugadu
+rostu runhu
+rota
+rotason
+rotxa
+rox
+roxa
+roxu
+róza
+rozaera
+ruâ
+rubera
+rubon
+rudi
+rué
+ruga
+rugula
+rugulamenta
+ruidu
+rukuti
+rukutidu
+rum
+ruma
+rumánu
+rumu
+rumunha
+runhésa
+runhu
+rutxutxúdu
+sabadu
+sabe
+sabi
+sábi
+sabida
+sabru
+sabura
+safardiá
+sáfra
+sai bu bai
+saia di baxu
+saióti
+sakána
+sakedu
+sakia
+sakori
+sakóri
+saku
+sáku
+sal
+sála
+sála di vizita
+salada
+saladu
+salariu
+sálba
+salbáxi
+sáldu
+salgadu
+saliensia
+salienta
+salmora
+sálta
+salvo de palma
+sambrás
+sambu
+san
+sana
+saná
+sána
+sanbarku
+sandalia
+sandis
+sang
+sangi
+sangi piladu
+sanguenta
+sanha
+sanhá
+sánha
+sanhadu
+sanju
+sanpe
+santa
+santu
+sápa
+sapatilha
+saporta
+sára
+sardinha
+sareta
+sárgu
+sarna
+satanas
+satisfazi
+satixfetu
+saturadu
+saudavel
+sax
+se
+sebu
+sedi lugar
+segredu
+segu
+ségu
+seguransa
+seka
+sekentu
+sekeru
+seklu
+séku
+séla
+seladu
+selarador
+selebra
+selebranti
+selera
+sem getu
+sen konfiansa
+sen produson
+sendi
+senha
+senpre
+senpri
+senprifoi
+sensia
+sensivel
+sentru
+sentu
+ser
+sera
+seranata
+serenu
+seribru
+serimonia
+sériu
+serka
+sérta
+sertamenti
+sertu
+sértu
+serveja
+servisu
+seson
+seta
+setenbru
+setenta
+séti
+setika
+setimu
+sex
+sexi
+sextu
+si
+si me
+sia fumu
+sibia
+sienti
+signor
+sigura
+sikatrise
+siklu
+sikré
+sima
+simentera
+simenti
+simentu
+simiteri
+sin
+sina
+sinal
+sinóra
+sintu
+sinu
+sinzeru
+sirbi
+sirbintía
+siré
+siridja
+sirvi
+sisi
+sisti
+sitiu
+siumentu
+siumis
+sizma
+skalabia
+skamu
+skandulu
+skangadju
+skapa
+skápa
+skapatoria
+skerdia
+skesedór
+skina
+skodjentu
+skodji
+skóla
+skorega
+skova
+skrebi
+skuma
+skumunga
+skuta
+smiru
+so
+sobérba
+soberbu
+sobra
+sobri
+sobri-pé
+sogeru
+soiti
+sokotia
+soku
+sóku
+sola
+solidon
+solisita
+solopa
+solopiok
+solta
+sólta
+soma
+sonbra
+sopra
+sorodju
+sórti
+sota
+soti
+soton
+sozinhu
+spadja
+spadja-agu
+spadjadu
+spanta
+spantádju
+spantadu
+spantandu
+spantu
+spedient
+spéra di gravida
+spermenta
+spérta
+spertadór
+spésia
+spesialimenti
+speta
+spetádu
+spetáklu
+spiâ
+spiga
+spingarda
+spinha
+spinhera
+spinhu
+spludi
+spremi
+spreso
+spreta
+springa
+sprumenta
+sta
+sta sabi
+stadiâ
+stáfa
+staka
+stáka
+stála
+stangu
+stangu mariadu
+stansia
+stanti di livru
+stera
+steradu
+stiba
+stik
+stika
+stilu
+stilu di kabelu
+stimitiva
+stoju
+stomagu mariadu
+stráda
+strága
+stragadu
+strangula
+stránha
+stranhu
+streni
+stres
+stresa
+stresadu
+stroba
+strondu
+studa
+studanti
+stúfa
+stupides
+stupidu
+suâ
+suadju
+suanka
+suavi
+subi
+subida
+submeti
+subrivivi
+subusidiu
+sufisienti
+sufoka
+sufri
+sufrimentu
+sugunda mon
+sugundu
+suguru
+sukóru
+sukra
+sukundidu
+sukura
+sukuru
+sukuta
+sukutun
+sulada
+suma
+sumuladu
+supára
+super
+supervisor
+superviziona
+suponha
+suporti
+suprezu
+suprior
+sura
+surd
+surdu
+suri
+sururú
+susega
+suspendedu
+suspendi
+susti
+sustituison
+sustu
+sutin
+sution
+sutrai
+sutrason
+suzinh
+ta da
+ta da jeitu
+ta sirbi
+ta txiga
+taba
+tádju
+tagara
+tagarela
+tágua
+táka
+táku-táku
+talvés
+tamanhu
+tambour
+tanbé
+tanbra
+tanki
+tanpa
+tantu
+tapa
+tapeti
+tapona
+tápu
+taráxa
+taráxu
+tárda
+tárdi
+tarti
+tataruga
+taxa
+táxu
+tchobe
+telefona
+temosu
+tempestadi
+temporal
+tempu di azagua
+tendenti
+tenperu
+tenpra
+tenson altu
+tenson baxu
+tenta
+tenti
+termina
+térnu
+tersera idade
+tersu
+térsu
+tesa
+testikulu
+téte
+tetu
+ti
+ti dispos
+ti logu
+ti manhan
+ti otu dia
+tiâ
+tijéla
+timenti
+timódi
+tingi
+tira
+tira di fazenda
+tira-tira
+tirina
+tirmina
+tirna
+tiru
+titiâ
+tixga
+tizora
+tofé
+toka
+tokatina
+toku
+tolobásku
+tolu
+toma
+toma fé
+toma nota
+tonba
+tontia
+tonton
+tontu
+topáda
+tora
+torésma
+torna
+torná
+torna bai
+torna ben
+torna benka
+torna fla
+torna lenbra
+tornozelu
+torsi
+tórta
+toru
+tosinhu
+toto
+tra
+tra karepa
+tra koka
+tra pedi
+trabadja
+trabádja
+trabadjadór
+trabadju manual
+trabaja
+trabésa
+trabesura
+trabiseru
+traji
+trakinu
+tranka
+trankilu
+tranku
+transa
+transadu
+transfirensia
+transitu
+transpira
+transu
+trapádja
+trapadjádu
+trapajdadu
+trapdjadu
+trapitxe
+trapu
+tras
+tras pa dianti
+traspadiante
+tráta
+tratu
+travon
+travon di mó
+trazeru
+tremi
+trena
+treva
+trinka
+trinku
+trinsilim
+tripa
+tripulanti
+trisa
+trist
+tristeza
+tristéza
+tristi
+trocentu
+troka
+trokadu
+trokola
+troku
+tromenta
+tropesa
+tropika
+trosa
+trósa
+trosentu
+trotxada
+truki
+trus
+tubu
+tudu
+tudu dia
+tudu dos
+tudu kuze
+tufudja
+turma
+tuskia
+tutánu
+tutú
+txabe inglesa
+txabésku
+txada
+txáda
+txága
+txakota
+txapa
+txápa
+txapi-txapi
+txapi-txapi ku pe
+txapi-txapi ku pé
+txau
+txeau di mas
+txeia
+txeka
+txenta
+txera fedi
+txeren
+txeu
+txiga
+txiga tras
+txikeru
+txikra
+txipeza
+txipi
+txobe
+txoka
+txóka
+txokóta
+txoma
+txonbu
+txópa-kabelu
+txopu
+txorís
+txós
+txotxóka
+txuki
+txumba
+txumbu
+txumuska
+txupa
+txuputi
+txusi
+txusi-txusi
+txuska
+txutxa
+txutxu
+txuva
+txuva txobi
+ultimu
+uma delisia
+umidu
+un
+unhi
+uniformi
+úniku
+union
+urijenti
+urjenti
+urna
+util
+uza
+uzadu
+vá
+vadiu
+vagabundu
+vagia
+varinha-kondon
+veia
+venenadu
+vensi
+vensidu
+vensimentu
+ventinha
+verdadi
+verdi
+verginha
+vés
+vidrasa
+viga
+vinga
+violá
+violon
+vira
+viradu
+virgula
+viron
+visuadesa
+visuadésa
+visuádu
+vitrina
+viv
+viva
+vivensia
+vivu
+vizinhu
+volanti
+volta
+voltá
+vólta
+vontad
+vontádi
+xágua
+xalala
+xamada
+xána
+xansi
+xápa
+xapeu
+xasí
+xata
+xatia
+xatiadu
+xatiádu
+xatisa
+xatu
+xátu
+xávi fenda
+xávi krus
+xedrés
+xefi
+xeiu di si
+xeka
+xéma
+xiba
+xibinhu
+xika
+xikoti
+xikra
+xinga
+xingua
+xinti
+xipinaiti
+xixi
+xixí
+xkeru
+xp
+xulébra
+xuxa
+xuxadera
+xuxanti
+xuxu
+zanga
+zangá
+zangadu
+zebra
+zéru
+zimola
+zimóla
+zini
+zinku
+zóna

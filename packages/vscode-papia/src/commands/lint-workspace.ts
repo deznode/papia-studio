@@ -110,6 +110,11 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
                 mode: deps.resolveDetectionMode(),
               })
             ) {
+              // Clear any stale diagnostics from a prior run when this file was
+              // in scope (e.g. v0.1.0, or before `detectKriolu` flipped to
+              // `auto`/`never`). Without this, outdated ALUPEC problems would
+              // linger on files that are now out of scope.
+              deps.setDiagnostics(uri, []);
               return { skipped: true };
             }
             const options: LintTextOptions = {

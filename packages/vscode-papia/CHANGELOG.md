@@ -29,6 +29,10 @@ Kriolu detection gate (spec 032).
 
 - The status bar item is now hidden for Markdown/MDX documents that aren't detected as Kriolu in `auto` mode (instead of showing zero-count counts).
 
+### Fixed
+
+- `ALUPEC: Suggest Replacement` now drift-guards the apply step: if the document text at the original range no longer matches the flagged word when the user picks a suggestion, the edit is skipped and a hint is surfaced. Previously a racing edit (e.g. another quick-fix applied during the LLM call) could land the picked replacement at a stale offset and corrupt unrelated content.
+
 ## [0.1.0] — 2026-05-03
 
 Initial sideload release (ADR-0012 Phase 2).

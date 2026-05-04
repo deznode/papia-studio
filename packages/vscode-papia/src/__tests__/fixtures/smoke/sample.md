@@ -1,6 +1,7 @@
 ---
 title: vscode-papia smoke fixture
 description: One ALUPEC violation per major rule category for manual smoke (T-28).
+language: kea
 dialect: general
 ---
 

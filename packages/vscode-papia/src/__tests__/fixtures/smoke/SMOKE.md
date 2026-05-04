@@ -41,13 +41,21 @@ cutting the first release tag.
     `Suggest replacement…` action disappears; engine fixes still appear.
 12. **Select Dialect** — `ALUPEC: Select Dialect`. Pick a different dialect.
     Squiggles re-evaluate within 500 ms.
-13. **Status bar** — bottom-right shows e.g.
+13. **Status bar value** — bottom-right shows e.g.
     `$(error) ALUPEC: 3 errors, 2 warnings · general · papia.config.json`.
-    Click → Problems panel opens.
-14. **Hide on non-md** — open a `.json` file. The status bar item disappears.
-    Switch back to a `.md` file; it returns.
+14. **Status bar click** — click the status bar item; the Problems panel opens.
+15. **Hide on non-md** — open a `.json` file; the status bar item disappears.
+16. **Reappear on .md** — switch back to a `.md` file; the status bar item returns.
+17. **DevTools console clean** — `Help → Toggle Developer Tools`. Exercise steps
+    5–9 again with the console open. No `Error`/`Uncaught` lines emitted.
+18. **50-file workspace perf** — duplicate `sample.md` 49 times into a temp
+    folder, run `ALUPEC: Lint Workspace` with default
+    `lintWorkspaceConcurrency = 4`. Completes in < 10 s end-to-end.
 
 ## Run B — Clean install of the `.vsix`
+
+> Replace `<VERSION>` with the version under test (e.g. `0.2.0`). Read it from
+> `packages/vscode-papia/package.json#version`.
 
 1. Build the package:
    ```sh
@@ -56,21 +64,17 @@ cutting the first release tag.
 2. Install into a fresh profile:
    ```sh
    code --user-data-dir /tmp/vscode-papia-smoke \
-        --install-extension packages/vscode-papia/vscode-papia-0.1.0.vsix
+        --install-extension packages/vscode-papia/vscode-papia-<VERSION>.vsix
    ```
 3. Launch the fresh profile and open the smoke fixture folder. Repeat steps
-   5–14 from Run A.
+   5–18 from Run A.
 
 ## Run C — Cursor compatibility
 
-1. `cursor --install-extension packages/vscode-papia/vscode-papia-0.1.0.vsix`.
-2. Repeat steps 5–14. Note any Cursor-specific divergences in
+1. `cursor --install-extension packages/vscode-papia/vscode-papia-<VERSION>.vsix`.
+2. Repeat steps 5–18. Note any Cursor-specific divergences in
    `wave-5-context.md`.
 
 ## Acceptance
 
 - All steps in Runs A, B, C pass.
-- No errors in VS Code Developer Tools console (`Help → Toggle Developer Tools`)
-  during normal use.
-- Workspace lint of a 50-file folder completes in < 10 s with default
-  `lintWorkspaceConcurrency = 4`.

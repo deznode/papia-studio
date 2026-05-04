@@ -119,6 +119,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         showError: (msg) => void vscode.window.showErrorMessage(msg),
         showInfo: (msg) => void vscode.window.showInformationMessage(msg),
         applyEdit: (edit) => Promise.resolve(vscode.workspace.applyEdit(edit)),
+        getCurrentText: async (uri, range) => {
+          try {
+            const doc = await vscode.workspace.openTextDocument(uri);
+            return doc.getText(range);
+          } catch {
+            return undefined;
+          }
+        },
         withProgress: (options, task) => Promise.resolve(vscode.window.withProgress(options, task)),
         log: (msg) => outputChannel?.appendLine(msg),
       }),

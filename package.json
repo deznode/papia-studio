@@ -31,6 +31,9 @@
     "lefthook": "^2.1.4"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "sharp"]
+    "onlyBuiltDependencies": ["esbuild", "sharp"],
+    "overrides": {
+      "@lezer/common": "^1.5.2"
+    }
   }
 }

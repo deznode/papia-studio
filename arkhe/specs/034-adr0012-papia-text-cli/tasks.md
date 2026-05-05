@@ -106,8 +106,8 @@ graph LR
 | T-06 | `exit.ts` + `runtime.ts` skeleton (in-process `runCli(argv, io)`) | 1 | S (1h) | COMPLETED |
 | T-07 | `papia lint` command + tests | 2 | M (1.5h) | COMPLETED |
 | T-08 | `papia fix` command + tests (`--write` rejected on stdin) | 2 | M (1.5h) | COMPLETED |
-| T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | 3 | M (1.5h) | SELECTED |
-| T-10 | `papia suggest` command + tests (LLM mocked) | 3 | M (1.5h) | SELECTED |
+| T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | 3 | M (1.5h) | COMPLETED |
+| T-10 | `papia suggest` command + tests (LLM mocked) | 3 | M (1.5h) | COMPLETED |
 | T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | 4 | S (0.5h) | SELECTED |
 | T-12 | `README.md` with usage examples + exit-code reference | 4 | S (1h) | SELECTED |
 | T-13 | Subprocess smoke tests (Layer B via `execa`) | 4 | S (1h) | SELECTED |
@@ -373,7 +373,7 @@ echo "Esta palavra tem ç." | node packages/text-cli/bin/papia.js fix
 
 ### T-09: Config walk-up + `resolveApiKey` bridge
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** feature
 **Priority:** P0
 **Effort:** M (1.5h)
@@ -419,7 +419,7 @@ pnpm -C packages/text-cli test src/config
 
 ### T-10: `papia suggest` command
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** feature
 **Priority:** P0
 **Effort:** M (1.5h)

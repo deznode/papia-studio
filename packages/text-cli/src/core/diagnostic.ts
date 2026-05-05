@@ -16,6 +16,8 @@ export interface Diagnostic {
   endColumn?: number;
   fix?: DiagnosticFix;
   url?: string;
+  /** AI-generated replacement suggestion. Set by `papia suggest`. */
+  aiSuggestion?: string;
 }
 
 export interface ReporterSummary {

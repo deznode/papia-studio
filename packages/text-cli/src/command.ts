@@ -2,16 +2,8 @@ import { defineCommand } from "citty";
 import pkg from "../package.json" with { type: "json" };
 import { fixCommand } from "./commands/fix.js";
 import { lintCommand } from "./commands/lint.js";
+import { suggestCommand } from "./commands/suggest.js";
 import { resolveIo, type ResolvedIO } from "./io.js";
-
-const notImplemented = (name: string) =>
-  defineCommand({
-    meta: { name, description: `${name} (not yet implemented)` },
-    run() {
-      process.stderr.write(`papia ${name}: not implemented\n`);
-      process.exitCode = 2;
-    },
-  });
 
 export function buildMain(io: ResolvedIO = resolveIo({})) {
   return defineCommand({
@@ -23,7 +15,7 @@ export function buildMain(io: ResolvedIO = resolveIo({})) {
     subCommands: {
       lint: lintCommand(io),
       fix: fixCommand(io),
-      suggest: notImplemented("suggest"),
+      suggest: suggestCommand(io),
     },
   });
 }

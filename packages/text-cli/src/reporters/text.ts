@@ -35,7 +35,8 @@ export class TextReporter implements Reporter {
     if (diagnostics.length === 0) {
       return `${c.dim("✓ 0 problems")}\n`;
     }
-    const lines = diagnostics.map((d) => {
+    const lines: string[] = [];
+    for (const d of diagnostics) {
       const filePath = d.filePath ?? "<stdin>";
       const sev =
         d.severity === "error"
@@ -43,8 +44,13 @@ export class TextReporter implements Reporter {
           : d.severity === "warning"
             ? c.yellow(d.severity)
             : c.blue(d.severity);
-      return `${c.bold(filePath)}:${d.line}:${d.column}  ${sev}  ${d.ruleId}  ${d.message}`;
-    });
+      lines.push(
+        `${c.bold(filePath)}:${d.line}:${d.column}  ${sev}  ${d.ruleId}  ${d.message}`,
+      );
+      if (d.aiSuggestion) {
+        lines.push(`  ${c.dim("→ Suggestion:")} ${d.aiSuggestion}`);
+      }
+    }
     lines.push("");
     lines.push(`${c.bold("✖")} ${summary.errors} error(s), ${summary.warnings} warning(s)`);
     return lines.join("\n") + "\n";

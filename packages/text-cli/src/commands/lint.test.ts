@@ -125,4 +125,21 @@ describe("papia lint", () => {
     expect(payload.diagnostics).toEqual([]);
     expect(payload.summary).toEqual({ files: 1, errors: 0, warnings: 0 });
   });
+
+  it("emits no ANSI escapes when stdout is a captured non-TTY stream", async () => {
+    // Codex review fix: even when the host process has an interactive TTY,
+    // a caller that injects a non-TTY io.stdout (snapshot tests, downstream
+    // parsers) must not see ANSI color codes.
+    const { stdout, stderr, stdoutChunks } = captureIo();
+    const code = await runCli(["lint", dirtyPath], {
+      stdin: Readable.from([]),
+      stdout,
+      stderr,
+    });
+    expect(code).toBe(1);
+    const output = stdoutChunks.join("");
+    expect(output).toContain("ALUPEC_CHAR_CEDILLA");
+    // eslint-disable-next-line no-control-regex
+    expect(/\x1b\[/.test(output)).toBe(false);
+  });
 });

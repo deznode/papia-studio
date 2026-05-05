@@ -99,7 +99,9 @@ export function suggestCommand(io: ResolvedIO) {
       }
 
       const summary = computeSummary(diagnostics, 1);
-      const reporter = createReporter(reporterName);
+      const reporter = createReporter(reporterName, {
+        text: { color: (io.stdout as NodeJS.WriteStream).isTTY ?? false },
+      });
       io.stdout.write(reporter.format(diagnostics, summary));
 
       process.exitCode = summary.errors > 0 ? EXIT.VIOLATIONS : EXIT.OK;

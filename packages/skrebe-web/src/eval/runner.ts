@@ -28,6 +28,12 @@ import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
+import { fileURLToPath } from "node:url";
+import {
+  buildTranslateSystemPrompt,
+  buildTranslateUserPrompt,
+  createGeminiProvider,
+} from "@papia/llm-core";
 import {
   baselinePath,
   compareToBaseline,
@@ -41,6 +47,7 @@ import type { EvalSummary, GoldenPair, PairResult } from "./types";
 
 const API_URL = "http://localhost:3001/api/translate";
 const DEFAULT_MODEL = "gemini-2.5-flash";
+const STANDALONE_VARIANT = "Sotavento";
 const INTER_CALL_DELAY_MS = 200;
 const SCHEMA_VERSION = "1" as const;
 
@@ -115,7 +122,20 @@ function aggregateAttempts(attempts: PairResult[]): PairResult {
   };
 }
 
-async function callTranslate(text: string): Promise<TranslateResponse> {
+/**
+ * Dispatches to standalone (direct provider) or HTTP (dev server) mode.
+ * Standalone mode is opt-in via EVAL_STANDALONE=1 — used by CI to avoid
+ * a Next.js boot. Local dev keeps the HTTP path for round-tripping the
+ * route handler.
+ */
+export async function callTranslate(text: string): Promise<TranslateResponse> {
+  if (process.env.EVAL_STANDALONE === "1") {
+    return callStandalone(text);
+  }
+  return callHttp(text);
+}
+
+export async function callHttp(text: string): Promise<TranslateResponse> {
   const response = await fetch(API_URL, {
     method: "POST",
     headers: {
@@ -126,7 +146,7 @@ async function callTranslate(text: string): Promise<TranslateResponse> {
     },
     body: JSON.stringify({
       text,
-      variant: "Sotavento",
+      variant: STANDALONE_VARIANT,
       glossary: [],
       userWords: [],
     }),
@@ -138,6 +158,28 @@ async function callTranslate(text: string): Promise<TranslateResponse> {
   }
 
   return (await response.json()) as TranslateResponse;
+}
+
+export async function callStandalone(text: string): Promise<TranslateResponse> {
+  const apiKey = process.env.PAPIA_API_KEY;
+  if (!apiKey) {
+    console.error(
+      "EVAL_STANDALONE=1 set but PAPIA_API_KEY is missing. " +
+        "Set the env var or unset EVAL_STANDALONE to use the HTTP path."
+    );
+    process.exit(2);
+  }
+  // Match the route handler's eval-mode call: temperature:0 + topK:1
+  // pins both samplers; topK was added in spec 033 W1 (FR-003).
+  const provider = createGeminiProvider(apiKey, DEFAULT_MODEL, {
+    temperature: 0,
+    topK: 1,
+  });
+  const translation = await provider.generate(
+    buildTranslateSystemPrompt(STANDALONE_VARIANT),
+    buildTranslateUserPrompt(text, { glossary: [], userWords: [] })
+  );
+  return { translation, provider: "google", model: DEFAULT_MODEL };
 }
 
 function readGitMeta(): { commit: string; branch: string } {
@@ -342,7 +384,11 @@ async function main(): Promise<void> {
   process.exit(exitCode);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+// Only run main() when invoked as a script — guarded so the module is
+// importable from tests without auto-running the full eval harness.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}

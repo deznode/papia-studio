@@ -72,3 +72,52 @@ When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0
 ## Internal packages
 
 `text-core`, `llm-core`, `inference`, `data-pipeline` are `private: true` workspace packages with no external publish path. Their `package.json` `version` field is unused outside the monorepo — leave it as-is. If/when one of them gets published to npm or PyPI, follow the **Adding a new per-package release track** section.
+
+## Eval CI (LLM regression watch)
+
+The `Eval` workflow (`.github/workflows/eval.yml`) runs the existing `pnpm eval` harness against the pinned baseline (`arkhe/eval/gemini-2.5-flash-baseline.json`) so prompt, wordlist, and translation regressions surface automatically. Spec: [`arkhe/specs/033-eval-ci-integration/`](arkhe/specs/033-eval-ci-integration/).
+
+### Triggers
+
+| Trigger | Why |
+|---|---|
+| `schedule: '0 9 * * 1'` (Mon 09:00 UTC) | Drift detection — catches model-side or wordlist-side regressions between PR-triggered runs. |
+| `workflow_dispatch` | On-demand pre-release sanity check from the Actions UI. |
+| `pull_request` (path-filtered) | Active-change detection — runs when prompts, wordlist, runner, baseline, or `gemini.ts` change. Path list lives in `eval.yml` and should be reviewed during quarterly housekeeping. |
+
+The job runs in **standalone mode** (`EVAL_STANDALONE=1`) — `runner.ts` calls Gemini directly via `@papia/llm-core` rather than booting a Next.js dev server. Locally, omit `EVAL_STANDALONE` to use the HTTP path against `localhost:3001` (`pnpm dev:web`); set `EVAL_STANDALONE=1 PAPIA_API_KEY=…` to reproduce the CI path.
+
+Fork PRs are skipped (no `PAPIA_API_KEY` access) — the `if:` guard on the `eval` job leaves the status check as "skipped", not "failed", so fork PRs aren't blocked.
+
+### Inspecting a failed run
+
+1. Open the failed run in the Actions tab; the `Run eval` step exit code identifies the failure mode.
+2. Download the `eval-results-<event>-<run-id>` artifact (90-day retention). It contains:
+   - `arkhe/eval/runs/<model>-<timestamp>.json` — full snapshot (per-pair scores, model output, eval metadata)
+   - `arkhe/eval/runs/<model>-<timestamp>.diff.md` — rendered Markdown diff vs baseline (only present when regressions exist)
+3. On a PR, the diff Markdown is also posted as a sticky comment with header `eval-regression` (single comment per PR; upserted across runs).
+
+### Updating the baseline
+
+CI never runs `--update-baseline`. Baseline updates are explicit local commits by a developer after a deliberate prompt or wordlist change:
+
+```bash
+pnpm -C packages/skrebe-web eval --update-baseline
+git add arkhe/eval/gemini-2.5-flash-baseline.json
+# Commit with explicit justification — what changed in the prompt/wordlist
+# and why the new pass rate is acceptable.
+git commit -m "eval: update baseline — <reason>"
+```
+
+Open a PR for review — a baseline update is a deliberate decision, not maintenance noise.
+
+### Operator setup (one-time)
+
+The workflow requires the repo secret `PAPIA_API_KEY`:
+
+```bash
+gh secret set PAPIA_API_KEY --repo deznode/papia-studio
+gh secret list --repo deznode/papia-studio | grep PAPIA_API_KEY
+```
+
+The "Verify API key present" step in `eval.yml` fails loudly with a `::error::` annotation if the secret is missing.

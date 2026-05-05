@@ -6,9 +6,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { GlossaryCheck } from './glossary';
-import type { GlossaryEntry } from '../glossary';
-import type { CheckContext } from './types';
+import { GlossaryCheck } from './glossary.js';
+import type { GlossaryEntry } from '../glossary.js';
+import type { CheckContext } from './types.js';
 
 function makeContext(
   source: string,

@@ -1,6 +1,6 @@
-import { normalizeText } from '../tokenizer/normalize';
-import type { TMEntry } from './types';
-import type { TMLookupResult } from './lookup';
+import { normalizeText } from '../tokenizer/normalize.js';
+import type { TMEntry } from './types.js';
+import type { TMLookupResult } from './lookup.js';
 
 /**
  * Compute word-level Levenshtein edit distance between two word arrays.

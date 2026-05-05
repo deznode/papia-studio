@@ -7,19 +7,24 @@
 
 ---
 
-## ⏸ Resume Notes (Wave 1 COMPLETE; Wave 2 next)
+## ⏸ Resume Notes (Wave 2 COMPLETE; Wave 3 next)
 
 **Resume command:**
 ```
 /core:develop @arkhe/specs/034-adr0012-papia-text-cli/
 ```
 
-**State:** Wave 1 (T-01..T-06) complete on branch `feat/text-cli-spec-034`. Two-stage wave review PASSED. See `wave-1-context.md` for confessions + review result. Wave 2 is T-07 (`papia lint`) and T-08 (`papia fix`), depending on T-03/T-04/T-05/T-06 (all done).
+**State:** Wave 2 (T-07, T-08) complete on branch `feat/text-cli-spec-034`. Production binary verified end-to-end (`node bin/papia.js lint` and `fix` work against real ALUPEC violations). Two-stage wave review pending. See `wave-2-context.md` for confessions + review result. Wave 3 is T-09 (config walk-up + `resolveApiKey` bridge) and T-10 (`papia suggest`).
 
-**Wave 2 entry checklist (from review heads-up):**
-- Document the io plumbing approach in T-07 task notes (citty's `runCommand` does not inject streams, so command handlers will receive `io` directly via runtime, not via citty dispatch).
+**Wave 2 scope expansion confession (recorded in `wave-2-context.md`):** Wave 2 introduced top-level imports of `@papia/text-core` which exposed a pre-existing ESM packaging bug (`module: bundler` emits extensionless directory imports, breaks Node strict ESM resolver — `ERR_UNSUPPORTED_DIR_IMPORT`). Migrated `text-core` AND `llm-core` to `module: NodeNext` + explicit `.js` extensions on every relative import (codemod-driven, ~188 imports rewritten across 87 files). Verified all consumers green: skrebe-web (Next.js), vscode-papia (esbuild), text-cli (plain Node). This was load-bearing for FR-006 ("`node packages/text-cli/dist/cli.js lint README.md` runs without crash") and unblocks Wave 3.
 
-**Cached research:** `~/.claude/plugins/research/entries/node-typescript-esm-cli-architecture-2026-framework-choice-cac-vs-commander-vs-clipanion-lessons-from-biome-eslint-oxlint/` (Tier 1, 30-day TTL from 2026-05-05).
+**Wave 3 entry checklist:**
+- T-09: walk-up search for `papia.config.json` from cwd to filesystem root; bridge `resolveApiKey` from `@papia/text-core`.
+- T-10: `papia suggest` calls `@papia/llm-core`'s `suggest()`. Mock the LLM in unit tests (no real network calls). Surface `aiSuggestion` inline with each diagnostic.
+
+**Cached research:**
+- `~/.claude/plugins/research/entries/node-typescript-esm-cli-architecture-2026-framework-choice-cac-vs-commander-vs-clipanion-lessons-from-biome-eslint-oxlint/` (Tier 1, expires 2026-06-04)
+- `~/.claude/plugins/research/entries/typescript-esm-dist-directory-imports-nodenext-vs-bundler-emit-dual-consumer-monorepo-next-js-node-cli-2026-best-practice/` (Tier 1, expires 2026-06-04 — informed the NodeNext migration decision)
 
 ---
 
@@ -99,8 +104,8 @@ graph LR
 | T-04 | `loadInput()` helper in `src/core/load-input.ts` (file path or stdin) | 1 | S (0.5h) | COMPLETED |
 | T-05 | `TextReporter` + `JsonReporter` + `createReporter()` factory + snapshot tests | 1 | M (2h) | COMPLETED |
 | T-06 | `exit.ts` + `runtime.ts` skeleton (in-process `runCli(argv, io)`) | 1 | S (1h) | COMPLETED |
-| T-07 | `papia lint` command + tests | 2 | M (1.5h) | SELECTED |
-| T-08 | `papia fix` command + tests (`--write` rejected on stdin) | 2 | M (1.5h) | SELECTED |
+| T-07 | `papia lint` command + tests | 2 | M (1.5h) | COMPLETED |
+| T-08 | `papia fix` command + tests (`--write` rejected on stdin) | 2 | M (1.5h) | COMPLETED |
 | T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | 3 | M (1.5h) | SELECTED |
 | T-10 | `papia suggest` command + tests (LLM mocked) | 3 | M (1.5h) | SELECTED |
 | T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | 4 | S (0.5h) | SELECTED |
@@ -300,7 +305,7 @@ pnpm -C packages/text-cli test src/runtime.test.ts
 
 ### T-07: `papia lint` command
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** feature
 **Priority:** P0
 **Effort:** M (1.5h)
@@ -332,7 +337,7 @@ echo "Esta palavra tem ç." | node packages/text-cli/bin/papia.js lint
 
 ### T-08: `papia fix` command
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** feature
 **Priority:** P0
 **Effort:** M (1.5h)

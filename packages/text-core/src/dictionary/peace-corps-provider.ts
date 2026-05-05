@@ -11,14 +11,14 @@ import {
   searchByPrefix,
   type WordEntry,
   type Dialect,
-} from '../alupec/wordlist';
+} from '../alupec/wordlist.js';
 import type {
   DictEntry,
   DictMeta,
   DictionaryProvider,
   DialectTag,
   LookupOptions,
-} from './types';
+} from './types.js';
 
 /** Map wordlist dialect values to DialectTag[] */
 function mapDialect(dialect: Dialect): DialectTag[] {

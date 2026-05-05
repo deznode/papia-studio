@@ -6,8 +6,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { PreservationCheck } from './preservation';
-import type { CheckContext } from './types';
+import { PreservationCheck } from './preservation.js';
+import type { CheckContext } from './types.js';
 
 function makeContext(source: string, target: string): CheckContext {
   return { source, target };

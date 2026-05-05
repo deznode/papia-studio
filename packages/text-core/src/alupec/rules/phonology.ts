@@ -9,7 +9,7 @@
  * Adjacent or doubled digraphs create impossible consonant clusters.
  */
 
-import type { ALUPECRule, RuleMatch } from '../types';
+import type { ALUPECRule, RuleMatch } from '../types.js';
 
 /**
  * Impossible phoneme sequences in ALUPEC.

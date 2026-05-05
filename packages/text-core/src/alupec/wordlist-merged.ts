@@ -9,9 +9,9 @@
  *   merged.hasWord('djanta');  // true if in bundled or user list
  */
 
-import type { DialectPreference } from './types';
-import type { Dialect } from '../dialect/mapping';
-import { isDialectCompatible } from '../dialect/mapping';
+import type { DialectPreference } from './types.js';
+import type { Dialect } from '../dialect/mapping.js';
+import { isDialectCompatible } from '../dialect/mapping.js';
 import {
   type WordEntry,
   type DialectVariants,
@@ -19,7 +19,7 @@ import {
   hasWord as bundledHasWord,
   getEntry as bundledGetEntry,
   getEntries as bundledGetEntries,
-} from './wordlist';
+} from './wordlist.js';
 
 /**
  * User word entry structure (matches IndexedDB schema)

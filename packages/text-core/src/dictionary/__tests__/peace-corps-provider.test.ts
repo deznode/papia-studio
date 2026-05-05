@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { PeaceCorpsProvider } from '../peace-corps-provider';
+import { PeaceCorpsProvider } from '../peace-corps-provider.js';
 
 describe('PeaceCorpsProvider', () => {
   const provider = new PeaceCorpsProvider();

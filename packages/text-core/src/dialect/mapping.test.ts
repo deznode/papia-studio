@@ -15,8 +15,8 @@ import {
   filterByDialect,
   filterWordEntriesByDialect,
   type Dialect,
-} from './mapping';
-import { getEntries, type WordEntry } from '../alupec/wordlist';
+} from './mapping.js';
+import { getEntries, type WordEntry } from '../alupec/wordlist.js';
 
 // Synthetic minimal `{ dialect: Dialect }` records used to test the generic
 // filterByDialect against a fixture shaped like MergedWordEntry (un-typed by

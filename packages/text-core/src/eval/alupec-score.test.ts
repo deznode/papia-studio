@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { scoreALUPECCompliance } from './alupec-score';
+import { scoreALUPECCompliance } from './alupec-score.js';
 
 describe('scoreALUPECCompliance', () => {
   it('returns 1.0 for clean Kriolu text with no violations', () => {

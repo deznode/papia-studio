@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createLinter, ALUPECLinter } from './linter';
-import { TMA_CONSISTENCY_RULE } from './rules/tma-consistency';
+import { createLinter, ALUPECLinter } from './linter.js';
+import { TMA_CONSISTENCY_RULE } from './rules/tma-consistency.js';
 
 describe('TMA Consistency Rule', () => {
   let linter: ALUPECLinter;

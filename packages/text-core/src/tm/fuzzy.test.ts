@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tmLookupFuzzy, wordEditDistance } from './fuzzy';
-import type { TMEntry } from './types';
+import { tmLookupFuzzy, wordEditDistance } from './fuzzy.js';
+import type { TMEntry } from './types.js';
 
 describe('wordEditDistance', () => {
   it('returns 0 for identical word arrays', () => {

@@ -7,7 +7,7 @@
  * Phase 1b adds the i→e conjunction rule with word boundary heuristics.
  */
 
-import type { ALUPECRule } from '../types';
+import type { ALUPECRule } from '../types.js';
 
 /**
  * Rule: pra/p' → pa

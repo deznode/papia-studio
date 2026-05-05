@@ -8,8 +8,8 @@
  * Note: não/nao → ka is already handled by NAO_RULE in calques.ts.
  */
 
-import type { ALUPECRule, RuleMatch } from '../types';
-import { getVerbSet, getNonVerbSet } from '../wordlist';
+import type { ALUPECRule, RuleMatch } from '../types.js';
+import { getVerbSet, getNonVerbSet } from '../wordlist.js';
 
 /** TMA markers that can follow ka */
 const TMA_MARKERS = new Set(['ta', 'sta', 'sa', 'ba', 'al', 'a', 'dja']);

@@ -1,5 +1,8 @@
 import { defineCommand } from "citty";
 import pkg from "../package.json" with { type: "json" };
+import { fixCommand } from "./commands/fix.js";
+import { lintCommand } from "./commands/lint.js";
+import { resolveIo, type ResolvedIO } from "./io.js";
 
 const notImplemented = (name: string) =>
   defineCommand({
@@ -10,15 +13,19 @@ const notImplemented = (name: string) =>
     },
   });
 
-export const main = defineCommand({
-  meta: {
-    name: "papia",
-    version: pkg.version,
-    description: "Papia Studio CLI for ALUPEC linting, fixing, and AI suggestions.",
-  },
-  subCommands: {
-    lint: notImplemented("lint"),
-    fix: notImplemented("fix"),
-    suggest: notImplemented("suggest"),
-  },
-});
+export function buildMain(io: ResolvedIO = resolveIo({})) {
+  return defineCommand({
+    meta: {
+      name: "papia",
+      version: pkg.version,
+      description: "Papia Studio CLI for ALUPEC linting, fixing, and AI suggestions.",
+    },
+    subCommands: {
+      lint: lintCommand(io),
+      fix: fixCommand(io),
+      suggest: notImplemented("suggest"),
+    },
+  });
+}
+
+export const main = buildMain();

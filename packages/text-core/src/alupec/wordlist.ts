@@ -8,7 +8,7 @@
  * dialect_variants (per-dialect), orthographic_variants, and synonyms.
  */
 
-import wordlistData from './alupec-wordlist.json';
+import wordlistData from './alupec-wordlist.json' with { type: 'json' };
 
 /**
  * Part of speech categories

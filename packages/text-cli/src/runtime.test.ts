@@ -1,6 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { Readable, Writable } from "node:stream";
 import { EXIT, setExit } from "./exit.js";
 import { runCli } from "./runtime.js";
+
+function captureStream(): { stream: Writable; chunks: string[] } {
+  const chunks: string[] = [];
+  const stream = new Writable({
+    write(chunk, _enc, cb) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      cb();
+    },
+  });
+  return { stream, chunks };
+}
 
 describe("EXIT constants", () => {
   it("exposes the documented codes", () => {
@@ -28,28 +40,18 @@ describe("runCli", () => {
   });
 
   it("returns 0 and writes version to stdout for --version", async () => {
-    const chunks: string[] = [];
-    const spy = vi
-      .spyOn(process.stdout, "write")
-      .mockImplementation((chunk: unknown) => {
-        chunks.push(typeof chunk === "string" ? chunk : String(chunk));
-        return true;
-      });
-    try {
-      const code = await runCli(["--version"]);
-      expect(code).toBe(0);
-      expect(chunks.join("")).toContain("0.1.0");
-    } finally {
-      spy.mockRestore();
-    }
+    const { stream, chunks } = captureStream();
+    const code = await runCli(["--version"], { stdout: stream });
+    expect(code).toBe(0);
+    expect(chunks.join("")).toContain("0.1.0");
   });
 
-  it("returns 2 when invoking the lint stub", async () => {
+  it("returns 2 when invoking the suggest stub", async () => {
     const stderrSpy = vi
       .spyOn(process.stderr, "write")
       .mockImplementation(() => true);
     try {
-      const code = await runCli(["lint"]);
+      const code = await runCli(["suggest"]);
       expect(code).toBe(2);
     } finally {
       stderrSpy.mockRestore();
@@ -61,8 +63,8 @@ describe("runCli", () => {
       .spyOn(process.stderr, "write")
       .mockImplementation(() => true);
     try {
-      const code = await runCli(["lint", "--version"]);
-      // Subcommand's own handler owns the flag — stub returns 2, not 0.
+      const code = await runCli(["suggest", "--version"]);
+      // Subcommand stub returns 2 — runtime did NOT short-circuit to exit 0.
       expect(code).toBe(2);
     } finally {
       stderrSpy.mockRestore();
@@ -75,11 +77,22 @@ describe("runCli", () => {
       .spyOn(process.stderr, "write")
       .mockImplementation(() => true);
     try {
-      await runCli(["fix"]);
+      await runCli(["suggest"]);
       expect(process.exitCode).toBe(7);
     } finally {
       stderrSpy.mockRestore();
       process.exitCode = 0;
     }
+  });
+
+  it("plumbs io.stdout to subcommand handlers (lint with empty stdin)", async () => {
+    const { stream: stdout, chunks: out } = captureStream();
+    const code = await runCli(["lint"], {
+      stdin: Readable.from([]),
+      stdout,
+    });
+    expect(code).toBe(0);
+    // Reporter wrote a "no problems" line to the captured buffer (not process.stdout).
+    expect(out.join("")).toContain("0 problems");
   });
 });

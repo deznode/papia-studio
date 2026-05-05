@@ -5,7 +5,7 @@
  * These characters should be replaced with ALUPEC equivalents.
  */
 
-import type { ALUPECRule } from '../types';
+import type { ALUPECRule } from '../types.js';
 
 /**
  * Rule: ç (cedilla) should be 's' in ALUPEC

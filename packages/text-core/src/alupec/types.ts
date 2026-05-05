@@ -1,4 +1,4 @@
-import type { Severity } from '../annotations';
+import type { Severity } from '../annotations.js';
 
 export type RuleCategory =
   | 'forbidden-char' // Disallowed characters (ç, ã, õ)

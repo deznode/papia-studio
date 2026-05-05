@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { migrateBundle } from './migrate';
+import { migrateBundle } from './migrate.js';
 
 function v02Bundle(overrides?: Record<string, unknown>) {
   return {

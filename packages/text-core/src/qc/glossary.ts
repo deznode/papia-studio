@@ -8,9 +8,9 @@
  */
 
 import { nanoid } from 'nanoid';
-import type { Check, CheckContext } from './types';
-import type { Annotation } from '../annotations';
-import type { GlossaryEntry } from '../glossary';
+import type { Check, CheckContext } from './types.js';
+import type { Annotation } from '../annotations.js';
+import type { GlossaryEntry } from '../glossary.js';
 
 /**
  * Escape special regex characters in a string

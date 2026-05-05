@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createLinter, ALUPECLinter } from './linter';
+import { createLinter, ALUPECLinter } from './linter.js';
 import {
   NPI_CONCORD_RULE,
   KA_POSITION_RULE,
   NEGATION_RULES,
-} from './rules/ka-negation';
+} from './rules/ka-negation.js';
 
 describe('NPI_CONCORD Rule', () => {
   let linter: ALUPECLinter;

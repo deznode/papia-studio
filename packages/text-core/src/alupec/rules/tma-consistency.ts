@@ -7,7 +7,7 @@
  * Matches sta before ta to avoid double-counting.
  */
 
-import type { ALUPECRule, RuleMatch, DialectPreference } from '../types';
+import type { ALUPECRule, RuleMatch, DialectPreference } from '../types.js';
 
 /**
  * TMA marker type: progressive aspect markers

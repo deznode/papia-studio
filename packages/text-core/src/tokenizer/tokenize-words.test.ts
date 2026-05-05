@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tokenizeWords } from './tokenize-words';
-import type { Token } from './types';
+import { tokenizeWords } from './tokenize-words.js';
+import type { Token } from './types.js';
 
 /**
  * Helper: verify that every token's text matches its offset slice in the input.

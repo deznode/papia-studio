@@ -8,7 +8,7 @@
  * but the Kriolu forms are preferred.
  */
 
-import type { ALUPECRule } from '../types';
+import type { ALUPECRule } from '../types.js';
 
 /**
  * Rule: mas → ma

@@ -14,11 +14,11 @@ export type {
   ReviewEvent,
   ReviewEventType,
   Version,
-} from './bundle';
+} from './bundle/index.js';
 
-export { BUNDLE_VERSION, LANGUAGE, validateBundle, migrateBundle } from './bundle';
-export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './bundle';
-export { deriveSegments, reconcileSegments } from './bundle';
+export { BUNDLE_VERSION, LANGUAGE, validateBundle, migrateBundle } from './bundle/index.js';
+export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './bundle/index.js';
+export { deriveSegments, reconcileSegments } from './bundle/index.js';
 
 // Annotation types
 export type {
@@ -29,7 +29,7 @@ export type {
   Severity,
   SuggestionCandidate,
   SuggestionSource,
-} from './annotations';
+} from './annotations.js';
 
 // Glossary types
 export type {
@@ -37,16 +37,16 @@ export type {
   GlossaryPolicy,
   DictionaryEntry,
   GlossaryExample,
-} from './glossary';
+} from './glossary.js';
 
 // Part of speech (canonical type from wordlist)
-export type { PartOfSpeech } from './alupec/wordlist';
+export type { PartOfSpeech } from './alupec/wordlist.js';
 
 // Quality Checks (QC) module
-export type { Check, CheckContext, CheckSummary } from './qc';
-export { CheckPipeline, createPipeline } from './qc';
-export { PreservationCheck, createPreservationCheck } from './qc';
-export { GlossaryCheck, createGlossaryCheck } from './qc';
+export type { Check, CheckContext, CheckSummary } from './qc/index.js';
+export { CheckPipeline, createPipeline } from './qc/index.js';
+export { PreservationCheck, createPreservationCheck } from './qc/index.js';
+export { GlossaryCheck, createGlossaryCheck } from './qc/index.js';
 
 // ALUPEC linting module
 export type {
@@ -55,21 +55,21 @@ export type {
   RuleCategory,
   RuleMatch,
   RuleResult,
-} from './alupec';
-export { ALUPECLinter, createLinter, ALL_ALUPEC_RULES } from './alupec';
+} from './alupec/index.js';
+export { ALUPECLinter, createLinter, ALL_ALUPEC_RULES } from './alupec/index.js';
 export {
   FORBIDDEN_CHAR_RULES,
   DIGRAPH_RULES,
   CALQUE_RULES,
   FUNCTION_WORD_RULES,
-} from './alupec';
+} from './alupec/index.js';
 
 // Merged word list for combining bundled + user words
-export { MergedWordList, createMergedWordList } from './alupec';
-export type { UserWordEntry, MergedWordEntry, WordCorrectionOverlay } from './alupec';
+export { MergedWordList, createMergedWordList } from './alupec/index.js';
+export type { UserWordEntry, MergedWordEntry, WordCorrectionOverlay } from './alupec/index.js';
 
 // Bundled wordlist + typed-variant query APIs (ADR-0011)
-export type { WordEntry, WordList, WordListStats } from './alupec';
+export type { WordEntry, WordList, WordListStats } from './alupec/index.js';
 export {
   getWordList,
   getEntries,
@@ -82,7 +82,7 @@ export {
   getOrthographicVariants,
   getSynonyms,
   getStats,
-} from './alupec';
+} from './alupec/index.js';
 
 // Dictionary provider module
 export type {
@@ -92,12 +92,12 @@ export type {
   DictMeta,
   DictionaryProvider,
   LookupOptions,
-} from './dictionary';
-export { PeaceCorpsProvider } from './dictionary';
-export { DictionaryRegistry, createDefaultRegistry } from './dictionary';
+} from './dictionary/index.js';
+export { PeaceCorpsProvider } from './dictionary/index.js';
+export { DictionaryRegistry, createDefaultRegistry } from './dictionary/index.js';
 
 // Dialect mapping utilities
-export type { DialectVariant, Dialect } from './dialect/mapping';
+export type { DialectVariant, Dialect } from './dialect/mapping.js';
 export {
   variantToPreference,
   preferenceToVariant,
@@ -105,20 +105,20 @@ export {
   isDialectCompatible,
   filterByDialect,
   filterWordEntriesByDialect,
-} from './dialect/mapping';
+} from './dialect/mapping.js';
 
 // Tokenizer module
-export type { SentenceInfo, Token, TokenizeResult } from './tokenizer';
-export { normalizeText, normalizeTMKey } from './tokenizer';
-export { segmentSentences, tokenizeWords, detectPhrases, MWE_LIST, tokenize } from './tokenizer';
+export type { SentenceInfo, Token, TokenizeResult } from './tokenizer/index.js';
+export { normalizeText, normalizeTMKey } from './tokenizer/index.js';
+export { segmentSentences, tokenizeWords, detectPhrases, MWE_LIST, tokenize } from './tokenizer/index.js';
 
 // Translation Memory types and lookup
-export type { TMBand, TMEntry, TMLookupResult } from './tm';
-export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm';
+export type { TMBand, TMEntry, TMLookupResult } from './tm/index.js';
+export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm/index.js';
 
 // Eval module
-export type { ALUPECComplianceResult } from './eval';
-export { scoreALUPECCompliance } from './eval';
+export type { ALUPECComplianceResult } from './eval/index.js';
+export { scoreALUPECCompliance } from './eval/index.js';
 
 // Configuration schema (papia.config.json) — per ADR-0012 Open Question 4
 export type {
@@ -129,7 +129,7 @@ export type {
   ParsePapiaConfigError,
   ParsePapiaConfigResult,
   ParsePapiaConfigSuccess,
-} from './config';
+} from './config/index.js';
 export {
   aiProviderSchema,
   apiKeySourceSchema,
@@ -138,4 +138,4 @@ export {
   resolveApiKey,
   DEFAULT_API_KEY_ENV_VAR,
   PAPIA_CONFIG_VERSION,
-} from './config';
+} from './config/index.js';

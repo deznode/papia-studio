@@ -5,8 +5,8 @@
  * overlapping annotations (highest severity wins).
  */
 
-import type { Check, CheckContext, CheckSummary } from './types';
-import type { Annotation, Severity } from '../annotations';
+import type { Check, CheckContext, CheckSummary } from './types.js';
+import type { Annotation, Severity } from '../annotations.js';
 
 /** Severity priority for overlap resolution (higher = more important) */
 const SEVERITY_PRIORITY: Record<Severity, number> = {

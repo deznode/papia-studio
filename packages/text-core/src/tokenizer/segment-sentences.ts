@@ -1,4 +1,4 @@
-import type { SentenceInfo } from './types';
+import type { SentenceInfo } from './types.js';
 
 /**
  * Known abbreviations that should NOT be treated as sentence boundaries

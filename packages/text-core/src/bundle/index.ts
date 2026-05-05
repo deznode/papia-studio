@@ -14,17 +14,17 @@ export type {
   ReviewEvent,
   ReviewEventType,
   Version,
-} from './types';
+} from './types.js';
 
 // Constants
-export { BUNDLE_VERSION, LANGUAGE } from './constants';
+export { BUNDLE_VERSION, LANGUAGE } from './constants.js';
 
 // Validation
-export { validateBundle } from './validate';
+export { validateBundle } from './validate.js';
 
 // Migration
-export { migrateBundle } from './migrate';
+export { migrateBundle } from './migrate.js';
 
 // Segment utilities
-export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './segments';
-export { deriveSegments, reconcileSegments } from './segments';
+export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './segments.js';
+export { deriveSegments, reconcileSegments } from './segments.js';

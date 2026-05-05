@@ -1,5 +1,5 @@
-import type { TMEntry } from './types';
-import { tmLookupFuzzy } from './fuzzy';
+import type { TMEntry } from './types.js';
+import { tmLookupFuzzy } from './fuzzy.js';
 
 /**
  * Match-quality band for a TM lookup result.

@@ -1,4 +1,4 @@
-import type { Token } from './types';
+import type { Token } from './types.js';
 
 /** Known Kriolu multi-word expressions (lowercase) */
 export const MWE_LIST: string[] = [

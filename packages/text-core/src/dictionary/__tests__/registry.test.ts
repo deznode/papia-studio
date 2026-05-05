@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { DictionaryRegistry, createDefaultRegistry } from '../registry';
-import type { DictionaryProvider, DictEntry, DictMeta } from '../types';
+import { DictionaryRegistry, createDefaultRegistry } from '../registry.js';
+import type { DictionaryProvider, DictEntry, DictMeta } from '../types.js';
 
 /** Minimal mock provider for testing */
 function createMockProvider(

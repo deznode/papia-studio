@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tmLookupExact, tmLookup } from './lookup';
-import type { TMEntry } from './types';
+import { tmLookupExact, tmLookup } from './lookup.js';
+import type { TMEntry } from './types.js';
 
 function makeTMEntry(overrides: Partial<TMEntry> = {}): TMEntry {
   return {

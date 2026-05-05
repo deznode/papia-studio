@@ -1,4 +1,4 @@
-import type { Token } from './types';
+import type { Token } from './types.js';
 
 /**
  * Set of characters treated as punctuation for detachment.

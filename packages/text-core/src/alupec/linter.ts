@@ -8,13 +8,13 @@
  */
 
 import { nanoid } from 'nanoid';
-import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference } from './types';
-import type { Annotation } from '../annotations';
+import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference } from './types.js';
+import type { Annotation } from '../annotations.js';
 import {
   WORDLIST_DIGRAPH_RULES,
   validateDigraphMatch,
-} from './rules/digraphs';
-import type { UserWordEntry } from './wordlist-merged';
+} from './rules/digraphs.js';
+import type { UserWordEntry } from './wordlist-merged.js';
 
 /** IDs of rules that require word list validation */
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));

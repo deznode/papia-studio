@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { formatGlossary, formatUserWords } from "../glossary-formatter";
-import type { GlossaryContext, UserWordContext } from "../types";
+import { formatGlossary, formatUserWords } from "../glossary-formatter.js";
+import type { GlossaryContext, UserWordContext } from "../types.js";
 
 describe("formatGlossary", () => {
   it("returns empty string for empty array", () => {

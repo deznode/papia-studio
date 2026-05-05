@@ -1,7 +1,7 @@
 # Eval CI Integration Specification
 
 **Spec ID:** 033-eval-ci-integration
-**Status:** Phase 3 complete — awaiting implementation
+**Status:** Shipped — 2026-05-05
 **Created:** 2026-05-04
 **Stage:** Stage 2 of multi-session arc (`~/.claude/plans/tingly-hugging-donut.md`)
 

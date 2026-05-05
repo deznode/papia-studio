@@ -1,8 +1,8 @@
 # Papia Studio — Project Status
 
-**Last updated:** 2026-05-04
-**Branch:** `main` at `951671d` (post-`vscode-papia-v0.2.0`: CI hygiene — CI-aware perf budgets + pre-push typecheck hook)
-**Velocity:** 199 commits through 2026-05-04
+**Last updated:** 2026-05-05
+**Branch:** `main` at `951671d` (post-`vscode-papia-v0.2.0`: CI hygiene — CI-aware perf budgets + pre-push typecheck hook); spec 033 (eval CI) shipped on `feat/eval-ci-spec-033` pending merge
+**Velocity:** 199 commits through 2026-05-04 (+ spec 033 eval CI integration ready to merge)
 
 ---
 
@@ -199,8 +199,9 @@ Story details: [`arkhe/roadmap/requirements/`](../arkhe/roadmap/requirements/)
 | 030 | ADR-0011 Close — Typed Variants | Complete | v2.0.0 wordlist + typed APIs + eval verification + ADR flip + needs-review surfacing — PRs #54 (`9354c4c`), #55 (`8e5fa9b`); Spec dir: `arkhe/specs/030-adr0011-close/` |
 | 031 | ADR-0012 Phase 2 — vscode-papia | Complete | VS Code extension v0.1.0 sideload-ready (.vsix 139.69 KB), `@papia/llm-core` extracted, GitHub Releases workflow, manual smoke Run A + Run B all-pass — PR #56 (`5490d77`); Spec dir: `arkhe/specs/031-adr0012-phase2-vscode/` |
 | 032 | vscode-papia Kriolu detection gate | Complete | Linter scoping via filename / `language: kea` frontmatter / `alupec.detectKriolu` setting; `@papia/cspell-kea` companion package; status bar `auto`-mode hide for non-Kriolu Markdown; Suggest drift guard — PR #58 (`2a8c585`), released as [`vscode-papia-v0.2.0`](https://github.com/deznode/papia-studio/releases/tag/vscode-papia-v0.2.0); Spec dir: `arkhe/specs/032-vscode-papia-kriolu-detection/` |
+| 033 | Eval CI integration | Shipped (2026-05-05) | `.github/workflows/eval.yml` runs `pnpm eval` against the pinned baseline on weekly cron + `workflow_dispatch` + path-filtered `pull_request` triggers; standalone runner mode (`EVAL_STANDALONE=1`) skips Next.js boot for CI; `topK` option added to `GeminiProviderOptions` for variance-suppression parity (`temperature: 0 + topK: 1`); 90-day artifact retention + sticky `eval-regression` PR comment with `delete: true` clear-on-clean-run; fork-PR safety guard; smoke A/B/C verified end-to-end (runs `25352461861`/`25352569555`/`25352670429`) — PR #67 (`feat/eval-ci-spec-033`); Spec dir: `arkhe/specs/033-eval-ci-integration/` |
 
-33 specs total: 31 complete, 1 reverted (027), 1 superseded by ADR direction. No specs in-progress or blocked.
+34 specs tracked: 32 complete/shipped, 1 reverted (027), 1 superseded by ADR direction. No specs in-progress or blocked.
 
 ---
 
@@ -262,9 +263,9 @@ Live priorities are tracked in [`arkhe/roadmap/next-actions.md`](../arkhe/roadma
 | # | Action | Priority | Rationale |
 |---|--------|----------|-----------|
 | 1 | Harden production health endpoint + rate limiter | Medium | Open Medium-severity risks: `/api/health` is static no-op; rate limiter is in-process Map wiped on every Fly.io cold start. With `PAPIA_LOCAL_MODE` isolating dev, production migration is safer to schedule |
-| 2 | Eval harness CI integration | Low | Baseline exists (`arkhe/eval/gemini-2.5-flash-baseline.json`, **16/18 post-PR2**); wire nightly or on-PR job to run `pnpm eval` and upload diff artifact |
-| 3 | Plan ADR-0012 Phase 3 (`skrebe-cli` P1) | Medium | Continues IDE-first arc with a `papia` Node CLI over `@papia/text-core` + `@papia/llm-core`; 14–16h budget; pure-stateless filter vs filesystem-backed scoping decision pending |
-| 4 | Cut umbrella `v0.8.0` release | Low | Root `CHANGELOG.md` `[Unreleased]` is fully populated; trigger `gh workflow run release.yml -f version=0.8.0` per [`RELEASING.md`](../RELEASING.md) — narrative-only, no artifacts |
+| 2 | Plan ADR-0012 Phase 3 (`skrebe-cli` P1) | Medium | Continues IDE-first arc with a `papia` Node CLI over `@papia/text-core` + `@papia/llm-core`; 14–16h budget; pure-stateless filter vs filesystem-backed scoping decision pending |
+| 3 | Cut umbrella `v0.8.0` release | Low | Root `CHANGELOG.md` `[Unreleased]` is fully populated; trigger `gh workflow run release.yml -f version=0.8.0` per [`RELEASING.md`](../RELEASING.md) — narrative-only, no artifacts |
+| ✓ | ~~Eval harness CI integration~~ | Done | Closed 2026-05-05 in PR #67 (spec 033). `.github/workflows/eval.yml` runs `pnpm eval` against the pinned baseline on weekly cron + `workflow_dispatch` + path-filtered `pull_request`; standalone runner mode (`EVAL_STANDALONE=1`) skips Next.js boot; sticky regression comment with clear-on-clean-run; smokes A/B/C verified end-to-end. Smokes D (post-merge `workflow_dispatch`) + E (path-filter negative) deferred to follow-up |
 | ✓ | ~~Tag `vscode-papia-v0.1.0` + first sideload distribution~~ | Done | Closed 2026-05-03: tag `vscode-papia-v0.1.0` on `a60bc5e` fired workflow run `25293246275` (green in 53s), draft published at https://github.com/deznode/papia-studio/releases/tag/vscode-papia-v0.1.0 (146,968 bytes). Three pre-tag gates passed (LICENSE posture documented, workflow dry-run via `vscode-papia-v0.0.0-test` throwaway, Run C Cursor smoke all-pass). Drift fixes also landed: status bar text + `joaquimscosta` → `deznode` URL alignment (`1d349df`, `93ecaf3`). New `RELEASING.md` (`d353f1d`) documents dual-track release scheme |
 | ✓ | ~~Ship `vscode-papia-v0.2.0` — Kriolu detection gate (spec 032)~~ | Done | Closed 2026-05-04: PR #58 squash-merged to main as `2a8c585`, tag `vscode-papia-v0.2.0` re-cut on main (workflow run `25326877937` green) so the tag stays reachable from main per v0.1.0 convention. Released at https://github.com/deznode/papia-studio/releases/tag/vscode-papia-v0.2.0 (149,396 bytes). Two-stage validation: throwaway `v99.0.0` dry-run (workflow `25326320572`) walked the new `release-vscode-papia` skill end-to-end before the real ship. Bundled commit `f155b48` also adds `Suggest Replacement` drift-guard, `.claude/skills/release-vscode-papia/`, and `scripts/release-vscode-papia.sh` |
 | ✓ | ~~ADR-0012 Phase 2 (P0): VS Code extension~~ | Done | Closed 2026-05-03 in PR #56 — vscode-papia v0.1.0 sideload-ready (.vsix 139.69 KB / 1011 KB unpacked), `@papia/llm-core` extracted, inline ALUPEC + quick-fixes + LLM `suggest`, compact status bar, GitHub Releases workflow, 14-step manual smoke Run A + Run B all-pass; 3 in-session bug fixes |

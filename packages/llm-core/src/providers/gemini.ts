@@ -7,6 +7,8 @@ export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 export interface GeminiProviderOptions {
   /** Sampling temperature (0–2). Defaults to 0.3 for stable suggestions. */
   temperature?: number;
+  /** Top-K sampling. Pair with `temperature: 0` to lock variance for eval runs. */
+  topK?: number;
   /** Maximum output tokens for a single completion. */
   maxOutputTokens?: number;
 }
@@ -44,6 +46,7 @@ export function createGeminiProvider(
         systemInstruction: system,
         generationConfig: {
           temperature: options.temperature ?? 0.3,
+          ...(options.topK !== undefined && { topK: options.topK }),
           ...(options.maxOutputTokens !== undefined && {
             maxOutputTokens: options.maxOutputTokens,
           }),

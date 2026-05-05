@@ -99,6 +99,19 @@ jobs:
           header: eval-regression
           path: ${{ steps.diff.outputs.diff }}
 
+      - name: Clear stale regression comment on clean run
+        # Removes the previous eval-regression sticky comment when a follow-up
+        # PR run passes — keeps the conversation clean once the regression
+        # has been fixed (T-09 Smoke 4 acceptance: "comment removed").
+        if: |
+          github.event_name == 'pull_request' &&
+          steps.diff.outputs.regressed == 'false' &&
+          steps.eval.outcome == 'success'
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: eval-regression
+          delete: true
+
       - name: Fail on regression
         if: steps.eval.outcome == 'failure'
         run: |

@@ -8,15 +8,14 @@ export interface TranslatePromptOptions {
   userWords?: UserWordContext[];
 }
 
-function buildPersonaSection(_variant: string): string {
-  // SMOKE-B PERTURBATION (spec 033 W4) — temporarily forces Spanish output
-  // to induce a deliberate regression. Reverted in Smoke C.
-  return `You are a translator. Translate the provided text into Spanish.
+function buildPersonaSection(variant: string): string {
+  return `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu), ${variant} dialect.
+Your task: translate the provided English/Portuguese text into ${variant} Kriolu.
 Maintain the markdown formatting of the original text.
-Preserve numerals (e.g. "25"), dates, URLs, code spans, and proper nouns verbatim.
+Preserve numerals (e.g. "25"), dates, URLs, code spans, and proper nouns verbatim — do not spell them out or translate them.
 Translate only the content inside <source_text> tags.
 Do not include any XML tags in your output.
-Only provide the Spanish translation, no extra commentary.`;
+Only provide the translation, no extra commentary.`;
 }
 
 function buildExamplesSection(): string {

@@ -10,8 +10,8 @@ import type {
   DictMeta,
   DictionaryProvider,
   LookupOptions,
-} from './types';
-import { PeaceCorpsProvider } from './peace-corps-provider';
+} from './types.js';
+import { PeaceCorpsProvider } from './peace-corps-provider.js';
 
 export class DictionaryRegistry {
   private providers = new Map<string, DictionaryProvider>();

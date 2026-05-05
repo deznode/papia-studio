@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeText, normalizeTMKey } from './normalize';
+import { normalizeText, normalizeTMKey } from './normalize.js';
 
 describe('normalizeText', () => {
   describe('smart quotes', () => {

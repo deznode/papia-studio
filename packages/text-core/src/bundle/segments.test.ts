@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { deriveSegments, reconcileSegments } from './segments';
-import type { Segment } from './types';
+import { deriveSegments, reconcileSegments } from './segments.js';
+import type { Segment } from './types.js';
 
 describe('deriveSegments', () => {
   it('returns empty array for empty string', () => {

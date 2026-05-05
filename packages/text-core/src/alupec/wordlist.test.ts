@@ -22,7 +22,7 @@ import {
   getDialectVariants,
   getOrthographicVariants,
   getSynonyms,
-} from './wordlist';
+} from './wordlist.js';
 
 describe('Word List Statistics', () => {
   it('should have 2000+ entries (target was 2000, extracted ~3188)', () => {

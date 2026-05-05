@@ -5,7 +5,7 @@
  * Each source (Peace Corps, Wiktionary, etc.) implements DictionaryProvider.
  */
 
-import type { PartOfSpeech } from '../alupec/wordlist';
+import type { PartOfSpeech } from '../alupec/wordlist.js';
 
 /**
  * Island-level dialect tags for dictionary entries.

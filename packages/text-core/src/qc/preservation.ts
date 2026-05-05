@@ -6,8 +6,8 @@
  */
 
 import { nanoid } from 'nanoid';
-import type { Check, CheckContext } from './types';
-import type { Annotation } from '../annotations';
+import type { Check, CheckContext } from './types.js';
+import type { Annotation } from '../annotations.js';
 
 /**
  * Patterns for extractable content that should be preserved

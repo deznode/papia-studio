@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   buildSuggestSystemPrompt,
   buildSuggestUserPrompt,
-} from "../suggest-prompt";
+} from "../suggest-prompt.js";
 
 describe("buildSuggestSystemPrompt", () => {
   it("includes the variant", () => {

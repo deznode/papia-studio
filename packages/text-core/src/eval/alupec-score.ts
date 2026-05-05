@@ -1,5 +1,5 @@
-import { createLinter, ALL_ALUPEC_RULES } from '../alupec';
-import type { DialectPreference } from '../alupec';
+import { createLinter, ALL_ALUPEC_RULES } from '../alupec/index.js';
+import type { DialectPreference } from '../alupec/index.js';
 
 export interface ALUPECComplianceResult {
   /** Compliance score from 0.0 (all violations) to 1.0 (no violations) */

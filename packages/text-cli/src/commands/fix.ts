@@ -1,0 +1,75 @@
+import { defineCommand } from "citty";
+import { writeFile } from "node:fs/promises";
+import { ALL_ALUPEC_RULES, createLinter, type Annotation } from "@papia/text-core";
+import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
+import { loadInput } from "../core/load-input.js";
+import { EXIT } from "../exit.js";
+import type { ResolvedIO } from "../io.js";
+
+export function fixCommand(io: ResolvedIO) {
+  return defineCommand({
+    meta: {
+      name: "fix",
+      description: "Apply auto-fixable ALUPEC corrections; emit corrected text.",
+    },
+    args: {
+      file: {
+        type: "positional",
+        required: false,
+        description: "Path to a markdown file (omit to read stdin)",
+      },
+      write: {
+        type: "boolean",
+        default: false,
+        description: "Rewrite the input file in place (requires file path)",
+      },
+    },
+    async run({ args }) {
+      let source;
+      try {
+        source = await loadInput(args.file, io.stdin);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        io.stderr.write(`papia fix: ${message}\n`);
+        process.exitCode = EXIT.ERROR;
+        return;
+      }
+
+      if (args.write && source.filePath === null) {
+        io.stderr.write(
+          "papia fix: --write requires a file path argument; cannot --write to stdin\n",
+        );
+        process.exitCode = EXIT.ERROR;
+        return;
+      }
+
+      const linter = createLinter();
+      linter.registerAll(ALL_ALUPEC_RULES);
+
+      // Apply fixes right-to-left so each annotation's offsets remain valid in the
+      // running buffer. linter.applyFix is a no-op when an annotation lacks
+      // data.expected, so unfixable violations pass through untouched.
+      const annotations = linter.lint(source.text);
+      const sorted = [...annotations].sort((a, b) => b.range.start - a.range.start);
+      let fixed = source.text;
+      for (const annotation of sorted) {
+        fixed = linter.applyFix(fixed, annotation);
+      }
+
+      // Re-lint corrected text to count remaining (unfixable) violations.
+      const remaining = linter.lint(fixed);
+      const remainingDiagnostics = remaining.map((a: Annotation) =>
+        fromLinterMatch(a, source.filePath, fixed),
+      );
+      const remainingSummary = computeSummary(remainingDiagnostics, 1);
+
+      if (args.write && source.filePath !== null) {
+        await writeFile(source.filePath, fixed, "utf8");
+      } else {
+        io.stdout.write(fixed);
+      }
+
+      process.exitCode = remainingSummary.errors > 0 ? EXIT.VIOLATIONS : EXIT.OK;
+    },
+  });
+}

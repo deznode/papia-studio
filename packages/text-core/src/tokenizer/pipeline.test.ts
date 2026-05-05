@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { tokenize } from './pipeline';
-import { normalizeText } from './normalize';
+import { tokenize } from './pipeline.js';
+import { normalizeText } from './normalize.js';
 
 function verifyOffsets(text: string, result: ReturnType<typeof tokenize>) {
   for (const s of result.sentences) {

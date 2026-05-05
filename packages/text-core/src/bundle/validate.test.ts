@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateBundle } from './validate';
+import { validateBundle } from './validate.js';
 
 /** Minimal valid bilingual v0.3 bundle for testing */
 function validBundle(overrides?: Record<string, unknown>) {

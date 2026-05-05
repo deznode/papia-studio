@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { segmentSentences } from './segment-sentences';
+import { segmentSentences } from './segment-sentences.js';
 
 /** Helper: verify offset invariants for all sentences */
 function verifyOffsets(input: string, sentences: ReturnType<typeof segmentSentences>) {

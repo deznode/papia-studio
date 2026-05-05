@@ -6,9 +6,9 @@
  * before validation, so existing IndexedDB records load without manual steps.
  */
 
-import { BUNDLE_VERSION } from './constants';
-import { migrateBundle } from './migrate';
-import type { DocumentBundle } from './types';
+import { BUNDLE_VERSION } from './constants.js';
+import { migrateBundle } from './migrate.js';
+import type { DocumentBundle } from './types.js';
 
 /**
  * Validate that imported data is a valid v0.3 DocumentBundle.

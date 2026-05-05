@@ -11,8 +11,8 @@
  * - Barlavento (UI) → barlavento (linter) → sanpajudu (wordlist)
  */
 
-import type { DialectPreference } from '../alupec/types';
-import type { WordEntry } from '../alupec/wordlist';
+import type { DialectPreference } from '../alupec/types.js';
+import type { WordEntry } from '../alupec/wordlist.js';
 
 /** UI-facing dialect variant names (capitalized, geographic) */
 export type DialectVariant = 'Sotavento' | 'Barlavento';

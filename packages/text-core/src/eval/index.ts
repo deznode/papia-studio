@@ -1,2 +1,2 @@
-export type { ALUPECComplianceResult } from './alupec-score';
-export { scoreALUPECCompliance } from './alupec-score';
+export type { ALUPECComplianceResult } from './alupec-score.js';
+export { scoreALUPECCompliance } from './alupec-score.js';

@@ -6,9 +6,9 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { CheckPipeline } from './pipeline';
-import type { Check, CheckContext } from './types';
-import type { Annotation } from '../annotations';
+import { CheckPipeline } from './pipeline.js';
+import type { Check, CheckContext } from './types.js';
+import type { Annotation } from '../annotations.js';
 
 /** Stub check that returns provided annotations */
 function stubCheck(id: string, annotations: Annotation[]): Check {

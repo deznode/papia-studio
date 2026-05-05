@@ -5,8 +5,8 @@
  * and produce annotations.
  */
 
-import type { Annotation } from '../annotations';
-import type { GlossaryEntry } from '../glossary';
+import type { Annotation } from '../annotations.js';
+import type { GlossaryEntry } from '../glossary.js';
 
 /**
  * Context provided to quality checks

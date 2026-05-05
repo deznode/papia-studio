@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import type { Segment, SegmentStatus } from './types';
+import type { Segment, SegmentStatus } from './types.js';
 
 /** Paragraph info derived from text splitting */
 export interface ParagraphInfo {

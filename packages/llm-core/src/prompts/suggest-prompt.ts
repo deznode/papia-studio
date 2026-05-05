@@ -1,7 +1,7 @@
-import type { GlossaryContext, UserWordContext } from "./types";
-import { ALUPEC_RULES_SUMMARY } from "./alupec-rules";
-import { SUGGESTION_EXAMPLES } from "./examples";
-import { formatGlossary, formatUserWords } from "./glossary-formatter";
+import type { GlossaryContext, UserWordContext } from "./types.js";
+import { ALUPEC_RULES_SUMMARY } from "./alupec-rules.js";
+import { SUGGESTION_EXAMPLES } from "./examples.js";
+import { formatGlossary, formatUserWords } from "./glossary-formatter.js";
 
 export interface SuggestPromptOptions {
   text: string;

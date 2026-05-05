@@ -1,4 +1,4 @@
-import type { GlossaryContext, UserWordContext } from "./types";
+import type { GlossaryContext, UserWordContext } from "./types.js";
 
 const GLOSSARY_CHAR_LIMIT = 1500;
 const USER_WORDS_CHAR_LIMIT = 800;

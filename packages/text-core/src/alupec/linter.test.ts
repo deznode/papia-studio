@@ -6,12 +6,12 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createLinter, ALUPECLinter } from './linter';
-import { ALL_ALUPEC_RULES } from './index';
-import { getEntry } from './wordlist';
-import { I_TO_E_RULE } from './rules/function-words';
-import { J_TO_DJ_RULE } from './rules/digraphs';
-import { PHONOLOGY_RULE } from './rules/phonology';
+import { createLinter, ALUPECLinter } from './linter.js';
+import { ALL_ALUPEC_RULES } from './index.js';
+import { getEntry } from './wordlist.js';
+import { I_TO_E_RULE } from './rules/function-words.js';
+import { J_TO_DJ_RULE } from './rules/digraphs.js';
+import { PHONOLOGY_RULE } from './rules/phonology.js';
 
 describe('ALUPECLinter', () => {
   let linter: ALUPECLinter;

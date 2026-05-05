@@ -2,9 +2,9 @@
  * Document Bundle types for .papia.json format (v0.3)
  */
 
-import type { Annotation } from '../annotations';
-import type { GlossaryEntry } from '../glossary';
-import type { TMEntry } from '../tm/types';
+import type { Annotation } from '../annotations.js';
+import type { GlossaryEntry } from '../glossary.js';
+import type { TMEntry } from '../tm/types.js';
 
 /**
  * DocumentBundle v0.3 — bilingual or single-language documents.

@@ -11,8 +11,8 @@
  * Phase 1b adds j→dj, li→lh, ni→nh with word list validation.
  */
 
-import type { ALUPECRule } from '../types';
-import { findDjForm, findLhForm, findNhForm } from '../wordlist';
+import type { ALUPECRule } from '../types.js';
+import { findDjForm, findLhForm, findNhForm } from '../wordlist.js';
 
 /**
  * Rule: ch + vowel at word start should be 'tx'

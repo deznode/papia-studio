@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { detectPhrases, MWE_LIST } from './phrases';
-import type { Token } from './types';
+import { detectPhrases, MWE_LIST } from './phrases.js';
+import type { Token } from './types.js';
 
 /**
  * Build a token array from a string. Words become 'word' tokens and

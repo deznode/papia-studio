@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "main": "./dist/cli.js",
-  "types": "./dist/cli.d.ts",
   "bin": {
     "papia": "./bin/papia.js"
   },
@@ -14,28 +13,32 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc",
-    "dev": "tsc --watch",
+    "build": "tsup",
+    "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:smoke": "vitest run --config vitest.smoke.config.ts",
-    "prepack": "tsc"
+    "prepack": "tsup"
   },
   "dependencies": {
-    "@papia/text-core": "workspace:*",
-    "@papia/llm-core": "workspace:*",
+    "@google/generative-ai": "^0.24.1",
     "citty": "^0.2.2",
-    "picocolors": "^1.1.1"
+    "nanoid": "^5.1.11",
+    "picocolors": "^1.1.1",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
+    "@papia/llm-core": "workspace:*",
+    "@papia/text-core": "workspace:*",
     "@types/node": "^25.6.0",
     "@vitest/coverage-v8": "^4.1.5",
     "eslint": "^9.16.0",
     "execa": "^9.5.2",
+    "tsup": "^8.5.1",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.54.0",
     "vitest": "^4.1.5"

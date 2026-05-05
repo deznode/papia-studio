@@ -52,6 +52,9 @@ node_modules/
 *.tsbuildinfo
 .eslintcache
 
+# pnpm pack / npm pack tarballs (built on demand, not committed)
+*.tgz
+
 # Vitest coverage output
 coverage/
 **/coverage/

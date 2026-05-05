@@ -14,6 +14,8 @@ on:
     paths:
       - 'packages/text-core/src/alupec/**'
       - 'packages/skrebe-web/src/services/translate*'
+      - 'packages/skrebe-web/src/services/translationService.ts'
+      - 'packages/skrebe-web/src/app/api/translate/**'
       - 'packages/skrebe-web/src/lib/translate-prompt.ts'
       - 'packages/skrebe-web/src/eval/**'
       - 'packages/skrebe-web/eval/**'

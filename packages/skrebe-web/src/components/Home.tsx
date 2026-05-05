@@ -15,6 +15,10 @@ interface HomeProps {
   onImport: (file: File) => void;
   onDeleteBundle: (id: string) => void;
   isImporting?: boolean;
+  /** Extra controls injected into the AppHeader actions slot (e.g., "Open Folder"). */
+  headerExtraActions?: ReactNode;
+  /** Banner area rendered between AppHeader and the search bar (e.g., storage mode chrome). */
+  storageBar?: ReactNode;
 }
 
 export function Home({
@@ -24,6 +28,8 @@ export function Home({
   onImport,
   onDeleteBundle,
   isImporting,
+  headerExtraActions,
+  storageBar,
 }: HomeProps): ReactNode {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
@@ -251,6 +257,7 @@ export function Home({
         }
         actions={
           <>
+            {headerExtraActions}
             {/* Import — desktop only */}
             <button
               onClick={handleImportClick}
@@ -303,6 +310,7 @@ export function Home({
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        {storageBar}
         {/* Hero Title */}
         <div ref={titleRef} className="mb-10 hidden sm:mb-12 md:block">
           <div className="relative mb-1 inline-block">

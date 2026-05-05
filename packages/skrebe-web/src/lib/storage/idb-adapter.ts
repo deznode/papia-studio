@@ -4,9 +4,10 @@ import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 import type {
   BundlePreview,
   CreateBundleInput,
+  ListOptions,
   StorageAdapter,
 } from "./adapter";
-import { db, type BundleDatabase } from "./db";
+import { db, type BundleDatabase, type BundleRecord } from "./db";
 
 /**
  * Dexie-backed `StorageAdapter`. Wraps the existing `BundleDatabase`
@@ -20,9 +21,9 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     this.db = database;
   }
 
-  async list(): Promise<string[]> {
+  async list(opts?: ListOptions): Promise<string[]> {
     const records = await this.db.bundles.toArray();
-    return records.map((b) => b.meta.id);
+    return records.filter((b) => isVisible(b, opts)).map((b) => b.meta.id);
   }
 
   async load(id: string): Promise<DocumentBundle | undefined> {
@@ -30,18 +31,25 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     if (!raw) return undefined;
     const migrated = migrateBundle(raw) as DocumentBundle;
     if (migrated.version !== raw.version) {
-      await this.db.bundles.put(migrated);
+      // Preserve adapter-only fields (e.g., `archived`) across version bumps.
+      const archived = raw.archived;
+      const record: BundleRecord =
+        archived === undefined ? migrated : { ...migrated, archived };
+      await this.db.bundles.put(record);
     }
     return migrated;
   }
 
   async save(bundle: DocumentBundle): Promise<void> {
-    const updated: DocumentBundle = {
+    const existing = await this.db.bundles.get(bundle.meta.id);
+    const archived = existing?.archived;
+    const updated: BundleRecord = {
       ...bundle,
       meta: {
         ...bundle.meta,
         updatedAt: new Date().toISOString(),
       },
+      ...(archived !== undefined && { archived }),
     };
     await this.db.bundles.put(updated);
   }
@@ -50,9 +58,10 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     await this.db.bundles.delete(id);
   }
 
-  async listWithPreview(): Promise<BundlePreview[]> {
+  async listWithPreview(opts?: ListOptions): Promise<BundlePreview[]> {
     const bundles = await this.db.bundles.toArray();
     return bundles
+      .filter((b) => isVisible(b, opts))
       .map((b) => {
         const previewText = b.source?.text || b.target?.text;
         return {
@@ -69,6 +78,20 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
           new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
         return diff !== 0 ? diff : a.id.localeCompare(b.id);
       });
+  }
+
+  /**
+   * Flip the `archived` flag on a bundle without mutating its content.
+   * Used by the IDB→FS migration flow (FR-6 / AC-6.3): set `archived = true`
+   * after a successful FS write so the IDB record stays as a backup but is
+   * hidden from default list views.
+   *
+   * No-op if the bundle does not exist.
+   */
+  async setArchived(id: string, archived: boolean): Promise<void> {
+    const existing = await this.db.bundles.get(id);
+    if (!existing) return;
+    await this.db.bundles.put({ ...existing, archived });
   }
 
   async create(input: CreateBundleInput = {}): Promise<DocumentBundle> {
@@ -132,5 +155,10 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
 }
 
 /** Default adapter instance backed by the shared `db` singleton. */
-export const defaultIndexedDBAdapter: StorageAdapter =
+export const defaultIndexedDBAdapter: IndexedDBStorageAdapter =
   new IndexedDBStorageAdapter();
+
+function isVisible(record: BundleRecord, opts?: ListOptions): boolean {
+  if (opts?.includeArchived === true) return true;
+  return record.archived !== true;
+}

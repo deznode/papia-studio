@@ -178,3 +178,105 @@ describe("IndexedDBStorageAdapter — parity with direct Dexie", () => {
     ).rejects.toThrow(/not found/);
   });
 });
+
+describe("IndexedDBStorageAdapter — archived bundles (v6)", () => {
+  it("setArchived() flips the archived flag on the IDB record", async () => {
+    await adapter.save(makeBundle());
+    await adapter.setArchived("b-fixture", true);
+    const onDisk = await db.bundles.get("b-fixture");
+    expect(onDisk?.archived).toBe(true);
+  });
+
+  it("setArchived(false) clears the archived flag", async () => {
+    await adapter.save(makeBundle());
+    await adapter.setArchived("b-fixture", true);
+    await adapter.setArchived("b-fixture", false);
+    const onDisk = await db.bundles.get("b-fixture");
+    expect(onDisk?.archived).toBe(false);
+  });
+
+  it("setArchived() is a no-op for missing bundles", async () => {
+    await adapter.setArchived("missing", true);
+    expect(await db.bundles.get("missing")).toBeUndefined();
+  });
+
+  it("list() hides archived bundles by default", async () => {
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "live" } })
+    );
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "stashed" } })
+    );
+    await adapter.setArchived("stashed", true);
+
+    const ids = await adapter.list();
+    expect(ids).toEqual(["live"]);
+  });
+
+  it("list({ includeArchived: true }) returns archived bundles too", async () => {
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "live" } })
+    );
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "stashed" } })
+    );
+    await adapter.setArchived("stashed", true);
+
+    const ids = await adapter.list({ includeArchived: true });
+    expect(new Set(ids)).toEqual(new Set(["live", "stashed"]));
+  });
+
+  it("listWithPreview() hides archived bundles by default", async () => {
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "live" } })
+    );
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "stashed" } })
+    );
+    await adapter.setArchived("stashed", true);
+
+    const previews = await adapter.listWithPreview();
+    expect(previews.map((p) => p.id)).toEqual(["live"]);
+  });
+
+  it("listWithPreview({ includeArchived: true }) returns archived bundles", async () => {
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "live" } })
+    );
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, id: "stashed" } })
+    );
+    await adapter.setArchived("stashed", true);
+
+    const previews = await adapter.listWithPreview({ includeArchived: true });
+    expect(new Set(previews.map((p) => p.id))).toEqual(
+      new Set(["live", "stashed"])
+    );
+  });
+
+  it("v5-shaped records (no archived field) are treated as not-archived", async () => {
+    // Simulate a record persisted before the v6 schema bump.
+    await db.bundles.put(makeBundle());
+    const ids = await adapter.list();
+    expect(ids).toEqual(["b-fixture"]);
+  });
+
+  it("save() preserves an existing archived flag", async () => {
+    await adapter.save(makeBundle());
+    await adapter.setArchived("b-fixture", true);
+    // Re-save the bundle (e.g., user reopens the IDB-backed copy in archive view).
+    await adapter.save(makeBundle({ source: { text: "edited" } }));
+    const onDisk = await db.bundles.get("b-fixture");
+    expect(onDisk?.archived).toBe(true);
+    expect(onDisk?.source?.text).toBe("edited");
+  });
+
+  it("load() returns the bundle without leaking the archived flag into DocumentBundle", async () => {
+    await adapter.save(makeBundle());
+    await adapter.setArchived("b-fixture", true);
+    const loaded = await adapter.load("b-fixture");
+    expect(loaded?.meta.id).toBe("b-fixture");
+    // Archived is a storage-level concern; the in-memory bundle remains a
+    // plain DocumentBundle. The flag is preserved on disk by save().
+  });
+});

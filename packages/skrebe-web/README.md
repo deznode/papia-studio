@@ -23,15 +23,15 @@ Opens at http://localhost:3001
 
 ## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `dev` | Start dev server (port 3001) |
-| `build` | Production build |
-| `start` | Start production server |
-| `lint` | ESLint |
-| `test` | Vitest unit tests (excludes `*.eval.test.ts`) |
-| `test:eval` | Vitest unit tests for the eval scoring module |
-| `eval` | Run the LLM regression eval harness against the live dev server |
+| Command     | Description                                                     |
+| ----------- | --------------------------------------------------------------- |
+| `dev`       | Start dev server (port 3001)                                    |
+| `build`     | Production build                                                |
+| `start`     | Start production server                                         |
+| `lint`      | ESLint                                                          |
+| `test`      | Vitest unit tests (excludes `*.eval.test.ts`)                   |
+| `test:eval` | Vitest unit tests for the eval scoring module                   |
+| `eval`      | Run the LLM regression eval harness against the live dev server |
 
 ## Eval Harness
 

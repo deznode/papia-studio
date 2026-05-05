@@ -7,7 +7,15 @@ import type {
   TMEntry,
 } from "@papia/text-core";
 
-export type BundleRecord = DocumentBundle;
+/**
+ * Stored bundle record. The canonical bundle shape lives in `@papia/text-core`
+ * as `DocumentBundle`; the IDB record may carry extra adapter-only fields.
+ *
+ * - `archived` (added in v6): set to `true` after a successful IDB→FS migration
+ *   so the migrated record stays in browser storage as a backup but is hidden
+ *   from default list views (FR-6 / AC-6.3).
+ */
+export type BundleRecord = DocumentBundle & { archived?: boolean };
 
 /**
  * Flag categories for dictionary corrections.
@@ -121,6 +129,19 @@ export class BundleDatabase extends Dexie {
     // CRITICAL: re-declare ALL existing tables — omission would delete them
     this.version(5).stores({
       bundles: "meta.id, meta.updatedAt",
+      userWords: "id, word, pos, dialect, createdAt",
+      globalGlossary: "id, source, policy",
+      wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
+      translationMemory:
+        "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
+    });
+
+    // v6: Add `archived` index on bundles for FR-6 / AC-6.3 (IDB→FS migration
+    // archive marker). Additive only — existing records read with
+    // `archived === undefined`, treated as not-archived.
+    // CRITICAL: re-declare ALL existing tables — omission would delete them.
+    this.version(6).stores({
+      bundles: "meta.id, meta.updatedAt, archived",
       userWords: "id, word, pos, dialect, createdAt",
       globalGlossary: "id, source, policy",
       wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",

@@ -14,7 +14,7 @@
 /core:develop @arkhe/specs/035-adr0012-filesystem-mode/
 ```
 
-**State:** Waves 1 & 2 implemented 2026-05-05 on branch `feat/filesystem-mode-spec-035` (uncommitted). T-01..T-08 `Status: COMPLETED`; T-09..T-22 remain `Status: SELECTED` for a future session. Quality gates fresh: `pnpm test:core` 493/493 (+19), `pnpm test:web` 314/314 (+13), `pnpm lint` clean, `pnpm build:core` + `pnpm build:web` clean. ADR-0012 Q6 (sidecar schema) closed inside this spec; Q2 (IDB→FS migration) resolves with W4.
+**State:** Waves 1 & 2 committed in `b54dced`; Wave 3 (FilesystemStorageAdapter + mocked-handle tests + IDB↔FS round-trip parity) and Wave 4 (UI integration + IDB→FS migration + Dexie v6 archived flag) both implemented 2026-05-05 on branch `feat/filesystem-mode-spec-035` (uncommitted — single commit at end of W4 will land W3 + W4 together per user scope choice). T-01..T-18 `Status: COMPLETED`; T-19..T-22 remain `Status: SELECTED` for a future session (Wave 5: gate sweep, browser smoke, docs sweep). Quality gates fresh: `pnpm test:core` 493/493 (unchanged), `pnpm test:web` 355/355 (+20 over W3 baseline), `pnpm typecheck` clean, `pnpm lint` clean (0 errors, 18 pre-existing warnings carved out per R4), `pnpm build:core` + `pnpm build:web` clean. ADR-0012 Q6 (sidecar schema) closed via W2; Q2 (IDB→FS migration) closed via W4.
 
 ---
 
@@ -270,7 +270,7 @@ Returns `{ markdown }` only when no sidecar payload exists (lazy-create path). T
 
 ### T-09: FilesystemStorageAdapter implementation
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 2h
 **Wave:** 3
 
@@ -287,7 +287,7 @@ Create `packages/skrebe-web/src/lib/storage/fs-adapter.ts`. `class FilesystemSto
 
 ### T-10: Lazy-create sidecar integration
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 0.5h
 **Wave:** 3
 
@@ -303,7 +303,7 @@ In `fs-adapter.ts` `save()`:
 
 ### T-11: load roundtrip
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 1h
 **Wave:** 3
 
@@ -320,7 +320,7 @@ Implement `load(id)` in `fs-adapter.ts`:
 
 ### T-12: Mocked-handle tests
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 1.5h
 **Wave:** 3
 
@@ -338,7 +338,7 @@ Cover all FR-3 ACs (3.1–3.6) — at least 10 tests.
 
 ### T-13: Round-trip parity + W3 quality gate
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 0.5h
 **Wave:** 3
 
@@ -366,7 +366,7 @@ Add a parity test where:
 
 ### T-14: Feature detection helper
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 0.25h
 **Wave:** 4
 
@@ -386,7 +386,7 @@ Unit test with happy-dom mock for both presence and absence.
 
 ### T-15: Open Folder button + flow
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 1h
 **Wave:** 4
 
@@ -402,7 +402,7 @@ In `packages/skrebe-web/src/app/page.tsx`:
 
 ### T-16: MigrationPrompt component
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 1h
 **Wave:** 4
 
@@ -422,7 +422,7 @@ Component tests with React Testing Library.
 
 ### T-17: Dexie v5 → v6 archived field
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 1h
 **Wave:** 4
 
@@ -442,7 +442,7 @@ In `packages/skrebe-web/src/lib/storage/db.ts`:
 
 ### T-18: Mode indicator + browser-support banner
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Effort:** 0.75h
 **Wave:** 4
 

@@ -23,6 +23,15 @@ export interface CreateBundleInput {
 }
 
 /**
+ * Optional list filter. `includeArchived: true` returns archived bundles too.
+ * Only meaningful for `IndexedDBStorageAdapter`; the FS adapter has no
+ * archive concept and ignores the option.
+ */
+export interface ListOptions {
+  includeArchived?: boolean;
+}
+
+/**
  * Storage seam for `DocumentBundle` CRUD.
  *
  * Two implementations are interchangeable at runtime via `StorageModeProvider`:
@@ -35,9 +44,10 @@ export interface StorageAdapter {
   /**
    * List all bundle IDs known to this adapter.
    * Order is unspecified; callers that need sorted results should use
-   * `listWithPreview()` instead.
+   * `listWithPreview()` instead. Archived bundles are excluded by default
+   * (IDB-mode only — see `ListOptions`).
    */
-  list(): Promise<string[]>;
+  list(opts?: ListOptions): Promise<string[]>;
 
   /**
    * Load a bundle by ID. Resolves to `undefined` when the bundle is not found.
@@ -60,9 +70,10 @@ export interface StorageAdapter {
 
   /**
    * List all bundles with a short content preview, sorted by `updatedAt` desc.
-   * Used by the home page card grid.
+   * Used by the home page card grid. Archived bundles are excluded by default
+   * (IDB-mode only — see `ListOptions`).
    */
-  listWithPreview(): Promise<BundlePreview[]>;
+  listWithPreview(opts?: ListOptions): Promise<BundlePreview[]>;
 
   /**
    * Create a new bundle with a generated ID and persist it.

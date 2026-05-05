@@ -7,20 +7,17 @@
 
 ---
 
-## ⏸ Resume Notes (Phase 4 not yet started)
+## ⏸ Resume Notes (Wave 1 COMPLETE; Wave 2 next)
 
 **Resume command:**
 ```
 /core:develop @arkhe/specs/034-adr0012-papia-text-cli/
 ```
 
-**Two preconditions before T-01 can start:**
+**State:** Wave 1 (T-01..T-06) complete on branch `feat/text-cli-spec-034`. Two-stage wave review PASSED. See `wave-1-context.md` for confessions + review result. Wave 2 is T-07 (`papia lint`) and T-08 (`papia fix`), depending on T-03/T-04/T-05/T-06 (all done).
 
-1. **`feat/eval-ci-spec-033` must be merged to `main` first.** User explicitly chose to wait. Do NOT start Wave 1 on the current branch. Correct sequence: confirm eval-CI PR is merged → `git checkout main && git pull` → `git checkout -b feat/text-cli-spec-034` → land the four spec artifacts (this file + `spec.md` + `plan.md` + `reuse-matrix.md`) as the first commit → start T-01.
-
-2. **User review of this tasks.md.** User opted for "pause for review after tasks.md" checkpoint before Phase 4. If review hasn't happened, surface it before launching Wave 1.
-
-**Artifact state at handoff:** the four spec artifacts may be uncommitted in the working tree on `feat/eval-ci-spec-033` depending on when the previous session ended. Check `git status` first.
+**Wave 2 entry checklist (from review heads-up):**
+- Document the io plumbing approach in T-07 task notes (citty's `runCommand` does not inject streams, so command handlers will receive `io` directly via runtime, not via citty dispatch).
 
 **Cached research:** `~/.claude/plugins/research/entries/node-typescript-esm-cli-architecture-2026-framework-choice-cac-vs-commander-vs-clipanion-lessons-from-biome-eslint-oxlint/` (Tier 1, 30-day TTL from 2026-05-05).
 
@@ -96,12 +93,12 @@ graph LR
 
 | ID | Title | Wave | Effort | Status |
 |----|-------|------|--------|--------|
-| T-01 | Package scaffolding (`package.json`, `tsconfig.json`, `vitest.config.ts`) | 1 | S (1h) | SELECTED |
-| T-02 | `bin/papia.js` shim + minimal `cli.ts` entry; `--version` works | 1 | S (1h) | SELECTED |
-| T-03 | `Diagnostic` types in `src/core/diagnostic.ts` | 1 | S (0.5h) | SELECTED |
-| T-04 | `loadInput()` helper in `src/core/load-input.ts` (file path or stdin) | 1 | S (0.5h) | SELECTED |
-| T-05 | `TextReporter` + `JsonReporter` + `createReporter()` factory + snapshot tests | 1 | M (2h) | SELECTED |
-| T-06 | `exit.ts` + `runtime.ts` skeleton (in-process `runCli(argv, io)`) | 1 | S (1h) | SELECTED |
+| T-01 | Package scaffolding (`package.json`, `tsconfig.json`, `vitest.config.ts`) | 1 | S (1h) | COMPLETED |
+| T-02 | `bin/papia.js` shim + minimal `cli.ts` entry; `--version` works | 1 | S (1h) | COMPLETED |
+| T-03 | `Diagnostic` types in `src/core/diagnostic.ts` | 1 | S (0.5h) | COMPLETED |
+| T-04 | `loadInput()` helper in `src/core/load-input.ts` (file path or stdin) | 1 | S (0.5h) | COMPLETED |
+| T-05 | `TextReporter` + `JsonReporter` + `createReporter()` factory + snapshot tests | 1 | M (2h) | COMPLETED |
+| T-06 | `exit.ts` + `runtime.ts` skeleton (in-process `runCli(argv, io)`) | 1 | S (1h) | COMPLETED |
 | T-07 | `papia lint` command + tests | 2 | M (1.5h) | SELECTED |
 | T-08 | `papia fix` command + tests (`--write` rejected on stdin) | 2 | M (1.5h) | SELECTED |
 | T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | 3 | M (1.5h) | SELECTED |
@@ -122,7 +119,7 @@ graph LR
 
 ### T-01: Package scaffolding
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S (1h)
@@ -152,7 +149,7 @@ pnpm install && pnpm -C packages/text-cli typecheck
 
 ### T-02: `bin/papia.js` shim + minimal `cli.ts` entry
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S (1h)
@@ -185,7 +182,7 @@ pnpm -C packages/text-cli build && node packages/text-cli/bin/papia.js --version
 
 ### T-03: `Diagnostic` types
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S (0.5h)
@@ -212,7 +209,7 @@ pnpm -C packages/text-cli test src/core/diagnostic.test.ts
 
 ### T-04: `loadInput()` helper
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S (0.5h)
@@ -239,7 +236,7 @@ pnpm -C packages/text-cli test src/core/load-input.test.ts
 
 ### T-05: Reporters (`TextReporter` + `JsonReporter`)
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** M (2h)
@@ -271,7 +268,7 @@ pnpm -C packages/text-cli test src/reporters
 
 ### T-06: `exit.ts` + `runtime.ts` skeleton
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S (1h)

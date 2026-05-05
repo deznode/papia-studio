@@ -37,7 +37,17 @@ describe("setExit", () => {
 describe("runCli", () => {
   afterEach(() => {
     process.exitCode = 0;
+    vi.unstubAllEnvs();
   });
+
+  // The suggest-error tests rely on the "API key not resolved" guard firing.
+  // Clear all provider-default env vars so loadConfig's no-config fallback
+  // does not pick up a key from the developer's shell.
+  function clearProviderKeys() {
+    vi.stubEnv("GOOGLE_GENERATIVE_AI_API_KEY", "");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("OPENAI_API_KEY", "");
+  }
 
   it("returns 0 and writes version to stdout for --version", async () => {
     const { stream, chunks } = captureStream();
@@ -46,7 +56,8 @@ describe("runCli", () => {
     expect(chunks.join("")).toContain("0.1.0");
   });
 
-  it("returns 2 when invoking the suggest stub", async () => {
+  it("returns 2 when suggest cannot resolve an API key", async () => {
+    clearProviderKeys();
     const stderrSpy = vi
       .spyOn(process.stderr, "write")
       .mockImplementation(() => true);
@@ -59,12 +70,13 @@ describe("runCli", () => {
   });
 
   it("does not intercept --version when it follows a subcommand", async () => {
+    clearProviderKeys();
     const stderrSpy = vi
       .spyOn(process.stderr, "write")
       .mockImplementation(() => true);
     try {
       const code = await runCli(["suggest", "--version"]);
-      // Subcommand stub returns 2 — runtime did NOT short-circuit to exit 0.
+      // suggest exits 2 (no API key) — runtime did NOT short-circuit to exit 0.
       expect(code).toBe(2);
     } finally {
       stderrSpy.mockRestore();
@@ -72,6 +84,7 @@ describe("runCli", () => {
   });
 
   it("does not leak the inner exit code into the caller's process state", async () => {
+    clearProviderKeys();
     process.exitCode = 7;
     const stderrSpy = vi
       .spyOn(process.stderr, "write")

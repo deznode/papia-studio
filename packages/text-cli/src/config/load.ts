@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import {
+  DEFAULT_API_KEY_ENV_VAR,
   type PapiaConfig,
   parsePapiaConfig,
   resolveApiKey,
@@ -42,7 +43,16 @@ export async function loadConfig(
 
   const source = opts.explicit ?? findConfigUp(cwd);
   if (!source) {
-    return { config: null, apiKey: undefined, source: null };
+    // No config file anywhere — fall back to provider-default env vars so a
+    // developer who already exported e.g. GOOGLE_GENERATIVE_AI_API_KEY does
+    // not need to author a config file. resolveApiKey() requires a parsed
+    // config object, so we can't reuse it here; replicate its precedence
+    // (google → anthropic → openai) directly.
+    const apiKey =
+      getEnv(DEFAULT_API_KEY_ENV_VAR.google) ??
+      getEnv(DEFAULT_API_KEY_ENV_VAR.anthropic) ??
+      getEnv(DEFAULT_API_KEY_ENV_VAR.openai);
+    return { config: null, apiKey, source: null };
   }
 
   let raw: string;

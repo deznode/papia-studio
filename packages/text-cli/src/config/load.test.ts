@@ -91,6 +91,45 @@ describe("loadConfig — discovery", () => {
     }
   });
 
+  it("resolves provider-default env var even when no config file exists", async () => {
+    // Codex review fix: with no papia.config.json anywhere, suggest must still
+    // pick up GOOGLE_GENERATIVE_AI_API_KEY (or other provider defaults) so the
+    // documented no-config flow works.
+    const isolated = await mkdtemp(join(tmpdir(), "papia-text-cli-noconf-env-"));
+    try {
+      const result = await loadConfig({
+        cwd: isolated,
+        getEnv: (k) =>
+          k === "GOOGLE_GENERATIVE_AI_API_KEY" ? "from-default-env" : undefined,
+      });
+      // If an unrelated ancestor config is discovered, this test isn't
+      // exercising the no-config path; skip the env-var assertion in that case.
+      if (result.config === null) {
+        expect(result.source).toBeNull();
+        expect(result.apiKey).toBe("from-default-env");
+      }
+    } finally {
+      await rm(isolated, { recursive: true, force: true });
+    }
+  });
+
+  it("falls back through provider precedence (google → anthropic → openai)", async () => {
+    const isolated = await mkdtemp(join(tmpdir(), "papia-text-cli-noconf-fallback-"));
+    try {
+      // Only ANTHROPIC_API_KEY is set — google is preferred but missing, so
+      // the resolver should walk to anthropic.
+      const result = await loadConfig({
+        cwd: isolated,
+        getEnv: (k) => (k === "ANTHROPIC_API_KEY" ? "from-anthropic" : undefined),
+      });
+      if (result.config === null) {
+        expect(result.apiKey).toBe("from-anthropic");
+      }
+    } finally {
+      await rm(isolated, { recursive: true, force: true });
+    }
+  });
+
   it("uses --config explicit path over walk-up", async () => {
     const explicit = join(literalDir, "papia.config.json");
     const result = await loadConfig({

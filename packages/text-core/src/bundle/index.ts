@@ -28,3 +28,12 @@ export { migrateBundle } from './migrate.js';
 // Segment utilities
 export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './segments.js';
 export { deriveSegments, reconcileSegments } from './segments.js';
+
+// Sidecar (ADR-0012 P1 — filesystem mode metadata companion)
+export type { Sidecar } from './sidecar.js';
+export {
+  SIDECAR_VERSION,
+  migrateSidecar,
+  sidecarSchema,
+  splitBundleSidecar,
+} from './sidecar.js';

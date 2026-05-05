@@ -3,6 +3,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { SettingsProvider } from "@/context/SettingsContext";
+import { StorageModeProvider } from "@/components/storage/StorageModeProvider";
 import { SonnerToaster } from "@/components/ui/SonnerToaster";
 import { DemoSeedLoader } from "@/components/DemoSeedLoader";
 import { PanuDiTerra } from "@/components/PanuDiTerra";
@@ -52,7 +53,9 @@ export default function RootLayout({
           <ThemeProvider>
             <PanuDiTerra />
             <FlagBarFooter />
-            <SettingsProvider>{children}</SettingsProvider>
+            <SettingsProvider>
+              <StorageModeProvider>{children}</StorageModeProvider>
+            </SettingsProvider>
             <SonnerToaster />
             <DemoSeedLoader />
           </ThemeProvider>

@@ -1,87 +1,31 @@
 import { nanoid } from "nanoid";
-import { db } from "./db";
-import { BUNDLE_VERSION, LANGUAGE, migrateBundle } from "@papia/text-core";
 import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
+import type { BundlePreview, CreateBundleInput } from "./adapter";
+import { defaultIndexedDBAdapter } from "./idb-adapter";
 
-interface CreateBundleInput {
-  source?: string;
-  target?: string;
-  title?: string;
-}
+// Module-level wrappers around the default IndexedDB adapter.
+// Preserved verbatim so existing call sites that haven't migrated to
+// `useStorageAdapter()` keep working with no behavior change.
 
-// Create a new bundle with generated ID.
-// Zero-arg defaults to a Kriolu-only single-pane bundle (the dominant
-// "greenfield Kriolu writing" case). Pass explicit `source`/`target` to opt
-// into bilingual or English-only. Sides not requested are omitted entirely so
-// validation can distinguish absent from empty.
 export async function createBundle(
   input: CreateBundleInput = {}
 ): Promise<DocumentBundle> {
-  const { source, target, title = "Untitled Document" } = input;
-  const now = new Date().toISOString();
-  const bundleId = nanoid();
-
-  const isZeroArg = source === undefined && target === undefined;
-  const hasSource = source !== undefined;
-  const hasTarget = isZeroArg || target !== undefined;
-
-  const bundle: DocumentBundle = {
-    version: BUNDLE_VERSION,
-    meta: {
-      id: bundleId,
-      title,
-      createdAt: now,
-      updatedAt: now,
-      ...(hasSource && { sourceLanguage: LANGUAGE.ENGLISH }),
-      ...(hasTarget && { targetLanguage: LANGUAGE.KRIOLU }),
-      dialect_preference: "general",
-    },
-    ...(hasSource && { source: { text: source ?? "" } }),
-    ...(hasTarget && { target: { text: target ?? "" } }),
-    reviewLog: [
-      {
-        id: nanoid(),
-        type: "created",
-        timestamp: now,
-      },
-    ],
-    versions: [],
-    glossary: [],
-  };
-
-  await db.bundles.add(bundle);
-  return bundle;
+  return defaultIndexedDBAdapter.create(input);
 }
 
-// Save bundle to IndexedDB (updates updatedAt)
 export async function saveBundle(bundle: DocumentBundle): Promise<void> {
-  const updated = {
-    ...bundle,
-    meta: {
-      ...bundle.meta,
-      updatedAt: new Date().toISOString(),
-    },
-  };
-  await db.bundles.put(updated);
+  await defaultIndexedDBAdapter.save(bundle);
 }
 
-// Load bundle by ID. Migrates pre-v0.3 records to the current bundle version
-// and writes the upgraded record back to Dexie so on-disk state stays in sync
-// (the schema-bump path doesn't run because v0.2 → v0.3 is a record-shape
-// change, not a Dexie-store change).
 export async function loadBundle(
   id: string
 ): Promise<DocumentBundle | undefined> {
-  const raw = await db.bundles.get(id);
-  if (!raw) return undefined;
-  const migrated = migrateBundle(raw) as DocumentBundle;
-  if (migrated.version !== raw.version) {
-    await db.bundles.put(migrated);
-  }
-  return migrated;
+  return defaultIndexedDBAdapter.load(id);
 }
 
-// List all bundles (id, title, updatedAt) sorted by most recent
+// Legacy preview-less list. Returns id/title/updatedAt only, sorted desc.
+// Kept for callers that don't need previews; new code should prefer
+// `listBundlesWithPreview()` or `adapter.listWithPreview()`.
 export async function listBundles(): Promise<
   Array<{
     id: string;
@@ -89,56 +33,23 @@ export async function listBundles(): Promise<
     updatedAt: string;
   }>
 > {
-  const bundles = await db.bundles.toArray();
-  return bundles
-    .map((b) => ({
-      id: b.meta.id,
-      title: b.meta.title,
-      updatedAt: b.meta.updatedAt,
-    }))
-    .sort(
-      (a, b) =>
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-    );
+  const bundles = await defaultIndexedDBAdapter.listWithPreview();
+  return bundles.map(({ id, title, updatedAt }) => ({ id, title, updatedAt }));
 }
 
-// Delete bundle by ID
 export async function deleteBundle(id: string): Promise<void> {
-  await db.bundles.delete(id);
+  await defaultIndexedDBAdapter.delete(id);
 }
 
-// List all bundles with content preview for card display.
-// Prefers source text (English) when present; falls back to target text (Kriolu)
-// so target-only bundles still get a preview snippet and remain searchable by body.
-export async function listBundlesWithPreview(): Promise<
-  Array<{
-    id: string;
-    title: string;
-    updatedAt: string;
-    sourcePreview?: string;
-  }>
-> {
-  const bundles = await db.bundles.toArray();
-  return bundles
-    .map((b) => {
-      const previewText = b.source?.text || b.target?.text;
-      return {
-        id: b.meta.id,
-        title: b.meta.title,
-        updatedAt: b.meta.updatedAt,
-        sourcePreview: previewText
-          ? previewText.replace(/[#*`]/g, "").slice(0, 100)
-          : undefined,
-      };
-    })
-    .sort((a, b) => {
-      const diff =
-        new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-      return diff !== 0 ? diff : a.id.localeCompare(b.id);
-    });
+export async function listBundlesWithPreview(): Promise<BundlePreview[]> {
+  return defaultIndexedDBAdapter.listWithPreview();
 }
 
-// Helper to add a review event immutably
+/**
+ * Pure helper: returns a new bundle with a review event appended.
+ * Does NOT touch storage — callers that want load+modify+save should use
+ * `adapter.addReviewEvent(id, event)` instead.
+ */
 export function addReviewEvent(
   bundle: DocumentBundle,
   event: Omit<ReviewEvent, "id" | "timestamp">

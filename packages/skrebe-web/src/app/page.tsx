@@ -5,17 +5,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Home } from "@/components/Home";
 import { Spinner } from "@/components/ui/Spinner";
-import {
-  listBundlesWithPreview,
-  createBundle,
-  deleteBundle,
-  saveBundle,
-} from "@/lib/storage/bundles";
 import { parseImportedBundle } from "@/lib/storage/export";
+import { useStorageAdapter } from "@/components/storage/StorageModeProvider";
 import type { BundleListItem } from "@/types";
 
 export default function App() {
   const router = useRouter();
+  const adapter = useStorageAdapter();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -24,9 +20,9 @@ export default function App() {
 
   // Load bundle list on mount
   const refreshBundleList = useCallback(async () => {
-    const list = await listBundlesWithPreview();
+    const list = await adapter.listWithPreview();
     setBundles(list);
-  }, []);
+  }, [adapter]);
 
   useEffect(() => {
     refreshBundleList().finally(() => setLoading(false));
@@ -34,7 +30,7 @@ export default function App() {
 
   // Handlers
   const handleNewBundle = async () => {
-    const bundle = await createBundle({ title: "Untitled Document" });
+    const bundle = await adapter.create({ title: "Untitled Document" });
     router.push(`/editor/${bundle.meta.id}`);
   };
 
@@ -43,7 +39,7 @@ export default function App() {
   };
 
   const handleDeleteBundle = async (id: string) => {
-    await deleteBundle(id);
+    await adapter.delete(id);
     await refreshBundleList();
   };
 
@@ -51,7 +47,7 @@ export default function App() {
     setIsImporting(true);
     try {
       const imported = await parseImportedBundle(file);
-      await saveBundle(imported);
+      await adapter.save(imported);
       await refreshBundleList();
       router.push(`/editor/${imported.meta.id}`);
     } catch (err) {

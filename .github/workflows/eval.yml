@@ -1,0 +1,106 @@
+name: Eval
+
+# Regression detection for the LLM translation harness.
+# Spec: arkhe/specs/033-eval-ci-integration/
+# Mode: standalone (EVAL_STANDALONE=1) — runner.ts calls Gemini directly via @papia/llm-core,
+# no Next.js dev server required.
+
+on:
+  schedule:
+    # Weekly drumbeat — Mondays 09:00 UTC. Catches drift between PR-triggered runs.
+    - cron: '0 9 * * 1'
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - 'packages/text-core/src/alupec/**'
+      - 'packages/skrebe-web/src/services/translate*'
+      - 'packages/skrebe-web/src/lib/translate-prompt.ts'
+      - 'packages/skrebe-web/src/eval/**'
+      - 'packages/skrebe-web/eval/**'
+      - 'packages/skrebe-web/e2e/llm-regression/**'
+      - 'packages/llm-core/src/prompts/translate-prompt.ts'
+      - 'packages/llm-core/src/providers/gemini.ts'
+      - 'arkhe/eval/**'
+      - '.github/workflows/eval.yml'
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  eval:
+    name: Eval against baseline
+    # FR-007: skip on fork PRs — they cannot access PAPIA_API_KEY.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EVAL_STANDALONE: '1'
+      PAPIA_API_KEY: ${{ secrets.PAPIA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node & pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Verify API key present
+        run: |
+          if [ -z "${PAPIA_API_KEY}" ]; then
+            echo "::error::PAPIA_API_KEY secret is not configured. Set it via 'gh secret set PAPIA_API_KEY' on the repo."
+            exit 1
+          fi
+
+      - name: Build text-core
+        # Redundant with postinstall but kept explicit per CLAUDE.md and spec acceptance.
+        run: pnpm build:core
+
+      - name: Run eval
+        id: eval
+        working-directory: packages/skrebe-web
+        run: pnpm eval --repeat=3
+        # Continue so artifact upload + PR comment can run on regression.
+        continue-on-error: true
+
+      - name: Locate diff artifact
+        id: diff
+        run: |
+          DIFF_FILE=$(find arkhe/eval/runs -maxdepth 1 -name '*.diff.md' -type f | head -n 1 || true)
+          SNAPSHOT_FILE=$(find arkhe/eval/runs -maxdepth 1 -name '*.json' -type f | head -n 1 || true)
+          echo "diff=${DIFF_FILE}" >> "$GITHUB_OUTPUT"
+          echo "snapshot=${SNAPSHOT_FILE}" >> "$GITHUB_OUTPUT"
+          if [ -n "${DIFF_FILE}" ]; then
+            echo "regressed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "regressed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload eval artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results-${{ github.event_name }}-${{ github.run_id }}
+          path: |
+            arkhe/eval/runs/*.json
+            arkhe/eval/runs/*.diff.md
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Post regression comment
+        if: |
+          github.event_name == 'pull_request' &&
+          steps.diff.outputs.regressed == 'true' &&
+          steps.diff.outputs.diff != ''
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: eval-regression
+          path: ${{ steps.diff.outputs.diff }}
+
+      - name: Fail on regression
+        if: steps.eval.outcome == 'failure'
+        run: |
+          echo "::error::Eval regressed against baseline. See uploaded artifact for details."
+          exit 1

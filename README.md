@@ -2,6 +2,8 @@
 
 Tools for Cape Verdean Kriolu language preservation.
 
+[![Eval](https://github.com/deznode/papia-studio/actions/workflows/eval.yml/badge.svg?branch=main)](https://github.com/deznode/papia-studio/actions/workflows/eval.yml)
+
 ---
 
 ## Products

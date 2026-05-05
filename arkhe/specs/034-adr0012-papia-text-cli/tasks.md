@@ -7,20 +7,14 @@
 
 ---
 
-## ⏸ Resume Notes (Wave 2 COMPLETE; Wave 3 next)
+## ⏸ Resume Notes (All waves COMPLETE; ready for Phase 5 summary)
 
 **Resume command:**
 ```
 /core:develop @arkhe/specs/034-adr0012-papia-text-cli/
 ```
 
-**State:** Wave 2 (T-07, T-08) complete on branch `feat/text-cli-spec-034`. Production binary verified end-to-end (`node bin/papia.js lint` and `fix` work against real ALUPEC violations). Two-stage wave review pending. See `wave-2-context.md` for confessions + review result. Wave 3 is T-09 (config walk-up + `resolveApiKey` bridge) and T-10 (`papia suggest`).
-
-**Wave 2 scope expansion confession (recorded in `wave-2-context.md`):** Wave 2 introduced top-level imports of `@papia/text-core` which exposed a pre-existing ESM packaging bug (`module: bundler` emits extensionless directory imports, breaks Node strict ESM resolver — `ERR_UNSUPPORTED_DIR_IMPORT`). Migrated `text-core` AND `llm-core` to `module: NodeNext` + explicit `.js` extensions on every relative import (codemod-driven, ~188 imports rewritten across 87 files). Verified all consumers green: skrebe-web (Next.js), vscode-papia (esbuild), text-cli (plain Node). This was load-bearing for FR-006 ("`node packages/text-cli/dist/cli.js lint README.md` runs without crash") and unblocks Wave 3.
-
-**Wave 3 entry checklist:**
-- T-09: walk-up search for `papia.config.json` from cwd to filesystem root; bridge `resolveApiKey` from `@papia/text-core`.
-- T-10: `papia suggest` calls `@papia/llm-core`'s `suggest()`. Mock the LLM in unit tests (no real network calls). Surface `aiSuggestion` inline with each diagnostic.
+**State:** All 14 tasks across 4 waves complete on branch `feat/text-cli-spec-034`. Wave 4 (T-11 lefthook, T-12 README, T-13 subprocess smoke, T-14 repo-root verification) finished 2026-05-05. Production binary verified end-to-end from repo root: `pnpm exec papia --version` → `0.1.0`; `echo 'Esta tem ç.' | pnpm exec papia lint` → exit 1 with `ALUPEC_CHAR_CEDILLA`. Repo-wide gates green: 1103 tests passing, 0 lint errors. Wave 4 confessions + review in `wave-4-context.md`. Pending: Wave 4 commit + Step 4.2 quality gate + Phase 5 summary.
 
 **Cached research:**
 - `~/.claude/plugins/research/entries/node-typescript-esm-cli-architecture-2026-framework-choice-cac-vs-commander-vs-clipanion-lessons-from-biome-eslint-oxlint/` (Tier 1, expires 2026-06-04)
@@ -108,10 +102,10 @@ graph LR
 | T-08 | `papia fix` command + tests (`--write` rejected on stdin) | 2 | M (1.5h) | COMPLETED |
 | T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | 3 | M (1.5h) | COMPLETED |
 | T-10 | `papia suggest` command + tests (LLM mocked) | 3 | M (1.5h) | COMPLETED |
-| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | 4 | S (0.5h) | SELECTED |
-| T-12 | `README.md` with usage examples + exit-code reference | 4 | S (1h) | SELECTED |
-| T-13 | Subprocess smoke tests (Layer B via `execa`) | 4 | S (1h) | SELECTED |
-| T-14 | Repo-root verification gate (`pnpm install`, `pnpm lint`, `pnpm test`, `pnpm exec papia --version`) | 4 | S (0.5h) | SELECTED |
+| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | 4 | S (0.5h) | COMPLETED |
+| T-12 | `README.md` with usage examples + exit-code reference | 4 | S (1h) | COMPLETED |
+| T-13 | Subprocess smoke tests (Layer B via `execa`) | 4 | S (1h) | COMPLETED |
+| T-14 | Repo-root verification gate (`pnpm install`, `pnpm lint`, `pnpm test`, `pnpm exec papia --version`) | 4 | S (0.5h) | COMPLETED |
 
 **Wave 1:** 6 tasks, ~6h (foundations parallelizable after T-01)
 **Wave 2:** 2 tasks, ~3h (sequential — T-08 builds on T-07's diagnostic→fix path)
@@ -455,7 +449,7 @@ pnpm -C packages/text-cli test src/commands/suggest.test.ts
 
 ### T-11: `lefthook.yml` updates
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P1
 **Effort:** S (0.5h)
@@ -481,7 +475,7 @@ grep -A2 "typecheck-text-cli" lefthook.yml
 
 ### T-12: README.md
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** docs
 **Priority:** P1
 **Effort:** S (1h)
@@ -508,7 +502,7 @@ test -f packages/text-cli/README.md && wc -l packages/text-cli/README.md
 
 ### T-13: Subprocess smoke tests (Layer B)
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** test
 **Priority:** P1
 **Effort:** S (1h)
@@ -540,7 +534,7 @@ pnpm -C packages/text-cli build && pnpm -C packages/text-cli test src/__smoke__
 
 ### T-14: Repo-root verification gate
 
-**Status:** SELECTED
+**Status:** COMPLETED
 **Type:** task
 **Priority:** P0
 **Effort:** S (0.5h)

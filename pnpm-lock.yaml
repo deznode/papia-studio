@@ -11,6 +11,9 @@ importers:
 
   .:
     devDependencies:
+      '@papia/text-cli':
+        specifier: workspace:*
+        version: link:packages/text-cli
       lefthook:
         specifier: ^2.1.4
         version: 2.1.4

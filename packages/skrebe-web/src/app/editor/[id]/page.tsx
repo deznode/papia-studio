@@ -15,6 +15,7 @@ import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
 import { EditorView as CMEditorView } from "@codemirror/view";
 import { Sidebar } from "@/components/Sidebar";
+import { BundleList } from "@/components/sidebar/BundleList";
 import { Header } from "@/components/Header";
 import { EditorView } from "@/components/EditorView";
 import type { PaneToggleAction } from "@/components/SplitView";
@@ -1157,25 +1158,35 @@ export default function EditorPage() {
             onClose={() => setIsSidebarDrawerOpen(false)}
           >
             <Sidebar
-              bundles={bundles}
               activeBundleId={bundleId}
-              onSelectBundle={handleSelectBundle}
               onNewBundle={handleNewBundle}
               onGoHome={handleGoHome}
               isCollapsed={false}
               onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
-            />
+            >
+              <BundleList
+                bundles={bundles}
+                activeBundleId={bundleId}
+                onSelectBundle={handleSelectBundle}
+                onGoHome={handleGoHome}
+              />
+            </Sidebar>
           </Drawer>
         ) : (
           <Sidebar
-            bundles={bundles}
             activeBundleId={bundleId}
-            onSelectBundle={handleSelectBundle}
             onNewBundle={handleNewBundle}
             onGoHome={handleGoHome}
             isCollapsed={sidebarCollapsed}
             onToggleCollapse={toggleSidebar}
-          />
+          >
+            <BundleList
+              bundles={bundles}
+              activeBundleId={bundleId}
+              onSelectBundle={handleSelectBundle}
+              onGoHome={handleGoHome}
+            />
+          </Sidebar>
         )}
 
         <main

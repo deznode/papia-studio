@@ -87,12 +87,15 @@ export function migrateSidecar(raw: unknown): unknown {
  * Split a `DocumentBundle` into the markdown payload (always required) and
  * an optional sidecar payload. Returns `{ markdown }` only when the bundle
  * has no sidecar-eligible metadata — the FS adapter uses this to skip
- * writing an empty `<id>.papia.json` (FR-5 lazy-create).
+ * writing an empty `<id>.papia.json` (FR-5 / AC-5.2 lazy-create).
  *
  * "Sidecar-eligible" means *any* of the following has at least one entry:
- * `annotations`, `glossary`, `translationMemory`, or `reviewLog`. The
- * markdown half is `bundle.target.text` (canonical Kriolu side); falls back
- * to `bundle.source.text` for source-only bundles, then to `""`.
+ * `annotations`, `glossary`, `translationMemory`, or a non-`"created"`
+ * `reviewLog` event. The auto-injected `"created"` event that adapters add
+ * during `create()` does not, by itself, force a sidecar — AC-5.2 lists
+ * only annotations/glossaryRefs/TM as the empty criterion. The markdown
+ * half is `bundle.target.text` (canonical Kriolu side); falls back to
+ * `bundle.source.text` for source-only bundles, then to `""`.
  */
 export function splitBundleSidecar(bundle: DocumentBundle): {
   markdown: string;
@@ -104,12 +107,15 @@ export function splitBundleSidecar(bundle: DocumentBundle): {
   const glossary = bundle.glossary ?? [];
   const translationMemory = bundle.translationMemory ?? [];
   const reviewLog = bundle.reviewLog ?? [];
+  // Exclude the auto-injected "created" event from the payload heuristic so
+  // a freshly-created bundle with no other metadata stays sidecar-free.
+  const meaningfulReviewLog = reviewLog.filter((e) => e.type !== 'created');
 
   const hasPayload =
     annotations.length > 0 ||
     glossary.length > 0 ||
     translationMemory.length > 0 ||
-    reviewLog.length > 0;
+    meaningfulReviewLog.length > 0;
 
   if (!hasPayload) {
     return { markdown };

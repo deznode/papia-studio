@@ -375,14 +375,16 @@ describe("FilesystemStorageAdapter — listWithPreview()", () => {
 });
 
 describe("FilesystemStorageAdapter — create() and addReviewEvent()", () => {
-  it("create() persists <id>.md and the initial-create sidecar", async () => {
+  it("create() persists <id>.md only, no sidecar (AC-5.2 lazy-create)", async () => {
     const fake = createFakeDir();
     const adapter = new FilesystemStorageAdapter(fake.dir);
     const created = await adapter.create({ title: "Hello", target: "olá" });
     expect(created.meta.id).toBeTruthy();
     expect(fake.files.has(`${created.meta.id}.md`)).toBe(true);
-    // A 'created' review event is non-empty payload → sidecar exists.
-    expect(fake.files.has(`${created.meta.id}.papia.json`)).toBe(true);
+    // The auto-injected 'created' review event is excluded from the sidecar
+    // payload heuristic (FR-5 / AC-5.2): a freshly-created bundle with no
+    // annotations / glossaryRefs / TM stays sidecar-free.
+    expect(fake.files.has(`${created.meta.id}.papia.json`)).toBe(false);
   });
 
   it("addReviewEvent() appends to reviewLog and persists", async () => {

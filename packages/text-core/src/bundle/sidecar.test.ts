@@ -173,7 +173,19 @@ describe('splitBundleSidecar (lazy-create)', () => {
     expect(out.sidecar?.annotations).toHaveLength(1);
   });
 
-  it('emits a sidecar when reviewLog has entries (lazy-create boundary)', () => {
+  it('emits a sidecar when reviewLog has a non-"created" entry (lazy-create boundary)', () => {
+    const out = splitBundleSidecar(
+      emptyBundle({
+        reviewLog: [
+          { id: 'r-1', type: 'approved', timestamp: '2026-01-01T00:00:00Z' },
+        ],
+      }),
+    );
+    expect(out.sidecar).toBeDefined();
+    expect(out.sidecar?.reviewLog).toHaveLength(1);
+  });
+
+  it('does NOT emit a sidecar when reviewLog only has the auto-injected "created" event (AC-5.2)', () => {
     const out = splitBundleSidecar(
       emptyBundle({
         reviewLog: [
@@ -181,8 +193,8 @@ describe('splitBundleSidecar (lazy-create)', () => {
         ],
       }),
     );
-    expect(out.sidecar).toBeDefined();
-    expect(out.sidecar?.reviewLog).toHaveLength(1);
+    expect(out.sidecar).toBeUndefined();
+    expect(out.markdown).toBe('Olá mundu');
   });
 
   it('flattens glossary entries into glossaryRefs (id only)', () => {

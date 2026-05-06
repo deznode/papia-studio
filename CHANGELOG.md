@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-05-06
+
 ### Added
 
 - **Project-level workspace** (spec 036, ADR-0012 Phase 5 / P2 + P4): turns folders into projects. Sidebar slotted shell renders sectioned file tree (`Drafts` / `Other` / `Project`) in filesystem mode using `picomatch` glob conventions (`drafts/**/*.md` → Drafts, root → Other), overridable via `papia.config.json` `sidebar.sections`. Project-root `papia.glossary.json` + `papia.tm.json` (Zod schemas in `@papia/text-core/config/`) are honored across all three surfaces — `skrebe-web` routes project entries (FS mode) vs IDB fallback into annotations + suggestions; `@papia/text-cli` `load-glossary` walk-up surfaces glossary + glossarySource into `lint`/`fix`; `@papia/vscode-papia` workspace-config loader + `FileSystemWatcher` triggers `relintAll` for hot squiggle refresh. Per-tab cursor/scroll session state with 500 ms debounced autosave-on-switch (flushes on switch / `visibilitychange` / unmount); `?file=` URL routing via `history.replaceState` (no history pollution); external-edit detection via `StorageAdapter.statFile` mtime snapshot/compare with `markAwaitingReload` semantics ([#74](../../pull/74))
@@ -291,7 +293,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/deznode/papia-studio/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/deznode/papia-studio/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/deznode/papia-studio/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/deznode/papia-studio/compare/v0.6.1...v0.7.0

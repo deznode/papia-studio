@@ -118,6 +118,15 @@ async function writeFile(
     await writable.write(contents);
     await writable.close();
   } catch (err) {
+    // The original file is preserved by the swap-file mechanism until
+    // close() commits, so the write itself is non-destructive. Calling
+    // abort() releases the file lock and discards the staged .crswap
+    // immediately rather than waiting for writer GC.
+    try {
+      await writable.abort();
+    } catch {
+      // Secondary error from abort() — surface the primary write error.
+    }
     if (isPermissionError(err))
       throw new FilesystemPermissionError("save", err);
     throw err;

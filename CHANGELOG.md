@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Project-level workspace** (spec 036, ADR-0012 Phase 5 / P2 + P4): turns folders into projects. Sidebar slotted shell renders sectioned file tree (`Drafts` / `Other` / `Project`) in filesystem mode using `picomatch` glob conventions (`drafts/**/*.md` → Drafts, root → Other), overridable via `papia.config.json` `sidebar.sections`. Project-root `papia.glossary.json` + `papia.tm.json` (Zod schemas in `@papia/text-core/config/`) are honored across all three surfaces — `skrebe-web` routes project entries (FS mode) vs IDB fallback into annotations + suggestions; `@papia/text-cli` `load-glossary` walk-up surfaces glossary + glossarySource into `lint`/`fix`; `@papia/vscode-papia` workspace-config loader + `FileSystemWatcher` triggers `relintAll` for hot squiggle refresh. Per-tab cursor/scroll session state with 500 ms debounced autosave-on-switch (flushes on switch / `visibilitychange` / unmount); `?file=` URL routing via `history.replaceState` (no history pollution); external-edit detection via `StorageAdapter.statFile` mtime snapshot/compare with `markAwaitingReload` semantics ([#74](../../pull/74))
+- **`ALUPECLinter.lint()` glossary integration**: signature extended to accept optional `glossary` + `source`, internally folds `GlossaryCheck` output and de-dups by `(start, end, type, severity)`. Single API surface for all three linter consumers (skrebe-web, text-cli, vscode-papia)
+- **File-CRUD on `StorageAdapter`**: `listFiles` / `readFile` / `writeFile` / `deleteFile` / `rename` / `statFile` added to the seam. `FilesystemStorageAdapter` implements via File System Access API; `IndexedDBStorageAdapter` throws `NotSupportedError` for FS-only ops
+- **`BundleMeta.title` + `fileExtension`** + `slugifyTitle` util in `@papia/text-core` for filesystem-safe filename derivation; `sidecarSchema` extended to persist title + fileExtension; `Header.onTitleCommit` + page rename pipeline
+- Workspace components: `BundleList` (extracted from `Sidebar.tsx`), `FileItem`, `FileTree`, `FileTreeSection`, `ProjectPanel`; `useProjectConfig`, `useAutosaveOnSwitch`, `useExternalEditDetection` hooks
+
+### Fixed
+
+- `useExternalEditDetection`: redesigned with `markAwaitingReload` semantics + memoized return to prevent stale comparisons during user-initiated reloads
+- `useAutosaveOnSwitch`: pairs `path` + `content` in unmount-flush so debounced writes never land on the wrong file path during fast tab switches
+
+### Documentation
+
+- `PROJECT-STATUS.md` + `PROJECT-PLAN.md` synced through 2026-05-06: spec 036 row added, Phase 5 entry, ADR-0012 status note updated, test counts refreshed (skrebe-web 498/498, text-core 529/529, text-cli 79/79, vscode-papia 195/195)
+
 ## [0.9.0] - 2026-05-05
 
 ### Added

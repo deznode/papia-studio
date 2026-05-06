@@ -1,12 +1,16 @@
 ---
 generated: 2026-05-06
-commit: 16e3162
+commit: 64d63f2
 source: /roadmap next
 ---
 
 ## Recommended Next Actions
 
-1. **Harden production health endpoint + rate limiter** — _(carried from 2026-04-27)_ Two Medium-severity risks open in production: (a) `/api/health` is a static no-op returning `{status:"ok"}` with no Clerk/Gemini/DB checks — Fly.io health checks always pass even when downstreams are broken; (b) rate limiter is module-scoped `Map` in `rate-limit.ts`, wiped on every Fly.io cold start (min 0 machines), so the 50 req/day demo limit is not enforced across restarts. Decision needed: migrate rate limiter to Upstash Redis + add real downstream pings to `/api/health`, OR explicitly document the scaling boundary and accept the risk. With `PAPIA_LOCAL_MODE=1` bypassing rate-limit on dev (commit `1b31c16`) and `!FLY_APP_NAME && !VERCEL` defense-in-depth (commit `6368f95`), production rate-limit behavior is more isolated and the migration is safer to schedule.
+1. **Cut umbrella `v0.10.0` release for spec 036** — Medium. Spec 036 (workspace UX) shipped 2026-05-06 in PR #74 with significant user-facing surface changes: sectioned file tree, project-root glossary/TM honored across all three surfaces (skrebe-web + text-cli + vscode-papia), autosave-on-switch session state, title rename pipeline. CHANGELOG `[Unreleased]` entries authored 2026-05-06; next step is to bump `[Unreleased]` → `[0.10.0] - 2026-05-06`, push, and trigger the `release.yml` workflow on main. Same release ceremony pattern as v0.8.0 / v0.9.0.
+
+2. **Spec 036 visual smoke (FS-mode editing chain)** — Low/Medium. Spec 036 marked Complete with all 32 task gates green, but the end-to-end FS-mode visual smoke (Open Folder → see sectioned tree → switch files preserves cursor/scroll → autosave-on-switch → glossary squiggles refresh on `papia.glossary.json` change) is the only pending checkbox in the task tracker. Use the `playwright:playwright-cli` skill to walk the chain on `localhost:3001` and capture a screenshot for each stage. Effort: ~30–60 min.
+
+3. **Harden production health endpoint + rate limiter** — _(carried from 2026-04-27, ⚠️ 9 days old — still relevant?)_ Two Medium-severity risks open in production: (a) `/api/health` is a static no-op returning `{status:"ok"}` with no Clerk/Gemini/DB checks — Fly.io health checks always pass even when downstreams are broken; (b) rate limiter is module-scoped `Map` in `rate-limit.ts`, wiped on every Fly.io cold start (min 0 machines), so the 50 req/day demo limit is not enforced across restarts. Decision needed: migrate rate limiter to Upstash Redis + add real downstream pings to `/api/health`, OR explicitly document the scaling boundary and accept the risk. With `PAPIA_LOCAL_MODE=1` bypassing rate-limit on dev (commit `1b31c16`) and `!FLY_APP_NAME && !VERCEL` defense-in-depth (commit `6368f95`), production rate-limit behavior is more isolated and the migration is safer to schedule.
 
 ### Candidates (not in priority order; surfaced 2026-05-05 during /core:discuss)
 
@@ -16,7 +20,7 @@ source: /roadmap next
 
 ### Parked
 
-- **Publish `@papia/text-cli` v0.1.0 to npm — Parked 2026-05-06.** Implementation shipped 2026-05-05 in PR #70 (spec 034); package is `"private": true` and consumed via `pnpm exec papia` from the workspace. Solo user / local-only at the moment — `pnpm exec` already covers the workflow, so the npm publish ceremony (flip `private`, scope on npm, 2FA, README polish, sideload-vs-npm decision) is deferred until there is a non-workspace consumer (e.g. external contributor, vscode-papia sideload model, or CI consuming the published artifact). Un-park trigger: a second user needs the CLI, OR vscode-papia decides to depend on the published binary instead of vendoring.
+- **Publish `@papia/text-cli` v0.1.0 to npm — Parked 2026-05-06.** Implementation shipped 2026-05-05 in PR #70 (spec 034); spec 036 W5 added project-glossary plumbing. Package is `"private": true` and consumed via `pnpm exec papia` from the workspace. Solo user / local-only at the moment — `pnpm exec` already covers the workflow, so the npm publish ceremony (flip `private`, scope on npm, 2FA, README polish, sideload-vs-npm decision) is deferred until there is a non-workspace consumer (e.g. external contributor, vscode-papia sideload model, or CI consuming the published artifact). Un-park trigger: a second user needs the CLI, OR vscode-papia decides to depend on the published binary instead of vendoring.
 
 - **Theme 5: Whisper LoRA fine-tune for Brava Kriolu — Parked 2026-05-05.** Effort estimate: ~120–195h coding + 6–10 weeks elapsed + ~$130–350 GPU rental + native-speaker eval coordination + community license framework + Theme 4 audio data pipeline as a hard prerequisite (also 0% built). The "no Kriolu-specific model" risk stays Open at High impact; this is honest acknowledgement, not new debt. Trigger conditions for un-parking and full effort breakdown: [`docs/papia-asr/roadmap.md#parked-themes`](../../docs/papia-asr/roadmap.md#parked-themes).
 

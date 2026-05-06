@@ -129,6 +129,9 @@ export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm/index.js';
 export type { ALUPECComplianceResult } from './eval/index.js';
 export { scoreALUPECCompliance } from './eval/index.js';
 
+// Filename utilities
+export { slugifyTitle } from './util/slugify.js';
+
 // Configuration schema (papia.config.json) — per ADR-0012 Open Question 4
 export type {
   AIProvider,

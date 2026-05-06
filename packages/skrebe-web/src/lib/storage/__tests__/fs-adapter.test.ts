@@ -6,7 +6,7 @@ import {
   type DocumentBundle,
 } from "@papia/text-core";
 import { db } from "../db";
-import type { FileNode } from "../adapter";
+import { FileExistsError, type FileNode } from "../adapter";
 import {
   FilesystemPermissionError,
   FilesystemStorageAdapter,
@@ -138,7 +138,7 @@ function makeBundle(overrides?: Partial<DocumentBundle>): DocumentBundle {
     version: BUNDLE_VERSION,
     meta: {
       id: "doc1",
-      title: "Doc 1",
+      title: "doc1",
       createdAt: "2026-04-01T00:00:00Z",
       updatedAt: "2026-04-01T00:00:00Z",
       targetLanguage: LANGUAGE.KRIOLU,
@@ -379,8 +379,11 @@ describe("FilesystemStorageAdapter — create() and addReviewEvent()", () => {
   it("create() persists <id>.md only, no sidecar (AC-5.2 lazy-create)", async () => {
     const fake = createFakeDir();
     const adapter = new FilesystemStorageAdapter(fake.dir);
-    const created = await adapter.create({ title: "Hello", target: "olá" });
-    expect(created.meta.id).toBeTruthy();
+    // Use a title whose slug equals itself so the title-override branch
+    // doesn't force a sidecar — this test guards the original lazy-create
+    // payload heuristic, not title persistence.
+    const created = await adapter.create({ title: "hello", target: "olá" });
+    expect(created.meta.id).toBe("hello");
     expect(fake.files.has(`${created.meta.id}.md`)).toBe(true);
     // The auto-injected 'created' review event is excluded from the sidecar
     // payload heuristic (FR-5 / AC-5.2): a freshly-created bundle with no
@@ -404,6 +407,204 @@ describe("FilesystemStorageAdapter — create() and addReviewEvent()", () => {
     await expect(
       adapter.addReviewEvent("missing", { type: "approved" })
     ).rejects.toThrow(/not found/);
+  });
+});
+
+describe("FilesystemStorageAdapter — title + extension persistence", () => {
+  it("save() persists meta.title in sidecar when it differs from id", async () => {
+    const fake = createFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.save(
+      makeBundle({
+        meta: {
+          id: "doc1",
+          title: "Brava Story",
+          createdAt: "2026-04-01T00:00:00Z",
+          updatedAt: "2026-04-01T00:00:00Z",
+          targetLanguage: LANGUAGE.KRIOLU,
+          dialect_preference: "general",
+        },
+      })
+    );
+    expect(fake.files.has("doc1.papia.json")).toBe(true);
+    const sidecar = JSON.parse(fake.files.get("doc1.papia.json")!.content);
+    expect(sidecar.title).toBe("Brava Story");
+  });
+
+  it("load() reads meta.title from sidecar", async () => {
+    const fake = createFakeDir();
+    fake.seed("doc1.md", "content");
+    fake.seed(
+      "doc1.papia.json",
+      JSON.stringify({ sidecarVersion: "1.0", title: "Brava Story" })
+    );
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const loaded = await adapter.load("doc1");
+    expect(loaded?.meta.title).toBe("Brava Story");
+  });
+
+  it("load() falls back to id when sidecar has no title", async () => {
+    const fake = createFakeDir();
+    fake.seed("doc1.md", "content");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const loaded = await adapter.load("doc1");
+    expect(loaded?.meta.title).toBe("doc1");
+  });
+
+  it("save() writes .mdx when meta.fileExtension is 'mdx'", async () => {
+    const fake = createFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.save(
+      makeBundle({
+        meta: {
+          id: "doc1",
+          title: "doc1",
+          createdAt: "2026-04-01T00:00:00Z",
+          updatedAt: "2026-04-01T00:00:00Z",
+          targetLanguage: LANGUAGE.KRIOLU,
+          dialect_preference: "general",
+          fileExtension: "mdx",
+        },
+        target: { text: "MDX content" },
+      })
+    );
+    expect(fake.files.has("doc1.mdx")).toBe(true);
+    expect(fake.files.has("doc1.md")).toBe(false);
+    // Sidecar must be emitted to round-trip the extension override.
+    expect(fake.files.has("doc1.papia.json")).toBe(true);
+    const sidecar = JSON.parse(fake.files.get("doc1.papia.json")!.content);
+    expect(sidecar.fileExtension).toBe("mdx");
+  });
+
+  it("load() infers fileExtension from on-disk file when sidecar omits it", async () => {
+    const fake = createFakeDir();
+    fake.seed("doc1.mdx", "content");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const loaded = await adapter.load("doc1");
+    expect(loaded?.meta.fileExtension).toBe("mdx");
+  });
+});
+
+describe("FilesystemStorageAdapter — slug-derived create()", () => {
+  it("create({ title }) writes <slug>.md and sets meta.id to slug", async () => {
+    const fake = createFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const created = await adapter.create({ title: "Brava Story", target: "x" });
+    expect(created.meta.id).toBe("brava-story");
+    expect(created.meta.title).toBe("Brava Story");
+    expect(fake.files.has("brava-story.md")).toBe(true);
+  });
+
+  it("create() falls back to nanoid when title is missing", async () => {
+    const fake = createFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const created = await adapter.create({ target: "x" });
+    // No slug to derive — id is a nanoid (alphanumeric + - + _, 21 chars).
+    expect(created.meta.id).toMatch(/^[A-Za-z0-9_-]{15,}$/);
+  });
+
+  it("create() suffixes -2 on slug collision", async () => {
+    const fake = createFakeDir();
+    fake.seed("brava-story.md", "existing");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const created = await adapter.create({ title: "Brava Story", target: "y" });
+    expect(created.meta.id).toBe("brava-story-2");
+    expect(fake.files.has("brava-story-2.md")).toBe(true);
+    expect(fake.files.get("brava-story.md")?.content).toBe("existing");
+  });
+});
+
+describe("FilesystemStorageAdapter — rename()", () => {
+  it("renames <oldId>.md → <newId>.md and persists new title", async () => {
+    const fake = createFakeDir();
+    fake.seed("foo.md", "content");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const result = await adapter.rename("foo", "Brava Story");
+    expect(result).toEqual({
+      newId: "brava-story",
+      newPath: "brava-story.md",
+    });
+    expect(fake.files.has("brava-story.md")).toBe(true);
+    expect(fake.files.has("foo.md")).toBe(false);
+    const sidecar = JSON.parse(
+      fake.files.get("brava-story.papia.json")!.content
+    );
+    expect(sidecar.title).toBe("Brava Story");
+  });
+
+  it("preserves the original .mdx extension on rename", async () => {
+    const fake = createFakeDir();
+    fake.seed("foo.mdx", "mdx content");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const result = await adapter.rename("foo", "bar");
+    expect(result).toEqual({ newId: "bar", newPath: "bar.mdx" });
+    expect(fake.files.has("bar.mdx")).toBe(true);
+    expect(fake.files.has("foo.mdx")).toBe(false);
+    expect(fake.files.has("bar.md")).toBe(false);
+  });
+
+  it("moves the sidecar alongside the markdown file", async () => {
+    const fake = createFakeDir();
+    fake.seed("foo.md", "content");
+    fake.seed(
+      "foo.papia.json",
+      JSON.stringify({
+        sidecarVersion: "1.0",
+        annotations: [
+          {
+            id: "a1",
+            type: "alupec",
+            severity: "warning",
+            message: "x",
+            rule_id: "FORBIDDEN_C_CEDILLA",
+            createdAt: "2026-04-02T00:00:00Z",
+          },
+        ],
+      })
+    );
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.rename("foo", "Bar Capitalized");
+    expect(fake.files.has("foo.papia.json")).toBe(false);
+    expect(fake.files.has("bar-capitalized.papia.json")).toBe(true);
+    const sidecar = JSON.parse(
+      fake.files.get("bar-capitalized.papia.json")!.content
+    );
+    expect(sidecar.annotations).toHaveLength(1);
+    expect(sidecar.title).toBe("Bar Capitalized");
+  });
+
+  it("throws FileExistsError when newId collides with an existing file", async () => {
+    const fake = createFakeDir();
+    fake.seed("foo.md", "f");
+    fake.seed("bar.md", "b");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await expect(adapter.rename("foo", "bar")).rejects.toBeInstanceOf(
+      FileExistsError
+    );
+    // Original files untouched on collision.
+    expect(fake.files.get("foo.md")?.content).toBe("f");
+    expect(fake.files.get("bar.md")?.content).toBe("b");
+  });
+
+  it("throws when newTitle slugifies to an empty string", async () => {
+    const fake = createFakeDir();
+    fake.seed("foo.md", "f");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await expect(adapter.rename("foo", "!!!")).rejects.toThrow(/empty slug/);
+    expect(fake.files.has("foo.md")).toBe(true);
+  });
+
+  it("same-slug rename updates title via sidecar without moving files", async () => {
+    const fake = createFakeDir();
+    fake.seed("brava-story.md", "content");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const result = await adapter.rename("brava-story", "Brava Story");
+    expect(result.newId).toBe("brava-story");
+    expect(fake.files.has("brava-story.md")).toBe(true);
+    const sidecar = JSON.parse(
+      fake.files.get("brava-story.papia.json")!.content
+    );
+    expect(sidecar.title).toBe("Brava Story");
   });
 });
 

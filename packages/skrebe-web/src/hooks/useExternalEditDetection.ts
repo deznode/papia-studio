@@ -15,36 +15,38 @@
  * and matches the limitations spec.md already documents (Risk 2).
  */
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { StorageAdapter } from "@/lib/storage/adapter";
 
 export interface ExternalEditDetectionAPI {
   /**
    * Record the current `mtime` of `path` as the snapshot to compare against
    * on subsequent flushes. Call after the initial read of a file or after
-   * the user explicitly refreshes (i.e. acknowledges a conflict).
+   * the user explicitly refreshes (the latter clears the awaiting-reload
+   * flag set by `markAwaitingReload`, treating it as the user's
+   * acknowledgement that they've re-read the file from disk).
    */
   captureSnapshot(path: string, mtime: number): void;
 
   /**
    * Drop the snapshot for `path`. Call when the file is closed or deleted
-   * so a stale mtime doesn't false-positive on a future open.
+   * so a stale mtime doesn't false-positive on a future open. Also clears
+   * any awaiting-reload flag for the path.
    */
   forgetSnapshot(path: string): void;
 
   /**
    * Stat `path` and check whether its current mtime matches the snapshot.
-   * Returns:
-   *   - `{ conflict: false, currentMtime, snapshotMtime }` when the snapshot
-   *     is fresh (or no snapshot exists yet, which means we treat the file
-   *     as untouched-by-us — caller should call `captureSnapshot` first).
-   *   - `{ conflict: true, currentMtime, snapshotMtime }` when the file's
-   *     mtime is strictly newer than the snapshot.
+   * Returns `conflict: true` when EITHER:
+   *   - the file's mtime is strictly newer than the snapshot, OR
+   *   - `markAwaitingReload(path)` has been called and `captureSnapshot`
+   *     has not yet been called to clear it (i.e. the user has been told
+   *     about a previous conflict but has not yet reloaded the file).
    *
-   * Callers typically use the return value as the proceed/abort signal in
-   * the autosave hook's `onBeforeWrite` slot. On `conflict: true`, callers
-   * must NOT overwrite, MUST surface the toast, and MAY update the snapshot
-   * to the current mtime to suppress repeat toasts for the same conflict.
+   * The awaiting-reload arm is what prevents autosave from silently
+   * overwriting an externally-edited file on the very next debounce tick:
+   * once the toast fires, every subsequent write attempt for `path` keeps
+   * returning conflict until the user explicitly reloads.
    */
   checkConflict(path: string): Promise<{
     conflict: boolean;
@@ -53,11 +55,14 @@ export interface ExternalEditDetectionAPI {
   }>;
 
   /**
-   * Update the snapshot for `path` to the current mtime — use after
-   * surfacing the toast, so the next edit doesn't re-trigger it for the
-   * same external write.
+   * Mark `path` as awaiting an explicit user reload — call this after
+   * surfacing the conflict toast. Subsequent `checkConflict(path)` calls
+   * return `conflict: true` regardless of mtime, so autosave stays
+   * blocked until the user reloads (which calls `captureSnapshot` and
+   * clears the flag). This replaces the previous mtime-advance trick,
+   * which let autosave silently stomp the external edits one tick later.
    */
-  acknowledgeConflict(path: string, currentMtime: number): void;
+  markAwaitingReload(path: string): void;
 }
 
 export function useExternalEditDetection(
@@ -75,12 +80,22 @@ export function useExternalEditDetection(
    */
   const snapshotsRef = useRef<Map<string, number>>(new Map());
 
+  /**
+   * Set of paths whose conflict has been surfaced to the user but not yet
+   * acknowledged via a fresh read (`captureSnapshot`). Membership forces
+   * `checkConflict` to keep returning `true`, blocking autosave from
+   * stomping the external edits between toast and reload.
+   */
+  const awaitingReloadRef = useRef<Set<string>>(new Set());
+
   const captureSnapshot = useCallback((path: string, mtime: number) => {
     snapshotsRef.current.set(path, mtime);
+    awaitingReloadRef.current.delete(path);
   }, []);
 
   const forgetSnapshot = useCallback((path: string) => {
     snapshotsRef.current.delete(path);
+    awaitingReloadRef.current.delete(path);
   }, []);
 
   const checkConflict = useCallback(
@@ -94,7 +109,9 @@ export function useExternalEditDetection(
       const snapshotMtime = snapshotsRef.current.get(path) ?? null;
       const stat = await adapterRef.current.statFile(path);
       const currentMtime = stat.mtime;
-      // No snapshot yet → treat as no conflict (caller will capture).
+      if (awaitingReloadRef.current.has(path)) {
+        return { conflict: true, currentMtime, snapshotMtime };
+      }
       if (snapshotMtime === null) {
         return { conflict: false, currentMtime, snapshotMtime };
       }
@@ -107,17 +124,17 @@ export function useExternalEditDetection(
     []
   );
 
-  const acknowledgeConflict = useCallback(
-    (path: string, currentMtime: number) => {
-      snapshotsRef.current.set(path, currentMtime);
-    },
-    []
-  );
+  const markAwaitingReload = useCallback((path: string) => {
+    awaitingReloadRef.current.add(path);
+  }, []);
 
-  return {
-    captureSnapshot,
-    forgetSnapshot,
-    checkConflict,
-    acknowledgeConflict,
-  };
+  return useMemo(
+    () => ({
+      captureSnapshot,
+      forgetSnapshot,
+      checkConflict,
+      markAwaitingReload,
+    }),
+    [captureSnapshot, forgetSnapshot, checkConflict, markAwaitingReload]
+  );
 }

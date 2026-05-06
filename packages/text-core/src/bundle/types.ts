@@ -66,6 +66,13 @@ export interface BundleMeta {
 
   /** Kriolu dialect preference for linting (sotavento, barlavento, or general) */
   dialect_preference?: 'sotavento' | 'barlavento' | 'general';
+
+  /**
+   * On-disk file extension (FS mode only). Defaults to "md" when undefined.
+   * Persisted via the sidecar so `.mdx` files round-trip without being
+   * silently rewritten as `.md` (see fs-adapter `save()` and `rename()`).
+   */
+  fileExtension?: 'md' | 'mdx';
 }
 
 export interface DocumentContent {

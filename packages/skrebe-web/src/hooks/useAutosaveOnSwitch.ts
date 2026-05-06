@@ -71,8 +71,17 @@ export function useAutosaveOnSwitch({
   // stale closures. Writes happen in an effect so we don't mutate refs during
   // render (react-hooks/refs).
   const adapterRef = useRef(adapter);
-  const activePathRef = useRef(activePath);
-  const contentRef = useRef(content);
+  // `bufferedRef` pairs the path with the content the user typed for THAT
+  // path. Updated atomically as one object so the unmount-flush can never
+  // write the previous file's content under the new path. This guards the
+  // cross-bundle navigation race where the parent re-renders with the new
+  // `activePath` but the bundle loader hasn't caught up — without pairing,
+  // an intermediate render could leave `activePathRef = NEW` while
+  // `contentRef = OLD content`, then unmount writes OLD into NEW.
+  const bufferedRef = useRef<{ path: string | null; content: string }>({
+    path: activePath,
+    content,
+  });
   const enabledRef = useRef(enabled);
   const onAfterWriteRef = useRef(onAfterWrite);
   const onErrorRef = useRef(onError);
@@ -80,7 +89,6 @@ export function useAutosaveOnSwitch({
 
   useEffect(() => {
     adapterRef.current = adapter;
-    contentRef.current = content;
     enabledRef.current = enabled;
     onAfterWriteRef.current = onAfterWrite;
     onErrorRef.current = onError;
@@ -136,9 +144,9 @@ export function useAutosaveOnSwitch({
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    const path = activePathRef.current;
+    const { path, content: body } = bufferedRef.current;
     if (!path || !enabledRef.current) return;
-    await writeNow(path, contentRef.current);
+    await writeNow(path, body);
   }, [writeNow]);
 
   // Schedule debounced write whenever content changes for the active file.
@@ -163,31 +171,28 @@ export function useAutosaveOnSwitch({
     };
   }, [activePath, content, enabled, delay, writeNow]);
 
-  // Flush previous file on switch. We watch the path ref's prior value; when
-  // it changes, the still-buffered content for the previous path is written
-  // synchronously-ish (fire-and-forget — the new path's debounce takes over).
+  // Flush previous file on switch and atomically advance the buffered
+  // (path, content) pair. We must read the previous pair BEFORE updating it
+  // so the still-buffered content for the previous path can be written.
   useEffect(() => {
-    const previousPath = activePathRef.current;
+    const previous = bufferedRef.current;
     if (
-      previousPath !== null &&
-      previousPath !== activePath &&
+      previous.path !== null &&
+      previous.path !== activePath &&
       enabledRef.current
     ) {
-      // Use the *current* content snapshot (still the previous file's text
-      // until the parent re-renders with the new file's content).
-      const body = contentRef.current;
-      void writeNow(previousPath, body);
+      void writeNow(previous.path, previous.content);
     }
-    activePathRef.current = activePath;
-  }, [activePath, writeNow]);
+    bufferedRef.current = { path: activePath, content };
+  }, [activePath, content, writeNow]);
 
   // Flush on visibility hidden. Cheap listener; mounted once.
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState !== "hidden") return;
-      const path = activePathRef.current;
+      const { path, content: body } = bufferedRef.current;
       if (!path || !enabledRef.current) return;
-      void writeNow(path, contentRef.current);
+      void writeNow(path, body);
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -195,16 +200,18 @@ export function useAutosaveOnSwitch({
     };
   }, [writeNow]);
 
-  // Flush on unmount.
+  // Flush on unmount. Uses the paired (path, content) so we never write the
+  // previous file's text under a freshly-set new path that the hook hasn't
+  // owned a write for yet.
   useEffect(() => {
     return () => {
       if (timeoutRef.current !== null) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
       }
-      const path = activePathRef.current;
+      const { path, content: body } = bufferedRef.current;
       if (!path || !enabledRef.current) return;
-      void writeNow(path, contentRef.current);
+      void writeNow(path, body);
     };
   }, [writeNow]);
 

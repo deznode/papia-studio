@@ -1,5 +1,10 @@
 import { nanoid } from "nanoid";
-import { BUNDLE_VERSION, LANGUAGE, migrateBundle } from "@papia/text-core";
+import {
+  BUNDLE_VERSION,
+  LANGUAGE,
+  migrateBundle,
+  slugifyTitle,
+} from "@papia/text-core";
 import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 import type {
   BundlePreview,
@@ -9,7 +14,7 @@ import type {
   ListOptions,
   StorageAdapter,
 } from "./adapter";
-import { NotSupportedError } from "./adapter";
+import { FileExistsError, NotSupportedError } from "./adapter";
 import { db, type BundleDatabase, type BundleRecord } from "./db";
 
 /**
@@ -59,6 +64,63 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
 
   async delete(id: string): Promise<void> {
     await this.db.bundles.delete(id);
+  }
+
+  /**
+   * Rename a bundle: update its `meta.id` (slug-derived from `newTitle`)
+   * and `meta.title` atomically. The Dexie primary key is `meta.id` so a
+   * "rename" is really a put-under-new-key plus a delete-of-old-key — both
+   * inside a single read-write transaction so a crash mid-rename can't leave
+   * two records or zero records.
+   *
+   * Note: TM entries reference the bundle by `bundleId` (see
+   * `translation-memory.ts`). Updating those references is deferred to a
+   * follow-up — IDB-mode users hit this path rarely (filesystem mode is
+   * the common path for renames, and this method exists primarily for
+   * adapter parity). FS mode does not have this dangling-reference issue.
+   */
+  async rename(
+    oldId: string,
+    newTitle: string
+  ): Promise<{ newId: string; newPath: string | null }> {
+    const slug = slugifyTitle(newTitle);
+    // Fall back to the existing id when the slug is unsalvageable rather
+    // than rejecting — IDB has no on-disk filename so there's no UX
+    // pressure to refuse, and keeping the title-update path working is
+    // the more useful behavior.
+    const newId = slug || oldId;
+
+    if (newId === oldId) {
+      const existing = await this.db.bundles.get(oldId);
+      if (!existing) {
+        throw new Error(`Cannot rename: bundle "${oldId}" not found`);
+      }
+      const updated = {
+        ...existing,
+        meta: { ...existing.meta, title: newTitle },
+      };
+      await this.db.bundles.put(updated);
+      return { newId, newPath: null };
+    }
+
+    await this.db.transaction("rw", this.db.bundles, async () => {
+      const existing = await this.db.bundles.get(oldId);
+      if (!existing) {
+        throw new Error(`Cannot rename: bundle "${oldId}" not found`);
+      }
+      const collision = await this.db.bundles.get(newId);
+      if (collision) {
+        throw new FileExistsError(newId);
+      }
+      const renamed = {
+        ...existing,
+        meta: { ...existing.meta, id: newId, title: newTitle },
+      };
+      await this.db.bundles.put(renamed);
+      await this.db.bundles.delete(oldId);
+    });
+
+    return { newId, newPath: null };
   }
 
   async listWithPreview(opts?: ListOptions): Promise<BundlePreview[]> {

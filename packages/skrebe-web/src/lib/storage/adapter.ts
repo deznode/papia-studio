@@ -14,6 +14,19 @@ export class NotSupportedError extends Error {
 }
 
 /**
+ * Thrown by `StorageAdapter.rename()` when the target id is already in
+ * use (FS mode: a file with the new slug exists; IDB mode: a bundle
+ * with that id is already in the store). The UI surfaces this as an
+ * inline error and reverts the title input to its previous value.
+ */
+export class FileExistsError extends Error {
+  override readonly name = "FileExistsError";
+  constructor(public readonly id: string) {
+    super(`A file with id "${id}" already exists`);
+  }
+}
+
+/**
  * Single entry in a project file listing.
  *
  * Paths are POSIX-style and relative to the project root (the granted
@@ -99,6 +112,27 @@ export interface StorageAdapter {
    * Implementations also remove any sibling sidecar files where applicable.
    */
   delete(id: string): Promise<void>;
+
+  /**
+   * Rename a bundle's stable id and human-readable title atomically.
+   *
+   * In FS mode this moves `<oldId>.<ext>` and any sibling
+   * `<oldId>.papia.json` to `<newId>.<ext>` / `<newId>.papia.json`,
+   * preserving the original extension (`md` or `mdx`). In IDB mode this
+   * is a metadata-only update — the new id replaces the old key in the
+   * Dexie store. Returns the new id (slug-derived from `newTitle`) and,
+   * in FS mode, the new on-disk relative path so callers can update the
+   * `?file=` URL param. `newPath` is `null` in IDB mode.
+   *
+   * Throws `FileExistsError` when the target id already exists. Throws
+   * a generic `Error` when `newTitle` produces an empty slug. Original
+   * files are untouched on either failure path so the UI can revert
+   * cleanly.
+   */
+  rename(
+    oldId: string,
+    newTitle: string
+  ): Promise<{ newId: string; newPath: string | null }>;
 
   /**
    * List all bundles with a short content preview, sorted by `updatedAt` desc.

@@ -56,6 +56,18 @@ const reviewEventSchema = z
 export const sidecarSchema = z
   .object({
     sidecarVersion: z.literal(SIDECAR_VERSION),
+    /**
+     * Human-readable title — emitted only when it differs from the on-disk
+     * filename (which is the canonical bundle id). Absence = title equals
+     * filename, no override needed.
+     */
+    title: z.string().optional(),
+    /**
+     * File extension actually used on disk. Emitted only for `mdx` since
+     * `md` is the default. Lets `.mdx` round-trip on save without being
+     * silently rewritten as `.md`.
+     */
+    fileExtension: z.enum(['md', 'mdx']).optional(),
     annotations: z.array(annotationSchema).default([]),
     glossaryRefs: z.array(glossaryRefSchema).default([]),
     tmPointers: z.array(tmPointerSchema).default([]),
@@ -86,15 +98,20 @@ export function migrateSidecar(raw: unknown): unknown {
 /**
  * Split a `DocumentBundle` into the markdown payload (always required) and
  * an optional sidecar payload. Returns `{ markdown }` only when the bundle
- * has no sidecar-eligible metadata — the FS adapter uses this to skip
+ * has nothing worth persisting alongside — the FS adapter uses this to skip
  * writing an empty `<id>.papia.json` (FR-5 / AC-5.2 lazy-create).
  *
- * "Sidecar-eligible" means *any* of the following has at least one entry:
- * `annotations`, `glossary`, `translationMemory`, or a non-`"created"`
- * `reviewLog` event. The auto-injected `"created"` event that adapters add
- * during `create()` does not, by itself, force a sidecar — AC-5.2 lists
- * only annotations/glossaryRefs/TM as the empty criterion. The markdown
- * half is `bundle.target.text` (canonical Kriolu side); falls back to
+ * A sidecar is emitted when *any* of the following holds:
+ *  - `annotations`, `glossary`, `translationMemory`, or a non-`"created"`
+ *    `reviewLog` entry has at least one item.
+ *  - `meta.title` differs from `meta.id` — the user-visible title is not
+ *    derivable from the filename alone, so it must be persisted.
+ *  - `meta.fileExtension === "mdx"` — round-trip the override so `.mdx`
+ *    files don't get silently rewritten as `.md` on save.
+ *
+ * The auto-injected `"created"` event that adapters add during `create()`
+ * does not on its own force a sidecar (AC-5.2). The markdown half is
+ * `bundle.target.text` (canonical Kriolu side); falls back to
  * `bundle.source.text` for source-only bundles, then to `""`.
  */
 export function splitBundleSidecar(bundle: DocumentBundle): {
@@ -117,7 +134,12 @@ export function splitBundleSidecar(bundle: DocumentBundle): {
     translationMemory.length > 0 ||
     meaningfulReviewLog.length > 0;
 
-  if (!hasPayload) {
+  const titleOverride =
+    bundle.meta.title !== bundle.meta.id ? bundle.meta.title : undefined;
+  const extensionOverride =
+    bundle.meta.fileExtension === 'mdx' ? 'mdx' : undefined;
+
+  if (!hasPayload && titleOverride === undefined && extensionOverride === undefined) {
     return { markdown };
   }
 
@@ -127,6 +149,8 @@ export function splitBundleSidecar(bundle: DocumentBundle): {
   // sidecarSchema validates it on read (see splitBundleSidecar tests).
   const sidecar: Sidecar = {
     sidecarVersion: SIDECAR_VERSION,
+    ...(titleOverride !== undefined && { title: titleOverride }),
+    ...(extensionOverride !== undefined && { fileExtension: extensionOverride }),
     annotations: annotations as unknown as Sidecar['annotations'],
     glossaryRefs: glossary.map((g) => ({ id: g.id })),
     tmPointers: translationMemory.map((t) => ({ id: t.id })),

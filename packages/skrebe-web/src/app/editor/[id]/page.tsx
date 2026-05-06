@@ -50,6 +50,7 @@ import {
   useStorageAdapter,
   useStorageMode,
 } from "@/components/storage/StorageModeProvider";
+import { FileExistsError } from "@/lib/storage/adapter";
 import { getSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-config";
 import { useAutosave } from "@/hooks/useAutosave";
 import { useAutosaveOnSwitch } from "@/hooks/useAutosaveOnSwitch";
@@ -217,6 +218,14 @@ export default function EditorPage() {
   // Dirty state tracking: snapshot text at last save
   const lastSavedSourceRef = useRef<string>("");
   const lastSavedTargetRef = useRef<string>("");
+  // Last committed title — used by `handleTitleCommit` to revert the input
+  // to the persisted value when a rename fails (collision, empty slug, etc.).
+  // Updated on bundle load and on successful rename.
+  const lastCommittedTitleRef = useRef<string>("");
+  // Bumped after rename succeeds so the FS-mode `<FileTree/>` re-fetches
+  // `listFiles()` and shows the new filename without waiting for the
+  // window-focus listener.
+  const [fileTreeRefreshKey, setFileTreeRefreshKey] = useState(0);
   const [isDirty, setIsDirty] = useState(false);
 
   // Pending pane removal awaiting user confirmation (when the pane has content).
@@ -267,6 +276,7 @@ export default function EditorPage() {
           // Initialize last-saved snapshot
           lastSavedSourceRef.current = pruned.source?.text ?? "";
           lastSavedTargetRef.current = pruned.target?.text ?? "";
+          lastCommittedTitleRef.current = pruned.meta.title;
           setIsDirty(false);
           // Restore dialect preference from bundle
           if (pruned.meta.dialect_preference) {
@@ -349,8 +359,14 @@ export default function EditorPage() {
   // arms external-edit detection for the next flush. Failures are non-fatal
   // (e.g. nested file via FS mode without sidecar — statFile may not resolve
   // if the bundle was loaded by a different path representation).
+  // Deps use `bundle?.meta?.id` (stable per identity-changing load) instead
+  // of `bundle` (a fresh object on every keystroke via setBundle), so we
+  // don't statFile per-character or race with onAfterWrite's snapshot.
+  const bundleIdentity = bundle?.meta?.id ?? null;
   useEffect(() => {
-    if (storageMode !== "fs" || !activeFilePath || loading || !bundle) return;
+    if (storageMode !== "fs" || !activeFilePath || loading || !bundleIdentity) {
+      return;
+    }
     let cancelled = false;
     void adapter
       .statFile(activeFilePath)
@@ -364,7 +380,14 @@ export default function EditorPage() {
     return () => {
       cancelled = true;
     };
-  }, [storageMode, activeFilePath, bundle, loading, adapter, externalEdit]);
+  }, [
+    storageMode,
+    activeFilePath,
+    bundleIdentity,
+    loading,
+    adapter,
+    externalEdit,
+  ]);
 
   // Restore cursor + scroll when a freshly-loaded bundle's editor mounts.
   // We schedule via requestAnimationFrame so CodeMirror has painted the
@@ -403,16 +426,18 @@ export default function EditorPage() {
     delay: 500,
     onBeforeWrite: async (path) => {
       try {
-        const { conflict, currentMtime } =
-          await externalEdit.checkConflict(path);
+        const { conflict } = await externalEdit.checkConflict(path);
         if (conflict) {
           toast.warning(
             `${path} was modified externally — refresh to load latest`,
             { duration: 8000 }
           );
-          // Move snapshot forward so the same external write doesn't keep
-          // re-firing the toast for every debounce cycle.
-          externalEdit.acknowledgeConflict(path, currentMtime);
+          // Mark the path as awaiting an explicit user reload. Subsequent
+          // debounce ticks keep returning conflict (and skip the write)
+          // until `captureSnapshot` clears the flag — which only happens
+          // when the bundle re-loads from disk. This prevents the next
+          // tick from silently overwriting the external edits.
+          externalEdit.markAwaitingReload(path);
           return false;
         }
         return true;
@@ -577,6 +602,78 @@ export default function EditorPage() {
       });
     }
   };
+
+  /**
+   * Commit a title edit (blur or Enter). Triggers `adapter.rename()` which
+   * updates the bundle id (slug-derived) and the on-disk filename in FS
+   * mode, then navigates the URL so the route segment matches the new id.
+   * Reverts the input on failure (collision, empty slug) and surfaces a
+   * toast — the local-only `handleTitleChange` mutation is what the user
+   * sees mid-edit, so we restore from `lastCommittedTitleRef`.
+   */
+  const handleTitleCommit = useCallback(
+    async (rawTitle: string) => {
+      if (!bundle) return;
+      const trimmed = rawTitle.trim();
+      const previous = lastCommittedTitleRef.current;
+      if (trimmed === previous) return;
+
+      const revertTitle = (): void => {
+        setBundle((prev) =>
+          prev ? { ...prev, meta: { ...prev.meta, title: previous } } : prev
+        );
+      };
+
+      if (!trimmed) {
+        revertTitle();
+        toast.error("Title cannot be empty");
+        return;
+      }
+
+      try {
+        const { newId, newPath } = await adapter.rename(
+          bundle.meta.id,
+          trimmed
+        );
+        lastCommittedTitleRef.current = trimmed;
+        setFileTreeRefreshKey((n) => n + 1);
+
+        // Same-id outcome (e.g. case-only edit, or already-slugified title):
+        // just sync the in-memory bundle. No URL change needed.
+        if (newId === bundle.meta.id) {
+          setBundle((prev) =>
+            prev ? { ...prev, meta: { ...prev.meta, title: trimmed } } : prev
+          );
+          return;
+        }
+
+        // Id changed — navigate so the route segment matches the new id.
+        // `router.replace` avoids polluting history; the bundleId-keyed
+        // load effect re-fetches the (just-saved) bundle on the new URL.
+        if (newPath) {
+          setActiveFile(newPath);
+          router.replace(
+            `/editor/${encodeURIComponent(newId)}?file=${encodeURIComponent(newPath)}`
+          );
+        } else {
+          router.replace(`/editor/${encodeURIComponent(newId)}`);
+        }
+      } catch (err) {
+        revertTitle();
+        if (err instanceof FileExistsError) {
+          toast.error(`A file named "${err.id}" already exists`);
+        } else if (
+          err instanceof Error &&
+          err.message.toLowerCase().includes("empty slug")
+        ) {
+          toast.error("Title contains no usable characters");
+        } else {
+          toast.error(err instanceof Error ? err.message : "Rename failed");
+        }
+      }
+    },
+    [bundle, adapter, router]
+  );
 
   const handleSourceChange = useCallback((text: string) => {
     setBundle((prev) => {
@@ -1373,6 +1470,7 @@ export default function EditorPage() {
                 adapter={adapter}
                 activeFilePath={activeFilePath}
                 onSelectFile={handleSelectFile}
+                refreshKey={fileTreeRefreshKey}
               />
             ) : (
               <BundleList
@@ -1417,6 +1515,7 @@ export default function EditorPage() {
           <Header
             bundle={bundle}
             onTitleChange={handleTitleChange}
+            onTitleCommit={handleTitleCommit}
             onSave={handleSaveWithSnapshot}
             onExport={handleExport}
             variant={variant}

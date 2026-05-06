@@ -72,7 +72,11 @@ describe("useExternalEditDetection", () => {
     expect(out.conflict).toBe(false);
   });
 
-  it("acknowledgeConflict updates the snapshot to the new mtime", async () => {
+  it("markAwaitingReload keeps subsequent checks as conflict until captureSnapshot clears it", async () => {
+    // Regression for the "toast fires once, autosave stomps the file on the
+    // next debounce tick" race: marking awaiting-reload must persist across
+    // every subsequent checkConflict call, regardless of mtime, until the
+    // user explicitly reloads the file (which calls captureSnapshot).
     const adapter = makeAdapter({ "a.md": 2000 });
     const { result } = renderHook(() => useExternalEditDetection(adapter));
 
@@ -80,9 +84,61 @@ describe("useExternalEditDetection", () => {
     const first = await result.current.checkConflict("a.md");
     expect(first.conflict).toBe(true);
 
-    result.current.acknowledgeConflict("a.md", first.currentMtime);
+    // Simulates the editor's onBeforeWrite path — toast surfaced, mark awaiting.
+    result.current.markAwaitingReload("a.md");
+
+    // Next debounce tick: file mtime hasn't changed since the toast, but the
+    // hook MUST still report conflict so autosave skips the write.
     const second = await result.current.checkConflict("a.md");
-    expect(second.conflict).toBe(false);
+    expect(second.conflict).toBe(true);
+
+    // And the tick after that. (The bug let conflict flip back to false here.)
+    const third = await result.current.checkConflict("a.md");
+    expect(third.conflict).toBe(true);
+
+    // User reloads the file → editor calls captureSnapshot with the fresh mtime.
+    result.current.captureSnapshot("a.md", 2000);
+    const fourth = await result.current.checkConflict("a.md");
+    expect(fourth.conflict).toBe(false);
+  });
+
+  it("markAwaitingReload is scoped per path", async () => {
+    const adapter = makeAdapter({ "a.md": 2000, "b.md": 1500 });
+    const { result } = renderHook(() => useExternalEditDetection(adapter));
+
+    result.current.captureSnapshot("a.md", 1000);
+    result.current.captureSnapshot("b.md", 1500);
+    result.current.markAwaitingReload("a.md");
+
+    expect((await result.current.checkConflict("a.md")).conflict).toBe(true);
+    // b.md is untouched by the awaiting-reload flag and matches its snapshot.
+    expect((await result.current.checkConflict("b.md")).conflict).toBe(false);
+  });
+
+  it("forgetSnapshot clears the awaiting-reload flag too", async () => {
+    const adapter = makeAdapter({ "a.md": 2000 });
+    const { result } = renderHook(() => useExternalEditDetection(adapter));
+
+    result.current.captureSnapshot("a.md", 1000);
+    result.current.markAwaitingReload("a.md");
+    result.current.forgetSnapshot("a.md");
+
+    // No snapshot, no awaiting flag → fresh open state.
+    const out = await result.current.checkConflict("a.md");
+    expect(out.conflict).toBe(false);
+    expect(out.snapshotMtime).toBeNull();
+  });
+
+  it("returns a stable API identity across re-renders (memoization)", () => {
+    // Guards against a regression where the consumer's effect deps would
+    // re-fire on every render because the hook returned a fresh object.
+    const adapter = makeAdapter({ "a.md": 1000 });
+    const { result, rerender } = renderHook(() =>
+      useExternalEditDetection(adapter)
+    );
+    const first = result.current;
+    rerender();
+    expect(result.current).toBe(first);
   });
 
   it("forgetSnapshot drops the snapshot so next check returns no-snapshot state", async () => {

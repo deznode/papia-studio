@@ -334,6 +334,13 @@ function OverflowMenu({
 interface HeaderProps {
   bundle: DocumentBundle;
   onTitleChange: (val: string) => void;
+  /**
+   * Fired when the user finishes editing the title (blur or Enter). The
+   * page-level handler triggers `adapter.rename()` and updates the URL.
+   * Optional so the home page (and any non-editor caller) can keep the
+   * existing inline-edit-only behavior.
+   */
+  onTitleCommit?: (val: string) => void;
   onSave: () => void;
   onExport: () => void;
   variant: Variant;
@@ -349,6 +356,7 @@ interface HeaderProps {
 export function Header({
   bundle,
   onTitleChange,
+  onTitleCommit,
   onSave,
   onExport,
   variant,
@@ -433,6 +441,20 @@ export function Header({
           <input
             value={bundle.meta.title}
             onChange={(e) => onTitleChange(e.target.value)}
+            onBlur={(e) => onTitleCommit?.(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.currentTarget.blur();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                // Re-bind the input to the current persisted title; the
+                // page-level handler reverts on rename failure too, but
+                // explicit Esc gives the user an immediate exit.
+                onTitleChange(bundle.meta.title);
+                e.currentTarget.blur();
+              }
+            }}
             placeholder="Untitled Document"
             className="w-40 min-w-0 border-b border-transparent bg-transparent py-0.5 text-sm font-bold text-foreground transition-colors hover:border-border focus:border-primary focus:outline-none lg:w-64"
           />

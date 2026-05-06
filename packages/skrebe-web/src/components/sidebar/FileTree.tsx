@@ -15,6 +15,13 @@ interface FileTreeProps {
   onSelectFile: (path: string) => void;
   /** Wave 3 wires this from `papia.config.json`; defaults to convention sections. */
   sectionConfig?: SectionConfig[];
+  /**
+   * Optional sentinel; bumping it forces a re-fetch of `listFiles()` even
+   * when `adapter` and `sectionConfig` are reference-stable. Used by
+   * page-level rename / create / delete flows to keep the tree in sync
+   * without waiting for the window-focus listener to fire.
+   */
+  refreshKey?: number;
 }
 
 type LoadState =
@@ -27,6 +34,7 @@ export function FileTree({
   activeFilePath,
   onSelectFile,
   sectionConfig,
+  refreshKey,
 }: FileTreeProps) {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const [refreshTick, setRefreshTick] = useState(0);
@@ -52,7 +60,7 @@ export function FileTree({
     return () => {
       cancelled = true;
     };
-  }, [adapter, sectionConfig, refreshTick]);
+  }, [adapter, sectionConfig, refreshTick, refreshKey]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

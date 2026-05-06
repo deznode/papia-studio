@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-05-05
+
+### Added
+
+- **Filesystem storage mode** (spec 035, ADR-0012 P1): `StorageAdapter` seam with `IndexedDBStorageAdapter` (no-behavior-change wrapper around the Dexie singleton) and new `FilesystemStorageAdapter` backed by the File System Access API; `StorageModeProvider` context + `useStorageAdapter()` hook (`papia.storageMode` localStorage). Lazy `<id>.papia.json` sidecar (sidecarVersion `1.0`, strict Zod schema) created only when annotations / glossaryRefs / TM pointers exist — bundles with no payload write `<id>.md` only (FR-5/AC-5.2). `MigrationPrompt` + `StorageBar` UI for mode awareness; Dexie v6 `archived` field for migration tracking ([#72](../../pull/72))
+- **`@papia/text-cli` package** (spec 034, ADR-0012 P1.5): standalone `papia` CLI (citty + reporter pattern) shipping three commands — `lint` (ALUPEC orthography), `fix` (auto-correct; `--write` rewrites in place; idempotent), and `suggest` (LLM-backed via `@papia/llm-core`). Stream-injectable `IO` seam for testability, `pretty`/`json` reporters with TTY-aware color, `papia.config.json` walk-up resolution + provider-default env-var fallback (`GOOGLE_GENERATIVE_AI_API_KEY` etc.), explicit exit codes (0/1/2). Bundled with tsup so `pnpm pack` produces a self-contained tarball installable in other repos without an `@papia` npm publish ([#70](../../pull/70))
+- **Eval CI integration** (spec 033): `.github/workflows/eval.yml` runs `pnpm eval` against the pinned baseline on three triggers — weekly schedule (`0 9 * * 1`), `workflow_dispatch`, and path-filtered `pull_request` (fork-PR safe via `if:` guard). Standalone mode (`EVAL_STANDALONE=1`) calls Gemini directly via `createGeminiProvider` with `temperature: 0` + `topK: 1`, skipping the Next.js boot. Failures upload snapshot + diff-Markdown artifacts (90-day retention) and post a sticky PR comment (`eval-regression` header); cleared on subsequent clean runs. README badge + `RELEASING.md` "Eval CI" section documenting triggers and baseline-update protocol ([#67](../../pull/67))
+- `topK` option on `GeminiProviderOptions` in `@papia/llm-core`, threaded through to `generationConfig` for variance-suppression parity with the existing `X-Eval-Run` header path
+- Six package READMEs (`text-core`, `llm-core`, `text-cli`, `skrebe-web`, `vscode-papia`, `cspell-kea`) and a rewritten root `README.md` as a monorepo index with status callouts (Active / Scaffold / Deprioritized)
+- Lefthook hooks for text-cli: `eslint-text-cli` (pre-commit) + `typecheck-text-cli` (pre-push); `@papia/text-cli` declared as a workspace devDep at the repo root so `pnpm exec papia` resolves from anywhere
+
+### Changed
+
+- **`@papia/text-core` + `@papia/llm-core` migrated to NodeNext + explicit `.js` import extensions** (required by spec 034 W2 — Node's strict ESM resolver rejected the previous `module: bundler` extensionless directory imports outside a bundler): 175 text-core + 13 llm-core relative imports rewritten via one-shot codemod; JSON import attributes added per ES2022. All consumers verified green (skrebe-web, vscode-papia, text-cli). Future text-core / llm-core files MUST use explicit `.js` extensions in relative imports
+
+### Fixed
+
+- Eval workflow path filter expanded to cover `packages/skrebe-web/src/services/translationService.ts` and `packages/skrebe-web/src/app/api/translate/**` — the original `translate*` glob missed `translationService.ts` (diverges at char 9: e vs i) and the Next.js route handler that builds the system prompt, defeating the whole point of the path-gated PR trigger ([#69](../../pull/69))
+- Filesystem mode: `splitBundleSidecar()` no longer treats the auto-injected `created` reviewLog event as a sidecar payload, so freshly-created bundles correctly write `.md` only (was writing both `.md` and `.papia.json` from day one — directly violating spec FR-5/AC-5.2)
+- Filesystem mode: FS-mode activation gated on a `success` flag threaded through `MigrationPrompt.onClose`; aborted migrations (e.g., permission revoked) now stay in IDB instead of flipping the app into an unreadable directory with an unhandled `FilesystemPermissionError`
+- Filesystem mode: `writeFile` calls `writable.abort()` in the catch path before re-throwing, releasing the file lock and discarding the staged `.crswap` swap immediately (was waiting on writer GC — non-deterministic)
+- text-cli `loadConfig`: when `papia.config.json` cannot be discovered, the no-config branch now walks `DEFAULT_API_KEY_ENV_VAR` (google → anthropic → openai) instead of short-circuiting to `apiKey: undefined` — the documented no-config flow now actually works
+- text-cli `TextReporter`: honors the injected `io.stdout.isTTY` instead of inspecting `process.stdout.isTTY` directly, so callers capturing output to a non-TTY stream from an interactive process no longer get ANSI escapes leaking into the buffer
+
+### Documentation
+
+- Project documentation + roadmap sync: ADR-0012 phase details, spec evidence, branch / velocity metrics in `PROJECT-STATUS.md`; parked-theme nuances in the Papia ASR roadmap including effort breakdown and un-park trigger conditions for the fine-tuned-model theme
+- Spec 033 (eval CI) closure: Status → Shipped (2026-05-05). Smokes A/B/C verified end-to-end via PR-trigger runs `25352461861` (clean), `25352569555` (deliberate Spanish-output regression), `25352670429` (restore + sticky comment cleared); Smokes D (post-merge `workflow_dispatch`, run `25375234066`) + E (path-filter negative) recorded in `PROJECT-STATUS.md` ([#68](../../pull/68))
+- Spec 034 (papia CLI) closure: Status → Complete (implementation; npm publish ceremony deferred). All 41 FR-001..FR-007 acceptance-criteria checkboxes + 75 per-task checkboxes flipped; `/core:develop --verify-impl` report at 99% confidence (PASS)
+
 ## [0.8.0] - 2026-05-04
 
 ### Added
@@ -244,7 +274,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/deznode/papia-studio/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/deznode/papia-studio/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/deznode/papia-studio/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/deznode/papia-studio/compare/v0.6.0...v0.6.1

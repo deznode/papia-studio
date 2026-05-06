@@ -16,6 +16,7 @@ import { EditorSelection } from "@codemirror/state";
 import { EditorView as CMEditorView } from "@codemirror/view";
 import { Sidebar } from "@/components/Sidebar";
 import { BundleList } from "@/components/sidebar/BundleList";
+import { FileTree } from "@/components/sidebar/FileTree";
 import { Header } from "@/components/Header";
 import { EditorView } from "@/components/EditorView";
 import type { PaneToggleAction } from "@/components/SplitView";
@@ -45,7 +46,10 @@ import type { EditorHandle } from "@/components/Editor";
 import { addReviewEvent } from "@/lib/storage/bundles";
 import { pruneVersions } from "@/lib/storage/versions";
 import { exportMarkdown } from "@/lib/storage/export";
-import { useStorageAdapter } from "@/components/storage/StorageModeProvider";
+import {
+  useStorageAdapter,
+  useStorageMode,
+} from "@/components/storage/StorageModeProvider";
 import { getSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-config";
 import { useAutosave } from "@/hooks/useAutosave";
 import { useAnnotations } from "@/hooks/useAnnotations";
@@ -73,6 +77,7 @@ export default function EditorPage() {
   const { settings } = useSettings();
   const isMobile = useIsMobile();
   const adapter = useStorageAdapter();
+  const { mode: storageMode } = useStorageMode();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -1152,42 +1157,50 @@ export default function EditorPage() {
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
       <div className="flex min-h-0 flex-1">
-        {isMobile ? (
-          <Drawer
-            open={isSidebarDrawerOpen}
-            onClose={() => setIsSidebarDrawerOpen(false)}
-          >
-            <Sidebar
-              activeBundleId={bundleId}
-              onNewBundle={handleNewBundle}
-              onGoHome={handleGoHome}
-              isCollapsed={false}
-              onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
-            >
+        {(() => {
+          const sidebarBody =
+            storageMode === "fs" ? (
+              <FileTree
+                adapter={adapter}
+                activeFilePath={null}
+                onSelectFile={() => {}}
+              />
+            ) : (
               <BundleList
                 bundles={bundles}
                 activeBundleId={bundleId}
                 onSelectBundle={handleSelectBundle}
                 onGoHome={handleGoHome}
               />
-            </Sidebar>
-          </Drawer>
-        ) : (
-          <Sidebar
-            activeBundleId={bundleId}
-            onNewBundle={handleNewBundle}
-            onGoHome={handleGoHome}
-            isCollapsed={sidebarCollapsed}
-            onToggleCollapse={toggleSidebar}
-          >
-            <BundleList
-              bundles={bundles}
+            );
+
+          return isMobile ? (
+            <Drawer
+              open={isSidebarDrawerOpen}
+              onClose={() => setIsSidebarDrawerOpen(false)}
+            >
+              <Sidebar
+                activeBundleId={bundleId}
+                onNewBundle={handleNewBundle}
+                onGoHome={handleGoHome}
+                isCollapsed={false}
+                onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
+              >
+                {sidebarBody}
+              </Sidebar>
+            </Drawer>
+          ) : (
+            <Sidebar
               activeBundleId={bundleId}
-              onSelectBundle={handleSelectBundle}
+              onNewBundle={handleNewBundle}
               onGoHome={handleGoHome}
-            />
-          </Sidebar>
-        )}
+              isCollapsed={sidebarCollapsed}
+              onToggleCollapse={toggleSidebar}
+            >
+              {sidebarBody}
+            </Sidebar>
+          );
+        })()}
 
         <main
           className={`flex min-w-0 flex-1 flex-col ${isMobile ? "pb-14" : ""}`}

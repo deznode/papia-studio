@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { DocumentBundle } from "@papia/text-core";
 import { db } from "../db";
+import { NotSupportedError } from "../adapter";
 import { IndexedDBStorageAdapter } from "../idb-adapter";
 
 const adapter = new IndexedDBStorageAdapter(db);
@@ -278,5 +279,25 @@ describe("IndexedDBStorageAdapter — archived bundles (v6)", () => {
     expect(loaded?.meta.id).toBe("b-fixture");
     // Archived is a storage-level concern; the in-memory bundle remains a
     // plain DocumentBundle. The flag is preserved on disk by save().
+  });
+});
+
+describe("IndexedDBStorageAdapter — file-CRUD unsupported (T-07)", () => {
+  it("listFiles() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.listFiles()).toThrow(NotSupportedError);
+    expect(() => adapter.listFiles()).toThrow(/listFiles/);
+    expect(() => adapter.listFiles()).toThrow(/idb/);
+  });
+
+  it("readFile() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.readFile("any.md")).toThrow(NotSupportedError);
+    expect(() => adapter.readFile("any.md")).toThrow(/readFile/);
+    expect(() => adapter.readFile("any.md")).toThrow(/idb/);
+  });
+
+  it("writeFile() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.writeFile("any.md", "x")).toThrow(NotSupportedError);
+    expect(() => adapter.writeFile("any.md", "x")).toThrow(/writeFile/);
+    expect(() => adapter.writeFile("any.md", "x")).toThrow(/idb/);
   });
 });

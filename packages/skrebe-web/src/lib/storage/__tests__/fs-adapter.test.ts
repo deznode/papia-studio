@@ -6,6 +6,7 @@ import {
   type DocumentBundle,
 } from "@papia/text-core";
 import { db } from "../db";
+import type { FileNode } from "../adapter";
 import {
   FilesystemPermissionError,
   FilesystemStorageAdapter,
@@ -501,3 +502,354 @@ describe("FilesystemStorageAdapter — IDB↔FS round-trip parity (T-13)", () =>
     ]);
   });
 });
+
+/* ───────────────────────────────────────────────────────────────────
+ * T-06: file-CRUD (listFiles / readFile / writeFile)
+ *
+ * Uses a nested in-memory fake that supports `getDirectoryHandle({create})`
+ * so we can exercise the recursive walk and the mkdir-p semantics on
+ * `writeFile`.
+ * ─────────────────────────────────────────────────────────────────── */
+
+type FsNode =
+  | { kind: "file"; content: string; lastModified: number }
+  | { kind: "directory"; entries: Map<string, FsNode> };
+
+function createNestedFakeDir(): {
+  dir: FileSystemDirectoryHandle;
+  seed(path: string, content: string): void;
+  read(path: string): string | undefined;
+  has(path: string): boolean;
+} {
+  const root: FsNode = { kind: "directory", entries: new Map() };
+
+  function notFound(): never {
+    throw new DOMException("not found", "NotFoundError");
+  }
+
+  function resolve(
+    path: string,
+    options: { createDirs?: boolean }
+  ): { parent: FsNode & { kind: "directory" }; leaf: string } {
+    const segments = path.split("/").filter((s) => s.length > 0);
+    if (segments.length === 0) {
+      throw new Error("Empty path");
+    }
+    let cursor = root;
+    for (let i = 0; i < segments.length - 1; i++) {
+      const seg = segments[i]!;
+      if (cursor.kind !== "directory") notFound();
+      let next = cursor.entries.get(seg);
+      if (!next) {
+        if (!options.createDirs) notFound();
+        next = { kind: "directory", entries: new Map() };
+        cursor.entries.set(seg, next);
+      }
+      cursor = next;
+    }
+    if (cursor.kind !== "directory") notFound();
+    return { parent: cursor, leaf: segments[segments.length - 1]! };
+  }
+
+  function makeFileHandle(
+    parent: FsNode & { kind: "directory" },
+    name: string
+  ): FileSystemFileHandle {
+    return {
+      kind: "file" as const,
+      name,
+      async getFile(): Promise<File> {
+        const node = parent.entries.get(name);
+        if (!node || node.kind !== "file") notFound();
+        return {
+          name,
+          lastModified: node.lastModified,
+          text: vi.fn(async () => node.content),
+        } as unknown as File;
+      },
+      async createWritable(): Promise<FileSystemWritableFileStream> {
+        let buf = "";
+        const writable = {
+          write: vi.fn(async (data: string) => {
+            buf += data;
+          }),
+          close: vi.fn(async () => {
+            parent.entries.set(name, {
+              kind: "file",
+              content: buf,
+              lastModified: Date.now(),
+            });
+          }),
+          abort: vi.fn(async () => {}),
+        };
+        return writable as unknown as FileSystemWritableFileStream;
+      },
+      async isSameEntry(): Promise<boolean> {
+        return false;
+      },
+    } as unknown as FileSystemFileHandle;
+  }
+
+  function makeDirHandle(
+    node: FsNode & { kind: "directory" },
+    name: string
+  ): FileSystemDirectoryHandle {
+    return {
+      kind: "directory" as const,
+      name,
+      async getFileHandle(
+        leafName: string,
+        options?: { create?: boolean }
+      ): Promise<FileSystemFileHandle> {
+        const existing = node.entries.get(leafName);
+        if (!existing) {
+          if (!options?.create) notFound();
+          // Create empty file placeholder; createWritable will populate it.
+          node.entries.set(leafName, {
+            kind: "file",
+            content: "",
+            lastModified: Date.now(),
+          });
+        } else if (existing.kind !== "file") {
+          notFound();
+        }
+        return makeFileHandle(node, leafName);
+      },
+      async getDirectoryHandle(
+        leafName: string,
+        options?: { create?: boolean }
+      ): Promise<FileSystemDirectoryHandle> {
+        let entry = node.entries.get(leafName);
+        if (!entry) {
+          if (!options?.create) notFound();
+          entry = { kind: "directory", entries: new Map() };
+          node.entries.set(leafName, entry);
+        } else if (entry.kind !== "directory") {
+          notFound();
+        }
+        return makeDirHandle(entry, leafName);
+      },
+      async removeEntry(leafName: string): Promise<void> {
+        if (!node.entries.has(leafName)) notFound();
+        node.entries.delete(leafName);
+      },
+      async *values(): AsyncIterableIterator<FileSystemHandle> {
+        for (const [childName, child] of node.entries) {
+          if (child.kind === "file") {
+            yield makeFileHandle(node, childName);
+          } else {
+            yield makeDirHandle(child, childName);
+          }
+        }
+      },
+      async isSameEntry(): Promise<boolean> {
+        return false;
+      },
+    } as unknown as FileSystemDirectoryHandle;
+  }
+
+  return {
+    dir: makeDirHandle(root as FsNode & { kind: "directory" }, "fake-root"),
+    seed(path: string, content: string): void {
+      const { parent, leaf } = resolve(path, { createDirs: true });
+      parent.entries.set(leaf, {
+        kind: "file",
+        content,
+        lastModified: Date.now(),
+      });
+    },
+    read(path: string): string | undefined {
+      try {
+        const { parent, leaf } = resolve(path, { createDirs: false });
+        const node = parent.entries.get(leaf);
+        return node && node.kind === "file" ? node.content : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    has(path: string): boolean {
+      try {
+        const { parent, leaf } = resolve(path, { createDirs: false });
+        return parent.entries.has(leaf);
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
+describe("FilesystemStorageAdapter — listFiles() (T-06)", () => {
+  it("returns flat list of .md files at root", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("a.md", "alpha");
+    fake.seed("b.md", "beta");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const tree = await adapter.listFiles();
+    expect(tree.map((n) => ({ path: n.path, kind: n.kind }))).toEqual([
+      { path: "a.md", kind: "file" },
+      { path: "b.md", kind: "file" },
+    ]);
+  });
+
+  it("recursively walks directories with .md leaves and preserves structure", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("outline.md", "root");
+    fake.seed("drafts/lesson-01.md", "lesson 1");
+    fake.seed("drafts/lesson-02.md", "lesson 2");
+    fake.seed("appendix/refs/cite.md", "deep");
+
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const tree = await adapter.listFiles();
+
+    // Files come before directories at each level, both alphabetical.
+    expect(tree.map((n) => n.name)).toEqual([
+      "outline.md",
+      "appendix",
+      "drafts",
+    ]);
+
+    const drafts = tree.find((n) => n.name === "drafts");
+    expect(drafts?.kind).toBe("directory");
+    expect(drafts?.children?.map((c) => c.path)).toEqual([
+      "drafts/lesson-01.md",
+      "drafts/lesson-02.md",
+    ]);
+
+    const appendix = tree.find((n) => n.name === "appendix");
+    const refs = appendix?.children?.[0];
+    expect(refs?.path).toBe("appendix/refs");
+    expect(refs?.kind).toBe("directory");
+    expect(refs?.children?.[0]?.path).toBe("appendix/refs/cite.md");
+  });
+
+  it("filters non-md/mdx files (txt, png, .papia.json sidecars)", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("keep.md", "x");
+    fake.seed("notes.txt", "ignored");
+    fake.seed("image.png", "ignored");
+    fake.seed("keep.papia.json", "{}");
+    fake.seed("drafts/keep.mdx", "y");
+    fake.seed("drafts/skip.txt", "ignored");
+
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const tree = await adapter.listFiles();
+
+    const allPaths = collectPaths(tree);
+    expect(new Set(allPaths)).toEqual(
+      new Set(["keep.md", "drafts", "drafts/keep.mdx"])
+    );
+  });
+
+  it("includes .mdx files alongside .md (case-insensitive)", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("a.md", "x");
+    fake.seed("b.mdx", "y");
+    fake.seed("c.MD", "z");
+
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const tree = await adapter.listFiles();
+    expect(tree.map((n) => n.name).sort()).toEqual(["a.md", "b.mdx", "c.MD"]);
+  });
+
+  it("drops directories that contain no markdown anywhere in their subtree", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("keep.md", "x");
+    fake.seed("assets/logo.png", "ignored");
+    fake.seed("assets/icons/star.svg", "ignored");
+
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const tree = await adapter.listFiles();
+    expect(tree.map((n) => n.name)).toEqual(["keep.md"]);
+  });
+
+  it("returns empty array for empty directory", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    expect(await adapter.listFiles()).toEqual([]);
+  });
+});
+
+describe("FilesystemStorageAdapter — readFile() / writeFile() (T-06)", () => {
+  it("readFile() round-trips arbitrary text content at root", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("note.md", "Olá mundu — testu");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    expect(await adapter.readFile("note.md")).toBe("Olá mundu — testu");
+  });
+
+  it("readFile() round-trips text content from a nested path", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("drafts/lesson-01.md", "# Lição 1\n\nText body.");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    expect(await adapter.readFile("drafts/lesson-01.md")).toBe(
+      "# Lição 1\n\nText body."
+    );
+  });
+
+  it("writeFile() writes flat path content", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.writeFile("note.md", "fresh");
+    expect(fake.read("note.md")).toBe("fresh");
+  });
+
+  it("writeFile() creates intermediate directories (mkdir -p)", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.writeFile("a/b/c/deep.md", "buried");
+    expect(fake.read("a/b/c/deep.md")).toBe("buried");
+  });
+
+  it("writeFile() then readFile() round-trips at any depth", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.writeFile("drafts/2026/05/post.md", "May post");
+    expect(await adapter.readFile("drafts/2026/05/post.md")).toBe("May post");
+  });
+
+  it("writeFile() overwrites existing content", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("note.md", "old");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.writeFile("note.md", "new");
+    expect(fake.read("note.md")).toBe("new");
+  });
+
+  it("readFile() rejects on absolute paths", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await expect(adapter.readFile("/etc/passwd")).rejects.toThrow(
+      /Path must be relative/
+    );
+  });
+
+  it("readFile() rejects on .. segments (no parent traversal)", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await expect(adapter.readFile("a/../escape.md")).rejects.toThrow(
+      /must not contain "\." or "\.\."/
+    );
+  });
+
+  it("writeFile() rejects on empty path", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await expect(adapter.writeFile("", "x")).rejects.toThrow(/empty/);
+  });
+
+  it("handles spaces and unicode in path segments", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.writeFile("Lição 01/notas — fim.md", "content");
+    expect(await adapter.readFile("Lição 01/notas — fim.md")).toBe("content");
+  });
+});
+
+function collectPaths(nodes: FileNode[]): string[] {
+  const out: string[] = [];
+  for (const n of nodes) {
+    out.push(n.path);
+    if (n.children) out.push(...collectPaths(n.children));
+  }
+  return out;
+}

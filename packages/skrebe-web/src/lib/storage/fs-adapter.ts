@@ -13,6 +13,7 @@ import {
 import type {
   BundlePreview,
   CreateBundleInput,
+  FileNode,
   StorageAdapter,
 } from "./adapter";
 
@@ -124,6 +125,105 @@ async function writeFile(
       throw new FilesystemPermissionError("save", err);
     throw err;
   }
+}
+
+/**
+ * Recursively walk `dirHandle`, surfacing only `.md` / `.mdx` leaves. Empty
+ * directories (no markdown anywhere in the subtree) are dropped so the
+ * `<FileTree/>` consumer doesn't render headers for empty branches. Within
+ * each directory, files come first (alphabetical), then subdirectories
+ * (alphabetical) — consumers that want flat lists can ignore the order.
+ */
+async function walkDir(
+  dirHandle: FileSystemDirectoryHandle,
+  parentPath: string
+): Promise<FileNode[]> {
+  const entries: { name: string; handle: FileSystemHandle }[] = [];
+  try {
+    for await (const entry of dirHandle.values()) {
+      entries.push({ name: entry.name, handle: entry });
+    }
+  } catch (err) {
+    if (isPermissionError(err))
+      throw new FilesystemPermissionError("listFiles", err);
+    throw err;
+  }
+
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+
+  const fileNodes: FileNode[] = [];
+  const dirNodes: FileNode[] = [];
+
+  for (const { name, handle } of entries) {
+    const path = parentPath ? `${parentPath}/${name}` : name;
+    if (handle.kind === "file") {
+      if (!MD_RE.test(name)) continue;
+      fileNodes.push({ path, name, kind: "file" });
+    } else if (handle.kind === "directory") {
+      const children = await walkDir(handle as FileSystemDirectoryHandle, path);
+      if (children.length === 0) continue;
+      dirNodes.push({ path, name, kind: "directory", children });
+    }
+  }
+
+  return [...fileNodes, ...dirNodes];
+}
+
+/**
+ * Split a POSIX-style relative path into `[parentSegments, leafName]`. Throws
+ * on absolute paths, parent traversal (`..`), and empty-segment edge cases —
+ * autosave / linter call sites should never produce these, so a thrown error
+ * surfaces a programming bug rather than silently mis-routing the write.
+ */
+function splitRelativePath(path: string): {
+  parents: string[];
+  leaf: string;
+} {
+  if (path.startsWith("/")) {
+    throw new Error(`Path must be relative, got "${path}"`);
+  }
+  const segments = path.split("/").filter((s) => s.length > 0);
+  if (segments.length === 0) {
+    throw new Error(`Path must not be empty`);
+  }
+  for (const seg of segments) {
+    if (seg === "." || seg === "..") {
+      throw new Error(`Path must not contain "." or ".." segments: "${path}"`);
+    }
+  }
+  const leaf = segments[segments.length - 1]!;
+  const parents = segments.slice(0, -1);
+  return { parents, leaf };
+}
+
+/**
+ * Walk `parentSegments` from `root`. With `create: true`, intermediate
+ * directories are created (`mkdir -p` semantics). Without it, missing dirs
+ * surface as `NotFoundError` so callers can distinguish "file does not exist"
+ * from "permission denied" upstream.
+ */
+async function resolveDirectory(
+  root: FileSystemDirectoryHandle,
+  parentSegments: string[],
+  options: { create: boolean }
+): Promise<FileSystemDirectoryHandle> {
+  let cursor = root;
+  for (const segment of parentSegments) {
+    try {
+      cursor = await cursor.getDirectoryHandle(segment, {
+        create: options.create,
+      });
+    } catch (err) {
+      if (isPermissionError(err)) {
+        throw new FilesystemPermissionError(
+          options.create ? "writeFile" : "readFile",
+          err
+        );
+      }
+      throw err;
+    }
+  }
+  return cursor;
 }
 
 async function removeIfExists(
@@ -329,5 +429,34 @@ export class FilesystemStorageAdapter implements StorageAdapter {
       ],
     };
     await this.save(updated);
+  }
+
+  async listFiles(): Promise<FileNode[]> {
+    return walkDir(this.dirHandle, "");
+  }
+
+  async readFile(path: string): Promise<string> {
+    const { parents, leaf } = splitRelativePath(path);
+    const dir = await resolveDirectory(this.dirHandle, parents, {
+      create: false,
+    });
+    let handle: FileSystemFileHandle;
+    try {
+      handle = await dir.getFileHandle(leaf);
+    } catch (err) {
+      if (isPermissionError(err))
+        throw new FilesystemPermissionError("readFile", err);
+      throw err;
+    }
+    const file = await handle.getFile();
+    return file.text();
+  }
+
+  async writeFile(path: string, contents: string): Promise<void> {
+    const { parents, leaf } = splitRelativePath(path);
+    const dir = await resolveDirectory(this.dirHandle, parents, {
+      create: true,
+    });
+    await writeFile(dir, leaf, contents);
   }
 }

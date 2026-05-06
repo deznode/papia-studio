@@ -1,6 +1,38 @@
 import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 
 /**
+ * Thrown by `StorageAdapter` methods that are not implemented for the active
+ * storage backend (e.g. file CRUD on the IDB adapter). The UI mode-gates these
+ * call sites, so reaching one is a programming error — the message names the
+ * method and the offending mode so the violation is easy to spot in logs.
+ */
+export class NotSupportedError extends Error {
+  override readonly name = "NotSupportedError";
+  constructor(method: string, mode: string) {
+    super(`StorageAdapter.${method}() is not supported in ${mode} mode`);
+  }
+}
+
+/**
+ * Single entry in a project file listing.
+ *
+ * Paths are POSIX-style and relative to the project root (the granted
+ * `FileSystemDirectoryHandle`). Directories carry a `children` array; files
+ * leave it undefined. Only `.md` / `.mdx` leaves are surfaced — see
+ * `StorageAdapter.listFiles()`.
+ */
+export interface FileNode {
+  /** POSIX-style relative path from the project root, e.g. `drafts/lesson-01.md`. */
+  path: string;
+  /** Last path segment, e.g. `lesson-01.md`. */
+  name: string;
+  /** `"file"` for `.md`/`.mdx` leaves; `"directory"` for non-empty parents. */
+  kind: "file" | "directory";
+  /** Sorted directory contents. Files have `children: undefined`. */
+  children?: FileNode[];
+}
+
+/**
  * Lightweight bundle preview for list views (cards, search).
  * Mirrors the return shape of the existing `listBundlesWithPreview()` function.
  */
@@ -92,4 +124,40 @@ export interface StorageAdapter {
     id: string,
     event: Omit<ReviewEvent, "id" | "timestamp">
   ): Promise<void>;
+
+  /**
+   * Recursively enumerate `.md` / `.mdx` files within the project root.
+   *
+   * Returns a nested tree where directories carry sorted `children`; files are
+   * leaves. Non-markdown entries are filtered out (image assets, configs, dot
+   * directories). Empty directories are omitted from the result.
+   *
+   * IDB-mode adapters throw `NotSupportedError` — the UI mode-gates the
+   * `<FileTree/>` consumer.
+   */
+  listFiles(): Promise<FileNode[]>;
+
+  /**
+   * Read raw text from a file, addressed by POSIX-style relative path.
+   *
+   * Path is resolved against the project root. Throws `NotFoundError` (or its
+   * platform equivalent wrapped in `FilesystemPermissionError` / similar)
+   * when the file does not exist; callers should treat absence as a domain
+   * error, not as empty content.
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  readFile(path: string): Promise<string>;
+
+  /**
+   * Write raw text to a file, addressed by POSIX-style relative path.
+   *
+   * Intermediate directories are created on demand (`mkdir -p` semantics) so
+   * autosave call sites can write `drafts/lesson-01.md` without first ensuring
+   * the `drafts/` parent exists. Existing content is overwritten atomically
+   * via the platform's swap-file mechanism.
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  writeFile(path: string, contents: string): Promise<void>;
 }

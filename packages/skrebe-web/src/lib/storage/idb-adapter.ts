@@ -4,9 +4,11 @@ import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 import type {
   BundlePreview,
   CreateBundleInput,
+  FileNode,
   ListOptions,
   StorageAdapter,
 } from "./adapter";
+import { NotSupportedError } from "./adapter";
 import { db, type BundleDatabase, type BundleRecord } from "./db";
 
 /**
@@ -151,6 +153,25 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
       ],
     };
     await this.save(updated);
+  }
+
+  // File-CRUD methods are unsupported in IDB mode. The UI mode-gates the
+  // `<FileTree/>` consumer to FS mode only — reaching one of these is a
+  // programming error, hence the named throw rather than a silent no-op.
+  // Path / content are surfaced in the error message so a stray call site
+  // shows up legibly in production logs.
+
+  listFiles(): Promise<FileNode[]> {
+    throw new NotSupportedError("listFiles", "idb");
+  }
+
+  readFile(path: string): Promise<string> {
+    throw new NotSupportedError(`readFile(${JSON.stringify(path)})`, "idb");
+  }
+
+  writeFile(path: string, contents: string): Promise<void> {
+    void contents;
+    throw new NotSupportedError(`writeFile(${JSON.stringify(path)})`, "idb");
   }
 }
 

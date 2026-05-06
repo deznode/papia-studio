@@ -14,7 +14,7 @@
 /core:develop @arkhe/specs/036-adr0012-phase5-workspace/
 ```
 
-**State:** Wave 1 (γ extraction) implemented and gated 2026-05-06 on branch `feat/workspace-spec-036` (uncommitted). T-01..T-04 `Status: COMPLETED`. All four CI gates green: lint (0 errors, 18 pre-existing warnings carved per spec 035 R4), test:core 494/494, test:web 355/355, build:web clean. Pending: visual smoke + decision on whether to commit Wave 1 alone or bundle with later waves. T-05..T-32 remain `Status: SELECTED` for future sessions.
+**State:** Wave 3 implemented and gated 2026-05-06 on branch `feat/workspace-spec-036`. T-01..T-19 `Status: COMPLETED`. Wave 1 (γ Sidebar extraction) committed in `32555c9`; Waves 2–3 (file-CRUD + `<FileTree/>` + project-config layer + `<ProjectPanel/>`) uncommitted. Gates: lint 0 errors / 19 warnings (Wave 2 baseline preserved — Wave 3 added zero new warnings), test:core 521/521 (+27 from Wave 3 schemas), test:web 440/440 (+25 from Wave 3 additions), build:web clean. T-20..T-32 remain `Status: SELECTED` for Waves 4–5.
 
 ---
 
@@ -233,7 +233,7 @@ test -f arkhe/specs/036-adr0012-phase5-workspace/wave-1-context.md
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-04]
 **Wave:** 2
 **Files:** `packages/skrebe-web/src/lib/storage/adapter.ts`
@@ -260,7 +260,7 @@ pnpm -C packages/skrebe-web typecheck
 **Type:** feature
 **Priority:** P1
 **Effort:** L (3–4h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-05]
 **Wave:** 2
 **Files:** `packages/skrebe-web/src/lib/storage/fs-adapter.ts`, `packages/skrebe-web/src/lib/storage/fs-adapter.test.ts`
@@ -288,7 +288,7 @@ pnpm -C packages/skrebe-web test fs-adapter.test.ts
 **Type:** feature
 **Priority:** P2
 **Effort:** S (30min)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-05]
 **Wave:** 2
 **Files:** `packages/skrebe-web/src/lib/storage/idb-adapter.ts`
@@ -313,7 +313,7 @@ pnpm -C packages/skrebe-web test idb-adapter
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-05]
 **Wave:** 2
 **Files:** `packages/skrebe-web/package.json`, `packages/skrebe-web/src/lib/project/section-classifier.ts`, `packages/skrebe-web/src/lib/project/section-classifier.test.ts`
@@ -339,7 +339,7 @@ pnpm -C packages/skrebe-web test section-classifier
 **Type:** feature
 **Priority:** P2
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-07]
 **Wave:** 2
 **Files:** `packages/skrebe-web/src/components/sidebar/FileItem.tsx`, `packages/skrebe-web/src/components/sidebar/FileItem.test.tsx`
@@ -366,7 +366,7 @@ pnpm -C packages/skrebe-web test FileItem
 **Type:** feature
 **Priority:** P2
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-09]
 **Wave:** 2
 **Files:** `packages/skrebe-web/src/components/sidebar/FileTreeSection.tsx`, `packages/skrebe-web/src/components/sidebar/FileTreeSection.test.tsx`
@@ -393,7 +393,7 @@ pnpm -C packages/skrebe-web test FileTreeSection
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2–3h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-10, T-08]
 **Wave:** 2
 **Files:** `packages/skrebe-web/src/components/sidebar/FileTree.tsx`, `packages/skrebe-web/src/components/sidebar/FileTree.test.tsx`
@@ -422,7 +422,7 @@ pnpm -C packages/skrebe-web test FileTree
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-11]
 **Wave:** 2
 **Files:** `packages/skrebe-web/src/app/page.tsx` (and any editor page that mounts the sidebar)
@@ -448,7 +448,7 @@ pnpm dev:web  # manual smoke
 **Type:** task
 **Priority:** P0
 **Effort:** M (1–2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-12]
 **Wave:** 2
 **Files:** `arkhe/specs/036-adr0012-phase5-workspace/wave-2-context.md`
@@ -482,7 +482,7 @@ test -f arkhe/specs/036-adr0012-phase5-workspace/wave-2-context.md
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-13]
 **Wave:** 3
 **Files:** `packages/text-core/src/config/papia-glossary-schema.ts`, `papia-glossary-schema.test.ts`
@@ -508,7 +508,7 @@ pnpm test:core packages/text-core/src/config/papia-glossary-schema
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-14]
 **Wave:** 3
 **Files:** `packages/text-core/src/config/papia-tm-schema.ts`, `papia-tm-schema.test.ts`
@@ -533,7 +533,7 @@ pnpm test:core packages/text-core/src/config/papia-tm-schema
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-14, T-15]
 **Wave:** 3
 **Files:** `packages/skrebe-web/src/lib/storage/project-config.ts`, `project-config.test.ts`
@@ -559,7 +559,7 @@ pnpm -C packages/skrebe-web test project-config
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-16]
 **Wave:** 3
 **Files:** `packages/skrebe-web/src/hooks/useProjectConfig.ts`, `useProjectConfig.test.ts`
@@ -586,7 +586,7 @@ pnpm -C packages/skrebe-web test useProjectConfig
 **Type:** feature
 **Priority:** P1
 **Effort:** L (3–4h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-17]
 **Wave:** 3
 **Files:** `packages/skrebe-web/src/components/sidebar/ProjectPanel.tsx`, `ProjectPanel.test.tsx`
@@ -614,7 +614,7 @@ pnpm -C packages/skrebe-web test ProjectPanel
 **Type:** task
 **Priority:** P0
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-18]
 **Wave:** 3
 **Files:** `arkhe/specs/036-adr0012-phase5-workspace/wave-3-context.md`

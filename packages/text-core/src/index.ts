@@ -129,6 +129,9 @@ export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm/index.js';
 export type { ALUPECComplianceResult } from './eval/index.js';
 export { scoreALUPECCompliance } from './eval/index.js';
 
+// Filename utilities
+export { slugifyTitle } from './util/slugify.js';
+
 // Configuration schema (papia.config.json) — per ADR-0012 Open Question 4
 export type {
   AIProvider,
@@ -147,4 +150,36 @@ export {
   resolveApiKey,
   DEFAULT_API_KEY_ENV_VAR,
   PAPIA_CONFIG_VERSION,
+} from './config/index.js';
+
+// Project-root glossary schema (papia.glossary.json) — per ADR-0012 P2/P4
+export type {
+  GlossaryPolicyValue,
+  ProjectGlossary,
+  ProjectGlossaryEntry,
+  ParsePapiaGlossaryError,
+  ParsePapiaGlossaryResult,
+  ParsePapiaGlossarySuccess,
+} from './config/index.js';
+export {
+  PAPIA_GLOSSARY_VERSION,
+  glossaryPolicySchema,
+  projectGlossaryEntrySchema,
+  papiaGlossarySchema,
+  parsePapiaGlossary,
+} from './config/index.js';
+
+// Project-root translation memory schema (papia.tm.json) — per ADR-0012 P2/P4
+export type {
+  ProjectTM,
+  ProjectTMEntry,
+  ParsePapiaTMError,
+  ParsePapiaTMResult,
+  ParsePapiaTMSuccess,
+} from './config/index.js';
+export {
+  PAPIA_TM_VERSION,
+  projectTMEntrySchema,
+  papiaTMSchema,
+  parsePapiaTM,
 } from './config/index.js';

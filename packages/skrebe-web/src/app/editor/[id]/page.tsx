@@ -15,6 +15,8 @@ import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
 import { EditorView as CMEditorView } from "@codemirror/view";
 import { Sidebar } from "@/components/Sidebar";
+import { BundleList } from "@/components/sidebar/BundleList";
+import { FileTree } from "@/components/sidebar/FileTree";
 import { Header } from "@/components/Header";
 import { EditorView } from "@/components/EditorView";
 import type { PaneToggleAction } from "@/components/SplitView";
@@ -44,15 +46,32 @@ import type { EditorHandle } from "@/components/Editor";
 import { addReviewEvent } from "@/lib/storage/bundles";
 import { pruneVersions } from "@/lib/storage/versions";
 import { exportMarkdown } from "@/lib/storage/export";
-import { useStorageAdapter } from "@/components/storage/StorageModeProvider";
+import {
+  useStorageAdapter,
+  useStorageMode,
+} from "@/components/storage/StorageModeProvider";
+import { FileExistsError } from "@/lib/storage/adapter";
 import { getSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-config";
 import { useAutosave } from "@/hooks/useAutosave";
+import { useAutosaveOnSwitch } from "@/hooks/useAutosaveOnSwitch";
+import { useExternalEditDetection } from "@/hooks/useExternalEditDetection";
+import {
+  captureSessionState,
+  restoreSessionState,
+} from "@/lib/project/session-state";
+import {
+  clearActiveFile,
+  getActiveFile,
+  setActiveFile,
+} from "@/lib/project/active-file";
 import { useAnnotations } from "@/hooks/useAnnotations";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import { useVersionHistory } from "@/hooks/useVersionHistory";
 import { useReviewLog } from "@/hooks/useReviewLog";
 import { useSegments } from "@/hooks/useSegments";
 import { useEffectiveGlossary } from "@/hooks/useEffectiveGlossary";
+import { useProjectConfig } from "@/hooks/useProjectConfig";
+import { resolveEffectiveGlossary } from "@/lib/glossary/project-glossary-source";
 import { useTMIngestion } from "@/hooks/useTMIngestion";
 import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
@@ -72,6 +91,7 @@ export default function EditorPage() {
   const { settings } = useSettings();
   const isMobile = useIsMobile();
   const adapter = useStorageAdapter();
+  const { mode: storageMode } = useStorageMode();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -151,18 +171,61 @@ export default function EditorPage() {
     [userWords, correctionAsUserWords]
   );
 
-  // Effective glossary: merges global (device-local) + per-bundle entries
+  // Effective glossary: merges global (device-local) + per-bundle entries.
+  // Powers the existing CRUD UI (GlossaryManager, badges, exports). Project
+  // glossary editing is explicitly out-of-scope for spec 036 (Non-Goals
+  // §"Editing glossary/TM from the CLI" — v1 consumes the project file but
+  // doesn't write to it), so the CRUD path stays IDB-driven regardless of
+  // mode.
   // Note: bundle?.glossary reference is stable across text changes (spread copies by reference)
   // — only changes on glossary CRUD operations, which is the desired behavior.
   const effectiveGlossary = useEffectiveGlossary(bundle?.glossary);
+
+  // Project-root config (spec 036 W3). In FS mode, surfaces
+  // papia.glossary.json / papia.tm.json from the open folder. Reloads on
+  // window focus, plus an explicit `reload()` after lazy-create writes.
+  const { glossary: projectGlossary } = useProjectConfig(adapter);
+
+  // Linter-facing glossary. In FS mode with a project file, the file is
+  // canonical (ADR-0012 P1); otherwise we fall back to the IDB-merged list.
+  // Kept narrow to the linter / suggestions path so the IDB-driven CRUD UI
+  // above is unaffected.
+  const linterGlossary = useMemo(
+    () =>
+      resolveEffectiveGlossary({
+        mode: storageMode,
+        projectGlossary,
+        idbEntries: effectiveGlossary,
+      }),
+    [storageMode, projectGlossary, effectiveGlossary]
+  );
 
   // Refs to editors for external access (scroll-to-position, read selection)
   const sourceEditorRef = useRef<EditorHandle | null>(null);
   const targetEditorRef = useRef<EditorHandle | null>(null);
 
+  // FS-mode active file path (spec 036 §Active-file routing). In IDB mode,
+  // null. In FS mode, mirrors the `?file=` query param if present, else
+  // falls back to the bundleId-derived filename for root-level files. Used
+  // as the key for session-state, autosave-on-switch, and external-edit
+  // detection. Tracked in state so URL changes (via setActiveFile) re-render.
+  const [activeFilePath, setActiveFilePath] = useState<string | null>(null);
+  // Mirror — used inside captureSessionStateForActive to read the most
+  // recent path without triggering re-renders.
+  const activeFilePathRef = useRef<string | null>(null);
+  activeFilePathRef.current = activeFilePath;
+
   // Dirty state tracking: snapshot text at last save
   const lastSavedSourceRef = useRef<string>("");
   const lastSavedTargetRef = useRef<string>("");
+  // Last committed title — used by `handleTitleCommit` to revert the input
+  // to the persisted value when a rename fails (collision, empty slug, etc.).
+  // Updated on bundle load and on successful rename.
+  const lastCommittedTitleRef = useRef<string>("");
+  // Bumped after rename succeeds so the FS-mode `<FileTree/>` re-fetches
+  // `listFiles()` and shows the new filename without waiting for the
+  // window-focus listener.
+  const [fileTreeRefreshKey, setFileTreeRefreshKey] = useState(0);
   const [isDirty, setIsDirty] = useState(false);
 
   // Pending pane removal awaiting user confirmation (when the pane has content).
@@ -213,6 +276,7 @@ export default function EditorPage() {
           // Initialize last-saved snapshot
           lastSavedSourceRef.current = pruned.source?.text ?? "";
           lastSavedTargetRef.current = pruned.target?.text ?? "";
+          lastCommittedTitleRef.current = pruned.meta.title;
           setIsDirty(false);
           // Restore dialect preference from bundle
           if (pruned.meta.dialect_preference) {
@@ -244,6 +308,154 @@ export default function EditorPage() {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirty]);
 
+  // External-edit detection (spec 036 T-24). Only meaningful in FS mode but
+  // safe to mount unconditionally — the hook is inert until checkConflict()
+  // is called, and the autosave gate only fires when active.
+  const externalEdit = useExternalEditDetection(adapter);
+
+  // Capture cursor + scroll for the currently-active file before switching
+  // away. Reads CodeMirror state from targetEditorRef (the canonical FS
+  // editing pane — single-pane Kriolu-only is the typical FS-mode shape).
+  const captureSessionStateForActive = useCallback(() => {
+    const path = activeFilePathRef.current;
+    if (!path) return;
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    const cursor = view.state.selection.main.head;
+    const scroll = view.scrollDOM.scrollTop;
+    captureSessionState(path, { cursor, scroll });
+  }, []);
+
+  // Snapshot the previous bundle's session state when bundleId changes. The
+  // cleanup closure runs before the new id mounts, so `activeFilePathRef`
+  // still points at the file we're navigating away from — the cursor +
+  // scroll snapshot lands under the right key for restoreSessionState() to
+  // pick up if the user switches back later.
+  useEffect(() => {
+    return () => {
+      captureSessionStateForActive();
+    };
+  }, [bundleId, captureSessionStateForActive]);
+
+  // Initialize / re-derive activeFilePath when storage mode or bundleId
+  // changes. In FS mode prefer `?file=`; fall back to `<bundleId>.md`.
+  // In IDB mode clear the param so it doesn't linger across mode switches.
+  useEffect(() => {
+    if (storageMode !== "fs") {
+      setActiveFilePath(null);
+      clearActiveFile();
+      return;
+    }
+    const fromUrl = getActiveFile();
+    const next = fromUrl ?? (bundleId ? `${bundleId}.md` : null);
+    setActiveFilePath(next);
+    if (next && !fromUrl) {
+      // Sync URL so subsequent reads see the same canonical path.
+      setActiveFile(next);
+    }
+  }, [storageMode, bundleId]);
+
+  // Capture mtime snapshot when a bundle finishes loading in FS mode. This
+  // arms external-edit detection for the next flush. Failures are non-fatal
+  // (e.g. nested file via FS mode without sidecar — statFile may not resolve
+  // if the bundle was loaded by a different path representation).
+  // Deps use `bundle?.meta?.id` (stable per identity-changing load) instead
+  // of `bundle` (a fresh object on every keystroke via setBundle), so we
+  // don't statFile per-character or race with onAfterWrite's snapshot.
+  const bundleIdentity = bundle?.meta?.id ?? null;
+  useEffect(() => {
+    if (storageMode !== "fs" || !activeFilePath || loading || !bundleIdentity) {
+      return;
+    }
+    let cancelled = false;
+    void adapter
+      .statFile(activeFilePath)
+      .then((stat) => {
+        if (cancelled) return;
+        externalEdit.captureSnapshot(activeFilePath, stat.mtime);
+      })
+      .catch(() => {
+        // Best-effort — absence of mtime just means "no conflict possible".
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    storageMode,
+    activeFilePath,
+    bundleIdentity,
+    loading,
+    adapter,
+    externalEdit,
+  ]);
+
+  // Restore cursor + scroll when a freshly-loaded bundle's editor mounts.
+  // We schedule via requestAnimationFrame so CodeMirror has painted the
+  // initial selection before we override it; otherwise CM clobbers our
+  // restored cursor with its default position.
+  useEffect(() => {
+    if (!activeFilePath || loading || !bundle) return;
+    const snapshot = restoreSessionState(activeFilePath);
+    if (!snapshot) return;
+    let raf = 0;
+    const apply = () => {
+      const view = targetEditorRef.current?.getView();
+      if (!view) {
+        raf = requestAnimationFrame(apply);
+        return;
+      }
+      const docLen = view.state.doc.length;
+      const safeCursor = Math.min(Math.max(snapshot.cursor, 0), docLen);
+      view.dispatch({
+        selection: EditorSelection.cursor(safeCursor),
+      });
+      view.scrollDOM.scrollTop = snapshot.scroll;
+    };
+    raf = requestAnimationFrame(apply);
+    return () => cancelAnimationFrame(raf);
+  }, [activeFilePath, loading, bundle]);
+
+  // Autosave-on-switch for FS mode. The previous file flushes when bundleId
+  // changes; idle 500ms debounce takes over for in-place edits. Disabled in
+  // IDB mode (existing useAutosave below handles bundle persistence).
+  useAutosaveOnSwitch({
+    adapter,
+    activePath: storageMode === "fs" ? activeFilePath : null,
+    content: bundle?.target?.text ?? "",
+    enabled: storageMode === "fs" && bundle !== null,
+    delay: 500,
+    onBeforeWrite: async (path) => {
+      try {
+        const { conflict } = await externalEdit.checkConflict(path);
+        if (conflict) {
+          toast.warning(
+            `${path} was modified externally — refresh to load latest`,
+            { duration: 8000 }
+          );
+          // Mark the path as awaiting an explicit user reload. Subsequent
+          // debounce ticks keep returning conflict (and skip the write)
+          // until `captureSnapshot` clears the flag — which only happens
+          // when the bundle re-loads from disk. This prevents the next
+          // tick from silently overwriting the external edits.
+          externalEdit.markAwaitingReload(path);
+          return false;
+        }
+        return true;
+      } catch {
+        // statFile failure (e.g. file not yet on disk) — proceed.
+        return true;
+      }
+    },
+    onAfterWrite: async (path) => {
+      try {
+        const stat = await adapter.statFile(path);
+        externalEdit.captureSnapshot(path, stat.mtime);
+      } catch {
+        // ignore — best-effort
+      }
+    },
+  });
+
   // Autosave hook - uses interval from settings (0 = disabled)
   const { status: saveStatus, save: triggerSave } = useAutosave({
     data: bundle,
@@ -257,7 +469,8 @@ export default function EditorPage() {
         setIsDirty(false);
       }
     },
-    enabled: bundle !== null && settings.autosaveInterval > 0,
+    enabled:
+      bundle !== null && settings.autosaveInterval > 0 && storageMode !== "fs",
     delay: settings.autosaveInterval,
   });
 
@@ -269,17 +482,21 @@ export default function EditorPage() {
     isChecking,
     runChecks,
   } = useAnnotations(bundle?.source?.text ?? "", bundle?.target?.text ?? "", {
-    glossary: effectiveGlossary,
+    glossary: linterGlossary,
     dialect: variantToPreference(variant),
     userWords: allUserWords, // User words + corrections suppress false positives
     alupecEnabled: settings.alupecEnabled,
     glossaryEnabled: settings.glossaryEnabled,
   });
 
-  // Convert glossary and user words to lightweight prompt context types
+  // Convert glossary and user words to lightweight prompt context types.
+  // Suggestion candidates and AI prompt scaffolding share the linter's view of
+  // the canonical glossary (project file when present in FS mode, IDB
+  // otherwise) — keeps the AI / glossary suggestions aligned with the
+  // squiggles the user sees in the editor.
   const glossaryContext = useMemo(
-    () => effectiveGlossary.map(toGlossaryContext),
-    [effectiveGlossary]
+    () => linterGlossary.map(toGlossaryContext),
+    [linterGlossary]
   );
 
   const userWordContext = useMemo(
@@ -336,6 +553,29 @@ export default function EditorPage() {
     router.push(`/editor/${id}`);
   };
 
+  // FS-mode FileTree click. Captures session state for the previous file,
+  // then navigates to the new bundle. Root-level paths route via /editor/<id>;
+  // nested paths just update `?file=` (full nested-path editing lands in a
+  // follow-up — current FS adapter loads via `getFileHandle` which doesn't
+  // accept slashes, so navigating router.push(`/editor/drafts/lesson-01`) is
+  // not the right shape yet).
+  const handleSelectFile = useCallback(
+    (path: string) => {
+      captureSessionStateForActive();
+      const isRootLevel = !path.includes("/");
+      const newId = path.replace(/\.(md|mdx)$/i, "");
+      setActiveFile(path);
+      setActiveFilePath(path);
+      if (isRootLevel && newId !== bundleId) {
+        setIsSidebarDrawerOpen(false);
+        router.push(
+          `/editor/${encodeURIComponent(newId)}?file=${encodeURIComponent(path)}`
+        );
+      }
+    },
+    [captureSessionStateForActive, bundleId, router]
+  );
+
   const handleGoHome = () => {
     router.push("/");
   };
@@ -362,6 +602,78 @@ export default function EditorPage() {
       });
     }
   };
+
+  /**
+   * Commit a title edit (blur or Enter). Triggers `adapter.rename()` which
+   * updates the bundle id (slug-derived) and the on-disk filename in FS
+   * mode, then navigates the URL so the route segment matches the new id.
+   * Reverts the input on failure (collision, empty slug) and surfaces a
+   * toast — the local-only `handleTitleChange` mutation is what the user
+   * sees mid-edit, so we restore from `lastCommittedTitleRef`.
+   */
+  const handleTitleCommit = useCallback(
+    async (rawTitle: string) => {
+      if (!bundle) return;
+      const trimmed = rawTitle.trim();
+      const previous = lastCommittedTitleRef.current;
+      if (trimmed === previous) return;
+
+      const revertTitle = (): void => {
+        setBundle((prev) =>
+          prev ? { ...prev, meta: { ...prev.meta, title: previous } } : prev
+        );
+      };
+
+      if (!trimmed) {
+        revertTitle();
+        toast.error("Title cannot be empty");
+        return;
+      }
+
+      try {
+        const { newId, newPath } = await adapter.rename(
+          bundle.meta.id,
+          trimmed
+        );
+        lastCommittedTitleRef.current = trimmed;
+        setFileTreeRefreshKey((n) => n + 1);
+
+        // Same-id outcome (e.g. case-only edit, or already-slugified title):
+        // just sync the in-memory bundle. No URL change needed.
+        if (newId === bundle.meta.id) {
+          setBundle((prev) =>
+            prev ? { ...prev, meta: { ...prev.meta, title: trimmed } } : prev
+          );
+          return;
+        }
+
+        // Id changed — navigate so the route segment matches the new id.
+        // `router.replace` avoids polluting history; the bundleId-keyed
+        // load effect re-fetches the (just-saved) bundle on the new URL.
+        if (newPath) {
+          setActiveFile(newPath);
+          router.replace(
+            `/editor/${encodeURIComponent(newId)}?file=${encodeURIComponent(newPath)}`
+          );
+        } else {
+          router.replace(`/editor/${encodeURIComponent(newId)}`);
+        }
+      } catch (err) {
+        revertTitle();
+        if (err instanceof FileExistsError) {
+          toast.error(`A file named "${err.id}" already exists`);
+        } else if (
+          err instanceof Error &&
+          err.message.toLowerCase().includes("empty slug")
+        ) {
+          toast.error("Title contains no usable characters");
+        } else {
+          toast.error(err instanceof Error ? err.message : "Rename failed");
+        }
+      }
+    },
+    [bundle, adapter, router]
+  );
 
   const handleSourceChange = useCallback((text: string) => {
     setBundle((prev) => {
@@ -1151,32 +1463,51 @@ export default function EditorPage() {
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
       <div className="flex min-h-0 flex-1">
-        {isMobile ? (
-          <Drawer
-            open={isSidebarDrawerOpen}
-            onClose={() => setIsSidebarDrawerOpen(false)}
-          >
+        {(() => {
+          const sidebarBody =
+            storageMode === "fs" ? (
+              <FileTree
+                adapter={adapter}
+                activeFilePath={activeFilePath}
+                onSelectFile={handleSelectFile}
+                refreshKey={fileTreeRefreshKey}
+              />
+            ) : (
+              <BundleList
+                bundles={bundles}
+                activeBundleId={bundleId}
+                onSelectBundle={handleSelectBundle}
+                onGoHome={handleGoHome}
+              />
+            );
+
+          return isMobile ? (
+            <Drawer
+              open={isSidebarDrawerOpen}
+              onClose={() => setIsSidebarDrawerOpen(false)}
+            >
+              <Sidebar
+                activeBundleId={bundleId}
+                onNewBundle={handleNewBundle}
+                onGoHome={handleGoHome}
+                isCollapsed={false}
+                onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
+              >
+                {sidebarBody}
+              </Sidebar>
+            </Drawer>
+          ) : (
             <Sidebar
-              bundles={bundles}
               activeBundleId={bundleId}
-              onSelectBundle={handleSelectBundle}
               onNewBundle={handleNewBundle}
               onGoHome={handleGoHome}
-              isCollapsed={false}
-              onToggleCollapse={() => setIsSidebarDrawerOpen(false)}
-            />
-          </Drawer>
-        ) : (
-          <Sidebar
-            bundles={bundles}
-            activeBundleId={bundleId}
-            onSelectBundle={handleSelectBundle}
-            onNewBundle={handleNewBundle}
-            onGoHome={handleGoHome}
-            isCollapsed={sidebarCollapsed}
-            onToggleCollapse={toggleSidebar}
-          />
-        )}
+              isCollapsed={sidebarCollapsed}
+              onToggleCollapse={toggleSidebar}
+            >
+              {sidebarBody}
+            </Sidebar>
+          );
+        })()}
 
         <main
           className={`flex min-w-0 flex-1 flex-col ${isMobile ? "pb-14" : ""}`}
@@ -1184,6 +1515,7 @@ export default function EditorPage() {
           <Header
             bundle={bundle}
             onTitleChange={handleTitleChange}
+            onTitleCommit={handleTitleCommit}
             onSave={handleSaveWithSnapshot}
             onExport={handleExport}
             variant={variant}

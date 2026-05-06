@@ -1,7 +1,13 @@
 import { defineCommand } from "citty";
-import { ALL_ALUPEC_RULES, createLinter, type Annotation } from "@papia/text-core";
+import {
+  ALL_ALUPEC_RULES,
+  createLinter,
+  type Annotation,
+  type GlossaryEntry,
+} from "@papia/text-core";
 import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
 import { loadInput } from "../core/load-input.js";
+import { loadConfig } from "../config/load.js";
 import { EXIT } from "../exit.js";
 import type { ResolvedIO } from "../io.js";
 import { createReporter, type ReporterName } from "../reporters/index.js";
@@ -37,9 +43,31 @@ export function lintCommand(io: ResolvedIO) {
         return;
       }
 
+      // Discover project glossary (spec 036 W5). Walks up from cwd for
+      // papia.glossary.json. The `avoid` policy fires on the input text
+      // directly; `must`/`should` policies require a distinct source-language
+      // text and so largely no-op here — text-cli sees a single .md, so we
+      // pass `source: source.text` for symmetry but most matches come from
+      // `avoid` entries.
+      let glossaryEntries: GlossaryEntry[] | undefined;
+      try {
+        const cfg = await loadConfig();
+        glossaryEntries = cfg.glossary?.entries;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        io.stderr.write(`papia lint: ${message}\n`);
+        process.exitCode = EXIT.ERROR;
+        return;
+      }
+
       const linter = createLinter();
       linter.registerAll(ALL_ALUPEC_RULES);
-      const annotations = linter.lint(source.text);
+      const annotations = linter.lint(source.text, {
+        ...(glossaryEntries !== undefined && {
+          glossary: glossaryEntries,
+          source: source.text,
+        }),
+      });
       const diagnostics = annotations.map((a: Annotation) =>
         fromLinterMatch(a, source.filePath, source.text),
       );

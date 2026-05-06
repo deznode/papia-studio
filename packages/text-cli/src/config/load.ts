@@ -2,10 +2,12 @@ import { readFile } from "node:fs/promises";
 import {
   DEFAULT_API_KEY_ENV_VAR,
   type PapiaConfig,
+  type ProjectGlossary,
   parsePapiaConfig,
   resolveApiKey,
 } from "@papia/text-core";
 import { findConfigUp } from "./walk-up.js";
+import { loadProjectGlossary } from "./load-glossary.js";
 
 export interface LoadConfigOptions {
   /** Absolute path provided via `--config <path>`; overrides walk-up. */
@@ -14,12 +16,22 @@ export interface LoadConfigOptions {
   cwd?: string;
   /** Environment lookup, injected for testability. Defaults to `process.env[k]`. */
   getEnv?: (name: string) => string | undefined;
+  /** Absolute path to papia.glossary.json; bypasses glossary walk-up. */
+  explicitGlossary?: string;
 }
 
 export interface LoadConfigResult {
   config: PapiaConfig | null;
   apiKey: string | undefined;
   source: string | null;
+  /**
+   * Project glossary loaded from `papia.glossary.json` (spec 036 W5). `null`
+   * when no glossary file is reachable from `cwd`. The walk-up is independent
+   * of the config walk-up: a project may have one without the other.
+   */
+  glossary: ProjectGlossary | null;
+  /** Absolute path of the glossary file, or `null` when none was found. */
+  glossarySource: string | null;
 }
 
 /**
@@ -41,6 +53,13 @@ export async function loadConfig(
   const cwd = opts.cwd ?? process.cwd();
   const getEnv = opts.getEnv ?? ((name: string) => process.env[name]);
 
+  // Glossary discovery is independent of config discovery — surface both in
+  // every loadConfig() call so consumers (lint, fix, suggest) can opt in.
+  const glossaryResult = await loadProjectGlossary({
+    cwd,
+    ...(opts.explicitGlossary !== undefined && { explicit: opts.explicitGlossary }),
+  });
+
   const source = opts.explicit ?? findConfigUp(cwd);
   if (!source) {
     // No config file anywhere — fall back to provider-default env vars so a
@@ -52,7 +71,13 @@ export async function loadConfig(
       getEnv(DEFAULT_API_KEY_ENV_VAR.google) ??
       getEnv(DEFAULT_API_KEY_ENV_VAR.anthropic) ??
       getEnv(DEFAULT_API_KEY_ENV_VAR.openai);
-    return { config: null, apiKey, source: null };
+    return {
+      config: null,
+      apiKey,
+      source: null,
+      glossary: glossaryResult.glossary,
+      glossarySource: glossaryResult.source,
+    };
   }
 
   let raw: string;
@@ -84,5 +109,11 @@ export async function loadConfig(
   }
 
   const apiKey = await resolveApiKey(result.value, { getEnv });
-  return { config: result.value, apiKey, source };
+  return {
+    config: result.value,
+    apiKey,
+    source,
+    glossary: glossaryResult.glossary,
+    glossarySource: glossaryResult.source,
+  };
 }

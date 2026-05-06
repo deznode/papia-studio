@@ -1,6 +1,51 @@
 import type { DocumentBundle, ReviewEvent } from "@papia/text-core";
 
 /**
+ * Thrown by `StorageAdapter` methods that are not implemented for the active
+ * storage backend (e.g. file CRUD on the IDB adapter). The UI mode-gates these
+ * call sites, so reaching one is a programming error — the message names the
+ * method and the offending mode so the violation is easy to spot in logs.
+ */
+export class NotSupportedError extends Error {
+  override readonly name = "NotSupportedError";
+  constructor(method: string, mode: string) {
+    super(`StorageAdapter.${method}() is not supported in ${mode} mode`);
+  }
+}
+
+/**
+ * Thrown by `StorageAdapter.rename()` when the target id is already in
+ * use (FS mode: a file with the new slug exists; IDB mode: a bundle
+ * with that id is already in the store). The UI surfaces this as an
+ * inline error and reverts the title input to its previous value.
+ */
+export class FileExistsError extends Error {
+  override readonly name = "FileExistsError";
+  constructor(public readonly id: string) {
+    super(`A file with id "${id}" already exists`);
+  }
+}
+
+/**
+ * Single entry in a project file listing.
+ *
+ * Paths are POSIX-style and relative to the project root (the granted
+ * `FileSystemDirectoryHandle`). Directories carry a `children` array; files
+ * leave it undefined. Only `.md` / `.mdx` leaves are surfaced — see
+ * `StorageAdapter.listFiles()`.
+ */
+export interface FileNode {
+  /** POSIX-style relative path from the project root, e.g. `drafts/lesson-01.md`. */
+  path: string;
+  /** Last path segment, e.g. `lesson-01.md`. */
+  name: string;
+  /** `"file"` for `.md`/`.mdx` leaves; `"directory"` for non-empty parents. */
+  kind: "file" | "directory";
+  /** Sorted directory contents. Files have `children: undefined`. */
+  children?: FileNode[];
+}
+
+/**
  * Lightweight bundle preview for list views (cards, search).
  * Mirrors the return shape of the existing `listBundlesWithPreview()` function.
  */
@@ -69,6 +114,27 @@ export interface StorageAdapter {
   delete(id: string): Promise<void>;
 
   /**
+   * Rename a bundle's stable id and human-readable title atomically.
+   *
+   * In FS mode this moves `<oldId>.<ext>` and any sibling
+   * `<oldId>.papia.json` to `<newId>.<ext>` / `<newId>.papia.json`,
+   * preserving the original extension (`md` or `mdx`). In IDB mode this
+   * is a metadata-only update — the new id replaces the old key in the
+   * Dexie store. Returns the new id (slug-derived from `newTitle`) and,
+   * in FS mode, the new on-disk relative path so callers can update the
+   * `?file=` URL param. `newPath` is `null` in IDB mode.
+   *
+   * Throws `FileExistsError` when the target id already exists. Throws
+   * a generic `Error` when `newTitle` produces an empty slug. Original
+   * files are untouched on either failure path so the UI can revert
+   * cleanly.
+   */
+  rename(
+    oldId: string,
+    newTitle: string
+  ): Promise<{ newId: string; newPath: string | null }>;
+
+  /**
    * List all bundles with a short content preview, sorted by `updatedAt` desc.
    * Used by the home page card grid. Archived bundles are excluded by default
    * (IDB-mode only — see `ListOptions`).
@@ -92,4 +158,62 @@ export interface StorageAdapter {
     id: string,
     event: Omit<ReviewEvent, "id" | "timestamp">
   ): Promise<void>;
+
+  /**
+   * Recursively enumerate `.md` / `.mdx` files within the project root.
+   *
+   * Returns a nested tree where directories carry sorted `children`; files are
+   * leaves. Non-markdown entries are filtered out (image assets, configs, dot
+   * directories). Empty directories are omitted from the result.
+   *
+   * IDB-mode adapters throw `NotSupportedError` — the UI mode-gates the
+   * `<FileTree/>` consumer.
+   */
+  listFiles(): Promise<FileNode[]>;
+
+  /**
+   * Read raw text from a file, addressed by POSIX-style relative path.
+   *
+   * Path is resolved against the project root. Throws `NotFoundError` (or its
+   * platform equivalent wrapped in `FilesystemPermissionError` / similar)
+   * when the file does not exist; callers should treat absence as a domain
+   * error, not as empty content.
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  readFile(path: string): Promise<string>;
+
+  /**
+   * Write raw text to a file, addressed by POSIX-style relative path.
+   *
+   * Intermediate directories are created on demand (`mkdir -p` semantics) so
+   * autosave call sites can write `drafts/lesson-01.md` without first ensuring
+   * the `drafts/` parent exists. Existing content is overwritten atomically
+   * via the platform's swap-file mechanism.
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  writeFile(path: string, contents: string): Promise<void>;
+
+  /**
+   * Stat a file, returning its last-modified time as a millisecond timestamp.
+   *
+   * Used by external-edit conflict detection (spec 036 §Read-on-load + write-back):
+   * the editor snapshots `mtime` on initial read, re-stats on autosave flush,
+   * and surfaces a non-blocking toast when the value changes mid-session.
+   * Throws `NotFoundError` (or its FS-adapter equivalent) when the file does
+   * not exist; callers treat that as "no conflict possible yet".
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  statFile(path: string): Promise<FileStat>;
+}
+
+/**
+ * Filesystem stat result. Currently only carries `mtime` (in ms since epoch);
+ * size / kind / etc. can be added later if a use case appears.
+ */
+export interface FileStat {
+  /** Last-modified time as a millisecond Unix timestamp. */
+  mtime: number;
 }

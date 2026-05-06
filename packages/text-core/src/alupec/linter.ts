@@ -15,6 +15,8 @@ import {
   validateDigraphMatch,
 } from './rules/digraphs.js';
 import type { UserWordEntry } from './wordlist-merged.js';
+import type { GlossaryEntry } from '../glossary.js';
+import { GlossaryCheck } from '../qc/glossary.js';
 
 /** IDs of rules that require word list validation */
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
@@ -121,7 +123,19 @@ export class ALUPECLinter {
 
   lint(
     text: string,
-    options?: { dialect?: DialectPreference; userWords?: UserWordEntry[] }
+    options?: {
+      dialect?: DialectPreference;
+      userWords?: UserWordEntry[];
+      /**
+       * Project glossary entries. When provided together with `source`, the
+       * linter folds `GlossaryCheck` annotations into its return value.
+       * `glossary` without `source` is a no-op for the glossary path (target-only
+       * documents per spec 029 cannot evaluate must/should/avoid policies).
+       */
+      glossary?: GlossaryEntry[];
+      /** Source-side text. Required for the glossary fold to run. */
+      source?: string;
+    }
   ): Annotation[] {
     const dialect = options?.dialect;
     const annotations: Annotation[] = [];
@@ -167,6 +181,33 @@ export class ALUPECLinter {
           },
           createdAt: new Date().toISOString(),
         });
+      }
+    }
+
+    // Fold GlossaryCheck annotations when both glossary and source are provided.
+    // Target-only documents (spec 029) deliberately skip this path: GlossaryCheck
+    // requires source/target pairs to evaluate must/should/avoid policies.
+    if (options?.glossary && options.glossary.length > 0 && options.source !== undefined) {
+      const glossaryCheck = new GlossaryCheck();
+      const glossaryAnnotations = glossaryCheck.run({
+        source: options.source,
+        target: text,
+        glossary: options.glossary,
+      });
+
+      // De-duplicate by (start, end, type, severity). When ALUPEC and glossary
+      // fire on the same span with the same type+severity, keep the first.
+      const seen = new Set<string>();
+      for (const existing of annotations) {
+        seen.add(
+          `${existing.range.start}:${existing.range.end}:${existing.type}:${existing.severity}`
+        );
+      }
+      for (const ann of glossaryAnnotations) {
+        const key = `${ann.range.start}:${ann.range.end}:${ann.type}:${ann.severity}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        annotations.push(ann);
       }
     }
 

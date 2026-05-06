@@ -19,3 +19,33 @@ export {
   resolveApiKey,
 } from "./resolve.js";
 export type { ApiKeyResolverDeps } from "./resolve.js";
+
+export {
+  PAPIA_GLOSSARY_VERSION,
+  glossaryPolicySchema,
+  projectGlossaryEntrySchema,
+  papiaGlossarySchema,
+  parsePapiaGlossary,
+} from "./papia-glossary-schema.js";
+export type {
+  GlossaryPolicyValue,
+  ProjectGlossary,
+  ProjectGlossaryEntry,
+  ParsePapiaGlossaryError,
+  ParsePapiaGlossarySuccess,
+  ParsePapiaGlossaryResult,
+} from "./papia-glossary-schema.js";
+
+export {
+  PAPIA_TM_VERSION,
+  projectTMEntrySchema,
+  papiaTMSchema,
+  parsePapiaTM,
+} from "./papia-tm-schema.js";
+export type {
+  ProjectTM,
+  ProjectTMEntry,
+  ParsePapiaTMError,
+  ParsePapiaTMSuccess,
+  ParsePapiaTMResult,
+} from "./papia-tm-schema.js";

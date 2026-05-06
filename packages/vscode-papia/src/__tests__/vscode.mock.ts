@@ -119,6 +119,19 @@ interface MutableWorkspaceConfig {
   ): Promise<void>;
 }
 
+export class RelativePattern {
+  constructor(
+    public readonly base: WorkspaceFolder | Uri | string,
+    public readonly pattern: string,
+  ) {}
+}
+
+export interface FileSystemWatcher extends Disposable {
+  onDidCreate(listener: (uri: Uri) => void): Disposable;
+  onDidChange(listener: (uri: Uri) => void): Disposable;
+  onDidDelete(listener: (uri: Uri) => void): Disposable;
+}
+
 export const workspace = {
   getConfiguration: (_section?: string): MutableWorkspaceConfig => ({
     get: <T,>(_key: string, defaultValue?: T): T | undefined => defaultValue,
@@ -147,6 +160,12 @@ export const workspace = {
     dispose: () => undefined,
   }),
   onDidCloseTextDocument: (_listener: (doc: unknown) => void): { dispose: () => void } => ({
+    dispose: () => undefined,
+  }),
+  createFileSystemWatcher: (_pattern: RelativePattern): FileSystemWatcher => ({
+    onDidCreate: (_l: (uri: Uri) => void): Disposable => ({ dispose: () => undefined }),
+    onDidChange: (_l: (uri: Uri) => void): Disposable => ({ dispose: () => undefined }),
+    onDidDelete: (_l: (uri: Uri) => void): Disposable => ({ dispose: () => undefined }),
     dispose: () => undefined,
   }),
 };
@@ -461,4 +480,5 @@ export default {
   CodeActionKind,
   CodeAction,
   WorkspaceEdit,
+  RelativePattern,
 };

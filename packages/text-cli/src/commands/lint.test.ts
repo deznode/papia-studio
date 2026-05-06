@@ -142,4 +142,53 @@ describe("papia lint", () => {
     // eslint-disable-next-line no-control-regex
     expect(/\x1b\[/.test(output)).toBe(false);
   });
+
+  it("reports glossary `avoid` violations when papia.glossary.json is present (spec 036 W5)", async () => {
+    // Stand up a tmpdir with both a glossary file and a target .md that
+    // mentions the avoided term. lint() reads cwd via loadConfig(), so we
+    // chdir into the tmpdir for the duration of the assertion.
+    const projectDir = await mkdtemp(join(tmpdir(), "papia-text-cli-glossary-"));
+    const draftPath = join(projectDir, "draft.md");
+    try {
+      await writeFile(
+        join(projectDir, "papia.glossary.json"),
+        JSON.stringify({
+          version: "1.0",
+          entries: [
+            {
+              id: "g-avoid-pao",
+              source: "bread",
+              targets: ["pão"],
+              policy: "avoid",
+              notes: "Use Kriolu pan, not Portuguese pão",
+            },
+          ],
+        }),
+        "utf8",
+      );
+      // Body intentionally has the forbidden term so the avoid policy fires.
+      await writeFile(draftPath, "N kume pão tudu dia.\n", "utf8");
+
+      const { stdout, stderr, stdoutChunks } = captureIo();
+      const previousCwd = process.cwd();
+      process.chdir(projectDir);
+      try {
+        const code = await runCli(["lint", "draft.md", "--reporter", "json"], {
+          stdin: Readable.from([]),
+          stdout,
+          stderr,
+        });
+        expect(code).toBe(1);
+        const payload = JSON.parse(stdoutChunks.join(""));
+        const glossaryDiag = payload.diagnostics.find((d: { ruleId?: string }) =>
+          d.ruleId?.startsWith("GLOSSARY_AVOID_"),
+        );
+        expect(glossaryDiag).toBeDefined();
+      } finally {
+        process.chdir(previousCwd);
+      }
+    } finally {
+      await rm(projectDir, { recursive: true, force: true });
+    }
+  });
 });

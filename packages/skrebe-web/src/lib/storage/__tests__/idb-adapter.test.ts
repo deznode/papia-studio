@@ -2,6 +2,7 @@ import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { DocumentBundle } from "@papia/text-core";
 import { db } from "../db";
+import { FileExistsError, NotSupportedError } from "../adapter";
 import { IndexedDBStorageAdapter } from "../idb-adapter";
 
 const adapter = new IndexedDBStorageAdapter(db);
@@ -278,5 +279,94 @@ describe("IndexedDBStorageAdapter — archived bundles (v6)", () => {
     expect(loaded?.meta.id).toBe("b-fixture");
     // Archived is a storage-level concern; the in-memory bundle remains a
     // plain DocumentBundle. The flag is preserved on disk by save().
+  });
+});
+
+describe("IndexedDBStorageAdapter — file-CRUD unsupported (T-07)", () => {
+  it("listFiles() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.listFiles()).toThrow(NotSupportedError);
+    expect(() => adapter.listFiles()).toThrow(/listFiles/);
+    expect(() => adapter.listFiles()).toThrow(/idb/);
+  });
+
+  it("readFile() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.readFile("any.md")).toThrow(NotSupportedError);
+    expect(() => adapter.readFile("any.md")).toThrow(/readFile/);
+    expect(() => adapter.readFile("any.md")).toThrow(/idb/);
+  });
+
+  it("writeFile() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.writeFile("any.md", "x")).toThrow(NotSupportedError);
+    expect(() => adapter.writeFile("any.md", "x")).toThrow(/writeFile/);
+    expect(() => adapter.writeFile("any.md", "x")).toThrow(/idb/);
+  });
+
+  it("statFile() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.statFile("any.md")).toThrow(NotSupportedError);
+    expect(() => adapter.statFile("any.md")).toThrow(/statFile/);
+    expect(() => adapter.statFile("any.md")).toThrow(/idb/);
+  });
+});
+
+describe("IndexedDBStorageAdapter — rename()", () => {
+  it("changes meta.id to slug-derived value and persists new title", async () => {
+    await adapter.save(
+      makeBundle({ meta: { ...makeBundle().meta, title: "x" } })
+    );
+    const result = await adapter.rename("b-fixture", "Brava Story");
+    expect(result).toEqual({ newId: "brava-story", newPath: null });
+    expect(await db.bundles.get("b-fixture")).toBeUndefined();
+    const moved = await db.bundles.get("brava-story");
+    expect(moved?.meta.id).toBe("brava-story");
+    expect(moved?.meta.title).toBe("Brava Story");
+  });
+
+  it("falls back to oldId when title slugifies to an empty string (title-only update)", async () => {
+    await adapter.save(makeBundle());
+    const result = await adapter.rename("b-fixture", "!!!");
+    expect(result.newId).toBe("b-fixture");
+    const after = await db.bundles.get("b-fixture");
+    expect(after?.meta.title).toBe("!!!");
+  });
+
+  it("same-id rename updates only title", async () => {
+    await adapter.save(
+      makeBundle({
+        meta: { ...makeBundle().meta, id: "b-fixture", title: "old" },
+      })
+    );
+    const result = await adapter.rename("b-fixture", "b-fixture");
+    expect(result.newId).toBe("b-fixture");
+    const after = await db.bundles.get("b-fixture");
+    expect(after?.meta.title).toBe("b-fixture");
+  });
+
+  it("throws FileExistsError when newId collides with an existing record", async () => {
+    await adapter.save(makeBundle());
+    await adapter.save(
+      makeBundle({
+        meta: {
+          id: "brava-story",
+          title: "occupied",
+          createdAt: "2026-04-01T00:00:00Z",
+          updatedAt: "2026-04-01T00:00:00Z",
+          sourceLanguage: "en",
+          targetLanguage: "kea",
+          dialect_preference: "general",
+        },
+      })
+    );
+    await expect(
+      adapter.rename("b-fixture", "Brava Story")
+    ).rejects.toBeInstanceOf(FileExistsError);
+    // Original record untouched on collision.
+    const original = await db.bundles.get("b-fixture");
+    expect(original?.meta.id).toBe("b-fixture");
+  });
+
+  it("throws when oldId does not exist", async () => {
+    await expect(adapter.rename("missing", "anything")).rejects.toThrow(
+      /not found/
+    );
   });
 });

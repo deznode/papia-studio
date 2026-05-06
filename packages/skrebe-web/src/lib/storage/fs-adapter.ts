@@ -4,6 +4,7 @@ import {
   LANGUAGE,
   migrateSidecar,
   sidecarSchema,
+  slugifyTitle,
   splitBundleSidecar,
   validateBundle,
   type DocumentBundle,
@@ -13,8 +14,11 @@ import {
 import type {
   BundlePreview,
   CreateBundleInput,
+  FileNode,
+  FileStat,
   StorageAdapter,
 } from "./adapter";
+import { FileExistsError } from "./adapter";
 
 /**
  * Permission failure on a File System Access API call. Surfaces a stable
@@ -71,20 +75,55 @@ async function readSidecar(
   return sidecarSchema.parse(migrated);
 }
 
+type FileExtension = "md" | "mdx";
+
 async function readMarkdown(
   dirHandle: FileSystemDirectoryHandle,
   id: string
-): Promise<{ text: string; lastModified: number } | undefined> {
-  const candidates = [`${id}.md`, `${id}.mdx`];
-  for (const name of candidates) {
+): Promise<
+  { text: string; lastModified: number; extension: FileExtension } | undefined
+> {
+  const candidates: { name: string; extension: FileExtension }[] = [
+    { name: `${id}.md`, extension: "md" },
+    { name: `${id}.mdx`, extension: "mdx" },
+  ];
+  for (const { name, extension } of candidates) {
     try {
       const handle = await dirHandle.getFileHandle(name);
       const file = await handle.getFile();
-      return { text: await file.text(), lastModified: file.lastModified };
+      return {
+        text: await file.text(),
+        lastModified: file.lastModified,
+        extension,
+      };
     } catch (err) {
       if (isNotFoundError(err)) continue;
       if (isPermissionError(err))
         throw new FilesystemPermissionError("readMarkdown", err);
+      throw err;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Probe for an existing markdown file at `id` and return whichever extension
+ * is present, or `undefined` when neither exists. Used by `rename()` to
+ * preserve `.mdx` overrides without round-tripping through `readMarkdown()`
+ * when we only need the extension byte (not the full content).
+ */
+async function detectMarkdownExtension(
+  dirHandle: FileSystemDirectoryHandle,
+  id: string
+): Promise<FileExtension | undefined> {
+  for (const ext of ["md", "mdx"] as const) {
+    try {
+      await dirHandle.getFileHandle(`${id}.${ext}`);
+      return ext;
+    } catch (err) {
+      if (isNotFoundError(err)) continue;
+      if (isPermissionError(err))
+        throw new FilesystemPermissionError("detectMarkdownExtension", err);
       throw err;
     }
   }
@@ -126,6 +165,105 @@ async function writeFile(
   }
 }
 
+/**
+ * Recursively walk `dirHandle`, surfacing only `.md` / `.mdx` leaves. Empty
+ * directories (no markdown anywhere in the subtree) are dropped so the
+ * `<FileTree/>` consumer doesn't render headers for empty branches. Within
+ * each directory, files come first (alphabetical), then subdirectories
+ * (alphabetical) — consumers that want flat lists can ignore the order.
+ */
+async function walkDir(
+  dirHandle: FileSystemDirectoryHandle,
+  parentPath: string
+): Promise<FileNode[]> {
+  const entries: { name: string; handle: FileSystemHandle }[] = [];
+  try {
+    for await (const entry of dirHandle.values()) {
+      entries.push({ name: entry.name, handle: entry });
+    }
+  } catch (err) {
+    if (isPermissionError(err))
+      throw new FilesystemPermissionError("listFiles", err);
+    throw err;
+  }
+
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+
+  const fileNodes: FileNode[] = [];
+  const dirNodes: FileNode[] = [];
+
+  for (const { name, handle } of entries) {
+    const path = parentPath ? `${parentPath}/${name}` : name;
+    if (handle.kind === "file") {
+      if (!MD_RE.test(name)) continue;
+      fileNodes.push({ path, name, kind: "file" });
+    } else if (handle.kind === "directory") {
+      const children = await walkDir(handle as FileSystemDirectoryHandle, path);
+      if (children.length === 0) continue;
+      dirNodes.push({ path, name, kind: "directory", children });
+    }
+  }
+
+  return [...fileNodes, ...dirNodes];
+}
+
+/**
+ * Split a POSIX-style relative path into `[parentSegments, leafName]`. Throws
+ * on absolute paths, parent traversal (`..`), and empty-segment edge cases —
+ * autosave / linter call sites should never produce these, so a thrown error
+ * surfaces a programming bug rather than silently mis-routing the write.
+ */
+function splitRelativePath(path: string): {
+  parents: string[];
+  leaf: string;
+} {
+  if (path.startsWith("/")) {
+    throw new Error(`Path must be relative, got "${path}"`);
+  }
+  const segments = path.split("/").filter((s) => s.length > 0);
+  if (segments.length === 0) {
+    throw new Error(`Path must not be empty`);
+  }
+  for (const seg of segments) {
+    if (seg === "." || seg === "..") {
+      throw new Error(`Path must not contain "." or ".." segments: "${path}"`);
+    }
+  }
+  const leaf = segments[segments.length - 1]!;
+  const parents = segments.slice(0, -1);
+  return { parents, leaf };
+}
+
+/**
+ * Walk `parentSegments` from `root`. With `create: true`, intermediate
+ * directories are created (`mkdir -p` semantics). Without it, missing dirs
+ * surface as `NotFoundError` so callers can distinguish "file does not exist"
+ * from "permission denied" upstream.
+ */
+async function resolveDirectory(
+  root: FileSystemDirectoryHandle,
+  parentSegments: string[],
+  options: { create: boolean }
+): Promise<FileSystemDirectoryHandle> {
+  let cursor = root;
+  for (const segment of parentSegments) {
+    try {
+      cursor = await cursor.getDirectoryHandle(segment, {
+        create: options.create,
+      });
+    } catch (err) {
+      if (isPermissionError(err)) {
+        throw new FilesystemPermissionError(
+          options.create ? "writeFile" : "readFile",
+          err
+        );
+      }
+      throw err;
+    }
+  }
+  return cursor;
+}
+
 async function removeIfExists(
   dirHandle: FileSystemDirectoryHandle,
   name: string
@@ -142,17 +280,20 @@ async function removeIfExists(
 
 /**
  * Reconstruct a `DocumentBundle` from a markdown file plus an optional
- * sidecar payload. Bundle ID is derived from the filename; metadata
- * defaults are applied when the sidecar is absent.
+ * sidecar payload. Bundle ID is derived from the filename; the sidecar
+ * carries the human-readable title (when it differs from the id) and the
+ * file extension (when it's `mdx`). Metadata defaults are applied when
+ * the sidecar is absent.
  *
- * The on-disk `.md` is treated as the canonical target (Kriolu) side per
- * ADR-0012 P1. Source-only bundles are flattened to target-only on FS
- * roundtrip — this is a documented trade-off (see spec 035 FR-3).
+ * The on-disk `.md`/`.mdx` is treated as the canonical target (Kriolu)
+ * side per ADR-0012 P1. Source-only bundles are flattened to target-only
+ * on FS roundtrip — this is a documented trade-off (see spec 035 FR-3).
  */
 function reconstructBundle(
   id: string,
   markdownText: string,
   lastModified: number,
+  extension: FileExtension,
   sidecar: Sidecar | undefined
 ): DocumentBundle {
   const updatedAt = new Date(lastModified).toISOString();
@@ -167,11 +308,12 @@ function reconstructBundle(
     version: BUNDLE_VERSION,
     meta: {
       id,
-      title: id,
+      title: sidecar?.title ?? id,
       createdAt,
       updatedAt,
       targetLanguage: LANGUAGE.KRIOLU,
       dialect_preference: "general",
+      fileExtension: sidecar?.fileExtension ?? extension,
     },
     target: { text: markdownText },
     reviewLog,
@@ -216,7 +358,13 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     const md = await readMarkdown(this.dirHandle, id);
     if (!md) return undefined;
     const sidecar = await readSidecar(this.dirHandle, id);
-    return reconstructBundle(id, md.text, md.lastModified, sidecar);
+    return reconstructBundle(
+      id,
+      md.text,
+      md.lastModified,
+      md.extension,
+      sidecar
+    );
   }
 
   async save(bundle: DocumentBundle): Promise<void> {
@@ -228,8 +376,9 @@ export class FilesystemStorageAdapter implements StorageAdapter {
       },
     };
     const { markdown, sidecar } = splitBundleSidecar(updated);
+    const ext: FileExtension = updated.meta.fileExtension ?? "md";
 
-    await writeFile(this.dirHandle, `${updated.meta.id}.md`, markdown);
+    await writeFile(this.dirHandle, `${updated.meta.id}.${ext}`, markdown);
 
     if (sidecar) {
       await writeFile(
@@ -275,7 +424,12 @@ export class FilesystemStorageAdapter implements StorageAdapter {
   async create(input: CreateBundleInput = {}): Promise<DocumentBundle> {
     const { source, target, title } = input;
     const now = new Date().toISOString();
-    const bundleId = nanoid();
+
+    // Title-derived slug becomes the on-disk filename (and the bundle id).
+    // When the title is missing, slug-empty, or collides past the sanity
+    // bound, we fall back to a nanoid — guarantees a unique filename
+    // without an unbounded probe.
+    const bundleId = await this.resolveCreateId(title);
 
     const isZeroArg = source === undefined && target === undefined;
     const hasSource = source !== undefined;
@@ -291,6 +445,7 @@ export class FilesystemStorageAdapter implements StorageAdapter {
         ...(hasSource && { sourceLanguage: LANGUAGE.ENGLISH }),
         ...(hasTarget && { targetLanguage: LANGUAGE.KRIOLU }),
         dialect_preference: "general",
+        fileExtension: "md",
       },
       ...(hasSource && { source: { text: source ?? "" } }),
       ...(hasTarget && { target: { text: target ?? "" } }),
@@ -307,6 +462,88 @@ export class FilesystemStorageAdapter implements StorageAdapter {
 
     await this.save(bundle);
     return bundle;
+  }
+
+  /**
+   * Pick the bundle id at create() time. With a non-empty slug we probe
+   * `slug`, `slug-2`, `slug-3`, … up to 99 before giving up and falling
+   * back to a nanoid. Without a usable slug (no title or unsalvageable
+   * input) we return a nanoid directly.
+   */
+  private async resolveCreateId(title: string | undefined): Promise<string> {
+    const slug = title ? slugifyTitle(title) : "";
+    if (!slug) return nanoid();
+
+    if (!(await this.idExists(slug))) return slug;
+    for (let n = 2; n <= 99; n++) {
+      const candidate = `${slug}-${n}`;
+      if (!(await this.idExists(candidate))) return candidate;
+    }
+    return nanoid();
+  }
+
+  /**
+   * Returns true when any markdown file (`.md` or `.mdx`) exists at this
+   * id in the project root. Used by `create()`'s collision loop and
+   * `rename()`'s pre-flight check.
+   */
+  private async idExists(id: string): Promise<boolean> {
+    return (await detectMarkdownExtension(this.dirHandle, id)) !== undefined;
+  }
+
+  async rename(
+    oldId: string,
+    newTitle: string
+  ): Promise<{ newId: string; newPath: string | null }> {
+    const newId = slugifyTitle(newTitle);
+    if (!newId) {
+      throw new Error("Title produces empty slug");
+    }
+
+    const ext = await detectMarkdownExtension(this.dirHandle, oldId);
+    if (ext === undefined) {
+      throw new Error(`Cannot rename: no markdown file for id "${oldId}"`);
+    }
+
+    const bundle = await this.load(oldId);
+    if (!bundle) {
+      throw new Error(`Cannot rename: bundle "${oldId}" not found`);
+    }
+
+    // Same-id rename is a pure title update — skip the move dance and
+    // resave so the sidecar picks up the new title.
+    if (newId === oldId) {
+      const updated: DocumentBundle = {
+        ...bundle,
+        meta: { ...bundle.meta, title: newTitle, fileExtension: ext },
+      };
+      await this.save(updated);
+      return { newId, newPath: `${newId}.${ext}` };
+    }
+
+    if (await this.idExists(newId)) {
+      throw new FileExistsError(newId);
+    }
+
+    // Two-phase: write new, then delete old. An aborted rename leaves
+    // the original files untouched rather than dropping content. The
+    // sidecar lives inside the bundle's meta so save() handles it.
+    const renamed: DocumentBundle = {
+      ...bundle,
+      meta: {
+        ...bundle.meta,
+        id: newId,
+        title: newTitle,
+        fileExtension: ext,
+      },
+    };
+    await this.save(renamed);
+
+    await removeIfExists(this.dirHandle, `${oldId}.md`);
+    await removeIfExists(this.dirHandle, `${oldId}.mdx`);
+    await removeIfExists(this.dirHandle, `${oldId}.papia.json`);
+
+    return { newId, newPath: `${newId}.${ext}` };
   }
 
   async addReviewEvent(
@@ -329,5 +566,51 @@ export class FilesystemStorageAdapter implements StorageAdapter {
       ],
     };
     await this.save(updated);
+  }
+
+  async listFiles(): Promise<FileNode[]> {
+    return walkDir(this.dirHandle, "");
+  }
+
+  async readFile(path: string): Promise<string> {
+    const { parents, leaf } = splitRelativePath(path);
+    const dir = await resolveDirectory(this.dirHandle, parents, {
+      create: false,
+    });
+    let handle: FileSystemFileHandle;
+    try {
+      handle = await dir.getFileHandle(leaf);
+    } catch (err) {
+      if (isPermissionError(err))
+        throw new FilesystemPermissionError("readFile", err);
+      throw err;
+    }
+    const file = await handle.getFile();
+    return file.text();
+  }
+
+  async writeFile(path: string, contents: string): Promise<void> {
+    const { parents, leaf } = splitRelativePath(path);
+    const dir = await resolveDirectory(this.dirHandle, parents, {
+      create: true,
+    });
+    await writeFile(dir, leaf, contents);
+  }
+
+  async statFile(path: string): Promise<FileStat> {
+    const { parents, leaf } = splitRelativePath(path);
+    const dir = await resolveDirectory(this.dirHandle, parents, {
+      create: false,
+    });
+    let handle: FileSystemFileHandle;
+    try {
+      handle = await dir.getFileHandle(leaf);
+    } catch (err) {
+      if (isPermissionError(err))
+        throw new FilesystemPermissionError("statFile", err);
+      throw err;
+    }
+    const file = await handle.getFile();
+    return { mtime: file.lastModified };
   }
 }

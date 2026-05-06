@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { DialectPreference } from '@papia/text-core';
+import type { DialectPreference, GlossaryEntry } from '@papia/text-core';
 import { lintText, type LintTextOptions } from './lint-active.js';
 import { runQueue } from '../utils/concurrency.js';
 import type { AlupecDiagnostic } from '../adapters/diagnostic-adapter.js';
@@ -16,6 +16,12 @@ export interface LintWorkspaceDeps {
   dialect: DialectPreference;
   /** Promote warnings to errors. */
   treatWarningsAsErrors?: boolean;
+  /**
+   * Project glossary entries (spec 036 W5). Optional — when present, every
+   * file in the sweep is linted with a glossary fold using the file's own
+   * text as `source` (vscode-papia has no notion of paired source/target).
+   */
+  glossary?: GlossaryEntry[];
   /** Resolves the Kriolu detection mode. Files that are not Kriolu in `auto` mode are counted as `skipped`. */
   resolveDetectionMode: () => DetectionMode;
   /** File discovery — production wires `vscode.workspace.findFiles`. */
@@ -121,6 +127,10 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
               isMdx: language === 'mdx',
               dialect: deps.dialect,
               treatWarningsAsErrors: deps.treatWarningsAsErrors,
+              ...(deps.glossary !== undefined && {
+                glossary: deps.glossary,
+                source: text,
+              }),
             };
             const diagnostics = lintText(text, options);
             if (signal.aborted) throw newAbortError();

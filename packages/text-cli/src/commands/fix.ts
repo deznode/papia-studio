@@ -1,8 +1,14 @@
 import { defineCommand } from "citty";
 import { writeFile } from "node:fs/promises";
-import { ALL_ALUPEC_RULES, createLinter, type Annotation } from "@papia/text-core";
+import {
+  ALL_ALUPEC_RULES,
+  createLinter,
+  type Annotation,
+  type GlossaryEntry,
+} from "@papia/text-core";
 import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
 import { loadInput } from "../core/load-input.js";
+import { loadConfig } from "../config/load.js";
 import { EXIT } from "../exit.js";
 import type { ResolvedIO } from "../io.js";
 
@@ -43,13 +49,33 @@ export function fixCommand(io: ResolvedIO) {
         return;
       }
 
+      // Discover project glossary (spec 036 W5). Same posture as `papia
+      // lint`: glossary annotations are folded but only `avoid` policies
+      // typically fire because text-cli sees a single .md (no separate
+      // source-language text for must/should evaluation).
+      let glossaryEntries: GlossaryEntry[] | undefined;
+      try {
+        const cfg = await loadConfig();
+        glossaryEntries = cfg.glossary?.entries;
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        io.stderr.write(`papia fix: ${message}\n`);
+        process.exitCode = EXIT.ERROR;
+        return;
+      }
+
       const linter = createLinter();
       linter.registerAll(ALL_ALUPEC_RULES);
+
+      const lintOptions =
+        glossaryEntries !== undefined
+          ? { glossary: glossaryEntries, source: source.text }
+          : {};
 
       // Apply fixes right-to-left so each annotation's offsets remain valid in the
       // running buffer. linter.applyFix is a no-op when an annotation lacks
       // data.expected, so unfixable violations pass through untouched.
-      const annotations = linter.lint(source.text);
+      const annotations = linter.lint(source.text, lintOptions);
       const sorted = [...annotations].sort((a, b) => b.range.start - a.range.start);
       let fixed = source.text;
       for (const annotation of sorted) {
@@ -57,7 +83,12 @@ export function fixCommand(io: ResolvedIO) {
       }
 
       // Re-lint corrected text to count remaining (unfixable) violations.
-      const remaining = linter.lint(fixed);
+      const remaining = linter.lint(fixed, {
+        ...(glossaryEntries !== undefined && {
+          glossary: glossaryEntries,
+          source: fixed,
+        }),
+      });
       const remainingDiagnostics = remaining.map((a: Annotation) =>
         fromLinterMatch(a, source.filePath, fixed),
       );

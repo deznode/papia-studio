@@ -20,7 +20,7 @@ export function OpenFolderButton({
   return (
     <button
       onClick={onClick}
-      className="hidden min-h-[44px] items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground-muted transition-all hover:bg-background-secondary sm:flex sm:px-4"
+      className="hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold whitespace-nowrap text-foreground-muted transition-all hover:bg-background-secondary sm:flex sm:px-4"
     >
       <svg
         className="h-4 w-4"

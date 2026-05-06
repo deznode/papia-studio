@@ -72,16 +72,26 @@ export function useAutosaveOnSwitch({
   // render (react-hooks/refs).
   const adapterRef = useRef(adapter);
   // `bufferedRef` pairs the path with the content the user typed for THAT
-  // path. Updated atomically as one object so the unmount-flush can never
-  // write the previous file's content under the new path. This guards the
-  // cross-bundle navigation race where the parent re-renders with the new
-  // `activePath` but the bundle loader hasn't caught up — without pairing,
-  // an intermediate render could leave `activePathRef = NEW` while
-  // `contentRef = OLD content`, then unmount writes OLD into NEW.
+  // path. Updated atomically as one object so async flushes (visibility,
+  // unmount, manual flush) never read a path/content pair that drifted apart
+  // mid-render. The companion `bufferedDirtyRef` flag tracks whether the
+  // pair represents real user edits for `path` (true) or stale content
+  // inherited from a just-completed switch where the new bundle hasn't
+  // loaded yet (false). The cross-bundle race relies on the latter — the
+  // parent re-renders with `activePath = NEW` but `content` is still the
+  // OLD bundle's text, and an unmount in that window must NOT write that
+  // pair (which would corrupt the new file).
   const bufferedRef = useRef<{ path: string | null; content: string }>({
     path: activePath,
     content,
   });
+  // Initialized to `true`: on first mount, content is the file the editor
+  // just opened, and an immediate unmount should still flush it (matches
+  // the existing "flushes pending edits on unmount" contract). Set to
+  // `false` whenever the switch effect rebinds `bufferedRef` to a new
+  // path — those frames hold stale content until the schedule effect sees
+  // a genuine content update for the new path.
+  const bufferedDirtyRef = useRef(activePath !== null);
   const enabledRef = useRef(enabled);
   const onAfterWriteRef = useRef(onAfterWrite);
   const onErrorRef = useRef(onError);
@@ -102,6 +112,16 @@ export function useAutosaveOnSwitch({
    */
   const lastWrittenRef = useRef<Map<string, string>>(new Map());
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Track the (path, content) pair the schedule effect last acted on.
+  // When `activePath` flips to a new file but `content` is unchanged from
+  // the prior render, the new (path, content) pair is a post-switch
+  // carryover (the parent set the new path but the bundle loader hasn't
+  // supplied the new file's text yet). The schedule effect detects that
+  // shape and skips — no timer scheduled, no dirty flag set, no buffer
+  // overwrite — so the unmount/visibility paths can't write the prior
+  // bundle's text under the new path.
+  const lastScheduledPathRef = useRef<string | null>(activePath);
+  const lastScheduledContentRef = useRef(content);
 
   const writeNow = useCallback(
     async (path: string, body: string): Promise<void> => {
@@ -149,9 +169,50 @@ export function useAutosaveOnSwitch({
     await writeNow(path, body);
   }, [writeNow]);
 
+  // Flush previous file on switch using the paired (path, content) we last
+  // buffered for that path. Runs BEFORE the schedule effect so the previous
+  // pair isn't overwritten before we read it. After flushing, rebind
+  // `bufferedRef` to the new path and mark it CLEAN — until the schedule
+  // effect below sees a *genuine* content update for the new path, async
+  // flushes must skip (the prop `content` may still be the old bundle's
+  // text in the post-switch carryover render).
+  useEffect(() => {
+    const previous = bufferedRef.current;
+    const pathChanged = previous.path !== activePath;
+    if (
+      pathChanged &&
+      previous.path !== null &&
+      bufferedDirtyRef.current &&
+      enabledRef.current
+    ) {
+      void writeNow(previous.path, previous.content);
+    }
+    if (pathChanged) {
+      bufferedRef.current = { path: activePath, content };
+      bufferedDirtyRef.current = false;
+    }
+  }, [activePath, content, writeNow]);
+
   // Schedule debounced write whenever content changes for the active file.
+  // Also rebinds `bufferedRef` to the latest pair AND marks it dirty — but
+  // ONLY if this isn't a post-switch carryover render (path just changed
+  // while content stayed the same — meaning content was authored for the
+  // PREVIOUS path and the parent's bundle loader hasn't supplied the new
+  // path's text yet). Without this guard, the carryover render would mark
+  // the buffer dirty with stale content and the timer / unmount-flush /
+  // visibility-flush would corrupt the new file.
   useEffect(() => {
     if (!enabled || activePath === null) return;
+
+    const isPostSwitchCarryover =
+      activePath !== lastScheduledPathRef.current &&
+      content === lastScheduledContentRef.current;
+    lastScheduledPathRef.current = activePath;
+    lastScheduledContentRef.current = content;
+    if (isPostSwitchCarryover) return;
+
+    bufferedRef.current = { path: activePath, content };
+    bufferedDirtyRef.current = true;
 
     if (timeoutRef.current !== null) {
       clearTimeout(timeoutRef.current);
@@ -171,25 +232,11 @@ export function useAutosaveOnSwitch({
     };
   }, [activePath, content, enabled, delay, writeNow]);
 
-  // Flush previous file on switch and atomically advance the buffered
-  // (path, content) pair. We must read the previous pair BEFORE updating it
-  // so the still-buffered content for the previous path can be written.
-  useEffect(() => {
-    const previous = bufferedRef.current;
-    if (
-      previous.path !== null &&
-      previous.path !== activePath &&
-      enabledRef.current
-    ) {
-      void writeNow(previous.path, previous.content);
-    }
-    bufferedRef.current = { path: activePath, content };
-  }, [activePath, content, writeNow]);
-
   // Flush on visibility hidden. Cheap listener; mounted once.
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState !== "hidden") return;
+      if (!bufferedDirtyRef.current) return;
       const { path, content: body } = bufferedRef.current;
       if (!path || !enabledRef.current) return;
       void writeNow(path, body);
@@ -200,15 +247,17 @@ export function useAutosaveOnSwitch({
     };
   }, [writeNow]);
 
-  // Flush on unmount. Uses the paired (path, content) so we never write the
-  // previous file's text under a freshly-set new path that the hook hasn't
-  // owned a write for yet.
+  // Flush on unmount. Uses the paired (path, content) AND the dirty flag,
+  // so a cross-bundle navigation that flips `activePath` to NEW before the
+  // bundle loader has supplied NEW's content cannot leak the previous
+  // bundle's text under NEW at unmount time.
   useEffect(() => {
     return () => {
       if (timeoutRef.current !== null) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
       }
+      if (!bufferedDirtyRef.current) return;
       const { path, content: body } = bufferedRef.current;
       if (!path || !enabledRef.current) return;
       void writeNow(path, body);

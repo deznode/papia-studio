@@ -207,6 +207,73 @@ describe("useAutosaveOnSwitch", () => {
     expect(writeFile).toHaveBeenCalledWith("a.md", "draft");
   });
 
+  it("does not write the previous bundle's content under a newly-set path at unmount", async () => {
+    // Cross-bundle navigation race: parent re-renders with a new activePath
+    // while `content` still carries the previous bundle's text (the bundle
+    // loader hasn't supplied the new file's text yet). If the hook treats
+    // that pair as live state, the unmount-flush corrupts the new file
+    // with the previous file's content.
+    const { adapter, writeFile } = makeAdapter();
+
+    const { rerender, unmount } = renderHook(
+      ({ activePath, content }: { activePath: string; content: string }) =>
+        useAutosaveOnSwitch({ adapter, activePath, content, delay: 500 }),
+      { initialProps: { activePath: "a.md", content: "alpha" } }
+    );
+
+    // Establish a real edit on a.md so the switch effect has something to flush.
+    rerender({ activePath: "a.md", content: "alpha-edited" });
+
+    // Cross-bundle switch: activePath flips to b.md but content prop is
+    // STILL a.md's text (bundle loader hasn't completed for b.md yet).
+    rerender({ activePath: "b.md", content: "alpha-edited" });
+
+    await act(async () => {
+      // Let the switch-flush microtask settle.
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // Switch-flush must have written a.md with the genuine prior pair.
+    expect(writeFile).toHaveBeenCalledWith("a.md", "alpha-edited");
+
+    // Unmount before the bundle loader supplies b.md's text.
+    await act(async () => {
+      unmount();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    // CRITICAL: b.md must NOT receive a.md's text via the unmount-flush.
+    expect(writeFile).not.toHaveBeenCalledWith("b.md", expect.any(String));
+  });
+
+  it("flushes the new path's content on unmount once the bundle loader catches up", async () => {
+    // Companion to the cross-bundle race test: if the parent's bundle loader
+    // DOES supply the new file's content before unmount, that legitimate
+    // edit should still flush. Guards against an over-eager dirty gate.
+    const { adapter, writeFile } = makeAdapter();
+
+    const { rerender, unmount } = renderHook(
+      ({ activePath, content }: { activePath: string; content: string }) =>
+        useAutosaveOnSwitch({ adapter, activePath, content, delay: 500 }),
+      { initialProps: { activePath: "a.md", content: "alpha" } }
+    );
+
+    // Switch to b.md with stale carryover content.
+    rerender({ activePath: "b.md", content: "alpha" });
+    // Bundle loader catches up — content is now b.md's actual text.
+    rerender({ activePath: "b.md", content: "beta" });
+
+    await act(async () => {
+      unmount();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(writeFile).toHaveBeenCalledWith("b.md", "beta");
+  });
+
   it("does nothing when enabled=false", async () => {
     const { adapter, writeFile } = makeAdapter();
 

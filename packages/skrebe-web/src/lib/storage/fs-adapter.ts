@@ -97,16 +97,9 @@ async function writeFile(
   contents: string
 ): Promise<void> {
   let handle: FileSystemFileHandle;
-  try {
-    handle = await dirHandle.getFileHandle(name, { create: true });
-  } catch (err) {
-    if (isPermissionError(err))
-      throw new FilesystemPermissionError("save", err);
-    throw err;
-  }
-
   let writable: FileSystemWritableFileStream;
   try {
+    handle = await dirHandle.getFileHandle(name, { create: true });
     writable = await handle.createWritable();
   } catch (err) {
     if (isPermissionError(err))
@@ -163,10 +156,9 @@ function reconstructBundle(
   sidecar: Sidecar | undefined
 ): DocumentBundle {
   const updatedAt = new Date(lastModified).toISOString();
-  const reviewLog = (sidecar?.reviewLog as ReviewEvent[] | undefined) ?? [];
-  const createdEvent = reviewLog.find((e) => e.type === "created");
-  const createdAt = createdEvent?.timestamp ?? updatedAt;
-
+  const reviewLog = (sidecar?.reviewLog ?? []) as ReviewEvent[];
+  const createdAt =
+    reviewLog.find((e) => e.type === "created")?.timestamp ?? updatedAt;
   const annotations = sidecar?.annotations as
     | DocumentBundle["annotations"]
     | undefined;
@@ -338,15 +330,4 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     };
     await this.save(updated);
   }
-}
-
-/**
- * Reload an existing FS adapter against a (possibly re-granted) directory
- * handle. Useful after permission re-prompts where the handle is
- * re-validated but the adapter instance can be replaced.
- */
-export function createFilesystemStorageAdapter(
-  dirHandle: FileSystemDirectoryHandle
-): FilesystemStorageAdapter {
-  return new FilesystemStorageAdapter(dirHandle);
 }

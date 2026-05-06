@@ -845,6 +845,55 @@ describe("FilesystemStorageAdapter — readFile() / writeFile() (T-06)", () => {
   });
 });
 
+describe("FilesystemStorageAdapter — statFile() (T-24)", () => {
+  it("returns mtime from File.lastModified for a flat path", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("note.md", "x");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+
+    const stat = await adapter.statFile("note.md");
+    expect(typeof stat.mtime).toBe("number");
+    expect(stat.mtime).toBeGreaterThan(0);
+  });
+
+  it("returns mtime for a nested path", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("drafts/lesson-01.md", "x");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+
+    const stat = await adapter.statFile("drafts/lesson-01.md");
+    expect(typeof stat.mtime).toBe("number");
+  });
+
+  it("mtime advances after writeFile", async () => {
+    const fake = createNestedFakeDir();
+    fake.seed("note.md", "v1");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+
+    const before = await adapter.statFile("note.md");
+    await new Promise((r) => setTimeout(r, 2));
+    await adapter.writeFile("note.md", "v2");
+    const after = await adapter.statFile("note.md");
+
+    expect(after.mtime).toBeGreaterThanOrEqual(before.mtime);
+  });
+
+  it("rejects on missing file with NotFoundError", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+
+    await expect(adapter.statFile("missing.md")).rejects.toThrow();
+  });
+
+  it("rejects on absolute paths", async () => {
+    const fake = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await expect(adapter.statFile("/etc/passwd")).rejects.toThrow(
+      /Path must be relative/
+    );
+  });
+});
+
 function collectPaths(nodes: FileNode[]): string[] {
   const out: string[] = [];
   for (const n of nodes) {

@@ -1,8 +1,9 @@
 # Spec 036: ADR-0012 P2 + P4 — Project-Level Workspace
 
 **Spec ID:** 036-adr0012-phase5-workspace
-**Status:** Draft
+**Status:** Complete
 **Created:** 2026-05-06
+**Completed:** 2026-05-06
 **ADR:** [0012](../../../docs/adr/0012-ide-first-platform-architecture.md) (P2 + P4)
 **Predecessors:** Spec 029 (P0.5 — optional source/target), Spec 031 (P0 — vscode-papia v0.1.0), Spec 032 (Phase 2 — Kriolu detection gate), Spec 034 (P1.5 — `@papia/text-cli`), Spec 035 (P1 — Filesystem mode)
 

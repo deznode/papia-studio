@@ -14,6 +14,7 @@ import type {
   BundlePreview,
   CreateBundleInput,
   FileNode,
+  FileStat,
   StorageAdapter,
 } from "./adapter";
 
@@ -458,5 +459,22 @@ export class FilesystemStorageAdapter implements StorageAdapter {
       create: true,
     });
     await writeFile(dir, leaf, contents);
+  }
+
+  async statFile(path: string): Promise<FileStat> {
+    const { parents, leaf } = splitRelativePath(path);
+    const dir = await resolveDirectory(this.dirHandle, parents, {
+      create: false,
+    });
+    let handle: FileSystemFileHandle;
+    try {
+      handle = await dir.getFileHandle(leaf);
+    } catch (err) {
+      if (isPermissionError(err))
+        throw new FilesystemPermissionError("statFile", err);
+      throw err;
+    }
+    const file = await handle.getFile();
+    return { mtime: file.lastModified };
   }
 }

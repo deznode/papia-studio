@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { DialectPreference } from '@papia/text-core';
+import type { DialectPreference, ProjectGlossary } from '@papia/text-core';
 import { suggest as llmSuggest } from '@papia/llm-core';
 import { registerLintActive } from './commands/lint-active.js';
 import { fixAll } from './commands/fix-all.js';
@@ -10,6 +10,10 @@ import { runLintWorkspace } from './commands/lint-workspace.js';
 import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
 import { attachStatusBar, type ConfigSource as StatusBarConfigSource } from './ui/status-bar.js';
 import { loadConfig } from './config/loader.js';
+import {
+  createWorkspaceGlossaryWatcher,
+  loadWorkspaceGlossary,
+} from './workspace-config.js';
 import { isKrioluTextDocument, type DetectionMode } from './utils/kriolu-detection.js';
 
 let outputChannel: vscode.OutputChannel | undefined;
@@ -36,16 +40,51 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     `Config: source=${resolved.source} dialect=${resolved.dialect} apiKey=${resolved.apiKey ? '<resolved>' : '<none>'}`,
   );
 
+  // Spec 036 W5 — load `papia.glossary.json` (if present) from the first
+  // workspace folder. The watcher is wired below, after `lintActive` exists
+  // so its `relintAll()` callback can refresh diagnostics on hot-reload.
+  const glossaryDeps = {
+    readFile: (uri: vscode.Uri): Promise<Uint8Array> =>
+      Promise.resolve(vscode.workspace.fs.readFile(uri)).then((v) => v as Uint8Array),
+    log: (msg: string): void => outputChannel?.appendLine(msg),
+    createFileSystemWatcher: (pattern: vscode.RelativePattern) =>
+      vscode.workspace.createFileSystemWatcher(pattern),
+  };
+  let workspaceGlossary: ProjectGlossary | null = await loadWorkspaceGlossary(
+    folder,
+    glossaryDeps,
+  );
+  outputChannel.appendLine(
+    `Glossary: ${workspaceGlossary ? `${workspaceGlossary.entries.length} entries` : '<none>'}`,
+  );
+
   const debounceMs = vscode.workspace
     .getConfiguration(SETTINGS_SECTION)
     .get<number>('debounceMs', 300);
 
   const lintActive = registerLintActive(collection, {
     debounceMs,
-    resolveOptions: () => readLintOptions(resolved.dialect),
+    resolveOptions: (doc) => ({
+      ...readLintOptions(resolved.dialect),
+      glossary: workspaceGlossary?.entries,
+      source: doc.getText(),
+    }),
     resolveDetectionMode: () => readDetectionMode(),
   });
   context.subscriptions.push(lintActive);
+
+  const glossaryWatcher = createWorkspaceGlossaryWatcher(
+    folder,
+    (next) => {
+      workspaceGlossary = next;
+      outputChannel?.appendLine(
+        `Glossary reloaded: ${next ? `${next.entries.length} entries` : '<none>'}`,
+      );
+      lintActive.relintAll();
+    },
+    glossaryDeps,
+  );
+  context.subscriptions.push(glossaryWatcher);
 
   // T-15: Code action provider — engine fixes + LLM suggest routing.
   const codeActionProvider = new AlupecCodeActionProvider({
@@ -188,6 +227,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         concurrency,
         dialect: opts.dialect,
         treatWarningsAsErrors: opts.treatWarningsAsErrors,
+        ...(workspaceGlossary !== null && {
+          glossary: workspaceGlossary.entries,
+        }),
         resolveDetectionMode: () => readDetectionMode(),
         findFiles: (include, exclude) =>
           Promise.resolve(vscode.workspace.findFiles(include, exclude)).then((u) => [...u]),

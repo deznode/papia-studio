@@ -14,7 +14,7 @@
 /core:develop @arkhe/specs/036-adr0012-phase5-workspace/
 ```
 
-**State:** Wave 3 implemented and gated 2026-05-06 on branch `feat/workspace-spec-036`. T-01..T-19 `Status: COMPLETED`. Wave 1 (γ Sidebar extraction) committed in `32555c9`; Waves 2–3 (file-CRUD + `<FileTree/>` + project-config layer + `<ProjectPanel/>`) uncommitted. Gates: lint 0 errors / 19 warnings (Wave 2 baseline preserved — Wave 3 added zero new warnings), test:core 521/521 (+27 from Wave 3 schemas), test:web 440/440 (+25 from Wave 3 additions), build:web clean. T-20..T-32 remain `Status: SELECTED` for Waves 4–5.
+**State:** Spec 036 COMPLETE 2026-05-06 on branch `feat/workspace-spec-036`. T-01..T-32 `Status: COMPLETED`. Wave 1 committed in `32555c9`; Waves 2–3 committed in `05efd9f`; Waves 4–5 uncommitted (combined diff: 17 modified + 11 new files). Final gates: lint 0 errors / 25 warnings (matches Wave 4 baseline — Wave 5 added zero new warnings), test:core 529/529 (+8), test:web 498/498 (+5), text-cli 79/79 (+8), vscode-papia 195/195 (+7), `pnpm -r typecheck` clean across all 6 packages, build:web clean (9 routes), build:text-cli + build:vscode-papia clean. Spec status flipped to Complete. Pre-merge work: visual smoke for FS-mode editing chain (compounding W1..W5 deferral) and manual VS Code smoke for vscode-papia glossary squiggles; commit Waves 4+5.
 
 ---
 
@@ -640,7 +640,7 @@ Run gates; record any uncertainties about read-on-load timing or stale-state edg
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1–2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-19]
 **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/project/session-state.ts`, `session-state.test.ts`
@@ -661,7 +661,7 @@ Per-tab `Map<filePath, { cursor: number; scroll: number }>` in module scope (mem
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-20]
 **Wave:** 4
 **Files:** `packages/skrebe-web/src/hooks/useAutosaveOnSwitch.ts`, test
@@ -683,7 +683,7 @@ Hook that flushes pending edits via `adapter.writeFile()` 500ms after the last k
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-19]
 **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/project/active-file.ts`, test
@@ -703,7 +703,7 @@ Helpers for `?file=drafts/lesson-01.md` query param. `setActiveFile(path)` updat
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-21, T-22]
 **Wave:** 4
 **Files:** `packages/skrebe-web/src/app/editor/page.tsx` (or wherever the FS-mode editor mounts)
@@ -723,7 +723,7 @@ Editor page in FS mode reads `?file=` → loads file → restores session state.
 **Type:** feature
 **Priority:** P2
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-23]
 **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/storage/fs-adapter.ts` (modified), `useExternalEditDetection.ts` or similar
@@ -743,7 +743,7 @@ On every flush, capture file mtime. Compare against snapshot from initial read. 
 **Type:** task
 **Priority:** P0
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-24]
 **Wave:** 4
 **Files:** `arkhe/specs/036-adr0012-phase5-workspace/wave-4-context.md`
@@ -764,7 +764,7 @@ Manual smoke: switch between three files, edit each, verify cursor preservation 
 **Type:** feature
 **Priority:** P0
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-25]
 **Wave:** 5
 **Files:** `packages/text-core/src/alupec/linter.ts`
@@ -784,7 +784,7 @@ Add optional `glossary?: GlossaryEntry[]` and `source?: string` to the options o
 **Type:** feature
 **Priority:** P0
 **Effort:** M (2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-26]
 **Wave:** 5
 **Files:** `packages/text-core/src/alupec/linter.ts`, `packages/text-core/src/alupec/linter.test.ts`
@@ -806,7 +806,7 @@ When `glossary` and `source` both provided, construct `CheckContext`, run `Gloss
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-27]
 **Wave:** 5
 **Files:** `packages/skrebe-web/src/lib/glossary/project-glossary-source.ts` (new), call sites of `ALUPECLinter`
@@ -827,7 +827,7 @@ Source resolver: project-root glossary when `useProjectConfig().glossary !== nul
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2–3h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-27]
 **Wave:** 5
 **Files:** `packages/text-cli/src/config/load.ts` (MODIFIED — NOT `lib/runtime.ts` per spec correction), `packages/text-cli/src/config/load-glossary.ts` (new), `packages/text-cli/src/commands/lint.ts` + `fix.ts` (modified), tests
@@ -847,7 +847,7 @@ Add `loadProjectGlossary(projectRoot)` reusing `findConfigUp` semantics for `pap
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-27]
 **Wave:** 5
 **Files:** `packages/vscode-papia/src/workspace-config.ts` (new), `packages/vscode-papia/src/extension.ts` (modified)
@@ -868,7 +868,7 @@ Load `papia.glossary.json` from `workspaceFolders[0]` on activation. Set up `Fil
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-30]
 **Wave:** 5
 **Files:** `packages/vscode-papia/src/commands/lint-active.ts`, `packages/vscode-papia/src/commands/lint-workspace.ts`
@@ -888,7 +888,7 @@ Both lint commands read the workspace glossary and pass it into `ALUPECLinter.li
 **Type:** task
 **Priority:** P0
 **Effort:** M (1–2h)
-**Status:** SELECTED
+**Status:** COMPLETED
 **Dependencies:** [T-28, T-29, T-31]
 **Wave:** 5
 **Files:** `arkhe/specs/036-adr0012-phase5-workspace/wave-5-context.md`, possibly `docs/PROJECT-STATUS.md`

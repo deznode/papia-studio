@@ -160,4 +160,26 @@ export interface StorageAdapter {
    * IDB-mode adapters throw `NotSupportedError`.
    */
   writeFile(path: string, contents: string): Promise<void>;
+
+  /**
+   * Stat a file, returning its last-modified time as a millisecond timestamp.
+   *
+   * Used by external-edit conflict detection (spec 036 §Read-on-load + write-back):
+   * the editor snapshots `mtime` on initial read, re-stats on autosave flush,
+   * and surfaces a non-blocking toast when the value changes mid-session.
+   * Throws `NotFoundError` (or its FS-adapter equivalent) when the file does
+   * not exist; callers treat that as "no conflict possible yet".
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  statFile(path: string): Promise<FileStat>;
+}
+
+/**
+ * Filesystem stat result. Currently only carries `mtime` (in ms since epoch);
+ * size / kind / etc. can be added later if a use case appears.
+ */
+export interface FileStat {
+  /** Last-modified time as a millisecond Unix timestamp. */
+  mtime: number;
 }

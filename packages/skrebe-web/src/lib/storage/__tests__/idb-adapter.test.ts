@@ -300,4 +300,10 @@ describe("IndexedDBStorageAdapter — file-CRUD unsupported (T-07)", () => {
     expect(() => adapter.writeFile("any.md", "x")).toThrow(/writeFile/);
     expect(() => adapter.writeFile("any.md", "x")).toThrow(/idb/);
   });
+
+  it("statFile() throws NotSupportedError naming the method and idb mode", () => {
+    expect(() => adapter.statFile("any.md")).toThrow(NotSupportedError);
+    expect(() => adapter.statFile("any.md")).toThrow(/statFile/);
+    expect(() => adapter.statFile("any.md")).toThrow(/idb/);
+  });
 });

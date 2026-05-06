@@ -3,6 +3,7 @@ import {
   ALL_ALUPEC_RULES,
   createLinter,
   type DialectPreference,
+  type GlossaryEntry,
 } from '@papia/text-core';
 import { extractLintableRegions } from '../adapters/markdown-parser.js';
 import {
@@ -16,6 +17,19 @@ export interface LintTextOptions {
   isMdx: boolean;
   dialect?: DialectPreference;
   treatWarningsAsErrors?: boolean;
+  /**
+   * Project glossary entries (spec 036 W5). When provided together with
+   * `source`, the linter folds `GlossaryCheck` annotations into its return.
+   */
+  glossary?: GlossaryEntry[];
+  /**
+   * Source-side text. The vscode extension only sees the active document
+   * itself (no separate English source), so callers typically pass the same
+   * text they're linting — the `avoid` policy still works against target,
+   * while `must`/`should` only fire when the source term coincidentally
+   * appears in the document.
+   */
+  source?: string;
 }
 
 /**
@@ -30,7 +44,12 @@ export function lintText(text: string, options: LintTextOptions): AlupecDiagnost
 
   const all: AlupecDiagnostic[] = [];
   for (const region of regions) {
-    const annotations = linter.lint(region.text, { dialect: options.dialect });
+    const annotations = linter.lint(region.text, {
+      dialect: options.dialect,
+      ...(options.glossary !== undefined && options.source !== undefined
+        ? { glossary: options.glossary, source: options.source }
+        : {}),
+    });
     if (annotations.length === 0) continue;
     all.push(
       ...toDiagnosticsForRegion(annotations, text, region, {
@@ -48,8 +67,14 @@ export function isSupportedDocument(doc: vscode.TextDocument): boolean {
 }
 
 export interface LintActiveDeps {
-  /** Resolves the active dialect + warnings policy. Re-evaluated per lint cycle so settings changes take effect. */
-  resolveOptions: (doc: vscode.TextDocument) => Pick<LintTextOptions, 'dialect' | 'treatWarningsAsErrors'>;
+  /**
+   * Resolves the active dialect + warnings policy + glossary fold inputs.
+   * Re-evaluated per lint cycle so settings or glossary changes take effect
+   * without re-registering the listener.
+   */
+  resolveOptions: (
+    doc: vscode.TextDocument,
+  ) => Pick<LintTextOptions, 'dialect' | 'treatWarningsAsErrors' | 'glossary' | 'source'>;
   /** Resolves the Kriolu detection mode. Re-evaluated per lint cycle so the `alupec.detectKriolu` setting takes effect immediately. */
   resolveDetectionMode: () => DetectionMode;
   /** Debounce window in ms (default: 300). */

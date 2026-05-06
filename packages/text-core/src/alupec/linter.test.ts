@@ -794,3 +794,151 @@ describe('Safe Autofix - Position-Based Replacement', () => {
     });
   });
 });
+
+describe('Glossary Fold (Pattern A — Spec 036 W5)', () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.registerAll(ALL_ALUPEC_RULES);
+  });
+
+  it('regression guard: identical output when glossary is undefined', () => {
+    const text = 'N kume pan';
+    const a = linter.lint(text);
+    const b = linter.lint(text, { glossary: undefined });
+    expect(b).toHaveLength(a.length);
+    // Compare positionally since nanoid IDs and timestamps differ.
+    for (const [i, ann] of b.entries()) {
+      expect(ann.rule_id).toBe(a[i]!.rule_id);
+      expect(ann.range.start).toBe(a[i]!.range.start);
+      expect(ann.range.end).toBe(a[i]!.range.end);
+    }
+  });
+
+  it('regression guard: identical output when glossary is empty', () => {
+    const text = 'N kume pan';
+    const a = linter.lint(text);
+    const b = linter.lint(text, { glossary: [], source: 'I eat bread' });
+    expect(b).toHaveLength(a.length);
+  });
+
+  it('must-policy violation produces a glossary annotation', () => {
+    const annotations = linter.lint('Bom dia mundo', {
+      glossary: [
+        {
+          id: 'g-must-1',
+          source: 'world',
+          targets: ['mundu'],
+          policy: 'must',
+        },
+      ],
+      source: 'Good morning world',
+    });
+
+    const glossaryAnns = annotations.filter((a) => a.type === 'glossary');
+    expect(glossaryAnns).toHaveLength(1);
+    expect(glossaryAnns[0]!.rule_id).toBe('GLOSSARY_MUST_g-must-1');
+    expect(glossaryAnns[0]!.severity).toBe('error');
+  });
+
+  it('should-policy violation produces a glossary warning', () => {
+    const annotations = linter.lint('N gosta di mundo', {
+      glossary: [
+        {
+          id: 'g-should-1',
+          source: 'world',
+          targets: ['mundu', 'mundo'],
+          policy: 'should',
+        },
+      ],
+      source: 'I like the world',
+    });
+
+    const glossaryAnns = annotations.filter((a) => a.type === 'glossary');
+    expect(glossaryAnns).toHaveLength(1);
+    expect(glossaryAnns[0]!.rule_id).toBe('GLOSSARY_SHOULD_g-should-1');
+    expect(glossaryAnns[0]!.severity).toBe('warning');
+  });
+
+  it('avoid-policy violation produces a glossary annotation', () => {
+    const annotations = linter.lint('N kume pan', {
+      glossary: [
+        {
+          id: 'g-avoid-1',
+          source: 'bread',
+          targets: ['pan'],
+          policy: 'avoid',
+        },
+      ],
+      source: 'I eat bread',
+    });
+
+    const glossaryAnns = annotations.filter((a) => a.type === 'glossary');
+    expect(glossaryAnns).toHaveLength(1);
+    expect(glossaryAnns[0]!.rule_id).toBe('GLOSSARY_AVOID_g-avoid-1');
+  });
+
+  it('glossary provided + source missing: ALUPEC-only, no error', () => {
+    const text = 'Bom dia mundo';
+    const baseline = linter.lint(text);
+    const withGlossaryNoSource = linter.lint(text, {
+      glossary: [
+        {
+          id: 'g-1',
+          source: 'world',
+          targets: ['mundu'],
+          policy: 'must',
+        },
+      ],
+      // no source
+    });
+
+    expect(withGlossaryNoSource).toHaveLength(baseline.length);
+    expect(withGlossaryNoSource.every((a) => a.type === 'alupec')).toBe(true);
+  });
+
+  it('de-dup: collapses overlapping annotations sharing (start, end, type, severity)', () => {
+    // Two avoid entries pointing at the same target term. GlossaryCheck would
+    // emit two annotations on the same span with the same type+severity; the
+    // fold collapses to one.
+    const annotations = linter.lint('N kume pan', {
+      glossary: [
+        {
+          id: 'g-1',
+          source: 'bread',
+          targets: ['pan'],
+          policy: 'avoid',
+        },
+        {
+          id: 'g-2',
+          source: 'loaf',
+          targets: ['pan'],
+          policy: 'avoid',
+        },
+      ],
+      source: 'I eat bread loaf',
+    });
+
+    const onPan = annotations.filter(
+      (a) => a.range.start === 7 && a.range.end === 10 && a.type === 'glossary'
+    );
+    expect(onPan).toHaveLength(1);
+  });
+
+  it('preserves ALUPEC annotations alongside glossary annotations', () => {
+    const annotations = linter.lint('N gosta di maçã', {
+      glossary: [
+        {
+          id: 'g-1',
+          source: 'apple',
+          targets: ['maçan'],
+          policy: 'avoid',
+        },
+      ],
+      source: 'I like apple',
+    });
+
+    expect(annotations.some((a) => a.type === 'alupec')).toBe(true);
+  });
+});

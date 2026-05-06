@@ -5,6 +5,7 @@ import type {
   BundlePreview,
   CreateBundleInput,
   FileNode,
+  FileStat,
   ListOptions,
   StorageAdapter,
 } from "./adapter";
@@ -172,6 +173,10 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
   writeFile(path: string, contents: string): Promise<void> {
     void contents;
     throw new NotSupportedError(`writeFile(${JSON.stringify(path)})`, "idb");
+  }
+
+  statFile(path: string): Promise<FileStat> {
+    throw new NotSupportedError(`statFile(${JSON.stringify(path)})`, "idb");
   }
 }
 

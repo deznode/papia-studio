@@ -1,6 +1,7 @@
 {
   "name": "@papia/llm-core",
   "version": "0.1.0",
+  "description": "LLM client abstraction and Kriolu prompt builders for Papia Studio — wraps Google Gemini for translation and ALUPEC-aware suggestions.",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",

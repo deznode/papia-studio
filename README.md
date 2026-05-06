@@ -97,12 +97,16 @@ For deployment, see [Fly.io deployment docs](docs/skrebe/20-architecture/flyio-d
 
 | Package | Status | Description |
 |---------|--------|-------------|
-| [`skrebe-web`](packages/skrebe-web/) | **Active** | Next.js web app — Skrebe translation editor + Papia ASR UI |
-| [`text-core`](packages/text-core/) | **Active** | Shared TypeScript utilities (ALUPEC linter, QC pipeline, bundle types) |
-| [`inference`](packages/inference/) | **Active** | Python FastAPI server for local ASR inference |
-| [`data-pipeline`](packages/data-pipeline/) | Scaffold | Dictionary extraction and data preparation |
-| [`training`](packages/training/) | Scaffold | LoRA fine-tuning for Whisper (deps only) |
-| [`desktop`](packages/desktop/) | **Deprioritized** | Electron app — superseded by web-first approach ([ADR-0007](docs/adr/0007-asr-web-first-hybrid.md)) |
+| [`skrebe-web`](packages/skrebe-web/README.md) | **Active** | Next.js web app — Skrebe translation editor + Papia ASR UI |
+| [`text-core`](packages/text-core/README.md) | **Active** | Shared TypeScript utilities (ALUPEC linter, wordlist, QC, bundle/sidecar schemas) |
+| [`text-cli`](packages/text-cli/README.md) | **Active** | `papia` CLI — `lint` / `fix` / `suggest` for ALUPEC orthography |
+| [`llm-core`](packages/llm-core/README.md) | **Active** | LLM client + Kriolu prompt builders (Gemini-backed) |
+| [`vscode-papia`](packages/vscode-papia/README.md) | **Active** | VS Code / Cursor extension — inline ALUPEC squiggles + quick-fixes |
+| [`cspell-kea`](packages/cspell-kea/README.md) | **Active** | CSpell dictionary for Kriolu, generated from `text-core` |
+| [`inference`](packages/inference/README.md) | **Active** | Python FastAPI server for local ASR inference |
+| [`data-pipeline`](packages/data-pipeline/README.md) | Scaffold | Dictionary extraction (live) + audio pipeline (TBD) |
+| [`training`](packages/training/README.md) | Scaffold | LoRA fine-tuning for Whisper (deps only) |
+| [`desktop`](packages/desktop/README.md) | **Deprioritized** | Electron app — superseded by web-first approach ([ADR-0007](docs/adr/0007-asr-web-first-hybrid.md)) |
 
 ---
 

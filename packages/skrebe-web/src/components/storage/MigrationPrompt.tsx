@@ -17,13 +17,20 @@ interface MigrationPromptProps {
    */
   bundleCount: number;
   /**
-   * Called when the user finishes interacting with the prompt. The flag
-   * indicates whether `papia.migrationDismissed` should be (re)set so the
-   * prompt does not re-appear within 30 days. The mode switch to `"fs"`
-   * is the caller's responsibility — this component only handles
-   * migration mechanics.
+   * Called when the user finishes interacting with the prompt.
+   *
+   * - `dismiss` — set the 30-day `papia.migrationDismissed` reminder.
+   * - `success` — the FS adapter is functional (the user opted into FS
+   *   mode without migrating, OR migration ran past the
+   *   `fsAdapter.list()` threshold). When `false` the caller MUST stay in
+   *   IDB mode: it indicates the FS adapter rejected even an enumeration,
+   *   typically a permission failure, and switching to FS would trap the
+   *   user in an unrecoverable broken state.
+   *
+   * The mode switch to `"fs"` is the caller's responsibility — this
+   * component only handles migration mechanics.
    */
-  onClose: (opts: { dismiss: boolean }) => void;
+  onClose: (opts: { dismiss: boolean; success: boolean }) => void;
 }
 
 interface FailedBundle {
@@ -148,11 +155,25 @@ export function MigrationPrompt({
   };
 
   const handleNo = () => {
-    onClose({ dismiss: true });
+    // User explicitly opted into the picked folder via the
+    // "No, just open the folder" path — FS mode is desired even though
+    // no migration ran, so success=true.
+    onClose({ dismiss: true, success: true });
   };
 
-  const handleFinish = () => {
-    onClose({ dismiss: false });
+  const handleCompleteFinish = () => {
+    // CompleteBody — migration ran past `fsAdapter.list()`, so the FS
+    // adapter is functional. Per-bundle failures live in `outcome.failed`
+    // and don't block FS mode activation.
+    onClose({ dismiss: false, success: true });
+  };
+
+  const handleAbortedClose = () => {
+    // AbortedBody — migration never started because the FS adapter
+    // failed to even enumerate the directory (typically permission
+    // revoked). Switching to FS mode here would trap the user with no
+    // recovery path; stay in IDB.
+    onClose({ dismiss: false, success: false });
   };
 
   return (
@@ -185,13 +206,13 @@ export function MigrationPrompt({
         )}
 
         {phase === "aborted" && (
-          <AbortedBody message={errorMessage} onClose={handleFinish} />
+          <AbortedBody message={errorMessage} onClose={handleAbortedClose} />
         )}
 
         {phase === "complete" && outcome && (
           <CompleteBody
             outcome={outcome}
-            onFinish={handleFinish}
+            onFinish={handleCompleteFinish}
             onRetry={outcome.failed.length > 0 ? handleRetry : undefined}
           />
         )}

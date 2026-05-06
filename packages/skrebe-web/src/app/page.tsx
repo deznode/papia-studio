@@ -128,7 +128,13 @@ export default function App() {
     [registerFsAdapter, setMode]
   );
 
-  const handleMigrationClose = ({ dismiss }: { dismiss: boolean }) => {
+  const handleMigrationClose = ({
+    dismiss,
+    success,
+  }: {
+    dismiss: boolean;
+    success: boolean;
+  }) => {
     if (!pendingMigration) return;
     if (dismiss) {
       try {
@@ -140,7 +146,12 @@ export default function App() {
         /* ignore localStorage failures */
       }
     }
-    activateFsMode(pendingMigration.fsAdapter, pendingMigration.directoryName);
+    if (success) {
+      activateFsMode(
+        pendingMigration.fsAdapter,
+        pendingMigration.directoryName
+      );
+    }
     setPendingMigration(null);
   };
 

@@ -108,7 +108,7 @@ describe("MigrationPrompt", () => {
       />
     );
     fireEvent.click(screen.getByText(/No, just open the folder/));
-    expect(onClose).toHaveBeenCalledWith({ dismiss: true });
+    expect(onClose).toHaveBeenCalledWith({ dismiss: true, success: true });
   });
 
   it('"Yes" walks IDB bundles, writes to FS, archives originals, and closes with Done', async () => {
@@ -138,7 +138,7 @@ describe("MigrationPrompt", () => {
     expect(screen.getByText(/Migrated/)).toBeTruthy();
 
     fireEvent.click(screen.getByText(/Done/));
-    expect(onClose).toHaveBeenCalledWith({ dismiss: false });
+    expect(onClose).toHaveBeenCalledWith({ dismiss: false, success: true });
   });
 
   it("skips bundles that already exist on disk (idempotent)", async () => {
@@ -255,7 +255,8 @@ describe("MigrationPrompt", () => {
     expect(fs.save).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByText(/Close/));
-    // Aborted close does not set the dismiss flag.
-    expect(onClose).toHaveBeenCalledWith({ dismiss: false });
+    // Aborted close does not set the dismiss flag, and signals
+    // success: false so the caller stays in IDB mode.
+    expect(onClose).toHaveBeenCalledWith({ dismiss: false, success: false });
   });
 });

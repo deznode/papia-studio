@@ -20,6 +20,15 @@ export { BUNDLE_VERSION, LANGUAGE, validateBundle, migrateBundle } from './bundl
 export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './bundle/index.js';
 export { deriveSegments, reconcileSegments } from './bundle/index.js';
 
+// Sidecar schema (ADR-0012 P1 / spec 035) — companion `<id>.papia.json` for filesystem mode
+export type { Sidecar } from './bundle/index.js';
+export {
+  SIDECAR_VERSION,
+  migrateSidecar,
+  sidecarSchema,
+  splitBundleSidecar,
+} from './bundle/index.js';
+
 // Annotation types
 export type {
   Annotation,

@@ -41,15 +41,10 @@ import type { UserWord } from "@/lib/storage/db";
 import { db } from "@/lib/storage/db";
 import { UserWordService } from "@/lib/storage/user-words";
 import type { EditorHandle } from "@/components/Editor";
-import {
-  listBundlesWithPreview,
-  loadBundle,
-  saveBundle,
-  createBundle,
-  addReviewEvent,
-} from "@/lib/storage/bundles";
+import { addReviewEvent } from "@/lib/storage/bundles";
 import { pruneVersions } from "@/lib/storage/versions";
 import { exportMarkdown } from "@/lib/storage/export";
+import { useStorageAdapter } from "@/components/storage/StorageModeProvider";
 import { getSidebarCollapsed, setSidebarCollapsed } from "@/lib/sidebar-config";
 import { useAutosave } from "@/hooks/useAutosave";
 import { useAnnotations } from "@/hooks/useAnnotations";
@@ -76,6 +71,7 @@ export default function EditorPage() {
   // Settings from context
   const { settings } = useSettings();
   const isMobile = useIsMobile();
+  const adapter = useStorageAdapter();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -176,9 +172,9 @@ export default function EditorPage() {
 
   // Load bundle list for sidebar
   const refreshBundleList = useCallback(async () => {
-    const list = await listBundlesWithPreview();
+    const list = await adapter.listWithPreview();
     setBundles(list);
-  }, []);
+  }, [adapter]);
 
   // Load user words from IndexedDB
   const refreshUserWords = useCallback(async () => {
@@ -203,7 +199,7 @@ export default function EditorPage() {
       setLoading(true);
       setError(null);
       try {
-        const loaded = await loadBundle(bundleId);
+        const loaded = await adapter.load(bundleId);
         if (!loaded) {
           setError("Document not found");
           setBundle(null);
@@ -211,7 +207,7 @@ export default function EditorPage() {
           // Prune old unnamed versions on load
           const pruned = pruneVersions(loaded);
           if (pruned !== loaded) {
-            await saveBundle(pruned);
+            await adapter.save(pruned);
           }
           setBundle(pruned);
           // Initialize last-saved snapshot
@@ -235,7 +231,7 @@ export default function EditorPage() {
       }
     };
     load();
-  }, [bundleId]);
+  }, [bundleId, adapter]);
 
   // Warn before unload when dirty
   useEffect(() => {
@@ -253,7 +249,7 @@ export default function EditorPage() {
     data: bundle,
     onSave: async (data) => {
       if (data) {
-        await saveBundle(data);
+        await adapter.save(data);
         await refreshBundleList();
         // Update last-saved snapshot to clear dirty state
         lastSavedSourceRef.current = data.source?.text ?? "";
@@ -331,7 +327,7 @@ export default function EditorPage() {
 
   // Handlers
   const handleNewBundle = async () => {
-    const newBundle = await createBundle({ title: "Untitled Document" });
+    const newBundle = await adapter.create({ title: "Untitled Document" });
     router.push(`/editor/${newBundle.meta.id}`);
   };
 

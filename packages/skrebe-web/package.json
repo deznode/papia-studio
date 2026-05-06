@@ -1,6 +1,7 @@
 {
   "name": "@papia/skrebe-web",
   "version": "0.1.0",
+  "description": "Skrebe — local-first Markdown translation editor for English to Cape Verdean Kriolu (ALUPEC), with the Papia ASR transcription UI on /papia.",
   "private": true,
   "scripts": {
     "dev": "WATCHPACK_POLLING=true PAPIA_LOCAL_MODE=1 next dev --port 3001",

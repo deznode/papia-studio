@@ -10,7 +10,7 @@ export function Footer() {
         <a
           href="https://github.com/deznode/papia-studio"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           className="hover:text-foreground"
           aria-label="Papia Studio on GitHub"
         >

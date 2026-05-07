@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -28,12 +29,13 @@ export function ToolCard({
       ) : null}
       <div className="mt-auto pt-2">
         <Button asChild size="sm" variant="secondary">
-          <a
-            href={cta.href}
-            {...(cta.external ? { target: "_blank", rel: "noopener" } : {})}
-          >
-            {cta.label}
-          </a>
+          {cta.external ? (
+            <a href={cta.href} target="_blank" rel="noopener noreferrer">
+              {cta.label}
+            </a>
+          ) : (
+            <Link href={cta.href}>{cta.label}</Link>
+          )}
         </Button>
       </div>
     </Card>

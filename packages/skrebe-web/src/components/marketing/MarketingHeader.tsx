@@ -13,7 +13,7 @@ export function MarketingHeader() {
           <a
             href="https://github.com/deznode/papia-studio"
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             className="text-foreground-muted hover:text-foreground"
             aria-label="Papia Studio on GitHub"
           >

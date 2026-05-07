@@ -278,6 +278,7 @@ export function RecordingInterface(): React.JSX.Element {
           audioBlob={audioBlob}
           onTryAgain={handleButtonClick}
           onOpenInEditor={handleOpenInEditor}
+          isOpeningInEditor={isOpening}
           isEmpty={recordingState === "initial"}
         />
       )}

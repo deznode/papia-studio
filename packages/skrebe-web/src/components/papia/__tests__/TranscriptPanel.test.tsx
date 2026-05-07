@@ -63,4 +63,23 @@ describe("TranscriptPanel — Open in Editor button", () => {
     await user.click(screen.getByRole("button", { name: /open in editor/i }));
     expect(handler).toHaveBeenCalledTimes(1);
   });
+
+  it("disables the button when isOpeningInEditor is true", () => {
+    render(
+      <TranscriptPanel
+        transcript="Hello world"
+        audioBlob={null}
+        onTryAgain={() => {}}
+        onOpenInEditor={() => {}}
+        isOpeningInEditor
+      />
+    );
+    expect(
+      (
+        screen.getByRole("button", {
+          name: /open in editor/i,
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(true);
+  });
 });

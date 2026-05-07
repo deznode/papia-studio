@@ -16,6 +16,8 @@ interface TranscriptPanelProps {
   onTryAgain: () => void;
   /** Callback to create a bundle from the transcript and open it in the editor */
   onOpenInEditor?: () => void;
+  /** When true, the Open in Editor button is disabled (handler is in flight) */
+  isOpeningInEditor?: boolean;
   /** Whether to show empty state */
   isEmpty?: boolean;
   className?: string;
@@ -36,6 +38,7 @@ export function TranscriptPanel({
   audioBlob,
   onTryAgain,
   onOpenInEditor,
+  isOpeningInEditor = false,
   isEmpty = false,
   className,
 }: TranscriptPanelProps): React.JSX.Element | null {
@@ -102,7 +105,12 @@ export function TranscriptPanel({
       {transcript && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
           {onOpenInEditor && (
-            <Button variant="primary" size="sm" onClick={onOpenInEditor}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={onOpenInEditor}
+              disabled={isOpeningInEditor}
+            >
               <FileText className="mr-2 h-4 w-4" aria-hidden="true" />
               Open in Editor
             </Button>

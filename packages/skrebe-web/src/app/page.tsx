@@ -161,11 +161,11 @@ export default function App() {
       setMode("fs");
       // Persist the handle so a subsequent reload can offer "Reopen <name>"
       // without forcing the user back through the picker. Best-effort —
-      // failure here just means the next load lacks the CTA.
-      void saveDirHandle(handle).then(() => {
-        savedDirectoryHandleRef.current = handle;
-        setSavedDirectoryName(handle.name);
-      });
+      // failure here just means the next load lacks the CTA. The Reopen
+      // CTA is gated on `!isFs`, so there's no need to mirror the handle
+      // back into local state here — the mount effect will pick it up on
+      // the next load.
+      void saveDirHandle(handle);
     },
     [registerFsAdapter, setMode]
   );

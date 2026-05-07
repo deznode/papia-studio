@@ -287,31 +287,20 @@ describe("IndexedDBStorageAdapter — file-CRUD unsupported (T-07)", () => {
   // (idb-adapter.ts converted to `async`). The async form lets call sites that
   // wrap the call in `.catch()` (e.g. snapshot effect in editor/[id]/page.tsx)
   // handle the error as a soft failure instead of crashing the React render.
-  it("listFiles() rejects with NotSupportedError naming the method and idb mode", async () => {
-    await expect(adapter.listFiles()).rejects.toThrow(NotSupportedError);
-    await expect(adapter.listFiles()).rejects.toThrow(/listFiles/);
-    await expect(adapter.listFiles()).rejects.toThrow(/idb/);
-  });
-
-  it("readFile() rejects with NotSupportedError naming the method and idb mode", async () => {
-    await expect(adapter.readFile("any.md")).rejects.toThrow(NotSupportedError);
-    await expect(adapter.readFile("any.md")).rejects.toThrow(/readFile/);
-    await expect(adapter.readFile("any.md")).rejects.toThrow(/idb/);
-  });
-
-  it("writeFile() rejects with NotSupportedError naming the method and idb mode", async () => {
-    await expect(adapter.writeFile("any.md", "x")).rejects.toThrow(
-      NotSupportedError
-    );
-    await expect(adapter.writeFile("any.md", "x")).rejects.toThrow(/writeFile/);
-    await expect(adapter.writeFile("any.md", "x")).rejects.toThrow(/idb/);
-  });
-
-  it("statFile() rejects with NotSupportedError naming the method and idb mode", async () => {
-    await expect(adapter.statFile("any.md")).rejects.toThrow(NotSupportedError);
-    await expect(adapter.statFile("any.md")).rejects.toThrow(/statFile/);
-    await expect(adapter.statFile("any.md")).rejects.toThrow(/idb/);
-  });
+  it.each([
+    ["listFiles", () => adapter.listFiles()],
+    ["readFile", () => adapter.readFile("any.md")],
+    ["writeFile", () => adapter.writeFile("any.md", "x")],
+    ["statFile", () => adapter.statFile("any.md")],
+  ])(
+    "%s() rejects with NotSupportedError naming the method and idb mode",
+    async (label, call) => {
+      const err = (await call().catch((e: unknown) => e)) as Error;
+      expect(err).toBeInstanceOf(NotSupportedError);
+      expect(err.message).toMatch(new RegExp(label));
+      expect(err.message).toMatch(/idb/);
+    }
+  );
 });
 
 describe("IndexedDBStorageAdapter — rename()", () => {

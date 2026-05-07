@@ -8,7 +8,6 @@ export function Hero() {
         <h1 className="text-5xl font-semibold tracking-tight text-foreground md:text-7xl">
           Bu ta papia. Nu ta skrebe.
         </h1>
-        {/* Optional second Kriolu line — populated after Wave 4 ALUPEC review */}
         <p className="mt-6 text-lg text-foreground-muted">
           Tools for Cape Verdean Kriolu — speech, writing, and code.
         </p>

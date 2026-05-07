@@ -16,7 +16,7 @@ export function ToolGrid() {
       {TOOLS.map((tool, i) => (
         <div
           key={tool.id}
-          className={`${SCATTERED[i]} transition-transform duration-200 ease-in-out group-focus-within:translate-x-0 group-focus-within:translate-y-0 group-focus-within:rotate-0 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:rotate-0 motion-reduce:transform-none motion-reduce:transition-none max-md:transform-none`}
+          className={`${SCATTERED[i]} transition-transform duration-200 ease-in-out group-focus-within:translate-x-0 group-focus-within:translate-y-0 group-focus-within:rotate-0 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:rotate-0 motion-reduce:translate-none motion-reduce:rotate-none motion-reduce:transition-none max-md:translate-none max-md:rotate-none`}
         >
           <ToolCard
             name={tool.name}

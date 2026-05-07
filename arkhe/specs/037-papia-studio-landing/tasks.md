@@ -731,11 +731,11 @@ Run all verification gates to confirm the feature is complete:
    - **Keyboard focus snap**: Tab into the first card → cards snap (group-focus-within); Shift-Tab out → return to scattered.
    - **Reduced motion**: emulate `prefers-reduced-motion: reduce` (Chrome devtools) → cards always in final positions, no transition.
    - **Mobile (390×844)**: scattered transforms NOT applied; cards render in a clean stack; no jitter on scroll.
-   - `/` (signed-in): redirects to `/skrebe` (Network tab shows 308)
+   - `/` (signed-in): redirects to `/skrebe` (Network tab shows 307 — Next.js `redirect()` default)
    - `/skrebe`: identical to old `/` (PanuDiTerra visible, FlagBarFooter visible)
    - `/editor/<id>`, `/papia`, `/dictionary`, `/settings`: render with app chrome, NavLinks correct
    - "Open Skrebe" CTA on `/`: navigates to `/skrebe`
-   - External CTAs (npm, marketplace): open in new tab; `rel="noopener"` present
+   - External CTAs (npm, marketplace): open in new tab; `rel="noopener noreferrer"` present
 6. **View source**: `<title>` is "Papia Studio — Bu ta papia. Nu ta skrebe.", OG tags present
 7. **Internal link audit**: `grep -rn 'href="/"\|push("/")' packages/skrebe-web/src/` returns zero
 
@@ -745,7 +745,7 @@ Run all verification gates to confirm the feature is complete:
 - [ ] `pnpm test:web` passes
 - [ ] Dev server starts without errors
 - [ ] All routes render correctly
-- [ ] Signed-in redirect works (308)
+- [ ] Signed-in redirect works (307)
 - [ ] All CTAs functional
 - [ ] No console errors
 - [ ] Internal link grep returns zero stray links

@@ -115,7 +115,7 @@ Per user's "Waves 1-3" selection, Wave 4 (T-16, T-17, T-18) is **DEFERRED**:
 
 - **T-16**: Draft 2-3 Kriolu hero copy options
 - **T-17**: User ALUPEC review + finalize copy (the second Kriolu line slot in `Hero.tsx` is structurally ready)
-- **T-18**: Full verification gates including dev-server smoke (scattered → snap, keyboard focus snap, reduced-motion, mobile static stack, signed-in 308 redirect, `<title>` visibility, OG presence)
+- **T-18**: Full verification gates including dev-server smoke (scattered → snap, keyboard focus snap, reduced-motion, mobile static stack, signed-in 307 redirect, `<title>` visibility, OG presence)
 
 ## Resume
 

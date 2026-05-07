@@ -44,7 +44,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** Signed-in users hitting `/` are redirected to `/skrebe` so they land at the app entry point they expect.
 
 **Acceptance Criteria:**
-- [ ] `/` (signed-in): server-component `auth()` check redirects to `/skrebe` with HTTP 308
+- [ ] `/` (signed-in): server-component `auth()` check redirects to `/skrebe` with HTTP 307 (Next.js `redirect()` default in Server Components)
 - [ ] `/` (signed-out): renders the marketing landing
 - [ ] Redirect works in local dev with `PAPIA_LOCAL_MODE` enabled (does NOT rely on Clerk middleware)
 - [ ] No flash of marketing content before redirect (server-side redirect, not client-side)
@@ -57,7 +57,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 - [ ] Grid renders exactly these 6 tools: Skrebe, Papia ASR, Dictionary, papia CLI, vscode-papia, cspell-kea
 - [ ] Each card has: name (h3), description, audience badge(s), CTA button
 - [ ] CTAs link to: `/skrebe`, `/papia`, `/dictionary`, npm `@papia/text-cli`, marketplace `joaquimscosta.vscode-papia`, npm `@papia/cspell-kea`
-- [ ] External CTAs have `target="_blank"` and `rel="noopener"`
+- [ ] External CTAs have `target="_blank"` and `rel="noopener noreferrer"`
 - [ ] Install snippets render in a `<code>` element with monospace font (papia CLI, cspell-kea)
 - [ ] Audience badges use the existing `Badge` primitive
 - [ ] CTA buttons use the existing `Button` primitive
@@ -108,7 +108,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 
 ### Security
 - `auth()` check happens server-side; no client-side user state exposed before redirect.
-- External CTAs use `rel="noopener"` to avoid window opener access.
+- External CTAs use `rel="noopener noreferrer"` to avoid window opener access and prevent referrer leakage to public destinations.
 - No CSP changes (`next.config.ts` untouched).
 
 ### Compatibility

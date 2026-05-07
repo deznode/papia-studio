@@ -234,7 +234,7 @@ Sequenced for a single `/develop` cycle.
    - `/` signed-out: hero + 6 tool cards (scattered) + footer render.
    - Hover anywhere over the tool grid: cards snap into place; release → return to scattered. 200ms transition.
    - Keyboard tab into a card: cards snap (focus-within trigger). Reduced-motion enabled: no transforms, cards always in final positions.
-   - `/` signed-in: redirects to `/skrebe` (308 visible in Network tab).
+   - `/` signed-in: redirects to `/skrebe` (307 visible in Network tab — Next.js `redirect()` default).
    - `/skrebe`: identical to today's `/` (PanuDiTerra background, FlagBarFooter visible if Kabuverdianu theme active).
    - `/editor/<id>`, `/papia`, `/dictionary`, `/settings`: render with app chrome; NavLinks active state correct.
    - "Open Skrebe" CTA on `/`: navigates to `/skrebe`.

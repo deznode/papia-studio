@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **ASR → Skrebe handoff** — New "Open in Editor" button on the Papia ASR transcript panel creates a target-only `.papia.json` bundle from the transcript and navigates to the editor. Bundles created this way carry `meta.source = "asr"` for future audio-attach features. Audio blob is discarded in v1 (the existing "Download Audio" button still works). Closes Papia ASR backlog Theme 6.
+
 ### Fixed
 
 - **Phantom FS-mode crash on reload** (`skrebe-web`): when the user opened a folder, navigated away, and reloaded, `papia.storageMode === "fs"` survived in localStorage but the `FileSystemDirectoryHandle` did not — the adapter silently fell back to IDB while FS-only call sites (notably `editor/[id]/page.tsx` snapshot effect → `IndexedDBStorageAdapter.statFile`) still attempted FS operations and threw `NotSupportedError`. Now the saved `dirHandles` IDB table (Dexie v7) is the source of truth for "user had a folder open"; FS mode is opt-in per session via a new "Reopen <folder>" CTA on the home storage bar that re-grants permission with one click. Legacy `papia.storageMode` localStorage key is removed on first boot.

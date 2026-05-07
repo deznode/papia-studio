@@ -177,6 +177,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
         updatedAt: now,
         ...(hasSource && { sourceLanguage: LANGUAGE.ENGLISH }),
         ...(hasTarget && { targetLanguage: LANGUAGE.KRIOLU }),
+        ...(input.provenance && { source: input.provenance }),
         dialect_preference: "general",
       },
       ...(hasSource && { source: { text: source ?? "" } }),

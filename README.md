@@ -80,9 +80,11 @@ pnpm dev:web      # Starts Next.js on port 3001
 That's it for Skrebe development. For local ASR inference (optional):
 
 ```bash
-uv sync               # Python dependencies
+uv sync               # Python dependencies (auto-installs mlx-whisper on Apple Silicon)
 pnpm dev:inference    # FastAPI on port 8000
 ```
+
+> **Non-Apple-Silicon hosts** (Linux, Windows, Intel Mac): `mlx-whisper` won't install. Opt in to the CPU/CUDA backend with `uv sync --extra fallback` to pull `faster-whisper`.
 
 | Command | What it runs | Port | Required for |
 |---------|--------------|------|-------------|

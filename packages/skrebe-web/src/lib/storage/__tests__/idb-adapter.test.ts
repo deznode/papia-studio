@@ -365,3 +365,23 @@ describe("IndexedDBStorageAdapter — rename()", () => {
     );
   });
 });
+
+describe("IndexedDBStorageAdapter — create() with provenance", () => {
+  it("writes provenance through to meta.source", async () => {
+    const bundle = await adapter.create({
+      target: "Mi sta papia di Brava.",
+      title: "Test transcript",
+      provenance: "asr",
+    });
+    expect(bundle.meta.source).toBe("asr");
+    expect(bundle.meta.targetLanguage).toBe("kea");
+    expect(bundle.meta.sourceLanguage).toBeUndefined();
+    expect(bundle.target?.text).toBe("Mi sta papia di Brava.");
+    expect(bundle.source).toBeUndefined();
+  });
+
+  it("omits meta.source when provenance not provided", async () => {
+    const bundle = await adapter.create({ title: "Manual" });
+    expect(bundle.meta.source).toBeUndefined();
+  });
+});

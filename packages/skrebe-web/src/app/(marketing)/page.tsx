@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
+import { Hero } from "@/components/marketing/Hero";
+import { ToolGrid } from "@/components/marketing/ToolGrid";
+import { isLocalMode } from "@/lib/local-mode";
+
+export const metadata: Metadata = {
+  title: { absolute: "Papia Studio — Bu ta papia. Nu ta skrebe." },
+  description: "Tools for Cape Verdean Kriolu — speech, writing, and code.",
+  openGraph: {
+    title: "Papia Studio — Bu ta papia. Nu ta skrebe.",
+    description: "Tools for Cape Verdean Kriolu — speech, writing, and code.",
+    siteName: "Papia Studio",
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: "Papia Studio — Bu ta papia. Nu ta skrebe.",
+    description: "Tools for Cape Verdean Kriolu — speech, writing, and code.",
+  },
+};
+
+export default async function MarketingHome() {
+  // ADR-0012 Principle 2: in local mode, Clerk middleware is bypassed so auth()
+  // would throw. Treat local dev as signed-out — render marketing page.
+  if (!isLocalMode()) {
+    const { userId } = await auth();
+    if (userId) redirect("/skrebe");
+  }
+
+  return (
+    <>
+      <Hero />
+      <ToolGrid />
+    </>
+  );
+}

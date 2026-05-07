@@ -32,7 +32,7 @@ interface PendingMigration {
   bundleCount: number;
 }
 
-export default function App() {
+export default function SkrebeApp() {
   const router = useRouter();
   const { mode, setMode, adapter, registerFsAdapter } = useStorageMode();
 

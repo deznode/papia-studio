@@ -14,28 +14,34 @@ import { defaultIndexedDBAdapter } from "@/lib/storage/idb-adapter";
 
 export type StorageMode = "idb" | "fs";
 
-const STORAGE_MODE_KEY = "papia.storageMode";
 const DEFAULT_MODE: StorageMode = "idb";
+/**
+ * Legacy localStorage key from the original Wave 4 design that persisted the
+ * active mode. Removed because a saved `"fs"` mode could outlive the
+ * FileSystemDirectoryHandle (the handle isn't carried across reloads), which
+ * left the app in a phantom-FS mode where the adapter silently fell back to
+ * IDB but FS-only call sites still attempted FS operations and crashed.
+ *
+ * Now the saved `dirHandles` IDB table is the only source of truth for "the
+ * user had a folder open"; FS mode is opt-in per session via the home page
+ * "Reopen folder" CTA. We delete the legacy key on first boot to keep older
+ * installs from carrying around an inert flag.
+ */
+const LEGACY_STORAGE_MODE_KEY = "papia.storageMode";
 
 interface StorageModeContextValue {
   mode: StorageMode;
   setMode: (mode: StorageMode) => void;
   adapter: StorageAdapter;
   /**
-   * Register the filesystem-mode adapter at runtime. Wave 4 calls this when
-   * the user picks a directory; until then, switching to `"fs"` falls back
-   * to the IDB adapter and the mode flag is purely cosmetic.
+   * Register the filesystem-mode adapter at runtime. Called when the user
+   * picks (or reopens) a directory; until then, switching to `"fs"` falls
+   * back to the IDB adapter and the mode flag is purely cosmetic.
    */
   registerFsAdapter: (adapter: StorageAdapter | null) => void;
 }
 
 const StorageModeContext = createContext<StorageModeContextValue | null>(null);
-
-function getInitialMode(): StorageMode {
-  if (typeof window === "undefined") return DEFAULT_MODE;
-  const stored = window.localStorage.getItem(STORAGE_MODE_KEY);
-  return stored === "fs" ? "fs" : DEFAULT_MODE;
-}
 
 interface StorageModeProviderProps {
   children: ReactNode;
@@ -47,13 +53,17 @@ export function StorageModeProvider({
   children,
   idbAdapter = defaultIndexedDBAdapter,
 }: StorageModeProviderProps): ReactNode {
-  const [mode, setModeState] = useState<StorageMode>(getInitialMode);
+  const [mode, setModeState] = useState<StorageMode>(DEFAULT_MODE);
   const [fsAdapter, setFsAdapter] = useState<StorageAdapter | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.localStorage.setItem(STORAGE_MODE_KEY, mode);
-  }, [mode]);
+    try {
+      window.localStorage.removeItem(LEGACY_STORAGE_MODE_KEY);
+    } catch {
+      // Quota / disabled storage — ignore; absence of the legacy key is fine.
+    }
+  }, []);
 
   const setMode = useCallback((next: StorageMode) => {
     setModeState(next);

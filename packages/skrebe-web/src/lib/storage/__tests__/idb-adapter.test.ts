@@ -283,28 +283,34 @@ describe("IndexedDBStorageAdapter — archived bundles (v6)", () => {
 });
 
 describe("IndexedDBStorageAdapter — file-CRUD unsupported (T-07)", () => {
-  it("listFiles() throws NotSupportedError naming the method and idb mode", () => {
-    expect(() => adapter.listFiles()).toThrow(NotSupportedError);
-    expect(() => adapter.listFiles()).toThrow(/listFiles/);
-    expect(() => adapter.listFiles()).toThrow(/idb/);
+  // These methods now reject the promise rather than throwing synchronously
+  // (idb-adapter.ts converted to `async`). The async form lets call sites that
+  // wrap the call in `.catch()` (e.g. snapshot effect in editor/[id]/page.tsx)
+  // handle the error as a soft failure instead of crashing the React render.
+  it("listFiles() rejects with NotSupportedError naming the method and idb mode", async () => {
+    await expect(adapter.listFiles()).rejects.toThrow(NotSupportedError);
+    await expect(adapter.listFiles()).rejects.toThrow(/listFiles/);
+    await expect(adapter.listFiles()).rejects.toThrow(/idb/);
   });
 
-  it("readFile() throws NotSupportedError naming the method and idb mode", () => {
-    expect(() => adapter.readFile("any.md")).toThrow(NotSupportedError);
-    expect(() => adapter.readFile("any.md")).toThrow(/readFile/);
-    expect(() => adapter.readFile("any.md")).toThrow(/idb/);
+  it("readFile() rejects with NotSupportedError naming the method and idb mode", async () => {
+    await expect(adapter.readFile("any.md")).rejects.toThrow(NotSupportedError);
+    await expect(adapter.readFile("any.md")).rejects.toThrow(/readFile/);
+    await expect(adapter.readFile("any.md")).rejects.toThrow(/idb/);
   });
 
-  it("writeFile() throws NotSupportedError naming the method and idb mode", () => {
-    expect(() => adapter.writeFile("any.md", "x")).toThrow(NotSupportedError);
-    expect(() => adapter.writeFile("any.md", "x")).toThrow(/writeFile/);
-    expect(() => adapter.writeFile("any.md", "x")).toThrow(/idb/);
+  it("writeFile() rejects with NotSupportedError naming the method and idb mode", async () => {
+    await expect(adapter.writeFile("any.md", "x")).rejects.toThrow(
+      NotSupportedError
+    );
+    await expect(adapter.writeFile("any.md", "x")).rejects.toThrow(/writeFile/);
+    await expect(adapter.writeFile("any.md", "x")).rejects.toThrow(/idb/);
   });
 
-  it("statFile() throws NotSupportedError naming the method and idb mode", () => {
-    expect(() => adapter.statFile("any.md")).toThrow(NotSupportedError);
-    expect(() => adapter.statFile("any.md")).toThrow(/statFile/);
-    expect(() => adapter.statFile("any.md")).toThrow(/idb/);
+  it("statFile() rejects with NotSupportedError naming the method and idb mode", async () => {
+    await expect(adapter.statFile("any.md")).rejects.toThrow(NotSupportedError);
+    await expect(adapter.statFile("any.md")).rejects.toThrow(/statFile/);
+    await expect(adapter.statFile("any.md")).rejects.toThrow(/idb/);
   });
 });
 

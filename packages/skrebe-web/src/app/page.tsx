@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Home } from "@/components/Home";
@@ -14,6 +14,12 @@ import { useStorageMode } from "@/components/storage/StorageModeProvider";
 import { defaultIndexedDBAdapter } from "@/lib/storage/idb-adapter";
 import { FilesystemStorageAdapter } from "@/lib/storage/fs-adapter";
 import { isFilesystemModeAvailable } from "@/lib/storage/feature-detect";
+import {
+  clearSavedDirHandle,
+  loadSavedDirHandle,
+  requestSavedDirPermission,
+  saveDirHandle,
+} from "@/lib/storage/dir-handle-store";
 import { parseImportedBundle } from "@/lib/storage/export";
 import type { BundleListItem } from "@/types";
 
@@ -22,7 +28,7 @@ const MIGRATION_DISMISS_DAYS = 30;
 
 interface PendingMigration {
   fsAdapter: FilesystemStorageAdapter;
-  directoryName: string;
+  dirHandle: FileSystemDirectoryHandle;
   bundleCount: number;
 }
 
@@ -40,6 +46,16 @@ export default function App() {
   );
   const [pendingMigration, setPendingMigration] =
     useState<PendingMigration | null>(null);
+  // Mirror of the persisted FileSystemDirectoryHandle from IDB. When present
+  // (and we're in IDB mode), the storage bar surfaces a "Reopen <name>" CTA
+  // so the user can re-grant permission with a single click instead of
+  // walking the picker dialog. Loaded on mount; refreshed after open / clear.
+  const [savedDirectoryName, setSavedDirectoryName] = useState<string | null>(
+    null
+  );
+  const savedDirectoryHandleRef = useRef<FileSystemDirectoryHandle | null>(
+    null
+  );
 
   const fsAvailable = useMemo(() => isFilesystemModeAvailable(), []);
 
@@ -54,6 +70,22 @@ export default function App() {
   useEffect(() => {
     refreshBundleList().finally(() => setLoading(false));
   }, [refreshBundleList]);
+
+  // Hydrate the "Reopen <name>" CTA from IDB. Defer until fs availability is
+  // known so we don't dangle a CTA on browsers that can't honor it. Only
+  // surfaces in IDB mode — no point offering "Reopen" while already in FS.
+  useEffect(() => {
+    if (!fsAvailable) return;
+    let cancelled = false;
+    void loadSavedDirHandle().then((record) => {
+      if (cancelled || !record) return;
+      savedDirectoryHandleRef.current = record.handle;
+      setSavedDirectoryName(record.name);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fsAvailable]);
 
   // Handlers
   const handleNewBundle = async () => {
@@ -109,21 +141,31 @@ export default function App() {
       // Stage the migration prompt — switch happens on close.
       setPendingMigration({
         fsAdapter,
-        directoryName: dirHandle.name,
+        dirHandle,
         bundleCount: idbBundleCount,
       });
       return;
     }
 
     // No bundles to migrate (or recently dismissed) — switch immediately.
-    activateFsMode(fsAdapter, dirHandle.name);
+    activateFsMode(fsAdapter, dirHandle);
   };
 
   const activateFsMode = useCallback(
-    (fsAdapter: FilesystemStorageAdapter, name: string) => {
+    (
+      fsAdapter: FilesystemStorageAdapter,
+      handle: FileSystemDirectoryHandle
+    ) => {
       registerFsAdapter(fsAdapter);
-      setDirectoryName(name);
+      setDirectoryName(handle.name);
       setMode("fs");
+      // Persist the handle so a subsequent reload can offer "Reopen <name>"
+      // without forcing the user back through the picker. Best-effort —
+      // failure here just means the next load lacks the CTA.
+      void saveDirHandle(handle).then(() => {
+        savedDirectoryHandleRef.current = handle;
+        setSavedDirectoryName(handle.name);
+      });
     },
     [registerFsAdapter, setMode]
   );
@@ -147,10 +189,7 @@ export default function App() {
       }
     }
     if (success) {
-      activateFsMode(
-        pendingMigration.fsAdapter,
-        pendingMigration.directoryName
-      );
+      activateFsMode(pendingMigration.fsAdapter, pendingMigration.dirHandle);
     }
     setPendingMigration(null);
   };
@@ -159,6 +198,34 @@ export default function App() {
     registerFsAdapter(null);
     setDirectoryName(undefined);
     setMode("idb");
+    // Drop the saved handle so the home page doesn't immediately offer
+    // "Reopen <name>" — the user explicitly asked to leave FS mode. They
+    // can re-pick via "Open folder" if they want it back.
+    void clearSavedDirHandle();
+    savedDirectoryHandleRef.current = null;
+    setSavedDirectoryName(null);
+  };
+
+  // Reopen a previously saved folder. Calls `requestPermission()` from this
+  // click handler (must be a user gesture). On success, build a fresh
+  // FilesystemStorageAdapter and activate FS mode just like the picker
+  // path. On failure (denied / handle invalid), drop the saved handle and
+  // surface a toast — the user can fall back to "Open folder".
+  const handleReopenFolder = async () => {
+    const handle = savedDirectoryHandleRef.current;
+    if (!handle) return;
+    const granted = await requestSavedDirPermission(handle);
+    if (!granted) {
+      toast.error(
+        `Could not reopen "${handle.name}". Permission was denied — open the folder manually.`
+      );
+      void clearSavedDirHandle();
+      savedDirectoryHandleRef.current = null;
+      setSavedDirectoryName(null);
+      return;
+    }
+    const fsAdapter = new FilesystemStorageAdapter(granted);
+    activateFsMode(fsAdapter, granted);
   };
 
   const handleToggleShowArchived = () => {
@@ -199,6 +266,8 @@ export default function App() {
             showArchived={showArchived}
             onToggleShowArchived={handleToggleShowArchived}
             onSwitchToIdb={handleSwitchToIdb}
+            savedDirectoryName={savedDirectoryName}
+            onReopenFolder={handleReopenFolder}
           />
         }
       />

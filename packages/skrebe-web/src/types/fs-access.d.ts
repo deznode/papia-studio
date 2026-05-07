@@ -24,6 +24,26 @@ interface DirectoryPickerOptions {
   mode?: "read" | "readwrite";
 }
 
+interface FileSystemHandlePermissionDescriptor {
+  mode?: "read" | "readwrite";
+}
+
+type PermissionState = "granted" | "denied" | "prompt";
+
+interface FileSystemHandle {
+  /**
+   * Permission API for FileSystemHandle. Not in `lib.dom.d.ts` at our TS
+   * version. Used by `dir-handle-store.ts` to reopen a saved folder
+   * without re-prompting the picker.
+   */
+  queryPermission(
+    descriptor?: FileSystemHandlePermissionDescriptor
+  ): Promise<PermissionState>;
+  requestPermission(
+    descriptor?: FileSystemHandlePermissionDescriptor
+  ): Promise<PermissionState>;
+}
+
 interface Window {
   showDirectoryPicker(
     options?: DirectoryPickerOptions

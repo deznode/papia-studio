@@ -87,12 +87,28 @@ export interface UserWord {
  */
 export type GlobalGlossaryEntry = GlossaryEntry;
 
+/**
+ * Persisted FileSystemDirectoryHandle for "Reopen folder" UX (added in v7).
+ * Chromium-only — handles are structured-cloneable and survive across
+ * sessions, but the OS permission grant does NOT, so the handle must be
+ * re-permissioned via `requestPermission()` from a user gesture before use.
+ */
+export interface DirectoryHandleRecord {
+  /** Slot key — only one saved handle today (`"lastOpened"`). */
+  id: string;
+  handle: FileSystemDirectoryHandle;
+  name: string;
+  /** ISO timestamp of when the handle was last persisted. */
+  savedAt: string;
+}
+
 export class BundleDatabase extends Dexie {
   bundles!: Table<BundleRecord, string>;
   userWords!: Table<UserWord, string>;
   globalGlossary!: Table<GlobalGlossaryEntry, string>;
   wordCorrections!: Table<WordCorrection, string>;
   translationMemory!: Table<TMEntry, string>;
+  dirHandles!: Table<DirectoryHandleRecord, string>;
 
   constructor() {
     super("skrebe");
@@ -147,6 +163,20 @@ export class BundleDatabase extends Dexie {
       wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
       translationMemory:
         "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
+    });
+
+    // v7: Add dirHandles for persisted FileSystemDirectoryHandle (powers
+    // "Reopen folder" CTA on home — fixes the phantom-FS-mode bug where
+    // `papia.storageMode === "fs"` survived reloads but the handle didn't).
+    // CRITICAL: re-declare ALL existing tables — omission would delete them.
+    this.version(7).stores({
+      bundles: "meta.id, meta.updatedAt, archived",
+      userWords: "id, word, pos, dialect, createdAt",
+      globalGlossary: "id, source, policy",
+      wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
+      translationMemory:
+        "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
+      dirHandles: "id",
     });
   }
 }

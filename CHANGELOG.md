@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Phantom FS-mode crash on reload** (`skrebe-web`): when the user opened a folder, navigated away, and reloaded, `papia.storageMode === "fs"` survived in localStorage but the `FileSystemDirectoryHandle` did not — the adapter silently fell back to IDB while FS-only call sites (notably `editor/[id]/page.tsx` snapshot effect → `IndexedDBStorageAdapter.statFile`) still attempted FS operations and threw `NotSupportedError`. Now the saved `dirHandles` IDB table (Dexie v7) is the source of truth for "user had a folder open"; FS mode is opt-in per session via a new "Reopen <folder>" CTA on the home storage bar that re-grants permission with one click. Legacy `papia.storageMode` localStorage key is removed on first boot.
+- `IndexedDBStorageAdapter`: `listFiles` / `readFile` / `writeFile` / `statFile` converted to `async` so the `NotSupportedError` becomes a rejected promise rather than a synchronous throw, letting downstream `.catch()` blocks degrade gracefully instead of crashing the React render.
+
 ## [0.10.0] - 2026-05-06
 
 ### Added

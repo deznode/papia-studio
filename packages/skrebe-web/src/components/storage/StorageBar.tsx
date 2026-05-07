@@ -51,6 +51,14 @@ interface StorageModeBarProps {
   onToggleShowArchived: () => void;
   /** Called when the user clicks "Switch to Browser Storage" (FS mode only). */
   onSwitchToIdb: () => void;
+  /**
+   * Display name of a previously saved folder handle (IDB mode only). When
+   * present, the bar surfaces a one-click "Reopen <name>" CTA that
+   * re-grants permission without re-walking the picker dialog.
+   */
+  savedDirectoryName?: string | null;
+  /** Click handler for the "Reopen <name>" CTA. */
+  onReopenFolder?: () => void;
 }
 
 /**
@@ -68,8 +76,15 @@ export function StorageModeBar({
   showArchived,
   onToggleShowArchived,
   onSwitchToIdb,
+  savedDirectoryName,
+  onReopenFolder,
 }: StorageModeBarProps): ReactNode {
   const isFs = mode === "fs";
+  const showReopen =
+    !isFs &&
+    fsAvailable &&
+    Boolean(savedDirectoryName) &&
+    Boolean(onReopenFolder);
 
   if (!fsAvailable) {
     return (
@@ -111,6 +126,16 @@ export function StorageModeBar({
       </div>
 
       <div className="flex items-center gap-2">
+        {showReopen && (
+          <button
+            onClick={onReopenFolder}
+            className="flex items-center gap-1.5 rounded border border-border bg-background px-2 py-1 text-[11px] font-semibold text-foreground transition-all hover:bg-background-tertiary"
+            title={`Re-grant permission for "${savedDirectoryName}" and switch to filesystem mode`}
+          >
+            <span aria-hidden>📁</span>
+            Reopen &ldquo;{savedDirectoryName}&rdquo;
+          </button>
+        )}
         {!isFs && (
           <label className="flex cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-[11px] font-medium hover:bg-background-tertiary">
             <input

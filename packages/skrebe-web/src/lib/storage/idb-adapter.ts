@@ -218,26 +218,25 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     await this.save(updated);
   }
 
-  // File-CRUD methods are unsupported in IDB mode. The UI mode-gates the
-  // `<FileTree/>` consumer to FS mode only — reaching one of these is a
-  // programming error, hence the named throw rather than a silent no-op.
-  // Path / content are surfaced in the error message so a stray call site
-  // shows up legibly in production logs.
-
-  listFiles(): Promise<FileNode[]> {
+  // File-CRUD methods are unsupported in IDB mode. Marked `async` so the
+  // throw becomes a rejected promise — call sites that wrap the call in
+  // `.catch()` (e.g. snapshot effect in editor/[id]/page.tsx) handle it as
+  // a soft failure rather than a runtime crash. Path / content are
+  // surfaced in the error message so stray call sites show up legibly.
+  async listFiles(): Promise<FileNode[]> {
     throw new NotSupportedError("listFiles", "idb");
   }
 
-  readFile(path: string): Promise<string> {
+  async readFile(path: string): Promise<string> {
     throw new NotSupportedError(`readFile(${JSON.stringify(path)})`, "idb");
   }
 
-  writeFile(path: string, contents: string): Promise<void> {
+  async writeFile(path: string, contents: string): Promise<void> {
     void contents;
     throw new NotSupportedError(`writeFile(${JSON.stringify(path)})`, "idb");
   }
 
-  statFile(path: string): Promise<FileStat> {
+  async statFile(path: string): Promise<FileStat> {
     throw new NotSupportedError(`statFile(${JSON.stringify(path)})`, "idb");
   }
 }

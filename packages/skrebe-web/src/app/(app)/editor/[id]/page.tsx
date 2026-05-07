@@ -577,7 +577,7 @@ export default function EditorPage() {
   );
 
   const handleGoHome = () => {
-    router.push("/");
+    router.push("/skrebe");
   };
 
   const handleSaveWithSnapshot = useCallback(() => {

@@ -61,10 +61,10 @@ graph TD
 | Wave | Tasks | Total Effort | Goal |
 |------|-------|--------------|------|
 | **Wave 1** | T-01 to T-05 | 6h | Restructure routes, thin layouts |
-| **Wave 2** | T-06 to T-11 | 8h | Build marketing components |
+| **Wave 2** | T-06 to T-11 | 9h | Build marketing components (incl. scattered-snap ToolGrid) |
 | **Wave 3** | T-12 to T-15 | 3h | Audit and fix links; add metadata |
 | **Wave 4** | T-16 to T-18 | 2h | Finalize Kriolu copy; verify all gates |
-| **TOTAL** | 18 tasks | **19h** | - |
+| **TOTAL** | 18 tasks | **20h** | - |
 
 ---
 
@@ -77,7 +77,7 @@ graph TD
 **Effort**: S
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/app/`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Create two route-group directories in `src/app/`: `(app)/` and `(marketing)/`. These groups will allow separate layouts and chrome for the app vs. marketing pages.
@@ -106,7 +106,7 @@ ls -d packages/skrebe-web/src/app/{@,}(app) packages/skrebe-web/src/app/{@,}(mar
 **Wave**: 1
 **Depends on**: T-01
 **Files**: `packages/skrebe-web/src/app/`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Move existing app routes (`page.tsx` → `skrebe/page.tsx`, `editor/`, `papia/`, `dictionary/`, `settings/`) into `(app)/` group. Verbatim moves; no code changes.
@@ -138,7 +138,7 @@ test -d packages/skrebe-web/src/app/(app)/editor
 **Wave**: 1
 **Depends on**: T-01
 **Files**: `packages/skrebe-web/src/app/layout.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Refactor `src/app/layout.tsx` to keep only:
@@ -182,7 +182,7 @@ grep -q 'title\.template' packages/skrebe-web/src/app/layout.tsx
 **Wave**: 1
 **Depends on**: T-03
 **Files**: `packages/skrebe-web/src/app/(app)/layout.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Create `src/app/(app)/layout.tsx` with app-side chrome:
@@ -221,7 +221,7 @@ grep -q 'PanuDiTerra\|FlagBarFooter\|SettingsProvider\|StorageModeProvider' \
 **Wave**: 1
 **Depends on**: T-04
 **Files**: N/A
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Build the Next.js app to verify all routes compile and no missing page errors occur.
@@ -251,7 +251,7 @@ cd packages/skrebe-web && pnpm build 2>&1 | tail -20
 **Wave**: 2
 **Depends on**: T-05
 **Files**: `packages/skrebe-web/src/components/marketing/tools.ts`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Create `src/components/marketing/tools.ts` with TypeScript array of 6 tools:
@@ -291,7 +291,7 @@ grep -c '"id":' packages/skrebe-web/src/components/marketing/tools.ts
 **Wave**: 2
 **Depends on**: T-06
 **Files**: `packages/skrebe-web/src/components/marketing/Hero.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Create `src/components/marketing/Hero.tsx` — a server component rendering:
@@ -330,7 +330,7 @@ grep -q '"Bu ta papia\|Open Skrebe' packages/skrebe-web/src/components/marketing
 **Wave**: 2
 **Depends on**: T-06
 **Files**: `packages/skrebe-web/src/components/marketing/ToolCard.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Create `src/components/marketing/ToolCard.tsx` — a server component that renders a single tool card.
@@ -356,45 +356,70 @@ Layout:
 #### Technical Notes
 Reuse `Card`, `Badge`, `Button` from `src/components/ui/` — no forks. Let the primitives handle styling.
 
+**Position-naive:** ToolCard does NOT know about scattered transforms. The ToolGrid wraps each card in a positioning `<div>` that owns the transform/transition/hover concerns. Keeps ToolCard reusable and testable in isolation.
+
 #### Verification
 ```bash
-grep -q 'Card\|Badge\|Button\|href' packages/skrebe-web/src/components/marketing/ToolCard.tsx
+grep -q 'Card\|Badge\|Button\|href' packages/skrebe-web/src/components/marketing/ToolCard.tsx && \
+! grep -q 'translate-\|rotate-\|group-hover' packages/skrebe-web/src/components/marketing/ToolCard.tsx
 ```
-**Expected**: All 4 strings found
+**Expected**: First grep finds all 4 strings; second grep finds NONE (no positioning concerns leak into ToolCard)
 
 ---
 
-### T-09: Create ToolGrid component
+### T-09: Create ToolGrid component (scattered → snap)
 
 **Type**: task
 **Priority**: P1
-**Effort**: S
+**Effort**: M
 **Wave**: 2
 **Depends on**: T-08
 **Files**: `packages/skrebe-web/src/components/marketing/ToolGrid.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
-Create `src/components/marketing/ToolGrid.tsx` — a server component that renders all 6 tools in a responsive grid.
+Create `src/components/marketing/ToolGrid.tsx` — a server component that renders all 6 tools in a responsive grid with a **scattered → snap** hover/focus interaction (inspired by unjs.io).
 
-Maps `TOOLS` array and renders `ToolCard` for each.
+**Mechanic:**
+- Outer `<div>` is the `group` container with CSS Grid for *target* positions (`grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6`).
+- Each card is wrapped in a per-index `<div>` with hand-tuned scattered transforms (`SCATTERED[i]` table below).
+- `group-hover` and `group-focus-within` zero the transforms → cards snap to their grid cells.
+- Transition: `transition-transform ease-in-out duration-200`.
+- Mobile (below `md`): scattered transforms disabled via `max-md:transform-none`.
+- Reduced motion: `motion-reduce:transform-none motion-reduce:transition-none`.
 
-Grid layout: `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` (mobile → tablet → desktop).
+**Scattered table** (one entry per index 0..5):
+```ts
+const SCATTERED = [
+  "-translate-x-3 -translate-y-2 -rotate-3",      // 0 top-left
+  "translate-x-2 -translate-y-3 rotate-2",        // 1 top-mid
+  "translate-x-3 translate-y-1 -rotate-2",        // 2 top-right
+  "-translate-x-2 translate-y-3 rotate-3",        // 3 bot-left
+  "translate-x-1 translate-y-2 -rotate-1",        // 4 bot-mid
+  "translate-x-3 -translate-y-1 rotate-2",        // 5 bot-right
+] as const;
+```
 
 #### Acceptance Criteria
 - [ ] Imports `TOOLS` from tools.ts
-- [ ] Maps TOOLS and renders ToolCard per item
-- [ ] Uses Tailwind grid with responsive columns
+- [ ] Outer `div` has classes `group grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6`
+- [ ] Maps TOOLS with index; each card wrapped in a `<div>` carrying `SCATTERED[i]` + transition + `group-hover:translate-x-0 group-hover:translate-y-0 group-hover:rotate-0` + `group-focus-within:*` equivalents
+- [ ] Each wrapper has `motion-reduce:transform-none motion-reduce:transition-none` and `max-md:transform-none`
+- [ ] `SCATTERED` table is a typed `as const` array with 6 entries
+- [ ] Renders `ToolCard` per item (cards stay position-naive)
 - [ ] No console warnings
 
 #### Technical Notes
-Straightforward map + render. No sorting or filtering for v1.
+Tailwind generates these arbitrary-value classes only when they appear *literally* in the source — keep them as full string literals (no template-string concatenation per index), or add the rotated/translated values to the safelist. The simpler path: a literal lookup table, as shown above.
+
+The hover region is the entire `group` div, so empty space between cards still triggers the snap (matches unjs.io behavior).
 
 #### Verification
 ```bash
-grep -q 'TOOLS.*map\|ToolCard' packages/skrebe-web/src/components/marketing/ToolGrid.tsx
+grep -q 'TOOLS.*map\|group-hover\|motion-reduce' packages/skrebe-web/src/components/marketing/ToolGrid.tsx && \
+grep -c 'translate-x\|translate-y\|rotate-' packages/skrebe-web/src/components/marketing/ToolGrid.tsx
 ```
-**Expected**: Both patterns found
+**Expected**: Patterns found; transform classes appear ≥6 times (one per scattered entry)
 
 ---
 
@@ -406,7 +431,7 @@ grep -q 'TOOLS.*map\|ToolCard' packages/skrebe-web/src/components/marketing/Tool
 **Wave**: 2
 **Depends on**: T-05
 **Files**: `packages/skrebe-web/src/components/marketing/MarketingHeader.tsx`, `packages/skrebe-web/src/components/marketing/Footer.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Create two components for marketing layout chrome:
@@ -449,7 +474,7 @@ test -f packages/skrebe-web/src/components/marketing/Footer.tsx
 **Wave**: 2
 **Depends on**: T-10
 **Files**: `packages/skrebe-web/src/app/(marketing)/page.tsx`, `packages/skrebe-web/src/app/(marketing)/layout.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Create two files for the marketing landing:
@@ -492,7 +517,7 @@ grep -q 'auth().*redirect\|<Hero\|<ToolGrid' packages/skrebe-web/src/app/\(marke
 **Wave**: 3
 **Depends on**: T-05
 **Files**: `packages/skrebe-web/src/lib/nav-items.ts`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Update the NAV_ITEMS array in `src/lib/nav-items.ts`:
@@ -525,7 +550,7 @@ grep '/skrebe' packages/skrebe-web/src/lib/nav-items.ts
 **Wave**: 3
 **Depends on**: T-12
 **Files**: `packages/skrebe-web/src/components/NavLinks.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Remove the `href === "/"` special-case in the active link matcher (line ~18).
@@ -557,7 +582,7 @@ grep -v '//' packages/skrebe-web/src/components/NavLinks.tsx | grep -c '=== "/"'
 **Wave**: 3
 **Depends on**: T-05
 **Files**: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 Change `router.push("/")` to `router.push("/skrebe")` on line ~580 in the editor page.
@@ -588,7 +613,7 @@ grep -n 'router\.push.*"/skrebe"' packages/skrebe-web/src/app/\(app\)/editor/\[i
 **Wave**: 3
 **Depends on**: T-14
 **Files**: `packages/skrebe-web/src/app/(app)/{skrebe,papia,dictionary,settings}/page.tsx`
-**Status**: pending
+**Status**: COMPLETED
 
 #### Description
 1. Add `metadata` export to each of the 4 app routes:
@@ -629,7 +654,7 @@ grep -l 'export const metadata' packages/skrebe-web/src/app/\(app\)/{skrebe,papi
 **Wave**: 4
 **Depends on**: T-11
 **Files**: N/A (draft only)
-**Status**: pending
+**Status**: DEFERRED
 
 #### Description
 Draft 2–3 hero tagline options in addition to the main "Bu ta papia. Nu ta skrebe." Each should be ~1 Kriolu sentence + small English subtitle.
@@ -666,7 +691,7 @@ echo "Options ready for user review"
 **Wave**: 4
 **Depends on**: T-16
 **Files**: `packages/skrebe-web/src/components/marketing/Hero.tsx`
-**Status**: pending
+**Status**: DEFERRED
 
 #### Description
 User reviews the 3 draft options and selects 1, or provides ALUPEC corrections.
@@ -691,7 +716,7 @@ This is a checkpoint task — blocks final verification gate until copy is locke
 **Wave**: 4
 **Depends on**: T-17
 **Files**: N/A
-**Status**: pending
+**Status**: DEFERRED
 
 #### Description
 Run all verification gates to confirm the feature is complete:
@@ -700,13 +725,17 @@ Run all verification gates to confirm the feature is complete:
 2. **Lint**: `pnpm lint` passes on modified files
 3. **Type check**: `pnpm typecheck` passes
 4. **Tests**: `pnpm test:web` passes (existing tests unchanged)
-5. **Dev server smoke** (localhost:3001):
-   - `/` (signed-out): renders hero + 6 tool cards + footer
+5. **Dev server smoke** (localhost:3001 via playwright-cli skill):
+   - `/` (signed-out): renders hero + 6 tool cards (scattered initial state) + footer
+   - **Scattered → snap on hover**: hovering over the tool grid snaps cards into place; mouse-out returns them to scattered. 200ms transition.
+   - **Keyboard focus snap**: Tab into the first card → cards snap (group-focus-within); Shift-Tab out → return to scattered.
+   - **Reduced motion**: emulate `prefers-reduced-motion: reduce` (Chrome devtools) → cards always in final positions, no transition.
+   - **Mobile (390×844)**: scattered transforms NOT applied; cards render in a clean stack; no jitter on scroll.
    - `/` (signed-in): redirects to `/skrebe` (Network tab shows 308)
    - `/skrebe`: identical to old `/` (PanuDiTerra visible, FlagBarFooter visible)
    - `/editor/<id>`, `/papia`, `/dictionary`, `/settings`: render with app chrome, NavLinks correct
    - "Open Skrebe" CTA on `/`: navigates to `/skrebe`
-   - External CTAs (npm, marketplace): open in new tab
+   - External CTAs (npm, marketplace): open in new tab; `rel="noopener"` present
 6. **View source**: `<title>` is "Papia Studio — Bu ta papia. Nu ta skrebe.", OG tags present
 7. **Internal link audit**: `grep -rn 'href="/"\|push("/")' packages/skrebe-web/src/` returns zero
 
@@ -738,11 +767,11 @@ pnpm test:web 2>&1 | tail -3
 ## Effort Breakdown
 
 - **Wave 1 (Restructure)**: ~6h — straightforward moves + layout refactoring
-- **Wave 2 (Components)**: ~8h — 5 components + data file, all using existing primitives
+- **Wave 2 (Components)**: ~9h — 5 components + data file; ToolGrid scattered-snap mechanic adds ~1h vs static grid
 - **Wave 3 (Links)**: ~3h — surgical edits + grep check
-- **Wave 4 (Copy + Gates)**: ~2h — short copy review + comprehensive smoke testing
+- **Wave 4 (Copy + Gates)**: ~2h — short copy review + comprehensive smoke testing (incl. scattered-snap + reduced-motion checks)
 
-**Total estimated:** ~19 hours across 4 waves
+**Total estimated:** ~20 hours across 4 waves
 
 ---
 

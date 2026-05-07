@@ -2,12 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { SettingsProvider } from "@/context/SettingsContext";
-import { StorageModeProvider } from "@/components/storage/StorageModeProvider";
-import { SonnerToaster } from "@/components/ui/SonnerToaster";
-import { DemoSeedLoader } from "@/components/DemoSeedLoader";
-import { PanuDiTerra } from "@/components/PanuDiTerra";
-import { FlagBarFooter } from "@/components/FlagBar";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -17,22 +11,18 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Skrebe — Kriolu Translation Editor",
-  description:
-    "A translation editor for Cape Verdean Kriolu (ALUPEC). Write, translate, and review English-to-Kriolu translations with built-in quality checks.",
+  title: {
+    template: "%s — Papia Studio",
+    default: "Papia Studio",
+  },
+  description: "Tools for Cape Verdean Kriolu — speech, writing, and code.",
   openGraph: {
-    title: "Skrebe — Kriolu Translation Editor",
-    description:
-      "Write, translate, and review English-to-Kriolu translations with built-in ALUPEC quality checks.",
+    siteName: "Papia Studio",
     type: "website",
     locale: "en_US",
-    siteName: "Skrebe",
   },
   twitter: {
     card: "summary",
-    title: "Skrebe — Kriolu Translation Editor",
-    description:
-      "Write, translate, and review English-to-Kriolu translations with built-in ALUPEC quality checks.",
   },
   other: {
     "theme-color": "#2B4ACB",
@@ -50,15 +40,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased">
         <ClerkProvider>
-          <ThemeProvider>
-            <PanuDiTerra />
-            <FlagBarFooter />
-            <SettingsProvider>
-              <StorageModeProvider>{children}</StorageModeProvider>
-            </SettingsProvider>
-            <SonnerToaster />
-            <DemoSeedLoader />
-          </ThemeProvider>
+          <ThemeProvider>{children}</ThemeProvider>
         </ClerkProvider>
       </body>
     </html>

@@ -65,6 +65,12 @@ export interface CreateBundleInput {
   source?: string;
   target?: string;
   title?: string;
+  /**
+   * Optional provenance written through to `meta.source`. Currently the only
+   * value is `"asr"` (set by the Papia transcript handoff). Widen the union
+   * if more provenance kinds emerge.
+   */
+  provenance?: "asr";
 }
 
 /**

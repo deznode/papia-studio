@@ -12,12 +12,12 @@ dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.34.0",
     "python-multipart>=0.0.20",
+    "mlx-whisper>=0.4; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]
 
 [project.optional-dependencies]
-apple = ["mlx-whisper>=0.4"]
 fallback = [
-    "faster-whisper>=1.0",  # For Windows/Linux
+    "faster-whisper>=1.0",  # Opt-in for Windows/Linux/Intel Mac
 ]
 
 [build-system]

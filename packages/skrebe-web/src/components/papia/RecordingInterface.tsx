@@ -2,6 +2,9 @@
 
 import * as React from "react";
 
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import { useAudioAnalysis } from "@/hooks/useAudioAnalysis";
 import { useTranscribe } from "@/hooks/useTranscribe";
@@ -10,6 +13,8 @@ import {
   type ASRErrorType,
   type RecordingState,
 } from "@/lib/asr";
+import { useStorageAdapter } from "@/components/storage/StorageModeProvider";
+import { buildTranscriptBundleInput } from "@/lib/papia/transcript-to-bundle";
 
 import { AudioVisualizer } from "./AudioVisualizer";
 import { ErrorState } from "./ErrorState";
@@ -65,6 +70,10 @@ export function RecordingInterface(): React.JSX.Element {
   const [isStarting, setIsStarting] = React.useState(false);
   const [showError, setShowError] = React.useState(false);
 
+  const router = useRouter();
+  const adapter = useStorageAdapter();
+  const [isOpening, setIsOpening] = React.useState(false);
+
   const currentError: ASRErrorType | null =
     recorderError || transcribeError || null;
 
@@ -74,6 +83,22 @@ export function RecordingInterface(): React.JSX.Element {
     clearAudio();
     clearTranscript();
   }, [clearAudio, clearTranscript]);
+
+  /** Create a target-only bundle from the transcript and navigate to the editor. */
+  const handleOpenInEditor = React.useCallback(async () => {
+    if (!transcript?.text || isOpening) return;
+    setIsOpening(true);
+    try {
+      const input = buildTranscriptBundleInput(transcript.text);
+      const bundle = await adapter.create(input);
+      router.push(`/editor/${bundle.meta.id}`);
+      // Don't reset isOpening — the route is changing, component will unmount.
+    } catch (err) {
+      console.error("Open in Editor failed:", err);
+      toast.error("Couldn't create bundle. Try again.");
+      setIsOpening(false);
+    }
+  }, [adapter, router, transcript?.text, isOpening]);
 
   // Show error panel when error occurs
   React.useEffect(() => {
@@ -252,6 +277,8 @@ export function RecordingInterface(): React.JSX.Element {
           transcript={transcript?.text ?? null}
           audioBlob={audioBlob}
           onTryAgain={handleButtonClick}
+          onOpenInEditor={handleOpenInEditor}
+          isOpeningInEditor={isOpening}
           isEmpty={recordingState === "initial"}
         />
       )}

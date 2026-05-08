@@ -10,6 +10,17 @@ Pure-stateless v1 (per [ADR-0012](../../docs/adr/0012-ide-first-platform-archite
 
 ## Install
 
+### From npm (recommended)
+
+```bash
+npm install -g @papia/text-cli   # globally — `papia` on $PATH
+# or in a project
+npm install -D @papia/text-cli
+npx papia --version
+```
+
+The bundle is self-contained: `tsup` inlines `@papia/text-core` and `@papia/llm-core` into `dist/cli.js`, so there are no `@papia/*` runtime dependencies to resolve.
+
 ### Inside this monorepo
 
 ```bash
@@ -18,29 +29,16 @@ pnpm -C packages/text-cli build   # produces a self-contained dist/cli.js
 pnpm exec papia --version          # prints 0.1.0
 ```
 
-### From a local tarball (for use in other repos — e.g. `skola-pipeline`)
-
-The build is bundled with `tsup`, so `dist/cli.js` inlines `@papia/text-core` and `@papia/llm-core`. That means you can `pnpm pack` and install the resulting tarball anywhere — no `@papia` npm publish required.
+### From a local tarball
 
 ```bash
-# 1. Build the bundle and produce the tarball (run inside this repo)
 pnpm -C packages/text-cli build
 pnpm -C packages/text-cli pack
 # → packages/text-cli/papia-text-cli-0.1.0.tgz
-
-# 2. Install it in another project (run inside that project)
-npm install -D /absolute/path/to/papia-studio/packages/text-cli/papia-text-cli-0.1.0.tgz
-# or globally on your machine:
-npm install -g  /absolute/path/to/papia-studio/packages/text-cli/papia-text-cli-0.1.0.tgz
-
-# 3. Use it
-npx papia --version       # local install
-papia --version           # global install
+npm install -g /absolute/path/to/papia-text-cli-0.1.0.tgz
 ```
 
-The tarball is git-ignored (`*.tgz`), so rebuild whenever you bump or rebuild the bundle.
-
-A public `npm` release under `@papia` will follow later under the `text-cli-v0.1.0` tag (see `RELEASING.md`).
+The tarball is git-ignored (`*.tgz`), so rebuild whenever you bump.
 
 ## Commands
 

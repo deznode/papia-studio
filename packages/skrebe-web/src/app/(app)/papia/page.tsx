@@ -6,8 +6,7 @@ import { AppHeader } from "@/components/AppHeader";
 
 export const metadata: Metadata = {
   title: "Papia ASR",
-  description:
-    "Offline speech recognition for Cape Verdean Kriolu (Brava dialect).",
+  description: "Offline speech recognition for Cape Verdean Kriolu.",
 };
 
 export default function PapiaPage(): ReactNode {

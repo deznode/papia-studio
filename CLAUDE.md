@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 **Papia Studio** is a suite of tools for Cape Verdean Kriolu language preservation:
-- **Papia ASR**: Offline speech recognition for Kriolu (Brava dialect)
+- **Papia ASR**: Offline speech recognition for Kriolu
 - **Skrebe**: Markdown translation editor for English → Kriolu (ALUPEC)
 
 The project uses a monorepo architecture with a hybrid pnpm (JavaScript) + uv (Python) workspace setup.

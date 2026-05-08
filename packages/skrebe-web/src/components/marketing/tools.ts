@@ -27,8 +27,7 @@ export const TOOLS: readonly Tool[] = [
   {
     id: "papia-asr",
     name: "Papia ASR",
-    description:
-      "Offline speech recognition for Cape Verdean Kriolu (Brava dialect).",
+    description: "Offline speech recognition for Cape Verdean Kriolu.",
     audiences: ["Researchers", "CV Community"],
     cta: { label: "Try Papia ASR", href: "/papia" },
   },

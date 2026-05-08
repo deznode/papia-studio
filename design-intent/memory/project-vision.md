@@ -16,7 +16,7 @@
 
 **"Bu ta papia. Nu ta skrebe."** — _You speak. We write._
 
-Offline speech recognition for Cape Verdean Kriolu (Brava dialect).
+Offline speech recognition for Cape Verdean Kriolu.
 
 - **Platform:** Electron desktop app (macOS-first, Apple Silicon optimized)
 - **Engine:** mlx-whisper (Apple Silicon) / faster-whisper (fallback)

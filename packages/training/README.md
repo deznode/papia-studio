@@ -1,6 +1,6 @@
 # papia-training
 
-LoRA fine-tuning for the Whisper ASR model on Cape Verdean Kriolu (Brava dialect).
+LoRA fine-tuning for the Whisper ASR model on Cape Verdean Kriolu.
 
 > **Scaffold — not yet implemented.** Only `pyproject.toml` and an empty `src/__init__.py` exist today. Dependencies are pinned, but no training loop, evaluation harness, or hyperparameter search is in place.
 

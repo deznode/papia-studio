@@ -8,7 +8,7 @@ The governing principles for all design and development work across the Papia St
 
 Papia Studio is a suite of tools for Cape Verdean Kriolu language preservation:
 
-- **Papia ASR** — Offline speech recognition for Kriolu (Brava dialect)
+- **Papia ASR** — Offline speech recognition for Kriolu
 - **Skrebe** — Markdown translation editor for English → Kriolu (ALUPEC)
 
 Every decision — code, design, copy — serves a single mission: **help people speak, write, fix, and share Kriolu text.**

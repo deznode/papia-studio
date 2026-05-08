@@ -1,6 +1,6 @@
 # Papia ASR Documentation
 
-Offline speech recognition for Cape Verdean Kriolu (Brava dialect).
+Offline speech recognition for Cape Verdean Kriolu.
 
 ## Start Here
 

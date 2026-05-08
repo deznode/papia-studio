@@ -1,6 +1,6 @@
 # inference
 
-FastAPI HTTP server for Papia ASR — offline-capable speech recognition for Cape Verdean Kriolu (Brava dialect). Uses `mlx-whisper` on Apple Silicon and `faster-whisper` everywhere else.
+FastAPI HTTP server for Papia ASR — offline-capable speech recognition for Cape Verdean Kriolu. Uses `mlx-whisper` on Apple Silicon and `faster-whisper` everywhere else.
 
 ## Architecture
 

@@ -6,7 +6,7 @@
 
 | Product | Description | Docs |
 |---------|-------------|------|
-| **Papia ASR** | Offline speech recognition for Kriolu (Brava dialect) | [`papia-asr/`](./papia-asr/) |
+| **Papia ASR** | Offline speech recognition for Kriolu | [`papia-asr/`](./papia-asr/) |
 | **Skrebe** | Markdown translation editor for English → Kriolu (ALUPEC) | [`skrebe/`](./skrebe/) |
 
 ## Quick Start

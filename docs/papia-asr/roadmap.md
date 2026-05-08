@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-05-05
 
-Papia ASR is offline speech recognition for Cape Verdean Kriolu (Brava dialect). It's part of the Papia Studio suite alongside [Skrebe](../skrebe/roadmap.md) (the translation editor).
+Papia ASR is offline speech recognition for Cape Verdean Kriolu. It's part of the Papia Studio suite alongside [Skrebe](../skrebe/roadmap.md) (the translation editor).
 
 ---
 

@@ -4,6 +4,8 @@
 **Theme:** Skrebe Backlog Theme 3
 **Source:** Product analysis of current glossary implementation vs. CAT tool research
 
+> **Implementation Status (verified 2026-05-08):** GLO-001, GLO-003, GLO-004 shipped. GLO-002 still open (sourceEditorRef plumbed but no selection-aware handler). GLO-005 / GLO-006 remain deferred per "Could-have" priority. See [`../glossary-management-architecture.md`](../glossary-management-architecture.md) for the per-story evidence map.
+
 ---
 
 ## Context

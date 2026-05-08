@@ -4,6 +4,21 @@
 **Stories:** [GLO-001 through GLO-006](requirements/glossary-management-stories.md)
 **Scope:** Frontend architecture for glossary UX enhancements (Theme 3)
 
+> **Implementation Status (verified 2026-05-08)**
+>
+> | Story | Status | Evidence |
+> |-------|--------|----------|
+> | GLO-001 Inline source highlighting | ✅ Shipped | `packages/skrebe-web/src/lib/editor/glossary-decorations.ts`; `sourceEditorRef` plumbed in `SplitView.tsx:29,150,340,429` |
+> | GLO-002 Add-from-selection (`Cmd+Shift+K`) | ❌ Open | No selection-aware handler in `app/editor/[id]/page.tsx`; the prerequisite (`sourceEditorRef`) is in place |
+> | GLO-003 Target-editor autocomplete | ✅ Shipped | `packages/skrebe-web/src/lib/editor/glossary-completion.ts`; `@codemirror/autocomplete: ^6.20.1` installed |
+> | GLO-004 Global glossary | ✅ Shipped | `packages/skrebe-web/src/hooks/useEffectiveGlossary.ts`; `globalGlossary` Dexie table in versions 3–7 of `db.ts` |
+> | GLO-005 TBX import | ❌ Deferred | Not implemented in `lib/storage/glossary-io.ts`. "Could-have" priority; revisit only on user demand. |
+> | GLO-006 Fuzzy term matching | ❌ Deferred | Not implemented in `packages/text-core/src/qc/glossary.ts`. "Could-have" priority. |
+>
+> **Bonus shipped (not in original arch doc):** `lib/editor/glossary-gaps.ts`.
+>
+> The remaining open work is **GLO-002 only** (Cmd+Shift+K binding-collision design). The rest of this doc is preserved as a reference for the patterns that landed.
+
 ---
 
 ## Current Architecture (As-Is)

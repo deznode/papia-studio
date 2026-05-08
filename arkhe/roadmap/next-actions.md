@@ -1,7 +1,7 @@
 ---
-generated: 2026-05-07
-commit: 4692a97
-source: /roadmap next
+generated: 2026-05-08
+commit: ffd79ba
+source: /core:discuss state-reconciliation
 ---
 
 ## Recommended Next Actions
@@ -20,4 +20,10 @@ source: /roadmap next
 
 ### User-Added
 
-- **Classifier follow-up: apostrophe-elision rule missing (2026-05-02).** Validation sample row 40 in `arkhe/audit/variant-validation-sample.csv` (`rubera/r'bera`, "Canyon") was misclassified as `noise @ 0.20` but the verdict notes confirm it's a real `dialect_variant` — *"apostrophe-elision rule should catch this but classifier kept it as noise"*. The current rule set in `scripts/audit/classify-variants.mjs` lacks an apostrophe-elision phonological rule, causing real Sotavento-style elision pairs (parent → `r'bera`-shape variant) to fall into the noise bucket and be excluded from `dialect_variants.sanpajudu` at wordlist regen. **Impact**: silent false-negatives in the noise bucket (1/11 in the validation sample = ~9%, but the validation sample is small; true rate unknown). Not a PR1/PR2 blocker — current wordlist still passes the precision AC for kept entries; this is about *recall*, not *precision*. **Next classifier iteration**: add an apostrophe-elision rule (parent V1CV2 → V1'CV2 with C ∈ {b,d,g,k,r,t} or similar) alongside the existing `final:drop-i`/`final:drop-u`/`final:i<->e` rules, regenerate `variant-classification.csv`, re-run a fresh validation sample focused on noise-bucket re-classification, and propagate kept entries into `dialect-residual-curated.csv`.
+_(no open user-added items — apostrophe-elision rule shipped 2026-05-02 in `scripts/audit/classify-variants.mjs:91,133` as part of PR #54; recorded here for posterity, removed from active list during 2026-05-08 reconciliation)_
+
+### Recently Closed (carry-overs cleared 2026-05-08)
+
+- **ADR-0011 PR2 + needs-review surfacing.** Closed by PR #55 (`8e5fa9b`, 2026-05-02). ADR-0011 flipped to Accepted, confidence:0 entries surfaced via virtual `needs-review` flag, eval verification shipped.
+- **Theme 3 glossary UX — GLO-001/003/004.** Inline source highlighting, target autocomplete, and global glossary all shipped (`packages/skrebe-web/src/lib/editor/glossary-decorations.ts`, `glossary-completion.ts`, `hooks/useEffectiveGlossary.ts`). GLO-002 (add-from-selection) is the only remaining P-story.
+- **ADR-0012 phases P0–P2 + P4.** `vscode-papia` v0.2.0 shipped; spec 035 (filesystem mode); spec 036 (multi-file project + project glossary). Remaining: P2.5 (`text-server`), P3 (LSP) — not currently scheduled.

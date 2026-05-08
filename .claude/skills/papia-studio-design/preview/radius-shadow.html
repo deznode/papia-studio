@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
+  html,body{margin:0;padding:18px;background:var(--background);font-family:var(--font-sans);color:var(--foreground)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .box{width:64px;height:48px;background:var(--primary-muted);border:1px solid var(--primary);}
+  .name{font-family:var(--font-mono);font-size:11px;color:var(--foreground-muted)}
+  .px{font-size:10px;color:var(--foreground-faint)}
+  .lbl{font-size:11px;color:var(--foreground-faint);font-weight:600;text-transform:uppercase;letter-spacing:0.18em;margin-bottom:14px}
+  .shadows{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px}
+  .scell{background:var(--background);border-radius:8px;height:54px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--foreground-muted)}
+</style></head><body>
+<div class="lbl">Radius</div>
+<div class="grid">
+  <div class="cell"><div class="box" style="border-radius:calc(var(--radius) - 2px)"></div><span class="name">sm</span><span class="px">4px</span></div>
+  <div class="cell"><div class="box" style="border-radius:var(--radius)"></div><span class="name">md</span><span class="px">6px</span></div>
+  <div class="cell"><div class="box" style="border-radius:calc(var(--radius) + 2px)"></div><span class="name">lg</span><span class="px">8px</span></div>
+  <div class="cell"><div class="box" style="border-radius:9999px"></div><span class="name">full</span><span class="px">pill</span></div>
+</div>
+<div class="lbl" style="margin-top:18px">Shadows</div>
+<div class="shadows">
+  <div class="scell" style="box-shadow:var(--shadow-sm)">shadow-sm</div>
+  <div class="scell" style="box-shadow:var(--shadow-md)">shadow-md</div>
+  <div class="scell" style="box-shadow:var(--shadow-lg)">shadow-lg</div>
+</div>
+</body></html>

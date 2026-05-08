@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
+  html,body{margin:0;background:var(--background);padding:18px;font-family:var(--font-sans);color:var(--foreground)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .lbl{font-size:10px;color:var(--foreground-faint);font-weight:600;text-transform:uppercase;letter-spacing:0.18em;width:100%;margin-bottom:4px}
+  .badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px}
+  .b-primary{background:oklch(from var(--primary) l c h / 0.1);color:var(--primary)}
+  .b-success{background:oklch(from var(--success) l c h / 0.12);color:var(--success)}
+  .b-warning{background:oklch(from var(--warning) l c h / 0.14);color:oklch(0.45 0.15 68)}
+  .b-error{background:oklch(from var(--destructive) l c h / 0.1);color:var(--destructive)}
+  .b-neutral{background:var(--background-tertiary);color:var(--foreground-muted);border:1px solid var(--border)}
+  .policy{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;padding:2px 5px;border-radius:3px}
+  .p-must{background:oklch(from var(--primary) l c h / 0.12);color:var(--primary)}
+  .p-should{background:oklch(from var(--warning) l c h / 0.14);color:oklch(0.45 0.15 68)}
+  .p-avoid{background:oklch(from var(--destructive) l c h / 0.12);color:var(--destructive)}
+</style></head><body>
+<div class="row">
+  <div class="lbl">Status badges</div>
+  <span class="badge b-success">✓ Saved</span>
+  <span class="badge b-warning">Edited</span>
+  <span class="badge b-error">Lint error</span>
+  <span class="badge b-primary">ALUPEC</span>
+  <span class="badge b-neutral">214 chars</span>
+</div>
+<div class="row">
+  <div class="lbl">Glossary policy</div>
+  <span class="policy p-must">Must</span>
+  <span class="policy p-should">Should</span>
+  <span class="policy p-avoid">Avoid</span>
+</div>
+</body></html>

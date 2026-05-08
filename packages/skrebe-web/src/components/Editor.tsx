@@ -94,19 +94,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const onAddToGlossaryRef = useRef(onAddToGlossary);
   const prevCoverageRef = useRef<Set<string>>(new Set());
 
-  // Keep callback refs current so editor extensions (created once at mount)
-  // always invoke the latest props. Done in an effect rather than during
-  // render to satisfy `react-hooks/refs`.
+  const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
+
+  // Mirror latest props onto refs so the once-per-mount editor extensions
+  // (and the autocomplete CompletionSource) always read current values.
+  // Done in an effect rather than during render to satisfy `react-hooks/refs`.
   useEffect(() => {
     onChangeRef.current = onChange;
     onAddToGlossaryRef.current = onAddToGlossary;
-  });
-
-  // Ref-closure for glossary autocomplete: stable source identity, dynamic data.
-  // The ref is read only inside CompletionSource (fires on user input, not
-  // render), but lint can't prove that — keep the assignment in an effect.
-  const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
-  useEffect(() => {
     glossaryTermsRef.current = glossaryEntries ?? [];
   });
   const glossarySource = useMemo(

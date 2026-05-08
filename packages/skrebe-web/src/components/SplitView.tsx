@@ -40,10 +40,8 @@ interface SplitViewProps {
    * for panes that contain text.
    */
   onTogglePane?: (action: PaneToggleAction) => void;
-  /** Cmd/Ctrl+Shift+K in the source editor — receives the selected text. */
-  onSourceAddToGlossary?: (selection: string) => void;
-  /** Cmd/Ctrl+Shift+K in the target editor — receives the selected text. */
-  onTargetAddToGlossary?: (selection: string) => void;
+  /** Cmd/Ctrl+Shift+K — receives the side that fired and the selected text. */
+  onAddToGlossary?: (side: "source" | "target", selection: string) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -157,14 +155,20 @@ export function SplitView({
   glossaryEntries,
   tmGutterData,
   onTogglePane,
-  onSourceAddToGlossary,
-  onTargetAddToGlossary,
+  onAddToGlossary,
 }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const isMobile = useIsMobile();
+
+  const onSourceAddToGlossary = onAddToGlossary
+    ? (selection: string) => onAddToGlossary("source", selection)
+    : undefined;
+  const onTargetAddToGlossary = onAddToGlossary
+    ? (selection: string) => onAddToGlossary("target", selection)
+    : undefined;
 
   const hasSource = bundle.source !== undefined;
   const hasTarget = bundle.target !== undefined;

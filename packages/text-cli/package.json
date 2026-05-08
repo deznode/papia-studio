@@ -2,7 +2,7 @@
   "name": "@papia/text-cli",
   "version": "0.1.0",
   "description": "papia — CLI for ALUPEC orthography on Cape Verdean Kriolu Markdown (lint, fix, suggest).",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/deznode/papia-studio.git",

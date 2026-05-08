@@ -1,0 +1,279 @@
+/* ============================================================
+   Papia Studio — Colors & Type
+   Drop-in CSS variables + semantic type styles.
+   Source of truth: deznode/papia-studio · packages/skrebe-web/src/app/globals.css
+   ============================================================ */
+
+/* ---------- LIGHT (default = `classic` brand) ---------- */
+:root {
+  /* Backgrounds (3-step ladder) */
+  --background: oklch(1 0 0);
+  --background-secondary: oklch(0.985 0 0);
+  --background-tertiary: oklch(0.97 0 0);
+
+  /* Foregrounds (3-step ladder) */
+  --foreground: oklch(0.145 0 0);
+  --foreground-muted: oklch(0.45 0 0);
+  --foreground-faint: oklch(0.6 0 0);
+
+  /* Primary — Skrebe blue (hue 264) */
+  --primary: oklch(0.546 0.245 264);
+  --primary-hover: oklch(0.488 0.243 264);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-muted: oklch(0.932 0.032 264);
+
+  /* Secondary / muted neutrals */
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+
+  /* Accent — gold (CV flag star) */
+  --accent: oklch(0.679 0.181 68);
+  --accent-foreground: oklch(0.145 0 0);
+
+  /* Semantic */
+  --success: oklch(0.627 0.194 145);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.679 0.181 68);
+  --warning-foreground: oklch(0.145 0 0);
+  --destructive: oklch(0.577 0.245 27);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  /* Borders & focus */
+  --border: oklch(0.922 0 0);
+  --border-muted: oklch(0.87 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.546 0.245 264);
+
+  /* Cards & popovers */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+
+  /* CV flag — RESERVED for FlagBar component only */
+  --flag-blue: oklch(0.55 0.2 260);
+  --flag-gold: oklch(0.85 0.15 90);
+  --flag-red: oklch(0.55 0.2 25);
+
+  /* Panu di Terra — invisible in classic */
+  --panu-stroke: transparent;
+  --panu-dot: transparent;
+
+  /* Radius */
+  --radius: 0.375rem;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px oklch(0 0 0 / 0.07);
+  --shadow-lg: 0 10px 15px oklch(0 0 0 / 0.1);
+
+  /* Spacing — 4px base */
+  --space-0_5: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Type */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Monaco, "Cascadia Code", monospace;
+
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.25rem;     /* 20px */
+  --text-2xl: 1.5rem;     /* 24px */
+  --text-3xl: 1.875rem;   /* 30px */
+  --text-5xl: 3rem;       /* 48px */
+  --text-7xl: 4.5rem;     /* 72px */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+}
+
+/* ---------- DARK ---------- */
+.dark {
+  --background: oklch(0.145 0 0);
+  --background-secondary: oklch(0.205 0 0);
+  --background-tertiary: oklch(0.269 0 0);
+
+  --foreground: oklch(0.985 0 0);
+  --foreground-muted: oklch(0.708 0 0);
+  --foreground-faint: oklch(0.556 0 0);
+
+  --primary: oklch(0.623 0.214 264);
+  --primary-hover: oklch(0.696 0.17 264);
+  --primary-foreground: oklch(0.145 0 0);
+  --primary-muted: oklch(0.269 0.05 264);
+
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+
+  --success: oklch(0.696 0.17 162);
+  --warning: oklch(0.769 0.188 70);
+  --destructive: oklch(0.637 0.237 25);
+
+  --border: oklch(0.269 0 0);
+  --border-muted: oklch(0.35 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.623 0.214 264);
+
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 4px 6px oklch(0 0 0 / 0.4);
+  --shadow-lg: 0 10px 15px oklch(0 0 0 / 0.5);
+}
+
+/* ---------- BRAND THEME · DEZNODE (corporate) ---------- */
+[data-brand="deznode"] {
+  --primary: oklch(0.55 0.2 260);
+  --primary-hover: oklch(0.48 0.18 260);
+  --primary-muted: oklch(0.93 0.04 260);
+  --accent: oklch(0.85 0.15 90);
+  --ring: oklch(0.55 0.2 260);
+  --panu-stroke: oklch(0.55 0.2 260 / 0.035);
+  --panu-dot: oklch(0.85 0.15 90 / 0.025);
+}
+
+/* ---------- BRAND THEME · KABUVERDIANU (full cultural) ---------- */
+[data-brand="kabuverdianu"] {
+  --primary: oklch(0.55 0.2 260);
+  --accent: oklch(0.85 0.15 90);
+  --ring: oklch(0.85 0.15 90);
+  --panu-stroke: oklch(0.55 0.2 260 / 0.07);
+  --panu-dot: oklch(0.85 0.15 90 / 0.05);
+  --radius: 0.625rem;
+}
+
+/* ---------- BRAND THEME · ATLANTIC (ocean) ---------- */
+[data-brand="atlantic"] {
+  --background: oklch(1 0.003 200);
+  --primary: oklch(0.55 0.15 220);
+  --primary-hover: oklch(0.48 0.14 220);
+  --accent: oklch(0.82 0.12 80);
+  --ring: oklch(0.55 0.15 220);
+  --radius: 0.5rem;
+}
+
+/* ============================================================
+   SEMANTIC TYPE STYLES
+   Use these directly OR copy into Tailwind @theme inline.
+   ============================================================ */
+
+body, .ps-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--foreground);
+  background: var(--background);
+}
+
+.ps-display {
+  font-family: var(--font-sans);
+  font-size: var(--text-7xl);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.ps-h1 {
+  font-family: var(--font-sans);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.015em;
+  color: var(--foreground);
+}
+
+.ps-h2 {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-bold);
+  color: var(--foreground);
+}
+
+.ps-h3 {
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-semibold);
+  color: var(--foreground);
+}
+
+.ps-p {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--foreground);
+}
+
+.ps-muted {
+  color: var(--foreground-muted);
+  font-size: var(--text-sm);
+}
+
+.ps-faint {
+  color: var(--foreground-faint);
+  font-size: var(--text-sm);
+}
+
+/* Section eyebrow — the small uppercase label above lists */
+.ps-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--foreground-faint);
+}
+
+.ps-code, .ps-mono {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
+.ps-tagline {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-snug);
+  font-weight: var(--weight-medium);
+  font-style: italic;
+  color: var(--foreground);
+}
+
+.ps-link {
+  color: var(--primary);
+  text-decoration: none;
+}
+.ps-link:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

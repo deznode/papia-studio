@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120">
+  <defs>
+    <pattern id="panu" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M0 30 L30 0 L60 30 L30 60 Z" fill="none" stroke="#2B4ACB" stroke-width="0.6" opacity="0.35"></path>
+      <circle cx="30" cy="30" r="1.6" fill="#E5A83B" opacity="0.55"></circle>
+    </pattern>
+  </defs>
+  <rect width="240" height="120" fill="#fafafa"></rect>
+  <rect width="240" height="120" fill="url(#panu)"></rect>
+</svg>

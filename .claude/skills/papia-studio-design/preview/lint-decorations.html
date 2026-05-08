@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
+  html,body{margin:0;padding:18px;background:var(--background);font-family:var(--font-sans);color:var(--foreground)}
+  .row{display:flex;gap:12px;align-items:center;margin-bottom:10px;font-size:14px}
+  .row:last-child{margin:0}
+  .lbl{font-size:10px;width:62px;color:var(--foreground-faint);font-weight:700;text-transform:uppercase;letter-spacing:0.12em}
+  .err,.warn,.info{padding:4px 6px;border-radius:3px}
+  .err{text-decoration:underline wavy var(--destructive);text-decoration-skip-ink:none;background:oklch(0.577 0.245 27 / 0.05)}
+  .warn{text-decoration:underline wavy var(--warning);text-decoration-skip-ink:none;background:oklch(0.679 0.181 68 / 0.05)}
+  .info{border-bottom:2px dotted var(--primary)}
+  .gloss{text-decoration:underline dotted var(--primary);background:oklch(from var(--primary) l c h / 0.04)}
+  .gloss-avoid{text-decoration:underline dotted var(--destructive);background:oklch(from var(--destructive) l c h / 0.04)}
+</style></head><body>
+<div class="row"><span class="lbl">Error</span>The word <span class="err">tcheka</span> isn't ALUPEC.</div>
+<div class="row"><span class="lbl">Warning</span>Prefer <span class="warn">skola</span> over school here.</div>
+<div class="row"><span class="lbl">Info</span>Missing translation: <span class="info">https://example.com</span></div>
+<div class="row"><span class="lbl">Glossary</span>Use the <span class="gloss">batuko</span> spelling.</div>
+<div class="row"><span class="lbl">Avoid</span>Don't write <span class="gloss-avoid">creole</span> — use Kriolu.</div>
+</body></html>

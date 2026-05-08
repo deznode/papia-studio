@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
+  html,body{margin:0;background:var(--background);padding:18px;font-family:var(--font-sans)}
+  .row{display:flex;gap:10px;margin-bottom:8px}
+  .sw{flex:1;height:64px;border-radius:8px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;color:#fff;font-size:11px;font-weight:600}
+  .lbl{display:block;font-size:9px;font-weight:500;opacity:0.85;margin-top:2px}
+  .neutral{color:var(--foreground)}
+</style></head><body>
+<div class="row">
+  <div class="sw" style="background:var(--primary)">primary<span class="lbl">oklch(0.546 0.245 264)</span></div>
+  <div class="sw" style="background:var(--primary-hover)">primary-hover<span class="lbl">oklch(0.488 0.243 264)</span></div>
+  <div class="sw neutral" style="background:var(--primary-muted)">primary-muted<span class="lbl">oklch(0.932 0.032 264)</span></div>
+  <div class="sw neutral" style="background:var(--accent)">accent (gold)<span class="lbl">oklch(0.679 0.181 68)</span></div>
+</div>
+<div class="row">
+  <div class="sw" style="background:var(--success)">success<span class="lbl">oklch(0.627 0.194 145)</span></div>
+  <div class="sw neutral" style="background:var(--warning)">warning<span class="lbl">oklch(0.679 0.181 68)</span></div>
+  <div class="sw" style="background:var(--destructive)">destructive<span class="lbl">oklch(0.577 0.245 27)</span></div>
+  <div class="sw" style="background:var(--ring)">ring<span class="lbl">= primary</span></div>
+</div>
+</body></html>

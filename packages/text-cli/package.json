@@ -32,10 +32,11 @@
     "papia": "./bin/papia.js"
   },
   "files": [
-    "dist",
+    "dist/cli.js",
     "bin",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",

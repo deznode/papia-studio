@@ -52,6 +52,12 @@ interface EditorProps {
   tmGutter?: boolean;
   /** TM gutter decoration data (requires tmGutter=true) */
   tmGutterData?: TMGutterDecoration[];
+  /**
+   * Invoked on Cmd/Ctrl+Shift+K with the trimmed selection (or empty string).
+   * Wired into a high-precedence keymap so it overrides CodeMirror's default
+   * `deleteLine` for this chord.
+   */
+  onAddToGlossary?: (selection: string) => void;
 }
 
 /**
@@ -78,26 +84,48 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     targetText,
     tmGutter = false,
     tmGutterData,
+    onAddToGlossary,
   },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
+  const onAddToGlossaryRef = useRef(onAddToGlossary);
   const prevCoverageRef = useRef<Set<string>>(new Set());
 
-  // Keep onChange ref up to date
-  onChangeRef.current = onChange;
+  // Keep callback refs current so editor extensions (created once at mount)
+  // always invoke the latest props. Done in an effect rather than during
+  // render to satisfy `react-hooks/refs`.
+  useEffect(() => {
+    onChangeRef.current = onChange;
+    onAddToGlossaryRef.current = onAddToGlossary;
+  });
 
-  // Ref-closure for glossary autocomplete: stable source identity, dynamic data
+  // Ref-closure for glossary autocomplete: stable source identity, dynamic data.
+  // The ref is read only inside CompletionSource (fires on user input, not
+  // render), but lint can't prove that — keep the assignment in an effect.
   const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
-  glossaryTermsRef.current = glossaryEntries ?? [];
+  useEffect(() => {
+    glossaryTermsRef.current = glossaryEntries ?? [];
+  });
   const glossarySource = useMemo(
     () =>
       glossaryAutoComplete
         ? buildGlossarySource(() => glossaryTermsRef.current)
         : undefined,
     [glossaryAutoComplete]
+  );
+
+  // Stable handler that reads the latest callback via the ref, so the editor
+  // extension (which is created once at mount) always invokes the current prop.
+  const enableAddToGlossary = !!onAddToGlossary;
+  const stableOnAddToGlossary = useMemo(
+    () =>
+      enableAddToGlossary
+        ? (selection: string) => onAddToGlossaryRef.current?.(selection)
+        : undefined,
+    [enableAddToGlossary]
   );
 
   // Expose EditorView via ref
@@ -117,6 +145,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         glossaryHighlighting,
         glossarySource,
         tmGutter,
+        onAddToGlossary: stableOnAddToGlossary,
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
@@ -141,6 +170,10 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       view.destroy();
       viewRef.current = null;
     };
+    // `value` is intentionally omitted: it seeds the editor at mount and is
+    // synced separately in the next effect. Including it would re-create the
+    // editor on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     readOnly,
     linting,
@@ -148,7 +181,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     glossaryHighlighting,
     glossarySource,
     tmGutter,
-  ]); // Recreate if config changes
+    stableOnAddToGlossary,
+  ]);
 
   // Sync value from props when it changes externally
   useEffect(() => {

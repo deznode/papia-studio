@@ -92,6 +92,10 @@ interface EditorViewProps {
   tmFuzzyThreshold?: number;
   /** Add or remove a pane from the bundle. See SplitView for semantics. */
   onTogglePane?: (action: PaneToggleAction) => void;
+  /** Cmd/Ctrl+Shift+K in the source editor — receives the selected text. */
+  onSourceAddToGlossary?: (selection: string) => void;
+  /** Cmd/Ctrl+Shift+K in the target editor — receives the selected text. */
+  onTargetAddToGlossary?: (selection: string) => void;
 }
 
 export function EditorView({
@@ -108,6 +112,8 @@ export function EditorView({
   glossaryEntries,
   tmFuzzyThreshold,
   onTogglePane,
+  onSourceAddToGlossary,
+  onTargetAddToGlossary,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -295,6 +301,8 @@ export function EditorView({
       glossaryEntries={glossaryEntries}
       tmGutterData={tmGutterData}
       onTogglePane={onTogglePane}
+      onSourceAddToGlossary={onSourceAddToGlossary}
+      onTargetAddToGlossary={onTargetAddToGlossary}
     />
   );
 }

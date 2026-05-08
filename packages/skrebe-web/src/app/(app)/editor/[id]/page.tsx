@@ -873,6 +873,25 @@ export default function EditorPage() {
     []
   );
 
+  // Editor-scoped Cmd+Shift+K handlers. Bound inside CodeMirror at Prec.highest
+  // so they override CM's default `deleteLine` for this chord — a window-level
+  // listener cannot fix the data-loss footgun because deleteLine fires first.
+  const handleSourceAddToGlossary = useCallback(
+    (selection: string) => {
+      handleGlossaryAdd(selection || undefined, undefined);
+      setActiveRightPanel("glossary");
+    },
+    [handleGlossaryAdd]
+  );
+
+  const handleTargetAddToGlossary = useCallback(
+    (selection: string) => {
+      handleGlossaryAdd(undefined, selection || undefined);
+      setActiveRightPanel("glossary");
+    },
+    [handleGlossaryAdd]
+  );
+
   const handleGlossaryEdit = useCallback((entry: GlossaryEntry) => {
     setGlossaryFormEntry(entry);
     setIsGlossaryFormOpen(true);
@@ -1355,41 +1374,10 @@ export default function EditorPage() {
         return;
       }
 
-      // Cmd/Ctrl+Shift+K: Add selection to glossary
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.shiftKey &&
-        e.key.toLowerCase() === "k"
-      ) {
-        e.preventDefault();
-        // Check source editor selection first, then target
-        const sourceView = sourceEditorRef.current?.getView();
-        const targetView = targetEditorRef.current?.getView();
-
-        const sourceSel = sourceView?.state
-          .sliceDoc(
-            sourceView.state.selection.main.from,
-            sourceView.state.selection.main.to
-          )
-          ?.trim();
-
-        const targetSel = targetView?.state
-          .sliceDoc(
-            targetView.state.selection.main.from,
-            targetView.state.selection.main.to
-          )
-          ?.trim();
-
-        if (sourceSel) {
-          handleGlossaryAdd(sourceSel, undefined);
-        } else if (targetSel) {
-          handleGlossaryAdd(undefined, targetSel);
-        } else {
-          handleGlossaryAdd();
-        }
-        setActiveRightPanel("glossary");
-        return;
-      }
+      // Cmd/Ctrl+Shift+K is bound inside the CodeMirror keymap at Prec.highest
+      // (handleSourceAddToGlossary / handleTargetAddToGlossary). A window-level
+      // handler can't capture the selection — CM's default `deleteLine` fires
+      // first and destroys the line.
 
       // Cmd/Ctrl+S: Save with version snapshot
       if (
@@ -1423,7 +1411,6 @@ export default function EditorPage() {
     toggleWordListPanel,
     toggleReviewLogPanel,
     handleUserWordAdd,
-    handleGlossaryAdd,
     toggleSidebar,
     approveSegment,
     unapproveSegment,
@@ -1547,6 +1534,8 @@ export default function EditorPage() {
               glossaryEntries={effectiveGlossary}
               tmFuzzyThreshold={settings.tmFuzzyThreshold}
               onTogglePane={handleTogglePane}
+              onSourceAddToGlossary={handleSourceAddToGlossary}
+              onTargetAddToGlossary={handleTargetAddToGlossary}
             />
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (

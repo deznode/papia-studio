@@ -5,7 +5,7 @@ import {
   highlightActiveLine,
   drawSelection,
 } from "@codemirror/view";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Prec } from "@codemirror/state";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import {
@@ -43,6 +43,12 @@ interface EditorExtensionOptions {
   glossarySource?: CompletionSource;
   /** Enable TM match gutter (target editor only) */
   tmGutter?: boolean;
+  /**
+   * Callback invoked on Cmd/Ctrl+Shift+K with the trimmed selection text
+   * (empty string if no selection). Bound at `Prec.highest` so it overrides
+   * CodeMirror's default `deleteLine` binding for this chord.
+   */
+  onAddToGlossary?: (selection: string) => void;
 }
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
@@ -131,6 +137,24 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
       markdownLanguage.data.of({ autocomplete: options.glossarySource })
     );
     extensions.push(autocompletion({ activateOnTyping: true }));
+  }
+
+  if (options.onAddToGlossary) {
+    const onAddToGlossary = options.onAddToGlossary;
+    extensions.push(
+      Prec.highest(
+        keymap.of([
+          {
+            key: "Mod-Shift-k",
+            run: (view) => {
+              const { from, to } = view.state.selection.main;
+              onAddToGlossary(view.state.sliceDoc(from, to).trim());
+              return true;
+            },
+          },
+        ])
+      )
+    );
   }
 
   return extensions;

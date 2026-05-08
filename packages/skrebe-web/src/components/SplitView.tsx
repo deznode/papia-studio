@@ -40,6 +40,10 @@ interface SplitViewProps {
    * for panes that contain text.
    */
   onTogglePane?: (action: PaneToggleAction) => void;
+  /** Cmd/Ctrl+Shift+K in the source editor — receives the selected text. */
+  onSourceAddToGlossary?: (selection: string) => void;
+  /** Cmd/Ctrl+Shift+K in the target editor — receives the selected text. */
+  onTargetAddToGlossary?: (selection: string) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -153,6 +157,8 @@ export function SplitView({
   glossaryEntries,
   tmGutterData,
   onTogglePane,
+  onSourceAddToGlossary,
+  onTargetAddToGlossary,
 }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
@@ -318,6 +324,7 @@ export function SplitView({
         glossaryEntries={glossaryEntries}
         tmGutter={true}
         tmGutterData={tmGutterData}
+        onAddToGlossary={onTargetAddToGlossary}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -344,6 +351,7 @@ export function SplitView({
         glossaryHighlighting={!!glossaryEntries?.length}
         glossaryEntries={glossaryEntries}
         targetText={includeGap ? targetText : undefined}
+        onAddToGlossary={onSourceAddToGlossary}
       />
       {!sourceText && (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
@@ -433,6 +441,7 @@ export function SplitView({
                 glossaryHighlighting={!!glossaryEntries?.length}
                 glossaryEntries={glossaryEntries}
                 targetText={targetText}
+                onAddToGlossary={onSourceAddToGlossary}
               />
               {!sourceText && (
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
@@ -474,6 +483,7 @@ export function SplitView({
                 glossaryEntries={glossaryEntries}
                 tmGutter={true}
                 tmGutterData={tmGutterData}
+                onAddToGlossary={onTargetAddToGlossary}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -589,6 +599,7 @@ export function SplitView({
             glossaryEntries={glossaryEntries}
             tmGutter={true}
             tmGutterData={tmGutterData}
+            onAddToGlossary={onTargetAddToGlossary}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">

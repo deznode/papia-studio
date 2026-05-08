@@ -10,8 +10,6 @@ source: /roadmap next
 
 2. **Publish `@papia/text-cli` v0.1.0 to npm** — Medium. Implementation shipped 2026-05-05 in PR #70 (spec 034); spec 036 W5 added project-glossary plumbing. Package is currently `"private": true` and consumed via `pnpm exec papia` from the workspace. Promoted from Parked now that ADR-0012 P1 + P5 have shipped and the IDE-first surface is "feature-complete" sans the npm-distributable CLI. Publish ceremony: flip `private` to public, register scoped `@papia` org on npm + 2FA, README polish, decide sideload-vs-npm-only model for vscode-papia. Un-park trigger met: spec 036 closed, no remaining workspace-internal blockers.
 
-3. **Backfill CHANGELOG `[Unreleased]` with spec 037 entry + cut next umbrella release (`v0.11.0`)** — Low-Medium. Verified: `[Unreleased]` currently captures only the Theme 6 ASR handoff (PR #76) and the phantom FS-mode reload fix (`d48fd0b`). Spec 037 (PR #77) added user-facing marketing landing + route restructure (Skrebe moved to `/skrebe` under new `(app)` route group) — must be in CHANGELOG before triggering `release.yml`. Once filled, post-v0.10.0 work (spec 037 + Theme 6 + phantom-FS fix + `4857ee3` test simplification) is ready to bundle into v0.11.0. Same release ceremony pattern as v0.8.0 / v0.9.0 / v0.10.0.
-
 ### Candidates (not in priority order; surfaced 2026-05-05 during /core:discuss)
 
 - **ASR-2 / ASR-3: Cloud Modal endpoint + status indicator.** ~12–20h combined; biggest unknown is auth strategy (public + IP rate-limit at Modal vs proxy through skrebe-web vs JWT). Doesn't improve quality, only enables demo URLs without local Python install. Status doc lists this as P3 Deferred ("Cloud ASR deprioritized; local FastAPI sufficient for now"). Sized in conversation 2026-05-05.

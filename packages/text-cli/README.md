@@ -9,7 +9,7 @@
 - **`papia fix`** — apply auto-fixable corrections
 - **`papia suggest`** — call an LLM for replacement suggestions on each violation
 
-Pure-stateless v1 (per [ADR-0012](https://github.com/deznode/papia-studio/blob/main/docs/adr/0012-ide-first-platform-architecture.md) Phase 1.5). Reads from `stdin` or a file path, writes to `stdout`. No filesystem-backed `.papia.json` sidecar yet — that lands with ADR-0012 P1.
+Pure-stateless v1. Reads from `stdin` or a file path, writes to `stdout`. No filesystem-backed `.papia.json` sidecar yet — that lands in a future release.
 
 ## Install
 
@@ -129,4 +129,4 @@ If none yield a value, `papia suggest` exits 2 before contacting the LLM and nam
 
 ## Roadmap
 
-See [ADR-0012 — IDE-First Platform Architecture](https://github.com/deznode/papia-studio/blob/main/docs/adr/0012-ide-first-platform-architecture.md) for the rollout. Subsequent phases unlock filesystem-backed `.papia.json` (P1), folder/watch mode (P2), and glossary management commands (P4).
+Future releases will unlock filesystem-backed `.papia.json` sidecar state, folder and watch mode, and glossary management commands.

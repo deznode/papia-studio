@@ -106,7 +106,9 @@ git push origin text-cli-v0.1.0
 
 **One-time `@papia` scope claim:** create the org at <https://www.npmjs.com/org/create>, enable 2FA on the owner account, then `npm org set @papia <username> developer` for any additional maintainers.
 
-**License posture:** matches `vscode-papia` — `"license": "UNLICENSED"`.
+**License posture:** MIT (text-cli + bundled `text-core` and `llm-core`). LICENSE files in each package; `"license": "MIT"` in each `package.json`. text-core and llm-core remain `"private": true`.
+
+**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and re-link ADR-0012 in `packages/text-cli/README.md` (both stripped pre-publish to avoid 404s from npm against the private repo).
 
 ## Eval CI (LLM regression watch)
 

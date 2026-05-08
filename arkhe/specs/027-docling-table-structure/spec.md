@@ -2,7 +2,7 @@
 
 **ID:** 027-docling-table-structure
 **Created:** 2026-04-28
-**Status:** Draft
+**Status:** Reverted
 
 ---
 

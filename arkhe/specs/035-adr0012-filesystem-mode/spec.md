@@ -1,7 +1,7 @@
 # Spec 035: ADR-0012 P1 — Filesystem Mode in skrebe-web
 
 **Spec ID:** 035-adr0012-filesystem-mode
-**Status:** Draft
+**Status:** Complete
 **Created:** 2026-05-05
 **ADR:** [0012](../../../docs/adr/0012-ide-first-platform-architecture.md) (P1)
 **Predecessors:** Spec 029 (P0.5 — optional source/target), Spec 031 (P0 — vscode-papia v0.1.0), Spec 034 (P1.5 — `@papia/text-cli`)

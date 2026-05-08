@@ -1,7 +1,7 @@
 # ADR-0012 Phase 1 (P0.5): Optional source/target in DocumentBundle
 
 **Spec ID:** 029-adr0012-target-optional
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-04-30
 **ADR:** [docs/adr/0012-ide-first-platform-architecture.md](../../../docs/adr/0012-ide-first-platform-architecture.md)
 **Roadmap item:** `arkhe/roadmap/next-actions.md` #1

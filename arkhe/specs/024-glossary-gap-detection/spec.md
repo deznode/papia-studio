@@ -1,7 +1,7 @@
 # GLO-007: Glossary Gap Detection in Source Editor
 
 **Spec ID:** 024-glossary-gap-detection
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-03-13
 **Story:** GLO-007 in `arkhe/roadmap/requirements/glossary-management-stories.md`
 **Depends On:** [022-glossary-management](../022-glossary-management/spec.md) (complete)

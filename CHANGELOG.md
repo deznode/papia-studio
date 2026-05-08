@@ -7,14 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-05-08
+
 ### Added
 
+- **Papia Studio marketing landing** (spec 037, [#77](../../pull/77)): new `(marketing)` route group at `/` with a Kriolu-led hero ("Bu ta papia. Nu ta skrebe."), a scattered→snap `ToolGrid` surfacing six tools (Skrebe, Papia ASR, Dictionary, papia CLI, vscode-papia, cspell-kea) with audience badges + per-tool CTAs, and shared `MarketingHeader` + `Footer`. The Skrebe app moves to `/skrebe` under a new `(app)` route group; per-route `metadata.title` exports drive `Skrebe — Papia Studio` / `Papia ASR — Papia Studio` document titles. Tailwind v4 individual-`translate` / `rotate` reset for `prefers-reduced-motion` + mobile static stack; internal CTAs use Next.js `<Link>`; external links hardened with `rel="noopener noreferrer"`. Local-mode Clerk `auth()` crash on `/` guarded.
 - **ASR → Skrebe handoff** — New "Open in Editor" button on the Papia ASR transcript panel creates a target-only `.papia.json` bundle from the transcript and navigates to the editor. Bundles created this way carry `meta.source = "asr"` for future audio-attach features. Audio blob is discarded in v1 (the existing "Download Audio" button still works). Closes Papia ASR backlog Theme 6.
+
+### Changed
+
+- `idb-adapter` test suite: simplified `NotSupportedError` assertions for `listFiles` / `readFile` / `writeFile` / `statFile` — uses `await expect(...).rejects.toThrow(...)` instead of try/catch + manual `instanceof` checks. Companion to the async-conversion of those methods (see Fixed below).
 
 ### Fixed
 
 - **Phantom FS-mode crash on reload** (`skrebe-web`): when the user opened a folder, navigated away, and reloaded, `papia.storageMode === "fs"` survived in localStorage but the `FileSystemDirectoryHandle` did not — the adapter silently fell back to IDB while FS-only call sites (notably `editor/[id]/page.tsx` snapshot effect → `IndexedDBStorageAdapter.statFile`) still attempted FS operations and threw `NotSupportedError`. Now the saved `dirHandles` IDB table (Dexie v7) is the source of truth for "user had a folder open"; FS mode is opt-in per session via a new "Reopen <folder>" CTA on the home storage bar that re-grants permission with one click. Legacy `papia.storageMode` localStorage key is removed on first boot.
 - `IndexedDBStorageAdapter`: `listFiles` / `readFile` / `writeFile` / `statFile` converted to `async` so the `NotSupportedError` becomes a rejected promise rather than a synchronous throw, letting downstream `.catch()` blocks degrade gracefully instead of crashing the React render.
+
+### Documentation
+
+- Papia ASR product framing: removed Brava-dialect specification across `CLAUDE.md`, `PROJECT-STATUS.md` / `PROJECT-PLAN.md`, design-intent constitution + project-vision, papia-asr roadmap, and inference / skrebe-web copy — Papia ASR is now described as offline speech recognition for Cape Verdean Kriolu (general) (`4da2a33`).
+- Aligned 8 spec.md `Status:` headers with `PROJECT-STATUS.md` (the authoritative source): 7 In Progress / Draft → Complete, plus spec 027 Draft → Reverted. Cleared the stale-header bullet from PROJECT-STATUS.md Documentation Debt and the corresponding next-actions.md item (`7b4436d`).
 
 ## [0.10.0] - 2026-05-06
 
@@ -302,7 +314,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/deznode/papia-studio/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/deznode/papia-studio/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/deznode/papia-studio/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/deznode/papia-studio/compare/v0.7.0...v0.8.0

@@ -14,6 +14,7 @@ The two are independent. Umbrella tag versions and per-package versions don't ha
 | Package | Distribution | Release scheme |
 |---|---|---|
 | `vscode-papia` | Public sideload `.vsix` via GitHub Releases | Per-package — `vscode-papia-vX.Y.Z` |
+| `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` (currently manual; workflow to follow) |
 | `skrebe-web` | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`) | None — `git rev-parse HEAD` is what's running |
 | `text-core` | Internal workspace package (`private: true`) | None |
 | `llm-core` | Internal workspace package (`private: true`) | None |
@@ -72,6 +73,42 @@ When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0
 ## Internal packages
 
 `text-core`, `llm-core`, `inference`, `data-pipeline` are `private: true` workspace packages with no external publish path. Their `package.json` `version` field is unused outside the monorepo — leave it as-is. If/when one of them gets published to npm or PyPI, follow the **Adding a new per-package release track** section.
+
+## `@papia/text-cli` npm release (manual, v0.1.0)
+
+The first npm publish of `@papia/text-cli` is intentionally manual — we'll mirror it into a `release-text-cli.yml` workflow once the steps are validated end-to-end.
+
+```bash
+# 1. Confirm logged in to npm with the @papia org owner account
+npm whoami
+npm org ls @papia                     # confirms membership
+
+# 2. Build a clean bundle
+pnpm -C packages/text-cli build       # tsup inlines @papia/* deps
+pnpm -C packages/text-cli test        # 79 unit + smoke (run from root: pnpm -r test --filter @papia/text-cli)
+
+# 3. Dry-run pack to see exactly what will be published
+pnpm -C packages/text-cli pack --dry-run
+
+# 4. Publish (publishConfig.access=public is set in package.json)
+pnpm -C packages/text-cli publish --access public --otp <2FA-code>
+
+# 5. Smoke-test from a throwaway dir
+mkdir /tmp/papia-smoke && cd /tmp/papia-smoke
+npm install @papia/text-cli
+npx papia --version                   # → 0.1.0
+echo "kabu verde" | npx papia lint    # exits 1 with a kw→k diagnostic
+
+# 6. Tag in git (matches existing per-package convention)
+git tag text-cli-v0.1.0
+git push origin text-cli-v0.1.0
+```
+
+**One-time `@papia` scope claim:** create the org at <https://www.npmjs.com/org/create>, enable 2FA on the owner account, then `npm org set @papia <username> developer` for any additional maintainers.
+
+**License posture:** MIT (text-cli + bundled `text-core` and `llm-core`). LICENSE files in each package; `"license": "MIT"` in each `package.json`. text-core and llm-core remain `"private": true`.
+
+**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and re-link ADR-0012 in `packages/text-cli/README.md` (both stripped pre-publish to avoid 404s from npm against the private repo).
 
 ## Eval CI (LLM regression watch)
 

@@ -2,16 +2,32 @@
   "name": "@papia/text-cli",
   "version": "0.1.0",
   "description": "papia — CLI for ALUPEC orthography on Cape Verdean Kriolu Markdown (lint, fix, suggest).",
-  "private": true,
+  "license": "MIT",
+  "keywords": [
+    "alupec",
+    "kriolu",
+    "kabuverdianu",
+    "cape-verdean",
+    "creole",
+    "linter",
+    "markdown",
+    "cli",
+    "orthography"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "main": "./dist/cli.js",
   "bin": {
     "papia": "./bin/papia.js"
   },
   "files": [
-    "dist",
+    "dist/cli.js",
     "bin",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",

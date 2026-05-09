@@ -1,14 +1,28 @@
 # @papia/text-cli
 
+[![npm version](https://img.shields.io/npm/v/@papia/text-cli.svg)](https://www.npmjs.com/package/@papia/text-cli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 `papia` is a Node CLI for ALUPEC orthography tooling on Cape Verdean Kriolu markdown:
 
 - **`papia lint`** — flag ALUPEC orthography violations
 - **`papia fix`** — apply auto-fixable corrections
 - **`papia suggest`** — call an LLM for replacement suggestions on each violation
 
-Pure-stateless v1 (per [ADR-0012](../../docs/adr/0012-ide-first-platform-architecture.md) Phase 1.5). Reads from `stdin` or a file path, writes to `stdout`. No filesystem-backed `.papia.json` sidecar yet — that lands with ADR-0012 P1.
+Pure-stateless v1. Reads from `stdin` or a file path, writes to `stdout`. No filesystem-backed `.papia.json` sidecar yet — that lands in a future release.
 
 ## Install
+
+### From npm (recommended)
+
+```bash
+npm install -g @papia/text-cli   # globally — `papia` on $PATH
+# or in a project
+npm install -D @papia/text-cli
+npx papia --version
+```
+
+The bundle is self-contained: `tsup` inlines `@papia/text-core` and `@papia/llm-core` into `dist/cli.js`, so there are no `@papia/*` runtime dependencies to resolve.
 
 ### Inside this monorepo
 
@@ -18,29 +32,16 @@ pnpm -C packages/text-cli build   # produces a self-contained dist/cli.js
 pnpm exec papia --version          # prints 0.1.0
 ```
 
-### From a local tarball (for use in other repos — e.g. `skola-pipeline`)
-
-The build is bundled with `tsup`, so `dist/cli.js` inlines `@papia/text-core` and `@papia/llm-core`. That means you can `pnpm pack` and install the resulting tarball anywhere — no `@papia` npm publish required.
+### From a local tarball
 
 ```bash
-# 1. Build the bundle and produce the tarball (run inside this repo)
 pnpm -C packages/text-cli build
 pnpm -C packages/text-cli pack
 # → packages/text-cli/papia-text-cli-0.1.0.tgz
-
-# 2. Install it in another project (run inside that project)
-npm install -D /absolute/path/to/papia-studio/packages/text-cli/papia-text-cli-0.1.0.tgz
-# or globally on your machine:
-npm install -g  /absolute/path/to/papia-studio/packages/text-cli/papia-text-cli-0.1.0.tgz
-
-# 3. Use it
-npx papia --version       # local install
-papia --version           # global install
+npm install -g /absolute/path/to/papia-text-cli-0.1.0.tgz
 ```
 
-The tarball is git-ignored (`*.tgz`), so rebuild whenever you bump or rebuild the bundle.
-
-A public `npm` release under `@papia` will follow later under the `text-cli-v0.1.0` tag (see `RELEASING.md`).
+The tarball is git-ignored (`*.tgz`), so rebuild whenever you bump.
 
 ## Commands
 
@@ -128,4 +129,4 @@ If none yield a value, `papia suggest` exits 2 before contacting the LLM and nam
 
 ## Roadmap
 
-See [ADR-0012 — IDE-First Platform Architecture](../../docs/adr/0012-ide-first-platform-architecture.md) for the rollout. Subsequent phases unlock filesystem-backed `.papia.json` (P1), folder/watch mode (P2), and glossary management commands (P4).
+Future releases will unlock filesystem-backed `.papia.json` sidecar state, folder and watch mode, and glossary management commands.

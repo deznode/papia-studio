@@ -9,11 +9,7 @@ Public API
     from asr_data_pipeline import normalize, NormalizerConfig
 
     text = normalize("Hoje a casa é grande.")
-    # → "oje a kasa é grande."
-    # NOTE: regex alone produces this output. The bundled MFA lexicon
-    # expects "kaza" (intervocalic s→z); see the Limitations section of
-    # alupec_normalize.py and docs/papia-asr/30-research/mfa-spike-template.md
-    # § Known prerequisites.
+    # → "oji a kaza é grandi."
 
 Submodules
 ----------

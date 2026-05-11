@@ -15,19 +15,24 @@
 These are gaps known at scaffolding time. Resolve (or consciously accept) each
 before kicking off step 1, otherwise the spike result will be biased.
 
-- [ ] **Intervocalic `s → z` rule is NOT applied by `alupec_normalize`.** The
-  bundled `lexicons/kriolu_lexicon.dict` writes `kaza` (standard ALUPEC), but
-  the regex normalizer produces `kasa`. As-shipped, every common word like
-  *casa, fazer, kuza, mesmo* will OOV against the lexicon. Either:
-  1. add the rule to `alupec_normalize.py` (place it before the `ç→s` rule so
-     `graça → grasa` still holds), then re-run inline tests, **or**
-  2. expand the lexicon to include both `kaza` and `kasa` forms, **or**
-  3. document the OOV rate as a known confound on the spike's PASS rate.
-  Track the decision in § Anomalies below.
+- [ ] **Normalizer rules pending linguist review.** Two regex rules were
+  added on faith and need a Kriolu-fluent sanity check before relying on
+  the output for MFA:
+  - Intervocalic single `s → z` (casa → kaza). Voiceless sources (`ç`, `ss`)
+    correctly stay `s` per current ordering, but corner cases like loanwords
+    (`kiosque`, foreign proper nouns) may be over-applied.
+  - Word-final unstressed `e → i` (grande → grandi, hoje → oji). Lexical
+    exceptions exist — short pronouns drop the vowel entirely (`ele → el`,
+    not `eli`). The regex applies the more common transformation; manage
+    exceptions via lexicon entries.
 
-- [ ] **Word-final `e → i` is not regex-handled** (e.g. `grande → grandi`).
-  Lexical per ALUPEC; expect lexicon expansion to cover the closed set of
-  affected words (`grandi`, `noti`, `parti`, etc.).
+  Sample 20–30 transcript words from the GRN corpus after `prepare_corpus`
+  and spot-check against a native-speaker reference (or ALUPEC dictionary
+  PDF in `docs/`) before committing the normalized corpus to MFA.
+
+- [ ] **Final-vowel drop is not implemented.** PT `ele` → ALUPEC `el`,
+  PT `nós` → ALUPEC `nu`. The regex produces `eli` / `nós` (unchanged).
+  Closed set; expand the lexicon to include both forms or post-process.
 
 - [ ] **Phoneset matches your installed `portuguese_mfa` version.** Run
   `mfa model inspect dictionary portuguese_mfa | head -50` and verify all

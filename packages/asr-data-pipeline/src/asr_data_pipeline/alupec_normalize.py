@@ -13,10 +13,12 @@ conventions are lexicon-dependent and cannot be applied via regex alone:
                    Requires a word list to disambiguate.
   * /ʎ/ → "lh":    "filho" → "fidju" (dialectal) vs "filhu" (Sotavento).
                    Lexical choice, not orthographic.
-  * Final unstressed /ɨ/ vs /i/: lexical (e.g. "grande" → "grandi").
-  * Intervocalic single /s/ → /z/: NOT applied here pending linguist review.
-                   PT "casa" produces regex "kasa", but ALUPEC + the bundled
-                   MFA lexicon expect "kaza". Validate before running MFA.
+  * Final-vowel drop:   PT "ele" → ALUPEC "el" (not "eli"); PT "nós" → "nu".
+                   The regex applies the more common e→i transformation;
+                   short pronouns/clitics that drop the vowel entirely are
+                   lexical and must be handled via the lexicon.
+  * Final stressed /e/ kept (with accent): "café" stays "café" (the rule
+                   matches "e\\b", not "é\\b").
   * "x" vs "tx" vs "ch": ALUPEC variants — handled here as a flag.
 
 For the spike: this module covers ~70-80% of normalization needs for
@@ -60,17 +62,31 @@ class NormalizerConfig:
 
 # Ordered substitutions. Order matters: earlier rules can affect later context.
 # Each rule is (pattern, replacement, description).
+#
+# Critical ordering invariants:
+#   * intervocalic s→z runs BEFORE ç→s and ss→s, so graça→grasa (NOT graza)
+#     and passa→pasa (NOT paza). Only the originally-single intervocalic s
+#     gets voiced.
+#   * word-final e→i runs AFTER m\b→n, so quem→ken (NOT kim).
+#
 _RULES: list[tuple[str, str, str]] = [
     # ── Hard /k/ from Portuguese orthography ──────────────────────────────
     (r"qu(?=[ei])", "k", "qu → k before e/i (que → ki)"),
     (r"qü", "ku", "qü → ku (rare; loanwords)"),
     (r"qu(?=[ao])", "ku", "qua/quo → kua/kuo (água — but água not a regular case)"),
-    (r"c(?=[aouáàâãóòôõúùû])", "k", "c → k before a/o/u (casa → kasa)"),
+    (r"c(?=[aouáàâãóòôõúùû])", "k", "c → k before a/o/u (casa → kaza)"),
     # Note: word-initial "c + consonant" (Cristo → Kristu) is lexicon-dependent;
     # not handled here. Add overrides via a lexicon pass.
-    (r"ç", "s", "ç → s (graça → grasa)"),
+    # ── Intervocalic /s/ → /z/ (ALUPEC standard) ─────────────────────────
+    # Only originally-single s between vowels. Must run BEFORE ç→s and ss→s.
+    (
+        r"(?<=[aeiouáàâãéèêíìóòôõúù])s(?=[aeiouáàâãéèêíìóòôõúù])",
+        "z",
+        "intervocalic single s → z (kasa → kaza, faze → faze)",
+    ),
+    (r"ç", "s", "ç → s (graça → grasa — voiceless, NOT z)"),
     # ── Geminate consonants (PT only) ────────────────────────────────────
-    (r"ss", "s", "ss → s (passa → pasa)"),
+    (r"ss", "s", "ss → s (passa → pasa — voiceless, NOT z)"),
     (r"rr", "r", "rr → r (terra → tera) — phonemic in PT, not in Kriolu"),
     # ── /g/ from Portuguese "gu" ─────────────────────────────────────────
     (r"gu(?=[ei])", "g", "gu → g before e/i (guerra → gera)"),
@@ -82,6 +98,7 @@ _RULES: list[tuple[str, str, str]] = [
     # Handled conditionally via config below.
     # ── Word-final orthographic cleanups ─────────────────────────────────
     (r"m\b", "n", "word-final m → n (kon, pon — Kriolu nasal coda is /n/-like)"),
+    (r"e\b", "i", "word-final unstressed e → i (grande → grandi, hoje → oji)"),
 ]
 
 # These rules depend on config and are applied separately
@@ -108,14 +125,13 @@ def normalize(text: str, config: NormalizerConfig | None = None) -> str:
     Examples
     --------
     >>> normalize("Hoje a casa é grande.")
-    'oje a kasa é grande.'
+    'oji a kaza é grandi.'
     >>> normalize("Ele chega à praça.")
-    'ele txega à prasa.'
+    'eli txega à prasa.'
 
-    Note: this is the regex's output. The bundled MFA lexicon writes
-    "kaza" (intervocalic s→z) and "grandi" (word-final e→i). Those are
-    lexical/morphological transformations not handled here; see the
-    module-level Limitations.
+    Note: "eli" is the regex's mechanical output. ALUPEC would typically
+    write the pronoun as "el" (final vowel drop); that's lexical and not
+    handled by these rules. See module-level Limitations.
     """
     cfg = config or NormalizerConfig()
 
@@ -164,14 +180,15 @@ def fold_diacritics(text: str) -> str:
 # ─────────────────────────────────────────────────────────────────────────
 # Tests (run with: python -m pytest alupec_normalize.py -v)
 # ─────────────────────────────────────────────────────────────────────────
-def test_basic_kasa() -> None:
-    assert normalize("casa") == "kasa"
-    assert normalize("casas") == "kasas"
+def test_basic_kaza() -> None:
+    """c→k composed with intervocalic s→z (kaza is the ALUPEC form)."""
+    assert normalize("casa") == "kaza"
+    assert normalize("casas") == "kazas"  # final s preserved (not intervocalic)
 
 
 def test_qu_before_ei() -> None:
-    assert normalize("que") == "ke"
-    assert normalize("quem") == "ken"  # also via final m → n
+    assert normalize("que") == "ki"  # qu→k, then final e→i
+    assert normalize("quem") == "ken"  # qu→k, then m→n; e is not word-final
     assert normalize("aqui") == "aki"
 
 
@@ -212,7 +229,7 @@ def test_ch_preserved() -> None:
 
 
 def test_silent_h() -> None:
-    assert normalize("hoje") == "oje"
+    assert normalize("hoje") == "oji"  # silent h drop + final e→i
     assert normalize("hora") == "ora"
 
 
@@ -273,21 +290,31 @@ def test_fold_diacritics_is_idempotent() -> None:
     assert once == twice
 
 
-def test_lexicon_mismatch_known_gap() -> None:
-    """Regression test documenting the kaza/kasa gap.
-
-    The bundled MFA lexicon (`lexicons/kriolu_lexicon.dict`) uses standard
-    ALUPEC `kaza` for "casa", but this regex normalizer does NOT apply
-    intervocalic s→z and produces `kasa`. If a future change adds the s→z
-    rule, this test will break — which is the desired signal to also drop
-    the corresponding Limitations note in the module docstring.
-
-    See: docs/papia-asr/30-research/mfa-spike-template.md § Known prerequisites.
-    """
-    assert normalize("casa") == "kasa"
-    assert normalize("fazer") == "fazer"  # not "fazer" → "fazer"... no change either
-    # graça stays "grasa" (s from ç, NOT z) — this is correct in ALUPEC
+def test_intervocalic_s_to_z() -> None:
+    """Single intervocalic s → z (ALUPEC kaza). Voiceless sources stay s."""
+    assert normalize("casa") == "kaza"
+    # ss → s does NOT trigger z (geminate origin is voiceless)
+    assert normalize("passa") == "pasa"
+    # ç → s does NOT trigger z (cedilla origin is voiceless)
     assert normalize("graça") == "grasa"
+    assert normalize("começar") == "komesar"
+    # Word-boundary s (final / initial) is not "intervocalic"
+    assert normalize("os") == "os"
+    assert normalize("sapatu") == "sapatu"
+
+
+def test_final_e_to_i() -> None:
+    """Word-final unstressed e → i (ALUPEC oji, grandi, di)."""
+    assert normalize("hoje") == "oji"
+    assert normalize("grande") == "grandi"
+    assert normalize("de") == "di"
+    # Stressed final é is preserved (regex matches plain 'e', not 'é');
+    # c→k still fires before 'a' so "café" → "kafé".
+    assert normalize("café") == "kafé"
+    # Medial e is not touched (no word boundary)
+    assert normalize("eles") == "eles"  # ends in s, no final e to convert
+    # The standalone conjunction "e" (and) → "i"
+    assert normalize("tu e mi") == "tu i mi"
 
 
 if __name__ == "__main__":

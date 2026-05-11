@@ -30,10 +30,6 @@ before kicking off step 1, otherwise the spike result will be biased.
   and spot-check against a native-speaker reference (or ALUPEC dictionary
   PDF in `docs/`) before committing the normalized corpus to MFA.
 
-- [ ] **Final-vowel drop is not implemented.** PT `ele` → ALUPEC `el`,
-  PT `nós` → ALUPEC `nu`. The regex produces `eli` / `nós` (unchanged).
-  Closed set; expand the lexicon to include both forms or post-process.
-
 - [ ] **Phoneset matches your installed `portuguese_mfa` version.** Run
   `mfa model inspect dictionary portuguese_mfa | head -50` and verify all
   phones in `kriolu_lexicon.dict` are present. The `dj` and `tx` digraphs

@@ -26,7 +26,10 @@
 # ────────────────────────────────────────────────────────────────────
 # Subject pronouns + clitics
 # ────────────────────────────────────────────────────────────────────
-N	n
+# Note: 1sg pronoun is conventionally capitalized "N" in ALUPEC orthography,
+# but normalize() lowercases all transcripts before MFA lookup. Use lowercase
+# here so the lexicon matches post-normalize forms.
+n	n
 mi	m i
 bu	b u
 el	ɛ l
@@ -53,7 +56,6 @@ si	s i
 ma	m a
 mas	m a s
 so	s ɔ
-ku	k u
 pamodi	p a m ɔ d i
 puk	p u k
 porke	p ɔ ɾ k e
@@ -198,7 +200,7 @@ asin	a s ĩ
 agora	a g ɔ ɾ a
 gosi	g ɔ z i
 onti	õ t i
-amañan	a m a ɲ ã
+amanhan	a m a ɲ ã
 sempri	s ẽ p ɾ i
 nunka	n ũ k a
 tudu	t u d u

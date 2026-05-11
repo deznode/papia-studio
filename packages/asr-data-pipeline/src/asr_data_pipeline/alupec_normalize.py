@@ -13,10 +13,10 @@ conventions are lexicon-dependent and cannot be applied via regex alone:
                    Requires a word list to disambiguate.
   * /ʎ/ → "lh":    "filho" → "fidju" (dialectal) vs "filhu" (Sotavento).
                    Lexical choice, not orthographic.
-  * Final-vowel drop:   PT "ele" → ALUPEC "el" (not "eli"); PT "nós" → "nu".
-                   The regex applies the more common e→i transformation;
-                   short pronouns/clitics that drop the vowel entirely are
-                   lexical and must be handled via the lexicon.
+  * Final-vowel drop:   Closed-set lexical exceptions are now handled:
+                   PT "ele" → ALUPEC "el", PT "nós" → "nu" (see
+                   _LEXICAL_FINAL_EXCEPTIONS). Long-tail cases remain
+                   lexical — add to the exceptions list as they're found.
   * Final stressed /e/ kept (with accent): "café" stays "café" (the rule
                    matches "e\\b", not "é\\b").
   * "x" vs "tx" vs "ch": ALUPEC variants — handled here as a flag.
@@ -106,6 +106,14 @@ _NASAL_AO_RULES = [(r"ão\b", "on", "ão → on (mão → mon, Sotavento)")]
 _CH_TX_RULES = [(r"ch", "tx", "ch → tx (ALUPEC standard for /tʃ/)")]
 _SILENT_H_RULES = [(r"\bh", "", "drop word-initial silent h (hoje → oje)")]
 
+# Closed-set lexical exceptions applied AFTER the main rules.
+# These words drop the final vowel entirely instead of taking the e→i
+# transformation. Patterns operate on the post-rule intermediate forms.
+_LEXICAL_FINAL_EXCEPTIONS: list[tuple[str, str, str]] = [
+    (r"\beli\b", "el", "ele → el (1sg pronoun; e→i intermediate, then drop)"),
+    (r"\bnós\b", "nu", "nós → nu (1pl subject pronoun)"),
+]
+
 
 def normalize(text: str, config: NormalizerConfig | None = None) -> str:
     """Normalize Kriolu text to ALUPEC standard.
@@ -127,11 +135,7 @@ def normalize(text: str, config: NormalizerConfig | None = None) -> str:
     >>> normalize("Hoje a casa é grande.")
     'oji a kaza é grandi.'
     >>> normalize("Ele chega à praça.")
-    'eli txega à prasa.'
-
-    Note: "eli" is the regex's mechanical output. ALUPEC would typically
-    write the pronoun as "el" (final vowel drop); that's lexical and not
-    handled by these rules. See module-level Limitations.
+    'el txega à prasa.'
     """
     cfg = config or NormalizerConfig()
 
@@ -154,6 +158,10 @@ def normalize(text: str, config: NormalizerConfig | None = None) -> str:
     if cfg.drop_silent_h:
         for pattern, repl, _desc in _SILENT_H_RULES:
             text = re.sub(pattern, repl, text)
+
+    # Closed-set lexical exceptions (post-rule cleanup)
+    for pattern, repl, _desc in _LEXICAL_FINAL_EXCEPTIONS:
+        text = re.sub(pattern, repl, text)
 
     # Collapse double whitespace introduced by deletions
     text = re.sub(r"\s+", " ", text).strip()
@@ -315,6 +323,15 @@ def test_final_e_to_i() -> None:
     assert normalize("eles") == "eles"  # ends in s, no final e to convert
     # The standalone conjunction "e" (and) → "i"
     assert normalize("tu e mi") == "tu i mi"
+
+
+def test_lexical_final_drop() -> None:
+    """Closed-set exceptions that drop the final vowel instead of e→i."""
+    assert normalize("ele") == "el"
+    assert normalize("Ele chega") == "el txega"
+    assert normalize("nós sta") == "nu sta"
+    # Plural "eles" stays unchanged (medial e, no final-e match)
+    assert normalize("eles") == "eles"
 
 
 if __name__ == "__main__":

@@ -102,10 +102,16 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
    - Optuna for hyperparameter optimization
    - Weights & Biases for experiment tracking
 
-6. **packages/data-pipeline** - Data collection (scaffold)
-   - yt-dlp for audio extraction
-   - librosa/soundfile for audio processing
-   - Montreal Forced Aligner for alignment
+6. **packages/data-pipeline** - ALUPEC dictionary extraction (scaffold)
+   - `extract_dictionary.py`: pulls dictionary entries from source PDFs
+   - Distinct from `packages/asr-data-pipeline/` (audio + MFA tooling)
+
+7. **packages/asr-data-pipeline** - ASR alignment quality spike (MFA)
+   - CLI: `asr-download-grn`, `asr-prepare-corpus`, `asr-verify-alignment`
+   - Inline-tested ALUPEC normalizer at `src/asr_data_pipeline/alupec_normalize.py`
+   - MFA pronunciation dictionary at `src/asr_data_pipeline/lexicons/kriolu_lexicon.dict`
+   - Decision artifact template at `docs/papia-asr/30-research/mfa-spike-template.md`
+   - Output of the spike gates Themes 4–5 (un-park decision: GREEN/YELLOW/RED)
 
 ### Platform-Specific Notes
 

@@ -21,6 +21,7 @@ members = [
     "packages/data-pipeline",
     "packages/training",
     "packages/inference",
+    "packages/asr-data-pipeline",
 ]
 
 [tool.ruff]

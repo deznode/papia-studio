@@ -13,7 +13,10 @@ conventions are lexicon-dependent and cannot be applied via regex alone:
                    Requires a word list to disambiguate.
   * /ʎ/ → "lh":    "filho" → "fidju" (dialectal) vs "filhu" (Sotavento).
                    Lexical choice, not orthographic.
-  * Final unstressed /ɨ/ vs /i/: lexical.
+  * Final unstressed /ɨ/ vs /i/: lexical (e.g. "grande" → "grandi").
+  * Intervocalic single /s/ → /z/: NOT applied here pending linguist review.
+                   PT "casa" produces regex "kasa", but ALUPEC + the bundled
+                   MFA lexicon expect "kaza". Validate before running MFA.
   * "x" vs "tx" vs "ch": ALUPEC variants — handled here as a flag.
 
 For the spike: this module covers ~70-80% of normalization needs for
@@ -105,9 +108,14 @@ def normalize(text: str, config: NormalizerConfig | None = None) -> str:
     Examples
     --------
     >>> normalize("Hoje a casa é grande.")
-    'oji a kaza é grandi.'
+    'oje a kasa é grande.'
     >>> normalize("Ele chega à praça.")
     'ele txega à prasa.'
+
+    Note: this is the regex's output. The bundled MFA lexicon writes
+    "kaza" (intervocalic s→z) and "grandi" (word-final e→i). Those are
+    lexical/morphological transformations not handled here; see the
+    module-level Limitations.
     """
     cfg = config or NormalizerConfig()
 
@@ -246,6 +254,40 @@ def test_real_grn_sample() -> None:
     assert "ç" not in out
     assert "ch" not in out
     assert out == out.lower()
+
+
+def test_fold_diacritics_removes_accents() -> None:
+    """fold_diacritics() strips combining marks (use sparingly — ɛ vs e is phonemic in Kriolu)."""
+    assert fold_diacritics("é") == "e"
+    assert fold_diacritics("ã") == "a"
+    assert fold_diacritics("ç") == "c"
+    assert fold_diacritics("hoje à praça") == "hoje a praca"
+    # ASCII passthrough
+    assert fold_diacritics("hello") == "hello"
+
+
+def test_fold_diacritics_is_idempotent() -> None:
+    sample = "No princípio Deus criou os céus e a terra."
+    once = fold_diacritics(sample)
+    twice = fold_diacritics(once)
+    assert once == twice
+
+
+def test_lexicon_mismatch_known_gap() -> None:
+    """Regression test documenting the kaza/kasa gap.
+
+    The bundled MFA lexicon (`lexicons/kriolu_lexicon.dict`) uses standard
+    ALUPEC `kaza` for "casa", but this regex normalizer does NOT apply
+    intervocalic s→z and produces `kasa`. If a future change adds the s→z
+    rule, this test will break — which is the desired signal to also drop
+    the corresponding Limitations note in the module docstring.
+
+    See: docs/papia-asr/30-research/mfa-spike-template.md § Known prerequisites.
+    """
+    assert normalize("casa") == "kasa"
+    assert normalize("fazer") == "fazer"  # not "fazer" → "fazer"... no change either
+    # graça stays "grasa" (s from ç, NOT z) — this is correct in ALUPEC
+    assert normalize("graça") == "grasa"
 
 
 if __name__ == "__main__":

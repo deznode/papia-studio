@@ -10,6 +10,33 @@
 
 ---
 
+## 0. Known prerequisites — validate BEFORE running MFA
+
+These are gaps known at scaffolding time. Resolve (or consciously accept) each
+before kicking off step 1, otherwise the spike result will be biased.
+
+- [ ] **Intervocalic `s → z` rule is NOT applied by `alupec_normalize`.** The
+  bundled `lexicons/kriolu_lexicon.dict` writes `kaza` (standard ALUPEC), but
+  the regex normalizer produces `kasa`. As-shipped, every common word like
+  *casa, fazer, kuza, mesmo* will OOV against the lexicon. Either:
+  1. add the rule to `alupec_normalize.py` (place it before the `ç→s` rule so
+     `graça → grasa` still holds), then re-run inline tests, **or**
+  2. expand the lexicon to include both `kaza` and `kasa` forms, **or**
+  3. document the OOV rate as a known confound on the spike's PASS rate.
+  Track the decision in § Anomalies below.
+
+- [ ] **Word-final `e → i` is not regex-handled** (e.g. `grande → grandi`).
+  Lexical per ALUPEC; expect lexicon expansion to cover the closed set of
+  affected words (`grandi`, `noti`, `parti`, etc.).
+
+- [ ] **Phoneset matches your installed `portuguese_mfa` version.** Run
+  `mfa model inspect dictionary portuguese_mfa | head -50` and verify all
+  phones in `kriolu_lexicon.dict` are present. The `dj` and `tx` digraphs
+  are split as `d ʒ` / `t ʃ` per the lexicon's design notes — confirm those
+  IPA symbols are in the model's phoneset.
+
+---
+
 ## 1. Audio source
 
 | Field | Value |

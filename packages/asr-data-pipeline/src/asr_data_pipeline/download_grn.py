@@ -179,14 +179,16 @@ def _convert_and_manifest(
             txt_path.write_text("", encoding="utf-8")
 
         duration = len(audio) / TARGET_SR
-        entries.append(ManifestEntry(
-            file=wav_path.name,
-            duration_s=round(duration, 3),
-            sample_rate=TARGET_SR,
-            sha256=_sha256_file(wav_path),
-            source_url=source if source.startswith("http") else None,
-            source_file=source if not source.startswith("http") else None,
-        ))
+        entries.append(
+            ManifestEntry(
+                file=wav_path.name,
+                duration_s=round(duration, 3),
+                sample_rate=TARGET_SR,
+                sha256=_sha256_file(wav_path),
+                source_url=source if source.startswith("http") else None,
+                source_file=source if not source.startswith("http") else None,
+            )
+        )
         print(f"  {utt_id:8s} {duration:6.1f}s  ← {mp3_path.name}")
 
     manifest_path = out_dir.parent / "manifest.json"
@@ -205,7 +207,7 @@ def _convert_and_manifest(
         encoding="utf-8",
     )
     total = sum(e.duration_s for e in entries)
-    print(f"\nDone. {len(entries)} files, {total/60:.1f} minutes total.")
+    print(f"\nDone. {len(entries)} files, {total / 60:.1f} minutes total.")
     print(f"Manifest: {manifest_path}")
     print(f"\nNEXT: populate transcripts in {out_dir}/*.txt (one transcript per WAV).")
     print("Tip: pipe raw GRN scripts through alupec_normalize.normalize() first.")

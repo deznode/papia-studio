@@ -111,8 +111,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.dry_run:
             status = "WOULD WRITE" if will_change else "(no change)"
             print(f"  {status:11s} {stem}")
-            if will_change and existing:
-                print(f"     - {existing[:80]}")
+            if will_change:
+                if existing:
+                    print(f"     - {existing[:80]}")
+                else:
+                    print("     - (empty / new)")
                 print(f"     + {normalized[:80]}")
         else:
             out_txt.write_text(normalized + "\n", encoding="utf-8")
@@ -120,9 +123,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"  {'WROTE   ' if will_change else 'unchanged'} {stem}: {normalized[:60]}"
                 f"{'...' if len(normalized) > 60 else ''}"
             )
-            if will_change:
-                n_changed += 1
 
+        if will_change:
+            n_changed += 1
         n_paired += 1
 
     print()

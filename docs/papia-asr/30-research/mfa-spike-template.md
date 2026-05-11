@@ -174,4 +174,4 @@ Links to everything produced by the spike (commit SHA + paths):
 - `data/corpus/grn-wol/manifest.json`
 - `data/aligned/grn-wol/*.TextGrid` (NOT committed; gitignored)
 - `data/clips/grn-wol/scoring.csv` (committed for posterity)
-- This file: `arkhe/specs/0XX-mfa-spike/result.md`
+- This file: `docs/papia-asr/30-research/mfa-spike-result.md`

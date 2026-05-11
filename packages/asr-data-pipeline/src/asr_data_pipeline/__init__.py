@@ -9,7 +9,7 @@ Public API
     from asr_data_pipeline import normalize, NormalizerConfig
 
     text = normalize("Hoje a casa é grande.")
-    # → "oji a kaza é grandi."
+    # → "oje a kasa é grande."
 
 Submodules
 ----------
@@ -33,7 +33,7 @@ Resources
             from importlib.resources import files
             dict_path = files("asr_data_pipeline.lexicons") / "kriolu_lexicon.dict"
 
-See `docs/result-template.md` for the spike's decision artifact template.
+See `docs/papia-asr/30-research/mfa-spike-template.md` for the spike's decision artifact template.
 """
 
 from asr_data_pipeline.alupec_normalize import (

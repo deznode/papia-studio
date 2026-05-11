@@ -116,7 +116,7 @@ Tally the PASS rate. Per the spike plan:
 | 60–80% | **YELLOW** — viable with manual cleanup; recompute effort |
 | < 60% | **RED** — pivot to Wav2Vec2/MMS or train Kriolu MFA model |
 
-Copy `docs/papia-asr/30-research/mfa-spike-template.md` to `docs/papia-asr/30-research/mfa-spike-result.md` (both at the repo root) and fill it in.
+Open `docs/papia-asr/30-research/mfa-spike-result.md` (pre-staged with header metadata) and fill in the TBD fields as you work through the spike.
 
 ## Expected timing
 

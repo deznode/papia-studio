@@ -27,6 +27,8 @@ export function resolveNamedEditor(
   name: string,
   ctx: EditorContext
 ): string | null {
+  // stdin diagnostics carry the synthetic path "<stdin>"; no editor can open them.
+  if (ctx.absPath === "<stdin>") return null;
   switch (name) {
     case "skrebe":
       try {

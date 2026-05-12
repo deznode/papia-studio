@@ -35,4 +35,11 @@ describe("editor-registry", () => {
   it("exposes the set of known editor names", () => {
     expect(KNOWN_EDITORS).toEqual(["skrebe", "vscode", "finder"]);
   });
+
+  it("returns null for stdin diagnostics regardless of editor", () => {
+    const stdinCtx = { ...ctx, absPath: "<stdin>", relPath: "<stdin>" };
+    expect(resolveNamedEditor("skrebe", stdinCtx)).toBeNull();
+    expect(resolveNamedEditor("vscode", stdinCtx)).toBeNull();
+    expect(resolveNamedEditor("finder", stdinCtx)).toBeNull();
+  });
 });

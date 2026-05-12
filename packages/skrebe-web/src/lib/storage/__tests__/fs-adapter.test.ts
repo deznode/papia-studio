@@ -1433,6 +1433,29 @@ describe("FilesystemStorageAdapter — save() with meta.path", () => {
     expect(listAllFiles(root)).not.toContain("drafts/x.md");
   });
 
+  it("cleans up a pre-existing stale .md when meta.fileExtension flips to mdx", async () => {
+    // Asymmetric-extension case: a previous save left "drafts/x.md" on disk,
+    // and the new save flips meta.fileExtension to "mdx" while meta.path
+    // still carries the legacy .md extension. The fresh .mdx must be written
+    // and the stale .md must be removed in a single save — never both on disk.
+    const root = createNestedFakeDir();
+    root.seed("drafts/x.md", "stale markdown");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.save(
+      makeNestedBundle("drafts/x.md", {
+        meta: { fileExtension: "mdx" },
+      })
+    );
+
+    const files = listAllFiles(root);
+    expect(files).toContain("drafts/x.mdx");
+    expect(files).not.toContain("drafts/x.md");
+    // Fresh content lands in the new file; the stale write is gone.
+    const fresh = root.subdirs.get("drafts")!.files.get("x.mdx")!.content;
+    expect(fresh).toBe("Texto");
+  });
+
   it("does not leak meta.path into the persisted markdown or sidecar", async () => {
     const root = createNestedFakeDir();
     const adapter = new FilesystemStorageAdapter(root.handle);

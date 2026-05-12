@@ -14,22 +14,27 @@
  * browser back stack — the back button should leave the project, not walk
  * through every file the user touched.
  */
+import { parseSkrebeEditorUrl } from "@papia/text-core";
+
 const ACTIVE_FILE_PARAM = "file";
 
 /**
- * Read the active file path from `window.location.search`. Returns `null`
- * when the param is absent or empty (caller renders a "no file selected"
- * state). Trims whitespace so a stray space in a hand-edited URL doesn't
- * crash the editor.
+ * Read the active file path from the current URL via `parseSkrebeEditorUrl`.
+ * Returns `null` when the URL is not a canonical `/editor/<basename>` shape
+ * (e.g. /settings, /papia, homepage) or when `?file=` is absent/empty —
+ * caller renders a "no file selected" state. The parser handles trimming
+ * and empty-string normalization; non-editor routes throw and we fall
+ * through to `null` so unrelated routes calling this helper don't crash.
  */
 export function getActiveFile(): string | null {
   if (typeof window === "undefined") return null;
-  const value = new URLSearchParams(window.location.search).get(
-    ACTIVE_FILE_PARAM
-  );
-  if (value === null) return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
+  try {
+    const parsed = parseSkrebeEditorUrl(window.location.href);
+    return parsed.filePath ?? null;
+  } catch {
+    // Non-editor route (or malformed URL) — fall through to null.
+    return null;
+  }
 }
 
 /**

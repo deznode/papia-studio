@@ -69,7 +69,13 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     await this.db.bundles.put(updated);
   }
 
-  async delete(id: string): Promise<void> {
+  async delete(
+    id: string,
+    // IDB has no concept of paths; `opts.path` is silently ignored to keep
+    // the call shape uniform with the FS adapter.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _opts?: { path?: string }
+  ): Promise<void> {
     await this.db.bundles.delete(id);
   }
 
@@ -88,7 +94,11 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
    */
   async rename(
     oldId: string,
-    newTitle: string
+    newTitle: string,
+    // IDB has no concept of paths; `opts.path` is silently ignored to keep
+    // the call shape uniform with the FS adapter.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    _opts?: { path?: string }
   ): Promise<{ newId: string; newPath: string | null }> {
     const slug = slugifyTitle(newTitle);
     // Fall back to the existing id when the slug is unsalvageable rather

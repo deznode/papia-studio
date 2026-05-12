@@ -135,8 +135,13 @@ export interface StorageAdapter {
   /**
    * Delete a bundle by ID. No-op if the bundle does not exist.
    * Implementations also remove any sibling sidecar files where applicable.
+   *
+   * In FS mode, when `opts.path` is set, the markdown + sidecar are removed
+   * from that path's parent directory. When `opts.path` is absent, the
+   * operation targets the workspace root (legacy behavior). IDB mode
+   * ignores `opts.path`.
    */
-  delete(id: string): Promise<void>;
+  delete(id: string, opts?: { path?: string }): Promise<void>;
 
   /**
    * Rename a bundle's stable id and human-readable title atomically.
@@ -153,10 +158,17 @@ export interface StorageAdapter {
    * a generic `Error` when `newTitle` produces an empty slug. Original
    * files are untouched on either failure path so the UI can revert
    * cleanly.
+   *
+   * In FS mode, when `opts.path` is set, the rename happens within the
+   * containing directory; the new id slot is checked for collisions in
+   * the same directory only. `newPath` reflects the new POSIX path at
+   * the same depth. Cross-directory renames are rejected (titles
+   * containing `/`).
    */
   rename(
     oldId: string,
-    newTitle: string
+    newTitle: string,
+    opts?: { path?: string }
   ): Promise<{ newId: string; newPath: string | null }>;
 
   /**

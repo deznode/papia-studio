@@ -1317,3 +1317,319 @@ describe("FilesystemStorageAdapter — loadByPath()", () => {
     ).rejects.toBeInstanceOf(FilesystemPermissionError);
   });
 });
+
+/* ─── Wave B: save() with meta.path — Task 6 ──────────────────────────────── */
+
+function listAllFiles(root: FakeDir, prefix = ""): string[] {
+  const out: string[] = [];
+  for (const fname of root.files.keys()) {
+    out.push(prefix ? `${prefix}/${fname}` : fname);
+  }
+  for (const [dname, sub] of root.subdirs) {
+    out.push(...listAllFiles(sub, prefix ? `${prefix}/${dname}` : dname));
+  }
+  return out;
+}
+
+function makeNestedBundle(
+  path: string,
+  overrides?: Partial<DocumentBundle>
+): DocumentBundle {
+  const leaf = path.split("/").pop()!;
+  const id = leaf.replace(/\.(md|mdx)$/i, "");
+  const baseMeta = {
+    id,
+    title: id,
+    createdAt: "2026-04-01T00:00:00Z",
+    updatedAt: "2026-04-01T00:00:00Z",
+    targetLanguage: LANGUAGE.KRIOLU,
+    dialect_preference: "general" as const,
+    fileExtension: "md" as const,
+    path,
+  };
+  const { meta: metaOverride, ...rest } = overrides ?? {};
+  return {
+    version: BUNDLE_VERSION,
+    meta: { ...baseMeta, ...(metaOverride ?? {}) },
+    target: { text: "Texto" },
+    reviewLog: [],
+    versions: [],
+    glossary: [],
+    ...rest,
+  } as DocumentBundle;
+}
+
+describe("FilesystemStorageAdapter — save() with meta.path", () => {
+  it("writes the markdown at the nested location", async () => {
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.save(makeNestedBundle("drafts/microlearn/index.md"));
+
+    expect(listAllFiles(root)).toContain("drafts/microlearn/index.md");
+    expect(listAllFiles(root)).not.toContain("index.md");
+  });
+
+  it("creates intermediate directories on first save (mkdir -p)", async () => {
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.save(makeNestedBundle("lessons/01/intro.md"));
+    expect(listAllFiles(root)).toContain("lessons/01/intro.md");
+  });
+
+  it("writes the sidecar colocated with the markdown when payload appears", async () => {
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.save(
+      makeNestedBundle("drafts/microlearn/index.md", {
+        reviewLog: [
+          { id: "ev1", type: "approved", timestamp: "2026-04-02T00:00:00Z" },
+        ],
+      })
+    );
+
+    expect(listAllFiles(root)).toContain("drafts/microlearn/index.papia.json");
+    expect(listAllFiles(root)).not.toContain("index.papia.json");
+  });
+
+  it("removes the colocated sidecar when payload empties (T-10 parity)", async () => {
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.save(
+      makeNestedBundle("drafts/x.md", {
+        reviewLog: [
+          { id: "ev1", type: "approved", timestamp: "2026-04-02T00:00:00Z" },
+        ],
+      })
+    );
+    expect(listAllFiles(root)).toContain("drafts/x.papia.json");
+
+    await adapter.save(makeNestedBundle("drafts/x.md", { reviewLog: [] }));
+    expect(listAllFiles(root)).not.toContain("drafts/x.papia.json");
+    expect(listAllFiles(root)).toContain("drafts/x.md");
+  });
+
+  it("honors meta.fileExtension over the path extension", async () => {
+    // Path says .md, bundle says .mdx. The bundle's fileExtension is
+    // authoritative — the on-disk file is written as .mdx and the stale
+    // .md (if any) is cleaned up so the directory isn't left with both.
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.save(
+      makeNestedBundle("drafts/x.md", {
+        meta: { fileExtension: "mdx" },
+      })
+    );
+
+    expect(listAllFiles(root)).toContain("drafts/x.mdx");
+    expect(listAllFiles(root)).not.toContain("drafts/x.md");
+  });
+
+  it("does not leak meta.path into the persisted markdown or sidecar", async () => {
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.save(
+      makeNestedBundle("drafts/microlearn/index.md", {
+        meta: { title: "Custom Title" },
+      })
+    );
+
+    const md = root.subdirs
+      .get("drafts")!
+      .subdirs.get("microlearn")!
+      .files.get("index.md")!.content;
+    expect(md).toBe("Texto");
+    expect(md).not.toContain("drafts/microlearn/index.md");
+
+    const sidecarText = root.subdirs
+      .get("drafts")!
+      .subdirs.get("microlearn")!
+      .files.get("index.papia.json")!.content;
+    const parsed = JSON.parse(sidecarText);
+    expect(parsed).not.toHaveProperty("path");
+    expect(JSON.stringify(parsed)).not.toContain("microlearn");
+  });
+});
+
+describe("FilesystemStorageAdapter — save() without meta.path (regression)", () => {
+  it("still writes at the workspace root", async () => {
+    // Existing AC-3.4/5.2 behavior preserved when meta.path is absent.
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+    await adapter.save(makeBundle());
+    expect(listAllFiles(root)).toContain("doc1.md");
+  });
+});
+
+/* ─── Wave B: delete() with opts.path — Task 8 ────────────────────────────── */
+
+describe("FilesystemStorageAdapter — delete() with path", () => {
+  it("removes markdown + sidecar at the nested location", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/microlearn/index.md", "x");
+    seedFile(root, "drafts/microlearn/index.papia.json", "{}");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.delete("index", { path: "drafts/microlearn/index.md" });
+
+    expect(listAllFiles(root)).not.toContain("drafts/microlearn/index.md");
+    expect(listAllFiles(root)).not.toContain(
+      "drafts/microlearn/index.papia.json"
+    );
+  });
+
+  it("is a no-op when the nested directory does not exist", async () => {
+    const root = createNestedFakeDir();
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await expect(
+      adapter.delete("index", { path: "drafts/microlearn/index.md" })
+    ).resolves.toBeUndefined();
+  });
+
+  it("still targets the root when opts.path is absent", async () => {
+    const root = createNestedFakeDir({ "x.md": "y" });
+    const adapter = new FilesystemStorageAdapter(root.handle);
+    await adapter.delete("x");
+    expect(listAllFiles(root)).not.toContain("x.md");
+  });
+
+  it("removes the .mdx variant when present at the nested location", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/microlearn/index.mdx", "x");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.delete("index", { path: "drafts/microlearn/index.mdx" });
+    expect(listAllFiles(root)).not.toContain("drafts/microlearn/index.mdx");
+  });
+});
+
+/* ─── Wave B: rename() at depth — Task 9 ──────────────────────────────────── */
+
+describe("FilesystemStorageAdapter — rename() with path", () => {
+  it("renames within the nested directory and returns the new POSIX path", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/microlearn/foo.md", "content");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    const result = await adapter.rename("foo", "Brava Story", {
+      path: "drafts/microlearn/foo.md",
+    });
+    expect(result).toEqual({
+      newId: "brava-story",
+      newPath: "drafts/microlearn/brava-story.md",
+    });
+    expect(listAllFiles(root)).toContain("drafts/microlearn/brava-story.md");
+    expect(listAllFiles(root)).not.toContain("drafts/microlearn/foo.md");
+  });
+
+  it("moves the colocated sidecar alongside the markdown", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/microlearn/foo.md", "content");
+    seedFile(
+      root,
+      "drafts/microlearn/foo.papia.json",
+      JSON.stringify({
+        sidecarVersion: SIDECAR_VERSION,
+        title: "Old Title",
+        annotations: [],
+        glossaryRefs: [],
+        tmPointers: [],
+        reviewLog: [],
+      })
+    );
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await adapter.rename("foo", "Bar Capitalized", {
+      path: "drafts/microlearn/foo.md",
+    });
+    expect(listAllFiles(root)).not.toContain(
+      "drafts/microlearn/foo.papia.json"
+    );
+    expect(listAllFiles(root)).toContain(
+      "drafts/microlearn/bar-capitalized.papia.json"
+    );
+    const sidecarText = root.subdirs
+      .get("drafts")!
+      .subdirs.get("microlearn")!
+      .files.get("bar-capitalized.papia.json")!.content;
+    const sidecar = JSON.parse(sidecarText);
+    expect(sidecar.title).toBe("Bar Capitalized");
+  });
+
+  it("throws FileExistsError on same-directory collision", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/foo.md", "f");
+    seedFile(root, "drafts/bar.md", "b");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await expect(
+      adapter.rename("foo", "bar", { path: "drafts/foo.md" })
+    ).rejects.toBeInstanceOf(FileExistsError);
+    // Both files untouched on collision.
+    expect(listAllFiles(root)).toEqual(
+      expect.arrayContaining(["drafts/foo.md", "drafts/bar.md"])
+    );
+  });
+
+  it("allows the same id in a sibling directory (no global collision check)", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/foo.md", "f");
+    seedFile(root, "other/bar.md", "b");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    // Renaming drafts/foo.md → drafts/bar.md should succeed even though a
+    // bar.md exists in other/ — collision is scoped to the same directory.
+    await adapter.rename("foo", "bar", { path: "drafts/foo.md" });
+    expect(listAllFiles(root)).toContain("drafts/bar.md");
+    expect(listAllFiles(root)).toContain("other/bar.md");
+  });
+
+  it("rejects titles containing '/' (cross-directory rename)", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/foo.md", "x");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    await expect(
+      adapter.rename("foo", "subdir/new", { path: "drafts/foo.md" })
+    ).rejects.toThrow(/cross-directory/i);
+  });
+
+  it("same-slug rename updates title in place at depth", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/brava-story.md", "content");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    const result = await adapter.rename("brava-story", "Brava Story", {
+      path: "drafts/brava-story.md",
+    });
+    expect(result).toEqual({
+      newId: "brava-story",
+      newPath: "drafts/brava-story.md",
+    });
+    expect(listAllFiles(root)).toContain("drafts/brava-story.md");
+    const sidecarText = root.subdirs
+      .get("drafts")!
+      .files.get("brava-story.papia.json")!.content;
+    const sidecar = JSON.parse(sidecarText);
+    expect(sidecar.title).toBe("Brava Story");
+  });
+
+  it("preserves .mdx extension on rename at depth", async () => {
+    const root = createNestedFakeDir();
+    seedFile(root, "drafts/foo.mdx", "mdx content");
+    const adapter = new FilesystemStorageAdapter(root.handle);
+
+    const result = await adapter.rename("foo", "bar", {
+      path: "drafts/foo.mdx",
+    });
+    expect(result).toEqual({ newId: "bar", newPath: "drafts/bar.mdx" });
+    expect(listAllFiles(root)).toContain("drafts/bar.mdx");
+    expect(listAllFiles(root)).not.toContain("drafts/foo.mdx");
+  });
+});

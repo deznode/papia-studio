@@ -367,6 +367,45 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     );
   }
 
+  async loadByPath(path: string): Promise<DocumentBundle | undefined> {
+    // Reject malformed paths early — same invariants as readFile/writeFile.
+    const { parents, leaf } = splitRelativePath(path);
+
+    // Resolve the parent directory; missing dir → return undefined (matches
+    // the "markdown is missing" contract). Permission errors surface as
+    // FilesystemPermissionError via the existing resolveDirectory wrapping.
+    let dir: FileSystemDirectoryHandle;
+    try {
+      dir = await resolveDirectory(this.dirHandle, parents, {
+        create: false,
+      });
+    } catch (err) {
+      if (isNotFoundError(err)) return undefined;
+      throw err;
+    }
+
+    // Derive basename + canonical id from the leaf. readMarkdown probes
+    // .md then .mdx, so passing the basename without extension matches the
+    // existing root-level contract.
+    const basename = leaf.replace(MD_RE, "");
+
+    const md = await readMarkdown(dir, basename);
+    if (!md) return undefined;
+
+    const sidecar = await readSidecar(dir, basename);
+    const bundle = reconstructBundle(
+      basename,
+      md.text,
+      md.lastModified,
+      md.extension,
+      sidecar
+    );
+
+    // Wave B in-memory marker — must NOT round-trip through sidecar. The
+    // serializer is structurally path-blind (sidecar.test.ts locks this).
+    return { ...bundle, meta: { ...bundle.meta, path } };
+  }
+
   async save(bundle: DocumentBundle): Promise<void> {
     const updated: DocumentBundle = {
       ...bundle,

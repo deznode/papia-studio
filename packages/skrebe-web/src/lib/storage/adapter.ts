@@ -108,6 +108,25 @@ export interface StorageAdapter {
   load(id: string): Promise<DocumentBundle | undefined>;
 
   /**
+   * Load a bundle by workspace-relative POSIX path. Resolves the markdown
+   * file at `path` and the colocated `<dir>/<basename>.papia.json` sidecar
+   * (if any), and reconstructs a `DocumentBundle` with `meta.id` set to the
+   * basename without extension and `meta.path` set to the input path.
+   *
+   * The presence of `meta.path` on the returned bundle is the in-memory
+   * marker that downstream `save()` / `delete()` / `rename()` calls branch
+   * on to operate at the nested location.
+   *
+   * Returns `undefined` when the markdown file does not exist. Throws
+   * `FilesystemPermissionError` on permission failures at any directory
+   * level. Rejects absolute paths and `..` segments via the existing
+   * `splitRelativePath` invariants (surfaced as `Error`).
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  loadByPath(path: string): Promise<DocumentBundle | undefined>;
+
+  /**
    * Persist a bundle. Bumps `meta.updatedAt` to now (ISO 8601).
    * Overwrites any existing record with the same ID.
    */

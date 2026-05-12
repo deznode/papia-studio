@@ -226,7 +226,8 @@ async function prototypeLoadByPath(
     versions: [],
     glossary: [],
     ...(sidecar?.annotations && {
-      annotations: sidecar.annotations as DocumentBundle["annotations"],
+      annotations:
+        sidecar.annotations as unknown as DocumentBundle["annotations"],
     }),
   };
   return validateBundle(candidate);

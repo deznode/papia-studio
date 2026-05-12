@@ -68,6 +68,7 @@ import {
   getActiveFile,
   setActiveFile,
 } from "@/lib/project/active-file";
+import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallback-toast";
 import { useAnnotations } from "@/hooks/useAnnotations";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import { useVersionHistory } from "@/hooks/useVersionHistory";
@@ -362,19 +363,7 @@ export default function EditorPage() {
   // than silently dropping the parameter.
   useEffect(() => {
     if (storageMode !== "fs") {
-      const fromUrl = getActiveFile();
-      if (fromUrl) {
-        // Cold deep-link arrives before <SonnerToaster /> (a layout sibling)
-        // subscribes to sonner's store, so a synchronous toast() lands in
-        // the void. rAF defers one paint frame so the Toaster's listener is
-        // armed by the time we dispatch.
-        requestAnimationFrame(() => {
-          toast(
-            "Deep-link requires filesystem mode — opening the bundle by ID instead.",
-            { id: "idb-deeplink-fallback" }
-          );
-        });
-      }
+      if (getActiveFile()) showIdbDeepLinkFallbackToast();
       setActiveFilePath(null);
       clearActiveFile();
       return;

@@ -31,15 +31,25 @@ function stripTrailingSlash(host: string): string {
   return host.replace(/\/+$/, "");
 }
 
-export function buildSkrebeEditorUrl(input: BuildSkrebeUrlInput): string {
+/**
+ * Same as `buildSkrebeEditorUrl` but emits just the path + query (no origin).
+ * Use this when calling Next.js' `router.push` / `router.replace`, which
+ * expect same-origin paths. Avoids the `.replace(/^https?:\/\/[^/]+/, "")`
+ * shim at the call site.
+ */
+export function buildSkrebeEditorPath(input: { filePath: string }): string {
   const trimmed = input.filePath.trim();
   assertRelativePath(trimmed);
-  const host = stripTrailingSlash(input.host ?? DEFAULT_HOST);
   const basename = basenameWithoutExt(trimmed);
   if (!basename) {
     throw new Error(
       `filePath produces an empty basename after extension removal: "${input.filePath}"`
     );
   }
-  return `${host}/editor/${encodeURIComponent(basename)}?file=${encodeURIComponent(trimmed)}`;
+  return `/editor/${encodeURIComponent(basename)}?file=${encodeURIComponent(trimmed)}`;
+}
+
+export function buildSkrebeEditorUrl(input: BuildSkrebeUrlInput): string {
+  const host = stripTrailingSlash(input.host ?? DEFAULT_HOST);
+  return `${host}${buildSkrebeEditorPath({ filePath: input.filePath })}`;
 }

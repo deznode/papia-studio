@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSkrebeEditorUrl } from "./build.js";
+import { buildSkrebeEditorPath, buildSkrebeEditorUrl } from "./build.js";
 
 describe("buildSkrebeEditorUrl", () => {
   describe("happy path", () => {
@@ -105,5 +105,35 @@ describe("buildSkrebeEditorUrl", () => {
         /empty basename/i
       );
     });
+  });
+});
+
+describe("buildSkrebeEditorPath", () => {
+  it("returns path + query without origin for a root-level file", () => {
+    expect(buildSkrebeEditorPath({ filePath: "cheatsheet.md" })).toBe(
+      "/editor/cheatsheet?file=cheatsheet.md"
+    );
+  });
+
+  it("returns path + query for a nested file", () => {
+    expect(
+      buildSkrebeEditorPath({ filePath: "drafts/microlearn/index.md" })
+    ).toBe("/editor/index?file=drafts%2Fmicrolearn%2Findex.md");
+  });
+
+  it("matches buildSkrebeEditorUrl without the origin", () => {
+    const path = buildSkrebeEditorPath({ filePath: "lesson-01.mdx" });
+    const url = buildSkrebeEditorUrl({ filePath: "lesson-01.mdx" });
+    expect(url.endsWith(path)).toBe(true);
+  });
+
+  it("rejects the same inputs as buildSkrebeEditorUrl", () => {
+    expect(() => buildSkrebeEditorPath({ filePath: "" })).toThrow(/empty/i);
+    expect(() =>
+      buildSkrebeEditorPath({ filePath: "/etc/passwd.md" })
+    ).toThrow(/relative/i);
+    expect(() =>
+      buildSkrebeEditorPath({ filePath: "drafts/../escape.md" })
+    ).toThrow(/parent|traversal|\.\./i);
   });
 });

@@ -186,4 +186,4 @@ export {
 
 // Skrebe deep-link helpers — URL build/parse for /editor/<basename>?file=<relpath>
 export type { BuildSkrebeUrlInput, ParsedSkrebeUrl } from './deep-link/index.js';
-export { buildSkrebeEditorUrl, parseSkrebeEditorUrl } from './deep-link/index.js';
+export { buildSkrebeEditorPath, buildSkrebeEditorUrl, parseSkrebeEditorUrl } from './deep-link/index.js';

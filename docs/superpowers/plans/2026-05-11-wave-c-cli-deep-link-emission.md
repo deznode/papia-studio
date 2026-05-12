@@ -14,6 +14,71 @@
 
 ---
 
+## Discovery / Reality Check (Task 0)
+
+_Read on 2026-05-12. Files inspected: `cli.ts`, `command.ts`, `commands/lint.ts`, `reporters/index.ts`, `reporters/json.ts`, `reporters/text.ts`, `core/diagnostic.ts`, `core/load-input.ts`._
+
+### CLI parser library
+**`citty`** (not Commander, not hand-rolled). Entry point is `runMain(main)` from `citty`. Commands are defined via `defineCommand({ meta, args, run })`. Flag types are declared inline in the `args` object of each command. To add new flags, add entries to `lint.ts`'s `args` object — no separate option-registration step.
+
+### Exact `Reporter` interface
+```typescript
+// reporters/index.ts
+export interface Reporter {
+  format(diagnostics: Diagnostic[], summary: ReporterSummary): string;
+}
+```
+Both existing reporters (`TextReporter`, `JsonReporter`) are **classes** that implement this interface. `createReporter(name, opts)` is the dispatch factory — it returns an instance, not a function.
+
+**Critical mismatch vs. plan snippets (Tasks 4–5):** The plan's `markdownReporter(result, opts)` snippet is a **standalone function** with a completely different signature (`result: { workspaceRoot, files: [] }`, no `diagnostics[]` or `summary`). That signature does **not** fit the `Reporter` interface. The markdown reporter must either:
+- (a) Implement `Reporter` with `format(diagnostics, summary)` — but then `workspaceRoot`, `relPath`, and `absPath` per file cannot come through that interface without extension; or
+- (b) Be a class with extra constructor options that holds `workspaceRoot` + a pre-grouped file map, receiving the flat `diagnostics[]` in `format()` and re-grouping by `d.filePath`.
+
+Option (b) is the least disruptive — it keeps the `Reporter` interface intact and lets `createReporter` stay the sole dispatch point. The plan's standalone-function approach requires a parallel dispatch path that bypasses the `Reporter` interface entirely. **Implementers must choose one of these two approaches and update Task 4's snippet accordingly.**
+
+### Exact `Diagnostic` interface fields
+```typescript
+interface Diagnostic {
+  ruleId: string;
+  severity: "error" | "warning" | "info";
+  message: string;
+  filePath: string | null;   // single file path, not grouped by file
+  line: number;
+  column: number;
+  endLine?: number;
+  endColumn?: number;
+  fix?: DiagnosticFix;       // { text: string; range: [number, number] }
+  url?: string;
+  aiSuggestion?: string;
+}
+```
+`filePath` is **`string | null`** (null when reading from stdin). Each diagnostic carries its own `filePath` — there is no pre-grouped file structure. To produce a per-file section in markdown output, the reporter must group the flat list by `filePath`.
+
+### Reporter registration and dispatch
+`createReporter(name: ReporterName, opts: CreateReporterOptions): Reporter` in `reporters/index.ts`. `ReporterName` is currently a union `"pretty" | "json"`. Adding `"markdown"` means:
+1. Widen the `ReporterName` union.
+2. Add a branch in `createReporter` that constructs a `MarkdownReporter` instance.
+3. Thread `workspaceRoot` + editor/template options through `CreateReporterOptions` (the opts bag already exists for this purpose — `TextReporterOptions` shows the pattern).
+
+### Single-file vs. directory walk
+`loadInput(args.file, io.stdin)` in `lint.ts` handles **one file path or stdin only** — no glob or directory recursion. `load-input.ts` calls `readFile(file, "utf8")` directly; there is no walker.
+
+**What Tasks 5–6 must add for multi-file markdown output:**
+- New `--files` glob / directory argument (or change the positional to accept multiple paths).
+- A directory-walk utility (e.g. `fast-glob` or `node:fs` `readdir` recursion) that discovers `*.md` / `*.mdx` files under the given path.
+- An `absPath` resolver: `path.resolve(workspaceRoot, relPath)` where `workspaceRoot = args.workspaceRoot ?? process.cwd()`.
+- The lint loop then iterates over the file list, accumulates all diagnostics, and passes the resolved `absPath` into `fromLinterMatch`.
+
+The smoke test (Task 6) that exercises "one nested file and one root-level file" **cannot work with the current single-file `loadInput` plumbing.** Either Task 5 adds the walk, or the smoke test uses two sequential `lint` invocations piped together (weaker).
+
+### Other surprises affecting downstream tasks
+- `computeSummary` takes a `fileCount: number` second argument (currently hardcoded to `1`). Multi-file walk will need to pass the actual count.
+- The `args.reporter` flag currently accepts only `"json"` or `"pretty"` (fallback). `citty` does not validate enum values natively, so unknown reporter names silently fall through to `"pretty"`. Task 5 must add an explicit guard for `"markdown"`.
+- `lint.ts` already validates against bad reporter names by falling through — the warning-on-unknown-`--editor` logic (Task 5 Step 2) needs to be added by the implementer from scratch.
+- No existing test uses a directory path as input. The `lint.test.ts` and smoke test are file/stdin oriented. New test fixtures for multi-file walk will need to be added under `packages/text-cli/src/__fixtures__/` or equivalent.
+
+---
+
 ## File Structure
 
 | File | Action | Responsibility |

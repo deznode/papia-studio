@@ -22,11 +22,14 @@ export function parseSkrebeEditorUrl(input: string): ParsedSkrebeUrl {
       `URL does not match /editor/<basename>: pathname="${url.pathname}"`
     );
   }
-  const basenameRaw = match[1] ?? "";
-  if (!basenameRaw) {
-    throw new Error(`URL has empty basename segment: "${input}"`);
+  // match[1] is guaranteed by the regex's `+` quantifier, but
+  // noUncheckedIndexedAccess widens it to string | undefined.
+  const basename = decodeURIComponent(match[1] as string).trim();
+  if (!basename) {
+    throw new Error(
+      `URL has empty or whitespace-only basename segment: "${input}"`
+    );
   }
-  const basename = decodeURIComponent(basenameRaw);
 
   const fileParam = url.searchParams.get("file");
   const filePath = fileParam ? fileParam.trim() : "";

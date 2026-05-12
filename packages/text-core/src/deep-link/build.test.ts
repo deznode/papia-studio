@@ -93,5 +93,17 @@ describe("buildSkrebeEditorUrl", () => {
         /empty/i
       );
     });
+
+    it("rejects filePath whose entire name is an extension (.md)", () => {
+      expect(() => buildSkrebeEditorUrl({ filePath: ".md" })).toThrow(
+        /empty basename/i
+      );
+    });
+
+    it("rejects filePath whose entire name is an uppercase .MDX extension", () => {
+      expect(() => buildSkrebeEditorUrl({ filePath: ".MDX" })).toThrow(
+        /empty basename/i
+      );
+    });
   });
 });

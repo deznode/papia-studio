@@ -36,5 +36,10 @@ export function buildSkrebeEditorUrl(input: BuildSkrebeUrlInput): string {
   assertRelativePath(trimmed);
   const host = stripTrailingSlash(input.host ?? DEFAULT_HOST);
   const basename = basenameWithoutExt(trimmed);
+  if (!basename) {
+    throw new Error(
+      `filePath produces an empty basename after extension removal: "${input.filePath}"`
+    );
+  }
   return `${host}/editor/${encodeURIComponent(basename)}?file=${encodeURIComponent(trimmed)}`;
 }

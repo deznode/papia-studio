@@ -80,5 +80,11 @@ describe("parseSkrebeEditorUrl", () => {
         parseSkrebeEditorUrl("http://localhost:3001/editor/")
       ).toThrow(/basename/i);
     });
+
+    it("rejects a whitespace-only basename segment (%20)", () => {
+      expect(() =>
+        parseSkrebeEditorUrl("http://localhost:3001/editor/%20")
+      ).toThrow(/basename/i);
+    });
   });
 });

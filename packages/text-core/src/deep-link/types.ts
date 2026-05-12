@@ -25,3 +25,17 @@ export interface ParsedSkrebeUrl {
    */
   filePath?: string;
 }
+
+export interface BuildVSCodeUrlInput {
+  /** Absolute POSIX-style path (the CLI resolves relpath → abspath via the workspace root). */
+  absPath: string;
+  /** 1-based line number. Optional. */
+  line?: number;
+  /** 1-based column number. Requires `line` to be present. */
+  column?: number;
+}
+
+export interface BuildFinderUrlInput {
+  /** Absolute POSIX-style path. */
+  absPath: string;
+}

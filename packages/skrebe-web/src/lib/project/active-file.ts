@@ -31,8 +31,17 @@ export function getActiveFile(): string | null {
   try {
     const parsed = parseSkrebeEditorUrl(window.location.href);
     return parsed.filePath ?? null;
-  } catch {
-    // Non-editor route (or malformed URL) — fall through to null.
+  } catch (err) {
+    // Non-editor route (e.g. /settings, /papia) — expected, stay quiet.
+    // Malformed /editor/... URL (e.g. Wave C CLI emitting a bad basename) —
+    // dev-only warn so the silent "no file selected" degradation is visible
+    // during integration. Production stays quiet on both.
+    if (
+      process.env.NODE_ENV !== "production" &&
+      window.location.pathname.startsWith("/editor/")
+    ) {
+      console.warn("[active-file] parseSkrebeEditorUrl failed", err);
+    }
     return null;
   }
 }

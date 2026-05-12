@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const toastMock = vi.fn();
 vi.mock("sonner", () => ({
@@ -23,16 +23,8 @@ describe("showIdbDeepLinkFallbackToast", () => {
     toastMock.mockClear();
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("does NOT dispatch the toast synchronously (the rAF defer is the whole point)", async () => {
-    // Regression guard for the Wave B Sonner timing race: on cold deep-link
-    // arrival, the editor effect runs before <SonnerToaster /> subscribes to
-    // sonner's store. A synchronous toast() call landed in the void. The fix
-    // wraps the toast in requestAnimationFrame so the listener mounts first.
-    // Asserting "not called immediately" locks that behavior in.
+    // Regression guard for the Sonner timing race — see helper JSDoc.
     showIdbDeepLinkFallbackToast();
 
     expect(toastMock).not.toHaveBeenCalled();
@@ -53,14 +45,12 @@ describe("showIdbDeepLinkFallbackToast", () => {
     });
   });
 
-  it("uses a stable id so concurrent calls dedupe via sonner", async () => {
+  it("emits the toast id on every call so sonner can dedupe", async () => {
     showIdbDeepLinkFallbackToast();
     showIdbDeepLinkFallbackToast();
 
     await flushAnimationFrame();
 
-    // Sonner dedupes by id — calls are emitted, but only one toast renders.
-    // The contract here is on the emitted call shape, not on sonner's behavior.
     expect(toastMock).toHaveBeenCalledTimes(2);
     for (const call of toastMock.mock.calls) {
       expect(call[1]).toEqual({ id: IDB_DEEP_LINK_FALLBACK_TOAST_ID });

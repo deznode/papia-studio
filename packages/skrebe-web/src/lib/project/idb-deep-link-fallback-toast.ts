@@ -1,13 +1,10 @@
 /**
- * Surface a one-time, deferred toast when the editor route receives a
- * `?file=` deep-link in IDB storage mode.
- *
  * Why the rAF defer: `<SonnerToaster />` is mounted as a sibling of the
  * editor route segment, so on cold deep-link arrival the editor's
  * `useEffect` runs before the toaster has subscribed to sonner's store.
  * A synchronous `toast()` lands in the void. Deferring one paint frame
  * lets the toaster's listener mount; microtask and `setTimeout(0)` defers
- * proved insufficient during Wave B development.
+ * proved insufficient.
  */
 import { toast } from "sonner";
 

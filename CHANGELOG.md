@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`@papia/text-cli` npm publish-prep** ([#79](../../pull/79)): package flipped from `private: true` to public (`publishConfig.access: public`), MIT-relicensed (text-cli + bundled `@papia/text-core` / `@papia/llm-core`, since tsup inlines both into `dist/cli.js`), npm metadata added (license, repository, bugs, homepage, keywords for discoverability). New `packages/text-cli/CHANGELOG.md` (Keep-a-Changelog) with v0.1.0 entry. README install flipped from "future npm release" to actual `npm install -g @papia/text-cli`. `RELEASING.md` extended with text-cli row in 'What ships' table + manual ceremony commands. Tarball slimmed via explicit `files: ["dist/cli.js", ...]` whitelist (was `["dist"]`) excluding the 2.5 MB `cli.js.map` — final tarball **192 KB → 82 KB packed (-57%), 6 files**. Workflow automation deferred; first publish runs manual.
+- `papia-studio-design` Claude Code skill (`.claude/skills/papia-studio-design/`) — design tokens (colors, typography, spacing, shadows, radii), 13 HTML component previews (buttons, inputs, cards, badges, lint decorations, etc.), Papia brand assets (wordmark, icon, CV flag, cultural symbols), and 3 UI kits (Papia ASR recording interface, Skrebe document editor, marketing landing). Design philosophy: Obsidian Light + Linear (minimal, content-first, keyboard-native).
+
+### Fixed
+
+- **GLO-002 `Cmd+Shift+K` data-loss in editor** (`fff246a`, `e309610`): the window-level handler from PR #32 silently lost user data — CodeMirror's `standardKeymap` binds `Mod-Shift-k` to `deleteLine`, which fires before the event bubbles to `window`, so every press of the chord with a selection deleted the line, collapsed the selection, and opened an empty form (every chord press was a destructive no-op). Fixed by binding inside `createEditorExtensions` at `Prec.highest` so it overrides `deleteLine` and reads the live selection from the focused view; per-side callbacks (`onSourceAddToGlossary` / `onTargetAddToGlossary`) plumbed through `EditorView` → `SplitView` → `Editor`; broken window listener removed. Followup `e309610` consolidates the two side-specific handlers into a unified `handleAddToGlossary(side, selection)` and moves callback-ref-current assignments out of render into a `useEffect` to satisfy `react-hooks/refs` (eslint-config-next@16) under the repo's `--max-warnings=0` policy. End-to-end verified via `playwright-cli` (target/source/no-selection prefill paths, line preserved, Cmd+K wordlist regression clean); 536 vitest tests pass.
+
 ## [0.11.0] - 2026-05-08
 
 ### Added

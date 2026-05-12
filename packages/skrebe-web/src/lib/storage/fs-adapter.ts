@@ -367,6 +367,45 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     );
   }
 
+  async loadByPath(path: string): Promise<DocumentBundle | undefined> {
+    // Reject malformed paths early — same invariants as readFile/writeFile.
+    const { parents, leaf } = splitRelativePath(path);
+
+    // Resolve the parent directory; missing dir → return undefined (matches
+    // the "markdown is missing" contract). Permission errors surface as
+    // FilesystemPermissionError via the existing resolveDirectory wrapping.
+    let dir: FileSystemDirectoryHandle;
+    try {
+      dir = await resolveDirectory(this.dirHandle, parents, {
+        create: false,
+      });
+    } catch (err) {
+      if (isNotFoundError(err)) return undefined;
+      throw err;
+    }
+
+    // Derive basename + canonical id from the leaf. readMarkdown probes
+    // .md then .mdx, so passing the basename without extension matches the
+    // existing root-level contract.
+    const basename = leaf.replace(MD_RE, "");
+
+    const md = await readMarkdown(dir, basename);
+    if (!md) return undefined;
+
+    const sidecar = await readSidecar(dir, basename);
+    const bundle = reconstructBundle(
+      basename,
+      md.text,
+      md.lastModified,
+      md.extension,
+      sidecar
+    );
+
+    // Wave B in-memory marker — must NOT round-trip through sidecar. The
+    // serializer is structurally path-blind (sidecar.test.ts locks this).
+    return { ...bundle, meta: { ...bundle.meta, path } };
+  }
+
   async save(bundle: DocumentBundle): Promise<void> {
     const updated: DocumentBundle = {
       ...bundle,
@@ -377,26 +416,76 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     };
     const { markdown, sidecar } = splitBundleSidecar(updated);
     const ext: FileExtension = updated.meta.fileExtension ?? "md";
+    const id = updated.meta.id;
 
-    await writeFile(this.dirHandle, `${updated.meta.id}.${ext}`, markdown);
+    if (updated.meta.path) {
+      // Path-aware branch — resolve the parent directory once and write
+      // markdown + sidecar at the nested location. The path's extension is
+      // informational; meta.fileExtension is authoritative for the on-disk
+      // filename (mirrors the root-level reconstructBundle contract).
+      const { parents } = splitRelativePath(updated.meta.path);
+      const dir = await resolveDirectory(this.dirHandle, parents, {
+        create: true,
+      });
+
+      await writeFile(dir, `${id}.${ext}`, markdown);
+
+      if (sidecar) {
+        await writeFile(
+          dir,
+          `${id}.papia.json`,
+          JSON.stringify(sidecar, null, 2)
+        );
+      } else {
+        await removeIfExists(dir, `${id}.papia.json`);
+      }
+
+      // If meta.fileExtension differs from the path-derived extension, drop
+      // the stale on-disk file at the other extension so the directory isn't
+      // left with both .md and .mdx for the same id.
+      const leaf = updated.meta.path.split("/").pop() ?? "";
+      const pathExt: FileExtension = /\.mdx$/i.test(leaf) ? "mdx" : "md";
+      if (pathExt !== ext) {
+        await removeIfExists(dir, `${id}.${pathExt}`);
+      }
+      return;
+    }
+
+    await writeFile(this.dirHandle, `${id}.${ext}`, markdown);
 
     if (sidecar) {
       await writeFile(
         this.dirHandle,
-        `${updated.meta.id}.papia.json`,
+        `${id}.papia.json`,
         JSON.stringify(sidecar, null, 2)
       );
     } else {
       // Lazy-create boundary: previous saves may have left a sidecar; a
       // bundle with empty payload should not keep it around (FR-5 / T-10).
-      await removeIfExists(this.dirHandle, `${updated.meta.id}.papia.json`);
+      await removeIfExists(this.dirHandle, `${id}.papia.json`);
     }
   }
 
-  async delete(id: string): Promise<void> {
-    await removeIfExists(this.dirHandle, `${id}.md`);
-    await removeIfExists(this.dirHandle, `${id}.mdx`);
-    await removeIfExists(this.dirHandle, `${id}.papia.json`);
+  async delete(id: string, opts?: { path?: string }): Promise<void> {
+    let dir: FileSystemDirectoryHandle;
+    if (opts?.path) {
+      try {
+        dir = await resolveDirectory(
+          this.dirHandle,
+          splitRelativePath(opts.path).parents,
+          { create: false }
+        );
+      } catch (err) {
+        // Parent dir gone → delete is idempotent at the nested location too.
+        if (isNotFoundError(err)) return;
+        throw err;
+      }
+    } else {
+      dir = this.dirHandle;
+    }
+    await removeIfExists(dir, `${id}.md`);
+    await removeIfExists(dir, `${id}.mdx`);
+    await removeIfExists(dir, `${id}.papia.json`);
   }
 
   async listWithPreview(): Promise<BundlePreview[]> {
@@ -494,11 +583,75 @@ export class FilesystemStorageAdapter implements StorageAdapter {
 
   async rename(
     oldId: string,
-    newTitle: string
+    newTitle: string,
+    opts?: { path?: string }
   ): Promise<{ newId: string; newPath: string | null }> {
     const newId = slugifyTitle(newTitle);
     if (!newId) {
       throw new Error("Title produces empty slug");
+    }
+    if (newTitle.includes("/")) {
+      throw new Error("Cross-directory rename is not supported");
+    }
+
+    if (opts?.path) {
+      const { parents } = splitRelativePath(opts.path);
+      const dir = await resolveDirectory(this.dirHandle, parents, {
+        create: false,
+      });
+      const ext = await detectMarkdownExtension(dir, oldId);
+      if (ext === undefined) {
+        throw new Error(`Cannot rename: no markdown file at "${opts.path}"`);
+      }
+
+      const bundle = await this.loadByPath(opts.path);
+      if (!bundle) {
+        throw new Error(`Cannot rename: bundle at "${opts.path}" not found`);
+      }
+
+      const parentDir = parents.join("/");
+      const buildPath = (id: string, e: FileExtension): string =>
+        parentDir ? `${parentDir}/${id}.${e}` : `${id}.${e}`;
+
+      // Same-id at depth: pure title update via save() at the same path.
+      if (newId === oldId) {
+        const updated: DocumentBundle = {
+          ...bundle,
+          meta: {
+            ...bundle.meta,
+            title: newTitle,
+            fileExtension: ext,
+            path: buildPath(newId, ext),
+          },
+        };
+        await this.save(updated);
+        return { newId, newPath: buildPath(newId, ext) };
+      }
+
+      // Same-directory collision check only.
+      if ((await detectMarkdownExtension(dir, newId)) !== undefined) {
+        throw new FileExistsError(newId);
+      }
+
+      const newPath = buildPath(newId, ext);
+      const renamed: DocumentBundle = {
+        ...bundle,
+        meta: {
+          ...bundle.meta,
+          id: newId,
+          title: newTitle,
+          fileExtension: ext,
+          path: newPath,
+        },
+      };
+      // Two-phase: save() writes new files at the nested location, then we
+      // remove the old leaves in the same directory.
+      await this.save(renamed);
+      await removeIfExists(dir, `${oldId}.md`);
+      await removeIfExists(dir, `${oldId}.mdx`);
+      await removeIfExists(dir, `${oldId}.papia.json`);
+
+      return { newId, newPath };
     }
 
     const ext = await detectMarkdownExtension(this.dirHandle, oldId);

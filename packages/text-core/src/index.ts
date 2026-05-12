@@ -183,3 +183,7 @@ export {
   papiaTMSchema,
   parsePapiaTM,
 } from './config/index.js';
+
+// Skrebe deep-link helpers — URL build/parse for /editor/<basename>?file=<relpath>
+export type { BuildSkrebeUrlInput, ParsedSkrebeUrl, BuildVSCodeUrlInput, BuildFinderUrlInput } from './deep-link/index.js';
+export { buildSkrebeEditorPath, buildSkrebeEditorUrl, parseSkrebeEditorUrl, buildVSCodeUrl, buildFinderUrl } from './deep-link/index.js';

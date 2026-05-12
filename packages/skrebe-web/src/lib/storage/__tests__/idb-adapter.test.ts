@@ -292,6 +292,7 @@ describe("IndexedDBStorageAdapter — file-CRUD unsupported (T-07)", () => {
     ["readFile", () => adapter.readFile("any.md")],
     ["writeFile", () => adapter.writeFile("any.md", "x")],
     ["statFile", () => adapter.statFile("any.md")],
+    ["loadByPath", () => adapter.loadByPath("drafts/x.md")],
   ])(
     "%s() rejects with NotSupportedError naming the method and idb mode",
     async (label, call) => {

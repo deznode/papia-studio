@@ -53,7 +53,7 @@ cat draft.md | papia lint      # read stdin
 papia lint --reporter json     # JSON output (one document, stable shape)
 ```
 
-`pretty` (default) emits eslint-style `path:line:col severity rule message` lines, color-aware via `process.stdout.isTTY`. `json` emits `{ "diagnostics": [...], "summary": { files, errors, warnings } }`.
+`pretty` (default) emits eslint-style `path:line:col severity rule message` lines, color-aware via `process.stdout.isTTY`. `json` emits `{ "diagnostics": [...], "summary": { files, errors, warnings } }`. `markdown` emits a GFM-table report with optional per-diagnostic editor deep-links — see [Editor deep-links](#editor-deep-links) below.
 
 Exit codes: `0` clean, `1` violations present, `2` runtime error.
 
@@ -82,6 +82,45 @@ Lints, then for each diagnostic asks `@papia/llm-core`'s `suggest()` for a repla
 `papia suggest` is sequential — one round-trip per diagnostic, no batching in v1. Pre-filter very large files if cost or latency is a concern.
 
 Exit codes: `0` after a successful pass, `1` when violations remain, `2` runtime error or unresolved API key.
+
+### Editor deep-links
+
+When `--reporter=markdown` is used, `papia lint` can emit a clickable deep-link per finding so reviewers can jump straight from the report to the file in their editor.
+
+````bash
+papia lint --reporter=markdown --editor=skrebe drafts/lesson.md
+papia lint --reporter=markdown --editor=skrebe,vscode,finder drafts/lesson.md
+papia lint --reporter=markdown \
+  --editor-url-template='zed://file/{absPath:raw}:{line}:{col}' \
+  drafts/lesson.md
+````
+
+**Named editors** (`--editor=<csv>`):
+
+| Name | URL shape |
+|---|---|
+| `skrebe` | `http://localhost:3001/editor/<bundle>?file=<encoded-relpath>` (override host via `--skrebe-host`) |
+| `vscode` | `vscode://file<absolute-path>:<line>:<column>` |
+| `finder` | `file://<absolute-path>` (macOS) |
+
+**Custom editors** (`--editor-url-template=<template>`):
+
+Template placeholders are substituted with workspace-resolved values from each diagnostic. Substitutions are URL-encoded by default; append `:raw` to skip encoding.
+
+| Placeholder | Meaning |
+|---|---|
+| `{absPath}` | Absolute path to the file |
+| `{relPath}` | Path relative to the workspace root (cwd at invocation time) |
+| `{basename}` | Filename without `.md` / `.mdx` extension |
+| `{line}` | 1-based line number of the finding |
+| `{col}` | 1-based column number of the finding |
+| `{absPath:raw}` (etc.) | Same value, no URL-encoding |
+
+Unknown placeholders are silently substituted with an empty string (a stderr warning is also emitted so typos like `{absPth}` surface during invocation).
+
+**Constraints (v0.1.0):** `--editor` accepts a comma-delimited list rather than being repeated. `--editor-url-template` takes a single template; to emit multiple custom URLs, invoke `papia lint` once per template and concatenate.
+
+`--editor`, `--editor-url-template`, and `--skrebe-host` have no effect with `--reporter=pretty` or `--reporter=json` — the CLI emits a stderr warning if any are set on a non-markdown invocation.
 
 ## Configuration
 
@@ -126,6 +165,8 @@ If none yield a value, `papia suggest` exits 2 before contacting the LLM and nam
 - No glossary integration; `suggest` calls use `variant: "general"` and an empty glossary.
 - No OS keychain bridging. `apiKey.keychain` parses but resolves to `undefined`.
 - No batching for `suggest` — one LLM round-trip per diagnostic.
+- `--editor` is comma-delimited (`--editor=skrebe,vscode`) rather than repeatable across multiple `--editor=` flags. Citty 0.2.2 does not expose `multiple: true` through its declarative arg API; a future release may switch to repeatable.
+- `--editor-url-template` accepts a single template per invocation.
 
 ## Roadmap
 

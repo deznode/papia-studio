@@ -73,6 +73,19 @@ export interface BundleMeta {
    * silently rewritten as `.md` (see fs-adapter `save()` and `rename()`).
    */
   fileExtension?: 'md' | 'mdx';
+
+  /**
+   * Workspace-relative POSIX path (FS mode only). Set by
+   * `StorageAdapter.loadByPath()` to mark a bundle that was loaded from a
+   * nested location. **In-memory only — must NOT be persisted in the
+   * sidecar.** The serializer (`splitBundleSidecar`) is structurally
+   * `path`-blind: it reads a fixed field whitelist that excludes this
+   * field, so the in-memory-only guarantee is enforced by the existing
+   * serializer's shape. When present, `save()`/`delete()`/`rename()`
+   * operate at the nested location; when absent, they operate at the
+   * workspace root (legacy behavior).
+   */
+  path?: string;
 }
 
 export interface DocumentContent {

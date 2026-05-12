@@ -1331,9 +1331,13 @@ function listAllFiles(root: FakeDir, prefix = ""): string[] {
   return out;
 }
 
+type NestedBundleOverrides = Omit<Partial<DocumentBundle>, "meta"> & {
+  meta?: Partial<DocumentBundle["meta"]>;
+};
+
 function makeNestedBundle(
   path: string,
-  overrides?: Partial<DocumentBundle>
+  overrides?: NestedBundleOverrides
 ): DocumentBundle {
   const leaf = path.split("/").pop()!;
   const id = leaf.replace(/\.(md|mdx)$/i, "");

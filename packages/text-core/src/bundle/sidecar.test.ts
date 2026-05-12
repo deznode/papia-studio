@@ -329,6 +329,29 @@ describe('splitBundleSidecar (lazy-create)', () => {
     expect(out.sidecar?.fileExtension).toBeUndefined();
   });
 
+  it('does NOT write meta.path into the sidecar payload (Wave B in-memory-only)', () => {
+    // meta.path is an in-memory marker set by StorageAdapter.loadByPath().
+    // It must never round-trip through the serializer. This test locks the
+    // structural guarantee that splitBundleSidecar reads a fixed field
+    // whitelist that excludes `path`.
+    const out = splitBundleSidecar(
+      emptyBundle({
+        meta: {
+          id: 'b-fixture',
+          title: 'Microlearning Lesson 1', // forces sidecar via title != id
+          createdAt: '2026-04-01T00:00:00Z',
+          updatedAt: '2026-04-01T00:00:00Z',
+          path: 'drafts/microlearn/index.md',
+        },
+      }),
+    );
+    expect(out.sidecar).toBeDefined();
+    expect(out.sidecar).not.toHaveProperty('path');
+    expect(JSON.stringify(out.sidecar)).not.toContain(
+      'drafts/microlearn/index.md',
+    );
+  });
+
   it('produced sidecar parses cleanly through sidecarSchema', () => {
     const out = splitBundleSidecar(
       emptyBundle({

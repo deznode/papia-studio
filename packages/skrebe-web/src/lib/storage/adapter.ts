@@ -108,6 +108,25 @@ export interface StorageAdapter {
   load(id: string): Promise<DocumentBundle | undefined>;
 
   /**
+   * Load a bundle by workspace-relative POSIX path. Resolves the markdown
+   * file at `path` and the colocated `<dir>/<basename>.papia.json` sidecar
+   * (if any), and reconstructs a `DocumentBundle` with `meta.id` set to the
+   * basename without extension and `meta.path` set to the input path.
+   *
+   * The presence of `meta.path` on the returned bundle is the in-memory
+   * marker that downstream `save()` / `delete()` / `rename()` calls branch
+   * on to operate at the nested location.
+   *
+   * Returns `undefined` when the markdown file does not exist. Throws
+   * `FilesystemPermissionError` on permission failures at any directory
+   * level. Rejects absolute paths and `..` segments via the existing
+   * `splitRelativePath` invariants (surfaced as `Error`).
+   *
+   * IDB-mode adapters throw `NotSupportedError`.
+   */
+  loadByPath(path: string): Promise<DocumentBundle | undefined>;
+
+  /**
    * Persist a bundle. Bumps `meta.updatedAt` to now (ISO 8601).
    * Overwrites any existing record with the same ID.
    */
@@ -116,8 +135,13 @@ export interface StorageAdapter {
   /**
    * Delete a bundle by ID. No-op if the bundle does not exist.
    * Implementations also remove any sibling sidecar files where applicable.
+   *
+   * In FS mode, when `opts.path` is set, the markdown + sidecar are removed
+   * from that path's parent directory. When `opts.path` is absent, the
+   * operation targets the workspace root (legacy behavior). IDB mode
+   * ignores `opts.path`.
    */
-  delete(id: string): Promise<void>;
+  delete(id: string, opts?: { path?: string }): Promise<void>;
 
   /**
    * Rename a bundle's stable id and human-readable title atomically.
@@ -134,10 +158,17 @@ export interface StorageAdapter {
    * a generic `Error` when `newTitle` produces an empty slug. Original
    * files are untouched on either failure path so the UI can revert
    * cleanly.
+   *
+   * In FS mode, when `opts.path` is set, the rename happens within the
+   * containing directory; the new id slot is checked for collisions in
+   * the same directory only. `newPath` reflects the new POSIX path at
+   * the same depth. Cross-directory renames are rejected (titles
+   * containing `/`).
    */
   rename(
     oldId: string,
-    newTitle: string
+    newTitle: string,
+    opts?: { path?: string }
   ): Promise<{ newId: string; newPath: string | null }>;
 
   /**

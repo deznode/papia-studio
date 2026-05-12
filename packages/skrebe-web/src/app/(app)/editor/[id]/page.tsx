@@ -10,7 +10,11 @@ import type {
   ReviewEvent,
   SuggestionCandidate,
 } from "@papia/text-core";
-import { LANGUAGE, variantToPreference } from "@papia/text-core";
+import {
+  LANGUAGE,
+  variantToPreference,
+  buildSkrebeEditorPath,
+} from "@papia/text-core";
 import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
 import { EditorView as CMEditorView } from "@codemirror/view";
@@ -64,6 +68,7 @@ import {
   getActiveFile,
   setActiveFile,
 } from "@/lib/project/active-file";
+import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallback-toast";
 import { useAnnotations } from "@/hooks/useAnnotations";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import { useVersionHistory } from "@/hooks/useVersionHistory";
@@ -256,13 +261,24 @@ export default function EditorPage() {
     setSidebarCollapsedState(getSidebarCollapsed());
   }, []);
 
-  // Load active bundle when ID changes
+  // Load active bundle when ID changes (or when ?file= changes in FS mode).
+  //
+  // Wave B: in FS mode, `?file=` is authoritative for bundle resolution —
+  // we route through `adapter.loadByPath(path)` so nested files load
+  // correctly. `getActiveFile()` reads the URL synchronously so the very
+  // first effect pass doesn't fire a doomed `load(bundleId)` before the
+  // active-file derivation effect propagates state. IDB mode (and FS mode
+  // without `?file=`) keeps the legacy `load(id)` path; the IDB toast
+  // below clears any stray `?file=` so it doesn't linger between modes.
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
-        const loaded = await adapter.load(bundleId);
+        const filePathFromUrl = storageMode === "fs" ? getActiveFile() : null;
+        const loaded = filePathFromUrl
+          ? await adapter.loadByPath(filePathFromUrl)
+          : await adapter.load(bundleId);
         if (!loaded) {
           setError("Document not found");
           setBundle(null);
@@ -295,7 +311,7 @@ export default function EditorPage() {
       }
     };
     load();
-  }, [bundleId, adapter]);
+  }, [bundleId, adapter, storageMode, activeFilePath]);
 
   // Warn before unload when dirty
   useEffect(() => {
@@ -340,8 +356,14 @@ export default function EditorPage() {
   // Initialize / re-derive activeFilePath when storage mode or bundleId
   // changes. In FS mode prefer `?file=`; fall back to `<bundleId>.md`.
   // In IDB mode clear the param so it doesn't linger across mode switches.
+  //
+  // Wave B: in IDB mode, surface a one-time toast when the user arrives
+  // with a `?file=` deep-link — the FS-only path can't be honored, but the
+  // bundle still loads by id so we want to explain the fallback rather
+  // than silently dropping the parameter.
   useEffect(() => {
     if (storageMode !== "fs") {
+      if (getActiveFile()) showIdbDeepLinkFallbackToast();
       setActiveFilePath(null);
       clearActiveFile();
       return;
@@ -554,23 +576,22 @@ export default function EditorPage() {
   };
 
   // FS-mode FileTree click. Captures session state for the previous file,
-  // then navigates to the new bundle. Root-level paths route via /editor/<id>;
-  // nested paths just update `?file=` (full nested-path editing lands in a
-  // follow-up — current FS adapter loads via `getFileHandle` which doesn't
-  // accept slashes, so navigating router.push(`/editor/drafts/lesson-01`) is
-  // not the right shape yet).
+  // then navigates to the new bundle. Wave B: root and nested files share
+  // the same navigation path — the bundleId-keyed load effect resolves via
+  // `loadByPath()` whenever `?file=` is present, so the route segment is
+  // just the basename and the path lives in `?file=`. This fixes the prior
+  // silent-data-divergence bug where a nested click only updated `?file=`
+  // (leaving `bundleId` pointing at the wrong bundle's metadata).
   const handleSelectFile = useCallback(
     (path: string) => {
       captureSessionStateForActive();
-      const isRootLevel = !path.includes("/");
-      const newId = path.replace(/\.(md|mdx)$/i, "");
+      const leaf = path.split("/").pop() ?? path;
+      const newId = leaf.replace(/\.(md|mdx)$/i, "");
       setActiveFile(path);
       setActiveFilePath(path);
-      if (isRootLevel && newId !== bundleId) {
+      if (newId !== bundleId || path.includes("/")) {
         setIsSidebarDrawerOpen(false);
-        router.push(
-          `/editor/${encodeURIComponent(newId)}?file=${encodeURIComponent(path)}`
-        );
+        router.push(buildSkrebeEditorPath({ filePath: path }));
       }
     },
     [captureSessionStateForActive, bundleId, router]
@@ -631,9 +652,12 @@ export default function EditorPage() {
       }
 
       try {
+        // Wave B: pass `meta.path` through so nested bundles rename within
+        // their containing directory rather than touching the workspace root.
         const { newId, newPath } = await adapter.rename(
           bundle.meta.id,
-          trimmed
+          trimmed,
+          bundle.meta.path ? { path: bundle.meta.path } : undefined
         );
         lastCommittedTitleRef.current = trimmed;
         setFileTreeRefreshKey((n) => n + 1);
@@ -652,9 +676,7 @@ export default function EditorPage() {
         // load effect re-fetches the (just-saved) bundle on the new URL.
         if (newPath) {
           setActiveFile(newPath);
-          router.replace(
-            `/editor/${encodeURIComponent(newId)}?file=${encodeURIComponent(newPath)}`
-          );
+          router.replace(buildSkrebeEditorPath({ filePath: newPath }));
         } else {
           router.replace(`/editor/${encodeURIComponent(newId)}`);
         }

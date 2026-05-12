@@ -192,3 +192,107 @@ describe("papia lint", () => {
     }
   });
 });
+
+describe("papia lint --reporter=markdown deep-links", () => {
+  // These tests need the linted file to be reachable as a workspace-relative
+  // path (Skrebe deep-links require a relative, non-traversal path). We set up
+  // a fresh project dir, chdir into it, and use a relative filename so that
+  // workspaceRoot === cwd and relPath = "dirty.md".
+  let projectDir: string;
+  let previousCwd: string;
+
+  beforeAll(async () => {
+    projectDir = await mkdtemp(join(tmpdir(), "papia-cli-deeplink-"));
+    await writeFile(join(projectDir, "dirty.md"), "Esta palavra tem ç.\n", "utf8");
+    previousCwd = process.cwd();
+    process.chdir(projectDir);
+  });
+
+  afterAll(async () => {
+    process.chdir(previousCwd);
+    await rm(projectDir, { recursive: true, force: true });
+  });
+
+  it("emits a Skrebe link with --editor=skrebe", async () => {
+    const { stdout, stderr, stdoutChunks } = captureIo();
+    const code = await runCli(
+      ["lint", "--reporter=markdown", "--editor=skrebe", "dirty.md"],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    expect(code).toBe(1); // dirty file = exit 1
+    const out = stdoutChunks.join("");
+    expect(out).toContain("## ");
+    expect(out).toContain("/editor/");
+    expect(out).toContain("file=");
+  });
+
+  it("accumulates comma-separated --editor values", async () => {
+    const { stdout, stderr, stdoutChunks } = captureIo();
+    await runCli(
+      ["lint", "--reporter=markdown", "--editor=skrebe,vscode,finder", "dirty.md"],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    const out = stdoutChunks.join("");
+    expect(out).toContain("[Skrebe](");
+    expect(out).toContain("[VSCode](vscode://file");
+    expect(out).toContain("[Finder](file://");
+  });
+
+  it("works with --editor-url-template only (no --editor)", async () => {
+    const { stdout, stderr, stdoutChunks } = captureIo();
+    await runCli(
+      [
+        "lint",
+        "--reporter=markdown",
+        "--editor-url-template=zed://file/{absPath:raw}:{line}:{col}",
+        "dirty.md",
+      ],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    const out = stdoutChunks.join("");
+    expect(out).toContain("zed://file");
+    expect(out).toContain("[Custom](");
+  });
+
+  it("warns when --editor is set with non-markdown reporter", async () => {
+    const { stdout, stderr, stderrChunks } = captureIo();
+    await runCli(
+      ["lint", "--reporter=pretty", "--editor=skrebe", "dirty.md"],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    const err = stderrChunks.join("");
+    expect(err).toMatch(/--editor.*no effect/i);
+  });
+
+  it("warns on unknown --editor name and continues", async () => {
+    const { stdout, stderr, stdoutChunks, stderrChunks } = captureIo();
+    await runCli(
+      ["lint", "--reporter=markdown", "--editor=skrebe,zed", "dirty.md"],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    const err = stderrChunks.join("");
+    expect(err).toMatch(/unknown --editor name "zed"/i);
+    // Skrebe link still rendered
+    expect(stdoutChunks.join("")).toContain("[Skrebe](");
+  });
+
+  it("exits non-zero on malformed --skrebe-host", async () => {
+    const { stdout, stderr, stderrChunks } = captureIo();
+    const code = await runCli(
+      ["lint", "--reporter=markdown", "--skrebe-host=not a url", "dirty.md"],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    expect(code).not.toBe(0);
+    expect(stderrChunks.join("")).toMatch(/invalid --skrebe-host/i);
+  });
+
+  it("rejects protocol-less --skrebe-host like '//foo'", async () => {
+    const { stdout, stderr, stderrChunks } = captureIo();
+    const code = await runCli(
+      ["lint", "--reporter=markdown", "--skrebe-host=//foo", "dirty.md"],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    expect(code).not.toBe(0);
+    expect(stderrChunks.join("")).toMatch(/invalid --skrebe-host/i);
+  });
+});

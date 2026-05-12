@@ -4,7 +4,10 @@ import { clearActiveFile, getActiveFile, setActiveFile } from "./active-file";
 
 describe("active-file", () => {
   beforeEach(() => {
-    window.history.replaceState(null, "", "/editor");
+    // Use a non-empty basename so non-getActiveFile tests (which mutate the
+    // URL via setActiveFile/clearActiveFile, leaving the pathname intact)
+    // continue to pass through parseSkrebeEditorUrl without throwing.
+    window.history.replaceState(null, "", "/editor/scratch");
   });
 
   describe("getActiveFile", () => {
@@ -13,17 +16,21 @@ describe("active-file", () => {
     });
 
     it("returns the file path when ?file= is present", () => {
-      window.history.replaceState(null, "", "/editor?file=drafts/lesson-01.md");
+      window.history.replaceState(
+        null,
+        "",
+        "/editor/lesson-01?file=drafts/lesson-01.md"
+      );
       expect(getActiveFile()).toBe("drafts/lesson-01.md");
     });
 
     it("returns null when ?file= is empty", () => {
-      window.history.replaceState(null, "", "/editor?file=");
+      window.history.replaceState(null, "", "/editor/cheatsheet?file=");
       expect(getActiveFile()).toBeNull();
     });
 
     it("trims whitespace", () => {
-      window.history.replaceState(null, "", "/editor?file=%20%20a.md%20");
+      window.history.replaceState(null, "", "/editor/a?file=%20%20a.md%20");
       expect(getActiveFile()).toBe("a.md");
     });
 
@@ -31,9 +38,14 @@ describe("active-file", () => {
       window.history.replaceState(
         null,
         "",
-        "/editor?file=drafts%2FMy%20File.md"
+        "/editor/My%20File?file=drafts%2FMy%20File.md"
       );
       expect(getActiveFile()).toBe("drafts/My File.md");
+    });
+
+    it("returns null when on a non-editor route (e.g. /settings)", () => {
+      window.history.replaceState(null, "", "/settings?file=stuck.md");
+      expect(getActiveFile()).toBeNull();
     });
   });
 
@@ -53,7 +65,7 @@ describe("active-file", () => {
     });
 
     it("preserves other query params", () => {
-      window.history.replaceState(null, "", "/editor?keep=1");
+      window.history.replaceState(null, "", "/editor/scratch?keep=1");
       setActiveFile("a.md");
 
       expect(window.location.search).toContain("keep=1");
@@ -87,7 +99,7 @@ describe("active-file", () => {
     });
 
     it("preserves other query params", () => {
-      window.history.replaceState(null, "", "/editor?keep=1&file=a.md");
+      window.history.replaceState(null, "", "/editor/scratch?keep=1&file=a.md");
       clearActiveFile();
 
       expect(window.location.search).toContain("keep=1");

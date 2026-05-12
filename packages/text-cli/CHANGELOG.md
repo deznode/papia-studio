@@ -6,6 +6,17 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.1.1] — 2026-05-12
+
+### Added
+
+- JSON reporter now emits per-diagnostic editor URLs when `--editor=…` or `--editor-url-template=…` is set. Each diagnostic gets an optional `editors: { skrebe?, vscode?, finder?, custom?: string[] }` field. Lets downstream consumers (skola.dev pipeline-app, future LSP, CI gates) read deep-link URLs from JSON without re-implementing the URL builders. The `editors` field is omitted entirely when no editor flags are passed, preserving byte-identical output for existing JSON consumers.
+- `--editor` flag now applies to `--reporter=json` (previously markdown-only).
+
+### Changed
+
+- `papia lint --reporter=json --editor=…` no longer emits the "editor flags have no effect" warning (it now has effect). Pretty reporter still warns.
+
 ## [0.1.0] — 2026-05-12
 
 First public npm release — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli).

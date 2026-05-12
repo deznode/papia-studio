@@ -56,3 +56,82 @@ describe("JsonReporter", () => {
     expect(JSON.parse(out).diagnostics[0].filePath).toBeNull();
   });
 });
+
+describe("JsonReporter with editor options", () => {
+  const workspaceRoot = "/Users/me/proj";
+  const diag = (overrides: Partial<Diagnostic> = {}): Diagnostic => ({
+    ruleId: "ALUPEC_CHAR_CEDILLA",
+    severity: "error",
+    message: "Use 's' instead of 'ç'",
+    filePath: "/Users/me/proj/drafts/microlearn/index.md",
+    line: 12,
+    column: 4,
+    ...overrides,
+  });
+
+  it("omits 'editors' entirely when no editor flags are set (existing schema preserved)", () => {
+    const out = new JsonReporter().format([diag()], makeSummary({ errors: 1 }));
+    const parsed = JSON.parse(out);
+    expect(parsed.diagnostics[0]).not.toHaveProperty("editors");
+  });
+
+  it("attaches editors.skrebe when editors=['skrebe']", () => {
+    const out = new JsonReporter({ workspaceRoot, editors: ["skrebe"] }).format(
+      [diag()],
+      makeSummary({ errors: 1 }),
+    );
+    const d = JSON.parse(out).diagnostics[0];
+    expect(d.editors.skrebe).toContain("/editor/index");
+    expect(d.editors.skrebe).toContain("file=drafts%2Fmicrolearn%2Findex.md");
+  });
+
+  it("attaches all named editors when editors=['skrebe','vscode','finder']", () => {
+    const out = new JsonReporter({
+      workspaceRoot,
+      editors: ["skrebe", "vscode", "finder"],
+    }).format([diag()], makeSummary({ errors: 1 }));
+    const d = JSON.parse(out).diagnostics[0];
+    expect(d.editors.skrebe).toMatch(/^http:\/\/localhost:3001\/editor\//);
+    expect(d.editors.vscode).toMatch(/^vscode:\/\/file/);
+    expect(d.editors.finder).toMatch(/^file:\/\//);
+  });
+
+  it("attaches custom[] for templates", () => {
+    const out = new JsonReporter({
+      workspaceRoot,
+      templates: ["zed://file/{absPath:raw}:{line}:{col}"],
+    }).format([diag()], makeSummary({ errors: 1 }));
+    const d = JSON.parse(out).diagnostics[0];
+    expect(d.editors.custom).toEqual([
+      "zed://file//Users/me/proj/drafts/microlearn/index.md:12:4",
+    ]);
+  });
+
+  it("respects --skrebe-host override", () => {
+    const out = new JsonReporter({
+      workspaceRoot,
+      editors: ["skrebe"],
+      skrebeHost: "https://skrebe.example.com",
+    }).format([diag()], makeSummary({ errors: 1 }));
+    const d = JSON.parse(out).diagnostics[0];
+    expect(d.editors.skrebe).toMatch(/^https:\/\/skrebe\.example\.com\/editor\//);
+  });
+
+  it("omits editors for stdin diagnostics even when editor flags are set", () => {
+    const out = new JsonReporter({
+      workspaceRoot,
+      editors: ["skrebe", "vscode", "finder"],
+    }).format([diag({ filePath: null })], makeSummary({ errors: 1 }));
+    const d = JSON.parse(out).diagnostics[0];
+    expect(d).not.toHaveProperty("editors");
+  });
+
+  it("preserves diagnostic field order with 'editors' appended at end", () => {
+    const out = new JsonReporter({ workspaceRoot, editors: ["skrebe"] }).format(
+      [diag()],
+      makeSummary({ errors: 1 }),
+    );
+    const keys = Object.keys(JSON.parse(out).diagnostics[0]);
+    expect(keys[keys.length - 1]).toBe("editors");
+  });
+});

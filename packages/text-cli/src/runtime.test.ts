@@ -53,7 +53,7 @@ describe("runCli", () => {
     const { stream, chunks } = captureStream();
     const code = await runCli(["--version"], { stdout: stream });
     expect(code).toBe(0);
-    expect(chunks.join("")).toContain("0.1.0");
+    expect(chunks.join("")).toContain("0.1.1");
   });
 
   it("returns 2 when suggest cannot resolve an API key", async () => {

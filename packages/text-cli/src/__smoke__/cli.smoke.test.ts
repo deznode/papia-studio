@@ -24,7 +24,7 @@ describe("CLI smoke (subprocess)", () => {
       reject: false,
     });
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("0.1.0");
+    expect(result.stdout).toContain("0.1.1");
   });
 
   it("flags a cedilla violation from stdin and exits 1", async () => {
@@ -74,5 +74,22 @@ describe("CLI smoke (markdown reporter)", () => {
     expect(out).toContain("file=nested%2Fpath%2Flesson.md");
     // VSCode link with absolute path and line number
     expect(out).toMatch(/vscode:\/\/file.+lesson\.md:\d+/);
+  });
+
+  it("emits JSON with editors.skrebe + editors.vscode for a nested file", async () => {
+    const result = await execa(
+      "node",
+      [binPath, "lint", "--reporter=json", "--editor=skrebe,vscode,finder", nestedRelPath],
+      { cwd: workDir, reject: false },
+    );
+
+    expect(result.exitCode).toBe(1);
+
+    const parsed = JSON.parse(result.stdout);
+    expect(parsed.diagnostics.length).toBeGreaterThan(0);
+    const first = parsed.diagnostics[0];
+    expect(first.editors.skrebe).toContain("file=nested%2Fpath%2Flesson.md");
+    expect(first.editors.vscode).toMatch(/^vscode:\/\/file/);
+    expect(first.editors.finder).toMatch(/^file:\/\//);
   });
 });

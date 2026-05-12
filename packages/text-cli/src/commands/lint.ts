@@ -12,6 +12,7 @@ import { EXIT } from "../exit.js";
 import type { ResolvedIO } from "../io.js";
 import { createReporter, type ReporterName } from "../reporters/index.js";
 import type { MarkdownReporterOptions } from "../reporters/markdown.js";
+import type { JsonReporterOptions } from "../reporters/json.js";
 import { KNOWN_EDITORS } from "../reporters/editor-registry.js";
 
 export function lintCommand(io: ResolvedIO) {
@@ -34,7 +35,7 @@ export function lintCommand(io: ResolvedIO) {
       editor: {
         type: "string",
         description:
-          "Comma-separated named editors for markdown reporter: skrebe, vscode, finder",
+          "Comma-separated named editors for markdown/json reporters: skrebe, vscode, finder",
       },
       "editor-url-template": {
         type: "string",
@@ -105,10 +106,14 @@ export function lintCommand(io: ResolvedIO) {
         }
       }
 
-      // --- Cross-flag warning: editor flags have no effect with non-markdown reporter ---
-      if (reporterName !== "markdown" && (args["editor"] || args["editor-url-template"] || args["skrebe-host"])) {
+      // --- Cross-flag warning: editor flags only affect json/markdown reporters ---
+      if (
+        reporterName !== "markdown" &&
+        reporterName !== "json" &&
+        (args["editor"] || args["editor-url-template"] || args["skrebe-host"])
+      ) {
         io.stderr.write(
-          `papia lint: warning: --editor/--editor-url-template/--skrebe-host have no effect with --reporter=${reporterArg} (use --reporter=markdown)\n`,
+          `papia lint: warning: --editor/--editor-url-template/--skrebe-host have no effect with --reporter=${reporterArg} (use --reporter=markdown or --reporter=json)\n`,
         );
       }
 
@@ -152,20 +157,22 @@ export function lintCommand(io: ResolvedIO) {
       );
       const summary = computeSummary(diagnostics, 1);
 
+      const editorOpts = {
+        editors: validatedEditorNames,
+        templates: args["editor-url-template"]
+          ? [String(args["editor-url-template"])]
+          : [],
+        skrebeHost: args["skrebe-host"] ? String(args["skrebe-host"]) : undefined,
+        workspaceRoot: process.cwd(),
+      };
       const markdownOpts: MarkdownReporterOptions | undefined =
-        reporterName === "markdown"
-          ? {
-              editors: validatedEditorNames,
-              templates: args["editor-url-template"]
-                ? [String(args["editor-url-template"])]
-                : [],
-              skrebeHost: args["skrebe-host"] ? String(args["skrebe-host"]) : undefined,
-              workspaceRoot: process.cwd(),
-            }
-          : undefined;
+        reporterName === "markdown" ? editorOpts : undefined;
+      const jsonOpts: JsonReporterOptions | undefined =
+        reporterName === "json" ? editorOpts : undefined;
 
       const reporter = createReporter(reporterName, {
         text: { color: (io.stdout as NodeJS.WriteStream).isTTY ?? false },
+        json: jsonOpts,
         markdown: markdownOpts,
       });
       io.stdout.write(reporter.format(diagnostics, summary));

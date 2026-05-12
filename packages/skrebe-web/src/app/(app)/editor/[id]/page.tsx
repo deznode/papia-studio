@@ -364,10 +364,16 @@ export default function EditorPage() {
     if (storageMode !== "fs") {
       const fromUrl = getActiveFile();
       if (fromUrl) {
-        toast(
-          "Deep-link requires filesystem mode — opening the bundle by ID instead.",
-          { id: "idb-deeplink-fallback" }
-        );
+        // Cold deep-link arrives before <SonnerToaster /> (a layout sibling)
+        // subscribes to sonner's store, so a synchronous toast() lands in
+        // the void. rAF defers one paint frame so the Toaster's listener is
+        // armed by the time we dispatch.
+        requestAnimationFrame(() => {
+          toast(
+            "Deep-link requires filesystem mode — opening the bundle by ID instead.",
+            { id: "idb-deeplink-fallback" }
+          );
+        });
       }
       setActiveFilePath(null);
       clearActiveFile();

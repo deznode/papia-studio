@@ -1,7 +1,7 @@
 # Skrebe Deep-Link Contract — Design
 
 **Date:** 2026-05-11
-**Status:** Proposed (post-think; awaiting approval before plan)
+**Status:** Implemented — Waves A/B merged to `main` 2026-05-12 (`39d5f1f`); Wave C complete on `feat/skrebe-deep-link-contract-wave-c`, pending merge. See "Post-implementation findings" below.
 **Source retro:** [`skola-claude-plugins/docs/retrospectives/2026-05-11-spec-031-skrebe-deeplinks.md`](../../../../skola.dev/skola-claude-plugins/docs/retrospectives/2026-05-11-spec-031-skrebe-deeplinks.md)
 **Related ADRs:** [ADR-0010](../../adr/0010-skrebe-app-domain-redirect.md) (URL shape), [ADR-0012](../../adr/0012-ide-first-platform-architecture.md) (IDE/CLI-first posture)
 **Scope:** `@papia/text-core`, `@papia/text-cli`, `packages/skrebe-web`; cross-repo coordination point for pipeline-app
@@ -335,6 +335,34 @@ These are the genuinely uncertain calls flagged by the think pass:
 3. **Workspace-mode glossary precedence.** Wave D will need to decide: shared glossary across roots or per-root? Asks a content-owner question (Skola courses likely want per-topic glossaries).
 4. **Cross-directory move UX.** D3 ships same-dir-only. Validate via a quick paper prototype before Wave D that title-with-slashes is in fact the wrong UX (my strong prior, but worth pressure-testing).
 5. **Pipeline-app workaround removal.** Once Wave B ships, pipeline-app can revert its "only emit Skrebe links for root-level files" defense. Flag this in Wave B's release notes so the cross-repo coordination is explicit.
+
+---
+
+## Post-implementation findings
+
+Captured during Wave B's Task 15 manual smoke and Wave C's final code review. Resolved items reference their fix commits; open items become follow-up tasks.
+
+### Wave B (path-aware FS adapter)
+
+- **Sonner timing race on cold deep-link arrival.** Cold-loading `/editor/<id>?file=…` in IDB mode fired `toast()` from the active-file `useEffect` *before* `<SonnerToaster />` (a layout sibling) subscribed to sonner's store, so the toast landed in the void. Microtask and `setTimeout(0)` defers were tried and proved insufficient. Fix: wrap the toast in `requestAnimationFrame(...)` — a full paint frame for the toaster to mount its subscription (commit `3f352d0`). The rAF-wrapped helper was subsequently extracted to `packages/skrebe-web/src/lib/project/idb-deep-link-fallback-toast.ts` with a regression-guard test that asserts the dispatch is deferred (not synchronous). A heavier EditorPage RTL harness was scoped out — the page has ~80 imports and a deep context tree, and the regression we care about is purely the defer semantics, which the helper-level test covers.
+- **FileTree duplicate-basename label collision.** Two files with the same basename at different depths (e.g. root `intro.md` vs `lessons/01/intro.md`) render with identical labels in the FileTree. Pre-existing limitation, surfaced more visibly by Wave B's nesting. **Open** — file as a follow-up if deep nesting becomes common; the fix is parent-disambiguation, not a Wave B regression.
+- **Asymmetric extension cleanup in path-aware save.** Switching extension at depth (`<basename>.md` ↔ `<basename>.mdx`) must remove the stale file to avoid two-file ambiguity. Locked in by a regression test (commit `749b8af`).
+- **`ParsedSkrebeUrl.filePath` is untrusted input.** The deep-link parser performs syntactic validation only; semantic validation against the granted workspace handle lives in `FilesystemStorageAdapter.loadByPath`. Documented at the type to prevent consumers from treating parsed paths as sanitized (commit `7192984`).
+- **Dev-only warn on malformed `/editor/` deep-links.** When the active-file effect observes a `?file=` value that doesn't round-trip through `parseSkrebeEditorUrl`, log a dev-only warning so the misencoding is visible during development without leaking to end users (commit `39d5f1f`).
+
+### Wave C (CLI native deep-link emission)
+
+- **Stdin diagnostic + editor URL builders.** `resolveNamedEditor` initially threw when handed a stdin diagnostic (`filePath: null` → `absPath: "<stdin>"`) because `buildVSCodeUrl` / `buildFinderUrl` reject non-absolute paths. The `skrebe` branch was guarded via try/catch; vscode/finder were not, so `echo … | papia lint --reporter=markdown --editor=vscode` crashed with an unhandled error. Fixed via an early null return for `"<stdin>"` before the dispatch switch — no editor can open a stdin diagnostic, so an empty Links cell is the correct UX (commit `27c8de4`). **Lesson:** the builders' "absolute path required" invariant is correct, but callers above them must explicitly handle the no-path case rather than relying on builder rejections.
+- **`--skrebe-host` protocol guard.** Bare `//foo`-style hosts are a footgun — they parse as schemeless authorities and produce URLs that look correct but route differently per browser. Required `http`/`https` on `--skrebe-host` and added the flag to the cross-flag-warning set (commit `57b538c`).
+- **Markdown cell sanitization beyond pipe-escaping.** The original `escapePipe` helper handled GFM table pipes but not embedded newlines, which silently broke table layout. Renamed to `sanitizeCell` and added newline stripping (commit `57b538c`).
+- **Empty-URL guard on template links.** Custom `--editor-url-template` substitutions can resolve placeholders to empty strings; the markdown reporter now skips emitting a link in that case rather than rendering an empty `[]()` (commit `57b538c`).
+- **Editor URL builders reject relative paths by design.** `buildVSCodeUrl` / `buildFinderUrl` require absolute paths — their target URI schemes are absolute-only. The named-editor registry resolves workspace-relative diagnostic paths to absolute paths before dispatch; out-of-workspace or `../`-traversal paths produce a silent omission in the Links cell, not a thrown error.
+
+### Updates to existing Open questions
+
+- **Q1 (D2 prototype confirmation) — Resolved.** Validated by the Task 15 smoke — `drafts/microlearn/index.md` and `lessons/01/intro.md` round-trip cleanly through colocated sidecars.
+- **Q2 (`meta.path` round-trip) — Resolved.** Validated by `749b8af`'s asymmetric-extension test and Task 15 scenarios 3 + 5.
+- **Q5 (pipeline-app workaround removal) — Pending.** Flagged in Wave B's release-note commit (`92d0e80`) per the spec's instruction. Cross-repo coordination still owed to pipeline-app.
 
 ---
 

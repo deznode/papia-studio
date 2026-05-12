@@ -1,8 +1,10 @@
 import { existsSync } from "node:fs";
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const __filename = fileURLToPath(import.meta.url);
 const packageRoot = path.resolve(path.dirname(__filename), "..", "..");
@@ -33,5 +35,44 @@ describe("CLI smoke (subprocess)", () => {
     });
     expect(result.exitCode).toBe(1);
     expect(result.stdout).toContain("ALUPEC_CHAR_CEDILLA");
+  });
+});
+
+describe("CLI smoke (markdown reporter)", () => {
+  let workDir: string;
+  const nestedRelPath = path.join("nested", "path", "lesson.md");
+
+  beforeAll(async () => {
+    workDir = await mkdtemp(path.join(tmpdir(), "papia-cli-smoke-md-"));
+    await mkdir(path.join(workDir, "nested", "path"), { recursive: true });
+    await writeFile(
+      path.join(workDir, nestedRelPath),
+      "Esta palavra tem ç.\n",
+      "utf8",
+    );
+  }, 60_000);
+
+  afterAll(async () => {
+    if (workDir) {
+      await rm(workDir, { recursive: true, force: true });
+    }
+  });
+
+  it("emits markdown with Skrebe + VSCode deep-links for a nested file", async () => {
+    const result = await execa(
+      "node",
+      [binPath, "lint", "--reporter=markdown", "--editor=skrebe,vscode", nestedRelPath],
+      { cwd: workDir, reject: false },
+    );
+
+    expect(result.exitCode).toBe(1);
+
+    const out = result.stdout;
+    // File heading shows the relpath (POSIX-style)
+    expect(out).toContain("## nested/path/lesson.md");
+    // Skrebe link with encoded file= query
+    expect(out).toContain("file=nested%2Fpath%2Flesson.md");
+    // VSCode link with absolute path and line number
+    expect(out).toMatch(/vscode:\/\/file.+lesson\.md:\d+/);
   });
 });

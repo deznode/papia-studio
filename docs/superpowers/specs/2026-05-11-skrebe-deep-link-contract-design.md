@@ -271,6 +271,10 @@ Delete the new exports and the doc. Editor route reverts to ad-hoc `?file=` read
 
 Revert the `loadByPath` adapter method, the editor branching, and the `handleSelectFile` unification. `meta.path` field stays tolerated in the schema for forward compat. Pipeline-app's "only emit Skrebe links for root-level files" workaround keeps the system in a safe state.
 
+### Release note (Wave B merge) — pipeline-app coordination
+
+Once Wave B lands on `main`, pipeline-app can revert its "only emit Skrebe links for root-level files" defense — `buildSkrebeEditorUrl` (and the new `buildSkrebeEditorPath`) from `@papia/text-core` now produce URLs that resolve correctly at any depth via the FS adapter's `loadByPath()`. Cross-repo TODO: notify the pipeline-app maintainer on merge and update `pipeline-app/CLAUDE.md`'s Shared Contracts table to reflect that nested deep-links are now supported end-to-end.
+
 ---
 
 ## Wave C — CLI native deep-link emission

@@ -11,6 +11,8 @@ import { loadConfig } from "../config/load.js";
 import { EXIT } from "../exit.js";
 import type { ResolvedIO } from "../io.js";
 import { createReporter, type ReporterName } from "../reporters/index.js";
+import type { MarkdownReporterOptions } from "../reporters/markdown.js";
+import { KNOWN_EDITORS } from "../reporters/editor-registry.js";
 
 export function lintCommand(io: ResolvedIO) {
   return defineCommand({
@@ -27,11 +29,83 @@ export function lintCommand(io: ResolvedIO) {
       reporter: {
         type: "string",
         default: "pretty",
-        description: "Output format: pretty | json",
+        description: "Output format: pretty | json | markdown",
+      },
+      editor: {
+        type: "string",
+        description:
+          "Comma-separated named editors for markdown reporter: skrebe, vscode, finder",
+      },
+      "editor-url-template": {
+        type: "string",
+        description:
+          "Template for a custom editor URL, e.g. zed://file/{absPath:raw}:{line}:{col}",
+      },
+      "skrebe-host": {
+        type: "string",
+        description:
+          "Override Skrebe host (default http://localhost:3001) for deep-links",
       },
     },
     async run({ args }) {
-      const reporterName: ReporterName = args.reporter === "json" ? "json" : "pretty";
+      const reporterArg = String(args.reporter ?? "pretty");
+      let reporterName: ReporterName;
+      if (reporterArg === "json") reporterName = "json";
+      else if (reporterArg === "markdown") reporterName = "markdown";
+      else reporterName = "pretty";
+
+      // --- Validate --skrebe-host (hard error — abort before linting) ---
+      if (args["skrebe-host"]) {
+        try {
+          new URL(String(args["skrebe-host"]));
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          io.stderr.write(`papia lint: invalid --skrebe-host: ${message}\n`);
+          process.exitCode = EXIT.ERROR;
+          return;
+        }
+      }
+
+      // --- Validate --editor (soft warning, skip unknown names) ---
+      const validatedEditorNames: string[] = [];
+      if (args["editor"]) {
+        const rawEditors = String(args["editor"])
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+        for (const name of rawEditors) {
+          if ((KNOWN_EDITORS as readonly string[]).includes(name)) {
+            validatedEditorNames.push(name);
+          } else {
+            io.stderr.write(
+              `papia lint: warning: unknown --editor name "${name}" — supported: ${KNOWN_EDITORS.join(", ")}\n`,
+            );
+          }
+        }
+      }
+
+      // --- Validate --editor-url-template placeholders (soft warning) ---
+      if (args["editor-url-template"]) {
+        const knownPlaceholders = new Set(["absPath", "relPath", "basename", "line", "col"]);
+        const tmpl = String(args["editor-url-template"]);
+        const placeholderRe = /\{(\w+)(?::raw)?\}/g;
+        let match: RegExpExecArray | null;
+        while ((match = placeholderRe.exec(tmpl)) !== null) {
+          const name = match[1] ?? "";
+          if (name && !knownPlaceholders.has(name)) {
+            io.stderr.write(
+              `papia lint: warning: unknown template placeholder "{${name}}" — supported: absPath, relPath, basename, line, col\n`,
+            );
+          }
+        }
+      }
+
+      // --- Cross-flag warning: editor flags have no effect with non-markdown reporter ---
+      if (reporterName !== "markdown" && (args["editor"] || args["editor-url-template"])) {
+        io.stderr.write(
+          `papia lint: warning: --editor/--editor-url-template have no effect with --reporter=${reporterArg} (use --reporter=markdown)\n`,
+        );
+      }
 
       let source;
       try {
@@ -73,8 +147,21 @@ export function lintCommand(io: ResolvedIO) {
       );
       const summary = computeSummary(diagnostics, 1);
 
+      const markdownOpts: MarkdownReporterOptions | undefined =
+        reporterName === "markdown"
+          ? {
+              editors: validatedEditorNames,
+              templates: args["editor-url-template"]
+                ? [String(args["editor-url-template"])]
+                : [],
+              skrebeHost: args["skrebe-host"] ? String(args["skrebe-host"]) : undefined,
+              workspaceRoot: process.cwd(),
+            }
+          : undefined;
+
       const reporter = createReporter(reporterName, {
         text: { color: (io.stdout as NodeJS.WriteStream).isTTY ?? false },
+        markdown: markdownOpts,
       });
       io.stdout.write(reporter.format(diagnostics, summary));
 

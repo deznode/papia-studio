@@ -21,7 +21,7 @@ export interface EditorContext {
 
 export type NamedEditor = "skrebe" | "vscode" | "finder";
 
-export const KNOWN_EDITORS: NamedEditor[] = ["skrebe", "vscode", "finder"];
+export const KNOWN_EDITORS: readonly NamedEditor[] = ["skrebe", "vscode", "finder"];
 
 export function resolveNamedEditor(
   name: string,
@@ -29,10 +29,15 @@ export function resolveNamedEditor(
 ): string | null {
   switch (name) {
     case "skrebe":
-      return buildSkrebeEditorUrl({
-        host: ctx.skrebeHost,
-        filePath: ctx.relPath,
-      });
+      try {
+        return buildSkrebeEditorUrl({
+          host: ctx.skrebeHost,
+          filePath: ctx.relPath,
+        });
+      } catch {
+        // filePath may be outside the workspace root (absolute or ../ traversal)
+        return null;
+      }
     case "vscode":
       return buildVSCodeUrl({
         absPath: ctx.absPath,

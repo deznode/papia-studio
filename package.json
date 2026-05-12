@@ -4,7 +4,7 @@
   "private": true,
   "description": "Tools for Cape Verdean Kriolu language preservation",
   "author": "Joaquim Costa",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "scripts": {
     "postinstall": "pnpm build:core && pnpm build:llm-core",
     "dev:web": "pnpm --filter @papia/skrebe-web dev",

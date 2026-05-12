@@ -2,7 +2,7 @@
   "name": "@papia/cspell-kea",
   "version": "2.0.0",
   "description": "CSpell-compatible Cape Verdean Kriolu (Kabuverdianu, ISO 639-3: kea) dictionary, generated from the @papia/text-core ALUPEC wordlist.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": false,
   "repository": {
     "type": "git",

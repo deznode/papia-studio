@@ -46,3 +46,4 @@ Implementation:
 ## References
 
 - [ADR-0009: Shared IPv4 on Fly.io](0009-shared-ipv4-fly-io.md) — IP addresses and DNS strategy for the Fly.io deployment
+- [Skrebe deep-link contract](../skrebe/20-architecture/deep-link-contract.md) — the URL path shape inside the domain

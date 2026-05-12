@@ -28,6 +28,7 @@
 | [`10-product/requirements.md`](./10-product/requirements.md) | Non-negotiable constraints (still active) |
 | [`10-product/priority-framework.md`](./10-product/priority-framework.md) | What to build first + pivot tracks |
 | [`10-product/design-system.md`](./10-product/design-system.md) | UI tokens, colors, component patterns |
+| [`20-architecture/deep-link-contract.md`](./20-architecture/deep-link-contract.md) | URL shape for Skrebe editor deep-links (canonical contract) |
 | [`20-architecture/integration-strategy.md`](./20-architecture/integration-strategy.md) | Four Primitives architecture |
 | [`20-architecture/quality-checks.md`](./20-architecture/quality-checks.md) | Linter + glossary architecture |
 | [`20-architecture/flyio-deployment.md`](./20-architecture/flyio-deployment.md) | Deploy runbook + cost analysis |

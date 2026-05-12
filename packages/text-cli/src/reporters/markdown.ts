@@ -57,7 +57,7 @@ export class MarkdownReporter implements Reporter {
         const linksCell = this.buildLinks(ctx);
         const loc = `${d.line}:${d.column}`;
         lines.push(
-          `| ${d.severity} | \`${d.ruleId}\` | ${escapePipe(d.message)} | ${loc} | ${linksCell} |`,
+          `| ${d.severity} | \`${d.ruleId}\` | ${sanitizeCell(d.message)} | ${loc} | ${linksCell} |`,
         );
       }
       lines.push("");
@@ -110,7 +110,9 @@ export class MarkdownReporter implements Reporter {
       out.push(`[${labelFor(name)}](${url})`);
     }
     for (const tmpl of this.templates) {
-      out.push(`[Custom](${applyEditorTemplate(tmpl, ctx)})`);
+      const url = applyEditorTemplate(tmpl, ctx);
+      if (!url) continue;
+      out.push(`[Custom](${url})`);
     }
     return out.join(" · ");
   }
@@ -123,6 +125,6 @@ function labelFor(name: string): string {
   return name;
 }
 
-function escapePipe(s: string): string {
-  return s.replace(/\|/g, "\\|");
+function sanitizeCell(s: string): string {
+  return s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 }

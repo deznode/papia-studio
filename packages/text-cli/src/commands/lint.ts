@@ -57,7 +57,12 @@ export function lintCommand(io: ResolvedIO) {
       // --- Validate --skrebe-host (hard error — abort before linting) ---
       if (args["skrebe-host"]) {
         try {
-          new URL(String(args["skrebe-host"]));
+          const parsed = new URL(String(args["skrebe-host"]));
+          if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+            io.stderr.write(`papia lint: invalid --skrebe-host: must be an http(s) URL\n`);
+            process.exitCode = EXIT.ERROR;
+            return;
+          }
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           io.stderr.write(`papia lint: invalid --skrebe-host: ${message}\n`);
@@ -101,9 +106,9 @@ export function lintCommand(io: ResolvedIO) {
       }
 
       // --- Cross-flag warning: editor flags have no effect with non-markdown reporter ---
-      if (reporterName !== "markdown" && (args["editor"] || args["editor-url-template"])) {
+      if (reporterName !== "markdown" && (args["editor"] || args["editor-url-template"] || args["skrebe-host"])) {
         io.stderr.write(
-          `papia lint: warning: --editor/--editor-url-template have no effect with --reporter=${reporterArg} (use --reporter=markdown)\n`,
+          `papia lint: warning: --editor/--editor-url-template/--skrebe-host have no effect with --reporter=${reporterArg} (use --reporter=markdown)\n`,
         );
       }
 

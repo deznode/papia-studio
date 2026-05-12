@@ -285,4 +285,14 @@ describe("papia lint --reporter=markdown deep-links", () => {
     expect(code).not.toBe(0);
     expect(stderrChunks.join("")).toMatch(/invalid --skrebe-host/i);
   });
+
+  it("rejects protocol-less --skrebe-host like '//foo'", async () => {
+    const { stdout, stderr, stderrChunks } = captureIo();
+    const code = await runCli(
+      ["lint", "--reporter=markdown", "--skrebe-host=//foo", "dirty.md"],
+      { stdin: Readable.from([]), stdout, stderr },
+    );
+    expect(code).not.toBe(0);
+    expect(stderrChunks.join("")).toMatch(/invalid --skrebe-host/i);
+  });
 });

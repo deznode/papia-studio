@@ -33,8 +33,6 @@ describe("editor-registry", () => {
   });
 
   it("exposes the set of known editor names", () => {
-    expect(KNOWN_EDITORS).toEqual(
-      expect.arrayContaining(["skrebe", "vscode", "finder"])
-    );
+    expect(KNOWN_EDITORS).toEqual(["skrebe", "vscode", "finder"]);
   });
 });

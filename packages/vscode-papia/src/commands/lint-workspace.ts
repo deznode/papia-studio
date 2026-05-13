@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { DialectPreference, GlossaryEntry } from '@papia/text-core';
+import { DEFAULT_LINT_POLICY, type DialectPreference, type GlossaryEntry, type LintPolicy } from '@papia/text-core';
 import { lintText, type LintTextOptions } from './lint-active.js';
 import { runQueue } from '../utils/concurrency.js';
 import type { AlupecDiagnostic } from '../adapters/diagnostic-adapter.js';
@@ -16,11 +16,8 @@ export interface LintWorkspaceDeps {
   dialect: DialectPreference;
   /** Promote warnings to errors. */
   treatWarningsAsErrors?: boolean;
-  /**
-   * Opt in to the spec-strict `AND_SPEC_RULE` for the entire workspace sweep.
-   * Per spec 038-alupec-and-rule / ADR-0013.
-   */
-  strictSpec?: boolean;
+  /** Opt-in lint policy flags (e.g. `strictSpec`) applied to the entire workspace sweep. */
+  policy?: LintPolicy;
   /**
    * Project glossary entries (spec 036 W5). Optional — when present, every
    * file in the sweep is linted with a glossary fold using the file's own
@@ -132,7 +129,7 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
               isMdx: language === 'mdx',
               dialect: deps.dialect,
               treatWarningsAsErrors: deps.treatWarningsAsErrors,
-              strictSpec: deps.strictSpec ?? false,
+              policy: deps.policy ?? DEFAULT_LINT_POLICY,
               ...(deps.glossary !== undefined && {
                 glossary: deps.glossary,
                 source: text,

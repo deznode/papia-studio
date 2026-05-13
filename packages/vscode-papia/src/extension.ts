@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { DialectPreference, ProjectGlossary } from '@papia/text-core';
+import type { DialectPreference, LintPolicy, ProjectGlossary } from '@papia/text-core';
 import { suggest as llmSuggest } from '@papia/llm-core';
 import { registerLintActive } from './commands/lint-active.js';
 import { fixAll } from './commands/fix-all.js';
@@ -66,7 +66,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     debounceMs,
     resolveOptions: (doc) => ({
       ...readLintOptions(resolved.dialect),
-      strictSpec: readStrictSpec(resolved),
+      policy: readLintPolicy(resolved),
       glossary: workspaceGlossary?.entries,
       source: doc.getText(),
     }),
@@ -116,10 +116,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       const opts = readLintOptions(resolved.dialect);
-      const strictSpec = readStrictSpec(resolved);
+      const policy = readLintPolicy(resolved);
       void import('./commands/lint-active.js').then(({ lintText }) => {
         const isMdx = doc.languageId === 'mdx';
-        const diagnostics = lintText(doc.getText(), { isMdx, ...opts, strictSpec });
+        const diagnostics = lintText(doc.getText(), { isMdx, ...opts, policy });
         collection?.set(doc.uri, diagnostics);
       });
     }),
@@ -229,7 +229,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         concurrency,
         dialect: opts.dialect,
         treatWarningsAsErrors: opts.treatWarningsAsErrors,
-        strictSpec: readStrictSpec(resolved),
+        policy: readLintPolicy(resolved),
         ...(workspaceGlossary !== null && {
           glossary: workspaceGlossary.entries,
         }),
@@ -302,23 +302,20 @@ function readDetectionMode(): DetectionMode {
 }
 
 /**
- * Resolve `alupec.strictSpec` per spec 038-alupec-and-rule.
- *
- * `papia.config.json` is canonical: when the file specifies `alupec.strictSpec`
- * (true or false), it wins over the VS Code setting. When the file is silent,
- * the VS Code setting fills in. Default `false`.
- *
- * Read fresh per lint cycle so toggling the VS Code setting takes effect
- * immediately, without needing to re-resolve the workspace config.
+ * Resolve the active `LintPolicy`. For each flag: `papia.config.json` is
+ * canonical — when the file specifies the flag, it wins. Otherwise the VS Code
+ * setting fills in, read fresh per lint cycle so toggling takes effect without
+ * a reload.
  */
-function readStrictSpec(resolved: ResolvedConfig): boolean {
-  const fromFile = resolved.config?.alupec?.strictSpec;
-  if (fromFile !== undefined) return fromFile;
-  return (
-    vscode.workspace
-      .getConfiguration(SETTINGS_SECTION)
-      .get<boolean>('strictSpec', resolved.strictSpec) ?? resolved.strictSpec
-  );
+function readLintPolicy(resolved: ResolvedConfig): LintPolicy {
+  const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+  const fileStrictSpec = resolved.config?.alupec?.strictSpec;
+  return {
+    strictSpec:
+      fileStrictSpec !== undefined
+        ? fileStrictSpec
+        : settings.get<boolean>('strictSpec', false),
+  };
 }
 
 export function deactivate(): void {

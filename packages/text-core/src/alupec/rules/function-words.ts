@@ -4,17 +4,17 @@
  * Detects Portuguese-influenced contractions and alternative spellings
  * for common function words. These have preferred ALUPEC forms.
  *
- * Per spec 038-alupec-and-rule and ADR-0013, the old `I_TO_E_RULE` (which
- * autofixed `i` → `e` for "and") is replaced by two purpose-built rules:
- *
- *   - `AND_CONSISTENCY_RULE` — document-level warning when a single document
- *     mixes `i`/`e`/`y` as the "and" conjunction.
- *   - `AND_SPEC_RULE` — opt-in info-level nudge toward `ku` for NP
- *     coordination, and hard-flag of `e`-as-"and" (which collides with the
- *     copula `é`/`e` = "is"). Registered only via `createLinter({ strictSpec: true })`.
+ * The "and" conjunction is intentionally NOT autofixed — see
+ * `docs/adr/0013-alupec-and-conjunction-design.md` for the linguistic
+ * rationale (ku/y/i/e all map to "and" in different syntactic contexts).
  */
 
 import type { ALUPECRule, RuleMatch } from '../types.js';
+
+// Apostrophe-bearing patterns (n', k', d', p') can't rely on `\b` because `'`
+// is not a word character — `\b` would treat the apostrophe itself as the
+// boundary. The lookbehind/lookahead checks below explicitly enumerate the
+// surrounding contexts (start/end, whitespace, ASCII punctuation).
 
 /**
  * Rule: pra/p' → pa
@@ -75,8 +75,15 @@ export const D_APOSTROPHE_RULE: ALUPECRule = {
 };
 
 // ---------------------------------------------------------------------------
-// "and" conjunction rules (spec 038 / ADR-0013)
+// "and" conjunction rules
 // ---------------------------------------------------------------------------
+
+const AND_VARIANTS = ['i', 'e', 'y'] as const;
+type AndVariant = (typeof AND_VARIANTS)[number];
+
+// Quick reject: when no standalone i/e/y token can exist, skip both the mask
+// and tokenizer scans entirely. Most lintable regions land here.
+const AND_CANDIDATE_RE = /\b[iIeEyY]\b/;
 
 /**
  * Build a boolean "skip mask" the same length as the input text, where `1`
@@ -131,7 +138,7 @@ function buildSkipMask(text: string): Uint8Array {
 
 interface ConjToken {
   index: number;
-  char: 'i' | 'e' | 'y';
+  char: AndVariant;
   raw: string;
 }
 
@@ -149,7 +156,7 @@ function findConjunctionTokens(text: string, mask: Uint8Array): ConjToken[] {
     if (mask[idx]) continue;
     const raw = m[1]!;
     if (raw === 'I' && isSentenceInitial(text, idx)) continue;
-    tokens.push({ index: idx, char: raw.toLowerCase() as 'i' | 'e' | 'y', raw });
+    tokens.push({ index: idx, char: raw.toLowerCase() as AndVariant, raw });
   }
   return tokens;
 }
@@ -181,12 +188,14 @@ export const AND_CONSISTENCY_RULE: ALUPECRule = {
   message:
     "Mixed 'and' forms in one document. Pick one of `ku` (NP), `y`, or `i` (clausal) and use it consistently.",
   validate: (text: string): RuleMatch[] => {
+    if (!AND_CANDIDATE_RE.test(text)) return [];
+
     const mask = buildSkipMask(text);
-    const counts: Record<'i' | 'e' | 'y', number> = { i: 0, e: 0, y: 0 };
+    const counts: Record<AndVariant, number> = { i: 0, e: 0, y: 0 };
     const occurrences = findConjunctionTokens(text, mask);
     for (const tok of occurrences) counts[tok.char]++;
 
-    const variantsPresent = (['i', 'e', 'y'] as const).filter((v) => counts[v] > 0);
+    const variantsPresent = AND_VARIANTS.filter((v) => counts[v] > 0);
     if (variantsPresent.length < 2) return [];
 
     const maxCount = Math.max(...variantsPresent.map((v) => counts[v]));
@@ -235,50 +244,68 @@ function isNounPhraseContext(text: string, tokenIndex: number, tokenLen: number)
 }
 
 /**
- * Rule: AND_SPEC — opt-in educational nudges toward spec-correct forms.
- *
- * - Hard-flags any standalone `e` as "and" (collides with the copula `é`/`e`).
- * - Nudges `i`/`y` between two capitalized neighbors toward `ku` (preferred
- *   per ALUPEC for NP coordination — see APiCS Survey 31 on Brava).
- * - Stays silent on `i`/`y` in clausal contexts (lowercase neighbors).
- *
- * NOT included in `FUNCTION_WORD_RULES`. Register explicitly via
- * `createLinter({ strictSpec: true })` or by direct `register(AND_SPEC_RULE)`.
+ * Shared pre-flight + mask + tokenization pass used by both spec-strict AND
+ * rules. Returns an empty list when no `i`/`e`/`y` candidates exist, skipping
+ * mask allocation entirely.
  */
-export const AND_SPEC_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_AND_SPEC',
-  name: "Spec-strict 'and' conjunction nudges",
+function scanAndTokens(text: string): ConjToken[] {
+  if (!AND_CANDIDATE_RE.test(text)) return [];
+  const mask = buildSkipMask(text);
+  return findConjunctionTokens(text, mask);
+}
+
+/**
+ * Rule: AND_COPULA — hard-flag `e` used as the "and" conjunction.
+ *
+ * Standalone `e` collides with the copula `é`/`e` ("is"). Emit a warning
+ * regardless of surrounding context. Opt-in via `createLinter({ policy:
+ * { strictSpec: true }})`.
+ */
+export const AND_COPULA_RULE: ALUPECRule = {
+  id: 'ALUPEC_FUNC_AND_COPULA',
+  name: "`e` as 'and' collides with the copula",
+  category: 'function-word',
+  severity: 'warning',
+  message:
+    "`e`/`é` is the copula 'is' in Kriolu — use `ku` (NP) or `y`/`i` (clausal) for 'and'.",
+  validate: (text: string): RuleMatch[] => {
+    const tokens = scanAndTokens(text);
+    const matches: RuleMatch[] = [];
+    for (const tok of tokens) {
+      if (tok.char !== 'e') continue;
+      matches.push({
+        start: tok.index,
+        end: tok.index + tok.raw.length,
+        found: tok.raw,
+      });
+    }
+    return matches;
+  },
+};
+
+/**
+ * Rule: AND_NP_NUDGE — nudge `i`/`y` between two capitalized neighbors toward
+ * `ku` (preferred per ALUPEC for NP coordination, see APiCS Survey 31 on
+ * Brava). Stays silent on clausal coordination (lowercase neighbors).
+ * Opt-in via `createLinter({ policy: { strictSpec: true }})`.
+ */
+export const AND_NP_NUDGE_RULE: ALUPECRule = {
+  id: 'ALUPEC_FUNC_AND_NP_NUDGE',
+  name: "Prefer `ku` for NP coordination",
   category: 'function-word',
   severity: 'info',
-  message:
-    "Prefer `ku` for NP coordination, `y`/`i` for clausal. Never `e` — `e`/`é` is the copula 'is'.",
+  message: "NP coordination — consider `ku` (preferred per ALUPEC spec for two nouns).",
   validate: (text: string): RuleMatch[] => {
-    const mask = buildSkipMask(text);
+    const tokens = scanAndTokens(text);
     const matches: RuleMatch[] = [];
-
-    for (const tok of findConjunctionTokens(text, mask)) {
-      const tokenLen = tok.raw.length;
-
-      if (tok.char === 'e') {
-        matches.push({
-          start: tok.index,
-          end: tok.index + tokenLen,
-          found: tok.raw,
-          message:
-            "`e`/`é` is the copula 'is' in Kriolu — use `ku` (NP) or `y`/`i` (clausal) for 'and'.",
-        });
-        continue;
-      }
-
-      if (isNounPhraseContext(text, tok.index, tokenLen)) {
-        matches.push({
-          start: tok.index,
-          end: tok.index + tokenLen,
-          found: tok.raw,
-          message:
-            "NP coordination — consider `ku` (preferred per ALUPEC spec for two nouns).",
-        });
-      }
+    for (const tok of tokens) {
+      if (tok.char === 'e') continue;
+      if (!isNounPhraseContext(text, tok.index, tok.raw.length)) continue;
+      matches.push({
+        start: tok.index,
+        end: tok.index + tok.raw.length,
+        found: tok.raw,
+      });
     }
     return matches;
   },
@@ -287,8 +314,8 @@ export const AND_SPEC_RULE: ALUPECRule = {
 /**
  * All function word rules registered by default.
  *
- * `AND_SPEC_RULE` is intentionally excluded — it is opt-in via
- * `createLinter({ strictSpec: true })`.
+ * `AND_COPULA_RULE` and `AND_NP_NUDGE_RULE` are intentionally excluded —
+ * they are opt-in via `createLinter({ policy: { strictSpec: true }})`.
  */
 export const FUNCTION_WORD_RULES: ALUPECRule[] = [
   PRA_RULE,

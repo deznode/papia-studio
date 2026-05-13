@@ -23,8 +23,8 @@ export type {
 } from './types.js';
 
 // Linter
-export { ALUPECLinter, createLinter } from './linter.js';
-export type { CreateLinterOptions } from './linter.js';
+export { ALUPECLinter, createLinter, DEFAULT_LINT_POLICY } from './linter.js';
+export type { CreateLinterOptions, LintPolicy } from './linter.js';
 
 // Rules
 export {
@@ -58,7 +58,8 @@ export {
   K_APOSTROPHE_RULE,
   D_APOSTROPHE_RULE,
   AND_CONSISTENCY_RULE,
-  AND_SPEC_RULE,
+  AND_COPULA_RULE,
+  AND_NP_NUDGE_RULE,
 } from './rules/function-words.js';
 
 export {

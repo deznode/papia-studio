@@ -185,7 +185,7 @@ describe('loadConfig', () => {
     expect(result.apiKey).toBeUndefined();
   });
 
-  describe('strictSpec precedence (spec 038-alupec-and-rule)', () => {
+  describe('strictSpec precedence', () => {
     it('config-file alupec.strictSpec wins over VS Code setting', async () => {
       // papia.config.json says true; VS Code setting says false → config wins.
       stubGetConfiguration({ dialect: 'general', strictSpec: false });
@@ -200,7 +200,7 @@ describe('loadConfig', () => {
       const result = await loadConfig(makeWorkspaceFolder('/tmp/ws'), deps);
 
       expect(result.source).toBe('config-file');
-      expect(result.strictSpec).toBe(true);
+      expect(result.policy.strictSpec).toBe(true);
     });
 
     it('config-file alupec.strictSpec=false wins over VS Code setting=true', async () => {
@@ -216,7 +216,7 @@ describe('loadConfig', () => {
       const result = await loadConfig(makeWorkspaceFolder('/tmp/ws'), deps);
 
       expect(result.source).toBe('config-file');
-      expect(result.strictSpec).toBe(false);
+      expect(result.policy.strictSpec).toBe(false);
     });
 
     it('VS Code setting fills in when config-file is silent on strictSpec', async () => {
@@ -232,7 +232,7 @@ describe('loadConfig', () => {
       const result = await loadConfig(makeWorkspaceFolder('/tmp/ws'), deps);
 
       expect(result.source).toBe('config-file');
-      expect(result.strictSpec).toBe(true);
+      expect(result.policy.strictSpec).toBe(true);
     });
 
     it('VS Code setting wins when no config-file is present (settings-default)', async () => {
@@ -242,7 +242,7 @@ describe('loadConfig', () => {
       const result = await loadConfig(undefined, deps);
 
       expect(result.source).toBe('settings-default');
-      expect(result.strictSpec).toBe(true);
+      expect(result.policy.strictSpec).toBe(true);
     });
 
     it('defaults to false when neither config nor setting is present', async () => {
@@ -252,7 +252,7 @@ describe('loadConfig', () => {
       const result = await loadConfig(undefined, deps);
 
       expect(result.source).toBe('settings-default');
-      expect(result.strictSpec).toBe(false);
+      expect(result.policy.strictSpec).toBe(false);
     });
 
     it('treats explicit alupec: {} (no strictSpec) the same as silent', async () => {
@@ -269,7 +269,7 @@ describe('loadConfig', () => {
 
       expect(result.source).toBe('config-file');
       // alupec block exists but strictSpec is undefined — fall back to setting.
-      expect(result.strictSpec).toBe(true);
+      expect(result.policy.strictSpec).toBe(true);
     });
   });
 });

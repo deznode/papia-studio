@@ -14,7 +14,7 @@ import {
   WORDLIST_DIGRAPH_RULES,
   validateDigraphMatch,
 } from './rules/digraphs.js';
-import { AND_SPEC_RULE } from './rules/function-words.js';
+import { AND_COPULA_RULE, AND_NP_NUDGE_RULE } from './rules/function-words.js';
 import type { UserWordEntry } from './wordlist-merged.js';
 import type { GlossaryEntry } from '../glossary.js';
 import { GlossaryCheck } from '../qc/glossary.js';
@@ -172,7 +172,7 @@ export class ALUPECLinter {
             start: match.start,
             end: match.end,
           },
-          message: match.message ?? rule.message,
+          message: rule.message,
           rule_id: rule.id,
           data: {
             found: match.found,
@@ -277,20 +277,32 @@ export class ALUPECLinter {
   }
 }
 
-export interface CreateLinterOptions {
+/**
+ * Toggles for opt-in lint behavior. Grouped into a single object so each new
+ * flag (e.g. `strictDigraphs`, `strictCalques`) lands in one type and one
+ * resolver instead of threading another scalar through every call site.
+ */
+export interface LintPolicy {
   /**
-   * When true, registers the opt-in `AND_SPEC_RULE` alongside default rules.
-   * The spec rule emits info-level nudges toward `ku` for noun-phrase
-   * coordination and hard-flags `e`-as-"and". Default: false.
-   * See spec 038-alupec-and-rule and ADR-0013 for rationale.
+   * Register the spec-strict "and" conjunction rules: `AND_COPULA_RULE`
+   * (warning when `e` is used as "and") + `AND_NP_NUDGE_RULE` (info-level
+   * suggestion to use `ku` for noun-phrase coordination). Default: false.
    */
-  strictSpec?: boolean;
+  strictSpec: boolean;
+}
+
+export const DEFAULT_LINT_POLICY: LintPolicy = Object.freeze({ strictSpec: false });
+
+export interface CreateLinterOptions {
+  policy?: LintPolicy;
 }
 
 export function createLinter(options?: CreateLinterOptions): ALUPECLinter {
+  const policy = options?.policy ?? DEFAULT_LINT_POLICY;
   const linter = new ALUPECLinter();
-  if (options?.strictSpec) {
-    linter.register(AND_SPEC_RULE);
+  if (policy.strictSpec) {
+    linter.register(AND_COPULA_RULE);
+    linter.register(AND_NP_NUDGE_RULE);
   }
   return linter;
 }

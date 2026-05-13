@@ -2,8 +2,10 @@ import * as vscode from 'vscode';
 import {
   ALL_ALUPEC_RULES,
   createLinter,
+  DEFAULT_LINT_POLICY,
   type DialectPreference,
   type GlossaryEntry,
+  type LintPolicy,
 } from '@papia/text-core';
 import { extractLintableRegions } from '../adapters/markdown-parser.js';
 import {
@@ -30,11 +32,8 @@ export interface LintTextOptions {
    * appears in the document.
    */
   source?: string;
-  /**
-   * Opt in to the spec-strict `AND_SPEC_RULE` (info-level nudges toward `ku`
-   * for NP coordination + hard flag on `e`-as-"and"). Per spec 038-alupec-and-rule.
-   */
-  strictSpec?: boolean;
+  /** Opt-in lint policy flags (e.g. `strictSpec`). Defaults to `DEFAULT_LINT_POLICY`. */
+  policy?: LintPolicy;
 }
 
 /**
@@ -44,7 +43,7 @@ export interface LintTextOptions {
  * `lint-workspace`.
  */
 export function lintText(text: string, options: LintTextOptions): AlupecDiagnostic[] {
-  const linter = createLinter({ strictSpec: options.strictSpec ?? false }).registerAll(
+  const linter = createLinter({ policy: options.policy ?? DEFAULT_LINT_POLICY }).registerAll(
     ALL_ALUPEC_RULES,
   );
   const regions = extractLintableRegions(text, { mdx: options.isMdx });
@@ -83,7 +82,7 @@ export interface LintActiveDeps {
     doc: vscode.TextDocument,
   ) => Pick<
     LintTextOptions,
-    'dialect' | 'treatWarningsAsErrors' | 'glossary' | 'source' | 'strictSpec'
+    'dialect' | 'treatWarningsAsErrors' | 'glossary' | 'source' | 'policy'
   >;
   /** Resolves the Kriolu detection mode. Re-evaluated per lint cycle so the `alupec.detectKriolu` setting takes effect immediately. */
   resolveDetectionMode: () => DetectionMode;

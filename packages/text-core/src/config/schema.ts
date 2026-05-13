@@ -32,10 +32,9 @@ export type ApiKeySource = z.infer<typeof apiKeySourceSchema>;
 
 export const PAPIA_CONFIG_VERSION = 1 as const;
 
-// Per spec 038-alupec-and-rule: opt-in spec-strict conjunction nudges. Surfaced
-// here (not just in vscode-papia settings) so other surfaces (CLI, future LSP)
-// can read the same canonical value. Additive — existing configs without an
-// `alupec` key parse unchanged.
+// Opt-in spec-strict conjunction nudges. Surfaced here (not just in
+// vscode-papia settings) so other surfaces (CLI, future LSP) can read the
+// same canonical value.
 export const alupecConfigSchema = z
   .object({
     strictSpec: z.boolean().optional(),

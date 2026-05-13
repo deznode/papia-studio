@@ -2,8 +2,8 @@
  * ALUPEC Linter Tests
  *
  * Tests for the ALUPEC linter with rules including word-list-aware digraph rules.
- * Tests for the "and" conjunction rules live below under their respective describe
- * blocks (see spec 038-alupec-and-rule / ADR-0013).
+ * Tests for the "and" conjunction rules live below under their respective
+ * describe blocks.
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -12,7 +12,8 @@ import { ALL_ALUPEC_RULES } from './index.js';
 import { getEntry } from './wordlist.js';
 import {
   AND_CONSISTENCY_RULE,
-  AND_SPEC_RULE,
+  AND_COPULA_RULE,
+  AND_NP_NUDGE_RULE,
   PRA_RULE,
 } from './rules/function-words.js';
 import { J_TO_DJ_RULE } from './rules/digraphs.js';
@@ -69,31 +70,32 @@ describe('ALUPECLinter', () => {
 });
 
 describe('createLinter options', () => {
-  it('createLinter() does not register AND_SPEC_RULE', () => {
+  it('createLinter() does not register the spec-strict rules', () => {
     const linter = createLinter();
-    expect(
-      linter.getRules().some((r) => r.id === 'ALUPEC_FUNC_AND_SPEC')
-    ).toBe(false);
+    const ids = linter.getRules().map((r) => r.id);
+    expect(ids).not.toContain('ALUPEC_FUNC_AND_COPULA');
+    expect(ids).not.toContain('ALUPEC_FUNC_AND_NP_NUDGE');
   });
 
-  it('createLinter({ strictSpec: false }) behaves identically to createLinter()', () => {
+  it('createLinter({ policy: { strictSpec: false }}) behaves identically to createLinter()', () => {
     const a = createLinter();
-    const b = createLinter({ strictSpec: false });
+    const b = createLinter({ policy: { strictSpec: false } });
     expect(a.getRules().map((r) => r.id)).toEqual(b.getRules().map((r) => r.id));
   });
 
-  it('createLinter({ strictSpec: true }) registers AND_SPEC_RULE', () => {
-    const linter = createLinter({ strictSpec: true });
-    expect(
-      linter.getRules().some((r) => r.id === 'ALUPEC_FUNC_AND_SPEC')
-    ).toBe(true);
+  it('createLinter({ policy: { strictSpec: true }}) registers both AND_COPULA and AND_NP_NUDGE', () => {
+    const linter = createLinter({ policy: { strictSpec: true } });
+    const ids = linter.getRules().map((r) => r.id);
+    expect(ids).toContain('ALUPEC_FUNC_AND_COPULA');
+    expect(ids).toContain('ALUPEC_FUNC_AND_NP_NUDGE');
   });
 
-  it('strictSpec + default rule bundle yields both AND_CONSISTENCY and AND_SPEC', () => {
-    const linter = createLinter({ strictSpec: true }).registerAll(ALL_ALUPEC_RULES);
+  it('strictSpec policy + default rule bundle yields AND_CONSISTENCY, AND_COPULA, and AND_NP_NUDGE', () => {
+    const linter = createLinter({ policy: { strictSpec: true } }).registerAll(ALL_ALUPEC_RULES);
     const ids = new Set(linter.getRules().map((r) => r.id));
-    expect(ids.has('ALUPEC_FUNC_AND_SPEC')).toBe(true);
     expect(ids.has('ALUPEC_FUNC_AND_CONSISTENCY')).toBe(true);
+    expect(ids.has('ALUPEC_FUNC_AND_COPULA')).toBe(true);
+    expect(ids.has('ALUPEC_FUNC_AND_NP_NUDGE')).toBe(true);
   });
 });
 
@@ -248,19 +250,66 @@ describe('AND_CONSISTENCY_RULE', () => {
   });
 });
 
-describe('AND_SPEC_RULE', () => {
+describe('AND_COPULA_RULE', () => {
   let linter: ALUPECLinter;
 
   beforeEach(() => {
     linter = createLinter();
-    linter.register(AND_SPEC_RULE);
+    linter.register(AND_COPULA_RULE);
+  });
+
+  it('hard-flags `e` as "and" regardless of context (copula collision)', () => {
+    const annotations = linter.lint('pai e mae');
+    const matches = annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_COPULA');
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.data?.found).toBe('e');
+    expect(matches[0]!.message).toMatch(/copula|'is'/i);
+    expect(matches[0]!.severity).toBe('warning');
+  });
+
+  it('hard-flags `e` even between capitalized neighbors', () => {
+    const annotations = linter.lint('Pandas e NumPy');
+    const matches = annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_COPULA');
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.data?.found).toBe('e');
+  });
+
+  it('does not flag `i` or `y`', () => {
+    const annotations = linter.lint('Pandas i NumPy. Pandas y NumPy.');
+    expect(
+      annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_COPULA'),
+    ).toHaveLength(0);
+  });
+
+  it('respects skip masks (no fire inside code fences)', () => {
+    const text = ['```', 'pai e mae', '```'].join('\n');
+    const annotations = linter.lint(text);
+    expect(
+      annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_COPULA'),
+    ).toHaveLength(0);
+  });
+
+  it('does not autofix', () => {
+    const annotations = linter.lint('pai e mae e fidju');
+    const matches = annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_COPULA');
+    expect(matches.length).toBeGreaterThan(0);
+    for (const m of matches) {
+      expect(m.data?.expected).toBeUndefined();
+    }
+  });
+});
+
+describe('AND_NP_NUDGE_RULE', () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.register(AND_NP_NUDGE_RULE);
   });
 
   it('nudges `i` between two capitalized neighbors toward `ku`', () => {
     const annotations = linter.lint('Pandas i NumPy');
-    const matches = annotations.filter(
-      (a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC'
-    );
+    const matches = annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_NP_NUDGE');
     expect(matches).toHaveLength(1);
     expect(matches[0]!.data?.found).toBe('i');
     expect(matches[0]!.message).toMatch(/ku/i);
@@ -269,72 +318,51 @@ describe('AND_SPEC_RULE', () => {
 
   it('nudges `y` between two capitalized neighbors toward `ku`', () => {
     const annotations = linter.lint('Pandas y NumPy');
-    const matches = annotations.filter(
-      (a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC'
-    );
+    const matches = annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_NP_NUDGE');
     expect(matches).toHaveLength(1);
     expect(matches[0]!.data?.found).toBe('y');
   });
 
   it('does NOT fire on clausal `i` (lowercase neighbors)', () => {
-    // Per spec 038 FR-003 AC: "Fásil di lé i skrebi" — clausal, `i` is fine.
     const annotations = linter.lint('Fásil di lé i skrebi');
-    const matches = annotations.filter(
-      (a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC'
-    );
-    expect(matches).toHaveLength(0);
-  });
-
-  it('hard-flags `e` as "and" regardless of context (copula collision)', () => {
-    const annotations = linter.lint('pai e mae');
-    const matches = annotations.filter(
-      (a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC'
-    );
-    expect(matches).toHaveLength(1);
-    expect(matches[0]!.data?.found).toBe('e');
-    expect(matches[0]!.message).toMatch(/copula|'is'/i);
-  });
-
-  it('hard-flags `e` even between capitalized neighbors', () => {
-    const annotations = linter.lint('Pandas e NumPy');
-    const matches = annotations.filter(
-      (a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC'
-    );
-    expect(matches).toHaveLength(1);
-    expect(matches[0]!.data?.found).toBe('e');
-  });
-
-  it('respects skip masks (no fire inside code fences)', () => {
-    const text = ['```', 'Pandas i NumPy', 'pai e mae', '```'].join('\n');
-    const annotations = linter.lint(text);
     expect(
-      annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC')
+      annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_NP_NUDGE'),
     ).toHaveLength(0);
   });
 
-  it('does not autofix', () => {
-    const annotations = linter.lint('Pandas i NumPy and pai e mae');
-    const matches = annotations.filter(
-      (a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC'
-    );
-    expect(matches.length).toBeGreaterThan(0);
-    for (const m of matches) {
-      expect(m.data?.expected).toBeUndefined();
-    }
+  it('does not fire on `e` (that is AND_COPULA_RULE territory)', () => {
+    const annotations = linter.lint('Pandas e NumPy');
+    expect(
+      annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_NP_NUDGE'),
+    ).toHaveLength(0);
   });
 
-  it('only registers under createLinter({ strictSpec: true })', () => {
-    const defaultLinter = createLinter().registerAll(ALL_ALUPEC_RULES);
-    const annotationsDefault = defaultLinter.lint('Pandas i NumPy');
+  it('respects skip masks (no fire inside code fences)', () => {
+    const text = ['```', 'Pandas i NumPy', '```'].join('\n');
+    const annotations = linter.lint(text);
     expect(
-      annotationsDefault.some((a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC')
-    ).toBe(false);
+      annotations.filter((a) => a.rule_id === 'ALUPEC_FUNC_AND_NP_NUDGE'),
+    ).toHaveLength(0);
+  });
+});
 
-    const strictLinter = createLinter({ strictSpec: true }).registerAll(ALL_ALUPEC_RULES);
-    const annotationsStrict = strictLinter.lint('Pandas i NumPy');
-    expect(
-      annotationsStrict.some((a) => a.rule_id === 'ALUPEC_FUNC_AND_SPEC')
-    ).toBe(true);
+describe('Spec-strict rule registration', () => {
+  it('default `createLinter()` registers neither AND_COPULA nor AND_NP_NUDGE', () => {
+    const defaultLinter = createLinter().registerAll(ALL_ALUPEC_RULES);
+    const annotations = defaultLinter.lint('Pandas i NumPy. pai e mae.');
+    const ids = annotations.map((a) => a.rule_id);
+    expect(ids).not.toContain('ALUPEC_FUNC_AND_COPULA');
+    expect(ids).not.toContain('ALUPEC_FUNC_AND_NP_NUDGE');
+  });
+
+  it('createLinter({ policy: { strictSpec: true }}) fires both rules', () => {
+    const strictLinter = createLinter({ policy: { strictSpec: true } }).registerAll(
+      ALL_ALUPEC_RULES,
+    );
+    const annotations = strictLinter.lint('Pandas i NumPy. pai e mae.');
+    const ids = new Set(annotations.map((a) => a.rule_id));
+    expect(ids.has('ALUPEC_FUNC_AND_COPULA')).toBe(true);
+    expect(ids.has('ALUPEC_FUNC_AND_NP_NUDGE')).toBe(true);
   });
 });
 

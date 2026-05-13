@@ -150,4 +150,30 @@ describe("NewBundleButton", () => {
     expect(queryByRole("menu")).toBeNull();
     expect(document.activeElement).toBe(caret);
   });
+
+  it("ArrowDown / ArrowUp / Home / End navigate between menu items including disabled ones", () => {
+    const { getByRole, getByText } = render(
+      <NewBundleButton {...defaultProps} onOpenFolder={undefined} />
+    );
+    const caret = getByRole("button", { name: /more options/i });
+    fireEvent.click(caret);
+
+    const openFolderItem = getByText(/open folder/i).closest("button")!;
+    const importItem = getByText(/^import$/i).closest("button")!;
+
+    fireEvent.keyDown(caret, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(openFolderItem);
+
+    fireEvent.keyDown(openFolderItem, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(importItem);
+
+    fireEvent.keyDown(importItem, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(openFolderItem);
+
+    fireEvent.keyDown(openFolderItem, { key: "End" });
+    expect(document.activeElement).toBe(importItem);
+
+    fireEvent.keyDown(importItem, { key: "Home" });
+    expect(document.activeElement).toBe(openFolderItem);
+  });
 });

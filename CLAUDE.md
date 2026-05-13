@@ -114,6 +114,10 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 - **Python backend toggle**: Set `ENABLE_PYTHON_BACKEND = true` in `packages/desktop/src/main/index.ts` to enable the Python sidecar
 - **WATCHPACK_POLLING**: Must be set at the process level (`WATCHPACK_POLLING=true` in the npm script), NOT in `.env.local`. Prevents `EMFILE: too many open files` on macOS.
 
+## Project Conventions
+
+- **Project vocabulary vs glossary:** `papia.glossary.json` is *normative* (translation policy: must/should/avoid). `papia.vocabulary.txt` is *descriptive* (recognized Kriolu words for cSpell). Don't conflate them. See [ADR-0014](docs/adr/0014-papia-vocabulary-architecture.md).
+
 ## Code Style
 
 - **Python**: Ruff with rules E, F, I, UP, B, SIM. Line length 100. Python 3.11+. Strict mypy.

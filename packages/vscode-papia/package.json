@@ -2,7 +2,7 @@
   "name": "vscode-papia",
   "displayName": "ALUPEC for Cape Verdean Kriolu",
   "description": "Inline ALUPEC orthography linting and quick-fix code actions for Markdown.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "joaquimscosta",
   "private": true,
   "license": "MIT",
@@ -31,17 +31,53 @@
     "untrustedWorkspaces": {
       "supported": "limited",
       "description": "Linting works in untrusted workspaces. Features that resolve API keys from environment variables (suggest command, custom configPath) are gated until the workspace is trusted.",
-      "restrictedConfigurations": ["alupec.configPath"]
+      "restrictedConfigurations": [
+        "alupec.configPath"
+      ]
     }
   },
   "contributes": {
     "commands": [
-      { "command": "alupec.lint", "title": "ALUPEC: Lint Active File" },
-      { "command": "alupec.lintWorkspace", "title": "ALUPEC: Lint Workspace" },
-      { "command": "alupec.fix", "title": "ALUPEC: Fix All in Active File" },
-      { "command": "alupec.suggest", "title": "ALUPEC: Suggest Replacement" },
-      { "command": "alupec.selectDialect", "title": "ALUPEC: Select Dialect" },
-      { "command": "alupec.openConfig", "title": "ALUPEC: Open papia.config.json" }
+      {
+        "command": "alupec.lint",
+        "title": "ALUPEC: Lint Active File"
+      },
+      {
+        "command": "alupec.lintWorkspace",
+        "title": "ALUPEC: Lint Workspace"
+      },
+      {
+        "command": "alupec.fix",
+        "title": "ALUPEC: Fix All in Active File"
+      },
+      {
+        "command": "alupec.suggest",
+        "title": "ALUPEC: Suggest Replacement"
+      },
+      {
+        "command": "alupec.selectDialect",
+        "title": "ALUPEC: Select Dialect"
+      },
+      {
+        "command": "alupec.openConfig",
+        "title": "ALUPEC: Open papia.config.json"
+      },
+      {
+        "command": "alupec.addToVocabulary",
+        "title": "ALUPEC: Add Word to Project Vocabulary"
+      },
+      {
+        "command": "alupec.suggestUpstream",
+        "title": "ALUPEC: Suggest Word for Kriolu Dictionary"
+      },
+      {
+        "command": "alupec.ignoreCspellHere",
+        "title": "ALUPEC: Ignore cSpell Word Here"
+      },
+      {
+        "command": "alupec.setupCspell",
+        "title": "ALUPEC: Set Up cSpell Integration"
+      }
     ],
     "configuration": {
       "title": "ALUPEC",
@@ -71,7 +107,11 @@
         "alupec.dialect": {
           "type": "string",
           "default": "general",
-          "enum": ["general", "sotavento", "barlavento"],
+          "enum": [
+            "general",
+            "sotavento",
+            "barlavento"
+          ],
           "description": "Fallback ALUPEC dialect when papia.config.json does not specify one. Matches DialectPreference in @papia/text-core."
         },
         "alupec.strictSpec": {
@@ -89,13 +129,26 @@
         "alupec.detectKriolu": {
           "type": "string",
           "default": "auto",
-          "enum": ["auto", "always", "never"],
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ],
           "enumDescriptions": [
             "Lint files marked as Kriolu — filename matches *.kea.{md,mdx} or kea.{md,mdx}, or YAML frontmatter has `language: kea` (alias: `lang: kea`).",
             "Lint every Markdown/MDX file (legacy v0.1.0 behavior — restores the broad scope).",
             "Disable ALUPEC linting entirely."
           ],
           "description": "Kriolu detection mode for the ALUPEC linter. Defaults to 'auto'. Set to 'always' to restore the v0.1.0 behavior of linting every Markdown file."
+        },
+        "alupec.suggestCspellIntegration": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "never"
+          ],
+          "description": "Show a one-time setup prompt for wiring @papia/cspell-kea into the workspace's .cspell.json when a Kriolu file is opened with streetsidesoftware.code-spell-checker installed but the dictionary isn't imported. Set to 'never' to disable the prompt entirely."
         }
       }
     }
@@ -115,6 +168,7 @@
   "dependencies": {
     "@papia/llm-core": "workspace:*",
     "@papia/text-core": "workspace:*",
+    "jsonc-parser": "^3.3.1",
     "micromark": "^4.0.0"
   },
   "devDependencies": {

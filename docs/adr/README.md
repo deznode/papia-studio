@@ -23,6 +23,7 @@ An ADR is a short document that captures an important architectural decision alo
 | [0011](./0011-typed-variant-fields.md) | Typed Variant Fields in Wordlist Schema | Accepted | 2026-04 |
 | [0012](./0012-ide-first-platform-architecture.md) | IDE-First Platform Architecture | Proposed | 2026-04 |
 | [0013](./0013-alupec-and-conjunction-design.md) | ALUPEC "and" Conjunction — Consistency-First Rule Design | Proposed | 2026-05 |
+| [0014](./0014-papia-vocabulary-architecture.md) | Papia Project Vocabulary — Separate File over Glossary Schema Extension | Proposed | 2026-05 |
 
 ## Template
 

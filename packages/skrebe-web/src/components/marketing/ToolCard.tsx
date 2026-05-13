@@ -4,16 +4,22 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import type { Tool } from "./tools";
 
+type ToolCardProps = Omit<Tool, "id">;
+
 export function ToolCard({
   name,
   description,
   audiences,
   cta,
   install,
-}: Omit<Tool, "id">) {
+  Mark,
+}: ToolCardProps) {
   return (
     <Card className="flex h-full flex-col gap-3 p-6">
-      <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+      <div className="flex items-center gap-3">
+        <Mark className="h-7 w-7 shrink-0 shadow-sm" />
+        <h3 className="text-lg font-semibold text-foreground">{name}</h3>
+      </div>
       <p className="text-sm text-foreground-muted">{description}</p>
       <div className="flex flex-wrap gap-1.5">
         {audiences.map((a) => (

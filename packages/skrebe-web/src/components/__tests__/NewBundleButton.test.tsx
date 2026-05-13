@@ -50,4 +50,28 @@ describe("NewBundleButton", () => {
     expect(queryByRole("menu")).toBeNull();
     expect(caret.getAttribute("aria-expanded")).toBe("false");
   });
+
+  it("Open folder click fires onOpenFolder and closes the menu", () => {
+    const onOpenFolder = vi.fn();
+    const { getByRole, getByText, queryByRole } = render(
+      <NewBundleButton {...defaultProps} onOpenFolder={onOpenFolder} />
+    );
+    fireEvent.click(getByRole("button", { name: /more options/i }));
+    fireEvent.click(getByText(/open folder/i));
+
+    expect(onOpenFolder).toHaveBeenCalledTimes(1);
+    expect(queryByRole("menu")).toBeNull();
+  });
+
+  it("Import click fires onImport and closes the menu", () => {
+    const onImport = vi.fn();
+    const { getByRole, getByText, queryByRole } = render(
+      <NewBundleButton {...defaultProps} onImport={onImport} />
+    );
+    fireEvent.click(getByRole("button", { name: /more options/i }));
+    fireEvent.click(getByText(/^import$/i));
+
+    expect(onImport).toHaveBeenCalledTimes(1);
+    expect(queryByRole("menu")).toBeNull();
+  });
 });

@@ -13,8 +13,19 @@ interface NewBundleButtonProps {
 
 export function NewBundleButton({
   onNewBundle,
+  onImport,
+  onOpenFolder,
 }: NewBundleButtonProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
+  const close = () => setIsOpen(false);
+  const handleOpenFolder = () => {
+    onOpenFolder?.();
+    close();
+  };
+  const handleImport = () => {
+    onImport();
+    close();
+  };
 
   return (
     <div className="relative hidden sm:inline-flex">
@@ -50,6 +61,7 @@ export function NewBundleButton({
           <button
             type="button"
             role="menuitem"
+            onClick={handleOpenFolder}
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
           >
             <FolderOpen className="h-4 w-4" />
@@ -58,6 +70,7 @@ export function NewBundleButton({
           <button
             type="button"
             role="menuitem"
+            onClick={handleImport}
             className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
           >
             <Upload className="h-4 w-4" />

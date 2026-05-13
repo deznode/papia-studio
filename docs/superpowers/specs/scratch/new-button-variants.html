@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Skrebe — New button variants</title>
+    <style>
+      :root {
+        --background: oklch(1 0 0);
+        --background-secondary: oklch(0.985 0 0);
+        --foreground: oklch(0.145 0 0);
+        --foreground-muted: oklch(0.45 0 0);
+        --foreground-faint: oklch(0.6 0 0);
+        --primary: oklch(0.546 0.245 264);
+        --primary-hover: oklch(0.488 0.243 264);
+        --primary-foreground: oklch(0.985 0 0);
+        --primary-divider: oklch(1 0 0 / 0.22);
+        --border: oklch(0.922 0 0);
+        --border-muted: oklch(0.87 0 0);
+        --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+          sans-serif;
+        background: oklch(0.98 0 0);
+        color: var(--foreground);
+        padding: 48px 24px;
+      }
+
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0 0 8px;
+      }
+      p.sub {
+        color: var(--foreground-muted);
+        font-size: 14px;
+        margin: 0 0 32px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+      }
+
+      .card {
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px;
+      }
+      .card h2 {
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 4px;
+        letter-spacing: 0.02em;
+      }
+      .card .desc {
+        color: var(--foreground-muted);
+        font-size: 13px;
+        margin: 0 0 24px;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 16px;
+        background: var(--background-secondary);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        margin-bottom: 20px;
+        min-height: 76px;
+      }
+
+      .label {
+        font-size: 11px;
+        color: var(--foreground-faint);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin: 18px 0 8px;
+      }
+
+      /* ───────── Variant A: Unified split button ───────── */
+      .splitA {
+        display: inline-flex;
+        align-items: stretch;
+        height: 44px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-radius: 6px;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+        position: relative;
+      }
+      .splitA .main,
+      .splitA .caret {
+        background: transparent;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 18px;
+        transition: background-color 120ms ease;
+      }
+      .splitA .main:hover,
+      .splitA .caret:hover {
+        background-color: oklch(0 0 0 / 0.1);
+      }
+      .splitA .caret {
+        padding: 0 10px;
+        position: relative;
+      }
+      .splitA .caret::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 8px;
+        bottom: 8px;
+        width: 1px;
+        background: var(--primary-divider);
+      }
+
+      /* ───────── Variant B: Adjacent paired buttons ───────── */
+      .splitB {
+        display: inline-flex;
+        align-items: stretch;
+        height: 44px;
+        gap: 4px;
+      }
+      .splitB button {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border: 0;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 18px;
+        border-radius: 6px;
+        box-shadow: var(--shadow-sm);
+        transition: background-color 120ms ease;
+      }
+      .splitB button.caretOnly {
+        padding: 0 10px;
+      }
+      .splitB button:hover {
+        background: var(--primary-hover);
+      }
+
+      /* Caret icon */
+      .ic {
+        width: 14px;
+        height: 14px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+      }
+
+      /* ───────── Open-state menu ───────── */
+      .menuWrap {
+        position: relative;
+      }
+      .menu {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        min-width: 220px;
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        box-shadow:
+          0 8px 24px oklch(0 0 0 / 0.08),
+          0 2px 6px oklch(0 0 0 / 0.05);
+        padding: 4px;
+        z-index: 10;
+      }
+      .menu button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 10px;
+        background: transparent;
+        border: 0;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--foreground);
+        text-align: left;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .menu button:hover {
+        background: var(--background-secondary);
+      }
+      .menu button.disabled {
+        color: var(--foreground-faint);
+        cursor: not-allowed;
+      }
+      .menu button.disabled:hover {
+        background: transparent;
+      }
+      .menu .hint {
+        font-size: 11px;
+        color: var(--foreground-faint);
+        padding: 6px 10px 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .note {
+        font-size: 12px;
+        color: var(--foreground-muted);
+        margin-top: 14px;
+        line-height: 1.55;
+      }
+      .note code {
+        background: var(--background-secondary);
+        padding: 1px 5px;
+        border-radius: 3px;
+        font-size: 11.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Skrebe — "New" split-button variants</h1>
+      <p class="sub">
+        Both variants replace the current three header buttons (Open folder,
+        Import, + New). Primary action = create new document. Caret reveals the
+        rest.
+      </p>
+
+      <div class="grid">
+        <!-- ─────────────────────── Variant A ─────────────────────── -->
+        <div class="card">
+          <h2>Variant A — Unified split button</h2>
+          <p class="desc">
+            One continuous blue button with a thin vertical divider. Reads as
+            "one thing with options."
+          </p>
+
+          <div class="label">Closed (default)</div>
+          <div class="row">
+            <div class="splitA">
+              <button class="main">
+                <svg class="ic" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+                New
+              </button>
+              <button class="caret" aria-label="More options">
+                <svg class="ic" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 9l6 6 6-6"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="label">Dropdown open</div>
+          <div class="row" style="min-height: 200px; align-items: flex-start">
+            <div class="menuWrap">
+              <div class="splitA">
+                <button class="main">
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  New
+                </button>
+                <button class="caret" aria-label="More options">
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M6 9l6 6 6-6"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <div class="menu" role="menu">
+                <button>
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
+                    />
+                  </svg>
+                  Open folder…
+                </button>
+                <button>
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                    />
+                  </svg>
+                  Import…
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="note">
+            ✓ One visual element, two click zones &nbsp;·&nbsp; ✓ Primary path
+            stays one click &nbsp;·&nbsp; ✓ Caret is discoverable
+          </p>
+        </div>
+
+        <!-- ─────────────────────── Variant B ─────────────────────── -->
+        <div class="card">
+          <h2>Variant B — Adjacent paired buttons</h2>
+          <p class="desc">
+            Two distinct blue buttons sitting next to each other. Reads as
+            "primary action + a menu."
+          </p>
+
+          <div class="label">Closed (default)</div>
+          <div class="row">
+            <div class="splitB">
+              <button>
+                <svg class="ic" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+                New
+              </button>
+              <button class="caretOnly" aria-label="More options">
+                <svg class="ic" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 9l6 6 6-6"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="label">Dropdown open</div>
+          <div class="row" style="min-height: 200px; align-items: flex-start">
+            <div class="menuWrap">
+              <div class="splitB">
+                <button>
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  New
+                </button>
+                <button class="caretOnly" aria-label="More options">
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M6 9l6 6 6-6"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <div class="menu" role="menu">
+                <button>
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
+                    />
+                  </svg>
+                  Open folder…
+                </button>
+                <button>
+                  <svg class="ic" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                    />
+                  </svg>
+                  Import…
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="note">
+            ✓ Cleaner separation between actions &nbsp;·&nbsp; ✓ Caret is
+            unambiguously a second button &nbsp;·&nbsp; · Visually less "one
+            button"
+          </p>
+        </div>
+      </div>
+
+      <p class="note" style="margin-top: 32px; max-width: 720px">
+        <strong>Disabled-Open-folder state</strong> (Q1 / Variant B answer):
+        when File System Access API isn't available or you're already in FS
+        mode, the "Open folder" menu item shows greyed out with a tooltip on
+        hover. Both variants render the menu items identically — the only
+        difference is the trigger.
+      </p>
+
+      <div style="max-width: 360px; margin: 24px auto 0">
+        <div class="label">Open folder disabled (preview)</div>
+        <div
+          class="menu"
+          role="menu"
+          style="position: static; box-shadow: none"
+        >
+          <button class="disabled" title="Already using folder: papers">
+            <svg class="ic" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
+              />
+            </svg>
+            Open folder…
+          </button>
+          <button>
+            <svg class="ic" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+              />
+            </svg>
+            Import…
+          </button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

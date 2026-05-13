@@ -1,0 +1,23 @@
+{
+  "name": "Papia Studio",
+  "short_name": "Papia Studio",
+  "description": "Tools for Cape Verdean Kriolu — speech, writing, and code.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2B4ACB",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Plus, ChevronDown, FolderOpen, Upload } from "lucide-react";
+import { Spinner } from "@/components/ui/Spinner";
 
 interface NewBundleButtonProps {
   onNewBundle: () => void;
@@ -19,6 +20,7 @@ export function NewBundleButton({
   onImport,
   onOpenFolder,
   openFolderDisabledReason,
+  isImporting,
 }: NewBundleButtonProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -85,11 +87,20 @@ export function NewBundleButton({
           <button
             type="button"
             role="menuitem"
-            onClick={handleImport}
-            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
+            aria-disabled={isImporting || undefined}
+            onClick={isImporting ? undefined : handleImport}
+            className={
+              isImporting
+                ? "flex w-full cursor-not-allowed items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground-faint"
+                : "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
+            }
           >
-            <Upload className="h-4 w-4" />
-            Import
+            {isImporting ? (
+              <Spinner className="h-4 w-4" />
+            ) : (
+              <Upload className="h-4 w-4" />
+            )}
+            {isImporting ? "Importing…" : "Import"}
           </button>
         </div>
       )}

@@ -104,4 +104,23 @@ describe("NewBundleButton", () => {
     fireEvent.click(item);
     expect(onOpenFolder).not.toHaveBeenCalled();
   });
+
+  it("disables Import and shows spinner when isImporting is true", () => {
+    const onImport = vi.fn();
+    const { getByRole, getByText, container } = render(
+      <NewBundleButton
+        {...defaultProps}
+        onImport={onImport}
+        isImporting={true}
+      />
+    );
+    fireEvent.click(getByRole("button", { name: /more options/i }));
+    const item = getByText(/importing/i).closest("button")!;
+
+    expect(item.getAttribute("aria-disabled")).toBe("true");
+    expect(container.querySelector(".animate-spin")).toBeTruthy();
+
+    fireEvent.click(item);
+    expect(onImport).not.toHaveBeenCalled();
+  });
 });

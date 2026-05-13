@@ -1,13 +1,15 @@
 import { TOOLS } from "./tools";
 import { ToolCard } from "./ToolCard";
 
+// Per-card transforms — emitted as inline style because Tailwind 4's JIT
+// scanner only reads class names from literal JSX, not JS array strings.
 const SCATTERED = [
-  "-translate-x-3 -translate-y-2 -rotate-3",
-  "translate-x-2 -translate-y-3 rotate-2",
-  "translate-x-3 translate-y-1 -rotate-2",
-  "-translate-x-2 translate-y-3 rotate-3",
-  "translate-x-1 translate-y-2 -rotate-1",
-  "translate-x-3 -translate-y-1 rotate-2",
+  "translate(-12px, -8px) rotate(-3deg)",
+  "translate(8px, -12px) rotate(2deg)",
+  "translate(12px, 4px) rotate(-2deg)",
+  "translate(-8px, 12px) rotate(3deg)",
+  "translate(4px, 8px) rotate(-1deg)",
+  "translate(12px, -4px) rotate(2deg)",
 ] as const;
 
 export function ToolGrid() {
@@ -16,7 +18,9 @@ export function ToolGrid() {
       {TOOLS.map((tool, i) => (
         <div
           key={tool.id}
-          className={`${SCATTERED[i]} transition-transform duration-200 ease-in-out group-focus-within:translate-x-0 group-focus-within:translate-y-0 group-focus-within:rotate-0 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:rotate-0 motion-reduce:translate-none motion-reduce:rotate-none motion-reduce:transition-none max-md:translate-none max-md:rotate-none`}
+          data-tool-card
+          style={{ transform: SCATTERED[i % SCATTERED.length] }}
+          className="transition-transform duration-200 ease-in-out group-focus-within:[transform:none]! group-hover:[transform:none]! motion-reduce:[transform:none]! motion-reduce:transition-none max-md:[transform:none]!"
         >
           <ToolCard
             name={tool.name}
@@ -24,6 +28,7 @@ export function ToolGrid() {
             audiences={tool.audiences}
             cta={tool.cta}
             install={tool.install}
+            Mark={tool.Mark}
           />
         </div>
       ))}

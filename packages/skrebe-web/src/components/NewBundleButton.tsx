@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -10,6 +11,7 @@ import {
 import { Plus, ChevronDown, FolderOpen, Upload } from "lucide-react";
 import { Spinner } from "@/components/ui/Spinner";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { cn } from "@/lib/utils";
 
 interface NewBundleButtonProps {
   onNewBundle: () => void;
@@ -22,6 +24,50 @@ interface NewBundleButtonProps {
 const DEFAULT_FS_UNSUPPORTED_REASON =
   "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
 
+const MENU_ITEM_BASE =
+  "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium";
+
+interface MenuItemProps {
+  icon: ReactNode;
+  label: ReactNode;
+  disabled?: boolean;
+  title?: string;
+  onClick?: () => void;
+  onKeyDown: (e: ReactKeyboardEvent<HTMLButtonElement>) => void;
+  itemRef: (el: HTMLButtonElement | null) => void;
+}
+
+function MenuItem({
+  icon,
+  label,
+  disabled,
+  title,
+  onClick,
+  onKeyDown,
+  itemRef,
+}: MenuItemProps): ReactNode {
+  return (
+    <button
+      ref={itemRef}
+      type="button"
+      role="menuitem"
+      aria-disabled={disabled || undefined}
+      title={title}
+      onClick={disabled ? undefined : onClick}
+      onKeyDown={onKeyDown}
+      className={cn(
+        MENU_ITEM_BASE,
+        disabled
+          ? "cursor-not-allowed text-foreground-faint"
+          : "text-foreground transition-colors hover:bg-background-secondary"
+      )}
+    >
+      {icon}
+      {label}
+    </button>
+  );
+}
+
 export function NewBundleButton({
   onNewBundle,
   onImport,
@@ -32,7 +78,10 @@ export function NewBundleButton({
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const caretRef = useRef<HTMLButtonElement>(null);
-  useOnClickOutside(containerRef, () => setIsOpen(false), isOpen);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleClickOutside = useCallback(() => setIsOpen(false), []);
+  useOnClickOutside(containerRef, handleClickOutside, isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -60,8 +109,6 @@ export function NewBundleButton({
   const openFolderTitle = openFolderDisabled
     ? (openFolderDisabledReason ?? DEFAULT_FS_UNSUPPORTED_REASON)
     : undefined;
-
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const focusItem = (index: number) => {
     const items = itemRefs.current.filter(
@@ -130,47 +177,33 @@ export function NewBundleButton({
           role="menu"
           className="absolute top-[calc(100%+6px)] right-0 z-50 min-w-[220px] rounded-lg border border-border bg-background p-1 shadow-lg"
         >
-          <button
-            ref={(el) => {
+          <MenuItem
+            itemRef={(el) => {
               itemRefs.current[0] = el;
             }}
-            type="button"
-            role="menuitem"
-            aria-disabled={openFolderDisabled || undefined}
+            disabled={openFolderDisabled}
             title={openFolderTitle}
-            onClick={openFolderDisabled ? undefined : handleOpenFolder}
+            onClick={handleOpenFolder}
             onKeyDown={handleItemKeyDown(0)}
-            className={
-              openFolderDisabled
-                ? "flex w-full cursor-not-allowed items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground-faint"
-                : "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
-            }
-          >
-            <FolderOpen className="h-4 w-4" />
-            Open folder
-          </button>
-          <button
-            ref={(el) => {
+            icon={<FolderOpen className="h-4 w-4" />}
+            label="Open folder"
+          />
+          <MenuItem
+            itemRef={(el) => {
               itemRefs.current[1] = el;
             }}
-            type="button"
-            role="menuitem"
-            aria-disabled={isImporting || undefined}
-            onClick={isImporting ? undefined : handleImport}
+            disabled={isImporting}
+            onClick={handleImport}
             onKeyDown={handleItemKeyDown(1)}
-            className={
-              isImporting
-                ? "flex w-full cursor-not-allowed items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground-faint"
-                : "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
+            icon={
+              isImporting ? (
+                <Spinner className="h-4 w-4" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )
             }
-          >
-            {isImporting ? (
-              <Spinner className="h-4 w-4" />
-            ) : (
-              <Upload className="h-4 w-4" />
-            )}
-            {isImporting ? "Importing…" : "Import"}
-          </button>
+            label={isImporting ? "Importing…" : "Import"}
+          />
         </div>
       )}
     </div>

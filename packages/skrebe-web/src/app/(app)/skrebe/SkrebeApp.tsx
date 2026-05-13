@@ -240,15 +240,12 @@ export default function SkrebeApp() {
     );
   }
 
-  const openFolderDisabledReason = !fsAvailable
-    ? "Folder access isn't supported in this browser. Try Chrome or Edge on desktop."
-    : mode === "fs"
+  const openFolderDisabledReason =
+    fsAvailable && mode === "fs"
       ? `Already using folder: ${directoryName ?? "current"}`
       : undefined;
 
-  const openFolderHandler = openFolderDisabledReason
-    ? undefined
-    : handleOpenFolder;
+  const openFolderHandler = fsAvailable ? handleOpenFolder : undefined;
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">

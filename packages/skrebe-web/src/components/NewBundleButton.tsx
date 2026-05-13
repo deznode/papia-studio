@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Plus, ChevronDown, FolderOpen, Upload } from "lucide-react";
 import { Spinner } from "@/components/ui/Spinner";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
 interface NewBundleButtonProps {
   onNewBundle: () => void;
@@ -23,6 +24,8 @@ export function NewBundleButton({
   isImporting,
 }: NewBundleButtonProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  useOnClickOutside(containerRef, () => setIsOpen(false), isOpen);
   const close = () => setIsOpen(false);
   const handleOpenFolder = () => {
     onOpenFolder?.();
@@ -39,7 +42,7 @@ export function NewBundleButton({
     : undefined;
 
   return (
-    <div className="relative hidden sm:inline-flex">
+    <div ref={containerRef} className="relative hidden sm:inline-flex">
       <div className="flex h-11 items-stretch overflow-hidden rounded-md bg-primary text-primary-foreground shadow-sm">
         <button
           type="button"

@@ -123,4 +123,18 @@ describe("NewBundleButton", () => {
     fireEvent.click(item);
     expect(onImport).not.toHaveBeenCalled();
   });
+
+  it("closes the menu when a mousedown happens outside", () => {
+    const { getByRole, queryByRole } = render(
+      <div>
+        <NewBundleButton {...defaultProps} />
+        <button data-testid="outside">outside</button>
+      </div>
+    );
+    fireEvent.click(getByRole("button", { name: /more options/i }));
+    expect(getByRole("menu")).toBeTruthy();
+
+    fireEvent.mouseDown(document.body);
+    expect(queryByRole("menu")).toBeNull();
+  });
 });

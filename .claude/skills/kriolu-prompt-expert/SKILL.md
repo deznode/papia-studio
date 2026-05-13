@@ -44,8 +44,8 @@ ALUPEC uses 23 letters: a, b, d, e, f, g, h, i, j, k, l, m, n, o, p, r, s, t, u,
 
 - **TMA markers**: ta (progressive), sa ta (continuous), ja (perfective), al (future)
 - **Negation**: ka before verb — "N ka kume" (I didn't eat)
-- **Copula**: e (is) — "El e bon" (He is good)
-- **Conjunction**: e (and) not i — "pan e kafe" (bread and coffee)
+- **Copula**: e/é (is) — "El e bon" (He is good). Beware homonymy with "and" conjunction (see below).
+- **Conjunction "and"** (per ALUPEC spec + APiCS Brava): prefer **ku** for noun phrases ("pan ku kafe" bread and coffee, "Pandas ku NumPy"); use **y** or **i** for clausal coordination ("Fásil di lé i skrebi" easy to read and write). **Never** use **e** for "and" — that's the copula "is" and flips meaning. See ADR-0013.
 - **Preposition**: pa (to/for) not pra — "pa kaza" (to home)
 
 ### Dialect Awareness

@@ -4,6 +4,7 @@ import {
   parsePapiaConfig,
   resolveApiKey,
   type DialectPreference,
+  type LintPolicy,
   type PapiaConfig,
 } from '@papia/text-core';
 
@@ -14,6 +15,12 @@ export interface ResolvedConfig {
   config: PapiaConfig | undefined;
   /** Effective dialect — from config (if applicable) or from `alupec.dialect` setting. */
   dialect: DialectPreference;
+  /**
+   * Effective opt-in lint policy at load time. `papia.config.json` is canonical
+   * for each flag; the corresponding VS Code setting fills in when the file is
+   * silent or absent. See `LintPolicy` for the flag list.
+   */
+  policy: LintPolicy;
   /** Resolved API key string, or undefined if no source yielded one. */
   apiKey: string | undefined;
   /** Where the config came from. */
@@ -50,10 +57,13 @@ export async function loadConfig(
 ): Promise<ResolvedConfig> {
   const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
   const dialectSetting = (settings.get<string>('dialect', 'general') ?? 'general') as DialectPreference;
+  const policySetting: LintPolicy = {
+    strictSpec: settings.get<boolean>('strictSpec', false) ?? false,
+  };
   const overridePath = settings.get<string>('configPath', '') ?? '';
 
   if (overridePath.trim().length > 0) {
-    const result = await tryLoadFromPath(overridePath, dialectSetting, deps);
+    const result = await tryLoadFromPath(overridePath, dialectSetting, policySetting, deps);
     if (result) {
       return { ...result, source: 'override-path' };
     }
@@ -62,7 +72,7 @@ export async function loadConfig(
 
   if (workspaceFolder) {
     const candidate = path.join(workspaceFolder.uri.fsPath, DEFAULT_FILENAME);
-    const result = await tryLoadFromPath(candidate, dialectSetting, deps);
+    const result = await tryLoadFromPath(candidate, dialectSetting, policySetting, deps);
     if (result) {
       return { ...result, source: 'config-file' };
     }
@@ -71,6 +81,7 @@ export async function loadConfig(
   return {
     config: undefined,
     dialect: dialectSetting,
+    policy: policySetting,
     apiKey: undefined,
     source: 'settings-default',
     configPath: undefined,
@@ -80,6 +91,7 @@ export async function loadConfig(
 async function tryLoadFromPath(
   filePath: string,
   fallbackDialect: DialectPreference,
+  fallbackPolicy: LintPolicy,
   deps: LoaderDeps,
 ): Promise<ResolvedConfig | undefined> {
   let raw: string;
@@ -111,9 +123,17 @@ async function tryLoadFromPath(
   const config = result.value;
   const apiKey = await resolveApiKey(config, { getEnv: deps.getEnv });
 
+  // `papia.config.json` is canonical for each policy flag: the file's value
+  // wins over the VS Code setting; when the file is silent on a flag, the
+  // setting fills the gap.
+  const policy: LintPolicy = {
+    strictSpec: config.alupec?.strictSpec ?? fallbackPolicy.strictSpec,
+  };
+
   return {
     config,
     dialect: fallbackDialect,
+    policy,
     apiKey,
     source: 'config-file',
     configPath: filePath,

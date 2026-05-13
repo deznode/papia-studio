@@ -198,6 +198,7 @@ settings.local.json
 
 # Git worktrees (local development isolation)
 .worktrees/
+.claude/worktrees/
 
 # prototypes
 design-intent/google-stitch/**/*.html

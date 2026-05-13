@@ -4,7 +4,7 @@
   "source": "peace-corps-dictionary",
   "generated_at": "2026-05-02T17:38:38.774930+00:00",
   "stats": {
-    "total_entries": 3193,
+    "total_entries": 3196,
     "with_dialect_variants": 42,
     "with_orthographic_variants": 31,
     "with_synonyms": 896,
@@ -18,10 +18,10 @@
       "prep": 13,
       "other": 3,
       "unknown": 3,
-      "conj": 3,
+      "conj": 6,
       "art": 2
     },
-    "unique_words": 3193
+    "unique_words": 3195
   },
   "entries": [
     {
@@ -53183,6 +53183,54 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "ku",
+      "english": "and / with",
+      "pos": "conj",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": "Coordinator for noun phrases (preferred per ALUPEC, APiCS Brava survey)",
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "y",
+      "english": "and",
+      "pos": "conj",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": "Clausal coordinator (spec-correct form per Decreto-Lei n.º 67/98)",
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "i",
+      "english": "and",
+      "pos": "conj",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 1.0,
+      "sense": "Clausal coordinator (widely used; not the spec form — see ku, y)",
       "origin": null,
       "dialect_variants": {
         "badiu": [],

@@ -32,6 +32,16 @@ export type ApiKeySource = z.infer<typeof apiKeySourceSchema>;
 
 export const PAPIA_CONFIG_VERSION = 1 as const;
 
+// Opt-in spec-strict conjunction nudges. Surfaced here (not just in
+// vscode-papia settings) so other surfaces (CLI, future LSP) can read the
+// same canonical value.
+export const alupecConfigSchema = z
+  .object({
+    strictSpec: z.boolean().optional(),
+  })
+  .strict();
+export type AlupecConfig = z.infer<typeof alupecConfigSchema>;
+
 export const papiaConfigSchema = z
   .object({
     $schema: z.string().optional(),
@@ -39,6 +49,7 @@ export const papiaConfigSchema = z
     aiProvider: aiProviderSchema.optional(),
     aiModel: z.string().min(1).optional(),
     apiKey: apiKeySourceSchema.optional(),
+    alupec: alupecConfigSchema.optional(),
   })
   .strict();
 export type PapiaConfig = z.infer<typeof papiaConfigSchema>;

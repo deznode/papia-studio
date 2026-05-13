@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { DialectPreference, ProjectGlossary } from '@papia/text-core';
+import type { DialectPreference, LintPolicy, ProjectGlossary } from '@papia/text-core';
 import { suggest as llmSuggest } from '@papia/llm-core';
 import { registerLintActive } from './commands/lint-active.js';
 import { fixAll } from './commands/fix-all.js';
@@ -9,7 +9,7 @@ import { runOpenConfig } from './commands/open-config.js';
 import { runLintWorkspace } from './commands/lint-workspace.js';
 import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
 import { attachStatusBar, type ConfigSource as StatusBarConfigSource } from './ui/status-bar.js';
-import { loadConfig } from './config/loader.js';
+import { loadConfig, type ResolvedConfig } from './config/loader.js';
 import {
   createWorkspaceGlossaryWatcher,
   loadWorkspaceGlossary,
@@ -66,6 +66,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     debounceMs,
     resolveOptions: (doc) => ({
       ...readLintOptions(resolved.dialect),
+      policy: readLintPolicy(resolved),
       glossary: workspaceGlossary?.entries,
       source: doc.getText(),
     }),
@@ -115,9 +116,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       const opts = readLintOptions(resolved.dialect);
+      const policy = readLintPolicy(resolved);
       void import('./commands/lint-active.js').then(({ lintText }) => {
         const isMdx = doc.languageId === 'mdx';
-        const diagnostics = lintText(doc.getText(), { isMdx, ...opts });
+        const diagnostics = lintText(doc.getText(), { isMdx, ...opts, policy });
         collection?.set(doc.uri, diagnostics);
       });
     }),
@@ -227,6 +229,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         concurrency,
         dialect: opts.dialect,
         treatWarningsAsErrors: opts.treatWarningsAsErrors,
+        policy: readLintPolicy(resolved),
         ...(workspaceGlossary !== null && {
           glossary: workspaceGlossary.entries,
         }),
@@ -296,6 +299,23 @@ function readDetectionMode(): DetectionMode {
     .getConfiguration(SETTINGS_SECTION)
     .get<string>('detectKriolu', 'auto');
   return value === 'always' || value === 'never' ? value : 'auto';
+}
+
+/**
+ * Resolve the active `LintPolicy`. For each flag: `papia.config.json` is
+ * canonical — when the file specifies the flag, it wins. Otherwise the VS Code
+ * setting fills in, read fresh per lint cycle so toggling takes effect without
+ * a reload.
+ */
+function readLintPolicy(resolved: ResolvedConfig): LintPolicy {
+  const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+  const fileStrictSpec = resolved.config?.alupec?.strictSpec;
+  return {
+    strictSpec:
+      fileStrictSpec !== undefined
+        ? fileStrictSpec
+        : settings.get<boolean>('strictSpec', false),
+  };
 }
 
 export function deactivate(): void {

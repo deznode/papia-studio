@@ -564,50 +564,66 @@ export const PRA_RULE: ALUPECRule = {
 
 ---
 
-### 5.5 ALUPEC_FUNC_I_TO_E
+### 5.5 ALUPEC_FUNC_AND_* — "and" Conjunction Rules
+
+> **Note:** The previous `ALUPEC_FUNC_I_TO_E` rule was removed in spec 038 (ADR-0013). Its autofix `i` → `e` was linguistically wrong on three axes: it prescribed the Portuguese-influenced form (`e`), it overrode the ALUPEC spec form (`y`), and it created a copula homonymy (`e`/`é` means "is"). Spec 038 replaced it with two purpose-built rules described below.
+
+See [ADR-0013: ALUPEC "and" conjunction design](../adr/0013-alupec-and-conjunction-design.md) for the linguistic rationale and the four-form policy: `ku` (NP coordination, preferred), `y`/`i` (clausal coordination), never `e` (which is the copula).
+
+#### 5.5.1 ALUPEC_FUNC_AND_CONSISTENCY (default ON)
 
 | Property | Value |
 |----------|-------|
-| **ID** | `ALUPEC_FUNC_I_TO_E` |
+| **ID** | `ALUPEC_FUNC_AND_CONSISTENCY` |
 | **Category** | `function-word` |
 | **Severity** | `warning` |
-| **Pattern** | `/(?<=\s)i(?=\s)/gi` |
-| **Message** | "Use 'e' instead of 'i' for 'and' conjunction in Kriolu" |
-| **Autofix** | `i` → `e` |
+| **Implementation** | Document-level `validate(text)` callback (not pattern-based) |
+| **Autofix** | None |
 
-**Linguistic Context:**
-The conjunction "and" in ALUPEC is spelled "e", not the Portuguese-influenced "i". This rule uses a conservative pattern that only matches standalone "i" surrounded by spaces to avoid false positives with words containing "i".
+**Behavior:** Counts standalone `i`/`e`/`y` tokens across the whole document. Fires when at least two variants are present **and the minority variant has ≥2 occurrences**, emitting one `RuleMatch` per minority-variant token (so the user sees each instance highlighted). Tolerates a single typo.
 
-**Code:**
-```typescript
-export const I_TO_E_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_I_TO_E',
-  name: "Prefer e over i for 'and'",
-  category: 'function-word',
-  severity: 'warning',
-  message: "Use 'e' instead of 'i' for 'and' conjunction in Kriolu",
-  pattern: /(?<=\s)i(?=\s)/gi,
-  autofix: {
-    search: /i/gi,
-    replace: 'e',
-  },
-};
-```
+**Tokenizer skips:**
+- Fenced code blocks (``` ```...``` ```)
+- Inline code spans (`` `...` ``)
+- YAML/MDX frontmatter blocks
+- JSX expressions (`{...}`)
+- Sentence-initial English pronoun `I`
+- Sentence-initial Kriolu copula `É`
 
-**Examples from Test Article:**
+**Examples:**
 
-| Line | Context |
-|------|---------|
-| L17 | "JDBC **i** manera ki es ta trabadja" |
-| L19 | "ta le **i** skrebe dadus" |
-| L25 | "Java **i** kualker bazi di dadus" |
-| L187 | "é mas lejivel **i** ta sobrevive" |
-| L205 | "é karu **i** limitadu" |
+| Input | Counts | Matches |
+|-------|--------|---------|
+| `pai i mae` (all `i`, single variant) | i:1 | 0 |
+| `i ×5, e ×1` (minority `e` < 2) | i:5, e:1 | 0 |
+| `i ×5, e ×2` | i:5, e:2 | 2 (on the `e` tokens) |
+| `i ×5, e ×3, y ×2` | i:5, e:3, y:2 | 5 (3 on `e`, 2 on `y`) |
 
-**Known Limitation:**
-The pattern may produce false positives when "i" is used as a pronoun (3rd person singular). More sophisticated context analysis would be needed to distinguish:
-- "pai **i** mae" → "pai **e** mae" (father **and** mother) ✅ Correct flag
-- "el ta bai **i** N sta kai" (he goes **and** I stay) → Could be either
+#### 5.5.2 ALUPEC_FUNC_AND_SPEC (opt-in, `strictSpec: true`)
+
+| Property | Value |
+|----------|-------|
+| **ID** | `ALUPEC_FUNC_AND_SPEC` |
+| **Category** | `function-word` |
+| **Severity** | `info` |
+| **Implementation** | Pattern-based `validate(text)` callback, registered only when `createLinter({ strictSpec: true })` |
+| **Autofix** | None |
+
+**Behavior:** Educational rule. Fires per standalone `i`/`e`/`y` token with policy-appropriate messages:
+
+- **`e` standalone** → message: *"`e`/`é` is the copula 'is' in Kriolu — use `ku` (NP) or `y`/`i` (clausal) for 'and'."*
+- **`i` or `y` between two capital-letter neighbors** → message: *"NP coordination — consider `ku` (preferred per ALUPEC spec for two nouns)."*
+- **`i` or `y` in clausal context** (lowercase or punctuation neighbor) → **no match** (the form is fine for clauses)
+
+**Examples (with `strictSpec: true`):**
+
+| Input | Match? | Reason |
+|-------|--------|--------|
+| `Pandas i NumPy` | yes (info, on `i`) | NP heuristic — both neighbors capitalized |
+| `Fásil di lé i skrebi` | no | clausal — neighbors lowercase |
+| `pai e mae` | yes (info, on `e`) | always flag `e` as "and" |
+
+**Configuration:** Enable via `papia.config.json` (`{alupec: {strictSpec: true}}`) or the VS Code setting `alupec.strictSpec`. The config-file value wins over the setting; default is `false`.
 
 ---
 
@@ -726,7 +742,7 @@ private runRule(rule: ALUPECRule, text: string): RuleResult {
 |----------|------|-------|----------|
 | Forbidden Char | ALUPEC_CHAR_TILDE_O | 1 | Error |
 | Calque | ALUPEC_CALQUE_MAS | 8 | Warning |
-| Function Word | ALUPEC_FUNC_I_TO_E | 7 | Warning |
+| Function Word | ALUPEC_FUNC_AND_CONSISTENCY | (n/a) | Warning |
 | **Total** | | **16** | |
 
 ### Detailed Examples
@@ -926,7 +942,8 @@ Kriolu has two main dialect groups:
 | ALUPEC_FUNC_N_APOSTROPHE | function-word | warning | `/(?<=\s)n'(?=\s)/gi` | ✅ n'→na |
 | ALUPEC_FUNC_K_APOSTROPHE | function-word | warning | `/(?<=\s)(k'\|co)(?=\s)/gi` | ✅ →ku |
 | ALUPEC_FUNC_D_APOSTROPHE | function-word | warning | `/(?<=\s)d'(?=\s)/gi` | ✅ d'→di |
-| ALUPEC_FUNC_I_TO_E | function-word | warning | `/(?<=\s)i(?=\s)/gi` | ✅ i→e |
+| ALUPEC_FUNC_AND_CONSISTENCY | function-word | warning | `validate(text)` document-level | ❌ (no autofix) |
+| ALUPEC_FUNC_AND_SPEC (opt-in) | function-word | info | `validate(text)` document-level | ❌ (no autofix) |
 
 ---
 

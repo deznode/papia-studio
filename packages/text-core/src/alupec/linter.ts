@@ -8,12 +8,13 @@
  */
 
 import { nanoid } from 'nanoid';
-import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference } from './types.js';
+import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference, RuleScope } from './types.js';
 import type { Annotation } from '../annotations.js';
 import {
   WORDLIST_DIGRAPH_RULES,
   validateDigraphMatch,
 } from './rules/digraphs.js';
+import { AND_COPULA_RULE, AND_NP_NUDGE_RULE } from './rules/function-words.js';
 import type { UserWordEntry } from './wordlist-merged.js';
 import type { GlossaryEntry } from '../glossary.js';
 import { GlossaryCheck } from '../qc/glossary.js';
@@ -92,8 +93,6 @@ function computeExpected(ruleId: string, matchedWord: string): string | undefine
       return 'ku';
     case 'ALUPEC_FUNC_D_APOSTROPHE':
       return 'di';
-    case 'ALUPEC_FUNC_I_TO_E':
-      return 'e';
 
     default:
       return undefined;
@@ -135,9 +134,15 @@ export class ALUPECLinter {
       glossary?: GlossaryEntry[];
       /** Source-side text. Required for the glossary fold to run. */
       source?: string;
+      /**
+       * Run only rules with this scope. Rules without an explicit `scope`
+       * default to `'region'`. Omit to run every rule regardless of scope.
+       */
+      scope?: RuleScope;
     }
   ): Annotation[] {
     const dialect = options?.dialect;
+    const scopeFilter = options?.scope;
     const annotations: Annotation[] = [];
 
     // Build user word set for O(1) lookup - user words suppress violations
@@ -151,6 +156,12 @@ export class ALUPECLinter {
     for (const rule of this.rules) {
       // Skip rules that don't match the selected dialect
       if (dialect && dialect !== 'general' && rule.dialect && rule.dialect !== dialect) {
+        continue;
+      }
+
+      // Skip rules outside the requested scope. Rules without an explicit
+      // scope default to 'region' — the historical behavior.
+      if (scopeFilter && (rule.scope ?? 'region') !== scopeFilter) {
         continue;
       }
 
@@ -278,6 +289,32 @@ export class ALUPECLinter {
   }
 }
 
-export function createLinter(): ALUPECLinter {
-  return new ALUPECLinter();
+/**
+ * Toggles for opt-in lint behavior. Grouped into a single object so each new
+ * flag (e.g. `strictDigraphs`, `strictCalques`) lands in one type and one
+ * resolver instead of threading another scalar through every call site.
+ */
+export interface LintPolicy {
+  /**
+   * Register the spec-strict "and" conjunction rules: `AND_COPULA_RULE`
+   * (warning when `e` is used as "and") + `AND_NP_NUDGE_RULE` (info-level
+   * suggestion to use `ku` for noun-phrase coordination). Default: false.
+   */
+  strictSpec: boolean;
+}
+
+export const DEFAULT_LINT_POLICY: LintPolicy = Object.freeze({ strictSpec: false });
+
+export interface CreateLinterOptions {
+  policy?: LintPolicy;
+}
+
+export function createLinter(options?: CreateLinterOptions): ALUPECLinter {
+  const policy = options?.policy ?? DEFAULT_LINT_POLICY;
+  const linter = new ALUPECLinter();
+  if (policy.strictSpec) {
+    linter.register(AND_COPULA_RULE);
+    linter.register(AND_NP_NUDGE_RULE);
+  }
+  return linter;
 }

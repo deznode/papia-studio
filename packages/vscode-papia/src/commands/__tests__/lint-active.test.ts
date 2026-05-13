@@ -79,6 +79,55 @@ describe('lintText (pure pipeline)', () => {
     const strictWarningsPromoted = strict.filter((d) => d.severity === vscode.DiagnosticSeverity.Error);
     expect(strictWarningsPromoted.length).toBeGreaterThanOrEqual(lenientWarnings.length);
   });
+
+  // Regression: AND_CONSISTENCY_RULE is document-scoped — it must see the
+  // whole document at once, even when prose blocks are split by a code fence
+  // (or frontmatter, inline code, MDX expression). Earlier `lintText` ran
+  // every rule per region, which let the inconsistency slip past in both
+  // halves because each region saw only one variant. See ADR-0013.
+  it('detects AND inconsistency across regions split by a code fence', () => {
+    const text = [
+      'pai i mae i fidju i tudu i amor.',
+      '',
+      '```ts',
+      'const x = 1;',
+      '```',
+      '',
+      'pai e mae e fidju.',
+    ].join('\n');
+
+    const diags = lintText(text, { isMdx: false });
+    const consistency = diags.filter((d) => d.code === 'ALUPEC_FUNC_AND_CONSISTENCY');
+    // i × 5 vs e × 2 → flag both `e` tokens (minority with ≥2 occurrences).
+    expect(consistency.length).toBe(2);
+
+    // Diagnostics must land on prose lines, not inside the fenced block (lines 2-4).
+    for (const d of consistency) {
+      expect(d.range.start.line).not.toBe(2);
+      expect(d.range.start.line).not.toBe(3);
+      expect(d.range.start.line).not.toBe(4);
+    }
+  });
+
+  it('runs document-scoped rules with frontmatter present without flagging frontmatter content', () => {
+    const text = [
+      '---',
+      'title: example',
+      '---',
+      '',
+      'pai i mae i fidju i tudu i amor.',
+      '',
+      'pai e mae e fidju.',
+    ].join('\n');
+
+    const diags = lintText(text, { isMdx: false });
+    const consistency = diags.filter((d) => d.code === 'ALUPEC_FUNC_AND_CONSISTENCY');
+    expect(consistency.length).toBe(2);
+    for (const d of consistency) {
+      // Frontmatter spans lines 0-2; matches must land in prose only.
+      expect(d.range.start.line).toBeGreaterThanOrEqual(4);
+    }
+  });
 });
 
 describe('isSupportedDocument', () => {

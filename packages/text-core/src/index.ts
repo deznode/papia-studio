@@ -60,12 +60,19 @@ export { GlossaryCheck, createGlossaryCheck } from './qc/index.js';
 // ALUPEC linting module
 export type {
   ALUPECRule,
+  CreateLinterOptions,
   DialectPreference,
+  LintPolicy,
   RuleCategory,
   RuleMatch,
   RuleResult,
 } from './alupec/index.js';
-export { ALUPECLinter, createLinter, ALL_ALUPEC_RULES } from './alupec/index.js';
+export {
+  ALUPECLinter,
+  createLinter,
+  DEFAULT_LINT_POLICY,
+  ALL_ALUPEC_RULES,
+} from './alupec/index.js';
 export {
   FORBIDDEN_CHAR_RULES,
   DIGRAPH_RULES,

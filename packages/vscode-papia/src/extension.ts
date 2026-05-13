@@ -9,7 +9,7 @@ import { runOpenConfig } from './commands/open-config.js';
 import { runLintWorkspace } from './commands/lint-workspace.js';
 import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
 import { attachStatusBar, type ConfigSource as StatusBarConfigSource } from './ui/status-bar.js';
-import { loadConfig } from './config/loader.js';
+import { loadConfig, type ResolvedConfig } from './config/loader.js';
 import {
   createWorkspaceGlossaryWatcher,
   loadWorkspaceGlossary,
@@ -66,6 +66,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     debounceMs,
     resolveOptions: (doc) => ({
       ...readLintOptions(resolved.dialect),
+      strictSpec: readStrictSpec(resolved),
       glossary: workspaceGlossary?.entries,
       source: doc.getText(),
     }),
@@ -115,9 +116,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       const opts = readLintOptions(resolved.dialect);
+      const strictSpec = readStrictSpec(resolved);
       void import('./commands/lint-active.js').then(({ lintText }) => {
         const isMdx = doc.languageId === 'mdx';
-        const diagnostics = lintText(doc.getText(), { isMdx, ...opts });
+        const diagnostics = lintText(doc.getText(), { isMdx, ...opts, strictSpec });
         collection?.set(doc.uri, diagnostics);
       });
     }),
@@ -227,6 +229,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         concurrency,
         dialect: opts.dialect,
         treatWarningsAsErrors: opts.treatWarningsAsErrors,
+        strictSpec: readStrictSpec(resolved),
         ...(workspaceGlossary !== null && {
           glossary: workspaceGlossary.entries,
         }),
@@ -296,6 +299,26 @@ function readDetectionMode(): DetectionMode {
     .getConfiguration(SETTINGS_SECTION)
     .get<string>('detectKriolu', 'auto');
   return value === 'always' || value === 'never' ? value : 'auto';
+}
+
+/**
+ * Resolve `alupec.strictSpec` per spec 038-alupec-and-rule.
+ *
+ * `papia.config.json` is canonical: when the file specifies `alupec.strictSpec`
+ * (true or false), it wins over the VS Code setting. When the file is silent,
+ * the VS Code setting fills in. Default `false`.
+ *
+ * Read fresh per lint cycle so toggling the VS Code setting takes effect
+ * immediately, without needing to re-resolve the workspace config.
+ */
+function readStrictSpec(resolved: ResolvedConfig): boolean {
+  const fromFile = resolved.config?.alupec?.strictSpec;
+  if (fromFile !== undefined) return fromFile;
+  return (
+    vscode.workspace
+      .getConfiguration(SETTINGS_SECTION)
+      .get<boolean>('strictSpec', resolved.strictSpec) ?? resolved.strictSpec
+  );
 }
 
 export function deactivate(): void {

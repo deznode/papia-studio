@@ -97,4 +97,55 @@ describe("parsePapiaConfig", () => {
 
     expect(result.ok).toBe(false);
   });
+
+  it("accepts alupec.strictSpec true", () => {
+    const result = parsePapiaConfig({
+      version: PAPIA_CONFIG_VERSION,
+      alupec: { strictSpec: true },
+    });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.alupec?.strictSpec).toBe(true);
+    }
+  });
+
+  it("accepts alupec.strictSpec false", () => {
+    const result = parsePapiaConfig({
+      version: PAPIA_CONFIG_VERSION,
+      alupec: { strictSpec: false },
+    });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.alupec?.strictSpec).toBe(false);
+    }
+  });
+
+  it("accepts an empty alupec object", () => {
+    const result = parsePapiaConfig({
+      version: PAPIA_CONFIG_VERSION,
+      alupec: {},
+    });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it("rejects alupec.strictSpec with non-boolean type", () => {
+    const result = parsePapiaConfig({
+      version: PAPIA_CONFIG_VERSION,
+      alupec: { strictSpec: "yes" },
+    });
+
+    expect(result.ok).toBe(false);
+  });
+
+  it("rejects unknown fields inside alupec (.strict)", () => {
+    const result = parsePapiaConfig({
+      version: PAPIA_CONFIG_VERSION,
+      alupec: { strictSpec: true, unknownField: true },
+    });
+
+    expect(result.ok).toBe(false);
+  });
 });

@@ -14,6 +14,13 @@ export interface RuleMatch {
   end: number;
   found: string;
   expected?: string;
+  /**
+   * Optional per-match message. When set, the linter uses this in place of
+   * the rule's static `message`. Used by document-level rules that need to
+   * vary the message per occurrence (e.g. AND_SPEC_RULE distinguishing
+   * copula-as-"and" from NP-coordination nudges).
+   */
+  message?: string;
 }
 
 /** Dialect variant for rule filtering */

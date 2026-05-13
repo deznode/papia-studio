@@ -30,6 +30,11 @@ export interface LintTextOptions {
    * appears in the document.
    */
   source?: string;
+  /**
+   * Opt in to the spec-strict `AND_SPEC_RULE` (info-level nudges toward `ku`
+   * for NP coordination + hard flag on `e`-as-"and"). Per spec 038-alupec-and-rule.
+   */
+  strictSpec?: boolean;
 }
 
 /**
@@ -39,7 +44,9 @@ export interface LintTextOptions {
  * `lint-workspace`.
  */
 export function lintText(text: string, options: LintTextOptions): AlupecDiagnostic[] {
-  const linter = createLinter().registerAll(ALL_ALUPEC_RULES);
+  const linter = createLinter({ strictSpec: options.strictSpec ?? false }).registerAll(
+    ALL_ALUPEC_RULES,
+  );
   const regions = extractLintableRegions(text, { mdx: options.isMdx });
 
   const all: AlupecDiagnostic[] = [];
@@ -74,7 +81,10 @@ export interface LintActiveDeps {
    */
   resolveOptions: (
     doc: vscode.TextDocument,
-  ) => Pick<LintTextOptions, 'dialect' | 'treatWarningsAsErrors' | 'glossary' | 'source'>;
+  ) => Pick<
+    LintTextOptions,
+    'dialect' | 'treatWarningsAsErrors' | 'glossary' | 'source' | 'strictSpec'
+  >;
   /** Resolves the Kriolu detection mode. Re-evaluated per lint cycle so the `alupec.detectKriolu` setting takes effect immediately. */
   resolveDetectionMode: () => DetectionMode;
   /** Debounce window in ms (default: 300). */

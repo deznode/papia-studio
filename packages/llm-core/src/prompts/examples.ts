@@ -32,6 +32,14 @@ export const TRANSLATION_EXAMPLES: TranslationExample[] = [
     source: "There are 25 students in the class.",
     target: "Ten 25 studanti na aula.",
   },
+  {
+    source: "Apples and oranges fell from the tree.",
+    target: "Mason ku laranja kai di arvi.",
+  },
+  {
+    source: "He reads and writes every day.",
+    target: "El ta lé i ta skrebi tudu dia.",
+  },
 ];
 
 export const SUGGESTION_EXAMPLES: SuggestionExample[] = [

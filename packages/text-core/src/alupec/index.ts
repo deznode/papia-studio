@@ -24,6 +24,7 @@ export type {
 
 // Linter
 export { ALUPECLinter, createLinter } from './linter.js';
+export type { CreateLinterOptions } from './linter.js';
 
 // Rules
 export {
@@ -56,7 +57,8 @@ export {
   N_APOSTROPHE_RULE,
   K_APOSTROPHE_RULE,
   D_APOSTROPHE_RULE,
-  I_TO_E_RULE,
+  AND_CONSISTENCY_RULE,
+  AND_SPEC_RULE,
 } from './rules/function-words.js';
 
 export {

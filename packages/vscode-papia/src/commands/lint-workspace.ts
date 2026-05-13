@@ -17,6 +17,11 @@ export interface LintWorkspaceDeps {
   /** Promote warnings to errors. */
   treatWarningsAsErrors?: boolean;
   /**
+   * Opt in to the spec-strict `AND_SPEC_RULE` for the entire workspace sweep.
+   * Per spec 038-alupec-and-rule / ADR-0013.
+   */
+  strictSpec?: boolean;
+  /**
    * Project glossary entries (spec 036 W5). Optional — when present, every
    * file in the sweep is linted with a glossary fold using the file's own
    * text as `source` (vscode-papia has no notion of paired source/target).
@@ -127,6 +132,7 @@ export async function runLintWorkspace(deps: LintWorkspaceDeps): Promise<LintWor
               isMdx: language === 'mdx',
               dialect: deps.dialect,
               treatWarningsAsErrors: deps.treatWarningsAsErrors,
+              strictSpec: deps.strictSpec ?? false,
               ...(deps.glossary !== undefined && {
                 glossary: deps.glossary,
                 source: text,

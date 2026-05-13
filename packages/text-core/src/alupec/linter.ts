@@ -14,6 +14,7 @@ import {
   WORDLIST_DIGRAPH_RULES,
   validateDigraphMatch,
 } from './rules/digraphs.js';
+import { AND_SPEC_RULE } from './rules/function-words.js';
 import type { UserWordEntry } from './wordlist-merged.js';
 import type { GlossaryEntry } from '../glossary.js';
 import { GlossaryCheck } from '../qc/glossary.js';
@@ -92,8 +93,6 @@ function computeExpected(ruleId: string, matchedWord: string): string | undefine
       return 'ku';
     case 'ALUPEC_FUNC_D_APOSTROPHE':
       return 'di';
-    case 'ALUPEC_FUNC_I_TO_E':
-      return 'e';
 
     default:
       return undefined;
@@ -173,7 +172,7 @@ export class ALUPECLinter {
             start: match.start,
             end: match.end,
           },
-          message: rule.message,
+          message: match.message ?? rule.message,
           rule_id: rule.id,
           data: {
             found: match.found,
@@ -278,6 +277,20 @@ export class ALUPECLinter {
   }
 }
 
-export function createLinter(): ALUPECLinter {
-  return new ALUPECLinter();
+export interface CreateLinterOptions {
+  /**
+   * When true, registers the opt-in `AND_SPEC_RULE` alongside default rules.
+   * The spec rule emits info-level nudges toward `ku` for noun-phrase
+   * coordination and hard-flags `e`-as-"and". Default: false.
+   * See spec 038-alupec-and-rule and ADR-0013 for rationale.
+   */
+  strictSpec?: boolean;
+}
+
+export function createLinter(options?: CreateLinterOptions): ALUPECLinter {
+  const linter = new ALUPECLinter();
+  if (options?.strictSpec) {
+    linter.register(AND_SPEC_RULE);
+  }
+  return linter;
 }

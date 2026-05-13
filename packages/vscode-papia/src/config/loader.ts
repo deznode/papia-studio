@@ -14,6 +14,13 @@ export interface ResolvedConfig {
   config: PapiaConfig | undefined;
   /** Effective dialect — from config (if applicable) or from `alupec.dialect` setting. */
   dialect: DialectPreference;
+  /**
+   * Effective `alupec.strictSpec` at load time. `papia.config.json` is canonical
+   * (`config.alupec.strictSpec`); falls back to the `alupec.strictSpec` VS Code
+   * setting when the config file is silent or absent; default `false`.
+   * Per spec 038-alupec-and-rule / ADR-0013.
+   */
+  strictSpec: boolean;
   /** Resolved API key string, or undefined if no source yielded one. */
   apiKey: string | undefined;
   /** Where the config came from. */
@@ -50,10 +57,11 @@ export async function loadConfig(
 ): Promise<ResolvedConfig> {
   const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
   const dialectSetting = (settings.get<string>('dialect', 'general') ?? 'general') as DialectPreference;
+  const strictSpecSetting = settings.get<boolean>('strictSpec', false) ?? false;
   const overridePath = settings.get<string>('configPath', '') ?? '';
 
   if (overridePath.trim().length > 0) {
-    const result = await tryLoadFromPath(overridePath, dialectSetting, deps);
+    const result = await tryLoadFromPath(overridePath, dialectSetting, strictSpecSetting, deps);
     if (result) {
       return { ...result, source: 'override-path' };
     }
@@ -62,7 +70,7 @@ export async function loadConfig(
 
   if (workspaceFolder) {
     const candidate = path.join(workspaceFolder.uri.fsPath, DEFAULT_FILENAME);
-    const result = await tryLoadFromPath(candidate, dialectSetting, deps);
+    const result = await tryLoadFromPath(candidate, dialectSetting, strictSpecSetting, deps);
     if (result) {
       return { ...result, source: 'config-file' };
     }
@@ -71,6 +79,7 @@ export async function loadConfig(
   return {
     config: undefined,
     dialect: dialectSetting,
+    strictSpec: strictSpecSetting,
     apiKey: undefined,
     source: 'settings-default',
     configPath: undefined,
@@ -80,6 +89,7 @@ export async function loadConfig(
 async function tryLoadFromPath(
   filePath: string,
   fallbackDialect: DialectPreference,
+  fallbackStrictSpec: boolean,
   deps: LoaderDeps,
 ): Promise<ResolvedConfig | undefined> {
   let raw: string;
@@ -111,9 +121,15 @@ async function tryLoadFromPath(
   const config = result.value;
   const apiKey = await resolveApiKey(config, { getEnv: deps.getEnv });
 
+  // Per spec 038: `papia.config.json` is canonical for `alupec.strictSpec`.
+  // The file's value wins over the VS Code setting; when the file is silent,
+  // the setting fills the gap.
+  const strictSpec = config.alupec?.strictSpec ?? fallbackStrictSpec;
+
   return {
     config,
     dialect: fallbackDialect,
+    strictSpec,
     apiKey,
     source: 'config-file',
     configPath: filePath,

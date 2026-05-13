@@ -5,6 +5,7 @@ import { loadConfig, type LoaderDeps } from '../loader.js';
 interface FakeWorkspaceConfig {
   configPath?: string;
   dialect?: string;
+  strictSpec?: boolean;
 }
 
 function stubGetConfiguration(values: FakeWorkspaceConfig = {}): void {
@@ -182,5 +183,93 @@ describe('loadConfig', () => {
 
     expect(result.source).toBe('config-file');
     expect(result.apiKey).toBeUndefined();
+  });
+
+  describe('strictSpec precedence (spec 038-alupec-and-rule)', () => {
+    it('config-file alupec.strictSpec wins over VS Code setting', async () => {
+      // papia.config.json says true; VS Code setting says false → config wins.
+      stubGetConfiguration({ dialect: 'general', strictSpec: false });
+      const configJson = JSON.stringify({
+        version: 1,
+        alupec: { strictSpec: true },
+      });
+      const deps = makeDeps({
+        readFile: vi.fn(async () => encoder.encode(configJson)),
+      });
+
+      const result = await loadConfig(makeWorkspaceFolder('/tmp/ws'), deps);
+
+      expect(result.source).toBe('config-file');
+      expect(result.strictSpec).toBe(true);
+    });
+
+    it('config-file alupec.strictSpec=false wins over VS Code setting=true', async () => {
+      stubGetConfiguration({ dialect: 'general', strictSpec: true });
+      const configJson = JSON.stringify({
+        version: 1,
+        alupec: { strictSpec: false },
+      });
+      const deps = makeDeps({
+        readFile: vi.fn(async () => encoder.encode(configJson)),
+      });
+
+      const result = await loadConfig(makeWorkspaceFolder('/tmp/ws'), deps);
+
+      expect(result.source).toBe('config-file');
+      expect(result.strictSpec).toBe(false);
+    });
+
+    it('VS Code setting fills in when config-file is silent on strictSpec', async () => {
+      stubGetConfiguration({ dialect: 'general', strictSpec: true });
+      const configWithoutAlupec = JSON.stringify({
+        version: 1,
+        aiProvider: 'google',
+      });
+      const deps = makeDeps({
+        readFile: vi.fn(async () => encoder.encode(configWithoutAlupec)),
+      });
+
+      const result = await loadConfig(makeWorkspaceFolder('/tmp/ws'), deps);
+
+      expect(result.source).toBe('config-file');
+      expect(result.strictSpec).toBe(true);
+    });
+
+    it('VS Code setting wins when no config-file is present (settings-default)', async () => {
+      stubGetConfiguration({ dialect: 'general', strictSpec: true });
+      const deps = makeDeps();
+
+      const result = await loadConfig(undefined, deps);
+
+      expect(result.source).toBe('settings-default');
+      expect(result.strictSpec).toBe(true);
+    });
+
+    it('defaults to false when neither config nor setting is present', async () => {
+      stubGetConfiguration({ dialect: 'general' });
+      const deps = makeDeps();
+
+      const result = await loadConfig(undefined, deps);
+
+      expect(result.source).toBe('settings-default');
+      expect(result.strictSpec).toBe(false);
+    });
+
+    it('treats explicit alupec: {} (no strictSpec) the same as silent', async () => {
+      stubGetConfiguration({ dialect: 'general', strictSpec: true });
+      const configWithEmptyAlupec = JSON.stringify({
+        version: 1,
+        alupec: {},
+      });
+      const deps = makeDeps({
+        readFile: vi.fn(async () => encoder.encode(configWithEmptyAlupec)),
+      });
+
+      const result = await loadConfig(makeWorkspaceFolder('/tmp/ws'), deps);
+
+      expect(result.source).toBe('config-file');
+      // alupec block exists but strictSpec is undefined — fall back to setting.
+      expect(result.strictSpec).toBe(true);
+    });
   });
 });

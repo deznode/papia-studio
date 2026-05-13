@@ -74,6 +74,11 @@
           "enum": ["general", "sotavento", "barlavento"],
           "description": "Fallback ALUPEC dialect when papia.config.json does not specify one. Matches DialectPreference in @papia/text-core."
         },
+        "alupec.strictSpec": {
+          "type": "boolean",
+          "default": false,
+          "description": "Opt in to spec-strict ALUPEC 'and' conjunction nudges (ADR-0013): info-level suggestions to prefer `ku` for noun-phrase coordination and a hard flag on `e` as 'and' (collides with the copula `é`/`e` = 'is'). When `papia.config.json` declares `alupec.strictSpec`, the file value wins."
+        },
         "alupec.lintWorkspaceConcurrency": {
           "type": "number",
           "default": 4,

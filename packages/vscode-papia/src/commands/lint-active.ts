@@ -7,8 +7,9 @@ import {
   type GlossaryEntry,
   type LintPolicy,
 } from '@papia/text-core';
-import { extractLintableRegions } from '../adapters/markdown-parser.js';
+import { extractLintableRegions, type Region } from '../adapters/markdown-parser.js';
 import {
+  toDiagnosticsAbsolute,
   toDiagnosticsForRegion,
   type AlupecDiagnostic,
 } from '../adapters/diagnostic-adapter.js';
@@ -41,6 +42,15 @@ export interface LintTextOptions {
  * `AlupecDiagnostic[]` with absolute document positions. Used by
  * `registerLintActive()` for live editor linting and (in Wave 4) by
  * `lint-workspace`.
+ *
+ * Rules are partitioned by `scope`:
+ *   - Region-scoped rules (default) run on each pre-stripped region — keeping
+ *     code fences, frontmatter, inline code, and MDX expressions out of view.
+ *   - Document-scoped rules (e.g. `AND_CONSISTENCY_RULE`) run once over the
+ *     full document so they can compare facts across regions, and their
+ *     matches are filtered down to spans that fall inside an included region.
+ *     Without this, a file that uses `i` in one prose block and `e` in
+ *     another (split by a code fence) would slip past the consistency check.
  */
 export function lintText(text: string, options: LintTextOptions): AlupecDiagnostic[] {
   const linter = createLinter({ policy: options.policy ?? DEFAULT_LINT_POLICY }).registerAll(
@@ -49,9 +59,35 @@ export function lintText(text: string, options: LintTextOptions): AlupecDiagnost
   const regions = extractLintableRegions(text, { mdx: options.isMdx });
 
   const all: AlupecDiagnostic[] = [];
+
+  // Document-scoped rules — one pass over the whole text. Matches that fall
+  // inside an excluded span (code fence, frontmatter, ...) are dropped; the
+  // remaining matches are emitted with absolute document positions.
+  if (regions.length > 0) {
+    const docAnnotations = linter.lint(text, {
+      dialect: options.dialect,
+      scope: 'document',
+    });
+    if (docAnnotations.length > 0) {
+      const inIncludedRegion = (start: number, end: number): boolean =>
+        regions.some((r: Region) => start >= r.startOffset && end <= r.endOffset);
+      const filtered = docAnnotations.filter((ann) =>
+        inIncludedRegion(ann.range.start, ann.range.end),
+      );
+      all.push(
+        ...toDiagnosticsAbsolute(filtered, text, {
+          treatWarningsAsErrors: options.treatWarningsAsErrors,
+        }),
+      );
+    }
+  }
+
+  // Region-scoped rules — per-region pass. Glossary fold (when source +
+  // glossary are provided) runs here, preserving prior behavior.
   for (const region of regions) {
     const annotations = linter.lint(region.text, {
       dialect: options.dialect,
+      scope: 'region',
       ...(options.glossary !== undefined && options.source !== undefined
         ? { glossary: options.glossary, source: options.source }
         : {}),

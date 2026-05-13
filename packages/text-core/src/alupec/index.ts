@@ -20,6 +20,7 @@ export type {
   RuleCategory,
   RuleMatch,
   RuleResult,
+  RuleScope,
 } from './types.js';
 
 // Linter

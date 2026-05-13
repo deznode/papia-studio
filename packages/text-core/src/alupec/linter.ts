@@ -8,7 +8,7 @@
  */
 
 import { nanoid } from 'nanoid';
-import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference } from './types.js';
+import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference, RuleScope } from './types.js';
 import type { Annotation } from '../annotations.js';
 import {
   WORDLIST_DIGRAPH_RULES,
@@ -134,9 +134,15 @@ export class ALUPECLinter {
       glossary?: GlossaryEntry[];
       /** Source-side text. Required for the glossary fold to run. */
       source?: string;
+      /**
+       * Run only rules with this scope. Rules without an explicit `scope`
+       * default to `'region'`. Omit to run every rule regardless of scope.
+       */
+      scope?: RuleScope;
     }
   ): Annotation[] {
     const dialect = options?.dialect;
+    const scopeFilter = options?.scope;
     const annotations: Annotation[] = [];
 
     // Build user word set for O(1) lookup - user words suppress violations
@@ -150,6 +156,12 @@ export class ALUPECLinter {
     for (const rule of this.rules) {
       // Skip rules that don't match the selected dialect
       if (dialect && dialect !== 'general' && rule.dialect && rule.dialect !== dialect) {
+        continue;
+      }
+
+      // Skip rules outside the requested scope. Rules without an explicit
+      // scope default to 'region' — the historical behavior.
+      if (scopeFilter && (rule.scope ?? 'region') !== scopeFilter) {
         continue;
       }
 

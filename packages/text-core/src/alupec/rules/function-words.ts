@@ -185,6 +185,7 @@ export const AND_CONSISTENCY_RULE: ALUPECRule = {
   name: "Inconsistent 'and' conjunction in document",
   category: 'function-word',
   severity: 'warning',
+  scope: 'document',
   message:
     "Mixed 'and' forms in one document. Pick one of `ku` (NP), `y`, or `i` (clausal) and use it consistently.",
   validate: (text: string): RuleMatch[] => {
@@ -266,6 +267,7 @@ export const AND_COPULA_RULE: ALUPECRule = {
   name: "`e` as 'and' collides with the copula",
   category: 'function-word',
   severity: 'warning',
+  scope: 'document',
   message:
     "`e`/`é` is the copula 'is' in Kriolu — use `ku` (NP) or `y`/`i` (clausal) for 'and'.",
   validate: (text: string): RuleMatch[] => {
@@ -294,6 +296,7 @@ export const AND_NP_NUDGE_RULE: ALUPECRule = {
   name: "Prefer `ku` for NP coordination",
   category: 'function-word',
   severity: 'info',
+  scope: 'document',
   message: "NP coordination — consider `ku` (preferred per ALUPEC spec for two nouns).",
   validate: (text: string): RuleMatch[] => {
     const tokens = scanAndTokens(text);

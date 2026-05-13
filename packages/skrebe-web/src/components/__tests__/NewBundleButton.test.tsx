@@ -33,4 +33,21 @@ describe("NewBundleButton", () => {
     expect(onNewBundle).toHaveBeenCalledTimes(1);
     expect(queryByRole("menu")).toBeNull();
   });
+
+  it("caret click opens the menu, second click closes it", () => {
+    const { getByRole, queryByRole, getByText } = render(
+      <NewBundleButton {...defaultProps} />
+    );
+    const caret = getByRole("button", { name: /more options/i });
+
+    fireEvent.click(caret);
+    expect(getByRole("menu")).toBeTruthy();
+    expect(getByText(/open folder/i)).toBeTruthy();
+    expect(getByText(/^import$/i)).toBeTruthy();
+    expect(caret.getAttribute("aria-expanded")).toBe("true");
+
+    fireEvent.click(caret);
+    expect(queryByRole("menu")).toBeNull();
+    expect(caret.getAttribute("aria-expanded")).toBe("false");
+  });
 });

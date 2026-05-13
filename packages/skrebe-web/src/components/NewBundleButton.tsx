@@ -1,7 +1,7 @@
 "use client";
 
-import { type ReactNode } from "react";
-import { Plus, ChevronDown } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Plus, ChevronDown, FolderOpen, Upload } from "lucide-react";
 
 interface NewBundleButtonProps {
   onNewBundle: () => void;
@@ -14,27 +14,57 @@ interface NewBundleButtonProps {
 export function NewBundleButton({
   onNewBundle,
 }: NewBundleButtonProps): ReactNode {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <div className="hidden h-11 items-stretch overflow-hidden rounded-md bg-primary text-primary-foreground shadow-sm sm:inline-flex">
-      <button
-        type="button"
-        aria-label="New document"
-        onClick={onNewBundle}
-        className="flex items-center gap-2 px-4 text-sm font-semibold transition-colors hover:bg-[oklch(0_0_0/0.10)]"
-      >
-        <Plus className="h-4 w-4" />
-        New
-      </button>
-      <button
-        type="button"
-        aria-label="More options"
-        aria-haspopup="menu"
-        aria-expanded={false}
-        aria-controls="new-bundle-menu"
-        className="relative flex items-center px-2.5 transition-colors before:absolute before:top-2 before:bottom-2 before:left-0 before:w-px before:bg-[oklch(1_0_0/0.22)] hover:bg-[oklch(0_0_0/0.10)]"
-      >
-        <ChevronDown className="h-4 w-4" />
-      </button>
+    <div className="relative hidden sm:inline-flex">
+      <div className="flex h-11 items-stretch overflow-hidden rounded-md bg-primary text-primary-foreground shadow-sm">
+        <button
+          type="button"
+          aria-label="New document"
+          onClick={onNewBundle}
+          className="flex items-center gap-2 px-4 text-sm font-semibold transition-colors hover:bg-[oklch(0_0_0/0.10)]"
+        >
+          <Plus className="h-4 w-4" />
+          New
+        </button>
+        <button
+          type="button"
+          aria-label="More options"
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          aria-controls="new-bundle-menu"
+          onClick={() => setIsOpen((v) => !v)}
+          className="relative flex items-center px-2.5 transition-colors before:absolute before:top-2 before:bottom-2 before:left-0 before:w-px before:bg-[oklch(1_0_0/0.22)] hover:bg-[oklch(0_0_0/0.10)]"
+        >
+          <ChevronDown className="h-4 w-4" />
+        </button>
+      </div>
+
+      {isOpen && (
+        <div
+          id="new-bundle-menu"
+          role="menu"
+          className="absolute top-[calc(100%+6px)] right-0 z-50 min-w-[220px] rounded-lg border border-border bg-background p-1 shadow-lg"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
+          >
+            <FolderOpen className="h-4 w-4" />
+            Open folder
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
+          >
+            <Upload className="h-4 w-4" />
+            Import
+          </button>
+        </div>
+      )}
     </div>
   );
 }

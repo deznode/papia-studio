@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus, ChevronDown, FolderOpen, Upload } from "lucide-react";
 import { Spinner } from "@/components/ui/Spinner";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
@@ -25,7 +25,21 @@ export function NewBundleButton({
 }: NewBundleButtonProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const caretRef = useRef<HTMLButtonElement>(null);
   useOnClickOutside(containerRef, () => setIsOpen(false), isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        caretRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [isOpen]);
+
   const close = () => setIsOpen(false);
   const handleOpenFolder = () => {
     onOpenFolder?.();
@@ -54,6 +68,7 @@ export function NewBundleButton({
           New
         </button>
         <button
+          ref={caretRef}
           type="button"
           aria-label="More options"
           aria-haspopup="menu"

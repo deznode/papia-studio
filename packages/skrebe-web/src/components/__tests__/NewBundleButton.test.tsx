@@ -137,4 +137,17 @@ describe("NewBundleButton", () => {
     fireEvent.mouseDown(document.body);
     expect(queryByRole("menu")).toBeNull();
   });
+
+  it("closes the menu on Escape and returns focus to the caret", () => {
+    const { getByRole, queryByRole } = render(
+      <NewBundleButton {...defaultProps} />
+    );
+    const caret = getByRole("button", { name: /more options/i });
+    fireEvent.click(caret);
+    expect(getByRole("menu")).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(caret);
+  });
 });

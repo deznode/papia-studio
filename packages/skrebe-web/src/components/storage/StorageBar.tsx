@@ -3,43 +3,6 @@
 import type { ReactNode } from "react";
 import type { StorageMode } from "@/components/storage/StorageModeProvider";
 
-interface OpenFolderButtonProps {
-  onClick: () => void;
-  /** Optional override label for narrow viewports. */
-  label?: string;
-}
-
-/**
- * Compact "Open folder" CTA. Caller is responsible for hiding it when
- * `isFilesystemModeAvailable()` returns `false`.
- */
-export function OpenFolderButton({
-  onClick,
-  label = "Open folder",
-}: OpenFolderButtonProps): ReactNode {
-  return (
-    <button
-      onClick={onClick}
-      className="hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold whitespace-nowrap text-foreground-muted transition-all hover:bg-background-secondary sm:flex sm:px-4"
-    >
-      <svg
-        className="h-4 w-4"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"
-        />
-      </svg>
-      <span>{label}</span>
-    </button>
-  );
-}
-
 interface StorageModeBarProps {
   mode: StorageMode;
   /** Display name for the picked directory in FS mode (e.g., "papers"). */

@@ -1,10 +1,21 @@
 # @papia/cspell-kea
 
-CSpell-compatible **Cape Verdean Kriolu** (Kabuverdianu, ISO 639-3 `kea`) dictionary, generated from the `@papia/text-core` ALUPEC wordlist (~3000 entries).
+[![npm version](https://img.shields.io/npm/v/@papia/cspell-kea.svg)](https://www.npmjs.com/package/@papia/cspell-kea)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/joaquimscosta/papia-studio/blob/main/packages/cspell-kea/LICENSE)
+
+CSpell-compatible **Cape Verdean Kriolu** (Kabuverdianu, ISO 639-3 `kea`) dictionary, generated from the `@papia/text-core` ALUPEC wordlist (3267 entries).
 
 Pairs cleanly with [`vscode-papia`](../vscode-papia/README.md) — when you're using both ALUPEC linting (for orthography) and CSpell (for spell-checking), this dictionary stops CSpell from flagging valid Kriolu words as misspelled.
 
-> **Workspace package.** This is consumed inside the `papia-studio` monorepo today. Not on npm yet — let us know if you'd like a registry release.
+## Install
+
+```bash
+npm install -D @papia/cspell-kea
+# or
+pnpm add -D @papia/cspell-kea
+```
+
+The package ships just `kea.txt` + `cspell-ext.json` — no build step, no runtime dependencies.
 
 ## Usage
 

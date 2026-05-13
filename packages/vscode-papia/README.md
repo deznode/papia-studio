@@ -91,7 +91,7 @@ The new `alupec.strictSpec` setting (default `false`) opts into spec-strict nudg
 
 The default-on `AND_CONSISTENCY_RULE` (no opt-in needed) flags inconsistent use of `i`/`y` for clause-level "and" within a single document.
 
-Per [ADR-0013](../../docs/adr/0013-alupec-and-conjunction-rule.md), the canonical "and" forms in ALUPEC are `ku` (NP-level) and `i`/`y` (clause-level). Never `e`. When `papia.config.json` declares `alupec.strictSpec`, the file value wins.
+Per [ADR-0013](../../docs/adr/0013-alupec-and-conjunction-design.md), the canonical "and" forms in ALUPEC are `ku` (NP-level) and `i`/`y` (clause-level). Never `e`. When `papia.config.json` declares `alupec.strictSpec`, the file value wins.
 
 ## Install (sideload)
 

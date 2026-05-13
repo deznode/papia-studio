@@ -6,10 +6,7 @@ import { toast } from "sonner";
 import { Home } from "@/components/Home";
 import { Spinner } from "@/components/ui/Spinner";
 import { MigrationPrompt } from "@/components/storage/MigrationPrompt";
-import {
-  OpenFolderButton,
-  StorageModeBar,
-} from "@/components/storage/StorageBar";
+import { StorageModeBar } from "@/components/storage/StorageBar";
 import { useStorageMode } from "@/components/storage/StorageModeProvider";
 import { defaultIndexedDBAdapter } from "@/lib/storage/idb-adapter";
 import { FilesystemStorageAdapter } from "@/lib/storage/fs-adapter";
@@ -243,10 +240,15 @@ export default function SkrebeApp() {
     );
   }
 
-  const headerExtraActions =
-    fsAvailable && mode === "idb" ? (
-      <OpenFolderButton onClick={handleOpenFolder} />
-    ) : null;
+  const openFolderDisabledReason = !fsAvailable
+    ? "Folder access isn't supported in this browser. Try Chrome or Edge on desktop."
+    : mode === "fs"
+      ? `Already using folder: ${directoryName ?? "current"}`
+      : undefined;
+
+  const openFolderHandler = openFolderDisabledReason
+    ? undefined
+    : handleOpenFolder;
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">
@@ -257,7 +259,8 @@ export default function SkrebeApp() {
         onImport={handleImport}
         onDeleteBundle={handleDeleteBundle}
         isImporting={isImporting}
-        headerExtraActions={headerExtraActions}
+        onOpenFolder={openFolderHandler}
+        openFolderDisabledReason={openFolderDisabledReason}
         storageBar={
           <StorageModeBar
             mode={mode}

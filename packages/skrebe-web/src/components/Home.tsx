@@ -5,8 +5,8 @@ import { Plus } from "lucide-react";
 import type { BundleListItem } from "@/types";
 import { AppHeader } from "@/components/AppHeader";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Spinner } from "@/components/ui/Spinner";
 import { TitleAccent } from "@/components/TitleAccent";
+import { NewBundleButton } from "@/components/NewBundleButton";
 
 interface HomeProps {
   bundles: BundleListItem[];
@@ -15,8 +15,10 @@ interface HomeProps {
   onImport: (file: File) => void;
   onDeleteBundle: (id: string) => void;
   isImporting?: boolean;
-  /** Extra controls injected into the AppHeader actions slot (e.g., "Open Folder"). */
-  headerExtraActions?: ReactNode;
+  /** Folder-picker click handler. `undefined` renders the menu item disabled. */
+  onOpenFolder?: () => void;
+  /** Tooltip explaining why "Open folder" is disabled. */
+  openFolderDisabledReason?: string;
   /** Banner area rendered between AppHeader and the search bar (e.g., storage mode chrome). */
   storageBar?: ReactNode;
 }
@@ -28,7 +30,8 @@ export function Home({
   onImport,
   onDeleteBundle,
   isImporting,
-  headerExtraActions,
+  onOpenFolder,
+  openFolderDisabledReason,
   storageBar,
 }: HomeProps): ReactNode {
   const [searchQuery, setSearchQuery] = useState("");
@@ -256,56 +259,13 @@ export function Home({
           </div>
         }
         actions={
-          <>
-            {headerExtraActions}
-            {/* Import — desktop only */}
-            <button
-              onClick={handleImportClick}
-              disabled={isImporting}
-              className="hidden min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground-muted transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50 sm:flex sm:px-4"
-            >
-              {isImporting ? (
-                <Spinner className="h-4 w-4" />
-              ) : (
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-                  />
-                </svg>
-              )}
-              <span className="hidden sm:inline">
-                {isImporting ? "Importing..." : "Import"}
-              </span>
-            </button>
-            {/* New — desktop only */}
-            <button
-              onClick={onNewBundle}
-              className="hidden min-h-[44px] items-center gap-2 rounded-md bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover sm:flex"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              New
-            </button>
-          </>
+          <NewBundleButton
+            onNewBundle={onNewBundle}
+            onImport={handleImportClick}
+            onOpenFolder={onOpenFolder}
+            openFolderDisabledReason={openFolderDisabledReason}
+            isImporting={isImporting}
+          />
         }
       />
 

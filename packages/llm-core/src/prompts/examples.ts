@@ -40,6 +40,10 @@ export const TRANSLATION_EXAMPLES: TranslationExample[] = [
     source: "He reads and writes every day.",
     target: "El ta lé i ta skrebi tudu dia.",
   },
+  {
+    source: "This book is bigger than that one.",
+    target: "Es livru é mas grandi ki kel.",
+  },
 ];
 
 export const SUGGESTION_EXAMPLES: SuggestionExample[] = [

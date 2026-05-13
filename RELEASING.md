@@ -108,7 +108,39 @@ git push origin text-cli-v0.1.0
 
 **License posture:** MIT (text-cli + bundled `text-core` and `llm-core`). LICENSE files in each package; `"license": "MIT"` in each `package.json`. text-core and llm-core remain `"private": true`.
 
-**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and re-link ADR-0012 in `packages/text-cli/README.md` (both stripped pre-publish to avoid 404s from npm against the private repo).
+**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and `packages/cspell-kea/package.json`, and re-link ADR-0012 (and ADR-0013, the spec 038 "and" rule design) in `packages/text-cli/README.md`. All stripped pre-publish to avoid 404s from npm against the private repo.
+
+## `@papia/cspell-kea` npm release (manual, v2.0.0)
+
+Same posture as `text-cli` — manual end-to-end first, mirror into a `release-cspell-kea.yml` workflow once validated.
+
+```bash
+# 1. Confirm logged in to npm with the @papia org owner account
+npm whoami
+npm org ls @papia
+
+# 2. Regenerate the dictionary to catch any wordlist drift
+pnpm -C packages/text-core build:cspell-dict
+git diff packages/cspell-kea/kea.txt    # commit if changed before tagging
+
+# 3. Dry-run pack to see exactly what will be published
+pnpm -C packages/cspell-kea pack --dry-run
+
+# 4. Publish (publishConfig.access=public is set in package.json)
+pnpm -C packages/cspell-kea publish --access public --otp <2FA-code>
+
+# 5. Smoke-test from a throwaway dir
+mkdir /tmp/cspell-kea-smoke && cd /tmp/cspell-kea-smoke
+npm install @papia/cspell-kea
+cat node_modules/@papia/cspell-kea/cspell-ext.json    # has `kea` dict pointer
+head -5 node_modules/@papia/cspell-kea/kea.txt        # has the header
+
+# 6. Tag in git (per-package convention)
+git tag cspell-kea-v2.0.0
+git push origin cspell-kea-v2.0.0
+```
+
+The package ships only `kea.txt`, `cspell-ext.json`, `README.md`, `CHANGELOG.md`, and `LICENSE` (per `files` in `package.json`) — no build step required.
 
 ## Eval CI (LLM regression watch)
 

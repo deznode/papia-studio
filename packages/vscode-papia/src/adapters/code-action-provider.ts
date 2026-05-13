@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import type { Annotation } from '@papia/text-core';
 import type { AlupecDiagnostic } from './diagnostic-adapter.js';
+import { truncate } from './truncate.js';
 
 /**
  * Argument shape passed to the `alupec.suggest` command from the code action.
@@ -118,6 +119,3 @@ function buildSuggestAction(
   return action;
 }
 
-function truncate(s: string, max = 24): string {
-  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-}

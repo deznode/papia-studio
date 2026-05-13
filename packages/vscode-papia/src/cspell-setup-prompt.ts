@@ -1,7 +1,8 @@
 import * as vscode from 'vscode';
 import type { CspellLocateResult } from './cspell-config-patcher.js';
 import { hasCspellKeaImport, parseCspellConfig } from './cspell-config-patcher.js';
-import type { PackageManager } from './package-manager.js';
+import { installCommand, type PackageManager } from './package-manager.js';
+import { describeError } from './utils/describe-error.js';
 
 export type CspellIntegrationSetting = 'auto' | 'never';
 
@@ -81,7 +82,7 @@ export async function maybeShowSetupPrompt(
       const { config } = parseCspellConfig(text);
       if (hasCspellKeaImport(config)) return;
     } catch (err) {
-      deps.log(`cspell-setup-prompt: failed to read ${located.filename}: ${describe(err)}`);
+      deps.log(`cspell-setup-prompt: failed to read ${located.filename}: ${describeError(err)}`);
       // Fall through — surface the prompt anyway.
     }
   }
@@ -125,11 +126,11 @@ export async function runSetup(
     }
     const pm = (await deps.detectPackageManager(folder)) ?? 'npm';
     try {
-      const argv = installArgv(pm);
+      const argv = installCommand(pm, KEA_PACKAGE, true);
       await deps.spawnInstall(argv, folder);
     } catch (err) {
       await deps.showInfoToast(
-        `ALUPEC: Failed to install @papia/cspell-kea (${describe(err)}). Install it manually and re-run setup.`,
+        `ALUPEC: Failed to install @papia/cspell-kea (${describeError(err)}). Install it manually and re-run setup.`,
       );
       return;
     }
@@ -140,7 +141,7 @@ export async function runSetup(
     patched = await deps.applyCspellPatch(folder);
   } catch (err) {
     await deps.showInfoToast(
-      `ALUPEC: Failed to patch .cspell.json (${describe(err)}). Add "@papia/cspell-kea/cspell-ext.json" to the import array manually.`,
+      `ALUPEC: Failed to patch .cspell.json (${describeError(err)}). Add "@papia/cspell-kea/cspell-ext.json" to the import array manually.`,
     );
     return;
   }
@@ -158,20 +159,3 @@ export async function runSetup(
   }
 }
 
-function installArgv(pm: PackageManager): string[] {
-  switch (pm) {
-    case 'pnpm':
-      return ['pnpm', 'add', '--save-dev', KEA_PACKAGE];
-    case 'yarn':
-      return ['yarn', 'add', '--dev', KEA_PACKAGE];
-    case 'npm':
-      return ['npm', 'install', '--save-dev', KEA_PACKAGE];
-    case 'bun':
-      return ['bun', 'add', '--dev', KEA_PACKAGE];
-  }
-}
-
-function describe(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  return String(err);
-}

@@ -131,9 +131,9 @@ export async function applyVocabularyEdit(
   if (fresh) {
     edit.insert(uri, new vscode.Position(0, 0), nextText);
   } else {
-    const lineCount = priorText.split('\n').length;
-    const endLine = Math.max(0, lineCount - 1);
-    const endChar = priorText.split('\n')[endLine]?.length ?? 0;
+    const priorLines = priorText.split('\n');
+    const endLine = Math.max(0, priorLines.length - 1);
+    const endChar = priorLines[endLine]?.length ?? 0;
     edit.replace(uri, new vscode.Range(new vscode.Position(0, 0), new vscode.Position(endLine, endChar)), nextText);
   }
 

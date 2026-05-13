@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { truncate } from './truncate.js';
 
 export interface CspellCodeActionProviderDeps {
   /** True iff the active document should be treated as Kriolu (per existing kriolu-detection). */
@@ -104,6 +105,3 @@ function buildIgnoreAction(
   return action;
 }
 
-function truncate(s: string, max = 24): string {
-  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
-}

@@ -11,7 +11,7 @@ import { runOpenConfig } from './commands/open-config.js';
 import { runLintWorkspace } from './commands/lint-workspace.js';
 import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
 import { CspellCodeActionProvider } from './adapters/cspell-code-action-provider.js';
-import { applyCspellPatch, ensureProjectVocabularyDict, locateCspellConfig } from './cspell-config-patcher.js';
+import { applyCspellPatch, locateCspellConfig } from './cspell-config-patcher.js';
 import { detectPackageManager } from './package-manager.js';
 import { applyVocabularyEdit } from './vocabulary-file.js';
 import { buildUpstreamIssueUrl } from './upstream-issue-url.js';
@@ -23,6 +23,7 @@ import {
   loadWorkspaceGlossary,
 } from './workspace-config.js';
 import { isKrioluTextDocument, type DetectionMode } from './utils/kriolu-detection.js';
+import { describeError } from './utils/describe-error.js';
 
 let outputChannel: vscode.OutputChannel | undefined;
 let collection: vscode.DiagnosticCollection | undefined;
@@ -431,27 +432,15 @@ async function addWordToVocabulary(
   }
 
   // Auto-register the project vocabulary dictionary in .cspell.json so cSpell
-  // picks it up on the next read. Idempotent — re-runs cleanly.
+  // picks it up on the next read. Idempotent — creates .cspell.json if absent.
   try {
-    const located = await locateCspellConfig(folder, {
-      stat: (u) => Promise.resolve(vscode.workspace.fs.stat(u)) as Promise<{ size: number; type: number }>,
+    await applyCspellPatch(folder, {
+      ensureImport: false,
+      ensureVocabularyDict: true,
+      deps: buildCspellPatchDeps(),
     });
-    if (!located) {
-      // No cSpell config yet — apply patch will create one with both import + dict.
-      await applyCspellPatch(folder, {
-        ensureImport: false,
-        ensureVocabularyDict: true,
-        deps: buildCspellPatchDeps(),
-      });
-    } else {
-      await applyCspellPatch(folder, {
-        ensureImport: false,
-        ensureVocabularyDict: true,
-        deps: buildCspellPatchDeps(),
-      });
-    }
   } catch (err) {
-    log?.appendLine(`alupec.addToVocabulary: cspell patch failed (${describe(err)})`);
+    log?.appendLine(`alupec.addToVocabulary: cspell patch failed (${describeError(err)})`);
   }
 
   // Live-clear cSpell's diagnostic for this word.
@@ -460,7 +449,6 @@ async function addWordToVocabulary(
   await vscode.window.showInformationMessage(
     `ALUPEC: Added "${word}" to project vocabulary.`,
   );
-  void ensureProjectVocabularyDict; // re-export hint for callers (silences unused-import lint if pruned)
 }
 
 async function suggestWordUpstream(
@@ -496,7 +484,7 @@ async function suggestWordUpstream(
   try {
     await vscode.env.openExternal(vscode.Uri.parse(url));
   } catch (err) {
-    log?.appendLine(`alupec.suggestUpstream: openExternal failed (${describe(err)})`);
+    log?.appendLine(`alupec.suggestUpstream: openExternal failed (${describeError(err)})`);
     await vscode.window.showInformationMessage(
       `Could not open browser. Copy this URL to suggest "${word}" upstream: ${url}`,
     );
@@ -610,11 +598,6 @@ function runInstall(
         });
       }),
   ));
-}
-
-function describe(err: unknown): string {
-  if (err instanceof Error) return err.message;
-  return String(err);
 }
 
 export function deactivate(): void {

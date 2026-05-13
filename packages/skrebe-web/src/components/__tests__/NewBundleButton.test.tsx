@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent } from "@testing-library/react";
 import { NewBundleButton } from "../NewBundleButton";
 
 afterEach(cleanup);
@@ -19,6 +19,18 @@ describe("NewBundleButton", () => {
 
     expect(getByRole("button", { name: /new document/i })).toBeTruthy();
     expect(getByRole("button", { name: /more options/i })).toBeTruthy();
+    expect(queryByRole("menu")).toBeNull();
+  });
+
+  it("body click fires onNewBundle and does not open the menu", () => {
+    const onNewBundle = vi.fn();
+    const { getByRole, queryByRole } = render(
+      <NewBundleButton {...defaultProps} onNewBundle={onNewBundle} />
+    );
+
+    fireEvent.click(getByRole("button", { name: /new document/i }));
+
+    expect(onNewBundle).toHaveBeenCalledTimes(1);
     expect(queryByRole("menu")).toBeNull();
   });
 });

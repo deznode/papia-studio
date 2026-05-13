@@ -74,4 +74,34 @@ describe("NewBundleButton", () => {
     expect(onImport).toHaveBeenCalledTimes(1);
     expect(queryByRole("menu")).toBeNull();
   });
+
+  it("disables Open folder when onOpenFolder is undefined", () => {
+    const { getByRole, getByText } = render(
+      <NewBundleButton {...defaultProps} onOpenFolder={undefined} />
+    );
+    fireEvent.click(getByRole("button", { name: /more options/i }));
+    const item = getByText(/open folder/i).closest("button")!;
+
+    expect(item.getAttribute("aria-disabled")).toBe("true");
+    expect(item.getAttribute("title")).toMatch(
+      /isn't supported in this browser/i
+    );
+  });
+
+  it("does not fire onOpenFolder when disabled item is clicked", () => {
+    const onOpenFolder = vi.fn();
+    const { getByRole, getByText } = render(
+      <NewBundleButton
+        {...defaultProps}
+        onOpenFolder={onOpenFolder}
+        openFolderDisabledReason="Already using folder: papers"
+      />
+    );
+    fireEvent.click(getByRole("button", { name: /more options/i }));
+    const item = getByText(/open folder/i).closest("button")!;
+
+    expect(item.getAttribute("title")).toBe("Already using folder: papers");
+    fireEvent.click(item);
+    expect(onOpenFolder).not.toHaveBeenCalled();
+  });
 });

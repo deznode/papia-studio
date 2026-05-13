@@ -11,10 +11,14 @@ interface NewBundleButtonProps {
   isImporting?: boolean;
 }
 
+const DEFAULT_FS_UNSUPPORTED_REASON =
+  "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
+
 export function NewBundleButton({
   onNewBundle,
   onImport,
   onOpenFolder,
+  openFolderDisabledReason,
 }: NewBundleButtonProps): ReactNode {
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
@@ -26,6 +30,11 @@ export function NewBundleButton({
     onImport();
     close();
   };
+
+  const openFolderDisabled = !onOpenFolder || Boolean(openFolderDisabledReason);
+  const openFolderTitle = openFolderDisabled
+    ? (openFolderDisabledReason ?? DEFAULT_FS_UNSUPPORTED_REASON)
+    : undefined;
 
   return (
     <div className="relative hidden sm:inline-flex">
@@ -61,8 +70,14 @@ export function NewBundleButton({
           <button
             type="button"
             role="menuitem"
-            onClick={handleOpenFolder}
-            className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
+            aria-disabled={openFolderDisabled || undefined}
+            title={openFolderTitle}
+            onClick={openFolderDisabled ? undefined : handleOpenFolder}
+            className={
+              openFolderDisabled
+                ? "flex w-full cursor-not-allowed items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground-faint"
+                : "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-background-secondary"
+            }
           >
             <FolderOpen className="h-4 w-4" />
             Open folder

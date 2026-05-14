@@ -121,34 +121,48 @@ When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0
 
 `text-core`, `llm-core`, `inference`, `data-pipeline` are `private: true` workspace packages with no external publish path. Their `package.json` `version` field is unused outside the monorepo — leave it as-is. If/when one of them gets published to npm or PyPI, follow the **Adding a new per-package release track** section.
 
-## GitHub Actions secrets
+## npm Trusted Publishing (OIDC)
 
-The npm-publishing workflows (`release-text-cli.yml`, `release-cspell-kea.yml`) need a single repo secret: `NPM_TOKEN`.
+Both npm-publishing workflows authenticate to npm via [Trusted Publishing](https://docs.npmjs.com/trusted-publishers), not a long-lived `NPM_TOKEN`. The workflow exchanges its GitHub Actions OIDC identity for a short-lived publish credential at runtime — no secret to leak, rotate, or revoke.
 
-### One-time setup
+The publish step also passes `--provenance`, which attaches a signed attestation to the tarball linking it back to this exact workflow run. Downstream consumers can verify with `npm view <pkg>@<version> --json | jq .dist.attestations`.
 
-Use an **npm Automation token** — *not* a Classic Read+Write token. Automation tokens bypass the 2FA OTP prompt that interactive `npm publish` requires, which is the entire reason we want CI publishing in the first place.
+### One-time setup (per package)
 
-```sh
-# 1. Generate the token at https://www.npmjs.com/settings/<your-user>/tokens
-#    Type: "Automation" (NOT "Classic")
-#    Scope: the @papia org with read+publish
+For each npm package, configure the trusted publisher on the npm side:
 
-# 2. Add it as a repo secret
-gh secret set NPM_TOKEN --repo deznode/papia-studio
-gh secret list --repo deznode/papia-studio | grep NPM_TOKEN
-```
+1. Sign in to <https://www.npmjs.com> with the `@papia` org owner account.
+2. Navigate to the package settings:
+   - `@papia/cspell-kea` → <https://www.npmjs.com/package/@papia/cspell-kea/access>
+   - `@papia/text-cli` → <https://www.npmjs.com/package/@papia/text-cli/access>
+3. Scroll to **Publishing access** → **Trusted Publisher** → **Add Publisher**.
+4. Fill in:
+   - **Publisher**: `GitHub Actions`
+   - **Organization or user**: `deznode`
+   - **Repository**: `papia-studio`
+   - **Workflow filename**: `release-cspell-kea.yml` (or `release-text-cli.yml`)
+   - **Environment name**: leave empty (we don't use GitHub Environments)
+5. Save. The package is now linked to that specific workflow file in that specific repo. Nothing else (other workflows, forks, manual `npm publish`) can publish on its behalf.
+
+### What this replaces
+
+Before: an `NPM_TOKEN` repo secret held a long-lived npm Automation token with `Bypass 2FA` checked. Risk: full publish access if the secret leaks.
+
+After: no secret at all. The workflow's `permissions: id-token: write` block triggers GitHub Actions to mint a short-lived OIDC token per run; npm verifies it matches the trusted-publisher config and authorises that single publish. The credential never touches `~/.npmrc`, never persists past the workflow run.
 
 ### Rotation
 
-Automation tokens don't expire by default. Rotate manually:
-- Once a year as routine hygiene.
-- Immediately if a maintainer leaves or the token is suspected leaked.
-- Generate the new token first, update the GitHub secret, then delete the old token from npm (in that order — so an in-flight CI run isn't orphaned).
+None required. The OIDC token is generated and expires per workflow run.
 
-### Verifying a token works
+If you ever need to **revoke** publish access (e.g., a maintainer leaves and we want to lock down ad-hoc publishes), the Trusted Publisher config is the single source of truth — delete the publisher entry on npm and no automated route exists until you re-add it.
 
-Push a low-risk patch tag (e.g., a CHANGELOG typo fix bumped to `<pkg>-vX.Y.Z+1`). Watch the workflow run — the `Publish to npm` step is the canary. If it fails with 401/403, the token is wrong; if it succeeds, you're done.
+### Verifying a publisher works
+
+After adding the publisher config on npm, push a low-risk patch tag (e.g., bump a CHANGELOG comma → `<pkg>-vX.Y.Z+1`). Watch the workflow run — the `Publish to npm (Trusted Publishing + provenance)` step is the canary. Failure modes:
+
+- `403 Forbidden — OIDC: invalid token` → the trusted publisher config doesn't match (wrong repo, branch, workflow filename, or no environment specified on npm side).
+- `npm WARN provenance: ...` followed by success → publisher works, but the `--provenance` flag failed; check `permissions: id-token: write` is in the workflow file.
+- Step succeeds → run `npm view @papia/<pkg> version` to confirm the new version is live; the attestation appears in `npm view @papia/<pkg> dist`.
 
 ## License + npm posture
 

@@ -5,7 +5,7 @@
 
 CSpell-compatible **Cape Verdean Kriolu** (Kabuverdianu, ISO 639-3 `kea`) dictionary, generated from the `@papia/text-core` ALUPEC wordlist (3267 entries).
 
-Pairs cleanly with [`vscode-papia`](https://marketplace.visualstudio.com/items?itemName=joaquimscosta.alupec-for-cape-verdean-kriolu) — when you're using both ALUPEC linting (for orthography) and CSpell (for spell-checking), this dictionary stops CSpell from flagging valid Kriolu words as misspelled.
+Pairs cleanly with [`vscode-papia`](https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia) (sideload `.vsix` from [GitHub Releases](https://github.com/deznode/papia-studio/releases)) — when you're using both ALUPEC linting (for orthography) and CSpell (for spell-checking), this dictionary stops CSpell from flagging valid Kriolu words as misspelled.
 
 ## Install
 

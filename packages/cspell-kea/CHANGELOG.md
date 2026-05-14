@@ -6,6 +6,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [2.0.1] — 2026-05-14
+
+### Fixed
+
+- README: replaced broken Marketplace URL for `vscode-papia` (extension is sideload-only via GitHub Releases, not on Marketplace yet) with a working GitHub repo link. Without this fix the README displayed on npmjs.com pointed to a 404.
+
 ## [2.0.0] — 2026-05-13
 
 First public npm release — `@papia/cspell-kea`.

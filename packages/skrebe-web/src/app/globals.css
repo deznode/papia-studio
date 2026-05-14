@@ -878,36 +878,3 @@
 .cm-gutters .cm-tm-low-fuzzy {
   background-color: oklch(from var(--warning) l c h / 0.55);
 }
-
-/* ============================================
-   PAPIA ASR ANIMATIONS
-   Recording button pulse effect (Stitch aligned)
-   ============================================ */
-
-@keyframes recording-pulse {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 oklch(0.577 0.245 27 / 0.7);
-  }
-  70% {
-    transform: scale(1);
-    box-shadow: 0 0 0 10px oklch(0.577 0.245 27 / 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 oklch(0.577 0.245 27 / 0);
-  }
-}
-
-.animate-recording-pulse {
-  animation: recording-pulse 2s infinite;
-}
-
-/* Respect user preference for reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .animate-recording-pulse {
-    animation: none;
-    /* Use box-shadow glow instead of scale animation */
-    box-shadow: 0 0 0 4px oklch(0.577 0.245 27 / 0.3);
-  }
-}

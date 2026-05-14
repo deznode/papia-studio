@@ -483,8 +483,16 @@ async function suggestWordUpstream(
   const fileRelativePath = path.relative(folder.uri.fsPath, uri.fsPath);
   const url = buildUpstreamIssueUrl({ word, contextSentence, fileRelativePath });
 
+  log?.appendLine(`alupec.suggestUpstream: opening URL (len=${url.length}): ${url}`);
+
   try {
-    await vscode.env.openExternal(vscode.Uri.parse(url));
+    const opened = await vscode.env.openExternal(vscode.Uri.parse(url));
+    log?.appendLine(`alupec.suggestUpstream: openExternal returned ${opened}`);
+    if (!opened) {
+      await vscode.window.showInformationMessage(
+        `Could not open browser. Copy this URL to suggest "${word}" upstream: ${url}`,
+      );
+    }
   } catch (err) {
     log?.appendLine(`alupec.suggestUpstream: openExternal failed (${describeError(err)})`);
     await vscode.window.showInformationMessage(

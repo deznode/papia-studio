@@ -6,7 +6,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-## [0.3.0] — 2026-05-13
+## [0.3.0] — 2026-05-14
 
 cSpell UX + Vocabulary CodeAction (specs 038, 039) + housekeeping from PR #87 + Spec 036 W5.
 

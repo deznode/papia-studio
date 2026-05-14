@@ -443,8 +443,10 @@ async function addWordToVocabulary(
     log?.appendLine(`alupec.addToVocabulary: cspell patch failed (${describeError(err)})`);
   }
 
-  // Live-clear cSpell's diagnostic for this word.
-  await vscode.commands.executeCommand('cSpell.addWordToWorkspaceDictionary', word);
+  // cSpell auto-reloads papia.vocabulary.txt via its FileSystemWatcher on the
+  // papia-project dictionary path; the squiggle clears on its next pass.
+  // Calling cSpell.addWordToWorkspaceDictionary here would append a duplicate
+  // (papia-project has addWords:true) and race with our atomic write.
 
   await vscode.window.showInformationMessage(
     `ALUPEC: Added "${word}" to project vocabulary.`,

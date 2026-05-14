@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Mic, Square, Loader2, AlertTriangle } from "lucide-react";
+import { Loader2, AlertTriangle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { RecordingState } from "@/lib/asr";
+import { SonuMark } from "@/components/icons/SonuMark";
+import { SonuLive } from "@/components/icons/SonuLive";
 
 interface RecordButtonProps {
   state: RecordingState;
@@ -40,7 +42,7 @@ export function RecordButton({
     }
   > = {
     initial: {
-      icon: <Mic className="h-8 w-8" />,
+      icon: <SonuMark variant="outline" size={36} />,
       label: "Start recording",
       ariaLabel: "Start recording",
       colorClass: "bg-primary text-primary-foreground hover:bg-primary-hover",
@@ -52,7 +54,7 @@ export function RecordButton({
       colorClass: "bg-muted text-muted-foreground cursor-wait",
     },
     recording: {
-      icon: <Square className="h-6 w-6 fill-current" />,
+      icon: <SonuLive size={36} />,
       label: "Stop recording",
       ariaLabel: "Stop recording",
       colorClass:
@@ -65,7 +67,7 @@ export function RecordButton({
       colorClass: "bg-muted text-muted-foreground cursor-wait",
     },
     complete: {
-      icon: <Mic className="h-8 w-8" />,
+      icon: <SonuMark variant="outline" size={36} />,
       label: "Record again",
       ariaLabel: "Record again",
       colorClass: "bg-primary text-primary-foreground hover:bg-primary-hover",

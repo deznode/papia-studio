@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { RecordingInterface } from "@/components/papia/RecordingInterface";
-import { PapiaIcon } from "@/components/icons/PapiaIcon";
+import { SonuMark } from "@/components/icons/SonuMark";
 import { AppHeader } from "@/components/AppHeader";
 
 export const metadata: Metadata = {
@@ -12,7 +12,10 @@ export const metadata: Metadata = {
 export default function PapiaPage(): ReactNode {
   return (
     <div className="min-h-dvh bg-background-secondary">
-      <AppHeader title="Papia ASR" icon={<PapiaIcon className="h-5 w-5" />} />
+      <AppHeader
+        title="Papia ASR"
+        icon={<SonuMark size={20} className="rounded" />}
+      />
 
       {/* Main content */}
       <main className="flex flex-col items-center">

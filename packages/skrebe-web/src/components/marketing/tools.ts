@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
-import { PapiaIcon } from "@/components/icons/PapiaIcon";
+import { SonuMark } from "@/components/icons/SonuMark";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { CliIcon } from "@/components/icons/CliIcon";
 import { VsCodeIcon } from "@/components/icons/VsCodeIcon";
@@ -40,7 +40,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Offline speech recognition for Cape Verdean Kriolu.",
     audiences: ["Researchers", "CV Community"],
     cta: { label: "Try Papia ASR", href: "/papia" },
-    Mark: PapiaIcon,
+    Mark: SonuMark,
   },
   {
     id: "dictionary",

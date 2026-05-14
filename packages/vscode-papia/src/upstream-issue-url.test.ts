@@ -98,6 +98,22 @@ describe('buildUpstreamIssueUrl', () => {
     expect(body.length).toBeGreaterThan(longContext.length);
   });
 
+  it('body template contains no `#` characters (sidesteps URL fragment-encoding bug)', () => {
+    // Section labels must use **bold** rather than `## headings`. The `#`
+    // character is the URL fragment delimiter — `openExternal` round-trips
+    // URIs through encode/decode steps that double-encode `%23` to `%2523`
+    // on some browsers, surfacing literal `%23%23` in the GitHub issue body.
+    // Inputs with `#` (word/context) are allowed; the template itself must
+    // have none.
+    const url = buildUpstreamIssueUrl({
+      word: 'foo',
+      contextSentence: 'plain context sentence with no special chars',
+      fileRelativePath: 'a.md',
+    });
+    const body = new URL(url).searchParams.get('body') ?? '';
+    expect(body).not.toContain('#');
+  });
+
   it('bolds the word inside the context sentence when present', () => {
     const url = buildUpstreamIssueUrl({
       word: 'sintaxi',

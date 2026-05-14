@@ -13,6 +13,7 @@ const buildOptions = {
   target: 'node18',
   format: 'cjs',
   external: ['vscode'],
+  mainFields: ['module', 'main'],
   minify: isProd,
   sourcemap: !isProd,
   logLevel: 'info',

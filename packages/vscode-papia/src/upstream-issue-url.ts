@@ -33,21 +33,26 @@ export function buildUpstreamIssueUrl(params: UpstreamIssueParams): string {
 }
 
 function buildBody(params: UpstreamIssueParams): string {
+  // Section labels use **bold** rather than `##` Markdown headers because `#`
+  // is the URL fragment delimiter — vscode.env.openExternal's URI handling
+  // round-trips it through encode/decode steps that double-encode (`%23` →
+  // `%2523`) for some browser handlers, leaving literal `%23%23` visible in
+  // the GitHub issue body. Bold renders the same intent, no special chars.
   const boldedContext = highlightWord(params.contextSentence, params.word);
   return [
-    `## Suggested Kriolu word`,
+    `**Suggested Kriolu word**`,
     '',
     `\`${params.word}\``,
     '',
-    `## Context`,
+    `**Context**`,
     '',
     boldedContext,
     '',
-    `## Source`,
+    `**Source**`,
     '',
     `\`${params.fileRelativePath}\``,
     '',
-    `## Reviewer checklist`,
+    `**Reviewer checklist**`,
     '',
     `- [ ] Native Kriolu speaker confirms the spelling.`,
     `- [ ] ALUPEC orthography valid (no \`ç\`, \`ã\`, \`õ\`, \`ñ\`; digraphs follow spec: \`tx\`, \`dj\`, \`lh\`, \`nh\`).`,

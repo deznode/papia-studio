@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
 
 export const CSPELL_KEA_IMPORT = '@papia/cspell-kea/cspell-ext.json';
+export const CSPELL_KEA_DICTIONARY = 'kea';
 
 export interface ProjectVocabularyDict {
   name: 'papia-project';
@@ -88,15 +89,21 @@ export function hasCspellKeaImport(config: CspellConfig): boolean {
 }
 
 export function ensureCspellKeaImport(config: CspellConfig): CspellConfig {
-  if (hasCspellKeaImport(config)) return config;
-  const next: CspellConfig = { ...config };
-  const current = config.import;
-  if (current === undefined) {
-    next.import = [CSPELL_KEA_IMPORT];
-  } else if (typeof current === 'string') {
-    next.import = [current, CSPELL_KEA_IMPORT];
-  } else {
-    next.import = [...current, CSPELL_KEA_IMPORT];
+  let next: CspellConfig = config;
+  if (!hasCspellKeaImport(next)) {
+    next = { ...next };
+    const current = config.import;
+    if (current === undefined) {
+      next.import = [CSPELL_KEA_IMPORT];
+    } else if (typeof current === 'string') {
+      next.import = [current, CSPELL_KEA_IMPORT];
+    } else {
+      next.import = [...current, CSPELL_KEA_IMPORT];
+    }
+  }
+  const dicts = Array.isArray(next.dictionaries) ? next.dictionaries : [];
+  if (!dicts.includes(CSPELL_KEA_DICTIONARY)) {
+    next = { ...next, dictionaries: [...dicts, CSPELL_KEA_DICTIONARY] };
   }
   return next;
 }
@@ -190,7 +197,10 @@ export async function applyCspellPatch(
 
   const edit = new vscode.WorkspaceEdit();
   if (fresh) {
-    edit.insert(targetUri, new vscode.Position(0, 0), nextText);
+    edit.createFile(targetUri, {
+      contents: new TextEncoder().encode(nextText),
+      ignoreIfExists: true,
+    });
   } else {
     const priorLines = priorText.split('\n');
     const endLine = Math.max(0, priorLines.length - 1);

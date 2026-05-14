@@ -125,11 +125,11 @@ export async function applyVocabularyEdit(
   if (!fresh && nextText === priorText) return { changed: false };
 
   const edit = new vscode.WorkspaceEdit();
-  // Replace the entire content with the new serialized form. The Range is the
-  // full prior document; for a fresh file we still emit a replace from (0,0)
-  // to (0,0) — VS Code's applyEdit handles this as a create + insert.
   if (fresh) {
-    edit.insert(uri, new vscode.Position(0, 0), nextText);
+    edit.createFile(uri, {
+      contents: new TextEncoder().encode(nextText),
+      ignoreIfExists: true,
+    });
   } else {
     const priorLines = priorText.split('\n');
     const endLine = Math.max(0, priorLines.length - 1);

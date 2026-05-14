@@ -227,7 +227,7 @@ describe('applyCspellPatch (atomic write via WorkspaceEdit)', () => {
       version: '0.2',
       import: [CSPELL_KEA_IMPORT],
       dictionaryDefinitions: [PROJECT_VOCABULARY_DICT],
-      dictionaries: ['papia-project'],
+      dictionaries: ['kea', 'papia-project'],
     };
     const stat = vi.fn(makeStat(['.cspell.json']));
     const readFile = vi.fn(async () => encoder.encode(JSON.stringify(initial)));

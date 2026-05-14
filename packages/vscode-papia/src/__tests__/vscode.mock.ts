@@ -449,6 +449,14 @@ export class WorkspaceEdit {
     this.edits.push({ uri, range, newText: '' });
   }
 
+  createFile(
+    uri: Uri,
+    options?: { contents?: Uint8Array; ignoreIfExists?: boolean; overwrite?: boolean },
+  ): void {
+    const newText = options?.contents ? new TextDecoder('utf-8').decode(options.contents) : '';
+    this.edits.push({ uri, range: new Range(new Position(0, 0), new Position(0, 0)), newText });
+  }
+
   get size(): number {
     return this.edits.length;
   }

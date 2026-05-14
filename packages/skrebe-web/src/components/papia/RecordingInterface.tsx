@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
-import { useAudioAnalysis } from "@/hooks/useAudioAnalysis";
 import { useTranscribe } from "@/hooks/useTranscribe";
 import {
   setBackendMode,
@@ -16,7 +15,6 @@ import {
 import { useStorageAdapter } from "@/components/storage/StorageModeProvider";
 import { buildTranscriptBundleInput } from "@/lib/papia/transcript-to-bundle";
 
-import { AudioVisualizer } from "./AudioVisualizer";
 import { ErrorState } from "./ErrorState";
 import { RecordButton } from "./RecordButton";
 import { RecordingTimer } from "./RecordingTimer";
@@ -48,16 +46,10 @@ export function RecordingInterface(): React.JSX.Element {
     isRecording,
     audioBlob,
     error: recorderError,
-    stream,
     startRecording,
     stopRecording,
     clearAudio,
   } = useAudioRecorder();
-
-  const { frequencyData, startAnalysis, stopAnalysis } = useAudioAnalysis({
-    barCount: 16,
-    updateInterval: 50,
-  });
 
   const {
     transcript,
@@ -123,15 +115,6 @@ export function RecordingInterface(): React.JSX.Element {
     recorderError,
     transcribeError,
   ]);
-
-  // Start/stop audio analysis when stream changes
-  React.useEffect(() => {
-    if (stream && isRecording) {
-      startAnalysis(stream);
-    } else {
-      stopAnalysis();
-    }
-  }, [stream, isRecording, startAnalysis, stopAnalysis]);
 
   // Handle button click based on current state
   const handleButtonClick = React.useCallback(async () => {
@@ -228,33 +211,28 @@ export function RecordingInterface(): React.JSX.Element {
         Press Space or Enter to start recording. Press Escape to cancel.
       </p>
 
-      {/* Audio visualizer */}
-      <AudioVisualizer
-        frequencyData={frequencyData}
-        isRecording={isRecording}
-        className="w-full max-w-[400px]"
-      />
-
       {/* Recording timer - only show during recording */}
       {(isRecording || recordingState === "processing") && (
         <RecordingTimer isRecording={isRecording} />
       )}
 
-      {/* Record button */}
+      {/* Live-Sonu record button — mark is indicator is button */}
       <RecordButton
         state={recordingState}
         onClick={handleButtonClick}
         aria-describedby="recording-hint"
       />
 
-      {/* Keyboard hints (visible) */}
-      {(recordingState === "initial" || recordingState === "recording") && (
-        <p className="text-center text-xs text-foreground-faint">
-          {recordingState === "recording"
-            ? "Press Space or Enter to stop • Esc to cancel"
-            : "Press Space or Enter to start recording"}
-        </p>
-      )}
+      {/* Supporting text below button */}
+      <p className="text-center text-sm text-foreground-muted">
+        {recordingState === "initial" &&
+          "Tap or press Space/Enter to start recording"}
+        {recordingState === "starting" && "Connecting…"}
+        {recordingState === "recording" &&
+          "Recording — Space/Enter to stop · Esc to cancel"}
+        {recordingState === "processing" && "Transcribing…"}
+        {recordingState === "complete" && "Tap to record again"}
+      </p>
 
       {/* Error state */}
       {showError && currentError && (

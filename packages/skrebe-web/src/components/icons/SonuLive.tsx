@@ -14,6 +14,7 @@ export function SonuLive({
   accent = "var(--accent, #E5A83B)",
   ...rest
 }: SonuLiveProps) {
+  const playState = paused ? "paused" : "running";
   return (
     <svg
       width={size}
@@ -32,7 +33,6 @@ export function SonuLive({
         @keyframes sonu-bob-3 { 0%, 100% { transform: scaleY(1); }   50% { transform: scaleY(0.45); } }
         @keyframes sonu-bob-4 { 0%, 100% { transform: scaleY(0.6); } 50% { transform: scaleY(0.9); } }
         @keyframes sonu-bob-5 { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(0.7); } }
-        ${paused ? ".sonu-bar, .sonu-cursor { animation-play-state: paused; }" : ""}
         @media (prefers-reduced-motion: reduce) {
           .sonu-bar, .sonu-cursor { animation: none; }
         }
@@ -46,7 +46,10 @@ export function SonuLive({
       <g stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
         <line
           className="sonu-bar"
-          style={{ animation: "sonu-bob-1 1.20s ease-in-out infinite" }}
+          style={{
+            animation: "sonu-bob-1 1.20s ease-in-out infinite",
+            animationPlayState: playState,
+          }}
           x1="18"
           y1="18"
           x2="18"
@@ -54,7 +57,10 @@ export function SonuLive({
         />
         <line
           className="sonu-bar"
-          style={{ animation: "sonu-bob-2 1.35s ease-in-out infinite" }}
+          style={{
+            animation: "sonu-bob-2 1.35s ease-in-out infinite",
+            animationPlayState: playState,
+          }}
           x1="22"
           y1="18"
           x2="22"
@@ -62,7 +68,10 @@ export function SonuLive({
         />
         <line
           className="sonu-bar"
-          style={{ animation: "sonu-bob-3 1.50s ease-in-out infinite" }}
+          style={{
+            animation: "sonu-bob-3 1.50s ease-in-out infinite",
+            animationPlayState: playState,
+          }}
           x1="26"
           y1="18"
           x2="26"
@@ -70,7 +79,10 @@ export function SonuLive({
         />
         <line
           className="sonu-bar"
-          style={{ animation: "sonu-bob-4 1.65s ease-in-out infinite" }}
+          style={{
+            animation: "sonu-bob-4 1.65s ease-in-out infinite",
+            animationPlayState: playState,
+          }}
           x1="30"
           y1="18"
           x2="30"
@@ -78,7 +90,10 @@ export function SonuLive({
         />
         <line
           className="sonu-bar"
-          style={{ animation: "sonu-bob-5 1.80s ease-in-out infinite" }}
+          style={{
+            animation: "sonu-bob-5 1.80s ease-in-out infinite",
+            animationPlayState: playState,
+          }}
           x1="34"
           y1="18"
           x2="34"
@@ -94,7 +109,10 @@ export function SonuLive({
       />
       <rect
         className="sonu-cursor"
-        style={{ animation: "sonu-blink 1.1s steps(1, end) infinite" }}
+        style={{
+          animation: "sonu-blink 1.1s steps(1, end) infinite",
+          animationPlayState: playState,
+        }}
         x="48"
         y="22"
         width="4"

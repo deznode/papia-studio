@@ -2,7 +2,7 @@
 
 **ID:** 039-vscode-papia-cspell-vocab
 **Created:** 2026-05-13
-**Status:** Implementation Complete (Phase 4 done; T-13 release pending)
+**Status:** Complete (released as `vscode-papia-v0.3.0` on 2026-05-14; draft GitHub Release prefilled, sideload `.vsix` attached)
 
 ---
 

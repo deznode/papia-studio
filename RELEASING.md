@@ -14,7 +14,8 @@ The two are independent. Umbrella tag versions and per-package versions don't ha
 | Package | Distribution | Release scheme |
 |---|---|---|
 | `vscode-papia` | Public sideload `.vsix` via GitHub Releases | Per-package — `vscode-papia-vX.Y.Z` |
-| `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` (currently manual; workflow to follow) |
+| `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` |
+| `cspell-kea` | Public npm — [`@papia/cspell-kea`](https://www.npmjs.com/package/@papia/cspell-kea) | Per-package — `cspell-kea-vX.Y.Z` |
 | `skrebe-web` | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`) | None — `git rev-parse HEAD` is what's running |
 | `text-core` | Internal workspace package (`private: true`) | None |
 | `llm-core` | Internal workspace package (`private: true`) | None |
@@ -60,87 +61,102 @@ Walked through end-to-end at [`arkhe/specs/031-adr0012-phase2-vscode/wave-5-cont
 
 The workflow's tag-vs-`package.json` version check (`release-vscode-papia.yml:42-51`) fails fast if the tag and `version` don't match — a misnamed tag won't ship publicly.
 
+## Pre-release audit (run first, every time)
+
+Before opening any release session, run:
+
+```sh
+pnpm release:audit
+```
+
+This walks every publishable package (`text-cli`, `cspell-kea`, `vscode-papia`) and reports: local `package.json` version vs. what's actually published (npm registry or GitHub Releases), whether the matching git tag exists, and any source commits in the package since the last tag. Exit code 0 = clean, 1 = drift.
+
+Read the table top-to-bottom; if anything is red, fix it before starting the release. Common failures and their fix:
+
+- `npm: behind local` → the local version was bumped but the matching git tag was never pushed. Push the tag (the CI workflow publishes).
+- `tag MISSING` → version was bumped but no tag created. Tag and push.
+- `drift: N commit(s)` → source changes landed after the last publish. Either bump version + retag, or treat the drift as still-to-ship work.
+
+The audit is read-only — safe to run whenever.
+
+## Cutting a per-package npm release (`text-cli` / `cspell-kea`)
+
+Both run the same flow. Substitute `<pkg>` with `text-cli` or `cspell-kea`.
+
+1. Bump `packages/<pkg>/package.json` `version` to `X.Y.Z`.
+2. Replace `## [Unreleased]` in `packages/<pkg>/CHANGELOG.md` with `## [X.Y.Z] — YYYY-MM-DD` (em-dash, not hyphen) and add a fresh `## [Unreleased]` above it.
+3. For `cspell-kea` only: regenerate the dictionary to catch wordlist drift and commit any changes:
+   ```sh
+   pnpm -C packages/text-core build:cspell-dict
+   git diff packages/cspell-kea/kea.txt    # commit if changed
+   ```
+   The CI workflow re-runs this and fails if `kea.txt` is stale, so you'll see the error on push if you skip the step. But running locally first is faster.
+4. Commit + push to `main`.
+5. Tag and push:
+   ```sh
+   git tag <pkg>-vX.Y.Z
+   git push origin <pkg>-vX.Y.Z
+   ```
+6. The workflow (`release-<pkg>.yml`) verifies the tag matches `package.json`, runs the test suite (text-cli) or wordlist drift check (cspell-kea), publishes to npm, and creates a **draft** GitHub Release with auto-generated notes.
+7. Edit the draft release notes (drawing from the per-package CHANGELOG) and publish via the GitHub UI.
+
+Verify with `npm view @papia/<pkg> version` returning `X.Y.Z`.
+
+**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and `packages/cspell-kea/package.json`, and re-link ADR-0012 (and ADR-0013, the spec 038 "and" rule design) in `packages/text-cli/README.md`. All stripped pre-publish to avoid 404s from npm against the private repo.
+
 ## Adding a new per-package release track
 
 When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0012 P1):
 
-1. Copy `.github/workflows/release-vscode-papia.yml` to `.github/workflows/release-<name>.yml`.
-2. Update the tag pattern (`<name>-v*`), the build steps (`pnpm -C packages/<name> build`), and the artifact path.
+1. Copy an existing workflow as the starting template:
+   - For **npm-published packages**: `.github/workflows/release-text-cli.yml` (build via prepack, test, publish to npm, draft GH release).
+   - For **non-npm artifacts** (VS Code extensions, binaries, etc.): `.github/workflows/release-vscode-papia.yml` (build, package artifact, draft GH release with file attached).
+2. Update the tag pattern (`<name>-v*`), the build/test steps, and the artifact path.
 3. Add `packages/<name>/CHANGELOG.md` following the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
-4. Document the new track in this file's **What ships, what doesn't** table.
-5. Cut the first release following the per-package flow above.
+4. Add the package to the `PACKAGES` array in `scripts/release-audit.sh` (channel `npm` or `gh-release`).
+5. Document the new track in this file's **What ships, what doesn't** table.
+6. Cut the first release following the per-package flow above.
 
 ## Internal packages
 
 `text-core`, `llm-core`, `inference`, `data-pipeline` are `private: true` workspace packages with no external publish path. Their `package.json` `version` field is unused outside the monorepo — leave it as-is. If/when one of them gets published to npm or PyPI, follow the **Adding a new per-package release track** section.
 
-## `@papia/text-cli` npm release (manual, v0.1.0)
+## GitHub Actions secrets
 
-The first npm publish of `@papia/text-cli` is intentionally manual — we'll mirror it into a `release-text-cli.yml` workflow once the steps are validated end-to-end.
+The npm-publishing workflows (`release-text-cli.yml`, `release-cspell-kea.yml`) need a single repo secret: `NPM_TOKEN`.
 
-```bash
-# 1. Confirm logged in to npm with the @papia org owner account
-npm whoami
-npm org ls @papia                     # confirms membership
+### One-time setup
 
-# 2. Build a clean bundle
-pnpm -C packages/text-cli build       # tsup inlines @papia/* deps
-pnpm -C packages/text-cli test        # 79 unit + smoke (run from root: pnpm -r test --filter @papia/text-cli)
+Use an **npm Automation token** — *not* a Classic Read+Write token. Automation tokens bypass the 2FA OTP prompt that interactive `npm publish` requires, which is the entire reason we want CI publishing in the first place.
 
-# 3. Dry-run pack to see exactly what will be published
-pnpm -C packages/text-cli pack --dry-run
+```sh
+# 1. Generate the token at https://www.npmjs.com/settings/<your-user>/tokens
+#    Type: "Automation" (NOT "Classic")
+#    Scope: the @papia org with read+publish
 
-# 4. Publish (publishConfig.access=public is set in package.json)
-pnpm -C packages/text-cli publish --access public --otp <2FA-code>
-
-# 5. Smoke-test from a throwaway dir
-mkdir /tmp/papia-smoke && cd /tmp/papia-smoke
-npm install @papia/text-cli
-npx papia --version                   # → 0.1.0
-echo "kabu verde" | npx papia lint    # exits 1 with a kw→k diagnostic
-
-# 6. Tag in git (matches existing per-package convention)
-git tag text-cli-v0.1.0
-git push origin text-cli-v0.1.0
+# 2. Add it as a repo secret
+gh secret set NPM_TOKEN --repo deznode/papia-studio
+gh secret list --repo deznode/papia-studio | grep NPM_TOKEN
 ```
 
-**One-time `@papia` scope claim:** create the org at <https://www.npmjs.com/org/create>, enable 2FA on the owner account, then `npm org set @papia <username> developer` for any additional maintainers.
+### Rotation
 
-**License posture:** MIT (text-cli + bundled `text-core` and `llm-core`). LICENSE files in each package; `"license": "MIT"` in each `package.json`. text-core and llm-core remain `"private": true`.
+Automation tokens don't expire by default. Rotate manually:
+- Once a year as routine hygiene.
+- Immediately if a maintainer leaves or the token is suspected leaked.
+- Generate the new token first, update the GitHub secret, then delete the old token from npm (in that order — so an in-flight CI run isn't orphaned).
 
-**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and `packages/cspell-kea/package.json`, and re-link ADR-0012 (and ADR-0013, the spec 038 "and" rule design) in `packages/text-cli/README.md`. All stripped pre-publish to avoid 404s from npm against the private repo.
+### Verifying a token works
 
-## `@papia/cspell-kea` npm release (manual, v2.0.0)
+Push a low-risk patch tag (e.g., a CHANGELOG typo fix bumped to `<pkg>-vX.Y.Z+1`). Watch the workflow run — the `Publish to npm` step is the canary. If it fails with 401/403, the token is wrong; if it succeeds, you're done.
 
-Same posture as `text-cli` — manual end-to-end first, mirror into a `release-cspell-kea.yml` workflow once validated.
+## License + npm posture
 
-```bash
-# 1. Confirm logged in to npm with the @papia org owner account
-npm whoami
-npm org ls @papia
+**License:** MIT for all npm-published packages (`text-cli`, `cspell-kea`) and their bundled `text-core` / `llm-core` deps. LICENSE files in each package; `"license": "MIT"` in each `package.json`. `text-core` and `llm-core` remain `"private": true`.
 
-# 2. Regenerate the dictionary to catch any wordlist drift
-pnpm -C packages/text-core build:cspell-dict
-git diff packages/cspell-kea/kea.txt    # commit if changed before tagging
+**`@papia` scope claim** (already done; documented for the next maintainer): created the org at <https://www.npmjs.com/org/create>, enabled 2FA on the owner account. Add additional maintainers with `npm org set @papia <username> developer`.
 
-# 3. Dry-run pack to see exactly what will be published
-pnpm -C packages/cspell-kea pack --dry-run
-
-# 4. Publish (publishConfig.access=public is set in package.json)
-pnpm -C packages/cspell-kea publish --access public --otp <2FA-code>
-
-# 5. Smoke-test from a throwaway dir
-mkdir /tmp/cspell-kea-smoke && cd /tmp/cspell-kea-smoke
-npm install @papia/cspell-kea
-cat node_modules/@papia/cspell-kea/cspell-ext.json    # has `kea` dict pointer
-head -5 node_modules/@papia/cspell-kea/kea.txt        # has the header
-
-# 6. Tag in git (per-package convention)
-git tag cspell-kea-v2.0.0
-git push origin cspell-kea-v2.0.0
-```
-
-The package ships only `kea.txt`, `cspell-ext.json`, `README.md`, `CHANGELOG.md`, and `LICENSE` (per `files` in `package.json`) — no build step required.
+**Pre-publish stripping:** `repository`, `bugs`, and `homepage` fields are deliberately absent from `packages/text-cli/package.json` and `packages/cspell-kea/package.json` while `deznode/papia-studio` is still a private repo — those fields would render as 404 links on npmjs.com. Restore them when the repo flips public (also re-link ADR-0012 and ADR-0013 in `packages/text-cli/README.md`).
 
 ## Eval CI (LLM regression watch)
 

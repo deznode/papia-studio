@@ -1,0 +1,75 @@
+name: Release @papia/cspell-kea
+
+on:
+  push:
+    tags:
+      - 'cspell-kea-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish to npm + draft GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node & pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Configure npm registry auth
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
+          echo "@papia:registry=https://registry.npmjs.org/" >> ~/.npmrc
+
+      - name: Read package version
+        id: pkg
+        working-directory: packages/cspell-kea
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches package version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+          PKG_VERSION: ${{ steps.pkg.outputs.version }}
+        run: |
+          EXPECTED="cspell-kea-v${PKG_VERSION}"
+          if [ "$REF_NAME" != "$EXPECTED" ]; then
+            echo "::error::Tag '$REF_NAME' does not match expected '$EXPECTED' (from packages/cspell-kea/package.json version)"
+            exit 1
+          fi
+
+      - name: Build text-core (for dict regeneration)
+        run: pnpm -C packages/text-core build
+
+      - name: Verify kea.txt matches current wordlist
+        run: |
+          pnpm -C packages/text-core build:cspell-dict
+          if ! git diff --exit-code packages/cspell-kea/kea.txt; then
+            echo "::error::packages/cspell-kea/kea.txt is out of sync with the ALUPEC wordlist."
+            echo "::error::Run 'pnpm -C packages/text-core build:cspell-dict' locally, commit the result, retag, and re-push."
+            exit 1
+          fi
+
+      - name: Dry-run pack
+        working-directory: packages/cspell-kea
+        run: pnpm pack --dry-run
+
+      - name: Publish to npm
+        working-directory: packages/cspell-kea
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm publish --access public --no-git-checks
+
+      - name: Create draft GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          generate_release_notes: true
+          name: '@papia/cspell-kea ${{ steps.pkg.outputs.version }}'
+          tag_name: ${{ github.ref_name }}

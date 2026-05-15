@@ -1,0 +1,34 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`JsonReporter > emits a single diagnostic 1`] = `
+"{
+  "diagnostics": [
+    {
+      "ruleId": "ALUPEC_FORBIDDEN_CEDILLA",
+      "severity": "error",
+      "message": "Cedilla forbidden in ALUPEC",
+      "filePath": "/tmp/foo.md",
+      "line": 1,
+      "column": 5
+    }
+  ],
+  "summary": {
+    "files": 1,
+    "errors": 1,
+    "warnings": 0
+  }
+}
+"
+`;
+
+exports[`JsonReporter > emits empty diagnostics array and zeroed summary 1`] = `
+"{
+  "diagnostics": [],
+  "summary": {
+    "files": 1,
+    "errors": 0,
+    "warnings": 0
+  }
+}
+"
+`;

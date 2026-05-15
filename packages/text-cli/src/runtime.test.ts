@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Readable, Writable } from "node:stream";
+import pkg from "../package.json" with { type: "json" };
 import { EXIT, setExit } from "./exit.js";
 import { runCli } from "./runtime.js";
 
@@ -7,7 +8,9 @@ function captureStream(): { stream: Writable; chunks: string[] } {
   const chunks: string[] = [];
   const stream = new Writable({
     write(chunk, _enc, cb) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      chunks.push(
+        Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk)
+      );
       cb();
     },
   });
@@ -53,7 +56,7 @@ describe("runCli", () => {
     const { stream, chunks } = captureStream();
     const code = await runCli(["--version"], { stdout: stream });
     expect(code).toBe(0);
-    expect(chunks.join("")).toContain("0.1.1");
+    expect(chunks.join("")).toContain(pkg.version);
   });
 
   it("returns 2 when suggest cannot resolve an API key", async () => {

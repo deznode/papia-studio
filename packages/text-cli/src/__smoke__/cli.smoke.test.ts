@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import pkg from "../../package.json" with { type: "json" };
 
 const __filename = fileURLToPath(import.meta.url);
 const packageRoot = path.resolve(path.dirname(__filename), "..", "..");
@@ -24,7 +25,7 @@ describe("CLI smoke (subprocess)", () => {
       reject: false,
     });
     expect(result.exitCode).toBe(0);
-    expect(result.stdout).toContain("0.1.1");
+    expect(result.stdout).toContain(pkg.version);
   });
 
   it("flags a cedilla violation from stdin and exits 1", async () => {
@@ -48,7 +49,7 @@ describe("CLI smoke (markdown reporter)", () => {
     await writeFile(
       path.join(workDir, nestedRelPath),
       "Esta palavra tem ç.\n",
-      "utf8",
+      "utf8"
     );
   }, 60_000);
 
@@ -61,8 +62,14 @@ describe("CLI smoke (markdown reporter)", () => {
   it("emits markdown with Skrebe + VSCode deep-links for a nested file", async () => {
     const result = await execa(
       "node",
-      [binPath, "lint", "--reporter=markdown", "--editor=skrebe,vscode", nestedRelPath],
-      { cwd: workDir, reject: false },
+      [
+        binPath,
+        "lint",
+        "--reporter=markdown",
+        "--editor=skrebe,vscode",
+        nestedRelPath,
+      ],
+      { cwd: workDir, reject: false }
     );
 
     expect(result.exitCode).toBe(1);
@@ -79,8 +86,14 @@ describe("CLI smoke (markdown reporter)", () => {
   it("emits JSON with editors.skrebe + editors.vscode for a nested file", async () => {
     const result = await execa(
       "node",
-      [binPath, "lint", "--reporter=json", "--editor=skrebe,vscode,finder", nestedRelPath],
-      { cwd: workDir, reject: false },
+      [
+        binPath,
+        "lint",
+        "--reporter=json",
+        "--editor=skrebe,vscode,finder",
+        nestedRelPath,
+      ],
+      { cwd: workDir, reject: false }
     );
 
     expect(result.exitCode).toBe(1);

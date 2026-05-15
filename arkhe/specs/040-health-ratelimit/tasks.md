@@ -406,7 +406,7 @@ cd /Users/jcosta/Projects/papia-studio && pnpm test:web && pnpm -C packages/skre
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/app/api/health/route.ts`
@@ -437,7 +437,7 @@ grep -E "(uptime_seconds|fly-redis-rate-limit-2026)" /Users/jcosta/Projects/papi
 **Type**: test
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-12
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/app/api/health/health.test.ts` (new)
@@ -467,7 +467,7 @@ cd /Users/jcosta/Projects/papia-studio && env -u UPSTASH_REDIS_REST_URL -u UPSTA
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-02
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/app/api/health/deep/route.ts` (new)
@@ -518,7 +518,7 @@ cd /Users/jcosta/Projects/papia-studio/packages/skrebe-web && pnpm tsc --noEmit
 **Type**: test
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-14
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/app/api/health/deep/deep.test.ts` (new)
@@ -548,7 +548,7 @@ cd /Users/jcosta/Projects/papia-studio && pnpm -C packages/skrebe-web vitest run
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-11, T-15
 **Wave**: 3
 **Files**: (verification only)

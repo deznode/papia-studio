@@ -21,7 +21,9 @@
     "test:e2e": "pnpm --filter @papia/skrebe-web test:e2e",
     "test:llm-regression": "pnpm --filter @papia/skrebe-web test:llm-regression",
     "deploy:web": "bash scripts/deploy-skrebe.sh",
-    "release:audit": "bash scripts/release-audit.sh"
+    "release:audit": "bash scripts/release-audit.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
     "node": ">=20.0.0",
@@ -29,8 +31,12 @@
   },
   "packageManager": "pnpm@10.33.0",
   "devDependencies": {
+    "@commitlint/cli": "^19.6.0",
+    "@commitlint/config-conventional": "^19.6.0",
     "@papia/text-cli": "workspace:*",
-    "lefthook": "^2.1.4"
+    "lefthook": "^2.1.4",
+    "prettier": "^3.8.1",
+    "prettier-plugin-tailwindcss": "^0.7.2"
   },
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild", "sharp"],

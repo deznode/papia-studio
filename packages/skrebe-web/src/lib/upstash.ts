@@ -1,5 +1,11 @@
 import { Redis } from "@upstash/redis";
 
+// `@upstash/ratelimit` only consumes these three methods on its `redis` arg
+// (see `RegionRatelimitConfig` in the package types). Narrowing the type
+// surface here lets test fakes implement just three methods rather than
+// casting through `as unknown as Redis`.
+export type RedisClient = Pick<Redis, "evalsha" | "get" | "set">;
+
 export class MissingUpstashConfig extends Error {
   constructor() {
     super(
@@ -21,9 +27,11 @@ export function getRedis(): Redis {
   return client;
 }
 
-export function setRedisForTests(fake: Redis | undefined): void {
+export function setRedisForTests(fake: RedisClient | undefined): void {
   if (process.env.NODE_ENV !== "test") {
     throw new Error("setRedisForTests is only available in NODE_ENV=test");
   }
-  client = fake;
+  // Test fakes only need to satisfy `RedisClient`; cast to the full type
+  // for the singleton storage so production callers still see real `Redis`.
+  client = fake as Redis | undefined;
 }

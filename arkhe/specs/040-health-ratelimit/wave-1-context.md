@@ -70,7 +70,19 @@ Foundation wave — installed Upstash deps, created lazy Redis singleton, extrac
 
 ## Wave Review Result
 
-_To be filled in after Step 4.1e (two-stage review)._
+**Stage 1 — Spec Compliance:** PASS (no issues; all 5 tasks verified file:line; all 3 confessed deviations confirmed acceptable)
+
+**Stage 2 — Code Quality:** PASS with 1 Important fix-up applied (then re-verified):
+
+- Reviewer found that `@upstash/ratelimit`'s `RegionRatelimitConfig` only requires `Pick<Redis, "evalsha" | "get" | "set">`, not the full `Redis` class. The `RedisClient` interface that T-02's plan called for (and that the builder deferred on YAGNI grounds) is actually load-bearing for Wave 2 T-07 — without it, test fakes would need `as unknown as Redis` casts.
+- **Fix applied** in commit following the wave commit: added `export type RedisClient = Pick<Redis, "evalsha" | "get" | "set">;` and narrowed `setRedisForTests` parameter to `RedisClient | undefined`. The singleton storage stays typed as `Redis` so production callers see the full surface; the cast at the assignment site is safe (test fakes are exercised only via library calls that touch `evalsha`/`get`/`set`).
+- Re-verification: typecheck clean, 595/595 tests still pass.
+
+**Other reviewer notes (acknowledged, not action items):**
+
+- T-04 duplication of `getClientIp` cases between `rate-limit.test.ts` and `get-client-ip.test.ts` is bounded by Wave 2 T-10 (which deletes the old file wholesale). Approve with note: T-10 must land before any `getClientIp` semantics change.
+- `MissingUpstashConfig` `instanceof` across Vitest worker threads — not a real risk in this pool config. Noted, no action.
+- `setRedisForTests(undefined)` correctly resets the singleton — verified intentional.
 
 ## Next Wave: Wave 2 — Rate-Limiter Migration
 

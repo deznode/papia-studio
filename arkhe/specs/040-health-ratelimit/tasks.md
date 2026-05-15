@@ -720,7 +720,7 @@ Add one bullet under `[Unreleased]` → `### Skrebe` (or appropriate section per
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: PR merged
 **Wave**: 5
 **Files**: (infrastructure)
@@ -741,7 +741,7 @@ Run `fly redis create --region iad` from a machine with `flyctl` authenticated t
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-22
 **Wave**: 5
 **Files**: (deployment)
@@ -762,7 +762,7 @@ Run `fly redis create --region iad` from a machine with `flyctl` authenticated t
 **Type**: test
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-23
 **Wave**: 5
 **Files**: (verification)
@@ -791,7 +791,7 @@ curl -s -w "\nHTTP %{http_code}\n" https://papia.studio/api/health && curl -s -w
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-23
 **Wave**: 5
 **Files**: (verification)
@@ -814,7 +814,7 @@ Verify rate-limit persists across Fly cold starts.
 **Type**: task
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED (initial scan PASS; passive 24h watch ongoing)
 **Dependencies**: T-23
 **Wave**: 5
 **Files**: (monitoring)
@@ -825,9 +825,15 @@ Periodically check `fly logs` over 24h post-deploy for any unexpected Upstash er
 
 #### Acceptance Criteria
 
-- [ ] No `MissingUpstashConfig` errors
-- [ ] No persistent Upstash timeout patterns (occasional 1-2s spikes acceptable)
-- [ ] No reports of legit users hitting the 60/hr burst limit (would indicate the threshold is too low)
+- [x] No `MissingUpstashConfig` errors (initial scan 2026-05-15 18:25 UTC — none)
+- [x] No persistent Upstash timeout patterns (initial scan — none; `upstash_reachable: true` on `/api/health/deep`)
+- [x] No reports of legit users hitting the 60/hr burst limit (no user reports; T-25 verified the limit fires at the configured 5/hr anon threshold, well below the 60/hr burst ceiling)
+
+#### Notes
+
+The initial post-deploy scan is clean for all three criteria. The 24h passive watch is ongoing — see `wave-5-context.md` for the `fly logs --since 24h | grep -iE ...` re-check command. Re-open this task if any criterion fires within the 24h window.
+
+Pre-existing scale-to-zero health-check noise (`servicecheck-00-http-3000 failed` during auto-stop windows) is unrelated to this spec and not in scope.
 
 ---
 

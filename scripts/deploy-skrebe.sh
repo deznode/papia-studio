@@ -41,6 +41,23 @@ if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "CLERK_SECRET_KEY"; t
   [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
 fi
 
+# Upstash REST credentials power the rate limiter (ADR-0015). Missing them
+# causes `MissingUpstashConfig` at first request and a 503 from /api/health/deep.
+if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "UPSTASH_REDIS_REST_URL"; then
+  echo "Warning: UPSTASH_REDIS_REST_URL secret is not set."
+  echo "  Run: fly secrets set UPSTASH_REDIS_REST_URL=... -a $APP_NAME"
+  echo "  See RELEASING.md \"One-time per-environment setup\" for the full Upstash provisioning runbook."
+  read -rp "Continue anyway? [y/N] " confirm
+  [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
+fi
+
+if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "UPSTASH_REDIS_REST_TOKEN"; then
+  echo "Warning: UPSTASH_REDIS_REST_TOKEN secret is not set."
+  echo "  Run: fly secrets set UPSTASH_REDIS_REST_TOKEN=... -a $APP_NAME"
+  read -rp "Continue anyway? [y/N] " confirm
+  [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
+fi
+
 # Clerk publishable key must be passed as build arg (NEXT_PUBLIC_* inlined by Next.js at build time)
 if [[ -z "${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}" ]]; then
   ENV_FILE=".env.production"

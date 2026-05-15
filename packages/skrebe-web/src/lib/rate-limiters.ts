@@ -1,15 +1,31 @@
 import { Ratelimit } from "@upstash/ratelimit";
 import { getRedis } from "@/lib/upstash";
-import { BURST_LIMIT, RATE_LIMIT_CONFIG } from "@/lib/rate-limit-config";
+import {
+  BURST_LIMIT,
+  QUOTA_PREFIXES,
+  RATE_LIMIT_CONFIG,
+} from "@/lib/rate-limit-config";
 
-// Lazy: importing this module must NOT trigger Upstash construction.
-// `getRedis()` is only called on the first `get*Limiter()` invocation,
-// so `pnpm dev:web` (which sets PAPIA_LOCAL_MODE=1 and short-circuits
-// before any limiter call) keeps working without Upstash env vars.
+// Lazy construction so `pnpm dev:web` (PAPIA_LOCAL_MODE=1, short-circuits
+// before any limiter call) doesn't need Upstash env vars.
+
+export type QuotaTier = "anon" | "auth";
+
+const QUOTA_CONFIG = {
+  anon: {
+    limit: RATE_LIMIT_CONFIG.anon.limit,
+    window: "1 h",
+    prefix: QUOTA_PREFIXES.anon,
+  },
+  auth: {
+    limit: RATE_LIMIT_CONFIG.auth.limit,
+    window: "1 d",
+    prefix: QUOTA_PREFIXES.auth,
+  },
+} as const;
 
 let burstLimiter: Ratelimit | undefined;
-let quotaAnonLimiter: Ratelimit | undefined;
-let quotaAuthLimiter: Ratelimit | undefined;
+const quotaCache: Partial<Record<QuotaTier, Ratelimit>> = {};
 
 export function getBurstLimiter(): Ratelimit {
   if (burstLimiter) return burstLimiter;
@@ -20,33 +36,24 @@ export function getBurstLimiter(): Ratelimit {
       BURST_LIMIT.interval,
       BURST_LIMIT.capacity
     ),
-    prefix: "rl:burst",
+    prefix: BURST_LIMIT.prefix,
     analytics: false,
   });
   return burstLimiter;
 }
 
-export type QuotaTier = "anon" | "auth";
-
 export function getQuotaLimiter(tier: QuotaTier): Ratelimit {
-  if (tier === "anon") {
-    if (quotaAnonLimiter) return quotaAnonLimiter;
-    quotaAnonLimiter = new Ratelimit({
-      redis: getRedis(),
-      limiter: Ratelimit.slidingWindow(RATE_LIMIT_CONFIG.anon.limit, "1 h"),
-      prefix: "rl:anon",
-      analytics: false,
-    });
-    return quotaAnonLimiter;
-  }
-  if (quotaAuthLimiter) return quotaAuthLimiter;
-  quotaAuthLimiter = new Ratelimit({
+  const cached = quotaCache[tier];
+  if (cached) return cached;
+  const cfg = QUOTA_CONFIG[tier];
+  const limiter = new Ratelimit({
     redis: getRedis(),
-    limiter: Ratelimit.slidingWindow(RATE_LIMIT_CONFIG.auth.limit, "1 d"),
-    prefix: "rl:auth",
+    limiter: Ratelimit.slidingWindow(cfg.limit, cfg.window),
+    prefix: cfg.prefix,
     analytics: false,
   });
-  return quotaAuthLimiter;
+  quotaCache[tier] = limiter;
+  return limiter;
 }
 
 // Cached Ratelimit instances bind to the Redis client at construction time,
@@ -57,6 +64,6 @@ export function resetLimitersForTests(): void {
     throw new Error("resetLimitersForTests is only available in NODE_ENV=test");
   }
   burstLimiter = undefined;
-  quotaAnonLimiter = undefined;
-  quotaAuthLimiter = undefined;
+  quotaCache.anon = undefined;
+  quotaCache.auth = undefined;
 }

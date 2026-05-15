@@ -16,7 +16,6 @@ interface ReachabilityCache {
 
 let reachabilityCache: ReachabilityCache | undefined;
 
-// Test-only: reset module-level cache between cases.
 export function resetDeepHealthCacheForTests(): void {
   if (process.env.NODE_ENV !== "test") {
     throw new Error(
@@ -26,23 +25,22 @@ export function resetDeepHealthCacheForTests(): void {
   reachabilityCache = undefined;
 }
 
-function timeout(ms: number): Promise<never> {
-  return new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("timeout")), ms)
-  );
-}
-
 async function checkUpstashReachable(): Promise<boolean> {
   const now = Date.now();
   if (reachabilityCache && reachabilityCache.expiresAt > now) {
     return reachabilityCache.value;
   }
-  const value = await Promise.race([
-    getRedis().ping(),
-    timeout(UPSTASH_PING_TIMEOUT_MS),
-  ])
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error("timeout")),
+      UPSTASH_PING_TIMEOUT_MS
+    );
+  });
+  const value = await Promise.race([getRedis().ping(), timeoutPromise])
     .then(() => true)
-    .catch(() => false);
+    .catch(() => false)
+    .finally(() => clearTimeout(timer));
   reachabilityCache = { value, expiresAt: now + REACHABILITY_CACHE_TTL_MS };
   return value;
 }

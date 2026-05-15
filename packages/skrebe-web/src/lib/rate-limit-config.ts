@@ -20,4 +20,14 @@ export const BURST_LIMIT = {
   refillTokens: 60,
   interval: "1 h",
   capacity: 60,
+  prefix: "rl:burst",
+} as const;
+
+/**
+ * Redis key prefix per quota tier. Bound to the limiter instance at
+ * construction time — changing a value here orphans existing keys in Redis.
+ */
+export const QUOTA_PREFIXES = {
+  anon: "rl:anon",
+  auth: "rl:auth",
 } as const;

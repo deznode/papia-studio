@@ -25,28 +25,17 @@ export async function checkAuthAndRateLimit(
   // Layer 1: IP-keyed burst protection (always-on, abuse defense).
   const burst = await getBurstLimiter().limit(`ip:${ip}`);
   if (!burst.success) {
-    const retryAfterSeconds = Math.max(
-      0,
-      Math.ceil((burst.reset - Date.now()) / 1000)
-    );
+    const retryAfterSeconds = secondsUntil(burst.reset);
     return {
       userId,
       remaining: 0,
       limit: burst.limit,
       resetAt: burst.reset,
-      errorResponse: NextResponse.json(
-        {
-          error: `Too many requests from this IP. Please retry in ${retryAfterSeconds} seconds.`,
-        },
-        {
-          status: 429,
-          headers: {
-            "Retry-After": String(retryAfterSeconds),
-            "X-RateLimit-Limit": String(burst.limit),
-            "X-RateLimit-Remaining": "0",
-            "X-RateLimit-Reset": String(Math.ceil(burst.reset / 1000)),
-          },
-        }
+      errorResponse: build429(
+        `Too many requests from this IP. Please retry in ${retryAfterSeconds} seconds.`,
+        burst.limit,
+        burst.reset,
+        retryAfterSeconds
       ),
     };
   }
@@ -57,10 +46,7 @@ export async function checkAuthAndRateLimit(
   const quota = await getQuotaLimiter(tier).limit(quotaKey);
 
   if (!quota.success) {
-    const retryAfterSeconds = Math.max(
-      0,
-      Math.ceil((quota.reset - Date.now()) / 1000)
-    );
+    const retryAfterSeconds = secondsUntil(quota.reset);
     const message = userId
       ? `Daily limit reached (${RATE_LIMIT_CONFIG.auth.limit}/day). Resets in ${formatDuration(retryAfterSeconds)}.`
       : `Demo limit reached (${RATE_LIMIT_CONFIG.anon.limit}/hr). Sign in for higher limits (${RATE_LIMIT_CONFIG.auth.limit}/day).`;
@@ -70,17 +56,11 @@ export async function checkAuthAndRateLimit(
       remaining: 0,
       limit: quota.limit,
       resetAt: quota.reset,
-      errorResponse: NextResponse.json(
-        { error: message },
-        {
-          status: 429,
-          headers: {
-            "Retry-After": String(retryAfterSeconds),
-            "X-RateLimit-Limit": String(quota.limit),
-            "X-RateLimit-Remaining": "0",
-            "X-RateLimit-Reset": String(Math.ceil(quota.reset / 1000)),
-          },
-        }
+      errorResponse: build429(
+        message,
+        quota.limit,
+        quota.reset,
+        retryAfterSeconds
       ),
     };
   }
@@ -103,6 +83,30 @@ export function withRateLimitHeaders(
   response.headers.set("X-RateLimit-Limit", String(limit));
   response.headers.set("X-RateLimit-Reset", String(Math.ceil(resetAt / 1000)));
   return response;
+}
+
+function secondsUntil(epochMs: number): number {
+  return Math.max(0, Math.ceil((epochMs - Date.now()) / 1000));
+}
+
+function build429(
+  message: string,
+  limit: number,
+  reset: number,
+  retryAfterSeconds: number
+): NextResponse {
+  return NextResponse.json(
+    { error: message },
+    {
+      status: 429,
+      headers: {
+        "Retry-After": String(retryAfterSeconds),
+        "X-RateLimit-Limit": String(limit),
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": String(Math.ceil(reset / 1000)),
+      },
+    }
+  );
 }
 
 function formatDuration(seconds: number): string {

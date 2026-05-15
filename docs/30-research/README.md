@@ -1,0 +1,9 @@
+# Research Index
+
+Curated technical research for this project. Each file includes YAML frontmatter with `version`, `status`, `created`, and `last_updated` fields — GitHub renders these as a table at the top of each document.
+
+See [TEMPLATE.md](TEMPLATE.md) for the standard format when creating new research documents.
+
+| Topic                                                                                | Version | Status    | Created    | Last Updated |
+| ------------------------------------------------------------------------------------ | ------- | --------- | ---------- | ------------ |
+| [Fly.io Redis + Rate-Limit Best Practices (2025-2026)](fly-redis-rate-limit-2026.md) | 1.0.0   | Published | 2026-05-15 | 2026-05-15   |

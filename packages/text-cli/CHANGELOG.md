@@ -6,6 +6,17 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-05-15
+
+### Changed
+
+- ALUPEC linter: removed the `ALUPEC_FUNC_I_TO_E` rule (the autofix mapped Kriolu `i` "and" → `e`, which is the copula "is" — a Portuguese-influenced false fix that flipped semantics, e.g. `lé i skrebi` "read **and** write" → `lé e skrebi` "read **is** write"). Replaced with a consistency-first design — see ADR-0013 and spec 038.
+- Bundled `@papia/text-core` upgrade brings the three replacement rules into the CLI: `ALUPEC_FUNC_AND_CONSISTENCY` (default-on warning, fires only on intra-document inconsistency between `i`/`e`/`y` for "and"; no autofix, no winner picked), plus `ALUPEC_FUNC_AND_COPULA` and `ALUPEC_FUNC_AND_NP_NUDGE` (info-level, opt-in via `alupec.strictSpec: true` in `papia.config.json`).
+
+### Notes
+
+- Downstream consumers pinned to `@papia/text-cli@^0.1.1` (e.g. the `/skola:kriolu-proofread` skill) automatically pick up the fix on the next `npx` resolution. Reports previously polluted by `ALUPEC_FUNC_I_TO_E` warnings should clear.
+
 ## [0.1.1] — 2026-05-12
 
 ### Added

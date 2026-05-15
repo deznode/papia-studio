@@ -54,9 +54,13 @@ jobs:
         working-directory: packages/cspell-kea
         run: pnpm pack --dry-run
 
-      - name: Publish to npm (Trusted Publishing + provenance)
+      - name: Publish to npm (Trusted Publishing)
+        # NOTE: --provenance is intentionally omitted while deznode/papia-studio
+        # is a private repo. npm rejects provenance attestations from private
+        # sources (422 Unprocessable Entity). Add --provenance back once the
+        # repo flips public — see RELEASING.md.
         working-directory: packages/cspell-kea
-        run: pnpm publish --access public --provenance --no-git-checks
+        run: pnpm publish --access public --no-git-checks
 
       - name: Create draft GitHub Release
         uses: softprops/action-gh-release@v3

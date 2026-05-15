@@ -125,7 +125,7 @@ When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0
 
 Both npm-publishing workflows authenticate to npm via [Trusted Publishing](https://docs.npmjs.com/trusted-publishers), not a long-lived `NPM_TOKEN`. The workflow exchanges its GitHub Actions OIDC identity for a short-lived publish credential at runtime — no secret to leak, rotate, or revoke.
 
-The publish step also passes `--provenance`, which attaches a signed attestation to the tarball linking it back to this exact workflow run. Downstream consumers can verify with `npm view <pkg>@<version> --json | jq .dist.attestations`.
+**Provenance is currently disabled** because npm rejects provenance attestations from private source repos (`422 Unprocessable Entity — Unsupported GitHub Actions source repository visibility: "private"`). The publish itself works fine via OIDC; only the signed-attestation feature is gated on the repo flipping public. When `deznode/papia-studio` becomes public, add `--provenance` back to the `pnpm publish` line in both `release-text-cli.yml` and `release-cspell-kea.yml` — see the NOTE comment in those files. After that, downstream consumers can verify with `npm view <pkg>@<version> --json | jq .dist.attestations`.
 
 ### One-time setup (per package)
 

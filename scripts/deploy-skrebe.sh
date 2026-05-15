@@ -26,37 +26,35 @@ if [[ -n "$(git status --porcelain 2>/dev/null)" ]]; then
   [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
 fi
 
-# Check that required secrets are set
-if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "GOOGLE_GENERATIVE_AI_API_KEY"; then
-  echo "Warning: GOOGLE_GENERATIVE_AI_API_KEY secret is not set."
-  echo "  Run: fly secrets set GOOGLE_GENERATIVE_AI_API_KEY=... -a $APP_NAME"
-  read -rp "Continue anyway? [y/N] " confirm
-  [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
-fi
+# Fetch the secrets list ONCE. Calling `fly secrets list` four times (one per
+# check) produced occasional false-positive "secret not set" warnings on
+# different calls within the same run — `fly` sometimes returns partial output
+# under load. A single cached fetch + four greps eliminates the flakiness; if
+# the API call fails entirely, we abort instead of silently warning everywhere.
+SECRETS_LIST=$(fly secrets list -a "$APP_NAME" 2>&1) || {
+  echo "Error: failed to fetch secrets for app '$APP_NAME':"
+  echo "$SECRETS_LIST" | sed 's/^/  /'
+  exit 1
+}
 
-if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "CLERK_SECRET_KEY"; then
-  echo "Warning: CLERK_SECRET_KEY secret is not set."
-  echo "  Run: fly secrets set CLERK_SECRET_KEY=... -a $APP_NAME"
-  read -rp "Continue anyway? [y/N] " confirm
-  [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
-fi
+check_secret() {
+  local name="$1"
+  local hint="${2:-}"
+  if ! grep -q "$name" <<<"$SECRETS_LIST"; then
+    echo "Warning: $name secret is not set."
+    echo "  Run: fly secrets set $name=... -a $APP_NAME"
+    [[ -n "$hint" ]] && echo "  $hint"
+    read -rp "Continue anyway? [y/N] " confirm
+    [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
+  fi
+}
 
+check_secret GOOGLE_GENERATIVE_AI_API_KEY
+check_secret CLERK_SECRET_KEY
 # Upstash REST credentials power the rate limiter (ADR-0015). Missing them
 # causes `MissingUpstashConfig` at first request and a 503 from /api/health/deep.
-if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "UPSTASH_REDIS_REST_URL"; then
-  echo "Warning: UPSTASH_REDIS_REST_URL secret is not set."
-  echo "  Run: fly secrets set UPSTASH_REDIS_REST_URL=... -a $APP_NAME"
-  echo "  See RELEASING.md \"One-time per-environment setup\" for the full Upstash provisioning runbook."
-  read -rp "Continue anyway? [y/N] " confirm
-  [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
-fi
-
-if ! fly secrets list -a "$APP_NAME" 2>/dev/null | grep -q "UPSTASH_REDIS_REST_TOKEN"; then
-  echo "Warning: UPSTASH_REDIS_REST_TOKEN secret is not set."
-  echo "  Run: fly secrets set UPSTASH_REDIS_REST_TOKEN=... -a $APP_NAME"
-  read -rp "Continue anyway? [y/N] " confirm
-  [[ "$confirm" =~ ^[Yy]$ ]] || exit 0
-fi
+check_secret UPSTASH_REDIS_REST_URL 'See RELEASING.md "One-time per-environment setup" for the full Upstash provisioning runbook.'
+check_secret UPSTASH_REDIS_REST_TOKEN
 
 # Clerk publishable key must be passed as build arg (NEXT_PUBLIC_* inlined by Next.js at build time)
 if [[ -z "${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}" ]]; then

@@ -1,6 +1,6 @@
 {
   "name": "@papia/text-cli",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "papia — CLI for ALUPEC orthography on Cape Verdean Kriolu Markdown (lint, fix, suggest).",
   "license": "MIT",
   "keywords": [

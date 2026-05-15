@@ -4,28 +4,32 @@
  * Provides ALUPEC orthography validation for Kriolu text.
  */
 
-import type { ALUPECRule } from './types.js';
-import { FORBIDDEN_CHAR_RULES } from './rules/forbidden-chars.js';
-import { DIGRAPH_RULES } from './rules/digraphs.js';
-import { CALQUE_RULES } from './rules/calques.js';
-import { FUNCTION_WORD_RULES } from './rules/function-words.js';
-import { TMA_RULES } from './rules/tma-consistency.js';
-import { NEGATION_RULES } from './rules/ka-negation.js';
-import { PHONOLOGY_RULES } from './rules/phonology.js';
+import type { ALUPECRule } from "./types.js";
+import { FORBIDDEN_CHAR_RULES } from "./rules/forbidden-chars.js";
+import { DIGRAPH_RULES } from "./rules/digraphs.js";
+import { CALQUE_RULES } from "./rules/calques.js";
+import { FUNCTION_WORD_RULES } from "./rules/function-words.js";
+import { TMA_RULES } from "./rules/tma-consistency.js";
+import { NEGATION_RULES } from "./rules/ka-negation.js";
+import { PHONOLOGY_RULES } from "./rules/phonology.js";
 
 // Types
 export type {
   ALUPECRule,
   DialectPreference,
   RuleCategory,
+  RuleContext,
   RuleMatch,
   RuleResult,
   RuleScope,
-} from './types.js';
+} from "./types.js";
 
 // Linter
-export { ALUPECLinter, createLinter, DEFAULT_LINT_POLICY } from './linter.js';
-export type { CreateLinterOptions, LintPolicy } from './linter.js';
+export { ALUPECLinter, createLinter, DEFAULT_LINT_POLICY } from "./linter.js";
+export type { CreateLinterOptions, LintPolicy } from "./linter.js";
+
+// Skip mask (shared by AND + DIGRAPH rule families)
+export { buildSkipMask } from "./skip-mask.js";
 
 // Rules
 export {
@@ -33,7 +37,7 @@ export {
   CEDILLA_RULE,
   TILDE_O_RULE,
   TILDE_A_RULE,
-} from './rules/forbidden-chars.js';
+} from "./rules/forbidden-chars.js";
 
 export {
   DIGRAPH_RULES,
@@ -43,14 +47,14 @@ export {
   NI_TO_NH_RULE,
   WORDLIST_DIGRAPH_RULES,
   validateDigraphMatch,
-} from './rules/digraphs.js';
+} from "./rules/digraphs.js";
 
 export {
   CALQUE_RULES,
   MAS_RULE,
   PORQUE_RULE,
   NAO_RULE,
-} from './rules/calques.js';
+} from "./rules/calques.js";
 
 export {
   FUNCTION_WORD_RULES,
@@ -61,23 +65,17 @@ export {
   AND_CONSISTENCY_RULE,
   AND_COPULA_RULE,
   AND_NP_NUDGE_RULE,
-} from './rules/function-words.js';
+} from "./rules/function-words.js";
 
-export {
-  TMA_RULES,
-  TMA_CONSISTENCY_RULE,
-} from './rules/tma-consistency.js';
+export { TMA_RULES, TMA_CONSISTENCY_RULE } from "./rules/tma-consistency.js";
 
 export {
   NEGATION_RULES,
   NPI_CONCORD_RULE,
   KA_POSITION_RULE,
-} from './rules/ka-negation.js';
+} from "./rules/ka-negation.js";
 
-export {
-  PHONOLOGY_RULES,
-  PHONOLOGY_RULE,
-} from './rules/phonology.js';
+export { PHONOLOGY_RULES, PHONOLOGY_RULE } from "./rules/phonology.js";
 
 // Word list utilities
 export {
@@ -103,7 +101,7 @@ export {
   getStats,
   getVerbSet,
   getNonVerbSet,
-} from './wordlist.js';
+} from "./wordlist.js";
 
 export type {
   WordEntry,
@@ -112,19 +110,16 @@ export type {
   DialectVariants,
   PartOfSpeech,
   Dialect,
-} from './wordlist.js';
+} from "./wordlist.js";
 
 // Merged word list (bundled + user words)
-export {
-  MergedWordList,
-  createMergedWordList,
-} from './wordlist-merged.js';
+export { MergedWordList, createMergedWordList } from "./wordlist-merged.js";
 
 export type {
   UserWordEntry,
   MergedWordEntry,
   WordCorrectionOverlay,
-} from './wordlist-merged.js';
+} from "./wordlist-merged.js";
 
 /** All ALUPEC rules combined */
 export const ALL_ALUPEC_RULES: ALUPECRule[] = [

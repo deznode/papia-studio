@@ -6,6 +6,16 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-05-15
+
+### Fixed
+
+- `ALUPEC_DIGRAPH_TX` (and sibling `DIGRAPH_DJ` / `LH` / `NH` rules) no longer fire on English/HTML/CSS tokens that happen to contain a trigger digraph but live inside fenced code blocks, inline code spans, HTML/JSX tags, JSX/MDX expressions, or YAML frontmatter. Previously, linting a typical web-foundations Markdown cheatsheet would surface `<meta charset="utf-8">`, `` `charset` ``, and CSS selectors like `li:first-child` inside ` ```css ` fences as ALUPEC errors. The skip-mask infrastructure introduced in spec-038 for the AND-conjunction rules is now shared across the entire rule pipeline. Bundled `@papia/text-core` upgrade: `0.1.0` → `0.1.1`.
+
+### Notes
+
+- In-prose false positives (e.g. an English word in a Markdown heading) are **not** addressed by this fix; the skip-mask design is structural, not semantic. Tracked as separate follow-up work.
+
 ## [0.1.2] — 2026-05-15
 
 ### Changed

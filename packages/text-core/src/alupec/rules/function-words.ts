@@ -9,7 +9,7 @@
  * rationale (ku/y/i/e all map to "and" in different syntactic contexts).
  */
 
-import type { ALUPECRule, RuleMatch } from '../types.js';
+import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
 
 // Apostrophe-bearing patterns (n', k', d', p') can't rely on `\b` because `'`
 // is not a word character — `\b` would treat the apostrophe itself as the
@@ -23,10 +23,10 @@ import type { ALUPECRule, RuleMatch } from '../types.js';
  * Kriolu "pa" (for/to preposition).
  */
 export const PRA_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_PRA',
+  id: "ALUPEC_FUNC_PRA",
   name: "Prefer pa over pra/p'",
-  category: 'function-word',
-  severity: 'warning',
+  category: "function-word",
+  severity: "warning",
   message: "Use 'pa' instead of 'pra' or 'p'' for 'for/to' in Kriolu",
   pattern: /(?<=^|\s|[.,!?:;])(pra|p')(?=\s|$|[.,!?:;])/gi,
 };
@@ -37,10 +37,10 @@ export const PRA_RULE: ALUPECRule = {
  * Contracted "n'" should be written as "na" (in the).
  */
 export const N_APOSTROPHE_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_N_APOSTROPHE',
+  id: "ALUPEC_FUNC_N_APOSTROPHE",
   name: "Prefer na over n'",
-  category: 'function-word',
-  severity: 'warning',
+  category: "function-word",
+  severity: "warning",
   message: "Use 'na' instead of 'n'' for 'in the' in Kriolu",
   pattern: /(?<=^|\s|[.,!?:;])n'(?=\s|$|[.,!?:;])/gi,
 };
@@ -52,10 +52,10 @@ export const N_APOSTROPHE_RULE: ALUPECRule = {
  * Kriolu "ku" (with).
  */
 export const K_APOSTROPHE_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_K_APOSTROPHE',
+  id: "ALUPEC_FUNC_K_APOSTROPHE",
   name: "Prefer ku over k'/co",
-  category: 'function-word',
-  severity: 'warning',
+  category: "function-word",
+  severity: "warning",
   message: "Use 'ku' instead of 'k'' or 'co' for 'with' in Kriolu",
   pattern: /(?<=^|\s|[.,!?:;])(k'|co)(?=\s|$|[.,!?:;])/gi,
 };
@@ -66,10 +66,10 @@ export const K_APOSTROPHE_RULE: ALUPECRule = {
  * Contracted "d'" should be written as "di" (of).
  */
 export const D_APOSTROPHE_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_D_APOSTROPHE',
+  id: "ALUPEC_FUNC_D_APOSTROPHE",
   name: "Prefer di over d'",
-  category: 'function-word',
-  severity: 'warning',
+  category: "function-word",
+  severity: "warning",
   message: "Use 'di' instead of 'd'' for 'of' in Kriolu",
   pattern: /(?<=^|\s|[.,!?:;])d'(?=\s|$|[.,!?:;])/gi,
 };
@@ -78,63 +78,12 @@ export const D_APOSTROPHE_RULE: ALUPECRule = {
 // "and" conjunction rules
 // ---------------------------------------------------------------------------
 
-const AND_VARIANTS = ['i', 'e', 'y'] as const;
+const AND_VARIANTS = ["i", "e", "y"] as const;
 type AndVariant = (typeof AND_VARIANTS)[number];
 
-// Quick reject: when no standalone i/e/y token can exist, skip both the mask
-// and tokenizer scans entirely. Most lintable regions land here.
+// Quick reject: when no standalone i/e/y token can exist, skip the tokenizer
+// scan entirely. Most lintable regions land here.
 const AND_CANDIDATE_RE = /\b[iIeEyY]\b/;
-
-/**
- * Build a boolean "skip mask" the same length as the input text, where `1`
- * marks positions inside code fences, inline code, MDX frontmatter, JSX
- * expressions, or HTML/JSX tags. Used by the AND conjunction tokenizers so
- * those rules don't flag `i`/`e`/`y` that appear inside such constructs.
- *
- * Heuristic, not an MDX parser — accepted for the purposes of a lint rule.
- */
-function buildSkipMask(text: string): Uint8Array {
-  const mask = new Uint8Array(text.length);
-  const markRange = (start: number, end: number) => {
-    const stop = Math.min(end, text.length);
-    for (let i = start; i < stop; i++) mask[i] = 1;
-  };
-
-  // Leading YAML/MDX frontmatter (only at the very start of the document).
-  if (text.startsWith('---\n') || text.startsWith('---\r\n')) {
-    const fm = text.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
-    if (fm) markRange(0, fm[0].length);
-  }
-
-  // Fenced code blocks first (eager).
-  for (const m of text.matchAll(/```[\s\S]*?```/g)) {
-    if (m.index === undefined) continue;
-    markRange(m.index, m.index + m[0].length);
-  }
-
-  // Inline code spans (single-line). Skip if start already inside a fence.
-  for (const m of text.matchAll(/`[^`\n]+`/g)) {
-    if (m.index === undefined) continue;
-    if (mask[m.index]) continue;
-    markRange(m.index, m.index + m[0].length);
-  }
-
-  // JSX/MDX expressions: {...} (single-level only — good enough for nudges).
-  for (const m of text.matchAll(/\{[^{}]*\}/g)) {
-    if (m.index === undefined) continue;
-    if (mask[m.index]) continue;
-    markRange(m.index, m.index + m[0].length);
-  }
-
-  // HTML / JSX tags (open or close): <foo bar=...>, </foo>.
-  for (const m of text.matchAll(/<\/?[A-Za-z][^>]*>/g)) {
-    if (m.index === undefined) continue;
-    if (mask[m.index]) continue;
-    markRange(m.index, m.index + m[0].length);
-  }
-
-  return mask;
-}
 
 interface ConjToken {
   index: number;
@@ -155,7 +104,7 @@ function findConjunctionTokens(text: string, mask: Uint8Array): ConjToken[] {
     const idx = m.index;
     if (mask[idx]) continue;
     const raw = m[1]!;
-    if (raw === 'I' && isSentenceInitial(text, idx)) continue;
+    if (raw === "I" && isSentenceInitial(text, idx)) continue;
     tokens.push({ index: idx, char: raw.toLowerCase() as AndVariant, raw });
   }
   return tokens;
@@ -164,8 +113,8 @@ function findConjunctionTokens(text: string, mask: Uint8Array): ConjToken[] {
 function isSentenceInitial(text: string, index: number): boolean {
   for (let i = index - 1; i >= 0; i--) {
     const c = text[i]!;
-    if (c === ' ' || c === '\t' || c === '\n' || c === '\r') continue;
-    return c === '.' || c === '!' || c === '?';
+    if (c === " " || c === "\t" || c === "\n" || c === "\r") continue;
+    return c === "." || c === "!" || c === "?";
   }
   return true;
 }
@@ -181,19 +130,18 @@ function isSentenceInitial(text: string, index: number): boolean {
  * Document-level via `validate` callback; never autofixed.
  */
 export const AND_CONSISTENCY_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_AND_CONSISTENCY',
+  id: "ALUPEC_FUNC_AND_CONSISTENCY",
   name: "Inconsistent 'and' conjunction in document",
-  category: 'function-word',
-  severity: 'warning',
-  scope: 'document',
+  category: "function-word",
+  severity: "warning",
+  scope: "document",
   message:
     "Mixed 'and' forms in one document. Pick one of `ku` (NP), `y`, or `i` (clausal) and use it consistently.",
-  validate: (text: string): RuleMatch[] => {
+  validate: (text: string, ctx: RuleContext): RuleMatch[] => {
     if (!AND_CANDIDATE_RE.test(text)) return [];
 
-    const mask = buildSkipMask(text);
     const counts: Record<AndVariant, number> = { i: 0, e: 0, y: 0 };
-    const occurrences = findConjunctionTokens(text, mask);
+    const occurrences = findConjunctionTokens(text, ctx.skipMask);
     for (const tok of occurrences) counts[tok.char]++;
 
     const variantsPresent = AND_VARIANTS.filter((v) => counts[v] > 0);
@@ -225,7 +173,11 @@ export const AND_CONSISTENCY_RULE: ALUPECRule = {
  * (covering proper nouns like `Pandas i NumPy`). Returns false if either
  * neighbor is missing or starts lowercase.
  */
-function isNounPhraseContext(text: string, tokenIndex: number, tokenLen: number): boolean {
+function isNounPhraseContext(
+  text: string,
+  tokenIndex: number,
+  tokenLen: number
+): boolean {
   // Previous word: skip whitespace back, then walk back over letters/digits.
   let p = tokenIndex - 1;
   while (p >= 0 && /\s/.test(text[p]!)) p--;
@@ -245,14 +197,13 @@ function isNounPhraseContext(text: string, tokenIndex: number, tokenLen: number)
 }
 
 /**
- * Shared pre-flight + mask + tokenization pass used by both spec-strict AND
- * rules. Returns an empty list when no `i`/`e`/`y` candidates exist, skipping
- * mask allocation entirely.
+ * Shared pre-flight + tokenization pass used by both spec-strict AND rules.
+ * Returns an empty list when no `i`/`e`/`y` candidates exist, skipping the
+ * tokenizer scan entirely. The mask itself comes from the linter pipeline.
  */
-function scanAndTokens(text: string): ConjToken[] {
+function scanAndTokens(text: string, skipMask: Uint8Array): ConjToken[] {
   if (!AND_CANDIDATE_RE.test(text)) return [];
-  const mask = buildSkipMask(text);
-  return findConjunctionTokens(text, mask);
+  return findConjunctionTokens(text, skipMask);
 }
 
 /**
@@ -263,18 +214,18 @@ function scanAndTokens(text: string): ConjToken[] {
  * { strictSpec: true }})`.
  */
 export const AND_COPULA_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_AND_COPULA',
+  id: "ALUPEC_FUNC_AND_COPULA",
   name: "`e` as 'and' collides with the copula",
-  category: 'function-word',
-  severity: 'warning',
-  scope: 'document',
+  category: "function-word",
+  severity: "warning",
+  scope: "document",
   message:
     "`e`/`é` is the copula 'is' in Kriolu — use `ku` (NP) or `y`/`i` (clausal) for 'and'.",
-  validate: (text: string): RuleMatch[] => {
-    const tokens = scanAndTokens(text);
+  validate: (text: string, ctx: RuleContext): RuleMatch[] => {
+    const tokens = scanAndTokens(text, ctx.skipMask);
     const matches: RuleMatch[] = [];
     for (const tok of tokens) {
-      if (tok.char !== 'e') continue;
+      if (tok.char !== "e") continue;
       matches.push({
         start: tok.index,
         end: tok.index + tok.raw.length,
@@ -292,17 +243,18 @@ export const AND_COPULA_RULE: ALUPECRule = {
  * Opt-in via `createLinter({ policy: { strictSpec: true }})`.
  */
 export const AND_NP_NUDGE_RULE: ALUPECRule = {
-  id: 'ALUPEC_FUNC_AND_NP_NUDGE',
+  id: "ALUPEC_FUNC_AND_NP_NUDGE",
   name: "Prefer `ku` for NP coordination",
-  category: 'function-word',
-  severity: 'info',
-  scope: 'document',
-  message: "NP coordination — consider `ku` (preferred per ALUPEC spec for two nouns).",
-  validate: (text: string): RuleMatch[] => {
-    const tokens = scanAndTokens(text);
+  category: "function-word",
+  severity: "info",
+  scope: "document",
+  message:
+    "NP coordination — consider `ku` (preferred per ALUPEC spec for two nouns).",
+  validate: (text: string, ctx: RuleContext): RuleMatch[] => {
+    const tokens = scanAndTokens(text, ctx.skipMask);
     const matches: RuleMatch[] = [];
     for (const tok of tokens) {
-      if (tok.char === 'e') continue;
+      if (tok.char === "e") continue;
       if (!isNounPhraseContext(text, tok.index, tok.raw.length)) continue;
       matches.push({
         start: tok.index,

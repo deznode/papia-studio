@@ -7,17 +7,24 @@
  * reduce false positives.
  */
 
-import { nanoid } from 'nanoid';
-import type { ALUPECRule, RuleResult, RuleMatch, DialectPreference, RuleScope } from './types.js';
-import type { Annotation } from '../annotations.js';
+import { nanoid } from "nanoid";
+import type {
+  ALUPECRule,
+  RuleResult,
+  RuleMatch,
+  DialectPreference,
+  RuleScope,
+} from "./types.js";
+import type { Annotation } from "../annotations.js";
 import {
   WORDLIST_DIGRAPH_RULES,
   validateDigraphMatch,
-} from './rules/digraphs.js';
-import { AND_COPULA_RULE, AND_NP_NUDGE_RULE } from './rules/function-words.js';
-import type { UserWordEntry } from './wordlist-merged.js';
-import type { GlossaryEntry } from '../glossary.js';
-import { GlossaryCheck } from '../qc/glossary.js';
+} from "./rules/digraphs.js";
+import { AND_COPULA_RULE, AND_NP_NUDGE_RULE } from "./rules/function-words.js";
+import { buildSkipMask } from "./skip-mask.js";
+import type { UserWordEntry } from "./wordlist-merged.js";
+import type { GlossaryEntry } from "../glossary.js";
+import { GlossaryCheck } from "../qc/glossary.js";
 
 /** IDs of rules that require word list validation */
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
@@ -62,37 +69,40 @@ function preserveCase(source: string, target: string): string {
  * Uses position-aware, rule-specific logic instead of generic regex replacement.
  * Returns undefined if no autofix is available for the rule.
  */
-function computeExpected(ruleId: string, matchedWord: string): string | undefined {
+function computeExpected(
+  ruleId: string,
+  matchedWord: string
+): string | undefined {
   switch (ruleId) {
     // Forbidden chars - character-level replacement
-    case 'ALUPEC_CHAR_CEDILLA':
-      return matchedWord.replace(/ç/gi, 's');
-    case 'ALUPEC_CHAR_TILDE_O':
-      return matchedWord.replace(/õ/gi, 'on');
+    case "ALUPEC_CHAR_CEDILLA":
+      return matchedWord.replace(/ç/gi, "s");
+    case "ALUPEC_CHAR_TILDE_O":
+      return matchedWord.replace(/õ/gi, "on");
 
     // Digraph TX - anchored to word start to avoid corrupting multi-ch words
-    case 'ALUPEC_DIGRAPH_TX':
+    case "ALUPEC_DIGRAPH_TX":
       return matchedWord.replace(/^ch/i, (m) =>
-        m === 'CH' ? 'TX' : m === 'Ch' ? 'Tx' : 'tx'
+        m === "CH" ? "TX" : m === "Ch" ? "Tx" : "tx"
       );
 
     // Calques - whole word replacement with case preservation
-    case 'ALUPEC_CALQUE_MAS':
-      return preserveCase(matchedWord, 'ma');
-    case 'ALUPEC_CALQUE_PORQUE':
-      return preserveCase(matchedWord, 'pamodi');
-    case 'ALUPEC_CALQUE_NAO':
-      return preserveCase(matchedWord, 'ka');
+    case "ALUPEC_CALQUE_MAS":
+      return preserveCase(matchedWord, "ma");
+    case "ALUPEC_CALQUE_PORQUE":
+      return preserveCase(matchedWord, "pamodi");
+    case "ALUPEC_CALQUE_NAO":
+      return preserveCase(matchedWord, "ka");
 
     // Function words - exact replacement
-    case 'ALUPEC_FUNC_PRA':
-      return 'pa';
-    case 'ALUPEC_FUNC_N_APOSTROPHE':
-      return 'na';
-    case 'ALUPEC_FUNC_K_APOSTROPHE':
-      return 'ku';
-    case 'ALUPEC_FUNC_D_APOSTROPHE':
-      return 'di';
+    case "ALUPEC_FUNC_PRA":
+      return "pa";
+    case "ALUPEC_FUNC_N_APOSTROPHE":
+      return "na";
+    case "ALUPEC_FUNC_K_APOSTROPHE":
+      return "ku";
+    case "ALUPEC_FUNC_D_APOSTROPHE":
+      return "di";
 
     default:
       return undefined;
@@ -145,6 +155,11 @@ export class ALUPECLinter {
     const scopeFilter = options?.scope;
     const annotations: Annotation[] = [];
 
+    // Compute the shared skip mask once per document. Pattern-based rules
+    // have their matches filtered through it inside `runRule`; document-scope
+    // rules receive it via `RuleContext.skipMask` for inline use.
+    const skipMask = buildSkipMask(text);
+
     // Build user word set for O(1) lookup - user words suppress violations
     const userWordSet = new Set<string>();
     if (options?.userWords) {
@@ -155,17 +170,22 @@ export class ALUPECLinter {
 
     for (const rule of this.rules) {
       // Skip rules that don't match the selected dialect
-      if (dialect && dialect !== 'general' && rule.dialect && rule.dialect !== dialect) {
+      if (
+        dialect &&
+        dialect !== "general" &&
+        rule.dialect &&
+        rule.dialect !== dialect
+      ) {
         continue;
       }
 
       // Skip rules outside the requested scope. Rules without an explicit
       // scope default to 'region' — the historical behavior.
-      if (scopeFilter && (rule.scope ?? 'region') !== scopeFilter) {
+      if (scopeFilter && (rule.scope ?? "region") !== scopeFilter) {
         continue;
       }
 
-      const result = this.runRule(rule, text, dialect);
+      const result = this.runRule(rule, text, dialect, skipMask);
       for (const match of result.matches) {
         // Skip if the full word containing the match is in user's dictionary.
         // Some rules (e.g., DIGRAPH_TX) only match a fragment like "ch", but users
@@ -177,10 +197,10 @@ export class ALUPECLinter {
 
         annotations.push({
           id: nanoid(),
-          type: 'alupec',
+          type: "alupec",
           severity: rule.severity,
           range: {
-            side: 'target',
+            side: "target",
             start: match.start,
             end: match.end,
           },
@@ -198,7 +218,11 @@ export class ALUPECLinter {
     // Fold GlossaryCheck annotations when both glossary and source are provided.
     // Target-only documents (spec 029) deliberately skip this path: GlossaryCheck
     // requires source/target pairs to evaluate must/should/avoid policies.
-    if (options?.glossary && options.glossary.length > 0 && options.source !== undefined) {
+    if (
+      options?.glossary &&
+      options.glossary.length > 0 &&
+      options.source !== undefined
+    ) {
       const glossaryCheck = new GlossaryCheck();
       const glossaryAnnotations = glossaryCheck.run({
         source: options.source,
@@ -230,7 +254,10 @@ export class ALUPECLinter {
       return text;
     }
 
-    const currentText = text.slice(annotation.range.start, annotation.range.end);
+    const currentText = text.slice(
+      annotation.range.start,
+      annotation.range.end
+    );
     if (currentText !== annotation.data.found) {
       return text;
     }
@@ -240,9 +267,14 @@ export class ALUPECLinter {
     return before + annotation.data.expected + after;
   }
 
-  private runRule(rule: ALUPECRule, text: string, dialect?: DialectPreference): RuleResult {
+  private runRule(
+    rule: ALUPECRule,
+    text: string,
+    dialect: DialectPreference | undefined,
+    skipMask: Uint8Array
+  ): RuleResult {
     if (rule.validate) {
-      return { rule, matches: rule.validate(text, dialect) };
+      return { rule, matches: rule.validate(text, { dialect, skipMask }) };
     }
 
     if (!rule.pattern) {
@@ -254,9 +286,17 @@ export class ALUPECLinter {
 
     const pattern = new RegExp(rule.pattern.source, rule.pattern.flags);
 
-    let match;
+    let match: RegExpExecArray | null;
     while ((match = pattern.exec(text)) !== null) {
       const matchedWord = match[0];
+
+      // Drop matches whose start lies inside a masked region (fenced code,
+      // inline code, HTML/JSX tag, JSX expression, frontmatter). This is the
+      // single chokepoint that gives the entire DIGRAPH family fence-awareness.
+      if (skipMask[match.index]) {
+        if (matchedWord.length === 0) pattern.lastIndex++;
+        continue;
+      }
 
       if (requiresWordList) {
         const correctedForm = validateDigraphMatch(matchedWord, rule.id);
@@ -303,7 +343,9 @@ export interface LintPolicy {
   strictSpec: boolean;
 }
 
-export const DEFAULT_LINT_POLICY: LintPolicy = Object.freeze({ strictSpec: false });
+export const DEFAULT_LINT_POLICY: LintPolicy = Object.freeze({
+  strictSpec: false,
+});
 
 export interface CreateLinterOptions {
   policy?: LintPolicy;

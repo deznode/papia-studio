@@ -200,7 +200,7 @@ grep -E "UPSTASH_REDIS_REST_(URL|TOKEN)" /Users/jcosta/Projects/papia-studio/pac
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-01, T-02
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/lib/rate-limiters.ts` (new), `packages/skrebe-web/src/lib/rate-limit-config.ts` (patch)
@@ -237,7 +237,7 @@ cd /Users/jcosta/Projects/papia-studio/packages/skrebe-web && pnpm tsc --noEmit 
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-06
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/lib/rate-limiters.test.ts` (new)
@@ -274,7 +274,7 @@ cd /Users/jcosta/Projects/papia-studio && pnpm -C packages/skrebe-web vitest run
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-06
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/lib/api-auth.ts`
@@ -310,7 +310,7 @@ cd /Users/jcosta/Projects/papia-studio && pnpm -C packages/skrebe-web tsc --noEm
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-08
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/lib/api-auth.test.ts`
@@ -345,7 +345,7 @@ cd /Users/jcosta/Projects/papia-studio && pnpm -C packages/skrebe-web vitest run
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-04, T-08
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/lib/rate-limit.ts` (delete), `packages/skrebe-web/src/lib/rate-limit.test.ts` (delete)
@@ -375,7 +375,7 @@ cd /Users/jcosta/Projects/papia-studio && grep -rE "from \"@/lib/rate-limit\"" p
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-07, T-08, T-09, T-10
 **Wave**: 2
 **Files**: (verification only)

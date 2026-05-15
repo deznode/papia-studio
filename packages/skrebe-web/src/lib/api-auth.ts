@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/get-client-ip";
+import { getBurstLimiter, getQuotaLimiter } from "@/lib/rate-limiters";
 import { RATE_LIMIT_CONFIG } from "@/lib/rate-limit-config";
 import { isLocalMode } from "@/lib/local-mode";
 
@@ -19,44 +20,76 @@ export async function checkAuthAndRateLimit(
   if (isLocalMode()) return null;
 
   const { userId } = await auth();
+  const ip = getClientIp(request);
 
-  const tier = userId ? RATE_LIMIT_CONFIG.auth : RATE_LIMIT_CONFIG.anon;
-  const key = userId ? `user:${userId}` : `ip:${getClientIp(request)}`;
-
-  const result = rateLimit(key, tier.limit, tier.windowMs);
-
-  if (!result.allowed) {
-    const message = userId
-      ? `Daily limit reached (${tier.limit}/day). Resets in ${formatDuration(result.retryAfterSeconds)}.`
-      : `Demo limit reached (${tier.limit}/hr). Sign in for higher limits (${RATE_LIMIT_CONFIG.auth.limit}/day).`;
-
-    const errorResponse = NextResponse.json(
-      { error: message },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(result.retryAfterSeconds),
-          "X-RateLimit-Limit": String(result.limit),
-          "X-RateLimit-Remaining": "0",
-          "X-RateLimit-Reset": String(Math.ceil(result.resetAt / 1000)),
-        },
-      }
+  // Layer 1: IP-keyed burst protection (always-on, abuse defense).
+  const burst = await getBurstLimiter().limit(`ip:${ip}`);
+  if (!burst.success) {
+    const retryAfterSeconds = Math.max(
+      0,
+      Math.ceil((burst.reset - Date.now()) / 1000)
     );
+    return {
+      userId,
+      remaining: 0,
+      limit: burst.limit,
+      resetAt: burst.reset,
+      errorResponse: NextResponse.json(
+        {
+          error: `Too many requests from this IP. Please retry in ${retryAfterSeconds} seconds.`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(retryAfterSeconds),
+            "X-RateLimit-Limit": String(burst.limit),
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": String(Math.ceil(burst.reset / 1000)),
+          },
+        }
+      ),
+    };
+  }
+
+  // Layer 2: tier-specific quota (anon 5/hr by IP, auth 50/day by user ID).
+  const tier: "anon" | "auth" = userId ? "auth" : "anon";
+  const quotaKey = userId ? `user:${userId}` : `ip:${ip}`;
+  const quota = await getQuotaLimiter(tier).limit(quotaKey);
+
+  if (!quota.success) {
+    const retryAfterSeconds = Math.max(
+      0,
+      Math.ceil((quota.reset - Date.now()) / 1000)
+    );
+    const message = userId
+      ? `Daily limit reached (${RATE_LIMIT_CONFIG.auth.limit}/day). Resets in ${formatDuration(retryAfterSeconds)}.`
+      : `Demo limit reached (${RATE_LIMIT_CONFIG.anon.limit}/hr). Sign in for higher limits (${RATE_LIMIT_CONFIG.auth.limit}/day).`;
 
     return {
       userId,
       remaining: 0,
-      limit: result.limit,
-      resetAt: result.resetAt,
-      errorResponse,
+      limit: quota.limit,
+      resetAt: quota.reset,
+      errorResponse: NextResponse.json(
+        { error: message },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(retryAfterSeconds),
+            "X-RateLimit-Limit": String(quota.limit),
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": String(Math.ceil(quota.reset / 1000)),
+          },
+        }
+      ),
     };
   }
 
   return {
     userId,
-    remaining: result.remaining,
-    limit: result.limit,
-    resetAt: result.resetAt,
+    remaining: quota.remaining,
+    limit: quota.limit,
+    resetAt: quota.reset,
   };
 }
 

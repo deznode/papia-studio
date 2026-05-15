@@ -578,7 +578,7 @@ Manual — record session output in PR description.
 **Type**: task
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-08 (architecture proven by passing tests)
 **Wave**: 4
 **Files**: `docs/adr/0015-upstash-redis-rate-limiting.md` (new), `docs/adr/README.md` (index update if it exists)
@@ -609,7 +609,7 @@ ls /Users/jcosta/Projects/papia-studio/docs/adr/0015-*.md
 **Type**: task
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 4
 **Files**: `RELEASING.md`
@@ -643,7 +643,7 @@ grep -E "fly redis create" /Users/jcosta/Projects/papia-studio/RELEASING.md
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-11 (implementation must work first)
 **Wave**: 4
 **Files**: `docs/PROJECT-STATUS.md`
@@ -673,7 +673,7 @@ grep -E "(Static no-op|in-process Map)" /Users/jcosta/Projects/papia-studio/docs
 **Type**: task
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-19
 **Wave**: 4
 **Files**: `arkhe/roadmap/next-actions.md`
@@ -695,7 +695,7 @@ Move "Harden production health endpoint + rate limiter" from "Recommended Next A
 **Type**: task
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 4
 **Files**: `CHANGELOG.md`

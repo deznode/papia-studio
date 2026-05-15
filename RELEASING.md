@@ -63,6 +63,32 @@ Walked through end-to-end at [`arkhe/specs/031-adr0012-phase2-vscode/wave-5-cont
 
 The workflow's tag-vs-`package.json` version check (`release-vscode-papia.yml:42-51`) fails fast if the tag and `version` don't match — a misnamed tag won't ship publicly.
 
+## One-time per-environment setup — Upstash Redis for rate limiter
+
+The Skrebe rate limiter persists to Upstash Redis (see [ADR-0015](docs/adr/0015-upstash-redis-rate-limiting.md)). Each Fly app environment needs its own Upstash instance provisioned **once**, not per release.
+
+Provision the instance in the same region as the Fly app (`iad` for current production) so the rate-limit calls are intra-region and sub-millisecond:
+
+```sh
+fly redis create --region iad
+```
+
+`fly redis create` automatically sets `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` on the app's secrets. Verify both are present (digests only — values are never echoed):
+
+```sh
+fly secrets list | grep UPSTASH
+```
+
+If somehow missing, set them manually using the URL + token from the Upstash console:
+
+```sh
+fly secrets set UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=...
+```
+
+After provisioning, hit `/api/health/deep` once to confirm reachability — `upstash_env: true` + `upstash_reachable: true` indicates the new instance is wired up correctly.
+
+This is a **one-time per environment** step. Subsequent deploys reuse the existing Upstash instance and secrets — do not re-run `fly redis create` on every release.
+
 ## Pre-release audit (run first, every time)
 
 Before opening any release session, run:

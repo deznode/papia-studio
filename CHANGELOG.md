@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+#### @papia/skrebe-web
+
+- **Production rate limiter + health checks hardened** (spec [040-health-ratelimit](arkhe/specs/040-health-ratelimit/), [ADR-0015](docs/adr/0015-upstash-redis-rate-limiting.md)): the in-process `Map` rate limiter migrated to `@upstash/ratelimit` v2 backed by Fly-provisioned Upstash Redis (`fly redis create --region iad`), so rate-limit state survives Fly cold starts. Two-layer defense: IP-keyed token-bucket burst (60/hr) + tier sliding-window quota (anon 5/hr, auth 50/day) — the advertised demo caps are now actually enforced. `/api/health` stays shallow (Fly-polled, `{status, uptime_seconds}` with zero downstream calls) per Fly's official guidance; new off-band `/api/health/deep` reports Clerk/Gemini/Upstash env presence + Upstash PING reachability (2s timeout, 10s in-memory cache) for ops visibility. Operator setup: see [`RELEASING.md`](RELEASING.md) "One-time per-environment setup — Upstash Redis for rate limiter".
+
 ## [0.12.0] - 2026-05-14
 
 ### Added

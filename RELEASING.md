@@ -27,7 +27,7 @@ The umbrella `vX.Y.Z` tag is a **project state snapshot** that aggregates work a
 
 ## Cutting an umbrella release (`vX.Y.Z`)
 
-1. Make sure `[Unreleased]` in the root `CHANGELOG.md` has accumulated everything you want to release.
+1. Make sure `[Unreleased]` in the root `CHANGELOG.md` has accumulated everything you want to release. Before promoting it, invoke the `release-umbrella` skill — it shapes the section for a public reader (the GitHub release body is a verbatim copy of this section, so what's in the file is what ships).
 2. Replace `## [Unreleased]` with `## [X.Y.Z] - YYYY-MM-DD` and add a fresh empty `## [Unreleased]` above it.
 3. Commit + push to `main`.
 4. Trigger the workflow:

@@ -2,7 +2,8 @@
 
 **ID:** 040-health-ratelimit
 **Created:** 2026-05-15
-**Status:** Draft
+**Completed:** 2026-05-15
+**Status:** Complete
 
 ---
 

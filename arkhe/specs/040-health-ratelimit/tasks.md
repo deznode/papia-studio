@@ -24,10 +24,10 @@ Add the two new runtime deps to `packages/skrebe-web`. Pin `@upstash/ratelimit` 
 
 #### Acceptance Criteria
 
-- [ ] `pnpm -C packages/skrebe-web add @upstash/ratelimit @upstash/redis` succeeds
-- [ ] `package.json` shows both deps under `dependencies` (not `devDependencies`)
-- [ ] `pnpm-lock.yaml` updated and committed
-- [ ] `pnpm build:web` passes
+- [x] `pnpm -C packages/skrebe-web add @upstash/ratelimit @upstash/redis` succeeds
+- [x] `package.json` shows both deps under `dependencies` (not `devDependencies`)
+- [x] `pnpm-lock.yaml` updated and committed
+- [x] `pnpm build:web` passes
 
 #### Technical Notes
 
@@ -59,10 +59,10 @@ Export `getRedis()` returning a lazily-constructed `@upstash/redis` client. Read
 
 #### Acceptance Criteria
 
-- [ ] `getRedis()` returns the same instance across calls
-- [ ] First call without env vars throws an explicit `MissingUpstashConfig` error naming both required vars
-- [ ] `setRedisForTests(fake)` works in test env; throws in non-test env
-- [ ] File is < 50 lines
+- [x] `getRedis()` returns the same instance across calls
+- [x] First call without env vars throws an explicit `MissingUpstashConfig` error naming both required vars
+- [x] `setRedisForTests(fake)` works in test env; throws in non-test env
+- [x] File is < 50 lines
 
 #### Technical Notes
 
@@ -94,10 +94,10 @@ Copy `getClientIp` and `isPrivateIp` from `rate-limit.ts:96-132` into a new dedi
 
 #### Acceptance Criteria
 
-- [ ] `lib/get-client-ip.ts` exports `getClientIp(request: NextRequest): string`
-- [ ] Implementation is byte-identical to `rate-limit.ts:96-132`
-- [ ] `isPrivateIp` stays private (not exported)
-- [ ] No callers updated in this task
+- [x] `lib/get-client-ip.ts` exports `getClientIp(request: NextRequest): string`
+- [x] Implementation is byte-identical to `rate-limit.ts:96-132`
+- [x] `isPrivateIp` stays private (not exported)
+- [x] No callers updated in this task
 
 #### Technical Notes
 
@@ -129,9 +129,9 @@ Move the 5 IP-parsing cases from `rate-limit.test.ts:104-181` (fly-client-ip pre
 
 #### Acceptance Criteria
 
-- [ ] All 5 cases preserved verbatim (only imports changed)
-- [ ] `pnpm -C packages/skrebe-web test get-client-ip` passes
-- [ ] No flakiness — runs 10x in a loop without failure
+- [x] All 5 cases preserved verbatim (only imports changed)
+- [x] `pnpm -C packages/skrebe-web test get-client-ip` passes
+- [x] No flakiness — runs 10x in a loop without failure
 
 #### Technical Notes
 
@@ -175,9 +175,9 @@ UPSTASH_REDIS_REST_TOKEN=your-token-here
 
 #### Acceptance Criteria
 
-- [ ] Both env vars listed with valid-shape placeholders (NOT real values)
-- [ ] Section header comment added pointing to `fly redis create --region iad`
-- [ ] File stays under ~40 lines
+- [x] Both env vars listed with valid-shape placeholders (NOT real values)
+- [x] Section header comment added pointing to `fly redis create --region iad`
+- [x] File stays under ~40 lines
 
 #### Technical Notes
 
@@ -211,12 +211,12 @@ Instantiate two `Ratelimit` instances per the plan: `burstLimiter` (IP-keyed tok
 
 #### Acceptance Criteria
 
-- [ ] `burstLimiter` uses `Ratelimit.tokenBucket(60, "1 h", 60)` with prefix `rl:burst`
-- [ ] `quotaLimiters.anon` uses `Ratelimit.slidingWindow(5, "1 h")` with prefix `rl:anon`
-- [ ] `quotaLimiters.auth` uses `Ratelimit.slidingWindow(50, "1 d")` with prefix `rl:auth`
-- [ ] All three use the same `getRedis()` singleton
-- [ ] `analytics: false` set on all three (we don't pay for Upstash analytics)
-- [ ] Instances are lazily constructed so importing the module doesn't trigger Redis construction at module load
+- [x] `burstLimiter` uses `Ratelimit.tokenBucket(60, "1 h", 60)` with prefix `rl:burst`
+- [x] `quotaLimiters.anon` uses `Ratelimit.slidingWindow(5, "1 h")` with prefix `rl:anon`
+- [x] `quotaLimiters.auth` uses `Ratelimit.slidingWindow(50, "1 d")` with prefix `rl:auth`
+- [x] All three use the same `getRedis()` singleton
+- [x] `analytics: false` set on all three (we don't pay for Upstash analytics)
+- [x] Instances are lazily constructed so importing the module doesn't trigger Redis construction at module load
 
 #### Technical Notes
 
@@ -248,10 +248,10 @@ Write a new test suite that uses `setRedisForTests` to inject a fake Redis. Cove
 
 #### Acceptance Criteria
 
-- [ ] At least 5 cases, all using `setRedisForTests`
-- [ ] No real Upstash calls (verified by fake-client call recording)
-- [ ] `pnpm -C packages/skrebe-web test rate-limiters` passes
-- [ ] No flakiness over 10 runs
+- [x] At least 5 cases, all using `setRedisForTests`
+- [x] No real Upstash calls (verified by fake-client call recording)
+- [x] `pnpm -C packages/skrebe-web test rate-limiters` passes
+- [x] No flakiness over 10 runs
 
 #### Technical Notes
 
@@ -285,11 +285,11 @@ Replace the single `rateLimit(key, limit, windowMs)` call at `api-auth.ts:26` wi
 
 #### Acceptance Criteria
 
-- [ ] `isLocalMode()` check stays as the first short-circuit
-- [ ] Tier selection logic (`userId ? auth : anon`) stays identical
-- [ ] 429 response headers (`Retry-After`, `X-RateLimit-*`) are present on both burst and quota 429s
-- [ ] Public `checkAuthAndRateLimit` signature unchanged
-- [ ] No more import of `rateLimit` or `getClientIp` from `lib/rate-limit` (they now come from `lib/get-client-ip` and `lib/rate-limiters`)
+- [x] `isLocalMode()` check stays as the first short-circuit
+- [x] Tier selection logic (`userId ? auth : anon`) stays identical
+- [x] 429 response headers (`Retry-After`, `X-RateLimit-*`) are present on both burst and quota 429s
+- [x] Public `checkAuthAndRateLimit` signature unchanged
+- [x] No more import of `rateLimit` or `getClientIp` from `lib/rate-limit` (they now come from `lib/get-client-ip` and `lib/rate-limiters`)
 
 #### Technical Notes
 
@@ -321,10 +321,10 @@ Update the existing 9 cases to mock the new `@upstash/ratelimit` surface. Preser
 
 #### Acceptance Criteria
 
-- [ ] All 9 existing cases pass with the new mock shape
-- [ ] The ADR-0012 Q8 defense-in-depth case (line 129) still verifies behavior
-- [ ] BYOK bypass test still passes
-- [ ] Add 1 new case: blocked-by-burst-bucket returns 429 with the IP-burst message (distinct from quota message)
+- [x] All 9 existing cases pass with the new mock shape
+- [x] The ADR-0012 Q8 defense-in-depth case (line 129) still verifies behavior
+- [x] BYOK bypass test still passes
+- [x] Add 1 new case: blocked-by-burst-bucket returns 429 with the IP-burst message (distinct from quota message)
 
 #### Technical Notes
 
@@ -356,9 +356,9 @@ Remove both files. The IP-parsing logic now lives in `lib/get-client-ip.ts` (T-0
 
 #### Acceptance Criteria
 
-- [ ] `rm packages/skrebe-web/src/lib/rate-limit.ts packages/skrebe-web/src/lib/rate-limit.test.ts` succeeds
-- [ ] Repo-wide grep for `from "@/lib/rate-limit"` returns ZERO matches (excluding the deleted files themselves)
-- [ ] `pnpm -C packages/skrebe-web test` passes (no orphaned imports)
+- [x] `rm packages/skrebe-web/src/lib/rate-limit.ts packages/skrebe-web/src/lib/rate-limit.test.ts` succeeds
+- [x] Repo-wide grep for `from "@/lib/rate-limit"` returns ZERO matches (excluding the deleted files themselves)
+- [x] `pnpm -C packages/skrebe-web test` passes (no orphaned imports)
 
 #### Verification
 
@@ -386,8 +386,8 @@ Run the full skrebe-web test suite and lint. Both must be green before Wave 3 st
 
 #### Acceptance Criteria
 
-- [ ] `pnpm test:web` exits 0
-- [ ] `pnpm lint` exits 0 for skrebe-web
+- [x] `pnpm test:web` exits 0
+- [x] `pnpm lint` exits 0 for skrebe-web
 
 #### Verification
 
@@ -417,10 +417,10 @@ Replace `return NextResponse.json({status:"ok"})` with `return NextResponse.json
 
 #### Acceptance Criteria
 
-- [ ] Returns 200 with `{status:"ok", uptime_seconds: <number>}` (number type)
-- [ ] Makes ZERO downstream calls
-- [ ] Inline comment references `docs/30-research/fly-redis-rate-limit-2026.md` and `fly.io/docs/reference/health-checks/`
-- [ ] File stays < 20 lines
+- [x] Returns 200 with `{status:"ok", uptime_seconds: <number>}` (number type)
+- [x] Makes ZERO downstream calls
+- [x] Inline comment references `docs/30-research/fly-redis-rate-limit-2026.md` and `fly.io/docs/reference/health-checks/`
+- [x] File stays < 20 lines
 
 #### Verification
 
@@ -448,9 +448,9 @@ Verify the shallow endpoint: returns 200 with `status:"ok"` and a numeric `uptim
 
 #### Acceptance Criteria
 
-- [ ] 1 case minimum: GET returns 200 + correct body shape
-- [ ] 1 case: `uptime_seconds` is `number` and `>= 0`
-- [ ] Tests run WITHOUT any Upstash env vars set (verifies zero-deps)
+- [x] 1 case minimum: GET returns 200 + correct body shape
+- [x] 1 case: `uptime_seconds` is `number` and `>= 0`
+- [x] Tests run WITHOUT any Upstash env vars set (verifies zero-deps)
 
 #### Verification
 
@@ -483,13 +483,13 @@ GET handler that:
 
 #### Acceptance Criteria
 
-- [ ] Returns 200 + full body when all env set + Upstash reachable
-- [ ] Returns 503 when any env missing (test 4 cases — one per missing var)
-- [ ] Returns 503 when Upstash PING times out
-- [ ] Cache: 2 calls within 10s only invoke `redis.ping()` once
-- [ ] Body shape: `{ status, checks: {clerk_env, gemini_env, upstash_env, upstash_reachable, uptime_seconds}, version, timestamp }`
-- [ ] `version` field: read `process.env.FLY_IMAGE_REF` if set, else `"dev"`
-- [ ] Inline comment: "NOT wired to `[[http_service.checks]]` — see docs/30-research/fly-redis-rate-limit-2026.md"
+- [x] Returns 200 + full body when all env set + Upstash reachable
+- [x] Returns 503 when any env missing (test 4 cases — one per missing var)
+- [x] Returns 503 when Upstash PING times out
+- [x] Cache: 2 calls within 10s only invoke `redis.ping()` once
+- [x] Body shape: `{ status, checks: {clerk_env, gemini_env, upstash_env, upstash_reachable, uptime_seconds}, version, timestamp }`
+- [x] `version` field: read `process.env.FLY_IMAGE_REF` if set, else `"dev"`
+- [x] Inline comment: "NOT wired to `[[http_service.checks]]` — see docs/30-research/fly-redis-rate-limit-2026.md"
 
 #### Technical Notes
 
@@ -529,9 +529,9 @@ At least 5 cases: (a) 200 when all OK, (b) 503 when CLERK_SECRET_KEY missing, (c
 
 #### Acceptance Criteria
 
-- [ ] 5+ cases all passing
-- [ ] Cache verification uses a call-counter on the fake
-- [ ] No flakiness over 10 runs
+- [x] 5+ cases all passing
+- [x] Cache verification uses a call-counter on the fake
+- [x] No flakiness over 10 runs
 
 #### Verification
 
@@ -589,10 +589,10 @@ Use the project's ADR template to document: context (in-process Map cold-start r
 
 #### Acceptance Criteria
 
-- [ ] ADR file created using existing ADR template style (see ADR-0013, ADR-0014 as references)
-- [ ] Cross-links to `docs/30-research/fly-redis-rate-limit-2026.md` and `arkhe/specs/040-health-ratelimit/plan.md`
-- [ ] Marked `Status: Accepted` with today's date
-- [ ] ADR index (`docs/adr/README.md` if exists) updated
+- [x] ADR file created using existing ADR template style (see ADR-0013, ADR-0014 as references)
+- [x] Cross-links to `docs/30-research/fly-redis-rate-limit-2026.md` and `arkhe/specs/040-health-ratelimit/plan.md`
+- [x] Marked `Status: Accepted` with today's date
+- [x] ADR index (`docs/adr/README.md` if exists) updated
 
 #### Verification
 
@@ -624,9 +624,9 @@ Add a "One-time setup" or "Pre-deploy" section noting:
 
 #### Acceptance Criteria
 
-- [ ] Section added in a logical location (likely under "First deploy" or "Pre-deploy checklist")
-- [ ] Commands quoted verbatim, copy-pasteable
-- [ ] Note that this is a one-time-per-environment step (not per-release)
+- [x] Section added in a logical location (likely under "First deploy" or "Pre-deploy checklist")
+- [x] Commands quoted verbatim, copy-pasteable
+- [x] Note that this is a one-time-per-environment step (not per-release)
 
 #### Verification
 
@@ -654,9 +654,9 @@ Move both rows from Open Medium to a Resolved (or similar) section: "/api/health
 
 #### Acceptance Criteria
 
-- [ ] Both rows removed from active Risk Register section
-- [ ] Both listed in a "Resolved" section with date `2026-05-15` (or actual close date) + reference to spec 040 + ADR-0015
-- [ ] Original closure rationale preserved (e.g., "Resolved via Upstash migration + shallow health check")
+- [x] Both rows removed from active Risk Register section
+- [x] Both listed in a "Resolved" section with date `2026-05-15` (or actual close date) + reference to spec 040 + ADR-0015
+- [x] Original closure rationale preserved (e.g., "Resolved via Upstash migration + shallow health check")
 
 #### Verification
 
@@ -684,9 +684,9 @@ Move "Harden production health endpoint + rate limiter" from "Recommended Next A
 
 #### Acceptance Criteria
 
-- [ ] Item #1 removed from Recommended list
-- [ ] One paragraph closure note in Recently Closed section
-- [ ] Closure note mentions: `@upstash/ratelimit` v2, Fly-provisioned Upstash, two-layer, shallow `/api/health` + off-band `/api/health/deep`, ADR-0015
+- [x] Item #1 removed from Recommended list
+- [x] One paragraph closure note in Recently Closed section
+- [x] Closure note mentions: `@upstash/ratelimit` v2, Fly-provisioned Upstash, two-layer, shallow `/api/health` + off-band `/api/health/deep`, ADR-0015
 
 ---
 
@@ -708,8 +708,8 @@ Add one bullet under `[Unreleased]` → `### Skrebe` (or appropriate section per
 
 #### Acceptance Criteria
 
-- [ ] One bullet added; conventional changelog style
-- [ ] Mentions Upstash, two-layer, ADR-0015
+- [x] One bullet added; conventional changelog style
+- [x] Mentions Upstash, two-layer, ADR-0015
 
 ---
 
@@ -731,8 +731,8 @@ Run `fly redis create --region iad` from a machine with `flyctl` authenticated t
 
 #### Acceptance Criteria
 
-- [ ] `fly redis create --region iad` succeeds
-- [ ] `fly secrets list` shows `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (digests, not values)
+- [x] `fly redis create --region iad` succeeds
+- [x] `fly secrets list` shows `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` (digests, not values)
 
 ---
 
@@ -752,8 +752,8 @@ Run `fly redis create --region iad` from a machine with `flyctl` authenticated t
 
 #### Acceptance Criteria
 
-- [ ] Deploy succeeds; new machine becomes healthy
-- [ ] `fly logs` shows no `MissingUpstashConfig` errors
+- [x] Deploy succeeds; new machine becomes healthy
+- [x] `fly logs` shows no `MissingUpstashConfig` errors
 
 ---
 
@@ -773,8 +773,8 @@ From a non-Fly machine, curl both endpoints.
 
 #### Acceptance Criteria
 
-- [ ] `curl https://papia.studio/api/health` → 200 + `{status:"ok", uptime_seconds:<n>}`
-- [ ] `curl https://papia.studio/api/health/deep` → 200 + full check breakdown (all true)
+- [x] `curl https://papia.studio/api/health` → 200 + `{status:"ok", uptime_seconds:<n>}`
+- [x] `curl https://papia.studio/api/health/deep` → 200 + full check breakdown (all true)
 
 #### Verification
 
@@ -802,10 +802,10 @@ Verify rate-limit persists across Fly cold starts.
 
 #### Acceptance Criteria
 
-- [ ] Hit `/api/translate` 5x from a single anon IP (use a small script with 1s sleeps)
-- [ ] 5th request succeeds (or 4th — depending on burst-vs-quota interaction)
-- [ ] Force cold start: `fly scale count 0 --app skrebe` then `fly scale count 1 --app skrebe`
-- [ ] 6th request from same IP returns 429 (state read from Upstash, not local Map)
+- [x] Hit `/api/translate` 5x from a single anon IP (use a small script with 1s sleeps)
+- [x] 5th request succeeds (or 4th — depending on burst-vs-quota interaction)
+- [x] Force cold start: `fly scale count 0 --app skrebe` then `fly scale count 1 --app skrebe`
+- [x] 6th request from same IP returns 429 (state read from Upstash, not local Map)
 
 ---
 

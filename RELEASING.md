@@ -36,6 +36,8 @@ The umbrella `vX.Y.Z` tag is a **project state snapshot** that aggregates work a
    ```
 5. The workflow validates the CHANGELOG entry, extracts the section, creates the tag, and publishes the GitHub release with those notes. No artifacts are attached — the release IS the changelog.
 
+**Conventions:** Group entries inside each `### Added / Fixed / Changed` block by subdomain — `#### @papia/<package>` for per-package work, `#### Project-wide` for cross-cutting concerns (license, CI, brand), `#### Documentation` for doc-only blocks. The `release-umbrella` skill (`.claude/skills/release-umbrella/SKILL.md`) is the authoritative source. See v0.12.0 in the root CHANGELOG for a worked example.
+
 Helper scripts live at `.github/workflows/scripts/`:
 - `validate-changelog.sh` — fails if `## [X.Y.Z]` doesn't exist
 - `extract-release-notes.sh` — pulls the section between `## [X.Y.Z]` and the next `## [`
@@ -55,8 +57,8 @@ Walked through end-to-end at [`arkhe/specs/031-adr0012-phase2-vscode/wave-5-cont
    git tag vscode-papia-vX.Y.Z
    git push origin vscode-papia-vX.Y.Z
    ```
-7. The workflow builds `text-core` → `llm-core` → `vscode-papia`, packages the `.vsix`, verifies size <2 MB, and creates a **draft** GitHub release with the `.vsix` attached.
-8. Edit the auto-generated release notes (first run will include every commit in the monorepo — replace with a polished version drawn from the per-package CHANGELOG).
+7. The workflow builds `text-core` → `llm-core` → `vscode-papia`, packages the `.vsix`, verifies size <2 MB, extracts the `## [X.Y.Z]` section from `packages/vscode-papia/CHANGELOG.md`, and creates a **draft** GitHub release with the `.vsix` attached and the CHANGELOG section as the body.
+8. Eyeball the draft release body — it should match what you wrote in the per-package CHANGELOG. If the section is missing or malformed, the `Extract per-package release notes` step fails the workflow loudly (re-run after fixing the CHANGELOG).
 9. Publish the release via the GitHub UI.
 
 The workflow's tag-vs-`package.json` version check (`release-vscode-papia.yml:42-51`) fails fast if the tag and `version` don't match — a misnamed tag won't ship publicly.
@@ -97,8 +99,8 @@ Both run the same flow. Substitute `<pkg>` with `text-cli` or `cspell-kea`.
    git tag <pkg>-vX.Y.Z
    git push origin <pkg>-vX.Y.Z
    ```
-6. The workflow (`release-<pkg>.yml`) verifies the tag matches `package.json`, runs the test suite (text-cli) or wordlist drift check (cspell-kea), publishes to npm, and creates a **draft** GitHub Release with auto-generated notes.
-7. Edit the draft release notes (drawing from the per-package CHANGELOG) and publish via the GitHub UI.
+6. The workflow (`release-<pkg>.yml`) verifies the tag matches `package.json`, runs the test suite (text-cli) or wordlist drift check (cspell-kea), publishes to npm, extracts the `## [X.Y.Z]` section from `packages/<pkg>/CHANGELOG.md`, and creates a **draft** GitHub Release using that section as the body.
+7. Eyeball the draft release body in the GitHub UI — it should match what you wrote in the per-package CHANGELOG — then publish. If the workflow's `Extract per-package release notes` step failed, fix the CHANGELOG section and re-tag.
 
 Verify with `npm view @papia/<pkg> version` returning `X.Y.Z`.
 

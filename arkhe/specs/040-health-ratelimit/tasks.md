@@ -13,7 +13,7 @@
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/package.json`, `pnpm-lock.yaml`
@@ -48,7 +48,7 @@ cd /Users/jcosta/Projects/papia-studio && pnpm -C packages/skrebe-web list @upst
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-01
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/lib/upstash.ts` (new)
@@ -83,7 +83,7 @@ cd /Users/jcosta/Projects/papia-studio/packages/skrebe-web && pnpm tsc --noEmit
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/lib/get-client-ip.ts` (new), `packages/skrebe-web/src/lib/rate-limit.ts` (read-only here)
@@ -118,7 +118,7 @@ diff <(sed -n '96,132p' /Users/jcosta/Projects/papia-studio/packages/skrebe-web/
 **Type**: test
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-03
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/lib/get-client-ip.test.ts` (new)
@@ -158,7 +158,7 @@ cd /Users/jcosta/Projects/papia-studio && pnpm -C packages/skrebe-web vitest run
 **Type**: task
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/.env.example`

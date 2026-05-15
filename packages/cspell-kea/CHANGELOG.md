@@ -6,6 +6,12 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [2.0.2] — 2026-05-14
+
+### Changed
+
+- Publish pipeline migrated from manual `npm publish` (Automation token with 2FA bypass) to npm Trusted Publishing via GitHub Actions OIDC. The published tarball now ships with a signed [provenance attestation](https://docs.npmjs.com/generating-provenance-statements) linking it back to the exact workflow run that produced it. Verify with `npm view @papia/cspell-kea dist`. No functional changes to the dictionary.
+
 ## [2.0.1] — 2026-05-14
 
 ### Fixed

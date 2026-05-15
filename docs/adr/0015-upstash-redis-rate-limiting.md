@@ -68,10 +68,10 @@ Implementation lives at `packages/skrebe-web/src/lib/{upstash.ts, rate-limiters.
 ### Negative
 
 - **New runtime dependency.** `@upstash/ratelimit` and `@upstash/redis` are now production-critical. Pinned `@upstash/ratelimit` to `^2.0.8`. Renovate/Dependabot can manage patches.
-- **External infrastructure dependency.** Upstash Redis going down means the rate limiter is unreachable. In that scenario:
-  - The burst layer call throws -> 500 to the user (acceptable: protected endpoints fail fast, and an Upstash-down incident is a real ops event that should surface).
+- **External infrastructure dependency.** Upstash Redis going down means the rate limiter is unreachable. Both limiters are constructed with `timeout: 1000` (ms), so in that scenario:
+  - `.limit()` fails open after 1s and returns `{ success: true }` — protected endpoints stay reachable. Burst + quota tiers are abuse defense, not billing; bounded availability beats strict enforcement during an Upstash outage. Worst case under sustained outage: 1s of added latency per protected request plus a temporarily uncapped quota window.
   - `/api/health` keeps returning 200 (correct — local Node process is fine).
-  - `/api/health/deep` returns 503 with `upstash_reachable: false` (the off-band signal works as designed).
+  - `/api/health/deep` returns 503 with `upstash_reachable: false` (the off-band signal makes the incident visible to ops without taking the machine out of rotation).
 - **On-prem path closed.** If we ever need to move the rate limiter entirely off cloud infrastructure, we'd need to either swap to a different Redis or hand-roll again. Not a near-term concern.
 - **Burst-layer false positives possible.** Bucket is generous (60/hr per IP, 60 capacity). Real users hitting both `/api/translate` and `/api/suggest` heavily would hit the tighter 5/hr or 50/day quota layer first. If a real user trips burst, raise the constant in `rate-limit-config.ts`.
 

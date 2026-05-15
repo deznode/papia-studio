@@ -9,6 +9,10 @@ import {
 // Lazy construction so `pnpm dev:web` (PAPIA_LOCAL_MODE=1, short-circuits
 // before any limiter call) doesn't need Upstash env vars.
 
+// Fail-open after 1s if Upstash is slow/unreachable. The burst + quota tiers
+// are abuse defense, not billing — availability beats strict enforcement.
+const LIMITER_TIMEOUT_MS = 1000;
+
 export type QuotaTier = "anon" | "auth";
 
 const QUOTA_CONFIG = {
@@ -38,6 +42,7 @@ export function getBurstLimiter(): Ratelimit {
     ),
     prefix: BURST_LIMIT.prefix,
     analytics: false,
+    timeout: LIMITER_TIMEOUT_MS,
   });
   return burstLimiter;
 }
@@ -51,6 +56,7 @@ export function getQuotaLimiter(tier: QuotaTier): Ratelimit {
     limiter: Ratelimit.slidingWindow(cfg.limit, cfg.window),
     prefix: cfg.prefix,
     analytics: false,
+    timeout: LIMITER_TIMEOUT_MS,
   });
   quotaCache[tier] = limiter;
   return limiter;

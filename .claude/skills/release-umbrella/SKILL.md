@@ -81,11 +81,11 @@ Per-package CHANGELOGs that carry detail:
 
 ### Shape exemplars (in-tree)
 
-| Shape                   | Where                                                                      | Why                                                                                                           |
-| ----------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| **Good — copy this**    | `CHANGELOG.md` v0.12.0 _Skrebe Deep-Link Contract — Waves A/B/C_           | Short lead, three nested wave sub-bullets, one _Non-goals deferred_ line. Scannable.                          |
-| **Good — copy this**    | `CHANGELOG.md` v0.11.0 _Papia Studio marketing landing_                    | Two sentences. One link to spec. Done.                                                                        |
-| **Bad — don't do this** | `CHANGELOG.md` v0.12.0 (pre-refactor) _cspell vocabulary integration_ lead | 700+ words in one bullet, embedded smoke postmortem, semicolon chains, byte-stat tail. Refactored 2026-05-15. |
+| Shape                   | Where                                                                      | Why                                                                                                            |
+| ----------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Good — copy this**    | `CHANGELOG.md` v0.12.0 _Skrebe Deep-Link Contract — Waves A/B/C_           | Short lead, three nested wave sub-bullets, one _Non-goals deferred_ line. Scannable.                           |
+| **Good — copy this**    | `CHANGELOG.md` v0.11.0 _ASR → Skrebe handoff_                              | One paragraph (~60 words), clear what shipped, who it's for, and where the data lands. No SHAs, no postmortem. |
+| **Bad — don't do this** | `CHANGELOG.md` v0.12.0 (pre-refactor) _cspell vocabulary integration_ lead | 700+ words in one bullet, embedded smoke postmortem, semicolon chains, byte-stat tail. Refactored 2026-05-15.  |
 
 ## Phases
 

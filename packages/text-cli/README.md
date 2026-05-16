@@ -1,7 +1,7 @@
 # @papia/text-cli
 
 [![npm version](https://img.shields.io/npm/v/@papia/text-cli.svg)](https://www.npmjs.com/package/@papia/text-cli)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/joaquimscosta/papia-studio/blob/main/packages/text-cli/LICENSE)
 
 `papia` is a Node CLI for ALUPEC orthography tooling on Cape Verdean Kriolu markdown:
 
@@ -29,7 +29,7 @@ The bundle is self-contained: `tsup` inlines `@papia/text-core` and `@papia/llm-
 ```bash
 pnpm install
 pnpm -C packages/text-cli build   # produces a self-contained dist/cli.js
-pnpm exec papia --version          # prints 0.1.0
+pnpm exec papia --version          # prints 0.1.1
 ```
 
 ### From a local tarball
@@ -37,8 +37,8 @@ pnpm exec papia --version          # prints 0.1.0
 ```bash
 pnpm -C packages/text-cli build
 pnpm -C packages/text-cli pack
-# → packages/text-cli/papia-text-cli-0.1.0.tgz
-npm install -g /absolute/path/to/papia-text-cli-0.1.0.tgz
+# → packages/text-cli/papia-text-cli-0.1.1.tgz
+npm install -g /absolute/path/to/papia-text-cli-0.1.1.tgz
 ```
 
 The tarball is git-ignored (`*.tgz`), so rebuild whenever you bump.
@@ -53,7 +53,7 @@ cat draft.md | papia lint      # read stdin
 papia lint --reporter json     # JSON output (one document, stable shape)
 ```
 
-`pretty` (default) emits eslint-style `path:line:col severity rule message` lines, color-aware via `process.stdout.isTTY`. `json` emits `{ "diagnostics": [...], "summary": { files, errors, warnings } }`. `markdown` emits a GFM-table report with optional per-diagnostic editor deep-links — see [Editor deep-links](#editor-deep-links) below.
+`pretty` (default) emits eslint-style `path:line:col severity rule message` lines, color-aware via `process.stdout.isTTY`. `json` emits `{ "diagnostics": [...], "summary": { files, errors, warnings } }` — diagnostics can additionally carry an `editors` map per finding when editor flags are set (see [Editor deep-links](#editor-deep-links)). `markdown` emits a GFM-table report with optional per-diagnostic editor deep-links — see [Editor deep-links](#editor-deep-links) below.
 
 Exit codes: `0` clean, `1` violations present, `2` runtime error.
 
@@ -85,7 +85,7 @@ Exit codes: `0` after a successful pass, `1` when violations remain, `2` runtime
 
 ### Editor deep-links
 
-When `--reporter=markdown` is used, `papia lint` can emit a clickable deep-link per finding so reviewers can jump straight from the report to the file in their editor.
+When `--reporter=markdown` or `--reporter=json` is used, `papia lint` can emit a clickable deep-link per finding so reviewers (and downstream tools) can jump straight from the report to the file in their editor.
 
 ````bash
 papia lint --reporter=markdown --editor=skrebe drafts/lesson.md
@@ -93,7 +93,34 @@ papia lint --reporter=markdown --editor=skrebe,vscode,finder drafts/lesson.md
 papia lint --reporter=markdown \
   --editor-url-template='zed://file/{absPath:raw}:{line}:{col}' \
   drafts/lesson.md
+
+# JSON consumers — URLs embedded per-diagnostic under `editors`
+papia lint --reporter=json --editor=skrebe,vscode,finder drafts/lesson.md
 ````
+
+For `--reporter=json`, each diagnostic gains an optional `editors` field:
+
+```jsonc
+{
+  "diagnostics": [
+    {
+      "ruleId": "ALUPEC_CHAR_CEDILLA",
+      "severity": "error",
+      "message": "Use 's' instead of 'ç' in ALUPEC",
+      "filePath": "drafts/lesson.md",
+      "line": 3, "column": 6,
+      "editors": {
+        "skrebe": "http://localhost:3001/editor/lesson?file=drafts%2Flesson.md",
+        "vscode": "vscode://file/.../drafts/lesson.md:3:6",
+        "finder": "file:///.../drafts/lesson.md",
+        "custom": ["zed://file/.../drafts/lesson.md:3:6"]
+      }
+    }
+  ]
+}
+```
+
+The `editors` field is omitted entirely when no editor flags are set, so existing JSON consumers see a byte-identical schema unless they opt in.
 
 **Named editors** (`--editor=<csv>`):
 
@@ -118,9 +145,9 @@ Template placeholders are substituted with workspace-resolved values from each d
 
 Unknown placeholders are silently substituted with an empty string (a stderr warning is also emitted so typos like `{absPth}` surface during invocation).
 
-**Constraints (v0.1.0):** `--editor` accepts a comma-delimited list rather than being repeated. `--editor-url-template` takes a single template; to emit multiple custom URLs, invoke `papia lint` once per template and concatenate.
+**Constraints (v0.1.1):** `--editor` accepts a comma-delimited list rather than being repeated. `--editor-url-template` takes a single template; to emit multiple custom URLs, invoke `papia lint` once per template and concatenate.
 
-`--editor`, `--editor-url-template`, and `--skrebe-host` have no effect with `--reporter=pretty` or `--reporter=json` — the CLI emits a stderr warning if any are set on a non-markdown invocation.
+`--editor`, `--editor-url-template`, and `--skrebe-host` apply to both `--reporter=markdown` and `--reporter=json`. They have no effect with `--reporter=pretty` — the CLI emits a stderr warning if any are set on a pretty-reporter invocation.
 
 ## Configuration
 
@@ -158,7 +185,7 @@ If none yield a value, `papia suggest` exits 2 before contacting the LLM and nam
 | `1` | Violations present (`lint`, `suggest`) or unfixable violations remain after `fix` |
 | `2` | Runtime error: file not found, invalid config, unresolved API key, LLM failure, `--write` with stdin |
 
-## Limitations (v0.1.0)
+## Limitations (v0.1.1)
 
 - Single file or stdin per invocation. No directories, globs, or watch mode.
 - No filesystem-backed sidecar (`.papia.json`). State per invocation only.

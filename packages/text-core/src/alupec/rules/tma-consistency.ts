@@ -7,7 +7,7 @@
  * Matches sta before ta to avoid double-counting.
  */
 
-import type { ALUPECRule, RuleMatch, DialectPreference } from '../types.js';
+import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
 
 /**
  * TMA marker type: progressive aspect markers
@@ -18,15 +18,15 @@ import type { ALUPECRule, RuleMatch, DialectPreference } from '../types.js';
  * - Note: 'ta' marks BOTH habitual AND progressive (modern research)
  */
 type TMAMarker =
-  | 'sta ta'
-  | 'sta na'
-  | 'sa ta'
-  | 'sata'
-  | 'tita'
-  | 'sta'
-  | 'ata'
-  | 'sa'
-  | 'ta';
+  | "sta ta"
+  | "sta na"
+  | "sa ta"
+  | "sata"
+  | "tita"
+  | "sta"
+  | "ata"
+  | "sa"
+  | "ta";
 
 /**
  * Dialect-specific marker sets, ordered by length (longest first)
@@ -34,11 +34,21 @@ type TMAMarker =
  */
 const DIALECT_MARKERS: Record<string, readonly TMAMarker[]> = {
   // Sotavento markers include multi-word forms
-  sotavento: ['sta ta', 'sta na', 'sa ta', 'sata', 'sta', 'ata', 'sa', 'ta'],
+  sotavento: ["sta ta", "sta na", "sa ta", "sata", "sta", "ata", "sa", "ta"],
   // Barlavento uses different forms
-  barlavento: ['sata', 'tita', 'ta'],
+  barlavento: ["sata", "tita", "ta"],
   // General includes all markers from both dialects
-  general: ['sta ta', 'sta na', 'sa ta', 'sata', 'tita', 'sta', 'ata', 'sa', 'ta'],
+  general: [
+    "sta ta",
+    "sta na",
+    "sa ta",
+    "sata",
+    "tita",
+    "sta",
+    "ata",
+    "sa",
+    "ta",
+  ],
 };
 
 const MIN_OCCURRENCES = 2;
@@ -48,7 +58,10 @@ function collectTMAMarkers(
   text: string,
   markers: readonly TMAMarker[] = DIALECT_MARKERS.general!
 ): Map<TMAMarker, Array<{ index: number; length: number }>> {
-  const occurrences = new Map<TMAMarker, Array<{ index: number; length: number }>>();
+  const occurrences = new Map<
+    TMAMarker,
+    Array<{ index: number; length: number }>
+  >();
   for (const m of markers) {
     occurrences.set(m, []);
   }
@@ -59,14 +72,16 @@ function collectTMAMarkers(
   for (const marker of markers) {
     // Escape spaces in multi-word markers for regex
     // Use \s+ to match one or more whitespace chars between words
-    const escapedMarker = marker.replace(/ /g, '\\s+');
-    const pattern = new RegExp(`\\b${escapedMarker}\\b`, 'gi');
+    const escapedMarker = marker.replace(/ /g, "\\s+");
+    const pattern = new RegExp(`\\b${escapedMarker}\\b`, "gi");
     let match: RegExpExecArray | null;
 
     while ((match = pattern.exec(text)) !== null) {
       if (!claimed.has(match.index)) {
         const matchLength = match[0].length;
-        occurrences.get(marker)!.push({ index: match.index, length: matchLength });
+        occurrences
+          .get(marker)!
+          .push({ index: match.index, length: matchLength });
         // Claim all character positions so shorter markers won't rematch
         for (let i = match.index; i < match.index + matchLength; i++) {
           claimed.add(i);
@@ -99,11 +114,15 @@ function determineDominant(
   }
 
   const confidence = maxCount / total;
-  return confidence >= CONFIDENCE_THRESHOLD ? { marker: dominant, confidence } : null;
+  return confidence >= CONFIDENCE_THRESHOLD
+    ? { marker: dominant, confidence }
+    : null;
 }
 
-function validateTMAConsistency(text: string, dialect?: DialectPreference): RuleMatch[] {
-  const markers = (dialect && DIALECT_MARKERS[dialect]) || DIALECT_MARKERS.general;
+function validateTMAConsistency(text: string, ctx: RuleContext): RuleMatch[] {
+  const dialect = ctx.dialect;
+  const markers =
+    (dialect && DIALECT_MARKERS[dialect]) || DIALECT_MARKERS.general;
   const occurrences = collectTMAMarkers(text, markers);
   const dominant = determineDominant(occurrences);
 
@@ -130,12 +149,12 @@ function validateTMAConsistency(text: string, dialect?: DialectPreference): Rule
 }
 
 export const TMA_CONSISTENCY_RULE: ALUPECRule = {
-  id: 'ALUPEC_TMA_INCONSISTENT',
-  name: 'TMA Marker Consistency',
-  category: 'tma',
-  severity: 'warning',
+  id: "ALUPEC_TMA_INCONSISTENT",
+  name: "TMA Marker Consistency",
+  category: "tma",
+  severity: "warning",
   message:
-    'Inconsistent TMA marker usage. Consider using the same progressive marker throughout the document.',
+    "Inconsistent TMA marker usage. Consider using the same progressive marker throughout the document.",
   validate: validateTMAConsistency,
 };
 

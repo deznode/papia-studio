@@ -1,3 +1,11 @@
+import type { ComponentType } from "react";
+import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
+import { SonuMark } from "@/components/icons/SonuMark";
+import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
+import { CliIcon } from "@/components/icons/CliIcon";
+import { VsCodeIcon } from "@/components/icons/VsCodeIcon";
+import { CspellIcon } from "@/components/icons/CspellIcon";
+
 export type Audience =
   | "Translators"
   | "Diaspora"
@@ -13,6 +21,7 @@ export interface Tool {
   audiences: Audience[];
   cta: { label: string; href: string; external?: boolean };
   install?: string;
+  Mark: ComponentType<{ className?: string }>;
 }
 
 export const TOOLS: readonly Tool[] = [
@@ -23,6 +32,7 @@ export const TOOLS: readonly Tool[] = [
       "Markdown editor with English → Kriolu translation, ALUPEC quality checks, and a shared glossary.",
     audiences: ["Translators", "Diaspora"],
     cta: { label: "Open Skrebe", href: "/skrebe" },
+    Mark: SkrebeIcon,
   },
   {
     id: "papia-asr",
@@ -30,6 +40,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Offline speech recognition for Cape Verdean Kriolu.",
     audiences: ["Researchers", "CV Community"],
     cta: { label: "Try Papia ASR", href: "/papia" },
+    Mark: SonuMark,
   },
   {
     id: "dictionary",
@@ -38,6 +49,7 @@ export const TOOLS: readonly Tool[] = [
       "Browse and search the Kriolu wordlist used across Papia Studio tools.",
     audiences: ["Everyone"],
     cta: { label: "Open dictionary", href: "/dictionary" },
+    Mark: DictionaryIcon,
   },
   {
     id: "papia-cli",
@@ -50,6 +62,7 @@ export const TOOLS: readonly Tool[] = [
       external: true,
     },
     install: "npm i -g @papia/text-cli",
+    Mark: CliIcon,
   },
   {
     id: "vscode-papia",
@@ -61,6 +74,7 @@ export const TOOLS: readonly Tool[] = [
       href: "https://marketplace.visualstudio.com/items?itemName=joaquimscosta.vscode-papia",
       external: true,
     },
+    Mark: VsCodeIcon,
   },
   {
     id: "cspell-kea",
@@ -74,5 +88,6 @@ export const TOOLS: readonly Tool[] = [
       external: true,
     },
     install: "npm i -D @papia/cspell-kea",
+    Mark: CspellIcon,
   },
 ] as const;

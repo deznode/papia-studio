@@ -12,6 +12,10 @@ Shared terminology for the Papia Studio ecosystem.
 | **Badiu** | Dialects spoken on Santiago and Maio islands (Sotavento group). |
 | **Sampadjudu** | Dialects spoken on Barlavento islands (Santo Antao, Sao Vicente, etc.). |
 | **calque** | An unnatural translation that copies English structure instead of using idiomatic Kriolu. |
+| **`ku`** | Conjunction "and / with" — the preferred Kriolu form for noun-phrase coordination (`pai ku mai` "father and mother"; `Pandas ku NumPy`). Per APiCS Survey 31 (Brava). |
+| **`y`** | Conjunction "and" — the ALUPEC-spec form for clausal coordination (Decreto-Lei n.º 67/98 reserves the letter `y` for the copulative conjunction, Spanish-style). |
+| **`i`** | Conjunction "and" — widely used in community writing for clausal coordination (e.g. `Fásil di lé i skrebi` "easy to read and write"); not the spec form but accepted in practice. |
+| **`e`** | Copula "is" (e.g. `El e bon` "He is good"). **Never** use as the "and" conjunction — that's a Portuguese-influenced bug that flips meaning (`Fásil di lé e skrebi` would read "easy to read IS write"). See [ADR-0013](adr/0013-alupec-and-conjunction-design.md). |
 
 ## Product Names
 

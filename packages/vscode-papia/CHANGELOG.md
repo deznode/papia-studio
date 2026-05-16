@@ -6,6 +6,36 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-05-14
+
+cSpell UX + Vocabulary CodeAction (specs 038, 039) + housekeeping from PR #87 + Spec 036 W5.
+
+### Added
+
+- **Setup-prompt feature (Spec 039 Feature A)** — On first activation in a Kriolu workspace where `streetsidesoftware.code-spell-checker` is installed but `@papia/cspell-kea` is not wired, a one-time notification offers to install the dictionary as a dev dep and patch `.cspell.json` for you. Three actions: `[Set up]`, `[Not now]`, `[Don't show in this workspace]`. New command `ALUPEC: Set Up cSpell Integration` re-runs it on demand.
+- **Vocabulary CodeAction feature (Spec 039 Feature B)** — Lightbulb menu on cSpell-flagged Kriolu words offers three actions:
+  - **Add to project vocabulary** — sorted-inserts the word into `papia.vocabulary.txt` (workspace root) and live-clears the diagnostic via `cSpell.addWordToWorkspaceDictionary`.
+  - **Suggest for Kriolu dictionary** — does the local add, then opens a prefilled GitHub Issue against `deznode/papia-studio` for upstream wordlist review.
+  - **Ignore here only** — delegates to cSpell's `addIgnoreWordToDocumentDictionary` when available; graceful fallback otherwise.
+- **New file format: `papia.vocabulary.txt`** — plain-text, UTF-8, LF, sorted case-insensitive via pt collator, `#`-comments allowed (cSpell-compatible). Per-project, version-controlled. See [ADR-0014](../../docs/adr/0014-papia-vocabulary-architecture.md) for the rationale.
+- **New setting `alupec.suggestCspellIntegration`** — `"auto" | "never"` (default `"auto"`). Kill switch for the setup-prompt notification.
+- **New setting `alupec.strictSpec`** (Spec 038 / ADR-0013) — `false` by default. Opt in to spec-strict ALUPEC "and" conjunction nudges (info-level suggestions to prefer `ku` for noun-phrase coordination; hard flag on `e` as "and").
+- **New rule `AND_CONSISTENCY_RULE`** (default-on, consistency-first) — Flags inconsistent use of `i` / `y` for clause-level "and" within a document; no autofix. Replaces the harmful `ALUPEC_FUNC_I_TO_E` autofix.
+- **New rule `AND_SPEC_RULE`** (opt-in via `alupec.strictSpec`) — Surfaces the spec-canonical nudge for "and".
+- **Glossary watcher (Spec 036 W5)** — `papia.glossary.json` hot-reloads via `FileSystemWatcher`; lint cycle re-runs on each change.
+- **`toDiagnosticsAbsolute()` adapter** — Renders document-scoped Annotations into VS Code Diagnostics with absolute ranges, enabling per-document rules to coexist with whole-file rules.
+- **4 new commands** — `alupec.addToVocabulary`, `alupec.suggestUpstream`, `alupec.ignoreCspellHere`, `alupec.setupCspell`.
+
+### Changed
+
+- `lintText()` options expanded to accept `glossary`, `source`, and `policy` — required for document-scoped rules and glossary-aware enforcement.
+- `AND_CONSISTENCY_RULE` replaces the prior `ALUPEC_FUNC_I_TO_E` autofix (consistency-first, no autofix). Per ADR-0013, the old autofix was harmful (wrong-direction normalization).
+- License `UNLICENSED` → `MIT`. The repo monorepo carries a `LICENSE` file and the extension's package.json declares `"license": "MIT"`.
+
+### Removed
+
+- `ALUPEC_FUNC_I_TO_E` autofix — wrong-direction rule that pushed `e` over `i`/`y`. Per ADR-0013, the canonical "and" forms are `ku` (NP-level) and `i`/`y` (clause-level); never `e` (which is the copula). The rule was harmful and is gone.
+
 ## [0.2.0] — 2026-05-03
 
 Kriolu detection gate (spec 032).

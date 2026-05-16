@@ -10,8 +10,8 @@ Dialect: Sotavento
 
 1. **Forbidden Characters**: Never use ç (use "s"), õ (use "on"), ã (use "an").
 2. **Digraphs** (word-initial only): Use "tx" not "ch", "dj" not "j", "lh" not "li", "nh" not "ni".
-3. **Calques** (avoid Portuguese interference): Use "ma" not "mas", "pamodi" not "porque", "ka" not "não".
-4. **Function Words**: Use "pa" not "pra", "na" not "n'", "ku" not "k'", "di" not "d'", "e" not "i" (prepositions).
+3. **Calques** (avoid Portuguese interference): Use "ma" not "mas" for "but" (in Kriolu, "mas" is the comparative "more" — write it without an accent, never "más"); "pamodi" not "porque"; "ka" not "não".
+4. **Function Words**: Use "pa" not "pra", "na" not "n'", "ku" not "k'", "di" not "d'". For "and": prefer "ku" to coordinate noun phrases ("pai ku mai", "Pandas ku NumPy"); use "y"/"i" for clausal coordination ("Fásil di lé i skrebi"). Never substitute "e" for "and" — "e"/"é" means "is" (the copula).
 5. **TMA Markers**: Maintain tense-mood-aspect consistency (ta, sa ta, ja, al).
 6. **Ka-Negation**: Use "ka" for negation with correct placement and NPI concord.
 
@@ -36,8 +36,8 @@ Only provide the translation, no extra commentary.
 
 1. **Forbidden Characters**: Never use ç (use "s"), õ (use "on"), ã (use "an").
 2. **Digraphs** (word-initial only): Use "tx" not "ch", "dj" not "j", "lh" not "li", "nh" not "ni".
-3. **Calques** (avoid Portuguese interference): Use "ma" not "mas", "pamodi" not "porque", "ka" not "não".
-4. **Function Words**: Use "pa" not "pra", "na" not "n'", "ku" not "k'", "di" not "d'", "e" not "i" (prepositions).
+3. **Calques** (avoid Portuguese interference): Use "ma" not "mas" for "but" (in Kriolu, "mas" is the comparative "more" — write it without an accent, never "más"); "pamodi" not "porque"; "ka" not "não".
+4. **Function Words**: Use "pa" not "pra", "na" not "n'", "ku" not "k'", "di" not "d'". For "and": prefer "ku" to coordinate noun phrases ("pai ku mai", "Pandas ku NumPy"); use "y"/"i" for clausal coordination ("Fásil di lé i skrebi"). Never substitute "e" for "and" — "e"/"é" means "is" (the copula).
 5. **TMA Markers**: Maintain tense-mood-aspect consistency (ta, sa ta, ja, al).
 6. **Ka-Negation**: Use "ka" for negation with correct placement and NPI concord.
 
@@ -53,7 +53,16 @@ English: I do not want to go because it is raining.
 Kriolu: N ka kre ba pamodi sa ta txobe.
 
 English: There are 25 students in the class.
-Kriolu: Ten 25 studanti na aula."
+Kriolu: Ten 25 studanti na aula.
+
+English: Apples and oranges fell from the tree.
+Kriolu: Mason ku laranja kai di arvi.
+
+English: He reads and writes every day.
+Kriolu: El ta lé i ta skrebi tudu dia.
+
+English: This book is bigger than that one.
+Kriolu: Es livru é mas grandi ki kel."
 `;
 
 exports[`prompt builder snapshots > buildTranslateSystemPrompt(Sotavento) is stable 1`] = `
@@ -69,8 +78,8 @@ Only provide the translation, no extra commentary.
 
 1. **Forbidden Characters**: Never use ç (use "s"), õ (use "on"), ã (use "an").
 2. **Digraphs** (word-initial only): Use "tx" not "ch", "dj" not "j", "lh" not "li", "nh" not "ni".
-3. **Calques** (avoid Portuguese interference): Use "ma" not "mas", "pamodi" not "porque", "ka" not "não".
-4. **Function Words**: Use "pa" not "pra", "na" not "n'", "ku" not "k'", "di" not "d'", "e" not "i" (prepositions).
+3. **Calques** (avoid Portuguese interference): Use "ma" not "mas" for "but" (in Kriolu, "mas" is the comparative "more" — write it without an accent, never "más"); "pamodi" not "porque"; "ka" not "não".
+4. **Function Words**: Use "pa" not "pra", "na" not "n'", "ku" not "k'", "di" not "d'". For "and": prefer "ku" to coordinate noun phrases ("pai ku mai", "Pandas ku NumPy"); use "y"/"i" for clausal coordination ("Fásil di lé i skrebi"). Never substitute "e" for "and" — "e"/"é" means "is" (the copula).
 5. **TMA Markers**: Maintain tense-mood-aspect consistency (ta, sa ta, ja, al).
 6. **Ka-Negation**: Use "ka" for negation with correct placement and NPI concord.
 
@@ -86,7 +95,16 @@ English: I do not want to go because it is raining.
 Kriolu: N ka kre ba pamodi sa ta txobe.
 
 English: There are 25 students in the class.
-Kriolu: Ten 25 studanti na aula."
+Kriolu: Ten 25 studanti na aula.
+
+English: Apples and oranges fell from the tree.
+Kriolu: Mason ku laranja kai di arvi.
+
+English: He reads and writes every day.
+Kriolu: El ta lé i ta skrebi tudu dia.
+
+English: This book is bigger than that one.
+Kriolu: Es livru é mas grandi ki kel."
 `;
 
 exports[`prompt builder snapshots > formatGlossary with mixed policies is stable 1`] = `

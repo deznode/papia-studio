@@ -102,6 +102,39 @@ export function toDiagnosticsForRegion(
   return toLinterDiagnostics(annotations, documentText, [region], options);
 }
 
+/**
+ * Convert annotations whose offsets are ABSOLUTE positions into the document
+ * (not region-local). Used for document-scoped ALUPEC rules that run once
+ * over the full text rather than per region.
+ */
+export function toDiagnosticsAbsolute(
+  annotations: Annotation[],
+  documentText: string,
+  options: ToDiagnosticsOptions = {},
+): AlupecDiagnostic[] {
+  if (annotations.length === 0) return [];
+
+  const diagnostics: AlupecDiagnostic[] = [];
+  for (const annotation of annotations) {
+    const startPos = mapCharOffsetToLineCol(documentText, annotation.range.start);
+    const endPos = mapCharOffsetToLineCol(documentText, annotation.range.end);
+
+    const range = new vscode.Range(
+      new vscode.Position(startPos.line, startPos.character),
+      new vscode.Position(endPos.line, endPos.character),
+    );
+
+    const severity = severityFor(annotation.severity, options.treatWarningsAsErrors ?? false);
+    const diagnostic = new vscode.Diagnostic(range, annotation.message, severity) as AlupecDiagnostic;
+    diagnostic.code = annotation.rule_id;
+    diagnostic.source = 'alupec';
+    diagnostic.alupecAnnotation = annotation;
+
+    diagnostics.push(diagnostic);
+  }
+  return diagnostics;
+}
+
 function severityFor(
   severity: Annotation['severity'],
   treatWarningsAsErrors: boolean,

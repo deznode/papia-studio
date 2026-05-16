@@ -52,6 +52,47 @@ cutting the first release tag.
     folder, run `ALUPEC: Lint Workspace` with default
     `lintWorkspaceConcurrency = 4`. Completes in < 10 s end-to-end.
 
+### v0.3.0 — cSpell setup prompt & vocabulary CodeAction
+
+> **Prereq:** Install the `streetsidesoftware.code-spell-checker` extension in the host window before running these steps.
+
+19. **Setup prompt fires** — Open a `.kea.md` file in a fresh workspace folder
+    with NO `.cspell.json`. Within ~1s, a notification appears:
+    *"Silence cSpell false positives on Kriolu words? Wire @papia/cspell-kea
+    into your workspace's .cspell.json."* with `[Set up]`, `[Not now]`,
+    `[Don't show in this workspace]` buttons.
+20. **Setup runs end-to-end** — Click `[Set up]`. Verify in order:
+    (a) A progress notification: *"ALUPEC: Installing @papia/cspell-kea via pnpm/yarn/npm…"*
+    (b) `.cspell.json` is created/patched at the workspace root with an
+        `import` array entry for `@papia/cspell-kea/cspell-ext.json`.
+    (c) `@papia/cspell-kea` appears in workspace `package.json` devDependencies.
+    (d) A "Reload?" toast appears. Click `[Reload]` and verify cSpell now
+        ignores known Kriolu words on the file.
+21. **Setup is idempotent** — Re-run `ALUPEC: Set Up cSpell Integration` from
+    the command palette. Expected: info toast *"cspell-kea was already wired"*,
+    no duplicate entries in `.cspell.json`.
+22. **Setup prompt opt-out** — Open another fresh workspace with a `.kea.md` file.
+    Click `[Don't show in this workspace]`. Reload window; reopen the file.
+    Verify the notification does NOT re-fire.
+23. **Vocabulary CodeAction — Add** — In a Kriolu file with cSpell installed,
+    find a flagged word (e.g., `Sintaxi` not in the dictionary). Place cursor on
+    the word, `Cmd/Ctrl+.`. Verify 3 actions appear:
+    *"Add 'Sintaxi' to project vocabulary"*, *"Suggest 'Sintaxi' for Kriolu
+    dictionary"*, *"Ignore here only: 'Sintaxi'"*. Click the first.
+    Verify: (a) `papia.vocabulary.txt` is created at workspace root with the
+    banner + the word; (b) the cSpell squiggle on `Sintaxi` clears immediately
+    (no reload needed).
+24. **Vocabulary file is sorted** — Repeat step 23 with a word that sorts
+    alphabetically BEFORE the previous one (e.g., `Algoritmu`). Open
+    `papia.vocabulary.txt`; verify the new word is inserted in the correct
+    sorted position (pt collator, case-insensitive).
+25. **Vocabulary CodeAction — Suggest upstream** — Click *"Suggest … for Kriolu
+    dictionary"* on a flagged word. Verify: (a) browser opens at a prefilled
+    GitHub Issue URL targeting `deznode/papia-studio/issues/new` with the word,
+    surrounding sentence, file path, and reviewer checklist in the body;
+    (b) the word is ALSO added to local `papia.vocabulary.txt` (so the editor
+    diagnostic clears).
+
 ## Run B — Clean install of the `.vsix`
 
 > Replace `<VERSION>` with the version under test (e.g. `0.2.0`). Read it from

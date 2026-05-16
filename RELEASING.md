@@ -14,7 +14,8 @@ The two are independent. Umbrella tag versions and per-package versions don't ha
 | Package | Distribution | Release scheme |
 |---|---|---|
 | `vscode-papia` | Public sideload `.vsix` via GitHub Releases | Per-package — `vscode-papia-vX.Y.Z` |
-| `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` (currently manual; workflow to follow) |
+| `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` |
+| `cspell-kea` | Public npm — [`@papia/cspell-kea`](https://www.npmjs.com/package/@papia/cspell-kea) | Per-package — `cspell-kea-vX.Y.Z` |
 | `skrebe-web` | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`) | None — `git rev-parse HEAD` is what's running |
 | `text-core` | Internal workspace package (`private: true`) | None |
 | `llm-core` | Internal workspace package (`private: true`) | None |
@@ -26,7 +27,7 @@ The umbrella `vX.Y.Z` tag is a **project state snapshot** that aggregates work a
 
 ## Cutting an umbrella release (`vX.Y.Z`)
 
-1. Make sure `[Unreleased]` in the root `CHANGELOG.md` has accumulated everything you want to release.
+1. Make sure `[Unreleased]` in the root `CHANGELOG.md` has accumulated everything you want to release. Before promoting it, invoke the `release-umbrella` skill — it shapes the section for a public reader (the GitHub release body is a verbatim copy of this section, so what's in the file is what ships).
 2. Replace `## [Unreleased]` with `## [X.Y.Z] - YYYY-MM-DD` and add a fresh empty `## [Unreleased]` above it.
 3. Commit + push to `main`.
 4. Trigger the workflow:
@@ -34,6 +35,8 @@ The umbrella `vX.Y.Z` tag is a **project state snapshot** that aggregates work a
    gh workflow run release.yml -f version=X.Y.Z
    ```
 5. The workflow validates the CHANGELOG entry, extracts the section, creates the tag, and publishes the GitHub release with those notes. No artifacts are attached — the release IS the changelog.
+
+**Conventions:** Group entries inside each `### Added / Fixed / Changed` block by subdomain — `#### @papia/<package>` for per-package work, `#### Project-wide` for cross-cutting concerns (license, CI, brand), `#### Documentation` for doc-only blocks. The `release-umbrella` skill (`.claude/skills/release-umbrella/SKILL.md`) is the authoritative source. See v0.12.0 in the root CHANGELOG for a worked example.
 
 Helper scripts live at `.github/workflows/scripts/`:
 - `validate-changelog.sh` — fails if `## [X.Y.Z]` doesn't exist
@@ -54,61 +57,148 @@ Walked through end-to-end at [`arkhe/specs/031-adr0012-phase2-vscode/wave-5-cont
    git tag vscode-papia-vX.Y.Z
    git push origin vscode-papia-vX.Y.Z
    ```
-7. The workflow builds `text-core` → `llm-core` → `vscode-papia`, packages the `.vsix`, verifies size <2 MB, and creates a **draft** GitHub release with the `.vsix` attached.
-8. Edit the auto-generated release notes (first run will include every commit in the monorepo — replace with a polished version drawn from the per-package CHANGELOG).
+7. The workflow builds `text-core` → `llm-core` → `vscode-papia`, packages the `.vsix`, verifies size <2 MB, extracts the `## [X.Y.Z]` section from `packages/vscode-papia/CHANGELOG.md`, and creates a **draft** GitHub release with the `.vsix` attached and the CHANGELOG section as the body.
+8. Eyeball the draft release body — it should match what you wrote in the per-package CHANGELOG. If the section is missing or malformed, the `Extract per-package release notes` step fails the workflow loudly (re-run after fixing the CHANGELOG).
 9. Publish the release via the GitHub UI.
 
 The workflow's tag-vs-`package.json` version check (`release-vscode-papia.yml:42-51`) fails fast if the tag and `version` don't match — a misnamed tag won't ship publicly.
+
+## One-time per-environment setup — Upstash Redis for rate limiter
+
+The Skrebe rate limiter persists to Upstash Redis (see [ADR-0015](docs/adr/0015-upstash-redis-rate-limiting.md)). Each Fly app environment needs its own Upstash instance provisioned **once**, not per release.
+
+Provision the instance in the same region as the Fly app (`iad` for current production) so the rate-limit calls are intra-region and sub-millisecond:
+
+```sh
+fly redis create --region iad
+```
+
+`fly redis create` automatically sets `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` on the app's secrets. Verify both are present (digests only — values are never echoed):
+
+```sh
+fly secrets list | grep UPSTASH
+```
+
+If somehow missing, set them manually using the URL + token from the Upstash console:
+
+```sh
+fly secrets set UPSTASH_REDIS_REST_URL=... UPSTASH_REDIS_REST_TOKEN=...
+```
+
+After provisioning, hit `/api/health/deep` once to confirm reachability — `upstash_env: true` + `upstash_reachable: true` indicates the new instance is wired up correctly.
+
+This is a **one-time per environment** step. Subsequent deploys reuse the existing Upstash instance and secrets — do not re-run `fly redis create` on every release.
+
+## Pre-release audit (run first, every time)
+
+Before opening any release session, run:
+
+```sh
+pnpm release:audit
+```
+
+This walks every publishable package (`text-cli`, `cspell-kea`, `vscode-papia`) and reports: local `package.json` version vs. what's actually published (npm registry or GitHub Releases), whether the matching git tag exists, and any source commits in the package since the last tag. Exit code 0 = clean, 1 = drift.
+
+Read the table top-to-bottom; if anything is red, fix it before starting the release. Common failures and their fix:
+
+- `npm: behind local` → the local version was bumped but the matching git tag was never pushed. Push the tag (the CI workflow publishes).
+- `tag MISSING` → version was bumped but no tag created. Tag and push.
+- `drift: N commit(s)` → source changes landed after the last publish. Either bump version + retag, or treat the drift as still-to-ship work.
+
+The audit is read-only — safe to run whenever.
+
+## Cutting a per-package npm release (`text-cli` / `cspell-kea`)
+
+Both run the same flow. Substitute `<pkg>` with `text-cli` or `cspell-kea`.
+
+1. Bump `packages/<pkg>/package.json` `version` to `X.Y.Z`.
+2. Replace `## [Unreleased]` in `packages/<pkg>/CHANGELOG.md` with `## [X.Y.Z] — YYYY-MM-DD` (em-dash, not hyphen) and add a fresh `## [Unreleased]` above it.
+3. For `cspell-kea` only: regenerate the dictionary to catch wordlist drift and commit any changes:
+   ```sh
+   pnpm -C packages/text-core build:cspell-dict
+   git diff packages/cspell-kea/kea.txt    # commit if changed
+   ```
+   The CI workflow re-runs this and fails if `kea.txt` is stale, so you'll see the error on push if you skip the step. But running locally first is faster.
+4. Commit + push to `main`.
+5. Tag and push:
+   ```sh
+   git tag <pkg>-vX.Y.Z
+   git push origin <pkg>-vX.Y.Z
+   ```
+6. The workflow (`release-<pkg>.yml`) verifies the tag matches `package.json`, runs the test suite (text-cli) or wordlist drift check (cspell-kea), publishes to npm, extracts the `## [X.Y.Z]` section from `packages/<pkg>/CHANGELOG.md`, and creates a **draft** GitHub Release using that section as the body.
+7. Eyeball the draft release body in the GitHub UI — it should match what you wrote in the per-package CHANGELOG — then publish. If the workflow's `Extract per-package release notes` step failed, fix the CHANGELOG section and re-tag.
+
+Verify with `npm view @papia/<pkg> version` returning `X.Y.Z`.
+
+**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and `packages/cspell-kea/package.json`, and re-link ADR-0012 (and ADR-0013, the spec 038 "and" rule design) in `packages/text-cli/README.md`. All stripped pre-publish to avoid 404s from npm against the private repo.
 
 ## Adding a new per-package release track
 
 When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0012 P1):
 
-1. Copy `.github/workflows/release-vscode-papia.yml` to `.github/workflows/release-<name>.yml`.
-2. Update the tag pattern (`<name>-v*`), the build steps (`pnpm -C packages/<name> build`), and the artifact path.
+1. Copy an existing workflow as the starting template:
+   - For **npm-published packages**: `.github/workflows/release-text-cli.yml` (build via prepack, test, publish to npm, draft GH release).
+   - For **non-npm artifacts** (VS Code extensions, binaries, etc.): `.github/workflows/release-vscode-papia.yml` (build, package artifact, draft GH release with file attached).
+2. Update the tag pattern (`<name>-v*`), the build/test steps, and the artifact path.
 3. Add `packages/<name>/CHANGELOG.md` following the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format.
-4. Document the new track in this file's **What ships, what doesn't** table.
-5. Cut the first release following the per-package flow above.
+4. Add the package to the `PACKAGES` array in `scripts/release-audit.sh` (channel `npm` or `gh-release`).
+5. Document the new track in this file's **What ships, what doesn't** table.
+6. Cut the first release following the per-package flow above.
 
 ## Internal packages
 
 `text-core`, `llm-core`, `inference`, `data-pipeline` are `private: true` workspace packages with no external publish path. Their `package.json` `version` field is unused outside the monorepo — leave it as-is. If/when one of them gets published to npm or PyPI, follow the **Adding a new per-package release track** section.
 
-## `@papia/text-cli` npm release (manual, v0.1.0)
+## npm Trusted Publishing (OIDC)
 
-The first npm publish of `@papia/text-cli` is intentionally manual — we'll mirror it into a `release-text-cli.yml` workflow once the steps are validated end-to-end.
+Both npm-publishing workflows authenticate to npm via [Trusted Publishing](https://docs.npmjs.com/trusted-publishers), not a long-lived `NPM_TOKEN`. The workflow exchanges its GitHub Actions OIDC identity for a short-lived publish credential at runtime — no secret to leak, rotate, or revoke.
 
-```bash
-# 1. Confirm logged in to npm with the @papia org owner account
-npm whoami
-npm org ls @papia                     # confirms membership
+**Provenance is currently disabled** because npm rejects provenance attestations from private source repos (`422 Unprocessable Entity — Unsupported GitHub Actions source repository visibility: "private"`). The publish itself works fine via OIDC; only the signed-attestation feature is gated on the repo flipping public. When `deznode/papia-studio` becomes public, add `--provenance` back to the `pnpm publish` line in both `release-text-cli.yml` and `release-cspell-kea.yml` — see the NOTE comment in those files. After that, downstream consumers can verify with `npm view <pkg>@<version> --json | jq .dist.attestations`.
 
-# 2. Build a clean bundle
-pnpm -C packages/text-cli build       # tsup inlines @papia/* deps
-pnpm -C packages/text-cli test        # 79 unit + smoke (run from root: pnpm -r test --filter @papia/text-cli)
+### One-time setup (per package)
 
-# 3. Dry-run pack to see exactly what will be published
-pnpm -C packages/text-cli pack --dry-run
+For each npm package, configure the trusted publisher on the npm side:
 
-# 4. Publish (publishConfig.access=public is set in package.json)
-pnpm -C packages/text-cli publish --access public --otp <2FA-code>
+1. Sign in to <https://www.npmjs.com> with the `@papia` org owner account.
+2. Navigate to the package settings:
+   - `@papia/cspell-kea` → <https://www.npmjs.com/package/@papia/cspell-kea/access>
+   - `@papia/text-cli` → <https://www.npmjs.com/package/@papia/text-cli/access>
+3. Scroll to **Publishing access** → **Trusted Publisher** → **Add Publisher**.
+4. Fill in:
+   - **Publisher**: `GitHub Actions`
+   - **Organization or user**: `deznode`
+   - **Repository**: `papia-studio`
+   - **Workflow filename**: `release-cspell-kea.yml` (or `release-text-cli.yml`)
+   - **Environment name**: leave empty (we don't use GitHub Environments)
+5. Save. The package is now linked to that specific workflow file in that specific repo. Nothing else (other workflows, forks, manual `npm publish`) can publish on its behalf.
 
-# 5. Smoke-test from a throwaway dir
-mkdir /tmp/papia-smoke && cd /tmp/papia-smoke
-npm install @papia/text-cli
-npx papia --version                   # → 0.1.0
-echo "kabu verde" | npx papia lint    # exits 1 with a kw→k diagnostic
+### What this replaces
 
-# 6. Tag in git (matches existing per-package convention)
-git tag text-cli-v0.1.0
-git push origin text-cli-v0.1.0
-```
+Before: an `NPM_TOKEN` repo secret held a long-lived npm Automation token with `Bypass 2FA` checked. Risk: full publish access if the secret leaks.
 
-**One-time `@papia` scope claim:** create the org at <https://www.npmjs.com/org/create>, enable 2FA on the owner account, then `npm org set @papia <username> developer` for any additional maintainers.
+After: no secret at all. The workflow's `permissions: id-token: write` block triggers GitHub Actions to mint a short-lived OIDC token per run; npm verifies it matches the trusted-publisher config and authorises that single publish. The credential never touches `~/.npmrc`, never persists past the workflow run.
 
-**License posture:** MIT (text-cli + bundled `text-core` and `llm-core`). LICENSE files in each package; `"license": "MIT"` in each `package.json`. text-core and llm-core remain `"private": true`.
+### Rotation
 
-**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and re-link ADR-0012 in `packages/text-cli/README.md` (both stripped pre-publish to avoid 404s from npm against the private repo).
+None required. The OIDC token is generated and expires per workflow run.
+
+If you ever need to **revoke** publish access (e.g., a maintainer leaves and we want to lock down ad-hoc publishes), the Trusted Publisher config is the single source of truth — delete the publisher entry on npm and no automated route exists until you re-add it.
+
+### Verifying a publisher works
+
+After adding the publisher config on npm, push a low-risk patch tag (e.g., bump a CHANGELOG comma → `<pkg>-vX.Y.Z+1`). Watch the workflow run — the `Publish to npm (Trusted Publishing + provenance)` step is the canary. Failure modes:
+
+- `403 Forbidden — OIDC: invalid token` → the trusted publisher config doesn't match (wrong repo, branch, workflow filename, or no environment specified on npm side).
+- `npm WARN provenance: ...` followed by success → publisher works, but the `--provenance` flag failed; check `permissions: id-token: write` is in the workflow file.
+- Step succeeds → run `npm view @papia/<pkg> version` to confirm the new version is live; the attestation appears in `npm view @papia/<pkg> dist`.
+
+## License + npm posture
+
+**License:** MIT for all npm-published packages (`text-cli`, `cspell-kea`) and their bundled `text-core` / `llm-core` deps. LICENSE files in each package; `"license": "MIT"` in each `package.json`. `text-core` and `llm-core` remain `"private": true`.
+
+**`@papia` scope claim** (already done; documented for the next maintainer): created the org at <https://www.npmjs.com/org/create>, enabled 2FA on the owner account. Add additional maintainers with `npm org set @papia <username> developer`.
+
+**Pre-publish stripping:** `repository`, `bugs`, and `homepage` fields are deliberately absent from `packages/text-cli/package.json` and `packages/cspell-kea/package.json` while `deznode/papia-studio` is still a private repo — those fields would render as 404 links on npmjs.com. Restore them when the repo flips public (also re-link ADR-0012 and ADR-0013 in `packages/text-cli/README.md`).
 
 ## Eval CI (LLM regression watch)
 

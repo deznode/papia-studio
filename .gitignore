@@ -74,6 +74,8 @@ release/
 *.snap
 *.deb
 *.rpm
+# Keep Vitest snapshot fixtures (collision with the *.snap installer rule above)
+!**/__snapshots__/*.snap
 
 # -----------------------------------------------------------------------------
 # ML / AI Models & Data
@@ -198,9 +200,11 @@ settings.local.json
 
 # Git worktrees (local development isolation)
 .worktrees/
+.claude/worktrees/
 
 # prototypes
 design-intent/google-stitch/**/*.html
 *.pdf
 .scratch
 reviews
+design_handoff_papia_studio_rebrand

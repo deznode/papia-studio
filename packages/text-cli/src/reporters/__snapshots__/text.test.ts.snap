@@ -1,0 +1,28 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TextReporter (color disabled) > formats a mix of error and warning 1`] = `
+"/tmp/foo.md:1:5  error  rule-a  Cedilla forbidden in ALUPEC
+/tmp/foo.md:3:12  warning  rule-b  Possibly portuguese calque
+
+✖ 1 error(s), 1 warning(s)
+"
+`;
+
+exports[`TextReporter (color disabled) > formats one error 1`] = `
+"/tmp/foo.md:1:5  error  ALUPEC_FORBIDDEN_CEDILLA  Cedilla forbidden in ALUPEC
+
+✖ 1 error(s), 0 warning(s)
+"
+`;
+
+exports[`TextReporter (color disabled) > formats zero diagnostics as a clean message 1`] = `
+"✓ 0 problems
+"
+`;
+
+exports[`TextReporter (color disabled) > renders <stdin> when filePath is null 1`] = `
+"<stdin>:1:5  error  ALUPEC_FORBIDDEN_CEDILLA  Cedilla forbidden in ALUPEC
+
+✖ 1 error(s), 0 warning(s)
+"
+`;

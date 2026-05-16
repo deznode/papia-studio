@@ -7,14 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+#### @papia/skrebe-web
+
+- **Production rate limiter + health checks hardened** (spec [040-health-ratelimit](arkhe/specs/040-health-ratelimit/), [ADR-0015](docs/adr/0015-upstash-redis-rate-limiting.md)): the in-process `Map` rate limiter migrated to `@upstash/ratelimit` v2 backed by Fly-provisioned Upstash Redis (`fly redis create --region iad`), so rate-limit state survives Fly cold starts. Two-layer defense: IP-keyed token-bucket burst (60/hr) + tier sliding-window quota (anon 5/hr, auth 50/day) — the advertised demo caps are now actually enforced. `/api/health` stays shallow (Fly-polled, `{status, uptime_seconds}` with zero downstream calls) per Fly's official guidance; new off-band `/api/health/deep` reports Clerk/Gemini/Upstash env presence + Upstash PING reachability (2s timeout, 10s in-memory cache) for ops visibility. Operator setup: see [`RELEASING.md`](RELEASING.md) "One-time per-environment setup — Upstash Redis for rate limiter".
+
+## [0.12.0] - 2026-05-14
+
 ### Added
 
-- **`@papia/text-cli` npm publish-prep** ([#79](../../pull/79)): package flipped from `private: true` to public (`publishConfig.access: public`), MIT-relicensed (text-cli + bundled `@papia/text-core` / `@papia/llm-core`, since tsup inlines both into `dist/cli.js`), npm metadata added (license, repository, bugs, homepage, keywords for discoverability). New `packages/text-cli/CHANGELOG.md` (Keep-a-Changelog) with v0.1.0 entry. README install flipped from "future npm release" to actual `npm install -g @papia/text-cli`. `RELEASING.md` extended with text-cli row in 'What ships' table + manual ceremony commands. Tarball slimmed via explicit `files: ["dist/cli.js", ...]` whitelist (was `["dist"]`) excluding the 2.5 MB `cli.js.map` — final tarball **192 KB → 82 KB packed (-57%), 6 files**. Workflow automation deferred; first publish runs manual.
-- `papia-studio-design` Claude Code skill (`.claude/skills/papia-studio-design/`) — design tokens (colors, typography, spacing, shadows, radii), 13 HTML component previews (buttons, inputs, cards, badges, lint decorations, etc.), Papia brand assets (wordmark, icon, CV flag, cultural symbols), and 3 UI kits (Papia ASR recording interface, Skrebe document editor, marketing landing). Design philosophy: Obsidian Light + Linear (minimal, content-first, keyboard-native).
+#### @papia/vscode-papia
+
+- **`@papia/vscode-papia@0.3.0` — cspell vocabulary integration** (spec 039, [#88](../../pull/88)): the extension now reads a workspace-root `papia.vocabulary.txt`, offers "Add to project vocabulary" / "Suggest upstream" quick fixes for unknown Kriolu words, and auto-patches `.cspell.json` to activate the bundled `kea` dictionary on first run via a guided setup prompt. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#030--2026-05-14). New [ADR-0014](docs/adr/0014-papia-vocabulary-architecture.md) documents the normative-glossary vs descriptive-vocabulary split.
+
+#### @papia/cspell-kea
+
+- **`@papia/cspell-kea@2.0.0` — first public npm release**: a CSpell-compatible Cape Verdean Kriolu dictionary (3267 ALUPEC entries). Any project writing Kriolu markdown with CSpell can `npm install -D @papia/cspell-kea` and import its `cspell-ext.json` to silence spell-checker noise — no other Papia tool required. Details: [`packages/cspell-kea/CHANGELOG.md`](packages/cspell-kea/CHANGELOG.md#200--2026-05-13).
+- **`@papia/cspell-kea@2.0.1`**: npm README repoints the vscode-papia callout to a working GitHub link while the Marketplace URL stays 404 (the repo is private). Details: [`packages/cspell-kea/CHANGELOG.md`](packages/cspell-kea/CHANGELOG.md#201--2026-05-14).
+
+#### @papia/text-cli
+
+- **`@papia/text-cli@0.1.0` — first public npm release** ([`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli)): `papia lint` / `papia fix` now installable globally via `npm i -g @papia/text-cli`. Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#010--2026-05-12).
+- **`@papia/text-cli@0.1.1`**: JSON reporter now emits per-diagnostic editor deep-link URLs when `--editor` / `--editor-url-template` is set, so downstream consumers can read URLs from JSON without re-implementing the builders. Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#011--2026-05-12).
+- **`@papia/text-cli` npm publish-prep** ([#79](../../pull/79)): package flipped public + MIT-relicensed; npm metadata and a per-package `CHANGELOG.md` added; published tarball slimmed from 192 KB → 82 KB by trimming the source map.
+
+#### @papia/skrebe-web
+
+- **Sonu umbrella mark** ([#88](../../pull/88)): new `SonuMark` (solid) and `SonuLive` (animated recording variant) brand components replace ad-hoc icons across five surfaces — favicon, marketing header, Papia ASR page header, Papia ASR tool card, and the record button (animation respects `prefers-reduced-motion`). Design rationale at [`docs/skrebe/10-product/sonu-rebrand.md`](docs/skrebe/10-product/sonu-rebrand.md).
+- **Skrebe `NewBundleButton` split-menu in home header**: the three desktop header buttons (Open folder, Import, + New) collapse into a single split button — body creates a new document, caret reveals Open folder + Import. Open folder stays visible-but-disabled with a tooltip on browsers without the File System Access API; Import shows a spinner while running. Mobile is untouched.
+- **Clerk + Google avatars on `skrebe-web`**: `img.clerk.com` and `lh3.googleusercontent.com` added to the Next.js image allowlist so user-profile avatars render via `next/image`.
+
+#### Project-wide
+
+- **CI-driven npm publish via OIDC Trusted Publishing**: tag-triggered GitHub Actions now publish `@papia/cspell-kea` and `@papia/text-cli` to npm without an `NPM_TOKEN` secret. New `pnpm release:audit` reports local-vs-published version drift across publishable packages. Operator setup is in [`RELEASING.md`](RELEASING.md).
+- **Spec 038 — ALUPEC "and" conjunction rule** ([#87](../../pull/87)): replaces a linguistically-incorrect autofix (`i`→`e`) with two info-severity rules — a default-on consistency check across `i` / `e` / `y` in a document, and an opt-in spec-strict rule (`alupec.strictSpec: true`) that nudges toward `ku` for noun-phrase coordination and flags `e` (which is the copula "is" in Kriolu, not "and"). Background: [ADR-0013](docs/adr/0013-alupec-and-conjunction-rule-design.md).
+- **Brand-mark refresh**: eight product icons (Skrebe, Papia, Dictionary, papia CLI, vscode-papia, cspell-kea) redesigned to a shared geometry with a gold accent. Adds PWA assets — `apple-icon.png`, `manifest.webmanifest`, and a server-rendered Open Graph image. Design notes: [`docs/superpowers/specs/2026-05-12-papia-studio-brand-refresh-design.md`](docs/superpowers/specs/2026-05-12-papia-studio-brand-refresh-design.md).
+- **Skrebe deep-link contract — Waves A/B/C** ([#85](../../pull/85)): cross-consumer Skrebe URL helper, path-aware filesystem-mode resolution, and native deep-link emission from the `papia` CLI. Fixes "Document not found" on nested-file deep links from external tools (originally surfaced by skola.dev's pipeline-app).
+  - **Wave A — `@papia/text-core/deep-link` module**: new helpers `buildSkrebeEditorUrl`, `parseSkrebeEditorUrl`, `buildVSCodeUrl`, `buildFinderUrl`. Contract published at [`docs/skrebe/20-architecture/deep-link-contract.md`](docs/skrebe/20-architecture/deep-link-contract.md).
+  - **Wave B — Path-aware FS-mode resolution**: `StorageAdapter` gains `loadByPath()` plus path-aware `save` / `delete` / `rename`; the editor resolves bundles via `?file=` when present. IDB-mode users get a non-blocking "Deep-link requires filesystem mode" toast. As a side-effect, a latent silent-data-divergence bug in nested-file navigation (autosave writing to the wrong bundle) is fixed.
+  - **Wave C — `papia` CLI native deep-link emission**: new `--editor=<name>` (named registry, includes `skrebe`) and `--editor-url-template=<template>` flag pair, with `markdown` and `template` reporters.
+  - **Non-goals deferred**: cross-directory rename/move, path-as-identity migration of existing IDB bundles, multi-root workspace, vscode-papia URL emission.
+- **`papia-studio-design` Claude Code skill**: design tokens, brand assets, 13 HTML component previews, and three UI kits (Papia ASR, Skrebe editor, marketing landing). Design philosophy: Obsidian Light + Linear.
 
 ### Fixed
 
-- **GLO-002 `Cmd+Shift+K` data-loss in editor** (`fff246a`, `e309610`): the window-level handler from PR #32 silently lost user data — CodeMirror's `standardKeymap` binds `Mod-Shift-k` to `deleteLine`, which fires before the event bubbles to `window`, so every press of the chord with a selection deleted the line, collapsed the selection, and opened an empty form (every chord press was a destructive no-op). Fixed by binding inside `createEditorExtensions` at `Prec.highest` so it overrides `deleteLine` and reads the live selection from the focused view; per-side callbacks (`onSourceAddToGlossary` / `onTargetAddToGlossary`) plumbed through `EditorView` → `SplitView` → `Editor`; broken window listener removed. Followup `e309610` consolidates the two side-specific handlers into a unified `handleAddToGlossary(side, selection)` and moves callback-ref-current assignments out of render into a `useEffect` to satisfy `react-hooks/refs` (eslint-config-next@16) under the repo's `--max-warnings=0` policy. End-to-end verified via `playwright-cli` (target/source/no-selection prefill paths, line preserved, Cmd+K wordlist regression clean); 536 vitest tests pass.
+#### @papia/skrebe-web
+
+- **`Cmd+Shift+K` data-loss in the editor** (GLO-002): the "Add selection to glossary" shortcut was destroying the user's selection because CodeMirror's default keymap binds the same chord to `deleteLine` — which fired first and collapsed the selection before the global handler saw it. The shortcut now binds inside the editor at the highest precedence and reads the live selection from the focused view.
+
+#### Documentation
+
+- **Root README**: repaired the `LICENSE` anchor and reworked the vscode-papia callout to reflect its sideload-only status while the repo is private.
+
+### Changed
+
+#### Project-wide
+
+- **MIT relicense across the umbrella**: root `LICENSE` added; license field flipped from `UNLICENSED` → `MIT` in the root, `cspell-kea`, and `vscode-papia` `package.json` files (text-cli / text-core / llm-core were already MIT). Prep for the repo public flip.
+- **Workspace-wide Prettier + commitlint via lefthook**: canonical `.prettierrc` at the repo root drives a single lefthook prettier hook across every package (per-package overrides still apply where present); a `commit-msg` hook enforces Conventional Commits with a scope-enum matching the existing history. Existing format drift is left as-is — one-shot sweep deferred.
 
 ## [0.11.0] - 2026-05-08
 
@@ -323,7 +374,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/deznode/papia-studio/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/deznode/papia-studio/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/deznode/papia-studio/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/deznode/papia-studio/compare/v0.8.0...v0.9.0

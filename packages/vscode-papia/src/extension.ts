@@ -1,5 +1,7 @@
+import * as path from 'node:path';
+import { spawn } from 'node:child_process';
 import * as vscode from 'vscode';
-import type { DialectPreference, ProjectGlossary } from '@papia/text-core';
+import type { DialectPreference, LintPolicy, ProjectGlossary } from '@papia/text-core';
 import { suggest as llmSuggest } from '@papia/llm-core';
 import { registerLintActive } from './commands/lint-active.js';
 import { fixAll } from './commands/fix-all.js';
@@ -8,13 +10,20 @@ import { runSelectDialect } from './commands/select-dialect.js';
 import { runOpenConfig } from './commands/open-config.js';
 import { runLintWorkspace } from './commands/lint-workspace.js';
 import { AlupecCodeActionProvider } from './adapters/code-action-provider.js';
+import { CspellCodeActionProvider } from './adapters/cspell-code-action-provider.js';
+import { applyCspellPatch, locateCspellConfig } from './cspell-config-patcher.js';
+import { detectPackageManager } from './package-manager.js';
+import { applyVocabularyEdit } from './vocabulary-file.js';
+import { buildUpstreamIssueUrl } from './upstream-issue-url.js';
+import { maybeShowSetupPrompt, runSetup, type CspellIntegrationSetting } from './cspell-setup-prompt.js';
 import { attachStatusBar, type ConfigSource as StatusBarConfigSource } from './ui/status-bar.js';
-import { loadConfig } from './config/loader.js';
+import { loadConfig, type ResolvedConfig } from './config/loader.js';
 import {
   createWorkspaceGlossaryWatcher,
   loadWorkspaceGlossary,
 } from './workspace-config.js';
 import { isKrioluTextDocument, type DetectionMode } from './utils/kriolu-detection.js';
+import { describeError } from './utils/describe-error.js';
 
 let outputChannel: vscode.OutputChannel | undefined;
 let collection: vscode.DiagnosticCollection | undefined;
@@ -66,6 +75,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     debounceMs,
     resolveOptions: (doc) => ({
       ...readLintOptions(resolved.dialect),
+      policy: readLintPolicy(resolved),
       glossary: workspaceGlossary?.entries,
       source: doc.getText(),
     }),
@@ -103,6 +113,27 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
   }
 
+  // Spec 039 — cSpell code action provider (vocabulary CodeAction).
+  // Resolves Kriolu detection + Ignore-command availability lazily so settings
+  // changes and cSpell version differences are picked up without a reload.
+  let ignoreCommandAvailable = false;
+  void vscode.commands.getCommands(true).then((cmds) => {
+    ignoreCommandAvailable = cmds.includes('cSpell.addIgnoreWordToDocumentDictionary');
+  });
+  const cspellCodeActionProvider = new CspellCodeActionProvider({
+    isKriolu: (doc) => isKrioluTextDocument(doc, readDetectionMode()),
+    isIgnoreCommandAvailable: () => ignoreCommandAvailable,
+  });
+  for (const language of SUPPORTED_LANGUAGES) {
+    context.subscriptions.push(
+      vscode.languages.registerCodeActionsProvider(
+        { language, scheme: 'file' },
+        cspellCodeActionProvider,
+        { providedCodeActionKinds: CspellCodeActionProvider.providedCodeActionKinds },
+      ),
+    );
+  }
+
   // alupec.lint — manual re-lint of the active editor.
   context.subscriptions.push(
     vscode.commands.registerCommand('alupec.lint', () => {
@@ -115,9 +146,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         return;
       }
       const opts = readLintOptions(resolved.dialect);
+      const policy = readLintPolicy(resolved);
       void import('./commands/lint-active.js').then(({ lintText }) => {
         const isMdx = doc.languageId === 'mdx';
-        const diagnostics = lintText(doc.getText(), { isMdx, ...opts });
+        const diagnostics = lintText(doc.getText(), { isMdx, ...opts, policy });
         collection?.set(doc.uri, diagnostics);
       });
     }),
@@ -227,6 +259,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         concurrency,
         dialect: opts.dialect,
         treatWarningsAsErrors: opts.treatWarningsAsErrors,
+        policy: readLintPolicy(resolved),
         ...(workspaceGlossary !== null && {
           glossary: workspaceGlossary.entries,
         }),
@@ -260,6 +293,62 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       },
     }),
   );
+
+  // Spec 039 — vocabulary CodeAction command handlers.
+  const buildSetupPromptDeps = () => buildCspellSetupPromptDeps(outputChannel);
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      'alupec.addToVocabulary',
+      async (uri: vscode.Uri, word: string) => {
+        await addWordToVocabulary(uri, word, outputChannel);
+      },
+    ),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      'alupec.suggestUpstream',
+      async (uri: vscode.Uri, word: string, line: number) => {
+        await suggestWordUpstream(uri, word, line, outputChannel);
+      },
+    ),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      'alupec.ignoreCspellHere',
+      async (_uri: vscode.Uri, word: string, _range: vscode.Range) => {
+        const cmds = await vscode.commands.getCommands(true);
+        if (cmds.includes('cSpell.addIgnoreWordToDocumentDictionary')) {
+          await vscode.commands.executeCommand(
+            'cSpell.addIgnoreWordToDocumentDictionary',
+            word,
+          );
+          return;
+        }
+        await vscode.window.showInformationMessage(
+          `ALUPEC: cSpell extension does not expose 'Ignore here' for this word. Add a 'cspell: disable-line' comment manually.`,
+        );
+      },
+    ),
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand('alupec.setupCspell', async () => {
+      const folder = vscode.workspace.workspaceFolders?.[0];
+      if (!folder) {
+        await vscode.window.showInformationMessage(
+          'ALUPEC: Open a workspace folder to run cSpell setup.',
+        );
+        return;
+      }
+      await runSetup(folder, buildSetupPromptDeps());
+    }),
+  );
+
+  // Surface the one-time setup prompt after activation work is done.
+  void maybeShowSetupPrompt(context, buildSetupPromptDeps());
 
   // Re-lint open documents whenever ALUPEC settings change so dialect/threshold
   // toggles take effect without needing a manual edit. Also re-resolve the
@@ -296,6 +385,229 @@ function readDetectionMode(): DetectionMode {
     .getConfiguration(SETTINGS_SECTION)
     .get<string>('detectKriolu', 'auto');
   return value === 'always' || value === 'never' ? value : 'auto';
+}
+
+/**
+ * Resolve the active `LintPolicy`. For each flag: `papia.config.json` is
+ * canonical — when the file specifies the flag, it wins. Otherwise the VS Code
+ * setting fills in, read fresh per lint cycle so toggling takes effect without
+ * a reload.
+ */
+function readLintPolicy(resolved: ResolvedConfig): LintPolicy {
+  const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
+  const fileStrictSpec = resolved.config?.alupec?.strictSpec;
+  return {
+    strictSpec:
+      fileStrictSpec !== undefined
+        ? fileStrictSpec
+        : settings.get<boolean>('strictSpec', false),
+  };
+}
+
+// --- Spec 039 helpers ---
+
+async function addWordToVocabulary(
+  uri: vscode.Uri,
+  word: string,
+  log: vscode.OutputChannel | undefined,
+): Promise<void> {
+  const folder = vscode.workspace.getWorkspaceFolder(uri) ?? vscode.workspace.workspaceFolders?.[0];
+  if (!folder) {
+    await vscode.window.showInformationMessage(
+      'ALUPEC: Cannot add word — no workspace folder is open.',
+    );
+    return;
+  }
+
+  const result = await applyVocabularyEdit(folder, word, {
+    readFile: (u) => Promise.resolve(vscode.workspace.fs.readFile(u)).then((v) => v as Uint8Array),
+    applyEdit: (edit) => Promise.resolve(vscode.workspace.applyEdit(edit)),
+  });
+
+  if (result.failed) {
+    await vscode.window.showErrorMessage(
+      `ALUPEC: Failed to write papia.vocabulary.txt for "${word}".`,
+    );
+    return;
+  }
+
+  // Auto-register the project vocabulary dictionary in .cspell.json so cSpell
+  // picks it up on the next read. Idempotent — creates .cspell.json if absent.
+  try {
+    await applyCspellPatch(folder, {
+      ensureImport: false,
+      ensureVocabularyDict: true,
+      deps: buildCspellPatchDeps(),
+    });
+  } catch (err) {
+    log?.appendLine(`alupec.addToVocabulary: cspell patch failed (${describeError(err)})`);
+  }
+
+  // cSpell auto-reloads papia.vocabulary.txt via its FileSystemWatcher on the
+  // papia-project dictionary path; the squiggle clears on its next pass.
+  // Calling cSpell.addWordToWorkspaceDictionary here would append a duplicate
+  // (papia-project has addWords:true) and race with our atomic write.
+
+  await vscode.window.showInformationMessage(
+    `ALUPEC: Added "${word}" to project vocabulary.`,
+  );
+}
+
+async function suggestWordUpstream(
+  uri: vscode.Uri,
+  word: string,
+  line: number,
+  log: vscode.OutputChannel | undefined,
+): Promise<void> {
+  const folder = vscode.workspace.getWorkspaceFolder(uri) ?? vscode.workspace.workspaceFolders?.[0];
+  if (!folder) {
+    await vscode.window.showInformationMessage(
+      'ALUPEC: Cannot suggest upstream — no workspace folder is open.',
+    );
+    return;
+  }
+
+  // 1. Local-first: add to vocabulary so the current editor stays quiet.
+  await addWordToVocabulary(uri, word, log);
+
+  // 2. Extract surrounding-sentence context from the document line.
+  let contextSentence = '';
+  try {
+    const doc = await vscode.workspace.openTextDocument(uri);
+    const lineText = doc.lineAt(Math.max(0, Math.min(line, doc.lineCount - 1))).text;
+    contextSentence = lineText.trim();
+  } catch {
+    contextSentence = word;
+  }
+
+  const fileRelativePath = path.relative(folder.uri.fsPath, uri.fsPath);
+  const url = buildUpstreamIssueUrl({ word, contextSentence, fileRelativePath });
+
+  log?.appendLine(`alupec.suggestUpstream: opening URL (len=${url.length}): ${url}`);
+
+  try {
+    const opened = await vscode.env.openExternal(vscode.Uri.parse(url));
+    log?.appendLine(`alupec.suggestUpstream: openExternal returned ${opened}`);
+    if (!opened) {
+      await vscode.window.showInformationMessage(
+        `Could not open browser. Copy this URL to suggest "${word}" upstream: ${url}`,
+      );
+    }
+  } catch (err) {
+    log?.appendLine(`alupec.suggestUpstream: openExternal failed (${describeError(err)})`);
+    await vscode.window.showInformationMessage(
+      `Could not open browser. Copy this URL to suggest "${word}" upstream: ${url}`,
+    );
+  }
+}
+
+function buildCspellPatchDeps(): {
+  stat: (u: vscode.Uri) => Promise<{ size: number; type: number }>;
+  readFile: (u: vscode.Uri) => Promise<Uint8Array>;
+  applyEdit: (edit: vscode.WorkspaceEdit) => Promise<boolean>;
+} {
+  return {
+    stat: (u) => Promise.resolve(vscode.workspace.fs.stat(u)) as Promise<{ size: number; type: number }>,
+    readFile: (u) => Promise.resolve(vscode.workspace.fs.readFile(u)).then((v) => v as Uint8Array),
+    applyEdit: (edit) => Promise.resolve(vscode.workspace.applyEdit(edit)),
+  };
+}
+
+function buildCspellSetupPromptDeps(log: vscode.OutputChannel | undefined): import('./cspell-setup-prompt.js').SetupPromptDeps {
+  const decoder = new TextDecoder('utf-8');
+  return {
+    getSetting: (): CspellIntegrationSetting => {
+      const value = vscode.workspace
+        .getConfiguration(SETTINGS_SECTION)
+        .get<string>('suggestCspellIntegration', 'auto');
+      return value === 'never' ? 'never' : 'auto';
+    },
+    hasCspellExtension: () =>
+      vscode.extensions.getExtension('streetsidesoftware.code-spell-checker') !== undefined,
+    getActiveKrioluFolder: (): vscode.WorkspaceFolder | undefined => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) return undefined;
+      if (!isKrioluTextDocument(editor.document, readDetectionMode())) return undefined;
+      return (
+        vscode.workspace.getWorkspaceFolder(editor.document.uri) ??
+        vscode.workspace.workspaceFolders?.[0]
+      );
+    },
+    locateCspellConfig: (folder) =>
+      locateCspellConfig(folder, {
+        stat: (u) => Promise.resolve(vscode.workspace.fs.stat(u)) as Promise<{ size: number; type: number }>,
+      }),
+    readCspellConfig: async (uri) => {
+      const bytes = await vscode.workspace.fs.readFile(uri);
+      return decoder.decode(bytes as Uint8Array);
+    },
+    showInfoNotification: async (message, actions) =>
+      vscode.window.showInformationMessage(message, ...actions),
+    showInfoToast: async (message, ...actions) =>
+      vscode.window.showInformationMessage(message, ...actions),
+    detectPackageManager: (folder) =>
+      detectPackageManager(folder, {
+        stat: (u) => Promise.resolve(vscode.workspace.fs.stat(u)) as Promise<{ size: number; type: number }>,
+      }),
+    hasNodeModule: async (folder, pkg) => {
+      const candidate = vscode.Uri.file(path.join(folder.uri.fsPath, 'node_modules', pkg, 'package.json'));
+      try {
+        await vscode.workspace.fs.stat(candidate);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    hasPackageJson: async (folder) => {
+      const candidate = vscode.Uri.file(path.join(folder.uri.fsPath, 'package.json'));
+      try {
+        await vscode.workspace.fs.stat(candidate);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    spawnInstall: (argv, folder) =>
+      runInstall(argv, folder, log),
+    applyCspellPatch: async (folder) => {
+      const result = await applyCspellPatch(folder, {
+        ensureImport: true,
+        ensureVocabularyDict: false,
+        deps: buildCspellPatchDeps(),
+      });
+      return { changed: result.changed };
+    },
+    executeCommand: async (command, ...args) => {
+      await vscode.commands.executeCommand(command, ...args);
+    },
+    log: (msg) => log?.appendLine(msg),
+  };
+}
+
+function runInstall(
+  argv: string[],
+  folder: vscode.WorkspaceFolder,
+  log: vscode.OutputChannel | undefined,
+): Promise<void> {
+  return Promise.resolve(vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Notification, title: `ALUPEC: Installing @papia/cspell-kea via ${argv[0]}…` },
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const [cmd, ...rest] = argv;
+        if (!cmd) {
+          reject(new Error('Empty install command'));
+          return;
+        }
+        const child = spawn(cmd, rest, { cwd: folder.uri.fsPath, shell: false });
+        child.stdout?.on('data', (chunk: Buffer) => log?.appendLine(chunk.toString().trimEnd()));
+        child.stderr?.on('data', (chunk: Buffer) => log?.appendLine(chunk.toString().trimEnd()));
+        child.on('error', (err) => reject(err));
+        child.on('close', (code) => {
+          if (code === 0) resolve();
+          else reject(new Error(`Install exited with code ${code}`));
+        });
+      }),
+  ));
 }
 
 export function deactivate(): void {

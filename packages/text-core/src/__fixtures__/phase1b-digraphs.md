@@ -4,7 +4,7 @@ This fixture tests the Phase 1b ALUPEC rules implementation:
 - `ALUPEC_DIGRAPH_DJ`: j → dj (with word list validation)
 - `ALUPEC_DIGRAPH_LH`: li/ly → lh (with word list validation)
 - `ALUPEC_DIGRAPH_NH`: ni/ny → nh (with word list validation)
-- `ALUPEC_FUNC_I_TO_E`: standalone i → e for "and" conjunction
+- ~~`ALUPEC_FUNC_I_TO_E`: standalone i → e for "and" conjunction~~ (removed in spec 038 — see ADR-0013; replaced by `ALUPEC_FUNC_AND_CONSISTENCY` + `ALUPEC_FUNC_AND_SPEC`)
 
 All word-list-aware rules only flag violations when the corrected form exists in the dictionary.
 
@@ -137,8 +137,8 @@ Standalone "i" connecting words/phrases:
 > N i bu ta bai merkadu pa konpra pan i keju.
 
 Expected: 2 warnings
-- First "i" (between "N" and "bu") → "e" (ALUPEC_FUNC_I_TO_E)
-- Second "i" (between "pan" and "keju") → "e" (ALUPEC_FUNC_I_TO_E)
+- ~~First "i" (between "N" and "bu") → "e" (ALUPEC_FUNC_I_TO_E)~~ (rule removed in spec 038)
+- ~~Second "i" (between "pan" and "keju") → "e" (ALUPEC_FUNC_I_TO_E)~~ (rule removed in spec 038)
 
 ### Should NOT Flag (pronoun or word-internal)
 
@@ -178,12 +178,12 @@ Line 1:
 - "junta" → "djunta" (ALUPEC_DIGRAPH_DJ, error)
 
 Line 3:
-- "i" (between "pai" and "mae") → "e" (ALUPEC_FUNC_I_TO_E, warning)
-- "i" (between "pan" and "keju") → "e" (ALUPEC_FUNC_I_TO_E, warning)
-- "i" (between "molhu" and "limonada") → "e" (ALUPEC_FUNC_I_TO_E, warning)
+- ~~"i" (between "pai" and "mae") → "e" (ALUPEC_FUNC_I_TO_E, warning)~~ (rule removed in spec 038)
+- ~~"i" (between "pan" and "keju") → "e" (ALUPEC_FUNC_I_TO_E, warning)~~ (rule removed in spec 038)
+- ~~"i" (between "molhu" and "limonada") → "e" (ALUPEC_FUNC_I_TO_E, warning)~~ (rule removed in spec 038)
 
 Line 5:
-- "i" (between "N" and "bu") → "e" (ALUPEC_FUNC_I_TO_E, warning)
+- ~~"i" (between "N" and "bu") → "e" (ALUPEC_FUNC_I_TO_E, warning)~~ (rule removed in spec 038)
 
 **Total expected annotations:**
 - 2 errors (DJ rule)

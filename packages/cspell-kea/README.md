@@ -1,10 +1,21 @@
 # @papia/cspell-kea
 
-CSpell-compatible **Cape Verdean Kriolu** (Kabuverdianu, ISO 639-3 `kea`) dictionary, generated from the `@papia/text-core` ALUPEC wordlist (~3000 entries).
+[![npm version](https://img.shields.io/npm/v/@papia/cspell-kea.svg)](https://www.npmjs.com/package/@papia/cspell-kea)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/deznode/papia-studio/blob/main/packages/cspell-kea/LICENSE)
 
-Pairs cleanly with [`vscode-papia`](../vscode-papia/README.md) — when you're using both ALUPEC linting (for orthography) and CSpell (for spell-checking), this dictionary stops CSpell from flagging valid Kriolu words as misspelled.
+CSpell-compatible **Cape Verdean Kriolu** (Kabuverdianu, ISO 639-3 `kea`) dictionary, generated from the `@papia/text-core` ALUPEC wordlist (3267 entries).
 
-> **Workspace package.** This is consumed inside the `papia-studio` monorepo today. Not on npm yet — let us know if you'd like a registry release.
+Pairs cleanly with [`vscode-papia`](https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia) (sideload `.vsix` from [GitHub Releases](https://github.com/deznode/papia-studio/releases)) — when you're using both ALUPEC linting (for orthography) and CSpell (for spell-checking), this dictionary stops CSpell from flagging valid Kriolu words as misspelled.
+
+## Install
+
+```bash
+npm install -D @papia/cspell-kea
+# or
+pnpm add -D @papia/cspell-kea
+```
+
+The package ships just `kea.txt` + `cspell-ext.json` — no build step, no runtime dependencies.
 
 ## Usage
 
@@ -54,9 +65,3 @@ pnpm -C packages/text-core build:cspell-dict
 ```
 
 This reads `packages/text-core/src/alupec/alupec-wordlist.json` and rewrites `kea.txt`. Determine the new entry count from the script's stdout, bump this package's `version` field if entries changed materially, then commit both.
-
-## Source
-
-- Wordlist: `packages/text-core/src/alupec/alupec-wordlist.json`
-- Generator: `packages/text-core/scripts/build-cspell-dict.mjs`
-- Tests: `packages/text-core/scripts/__tests__/build-cspell-dict.test.ts`

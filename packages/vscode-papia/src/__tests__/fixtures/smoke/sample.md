@@ -14,7 +14,7 @@ code, and frontmatter must NOT produce diagnostics.
 ## Forbidden characters (`forbidden-char`)
 
 The cedilla in **fração** must surface a `ALUPEC_CHAR_CEDILLA` error.
-The o-tilde in **opinião** must surface a `ALUPEC_CHAR_TILDE_O` error.
+The o-tilde in **opções** must surface a `ALUPEC_CHAR_TILDE_O` error.
 The a-tilde in **mãn** should surface a `ALUPEC_CHAR_TILDE_A` warning.
 
 ## Function words (`function-word`)

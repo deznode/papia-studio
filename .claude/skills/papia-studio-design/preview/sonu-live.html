@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
+  html,body{margin:0;background:var(--background);font-family:var(--font-sans);color:var(--foreground)}
+  .wrap{padding:20px 22px}
+  .head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .head h3{font-size:14px;font-weight:700;margin:0;letter-spacing:-0.01em}
+  .head span{font-size:11px;color:var(--foreground-faint)}
+  .pill{font-size:9px;font-weight:700;color:var(--success);letter-spacing:0.18em;text-transform:uppercase;border:1px solid oklch(from var(--success) l c h / 0.4);background:oklch(from var(--success) l c h / 0.08);padding:2px 6px;border-radius:4px;margin-left:auto}
+  .row{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+  .card{padding:18px;border:1px solid var(--border);border-radius:12px;background:var(--background-secondary);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .demo{display:flex;align-items:center;gap:18px;padding:12px;align-self:stretch;background:var(--background);border:1px dashed var(--border);border-radius:10px;justify-content:center}
+  .name{font-size:13px;font-weight:700;letter-spacing:-0.01em}
+  .desc{font-size:11px;color:var(--foreground-muted);line-height:1.5}
+  .props{font-family:var(--font-mono);font-size:10px;color:var(--foreground-muted);line-height:1.6}
+  .props .key{color:var(--foreground-faint)}
+</style></head><body>
+<div class="wrap">
+  <div class="head">
+    <h3>Sonu — listening state</h3>
+    <span>Animated variant for record buttons, splash, and global "audio in" indicators.</span>
+    <span class="pill">New</span>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <div class="demo">
+        <svg width="88" height="88" viewBox="0 0 32 32" fill="none" style="color: oklch(0.546 0.245 264)">
+          <style>
+            .sb { transform-origin: center; transform-box: fill-box; }
+            @keyframes blnk { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.15; } }
+            @keyframes b1 { 0%,100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
+            @keyframes b2 { 0%,100% { transform: scaleY(0.7); } 50% { transform: scaleY(1.1); } }
+            @keyframes b3 { 0%,100% { transform: scaleY(1); }   50% { transform: scaleY(0.45); } }
+            @keyframes b4 { 0%,100% { transform: scaleY(0.6); } 50% { transform: scaleY(0.9); } }
+            @keyframes b5 { 0%,100% { transform: scaleY(0.3); } 50% { transform: scaleY(0.7); } }
+            .b1 { animation: b1 1.20s ease-in-out infinite; }
+            .b2 { animation: b2 1.35s ease-in-out infinite; }
+            .b3 { animation: b3 1.50s ease-in-out infinite; }
+            .b4 { animation: b4 1.65s ease-in-out infinite; }
+            .b5 { animation: b5 1.80s ease-in-out infinite; }
+            .cur { animation: blnk 1.1s steps(1, end) infinite; }
+            @media (prefers-reduced-motion: reduce) { .sb, .cur { animation: none; } }
+          </style>
+          <path d="M7 5 H25 a2 2 0 0 1 2 2 V20 a2 2 0 0 1 -2 2 H14 L9 27 V22 H7 a2 2 0 0 1 -2 -2 V7 A2 2 0 0 1 7 5 Z"
+            stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <g stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+            <line class="sb b1" x1="9"  y1="9" x2="9"  y2="18"/>
+            <line class="sb b2" x1="11" y1="9" x2="11" y2="18"/>
+            <line class="sb b3" x1="13" y1="9" x2="13" y2="18"/>
+            <line class="sb b4" x1="15" y1="9" x2="15" y2="18"/>
+            <line class="sb b5" x1="17" y1="9" x2="17" y2="18"/>
+          </g>
+          <path d="M19.5 11 L22 13.5 L19.5 16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect class="cur" x="23.5" y="11" width="2" height="5.5" rx="0.5" fill="#E5A83B"/>
+        </svg>
+        <div>
+          <div class="name">Sonu · live</div>
+          <div class="desc" style="margin-top:4px;max-width:200px">Waveform bobs while the system is listening. Gold cursor blinks at idle.</div>
+        </div>
+      </div>
+
+      <div class="props">
+        <div><span class="key">bubble</span> · same outline as static Sonu</div>
+        <div><span class="key">bars (5)</span> · scaleY 0.3 ↔ 1.1 · ease-in-out</div>
+        <div><span class="key">stagger</span> · 1.20s → 1.80s · ~150ms offset</div>
+        <div><span class="key">cursor</span> · steps(1) · 1.1s blink</div>
+        <div><span class="key">reduced motion</span> · animation: none</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="name">Where to use</div>
+      <div class="desc">
+        <ul style="padding-left:14px;margin:6px 0 0">
+          <li><strong>Papia ASR record button</strong> — the mark IS the button IS the indicator. Replaces the older waveform-row + circular mic pattern.</li>
+          <li><strong>Splash / startup</strong> — 64–96px, centered. Doubles as a brand moment.</li>
+          <li><strong>Global "listening" pill</strong> — 16px, header chrome, when ASR is active anywhere in the app.</li>
+        </ul>
+      </div>
+      <div class="name" style="margin-top:6px">Where NOT to use</div>
+      <div class="desc">
+        Anywhere it's purely decorative. The animation carries meaning — limit it to surfaces where audio is actually being captured. Static Sonu everywhere else.
+      </div>
+    </div>
+  </div>
+</div>
+</body></html>

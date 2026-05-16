@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/deznode/papia-studio/main/packages/vscode-papia/assets/k-txeka.png" width="96" height="96" alt="K-Txeka mark — vscode-papia" />
-</p>
-
 # vscode-papia
 
 Inline ALUPEC orthography linting for **Cape Verdean Kriolu** (Kabuverdianu) inside

@@ -6,6 +6,16 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+K-Txeka extension mark + DIGRAPH skip-mask awareness.
+
+### Added
+
+- **Marketplace icon** — extension now ships with the K-Txeka mark (the Skrebe K + gold diamond signature + gold checkmark). Shows in the VS Code Extensions sidebar list, the marketplace listing's big tile, and sideload installs.
+
+### Fixed
+
+- **False-positive DIGRAPH\_\* lint hits inside code blocks and HTML.** The `DIGRAPH_TX / DJ / LH / NH` rule family now uses the shared skip mask (fenced code, inline code, HTML tags, JSX expressions, YAML frontmatter), matching the behavior the function-word rules already had. On a representative cheatsheet, `ALUPEC_DIGRAPH_TX` false positives drop from 7 hits to 1.
+
 ## [0.3.0] — 2026-05-14
 
 cSpell UX + Vocabulary CodeAction (specs 038, 039) + housekeeping from PR #87 + Spec 036 W5.

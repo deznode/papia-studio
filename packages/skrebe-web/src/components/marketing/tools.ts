@@ -3,7 +3,7 @@ import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
 import { SonuMark } from "@/components/icons/SonuMark";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { CliIcon } from "@/components/icons/CliIcon";
-import { VsCodeIcon } from "@/components/icons/VsCodeIcon";
+import { KTxekaIcon } from "@/components/icons/KTxekaIcon";
 import { CspellIcon } from "@/components/icons/CspellIcon";
 
 export type Audience =
@@ -74,7 +74,7 @@ export const TOOLS: readonly Tool[] = [
       href: "https://marketplace.visualstudio.com/items?itemName=joaquimscosta.vscode-papia",
       external: true,
     },
-    Mark: VsCodeIcon,
+    Mark: KTxekaIcon,
   },
   {
     id: "cspell-kea",

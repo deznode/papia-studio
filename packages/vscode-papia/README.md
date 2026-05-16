@@ -24,13 +24,13 @@ Skrebe (`@papia/text-core`) and offers quick-fix code actions plus an LLM-backed
 
 Since v0.2.0 the extension only lints Markdown/MDX files it identifies as Kriolu. A document is treated as Kriolu when **any** of the following is true:
 
-| Signal | Example |
-|---|---|
-| Filename ends in `.kea.md` or `.kea.mdx` | `intro.kea.md`, `lesson-01.kea.mdx` |
-| Filename equals `kea.md` or `kea.mdx` | `lessons/01-intro/kea.mdx` |
-| YAML frontmatter has `language: kea` | `---\nlanguage: kea\n---` |
-| YAML frontmatter has `lang: kea` (alias) | `---\nlang: kea\n---` |
-| `alupec.detectKriolu: "always"` | every `.md`/`.mdx` is treated as Kriolu |
+| Signal                                   | Example                                 |
+| ---------------------------------------- | --------------------------------------- |
+| Filename ends in `.kea.md` or `.kea.mdx` | `intro.kea.md`, `lesson-01.kea.mdx`     |
+| Filename equals `kea.md` or `kea.mdx`    | `lessons/01-intro/kea.mdx`              |
+| YAML frontmatter has `language: kea`     | `---\nlanguage: kea\n---`               |
+| YAML frontmatter has `lang: kea` (alias) | `---\nlang: kea\n---`                   |
+| `alupec.detectKriolu: "always"`          | every `.md`/`.mdx` is treated as Kriolu |
 
 Files with no marker produce no diagnostics — useful for repos that mix Kriolu content with English READMEs and architecture docs.
 
@@ -48,8 +48,8 @@ Manual wiring — add to your `.cspell.json`:
 {
   "import": ["@papia/cspell-kea/cspell-ext.json"],
   "overrides": [
-    { "filename": "**/{*.kea,kea}.{md,mdx}", "dictionaries": ["kea"] }
-  ]
+    { "filename": "**/{*.kea,kea}.{md,mdx}", "dictionaries": ["kea"] },
+  ],
 }
 ```
 
@@ -59,11 +59,11 @@ The dictionary covers ~3000 entries from `@papia/text-core`. Proper nouns, neolo
 
 When cSpell flags a Kriolu word on a Kriolu-detected file, the lightbulb menu offers three actions:
 
-| Action | Effect |
-|---|---|
-| **Add to project vocabulary** | Sorted-inserts the word into `papia.vocabulary.txt` at the workspace root (auto-created on first use). Live-clears the diagnostic via `cSpell.addWordToWorkspaceDictionary`. The word becomes recognized for everyone working in this repo. |
+| Action                            | Effect                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Add to project vocabulary**     | Sorted-inserts the word into `papia.vocabulary.txt` at the workspace root (auto-created on first use). Live-clears the diagnostic via `cSpell.addWordToWorkspaceDictionary`. The word becomes recognized for everyone working in this repo.                                                                                              |
 | **Suggest for Kriolu dictionary** | Does the local add (so your editor stays quiet), then opens a prefilled GitHub Issue against [`deznode/papia-studio`](https://github.com/deznode/papia-studio/issues) with the word, surrounding context, and source file. A Kriolu-fluent reviewer evaluates the suggestion for inclusion in the canonical `@papia/text-core` wordlist. |
-| **Ignore here only** | Delegates to cSpell's `addIgnoreWordToDocumentDictionary` when available. Useful for one-off proper nouns. |
+| **Ignore here only**              | Delegates to cSpell's `addIgnoreWordToDocumentDictionary` when available. Useful for one-off proper nouns.                                                                                                                                                                                                                               |
 
 The vocabulary file `papia.vocabulary.txt` is plain text — one word per line, sorted case-insensitive, `#`-prefixed comments allowed. Commit it to your repo so contributors share the same recognized terms.
 
@@ -71,14 +71,14 @@ The vocabulary file `papia.vocabulary.txt` is plain text — one word per line, 
 
 vscode-papia uses **two distinct files** for two different concerns. Don't conflate them:
 
-| | `papia.glossary.json` | `papia.vocabulary.txt` |
-|---|---|---|
-| **Purpose** | Translation policy (normative) | Recognized terms (descriptive) |
-| **Schema** | Strict JSON v1.0 (Zod-validated) | Plain text, sorted lines |
-| **Entry shape** | `{ source, targets[], policy: 'must'\|'should'\|'avoid' }` | Single Kriolu word |
-| **Who reads it** | ALUPEC linter (enforces translation rules); Skrebe translation editor | cSpell (silences false positives); future text-cli |
-| **Lifecycle** | Curated; edited deliberately | Grows organically as users add words via CodeAction |
-| **Spec** | Spec 036 v1.0 (locked 2026-05-12) | Spec 039 / [ADR-0014](../../docs/adr/0014-papia-vocabulary-architecture.md) |
+|                  | `papia.glossary.json`                                                 | `papia.vocabulary.txt`                                                      |
+| ---------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **Purpose**      | Translation policy (normative)                                        | Recognized terms (descriptive)                                              |
+| **Schema**       | Strict JSON v1.0 (Zod-validated)                                      | Plain text, sorted lines                                                    |
+| **Entry shape**  | `{ source, targets[], policy: 'must'\|'should'\|'avoid' }`            | Single Kriolu word                                                          |
+| **Who reads it** | ALUPEC linter (enforces translation rules); Skrebe translation editor | cSpell (silences false positives); future text-cli                          |
+| **Lifecycle**    | Curated; edited deliberately                                          | Grows organically as users add words via CodeAction                         |
+| **Spec**         | Spec 036 v1.0 (locked 2026-05-12)                                     | Spec 039 / [ADR-0014](../../docs/adr/0014-papia-vocabulary-architecture.md) |
 
 If a vocabulary word should be policy ("always translate `world` → `mundu`"), promote it to a glossary entry. The reverse direction (glossary → vocabulary) is automatic since glossary terms are already accepted.
 
@@ -113,17 +113,17 @@ To uninstall: `code --uninstall-extension joaquimscosta.vscode-papia`.
 
 Search "ALUPEC" in VS Code Settings UI, or edit `settings.json`:
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `alupec.configPath` | string | `""` | Custom path to `papia.config.json`. Empty = auto-discover at workspace root. |
-| `alupec.debounceMs` | number | `300` | Debounce delay (ms) before re-linting on type. Min 100. |
-| `alupec.treatWarningsAsErrors` | boolean | `false` | Promote linter warnings to errors. |
-| `alupec.enableLLMSuggest` | boolean | `true` | Enable LLM-backed `Suggest replacement` actions (requires API key). |
-| `alupec.dialect` | enum | `"general"` | Fallback dialect when `papia.config.json` is absent. One of `general`, `sotavento`, `barlavento`. |
-| `alupec.lintWorkspaceConcurrency` | number | `4` | Files linted in parallel by `ALUPEC: Lint Workspace`. Range 1-16. |
-| `alupec.detectKriolu` | enum | `"auto"` | Kriolu detection mode. One of `auto`, `always`, `never`. See [Detection](#detection). |
-| `alupec.strictSpec` | boolean | `false` | Opt in to spec-strict ALUPEC "and" conjunction nudges (ADR-0013). |
-| `alupec.suggestCspellIntegration` | enum | `"auto"` | Setup-prompt for `@papia/cspell-kea`. `"never"` disables. |
+| Setting                           | Type    | Default     | Description                                                                                       |
+| --------------------------------- | ------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `alupec.configPath`               | string  | `""`        | Custom path to `papia.config.json`. Empty = auto-discover at workspace root.                      |
+| `alupec.debounceMs`               | number  | `300`       | Debounce delay (ms) before re-linting on type. Min 100.                                           |
+| `alupec.treatWarningsAsErrors`    | boolean | `false`     | Promote linter warnings to errors.                                                                |
+| `alupec.enableLLMSuggest`         | boolean | `true`      | Enable LLM-backed `Suggest replacement` actions (requires API key).                               |
+| `alupec.dialect`                  | enum    | `"general"` | Fallback dialect when `papia.config.json` is absent. One of `general`, `sotavento`, `barlavento`. |
+| `alupec.lintWorkspaceConcurrency` | number  | `4`         | Files linted in parallel by `ALUPEC: Lint Workspace`. Range 1-16.                                 |
+| `alupec.detectKriolu`             | enum    | `"auto"`    | Kriolu detection mode. One of `auto`, `always`, `never`. See [Detection](#detection).             |
+| `alupec.strictSpec`               | boolean | `false`     | Opt in to spec-strict ALUPEC "and" conjunction nudges (ADR-0013).                                 |
+| `alupec.suggestCspellIntegration` | enum    | `"auto"`    | Setup-prompt for `@papia/cspell-kea`. `"never"` disables.                                         |
 
 Example `settings.json`:
 
@@ -139,18 +139,18 @@ Example `settings.json`:
 
 All commands appear in the Command Palette (`Cmd/Ctrl+Shift+P`) under the **ALUPEC** prefix.
 
-| Command | What it does |
-|---------|--------------|
-| `ALUPEC: Lint Active File` | Manually re-lint the focused `.md`/`.mdx` editor. |
-| `ALUPEC: Lint Workspace` | Lint every `.md`/`.mdx` in the workspace. Diagnostics persist in the Problems panel. |
-| `ALUPEC: Fix All in Active File` | Apply every engine fix in the focused editor as a single undo step. |
-| `ALUPEC: Suggest Replacement` | Trigger the LLM `suggest` flow at the cursor. Surfaced as a code-action lightbulb. |
-| `ALUPEC: Select Dialect` | Pick a dialect (general/sotavento/barlavento) and persist to user or workspace settings. |
-| `ALUPEC: Open papia.config.json` | Open the workspace `papia.config.json` (scaffolds a default one if missing). |
-| `ALUPEC: Add Word to Project Vocabulary` | (v0.3.0) Sorted-insert a Kriolu word into `papia.vocabulary.txt`. Surfaced as a CodeAction on cSpell diagnostics. |
-| `ALUPEC: Suggest Word for Kriolu Dictionary` | (v0.3.0) Add locally + open a prefilled GitHub Issue for upstream wordlist review. Surfaced as a CodeAction. |
-| `ALUPEC: Ignore cSpell Word Here` | (v0.3.0) Delegate to cSpell's per-document ignore command. |
-| `ALUPEC: Set Up cSpell Integration` | (v0.3.0) Manually trigger the cSpell setup-prompt flow (install `@papia/cspell-kea` + patch `.cspell.json`). |
+| Command                                      | What it does                                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ALUPEC: Lint Active File`                   | Manually re-lint the focused `.md`/`.mdx` editor.                                                                 |
+| `ALUPEC: Lint Workspace`                     | Lint every `.md`/`.mdx` in the workspace. Diagnostics persist in the Problems panel.                              |
+| `ALUPEC: Fix All in Active File`             | Apply every engine fix in the focused editor as a single undo step.                                               |
+| `ALUPEC: Suggest Replacement`                | Trigger the LLM `suggest` flow at the cursor. Surfaced as a code-action lightbulb.                                |
+| `ALUPEC: Select Dialect`                     | Pick a dialect (general/sotavento/barlavento) and persist to user or workspace settings.                          |
+| `ALUPEC: Open papia.config.json`             | Open the workspace `papia.config.json` (scaffolds a default one if missing).                                      |
+| `ALUPEC: Add Word to Project Vocabulary`     | (v0.3.0) Sorted-insert a Kriolu word into `papia.vocabulary.txt`. Surfaced as a CodeAction on cSpell diagnostics. |
+| `ALUPEC: Suggest Word for Kriolu Dictionary` | (v0.3.0) Add locally + open a prefilled GitHub Issue for upstream wordlist review. Surfaced as a CodeAction.      |
+| `ALUPEC: Ignore cSpell Word Here`            | (v0.3.0) Delegate to cSpell's per-document ignore command.                                                        |
+| `ALUPEC: Set Up cSpell Integration`          | (v0.3.0) Manually trigger the cSpell setup-prompt flow (install `@papia/cspell-kea` + patch `.cspell.json`).      |
 
 ## Configuration: `papia.config.json`
 

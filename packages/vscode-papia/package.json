@@ -2,7 +2,7 @@
   "name": "vscode-papia",
   "displayName": "ALUPEC for Cape Verdean Kriolu",
   "description": "Inline ALUPEC orthography linting and quick-fix code actions for Markdown.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "joaquimscosta",
   "private": true,
   "license": "MIT",
@@ -15,6 +15,7 @@
     "url": "https://github.com/deznode/papia-studio/issues"
   },
   "homepage": "https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia#readme",
+  "icon": "assets/k-txeka.png",
   "engines": {
     "vscode": "^1.85.0"
   },

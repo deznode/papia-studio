@@ -6,6 +6,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-05-16
+
 K-Txeka extension mark + DIGRAPH skip-mask awareness.
 
 ### Added

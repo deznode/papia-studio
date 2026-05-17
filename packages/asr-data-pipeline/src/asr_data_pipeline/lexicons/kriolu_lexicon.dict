@@ -213,3 +213,48 @@ pertu	p ɛ ɾ t u
 lonji	l õ ʒ i
 muitu	m u j t u
 poku	p ɔ k u
+
+# ────────────────────────────────────────────────────────────────────
+# Defensive PT-residue alternates
+# ────────────────────────────────────────────────────────────────────
+# These rows are NOT canonical ALUPEC — they exist as a catch-net for
+# Portuguese-influenced spellings that survive normalize() unchanged
+# because the over-firing intervocalic `s→z` and word-final `e→i` rules
+# were removed (see ../alupec_normalize.py:66-73 for the rationale and
+# the regression tests at lines 300-320 that guard against re-adding).
+#
+# Each row points to the *same phones* as the canonical ALUPEC entry —
+# only the orthography differs. This lets MFA find a match when the
+# operator misses a PT-residue token during the ALUPEC pre-cleaning
+# pass, without us pretending the regex can handle the long tail.
+#
+# Audit policy: prune any row whose canonical counterpart never OOVs
+# during `mfa validate` runs against the GRN corpus. Expand the set
+# when `mfa validate` flags new high-frequency PT-residue OOVs whose
+# canonical form is already in the dictionary above.
+#
+# Each `<defensive-form> // <canonical-form>` pairing below mirrors a
+# canonical entry above. Format kept tab-separated and comment-free per
+# row so MFA's dictionary parser sees clean phones only.
+#
+# kasa   //  kaza      (PT `casa` → c→k → kasa)
+# grande //  grandi    (PT `grande` untouched)
+# tarde  //  tardi     (PT `tarde` untouched)
+# gente  //  genti     (PT `gente` untouched)
+# sete   //  seti      (PT `sete` untouched)
+# nove   //  novi      (PT `nove` untouched)
+# sempre //  sempri    (PT `sempre` untouched)
+# longe  //  lonji     (PT `longe` untouched)
+# pobre  //  pobri     (PT `pobre` untouched)
+# tempo  //  tempu     (PT `tempo` untouched)
+#
+kasa	k a z a
+grande	g ɾ ã d i
+tarde	t a ɾ d i
+gente	ʒ ẽ t i
+sete	s ɛ t i
+nove	n ɔ v i
+sempre	s ẽ p ɾ i
+longe	l õ ʒ i
+pobre	p ɔ b ɾ i
+tempo	t ẽ p u

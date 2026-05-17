@@ -15,39 +15,50 @@
 These are gaps known at scaffolding time. Resolve (or consciously accept) each
 before kicking off step 1, otherwise the spike result will be biased.
 
-- [ ] **Normalizer rules pending linguist review.** Two regex rules were
-  added on faith and need a Kriolu-fluent sanity check before relying on
-  the output for MFA:
-  - Intervocalic single `s → z` (casa → kaza). Voiceless sources (`ç`, `ss`)
-    correctly stay `s` per current ordering, but corner cases like loanwords
-    (`kiosque`, foreign proper nouns) may be over-applied.
-  - Word-final unstressed `e → i` (grande → grandi, hoje → oji). Lexical
-    exceptions exist — short pronouns drop the vowel entirely (`ele → el`,
-    not `eli`). The regex applies the more common transformation; manage
-    exceptions via lexicon entries.
+- [ ] **Input contract: transcripts MUST be in ALUPEC before
+      `asr-prepare-corpus`.** The normalizer applies only surgical defensive
+      cleanups (`c → k` before `a/o/u`, `ç → s`, `ss → s`, `rr → r`,
+      `gu → g` before `e/i`, `m\b → n`, `ão → on`, `ch → tx`, silent `h`
+      drop, plus the closed-set pronoun exceptions `ele → el` and `nós → nu`).
+      It does **NOT** apply intervocalic `s → z` or word-final unstressed
+      `e → i` — both were removed because they over-fire on valid ALUPEC
+      (`kabesa → kabeza`, `faze → fazi`, `konxe → konxi`); see
+      `packages/asr-data-pipeline/src/asr_data_pipeline/alupec_normalize.py:66-73`
+      for the rationale and the regression tests at lines 300-320 that guard
+      against re-adding them.
 
-  Sample 20–30 transcript words from the GRN corpus after `prepare_corpus`
-  and spot-check against a native-speaker reference (or ALUPEC dictionary
-  PDF in `docs/`) before committing the normalized corpus to MFA.
+  Implication for the spike: feeding Portuguese-spelled transcripts will
+  produce high OOV against `kriolu_lexicon.dict` and risks an OOV-cascade
+  failure mode that confounds the GREEN/YELLOW/RED verdict (see § 3
+  failure-mode breakdown). Convert PT-spelled GRN scripts to ALUPEC by
+  hand (or via the `vscode-papia` extension's quick-fix flow) before
+  saving them to the transcript directory. Spot-check a 20-30 token
+  sample of each cleaned transcript for residual PT orthography
+  (`casa`, `grande`, `hoje`, `faze`, `cabeça`) before kicking off
+  `asr-prepare-corpus`. The lexicon includes a small set of defensive
+  dual-entry rows (PT-residue keys pointing to ALUPEC phones) as a
+  catch-net, not as the contract — anything that OOVs in `mfa validate`
+  is either genuinely missing vocabulary (expand the lexicon) or a
+  contract violation (fix the transcript).
 
 - [ ] **Phoneset matches your installed `portuguese_mfa` version.** Run
-  `mfa model inspect dictionary portuguese_mfa | head -50` and verify all
-  phones in `kriolu_lexicon.dict` are present. The `dj` and `tx` digraphs
-  are split as `d ʒ` / `t ʃ` per the lexicon's design notes — confirm those
-  IPA symbols are in the model's phoneset.
+      `mfa model inspect dictionary portuguese_mfa | head -50` and verify all
+      phones in `kriolu_lexicon.dict` are present. The `dj` and `tx` digraphs
+      are split as `d ʒ` / `t ʃ` per the lexicon's design notes — confirm those
+      IPA symbols are in the model's phoneset.
 
 ---
 
 ## 1. Audio source
 
-| Field | Value |
-|---|---|
-| Source | GRN Words of Life — Kabuverdianu (`kea`, language ID 3069) |
-| URL | https://globalrecordings.net/en/language/3069 |
-| Specific program | _e.g. "Words of Life 1"_ |
-| Files used | _N files, total duration_ |
-| Speaker count | _typically 1 (studio narrator)_ |
-| License confirmed? | _yes / no — paste the relevant clause_ |
+| Field              | Value                                                      |
+| ------------------ | ---------------------------------------------------------- |
+| Source             | GRN Words of Life — Kabuverdianu (`kea`, language ID 3069) |
+| URL                | https://globalrecordings.net/en/language/3069              |
+| Specific program   | _e.g. "Words of Life 1"_                                   |
+| Files used         | _N files, total duration_                                  |
+| Speaker count      | _typically 1 (studio narrator)_                            |
+| License confirmed? | _yes / no — paste the relevant clause_                     |
 
 **License notes:** _verbatim of the relevant GRN terms section, or link to the page._
 
@@ -57,13 +68,13 @@ before kicking off step 1, otherwise the spike result will be biased.
 
 Steps actually executed, in order. Mark deviations from the plan.
 
-- [ ] `download_grn.py prepare` — _N WAVs produced, total ___ minutes_
-- [ ] Raw transcripts captured from GRN scripts — _source: ___ , N files_
+- [ ] `download_grn.py prepare` — \_N WAVs produced, total _\_\_ minutes_
+- [ ] Raw transcripts captured from GRN scripts — \_source: _\_\_ , N files_
 - [ ] `prepare_corpus.py --strict` — _all WAVs paired? deviations?_
-- [ ] MFA installed via conda — _version: ___ , platform: ___ _
+- [ ] MFA installed via conda — \_version: **_ , platform: _** \_
 - [ ] `portuguese_mfa` acoustic model + dictionary downloaded
-- [ ] `kriolu_lexicon.dict` validated (`mfa validate`) — _OOV count: ___ _
-- [ ] `mfa align` ran to completion — _wall time: ___ , exit code: ___ _
+- [ ] `kriolu_lexicon.dict` validated (`mfa validate`) — \_OOV count: _\_\_ _
+- [ ] `mfa align` ran to completion — \_wall time: **_ , exit code: _** \_
 - [ ] `verify_alignment.py --sample-size 30 --granularity phrase` — _N clips written_
 - [ ] Manual scoring — _hh:mm spent listening_
 
@@ -75,23 +86,23 @@ Steps actually executed, in order. Mark deviations from the plan.
 
 Sample size: **30 clips** (phrase granularity, ~3s each).
 
-| Judgment | Count | % |
-|---|---|---|
-| PASS | _n_ | _%_ |
-| CHOPPY | _n_ | _%_ |
-| WRONG | _n_ | _%_ |
-| NOISE | _n_ | _%_ |
-| SKIP | _n_ | _%_ |
+| Judgment         | Count  | %        |
+| ---------------- | ------ | -------- |
+| PASS             | _n_    | _%_      |
+| CHOPPY           | _n_    | _%_      |
+| WRONG            | _n_    | _%_      |
+| NOISE            | _n_    | _%_      |
+| SKIP             | _n_    | _%_      |
 | **Total scored** | **30** | **100%** |
 
-**PASS rate: __%**
+**PASS rate: \_\_%**
 
 ### Per-clip notes (only for non-PASS rows)
 
-| Clip | Judgment | Notes |
-|---|---|---|
-| _wol01_s003_..._ | _CHOPPY_ | _word "kasa" cut at ~50ms before vowel onset_ |
-| ... | ... | ... |
+| Clip              | Judgment | Notes                                         |
+| ----------------- | -------- | --------------------------------------------- |
+| _wol01_s003_...\_ | _CHOPPY_ | _word "kasa" cut at ~50ms before vowel onset_ |
+| ...               | ...      | ...                                           |
 
 ### Failure-mode breakdown
 
@@ -109,13 +120,13 @@ What patterns dominate the failures?
 
 Per the spike plan's gate (see `docs/papia-asr/roadmap.md` Theme 4-lite):
 
-| PASS rate | Verdict |
-|---|---|
-| ≥ 80% | **GREEN** — un-park Theme 4 + 5; commit to the full arc |
-| 60–80% | **YELLOW** — viable with manual cleanup; recompute effort |
-| < 60% | **RED** — pivot to Wav2Vec2 / MMS, or train Kriolu MFA model first |
+| PASS rate | Verdict                                                            |
+| --------- | ------------------------------------------------------------------ |
+| ≥ 80%     | **GREEN** — un-park Theme 4 + 5; commit to the full arc            |
+| 60–80%    | **YELLOW** — viable with manual cleanup; recompute effort          |
+| < 60%     | **RED** — pivot to Wav2Vec2 / MMS, or train Kriolu MFA model first |
 
-**Verdict: ___ (GREEN / YELLOW / RED)**
+**Verdict: \_\_\_ (GREEN / YELLOW / RED)**
 
 **Rationale:** _2-3 sentences explaining the verdict, particularly if it's borderline._
 

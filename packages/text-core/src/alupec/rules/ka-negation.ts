@@ -201,6 +201,9 @@ function validateNauCrossover(text: string, ctx: RuleContext): RuleMatch[] {
   const matches: RuleMatch[] = [];
   for (const m of text.matchAll(NAU_PATTERN)) {
     if (m.index === undefined) continue;
+    // Document-scope rules must self-filter masked offsets (see RuleScope docs
+    // in types.ts) — the linter pipeline only post-filters region-scope rules.
+    if (ctx.skipMask[m.index]) continue;
     const after = text.slice(m.index + m[0].length);
     if (!NAU_FOLLOWER_PATTERN.test(after)) continue;
     matches.push({

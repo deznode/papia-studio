@@ -283,6 +283,16 @@ describe("FR-005 — NAU_CROSSOVER_RULE", () => {
       nauAnns("Es nau ta para nunka.", { dialect: "barlavento" })
     ).toHaveLength(0);
   });
+
+  it("does NOT flag `nau ta` inside a fenced code block", () => {
+    expect(nauAnns("Nota:\n```\nnau ta para\n```\n")).toHaveLength(0);
+  });
+
+  it("does NOT flag `nau ta` inside an inline code span", () => {
+    expect(nauAnns("Use `nau ta para` for Barlavento negation.")).toHaveLength(
+      0
+    );
+  });
 });
 
 describe("All Negation Rules", () => {

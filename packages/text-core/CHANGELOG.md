@@ -6,6 +6,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- `NAU_CROSSOVER_RULE` (`ALUPEC_NEGATION_NAU_CROSSOVER`) now consults `ctx.skipMask` and no longer fires on `nau` + TMA followers that sit inside fenced code blocks, inline code spans, HTML/JSX tags, JSX/MDX expressions, or YAML frontmatter. Aligns the rule with the contract documented in `types.ts` (`RuleScope`) and the pattern already used by `AND_*` document-scope rules. Two regression tests added in `src/alupec/ka-negation.test.ts` covering fenced and inline code.
+
 ## [0.1.2] — 2026-05-17
 
 ### Added

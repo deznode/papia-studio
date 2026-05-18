@@ -9,11 +9,39 @@ export type RuleCategory =
   | "negation" // Negation patterns
   | "phonology"; // Impossible phoneme combinations
 
+/**
+ * Per-match data conventions used by rules in this package. The map is
+ * intentionally open (`Record<string, unknown>`) so individual rules can attach
+ * extra context without coupling the type surface. Documented keys:
+ *
+ * - `related_positions`: `Array<{ start: number; end: number }>` — additional
+ *   byte offsets the rule wants to surface alongside the emitted match
+ *   (FR-009: `ALUPEC_FUNC_AND_CONSISTENCY` attaches its trailing minority
+ *   occurrences here).
+ * - `emphatic_uppercase`: `boolean` — FR-008 hint flag set by
+ *   `ALUPEC_NEGATION_NPI` when the matched token is fully uppercase ≥ 2 chars.
+ * - `count_summary`: `Record<string, number>` — variant occurrence counts for
+ *   consistency rules (FR-009 surfaces `{ i, e, y }` counts here so reporters
+ *   compose user-visible messages).
+ *
+ * Rules adding new keys should document them in the rule's TSDoc block.
+ */
 export interface RuleMatch {
   start: number;
   end: number;
   found: string;
   expected?: string;
+  /**
+   * Per-match severity override. When set, the linter pipeline uses this
+   * value instead of the rule-level `severity` for the emitted annotation.
+   */
+  severity?: Severity;
+  /**
+   * Free-form per-match data. Keys follow the conventions documented on this
+   * interface. The linter pipeline merges these into the annotation's `data`
+   * field alongside `{ found, expected }`.
+   */
+  data?: Record<string, unknown>;
 }
 
 /** Dialect variant for rule filtering */

@@ -353,3 +353,118 @@ done
 
 # 3. Aggregate (use the diff script captured with this retro, or any equivalent jq pipeline)
 ```
+
+---
+
+## Verification (0.1.4 fix-mode, 2026-05-18)
+
+After the lint-mode verification confirmed 0.1.4 was safe to publish, we ran `papia fix --write` against the same corpus to test the auto-fix path before automating it into pre-commit hooks. **Fix-mode introduced regressions that block its use until 0.2.0 ships.** Lint-mode remains safe.
+
+### Method
+
+1. `npm install -g @papia/text-cli@0.1.4` — bump the global CLI to the published 0.1.4.
+2. Lint-mode rerun via `/skola:kriolu-proofread @topics/intro-python/drafts/lessons` — produces `kriolu-report.md` with 38 errors / 106 warnings. Numbers matched the earlier local-build verification exactly.
+3. `papia fix <file> --write` per file (15 of 29 had autofixable diagnostics) — produced **33 line edits across 15 files**.
+4. Inspected `git diff` line by line; native-speaker review on the most concerning patterns.
+5. Re-lint to measure post-fix diagnostic count.
+
+### Aggregate result
+
+|                | Pre-fix | Post-fix |   Δ |
+| -------------- | ------: | -------: | --: |
+| Errors         |      38 |       31 |  -7 |
+| Warnings       |     106 |       79 | -27 |
+| Total          |     144 |      110 | -34 |
+| Files modified |       — |  15 / 32 |   — |
+| Lines edited   |       — |       33 |   — |
+
+The numeric drop looked promising — until line-by-line review showed that several edits introduced regressions worse than the original diagnostics they removed.
+
+### Regressions found
+
+Four distinct regression classes, traced into the source:
+
+**Class A — `sta na X` collapsed to `ta X` (drops `na` preposition).** The TMA rule treats `sta na` as a Sotavento progressive marker and replaces the entire matched span with the dominant marker. But `sta na <noun>` is **locative copula** ("is in <noun>") — the `na` is part of the noun phrase, not the verb marker. Concrete corpus examples:
+
+```diff
+- print(f"{buska} nau sta na lista.")
++ print(f"{buska} nau ta lista.")          # "is not in the list" → broken
+- tudu vogais_nomi sta na vogais
++ tudu vogais_nomi ta vogais
+```
+
+Root cause: `tma-consistency.ts:36-53` includes `"sta na"` in the marker set, `linter.ts:247-249` does a blind byte-span replacement.
+
+**Class B — `sta → ta` in stative/copular contexts.** `sta + adjective` ("sta kenti", "sta bon", "sta koretu") is a statal copula, not the progressive aspect marker. The dominant-marker comparison normalizes it to `ta`, which changes meaning ("is in a state of being hot" → "is/habitually hot"). Corpus examples in `v1-m1-04`, `v1-m1-09`, `v1-m2-14`.
+
+**Class C — Lost capitalization at sentence/string/heading boundaries.** Papia's `applyFix` substitutes the lowercase `expected` field byte-for-byte. When the matched span was sentence-initial, string-literal-initial, or inside a heading parenthetical with uppercase context, the replacement is now lowercase. Examples:
+
+```diff
+- print("Sta kenti! Bai praia di Kebra Kanela!")
++ print("ta kenti! Bai praia di Kebra Kanela!")     # broken string-literal capitalization
+
+- ### Merge (Junta) Disionárius
++ ### Merge (djunta) Disionárius                   # broken heading capitalization
+
+- - Junta string ku int: ...
++ - djunta string ku int: ...                       # broken bullet capitalization
+```
+
+**Class D — English jargon in parenthetical glosses.** The 0.1.4 brand allowlist catches `ChatGPT`, but ordinary English technical jargon inside translation-gloss parens is not in the set:
+
+```diff
+- enkadea (chain) vários métodus djuntu
++ enkadea (txain) vários métodus djuntu             # defeats the gloss's purpose
+```
+
+### Native-speaker confirmation
+
+During the review session, the user (Joaquim, native speaker, content author) confirmed the diagnosis directly:
+
+> "`sta` is correct for example `Sta kenti! Bai praia Kebra Kanela!`, correct `sta` is more natural"
+
+And manually corrected `v1-m1-10:241-242` to demonstrate the **right** way to handle the cross-dialect `nau`-before-TMA pattern:
+
+```diff
+- print(f"{buska} nau sta na lista.")
++ print(f"{buska} ka sta na lista.")
+- # Saída: 7 nau sta na lista.
++ # Saída: 7 ka sta na lista.
+```
+
+This single edit preserves the locative `sta na` (refuting papia's autofix Class A) AND swaps the Barlavento crossover `nau` for the Sotavento `ka` (validating the LLM contextual finding from the original retrospective). It is now the canonical reference for FR-002 and FR-005 in spec 042.
+
+### Rollback
+
+After review, we rolled back the 14 papia-modified files via `git checkout`, preserving the user's `v1-m1-10` manual correction. The published 0.1.4 release remains correct for lint-mode; only the fix-mode path is gated.
+
+### Reprioritized 0.2.0 scope (revised from spec 041)
+
+The original retrospective placed `KA_POS` parenthetical and `NAU_CROSSOVER` as the headline P1 items for 0.2.0, with TMA work in P2 and capitalization not on the list at all. The fix-mode regressions force a reordering:
+
+| Was          | Now    | Item                                                            |
+| ------------ | ------ | --------------------------------------------------------------- |
+| (not listed) | **P0** | **FR-001/002/003 — TMA autofix safety + sta-copula separation** |
+| (not listed) | **P0** | **FR-004 — Preserve capitalization in `applyFix`**              |
+| P1           | P1     | FR-005 — `ALUPEC_NEGATION_NAU_CROSSOVER` rule                   |
+| P1           | P1     | FR-006 — `KA_POSITION` parenthetical carve-out                  |
+| P3           | **P2** | FR-007 — English-jargon-in-parens allowlist pattern             |
+| P2           | P2     | FR-008 — `NPI` per-match severity (emphatic uppercase)          |
+| P2           | P2     | FR-009 — `FUNC_AND_CONSISTENCY` document-level consolidation    |
+
+All ten functional requirements are captured in [`arkhe/specs/042-papia-tma-autofix-safety/spec.md`](../../arkhe/specs/042-papia-tma-autofix-safety/spec.md). FR-010 adds an explicit gate: no further field tests will run fix-mode until 042 ships.
+
+### Conclusion
+
+**Lint-mode 0.1.4 is safe to keep in production.** Fix-mode is gated until 0.2.0 lands the FR-001 through FR-004 protections. The kriolu-proofread skill should treat `--fix` as a manual-supervised operation only — pre-commit hooks and Gate-7 automation should remain lint-only for now.
+
+Next field-validation run: re-run the same corpus against 0.2.0 once shipped, append a `## Verification (0.2.0 fix-mode)` section here, and re-evaluate whether fix-mode can be re-enabled for unsupervised pre-commit use.
+
+## Verification (0.2.0 fix-mode)
+
+_Placeholder — to be filled in after `@papia/text-cli@0.2.0` is published and the intro-Python corpus is re-run with `papia fix --write`. Expected outcome: zero regressions of class A (`sta na X` → `ta X`), class B (`sta + adj` → `ta + adj`), or class C (capitalization loss); class D (English jargon in parens) tracked separately via FR-007._
+
+- **Date of run:** _TBD after publish_
+- **Files modified:** _TBD_
+- **Regression count by class:** A=_TBD_, B=_TBD_, C=_TBD_, D=_TBD_
+- **Gate decision:** _TBD — re-enable fix-mode for unsupervised pre-commit use, or hold for 0.3.0?_

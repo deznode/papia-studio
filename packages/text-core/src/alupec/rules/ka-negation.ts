@@ -8,9 +8,9 @@
  * Note: não/nao → ka is already handled by NAO_RULE in calques.ts.
  */
 
-import type { ALUPECRule, RuleMatch } from "../types.js";
+import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
 import { getVerbSet, getNonVerbSet } from "../wordlist.js";
-import { unicodeWord } from "../regex-utils.js";
+import { unicodeWord, UNICODE_WORD_AFTER } from "../regex-utils.js";
 
 const KA_TEST_PATTERN = new RegExp(unicodeWord("ka"), "iu");
 const KA_PATTERN = new RegExp(unicodeWord("ka"), "giu");
@@ -63,10 +63,26 @@ function validateNpiConcord(text: string): RuleMatch[] {
       for (const m of sentence.text.matchAll(pattern)) {
         if (m.index === undefined) continue;
         const absStart = sentence.start + m.index;
+        const found = m[0];
+
+        // FR-008: emphatic uppercase style (≥ 2 chars, fully uppercase) is
+        // an intentional style choice rather than a missed concord. Downgrade
+        // the per-match severity to `warning` and surface the hint via data.
+        const emphatic =
+          found.length >= 2 &&
+          found === found.toUpperCase() &&
+          /[A-ZÀ-ÖØ-Þ]/.test(found);
+
         matches.push({
           start: absStart,
-          end: absStart + m[0].length,
-          found: m[0],
+          end: absStart + found.length,
+          found,
+          ...(emphatic
+            ? {
+                severity: "warning" as const,
+                data: { emphatic_uppercase: true },
+              }
+            : {}),
         });
       }
     }
@@ -98,6 +114,22 @@ function validateKaPosition(text: string): RuleMatch[] {
 
   for (const m of text.matchAll(KA_PATTERN)) {
     if (m.index === undefined) continue;
+
+    // FR-006: parenthetical / elliptical contrastive shorthand carve-out.
+    // Walk back past whitespace to find the preceding non-whitespace char;
+    // if it's `(` or `,`, treat as contrastive and skip.
+    let lookback = m.index - 1;
+    while (lookback >= 0 && /\s/.test(text[lookback]!)) lookback--;
+    if (lookback >= 0 && (text[lookback] === "(" || text[lookback] === ",")) {
+      continue;
+    }
+
+    // FR-006: `ka na <digit>` carve-out — contrastive shorthand
+    // ("not in 1", "negation-marker case 1"). Skip even when no
+    // preceding `(` or `,` is present.
+    const afterKa = text.slice(m.index + m[0].length);
+    if (/^\s+na\s+\d/.test(afterKa)) continue;
+
     const word = nextWord(text, m.index + m[0].length);
     if (!word) continue;
 
@@ -132,7 +164,70 @@ export const KA_POSITION_RULE: ALUPECRule = {
   validate: validateKaPosition,
 };
 
+// ── Rule C: NAU Crossover (FR-005) ────────────────────────────────────
+
+const NAU_PATTERN = new RegExp(unicodeWord("nau"), "giu");
+
+/**
+ * Multi-word TMA forms that follow `nau` in Barlavento negation. Order
+ * matters: longest first so the lookahead matches the multi-word forms
+ * before the bare single-word ones.
+ */
+const NAU_TMA_FOLLOWERS: readonly string[] = [
+  "sta na",
+  "sa ta",
+  "sta ta",
+  "sta",
+  "sa",
+  "ta",
+];
+
+/**
+ * Build a single regex that matches any of the TMA followers preceded by a
+ * whitespace run, used as a lookahead from the position just after `nau`.
+ */
+const NAU_FOLLOWER_PATTERN = new RegExp(
+  `^\\s+(${NAU_TMA_FOLLOWERS.map((f) => f.replace(/ /g, "\\s+")).join(
+    "|"
+  )})${UNICODE_WORD_AFTER}`,
+  "iu"
+);
+
+function validateNauCrossover(text: string, ctx: RuleContext): RuleMatch[] {
+  // FR-005 is Sotavento-only guidance: `nau` is the Barlavento negation,
+  // so suppress the warning when the project is explicitly Barlavento.
+  if (ctx.dialect === "barlavento") return [];
+
+  const matches: RuleMatch[] = [];
+  for (const m of text.matchAll(NAU_PATTERN)) {
+    if (m.index === undefined) continue;
+    // Document-scope rules must self-filter masked offsets (see RuleScope docs
+    // in types.ts) — the linter pipeline only post-filters region-scope rules.
+    if (ctx.skipMask[m.index]) continue;
+    const after = text.slice(m.index + m[0].length);
+    if (!NAU_FOLLOWER_PATTERN.test(after)) continue;
+    matches.push({
+      start: m.index,
+      end: m.index + m[0].length,
+      found: m[0],
+    });
+  }
+  return matches;
+}
+
+export const NAU_CROSSOVER_RULE: ALUPECRule = {
+  id: "ALUPEC_NEGATION_NAU_CROSSOVER",
+  name: "nau + TMA is a Barlavento crossover",
+  category: "negation",
+  severity: "warning",
+  scope: "document",
+  message:
+    '"nau" + TMA is a Barlavento pattern. Use "ka" for Sotavento negation.',
+  validate: validateNauCrossover,
+};
+
 export const NEGATION_RULES: ALUPECRule[] = [
   NPI_CONCORD_RULE,
   KA_POSITION_RULE,
+  NAU_CROSSOVER_RULE,
 ];

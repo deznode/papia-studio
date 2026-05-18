@@ -180,7 +180,7 @@ export class ALUPECLinter {
         annotations.push({
           id: nanoid(),
           type: "alupec",
-          severity: rule.severity,
+          severity: match.severity ?? rule.severity,
           range: {
             side: "target",
             start: match.start,
@@ -189,6 +189,7 @@ export class ALUPECLinter {
           message: rule.message,
           rule_id: rule.id,
           data: {
+            ...(match.data ?? {}),
             found: match.found,
             expected: match.expected,
           },
@@ -246,7 +247,9 @@ export class ALUPECLinter {
 
     const before = text.slice(0, annotation.range.start);
     const after = text.slice(annotation.range.end);
-    return before + annotation.data.expected + after;
+    // FR-004: every autofix inherits source-text capitalization preservation
+    // here at the chokepoint, so no per-rule emission needs to remember.
+    return before + preserveCase(currentText, annotation.data.expected) + after;
   }
 
   private runRule(

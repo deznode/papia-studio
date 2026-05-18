@@ -16,6 +16,7 @@ import { findDjForm, findLhForm, findNhForm } from "../wordlist.js";
 import { UNICODE_WORD_BEFORE } from "../regex-utils.js";
 import { isProperNoun } from "../proper-nouns.js";
 import { getFullWord } from "../word-utils.js";
+import { isParentheticalGloss } from "../parenthetical-gloss.js";
 
 /**
  * Rule: ch + vowel at word start should be 'tx'
@@ -47,6 +48,16 @@ function validateChToTx(text: string, ctx: RuleContext): RuleMatch[] {
     if (ctx.skipMask[m.index]) continue;
     const fullWord = getFullWord(text, m.index, m.index + m[0].length);
     if (isProperNoun(fullWord)) continue;
+    // FR-007: skip English-jargon translation glosses, e.g. `enkadea (chain)`.
+    // Re-derive the full-word offsets so the gloss heuristic can inspect the
+    // surrounding parenthetical context.
+    let fullStart = m.index;
+    while (fullStart > 0 && /[\p{L}\p{N}\p{M}_]/u.test(text[fullStart - 1]!))
+      fullStart--;
+    const fullEnd = fullStart + fullWord.length;
+    if (isParentheticalGloss(text, fullStart, fullEnd)) {
+      continue;
+    }
     matches.push({
       start: m.index,
       end: m.index + m[0].length,

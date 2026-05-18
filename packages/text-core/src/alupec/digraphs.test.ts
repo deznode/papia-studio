@@ -74,6 +74,39 @@ describe("CH_TO_TX brand/proper-noun allowlist", () => {
     });
   });
 
+  describe("FR-007 — Parenthetical English jargon allowlist", () => {
+    it("does not flag `enkadea (chain)` (translation gloss)", () => {
+      expect(chFlags("Bo pode enkadea (chain) vários métodus.")).toHaveLength(
+        0
+      );
+    });
+
+    it("does not flag `kade (cache) ta funsiona`", () => {
+      expect(chFlags("kade (cache) ta funsiona dipos.")).toHaveLength(0);
+    });
+
+    it("does not flag `muda (change)` mid-sentence", () => {
+      expect(
+        chFlags("Bo pode muda (change) na meiu di operason.")
+      ).toHaveLength(0);
+    });
+
+    it("still flags real `chiga` violations (not in jargon allowlist)", () => {
+      expect(chFlags("El chiga sedo na merkadu.")).toHaveLength(1);
+    });
+
+    it("still flags `chora pa kel` (not inside parens)", () => {
+      expect(chFlags("chora pa kel")).toHaveLength(1);
+    });
+
+    it("still flags `(chain)` when not preceded by a Kriolu-like word", () => {
+      // `chain` is in jargon list but the parenthetical lacks a Kriolu word
+      // preceding it, so the heuristic returns false and the rule still
+      // fires.
+      expect(chFlags("(chain) sta sodi pa simenti.")).toHaveLength(1);
+    });
+  });
+
   describe("Autofix preserves case correctly via the validate path", () => {
     it("Ch → Tx", () => {
       const flags = chFlags("Chama");

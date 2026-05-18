@@ -76,6 +76,7 @@ export {
   NEGATION_RULES,
   NPI_CONCORD_RULE,
   KA_POSITION_RULE,
+  NAU_CROSSOVER_RULE,
 } from "./rules/ka-negation.js";
 
 export { PHONOLOGY_RULES, PHONOLOGY_RULE } from "./rules/phonology.js";

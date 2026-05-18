@@ -93,6 +93,13 @@ const DISAMBIGUATED_MARKERS: ReadonlySet<TMAMarker> = new Set([
 
 type NextTokenKind = "adj" | "loc-na" | "punct" | "verb" | "unknown";
 
+// Bounded lookahead window: we only need to identify the immediately-following
+// token, so slicing a small fixed tail avoids O(document-size) substring
+// allocation per call when running on large markdown files.
+const NEXT_TOKEN_LOOKAHEAD = 128;
+const PUNCT_AT_START = /^\s*([.!?,])/;
+const WORD_AT_START = /^\s+([\p{L}\p{M}][\p{L}\p{M}\p{N}'-]*)/u;
+
 /**
  * Inspect the token immediately following position `afterPos` (assumed to be
  * the end offset of a TMA marker). Returns a classification that
@@ -111,12 +118,11 @@ function nextToken(
   text: string,
   afterPos: number
 ): { word: string; type: NextTokenKind } {
-  const rest = text.slice(afterPos);
-  // Sentence-final punctuation (optionally preceded by whitespace).
-  const punctMatch = rest.match(/^\s*([.!?,])/);
+  const rest = text.slice(afterPos, afterPos + NEXT_TOKEN_LOOKAHEAD);
+  const punctMatch = rest.match(PUNCT_AT_START);
   if (punctMatch) return { word: punctMatch[1]!, type: "punct" };
 
-  const wordMatch = rest.match(/^\s+([\p{L}\p{M}][\p{L}\p{M}\p{N}'-]*)/u);
+  const wordMatch = rest.match(WORD_AT_START);
   if (!wordMatch) return { word: "", type: "unknown" };
 
   const word = wordMatch[1]!.toLowerCase();
@@ -130,9 +136,8 @@ function nextToken(
     // Locative `na` vs progressive marker `na`: look ahead one more token.
     // If the next token is not a known verb, treat as locative.
     const afterNa = afterPos + wordMatch[0].length;
-    const secondMatch = text
-      .slice(afterNa)
-      .match(/^\s+([\p{L}\p{M}][\p{L}\p{M}\p{N}'-]*)/u);
+    const restAfterNa = text.slice(afterNa, afterNa + NEXT_TOKEN_LOOKAHEAD);
+    const secondMatch = restAfterNa.match(WORD_AT_START);
     if (!secondMatch) {
       // End-of-string after `na` — treat as locative-leaning unknown.
       return { word, type: "loc-na" };

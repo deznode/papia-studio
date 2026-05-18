@@ -10,7 +10,7 @@
 
 import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
 import { getVerbSet, getNonVerbSet } from "../wordlist.js";
-import { unicodeWord } from "../regex-utils.js";
+import { unicodeWord, UNICODE_WORD_AFTER } from "../regex-utils.js";
 
 const KA_TEST_PATTERN = new RegExp(unicodeWord("ka"), "iu");
 const KA_PATTERN = new RegExp(unicodeWord("ka"), "giu");
@@ -189,7 +189,7 @@ const NAU_TMA_FOLLOWERS: readonly string[] = [
 const NAU_FOLLOWER_PATTERN = new RegExp(
   `^\\s+(${NAU_TMA_FOLLOWERS.map((f) => f.replace(/ /g, "\\s+")).join(
     "|"
-  )})(?![\\p{L}\\p{N}\\p{M}_])`,
+  )})${UNICODE_WORD_AFTER}`,
   "iu"
 );
 

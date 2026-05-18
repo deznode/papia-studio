@@ -29,6 +29,11 @@ export const PARENTHETICAL_JARGON: ReadonlySet<string> = new Set([
   "check",
 ]);
 
+const WHITESPACE_RE = /\s/;
+const WORD_CHAR_RE = /[\p{L}\p{N}\p{M}_]/u;
+const LOWERCASE_LETTER_RE = /\p{Ll}/u;
+const TRAILING_PUNCT_RE = /[.,;!?]+$/;
+
 /**
  * Return true when the token at `[matchStart, matchEnd]` looks like an
  * English jargon translation gloss sitting inside `( … )` immediately
@@ -47,8 +52,8 @@ export function isParentheticalGloss(
   matchStart: number,
   matchEnd: number
 ): boolean {
-  const fullWord = getFullWord(text, matchStart, matchEnd).toLowerCase();
-  if (!PARENTHETICAL_JARGON.has(fullWord)) return false;
+  const tokenAtMatch = getFullWord(text, matchStart, matchEnd);
+  if (!PARENTHETICAL_JARGON.has(tokenAtMatch.toLowerCase())) return false;
 
   // Walk back to find the enclosing `(`. Reject if we hit `)`, end of
   // string, or another `(` first that doesn't close before our match.
@@ -61,7 +66,7 @@ export function isParentheticalGloss(
     }
     if (c === ")") return false; // unbalanced
     // Allow only the token's own surrounding whitespace before the `(`.
-    if (!/\s/.test(c) && !/[\p{L}\p{N}\p{M}_]/u.test(c)) return false;
+    if (!WHITESPACE_RE.test(c) && !WORD_CHAR_RE.test(c)) return false;
   }
   if (parenStart < 0) return false;
 
@@ -81,9 +86,8 @@ export function isParentheticalGloss(
   // The full parenthetical interior must consist of only the matched
   // token (modulo trailing punctuation and whitespace).
   const interior = text.slice(parenStart + 1, parenEnd).trim();
-  const tokenAtMatch = getFullWord(text, matchStart, matchEnd);
   // Strip trailing ASCII punctuation (e.g. `(chain.)` → `chain`).
-  const interiorStripped = interior.replace(/[.,;!?]+$/, "").trim();
+  const interiorStripped = interior.replace(TRAILING_PUNCT_RE, "").trim();
   if (interiorStripped !== tokenAtMatch) return false;
 
   // Walk back past `(` and any whitespace, then walk back over the word
@@ -91,11 +95,11 @@ export function isParentheticalGloss(
   // first character must be a Unicode lowercase letter (Kriolu-like) —
   // a brand-name capitalized start would fall through to `false`.
   let i = parenStart - 1;
-  while (i >= 0 && /\s/.test(text[i]!)) i--;
+  while (i >= 0 && WHITESPACE_RE.test(text[i]!)) i--;
   if (i < 0) return false;
   const wordEnd = i;
-  while (i >= 0 && /[\p{L}\p{N}\p{M}_]/u.test(text[i]!)) i--;
+  while (i >= 0 && WORD_CHAR_RE.test(text[i]!)) i--;
   if (i === wordEnd) return false; // no word characters at all
   const firstChar = text[i + 1]!;
-  return /\p{Ll}/u.test(firstChar);
+  return LOWERCASE_LETTER_RE.test(firstChar);
 }

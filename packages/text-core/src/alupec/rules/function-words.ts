@@ -137,8 +137,10 @@ export const AND_CONSISTENCY_RULE: ALUPECRule = {
   category: "function-word",
   severity: "warning",
   scope: "document",
+  // FR-009: the rule's static message is intentionally count-free; reporters
+  // compose the user-visible string from `data.count_summary`.
   message:
-    "Mixed 'and' forms in one document. Pick one of `ku` (NP), `y`, or `i` (clausal) and use it consistently.",
+    "Mixed 'and' forms — pick one and apply consistently throughout the document.",
   validate: (text: string, ctx: RuleContext): RuleMatch[] => {
     if (!AND_CANDIDATE_RE.test(text)) return [];
 
@@ -156,16 +158,35 @@ export const AND_CONSISTENCY_RULE: ALUPECRule = {
 
     if (minorityVariants.size === 0) return [];
 
-    const matches: RuleMatch[] = [];
-    for (const tok of occurrences) {
-      if (!minorityVariants.has(tok.char)) continue;
-      matches.push({
-        start: tok.index,
-        end: tok.index + tok.raw.length,
-        found: tok.raw,
-      });
-    }
-    return matches;
+    // FR-009: emit a single document-level diagnostic at the first minority
+    // occurrence. Subsequent minority offsets ride along via
+    // `data.related_positions` so reporters can decorate them without the
+    // diagnostic stream re-firing N times per document.
+    const minorityOccurrences = occurrences.filter((tok) =>
+      minorityVariants.has(tok.char)
+    );
+    if (minorityOccurrences.length === 0) return [];
+
+    const head = minorityOccurrences[0]!;
+    const tail = minorityOccurrences.slice(1);
+
+    const countSummary: Record<string, number> = {};
+    for (const v of AND_VARIANTS) countSummary[v] = counts[v];
+
+    return [
+      {
+        start: head.index,
+        end: head.index + head.raw.length,
+        found: head.raw,
+        data: {
+          related_positions: tail.map((t) => ({
+            start: t.index,
+            end: t.index + t.raw.length,
+          })),
+          count_summary: countSummary,
+        },
+      },
+    ];
   },
 };
 

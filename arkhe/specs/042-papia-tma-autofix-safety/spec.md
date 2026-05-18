@@ -1,7 +1,7 @@
 # @papia/text-cli 0.2.0 — TMA Autofix Safety + Capitalization Preservation (P0)
 
 **Spec ID:** 042-papia-tma-autofix-safety
-**Status:** Proposed (2026-05-18)
+**Status:** Complete (2026-05-18) — all 13 in-repo tasks shipped; T-14 (cross-repo) deferred
 **Created:** 2026-05-18
 **Source:** [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](../../../docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md) — `## Verification (0.1.4 fix-mode)` section
 **Predecessor:** [`041-papia-unicode-brand`](../041-papia-unicode-brand/spec.md) (Complete, 2026-05-17)
@@ -146,7 +146,7 @@ The 0.1.4 brand allowlist is the right mechanism; this regression is about expan
 - [ ] Skips when `ctx.dialect === "barlavento"`.
 - [ ] Does **not** flag standalone `nau` (e.g. `Si nau, …` = "If not, …") — only the preverbal-before-TMA pattern.
 - [ ] Emits a warning with suggested replacement `ka` but does **not** set `expected` (no autofix; review-only per the lessons from regression class A and B).
-- [ ] Test corpus: `Si nau, nha ta bai sin el` (not flagged), `nau ta para nunka` (flagged), `nau sabi kuántus ves` (flagged), `nau sta na lista` (flagged).
+- [ ] Test corpus: `Si nau, nha ta bai sin el` (not flagged), `nau ta para nunka` (flagged), `nau sabi kuántus ves` (NOT flagged — `sabi` is a generic verb, not a TMA marker; see Phase 0/Phase 4 addendum below), `nau sta na lista` (flagged).
 
 ### FR-006 — `KA_POSITION` parenthetical carve-out (P1)
 
@@ -198,6 +198,27 @@ The 0.1.4 brand allowlist is the right mechanism; this regression is about expan
 
 - [ ] Update `kriolu-proofread` skill's `WORKFLOW.md` to flag fix-mode as gated until 0.2.0 ships.
 - [ ] Re-run the intro-Python corpus through `papia lint` (lint-only, no fix) after 0.2.0 lands; append a `## Verification (0.2.0 fix-mode)` section to the retrospective doc once fix-mode is re-enabled and clean.
+
+---
+
+## Phase 0 Addendum (2026-05-18)
+
+Two design refinements confirmed during Phase 0 discovery, applied across all FRs below:
+
+- **FR-004 lives at the `applyFix` chokepoint, not per-rule.** The existing `preserveCase(source, target)` helper (`linter.ts:38-53`) is wrapped around `annotation.data.expected` inside `applyFix` (line 249). Every existing and future rule inherits capitalization preservation for free; no per-rule emission changes are needed.
+- **FR-009 `related_positions` uses byte offsets `{start, end}`, not `{line, column}`.** Line/column are not computed at lint time; reporters derive them from offsets when needed. The spec text's `{line, column}` was a presentation-layer projection and is normalized here.
+
+## Phase 4 Addendum (2026-05-18) — FR-005 scope clarification
+
+The original AC test corpus on FR-005 listed `nau sabi kuántus ves` as `(flagged)`, contradicting the FR-005 description which restricts the detection pattern to `nau + (sta|sta na|sa|sa ta|sta ta|ta)` — all TMA markers. The contradiction was surfaced by the Phase 4 spec-compliance review.
+
+**Decision:** Narrow scope wins. `NAU_CROSSOVER_RULE` flags only `nau + TMA-marker` patterns, not `nau + arbitrary-verb`. Rationale:
+
+- The TMA-marker patterns (`nau ta para`, `nau sta na lista`) are structurally impossible in Sotavento — Sotavento expresses these as `ka ta para` / `ka sta na lista`. Detection is high-confidence with negligible false-positive risk.
+- Bare-verb `nau` patterns (`nau sabi`, `nau ten`) are also Barlavento crossover but coincide with rare Sotavento idioms and standalone exclamation/conditional uses (`Nau!`, `Si nau,`). Broadening the rule depends on `getVerbSet()` completeness and risks false positives.
+- The bare-verb case is tracked for 0.3.0 once the verb set has been field-tested against a Sotavento corpus.
+
+The AC test corpus entry for `nau sabi kuántus ves` is corrected to `(NOT flagged)`.
 
 ---
 

@@ -459,3 +459,12 @@ All ten functional requirements are captured in [`arkhe/specs/042-papia-tma-auto
 **Lint-mode 0.1.4 is safe to keep in production.** Fix-mode is gated until 0.2.0 lands the FR-001 through FR-004 protections. The kriolu-proofread skill should treat `--fix` as a manual-supervised operation only — pre-commit hooks and Gate-7 automation should remain lint-only for now.
 
 Next field-validation run: re-run the same corpus against 0.2.0 once shipped, append a `## Verification (0.2.0 fix-mode)` section here, and re-evaluate whether fix-mode can be re-enabled for unsupervised pre-commit use.
+
+## Verification (0.2.0 fix-mode)
+
+_Placeholder — to be filled in after `@papia/text-cli@0.2.0` is published and the intro-Python corpus is re-run with `papia fix --write`. Expected outcome: zero regressions of class A (`sta na X` → `ta X`), class B (`sta + adj` → `ta + adj`), or class C (capitalization loss); class D (English jargon in parens) tracked separately via FR-007._
+
+- **Date of run:** _TBD after publish_
+- **Files modified:** _TBD_
+- **Regression count by class:** A=_TBD_, B=_TBD_, C=_TBD_, D=_TBD_
+- **Gate decision:** _TBD — re-enable fix-mode for unsupervised pre-commit use, or hold for 0.3.0?_

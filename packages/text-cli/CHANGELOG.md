@@ -6,6 +6,36 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.0] — YYYY-MM-DD
+
+### Fixed
+
+- **TMA autofix safety (FR-001).** `ALUPEC_TMA_INCONSISTENT` no longer offers an autofix. Previously, `papia fix` would conflate `sta`/`sta na` (statal/locative copula) with the aspect marker `ta`, producing semantically wrong rewrites in field corpora (`sta na lista` → `ta lista`; `Sta kenti!` → `ta kenti!`). The diagnostic remains useful for review; only `expected` is suppressed so `papia fix` is a no-op for this rule. Closes regression classes A and B from the 2026-05 field retrospective.
+- **Capitalization preservation across all autofixes (FR-004).** `Linter.applyFix` now wraps the replacement string with the existing `preserveCase(source, target)` helper. Every existing and future rule inherits capitalization preservation at the chokepoint — sentence-initial, start-of-list-item, inside-parens-after-uppercase, and fully-uppercase emphatic spans are all preserved. Closes regression class C from the 2026-05 field retrospective (`### Merge (Junta) Disionárius` → `### Merge (Djunta) Disionárius` instead of `### Merge (djunta) Disionárius`).
+- **TMA disambiguation at the rule (FR-002, FR-003).** `collectTMAMarkers` now consults the immediately following token: occurrences of `sta`/`ta`/`sata`/`tita` followed by a stative adjective (`kenti`, `bon`, `koretu`, `frésku`, `karu`, `barátu`, `prontu`, `serteza`, `klaru`, `siguru`), locative `na` (`sta na lista`), or sentence-final punctuation are excluded from the marker count and from diagnostic emission. The multi-word marker `sta na` is removed from the marker set entirely — its locative use dominates in corpus data, and the rare progressive use cannot be disambiguated by spelling alone. Real progressives like `el sta ta korre` continue to be detected via the multi-word `sta ta` marker.
+- **`ALUPEC_DIGRAPH_TX` skips English-jargon translation glosses (FR-007).** Parenthetical glosses like `enkadea (chain)`, `kade (cache)`, `muda (change)` are now skipped via a new `isParentheticalGloss` heuristic. Standalone `chiga`/`chora`-style violations still fire. Closes regression class D from the 2026-05 field retrospective.
+
+### Added
+
+- **`ALUPEC_NEGATION_NAU_CROSSOVER` rule (FR-005).** Warns when Barlavento-style `nau + TMA` appears in non-Barlavento text (e.g. `nau ta para nunka`, `nau sta na lista`). Suppressed when the project sets `--dialect=barlavento`. Review-only: no autofix.
+- **`isParentheticalGloss` helper + `PARENTHETICAL_JARGON` allowlist** in `@papia/text-core`. Seed list: `chain`, `cache`, `change`, `channel`, `chunk`, `chart`, `check`. Downstream tools can compose against this set rather than fork it.
+
+### Changed
+
+- **`ALUPEC_NEGATION_KA_POS` parenthetical carve-out (FR-006).** The rule no longer flags `ka` immediately preceded by `(` or `,` (parenthetical / elliptical contrastive shorthand), nor `ka na <digit>` patterns.
+- **`ALUPEC_NEGATION_NPI` per-match severity (FR-008).** Emphatic uppercase NPIs (`NUNKA`, `NADA`, `NINGEN`, `NINHUN` — fully uppercase, ≥ 2 chars) are now `warning` instead of `error`, with `data.emphatic_uppercase: true` so reporters can compose a "downgraded — emphatic style" hint.
+- **`ALUPEC_FUNC_AND_CONSISTENCY` is now document-level (FR-009).** Instead of one diagnostic per minority occurrence, the rule emits **one** diagnostic at the first non-dominant occurrence with `data.related_positions` (`Array<{ start, end }>`) carrying the remaining offsets and `data.count_summary` (`{ i, e, y }`) carrying the per-variant counts. **Breaking for downstream JSON consumers:** the annotation count for `ALUPEC_FUNC_AND_CONSISTENCY` drops from N to 1 per document. The rule's static message is now `"Mixed 'and' forms — pick one and apply consistently throughout the document."` — reporters compose the user-visible count summary from `data.count_summary`.
+
+### Internal
+
+- **`RuleMatch` interface gained optional `severity?` and `data?` fields.** The linter pipeline merges these into the emitted annotation alongside `{found, expected}` so rules can attach extra context (e.g. `data.related_positions`, `data.count_summary`, `data.emphatic_uppercase`) or override severity per-match.
+- **`@papia/text-core`** bumped `0.1.2` → `0.1.3` (bundled).
+
+### Notes
+
+- Field retrospective driving these fixes: [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](../../docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md), `## Verification (0.1.4 fix-mode)` section. A follow-up `## Verification (0.2.0 fix-mode)` placeholder is appended and will be filled in once `papia fix` is re-run against the intro-Python corpus.
+- Cross-repo: the `kriolu-proofread` skill in `skola.dev/skola-claude-plugins` is updated in a follow-up PR after the npm publish of `@papia/text-cli@0.2.0`.
+
 ## [0.1.4] — 2026-05-17
 
 ### Fixed

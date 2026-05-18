@@ -53,6 +53,17 @@ describe("unicodeWord", () => {
     expect(typeof unicodeWord("x")).toBe("string");
     expect(unicodeWord("x")).toContain("\\p{L}");
     expect(unicodeWord("x")).toContain("\\p{N}");
+    expect(unicodeWord("x")).toContain("\\p{M}");
+  });
+
+  it("does not match inside NFD-decomposed words", () => {
+    // `sádi` in NFD: "sa" + combining acute (U+0301) + "di".
+    // The boundary check at offset 2 must reject the combining mark, otherwise
+    // the helper reintroduces the same false-positive class it set out to
+    // eliminate.
+    const nfd = "sádi";
+    expect(build("sa").test(nfd)).toBe(false);
+    expect(build("di").test(nfd)).toBe(false);
   });
 });
 

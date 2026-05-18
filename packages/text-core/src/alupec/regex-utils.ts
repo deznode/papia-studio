@@ -3,9 +3,13 @@
  *
  * JavaScript's `\b` only recognizes `[A-Za-z0-9_]` as word characters, so
  * `\bsa\b` matches the `sa` inside `saúdi` (the position between `a` and `ú`
- * qualifies as a boundary). These helpers emit `\p{L}\p{N}_` lookarounds that
- * give true Unicode word-boundary semantics — provided the resulting RegExp
- * is built with the `u` flag.
+ * qualifies as a boundary). These helpers emit `\p{L}\p{N}\p{M}_` lookarounds
+ * that give true Unicode word-boundary semantics — provided the resulting
+ * RegExp is built with the `u` flag.
+ *
+ * `\p{M}` covers combining marks so decomposed/NFD input (e.g. `sádi`,
+ * the NFD form of `sádi`) does not reintroduce the false-positive class this
+ * abstraction exists to eliminate.
  *
  * Three call shapes:
  *
@@ -18,10 +22,10 @@
  */
 
 /** Lookbehind asserting the position is NOT preceded by a Unicode word char. */
-export const UNICODE_WORD_BEFORE = "(?<![\\p{L}\\p{N}_])";
+export const UNICODE_WORD_BEFORE = "(?<![\\p{L}\\p{N}\\p{M}_])";
 
 /** Lookahead asserting the position is NOT followed by a Unicode word char. */
-export const UNICODE_WORD_AFTER = "(?![\\p{L}\\p{N}_])";
+export const UNICODE_WORD_AFTER = "(?![\\p{L}\\p{N}\\p{M}_])";
 
 /**
  * Wrap an escaped regex source fragment in Unicode-aware word boundaries on

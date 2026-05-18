@@ -1,6 +1,6 @@
 {
   "name": "@papia/text-core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ALUPEC orthography engine and Cape Verdean Kriolu utilities — linter, wordlist, dialect mapping, dictionary, QC pipeline, and bundle/sidecar schemas.",
   "license": "MIT",
   "private": true,

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+#### @papia/text-cli
+
+- **`@papia/text-cli@0.1.4` — Unicode-aware word boundaries + brand allowlist** (spec [041-papia-unicode-brand](arkhe/specs/041-papia-unicode-brand/), retro [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md)): every ALUPEC rule regex moved from JavaScript's ASCII-only `\b` to Unicode-aware `\p{L}\p{N}_` lookarounds, so markers and keywords no longer false-match inside words containing non-ASCII letters (e.g. TMA `sa` matched inside `saúdi`; `ka` matched inside `kachupa`). `ALUPEC_DIGRAPH_TX` now consults a small proper-noun allowlist (`ChatGPT`, `Chrome`, `Cherokee`, `Chia`, `Chicago`, `Chechen`) so brand names are no longer rewritten (e.g. `ChatGPT` → `TxatGPT` is gone). A regression-guard test bans raw `\b` in `rules/*.ts`. Bundled `@papia/text-core` upgrade: `0.1.1` → `0.1.2`. Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#014--2026-05-17).
+
 ### Changed
 
 #### @papia/skrebe-web

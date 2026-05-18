@@ -6,6 +6,27 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-05-17
+
+### Added
+
+- `src/alupec/regex-utils.ts` — `unicodeWord(escapedSource)` plus `UNICODE_WORD_BEFORE` / `UNICODE_WORD_AFTER` constants. Internal helper for rule authors; emits `\p{L}\p{N}_` lookarounds that give true Unicode word-boundary semantics (requires the `u` flag on the resulting `RegExp`). Replaces the ASCII-only `\b` previously used inline across the rule files.
+- `src/alupec/proper-nouns.ts` — `PROPER_NOUNS` set and `isProperNoun(token)` helper. Re-exported from `src/alupec/index.ts` so downstream tools can compose against it. Seeded with `ChatGPT`, `Chrome`, `Cherokee`, `Chia`, `Chicago`, `Chechen` from the field-retrospective recommendation.
+- `src/alupec/word-utils.ts` — `getFullWord(text, start, end)` extracted from `linter.ts` so both the linter pipeline and individual rules (now `CH_TO_TX_RULE`) can call it without duplication.
+- 10 new regression tests in `src/alupec/unicode-boundary-rules.test.ts` pinning the specific FP classes from the 2026-05 intro-Python field retrospective (`saúdi`, `kachupa`, `não` still-flagged, etc.).
+- 24 new tests in `src/alupec/digraphs.test.ts` covering the CH_TO_TX brand allowlist (true positives still flagged; brand seeds suppressed in standalone + in-sentence + mixed-case forms).
+- Regression-guard test at `src/alupec/rules/no-ascii-boundary.test.ts` that fails CI if any new `\b` byte sequence appears in a `rules/*.ts` source file.
+
+### Fixed
+
+- **All `\b` boundaries in rule regexes replaced with Unicode-aware lookarounds.** Affected: `tma-consistency.ts` (the TMA marker scan; was matching `sa` inside `saúdi`), `ka-negation.ts` (the `ka` test and NPI scan; was matching inside `kachupa` and `Pakaná`), `calques.ts` (`mas`, `porque`, `não`), `function-words.ts` (the AND-conjunction candidate scan), `digraphs.ts` (all four digraph patterns). Behavior change: rules no longer fire spuriously on substrings that sit next to non-ASCII letters.
+- **`CH_TO_TX_RULE` converted from pattern-only to validate-based**, consulting `isProperNoun(getFullWord(...))` to skip brand names. Same `id` / `name` / `severity` / `message`; autofix mapping (`ch`/`Ch`/`CH` → `tx`/`Tx`/`TX`) is now computed inline in the rule.
+
+### Notes
+
+- Field retrospective driving these fixes: [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](../../docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md).
+- `regex-utils.ts` is intentionally NOT exported from the public surface — it is an internal authoring helper. `proper-nouns.ts` IS exported because downstream tools compose against it.
+
 ## [0.1.1] — 2026-05-15
 
 ### Added

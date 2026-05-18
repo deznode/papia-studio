@@ -6,6 +6,18 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.1.4] — 2026-05-17
+
+### Fixed
+
+- **Unicode-aware word boundaries across all ALUPEC rule regexes.** Previously, JavaScript's ASCII-only `\b` caused false positives wherever a rule keyword sat adjacent to a non-ASCII letter. The most visible case from the 2026-05 intro-Python field retrospective: `ALUPEC_TMA_INCONSISTENT` matched the `sa` marker inside `saúdi` because the position between `a` and `ú` qualifies as a `\b` boundary. Same class of bug affected `ka` inside `kachupa` / `Pakaná`, the calque rules (`mas`, `porque`, `não`), and the `AND_CONSISTENCY` candidate scan. Bundled `@papia/text-core` upgrade: `0.1.1` → `0.1.2`.
+- **`ALUPEC_DIGRAPH_TX` no longer rewrites brand names.** Tokens like `ChatGPT`, `Chrome`, `Cherokee`, `Chia`, `Chicago`, `Chechen` are now skipped via a small proper-noun allowlist (case-insensitive). Previously, `ChatGPT` was rewritten to `TxatGPT`. The allowlist is exported from `@papia/text-core` so downstream tools (the kriolu-proofread skill, the VS Code extension) can compose against it rather than fork it.
+
+### Notes
+
+- Field retrospective driving these fixes: [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](../../docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md). The retro also documents P1/P2/P3 follow-ups (ka parenthetical carve-out, NAU_CROSSOVER rule, NPI per-match severity, FUNC_AND consolidation, canonical-form wordlist) — those land in `0.2.0` and `0.3.0`.
+- A regression-guard test now bans raw `\b` in rule source files; new rule authors must use `unicodeWord()` / `UNICODE_WORD_BEFORE` / `UNICODE_WORD_AFTER` from `regex-utils.ts`.
+
 ## [0.1.3] — 2026-05-15
 
 ### Fixed

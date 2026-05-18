@@ -8,6 +8,7 @@
  */
 
 import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
+import { unicodeWord } from "../regex-utils.js";
 
 /**
  * TMA marker type: progressive aspect markers
@@ -73,7 +74,7 @@ function collectTMAMarkers(
     // Escape spaces in multi-word markers for regex
     // Use \s+ to match one or more whitespace chars between words
     const escapedMarker = marker.replace(/ /g, "\\s+");
-    const pattern = new RegExp(`\\b${escapedMarker}\\b`, "gi");
+    const pattern = new RegExp(unicodeWord(escapedMarker), "giu");
     let match: RegExpExecArray | null;
 
     while ((match = pattern.exec(text)) !== null) {

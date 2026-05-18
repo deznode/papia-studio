@@ -8,7 +8,7 @@
  * but the Kriolu forms are preferred.
  */
 
-import type { ALUPECRule } from '../types.js';
+import type { ALUPECRule } from "../types.js";
 
 /**
  * Rule: mas → ma
@@ -16,12 +16,12 @@ import type { ALUPECRule } from '../types.js';
  * Portuguese "mas" (but) should be Kriolu "ma".
  */
 export const MAS_RULE: ALUPECRule = {
-  id: 'ALUPEC_CALQUE_MAS',
-  name: 'Prefer ma over mas',
-  category: 'calque',
-  severity: 'warning',
+  id: "ALUPEC_CALQUE_MAS",
+  name: "Prefer ma over mas",
+  category: "calque",
+  severity: "warning",
   message: "Use 'ma' instead of 'mas' for 'but' in Kriolu",
-  pattern: /\bmas\b/gi,
+  pattern: /(?<![\p{L}\p{N}_])mas(?![\p{L}\p{N}_])/giu,
 };
 
 /**
@@ -31,12 +31,13 @@ export const MAS_RULE: ALUPECRule = {
  * Kriolu "pamodi" or "pabia".
  */
 export const PORQUE_RULE: ALUPECRule = {
-  id: 'ALUPEC_CALQUE_PORQUE',
-  name: 'Prefer pamodi over porque',
-  category: 'calque',
-  severity: 'warning',
-  message: "Use 'pamodi' or 'pabia' instead of 'porque/porkê' for 'because' in Kriolu",
-  pattern: /\b(porque|porkê)\b/gi,
+  id: "ALUPEC_CALQUE_PORQUE",
+  name: "Prefer pamodi over porque",
+  category: "calque",
+  severity: "warning",
+  message:
+    "Use 'pamodi' or 'pabia' instead of 'porque/porkê' for 'because' in Kriolu",
+  pattern: /(?<![\p{L}\p{N}_])(porque|porkê)(?![\p{L}\p{N}_])/giu,
 };
 
 /**
@@ -49,12 +50,12 @@ export const PORQUE_RULE: ALUPECRule = {
  * in ka-negation.ts (KA_POSITION_RULE and NPI_CONCORD_RULE).
  */
 export const NAO_RULE: ALUPECRule = {
-  id: 'ALUPEC_CALQUE_NAO',
-  name: 'Prefer ka over não',
-  category: 'calque',
-  severity: 'warning',
+  id: "ALUPEC_CALQUE_NAO",
+  name: "Prefer ka over não",
+  category: "calque",
+  severity: "warning",
   message: "Use 'ka' instead of 'não/nao' for negation in Kriolu",
-  pattern: /\b(não|nao)\b/gi,
+  pattern: /(?<![\p{L}\p{N}_])(não|nao)(?![\p{L}\p{N}_])/giu,
 };
 
 /**

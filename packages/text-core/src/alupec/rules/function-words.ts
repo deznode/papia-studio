@@ -83,7 +83,7 @@ type AndVariant = (typeof AND_VARIANTS)[number];
 
 // Quick reject: when no standalone i/e/y token can exist, skip the tokenizer
 // scan entirely. Most lintable regions land here.
-const AND_CANDIDATE_RE = /\b[iIeEyY]\b/;
+const AND_CANDIDATE_RE = /(?<![\p{L}\p{N}_])[iIeEyY](?![\p{L}\p{N}_])/u;
 
 interface ConjToken {
   index: number;
@@ -99,7 +99,9 @@ interface ConjToken {
  */
 function findConjunctionTokens(text: string, mask: Uint8Array): ConjToken[] {
   const tokens: ConjToken[] = [];
-  for (const m of text.matchAll(/\b([iIeEyY])\b/g)) {
+  for (const m of text.matchAll(
+    /(?<![\p{L}\p{N}_])([iIeEyY])(?![\p{L}\p{N}_])/gu
+  )) {
     if (m.index === undefined) continue;
     const idx = m.index;
     if (mask[idx]) continue;

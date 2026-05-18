@@ -22,25 +22,13 @@ import {
 } from "./rules/digraphs.js";
 import { AND_COPULA_RULE, AND_NP_NUDGE_RULE } from "./rules/function-words.js";
 import { buildSkipMask } from "./skip-mask.js";
+import { getFullWord } from "./word-utils.js";
 import type { UserWordEntry } from "./wordlist-merged.js";
 import type { GlossaryEntry } from "../glossary.js";
 import { GlossaryCheck } from "../qc/glossary.js";
 
 /** IDs of rules that require word list validation */
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
-
-/**
- * Extract the full word containing a match position.
- * Expands from match boundaries to word boundaries (\w characters).
- * Used to check user dictionary against full words, not partial matches.
- */
-function getFullWord(text: string, start: number, end: number): string {
-  let wordStart = start;
-  let wordEnd = end;
-  while (wordStart > 0 && /\w/.test(text[wordStart - 1]!)) wordStart--;
-  while (wordEnd < text.length && /\w/.test(text[wordEnd]!)) wordEnd++;
-  return text.slice(wordStart, wordEnd);
-}
 
 /**
  * Preserve the case pattern of the source word when replacing with target.
@@ -79,12 +67,6 @@ function computeExpected(
       return matchedWord.replace(/ç/gi, "s");
     case "ALUPEC_CHAR_TILDE_O":
       return matchedWord.replace(/õ/gi, "on");
-
-    // Digraph TX - anchored to word start to avoid corrupting multi-ch words
-    case "ALUPEC_DIGRAPH_TX":
-      return matchedWord.replace(/^ch/i, (m) =>
-        m === "CH" ? "TX" : m === "Ch" ? "Tx" : "tx"
-      );
 
     // Calques - whole word replacement with case preservation
     case "ALUPEC_CALQUE_MAS":

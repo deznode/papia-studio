@@ -8,14 +8,17 @@
  * Note: não/nao → ka is already handled by NAO_RULE in calques.ts.
  */
 
-import type { ALUPECRule, RuleMatch } from '../types.js';
-import { getVerbSet, getNonVerbSet } from '../wordlist.js';
+import type { ALUPECRule, RuleMatch } from "../types.js";
+import { getVerbSet, getNonVerbSet } from "../wordlist.js";
+import { unicodeWord } from "../regex-utils.js";
+
+const KA_TEST_PATTERN = new RegExp(unicodeWord("ka"), "iu");
 
 /** TMA markers that can follow ka */
-const TMA_MARKERS = new Set(['ta', 'sta', 'sa', 'ba', 'al', 'a', 'dja']);
+const TMA_MARKERS = new Set(["ta", "sta", "sa", "ba", "al", "a", "dja"]);
 
 /** Negative polarity items that require ka (strict negative concord) */
-const NPI_WORDS = ['ningen', 'nada', 'nunka', 'ninhun'];
+const NPI_WORDS = ["ningen", "nada", "nunka", "ninhun"];
 
 /** Split text into sentence segments with absolute start offsets. */
 function splitSentences(text: string): Array<{ text: string; start: number }> {
@@ -49,10 +52,10 @@ function validateNpiConcord(text: string): RuleMatch[] {
   const matches: RuleMatch[] = [];
 
   for (const sentence of splitSentences(text)) {
-    if (/\bka\b/i.test(sentence.text)) continue;
+    if (KA_TEST_PATTERN.test(sentence.text)) continue;
 
     for (const npi of NPI_WORDS) {
-      const pattern = new RegExp(`\\b${npi}\\b`, 'gi');
+      const pattern = new RegExp(unicodeWord(npi), "giu");
       let m: RegExpExecArray | null;
 
       while ((m = pattern.exec(sentence.text)) !== null) {
@@ -70,10 +73,10 @@ function validateNpiConcord(text: string): RuleMatch[] {
 }
 
 export const NPI_CONCORD_RULE: ALUPECRule = {
-  id: 'ALUPEC_NEGATION_NPI',
-  name: 'NPI requires ka',
-  category: 'negation',
-  severity: 'error',
+  id: "ALUPEC_NEGATION_NPI",
+  name: "NPI requires ka",
+  category: "negation",
+  severity: "error",
   message:
     "Negative polarity items (ningen, nada, nunka, ninhun) require the negation marker 'ka' in the same sentence.",
   validate: validateNpiConcord,
@@ -90,7 +93,7 @@ function validateKaPosition(text: string): RuleMatch[] {
   const verbs = getVerbSet();
   const nonVerbs = getNonVerbSet();
 
-  const kaPattern = /\bka\b/gi;
+  const kaPattern = new RegExp(unicodeWord("ka"), "giu");
   let m: RegExpExecArray | null;
 
   while ((m = kaPattern.exec(text)) !== null) {
@@ -119,10 +122,10 @@ function validateKaPosition(text: string): RuleMatch[] {
 }
 
 export const KA_POSITION_RULE: ALUPECRule = {
-  id: 'ALUPEC_NEGATION_KA_POS',
-  name: 'ka should precede verb',
-  category: 'negation',
-  severity: 'warning',
+  id: "ALUPEC_NEGATION_KA_POS",
+  name: "ka should precede verb",
+  category: "negation",
+  severity: "warning",
   message:
     "The negation marker 'ka' should be followed by a verb or TMA marker, not a noun or adjective.",
   validate: validateKaPosition,

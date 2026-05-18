@@ -13,12 +13,17 @@ import { getVerbSet, getNonVerbSet } from "../wordlist.js";
 import { unicodeWord } from "../regex-utils.js";
 
 const KA_TEST_PATTERN = new RegExp(unicodeWord("ka"), "iu");
+const KA_PATTERN = new RegExp(unicodeWord("ka"), "giu");
 
 /** TMA markers that can follow ka */
 const TMA_MARKERS = new Set(["ta", "sta", "sa", "ba", "al", "a", "dja"]);
 
 /** Negative polarity items that require ka (strict negative concord) */
-const NPI_WORDS = ["ningen", "nada", "nunka", "ninhun"];
+const NPI_WORDS = ["ningen", "nada", "nunka", "ninhun"] as const;
+
+const NPI_PATTERNS: readonly RegExp[] = NPI_WORDS.map(
+  (w) => new RegExp(unicodeWord(w), "giu")
+);
 
 /** Split text into sentence segments with absolute start offsets. */
 function splitSentences(text: string): Array<{ text: string; start: number }> {
@@ -54,11 +59,9 @@ function validateNpiConcord(text: string): RuleMatch[] {
   for (const sentence of splitSentences(text)) {
     if (KA_TEST_PATTERN.test(sentence.text)) continue;
 
-    for (const npi of NPI_WORDS) {
-      const pattern = new RegExp(unicodeWord(npi), "giu");
-      let m: RegExpExecArray | null;
-
-      while ((m = pattern.exec(sentence.text)) !== null) {
+    for (const pattern of NPI_PATTERNS) {
+      for (const m of sentence.text.matchAll(pattern)) {
+        if (m.index === undefined) continue;
         const absStart = sentence.start + m.index;
         matches.push({
           start: absStart,
@@ -93,10 +96,8 @@ function validateKaPosition(text: string): RuleMatch[] {
   const verbs = getVerbSet();
   const nonVerbs = getNonVerbSet();
 
-  const kaPattern = new RegExp(unicodeWord("ka"), "giu");
-  let m: RegExpExecArray | null;
-
-  while ((m = kaPattern.exec(text)) !== null) {
+  for (const m of text.matchAll(KA_PATTERN)) {
+    if (m.index === undefined) continue;
     const word = nextWord(text, m.index + m[0].length);
     if (!word) continue;
 

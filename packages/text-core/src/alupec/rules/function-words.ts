@@ -10,6 +10,7 @@
  */
 
 import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
+import { unicodeWord } from "../regex-utils.js";
 
 // Apostrophe-bearing patterns (n', k', d', p') can't rely on `\b` because `'`
 // is not a word character — `\b` would treat the apostrophe itself as the
@@ -83,7 +84,8 @@ type AndVariant = (typeof AND_VARIANTS)[number];
 
 // Quick reject: when no standalone i/e/y token can exist, skip the tokenizer
 // scan entirely. Most lintable regions land here.
-const AND_CANDIDATE_RE = /(?<![\p{L}\p{N}_])[iIeEyY](?![\p{L}\p{N}_])/u;
+const AND_CANDIDATE_RE = new RegExp(unicodeWord("[iIeEyY]"), "u");
+const AND_TOKEN_RE = new RegExp(unicodeWord("([iIeEyY])"), "gu");
 
 interface ConjToken {
   index: number;
@@ -99,9 +101,7 @@ interface ConjToken {
  */
 function findConjunctionTokens(text: string, mask: Uint8Array): ConjToken[] {
   const tokens: ConjToken[] = [];
-  for (const m of text.matchAll(
-    /(?<![\p{L}\p{N}_])([iIeEyY])(?![\p{L}\p{N}_])/gu
-  )) {
+  for (const m of text.matchAll(AND_TOKEN_RE)) {
     if (m.index === undefined) continue;
     const idx = m.index;
     if (mask[idx]) continue;

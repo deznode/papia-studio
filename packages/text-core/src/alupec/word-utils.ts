@@ -3,14 +3,8 @@
  */
 
 /**
- * Extract the full word containing a match position.
- *
- * Expands from match boundaries to ASCII word boundaries (`\w` characters).
- * Used to check user dictionary or proper-noun allowlists against full words,
- * not partial regex matches.
- *
- * NOTE: This intentionally uses ASCII `\w` to preserve historical behavior;
- * Unicode-aware token extraction is a separate concern (tracked for later).
+ * Expand match boundaries to ASCII word boundaries (`\w`). Used to check user
+ * dictionary / proper-noun allowlists against full words, not regex fragments.
  */
 export function getFullWord(text: string, start: number, end: number): string {
   let wordStart = start;

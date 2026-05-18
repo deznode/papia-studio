@@ -55,6 +55,26 @@ const DIALECT_MARKERS: Record<string, readonly TMAMarker[]> = {
 const MIN_OCCURRENCES = 2;
 const CONFIDENCE_THRESHOLD = 0.7;
 
+const ALL_MARKERS: readonly TMAMarker[] = [
+  "sta ta",
+  "sta na",
+  "sa ta",
+  "sata",
+  "tita",
+  "sta",
+  "ata",
+  "sa",
+  "ta",
+];
+
+// Multi-word markers ("sta ta") match across any whitespace run.
+const MARKER_PATTERNS: Record<TMAMarker, RegExp> = Object.fromEntries(
+  ALL_MARKERS.map((m) => [
+    m,
+    new RegExp(unicodeWord(m.replace(/ /g, "\\s+")), "giu"),
+  ])
+) as Record<TMAMarker, RegExp>;
+
 function collectTMAMarkers(
   text: string,
   markers: readonly TMAMarker[] = DIALECT_MARKERS.general!
@@ -71,22 +91,16 @@ function collectTMAMarkers(
   const claimed = new Set<number>();
 
   for (const marker of markers) {
-    // Escape spaces in multi-word markers for regex
-    // Use \s+ to match one or more whitespace chars between words
-    const escapedMarker = marker.replace(/ /g, "\\s+");
-    const pattern = new RegExp(unicodeWord(escapedMarker), "giu");
-    let match: RegExpExecArray | null;
-
-    while ((match = pattern.exec(text)) !== null) {
-      if (!claimed.has(match.index)) {
-        const matchLength = match[0].length;
-        occurrences
-          .get(marker)!
-          .push({ index: match.index, length: matchLength });
-        // Claim all character positions so shorter markers won't rematch
-        for (let i = match.index; i < match.index + matchLength; i++) {
-          claimed.add(i);
-        }
+    for (const match of text.matchAll(MARKER_PATTERNS[marker])) {
+      if (match.index === undefined) continue;
+      if (claimed.has(match.index)) continue;
+      const matchLength = match[0].length;
+      occurrences
+        .get(marker)!
+        .push({ index: match.index, length: matchLength });
+      // Claim all character positions so shorter markers won't rematch
+      for (let i = match.index; i < match.index + matchLength; i++) {
+        claimed.add(i);
       }
     }
   }

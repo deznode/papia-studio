@@ -16,33 +16,44 @@ import { fileURLToPath } from "node:url";
 
 const RULES_DIR = dirname(fileURLToPath(import.meta.url));
 
+function findOffenders(probe: RegExp, message: string): string {
+  const offenders: string[] = [];
+
+  for (const name of readdirSync(RULES_DIR)) {
+    if (!name.endsWith(".ts")) continue;
+    if (name.endsWith(".test.ts")) continue;
+
+    const source = readFileSync(join(RULES_DIR, name), "utf8");
+    const lines = source.split("\n");
+
+    lines.forEach((rawLine, i) => {
+      // Strip single-line comments so docstrings mentioning the pattern don't trip.
+      const code = rawLine.replace(/\/\/.*$/, "");
+      if (probe.test(code)) {
+        offenders.push(`${name}:${i + 1}: ${rawLine.trim()}`);
+      }
+    });
+  }
+
+  return offenders.length === 0
+    ? ""
+    : `${message}\nOffenders:\n${offenders.join("\n")}`;
+}
+
 describe("rules/*.ts uses Unicode-aware word boundaries", () => {
   it("contains no raw `\\b` regex token in rule source", () => {
-    const offenders: string[] = [];
+    const failure = findOffenders(
+      /\\b/,
+      "Found raw \\b usages in rules/. Use unicodeWord() / UNICODE_WORD_BEFORE / UNICODE_WORD_AFTER from ../regex-utils.ts instead."
+    );
+    expect(failure, failure).toBe("");
+  });
 
-    for (const name of readdirSync(RULES_DIR)) {
-      if (!name.endsWith(".ts")) continue;
-      if (name.endsWith(".test.ts")) continue;
-
-      const source = readFileSync(join(RULES_DIR, name), "utf8");
-      const lines = source.split("\n");
-
-      lines.forEach((rawLine, i) => {
-        // Strip single-line comments so docstrings mentioning `\b` don't trip.
-        const code = rawLine.replace(/\/\/.*$/, "");
-        // Look for either a literal regex `\b` or a template-string `\\b`.
-        // Both indicate ASCII-only boundary semantics inside a RegExp.
-        if (/\\b/.test(code)) {
-          offenders.push(`${name}:${i + 1}: ${rawLine.trim()}`);
-        }
-      });
-    }
-
-    expect(
-      offenders,
-      `Found raw \\b usages in rules/. Use unicodeWord() / UNICODE_WORD_BEFORE / UNICODE_WORD_AFTER from ../regex-utils.ts instead.\nOffenders:\n${offenders.join(
-        "\n"
-      )}`
-    ).toEqual([]);
+  it("contains no inline `\\p{L}\\p{N}_` lookarounds in rule source", () => {
+    const failure = findOffenders(
+      /\\p\{L\}\\p\{N\}_/,
+      "Found inline Unicode-boundary literal in rules/. Use unicodeWord() / UNICODE_WORD_BEFORE / UNICODE_WORD_AFTER from ../regex-utils.ts instead — keep the abstraction in one place."
+    );
+    expect(failure, failure).toBe("");
   });
 });

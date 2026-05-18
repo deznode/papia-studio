@@ -266,19 +266,17 @@ export class ALUPECLinter {
     const matches: RuleMatch[] = [];
     const requiresWordList = WORDLIST_RULE_IDS.has(rule.id);
 
-    const pattern = new RegExp(rule.pattern.source, rule.pattern.flags);
-
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(text)) !== null) {
+    // `matchAll` requires the `g` flag and is stateless (no shared lastIndex),
+    // so the module-level regex on each rule can be reused safely without
+    // cloning per lint.
+    for (const match of text.matchAll(rule.pattern)) {
+      if (match.index === undefined) continue;
       const matchedWord = match[0];
 
       // Drop matches whose start lies inside a masked region (fenced code,
       // inline code, HTML/JSX tag, JSX expression, frontmatter). This is the
       // single chokepoint that gives the entire DIGRAPH family fence-awareness.
-      if (skipMask[match.index]) {
-        if (matchedWord.length === 0) pattern.lastIndex++;
-        continue;
-      }
+      if (skipMask[match.index]) continue;
 
       if (requiresWordList) {
         const correctedForm = validateDigraphMatch(matchedWord, rule.id);
@@ -291,19 +289,12 @@ export class ALUPECLinter {
           });
         }
       } else {
-        const ruleMatch: RuleMatch = {
+        matches.push({
           start: match.index,
           end: match.index + matchedWord.length,
           found: matchedWord,
           expected: computeExpected(rule.id, matchedWord),
-        };
-
-        matches.push(ruleMatch);
-      }
-
-      // Prevent infinite loop on zero-length matches
-      if (matchedWord.length === 0) {
-        pattern.lastIndex++;
+        });
       }
     }
 

@@ -31,7 +31,10 @@ import { getFullWord } from "../word-utils.js";
  * Brand allowlist: tokens like `ChatGPT`, `Chrome`, `Cherokee` are skipped
  * via `isProperNoun(getFullWord(...))`. See proper-nouns.ts.
  */
-const CH_TO_TX_PATTERN_SOURCE = `${UNICODE_WORD_BEFORE}ch(?=[aeiouáéíóú])`;
+const CH_TO_TX_PATTERN = new RegExp(
+  `${UNICODE_WORD_BEFORE}ch(?=[aeiouáéíóú])`,
+  "giu"
+);
 
 function chToTxReplacement(matched: string): string {
   return matched === "CH" ? "TX" : matched === "Ch" ? "Tx" : "tx";
@@ -39,8 +42,7 @@ function chToTxReplacement(matched: string): string {
 
 function validateChToTx(text: string, ctx: RuleContext): RuleMatch[] {
   const matches: RuleMatch[] = [];
-  const pattern = new RegExp(CH_TO_TX_PATTERN_SOURCE, "giu");
-  for (const m of text.matchAll(pattern)) {
+  for (const m of text.matchAll(CH_TO_TX_PATTERN)) {
     if (m.index === undefined) continue;
     if (ctx.skipMask[m.index]) continue;
     const fullWord = getFullWord(text, m.index, m.index + m[0].length);
@@ -88,7 +90,7 @@ export const J_TO_DJ_RULE: ALUPECRule = {
   severity: "error",
   message: "Use 'dj' instead of 'j' for /dʒ/ sound in ALUPEC",
   // Match word-initial j followed by vowel
-  pattern: /(?<![\p{L}\p{N}_])j[aeiouáéíóú]\w*/giu,
+  pattern: new RegExp(`${UNICODE_WORD_BEFORE}j[aeiouáéíóú]\\w*`, "giu"),
   // No autofix - requires word list validation in linter
 };
 
@@ -112,7 +114,7 @@ export const LI_TO_LH_RULE: ALUPECRule = {
   severity: "warning",
   message: "Consider 'lh' instead of 'li/ly' for /ʎ/ sound in ALUPEC",
   // Match words containing li or ly followed by vowel
-  pattern: /(?<![\p{L}\p{N}_])\w*l[iy][aeiouáéíóú]\w*/giu,
+  pattern: new RegExp(`${UNICODE_WORD_BEFORE}\\w*l[iy][aeiouáéíóú]\\w*`, "giu"),
   // No autofix - requires word list validation in linter
 };
 
@@ -135,7 +137,7 @@ export const NI_TO_NH_RULE: ALUPECRule = {
   severity: "warning",
   message: "Consider 'nh' for /ɲ/ sound in ALUPEC",
   // Match words containing ni or ny (excluding already-nh words)
-  pattern: /(?<![\p{L}\p{N}_])\w*n[iy][aeiouáéíóú]\w*/giu,
+  pattern: new RegExp(`${UNICODE_WORD_BEFORE}\\w*n[iy][aeiouáéíóú]\\w*`, "giu"),
   // No autofix - requires word list validation in linter
 };
 

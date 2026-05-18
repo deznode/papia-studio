@@ -9,6 +9,7 @@
  */
 
 import type { ALUPECRule } from "../types.js";
+import { unicodeWord } from "../regex-utils.js";
 
 /**
  * Rule: mas → ma
@@ -21,7 +22,7 @@ export const MAS_RULE: ALUPECRule = {
   category: "calque",
   severity: "warning",
   message: "Use 'ma' instead of 'mas' for 'but' in Kriolu",
-  pattern: /(?<![\p{L}\p{N}_])mas(?![\p{L}\p{N}_])/giu,
+  pattern: new RegExp(unicodeWord("mas"), "giu"),
 };
 
 /**
@@ -37,7 +38,7 @@ export const PORQUE_RULE: ALUPECRule = {
   severity: "warning",
   message:
     "Use 'pamodi' or 'pabia' instead of 'porque/porkê' for 'because' in Kriolu",
-  pattern: /(?<![\p{L}\p{N}_])(porque|porkê)(?![\p{L}\p{N}_])/giu,
+  pattern: new RegExp(unicodeWord("(porque|porkê)"), "giu"),
 };
 
 /**
@@ -55,7 +56,7 @@ export const NAO_RULE: ALUPECRule = {
   category: "calque",
   severity: "warning",
   message: "Use 'ka' instead of 'não/nao' for negation in Kriolu",
-  pattern: /(?<![\p{L}\p{N}_])(não|nao)(?![\p{L}\p{N}_])/giu,
+  pattern: new RegExp(unicodeWord("(não|nao)"), "giu"),
 };
 
 /**

@@ -11,8 +11,11 @@
  * Phase 1b adds j→dj, li→lh, ni→nh with word list validation.
  */
 
-import type { ALUPECRule } from '../types.js';
-import { findDjForm, findLhForm, findNhForm } from '../wordlist.js';
+import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
+import { findDjForm, findLhForm, findNhForm } from "../wordlist.js";
+import { UNICODE_WORD_BEFORE } from "../regex-utils.js";
+import { isProperNoun } from "../proper-nouns.js";
+import { getFullWord } from "../word-utils.js";
 
 /**
  * Rule: ch + vowel at word start should be 'tx'
@@ -25,16 +28,42 @@ import { findDjForm, findLhForm, findNhForm } from '../wordlist.js';
  * - chora → txora (cry)
  * - chefo → txefo (boss, borrowed from Portuguese)
  *
- * Pattern: Word boundary + 'ch' + vowel (a, e, i, o, u)
- * This catches the most common cases while avoiding false positives.
+ * Brand allowlist: tokens like `ChatGPT`, `Chrome`, `Cherokee` are skipped
+ * via `isProperNoun(getFullWord(...))`. See proper-nouns.ts.
  */
+const CH_TO_TX_PATTERN = new RegExp(
+  `${UNICODE_WORD_BEFORE}ch(?=[aeiouáéíóú])`,
+  "giu"
+);
+
+function chToTxReplacement(matched: string): string {
+  return matched === "CH" ? "TX" : matched === "Ch" ? "Tx" : "tx";
+}
+
+function validateChToTx(text: string, ctx: RuleContext): RuleMatch[] {
+  const matches: RuleMatch[] = [];
+  for (const m of text.matchAll(CH_TO_TX_PATTERN)) {
+    if (m.index === undefined) continue;
+    if (ctx.skipMask[m.index]) continue;
+    const fullWord = getFullWord(text, m.index, m.index + m[0].length);
+    if (isProperNoun(fullWord)) continue;
+    matches.push({
+      start: m.index,
+      end: m.index + m[0].length,
+      found: m[0],
+      expected: chToTxReplacement(m[0]),
+    });
+  }
+  return matches;
+}
+
 export const CH_TO_TX_RULE: ALUPECRule = {
-  id: 'ALUPEC_DIGRAPH_TX',
-  name: 'Use tx instead of ch',
-  category: 'digraph',
-  severity: 'error',
+  id: "ALUPEC_DIGRAPH_TX",
+  name: "Use tx instead of ch",
+  category: "digraph",
+  severity: "error",
   message: "Use 'tx' instead of 'ch' for /tʃ/ sound in ALUPEC",
-  pattern: /\bch(?=[aeiouáéíóú])/gi,
+  validate: validateChToTx,
 };
 
 /**
@@ -55,13 +84,13 @@ export const CH_TO_TX_RULE: ALUPECRule = {
  * happens in the linter via word list lookup.
  */
 export const J_TO_DJ_RULE: ALUPECRule = {
-  id: 'ALUPEC_DIGRAPH_DJ',
-  name: 'Use dj instead of j for /dʒ/ sound',
-  category: 'digraph',
-  severity: 'error',
+  id: "ALUPEC_DIGRAPH_DJ",
+  name: "Use dj instead of j for /dʒ/ sound",
+  category: "digraph",
+  severity: "error",
   message: "Use 'dj' instead of 'j' for /dʒ/ sound in ALUPEC",
   // Match word-initial j followed by vowel
-  pattern: /\bj[aeiouáéíóú]\w*/gi,
+  pattern: new RegExp(`${UNICODE_WORD_BEFORE}j[aeiouáéíóú]\\w*`, "giu"),
   // No autofix - requires word list validation in linter
 };
 
@@ -79,13 +108,13 @@ export const J_TO_DJ_RULE: ALUPECRule = {
  * - BUT: lista stays lista (list - no lh form)
  */
 export const LI_TO_LH_RULE: ALUPECRule = {
-  id: 'ALUPEC_DIGRAPH_LH',
-  name: 'Use lh instead of li/ly for /ʎ/ sound',
-  category: 'digraph',
-  severity: 'warning',
+  id: "ALUPEC_DIGRAPH_LH",
+  name: "Use lh instead of li/ly for /ʎ/ sound",
+  category: "digraph",
+  severity: "warning",
   message: "Consider 'lh' instead of 'li/ly' for /ʎ/ sound in ALUPEC",
   // Match words containing li or ly followed by vowel
-  pattern: /\b\w*l[iy][aeiouáéíóú]\w*/gi,
+  pattern: new RegExp(`${UNICODE_WORD_BEFORE}\\w*l[iy][aeiouáéíóú]\\w*`, "giu"),
   // No autofix - requires word list validation in linter
 };
 
@@ -102,13 +131,13 @@ export const LI_TO_LH_RULE: ALUPECRule = {
  * - BUT flags incorrect patterns like "nino" if "ninho" exists
  */
 export const NI_TO_NH_RULE: ALUPECRule = {
-  id: 'ALUPEC_DIGRAPH_NH',
-  name: 'Use nh for /ɲ/ sound',
-  category: 'digraph',
-  severity: 'warning',
+  id: "ALUPEC_DIGRAPH_NH",
+  name: "Use nh for /ɲ/ sound",
+  category: "digraph",
+  severity: "warning",
   message: "Consider 'nh' for /ɲ/ sound in ALUPEC",
   // Match words containing ni or ny (excluding already-nh words)
-  pattern: /\b\w*n[iy][aeiouáéíóú]\w*/gi,
+  pattern: new RegExp(`${UNICODE_WORD_BEFORE}\\w*n[iy][aeiouáéíóú]\\w*`, "giu"),
   // No autofix - requires word list validation in linter
 };
 
@@ -133,11 +162,11 @@ export function validateDigraphMatch(
   ruleId: string
 ): string | undefined {
   switch (ruleId) {
-    case 'ALUPEC_DIGRAPH_DJ':
+    case "ALUPEC_DIGRAPH_DJ":
       return findDjForm(word);
-    case 'ALUPEC_DIGRAPH_LH':
+    case "ALUPEC_DIGRAPH_LH":
       return findLhForm(word);
-    case 'ALUPEC_DIGRAPH_NH':
+    case "ALUPEC_DIGRAPH_NH":
       return findNhForm(word);
     default:
       return undefined;

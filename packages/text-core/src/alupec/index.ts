@@ -31,6 +31,9 @@ export type { CreateLinterOptions, LintPolicy } from "./linter.js";
 // Skip mask (shared by AND + DIGRAPH rule families)
 export { buildSkipMask } from "./skip-mask.js";
 
+// Proper-noun / brand allowlist (composable by downstream tools)
+export { PROPER_NOUNS, isProperNoun } from "./proper-nouns.js";
+
 // Rules
 export {
   FORBIDDEN_CHAR_RULES,

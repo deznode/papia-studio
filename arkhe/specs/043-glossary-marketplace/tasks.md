@@ -247,7 +247,7 @@ TTL-aware caching for catalog index responses. TTL is **24h** by spec (FR-001), 
 **Type:** test
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-05, T-06]
 **Files:** `packages/skrebe-web/e2e/migration-v7-to-v8.spec.ts`
 

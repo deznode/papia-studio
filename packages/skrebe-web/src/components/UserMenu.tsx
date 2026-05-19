@@ -29,6 +29,7 @@ import { useQuota } from "@/lib/quota-store";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import { useTheme } from "@/context/ThemeContext";
 
 interface UserMenuProps {
@@ -76,11 +77,7 @@ function QuotaBadge({
   isAuthenticated: boolean;
 }): ReactNode {
   const quota = useQuota();
-  const [byok, setByok] = useState(false);
-
-  useEffect(() => {
-    setByok(hasAnyApiKey());
-  }, []);
+  const [byok] = useState(() => hasAnyApiKey());
 
   if (byok) {
     return (
@@ -111,9 +108,13 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
   const pathname = usePathname();
   const isMobile = useIsMobile(768);
   const { theme, toggleTheme } = useTheme();
+  const { count: updateCount } = useAvailableUpdates();
 
   // SSR guard for createPortal
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
 
   // Body scroll lock — only for mobile overlay
   useBodyScrollLock(popoverOpen && isMobile);
@@ -203,17 +204,31 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
                 <nav className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
                   {/* Navigation */}
                   <div className="space-y-0.5">
-                    {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
-                      <Link
-                        key={href}
-                        href={href}
-                        onClick={closePopover}
-                        className={navLinkClass(href)}
-                      >
-                        <Icon className="h-4 w-4" />
-                        {label}
-                      </Link>
-                    ))}
+                    {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                      const badge =
+                        href === "/marketplace" && updateCount > 0
+                          ? updateCount
+                          : 0;
+                      return (
+                        <Link
+                          key={href}
+                          href={href}
+                          onClick={closePopover}
+                          className={navLinkClass(href)}
+                        >
+                          <Icon className="h-4 w-4" />
+                          {label}
+                          {badge > 0 && (
+                            <span
+                              aria-label={`${badge} preset update${badge === 1 ? "" : "s"} available`}
+                              className="ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
+                            >
+                              {badge > 99 ? "99+" : badge}
+                            </span>
+                          )}
+                        </Link>
+                      );
+                    })}
                     {onImport && (
                       <button
                         onClick={() => {

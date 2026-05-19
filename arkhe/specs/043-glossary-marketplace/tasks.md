@@ -2,7 +2,7 @@
 
 **Spec:** 043-glossary-marketplace
 **Plan:** [plan.md](./plan.md)
-**Last revised:** 2026-05-19 (pre-Wave-1 reality check — DB v8, Zod validators, GlossaryEntry extension, PresetDialect, hardening)
+**Last revised:** 2026-05-19 (Wave 3 — installFlow + InstallButton + UninstallDialog landed; T-14, T-15 COMPLETED)
 **Total Tasks:** 25 (was 23; +T-02b integrity hashes, +T-02c index schema; T-22 simplified)
 **Estimated Effort:** ~58-90 hours
 
@@ -273,9 +273,9 @@ Playwright test that seeds a v7 database with realistic data across every existi
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-03, T-07]
-**Files:** `packages/skrebe-web/src/hooks/useCatalog.ts`
+**Files:** `packages/skrebe-web/src/hooks/useCatalog.ts`, `packages/skrebe-web/src/hooks/useCatalog.test.ts`
 
 #### Description
 
@@ -296,9 +296,9 @@ Reactive hook that returns the catalog with a stale flag. Tries fresh fetch, fal
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-09]
-**Files:** `packages/skrebe-web/src/app/marketplace/page.tsx`, `packages/skrebe-web/src/components/Marketplace/RefreshButton.tsx`
+**Files:** `packages/skrebe-web/src/app/(app)/marketplace/page.tsx`, `packages/skrebe-web/src/components/Marketplace/RefreshButton.tsx`, `packages/skrebe-web/src/components/Marketplace/MarketplacePage.tsx`
 
 #### Description
 
@@ -322,9 +322,9 @@ Page shell following the `/dictionary` and `/settings` pattern. Header, breadcru
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-10]
-**Files:** `packages/skrebe-web/src/components/Marketplace/PresetCard.tsx`
+**Files:** `packages/skrebe-web/src/components/Marketplace/PresetCard.tsx`, `packages/skrebe-web/src/hooks/useInstalledPresets.ts`
 
 #### Description
 
@@ -346,9 +346,9 @@ Card displaying a preset's metadata at-a-glance. Click opens detail view.
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-10, T-11]
-**Files:** `packages/skrebe-web/src/components/Marketplace/PresetSearchBar.tsx`, `packages/skrebe-web/src/components/Marketplace/DomainFilterChips.tsx`
+**Files:** `packages/skrebe-web/src/components/Marketplace/PresetSearchBar.tsx`, `packages/skrebe-web/src/components/Marketplace/DomainFilterChips.tsx` (also exports `DialectFilterChips`)
 
 #### Description
 
@@ -372,7 +372,7 @@ Search input + domain/dialect filter chips. State syncs to URL query params. Mob
 **Type:** feature
 **Priority:** P1
 **Effort:** L (4-8h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-11]
 **Files:** `packages/skrebe-web/src/components/Marketplace/PresetDetail.tsx`
 
@@ -400,9 +400,9 @@ Expanded view showing full manifest, sources, authors, and a preview of the firs
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-06, T-13]
-**Files:** `packages/skrebe-web/src/services/installFlow.ts`
+**Files:** `packages/skrebe-web/src/services/installFlow.ts`, `packages/skrebe-web/src/services/installFlow.test.ts`
 
 #### Description
 
@@ -424,9 +424,9 @@ Orchestrates fetch + schema validation + InstalledPresetService.install. Single 
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-14]
-**Files:** `packages/skrebe-web/src/components/Marketplace/InstallButton.tsx`, `packages/skrebe-web/src/components/Marketplace/UninstallDialog.tsx`
+**Files:** `packages/skrebe-web/src/components/Marketplace/InstallButton.tsx`, `packages/skrebe-web/src/components/Marketplace/UninstallDialog.tsx`, `packages/skrebe-web/src/components/Marketplace/InstallButton.test.tsx`, `packages/skrebe-web/src/components/Marketplace/PresetDetail.tsx` (modified — placeholder → InstallButton)
 
 #### Description
 

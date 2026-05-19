@@ -1,0 +1,183 @@
+name: Schema Drift Check
+
+# Nightly check that mirrored JSON schemas in packages/text-core/schemas/
+# match the canonical source in deznode/papia-presets@main. Drift surfaces
+# via a labelled GitHub issue rather than a red workflow run; the workflow
+# only fails on actual runtime errors (e.g. fetch failures).
+#
+# Excluded: catalog-index.schema.json — text-core is the source of truth
+# for that one, it is NOT mirrored from papia-presets.
+
+on:
+  schedule:
+    # Nightly at 07:00 UTC
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  drift-check:
+    name: Check schema drift
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DRIFT_LABEL: schema-drift
+      UPSTREAM_BASE: https://raw.githubusercontent.com/deznode/papia-presets/main/schema
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Ensure drift label exists
+        run: |
+          if ! gh label list --limit 200 | awk -F'\t' '{print $1}' | grep -Fxq "$DRIFT_LABEL"; then
+            gh label create "$DRIFT_LABEL" \
+              --description "Mirrored JSON schemas have drifted from deznode/papia-presets" \
+              --color "B60205"
+          fi
+
+      - name: Fetch upstream schemas and diff
+        id: diff
+        run: |
+          set -euo pipefail
+
+          mkdir -p /tmp/upstream-schemas
+          REPORT=/tmp/drift-report.md
+          : > "$REPORT"
+
+          DRIFTED=0
+
+          # NOTE: catalog-index.schema.json is intentionally excluded —
+          # text-core is the canonical source for that schema.
+          SCHEMAS=(
+            preset-manifest.schema.json
+            glossary-entry.schema.json
+          )
+
+          for schema in "${SCHEMAS[@]}"; do
+            url="${UPSTREAM_BASE}/${schema}"
+            local_path="packages/text-core/schemas/${schema}"
+            upstream_path="/tmp/upstream-schemas/${schema}"
+
+            echo "Fetching ${url}"
+            # --fail makes curl exit non-zero on HTTP errors so the
+            # workflow turns red when the upstream is unreachable.
+            curl --fail --silent --show-error --location \
+              --retry 3 --retry-delay 5 \
+              -o "$upstream_path" "$url"
+
+            if [ ! -f "$local_path" ]; then
+              echo "::error::Local mirror missing: $local_path"
+              exit 1
+            fi
+
+            # `diff` exits 0 if identical, 1 if different, >1 on error.
+            # We must not let a non-zero diff exit code fail the step.
+            set +e
+            diff_output=$(diff -u "$local_path" "$upstream_path")
+            diff_status=$?
+            set -e
+
+            if [ "$diff_status" -eq 0 ]; then
+              echo "OK: $schema matches upstream"
+            elif [ "$diff_status" -eq 1 ]; then
+              echo "DRIFT: $schema differs from upstream"
+              DRIFTED=1
+              {
+                echo "### \`${schema}\`"
+                echo ""
+                echo "- Canonical: <${url}>"
+                echo "- Local mirror: \`${local_path}\`"
+                echo ""
+                echo '```diff'
+                echo "$diff_output"
+                echo '```'
+                echo ""
+              } >> "$REPORT"
+            else
+              echo "::error::diff failed for $schema (exit $diff_status)"
+              exit 1
+            fi
+          done
+
+          echo "drifted=$DRIFTED" >> "$GITHUB_OUTPUT"
+          echo "report_path=$REPORT" >> "$GITHUB_OUTPUT"
+
+      - name: Build issue body
+        if: steps.diff.outputs.drifted == '1'
+        id: body
+        run: |
+          set -euo pipefail
+          BODY_FILE=/tmp/issue-body.md
+          {
+            echo "Mirrored JSON schemas under \`packages/text-core/schemas/\` have drifted from the canonical copies in [\`deznode/papia-presets@main\`](https://github.com/deznode/papia-presets/tree/main/schema)."
+            echo ""
+            echo "This issue is opened/updated automatically by the \`Schema Drift Check\` workflow. Resolve by re-mirroring the upstream schema(s) byte-for-byte, or by updating the upstream and then re-syncing here. See \`packages/text-core/schemas/HEADER.md\` for the mirroring policy."
+            echo ""
+            echo "_Last checked: $(date -u +'%Y-%m-%dT%H:%M:%SZ') (run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})_"
+            echo ""
+            echo "## Diffs"
+            echo ""
+            cat "${{ steps.diff.outputs.report_path }}"
+          } > "$BODY_FILE"
+          echo "body_path=$BODY_FILE" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update drift issue
+        if: steps.diff.outputs.drifted == '1'
+        env:
+          BODY_PATH: ${{ steps.body.outputs.body_path }}
+          ISSUE_TITLE: "Schema drift: mirrored schemas differ from deznode/papia-presets"
+        run: |
+          set -euo pipefail
+
+          # Look for an existing open issue with the drift label.
+          existing=$(gh issue list \
+            --state open \
+            --label "$DRIFT_LABEL" \
+            --json number \
+            --jq '.[0].number // empty')
+
+          if [ -n "$existing" ]; then
+            echo "Updating existing drift issue #$existing"
+            gh issue edit "$existing" \
+              --title "$ISSUE_TITLE" \
+              --body-file "$BODY_PATH"
+          else
+            echo "Opening new drift issue"
+            gh issue create \
+              --title "$ISSUE_TITLE" \
+              --label "$DRIFT_LABEL" \
+              --body-file "$BODY_PATH"
+          fi
+
+      - name: Close resolved drift issues
+        if: steps.diff.outputs.drifted == '0'
+        run: |
+          set -euo pipefail
+
+          numbers=$(gh issue list \
+            --state open \
+            --label "$DRIFT_LABEL" \
+            --json number \
+            --jq '.[].number')
+
+          if [ -z "$numbers" ]; then
+            echo "No open drift issues; nothing to close."
+            exit 0
+          fi
+
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          comment="Drift resolved: mirrored schemas now match \`deznode/papia-presets@main\` as of $(date -u +'%Y-%m-%dT%H:%M:%SZ'). Closed automatically by the \`Schema Drift Check\` workflow (run: ${run_url})."
+
+          while IFS= read -r num; do
+            [ -z "$num" ] && continue
+            echo "Closing drift issue #$num"
+            gh issue comment "$num" --body "$comment"
+            gh issue close "$num"
+          done <<< "$numbers"

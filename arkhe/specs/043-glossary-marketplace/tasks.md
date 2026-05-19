@@ -196,7 +196,7 @@ Add `installedPresets` and `catalogCache` tables in Dexie **v8** (current schema
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-05]
 **Files:** `packages/skrebe-web/src/lib/storage/installed-presets.ts`
 

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { GlossaryEntry, GlossaryPolicy } from "@papia/text-core";
 import type {
   EffectiveGlossaryEntry,
   EntryOrigin,
 } from "@/hooks/useEffectiveGlossary";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 interface GlossaryPanelProps {
   glossary: (GlossaryEntry | EffectiveGlossaryEntry)[];
@@ -19,6 +20,18 @@ interface GlossaryPanelProps {
   isImporting?: boolean;
   /** When true, hides panel chrome (header) for use inside a BottomSheet */
   embedded?: boolean;
+}
+
+function formatInstalledAt(ms: number): string {
+  try {
+    return new Date(ms).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  } catch {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
 }
 
 const POLICY_STYLES: Record<
@@ -47,8 +60,34 @@ export function GlossaryPanel({
   embedded = false,
 }: GlossaryPanelProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [presetOverridePrompt, setPresetOverridePrompt] = useState<{
+    entry: GlossaryEntry;
+    presetName: string;
+  } | null>(null);
 
   const Wrapper = embedded ? "div" : "aside";
+
+  const handleRowEdit = useCallback(
+    (entry: GlossaryEntry | EffectiveGlossaryEntry) => {
+      if (
+        "_origin" in entry &&
+        entry._origin.kind === "preset" &&
+        // If a bundle override with this id already exists, skip the prompt
+        !glossary.some(
+          (e) =>
+            e.id === entry.id && "_origin" in e && e._origin.kind === "bundle"
+        )
+      ) {
+        setPresetOverridePrompt({
+          entry,
+          presetName: entry._origin.presetName,
+        });
+        return;
+      }
+      onEdit(entry);
+    },
+    [glossary, onEdit]
+  );
 
   return (
     <Wrapper
@@ -156,7 +195,7 @@ export function GlossaryPanel({
               isHovered={hoveredId === entry.id}
               onMouseEnter={() => setHoveredId(entry.id)}
               onMouseLeave={() => setHoveredId(null)}
-              onEdit={() => onEdit(entry)}
+              onEdit={() => handleRowEdit(entry)}
               onDelete={() => onDelete(entry.id)}
               embedded={embedded}
             />
@@ -188,6 +227,20 @@ export function GlossaryPanel({
           </button>
         </div>
       </div>
+
+      {presetOverridePrompt && (
+        <ConfirmDialog
+          title="Override preset entry?"
+          message={`This entry comes from "${presetOverridePrompt.presetName}". Override in this document?`}
+          confirmLabel="Override"
+          onConfirm={() => {
+            const { entry } = presetOverridePrompt;
+            setPresetOverridePrompt(null);
+            onEdit(entry);
+          }}
+          onCancel={() => setPresetOverridePrompt(null)}
+        />
+      )}
     </Wrapper>
   );
 }
@@ -240,6 +293,16 @@ function GlossaryRow({
             {origin.kind === "global" && (
               <span className="rounded border border-primary/15 bg-primary/8 px-1.5 py-0.5 text-[9px] font-medium text-primary">
                 Global
+              </span>
+            )}
+            {origin.kind === "preset" && (
+              <span
+                className="rounded border border-foreground-faint/15 bg-foreground-faint/8 px-1.5 py-0.5 text-[9px] font-medium text-foreground-muted"
+                title={`${origin.presetName} v${origin.installedVersion} — installed ${formatInstalledAt(origin.installedAt)}`}
+              >
+                {origin.presetName.length > 20
+                  ? `${origin.presetName.slice(0, 19)}…`
+                  : origin.presetName}
               </span>
             )}
           </div>

@@ -178,6 +178,8 @@ export {
   CATALOG_SCHEMA_VERSION,
   getValidators,
   fetchIndex,
+  hasUpdate,
+  compareSemver,
 } from "./marketplace/index.js";
 export type { MarketplaceValidators } from "./marketplace/index.js";
 

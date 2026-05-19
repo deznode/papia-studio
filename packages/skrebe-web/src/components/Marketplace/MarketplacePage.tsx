@@ -16,14 +16,15 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Store, AlertTriangle } from "lucide-react";
-import { type IndexEntry } from "@papia/text-core";
+import { Store, AlertTriangle, Link as LinkIcon } from "lucide-react";
+import { DEFAULT_CATALOG_URL, type IndexEntry } from "@papia/text-core";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/Button";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useInstalledPresets } from "@/hooks/useInstalledPresets";
 import { useMarketplaceOnboarding } from "@/hooks/useMarketplaceOnboarding";
+import { settingsService } from "@/services/settingsService";
 import { RefreshButton } from "./RefreshButton";
 import { PresetCard } from "./PresetCard";
 import { PresetSearchBar } from "./PresetSearchBar";
@@ -81,7 +82,28 @@ export function MarketplacePage(): React.ReactNode {
   const searchParams = useSearchParams();
   const isMobile = useIsMobile();
 
-  const { catalog, isLoading, isStale, error, refetch } = useCatalog();
+  // FR-001 / T-21: hydrate the user's chosen catalog URL from Dexie before
+  // kicking off the network fetch. `null` means "not yet loaded" — we render
+  // the loading skeleton during that one-frame window so we don't briefly
+  // request DEFAULT_CATALOG_URL and then re-request the override.
+  const [catalogUrl, setCatalogUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const stored = await settingsService.getCatalogUrl();
+      if (cancelled) return;
+      setCatalogUrl(stored);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const isCustomCatalog =
+    catalogUrl !== null && catalogUrl !== DEFAULT_CATALOG_URL;
+
+  const { catalog, isLoading, isStale, error, refetch } = useCatalog(
+    catalogUrl ?? DEFAULT_CATALOG_URL
+  );
   const { byId: installedById } = useInstalledPresets();
   const { onboardedAt } = useMarketplaceOnboarding();
 
@@ -176,7 +198,22 @@ export function MarketplacePage(): React.ReactNode {
       <AppHeader
         title="Marketplace"
         icon={<Store className="h-5 w-5" />}
-        actions={<RefreshButton onRefresh={refetch} />}
+        actions={
+          <div className="flex items-center gap-2">
+            {isCustomCatalog && (
+              <span
+                role="status"
+                aria-label="Using a custom catalog URL"
+                title={catalogUrl ?? undefined}
+                className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-warning uppercase"
+              >
+                <LinkIcon className="h-3 w-3" aria-hidden="true" />
+                Custom catalog
+              </span>
+            )}
+            <RefreshButton onRefresh={refetch} />
+          </div>
+        }
       />
 
       <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6">

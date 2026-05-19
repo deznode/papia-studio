@@ -1,11 +1,12 @@
 /**
  * settingsService tests — covers the marketplace settings surface end-to-end
  * via fake-indexeddb so we exercise the real Dexie write path
- * (spec-043 T-16, T-20).
+ * (spec-043 T-16, T-20, T-21).
  */
 
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_CATALOG_URL } from "@papia/text-core";
 import { db } from "@/lib/storage/db";
 import { settingsService } from "./settingsService";
 
@@ -78,5 +79,52 @@ describe("settingsService.marketplaceOnboardedAt", () => {
     // Priority order survives an onboarding clear.
     expect(await settingsService.getPresetPriorityOrder()).toEqual(["x"]);
     expect(await settingsService.getMarketplaceOnboardedAt()).toBeNull();
+  });
+});
+
+describe("settingsService.catalogUrl (T-21)", () => {
+  it("returns DEFAULT_CATALOG_URL when unset", async () => {
+    expect(await settingsService.getCatalogUrl()).toBe(DEFAULT_CATALOG_URL);
+  });
+
+  it("round-trips a custom URL through Dexie", async () => {
+    const custom = "https://example.com/fork/index.json";
+    await settingsService.setCatalogUrl(custom);
+    expect(await settingsService.getCatalogUrl()).toBe(custom);
+  });
+
+  it("returns DEFAULT_CATALOG_URL when a non-string value was persisted", async () => {
+    await db.userPreferences.put({
+      key: "catalogUrl",
+      value: 42,
+      updatedAt: Date.now(),
+    });
+    expect(await settingsService.getCatalogUrl()).toBe(DEFAULT_CATALOG_URL);
+  });
+
+  it("returns DEFAULT_CATALOG_URL when an empty string is stored", async () => {
+    await db.userPreferences.put({
+      key: "catalogUrl",
+      value: "",
+      updatedAt: Date.now(),
+    });
+    expect(await settingsService.getCatalogUrl()).toBe(DEFAULT_CATALOG_URL);
+  });
+
+  it("persisting DEFAULT_CATALOG_URL explicitly survives a get (reset path)", async () => {
+    await settingsService.setCatalogUrl("https://example.com/x.json");
+    await settingsService.setCatalogUrl(DEFAULT_CATALOG_URL);
+    expect(await settingsService.getCatalogUrl()).toBe(DEFAULT_CATALOG_URL);
+  });
+
+  it("is independent of priority order and onboarding flag", async () => {
+    await settingsService.setPresetPriorityOrder(["a"]);
+    await settingsService.setMarketplaceOnboardedAt(1234);
+    await settingsService.setCatalogUrl("https://example.com/x.json");
+    expect(await settingsService.getPresetPriorityOrder()).toEqual(["a"]);
+    expect(await settingsService.getMarketplaceOnboardedAt()).toBe(1234);
+    expect(await settingsService.getCatalogUrl()).toBe(
+      "https://example.com/x.json"
+    );
   });
 });

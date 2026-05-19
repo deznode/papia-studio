@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import Link from "next/link";
+import { Store } from "lucide-react";
 import type { RightPanel } from "@/types";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import {
   BADGE_SEVERITY_STYLES,
   BADGE_DEFAULT_STYLE,
@@ -161,6 +164,11 @@ export function MobileTabBar({
   const closeMore = useCallback(() => setIsMoreOpen(false), []);
   useOnClickOutside(moreRef, closeMore, isMoreOpen);
 
+  // FR-006: surface the update-count badge on the Marketplace entry inside
+  // the More popover. The tab bar already shows 4 primary panel tabs +
+  // "More", so Marketplace (a route, not a panel) lives in overflow.
+  const { count: marketplaceUpdateCount } = useAvailableUpdates();
+
   function getBadgeCount(panelId: TabItem["id"]): number {
     switch (panelId) {
       case "issues":
@@ -280,6 +288,25 @@ export function MobileTabBar({
                   </button>
                 );
               })}
+              <Link
+                href="/marketplace"
+                onClick={() => setIsMoreOpen(false)}
+                aria-label="Marketplace"
+                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-foreground-muted transition-colors hover:bg-background-tertiary hover:text-foreground"
+              >
+                <Store className="h-5 w-5" />
+                <span className="flex-1 text-left">Marketplace</span>
+                {marketplaceUpdateCount > 0 && (
+                  <span
+                    aria-label={`${marketplaceUpdateCount} preset updates available`}
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${BADGE_DEFAULT_STYLE}`}
+                  >
+                    {marketplaceUpdateCount > 99
+                      ? "99+"
+                      : marketplaceUpdateCount}
+                  </span>
+                )}
+              </Link>
             </div>
           )}
         </div>

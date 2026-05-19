@@ -1,0 +1,239 @@
+/**
+ * installFlow — orchestrates the full install pipeline for a glossary
+ * preset (spec-043 T-14, FR-005).
+ *
+ * Pipeline:
+ *   1. Fetch `manifestUrl`  → size cap → content-type check → Zod validate
+ *   2. Fetch `glossaryUrl`  → size cap → content-type check → Zod validate
+ *   3. Check `minSkrebeVersion` against the running app version (if set)
+ *   4. Adopt each `GlossaryFileEntry` into text-core's `GlossaryEntry` shape
+ *   5. Persist via `InstalledPresetService.install(record)`
+ *
+ * Each failure mode throws a typed error from the marketplace family so the
+ * UI's `catch` site can render the right toast (per T-15 AC). No retries
+ * here — the caller (InstallButton) decides whether to surface a retry.
+ */
+
+import {
+  CatalogPayloadError,
+  CatalogUnavailableError,
+  MAX_GLOSSARY_BYTES,
+  MAX_MANIFEST_BYTES,
+  MarketplaceError,
+  PresetValidationError,
+  ACCEPTABLE_CONTENT_TYPE_PREFIXES,
+  adoptPresetEntry,
+  compareSemver,
+  getValidators,
+  type GlossaryFileEntry,
+  type IndexEntry,
+  type InstalledPreset,
+  type PresetGlossaryFile,
+  type PresetManifest,
+} from "@papia/text-core";
+import { InstalledPresetService } from "@/lib/storage/installed-presets";
+
+/**
+ * Raised when a preset declares a `minSkrebeVersion` that exceeds the
+ * running app's version. UI surfaces this as
+ * "Update Skrebe to install this preset" (FR-005, T-15).
+ */
+export class PresetVersionMismatchError extends MarketplaceError {
+  constructor(
+    message: string,
+    public readonly presetId: string,
+    public readonly required: string,
+    public readonly running: string
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Source of the running app version. Reads `NEXT_PUBLIC_APP_VERSION` (set
+ * at build time via Next.js); returns `null` when unset so the version
+ * check becomes a no-op in dev / preview builds. Surfaced as a function
+ * to keep installFlow testable — tests stub it via `vi.spyOn`.
+ */
+export function getRunningAppVersion(): string | null {
+  const v = process.env.NEXT_PUBLIC_APP_VERSION;
+  if (typeof v !== "string" || v.length === 0) return null;
+  return v;
+}
+
+async function fetchAndValidate<T>(
+  url: string,
+  presetId: string,
+  options: {
+    sizeCap: number;
+    label: "manifest" | "glossary";
+    validate: (value: unknown) =>
+      | { success: true; data: T }
+      | {
+          success: false;
+          issues: ReadonlyArray<{
+            path: ReadonlyArray<string | number>;
+            message: string;
+          }>;
+        };
+  }
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch (cause) {
+    throw new CatalogUnavailableError(
+      `${options.label} fetch failed for ${url}`,
+      { cause }
+    );
+  }
+
+  if (!response.ok) {
+    throw new CatalogUnavailableError(
+      `${options.label} fetch returned ${response.status} ${response.statusText} for ${url}`
+    );
+  }
+
+  const contentType = response.headers.get("content-type") ?? "";
+  const contentTypeOk = ACCEPTABLE_CONTENT_TYPE_PREFIXES.some((prefix) =>
+    contentType.toLowerCase().startsWith(prefix)
+  );
+  if (!contentTypeOk) {
+    throw new CatalogPayloadError(
+      `${options.label} response has unexpected content-type ${JSON.stringify(contentType)}`,
+      { kind: "content-type", url, observed: contentType }
+    );
+  }
+
+  const text = await response.text();
+  if (text.length > options.sizeCap) {
+    throw new CatalogPayloadError(
+      `${options.label} payload ${text.length} bytes exceeds limit ${options.sizeCap}`,
+      {
+        kind: "oversize",
+        url,
+        observed: text.length,
+        limit: options.sizeCap,
+      }
+    );
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new PresetValidationError(
+      `${options.label} body is not valid JSON`,
+      presetId,
+      undefined
+    );
+  }
+
+  const result = options.validate(parsed);
+  if (!result.success) {
+    throw new PresetValidationError(
+      `${options.label} payload failed schema validation`,
+      presetId,
+      result.issues
+    );
+  }
+  return result.data;
+}
+
+/**
+ * Run the full install pipeline for a catalog entry. On success, the
+ * returned record is already persisted in Dexie — the caller does not
+ * need to call `InstalledPresetService.install()` itself.
+ *
+ * Throws typed errors per the marketplace family:
+ *   - {@link CatalogUnavailableError} — network failure or non-2xx
+ *   - {@link CatalogPayloadError}     — oversize / wrong content-type
+ *   - {@link PresetValidationError}   — invalid JSON / schema mismatch
+ *   - {@link PresetVersionMismatchError} — `minSkrebeVersion` too high
+ *   - {@link MarketplaceError}        — Dexie write failure
+ */
+export async function installPreset(
+  indexEntry: IndexEntry
+): Promise<InstalledPreset> {
+  const { presetManifestValidator, glossaryFileValidator } =
+    await getValidators();
+
+  const manifest = await fetchAndValidate<PresetManifest>(
+    indexEntry.manifestUrl,
+    indexEntry.id,
+    {
+      sizeCap: MAX_MANIFEST_BYTES,
+      label: "manifest",
+      validate: (value) => {
+        const r = presetManifestValidator.safeParse(value);
+        return r.success
+          ? { success: true, data: r.data as PresetManifest }
+          : {
+              success: false,
+              issues: r.error.issues.map((issue) => ({
+                path: issue.path.map((seg) =>
+                  typeof seg === "symbol" ? String(seg) : seg
+                ),
+                message: issue.message,
+              })),
+            };
+      },
+    }
+  );
+
+  // `minSkrebeVersion` is the gate to "this preset uses APIs your app
+  // doesn't ship yet". Skip the check when the build doesn't expose
+  // `NEXT_PUBLIC_APP_VERSION` (dev mode) so we don't accidentally block
+  // local install of every preset that declares a min version.
+  if (manifest.minSkrebeVersion) {
+    const running = getRunningAppVersion();
+    if (
+      running !== null &&
+      compareSemver(running, manifest.minSkrebeVersion) === -1
+    ) {
+      throw new PresetVersionMismatchError(
+        `preset ${indexEntry.id} requires Skrebe ${manifest.minSkrebeVersion}, running ${running}`,
+        indexEntry.id,
+        manifest.minSkrebeVersion,
+        running
+      );
+    }
+  }
+
+  const glossaryFile = await fetchAndValidate<PresetGlossaryFile>(
+    indexEntry.glossaryUrl,
+    indexEntry.id,
+    {
+      sizeCap: MAX_GLOSSARY_BYTES,
+      label: "glossary",
+      validate: (value) => {
+        const r = glossaryFileValidator.safeParse(value);
+        return r.success
+          ? { success: true, data: r.data as PresetGlossaryFile }
+          : {
+              success: false,
+              issues: r.error.issues.map((issue) => ({
+                path: issue.path.map((seg) =>
+                  typeof seg === "symbol" ? String(seg) : seg
+                ),
+                message: issue.message,
+              })),
+            };
+      },
+    }
+  );
+
+  const entries = glossaryFile.entries.map((e: GlossaryFileEntry) =>
+    adoptPresetEntry(e, manifest)
+  );
+
+  const record: InstalledPreset = {
+    id: manifest.id,
+    manifest,
+    entries,
+    installedAt: Date.now(),
+    installedVersion: manifest.version,
+  };
+
+  return InstalledPresetService.install(record);
+}

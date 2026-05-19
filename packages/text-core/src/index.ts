@@ -14,20 +14,29 @@ export type {
   ReviewEvent,
   ReviewEventType,
   Version,
-} from './bundle/index.js';
+} from "./bundle/index.js";
 
-export { BUNDLE_VERSION, LANGUAGE, validateBundle, migrateBundle } from './bundle/index.js';
-export type { ParagraphInfo, SegmentTransition, ReconcileResult } from './bundle/index.js';
-export { deriveSegments, reconcileSegments } from './bundle/index.js';
+export {
+  BUNDLE_VERSION,
+  LANGUAGE,
+  validateBundle,
+  migrateBundle,
+} from "./bundle/index.js";
+export type {
+  ParagraphInfo,
+  SegmentTransition,
+  ReconcileResult,
+} from "./bundle/index.js";
+export { deriveSegments, reconcileSegments } from "./bundle/index.js";
 
 // Sidecar schema (ADR-0012 P1 / spec 035) — companion `<id>.papia.json` for filesystem mode
-export type { Sidecar } from './bundle/index.js';
+export type { Sidecar } from "./bundle/index.js";
 export {
   SIDECAR_VERSION,
   migrateSidecar,
   sidecarSchema,
   splitBundleSidecar,
-} from './bundle/index.js';
+} from "./bundle/index.js";
 
 // Annotation types
 export type {
@@ -38,24 +47,26 @@ export type {
   Severity,
   SuggestionCandidate,
   SuggestionSource,
-} from './annotations.js';
+} from "./annotations.js";
 
 // Glossary types
 export type {
   GlossaryEntry,
   GlossaryPolicy,
+  TargetMeta,
+  TargetRegister,
   DictionaryEntry,
   GlossaryExample,
-} from './glossary.js';
+} from "./glossary.js";
 
 // Part of speech (canonical type from wordlist)
-export type { PartOfSpeech } from './alupec/wordlist.js';
+export type { PartOfSpeech } from "./alupec/wordlist.js";
 
 // Quality Checks (QC) module
-export type { Check, CheckContext, CheckSummary } from './qc/index.js';
-export { CheckPipeline, createPipeline } from './qc/index.js';
-export { PreservationCheck, createPreservationCheck } from './qc/index.js';
-export { GlossaryCheck, createGlossaryCheck } from './qc/index.js';
+export type { Check, CheckContext, CheckSummary } from "./qc/index.js";
+export { CheckPipeline, createPipeline } from "./qc/index.js";
+export { PreservationCheck, createPreservationCheck } from "./qc/index.js";
+export { GlossaryCheck, createGlossaryCheck } from "./qc/index.js";
 
 // ALUPEC linting module
 export type {
@@ -66,26 +77,30 @@ export type {
   RuleCategory,
   RuleMatch,
   RuleResult,
-} from './alupec/index.js';
+} from "./alupec/index.js";
 export {
   ALUPECLinter,
   createLinter,
   DEFAULT_LINT_POLICY,
   ALL_ALUPEC_RULES,
-} from './alupec/index.js';
+} from "./alupec/index.js";
 export {
   FORBIDDEN_CHAR_RULES,
   DIGRAPH_RULES,
   CALQUE_RULES,
   FUNCTION_WORD_RULES,
-} from './alupec/index.js';
+} from "./alupec/index.js";
 
 // Merged word list for combining bundled + user words
-export { MergedWordList, createMergedWordList } from './alupec/index.js';
-export type { UserWordEntry, MergedWordEntry, WordCorrectionOverlay } from './alupec/index.js';
+export { MergedWordList, createMergedWordList } from "./alupec/index.js";
+export type {
+  UserWordEntry,
+  MergedWordEntry,
+  WordCorrectionOverlay,
+} from "./alupec/index.js";
 
 // Bundled wordlist + typed-variant query APIs (ADR-0011)
-export type { WordEntry, WordList, WordListStats } from './alupec/index.js';
+export type { WordEntry, WordList, WordListStats } from "./alupec/index.js";
 export {
   getWordList,
   getEntries,
@@ -98,7 +113,7 @@ export {
   getOrthographicVariants,
   getSynonyms,
   getStats,
-} from './alupec/index.js';
+} from "./alupec/index.js";
 
 // Dictionary provider module
 export type {
@@ -108,12 +123,19 @@ export type {
   DictMeta,
   DictionaryProvider,
   LookupOptions,
-} from './dictionary/index.js';
-export { PeaceCorpsProvider } from './dictionary/index.js';
-export { DictionaryRegistry, createDefaultRegistry } from './dictionary/index.js';
+} from "./dictionary/index.js";
+export { PeaceCorpsProvider } from "./dictionary/index.js";
+export {
+  DictionaryRegistry,
+  createDefaultRegistry,
+} from "./dictionary/index.js";
 
 // Dialect mapping utilities
-export type { DialectVariant, Dialect } from './dialect/mapping.js';
+export type {
+  DialectVariant,
+  Dialect,
+  PresetDialect,
+} from "./dialect/mapping.js";
 export {
   variantToPreference,
   preferenceToVariant,
@@ -121,23 +143,55 @@ export {
   isDialectCompatible,
   filterByDialect,
   filterWordEntriesByDialect,
-} from './dialect/mapping.js';
+} from "./dialect/mapping.js";
+
+// Glossary marketplace (spec-043)
+export type {
+  IndexEntry,
+  CatalogIndex,
+  PresetDomain,
+  PresetAuthor,
+  PresetManifest,
+  PresetPartOfSpeech,
+  PresetEntryRegister,
+  PresetGlossaryTarget,
+  GlossaryFileEntry,
+  PresetGlossaryFile,
+  InstalledPreset,
+} from "./marketplace/index.js";
+export {
+  MarketplaceError,
+  CatalogUnavailableError,
+  CatalogPayloadError,
+  CatalogSchemaVersionError,
+  CatalogParseError,
+  CatalogIntegrityError,
+  PresetValidationError,
+  presetDialectToDialect,
+  adoptPresetEntry,
+} from "./marketplace/index.js";
 
 // Tokenizer module
-export type { SentenceInfo, Token, TokenizeResult } from './tokenizer/index.js';
-export { normalizeText, normalizeTMKey } from './tokenizer/index.js';
-export { segmentSentences, tokenizeWords, detectPhrases, MWE_LIST, tokenize } from './tokenizer/index.js';
+export type { SentenceInfo, Token, TokenizeResult } from "./tokenizer/index.js";
+export { normalizeText, normalizeTMKey } from "./tokenizer/index.js";
+export {
+  segmentSentences,
+  tokenizeWords,
+  detectPhrases,
+  MWE_LIST,
+  tokenize,
+} from "./tokenizer/index.js";
 
 // Translation Memory types and lookup
-export type { TMBand, TMEntry, TMLookupResult } from './tm/index.js';
-export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm/index.js';
+export type { TMBand, TMEntry, TMLookupResult } from "./tm/index.js";
+export { tmLookupExact, tmLookup, tmLookupFuzzy } from "./tm/index.js";
 
 // Eval module
-export type { ALUPECComplianceResult } from './eval/index.js';
-export { scoreALUPECCompliance } from './eval/index.js';
+export type { ALUPECComplianceResult } from "./eval/index.js";
+export { scoreALUPECCompliance } from "./eval/index.js";
 
 // Filename utilities
-export { slugifyTitle } from './util/slugify.js';
+export { slugifyTitle } from "./util/slugify.js";
 
 // Configuration schema (papia.config.json) — per ADR-0012 Open Question 4
 export type {
@@ -148,7 +202,7 @@ export type {
   ParsePapiaConfigError,
   ParsePapiaConfigResult,
   ParsePapiaConfigSuccess,
-} from './config/index.js';
+} from "./config/index.js";
 export {
   aiProviderSchema,
   apiKeySourceSchema,
@@ -157,7 +211,7 @@ export {
   resolveApiKey,
   DEFAULT_API_KEY_ENV_VAR,
   PAPIA_CONFIG_VERSION,
-} from './config/index.js';
+} from "./config/index.js";
 
 // Project-root glossary schema (papia.glossary.json) — per ADR-0012 P2/P4
 export type {
@@ -167,14 +221,14 @@ export type {
   ParsePapiaGlossaryError,
   ParsePapiaGlossaryResult,
   ParsePapiaGlossarySuccess,
-} from './config/index.js';
+} from "./config/index.js";
 export {
   PAPIA_GLOSSARY_VERSION,
   glossaryPolicySchema,
   projectGlossaryEntrySchema,
   papiaGlossarySchema,
   parsePapiaGlossary,
-} from './config/index.js';
+} from "./config/index.js";
 
 // Project-root translation memory schema (papia.tm.json) — per ADR-0012 P2/P4
 export type {
@@ -183,14 +237,25 @@ export type {
   ParsePapiaTMError,
   ParsePapiaTMResult,
   ParsePapiaTMSuccess,
-} from './config/index.js';
+} from "./config/index.js";
 export {
   PAPIA_TM_VERSION,
   projectTMEntrySchema,
   papiaTMSchema,
   parsePapiaTM,
-} from './config/index.js';
+} from "./config/index.js";
 
 // Skrebe deep-link helpers — URL build/parse for /editor/<basename>?file=<relpath>
-export type { BuildSkrebeUrlInput, ParsedSkrebeUrl, BuildVSCodeUrlInput, BuildFinderUrlInput } from './deep-link/index.js';
-export { buildSkrebeEditorPath, buildSkrebeEditorUrl, parseSkrebeEditorUrl, buildVSCodeUrl, buildFinderUrl } from './deep-link/index.js';
+export type {
+  BuildSkrebeUrlInput,
+  ParsedSkrebeUrl,
+  BuildVSCodeUrlInput,
+  BuildFinderUrlInput,
+} from "./deep-link/index.js";
+export {
+  buildSkrebeEditorPath,
+  buildSkrebeEditorUrl,
+  parseSkrebeEditorUrl,
+  buildVSCodeUrl,
+  buildFinderUrl,
+} from "./deep-link/index.js";

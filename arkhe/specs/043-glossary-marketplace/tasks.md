@@ -17,7 +17,7 @@ Effort scale: XS (<1h), S (1-2h), M (2-4h), L (4-8h), XL (8-16h)
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** none
 **Files:** `packages/text-core/src/marketplace/types.ts`, `packages/text-core/src/marketplace/dialect-map.ts`, `packages/text-core/src/marketplace/preset-glossary.ts`, `packages/text-core/src/glossary.ts`, `packages/text-core/src/index.ts`
 

@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import type { GlossaryEntry, GlossaryPolicy } from "@papia/text-core";
-import type { EffectiveGlossaryEntry } from "@/hooks/useEffectiveGlossary";
+import type {
+  EffectiveGlossaryEntry,
+  EntryOrigin,
+} from "@/hooks/useEffectiveGlossary";
 
 interface GlossaryPanelProps {
   glossary: (GlossaryEntry | EffectiveGlossaryEntry)[];
@@ -210,7 +213,8 @@ function GlossaryRow({
   embedded?: boolean;
 }) {
   const policy = POLICY_STYLES[entry.policy];
-  const origin = "_origin" in entry ? entry._origin : "bundle";
+  const origin: EntryOrigin =
+    "_origin" in entry ? entry._origin : { kind: "bundle" };
 
   return (
     <div
@@ -233,7 +237,7 @@ function GlossaryRow({
             >
               {policy.label}
             </span>
-            {origin === "global" && (
+            {origin.kind === "global" && (
               <span className="rounded border border-primary/15 bg-primary/8 px-1.5 py-0.5 text-[9px] font-medium text-primary">
                 Global
               </span>

@@ -119,6 +119,24 @@ export interface CatalogCacheEntry {
   fetchedAt: number;
 }
 
+/**
+ * Generic key/value preference row (added in v9, spec-043 T-16).
+ *
+ * Backs `services/settingsService` for marketplace settings whose
+ * mutations must trigger Dexie's `useLiveQuery` re-fire — at minimum
+ * `presetPriorityOrder` (FR-008b) so reorders propagate immediately to
+ * the four-layer effective-glossary merge. `value` is JSON-serialisable;
+ * call-sites do the typed cast.
+ */
+export interface UserPreference {
+  /** Stable key name — Dexie primary key. */
+  key: string;
+  /** JSON-serialisable payload. Typed at the call-site. */
+  value: unknown;
+  /** Epoch milliseconds of the last write. */
+  updatedAt: number;
+}
+
 export class BundleDatabase extends Dexie {
   bundles!: Table<BundleRecord, string>;
   userWords!: Table<UserWord, string>;
@@ -128,6 +146,7 @@ export class BundleDatabase extends Dexie {
   dirHandles!: Table<DirectoryHandleRecord, string>;
   installedPresets!: Table<InstalledPreset, string>;
   catalogCache!: Table<CatalogCacheEntry, string>;
+  userPreferences!: Table<UserPreference, string>;
 
   constructor() {
     super("skrebe");
@@ -213,6 +232,24 @@ export class BundleDatabase extends Dexie {
       dirHandles: "id",
       installedPresets: "id, manifest.domain, installedAt",
       catalogCache: "url, fetchedAt",
+    });
+
+    // v9: Add userPreferences key/value store (spec-043 T-16). Backs the
+    // settingsService surface introduced in this wave so marketplace
+    // settings like `presetPriorityOrder` (FR-008b) live in IndexedDB and
+    // trigger Dexie's `useLiveQuery` re-fire on write. Additive only.
+    // CRITICAL: re-declare ALL existing tables — omission would delete them.
+    this.version(9).stores({
+      bundles: "meta.id, meta.updatedAt, archived",
+      userWords: "id, word, pos, dialect, createdAt",
+      globalGlossary: "id, source, policy",
+      wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
+      translationMemory:
+        "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
+      dirHandles: "id",
+      installedPresets: "id, manifest.domain, installedAt",
+      catalogCache: "url, fetchedAt",
+      userPreferences: "key",
     });
   }
 }

@@ -561,3 +561,155 @@ done
 # 3. Diff snapshot vs current corpus
 diff -rq /tmp/papia-verify-020/snapshot drafts/lessons
 ```
+
+## Verification (0.2.0 publish smoke test)
+
+Companion section to [Verification (0.2.0 fix-mode)](#verification-0-2-0-fix-mode). That section validated **fix-mode safety on lessons**. This section validates **publish-readiness across the full kriolu-proofread consumer surface** — diagnostic JSON shape, message strings, editor links, glob coverage. Different angle, run on 2026-05-18 (initial pass via direct CLI) and 2026-05-19 (confirmatory pass via the patched `kriolu-proofread` skill).
+
+**Corpus scope (broader than the lesson-only retro):**
+
+| Tree                          | Count |                        First pass (2026-05-18) | Re-run (2026-05-19) |
+| ----------------------------- | ----: | ---------------------------------------------: | ------------------: |
+| `drafts/v1-cheatsheet-kea.md` |     1 |                                              ✓ |                   ✓ |
+| `drafts/microlearn/**/*.md`   |    31 |        20 (subdir content has grown +11 since) |                  31 |
+| `drafts/lessons/*.mdx`        |    32 | ✓ via direct CLI loop (skill silently skipped) | ✓ via patched skill |
+| **Total linted**              |     — |                                         **53** |              **64** |
+
+### Method
+
+1. `papia --version` → `0.2.0` (global install).
+2. Lint each target with `papia lint --reporter json --editor=skrebe,vscode,finder <file>`, aggregate into NDJSON.
+3. Compute totals + per-rule distribution + severity breakdown.
+4. For each rule that the [0.2.0 CHANGELOG](../../packages/text-cli/CHANGELOG.md#020--2026-05-18) promised a `data.*` payload, sample `diagnostic.data` and check populated-vs-null ratio.
+5. Verify the 5 rule-decision behaviors documented for 0.2.0 (FUNC_AND collapse, TMA `data: null`, NAU_CROSSOVER firing, NPI severity downgrade, parenthetical-gloss skip).
+6. Spot-check message strings against 0.1.3 baseline for regressions.
+7. Confirm all editor-link variants (`vscode` / `finder` / `skrebe`) pass through verbatim.
+
+### Aggregate result
+
+|                        | First pass |     Re-run | Δ                                          |
+| ---------------------- | ---------: | ---------: | ------------------------------------------ |
+| Files linted           |         53 |         64 | +11 (microlearn subdirs grew)              |
+| Files with diagnostics |          — |         37 | —                                          |
+| Errors                 |         35 |         33 | −2 (autofix subset cleared via `7fd38a95`) |
+| Warnings               |         76 |         72 | −4 (NAU_CROSSOVER autofixable subset)      |
+| **Total diagnostics**  |    **111** |    **105** | −6                                         |
+| Editor links present   | 100% (3/3) | 100% (3/3) | —                                          |
+
+### Finding 1 — `data.*` payloads documented in CHANGELOG return `null` (100%)
+
+| ruleId                          | Hits | `data` populated | CHANGELOG-promised payload           |
+| ------------------------------- | ---: | ---------------: | ------------------------------------ |
+| `ALUPEC_FUNC_AND_CONSISTENCY`   |   14 |                0 | `count_summary`, `related_positions` |
+| `ALUPEC_NEGATION_NPI`           |   32 |                0 | `emphatic_uppercase`                 |
+| `ALUPEC_NEGATION_NAU_CROSSOVER` |   11 |                0 | `related_positions`                  |
+
+**Non-breaking right now** — the only current consumer (the `kriolu-proofread` skill) reads `ruleId`, `severity`, `message`, `line`, `column`, and `editors.*` only. The promised `data.*` surface is dormant.
+
+**Recommendation:** either implement the payloads in 0.2.1, or amend `CHANGELOG.md#020--2026-05-18` to mark these as "API reserved, payload deferred" so future consumers don't depend on a no-op surface.
+
+### Finding 2 — `ALUPEC_FUNC_AND_CONSISTENCY` message regression vs 0.1.3
+
+```diff
+- "Pick one of `ku` (NP), `y`, or `i` (clausal) and apply consistently."
++ "Mixed 'and' forms — pick one and apply consistently throughout the document."
+```
+
+Authors lose the rule-letter disambiguation cue in editor hovers (`ku` vs `y` vs `i`). The collapse-to-1-per-file behavior added in 0.2.0 is preserved; only the message string lost specificity. Worth restoring before 0.3.0.
+
+### Finding 3 — `kriolu-proofread` skill silently skipped 32 `.mdx` lessons
+
+Root cause: WORKFLOW.md and SKILL.md globbed `drafts/**/*.md` only. Lessons live as `.mdx`. The first pass had to work around this with direct-CLI bash loops.
+
+**Patched in this session** in `~/Projects/skola.dev/skola-claude-plugins/skola/skills/kriolu-proofread/`:
+
+```diff
+- Glob `drafts/**/*.md` from the topic root.
++ Glob `drafts/**/*.{md,mdx}` from the topic root (lessons live as `.mdx`,
++ microlearn/cheatsheets as `.md`).
+```
+
+Skip-list also extended to cover `*.kriolu-report.md` (skill-side, prevents re-linting of own output). Patch is **uncommitted** in the plugin repo as of this writing.
+
+Two further skip-list gaps surfaced and filtered manually for this run, to be folded in before the patch commit: `proofread-report.md` (no leading dash, missed by the cli-job's `endsWith("-proofread-report.md")` check) and `*.kriolu-fix-summary.md` (sidecar from prior single-file fix-mode runs).
+
+### Rule-decision behaviors — all pass ✅
+
+| #   | Behavior                                                  | Result                                              |
+| --- | --------------------------------------------------------- | --------------------------------------------------- |
+| 1   | `ALUPEC_FUNC_AND_CONSISTENCY` collapse N→1 per line       | 0 same-line duplicates across 14 hits               |
+| 2   | `ALUPEC_TMA_INCONSISTENT` `data: null` (autofix removed)  | 18 hits, all `null`                                 |
+| 3   | `ALUPEC_NEGATION_NAU_CROSSOVER` fires outside Barlavento  | 11 hits (was 15; 4 cleared by `7fd38a95` autofix)   |
+| 4   | `ALUPEC_NEGATION_NPI` severity downgrade on UPPERCASE NPI | 29 error / 3 warning (3 warnings on `NUNKA`/`NADA`) |
+| 5   | Parenthetical-gloss skip (TX rule)                        | partial, no regression                              |
+
+### Pre-existing rule-quality false positives (carried over from 0.1.4)
+
+Surface in this pass too, not new in 0.2.0 — log here so they don't get lost:
+
+- `ALUPEC_DIGRAPH_TX` fires on English loanwords (e.g., `Cheatsheet`, `changelog` in code spans/headings the brand allowlist doesn't cover).
+- `ALUPEC_FUNC_AND_CONSISTENCY` fires on single-token symbolic-label cells inside operator/syntax tables (`drafts/v1-cheatsheet-kea.md:231`).
+- `ALUPEC_NEGATION_KA_POS` misclassifies `atxa` as non-verb (cheatsheet 991:37).
+
+### Gate decision
+
+**Publish-readiness: ✅ GO.** The 0.2.0 binary on the npm `latest` dist-tag is safe for the `text-cli-v0.2.0` tag-push. The two findings above are non-blocking:
+
+- `data.*` nullness is a CHANGELOG vs implementation divergence with no current consumer impact.
+- FUNC_AND message regression degrades hover UX but doesn't change rule semantics.
+
+Both belong in a 0.2.1 follow-up (data payloads) and a 0.3.0 polish pass (message string), tracked separately.
+
+### Net vs the fix-mode verification section
+
+The fix-mode section asked "is `papia fix --write` non-destructive on already-cleaned text?" → **yes, by design**.
+
+This section asks "does the documented `papia lint --reporter json` surface match what consumers actually receive?" → **mostly yes, with two specific gaps that are non-blocking for the current consumer set**.
+
+Together they validate both halves of the 0.2.0 contract.
+
+### Re-run reproducibility
+
+```bash
+# 1. Confirm 0.2.0 globally
+papia --version  # → 0.2.0
+
+# 2. Verify the kriolu-proofread skill glob covers .mdx
+grep -n "drafts/\*\*" \
+  ~/Projects/skola.dev/skola-claude-plugins/skola/skills/kriolu-proofread/{SKILL,WORKFLOW}.md
+# Both should show: drafts/**/*.{md,mdx}
+
+# 3. Cut the target list with full sidecar filtering
+cd ~/Projects/skola.dev/skola-research/topics/intro-python
+find drafts -type f \( -name "*.md" -o -name "*.mdx" \) \
+  ! -name "*-proofread-report.md" \
+  ! -name "proofread-report.md" \
+  ! -name "*.kriolu-report.md" \
+  ! -name "*.kriolu-fix-summary.md" \
+  | sort > /tmp/papia-smoke/topic-targets.txt
+
+# 4. Lint loop (aggregates per-file diagnostics into NDJSON with _file annotation)
+> /tmp/papia-smoke/rerun.ndjson
+while IFS= read -r rel; do
+  papia lint --reporter json --editor=skrebe,vscode,finder "$rel" 2>/dev/null \
+    | jq -c --arg f "$rel" '. + {_file: $f}' >> /tmp/papia-smoke/rerun.ndjson
+done < /tmp/papia-smoke/topic-targets.txt
+
+# 5. Aggregate totals
+jq -s '{
+  files: length,
+  errors: ([.[] | .summary.errors // 0] | add),
+  warnings: ([.[] | .summary.warnings // 0] | add)
+}' /tmp/papia-smoke/rerun.ndjson
+
+# 6. Probe data.* nullness on the three CHANGELOG-promised rules
+for r in ALUPEC_FUNC_AND_CONSISTENCY ALUPEC_NEGATION_NPI ALUPEC_NEGATION_NAU_CROSSOVER; do
+  jq -s --arg r "$r" '[.[] | .diagnostics[]? | select(.ruleId==$r) | .data] |
+    {total: length, null: ([.[] | select(. == null)] | length)}' \
+    /tmp/papia-smoke/rerun.ndjson
+done
+```
+
+Consumer-side report archived at:
+`skola-research/topics/intro-python/papia-0.2.0-smoke-test-report.md` (full per-pass detail)
+`skola-research/topics/intro-python/kriolu-report.md` (canonical skill output, 64 files, 105 diagnostics)

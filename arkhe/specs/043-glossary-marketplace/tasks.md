@@ -171,7 +171,7 @@ Thin wrapper around `semver` for the two comparisons we actually use.
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-01]
 **Files:** `packages/skrebe-web/src/lib/storage/db.ts`
 

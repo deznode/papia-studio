@@ -10,6 +10,7 @@ import {
 import { Check } from "lucide-react";
 
 import { AppHeader } from "@/components/AppHeader";
+import { PresetPriorityList } from "@/components/Marketplace/PresetPriorityList";
 import { AdvancedSection } from "./AdvancedSection";
 import { AIProviderSection } from "./AIProviderSection";
 import { AppearanceSection } from "./AppearanceSection";
@@ -71,6 +72,7 @@ export function SettingsPage(): ReactNode {
           <SpeechSection onSettingChange={handleSettingChange} />
           <AIProviderSection onSettingChange={handleSettingChange} />
           <MarketplaceSection />
+          <PresetPriorityList />
           <AdvancedSection onSettingChange={handleSettingChange} />
         </div>
       </main>

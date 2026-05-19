@@ -16,6 +16,7 @@
 
 import { MarketplaceError, type InstalledPreset } from "@papia/text-core";
 import { db } from "./db";
+import { settingsService } from "@/services/settingsService";
 
 /**
  * Service for managing installed glossary presets in IndexedDB.
@@ -30,10 +31,24 @@ export const InstalledPresetService = {
    * Upsert an installed preset by `id`. Used by both the initial install
    * flow (T-14) and the update flow (T-19) — the latter re-runs install
    * with the new version, which overwrites the prior record.
+   *
+   * When the preset is *new* to the store AND the user has already set
+   * an explicit `presetPriorityOrder` (T-23), append the new id to the
+   * bottom of that array so the install does not silently outrank
+   * already-ordered presets. If the order is empty we leave it empty;
+   * the merge falls back to last-installed-wins.
    */
   async install(record: InstalledPreset): Promise<InstalledPreset> {
     try {
+      const wasNew = !(await db.installedPresets.get(record.id));
       await db.installedPresets.put(record);
+
+      if (wasNew) {
+        const order = await settingsService.getPresetPriorityOrder();
+        if (order.length > 0 && !order.includes(record.id)) {
+          await settingsService.setPresetPriorityOrder([...order, record.id]);
+        }
+      }
       return record;
     } catch (cause) {
       throw new MarketplaceError(
@@ -47,12 +62,23 @@ export const InstalledPresetService = {
    * Delete by id. Returns `true` if a record was removed, `false` if no
    * record matched. The marketplace UI uses the boolean to decide
    * between "uninstalled" and "no-op" toast copy.
+   *
+   * Also strips the id from `presetPriorityOrder` (T-23) so an
+   * uninstalled preset doesn't sit in the explicit order array as a
+   * dangling reference.
    */
   async uninstall(id: string): Promise<boolean> {
     try {
       const existing = await db.installedPresets.get(id);
       if (!existing) return false;
       await db.installedPresets.delete(id);
+
+      const order = await settingsService.getPresetPriorityOrder();
+      if (order.includes(id)) {
+        await settingsService.setPresetPriorityOrder(
+          order.filter((x) => x !== id)
+        );
+      }
       return true;
     } catch (cause) {
       throw new MarketplaceError(

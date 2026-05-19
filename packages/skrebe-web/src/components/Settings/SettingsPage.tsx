@@ -14,6 +14,7 @@ import { AIProviderSection } from "./AIProviderSection";
 import { AppearanceSection } from "./AppearanceSection";
 import { DictionarySection } from "./DictionarySection";
 import { EditorSection } from "./EditorSection";
+import { MarketplaceSection } from "./MarketplaceSection";
 import { QualitySection } from "./QualitySection";
 import { SpeechSection } from "./SpeechSection";
 import { TranslationMemorySection } from "./TranslationMemorySection";
@@ -68,6 +69,7 @@ export function SettingsPage(): ReactNode {
           <TranslationMemorySection onSettingChange={handleSettingChange} />
           <SpeechSection onSettingChange={handleSettingChange} />
           <AIProviderSection onSettingChange={handleSettingChange} />
+          <MarketplaceSection />
         </div>
       </main>
     </div>

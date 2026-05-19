@@ -17,12 +17,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Store, AlertTriangle } from "lucide-react";
-import type { IndexEntry } from "@papia/text-core";
+import { type IndexEntry } from "@papia/text-core";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/Button";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useInstalledPresets } from "@/hooks/useInstalledPresets";
+import { useMarketplaceOnboarding } from "@/hooks/useMarketplaceOnboarding";
 import { RefreshButton } from "./RefreshButton";
 import { PresetCard } from "./PresetCard";
 import { PresetSearchBar } from "./PresetSearchBar";
@@ -82,6 +83,18 @@ export function MarketplacePage(): React.ReactNode {
 
   const { catalog, isLoading, isStale, error, refetch } = useCatalog();
   const { byId: installedById } = useInstalledPresets();
+  const { onboardedAt } = useMarketplaceOnboarding();
+
+  // First-run onboarding gate (spec-043 T-20). Redirect to the onboarding
+  // route the first time we land here with a viable catalog. We wait for
+  // both signals — `onboardedAt === null` (Dexie answered: never onboarded)
+  // and `catalog` populated with at least one preset — so we don't bounce
+  // empty / cold-cache catalogs into a useless onboarding flow.
+  useEffect(() => {
+    if (onboardedAt !== null) return;
+    if (!catalog || catalog.presets.length === 0) return;
+    router.replace("/marketplace/onboarding");
+  }, [onboardedAt, catalog, router]);
 
   const filters = useMemo(
     () => readFilters(searchParams ?? new URLSearchParams()),

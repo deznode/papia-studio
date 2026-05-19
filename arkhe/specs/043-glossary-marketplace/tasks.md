@@ -149,7 +149,7 @@ papia-presets has no `index.schema.json` today (the IndexEntry shape lives only 
 **Type:** feature
 **Priority:** P1
 **Effort:** XS (<1h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-01]
 **Files:** `packages/text-core/src/marketplace/version-compare.ts`
 

@@ -54,3 +54,6 @@ export { getValidators } from "./validators.js";
 
 // Catalog client (spec-043 T-03)
 export { fetchIndex } from "./catalog-client.js";
+
+// Version comparison (spec-043 T-04)
+export { hasUpdate, compareSemver } from "./version-compare.js";

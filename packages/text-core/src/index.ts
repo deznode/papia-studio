@@ -169,7 +169,17 @@ export {
   PresetValidationError,
   presetDialectToDialect,
   adoptPresetEntry,
+  DEFAULT_CATALOG_URL,
+  CATALOG_CACHE_TTL_MS,
+  MAX_INDEX_BYTES,
+  MAX_MANIFEST_BYTES,
+  MAX_GLOSSARY_BYTES,
+  ACCEPTABLE_CONTENT_TYPE_PREFIXES,
+  CATALOG_SCHEMA_VERSION,
+  getValidators,
+  fetchIndex,
 } from "./marketplace/index.js";
+export type { MarketplaceValidators } from "./marketplace/index.js";
 
 // Tokenizer module
 export type { SentenceInfo, Token, TokenizeResult } from "./tokenizer/index.js";

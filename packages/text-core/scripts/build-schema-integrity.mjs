@@ -13,6 +13,15 @@
  *
  * Output shape: { "<filename>": "<sha256-hex>" }
  *
+ * The hash is computed over the *canonical* form `JSON.stringify(parsed)`,
+ * not the raw file bytes. Rationale: when text-core is consumed by a
+ * bundler (webpack/vite/turbopack via skrebe-web), JSON modules are
+ * parsed at build time and embedded as object literals; the runtime
+ * has no access to the original file bytes. Hashing the canonical
+ * stringified form on both sides keeps the integrity check meaningful
+ * across bundler reformatting (e.g. prettier whitespace changes) while
+ * still detecting actual content tampering.
+ *
  * Determinism: filenames are listed in lexicographic order so two
  * back-to-back invocations produce byte-identical output, which keeps
  * `git status` clean when there are no schema changes.
@@ -42,8 +51,11 @@ async function main() {
   /** @type {Record<string, string>} */
   const integrity = {};
   for (const filename of schemaFiles) {
-    const bytes = await readFile(join(SCHEMA_DIR, filename));
-    integrity[filename] = createHash("sha256").update(bytes).digest("hex");
+    const raw = await readFile(join(SCHEMA_DIR, filename), "utf8");
+    const canonical = JSON.stringify(JSON.parse(raw));
+    integrity[filename] = createHash("sha256")
+      .update(canonical, "utf8")
+      .digest("hex");
   }
 
   // Stable JSON output: keys are already insertion-ordered from the sorted

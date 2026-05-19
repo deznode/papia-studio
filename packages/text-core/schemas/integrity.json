@@ -1,5 +1,5 @@
 {
-  "catalog-index.schema.json": "4c1aa3c203f66b239527137d6db405b8d8060d8d0085997058390ad4e2b1d2a5",
-  "glossary-entry.schema.json": "954a34889bbf1fae212b660445b9ad7134646a78b1b9a81d876704b9b61c32df",
-  "preset-manifest.schema.json": "55144c1a186b8e91e65e8e1c5f499bc702a0f9148f340d2754d2f04bc3434df3"
+  "catalog-index.schema.json": "106e34b106f90317eb2b19553d2ca5692bcee23087eb9596a060202cf008d8e6",
+  "glossary-entry.schema.json": "a3906bced3bddf0cba5d1c31e997f3aca074d6cbf27e0ac8df609bc2ac112951",
+  "preset-manifest.schema.json": "4f8af19f07c42a38a331134b95da6728ec564e7e22e103f808c5524bacbba9f6"
 }

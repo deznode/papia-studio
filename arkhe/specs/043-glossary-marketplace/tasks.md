@@ -221,7 +221,7 @@ CRUD service for installed presets following the `WordCorrectionService` pattern
 **Type:** feature
 **Priority:** P1
 **Effort:** S (1-2h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-03, T-05]
 **Files:** `packages/skrebe-web/src/lib/storage/catalog-cache.ts`, `packages/text-core/src/marketplace/constants.ts` (additive — T-03 creates this file; T-07 adds the TTL constant if not already present)
 

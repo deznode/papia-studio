@@ -51,7 +51,7 @@ Use TypeScript discriminated unions sparingly here — these are open object typ
 **Type:** task
 **Priority:** P1
 **Effort:** XS (<1h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** none
 **Files:** `packages/text-core/schemas/preset-manifest.schema.json`, `packages/text-core/schemas/glossary-entry.schema.json`, `packages/text-core/schemas/HEADER.md`
 
@@ -95,7 +95,7 @@ Compute SHA-256 hashes of each bundled schema at text-core build time and emit `
 **Type:** task
 **Priority:** P1
 **Effort:** S (1-2h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-01]
 **Files:** `packages/text-core/schemas/catalog-index.schema.json`, `packages/text-core/schemas/HEADER.md`
 

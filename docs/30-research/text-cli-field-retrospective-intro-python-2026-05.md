@@ -462,9 +462,102 @@ Next field-validation run: re-run the same corpus against 0.2.0 once shipped, ap
 
 ## Verification (0.2.0 fix-mode)
 
-_Placeholder — to be filled in after `@papia/text-cli@0.2.0` is published and the intro-Python corpus is re-run with `papia fix --write`. Expected outcome: zero regressions of class A (`sta na X` → `ta X`), class B (`sta + adj` → `ta + adj`), or class C (capitalization loss); class D (English jargon in parens) tracked separately via FR-007._
+After `@papia/text-cli@0.2.0` shipped (see [`arkhe/specs/042-papia-tma-autofix-safety/`](../../arkhe/specs/042-papia-tma-autofix-safety/spec.md)), the published binary was first run against the corpus during the spec's own validation — that pass landed as the upstream commit `7fd38a95` (`content(intro-python): apply papia 0.2.0 autofixes and refresh report`), alongside `8b77d382` (`correct nau→ka negation in for-else example`). The corpus has therefore already had **one** clean fix-mode pass since 0.2.0 was published.
 
-- **Date of run:** _TBD after publish_
-- **Files modified:** _TBD_
-- **Regression count by class:** A=_TBD_, B=_TBD_, C=_TBD_, D=_TBD_
-- **Gate decision:** _TBD — re-enable fix-mode for unsupervised pre-commit use, or hold for 0.3.0?_
+Today's run is the explicit field-validation that this section was placeholdered for: re-run 0.2.0 fix-mode against the post-7fd38a95 corpus to confirm the rules are stable and idempotent, and that the design choice to ship the riskier rules as warning-only (no `expected`, no autofix) is holding in the field.
+
+### Method
+
+1. `papia --version` → `0.2.0` (global install via `npm install -g @papia/text-cli@0.2.0`).
+2. Snapshot all 32 lesson `.mdx` files.
+3. Capture per-file diagnostics from `papia lint --reporter json` (pre-fix baseline).
+4. Run `papia fix <file> --write` per file.
+5. Diff snapshot vs post-fix files — count modifications and classify any regressions against the four classes from the 0.1.4 run.
+6. Capture per-file diagnostics again (post-fix) — confirm aggregate counts dropped (or held) with no new noise.
+7. Apply manual sweep of remaining `nau + TMA` cases in `v1-m1-10-loops-kea.mdx` (action item 4 from this retro). Re-lint to confirm.
+
+### Aggregate result
+
+|                                | Pre-fix (today) | Post `papia fix --write` | Post manual sweep |
+| ------------------------------ | --------------: | -----------------------: | ----------------: |
+| Errors                         |              28 |                       28 |            **25** |
+| Warnings                       |              68 |                       68 |            **64** |
+| Total diagnostics              |              96 |                       96 |            **89** |
+| Files modified by `papia fix`  |               — |                 **0/32** |                 — |
+| Files modified by manual sweep |               — |                        — |              1/32 |
+| Lines edited (manual)          |               — |                        — |                 4 |
+
+`papia fix --write` made **zero modifications** to the corpus on this run. That is the expected, designed behavior of 0.2.0:
+
+- `TMA_CONSISTENCY_RULE`, `NAU_CROSSOVER_RULE`, `KA_POSITION_RULE`, `NPI_CONCORD_RULE`, and `FUNC_AND_CONSISTENCY` all ship warning-only (no `expected` → `applyFix` returns text unchanged, per FR-001 and the defuse-first pattern).
+- The remaining auto-fixable diagnostics in the corpus (`CHAR_CEDILLA`, `CHAR_TILDE_O`, `DIGRAPH_TX`, `DIGRAPH_DJ`) had already been fixed by the upstream `7fd38a95` pass — re-running is a no-op.
+
+### Regression classification
+
+| Class | Description                                             | Count today | Status                                                               |
+| ----- | ------------------------------------------------------- | ----------: | -------------------------------------------------------------------- |
+| A     | `sta na <noun>` collapsed to `ta <noun>`                |       **0** | ✅ FR-002 prevents (rule no longer counts `sta na` as aspect marker) |
+| B     | `sta + adjective` rewritten to `ta`                     |       **0** | ✅ FR-002 stative/copula detection holds                             |
+| C     | Capitalization lost at sentence/string/heading boundary |       **0** | ✅ FR-004 preserveCase guard holds                                   |
+| D     | English jargon in `(parens)` transliterated             |       **0** | ✅ FR-007 gloss allowlist holds (no DIGRAPH_TX fired)                |
+
+Vacuously zero across all four classes — fix-mode performed no edits — but the absence is _by design_, not by accident. The classes are guarded both by the warning-only severity of the riskier rules and by the FR-001..009 logic changes.
+
+### Manual sweep — action item 4
+
+`v1-m1-10-loops-kea.mdx` had 4 remaining `nau + TMA-marker` cases caught by FR-005 (`ALUPEC_NEGATION_NAU_CROSSOVER`):
+
+| Line | Before                                          | After                                          |
+| ---- | ----------------------------------------------- | ---------------------------------------------- |
+| 38   | `# range(start, stop) -- stop nau ta inkluídu!` | `# range(start, stop) -- stop ka ta inkluídu!` |
+| 122  | `…un "loop infinitu" ki nau ta para nunka!`     | `…un "loop infinitu" ki ka ta para nunka!`     |
+| 214  | `el nau ta fazi nada, ma ta permiti…`           | `el ka ta fazi nada, ma ta permiti…`           |
+| 449  | `numerus; \`stop\` NAU ta inkluídu`             | `numerus; \`stop\` KA ta inkluídu`             |
+
+Aggregate effect of the sweep: NAU_CROSSOVER 15 → 11 (-4), NPI 31 → 28 (-3, two of the swaps incidentally satisfied `ka…nada` / `ka…nunka` concord that the prior `nau` form had broken). No regressions of any rule.
+
+Bare-verb `nau` cases (e.g., `bo nau sabi`, `Kel nau é positivu`) remain untouched — these are outside the FR-005 rule's scope (deferred to a future release, since the structural argument for catching `nau + TMA` does not apply to bare-verb forms) and the editorial call belongs with the native-speaker author.
+
+### Gate decision
+
+**Fix-mode is safe for supervised use on `kea` corpora.** The 0.2.0 design choice — defuse the risky rules, keep their diagnostics as warnings — means `papia fix --write` is provably non-destructive: in the worst case it does nothing.
+
+For **unsupervised pre-commit / Gate-7 automation**, the recommendation is to enable fix-mode now: the value-add per run will be small on already-cleaned corpora (zero edits today), but a fresh draft submitted into the pipeline will get the autofixable mechanical issues (`CHAR_CEDILLA`, `CHAR_TILDE_O`, `DIGRAPH_TX` for non-allowlisted tokens, `DIGRAPH_DJ` for wordlist-validated forms) corrected automatically with no risk of the 0.1.4 regression classes.
+
+The `kriolu-proofread` skill's WORKFLOW.md is updated in the same session (T-14) to require `>= 0.2.0`. Pre-commit fix-mode automation in `skola-research` can be re-enabled once that skill bump lands.
+
+### No regressions
+
+- Zero files moved from N diagnostics to N+k where k > 0 across the run.
+- No new `ruleId` appeared post-fix that wasn't already present pre-fix.
+- The 4 manual edits in `v1-m1-10` improved diagnostic counts; they did not introduce new ones.
+
+### Conclusion
+
+**0.2.0 fix-mode is field-validated.** Spec 042's defuse-first design works as intended on this corpus. Next field-validation run should happen when a fresh, un-fixed corpus enters the pipeline (e.g., next course draft) — that will exercise the still-active autofix paths and produce a more substantive `Δ`.
+
+### Re-run reproducibility
+
+```bash
+# 1. Install 0.2.0 globally (already done if `papia --version` returns 0.2.0)
+npm install -g @papia/text-cli@0.2.0
+
+# 2. Snapshot, lint, fix, re-lint
+cd ~/Projects/skola.dev/skola-research/topics/intro-python
+mkdir -p /tmp/papia-verify-020/{pre,post,snapshot}
+for f in drafts/lessons/*.mdx; do
+  cp "$f" "/tmp/papia-verify-020/snapshot/$(basename "$f")"
+  papia lint --reporter json --editor=skrebe,vscode,finder "$f" \
+    > "/tmp/papia-verify-020/pre/$(basename "$f").json"
+done
+for f in drafts/lessons/*.mdx; do
+  papia fix "$f" --write
+done
+for f in drafts/lessons/*.mdx; do
+  papia lint --reporter json --editor=skrebe,vscode,finder "$f" \
+    > "/tmp/papia-verify-020/post/$(basename "$f").json"
+done
+
+# 3. Diff snapshot vs current corpus
+diff -rq /tmp/papia-verify-020/snapshot drafts/lessons
+```

@@ -2,7 +2,7 @@
 
 **Spec:** 043-glossary-marketplace
 **Plan:** [plan.md](./plan.md)
-**Last revised:** 2026-05-19 (Wave 3 — installFlow + InstallButton + UninstallDialog landed; T-14, T-15 COMPLETED)
+**Last revised:** 2026-05-19 (Wave 4 — four-layer effective glossary + preset badges + tests landed; T-16, T-17, T-18 COMPLETED)
 **Total Tasks:** 25 (was 23; +T-02b integrity hashes, +T-02c index schema; T-22 simplified)
 **Estimated Effort:** ~58-90 hours
 
@@ -452,9 +452,9 @@ Install button with loading state. Uninstall confirmation dialog with reassuranc
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-06]
-**Files:** `packages/skrebe-web/src/hooks/useEffectiveGlossary.ts`, `packages/skrebe-web/src/hooks/usePresetPriorityOrder.ts`
+**Files:** `packages/skrebe-web/src/hooks/useEffectiveGlossary.ts`, `packages/skrebe-web/src/hooks/usePresetPriorityOrder.ts`, `packages/skrebe-web/src/services/settingsService.ts`, `packages/skrebe-web/src/lib/storage/user-preferences.ts`, `packages/skrebe-web/src/lib/storage/db.ts` (v9), `packages/skrebe-web/src/components/GlossaryPanel.tsx` (minimal), `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx` (consumer updates)
 
 #### Description
 
@@ -477,7 +477,7 @@ Add installed presets as the lowest-precedence merge layer. Carry `_origin` meta
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-16]
 **Files:** `packages/skrebe-web/src/components/GlossaryPanel.tsx`
 
@@ -500,7 +500,7 @@ Render small attribution badge on each row. Read-only enforcement for preset ent
 **Type:** test
 **Priority:** P1
 **Effort:** S (1-2h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-16]
 **Files:** `packages/skrebe-web/src/hooks/useEffectiveGlossary.test.ts`
 

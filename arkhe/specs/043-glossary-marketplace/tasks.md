@@ -2,7 +2,7 @@
 
 **Spec:** 043-glossary-marketplace
 **Plan:** [plan.md](./plan.md)
-**Last revised:** 2026-05-19 (Wave 4 — four-layer effective glossary + preset badges + tests landed; T-16, T-17, T-18 COMPLETED)
+**Last revised:** 2026-05-19 (Waves 5+6 — every task landed; T-19..T-23 COMPLETED via hybrid parallel/sequential dispatch)
 **Total Tasks:** 25 (was 23; +T-02b integrity hashes, +T-02c index schema; T-22 simplified)
 **Estimated Effort:** ~58-90 hours
 
@@ -528,9 +528,9 @@ Unit tests covering the merge semantics including the priority override path.
 **Type:** feature
 **Priority:** P1
 **Effort:** L (4-8h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-04, T-09, T-15]
-**Files:** `packages/skrebe-web/src/hooks/useAvailableUpdates.ts`, `packages/skrebe-web/src/components/Marketplace/UpdateDialog.tsx`
+**Files:** `packages/skrebe-web/src/hooks/useAvailableUpdates.ts`, `packages/skrebe-web/src/hooks/useAvailableUpdates.test.ts`, `packages/skrebe-web/src/components/Marketplace/UpdateDialog.tsx`, `packages/skrebe-web/src/components/Marketplace/UpdateDialog.test.tsx`, `packages/skrebe-web/src/services/installFlow.ts` (extracted `fetchAndValidatePreset`)
 
 #### Description
 
@@ -554,9 +554,9 @@ Cross-reference installed presets against the catalog, surface available updates
 **Type:** feature
 **Priority:** P2
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-14]
-**Files:** `packages/skrebe-web/src/app/marketplace/onboarding/page.tsx`, `packages/skrebe-web/src/services/settingsService.ts`
+**Files:** `packages/skrebe-web/src/app/(app)/marketplace/onboarding/page.tsx`, `packages/skrebe-web/src/app/(app)/marketplace/onboarding/page.test.tsx`, `packages/skrebe-web/src/hooks/useMarketplaceOnboarding.ts`, `packages/skrebe-web/src/services/settingsService.ts` (additive `marketplaceOnboardedAt`), `packages/skrebe-web/src/services/settingsService.test.ts`, `packages/skrebe-web/src/components/Settings/MarketplaceSection.tsx`, `packages/skrebe-web/src/components/Settings/SettingsPage.tsx`, `packages/skrebe-web/src/components/Marketplace/MarketplacePage.tsx` (redirect gate)
 
 #### Description
 
@@ -583,9 +583,9 @@ One-screen onboarding flow on first launch, asking what domains the user works i
 **Type:** feature
 **Priority:** P2
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-09, T-10]
-**Files:** `packages/skrebe-web/src/components/SettingsPage.tsx`, `packages/skrebe-web/src/components/Sidebar.tsx`, `packages/skrebe-web/src/components/MobileTabBar.tsx`
+**Files:** `packages/skrebe-web/src/components/Settings/AdvancedSection.tsx`, `packages/skrebe-web/src/components/Settings/AdvancedSection.test.tsx`, `packages/skrebe-web/src/components/Settings/SettingsPage.tsx`, `packages/skrebe-web/src/components/Sidebar.tsx`, `packages/skrebe-web/src/components/__tests__/Sidebar.test.tsx`, `packages/skrebe-web/src/components/MobileTabBar.tsx`, `packages/skrebe-web/src/components/__tests__/MobileTabBar.test.tsx`, `packages/skrebe-web/src/lib/sidebar-nav-items.tsx`, `packages/skrebe-web/src/components/Marketplace/MarketplacePage.tsx` (URL hydration + Custom catalog pill), `packages/skrebe-web/src/components/Marketplace/MarketplacePage.test.tsx`, `packages/skrebe-web/src/services/settingsService.ts` (additive `catalogUrl`), `packages/skrebe-web/src/services/settingsService.test.ts`
 
 #### Description
 
@@ -608,7 +608,7 @@ Add catalog URL field to Settings → Advanced. Add Marketplace top-level nav it
 **Type:** task
 **Priority:** P2
 **Effort:** S (1-2h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-02, T-02b]
 **Files:** `.github/workflows/schema-drift.yml`
 
@@ -635,9 +635,9 @@ Note: TS type generation from JSON Schemas is **not** part of this task. Per Res
 **Type:** feature
 **Priority:** P2
 **Effort:** M (2-4h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-06, T-16]
-**Files:** `packages/skrebe-web/src/components/Marketplace/PresetPriorityList.tsx`, `packages/skrebe-web/src/services/settingsService.ts`, `packages/skrebe-web/src/components/SettingsPage.tsx`
+**Files:** `packages/skrebe-web/src/components/Marketplace/PresetPriorityList.tsx`, `packages/skrebe-web/src/components/Marketplace/PresetPriorityList.test.tsx`, `packages/skrebe-web/src/lib/storage/installed-presets.ts` (install/uninstall wired to priority array), `packages/skrebe-web/src/components/Settings/SettingsPage.tsx` (`PresetPriorityList` rendered after `MarketplaceSection`)
 
 #### Description
 

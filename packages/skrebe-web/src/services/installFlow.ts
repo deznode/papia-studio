@@ -141,20 +141,40 @@ async function fetchAndValidate<T>(
 }
 
 /**
- * Run the full install pipeline for a catalog entry. On success, the
- * returned record is already persisted in Dexie — the caller does not
- * need to call `InstalledPresetService.install()` itself.
+ * Result of the fetch + validate stages of the install pipeline, *without*
+ * the final Dexie persist. Surfaced so UI can preview the soon-to-be-installed
+ * payload (e.g. {@link UpdateDialog} diffing the new glossary against the
+ * currently-installed entries before the user confirms — spec-043 T-19).
+ */
+export interface FetchedPresetPayload {
+  manifest: PresetManifest;
+  glossaryFile: PresetGlossaryFile;
+  /** Adopted into text-core's `GlossaryEntry` shape — same shape that
+   *  {@link installPreset} writes to Dexie on confirm. */
+  entries: ReturnType<typeof adoptPresetEntry>[];
+}
+
+/**
+ * Run the fetch + validate stages of the install pipeline without writing
+ * anything to Dexie. Useful for "diff before confirm" flows; after the user
+ * confirms, callers should still call {@link installPreset} (which re-fetches
+ * to guarantee atomic last-fetch-wins semantics — same throw contract).
  *
- * Throws typed errors per the marketplace family:
+ * The "fetch twice" tradeoff is intentional: keeping the persist call coupled
+ * to its own fetch means there's no window where the diff preview disagrees
+ * with what landed (e.g. the upstream glossary changed between preview and
+ * confirm). Worst case: a few hundred KB redundant. See call site in
+ * UpdateDialog for the rationale.
+ *
+ * Throws the same typed errors as {@link installPreset}:
  *   - {@link CatalogUnavailableError} — network failure or non-2xx
  *   - {@link CatalogPayloadError}     — oversize / wrong content-type
  *   - {@link PresetValidationError}   — invalid JSON / schema mismatch
  *   - {@link PresetVersionMismatchError} — `minSkrebeVersion` too high
- *   - {@link MarketplaceError}        — Dexie write failure
  */
-export async function installPreset(
+export async function fetchAndValidatePreset(
   indexEntry: IndexEntry
-): Promise<InstalledPreset> {
+): Promise<FetchedPresetPayload> {
   const { presetManifestValidator, glossaryFileValidator } =
     await getValidators();
 
@@ -226,6 +246,26 @@ export async function installPreset(
   const entries = glossaryFile.entries.map((e: GlossaryFileEntry) =>
     adoptPresetEntry(e, manifest)
   );
+
+  return { manifest, glossaryFile, entries };
+}
+
+/**
+ * Run the full install pipeline for a catalog entry. On success, the
+ * returned record is already persisted in Dexie — the caller does not
+ * need to call `InstalledPresetService.install()` itself.
+ *
+ * Throws typed errors per the marketplace family:
+ *   - {@link CatalogUnavailableError} — network failure or non-2xx
+ *   - {@link CatalogPayloadError}     — oversize / wrong content-type
+ *   - {@link PresetValidationError}   — invalid JSON / schema mismatch
+ *   - {@link PresetVersionMismatchError} — `minSkrebeVersion` too high
+ *   - {@link MarketplaceError}        — Dexie write failure
+ */
+export async function installPreset(
+  indexEntry: IndexEntry
+): Promise<InstalledPreset> {
+  const { manifest, entries } = await fetchAndValidatePreset(indexEntry);
 
   const record: InstalledPreset = {
     id: manifest.id,

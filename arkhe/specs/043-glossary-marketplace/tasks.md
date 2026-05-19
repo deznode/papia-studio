@@ -2,8 +2,9 @@
 
 **Spec:** 043-glossary-marketplace
 **Plan:** [plan.md](./plan.md)
-**Total Tasks:** 23
-**Estimated Effort:** ~55-85 hours
+**Last revised:** 2026-05-19 (pre-Wave-1 reality check — DB v8, Zod validators, GlossaryEntry extension, PresetDialect, hardening)
+**Total Tasks:** 25 (was 23; +T-02b integrity hashes, +T-02c index schema; T-22 simplified)
+**Estimated Effort:** ~58-90 hours
 
 Effort scale: XS (<1h), S (1-2h), M (2-4h), L (4-8h), XL (8-16h)
 
@@ -15,27 +16,33 @@ Effort scale: XS (<1h), S (1-2h), M (2-4h), L (4-8h), XL (8-16h)
 
 **Type:** feature
 **Priority:** P1
-**Effort:** S (1-2h)
+**Effort:** M (2-4h)
 **Status:** Not started
 **Dependencies:** none
-**Files:** `packages/text-core/src/marketplace/types.ts`, `packages/text-core/src/index.ts`
+**Files:** `packages/text-core/src/marketplace/types.ts`, `packages/text-core/src/marketplace/dialect-map.ts`, `packages/text-core/src/marketplace/preset-glossary.ts`, `packages/text-core/src/glossary.ts`, `packages/text-core/src/index.ts`
 
 #### Description
 
-Define TypeScript types for the catalog index, preset manifests, and installed presets. Mirror the JSON Schemas from `papia-presets/schema/`.
+Define TypeScript types for the catalog index, preset manifests, installed presets, and the preset-side dialect taxonomy. Additively extend the existing `GlossaryEntry` type with an optional `targetMeta` field so the catalog's richer per-target shape can flow through without forking. Hand-write all of these — the JSON Schemas drive _runtime validation only_ (per Resolved Decision 4 in spec.md).
 
 #### Acceptance Criteria
 
-- [ ] `CatalogIndex` type matches `index.json` shape (schemaVersion, generatedAt, domains, presets[])
-- [ ] `IndexEntry` type matches per-preset entries in the index
-- [ ] `PresetManifest` type matches `manifest.json` shape
-- [ ] `InstalledPreset` type: `{ id, manifest, entries, installedAt, installedVersion }`
-- [ ] `CatalogUnavailableError` typed error class
-- [ ] All types exported from text-core barrel
+- [ ] `CatalogIndex` type matches the real `index.json` shape: `schemaVersion`, `generatedAt`, **`catalogName`**, **`catalogVersion`**, `domains: string[]`, `presets: IndexEntry[]`
+- [ ] `IndexEntry` type matches per-preset entries: `id, name, nameKriolu?, description, domain`, **`latestVersion`** (not `version`), `entryCount, dialects, sourceLanguage, targetLanguage, authors, alupecValidated, **featured**, minSkrebeVersion?, tags, **manifestUrl**, **glossaryUrl**, updatedAt`
+- [ ] `PresetManifest` type matches the real `manifest.json` shape (verbatim from `preset-manifest.schema.json`): includes `schemaVersion, id, name, nameKriolu?, description, domain, version, license, entryCount, dialects?, sourceLanguage, targetLanguage, authors, maintainers?, sources, alupecValidated?, createdAt, updatedAt, minSkrebeVersion?, tags?`
+- [ ] `GlossaryFileEntry` type matches the preset's on-disk entry shape from `glossary-entry.schema.json`: `id?, source, targets: Array<{term, preferred?, dialect?, register?}>, policy, notes?, partOfSpeech?, context?`
+- [ ] `PresetDialect` enum type matches the schema's island-level set: `'santiago' | 'sao-vicente' | 'fogo' | 'santo-antao' | 'brava' | 'maio' | 'boavista' | 'sal' | 'mixed'` — distinct from text-core's `Dialect`
+- [ ] `dialect-map.ts` exports `presetDialectToDialect(d: PresetDialect): Dialect` — sotavento islands (santiago, fogo, brava, maio) → `badiu`; barlavento islands (sao-vicente, santo-antao, sal, boavista) → `sanpajudu`; `mixed` → `common`
+- [ ] `text-core/src/glossary.ts` `GlossaryEntry` is additively extended with `targetMeta?: Array<{term: string; preferred?: boolean; dialect?: PresetDialect; register?: 'formal'|'neutral'|'informal'|'slang'}>` — no breaking change to existing consumers
+- [ ] `preset-glossary.ts` exports `adoptPresetEntry(entry: GlossaryFileEntry, preset: PresetManifest): GlossaryEntry` — populates `targets: string[]` (preferred first, then remaining), `targetMeta` (full rich array), `source`, `policy`, `context?` (from `entry.context`), `notes? (from entry.notes)`, `id` (entry.id or derived from `preset.id + source`)
+- [ ] `InstalledPreset` type: `{ id: string; manifest: PresetManifest; entries: GlossaryEntry[]; installedAt: number; installedVersion: string }`
+- [ ] Typed-error family exported: `CatalogUnavailableError`, `CatalogPayloadError`, `CatalogSchemaVersionError`, `CatalogParseError`, `CatalogIntegrityError`, `PresetValidationError` — all extending a base `MarketplaceError` for `instanceof` discrimination
+- [ ] All types + error classes exported from the text-core barrel
+- [ ] Type-level test: a synthetic IndexEntry/PresetManifest fixture compiles cleanly and matches a real fetched payload (use one of the `papia-presets/_example` files)
 
 #### Technical Notes
 
-Hand-write the types initially. T-22 generates them from JSON Schemas; until then this is the source of truth in text-core.
+Use TypeScript discriminated unions sparingly here — these are open object types that may gain fields when the upstream schema evolves. Mark `additionalProperties: false`-equivalent in tests via spread comparisons rather than `Exact<T>` gymnastics. The CI drift check will catch new fields in the upstream JSON Schemas; you don't need to detect them at the type level.
 
 ---
 
@@ -50,37 +57,90 @@ Hand-write the types initially. T-22 generates them from JSON Schemas; until the
 
 #### Description
 
-Copy the canonical JSON Schemas from `papia-presets/schema/` into text-core. Add a `HEADER.md` documenting that these are mirrors and where the canonical source lives.
+Copy the two canonical JSON Schemas from `papia-presets/schema/` into text-core verbatim. Add a `HEADER.md` documenting that these are mirrors and where the canonical source lives.
 
 #### Acceptance Criteria
 
-- [ ] Two schema files copied verbatim
-- [ ] `HEADER.md` lists canonical URL for each schema and the date the copy was made
-- [ ] Schemas exported alongside types for runtime validation use
+- [ ] `preset-manifest.schema.json` is a byte-for-byte copy of `https://raw.githubusercontent.com/deznode/papia-presets/main/schema/preset-manifest.schema.json` (the repo is public; verify with `curl -s <url> | diff - packages/text-core/schemas/preset-manifest.schema.json`)
+- [ ] `glossary-entry.schema.json` is a byte-for-byte copy of the corresponding canonical file
+- [ ] `HEADER.md` lists the canonical URL for each mirrored schema, the date the copy was made, and a one-line "this is the consumer side; CI drift check in `schema-drift.yml` will fail if these diverge"
+- [ ] Schemas are imported as JSON modules in `validators.ts` (no inline `JSON.parse`); TypeScript config already allows `resolveJsonModule`
 
 ---
 
-### T-03: CatalogClient with validation
+### T-02b: Build-time SHA-256 integrity for bundled schemas
+
+**Type:** task
+**Priority:** P1
+**Effort:** S (1-2h)
+**Status:** Not started
+**Dependencies:** [T-02, T-02c]
+**Files:** `packages/text-core/scripts/build-schema-integrity.mjs`, `packages/text-core/schemas/integrity.json`, `packages/text-core/package.json`
+
+#### Description
+
+Compute SHA-256 hashes of each bundled schema at text-core build time and emit `schemas/integrity.json` mapping filename → hex digest. `validators.ts` (T-03) asserts the runtime hash matches before constructing the validator — defends against supply-chain tampering between Skrebe releases.
+
+#### Acceptance Criteria
+
+- [ ] `scripts/build-schema-integrity.mjs` reads each `schemas/*.schema.json`, computes `sha256` via Node's `crypto.createHash`, and writes `schemas/integrity.json` with shape `{ "<filename>": "<hex>" }`
+- [ ] `package.json` `build` script invokes the integrity script before `tsc` so `integrity.json` is up-to-date on every build
+- [ ] `integrity.json` is committed (not gitignored) so consumers see the same hashes as CI
+- [ ] Running the script twice in succession produces no diff (deterministic ordering)
+
+---
+
+### T-02c: Author canonical catalog-index.schema.json in text-core
+
+**Type:** task
+**Priority:** P1
+**Effort:** S (1-2h)
+**Status:** Not started
+**Dependencies:** [T-01]
+**Files:** `packages/text-core/schemas/catalog-index.schema.json`, `packages/text-core/schemas/HEADER.md`
+
+#### Description
+
+papia-presets has no `index.schema.json` today (the IndexEntry shape lives only as a TS interface in `scripts/build-index.ts`). Author the canonical JSON Schema here in text-core; contribute upstream as a separate PR when convenient. The `HEADER.md` is updated to note that the index schema is canonical here, not mirrored.
+
+#### Acceptance Criteria
+
+- [ ] `catalog-index.schema.json` declares draft 2020-12, `$id` placeholder (`https://raw.githubusercontent.com/deznode/papia-presets/main/schema/index.schema.json`)
+- [ ] Schema matches the actual `index.json` shape from the live repo: `schemaVersion: 1` const, `generatedAt` (ISO date-time string), `catalogName, catalogVersion, domains: string[]`, `presets: IndexEntry[]`
+- [ ] `IndexEntry` definition uses `$defs` and matches T-01's TS shape exactly (incl. `latestVersion`, `featured`, `manifestUrl`, `glossaryUrl`)
+- [ ] Schema rejects extra unknown top-level fields (`additionalProperties: false`) but allows future-safe additions inside `IndexEntry` (debate: `additionalProperties: true` for IndexEntry to support upstream evolution? Recommend `false` and rev `schemaVersion` on changes — matches how manifest schema is locked)
+- [ ] Round-trips: validating the real fetched `https://raw.githubusercontent.com/deznode/papia-presets/main/index.json` against this schema succeeds in a test
+- [ ] `HEADER.md` updated to note "canonical here" for this file
+
+---
+
+### T-03: CatalogClient with z.fromJSONSchema validation + hardening
 
 **Type:** feature
 **Priority:** P1
 **Effort:** M (2-4h)
 **Status:** Not started
-**Dependencies:** [T-01, T-02]
-**Files:** `packages/text-core/src/marketplace/catalog-client.ts`
+**Dependencies:** [T-01, T-02, T-02b, T-02c]
+**Files:** `packages/text-core/src/marketplace/catalog-client.ts`, `packages/text-core/src/marketplace/validators.ts`, `packages/text-core/src/marketplace/constants.ts`
 
 #### Description
 
-`fetchIndex(url)` function that GETs the catalog index, validates it against `index.schema.json` (subset of catalog types), and returns a typed `CatalogIndex` or throws `CatalogUnavailableError`.
+`fetchIndex(url)` function that GETs the catalog index, size-caps and content-type-checks the response, validates it via `z.fromJSONSchema(catalogIndexSchema)` (Zod 4.4.3+, `z.fromJSONSchema` added in 4.3, December 2025), and returns a typed `CatalogIndex` or throws one of the typed errors from T-01. The validator module (`validators.ts`) asserts SHA-256 integrity of each bundled schema against `integrity.json` (from T-02b) at module load before constructing any validator.
 
 #### Acceptance Criteria
 
 - [ ] `fetchIndex(url: string): Promise<CatalogIndex>`
-- [ ] Uses `Ajv2020` for schema validation (matches scripts in papia-presets repo)
-- [ ] Schema version mismatch throws `CatalogSchemaVersionError` with current and expected versions
-- [ ] Network failure throws `CatalogUnavailableError` with the underlying cause
-- [ ] Invalid JSON throws `CatalogParseError`
-- [ ] No retries at this layer — caller decides (catalog-cache handles fallback)
+- [ ] `validators.ts` exports `catalogIndexValidator`, `presetManifestValidator`, `glossaryFileValidator` — each built once via `z.fromJSONSchema(schema)` and reused
+- [ ] On `validators.ts` module load: each schema's runtime SHA-256 (`crypto.subtle.digest('SHA-256', ...)` or Node's `crypto` in tests) is compared against `integrity.json`; mismatch throws `CatalogIntegrityError`
+- [ ] `fetchIndex` reads the response as text, asserts `text.length <= MAX_INDEX_BYTES` (200 KB) before `JSON.parse`; oversize throws `CatalogPayloadError`
+- [ ] `fetchIndex` checks `response.headers.get('content-type')`; rejects `text/html` (`CatalogPayloadError`); accepts `text/plain` (raw.githubusercontent.com default) and `application/json`
+- [ ] Validator failure throws `CatalogParseError` carrying the Zod issue path for debuggability
+- [ ] Schema version mismatch (parsed `schemaVersion !== 1`) throws `CatalogSchemaVersionError` with both the catalog's version and the expected version
+- [ ] Network failure (fetch throws, response.ok === false) throws `CatalogUnavailableError` with the underlying cause
+- [ ] No retries at this layer — caller decides (T-07's `CatalogCacheService` handles cache fallback)
+- [ ] `constants.ts` exports `MAX_INDEX_BYTES`, `MAX_MANIFEST_BYTES`, `MAX_GLOSSARY_BYTES`, `DEFAULT_CATALOG_URL = 'https://raw.githubusercontent.com/deznode/papia-presets/main/index.json'`
+- [ ] Unit test: real fetched `index.json` round-trips; tampered payload (e.g. `schemaVersion: 2`) throws the right typed error
+- [ ] **No** `ajv` / `ajv-formats` import anywhere
 
 ---
 
@@ -106,7 +166,7 @@ Thin wrapper around `semver` for the two comparisons we actually use.
 
 ---
 
-### T-05: Dexie v5 migration with installedPresets and catalogCache
+### T-05: Dexie v8 migration with installedPresets and catalogCache
 
 **Type:** feature
 **Priority:** P1
@@ -117,15 +177,17 @@ Thin wrapper around `semver` for the two comparisons we actually use.
 
 #### Description
 
-Add `installedPresets` and `catalogCache` tables in Dexie v5. Re-declare ALL existing tables to prevent data loss.
+Add `installedPresets` and `catalogCache` tables in Dexie **v8** (current schema is v7 — adds `dirHandles`; v5 added `translationMemory`; v6 added `bundles.archived` index). Re-declare ALL six existing tables in the v8 stores() call to prevent data loss. New tables only — no `upgrade()` callback needed.
 
 #### Acceptance Criteria
 
-- [ ] v5 schema declared with: `bundles`, `userWords`, `globalGlossary`, `wordCorrections`, `installedPresets`, `catalogCache`
+- [ ] v8 schema declared with all eight stores: `bundles, userWords, globalGlossary, wordCorrections, translationMemory, dirHandles, installedPresets, catalogCache`
+- [ ] Each prior store carries the same index definition it had in v7 (don't accidentally drop indexes)
 - [ ] `installedPresets` indexed on `id, manifest.domain, installedAt`
-- [ ] `catalogCache` keyed on URL (string)
-- [ ] No `upgrade()` callback needed (new tables only)
-- [ ] TypeScript Dexie table declarations updated
+- [ ] `catalogCache` keyed on `url` (string) with secondary `fetchedAt` index for TTL queries
+- [ ] No `upgrade()` callback (new tables only; existing rows pass through untouched)
+- [ ] TypeScript Dexie table declarations updated on `BundleDatabase` (`installedPresets!: Table<InstalledPreset, string>`, `catalogCache!: Table<CatalogCacheEntry, string>`)
+- [ ] Existing tests still pass; the v8 migration runs once on app load and is idempotent on subsequent loads
 
 ---
 
@@ -160,44 +222,47 @@ CRUD service for installed presets following the `WordCorrectionService` pattern
 **Priority:** P1
 **Effort:** S (1-2h)
 **Status:** Not started
-**Dependencies:** [T-05]
-**Files:** `packages/skrebe-web/src/lib/storage/catalog-cache.ts`, `packages/text-core/src/marketplace/constants.ts`
+**Dependencies:** [T-03, T-05]
+**Files:** `packages/skrebe-web/src/lib/storage/catalog-cache.ts`, `packages/text-core/src/marketplace/constants.ts` (additive — T-03 creates this file; T-07 adds the TTL constant if not already present)
 
 #### Description
 
-TTL-aware caching for catalog index responses. TTL is **24h** by spec (FR-001), defined as a single exported constant in `text-core/src/marketplace/constants.ts` (`CATALOG_CACHE_TTL_MS`).
+TTL-aware caching for catalog index responses. TTL is **24h** by spec (FR-001), defined as a single exported constant `CATALOG_CACHE_TTL_MS` in `text-core/src/marketplace/constants.ts`. The cache reads/writes against the `catalogCache` table added in T-05.
 
 #### Acceptance Criteria
 
-- [ ] `CATALOG_CACHE_TTL_MS` exported from `text-core/src/marketplace/constants.ts` = 24 _ 60 _ 60 \* 1000
-- [ ] `get(url: string): Promise<{ index: CatalogIndex, fetchedAt: number, stale: boolean } | null>`
-- [ ] `set(url: string, index: CatalogIndex): Promise<void>` — stamps with current time
+- [ ] `CATALOG_CACHE_TTL_MS` exported from `text-core/src/marketplace/constants.ts` = `24 * 60 * 60 * 1000`
+- [ ] `CatalogCacheEntry` type in storage: `{ url: string; index: CatalogIndex; fetchedAt: number }` (`url` is the Dexie keyPath)
+- [ ] `CatalogCacheService.get(url: string): Promise<{ index: CatalogIndex; fetchedAt: number; stale: boolean } | null>`
+- [ ] `set(url: string, index: CatalogIndex): Promise<void>` — stamps with `Date.now()`
 - [ ] `clear(url?: string)` — clear one or all entries
-- [ ] `get()` returns `stale: true` when entry is older than `CATALOG_CACHE_TTL_MS`
-- [ ] Returns `null` (not stale fallback) when entry doesn't exist
+- [ ] `get()` returns `stale: true` when `Date.now() - fetchedAt > CATALOG_CACHE_TTL_MS`
+- [ ] Returns `null` (not a stale fallback) when no entry exists for the URL
+- [ ] All methods async; error handling via thrown typed errors (no silent failure)
 
 ---
 
-### T-08: Dexie v5 migration test
+### T-08: Dexie v7→v8 migration test
 
 **Type:** test
 **Priority:** P1
 **Effort:** M (2-4h)
 **Status:** Not started
 **Dependencies:** [T-05, T-06]
-**Files:** `packages/skrebe-web/e2e/migration-v4-to-v5.spec.ts`
+**Files:** `packages/skrebe-web/e2e/migration-v7-to-v8.spec.ts`
 
 #### Description
 
-Playwright test that seeds a v4 database with realistic data, triggers the upgrade, and asserts every table's data is intact.
+Playwright test that seeds a v7 database with realistic data across every existing table, triggers the v8 upgrade via app load, and asserts every record is intact and the new tables are present and empty.
 
 #### Acceptance Criteria
 
-- [ ] Seeds 5+ records across `bundles`, `userWords`, `globalGlossary`, `wordCorrections`
-- [ ] Triggers v5 upgrade via app load
-- [ ] Asserts every seeded record is present and unchanged
-- [ ] Asserts new `installedPresets` and `catalogCache` tables exist and are empty
-- [ ] Runs in CI on every PR touching `db.ts`
+- [ ] Seeds at least 2 records per existing table: `bundles, userWords, globalGlossary, wordCorrections, translationMemory, dirHandles` (10+ records total). Use a stable IDB-direct seeding pattern that bypasses the app's Dexie singleton (so we control the schema version)
+- [ ] Loads the Skrebe app — triggers the v8 upgrade
+- [ ] Asserts every seeded record is present and field-equal to the seed
+- [ ] Asserts `installedPresets` and `catalogCache` tables exist and have `count() === 0`
+- [ ] Asserts no `upgrade()` callback fired (no data transforms expected)
+- [ ] Runs in CI on every PR that touches `db.ts` (workflow filter)
 
 ---
 
@@ -538,26 +603,30 @@ Add catalog URL field to Settings → Advanced. Add Marketplace top-level nav it
 
 ---
 
-### T-22: Generated TS types + schema drift CI
+### T-22: Schema drift CI
 
 **Type:** task
 **Priority:** P2
-**Effort:** M (2-4h)
+**Effort:** S (1-2h)
 **Status:** Not started
-**Dependencies:** [T-02]
-**Files:** `packages/text-core/scripts/generate-types.ts`, `.github/workflows/schema-drift.yml`
+**Dependencies:** [T-02, T-02b]
+**Files:** `.github/workflows/schema-drift.yml`
 
 #### Description
 
-Generate TS types from the bundled JSON Schemas at build time. Nightly CI job opens an issue when schemas drift from papia-presets canonical.
+Nightly CI job that fetches the two canonical schemas from `papia-presets` and compares them against the local mirrors in `text-core/schemas/`. On drift, open or update a tracking issue. The integrity hashes in `integrity.json` (T-02b) catch _runtime_ tampering; this workflow catches _authoring_ drift between repos.
+
+Note: TS type generation from JSON Schemas is **not** part of this task. Per Resolved Decision 4 (spec.md), types are hand-written in `types.ts` and the JSON Schemas drive runtime validation only. If type generation is desired later, use `x-to-zod` codegen (the deprecated `json-schema-to-typescript`/`json-schema-to-zod` are intentionally avoided).
 
 #### Acceptance Criteria
 
-- [ ] `pnpm --filter @papia/text-core generate-types` produces TS types in `src/marketplace/generated/`
-- [ ] Generated types are committed (not gitignored) so consumers don't need to run the script
-- [ ] Hand-written types from T-01 swapped for generated types; barrel re-exports unchanged
-- [ ] `.github/workflows/schema-drift.yml` runs nightly, fetches canonical schemas from `papia-presets` raw URL, compares
-- [ ] On drift, opens (or updates) an issue tagged `schema-drift` with the diff
+- [ ] `.github/workflows/schema-drift.yml` runs on a nightly cron (e.g. `0 7 * * *` UTC) and on `workflow_dispatch`
+- [ ] Workflow fetches `https://raw.githubusercontent.com/deznode/papia-presets/main/schema/preset-manifest.schema.json` and `glossary-entry.schema.json`
+- [ ] Workflow `diff`s each against the corresponding `packages/text-core/schemas/*.schema.json`
+- [ ] `catalog-index.schema.json` is **excluded** from drift comparison (text-core is canonical there)
+- [ ] On any non-empty diff: workflow opens (or updates the body of an existing open) issue tagged `schema-drift` with the diff as a fenced code block and a link to the canonical raw URL
+- [ ] If schemas match: any open `schema-drift` issue is closed with a "drift resolved" comment
+- [ ] Workflow failure surfaces as a red ❌ on the repo's Actions tab; a drift detection is a green ✅ with an issue created (not a workflow failure)
 
 ---
 
@@ -593,12 +662,14 @@ Escape-hatch UI for users who need stable, explicit conflict precedence between 
 
 ```
 Wave 1 (foundation):
-  T-01 ──┬── T-03
+  T-01 ──┬── T-02c ──┐
+         ├── T-03 ◄──┘
          ├── T-04
-         └── T-05 ── T-06
-                  └── T-07
-  T-02 ──── T-03
-  T-05 ──── T-08 (test)
+         └── T-05 ──┬── T-06
+                    ├── T-07 (also depends on T-03 for constants)
+                    └── T-08 (test, also depends on T-06)
+  T-02 ──┬── T-02b ──── T-03
+         └── T-03
 
 Wave 2 (read-only UI):
   T-03 + T-07 ──── T-09 ──── T-10 ──── T-11 ──── T-12
@@ -617,13 +688,14 @@ Wave 5 (updates + onboarding):
 
 Wave 6 (polish):
   T-09 + T-10 ──── T-21
-  T-02 ──── T-22
+  T-02 + T-02b ──── T-22
   T-06 + T-16 ──── T-23  (preset priority list — wires up FR-008b)
 ```
 
 ## Risk Notes per Wave
 
-- **Wave 1** is the riskiest because of the Dexie migration. Land T-08 (migration test) in the same PR as T-05.
+- **Wave 1** is the riskiest because of the Dexie migration. Land T-08 (migration test) in the same PR as T-05. The migration is **v7→v8** (not v4→v5 as the original plan said); seed data must cover all six existing tables including `translationMemory` and `dirHandles`.
+- **T-02b's integrity hash** is a hard runtime gate: if `validators.ts` can't match the hash, _all_ marketplace functionality breaks at module load. Treat any test failure on this path as a P0.
 - **Wave 4** is the integration point — landing T-16 changes behavior for every existing user. Feature-flag it during dogfood if possible. T-16 ships the priority-override _plumbing_ in `useEffectiveGlossary` even though the _UI_ (T-23) is Wave 6 — `presetPriorityOrder` defaults to empty so behavior is unchanged until T-23 lands.
 - **Wave 5 T-19** has the trickiest UX work (diff preview). Consider a minimal version first (just count summaries) and iterate.
 - **Wave 6 T-22** can be deferred entirely if generated types feel like premature optimization. The manual mirror + CI drift check from T-02 is sufficient for v1.

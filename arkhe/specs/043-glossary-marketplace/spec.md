@@ -2,7 +2,8 @@
 
 **ID:** 043-glossary-marketplace
 **Created:** 2026-05-16
-**Status:** Draft
+**Last revised:** 2026-05-19 (pre-Wave-1 reality check: DB v8, Zod validator, GlossaryEntry extension)
+**Status:** Approved — Phase 4 Wave 1 starting
 **Related:** [022-glossary-management](../022-glossary-management/spec.md), [025-dictionary-browser](../025-dictionary-browser/spec.md)
 **Companion repo:** [deznode/papia-presets](https://github.com/deznode/papia-presets)
 
@@ -99,7 +100,9 @@ Catalog content lives in the separate `papia-presets` repo (CC BY-SA 4.0). Skreb
 **Acceptance Criteria:**
 
 - [ ] Tapping "Install" fetches `manifestUrl` and `glossaryUrl` from the catalog entry
-- [ ] Downloaded manifest and glossary are validated against bundled JSON schemas before storage; validation failure shows a typed error toast
+- [ ] HTTP responses are size-capped (manifest ≤20 KB, glossary ≤1 MB) and content-type checked before parsing; oversize / `text/html` responses throw `CatalogPayloadError`
+- [ ] Downloaded manifest and glossary are validated against the bundled JSON Schemas via `z.fromJSONSchema()` before storage; validation failure shows a typed error toast (`PresetValidationError`)
+- [ ] Each preset entry is adopted into text-core's `GlossaryEntry` shape by populating BOTH `targets: string[]` (terms only, preferred first) and the additive `targetMeta` array (full `{term, preferred?, dialect?, register?}` records); see Constraints → Compatibility
 - [ ] On success, an `InstalledPreset` record is written to Dexie with `manifest`, `entries`, `installedAt`, `installedVersion`
 - [ ] minSkrebeVersion check: if the running app version is older, install is blocked with a clear "update Skrebe to install this preset" message
 - [ ] Install button shows a loading state during fetch; the rest of the UI remains interactive
@@ -108,13 +111,15 @@ Catalog content lives in the separate `papia-presets` repo (CC BY-SA 4.0). Skreb
 
 ### FR-006: `installedPresets` Storage
 
-**Description:** New Dexie table in schema v5 with safe migration.
+**Description:** New Dexie tables in schema v8 with safe migration. (Note: current Dexie schema is v7; this spec lands as v8. Earlier draft of this spec said v5 — the codebase has moved on since the draft was written.)
 **Acceptance Criteria:**
 
-- [ ] `installedPresets` table added in Dexie v5: indexed on `id, manifest.domain, installedAt`
-- [ ] v5 migration re-declares ALL existing tables (bundles, userWords, globalGlossary, wordCorrections) to prevent data loss — per the same rule that governed v3 and v4
+- [ ] `installedPresets` and `catalogCache` tables added in Dexie v8
+- [ ] `installedPresets` indexed on `id, manifest.domain, installedAt`; `catalogCache` keyed on `url` (string)
+- [ ] v8 migration re-declares ALL six existing tables — `bundles, userWords, globalGlossary, wordCorrections, translationMemory, dirHandles` — to prevent data loss (per Dexie's deletion rules and the same convention that governed v3–v7)
+- [ ] No `upgrade()` callback needed (new tables only; existing rows pass through unchanged)
 - [ ] `InstalledPresetService` provides `install()`, `uninstall()`, `getAll()`, `getById()`, `update()`, `count()`
-- [ ] Existing data in all prior tables survives the v5 upgrade (verified via Playwright migration test)
+- [ ] Existing data in all prior tables survives the v8 upgrade (verified via Playwright migration test against a seeded v7 database)
 
 ### FR-007: Uninstall Flow
 
@@ -137,6 +142,7 @@ Catalog content lives in the separate `papia-presets` repo (CC BY-SA 4.0). Skreb
 - [ ] **Default within preset layer:** when multiple installed presets define the same source term, the most recently installed wins (last-installed-wins)
 - [ ] **Explicit override (FR-008b):** when the user has set an explicit preset priority list, that order takes precedence over install order
 - [ ] Each merged entry carries `_origin` metadata: `{ kind: 'preset' | 'global' | 'bundle', presetId?, presetName? }` for UI attribution
+- [ ] Preset-origin entries preserve their `targetMeta` (per-target `dialect` and `register`) through the merge so the GlossaryPanel and source-editor tooltips can surface it; global/bundle entries leave `targetMeta` undefined as today
 - [ ] No double re-renders observed when any of the three sources changes (verified with React DevTools profiler)
 
 ### FR-008b: Optional Preset Priority Override
@@ -160,7 +166,7 @@ Catalog content lives in the separate `papia-presets` repo (CC BY-SA 4.0). Skreb
 
 - [ ] Each row in GlossaryPanel shows a small badge: "Global", "This document", or `<preset-name>` (truncated if long)
 - [ ] Badge color is muted; semantic but not visually loud
-- [ ] Hovering the badge shows full preset metadata (name, version, install date)
+- [ ] Hovering the badge shows full preset metadata (name, version, install date); when the entry's `targetMeta` carries a `dialect` or `register`, the tooltip also surfaces these (e.g. "santiago · formal")
 - [ ] Entries from presets are read-only in the panel; editing surfaces a "This entry comes from <preset>. Override in this document?" prompt that creates a per-bundle entry shadowing the preset
 - [ ] Source editor tooltip (existing yellow/blue/red coverage badges) also shows preset origin
 
@@ -223,13 +229,16 @@ Catalog content lives in the separate `papia-presets` repo (CC BY-SA 4.0). Skreb
 
 ### FR-015: Schema Sync
 
-**Description:** Keep the JSON Schemas in `papia-studio` and `papia-presets` aligned without a runtime dependency.
+**Description:** Keep the JSON Schemas in `papia-studio` and `papia-presets` aligned without a runtime dependency, and validate fetched-from-internet payloads against the canonical schemas using the existing Zod 4 dependency (no Ajv).
 **Acceptance Criteria:**
 
-- [ ] `packages/text-core/schemas/preset-manifest.schema.json` and `glossary-entry.schema.json` are copies of the canonical files in `papia-presets/schema/`
-- [ ] Each copy carries a header comment with the canonical URL and the date the copy was made
-- [ ] A CI job (`schema-drift.yml`) runs nightly, fetches the canonical schemas from raw.githubusercontent.com, and opens an issue if they differ from the local copies
-- [ ] TS types are generated from the local schemas via `json-schema-to-typescript` at build time; consumed by `CatalogClient`, `InstalledPresetService`, and validation paths
+- [ ] `packages/text-core/schemas/preset-manifest.schema.json` and `glossary-entry.schema.json` are mirrors of the canonical files in `papia-presets/schema/` (text-core is the _consumer_ side; papia-presets is canonical for these two)
+- [ ] `packages/text-core/schemas/catalog-index.schema.json` is **authored canonically in text-core** (no upstream version exists; papia-presets currently expresses the index shape only as a TS interface in `scripts/build-index.ts`); contribute upstream when convenient
+- [ ] Each schema carries a header comment with its canonical URL (or "canonical here" for the index schema) and the date the copy was made
+- [ ] Schemas are bundled as static JSON imports in text-core; SHA-256 hashes computed at build time and embedded; runtime asserts `crypto.subtle.digest` matches the embedded hash before use (defends against supply-chain tampering between releases)
+- [ ] Runtime validation uses `z.fromJSONSchema(schema)` on the bundled schemas, producing Zod validators that run via `safeParse`. No `ajv` / `ajv-formats` dependency added
+- [ ] A CI job (`schema-drift.yml`) runs nightly, fetches the two mirrored schemas from `raw.githubusercontent.com/deznode/papia-presets/main/schema/`, and opens (or updates) an issue tagged `schema-drift` if they differ from the local copies (the index schema is excluded — text-core is canonical there)
+- [ ] TypeScript types for `IndexEntry`, `PresetManifest`, and `GlossaryFileEntry` are hand-written in `text-core/src/marketplace/types.ts` for stability; the JSON Schema drives _runtime validation only_. (If type generation is desired later, prefer `x-to-zod` codegen over the deprecated `json-schema-to-typescript`/`json-schema-to-zod`.)
 
 ---
 
@@ -261,25 +270,43 @@ Catalog content lives in the separate `papia-presets` repo (CC BY-SA 4.0). Skreb
 ### Dependencies
 
 - `semver` (^7.6.0) — for version comparison in update detection
-- `json-schema-to-typescript` (^14.0.0, dev dep) — for generating TS types from the bundled JSON Schemas
-- No new runtime dependencies beyond `semver`
-- Catalog URL must be CORS-permissive for raw.githubusercontent.com (default URL is; custom URLs are user responsibility)
+- **No** `ajv` / `ajv-formats` (replaced by `z.fromJSONSchema()` on the existing Zod 4.4.3 dependency in text-core; saves ~30 KB gzip and avoids the `unsafe-eval` CSP requirement Ajv brings)
+- **No** `json-schema-to-typescript` (TS types are hand-written; the deprecated `json-schema-to-zod` is intentionally avoided — see FR-015 note on `x-to-zod` as a future option)
+- Catalog URL must be CORS-permissive for `raw.githubusercontent.com` (default URL is; custom URLs are user responsibility). Repo `deznode/papia-presets` was made public so unauthenticated raw fetch resolves
+
+### Fetch-from-internet hardening (applies to FR-001 and FR-005)
+
+- **Payload size caps before parse:** index ≤200 KB, manifest ≤20 KB, glossary ≤1 MB. Read response as text, check `text.length` against the cap, then `JSON.parse`. Oversize responses throw `CatalogPayloadError` / `PresetPayloadError`
+- **Content-type sanity:** raw.githubusercontent.com returns `text/plain`. Accept `text/plain` and `application/json`; reject `text/html` (typically a GitHub error page rendered for missing files)
+- **No `dangerouslySetInnerHTML` anywhere in marketplace UI** — preset text is always React-escaped (matches existing risk mitigation)
+- **Schema validation before any IndexedDB write** — `safeParse` result must succeed before `db.put`; nothing unvalidated reaches storage
+- **Bundled schema integrity:** SHA-256 of each bundled schema is computed at text-core build time and embedded; runtime asserts the hash matches before constructing the validator (cf. FR-015)
 
 ### Architecture Constraints
 
 - Single `useLiveQuery` for the four-layer merge — extending the existing hook, not adding parallel hooks (same rationale as spec 022)
 - Catalog cache lives in IndexedDB, not localStorage — consistent with the rest of the app's local-first storage policy
 - `InstalledPreset` records are self-contained (full manifest + entries embedded) — no foreign keys into the catalog, so a preset that's later removed from the catalog continues to function locally
-- Schemas in `text-core/schemas/` are copies, not symlinks or submodules; drift is caught by CI, not prevented by tooling
+- Schemas in `text-core/schemas/` are copies (for manifest + glossary-entry) or canonical (for catalog-index); drift on the mirrored pair is caught by CI, not prevented by tooling
+- **`GlossaryEntry` extension, not fork:** text-core's existing `GlossaryEntry { source, targets: string[], policy, ... }` is _additively extended_ with an optional `targetMeta?: Array<{term, preferred?, dialect?, register?}>`. Callers that only consume `targets[]` continue to work. Install flow populates both fields from preset payloads; export omits `targetMeta` so `.papia.json` exports remain wire-compatible
+- **Preset dialect taxonomy is distinct from text-core `Dialect`:** the catalog schemas use island-level dialects (`santiago, sao-vicente, fogo, santo-antao, brava, maio, boavista, sal, mixed`) while text-core's `Dialect = 'badiu' | 'sanpajudu' | 'common'` groups them. A `PresetDialect` type and a `presetDialectToDialect()` mapping live in `text-core/src/marketplace/`; UI displays island-level dialects, ALUPEC linter consumes the grouped form
 
 ---
 
 ## Resolved Decisions
 
-These were Open Questions in the draft spec; resolved during Phase 1 revision (2026-05-19).
+These were Open Questions in the draft spec; resolved during Phase 1 revision (2026-05-19) and the pre-Wave-1 codebase-reality check (2026-05-19).
 
 1. **Conflict precedence between presets — Hybrid.** Default is last-installed-wins (FR-008). Settings → Advanced surfaces an optional explicit "Preset priority" list (FR-008b) as an escape hatch when the default behavior surprises power users. The priority list is hidden until ≥2 presets are installed, keeping the default experience zero-friction.
 
 2. **Stale catalog TTL — 24 hours.** Default TTL is 24h (FR-001), with a visible Refresh button in the marketplace header (FR-002) as the user-facing escape hatch for "get fresh data now". Rationale: catalog content is curated and low-velocity, target audience includes low-connectivity users, and the Refresh button makes manual freshness reachable in one tap. Not exposed as a setting — one place to know, fewer knobs.
 
 3. **Onboarding install strategy — Featured + "more available" link.** On Continue, install the catalog-featured preset per selected domain. The onboarding success screen surfaces "X more <domain> preset(s) available — Browse marketplace" links per domain that has additional presets (FR-012), deep-linking to `/marketplace?domain=<domain>`. Keeps the one-tap flow, but doesn't hide that more exists.
+
+4. **Schema validation — `z.fromJSONSchema()`, not Ajv.** Validate manifest and glossary payloads at runtime via Zod 4's `z.fromJSONSchema()` (added in Zod 4.3, December 2025) applied to the bundled JSON Schemas. Rationale: Zod is already in the bundle for `papia.config.json` / `papia.glossary.json` / `papia.tm.json` parsing; adding Ajv would cost ~30 KB gzip _and_ require `unsafe-eval` in our CSP. The mirrored JSON Schemas remain the source of truth — papia-presets' CI continues to use Ajv as before. (Research cached at `~/.claude/plugins/research/entries/json-schema-runtime-validation-...`.)
+
+5. **GlossaryEntry — extended, not forked.** text-core's `GlossaryEntry { source, targets: string[], policy }` is preserved and additively extended with an optional `targetMeta?: Array<{term, preferred?, dialect?, register?}>`. The catalog schema's richer per-target shape (preferred-flag, dialect, register) is carried in `targetMeta`; the existing flat `targets[]` is populated in parallel so the rest of the codebase (linter, source highlights, autocomplete, export) keeps working unchanged. `targetMeta` is excluded from `.papia.json` export so the wire format is unaffected.
+
+6. **Dexie target version — v8.** The draft spec referenced "Dexie v5" because v4 was the latest at the time of writing. By 2026-05-19 the codebase had landed v5 (translationMemory), v6 (bundles `archived` index), and v7 (`dirHandles`). This spec lands as v8 and re-declares all six existing tables. T-08 is a `migration-v7-to-v8` Playwright test.
+
+7. **Index schema authoring — canonical in text-core.** No `index.schema.json` exists in papia-presets today (the index shape is expressed only as a TS interface in `scripts/build-index.ts`). text-core writes `catalog-index.schema.json` as the canonical source; papia-presets receives it via PR when convenient. This is the inverse of the manifest/glossary direction but is the only consistent place to put it until the upstream repo wants to own it.

@@ -2,7 +2,17 @@
 
 **Spec:** 043-glossary-marketplace
 **Created:** 2026-05-16
+**Last revised:** 2026-05-19 (pre-Wave-1 reality check)
 **Architecture:** Catalog Client + Local Install Store + Multi-Layer Merge
+
+**Revision notes (2026-05-19):**
+
+- Dexie target bumped v5 → v8 (codebase has landed v5/v6/v7 since this plan was drafted; new tables land at v8 and re-declare all six prior stores).
+- Runtime schema validation uses `z.fromJSONSchema()` on the existing Zod 4.4.3 dependency, not Ajv. Saves ~30 KB gzip and avoids the `unsafe-eval` CSP requirement Ajv imposes. (Research: `~/.claude/plugins/research/entries/json-schema-runtime-validation-...`.)
+- `GlossaryEntry` is _extended_ (optional `targetMeta`) rather than forked — preserves `targets: string[]` for existing consumers while carrying the catalog schema's richer per-target shape.
+- `catalog-index.schema.json` is authored canonically in text-core (papia-presets has no index schema yet; we'll contribute upstream when convenient). The other two schemas remain mirrored copies of canonical upstreams.
+- `PresetDialect` (island-level) is introduced as a distinct taxonomy from text-core's `Dialect` (badiu/sanpajudu/common); a mapping helper bridges where needed.
+- Fetch-from-internet hardening: payload size caps, content-type sanity check, SHA-256 integrity on bundled schemas. Applies to FR-001 and FR-005 paths.
 
 ---
 
@@ -20,20 +30,32 @@ No backend service is built. No build-time coupling to the catalog repo. Schema 
 
 ```
 text-core/src/marketplace/
-├── types.ts                      ← CatalogIndex, IndexEntry, PresetManifest, InstalledPreset
-├── catalog-client.ts             ← fetchIndex, validate, cache wrapper
-├── version-compare.ts            ← semver compare helpers
-├── constants.ts                  ← CATALOG_CACHE_TTL_MS (24h), DEFAULT_CATALOG_URL
+├── types.ts                      ← CatalogIndex, IndexEntry, PresetManifest, InstalledPreset,
+│                                   PresetDialect, GlossaryFileEntry (preset on-disk shape),
+│                                   targetMeta extension on GlossaryEntry, typed-error family
+├── catalog-client.ts             ← fetchIndex with size cap + content-type check + validation
+├── validators.ts                 ← Zod validators built from bundled JSON Schemas via
+│                                   z.fromJSONSchema(); SHA-256 integrity assert on import
+├── preset-glossary.ts            ← adoptPresetEntry(): preset GlossaryFileEntry → text-core
+│                                   GlossaryEntry (populates targets[] AND targetMeta)
+├── dialect-map.ts                ← PresetDialect ↔ text-core Dialect mapping helper
+├── version-compare.ts            ← semver compare helpers (hasUpdate, compareSemver)
+├── constants.ts                  ← CATALOG_CACHE_TTL_MS (24h), DEFAULT_CATALOG_URL,
+│                                   MAX_INDEX_BYTES, MAX_MANIFEST_BYTES, MAX_GLOSSARY_BYTES
 └── index.ts                      ← barrel export
 
-text-core/schemas/                  (mirrored from papia-presets/schema/)
-├── preset-manifest.schema.json
-├── glossary-entry.schema.json
-└── HEADER.md                     ← canonical URLs + sync date
+text-core/schemas/
+├── preset-manifest.schema.json   ← mirror of papia-presets/schema/ (canonical upstream)
+├── glossary-entry.schema.json    ← mirror of papia-presets/schema/ (canonical upstream)
+├── catalog-index.schema.json     ← CANONICAL HERE (papia-presets has no upstream version yet)
+├── integrity.json                ← generated at build: { filename: sha256hex } for all schemas above
+└── HEADER.md                     ← canonical URLs, sync date, and "canonical here" note for the index schema
 
 skrebe-web/src/
 ├── lib/storage/
-│   ├── db.ts                     ← +InstalledPreset, +CatalogCache, v5 migration
+│   ├── db.ts                     ← +installedPresets, +catalogCache, v8 migration
+│   │                               (re-declares bundles, userWords, globalGlossary,
+│   │                                wordCorrections, translationMemory, dirHandles)
 │   ├── installed-presets.ts      ← InstalledPresetService (CRUD)
 │   └── catalog-cache.ts          ← CatalogCacheService (TTL-aware get/set, 24h)
 ├── hooks/
@@ -112,24 +134,28 @@ graph TD
 
 ### Key Files
 
-| File                                              | Purpose                                                                                                                     |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `text-core/src/marketplace/types.ts`              | `CatalogIndex`, `IndexEntry`, `PresetManifest`, `InstalledPreset`, `CatalogUnavailableError`                                |
-| `text-core/src/marketplace/catalog-client.ts`     | `fetchIndex(url)`, schema-validates the response, returns typed `CatalogIndex`                                              |
-| `text-core/src/marketplace/version-compare.ts`    | `hasUpdate(installed, latest): boolean`, `compareSemver(a, b): -1\|0\|1`                                                    |
-| `text-core/src/marketplace/constants.ts`          | `CATALOG_CACHE_TTL_MS = 24 * 60 * 60 * 1000` (24h), `DEFAULT_CATALOG_URL`                                                   |
-| `skrebe-web/src/lib/storage/db.ts`                | Adds `installedPresets` and `catalogCache` tables, v5 migration                                                             |
-| `skrebe-web/src/lib/storage/installed-presets.ts` | `InstalledPresetService` — CRUD over `installedPresets`                                                                     |
-| `skrebe-web/src/lib/storage/catalog-cache.ts`     | `CatalogCacheService` — TTL-aware get/set with stale fallback (24h TTL)                                                     |
-| `skrebe-web/src/hooks/useCatalog.ts`              | Reactive catalog access: fresh fetch → cache fallback → typed error; exposes `refetch()`                                    |
-| `skrebe-web/src/hooks/useEffectiveGlossary.ts`    | Existing hook, extended to merge `installedPresets` as the lowest-precedence layer, honoring `presetPriorityOrder` when set |
-| `skrebe-web/src/hooks/usePresetPriorityOrder.ts`  | Reactive read of `SettingsService.presetPriorityOrder`                                                                      |
-| `skrebe-web/src/services/installFlow.ts`          | Orchestrates fetch + validate + InstalledPresetService.install                                                              |
-| `skrebe-web/src/services/settingsService.ts`      | Adds `presetPriorityOrder: string[]` and `marketplaceOnboardedAt: number \| null`                                           |
-| `skrebe-web/src/app/marketplace/page.tsx`         | Marketplace page shell + grid + Refresh button                                                                              |
-| `skrebe-web/src/components/Marketplace/*`         | UI components for the marketplace (PresetCard, PresetDetail, RefreshButton, PresetPriorityList, etc.)                       |
-| `skrebe-web/src/components/GlossaryPanel.tsx`     | Preset origin badges; "override in this document" prompt                                                                    |
-| `skrebe-web/src/components/SettingsPage.tsx`      | +Advanced: catalog URL field; +Advanced: Preset priority list (visible when ≥2 presets installed)                           |
+| File                                              | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text-core/src/marketplace/types.ts`              | `CatalogIndex` (incl. `catalogName`, `catalogVersion`, `domains`, `presets`), `IndexEntry` (incl. `latestVersion`, `featured`, `manifestUrl`, `glossaryUrl`), `PresetManifest`, `GlossaryFileEntry` (preset on-disk shape), `InstalledPreset`, `PresetDialect`, typed-error family (`CatalogUnavailableError`, `CatalogPayloadError`, `CatalogSchemaVersionError`, `CatalogParseError`, `CatalogIntegrityError`, `PresetValidationError`); additive `targetMeta` extension on `GlossaryEntry` |
+| `text-core/src/marketplace/catalog-client.ts`     | `fetchIndex(url)` — size-caps the response, checks content-type, validates via Zod (built from `catalog-index.schema.json`), returns typed `CatalogIndex`                                                                                                                                                                                                                                                                                                                                     |
+| `text-core/src/marketplace/validators.ts`         | Builds `manifestValidator`, `glossaryFileValidator`, `indexValidator` via `z.fromJSONSchema()` from bundled JSON; asserts SHA-256 integrity vs `integrity.json` at module load                                                                                                                                                                                                                                                                                                                |
+| `text-core/src/marketplace/preset-glossary.ts`    | `adoptPresetEntry(entry, preset)` — projects a `GlossaryFileEntry` (rich `targets: [{term, preferred?, dialect?, register?}]`) into text-core's `GlossaryEntry` (flat `targets: string[]` + optional `targetMeta`)                                                                                                                                                                                                                                                                            |
+| `text-core/src/marketplace/dialect-map.ts`        | `presetDialectToDialect(d)` — island-level → `badiu`/`sanpajudu`/`common`. Used by linter integration paths                                                                                                                                                                                                                                                                                                                                                                                   |
+| `text-core/src/marketplace/version-compare.ts`    | `hasUpdate(installed, latest): boolean`, `compareSemver(a, b): -1\|0\|1`                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `text-core/src/marketplace/constants.ts`          | `CATALOG_CACHE_TTL_MS = 24 * 60 * 60 * 1000` (24h), `DEFAULT_CATALOG_URL`, `MAX_INDEX_BYTES = 200_000`, `MAX_MANIFEST_BYTES = 20_000`, `MAX_GLOSSARY_BYTES = 1_000_000`                                                                                                                                                                                                                                                                                                                       |
+| `text-core/schemas/*.json` + `integrity.json`     | Three JSON Schemas (two mirrored, one canonical here) + build-time SHA-256 manifest                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `skrebe-web/src/lib/storage/db.ts`                | Adds `installedPresets` and `catalogCache` tables in **v8**; re-declares all six prior stores (`bundles, userWords, globalGlossary, wordCorrections, translationMemory, dirHandles`)                                                                                                                                                                                                                                                                                                          |
+| `skrebe-web/src/lib/storage/installed-presets.ts` | `InstalledPresetService` — CRUD over `installedPresets`                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `skrebe-web/src/lib/storage/catalog-cache.ts`     | `CatalogCacheService` — TTL-aware get/set with stale fallback (24h TTL)                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `skrebe-web/src/hooks/useCatalog.ts`              | Reactive catalog access: fresh fetch → cache fallback → typed error; exposes `refetch()`                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `skrebe-web/src/hooks/useEffectiveGlossary.ts`    | Existing hook, extended to merge `installedPresets` as the lowest-precedence layer, honoring `presetPriorityOrder` when set                                                                                                                                                                                                                                                                                                                                                                   |
+| `skrebe-web/src/hooks/usePresetPriorityOrder.ts`  | Reactive read of `SettingsService.presetPriorityOrder`                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `skrebe-web/src/services/installFlow.ts`          | Orchestrates fetch + validate + InstalledPresetService.install                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `skrebe-web/src/services/settingsService.ts`      | Adds `presetPriorityOrder: string[]` and `marketplaceOnboardedAt: number \| null`                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `skrebe-web/src/app/marketplace/page.tsx`         | Marketplace page shell + grid + Refresh button                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `skrebe-web/src/components/Marketplace/*`         | UI components for the marketplace (PresetCard, PresetDetail, RefreshButton, PresetPriorityList, etc.)                                                                                                                                                                                                                                                                                                                                                                                         |
+| `skrebe-web/src/components/GlossaryPanel.tsx`     | Preset origin badges; "override in this document" prompt                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `skrebe-web/src/components/SettingsPage.tsx`      | +Advanced: catalog URL field; +Advanced: Preset priority list (visible when ≥2 presets installed)                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ---
 
@@ -251,26 +277,35 @@ Custom catalog URL setting. **Preset priority list in Settings → Advanced.** S
 
 ### Dependencies
 
-| Dep                         | Version       | Reason                                                |
-| --------------------------- | ------------- | ----------------------------------------------------- |
-| `semver`                    | ^7.6.0        | Version comparison for update detection               |
-| `json-schema-to-typescript` | ^14.0.0 (dev) | Generate TS types from bundled schemas                |
-| `ajv` + `ajv-formats`       | ^8 / ^3       | Validate fetched catalog / preset payloads at runtime |
+| Dep      | Version | Where     | Reason                                  |
+| -------- | ------- | --------- | --------------------------------------- |
+| `semver` | ^7.6.0  | text-core | Version comparison for update detection |
 
-`ajv` may already be present transitively; verify and dedupe if so.
+**Validation reuses existing `zod` 4.4.3** in text-core via `z.fromJSONSchema()` (Zod 4.3+, December 2025). No `ajv` / `ajv-formats` / `json-schema-to-typescript` / `json-schema-to-zod` added. Rationale:
+
+- text-core's bundle already pays the Zod cost (~15 KB gzip) for `papia.config.json`, `papia.glossary.json`, `papia.tm.json` parsing.
+- Adding Ajv would cost ~30 KB gzip and require `unsafe-eval` in our CSP (Ajv compiles validators via `Function` constructor).
+- `z.fromJSONSchema()` handles in-document `$defs`/`$ref` (which is what papia-presets uses); external `$ref` is not required for our three schemas.
+- Trade-off accepted: `z.fromJSONSchema()` is marked experimental and does not produce static TS types — types are hand-written in `types.ts` and the schema drives _runtime validation only_. Drift between hand-written types and the JSON Schemas is caught by validator construction (a missing/renamed field in the schema fails `z.fromJSONSchema` at module load) and by the nightly schema-drift CI job.
+
+(Full research: `~/.claude/plugins/research/entries/json-schema-runtime-validation-best-practices-...`.)
 
 ### Risks
 
-| Risk                                                              | Mitigation                                                                                                                                                                            |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Dexie v5 migration loses data                                     | Re-declare ALL existing tables in v5 stores() call; Playwright migration test that creates v4 data, upgrades, asserts every record present                                            |
-| Catalog fetch fails on first launch (no cache)                    | Marketplace shows a friendly empty state with retry button, NOT an error screen; first-run onboarding becomes skippable                                                               |
-| Schemas drift between repos silently                              | Nightly `schema-drift.yml` CI job opens an issue if local copies differ from raw.githubusercontent.com canonical                                                                      |
-| User installs many large presets, IndexedDB quota fills           | Show per-preset entry count and aggregate "X entries installed" indicator in settings; warn at 80% of estimated quota                                                                 |
-| Preset author publishes a malicious target term (XSS via display) | All entry rendering uses React's default text escaping; no `dangerouslySetInnerHTML` anywhere in marketplace UI; CI in `papia-presets` flags presets containing suspicious characters |
-| Last-installed-wins surprises users                               | Conflict badge in GlossaryPanel makes the source visible; future iteration can add per-term pinning if user-testing shows the default is wrong                                        |
-| Catalog goes offline permanently (repo deleted)                   | Installed presets continue to function (records are self-contained); marketplace shows a "catalog unavailable" message; user can switch to custom catalog URL                         |
-| Schema v2 introduced without coordination                         | `schemaVersion: 1` enforced on every fetch; mismatched versions surface "update Skrebe" not silent failure                                                                            |
+| Risk                                                              | Mitigation                                                                                                                                                                                                                                                                                                                             |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dexie v8 migration loses data                                     | Re-declare ALL six existing tables in v8 stores() call (bundles, userWords, globalGlossary, wordCorrections, translationMemory, dirHandles); Playwright migration test seeds v7 with realistic data across every table, upgrades, asserts every record present and that `installedPresets`/`catalogCache` are present and empty (T-08) |
+| Catalog fetch fails on first launch (no cache)                    | Marketplace shows a friendly empty state with retry button, NOT an error screen; first-run onboarding becomes skippable                                                                                                                                                                                                                |
+| Schemas drift between repos silently                              | Nightly `schema-drift.yml` CI job opens an issue if local copies of `preset-manifest.schema.json` / `glossary-entry.schema.json` differ from raw.githubusercontent.com canonical. `catalog-index.schema.json` is excluded (text-core is canonical there)                                                                               |
+| Schema mutation between Skrebe releases (supply-chain)            | SHA-256 of each bundled schema is computed at text-core build time and embedded in `integrity.json`; `validators.ts` asserts the hash matches before constructing the Zod validator. A tampered schema in the published bundle fails fast at module load                                                                               |
+| Fetched JSON is enormous / wrong content-type                     | Size-cap responses before `JSON.parse` (200 KB index, 20 KB manifest, 1 MB glossary); reject `text/html` (typically a GitHub error page); throw typed `CatalogPayloadError` / `PresetPayloadError` so the UI can show a friendly message instead of crashing the tab                                                                   |
+| `z.fromJSONSchema()` is experimental and could regress            | Pinned Zod version (~4.4.3) in text-core; validator tests include a representative valid + invalid payload per schema and run on every PR; if Zod ships a breaking change we'll catch it at PR-time rather than at runtime                                                                                                             |
+| User installs many large presets, IndexedDB quota fills           | Show per-preset entry count and aggregate "X entries installed" indicator in settings; warn at 80% of estimated quota                                                                                                                                                                                                                  |
+| Preset author publishes a malicious target term (XSS via display) | All entry rendering uses React's default text escaping; no `dangerouslySetInnerHTML` anywhere in marketplace UI; CI in `papia-presets` flags presets containing suspicious characters                                                                                                                                                  |
+| Last-installed-wins surprises users                               | Conflict badge in GlossaryPanel makes the source visible; future iteration can add per-term pinning if user-testing shows the default is wrong                                                                                                                                                                                         |
+| Catalog goes offline permanently (repo deleted)                   | Installed presets continue to function (records are self-contained); marketplace shows a "catalog unavailable" message; user can switch to custom catalog URL                                                                                                                                                                          |
+| Schema v2 introduced without coordination                         | `schemaVersion: 1` enforced on every fetch; mismatched versions surface "update Skrebe" not silent failure                                                                                                                                                                                                                             |
+| Dialect taxonomy mismatch causes filter bugs                      | `PresetDialect` (island-level) is a distinct type from text-core `Dialect`; conversions only happen at the marketplace ↔ linter boundary via `dialect-map.ts`. UI filters operate on `PresetDialect` only                                                                                                                              |
 
 ---
 
@@ -299,17 +334,20 @@ Custom catalog URL setting. **Preset priority list in Settings → Advanced.** S
 
 ## Test Strategy
 
-| Module                 | Type               | What to test                                                                                                |
-| ---------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `catalog-client.ts`    | Unit (Vitest)      | Schema-valid index parses; invalid index throws typed error; mismatched schemaVersion throws specific error |
-| `version-compare.ts`   | Unit               | `hasUpdate('1.0.0', '1.0.1') === true`; pre-releases, build metadata; equal versions return false           |
-| `useEffectiveGlossary` | Unit               | Four-layer merge order; case-insensitive source dedup; last-installed-wins; `_origin` metadata propagates   |
-| `installed-presets.ts` | Unit               | CRUD operations; install replaces on same id+different version; uninstall doesn't touch other tables        |
-| Dexie v5 migration     | Playwright         | Seed v4 with realistic data → upgrade to v5 → assert all prior table data intact, new tables exist          |
-| Install flow           | Playwright E2E     | Click Install → preset appears in editor's effective glossary; uninstall → disappears; data survives reload |
-| Update flow            | Playwright E2E     | Mock newer catalog → "Update available" badge → tap Update → diff preview → confirm → version changes       |
-| First-run onboarding   | Playwright         | First launch → onboarding renders; skip → never shown again; select domains → presets installed             |
-| Catalog cache TTL      | Unit + integration | Fresh fetch within TTL hits cache; stale TTL triggers refetch; offline returns cached with stale flag       |
+| Module                 | Type               | What to test                                                                                                                                                                                                                         |
+| ---------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `validators.ts`        | Unit (Vitest)      | `z.fromJSONSchema()` succeeds on each bundled schema; valid payload passes `safeParse`; invalid payload fails with informative error path; `integrity.json` hash mismatch throws `CatalogIntegrityError` at module load              |
+| `catalog-client.ts`    | Unit (Vitest)      | Schema-valid index parses; invalid index throws `CatalogParseError`; mismatched schemaVersion throws `CatalogSchemaVersionError`; oversized response throws `CatalogPayloadError`; `text/html` response throws `CatalogPayloadError` |
+| `preset-glossary.ts`   | Unit               | `adoptPresetEntry` populates `targets[]` with preferred-first; `targetMeta` carries dialect/register; entries without explicit `preferred` flag default first target                                                                 |
+| `dialect-map.ts`       | Unit               | All eight islands map to the correct group; `mixed` maps to `common`; unknown island falls back to `common` (or throws — TBD in implementation)                                                                                      |
+| `version-compare.ts`   | Unit               | `hasUpdate('1.0.0', '1.0.1') === true`; pre-releases (`1.0.0-rc.1 < 1.0.0`); invalid input throws                                                                                                                                    |
+| `useEffectiveGlossary` | Unit               | Four-layer merge order; case-insensitive source dedup; last-installed-wins; priority-override; `_origin` metadata propagates; `targetMeta` survives the merge                                                                        |
+| `installed-presets.ts` | Unit               | CRUD operations; install replaces on same id+different version; uninstall doesn't touch other tables                                                                                                                                 |
+| Dexie v8 migration     | Playwright         | Seed v7 with realistic data across all six existing tables → upgrade to v8 → assert all prior table data intact, `installedPresets` and `catalogCache` present and empty (T-08)                                                      |
+| Install flow           | Playwright E2E     | Click Install → preset appears in editor's effective glossary; uninstall → disappears; data survives reload                                                                                                                          |
+| Update flow            | Playwright E2E     | Mock newer catalog → "Update available" badge → tap Update → diff preview → confirm → version changes                                                                                                                                |
+| First-run onboarding   | Playwright         | First launch → onboarding renders; skip → never shown again; select domains → presets installed                                                                                                                                      |
+| Catalog cache TTL      | Unit + integration | Fresh fetch within TTL hits cache; stale TTL triggers refetch; offline returns cached with stale flag                                                                                                                                |
 
 ---
 

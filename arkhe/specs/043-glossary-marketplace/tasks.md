@@ -73,7 +73,7 @@ Copy the two canonical JSON Schemas from `papia-presets/schema/` into text-core 
 **Type:** task
 **Priority:** P1
 **Effort:** S (1-2h)
-**Status:** Not started
+**Status:** COMPLETED (2026-05-19)
 **Dependencies:** [T-02, T-02c]
 **Files:** `packages/text-core/scripts/build-schema-integrity.mjs`, `packages/text-core/schemas/integrity.json`, `packages/text-core/package.json`
 

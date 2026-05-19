@@ -15,7 +15,8 @@
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node scripts/build-schema-integrity.mjs && tsc",
+    "build:integrity": "node scripts/build-schema-integrity.mjs",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",

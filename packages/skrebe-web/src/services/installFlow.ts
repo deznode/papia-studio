@@ -106,13 +106,18 @@ async function fetchAndValidate<T>(
   }
 
   const text = await response.text();
-  if (text.length > options.sizeCap) {
+  // `text.length` is UTF-16 code units, not UTF-8 bytes; non-ASCII payloads
+  // (e.g. accented Kriolu/Portuguese vocabulary) can exceed the byte cap
+  // while passing a `.length` check. Measure the actual byte length so the
+  // OOM guard matches the constant's documented intent (`MAX_*_BYTES`).
+  const byteLength = new TextEncoder().encode(text).byteLength;
+  if (byteLength > options.sizeCap) {
     throw new CatalogPayloadError(
-      `${options.label} payload ${text.length} bytes exceeds limit ${options.sizeCap}`,
+      `${options.label} payload ${byteLength} bytes exceeds limit ${options.sizeCap}`,
       {
         kind: "oversize",
         url,
-        observed: text.length,
+        observed: byteLength,
         limit: options.sizeCap,
       }
     );

@@ -86,13 +86,17 @@ export async function fetchIndex(
   }
 
   const text = await response.text();
-  if (text.length > MAX_INDEX_BYTES) {
+  // `text.length` is UTF-16 code units, not UTF-8 bytes; non-ASCII payloads
+  // can exceed the byte cap while passing a `.length` check. Measure the
+  // actual byte length so the OOM guard matches the constant's intent.
+  const byteLength = new TextEncoder().encode(text).byteLength;
+  if (byteLength > MAX_INDEX_BYTES) {
     throw new CatalogPayloadError(
-      `catalog payload ${text.length} bytes exceeds limit ${MAX_INDEX_BYTES}`,
+      `catalog payload ${byteLength} bytes exceeds limit ${MAX_INDEX_BYTES}`,
       {
         kind: "oversize",
         url,
-        observed: text.length,
+        observed: byteLength,
         limit: MAX_INDEX_BYTES,
       }
     );

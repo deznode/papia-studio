@@ -340,6 +340,37 @@ describe("installPreset", () => {
     );
   });
 
+  it("measures glossary size in UTF-8 bytes, not UTF-16 code units", async () => {
+    // `ã` is one UTF-16 code unit (.length === 1) but two UTF-8 bytes.
+    // Non-ASCII Kriolu/Portuguese glossary content used to slip past the
+    // 1 MB cap because the old check compared `.length` to a byte limit.
+    const manifest = makeManifest();
+    const nonAsciiBody = "ã".repeat(600_000); // ~1.2 MB UTF-8, length 600k
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(manifest))
+      .mockResolvedValueOnce(
+        new Response(nonAsciiBody, {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        })
+      );
+    presetManifestValidator.safeParse.mockReturnValue({
+      success: true,
+      data: manifest,
+    });
+
+    try {
+      await installPreset(makeIndexEntry());
+      throw new Error("expected CatalogPayloadError");
+    } catch (err) {
+      expect(err).toBeInstanceOf(CatalogPayloadError);
+      if (err instanceof CatalogPayloadError) {
+        expect(err.detail.kind).toBe("oversize");
+        expect(err.detail.observed).toBe(1_200_000);
+      }
+    }
+  });
+
   it("adopts entries via adoptPresetEntry — preferred target first", async () => {
     const manifest = makeManifest();
     const glossary: PresetGlossaryFile = {

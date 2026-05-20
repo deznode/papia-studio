@@ -120,6 +120,27 @@ describe("fetchIndex — typed errors", () => {
     }
   });
 
+  it("measures size in UTF-8 bytes, not UTF-16 code units", async () => {
+    // `ã` is one UTF-16 code unit (.length === 1) but two UTF-8 bytes.
+    // A string of `MAX_INDEX_BYTES` such chars would pass a `text.length`
+    // check but is `2 * MAX_INDEX_BYTES` bytes on the wire — exactly the
+    // regression the byte-length fix prevents.
+    const nonAscii = "ã".repeat(MAX_INDEX_BYTES);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      mockResponse({ body: nonAscii })
+    );
+    try {
+      await fetchIndex("https://example.invalid/x.json");
+      throw new Error("expected CatalogPayloadError");
+    } catch (err) {
+      expect(err).toBeInstanceOf(CatalogPayloadError);
+      if (err instanceof CatalogPayloadError) {
+        expect(err.detail.kind).toBe("oversize");
+        expect(err.detail.observed).toBe(MAX_INDEX_BYTES * 2);
+      }
+    }
+  });
+
   it("throws CatalogParseError on body that is not JSON", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       mockResponse({ body: "this is not json" })

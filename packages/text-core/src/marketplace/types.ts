@@ -118,7 +118,7 @@ export interface PresetManifest {
   domain: PresetDomain;
   /** Semver. Bump on every update. */
   version: string;
-  license: "CC-BY-SA-4.0";
+  license: "MIT";
   entryCount: number;
   dialects?: PresetDialect[];
   sourceLanguage: "en" | "pt";

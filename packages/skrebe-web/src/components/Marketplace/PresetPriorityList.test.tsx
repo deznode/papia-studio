@@ -28,7 +28,7 @@ function makePreset(
       description: `${name} preset`,
       domain: "test",
       version: "1.0.0",
-      license: "CC-BY-SA-4.0",
+      license: "MIT",
       entryCount: 0,
       sourceLanguage: "en",
       targetLanguage: "kea",

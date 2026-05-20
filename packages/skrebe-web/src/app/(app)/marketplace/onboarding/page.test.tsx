@@ -23,10 +23,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/marketplace/onboarding",
 }));
 
-// useCatalog mock — drives catalog state per test.
+// useCatalog mock — drives catalog state per test. Forwards args so tests
+// can assert the URL the onboarding page hands to useCatalog (regression
+// guard for the bug where it ignored the custom catalog URL setting).
 const useCatalogMock = vi.fn();
 vi.mock("@/hooks/useCatalog", () => ({
-  useCatalog: () => useCatalogMock(),
+  useCatalog: (...args: unknown[]) => useCatalogMock(...args),
 }));
 
 // useIsMobile mock — desktop by default.
@@ -48,11 +50,13 @@ vi.mock("@/services/installFlow", () => ({
 
 // settingsService mock — record onboarding writes.
 const setMarketplaceOnboardedAtMock = vi.fn();
+const getCatalogUrlMock = vi.fn();
 vi.mock("@/services/settingsService", () => ({
   settingsService: {
     setMarketplaceOnboardedAt: (...args: unknown[]) =>
       setMarketplaceOnboardedAtMock(...args),
     getMarketplaceOnboardedAt: vi.fn().mockResolvedValue(null),
+    getCatalogUrl: (...args: unknown[]) => getCatalogUrlMock(...args),
   },
 }));
 
@@ -101,7 +105,7 @@ function makeInstalled(name: string): InstalledPreset {
       description: "d",
       domain: "health",
       version: "1.0.0",
-      license: "CC-BY-SA-4.0",
+      license: "MIT",
       entryCount: 5,
       sourceLanguage: "en",
       targetLanguage: "kea",
@@ -124,6 +128,10 @@ describe("MarketplaceOnboardingPage", () => {
     installPresetMock.mockReset();
     setMarketplaceOnboardedAtMock.mockReset();
     setMarketplaceOnboardedAtMock.mockResolvedValue(undefined);
+    getCatalogUrlMock.mockReset();
+    // Default: no custom catalog URL configured. Individual tests can
+    // override via `getCatalogUrlMock.mockResolvedValue("...")`.
+    getCatalogUrlMock.mockResolvedValue(null);
   });
 
   afterEach(() => {
@@ -301,6 +309,28 @@ describe("MarketplaceOnboardingPage", () => {
     // Still stamps the timestamp — onboarding is "done" either way.
     await waitFor(() => {
       expect(setMarketplaceOnboardedAtMock).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("passes the user's custom catalog URL to useCatalog (regression: spec-043 FR-001)", async () => {
+    const customUrl = "http://localhost:8765/tmp-local-index.json";
+    getCatalogUrlMock.mockResolvedValue(customUrl);
+    useCatalogMock.mockReturnValue({
+      catalog: makeCatalog([makeEntry()], ["health"]),
+      isLoading: false,
+      isStale: false,
+      error: null,
+      refetch: vi.fn(),
+    });
+
+    render(<MarketplaceOnboardingPage />);
+
+    // First render uses the `??` fallback because the async getCatalogUrl
+    // hasn't resolved yet; once it resolves, useCatalog is re-invoked with
+    // the custom URL. Wait for that second call.
+    await waitFor(() => {
+      const urls = useCatalogMock.mock.calls.map((c) => c[0] as string);
+      expect(urls).toContain(customUrl);
     });
   });
 

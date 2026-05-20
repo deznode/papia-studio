@@ -63,7 +63,7 @@ function makeInstalled(
     description: "Test",
     domain: "general",
     version: "1.0.0",
-    license: "CC-BY-SA-4.0",
+    license: "MIT",
     entryCount: 1,
     sourceLanguage: "en",
     targetLanguage: "kea",

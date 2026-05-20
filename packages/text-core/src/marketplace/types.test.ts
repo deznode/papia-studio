@@ -74,7 +74,7 @@ const exampleManifest: PresetManifest = {
     "Scaffold reference showing the file layout and manifest fields. Not loaded into the catalog. Delete and replace with your own preset.",
   domain: "general",
   version: "0.0.1",
-  license: "CC-BY-SA-4.0",
+  license: "MIT",
   entryCount: 3,
   dialects: ["santiago"],
   sourceLanguage: "en",
@@ -118,7 +118,7 @@ describe("marketplace types — live-shape fixtures", () => {
 
   it("PresetManifest accepts the real _example manifest verbatim", () => {
     expect(exampleManifest.id).toBe("_example");
-    expect(exampleManifest.license).toBe("CC-BY-SA-4.0");
+    expect(exampleManifest.license).toBe("MIT");
     expect(exampleManifest.dialects).toEqual(["santiago"]);
   });
 

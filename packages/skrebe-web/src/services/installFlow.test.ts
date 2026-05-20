@@ -81,7 +81,7 @@ function makeManifest(overrides: Partial<PresetManifest> = {}): PresetManifest {
     description: "Test description",
     domain: "general",
     version: "1.0.0",
-    license: "CC-BY-SA-4.0",
+    license: "MIT",
     entryCount: 2,
     sourceLanguage: "en",
     targetLanguage: "kea",

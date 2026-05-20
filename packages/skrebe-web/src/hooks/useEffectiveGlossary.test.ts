@@ -38,7 +38,7 @@ function preset(
       description: `${name} preset`,
       domain: "test",
       version: "1.0.0",
-      license: "CC-BY-SA-4.0",
+      license: "MIT",
       entryCount: entries.length,
       sourceLanguage: "en",
       targetLanguage: "kea",

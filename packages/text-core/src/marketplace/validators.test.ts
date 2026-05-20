@@ -44,7 +44,7 @@ describe("marketplace validators — module load", () => {
         description: "Common health vocabulary for clinic translation.",
         domain: "health",
         version: "1.0.0",
-        license: "CC-BY-SA-4.0",
+        license: "MIT",
         entryCount: 5,
         sourceLanguage: "en",
         targetLanguage: "kea",

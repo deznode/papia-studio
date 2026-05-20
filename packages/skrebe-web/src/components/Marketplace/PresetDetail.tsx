@@ -326,25 +326,32 @@ export function PresetDetail({
                 Authors
               </h3>
               <ul className="space-y-0.5 text-xs">
-                {entry.authors.map((author) => (
-                  <li key={`${author.name}-${author.github ?? ""}`}>
-                    {author.github ? (
-                      <a
-                        href={`https://github.com/${author.github}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-primary hover:underline"
-                      >
-                        {author.name}{" "}
-                        <span className="text-foreground-muted">
-                          (@{author.github})
-                        </span>
-                      </a>
-                    ) : (
-                      <span>{author.name}</span>
-                    )}
-                  </li>
-                ))}
+                {entry.authors.map((author) => {
+                  // The manifest schema accepts `^@?[a-zA-Z0-9-]+$` so handles
+                  // may arrive as `@deznode` or bare `deznode`. Normalize to
+                  // the bare form here so both display (`@${handle}`) and URL
+                  // (`github.com/${handle}`) render correctly.
+                  const handle = author.github?.replace(/^@/, "");
+                  return (
+                    <li key={`${author.name}-${handle ?? ""}`}>
+                      {handle ? (
+                        <a
+                          href={`https://github.com/${handle}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-primary hover:underline"
+                        >
+                          {author.name}{" "}
+                          <span className="text-foreground-muted">
+                            (@{handle})
+                          </span>
+                        </a>
+                      ) : (
+                        <span>{author.name}</span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           )}

@@ -23,7 +23,7 @@ function makeRecord(overrides: Partial<InstalledPreset> = {}): InstalledPreset {
       description: "Core health terminology.",
       domain: "health",
       version: "1.0.0",
-      license: "CC-BY-SA-4.0",
+      license: "MIT",
       entryCount: 12,
       sourceLanguage: "en",
       targetLanguage: "kea",

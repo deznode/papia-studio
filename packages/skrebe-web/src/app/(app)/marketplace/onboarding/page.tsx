@@ -23,11 +23,17 @@
 
 "use client";
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Store, Sparkles, AlertTriangle, Check } from "lucide-react";
-import type { IndexEntry } from "@papia/text-core";
+import { DEFAULT_CATALOG_URL, type IndexEntry } from "@papia/text-core";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
@@ -58,7 +64,26 @@ interface DomainOutcome {
 export default function MarketplaceOnboardingPage(): ReactNode {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const { catalog, isLoading, error } = useCatalog();
+
+  // Hydrate the user's chosen catalog URL from Dexie before kicking off the
+  // network fetch, mirroring MarketplacePage. `null` means "not yet loaded"
+  // — we treat that as the loading state so we don't briefly request
+  // DEFAULT_CATALOG_URL and then re-request the override.
+  const [catalogUrl, setCatalogUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const stored = await settingsService.getCatalogUrl();
+      if (cancelled) return;
+      setCatalogUrl(stored);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const { catalog, isLoading, error } = useCatalog(
+    catalogUrl ?? DEFAULT_CATALOG_URL
+  );
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [phase, setPhase] = useState<"pick" | "installing" | "done">("pick");

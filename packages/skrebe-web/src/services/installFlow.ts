@@ -201,6 +201,24 @@ export async function fetchAndValidatePreset(
     }
   );
 
+  // Catalog-entry `id` and manifest `id` must match. The installed record
+  // is keyed on `manifest.id` but update detection looks up by catalog
+  // `indexEntry.id` — a mismatch (custom/misconfigured catalog) silently
+  // breaks update mapping or, worse, lets one catalog entry overwrite an
+  // unrelated installed preset that happens to share the manifest id.
+  if (manifest.id !== indexEntry.id) {
+    throw new PresetValidationError(
+      `manifest id "${manifest.id}" does not match catalog entry id "${indexEntry.id}"`,
+      indexEntry.id,
+      [
+        {
+          path: ["id"],
+          message: `expected "${indexEntry.id}", got "${manifest.id}"`,
+        },
+      ]
+    );
+  }
+
   // `minSkrebeVersion` is the gate to "this preset uses APIs your app
   // doesn't ship yet". Skip the check when the build doesn't expose
   // `NEXT_PUBLIC_APP_VERSION` (dev mode) so we don't accidentally block

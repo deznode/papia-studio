@@ -224,6 +224,26 @@ describe("installPreset", () => {
     );
   });
 
+  it("throws PresetValidationError when manifest id does not match catalog entry id", async () => {
+    // A custom or misconfigured catalog could point an entry at a manifest
+    // whose `id` differs from the catalog entry's `id`. Installing under
+    // `manifest.id` would then orphan update detection (which looks up by
+    // catalog `indexEntry.id`) or overwrite an unrelated installed preset
+    // that happens to share the manifest id.
+    const indexEntry = makeIndexEntry({ id: "catalog-id" });
+    const manifest = makeManifest({ id: "different-manifest-id" });
+    fetchMock.mockResolvedValueOnce(jsonResponse(manifest));
+    presetManifestValidator.safeParse.mockReturnValue({
+      success: true,
+      data: manifest,
+    });
+
+    await expect(installPreset(indexEntry)).rejects.toBeInstanceOf(
+      PresetValidationError
+    );
+    expect(installMock).not.toHaveBeenCalled();
+  });
+
   it("throws PresetVersionMismatchError when minSkrebeVersion exceeds running version", async () => {
     const manifest = makeManifest({ minSkrebeVersion: "9.9.9" });
     fetchMock.mockResolvedValueOnce(jsonResponse(manifest));

@@ -4,9 +4,13 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
+import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
+import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
 
 export function NavLinks(): ReactNode {
   const pathname = usePathname();
+  const savedCatalogUrl = useSavedCatalogUrl();
+  const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
 
   return (
     <nav
@@ -15,6 +19,8 @@ export function NavLinks(): ReactNode {
     >
       {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
         const isActive = pathname.startsWith(href);
+        const badge =
+          href === "/marketplace" && updateCount > 0 ? updateCount : 0;
         return (
           <Link
             key={href}
@@ -28,6 +34,14 @@ export function NavLinks(): ReactNode {
           >
             <Icon className="h-4 w-4" />
             {label}
+            {badge > 0 && (
+              <span
+                aria-label={`${badge} preset update${badge === 1 ? "" : "s"} available`}
+                className="ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
+              >
+                {badge > 99 ? "99+" : badge}
+              </span>
+            )}
           </Link>
         );
       })}

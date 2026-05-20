@@ -928,7 +928,8 @@ export default function EditorPage() {
   const handleGlobalGlossarySave = useCallback(
     async (entry: GlossaryEntry) => {
       const existing = effectiveGlossary.find(
-        (e) => e.id === entry.id && "_origin" in e && e._origin === "global"
+        (e) =>
+          e.id === entry.id && "_origin" in e && e._origin.kind === "global"
       );
       if (existing) {
         await GlobalGlossaryService.update(entry.id, entry);
@@ -945,9 +946,13 @@ export default function EditorPage() {
     async (entry: GlossaryEntry, scope: GlossaryScope) => {
       // Detect if scope changed from current origin (for edit mode)
       const existingEntry = effectiveGlossary.find((e) => e.id === entry.id);
-      const currentOrigin =
+      const currentOrigin: GlossaryScope | undefined =
         existingEntry && "_origin" in existingEntry
-          ? (existingEntry as { _origin: string })._origin
+          ? existingEntry._origin.kind === "global"
+            ? "global"
+            : existingEntry._origin.kind === "bundle"
+              ? "bundle"
+              : undefined
           : undefined;
 
       // If scope changed, delete from old location first
@@ -979,7 +984,7 @@ export default function EditorPage() {
     async (entryId: string) => {
       // Check if this is a global entry
       const isGlobal = effectiveGlossary.find(
-        (e) => e.id === entryId && "_origin" in e && e._origin === "global"
+        (e) => e.id === entryId && "_origin" in e && e._origin.kind === "global"
       );
       if (isGlobal) {
         await GlobalGlossaryService.delete(entryId);
@@ -1891,7 +1896,7 @@ export default function EditorPage() {
                 (e) =>
                   e.id === glossaryFormEntry.id &&
                   "_origin" in e &&
-                  (e as { _origin: string })._origin === "global"
+                  e._origin.kind === "global"
               )
                 ? "global"
                 : glossaryFormEntry

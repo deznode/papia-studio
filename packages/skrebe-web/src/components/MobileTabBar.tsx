@@ -6,6 +6,7 @@ import { Store } from "lucide-react";
 import type { RightPanel } from "@/types";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
+import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
 import {
   BADGE_SEVERITY_STYLES,
   BADGE_DEFAULT_STYLE,
@@ -166,8 +167,11 @@ export function MobileTabBar({
 
   // FR-006: surface the update-count badge on the Marketplace entry inside
   // the More popover. The tab bar already shows 4 primary panel tabs +
-  // "More", so Marketplace (a route, not a panel) lives in overflow.
-  const { count: marketplaceUpdateCount } = useAvailableUpdates();
+  // "More", so Marketplace (a route, not a panel) lives in overflow. Pass
+  // the saved catalog URL so the badge tracks the user's chosen catalog.
+  const savedCatalogUrl = useSavedCatalogUrl();
+  const { count: marketplaceUpdateCount } =
+    useAvailableUpdates(savedCatalogUrl);
 
   function getBadgeCount(panelId: TabItem["id"]): number {
     switch (panelId) {

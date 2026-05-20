@@ -5,10 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
+import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
 
 export function NavLinks(): ReactNode {
   const pathname = usePathname();
-  const { count: updateCount } = useAvailableUpdates();
+  const savedCatalogUrl = useSavedCatalogUrl();
+  const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
 
   return (
     <nav

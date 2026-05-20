@@ -59,8 +59,9 @@ export interface UseAvailableUpdatesResult {
  * render unconditionally without null-checks.
  *
  * @param catalogUrl - Optional override; defaults to the canonical catalog
- *   URL via `useCatalog()`. When Wave 6 lands `SettingsService.catalogUrl`,
- *   the marketplace page can wire it through here.
+ *   URL via `useCatalog()`. Nav-level callers (Sidebar, MobileTabBar,
+ *   NavLinks, UserMenu) should pass `useSavedCatalogUrl()` so the badge
+ *   count tracks the same catalog the marketplace listing reads from.
  */
 export function useAvailableUpdates(
   catalogUrl?: string

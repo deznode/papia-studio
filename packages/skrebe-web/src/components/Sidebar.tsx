@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
+import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
 import {
   getSidebarNavItems,
   type SidebarNavItem,
@@ -344,8 +345,10 @@ export function Sidebar({
 
   // FR-006: surface the count of installed presets with newer catalog versions
   // on the Marketplace nav item. Hook returns `count: 0` while loading, so the
-  // badge stays hidden during the first render.
-  const { count: updateCount } = useAvailableUpdates();
+  // badge stays hidden during the first render. Pass the user's saved catalog
+  // URL so the badge count matches what the marketplace listing displays.
+  const savedCatalogUrl = useSavedCatalogUrl();
+  const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
   const badges = useMemo<Record<string, number>>(
     () => ({ marketplace: updateCount }),
     [updateCount]

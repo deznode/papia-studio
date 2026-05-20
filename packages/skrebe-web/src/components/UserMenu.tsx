@@ -30,6 +30,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
+import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
 import { useTheme } from "@/context/ThemeContext";
 
 interface UserMenuProps {
@@ -108,7 +109,8 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
   const pathname = usePathname();
   const isMobile = useIsMobile(768);
   const { theme, toggleTheme } = useTheme();
-  const { count: updateCount } = useAvailableUpdates();
+  const savedCatalogUrl = useSavedCatalogUrl();
+  const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
 
   // SSR guard for createPortal
   useEffect(() => {

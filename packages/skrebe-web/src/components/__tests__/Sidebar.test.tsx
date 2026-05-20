@@ -13,6 +13,12 @@ vi.mock("@/hooks/useAvailableUpdates", () => ({
   useAvailableUpdates: () => availableUpdatesMock(),
 }));
 
+// Stub out the saved-catalog-URL read so the test environment doesn't
+// require IndexedDB (settingsService → userPreferencesService → Dexie).
+vi.mock("@/hooks/useSavedCatalogUrl", () => ({
+  useSavedCatalogUrl: () => "https://example.test/catalog.json",
+}));
+
 vi.mock("@/context/ThemeContext", async () => ({
   useTheme: () => ({
     theme: "light",

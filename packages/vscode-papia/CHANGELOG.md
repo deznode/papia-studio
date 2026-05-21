@@ -6,6 +6,27 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-05-20
+
+Walk-up `papia.config.json` discovery parity with `@papia/text-cli` ([#94](https://github.com/deznode/papia-studio/issues/94)).
+
+### Fixed
+
+- **The extension now walks up from the workspace folder looking for `papia.config.json`,** matching the CLI's discovery behavior. Previously, the extension only checked `<workspaceFolder>/papia.config.json` — so opening a subdirectory as your workspace silently fell through to the settings-defaults branch even when an ancestor config existed. Real-world break: a `skola-research/topics/<slug>/` workspace with the config at `skola-research/papia.config.json` saw the CLI apply `strictSpec: true` while the extension applied `strictSpec: false` on the same files. The walk-up uses the shared `findConfigUp` helper now living in `@papia/text-core@0.2.0`. The explicit `alupec.configPath` override still bypasses walk-up entirely.
+- **`$HOME` cap is now platform-aware.** Replaced the raw `startsWith(homedir + sep)` check with `path.relative`, which is case-insensitive on Windows and case-sensitive on POSIX. Without this, Windows workspaces could see `os.homedir()` (`C:\Users\me`) and `workspaceFolder.uri.fsPath` (`c:\Users\me\proj`) disagree only in drive-letter casing, causing valid in-home configs to be silently rejected and the extension to fall back to settings defaults.
+
+### Changed
+
+- **Walk-up is capped at `$HOME` and skipped in untrusted workspaces.** Tighter than the CLI (which walks to filesystem root) because the extension activates on language events — a planted `papia.config.json` above `$HOME` would otherwise inherit into every workspace. Untrusted workspaces fall through to settings defaults; trusting the workspace reactivates walk-up. The `alupec.configPath` description has been updated to reflect the new semantics.
+- **Activation log now includes the resolved config path** when `source=config-file`, so it's easy to see _which_ config the extension picked up when it lives above the workspace folder.
+- **Config auto-reloads on workspace trust grant.** The extension now listens for `vscode.workspace.onDidGrantWorkspaceTrust` and re-runs `loadConfig`, so granting trust to a previously-untrusted workspace immediately picks up an ancestor `papia.config.json` without a manual window reload. (Trust revocation isn't symmetric: VS Code reloads the extension host on revoke, which re-activates us with `isTrusted=false`.)
+- **First `node:fs` call introduced in the extension's production code** (`existsSync` inside `findConfigUp`). All other file I/O still goes through `vscode.workspace.fs`. This pins the extension to the workspace side of Remote-SSH / dev-containers (already implicit) and forecloses future web-host (`vscode.dev`) support until a `browser` field is added. Documented in the JSDoc of the relocated `walk-up.ts`.
+
+### Known limitations
+
+- **Glossary parity is out of scope.** `papia.glossary.json` discovery still uses the old workspace-root-only path at `src/workspace-config.ts:35`. Tracked as a separate follow-up issue — the glossary case has an extra `FileSystemWatcher(RelativePattern(folder, ...))` wrinkle that needs its own design.
+- **The walked-up config is not auto-reloaded on edit.** Window reload required, as before. Same as 0.3.1 — walk-up doesn't regress this but makes it more visible.
+
 ## [0.3.1] — 2026-05-16
 
 K-Txeka extension mark + DIGRAPH skip-mask awareness.

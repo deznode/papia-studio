@@ -14,11 +14,12 @@ export type {
   ParsePapiaConfigSuccess,
 } from "./schema.js";
 
-export {
-  DEFAULT_API_KEY_ENV_VAR,
-  resolveApiKey,
-} from "./resolve.js";
+export { DEFAULT_API_KEY_ENV_VAR, resolveApiKey } from "./resolve.js";
 export type { ApiKeyResolverDeps } from "./resolve.js";
+
+// `findConfigUp` is intentionally NOT re-exported here. It pulls `node:fs`
+// and would taint any client bundle that touches this barrel. Import it
+// from the Node-only subpath: `@papia/text-core/node`.
 
 export {
   PAPIA_GLOSSARY_VERSION,

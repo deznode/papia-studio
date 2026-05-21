@@ -224,6 +224,9 @@ export {
   DEFAULT_API_KEY_ENV_VAR,
   PAPIA_CONFIG_VERSION,
 } from "./config/index.js";
+// `findConfigUp` is exposed via `@papia/text-core/node` (Node-only subpath)
+// because it imports `node:fs`. Keeping it out of the main barrel prevents
+// Turbopack from refusing to chunk skrebe-web client modules.
 
 // Project-root glossary schema (papia.glossary.json) — per ADR-0012 P2/P4
 export type {

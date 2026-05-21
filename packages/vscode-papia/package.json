@@ -1,8 +1,8 @@
 {
   "name": "vscode-papia",
-  "displayName": "ALUPEC for Cape Verdean Kriolu",
+  "displayName": "Papia Studio",
   "description": "Inline ALUPEC orthography linting and quick-fix code actions for Markdown.",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "publisher": "joaquimscosta",
   "private": true,
   "license": "MIT",
@@ -37,79 +37,89 @@
       "supported": "limited",
       "description": "Linting works in untrusted workspaces. Features that resolve API keys from environment variables (suggest command, custom configPath) are gated until the workspace is trusted.",
       "restrictedConfigurations": [
-        "alupec.configPath"
+        "papia.configPath"
       ]
     }
   },
   "contributes": {
     "commands": [
       {
-        "command": "alupec.lint",
-        "title": "ALUPEC: Lint Active File"
+        "command": "papia.lint",
+        "title": "Lint Active File",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.lintWorkspace",
-        "title": "ALUPEC: Lint Workspace"
+        "command": "papia.lintWorkspace",
+        "title": "Lint Workspace",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.fix",
-        "title": "ALUPEC: Fix All in Active File"
+        "command": "papia.fix",
+        "title": "Fix All in Active File",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.suggest",
-        "title": "ALUPEC: Suggest Replacement"
+        "command": "papia.suggest",
+        "title": "Suggest Replacement",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.selectDialect",
-        "title": "ALUPEC: Select Dialect"
+        "command": "papia.selectDialect",
+        "title": "Select Dialect",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.openConfig",
-        "title": "ALUPEC: Open papia.config.json"
+        "command": "papia.addToVocabulary",
+        "title": "Add Word to Project Vocabulary",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.addToVocabulary",
-        "title": "ALUPEC: Add Word to Project Vocabulary"
+        "command": "papia.suggestUpstream",
+        "title": "Suggest Word for Kriolu Dictionary",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.suggestUpstream",
-        "title": "ALUPEC: Suggest Word for Kriolu Dictionary"
+        "command": "papia.ignoreCspellHere",
+        "title": "Ignore cSpell Word Here",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.ignoreCspellHere",
-        "title": "ALUPEC: Ignore cSpell Word Here"
+        "command": "papia.setupCspell",
+        "title": "Set Up cSpell for CLI/CI",
+        "category": "ALUPEC"
       },
       {
-        "command": "alupec.setupCspell",
-        "title": "ALUPEC: Set Up cSpell for CLI/CI"
+        "command": "papia.openConfig",
+        "title": "Open papia.config.json",
+        "category": "Papia"
       }
     ],
     "configuration": {
-      "title": "ALUPEC",
+      "title": "Papia Studio",
       "properties": {
-        "alupec.configPath": {
+        "papia.configPath": {
           "type": "string",
           "scope": "machine",
           "default": "",
           "description": "Custom path to papia.config.json (overrides walk-up auto-discover from the workspace folder, capped at $HOME). Empty string = auto-discover. Settable in User settings only — workspace overrides are blocked for security."
         },
-        "alupec.debounceMs": {
+        "papia.alupec.debounceMs": {
           "type": "number",
           "default": 300,
           "minimum": 100,
           "description": "Debounce delay in milliseconds before re-linting on type."
         },
-        "alupec.treatWarningsAsErrors": {
+        "papia.alupec.treatWarningsAsErrors": {
           "type": "boolean",
           "default": false,
           "description": "Promote linter warnings to errors."
         },
-        "alupec.enableLLMSuggest": {
+        "papia.alupec.enableLLMSuggest": {
           "type": "boolean",
           "default": true,
           "description": "Enable LLM-backed suggest code actions (requires API key)."
         },
-        "alupec.dialect": {
+        "papia.alupec.dialect": {
           "type": "string",
           "default": "general",
           "enum": [
@@ -119,19 +129,19 @@
           ],
           "description": "Fallback ALUPEC dialect when papia.config.json does not specify one. Matches DialectPreference in @papia/text-core."
         },
-        "alupec.strictSpec": {
+        "papia.alupec.strictSpec": {
           "type": "boolean",
           "default": false,
           "description": "Opt in to spec-strict ALUPEC 'and' conjunction nudges (ADR-0013): info-level suggestions to prefer `ku` for noun-phrase coordination and a hard flag on `e` as 'and' (collides with the copula `é`/`e` = 'is'). When `papia.config.json` declares `alupec.strictSpec`, the file value wins."
         },
-        "alupec.lintWorkspaceConcurrency": {
+        "papia.alupec.lintWorkspaceConcurrency": {
           "type": "number",
           "default": 4,
           "minimum": 1,
           "maximum": 16,
           "description": "Number of files linted in parallel by ALUPEC: Lint Workspace."
         },
-        "alupec.detectKriolu": {
+        "papia.alupec.detectKriolu": {
           "type": "string",
           "default": "auto",
           "enum": [
@@ -146,7 +156,7 @@
           ],
           "description": "Kriolu detection mode for the ALUPEC linter. Defaults to 'auto'. Set to 'always' to restore the v0.1.0 behavior of linting every Markdown file."
         },
-        "alupec.suggestCspellIntegration": {
+        "papia.alupec.suggestCspellIntegration": {
           "type": "string",
           "default": "auto",
           "enum": [

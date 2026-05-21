@@ -6,6 +6,77 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-05-21
+
+**Papia Studio rebrand.** The extension is now branded as **Papia Studio** — the home for upcoming sibling features (Translation Memory, glossary tooling, ASR integration) alongside ALUPEC orthography linting. This is a clean-break prerelease minor: every `alupec.*` command ID and setting key was renamed in one shot, with no migration shim. The semantic diagnostic source label (`source: "alupec"`) is intentionally preserved — that's the rule system, not the product name.
+
+### Breaking Changes
+
+All command IDs and configuration keys were renamed in lockstep with the rebrand. Read this section before upgrading.
+
+#### Command IDs renamed (10 commands)
+
+The palette display now uses VS Code's `category` field instead of the old embedded `"ALUPEC: "` title prefix. Orthography commands appear under the **ALUPEC** category; the lone `Papia: Open papia.config.json` is under the **Papia** category. The palette text you see in `Cmd/Ctrl+Shift+P` is unchanged (still "ALUPEC: Lint Active File", etc.), but the underlying command IDs all moved from `alupec.*` to `papia.*`:
+
+| Old command ID            | New command ID           | Palette category |
+| ------------------------- | ------------------------ | ---------------- |
+| `alupec.lint`             | `papia.lint`             | ALUPEC           |
+| `alupec.lintWorkspace`    | `papia.lintWorkspace`    | ALUPEC           |
+| `alupec.fix`              | `papia.fix`              | ALUPEC           |
+| `alupec.suggest`          | `papia.suggest`          | ALUPEC           |
+| `alupec.selectDialect`    | `papia.selectDialect`    | ALUPEC           |
+| `alupec.addToVocabulary`  | `papia.addToVocabulary`  | ALUPEC           |
+| `alupec.suggestUpstream`  | `papia.suggestUpstream`  | ALUPEC           |
+| `alupec.ignoreCspellHere` | `papia.ignoreCspellHere` | ALUPEC           |
+| `alupec.setupCspell`      | `papia.setupCspell`      | ALUPEC           |
+| `alupec.openConfig`       | `papia.openConfig`       | Papia            |
+
+#### Setting keys renamed (9 settings)
+
+`configPath` is the only root-level extension setting; the eight orthography settings nest under `papia.alupec.*`. Old `alupec.*` keys are removed entirely from the manifest (no `deprecationMessage` stubs):
+
+| Old setting key                   | New setting key                         |
+| --------------------------------- | --------------------------------------- |
+| `alupec.configPath`               | `papia.configPath`                      |
+| `alupec.dialect`                  | `papia.alupec.dialect`                  |
+| `alupec.strictSpec`               | `papia.alupec.strictSpec`               |
+| `alupec.detectKriolu`             | `papia.alupec.detectKriolu`             |
+| `alupec.debounceMs`               | `papia.alupec.debounceMs`               |
+| `alupec.treatWarningsAsErrors`    | `papia.alupec.treatWarningsAsErrors`    |
+| `alupec.enableLLMSuggest`         | `papia.alupec.enableLLMSuggest`         |
+| `alupec.lintWorkspaceConcurrency` | `papia.alupec.lintWorkspaceConcurrency` |
+| `alupec.suggestCspellIntegration` | `papia.alupec.suggestCspellIntegration` |
+
+#### What to do as an existing user
+
+After installing v0.4.0:
+
+1. **Re-set any `alupec.*` settings.** Existing `alupec.*` entries in your user-scope `settings.json` or workspace-scope `.vscode/settings.json` are silently ignored — the extension no longer reads them. Copy the values to the new keys (`papia.configPath` at the root, `papia.alupec.*` for the orthography settings). The `papia.config.json` schema is unchanged, so project-level config files keep working.
+2. **Update custom keybindings.** Any `keybindings.json` entries that reference `"command": "alupec.X"` will fall silent — VS Code won't auto-rewrite them. Search-and-replace `alupec.` → `papia.` in those entries; the rest of the binding (key, when clause, args) stays the same.
+3. **Expect the cSpell setup prompt once more.** The `workspaceState` key tracking "dismissed the cSpell-setup prompt" was renamed to `papia.setupPromptDone`, so a previously-dismissed prompt may re-appear on first open of an existing workspace. Dismiss it once and it stays gone.
+
+#### Source code restructure (internal)
+
+`packages/vscode-papia/src/` was reorganized into feature folders to make room for sibling features. The top-level `extension.ts` is now a ~50-line DI wiring layer that creates the shared output channel + diagnostic collection and calls `registerAlupec(context, deps)` (exported from `src/alupec/index.ts`). Shared infrastructure (config loader, workspace-config watcher, utility functions) moved under `src/shared/`. This has no user-visible effect — the bundle still emits a single `dist/extension.js` of the same size, and the diagnostic source label is preserved.
+
+### Changed
+
+- `displayName` is now **Papia Studio** (was "ALUPEC for Cape Verdean Kriolu"). The Settings UI search box recognizes "Papia Studio" as well as "ALUPEC".
+- The output channel is now **"Papia Studio"** (was "ALUPEC"). The activation log line is `"Papia Studio extension activated"`.
+- Status bar text is now `Papia $(check)` / `Papia $(error) N $(warning) M` (was `ALUPEC …`). The tooltip still mentions the underlying "ALUPEC orthography lint" purpose so the lint origin is discoverable.
+- Toast and error messages now prefix with `Papia:` or `Papia Studio:` instead of `ALUPEC:`.
+
+### Internal
+
+- **Feature-folder restructure** under `src/`: `alupec/` (ALUPEC-specific commands, adapters, status bar, cSpell wiring), `shared/` (config loader, workspace config watcher, utils, the shared `papia.openConfig` command). All ALUPEC contributions are now registered via a `registerAlupec(context, deps)` factory in `src/alupec/index.ts`, with `extension.ts` reduced to a 36-line wiring entry point.
+- **New manifest contract test** (`src/__tests__/feature-registration.test.ts`) — asserts the 10 `papia.*` command IDs are present, no legacy `alupec.*` commands or settings remain, `papia.configPath` is trust-gated via `restrictedConfigurations`, and the diagnostic source `"alupec"` is still set in `extension.ts`. Catches regressions if a future change accidentally re-introduces a legacy ID.
+
+### Preserved (intentionally not renamed)
+
+- **Diagnostic source label `"alupec"`** stays as the semantic identifier of the rule system. The `vscode.languages.createDiagnosticCollection("alupec")` call in `extension.ts`, the `d.source === "alupec"` filter in the status bar, and the diagnostic-source assertions in the test suite are unchanged. The product (Papia Studio) hosts the ALUPEC linter; the label correctly identifies the linter, not the product.
+- **`scripts/release-vscode-papia.sh`** — the release script is tag-driven (`vscode-papia-v*`) and reads the version from `package.json` at runtime, so the rename is invisible to it. v0.4.0 ships under the existing `vscode-papia-v0.4.0` tag.
+- **`papia.config.json` schema** — the on-disk project config format is unchanged. Files using `alupec: { strictSpec: ... }` keep working without edits.
+
 ## [0.3.3] — 2026-05-21
 
 ### Fixed

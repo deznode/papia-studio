@@ -15,7 +15,7 @@ Intermediate state: codebase will fail to run end-to-end at the end of this wave
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/vscode-papia/package.json`
@@ -26,11 +26,11 @@ Update top-level manifest fields and trust-gate listing. No command or settings 
 
 #### Acceptance Criteria
 
-- [ ] `displayName` is `"Papia Studio"` (was `"ALUPEC for Cape Verdean Kriolu"`)
-- [ ] `version` is `"0.4.0"` (was `"0.3.2"`)
-- [ ] `contributes.configuration.title` is `"Papia Studio"` (was `"ALUPEC"`)
-- [ ] `capabilities.restrictedConfigurations` lists `"papia.configPath"` only (was `"alupec.configPath"`)
-- [ ] `name`, `publisher`, `categories` unchanged
+- [x] `displayName` is `"Papia Studio"` (was `"ALUPEC for Cape Verdean Kriolu"`)
+- [x] `version` is `"0.4.0"` (was `"0.3.2"`)
+- [x] `contributes.configuration.title` is `"Papia Studio"` (was `"ALUPEC"`)
+- [x] `capabilities.restrictedConfigurations` lists `"papia.configPath"` only (was `"alupec.configPath"`)
+- [x] `name`, `publisher`, `categories` unchanged
 
 #### Verification
 
@@ -47,7 +47,7 @@ jq -r '{displayName, version, publisher, configTitle: .contributes.configuration
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/vscode-papia/package.json`
@@ -58,10 +58,10 @@ Rename all 10 `contributes.commands[]` entries from `alupec.*` → `papia.*`, dr
 
 #### Acceptance Criteria
 
-- [ ] All 10 commands have `command` starting with `papia.`
-- [ ] No command `title` contains the substring `"ALUPEC: "`
-- [ ] 9 commands have `category: "ALUPEC"`; `papia.openConfig` has `category: "Papia"`
-- [ ] No legacy `alupec.*` command IDs declared in `contributes.commands`
+- [x] All 10 commands have `command` starting with `papia.`
+- [x] No command `title` contains the substring `"ALUPEC: "`
+- [x] 9 commands have `category: "ALUPEC"`; `papia.openConfig` has `category: "Papia"`
+- [x] No legacy `alupec.*` command IDs declared in `contributes.commands`
 
 #### Technical Notes
 
@@ -84,7 +84,7 @@ jq -r '.contributes.commands | length' packages/vscode-papia/package.json
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/vscode-papia/package.json`
@@ -95,10 +95,10 @@ Replace all 9 `contributes.configuration.properties` entries. `configPath` becom
 
 #### Acceptance Criteria
 
-- [ ] 9 new keys present: `papia.configPath`, `papia.alupec.dialect`, `papia.alupec.strictSpec`, `papia.alupec.detectKriolu`, `papia.alupec.debounceMs`, `papia.alupec.treatWarningsAsErrors`, `papia.alupec.enableLLMSuggest`, `papia.alupec.lintWorkspaceConcurrency`, `papia.alupec.suggestCspellIntegration`
-- [ ] Zero `alupec.*` keys in `contributes.configuration.properties`
-- [ ] Each new key preserves the original `type`, `default`, `enum`, `enumDescriptions`, `description`, and `scope` from its `alupec.*` predecessor
-- [ ] `papia.configPath` preserves `scope: "machine"` (same as old `alupec.configPath`)
+- [x] 9 new keys present: `papia.configPath`, `papia.alupec.dialect`, `papia.alupec.strictSpec`, `papia.alupec.detectKriolu`, `papia.alupec.debounceMs`, `papia.alupec.treatWarningsAsErrors`, `papia.alupec.enableLLMSuggest`, `papia.alupec.lintWorkspaceConcurrency`, `papia.alupec.suggestCspellIntegration`
+- [x] Zero `alupec.*` keys in `contributes.configuration.properties`
+- [x] Each new key preserves the original `type`, `default`, `enum`, `enumDescriptions`, `description`, and `scope` from its `alupec.*` predecessor
+- [x] `papia.configPath` preserves `scope: "machine"` (same as old `alupec.configPath`)
 
 #### Technical Notes
 
@@ -119,7 +119,7 @@ jq -r '.contributes.configuration.properties | keys | sort' packages/vscode-papi
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-02, T-03]
 **Wave**: 1
 **Files**: `packages/vscode-papia/src/extension.ts`, `packages/vscode-papia/src/config/loader.ts`
@@ -130,11 +130,11 @@ Flip the two `SETTINGS_SECTION` constants and update the `affectsConfiguration` 
 
 #### Acceptance Criteria
 
-- [ ] `extension.ts:48` declares `const SETTINGS_SECTION = "papia"`
-- [ ] `config/loader.ts:42` declares `const SETTINGS_SECTION = "papia"`
-- [ ] `extension.ts:445/447` `affectsConfiguration("papia")` and `affectsConfiguration("papia.configPath")`
-- [ ] In `config/loader.ts`, the `settings.get<...>(...)` calls use the new relative paths: `"configPath"` (root), `"alupec.dialect"`, `"alupec.strictSpec"` (nested)
-- [ ] No `"alupec"` literal section name appears in either file (use grep)
+- [x] `extension.ts:48` declares `const SETTINGS_SECTION = "papia"`
+- [x] `config/loader.ts:42` declares `const SETTINGS_SECTION = "papia"`
+- [x] `extension.ts:445/447` `affectsConfiguration("papia")` and `affectsConfiguration("papia.configPath")`
+- [x] In `config/loader.ts`, the `settings.get<...>(...)` calls use the new relative paths: `"configPath"` (root), `"alupec.dialect"`, `"alupec.strictSpec"` (nested)
+- [x] No `"alupec"` literal section name appears in either file (use grep)
 
 #### Verification
 
@@ -157,7 +157,7 @@ Depends on Wave 1 (settings section flipped). At end of wave 2, type-check passe
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-04]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/extension.ts`
@@ -168,9 +168,9 @@ Update all 10 `vscode.commands.registerCommand("alupec.X", ...)` calls (lines 19
 
 #### Acceptance Criteria
 
-- [ ] All 10 calls reference `papia.*` command IDs matching the manifest in T-02
-- [ ] No `registerCommand("alupec.*"` literal remains in `extension.ts`
-- [ ] `pnpm -C packages/vscode-papia type-check` passes (or equivalent `tsc --noEmit`)
+- [x] All 10 calls reference `papia.*` command IDs matching the manifest in T-02
+- [x] No `registerCommand("alupec.*"` literal remains in `extension.ts`
+- [x] `pnpm -C packages/vscode-papia type-check` passes (or equivalent `tsc --noEmit`)
 
 #### Verification
 
@@ -187,7 +187,7 @@ grep -nE 'registerCommand\("alupec\.' packages/vscode-papia/src/extension.ts
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/adapters/code-action-provider.ts`, `packages/vscode-papia/src/adapters/cspell-code-action-provider.ts`
@@ -198,10 +198,10 @@ Update 4 string literals that reference command IDs in code-action `command.comm
 
 #### Acceptance Criteria
 
-- [ ] `code-action-provider.ts:115` references `'papia.suggest'`
-- [ ] `cspell-code-action-provider.ts:64` references `'papia.addToVocabulary'`
-- [ ] `cspell-code-action-provider.ts:83` references `'papia.suggestUpstream'`
-- [ ] `cspell-code-action-provider.ts:101` references `'papia.ignoreCspellHere'`
+- [x] `code-action-provider.ts:115` references `'papia.suggest'`
+- [x] `cspell-code-action-provider.ts:64` references `'papia.addToVocabulary'`
+- [x] `cspell-code-action-provider.ts:83` references `'papia.suggestUpstream'`
+- [x] `cspell-code-action-provider.ts:101` references `'papia.ignoreCspellHere'`
 
 #### Verification
 
@@ -218,7 +218,7 @@ grep -rn "'alupec\." packages/vscode-papia/src/adapters/
 **Type**: refactor
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/cspell-setup-prompt.ts`
@@ -229,8 +229,8 @@ Change the `WORKSPACE_STATE_KEY` constant on line 50 from `'alupec.setupPromptDo
 
 #### Acceptance Criteria
 
-- [ ] `WORKSPACE_STATE_KEY` constant is `'papia.setupPromptDone'`
-- [ ] No other `workspaceState` references with the old key
+- [x] `WORKSPACE_STATE_KEY` constant is `'papia.setupPromptDone'`
+- [x] No other `workspaceState` references with the old key
 
 #### Verification
 
@@ -247,7 +247,7 @@ grep -n "WORKSPACE_STATE_KEY" packages/vscode-papia/src/cspell-setup-prompt.ts
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-03, T-05, T-06, T-07]
 **Wave**: 2
 **Files**: `packages/vscode-papia/src/ui/__tests__/status-bar.test.ts`, `packages/vscode-papia/src/adapters/__tests__/code-action-provider.test.ts`, `packages/vscode-papia/src/adapters/__tests__/diagnostic-adapter.test.ts`, `packages/vscode-papia/src/config/__tests__/loader.test.ts`, `packages/vscode-papia/src/commands/__tests__/fix-all.test.ts`, `packages/vscode-papia/src/adapters/cspell-code-action-provider.test.ts`, `packages/vscode-papia/src/cspell-setup-prompt.test.ts`, `packages/vscode-papia/src/commands/__tests__/lint-active.test.ts`, `packages/vscode-papia/src/commands/__tests__/suggest.test.ts`, `packages/vscode-papia/src/upstream-issue-url.test.ts`
@@ -258,10 +258,10 @@ Mechanically rename all command IDs and setting keys in test files (~68 literal 
 
 #### Acceptance Criteria
 
-- [ ] Grep for any literal `"alupec.lint"`, `"alupec.fix"`, `"alupec.suggest"`, `"alupec.selectDialect"`, `"alupec.openConfig"`, `"alupec.lintWorkspace"`, `"alupec.addToVocabulary"`, `"alupec.suggestUpstream"`, `"alupec.ignoreCspellHere"`, `"alupec.setupCspell"` in `src/` test files returns zero matches
-- [ ] Grep for any literal `"alupec.configPath"`, `"alupec.dialect"`, `"alupec.strictSpec"`, `"alupec.detectKriolu"`, `"alupec.debounceMs"`, `"alupec.treatWarningsAsErrors"`, `"alupec.enableLLMSuggest"`, `"alupec.lintWorkspaceConcurrency"`, `"alupec.suggestCspellIntegration"` in test files returns zero matches
-- [ ] `expect(d.source).toBe("alupec")` assertions are preserved (count should match pre-rename count)
-- [ ] `pnpm -C packages/vscode-papia test` passes (brand-string mismatches still expected — fixed in Wave 3)
+- [x] Grep for any literal `"alupec.lint"`, `"alupec.fix"`, `"alupec.suggest"`, `"alupec.selectDialect"`, `"alupec.openConfig"`, `"alupec.lintWorkspace"`, `"alupec.addToVocabulary"`, `"alupec.suggestUpstream"`, `"alupec.ignoreCspellHere"`, `"alupec.setupCspell"` in `src/` test files returns zero matches
+- [x] Grep for any literal `"alupec.configPath"`, `"alupec.dialect"`, `"alupec.strictSpec"`, `"alupec.detectKriolu"`, `"alupec.debounceMs"`, `"alupec.treatWarningsAsErrors"`, `"alupec.enableLLMSuggest"`, `"alupec.lintWorkspaceConcurrency"`, `"alupec.suggestCspellIntegration"` in test files returns zero matches
+- [x] `expect(d.source).toBe("alupec")` assertions are preserved (count should match pre-rename count)
+- [x] `pnpm -C packages/vscode-papia test` passes (brand-string mismatches still expected — fixed in Wave 3)
 
 #### Technical Notes
 
@@ -289,7 +289,7 @@ Depends on Wave 2 (commands renamed). Full test suite green by end of wave.
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/extension.ts`
@@ -300,10 +300,10 @@ Rebrand ~15 user-facing strings in `extension.ts`: output channel name (line 54)
 
 #### Acceptance Criteria
 
-- [ ] Output channel created as `"Papia Studio"` (was `"ALUPEC"`)
-- [ ] Activation log: `"Papia Studio extension activated"`
-- [ ] All inline `"ALUPEC: ..."` toast/error strings replaced with `"Papia Studio: ..."` or `"Papia: ..."` (style: `"Papia Studio: ..."` for activation-level messages, `"Papia: ..."` for short toasts)
-- [ ] `createDiagnosticCollection("alupec")` UNCHANGED on line 55
+- [x] Output channel created as `"Papia Studio"` (was `"ALUPEC"`)
+- [x] Activation log: `"Papia Studio extension activated"`
+- [x] All inline `"ALUPEC: ..."` toast/error strings replaced with `"Papia Studio: ..."` or `"Papia: ..."` (style: `"Papia Studio: ..."` for activation-level messages, `"Papia: ..."` for short toasts)
+- [x] `createDiagnosticCollection("alupec")` UNCHANGED on line 55
 
 #### Technical Notes
 
@@ -324,7 +324,7 @@ grep -nE '"ALUPEC' packages/vscode-papia/src/extension.ts | grep -v -E '^\s*//|^
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/commands/open-config.ts`, `packages/vscode-papia/src/commands/select-dialect.ts`
@@ -335,9 +335,9 @@ Update strings in `open-config.ts:44,57` (error + log) and `select-dialect.ts:50
 
 #### Acceptance Criteria
 
-- [ ] `open-config.ts` "ALUPEC" strings replaced with "Papia" (toasts) or "Papia Studio" (log lines)
-- [ ] `select-dialect.ts` QuickPick placeholder shows "Papia: …" or "Papia ALUPEC dialect: …" (preserve the technical accuracy that the dialect IS the ALUPEC dialect)
-- [ ] Doc comments in these files updated to reference `papia.*` command IDs
+- [x] `open-config.ts` "ALUPEC" strings replaced with "Papia" (toasts) or "Papia Studio" (log lines)
+- [x] `select-dialect.ts` QuickPick placeholder shows "Papia: …" or "Papia ALUPEC dialect: …" (preserve the technical accuracy that the dialect IS the ALUPEC dialect)
+- [x] Doc comments in these files updated to reference `papia.*` command IDs
 
 #### Verification
 
@@ -354,7 +354,7 @@ grep -nE '"ALUPEC' packages/vscode-papia/src/commands/open-config.ts packages/vs
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/ui/status-bar.ts`
@@ -365,10 +365,10 @@ Update text/tooltip strings at `status-bar.ts:38,39,47`. Preserve the diagnostic
 
 #### Acceptance Criteria
 
-- [ ] Status-bar text: `'Papia $(check)'` and `'Papia'` (was `'ALUPEC $(check)'` and `'ALUPEC'`)
-- [ ] Tooltip mentions both `"Papia"` brand and the underlying `"ALUPEC orthography lint"` purpose (e.g., `"Papia: ALUPEC orthography lint"` or similar)
-- [ ] Status-bar text is ≤ 20 characters wide (per memory `vscode_status_bar_activation_race`)
-- [ ] Diagnostic-source filter `d.source !== 'alupec'` on line ~89 is UNCHANGED
+- [x] Status-bar text: `'Papia $(check)'` and `'Papia'` (was `'ALUPEC $(check)'` and `'ALUPEC'`)
+- [x] Tooltip mentions both `"Papia"` brand and the underlying `"ALUPEC orthography lint"` purpose (e.g., `"Papia: ALUPEC orthography lint"` or similar)
+- [x] Status-bar text is ≤ 20 characters wide (per memory `vscode_status_bar_activation_race`)
+- [x] Diagnostic-source filter `d.source !== 'alupec'` on line ~89 is UNCHANGED
 
 #### Verification
 
@@ -385,7 +385,7 @@ grep -nE "'Papia|'ALUPEC|d\.source" packages/vscode-papia/src/ui/status-bar.ts
 **Type**: test
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05, T-06, T-07]
 **Wave**: 3
 **Files**: `packages/vscode-papia/src/__tests__/feature-registration.test.ts` (new)
@@ -396,11 +396,11 @@ New test asserting the post-rename contract: (a) all 10 `papia.*` commands are r
 
 #### Acceptance Criteria
 
-- [ ] Test asserts all 10 `papia.*` command IDs are registered via `vscode.commands.registerCommand`
-- [ ] Test asserts no `alupec.*` command is registered at runtime
-- [ ] Test asserts the diagnostic collection is created with source-equivalent `"alupec"` (via the underlying constant or string check)
-- [ ] Test uses the existing `vscode.mock.ts` infrastructure under `src/__tests__/`
-- [ ] `pnpm -C packages/vscode-papia test feature-registration` is green
+- [x] Test asserts all 10 `papia.*` command IDs are registered via `vscode.commands.registerCommand`
+- [x] Test asserts no `alupec.*` command is registered at runtime
+- [x] Test asserts the diagnostic collection is created with source-equivalent `"alupec"` (via the underlying constant or string check)
+- [x] Test uses the existing `vscode.mock.ts` infrastructure under `src/__tests__/`
+- [x] `pnpm -C packages/vscode-papia test feature-registration` is green
 
 #### Technical Notes
 
@@ -425,7 +425,7 @@ Depends on Wave 3 (functional rename complete + green tests). Highest-churn wave
 **Type**: refactor
 **Priority**: P1
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-12]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/**`
@@ -436,14 +436,14 @@ Physical moves into feature folders per the target tree in `plan.md` Component S
 
 #### Acceptance Criteria
 
-- [ ] Target directory tree exists (per plan.md Component Structure section)
-- [ ] All files listed in plan.md tree are at their new paths
-- [ ] `src/workspace-config.ts` → `src/shared/workspace-config.ts`
-- [ ] `src/utils/*` → `src/shared/utils/*`
-- [ ] `src/config/loader.ts` → `src/shared/config/loader.ts`
-- [ ] `src/commands/open-config.ts` → `src/shared/commands/open-config.ts`
-- [ ] All other ALUPEC-specific files moved to `src/alupec/` subtree
-- [ ] `find packages/vscode-papia/src -name '*.ts' | wc -l` matches pre-move count (no file lost)
+- [x] Target directory tree exists (per plan.md Component Structure section)
+- [x] All files listed in plan.md tree are at their new paths
+- [x] `src/workspace-config.ts` → `src/shared/workspace-config.ts`
+- [x] `src/utils/*` → `src/shared/utils/*`
+- [x] `src/config/loader.ts` → `src/shared/config/loader.ts`
+- [x] `src/commands/open-config.ts` → `src/shared/commands/open-config.ts`
+- [x] All other ALUPEC-specific files moved to `src/alupec/` subtree
+- [x] `find packages/vscode-papia/src -name '*.ts' | wc -l` matches pre-move count (no file lost)
 
 #### Technical Notes
 
@@ -467,7 +467,7 @@ test -f packages/vscode-papia/src/alupec/ui/status-bar.ts
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/**/*.ts`
@@ -478,10 +478,10 @@ After all moves are complete, sweep import statements to point at the new paths.
 
 #### Acceptance Criteria
 
-- [ ] `pnpm -C packages/vscode-papia type-check` is green
-- [ ] No `from "../../../"` or longer back-traversal (feature folders import via `shared/` only)
-- [ ] No imports from a deleted path (grep for old paths returns zero)
-- [ ] esbuild still produces a single `dist/extension.js` of comparable size (±5%)
+- [x] `pnpm -C packages/vscode-papia type-check` is green
+- [x] No `from "../../../"` or longer back-traversal (feature folders import via `shared/` only)
+- [x] No imports from a deleted path (grep for old paths returns zero)
+- [x] esbuild still produces a single `dist/extension.js` of comparable size (±5%)
 
 #### Verification
 
@@ -499,7 +499,7 @@ grep -rn 'from "../../../' packages/vscode-papia/src --include='*.ts' | wc -l
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-14]
 **Wave**: 4
 **Files**: `packages/vscode-papia/src/extension.ts`, `packages/vscode-papia/src/alupec/index.ts` (new)
@@ -510,12 +510,12 @@ Extract the feature-wiring body of `extension.ts` into a new `registerAlupec(con
 
 #### Acceptance Criteria
 
-- [ ] `src/alupec/index.ts` exists and exports `registerAlupec(context: vscode.ExtensionContext, deps: AlupecDeps): void`
-- [ ] `AlupecDeps` interface declared with at least `output: vscode.OutputChannel`, `diagnostics: vscode.DiagnosticCollection`, `loadConfig: () => Promise<PapiaConfig>`
-- [ ] `extension.ts::activate` is ≤ 60 lines
-- [ ] `extension.ts` does not import from `src/alupec/commands/` or `src/alupec/adapters/` directly (only from `src/alupec/index.ts`)
-- [ ] Full test suite green: `pnpm -C packages/vscode-papia test`
-- [ ] SMOKE Run A (manual) passes — cold activation works, status bar shows "Papia", palette shows all 10 `papia.*` commands
+- [x] `src/alupec/index.ts` exists and exports `registerAlupec(context: vscode.ExtensionContext, deps: AlupecDeps): void`
+- [x] `AlupecDeps` interface declared with at least `output: vscode.OutputChannel`, `diagnostics: vscode.DiagnosticCollection`, `loadConfig: () => Promise<PapiaConfig>`
+- [x] `extension.ts::activate` is ≤ 60 lines
+- [x] `extension.ts` does not import from `src/alupec/commands/` or `src/alupec/adapters/` directly (only from `src/alupec/index.ts`)
+- [x] Full test suite green: `pnpm -C packages/vscode-papia test`
+- [x] SMOKE Run A (manual) passes — cold activation works, status bar shows "Papia", palette shows all 10 `papia.*` commands
 
 #### Technical Notes
 
@@ -539,7 +539,7 @@ pnpm -C packages/vscode-papia test
 **Type**: task
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-02, T-03]
 **Wave**: 4
 **Files**: `packages/vscode-papia/README.md`
@@ -550,12 +550,12 @@ Editorial rewrite. Every `alupec.*` command/setting reference updates to its new
 
 #### Acceptance Criteria
 
-- [ ] Opening paragraph mentions "Papia Studio" as the product name
-- [ ] All 10 command references use `papia.*` IDs (or category-prefixed palette names)
-- [ ] All 9 setting references use the new keys (`papia.configPath`, `papia.alupec.*`)
-- [ ] "Upgrading from v0.3.x" section exists and links to CHANGELOG `[0.4.0]` Breaking Changes section
-- [ ] No `alupec.*` (with dot) references in the file outside of explicit "OLD"/"NEW" rename tables
-- [ ] Status bar screenshot or text reference uses the new "Papia" branding
+- [x] Opening paragraph mentions "Papia Studio" as the product name
+- [x] All 10 command references use `papia.*` IDs (or category-prefixed palette names)
+- [x] All 9 setting references use the new keys (`papia.configPath`, `papia.alupec.*`)
+- [x] "Upgrading from v0.3.x" section exists and links to CHANGELOG `[0.4.0]` Breaking Changes section
+- [x] No `alupec.*` (with dot) references in the file outside of explicit "OLD"/"NEW" rename tables
+- [x] Status bar screenshot or text reference uses the new "Papia" branding
 
 #### Verification
 
@@ -572,7 +572,7 @@ grep -nE 'alupec\.' packages/vscode-papia/README.md | grep -v -i 'old\|deprecate
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-02, T-03]
 **Wave**: 4
 **Files**: `packages/vscode-papia/CHANGELOG.md`
@@ -583,16 +583,16 @@ Add a new `## [0.4.0] - 2026-MM-DD` entry above the v0.3.2 entry. Include a prom
 
 #### Acceptance Criteria
 
-- [ ] New `## [0.4.0] - 2026-MM-DD` entry added (date placeholder filled at merge time)
-- [ ] `### Breaking Changes` section contains:
+- [x] New `## [0.4.0] - 2026-MM-DD` entry added (date placeholder filled at merge time)
+- [x] `### Breaking Changes` section contains:
   - Rename table for all 10 commands (old → new)
   - Rename table for all 9 settings (old → new)
   - "What to do" callout (3–5 sentences)
   - Note on `keybindings.json` manual update requirement
   - Note on cSpell-setup-prompt one-time reappearance
-- [ ] Historical entries for v0.3.2 and earlier are unchanged
-- [ ] `### Changed` section lists displayName rebrand, output-channel name, status-bar text
-- [ ] `### Internal` section lists feature-folder restructure (for transparency, not user-visible)
+- [x] Historical entries for v0.3.2 and earlier are unchanged
+- [x] `### Changed` section lists displayName rebrand, output-channel name, status-bar text
+- [x] `### Internal` section lists feature-folder restructure (for transparency, not user-visible)
 
 #### Verification
 
@@ -609,7 +609,7 @@ head -80 packages/vscode-papia/CHANGELOG.md | grep -E '^## \[0\.4\.0\]|^### Brea
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-03, T-11]
 **Wave**: 4
 **Files**: `packages/vscode-papia/SMOKE.md`
@@ -620,11 +620,11 @@ Update Runs A/B/C in the smoke checklist for the new command palette names (`Pap
 
 #### Acceptance Criteria
 
-- [ ] Run A step "command palette shows ALUPEC commands" updates to use new `Papia: …` and `ALUPEC: …` category prefixes
-- [ ] Run B step that toggles `alupec.lintWorkspaceConcurrency` updates to `papia.alupec.lintWorkspaceConcurrency`
-- [ ] Run C trust-gate step references `papia.configPath` (was `alupec.configPath`)
-- [ ] Status-bar text expectation: `Papia` (was `ALUPEC`)
-- [ ] No surviving `alupec.*` references in SMOKE.md outside of explicit "verify legacy doesn't work" steps (if any)
+- [x] Run A step "command palette shows ALUPEC commands" updates to use new `Papia: …` and `ALUPEC: …` category prefixes
+- [x] Run B step that toggles `alupec.lintWorkspaceConcurrency` updates to `papia.alupec.lintWorkspaceConcurrency`
+- [x] Run C trust-gate step references `papia.configPath` (was `alupec.configPath`)
+- [x] Status-bar text expectation: `Papia` (was `ALUPEC`)
+- [x] No surviving `alupec.*` references in SMOKE.md outside of explicit "verify legacy doesn't work" steps (if any)
 
 #### Verification
 
@@ -641,7 +641,7 @@ grep -nE 'alupec\.' packages/vscode-papia/SMOKE.md
 **Type**: task
 **Priority**: P2
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-03, T-11]
 **Wave**: 4
 **Files**: `.claude/skills/release-vscode-papia/SKILL.md`, `.claude/skills/release-vscode-papia/WORKFLOW.md`, `.claude/skills/release-vscode-papia/EXAMPLES.md`, `.claude/skills/release-vscode-papia/TROUBLESHOOTING.md`
@@ -652,11 +652,11 @@ Update the release skill so the next release (v0.4.0 and beyond) follows the new
 
 #### Acceptance Criteria
 
-- [ ] `SKILL.md:9` description references "Papia Studio (formerly ALUPEC extension)"
-- [ ] `WORKFLOW.md:175,179–182` smoke checklist uses new command names, setting keys, and status-bar text expectations
-- [ ] `EXAMPLES.md` palette names, command IDs, and setting keys use `papia.*` forms
-- [ ] `TROUBLESHOOTING.md:122` references `papia.alupec.lintWorkspaceConcurrency`
-- [ ] No surviving `alupec.<commandName>` or `alupec.<settingKey>` literals across the four files (excluding explicit "formerly known as" notes)
+- [x] `SKILL.md:9` description references "Papia Studio (formerly ALUPEC extension)"
+- [x] `WORKFLOW.md:175,179–182` smoke checklist uses new command names, setting keys, and status-bar text expectations
+- [x] `EXAMPLES.md` palette names, command IDs, and setting keys use `papia.*` forms
+- [x] `TROUBLESHOOTING.md:122` references `papia.alupec.lintWorkspaceConcurrency`
+- [x] No surviving `alupec.<commandName>` or `alupec.<settingKey>` literals across the four files (excluding explicit "formerly known as" notes)
 
 #### Verification
 

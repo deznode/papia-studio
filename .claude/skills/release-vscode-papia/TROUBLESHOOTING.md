@@ -11,6 +11,7 @@ Recovery for the most common failures in this skill's workflow. Each section nam
 **Cause**: A prior release attempt left a stale local tag — most often a dry-run or aborted run.
 
 **Fix**:
+
 ```sh
 # Confirm it's not on the remote (otherwise you'd want to investigate first)
 git ls-remote --tags origin | grep vscode-papia-v<version>
@@ -19,7 +20,8 @@ git ls-remote --tags origin | grep vscode-papia-v<version>
 git tag -d vscode-papia-v<version>
 ```
 
-If the tag is *also* on the remote and shouldn't be:
+If the tag is _also_ on the remote and shouldn't be:
+
 ```sh
 git push --delete origin vscode-papia-v<version>
 git tag -d vscode-papia-v<version>
@@ -34,6 +36,7 @@ git tag -d vscode-papia-v<version>
 **Cause**: A prior workflow run got far enough to create the draft release.
 
 **Fix**:
+
 ```sh
 gh release delete vscode-papia-v<version> --yes
 git push --delete origin vscode-papia-v<version>  # if remote tag exists
@@ -51,9 +54,11 @@ Then retry.
 **Likely causes & fixes**:
 
 1. **Tag pattern mismatch.** The workflow `release-vscode-papia.yml` only fires on tags matching `vscode-papia-v*`. Confirm:
+
    ```sh
    git for-each-ref refs/tags/vscode-papia-v<version> --format '%(refname:short)'
    ```
+
    Must print exactly `vscode-papia-v<version>` — not `vscode-papia-<version>` or `v<version>`.
 
 2. **Branch protection / repo settings disabled actions.** Check Settings → Actions in the GitHub UI. Under organization-managed repos, Actions can be disabled.
@@ -73,6 +78,7 @@ Then retry.
 **Cause**: The release script bumped `package.json` but the tag was created with a different version, OR the tag was created manually before the version bump landed.
 
 **Fix**: Re-run the script with the correct version. If the tag was already pushed with the wrong version:
+
 ```sh
 git push --delete origin vscode-papia-v<wrong-version>
 git tag -d vscode-papia-v<wrong-version>
@@ -86,10 +92,12 @@ git tag -d vscode-papia-v<wrong-version>
 **Symptom**: Run B installs the .vsix but the linter reports the previous version's behavior.
 
 **Likely causes**:
+
 1. `text-core` or `llm-core` weren't rebuilt before packaging. The vscode-papia bundle inlines those (esbuild bundles workspace deps).
 2. `dist/` from a prior build wasn't cleaned.
 
 **Fix**:
+
 ```sh
 pnpm -C packages/text-core build
 pnpm -C packages/llm-core build
@@ -108,6 +116,7 @@ The release workflow does this in the right order — local builds may not. Add 
 **Action**: Skip Run C with a note. Cursor uses the same VS Code extension protocol so Run B's clean .vsix install is a strong proxy for Cursor compatibility — proceeding without Run C is acceptable for patch releases. For minor/major releases, ask the operator to install Cursor or run the smoke manually before publishing.
 
 If Cursor is installed but the CLI isn't on PATH, on macOS the operator can fix with:
+
 ```sh
 # In Cursor: Cmd+Shift+P → "Shell Command: Install 'cursor' command in PATH"
 ```
@@ -119,7 +128,8 @@ If Cursor is installed but the CLI isn't on PATH, on macOS the operator can fix 
 **Symptom**: Workspace lint of the smoke fixture takes >10s.
 
 **Investigate**:
-1. Check `alupec.lintWorkspaceConcurrency` — default is 4. If something set it to 1, that explains a 4× slowdown.
+
+1. Check `papia.alupec.lintWorkspaceConcurrency` — default is 4. If something set it to 1, that explains a 4× slowdown.
 2. Check if a Kriolu detection regression is making non-Kriolu files lint by mistake — `auto` mode should skip them.
 3. Check if `text-core` is being re-instantiated per file (regression from a refactor).
 
@@ -142,6 +152,7 @@ If Cursor is installed but the CLI isn't on PATH, on macOS the operator can fix 
 **Symptom**: Any `gh` command errors with "not logged in" or 401.
 
 **Fix**:
+
 ```sh
 gh auth login
 ```
@@ -155,6 +166,7 @@ Use HTTPS protocol (matches the repo's `.git/config`). Authenticate against `git
 **Symptom**: `git diff --quiet` returns 1.
 
 **Action**: Surface the dirty paths. Common scenarios:
+
 - **In-progress feature work** unrelated to the release — operator should stash or commit before releasing.
 - **Stale CHANGELOG/package.json** from a previous aborted release attempt — `git restore` them and start fresh.
 - **The release script's own intermediate state** (CHANGELOG stamped but not committed) — the script will pick up where it left off if the operator confirms its prompts; but cleaner to `git restore` and re-run from Phase 1 if anything looks wrong.
@@ -171,10 +183,10 @@ The script is fully self-sufficient — that's intentional. The skill adds judgm
 
 If the skill is interrupted (operator cancels, network drops, etc.):
 
-| If the failure was in… | Recovery |
-|---|---|
-| Phase 1 (pre-flight) | No state changed. Re-invoke. |
-| Phase 2 (CHANGELOG draft) | Check `git diff packages/vscode-papia/CHANGELOG.md`. If unwanted edits, `git restore` and re-run. |
-| Phase 3 (build/smoke) | The .vsix in `packages/vscode-papia/` is harmless. Smoke profiles in `/tmp/vscode-papia-smoke-*` are harmless. Re-run from Phase 3.4. |
-| Phase 4 (script) | The script is idempotent on re-run if the tag wasn't pushed. If the tag *was* pushed and the workflow failed, see "Workflow fails" sections above. |
-| Phase 5 (draft handling) | Re-invoke `gh release edit` / `gh release view --web`. Idempotent. |
+| If the failure was in…    | Recovery                                                                                                                                           |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 1 (pre-flight)      | No state changed. Re-invoke.                                                                                                                       |
+| Phase 2 (CHANGELOG draft) | Check `git diff packages/vscode-papia/CHANGELOG.md`. If unwanted edits, `git restore` and re-run.                                                  |
+| Phase 3 (build/smoke)     | The .vsix in `packages/vscode-papia/` is harmless. Smoke profiles in `/tmp/vscode-papia-smoke-*` are harmless. Re-run from Phase 3.4.              |
+| Phase 4 (script)          | The script is idempotent on re-run if the tag wasn't pushed. If the tag _was_ pushed and the workflow failed, see "Workflow fails" sections above. |
+| Phase 5 (draft handling)  | Re-invoke `gh release edit` / `gh release view --web`. Idempotent.                                                                                 |

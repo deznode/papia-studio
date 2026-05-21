@@ -1,7 +1,7 @@
 # ADR-0016: Bundle Kriolu dictionary via cSpell extension API
 
 **Date:** 2026-05-20
-**Status:** Proposed
+**Status:** Accepted (2026-05-21, implemented in [#101](https://github.com/deznode/papia-studio/pull/101))
 **Deciders:** Joaquim Costa
 **Related ADRs:** ADR-0006 (Word-list validation), ADR-0014 (Papia vocabulary architecture)
 **Related research:** [`~/.claude/plugins/research/cspell-vs-code-extension-custom-dictionary-distribution-for-no-package-json-workspaces.md`](../../../.claude/plugins/research/cspell-vs-code-extension-custom-dictionary-distribution-for-no-package-json-workspaces.md) (cached, promotable)
@@ -98,9 +98,3 @@ Implementation shape:
 - **The existing "Set Up cSpell Integration" command stays** but is no longer the primary path. Its scope narrows to "wire the npm package + .cspell.json import for users who also want the CSpell CLI working in CI/terminal." Its bail-out toast for the no-`package.json` case can be replaced with a less misleading message ("ALUPEC: This workspace has no `package.json`. The Kriolu dictionary is already active in your editor via `vscode-papia`; this setup command only adds CLI support, which requires a Node project.").
 - **`@papia/cspell-kea`'s README** gains a "if you only use VS Code, install `vscode-papia` and skip this" note. The npm setup snippet stays valid for its actual audience (CLI / CI users).
 - **`extensionDependencies` changes the install UX.** First-time install of `vscode-papia` now also pulls `streetsidesoftware.code-spell-checker` automatically. Existing users who already have CSpell installed see no change. (The existing-users-without-CSpell case is classified as Negative above — silent install on update is a user-visible surprise, not a neutral fact.)
-
-## Author's Notes
-
-- **Shortcut**: The `registerConfig` API contract was verified via cached research and the public source code of one companion extension (`code-spell-checker-russian`), not by actually calling it locally from a vscode-papia dev build. The pattern is well-attested across 50+ extensions but hasn't been hands-on-validated in this codebase yet. Decision §4 (required fallback when `registerConfig` is unavailable) is the mitigation: even if the API shape is wrong, activation degrades gracefully instead of crashing.
-- **Assumption**: Assumed the `CodeSpellCheckerExtension` interface (specifically `registerConfig`) is treated as a stable public API by the streetsidesoftware team. The research found a doc comment in the cSpell server source describing the API as intentionally public, but there's no formal semver guarantee. If the API churns, all 50+ companion extensions break together — which is some defense, but not a contract.
-- **Uncertainty**: The exact deprecation path for the existing **Set Up cSpell Integration** command is not pinned. Three options: (a) keep as-is, narrow scope to Node-project users only; (b) make it a no-op toast for non-Node users that explains the dictionary is already active; (c) remove the command entirely in the next major. Decision §7 leans (a); Decision §4's fallback toast points at this command, so it can't be removed in the same release that adds the runtime API path. This should be confirmed during implementation.

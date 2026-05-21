@@ -25,7 +25,8 @@
   "main": "./dist/extension.js",
   "activationEvents": [
     "onLanguage:markdown",
-    "onLanguage:mdx"
+    "onLanguage:mdx",
+    "workspaceContains:papia.config.json"
   ],
   "categories": [
     "Linters",

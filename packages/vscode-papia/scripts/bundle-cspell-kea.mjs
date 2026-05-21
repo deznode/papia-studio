@@ -27,7 +27,19 @@ const bundledConfig = {
       addWords: true,
     },
   ],
-  dictionaries: [],
+  // Enable for ALL languageIds via languageSettings (not top-level `dictionaries`).
+  // Matches the pattern used by code-spell-checker-russian and other official
+  // companion language extensions when registered via the extension API:
+  // top-level `dictionaries` doesn't reliably auto-enable a registered config's
+  // dictionary, but `languageSettings` with languageId "*" does. No `locale`
+  // gate — Kriolu has no standard locale code and users in writing workspaces
+  // don't configure cSpell locales; we want kea active everywhere.
+  languageSettings: [
+    {
+      languageId: "*",
+      dictionaries: ["kea"],
+    },
+  ],
 };
 
 await writeFile(

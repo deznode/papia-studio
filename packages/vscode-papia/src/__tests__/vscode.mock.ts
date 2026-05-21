@@ -187,6 +187,11 @@ export const workspace = {
   ): { dispose: () => void } => ({
     dispose: () => undefined,
   }),
+  onDidGrantWorkspaceTrust: (
+    _listener: () => void
+  ): { dispose: () => void } => ({
+    dispose: () => undefined,
+  }),
   createFileSystemWatcher: (_pattern: RelativePattern): FileSystemWatcher => ({
     onDidCreate: (_l: (uri: Uri) => void): Disposable => ({
       dispose: () => undefined,

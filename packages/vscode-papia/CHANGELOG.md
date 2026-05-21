@@ -18,6 +18,7 @@ Walk-up `papia.config.json` discovery parity with `@papia/text-cli` ([#94](https
 
 - **Walk-up is capped at `$HOME` and skipped in untrusted workspaces.** Tighter than the CLI (which walks to filesystem root) because the extension activates on language events — a planted `papia.config.json` above `$HOME` would otherwise inherit into every workspace. Untrusted workspaces fall through to settings defaults; trusting the workspace reactivates walk-up. The `alupec.configPath` description has been updated to reflect the new semantics.
 - **Activation log now includes the resolved config path** when `source=config-file`, so it's easy to see _which_ config the extension picked up when it lives above the workspace folder.
+- **Config auto-reloads on workspace trust grant.** The extension now listens for `vscode.workspace.onDidGrantWorkspaceTrust` and re-runs `loadConfig`, so granting trust to a previously-untrusted workspace immediately picks up an ancestor `papia.config.json` without a manual window reload. (Trust revocation isn't symmetric: VS Code reloads the extension host on revoke, which re-activates us with `isTrusted=false`.)
 - **First `node:fs` call introduced in the extension's production code** (`existsSync` inside `findConfigUp`). All other file I/O still goes through `vscode.workspace.fs`. This pins the extension to the workspace side of Remote-SSH / dev-containers (already implicit) and forecloses future web-host (`vscode.dev`) support until a `browser` field is added. Documented in the JSDoc of the relocated `walk-up.ts`.
 
 ### Known limitations

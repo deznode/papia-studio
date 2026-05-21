@@ -58,14 +58,15 @@ export async function activate(
   outputChannel.appendLine("ALUPEC extension activated");
 
   const folder = vscode.workspace.workspaceFolders?.[0];
-  let resolved = await loadConfig(folder, {
-    readFile: (uri) =>
+  const configDeps = {
+    readFile: (uri: vscode.Uri) =>
       Promise.resolve(vscode.workspace.fs.readFile(uri)).then(
         (v) => v as Uint8Array
       ),
-    getEnv: (name) => process.env[name],
-    log: (msg) => outputChannel?.appendLine(msg),
-  });
+    getEnv: (name: string) => process.env[name],
+    log: (msg: string) => outputChannel?.appendLine(msg),
+  };
+  let resolved = await loadConfig(folder, configDeps);
 
   outputChannel.appendLine(
     `Config: source=${resolved.source}${
@@ -121,6 +122,23 @@ export async function activate(
     glossaryDeps
   );
   context.subscriptions.push(glossaryWatcher);
+
+  // Re-run config discovery when the workspace becomes trusted. `loadConfig`'s
+  // walk-up is gated on `vscode.workspace.isTrusted` — without this listener
+  // users would have to reload the window after granting trust to pick up an
+  // ancestor `papia.config.json`. (VS Code does not fire an event for trust
+  // revocation; revoking typically reloads the host, which re-activates us.)
+  context.subscriptions.push(
+    vscode.workspace.onDidGrantWorkspaceTrust(async () => {
+      resolved = await loadConfig(folder, configDeps);
+      outputChannel?.appendLine(
+        `Config reloaded after trust grant: source=${resolved.source}${
+          resolved.configPath ? ` path=${resolved.configPath}` : ""
+        } dialect=${resolved.dialect} apiKey=${resolved.apiKey ? "<resolved>" : "<none>"}`
+      );
+      lintActive.relintAll();
+    })
+  );
 
   // T-15: Code action provider — engine fixes + LLM suggest routing.
   const codeActionProvider = new AlupecCodeActionProvider({

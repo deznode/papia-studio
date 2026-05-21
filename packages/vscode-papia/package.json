@@ -19,6 +19,9 @@
   "engines": {
     "vscode": "^1.85.0"
   },
+  "extensionDependencies": [
+    "streetsidesoftware.code-spell-checker"
+  ],
   "main": "./dist/extension.js",
   "activationEvents": [
     "onLanguage:markdown",
@@ -77,7 +80,7 @@
       },
       {
         "command": "alupec.setupCspell",
-        "title": "ALUPEC: Set Up cSpell Integration"
+        "title": "ALUPEC: Set Up cSpell for CLI/CI"
       }
     ],
     "configuration": {
@@ -155,14 +158,16 @@
     }
   },
   "scripts": {
+    "prebuild": "node scripts/bundle-cspell-kea.mjs",
     "build": "NODE_ENV=production node esbuild.config.mjs",
     "build:dev": "node esbuild.config.mjs",
-    "watch": "node esbuild.config.mjs --watch",
+    "watch": "pnpm prebuild && node esbuild.config.mjs --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "prepackage": "node scripts/bundle-cspell-kea.mjs",
     "package": "NODE_ENV=production node esbuild.config.mjs && vsce package --no-dependencies --out vscode-papia-$npm_package_version.vsix",
     "dev:host": "code --extensionDevelopmentPath=$PWD"
   },

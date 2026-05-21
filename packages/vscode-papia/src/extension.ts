@@ -27,6 +27,7 @@ import {
   runSetup,
   type CspellIntegrationSetting,
 } from "./cspell-setup-prompt.js";
+import { wireCspellKea } from "./cspell-api-wiring.js";
 import {
   attachStatusBar,
   type ConfigSource as StatusBarConfigSource,
@@ -45,6 +46,8 @@ import { describeError } from "./utils/describe-error.js";
 let outputChannel: vscode.OutputChannel | undefined;
 let collection: vscode.DiagnosticCollection | undefined;
 
+let isRegisteredViaApi = false;
+
 const SETTINGS_SECTION = "alupec";
 const SUPPORTED_LANGUAGES = ["markdown", "mdx"] as const;
 
@@ -56,6 +59,14 @@ export async function activate(
   context.subscriptions.push(outputChannel, collection);
 
   outputChannel.appendLine("ALUPEC extension activated");
+
+  isRegisteredViaApi = await wireCspellKea({
+    getExtension: (id) => vscode.extensions.getExtension(id),
+    showInfoToast: (message) => vscode.window.showInformationMessage(message),
+    workspaceState: context.workspaceState,
+    asAbsolutePath: (relPath) => context.asAbsolutePath(relPath),
+    log: (msg) => outputChannel?.appendLine(msg),
+  });
 
   const folder = vscode.workspace.workspaceFolders?.[0];
   const configDeps = {
@@ -646,6 +657,7 @@ function buildCspellSetupPromptDeps(
       vscode.extensions.getExtension(
         "streetsidesoftware.code-spell-checker"
       ) !== undefined,
+    isRegisteredViaApi: () => isRegisteredViaApi,
     getActiveKrioluFolder: (): vscode.WorkspaceFolder | undefined => {
       const editor = vscode.window.activeTextEditor;
       if (!editor) return undefined;

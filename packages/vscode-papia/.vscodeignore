@@ -1,6 +1,7 @@
 .vscode/**
 .vscode-test/**
 src/**
+scripts/**
 **/__tests__/**
 **/*.test.ts
 **/*.test.js

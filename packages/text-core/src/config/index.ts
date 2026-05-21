@@ -17,7 +17,9 @@ export type {
 export { DEFAULT_API_KEY_ENV_VAR, resolveApiKey } from "./resolve.js";
 export type { ApiKeyResolverDeps } from "./resolve.js";
 
-export { findConfigUp } from "./walk-up.js";
+// `findConfigUp` is intentionally NOT re-exported here. It pulls `node:fs`
+// and would taint any client bundle that touches this barrel. Import it
+// from the Node-only subpath: `@papia/text-core/node`.
 
 export {
   PAPIA_GLOSSARY_VERSION,

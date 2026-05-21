@@ -3,10 +3,10 @@ import {
   DEFAULT_API_KEY_ENV_VAR,
   type PapiaConfig,
   type ProjectGlossary,
-  findConfigUp,
   parsePapiaConfig,
   resolveApiKey,
 } from "@papia/text-core";
+import { findConfigUp } from "@papia/text-core/node";
 import { loadProjectGlossary } from "./load-glossary.js";
 
 export interface LoadConfigOptions {

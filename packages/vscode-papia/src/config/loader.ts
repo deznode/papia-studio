@@ -2,13 +2,13 @@ import * as os from "node:os";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import {
-  findConfigUp,
   parsePapiaConfig,
   resolveApiKey,
   type DialectPreference,
   type LintPolicy,
   type PapiaConfig,
 } from "@papia/text-core";
+import { findConfigUp } from "@papia/text-core/node";
 
 export type ConfigSource = "config-file" | "override-path" | "settings-default";
 
@@ -71,7 +71,9 @@ function discoverConfigPath(
   const resolved = findConfigUp(workspaceFolder.uri.fsPath);
   if (resolved === null) return null;
 
-  // Cap at $HOME — allow anything strictly inside (or equal to) the home dir.
+  // Cap at $HOME — `findConfigUp` returns a file path, so this rejects anything
+  // outside the home tree (e.g. `/etc/papia.config.json`) while accepting any
+  // `papia.config.json` at or below `$HOME`.
   if (!resolved.startsWith(homedir + path.sep)) return null;
 
   return resolved;

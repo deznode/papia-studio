@@ -6,7 +6,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-## [0.4.0] — 2026-MM-DD
+## [0.4.0] — 2026-05-21
 
 **Papia Studio rebrand.** The extension is now branded as **Papia Studio** — the home for upcoming sibling features (Translation Memory, glossary tooling, ASR integration) alongside ALUPEC orthography linting. This is a clean-break prerelease minor: every `alupec.*` command ID and setting key was renamed in one shot, with no migration shim. The semantic diagnostic source label (`source: "alupec"`) is intentionally preserved — that's the rule system, not the product name.
 

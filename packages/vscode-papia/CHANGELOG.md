@@ -6,6 +6,8 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-05-21
+
 ### Fixed
 
 - **`workspaceContains` activation glob now matches `papia.config.json` at any depth.** The 0.3.2 manifest declared `workspaceContains:papia.config.json`, which per VS Code's relative-glob semantics only matches at the workspace root — so a `.mdx`-only workspace with the config under a subdirectory wouldn't activate the extension in a clean profile (the documented intent of the new activation event). Changed to `workspaceContains:**/papia.config.json` to match the recursive convention used by other config-driven extensions (ESLint, Prettier). The 0.3.2 CHANGELOG entry already promised "at any depth"; this hotfix makes the manifest match that promise. Caught by Codex on PR [#102](https://github.com/deznode/papia-studio/pull/102).

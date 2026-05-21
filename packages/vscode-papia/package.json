@@ -2,7 +2,7 @@
   "name": "vscode-papia",
   "displayName": "ALUPEC for Cape Verdean Kriolu",
   "description": "Inline ALUPEC orthography linting and quick-fix code actions for Markdown.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "publisher": "joaquimscosta",
   "private": true,
   "license": "MIT",

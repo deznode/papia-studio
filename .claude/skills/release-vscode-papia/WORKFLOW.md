@@ -36,13 +36,13 @@ If the result is empty, **stop and report**: "No commits since `${LAST_TAG}` tou
 
 Walk each commit subject and bucket it:
 
-| Prefix | CHANGELOG section | Notes |
-|--------|-------------------|-------|
-| `feat:` / `feat(scope):` | **Added** | |
-| `fix:` / `fix(scope):` | **Fixed** | |
-| `refactor:`, `perf:`, `chore(<code-scope>):` | **Changed** | Internal-only refactors that have no user-visible effect can be omitted at the operator's discretion |
-| `BREAKING CHANGE:` footer, `feat!:` / `fix!:` | **Breaking** (and bumps to major) | |
-| `docs:`, `test:`, `chore(deps):`, `style:`, `ci:`, `build:` | omit | Not user-facing |
+| Prefix                                                      | CHANGELOG section                 | Notes                                                                                                |
+| ----------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `feat:` / `feat(scope):`                                    | **Added**                         |                                                                                                      |
+| `fix:` / `fix(scope):`                                      | **Fixed**                         |                                                                                                      |
+| `refactor:`, `perf:`, `chore(<code-scope>):`                | **Changed**                       | Internal-only refactors that have no user-visible effect can be omitted at the operator's discretion |
+| `BREAKING CHANGE:` footer, `feat!:` / `fix!:`               | **Breaking** (and bumps to major) |                                                                                                      |
+| `docs:`, `test:`, `chore(deps):`, `style:`, `ci:`, `build:` | omit                              | Not user-facing                                                                                      |
 
 If you cannot confidently categorize a commit, surface it to the operator and ask.
 
@@ -55,6 +55,7 @@ CURRENT=$(node -p "require('./packages/vscode-papia/package.json').version")
 ```
 
 Apply this rule:
+
 - Any **Breaking** entry → bump major (`X.0.0`)
 - Else any `feat:` → bump minor (`0.X.0`)
 - Else (only fix/refactor/perf) → bump patch (`0.0.X`)
@@ -84,6 +85,7 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD)
 ### 1.7 Present findings
 
 Show the operator:
+
 - Last tag, current version, proposed version
 - Categorized commit list
 - Branch + dirty status
@@ -116,6 +118,7 @@ Three cases, in priority order:
 Compose Keep-a-Changelog sections in this order: **Breaking, Added, Changed, Deprecated, Removed, Fixed, Security**. Skip empty sections.
 
 Style rules:
+
 - One bullet per commit, written as a user-facing description (not a copy-paste of the commit subject).
 - Keep voice consistent with the existing `[0.1.0]` and `[0.2.0]` entries (terse, present tense, no "this commit", no commit hashes).
 - Reference issue/PR numbers in parens when present in the commit body: `(#NN)`.
@@ -123,13 +126,14 @@ Style rules:
 ### 2.4 Operator review gate
 
 Present the draft as a code block. Ask:
+
 > "Edit any of these entries before I write to `packages/vscode-papia/CHANGELOG.md`?"
 
 Iterate until the operator confirms. **Only then** apply the edit (use the Edit tool to replace the empty `## [Unreleased]` block with the populated one).
 
 ### 2.5 Do NOT stamp the version yet
 
-Leave the body under `## [Unreleased]`. The release script's idempotent `[Unreleased] → [X.Y.Z] — YYYY-MM-DD` transform fires in Phase 4. Stamping here would cause the script to skip with "CHANGELOG already has [X.Y.Z] entry" which is fine, but the date would be set by *us* rather than the script. Leaving it as `[Unreleased]` keeps the script as the single source of truth for the date.
+Leave the body under `## [Unreleased]`. The release script's idempotent `[Unreleased] → [X.Y.Z] — YYYY-MM-DD` transform fires in Phase 4. Stamping here would cause the script to skip with "CHANGELOG already has [X.Y.Z] entry" which is fine, but the date would be set by _us_ rather than the script. Leaving it as `[Unreleased]` keeps the script as the single source of truth for the date.
 
 ---
 
@@ -142,10 +146,11 @@ pnpm -C packages/vscode-papia package
 ```
 
 This runs the `package` script from `packages/vscode-papia/package.json:107` which:
+
 1. Runs esbuild in production mode
 2. Calls `vsce package --no-dependencies --out vscode-papia-${npm_package_version}.vsix`
 
-The output filename uses the *current* `package.json` version — at this point still the previous version (e.g., `vscode-papia-0.2.0.vsix`). That's fine — we install this same artifact in Run B/C and the script will bump the version after smoke passes. The published .vsix in step 5 is built fresh by the GitHub workflow from the bumped version, not from this local file.
+The output filename uses the _current_ `package.json` version — at this point still the previous version (e.g., `vscode-papia-0.2.0.vsix`). That's fine — we install this same artifact in Run B/C and the script will bump the version after smoke passes. The published .vsix in step 5 is built fresh by the GitHub workflow from the bumped version, not from this local file.
 
 Confirm the file exists:
 
@@ -157,6 +162,7 @@ VSIX=$(ls -t packages/vscode-papia/vscode-papia-*.vsix | head -1)
 ### 3.2 Plan the smoke runs
 
 Ask the operator which runs to perform:
+
 - **Run A — Extension Dev Host** (recommended; fastest)
 - **Run B — Clean .vsix install** (recommended; catches packaging bugs)
 - **Run C — Cursor** (recommended for marketplace parity; requires `cursor` CLI on PATH)
@@ -169,22 +175,22 @@ For each selected run, create one todo per check from `SMOKE.md`. There are 14 d
 
 The 14 points are:
 
-| # | Check | Notes |
-|---|-------|-------|
-| 1 | Squiggle latency (<500ms) | Open `sample.md` |
-| 2 | Hover tooltip shows rule + ALUPEC code | |
-| 3 | Lightbulb shows engine `Fix:` (and `Suggest replacement…` if API key set) | `Cmd/Ctrl+.` |
-| 4 | Apply engine fix clears squiggle | |
-| 5 | Suggest QuickPick appears; mid-cancel safe | |
-| 6 | `ALUPEC: Lint Workspace` populates Problems panel; mid-cancel safe | |
-| 7 | Toggling `alupec.enableLLMSuggest=false` hides Suggest | |
-| 8 | `ALUPEC: Select Dialect` re-evaluates within 500ms | |
-| 9 | Status bar shows `$(error) ALUPEC: N errors, M warnings · dialect · config` | |
-| 10 | Click status bar → opens Problems panel | |
-| 11 | Status bar hides on `.json` files | |
-| 12 | Status bar reappears on `.md` | |
-| 13 | Developer Tools console clean (`Help → Toggle Developer Tools`) | |
-| 14 | 50-file workspace lint completes <10s | Default concurrency=4 |
+| #   | Check                                                                                                                        | Notes                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 1   | Squiggle latency (<500ms)                                                                                                    | Open `sample.md`      |
+| 2   | Hover tooltip shows rule + ALUPEC code                                                                                       |                       |
+| 3   | Lightbulb shows engine `Fix:` (and `Suggest replacement…` if API key set)                                                    | `Cmd/Ctrl+.`          |
+| 4   | Apply engine fix clears squiggle                                                                                             |                       |
+| 5   | Suggest QuickPick appears; mid-cancel safe                                                                                   |                       |
+| 6   | `ALUPEC: Lint Workspace` populates Problems panel; mid-cancel safe                                                           |                       |
+| 7   | Toggling `papia.alupec.enableLLMSuggest=false` hides Suggest                                                                 |                       |
+| 8   | `ALUPEC: Select Dialect` re-evaluates within 500ms                                                                           |                       |
+| 9   | Status bar shows `Papia $(error) N $(warning) M` (tooltip mentions both `Papia` brand and `ALUPEC orthography lint` purpose) |                       |
+| 10  | Click status bar → opens Problems panel                                                                                      |                       |
+| 11  | Status bar hides on `.json` files                                                                                            |                       |
+| 12  | Status bar reappears on `.md`                                                                                                |                       |
+| 13  | Developer Tools console clean (`Help → Toggle Developer Tools`)                                                              |                       |
+| 14  | 50-file workspace lint completes <10s                                                                                        | Default concurrency=4 |
 
 ### 3.4 Run A — Extension Dev Host
 
@@ -230,6 +236,7 @@ Cursor's CLI does not support `--user-data-dir` consistently; skip clean-profile
 ### 3.7 Acceptance gate
 
 When all selected runs are green, summarize:
+
 > "Smoke complete: Run A (14/14), Run B (14/14), Run C (14/14 with note: <…>). Proceed to Phase 4?"
 
 ---
@@ -247,6 +254,7 @@ When all selected runs are green, summarize:
 ### 4.2 Watch for failure modes
 
 The script handles its own failure paths:
+
 - Tag/release already exists → script aborts; report to operator
 - Workflow fails → script prints cleanup hint (delete tag locally + remote)
 - Network failure during push → script aborts; operator can retry
@@ -282,6 +290,7 @@ Trim leading/trailing blank lines. If the section is empty (shouldn't happen pos
 ### 5.2 Offer prefill
 
 Show the extracted notes to the operator:
+
 > "I can prefill the draft release notes with this content (overwriting the auto-generated commit list). Proceed?"
 
 If yes:
@@ -313,6 +322,7 @@ Wait for the operator to confirm publish (or to come back later). Do not auto-pu
 The project has a pattern (see completed todo #597) of updating `next-actions.md` and `PROJECT-STATUS.md` after each release. Pending todos #579 and #580 track this for the next release.
 
 Offer:
+
 > "Want me to draft updates for `next-actions.md` and `PROJECT-STATUS.md` reflecting the v<version> release?"
 
 If yes, read both files, propose edits, and apply with the Edit tool after operator approval.

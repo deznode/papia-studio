@@ -93,7 +93,7 @@ export async function runLintWorkspace(
   );
 
   if (uris.length === 0) {
-    deps.showInfo("ALUPEC: No Markdown files found in workspace.");
+    deps.showInfo("Papia: No Markdown files found in workspace.");
     return {
       total: 0,
       linted: 0,
@@ -107,7 +107,7 @@ export async function runLintWorkspace(
   const summary = await deps.withProgress(
     {
       location: vscode.ProgressLocation.Notification,
-      title: `ALUPEC: Linting ${uris.length} Markdown file${uris.length === 1 ? "" : "s"}…`,
+      title: `Papia: Linting ${uris.length} Markdown file${uris.length === 1 ? "" : "s"}…`,
       cancellable: true,
     },
     async (progress, token) => {
@@ -169,7 +169,7 @@ export async function runLintWorkspace(
               if (!isAbortError(result.reason)) {
                 failed++;
                 deps.log?.(
-                  `ALUPEC: Failed to lint ${uris[index]?.fsPath ?? "<unknown>"}: ${describeError(result.reason)}`
+                  `Papia: Failed to lint ${uris[index]?.fsPath ?? "<unknown>"}: ${describeError(result.reason)}`
                 );
               }
             }
@@ -204,15 +204,15 @@ export async function runLintWorkspace(
     summary.skipped > 0 ? `, ${summary.skipped} skipped non-Kriolu` : "";
   if (summary.cancelled) {
     deps.showWarning?.(
-      `ALUPEC: Lint workspace cancelled. ${summary.linted}/${summary.total} files linted${skipNote}.`
+      `Papia: Lint workspace cancelled. ${summary.linted}/${summary.total} files linted${skipNote}.`
     );
   } else if (summary.failed > 0) {
     deps.showWarning?.(
-      `ALUPEC: Linted ${summary.linted}/${summary.total} files (${summary.failed} failed${skipNote} — see ALUPEC output channel).`
+      `Papia: Linted ${summary.linted}/${summary.total} files (${summary.failed} failed${skipNote} — see Papia Studio output channel).`
     );
   } else {
     deps.showInfo(
-      `ALUPEC: Linted ${summary.linted}/${summary.total} Kriolu files${skipNote}.`
+      `Papia: Linted ${summary.linted}/${summary.total} Kriolu files${skipNote}.`
     );
   }
   return summary;

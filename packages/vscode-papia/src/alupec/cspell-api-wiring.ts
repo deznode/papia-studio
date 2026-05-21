@@ -6,7 +6,7 @@ const BUNDLED_CONFIG_PATH = "dist/cspell-ext.json";
 const FALLBACK_TOAST_KEY = "alupec.cspellApiFallbackToastShown";
 
 const FALLBACK_MESSAGE =
-  "ALUPEC: Could not auto-wire the Kriolu dictionary into cSpell (extension API unavailable). " +
+  "Papia: Could not auto-wire the Kriolu dictionary into cSpell (extension API unavailable). " +
   'Run "ALUPEC: Set Up cSpell for CLI/CI" if you also want CLI support, or report this on GitHub.';
 
 interface CodeSpellCheckerExtensionApi {

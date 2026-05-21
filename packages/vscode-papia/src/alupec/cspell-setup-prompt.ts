@@ -165,7 +165,7 @@ export async function runSetup(
     const hasPkg = await deps.hasPackageJson(folder);
     if (!hasPkg) {
       await deps.showInfoToast(
-        "ALUPEC: This workspace has no package.json. The Kriolu dictionary is already active in your editor via vscode-papia — this setup command is only needed if you also run cspell from the command line or CI."
+        "Papia: This workspace has no package.json. The Kriolu dictionary is already active in your editor via vscode-papia — this setup command is only needed if you also run cspell from the command line or CI."
       );
       return;
     }
@@ -175,7 +175,7 @@ export async function runSetup(
       await deps.spawnInstall(argv, folder);
     } catch (err) {
       await deps.showInfoToast(
-        `ALUPEC: Failed to install @papia/cspell-kea (${describeError(err)}). Install it manually and re-run setup.`
+        `Papia: Failed to install @papia/cspell-kea (${describeError(err)}). Install it manually and re-run setup.`
       );
       return;
     }
@@ -186,7 +186,7 @@ export async function runSetup(
     patched = await deps.applyCspellPatch(folder);
   } catch (err) {
     await deps.showInfoToast(
-      `ALUPEC: Failed to patch .cspell.json (${describeError(err)}). Add "@papia/cspell-kea/cspell-ext.json" to the import array manually.`
+      `Papia: Failed to patch .cspell.json (${describeError(err)}). Add "@papia/cspell-kea/cspell-ext.json" to the import array manually.`
     );
     return;
   }
@@ -201,7 +201,7 @@ export async function runSetup(
     }
   } else {
     await deps.showInfoToast(
-      "ALUPEC: cspell-kea was already imported in .cspell.json. Nothing to do."
+      "Papia: cspell-kea was already imported in .cspell.json. Nothing to do."
     );
   }
 }

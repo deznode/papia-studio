@@ -50,7 +50,7 @@ export function buildFixAllEdit(
 export async function fixAll(deps: FixAllDeps): Promise<void> {
   const editor = deps.getActiveEditor();
   if (!editor) {
-    deps.showInfo("ALUPEC: No active editor to fix.");
+    deps.showInfo("Papia: No active editor to fix.");
     return;
   }
 
@@ -58,7 +58,7 @@ export async function fixAll(deps: FixAllDeps): Promise<void> {
   const diagnostics = deps.getDiagnostics(document.uri);
   const edit = buildFixAllEdit(document, diagnostics);
   if (edit.size === 0) {
-    deps.showInfo("ALUPEC: No fixable diagnostics in this file.");
+    deps.showInfo("Papia: No fixable diagnostics in this file.");
     return;
   }
 

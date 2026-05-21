@@ -89,7 +89,7 @@ export async function runSuggest(
   const config = await deps.resolveConfig();
   if (!config.apiKey) {
     deps.showError(
-      "ALUPEC: No API key configured. Set GOOGLE_GENERATIVE_AI_API_KEY in your environment or add it to papia.config.json."
+      "Papia: No API key configured. Set GOOGLE_GENERATIVE_AI_API_KEY in your environment or add it to papia.config.json."
     );
     return;
   }
@@ -99,7 +99,7 @@ export async function runSuggest(
     suggestions = await deps.withProgress(
       {
         location: vscode.ProgressLocation.Notification,
-        title: `ALUPEC: Suggesting replacement for "${truncate(args.word)}"…`,
+        title: `Papia: Suggesting replacement for "${truncate(args.word)}"…`,
         cancellable: true,
       },
       async (_progress, token) => {
@@ -128,16 +128,16 @@ export async function runSuggest(
     );
   } catch (err) {
     if (isAbortError(err)) {
-      deps.log(`ALUPEC: Suggest cancelled for rule ${args.ruleId}.`);
+      deps.log(`Papia: Suggest cancelled for rule ${args.ruleId}.`);
       return;
     }
     const safeMessage = scrubApiKey(extractMessage(err), config.apiKey);
-    deps.showError(`ALUPEC: Suggestion failed (${safeMessage}).`);
+    deps.showError(`Papia: Suggestion failed (${safeMessage}).`);
     return;
   }
 
   if (suggestions.length === 0) {
-    deps.showInfo("ALUPEC: No suggestions available for this term.");
+    deps.showInfo("Papia: No suggestions available for this term.");
     return;
   }
 
@@ -166,7 +166,7 @@ export async function runSuggest(
   const currentText = await deps.getCurrentText(args.uri, args.range);
   if (currentText !== args.word) {
     deps.showInfo(
-      "ALUPEC: Document changed during suggestion; re-run from the lightbulb."
+      "Papia: Document changed during suggestion; re-run from the lightbulb."
     );
     return;
   }

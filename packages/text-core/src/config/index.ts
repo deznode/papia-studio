@@ -14,11 +14,10 @@ export type {
   ParsePapiaConfigSuccess,
 } from "./schema.js";
 
-export {
-  DEFAULT_API_KEY_ENV_VAR,
-  resolveApiKey,
-} from "./resolve.js";
+export { DEFAULT_API_KEY_ENV_VAR, resolveApiKey } from "./resolve.js";
 export type { ApiKeyResolverDeps } from "./resolve.js";
+
+export { findConfigUp } from "./walk-up.js";
 
 export {
   PAPIA_GLOSSARY_VERSION,

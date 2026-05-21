@@ -1,14 +1,16 @@
-import * as path from 'node:path';
-import * as vscode from 'vscode';
+import * as os from "node:os";
+import * as path from "node:path";
+import * as vscode from "vscode";
 import {
+  findConfigUp,
   parsePapiaConfig,
   resolveApiKey,
   type DialectPreference,
   type LintPolicy,
   type PapiaConfig,
-} from '@papia/text-core';
+} from "@papia/text-core";
 
-export type ConfigSource = 'config-file' | 'override-path' | 'settings-default';
+export type ConfigSource = "config-file" | "override-path" | "settings-default";
 
 export interface ResolvedConfig {
   /** Parsed `papia.config.json` (undefined when only settings defaults applied). */
@@ -33,19 +35,55 @@ export interface LoaderDeps {
   readFile: (uri: vscode.Uri) => Promise<Uint8Array>;
   getEnv: (name: string) => string | undefined;
   log: (message: string) => void;
+  /** Override for the home-directory cap on walk-up. Defaults to `os.homedir()`. */
+  homedir?: string;
 }
 
-const SETTINGS_SECTION = 'alupec';
-const DEFAULT_FILENAME = 'papia.config.json';
+const SETTINGS_SECTION = "alupec";
 
-const decoder = new TextDecoder('utf-8');
+const decoder = new TextDecoder("utf-8");
+
+/**
+ * Walk up from a workspace folder looking for `papia.config.json`, gated by
+ * extension trust posture. Returns the resolved absolute path or `null`.
+ *
+ * Differences from the CLI's walk-up:
+ *   - Only walks for `file:` scheme workspace folders (skips `vscode-remote:`
+ *     fallback, `untitled:`, `vscode-userdata:`, etc.).
+ *   - Returns `null` in untrusted workspaces — files outside the workspace
+ *     folder shouldn't influence lint behavior without explicit trust.
+ *   - Caps the walk at `$HOME`: any config resolved above the user's home
+ *     directory is ignored. Defends against a planted `/papia.config.json`
+ *     or `/Users/papia.config.json` inheriting into every workspace below.
+ *
+ * Override paths (`alupec.configPath`) bypass this — that setting is
+ * User-settings-only and treated as an explicit, trusted choice.
+ */
+function discoverConfigPath(
+  workspaceFolder: vscode.WorkspaceFolder | undefined,
+  workspaceTrust: { isTrusted: boolean },
+  homedir: string
+): string | null {
+  if (!workspaceFolder) return null;
+  if (workspaceFolder.uri.scheme !== "file") return null;
+  if (!workspaceTrust.isTrusted) return null;
+
+  const resolved = findConfigUp(workspaceFolder.uri.fsPath);
+  if (resolved === null) return null;
+
+  // Cap at $HOME — allow anything strictly inside (or equal to) the home dir.
+  if (!resolved.startsWith(homedir + path.sep)) return null;
+
+  return resolved;
+}
 
 /**
  * Resolve the active extension configuration for a workspace folder.
  *
  * Resolution order:
  *   1. `alupec.configPath` setting → load that file (override path)
- *   2. `<workspaceFolder>/papia.config.json` → load if present (config file)
+ *   2. Walk up from `workspaceFolder.uri.fsPath` to find `papia.config.json`,
+ *      capped at `$HOME` and gated on workspace trust (config file)
  *   3. Otherwise return defaults backed by the `alupec.dialect` setting
  *
  * Parse failures DO NOT throw — they fall through to settings defaults and log
@@ -53,28 +91,45 @@ const decoder = new TextDecoder('utf-8');
  */
 export async function loadConfig(
   workspaceFolder: vscode.WorkspaceFolder | undefined,
-  deps: LoaderDeps,
+  deps: LoaderDeps
 ): Promise<ResolvedConfig> {
   const settings = vscode.workspace.getConfiguration(SETTINGS_SECTION);
-  const dialectSetting = (settings.get<string>('dialect', 'general') ?? 'general') as DialectPreference;
+  const dialectSetting = (settings.get<string>("dialect", "general") ??
+    "general") as DialectPreference;
   const policySetting: LintPolicy = {
-    strictSpec: settings.get<boolean>('strictSpec', false) ?? false,
+    strictSpec: settings.get<boolean>("strictSpec", false) ?? false,
   };
-  const overridePath = settings.get<string>('configPath', '') ?? '';
+  const overridePath = settings.get<string>("configPath", "") ?? "";
 
   if (overridePath.trim().length > 0) {
-    const result = await tryLoadFromPath(overridePath, dialectSetting, policySetting, deps);
+    const result = await tryLoadFromPath(
+      overridePath,
+      dialectSetting,
+      policySetting,
+      deps
+    );
     if (result) {
-      return { ...result, source: 'override-path' };
+      return { ...result, source: "override-path" };
     }
-    deps.log(`alupec.configPath="${overridePath}" did not yield a usable config — falling back to defaults.`);
+    deps.log(
+      `alupec.configPath="${overridePath}" did not yield a usable config — falling back to defaults.`
+    );
   }
 
-  if (workspaceFolder) {
-    const candidate = path.join(workspaceFolder.uri.fsPath, DEFAULT_FILENAME);
-    const result = await tryLoadFromPath(candidate, dialectSetting, policySetting, deps);
+  const discovered = discoverConfigPath(
+    workspaceFolder,
+    { isTrusted: vscode.workspace.isTrusted },
+    deps.homedir ?? os.homedir()
+  );
+  if (discovered !== null) {
+    const result = await tryLoadFromPath(
+      discovered,
+      dialectSetting,
+      policySetting,
+      deps
+    );
     if (result) {
-      return { ...result, source: 'config-file' };
+      return { ...result, source: "config-file" };
     }
   }
 
@@ -83,7 +138,7 @@ export async function loadConfig(
     dialect: dialectSetting,
     policy: policySetting,
     apiKey: undefined,
-    source: 'settings-default',
+    source: "settings-default",
     configPath: undefined,
   };
 }
@@ -92,7 +147,7 @@ async function tryLoadFromPath(
   filePath: string,
   fallbackDialect: DialectPreference,
   fallbackPolicy: LintPolicy,
-  deps: LoaderDeps,
+  deps: LoaderDeps
 ): Promise<ResolvedConfig | undefined> {
   let raw: string;
   try {
@@ -114,8 +169,8 @@ async function tryLoadFromPath(
   const result = parsePapiaConfig(parsed);
   if (!result.ok) {
     const issueSummary = result.issues
-      .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
-      .join('; ');
+      .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
+      .join("; ");
     deps.log(`Invalid papia.config.json at ${filePath}: ${issueSummary}`);
     return undefined;
   }
@@ -135,7 +190,7 @@ async function tryLoadFromPath(
     dialect: fallbackDialect,
     policy,
     apiKey,
-    source: 'config-file',
+    source: "config-file",
     configPath: filePath,
   };
 }

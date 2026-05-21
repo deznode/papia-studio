@@ -3,10 +3,10 @@ import {
   DEFAULT_API_KEY_ENV_VAR,
   type PapiaConfig,
   type ProjectGlossary,
+  findConfigUp,
   parsePapiaConfig,
   resolveApiKey,
 } from "@papia/text-core";
-import { findConfigUp } from "./walk-up.js";
 import { loadProjectGlossary } from "./load-glossary.js";
 
 export interface LoadConfigOptions {
@@ -48,7 +48,7 @@ export interface LoadConfigResult {
  * error for `suggest`.
  */
 export async function loadConfig(
-  opts: LoadConfigOptions = {},
+  opts: LoadConfigOptions = {}
 ): Promise<LoadConfigResult> {
   const cwd = opts.cwd ?? process.cwd();
   const getEnv = opts.getEnv ?? ((name: string) => process.env[name]);
@@ -57,7 +57,9 @@ export async function loadConfig(
   // every loadConfig() call so consumers (lint, fix, suggest) can opt in.
   const glossaryResult = await loadProjectGlossary({
     cwd,
-    ...(opts.explicitGlossary !== undefined && { explicit: opts.explicitGlossary }),
+    ...(opts.explicitGlossary !== undefined && {
+      explicit: opts.explicitGlossary,
+    }),
   });
 
   const source = opts.explicit ?? findConfigUp(cwd);
@@ -85,7 +87,9 @@ export async function loadConfig(
     raw = await readFile(source, "utf8");
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    throw new Error(`Failed to read papia.config.json at ${source}: ${message}`);
+    throw new Error(
+      `Failed to read papia.config.json at ${source}: ${message}`
+    );
   }
 
   let parsed: unknown;
@@ -94,7 +98,7 @@ export async function loadConfig(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(
-      `Invalid JSON in papia.config.json at ${source}: ${message}`,
+      `Invalid JSON in papia.config.json at ${source}: ${message}`
     );
   }
 
@@ -104,7 +108,7 @@ export async function loadConfig(
       .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
       .join("; ");
     throw new Error(
-      `Schema error in papia.config.json at ${source}: ${issues}`,
+      `Schema error in papia.config.json at ${source}: ${issues}`
     );
   }
 

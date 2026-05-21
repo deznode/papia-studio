@@ -6,6 +6,14 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-05-20
+
+Walk-up config discovery promoted from `@papia/text-cli` + NAU skip-mask fix.
+
+### Added
+
+- **`findConfigUp(start: string): string | null`** — new public export from `src/config/walk-up.ts` (re-exported through `src/config/index.ts` and the package root). Walks from `start` toward the filesystem root looking for `papia.config.json`, returning the first hit or `null`. Promoted from `@papia/text-cli/src/config/walk-up.ts` so both the CLI and the VS Code extension share a single discovery primitive. The filename is hard-coded internally — the codebase doesn't currently share walk-up logic across config types (e.g. `papia.glossary.json` has its own hand-rolled duplicate at `packages/text-cli/src/config/load-glossary.ts`), so parameterizing was YAGNI. JSDoc notes the `node:fs` posture: callers in environments without `node:fs` (web extension host, vscode.dev) must guard or stub.
+
 ### Fixed
 
 - `NAU_CROSSOVER_RULE` (`ALUPEC_NEGATION_NAU_CROSSOVER`) now consults `ctx.skipMask` and no longer fires on `nau` + TMA followers that sit inside fenced code blocks, inline code spans, HTML/JSX tags, JSX/MDX expressions, or YAML frontmatter. Aligns the rule with the contract documented in `types.ts` (`RuleScope`) and the pattern already used by `AND_*` document-scope rules. Two regression tests added in `src/alupec/ka-negation.test.ts` covering fenced and inline code.

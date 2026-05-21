@@ -2,7 +2,7 @@
   "name": "vscode-papia",
   "displayName": "ALUPEC for Cape Verdean Kriolu",
   "description": "Inline ALUPEC orthography linting and quick-fix code actions for Markdown.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "joaquimscosta",
   "private": true,
   "license": "MIT",
@@ -87,7 +87,7 @@
           "type": "string",
           "scope": "machine",
           "default": "",
-          "description": "Custom path to papia.config.json (overrides workspace root auto-discover). Empty string = auto-discover. Settable in User settings only — workspace overrides are blocked for security."
+          "description": "Custom path to papia.config.json (overrides walk-up auto-discover from the workspace folder, capped at $HOME). Empty string = auto-discover. Settable in User settings only — workspace overrides are blocked for security."
         },
         "alupec.debounceMs": {
           "type": "number",

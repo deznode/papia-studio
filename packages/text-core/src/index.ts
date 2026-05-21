@@ -223,6 +223,7 @@ export {
   resolveApiKey,
   DEFAULT_API_KEY_ENV_VAR,
   PAPIA_CONFIG_VERSION,
+  findConfigUp,
 } from "./config/index.js";
 
 // Project-root glossary schema (papia.glossary.json) — per ADR-0012 P2/P4

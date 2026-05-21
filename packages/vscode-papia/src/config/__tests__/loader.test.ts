@@ -366,6 +366,30 @@ describe("loadConfig", () => {
       expect(deps.readFile).not.toHaveBeenCalled();
     });
 
+    it("accepts a config exactly at $HOME/papia.config.json (cap boundary)", async () => {
+      // Regression guard for the `path.relative`-based cap check: a config
+      // sitting at the homedir root must still be accepted, with the workspace
+      // opened in a nested subdir of $HOME.
+      stubGetConfiguration({ dialect: "general" });
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "papia-loader-home-"));
+      cleanups.push(() => fs.rmSync(root, { recursive: true, force: true }));
+      const configPath = path.join(root, "papia.config.json");
+      fs.writeFileSync(configPath, validConfigJson, "utf8");
+      const nested = path.join(root, "proj");
+      fs.mkdirSync(nested);
+
+      const folder = makeWorkspaceFolder(nested);
+      const deps = makeDeps({
+        homedir: root,
+        readFile: vi.fn(async () => encoder.encode(validConfigJson)),
+      });
+
+      const result = await loadConfig(folder, deps);
+
+      expect(result.source).toBe("config-file");
+      expect(result.configPath).toBe(configPath);
+    });
+
     it("skips walk-up for non-file workspace folder URIs", async () => {
       stubGetConfiguration({ dialect: "general" });
       // Construct a non-file workspace folder (e.g., vscode-remote://).

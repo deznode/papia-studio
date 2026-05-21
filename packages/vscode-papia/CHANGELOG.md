@@ -13,6 +13,7 @@ Walk-up `papia.config.json` discovery parity with `@papia/text-cli` ([#94](https
 ### Fixed
 
 - **The extension now walks up from the workspace folder looking for `papia.config.json`,** matching the CLI's discovery behavior. Previously, the extension only checked `<workspaceFolder>/papia.config.json` — so opening a subdirectory as your workspace silently fell through to the settings-defaults branch even when an ancestor config existed. Real-world break: a `skola-research/topics/<slug>/` workspace with the config at `skola-research/papia.config.json` saw the CLI apply `strictSpec: true` while the extension applied `strictSpec: false` on the same files. The walk-up uses the shared `findConfigUp` helper now living in `@papia/text-core@0.2.0`. The explicit `alupec.configPath` override still bypasses walk-up entirely.
+- **`$HOME` cap is now platform-aware.** Replaced the raw `startsWith(homedir + sep)` check with `path.relative`, which is case-insensitive on Windows and case-sensitive on POSIX. Without this, Windows workspaces could see `os.homedir()` (`C:\Users\me`) and `workspaceFolder.uri.fsPath` (`c:\Users\me\proj`) disagree only in drive-letter casing, causing valid in-home configs to be silently rejected and the extension to fall back to settings defaults.
 
 ### Changed
 

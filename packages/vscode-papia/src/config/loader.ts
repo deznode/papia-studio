@@ -73,8 +73,11 @@ function discoverConfigPath(
 
   // Cap at $HOME — `findConfigUp` returns a file path, so this rejects anything
   // outside the home tree (e.g. `/etc/papia.config.json`) while accepting any
-  // `papia.config.json` at or below `$HOME`.
-  if (!resolved.startsWith(homedir + path.sep)) return null;
+  // `papia.config.json` at or below `$HOME`. `path.relative` is platform-aware:
+  // case-insensitive on Windows (handles `C:\Users\me` vs `c:\Users\me\proj`
+  // drive-letter drift) and case-sensitive on POSIX.
+  const rel = path.relative(homedir, resolved);
+  if (rel === "" || rel.startsWith("..") || path.isAbsolute(rel)) return null;
 
   return resolved;
 }

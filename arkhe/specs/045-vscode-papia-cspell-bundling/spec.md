@@ -1,10 +1,11 @@
 # vscode-papia cSpell Dictionary Bundling Specification
 
 **Spec ID:** 045-vscode-papia-cspell-bundling
-**Status:** In Progress (Phase 1 complete)
+**Status:** Complete (merged in [#101](https://github.com/deznode/papia-studio/pull/101) on 2026-05-21; T-09 smoke test PENDING-USER, ships in `vscode-papia@0.3.2`)
 **Created:** 2026-05-21
-**ADR:** [ADR-0016](../../../docs/adr/0016-bundle-kriolu-dictionary-via-cspell-extension-api.md) (Proposed)
+**ADR:** [ADR-0016](../../../docs/adr/0016-bundle-kriolu-dictionary-via-cspell-extension-api.md) (Accepted 2026-05-21)
 **Research:** [docs/30-research/cspell-vscode-dict-arch.md](../../../docs/30-research/cspell-vscode-dict-arch.md)
+**Summary:** [SUMMARY.md](./SUMMARY.md)
 
 ---
 

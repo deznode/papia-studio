@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from importlib.resources import files
 from pathlib import Path
 
 from asr_data_pipeline.alupec_normalize import NormalizerConfig, normalize
@@ -145,10 +146,9 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
 
+    lexicon_path = files("asr_data_pipeline.lexicons") / "kriolu_lexicon.dict"
     print("\nNEXT: run MFA")
-    print(
-        f"  mfa align {corpus_dir.parent} kriolu_lexicon.dict portuguese_mfa data/aligned/grn-wol"
-    )
+    print(f"  mfa align {corpus_dir.parent} {lexicon_path} portuguese_mfa data/aligned/grn-wol")
 
     return 0
 

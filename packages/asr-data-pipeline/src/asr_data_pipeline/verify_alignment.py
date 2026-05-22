@@ -219,6 +219,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # Collect all candidate segments across all utterances
     all_segments: list[tuple[str, Interval, Path]] = []
+    first_parsed_empty: Path | None = None
 
     for tg_path in sorted(tg_dir.glob("*.TextGrid")):
         utt_id = tg_path.stem
@@ -228,6 +229,8 @@ def main(argv: list[str] | None = None) -> int:
             continue
 
         tiers = parse_textgrid(tg_path)
+        if not tiers and first_parsed_empty is None:
+            first_parsed_empty = tg_path
         words = tiers.get("words", [])
         # Drop blank intervals (silence)
         words = [w for w in words if w.text.strip()]
@@ -242,6 +245,22 @@ def main(argv: list[str] | None = None) -> int:
 
     if not all_segments:
         print("No segments found. Did MFA produce TextGrids?", file=sys.stderr)
+        if first_parsed_empty is not None:
+            # Parser returned no tiers from a non-empty file → likely a format
+            # mismatch. MFA 3.x emits long-format TextGrids (what we parse);
+            # MFA 2.x sometimes emits short-format. Show the header so the
+            # operator can tell which they have.
+            print(
+                f"\n  Parser found 0 tiers in {first_parsed_empty}. "
+                f"This usually means MFA emitted short-format TextGrids "
+                f"(MFA 2.x) instead of long-format (MFA 3.x). First 20 lines:",
+                file=sys.stderr,
+            )
+            with first_parsed_empty.open(encoding="utf-8") as fh:
+                for i, line in enumerate(fh):
+                    if i >= 20:
+                        break
+                    print(f"    {line.rstrip()}", file=sys.stderr)
         return 1
 
     print(f"Found {len(all_segments)} segments across {len(list(tg_dir.glob('*.TextGrid')))} files")

@@ -93,6 +93,9 @@ _RULES: list[tuple[str, str, str]] = [
     # ── Silent h ─────────────────────────────────────────────────────────
     # Handled conditionally via config below.
     # ── Word-final orthographic cleanups ─────────────────────────────────
+    # NB: `\b` also matches between a word char and an apostrophe, so a clitic
+    # form like "tam'be" would become "tan'be". Not a concern for GRN Bible
+    # transcripts (apostrophes are rare); document if expanding the corpus.
     (r"m\b", "n", "word-final m → n (kon, pon — Kriolu nasal coda is /n/-like)"),
 ]
 
@@ -268,9 +271,13 @@ def test_idempotent() -> None:
     assert once == twice
 
 
-def test_real_grn_sample() -> None:
-    """Sanity check against a phrase that might appear in GRN Bible audio."""
-    # Etymological-style input
+def test_portuguese_input_normalized() -> None:
+    """All PT-only orthographic features are stripped from PT-spelled input.
+
+    The input is Portuguese, not Kriolu — it's a smoke test that the rules
+    *fire* on the residual PT features they're meant to fire on, not a check
+    of GRN-corpus coverage.
+    """
     raw = "No princípio Deus criou os céus e a terra."
     out = normalize(raw)
     # We expect: lowercase, no double-s, no ç, no ão (none here), no ch

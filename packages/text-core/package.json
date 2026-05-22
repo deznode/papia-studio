@@ -1,6 +1,6 @@
 {
   "name": "@papia/text-core",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "ALUPEC orthography engine and Cape Verdean Kriolu utilities — linter, wordlist, dialect mapping, dictionary, QC pipeline, and bundle/sidecar schemas.",
   "license": "MIT",
   "private": true,
@@ -12,10 +12,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js",
+      "require": "./dist/node.js"
     }
   },
   "scripts": {
-    "build": "tsc",
+    "build": "node scripts/build-schema-integrity.mjs && tsc",
+    "build:integrity": "node scripts/build-schema-integrity.mjs",
     "dev": "tsc --watch",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
@@ -26,10 +32,13 @@
   },
   "dependencies": {
     "nanoid": "^5.1.11",
+    "semver": "^7.6.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",
+    "@types/node": "^25.6.0",
+    "@types/semver": "^7.7.1",
     "@vitest/coverage-v8": "^4.1.5",
     "eslint": "^9.16.0",
     "typescript": "^5.7.2",

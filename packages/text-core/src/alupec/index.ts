@@ -31,6 +31,9 @@ export type { CreateLinterOptions, LintPolicy } from "./linter.js";
 // Skip mask (shared by AND + DIGRAPH rule families)
 export { buildSkipMask } from "./skip-mask.js";
 
+// Proper-noun / brand allowlist (composable by downstream tools)
+export { PROPER_NOUNS, isProperNoun } from "./proper-nouns.js";
+
 // Rules
 export {
   FORBIDDEN_CHAR_RULES,
@@ -73,6 +76,7 @@ export {
   NEGATION_RULES,
   NPI_CONCORD_RULE,
   KA_POSITION_RULE,
+  NAU_CROSSOVER_RULE,
 } from "./rules/ka-negation.js";
 
 export { PHONOLOGY_RULES, PHONOLOGY_RULE } from "./rules/phonology.js";

@@ -6,6 +6,39 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-05-20
+
+Walk-up config discovery promoted from `@papia/text-cli` + NAU skip-mask fix.
+
+### Added
+
+- **`findConfigUp(start: string): string | null`** — new public export from `src/config/walk-up.ts`, exposed via the Node-only `@papia/text-core/node` subpath (`import { findConfigUp } from "@papia/text-core/node"`). The main `@papia/text-core` barrel intentionally does _not_ re-export it because `walk-up.ts` imports `node:fs`, which Turbopack and other strict client bundlers refuse to chunk into browser modules — leaking it through the root barrel would break `next dev` for any `skrebe-web` client component that transitively imports from text-core. The subpath isolation is documented at `src/node.ts` and called out via comments in `src/index.ts` and `src/config/index.ts`. The function walks from `start` toward the filesystem root looking for `papia.config.json`, returning the first hit or `null`. Promoted from `@papia/text-cli/src/config/walk-up.ts` so both the CLI and the VS Code extension share a single discovery primitive. The filename is hard-coded internally — the codebase doesn't currently share walk-up logic across config types (e.g. `papia.glossary.json` has its own hand-rolled duplicate at `packages/text-cli/src/config/load-glossary.ts`), so parameterizing was YAGNI.
+
+### Fixed
+
+- `NAU_CROSSOVER_RULE` (`ALUPEC_NEGATION_NAU_CROSSOVER`) now consults `ctx.skipMask` and no longer fires on `nau` + TMA followers that sit inside fenced code blocks, inline code spans, HTML/JSX tags, JSX/MDX expressions, or YAML frontmatter. Aligns the rule with the contract documented in `types.ts` (`RuleScope`) and the pattern already used by `AND_*` document-scope rules. Two regression tests added in `src/alupec/ka-negation.test.ts` covering fenced and inline code.
+
+## [0.1.2] — 2026-05-17
+
+### Added
+
+- `src/alupec/regex-utils.ts` — `unicodeWord(escapedSource)` plus `UNICODE_WORD_BEFORE` / `UNICODE_WORD_AFTER` constants. Internal helper for rule authors; emits `\p{L}\p{N}_` lookarounds that give true Unicode word-boundary semantics (requires the `u` flag on the resulting `RegExp`). Replaces the ASCII-only `\b` previously used inline across the rule files.
+- `src/alupec/proper-nouns.ts` — `PROPER_NOUNS` set and `isProperNoun(token)` helper. Re-exported from `src/alupec/index.ts` so downstream tools can compose against it. Seeded with `ChatGPT`, `Chrome`, `Cherokee`, `Chia`, `Chicago`, `Chechen` from the field-retrospective recommendation.
+- `src/alupec/word-utils.ts` — `getFullWord(text, start, end)` extracted from `linter.ts` so both the linter pipeline and individual rules (now `CH_TO_TX_RULE`) can call it without duplication.
+- 10 new regression tests in `src/alupec/unicode-boundary-rules.test.ts` pinning the specific FP classes from the 2026-05 intro-Python field retrospective (`saúdi`, `kachupa`, `não` still-flagged, etc.).
+- 24 new tests in `src/alupec/digraphs.test.ts` covering the CH_TO_TX brand allowlist (true positives still flagged; brand seeds suppressed in standalone + in-sentence + mixed-case forms).
+- Regression-guard test at `src/alupec/rules/no-ascii-boundary.test.ts` that fails CI if any new `\b` byte sequence appears in a `rules/*.ts` source file.
+
+### Fixed
+
+- **All `\b` boundaries in rule regexes replaced with Unicode-aware lookarounds.** Affected: `tma-consistency.ts` (the TMA marker scan; was matching `sa` inside `saúdi`), `ka-negation.ts` (the `ka` test and NPI scan; was matching inside `kachupa` and `Pakaná`), `calques.ts` (`mas`, `porque`, `não`), `function-words.ts` (the AND-conjunction candidate scan), `digraphs.ts` (all four digraph patterns). Behavior change: rules no longer fire spuriously on substrings that sit next to non-ASCII letters.
+- **`CH_TO_TX_RULE` converted from pattern-only to validate-based**, consulting `isProperNoun(getFullWord(...))` to skip brand names. Same `id` / `name` / `severity` / `message`; autofix mapping (`ch`/`Ch`/`CH` → `tx`/`Tx`/`TX`) is now computed inline in the rule.
+
+### Notes
+
+- Field retrospective driving these fixes: [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](../../docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md).
+- `regex-utils.ts` is intentionally NOT exported from the public surface — it is an internal authoring helper. `proper-nouns.ts` IS exported because downstream tools compose against it.
+
 ## [0.1.1] — 2026-05-15
 
 ### Added

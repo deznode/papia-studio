@@ -1,4 +1,4 @@
-import { Home, BookOpen, Mic } from "lucide-react";
+import { Home, BookOpen, Mic, Store } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export interface NavItem {
@@ -9,6 +9,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/skrebe", label: "Skrebe", icon: Home },
-  { href: "/dictionary", label: "Dictionary", icon: BookOpen },
   { href: "/papia", label: "Papia ASR", icon: Mic },
+  { href: "/marketplace", label: "Marketplace", icon: Store },
+  { href: "/dictionary", label: "Dictionary", icon: BookOpen },
 ];

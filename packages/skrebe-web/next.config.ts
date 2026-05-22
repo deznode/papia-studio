@@ -9,7 +9,7 @@ const cspDirectives = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://lh3.googleusercontent.com https://img.clerk.com",
   "font-src 'self'",
-  `connect-src 'self' https://clerk.papia.studio https://*.clerk.accounts.dev https://*.clerk.com https://*.modal.run${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
+  `connect-src 'self' https://clerk.papia.studio https://*.clerk.accounts.dev https://*.clerk.com https://*.modal.run https://raw.githubusercontent.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
   "worker-src 'self' blob:",
   "frame-src https://challenges.cloudflare.com https://clerk.papia.studio https://*.clerk.accounts.dev https://*.clerk.com",
   "object-src 'none'",

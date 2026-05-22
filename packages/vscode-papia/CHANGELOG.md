@@ -6,6 +6,123 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-05-21
+
+**Papia Studio rebrand.** The extension is now branded as **Papia Studio** — the home for upcoming sibling features (Translation Memory, glossary tooling, ASR integration) alongside ALUPEC orthography linting. This is a clean-break prerelease minor: every `alupec.*` command ID and setting key was renamed in one shot, with no migration shim. The semantic diagnostic source label (`source: "alupec"`) is intentionally preserved — that's the rule system, not the product name.
+
+### Breaking Changes
+
+All command IDs and configuration keys were renamed in lockstep with the rebrand. Read this section before upgrading.
+
+#### Command IDs renamed (10 commands)
+
+The palette display now uses VS Code's `category` field instead of the old embedded `"ALUPEC: "` title prefix. Orthography commands appear under the **ALUPEC** category; the lone `Papia: Open papia.config.json` is under the **Papia** category. The palette text you see in `Cmd/Ctrl+Shift+P` is unchanged (still "ALUPEC: Lint Active File", etc.), but the underlying command IDs all moved from `alupec.*` to `papia.*`:
+
+| Old command ID            | New command ID           | Palette category |
+| ------------------------- | ------------------------ | ---------------- |
+| `alupec.lint`             | `papia.lint`             | ALUPEC           |
+| `alupec.lintWorkspace`    | `papia.lintWorkspace`    | ALUPEC           |
+| `alupec.fix`              | `papia.fix`              | ALUPEC           |
+| `alupec.suggest`          | `papia.suggest`          | ALUPEC           |
+| `alupec.selectDialect`    | `papia.selectDialect`    | ALUPEC           |
+| `alupec.addToVocabulary`  | `papia.addToVocabulary`  | ALUPEC           |
+| `alupec.suggestUpstream`  | `papia.suggestUpstream`  | ALUPEC           |
+| `alupec.ignoreCspellHere` | `papia.ignoreCspellHere` | ALUPEC           |
+| `alupec.setupCspell`      | `papia.setupCspell`      | ALUPEC           |
+| `alupec.openConfig`       | `papia.openConfig`       | Papia            |
+
+#### Setting keys renamed (9 settings)
+
+`configPath` is the only root-level extension setting; the eight orthography settings nest under `papia.alupec.*`. Old `alupec.*` keys are removed entirely from the manifest (no `deprecationMessage` stubs):
+
+| Old setting key                   | New setting key                         |
+| --------------------------------- | --------------------------------------- |
+| `alupec.configPath`               | `papia.configPath`                      |
+| `alupec.dialect`                  | `papia.alupec.dialect`                  |
+| `alupec.strictSpec`               | `papia.alupec.strictSpec`               |
+| `alupec.detectKriolu`             | `papia.alupec.detectKriolu`             |
+| `alupec.debounceMs`               | `papia.alupec.debounceMs`               |
+| `alupec.treatWarningsAsErrors`    | `papia.alupec.treatWarningsAsErrors`    |
+| `alupec.enableLLMSuggest`         | `papia.alupec.enableLLMSuggest`         |
+| `alupec.lintWorkspaceConcurrency` | `papia.alupec.lintWorkspaceConcurrency` |
+| `alupec.suggestCspellIntegration` | `papia.alupec.suggestCspellIntegration` |
+
+#### What to do as an existing user
+
+After installing v0.4.0:
+
+1. **Re-set any `alupec.*` settings.** Existing `alupec.*` entries in your user-scope `settings.json` or workspace-scope `.vscode/settings.json` are silently ignored — the extension no longer reads them. Copy the values to the new keys (`papia.configPath` at the root, `papia.alupec.*` for the orthography settings). The `papia.config.json` schema is unchanged, so project-level config files keep working.
+2. **Update custom keybindings.** Any `keybindings.json` entries that reference `"command": "alupec.X"` will fall silent — VS Code won't auto-rewrite them. Search-and-replace `alupec.` → `papia.` in those entries; the rest of the binding (key, when clause, args) stays the same.
+3. **Expect the cSpell setup prompt once more.** The `workspaceState` key tracking "dismissed the cSpell-setup prompt" was renamed to `papia.setupPromptDone`, so a previously-dismissed prompt may re-appear on first open of an existing workspace. Dismiss it once and it stays gone.
+
+#### Source code restructure (internal)
+
+`packages/vscode-papia/src/` was reorganized into feature folders to make room for sibling features. The top-level `extension.ts` is now a ~50-line DI wiring layer that creates the shared output channel + diagnostic collection and calls `registerAlupec(context, deps)` (exported from `src/alupec/index.ts`). Shared infrastructure (config loader, workspace-config watcher, utility functions) moved under `src/shared/`. This has no user-visible effect — the bundle still emits a single `dist/extension.js` of the same size, and the diagnostic source label is preserved.
+
+### Changed
+
+- `displayName` is now **Papia Studio** (was "ALUPEC for Cape Verdean Kriolu"). The Settings UI search box recognizes "Papia Studio" as well as "ALUPEC".
+- The output channel is now **"Papia Studio"** (was "ALUPEC"). The activation log line is `"Papia Studio extension activated"`.
+- Status bar text is now `Papia $(check)` / `Papia $(error) N $(warning) M` (was `ALUPEC …`). The tooltip still mentions the underlying "ALUPEC orthography lint" purpose so the lint origin is discoverable.
+- Toast and error messages now prefix with `Papia:` or `Papia Studio:` instead of `ALUPEC:`.
+
+### Internal
+
+- **Feature-folder restructure** under `src/`: `alupec/` (ALUPEC-specific commands, adapters, status bar, cSpell wiring), `shared/` (config loader, workspace config watcher, utils, the shared `papia.openConfig` command). All ALUPEC contributions are now registered via a `registerAlupec(context, deps)` factory in `src/alupec/index.ts`, with `extension.ts` reduced to a 36-line wiring entry point.
+- **New manifest contract test** (`src/__tests__/feature-registration.test.ts`) — asserts the 10 `papia.*` command IDs are present, no legacy `alupec.*` commands or settings remain, `papia.configPath` is trust-gated via `restrictedConfigurations`, and the diagnostic source `"alupec"` is still set in `extension.ts`. Catches regressions if a future change accidentally re-introduces a legacy ID.
+
+### Preserved (intentionally not renamed)
+
+- **Diagnostic source label `"alupec"`** stays as the semantic identifier of the rule system. The `vscode.languages.createDiagnosticCollection("alupec")` call in `extension.ts`, the `d.source === "alupec"` filter in the status bar, and the diagnostic-source assertions in the test suite are unchanged. The product (Papia Studio) hosts the ALUPEC linter; the label correctly identifies the linter, not the product.
+- **`scripts/release-vscode-papia.sh`** — the release script is tag-driven (`vscode-papia-v*`) and reads the version from `package.json` at runtime, so the rename is invisible to it. v0.4.0 ships under the existing `vscode-papia-v0.4.0` tag.
+- **`papia.config.json` schema** — the on-disk project config format is unchanged. Files using `alupec: { strictSpec: ... }` keep working without edits.
+
+## [0.3.3] — 2026-05-21
+
+### Fixed
+
+- **`workspaceContains` activation glob now matches `papia.config.json` at any depth.** The 0.3.2 manifest declared `workspaceContains:papia.config.json`, which per VS Code's relative-glob semantics only matches at the workspace root — so a `.mdx`-only workspace with the config under a subdirectory wouldn't activate the extension in a clean profile (the documented intent of the new activation event). Changed to `workspaceContains:**/papia.config.json` to match the recursive convention used by other config-driven extensions (ESLint, Prettier). The 0.3.2 CHANGELOG entry already promised "at any depth"; this hotfix makes the manifest match that promise. Caught by Codex on PR [#102](https://github.com/deznode/papia-studio/pull/102).
+
+## [0.3.2] — 2026-05-21
+
+Two themes land together in this release:
+
+1. **Bundled Cape Verdean Kriolu cSpell dictionary via the cSpell extension API** ([#101](https://github.com/deznode/papia-studio/pull/101), [ADR-0016](../../docs/adr/0016-bundle-kriolu-dictionary-via-cspell-extension-api.md)) — the `@papia/cspell-kea` Kriolu wordlist is now auto-registered with `streetsidesoftware.code-spell-checker` on activation in any workspace, including writing-only workspaces with no `package.json`. The bundled wordlist currently ships 3267 entries; coverage will expand with each `@papia/cspell-kea` release, and the bundled snapshot refreshes on every `vscode-papia` build. Words covered by the wordlist stop being flagged in the editor; words not yet in it will still be flagged until the next dictionary update.
+2. **Walk-up `papia.config.json` discovery parity with `@papia/text-cli`** ([#94](https://github.com/deznode/papia-studio/issues/94)) — opening a subdirectory as your workspace now picks up an ancestor config, matching CLI behavior.
+
+### Added
+
+- **Bundled `@papia/cspell-kea@2.0.2` dictionary inside the .vsix** at `extension/dist/{kea.txt, cspell-ext.json}` (3267-entry Cape Verdean Kriolu wordlist — partial coverage today, expanding over time). New `scripts/bundle-cspell-kea.mjs` runs from the `prebuild` and `prepackage` npm scripts, so `pnpm build` and `pnpm package` both refresh the bundle from the canonical npm package source on every build. The bundled `cspell-ext.json` uses `languageSettings` with `languageId: "*"` to enable the `kea` dictionary across all file types (top-level `dictionaries` doesn't reliably auto-enable when a config is registered via `registerConfig()` — matches the pattern used by official cSpell companion language extensions). No more "install `@papia/cspell-kea` as a workspace devDep" prerequisite to get Kriolu spell-checking in the editor.
+- **`wireCspellKea` activation helper** registers the bundled dictionary with `streetsidesoftware.code-spell-checker` via its public `registerConfig()` extension API on every activation. This is now the **primary** integration path; the legacy `npm install + .cspell.json` patch flow is rescoped to CLI/CI consumers (below). The helper is gracefully defensive: if cSpell is absent, fails to activate, doesn't expose `registerConfig`, or `registerConfig` throws, it logs to the ALUPEC output channel and (in the API-broken cases) shows a one-time fallback toast. It will never throw out of activation.
+- **`extensionDependencies: ["streetsidesoftware.code-spell-checker"]`** added to the extension manifest, so installing `vscode-papia` now auto-installs cSpell. See **Notes for existing users** below — this has user-visible behavior change semantics on update.
+- **New `workspaceContains:papia.config.json` activation event** — `vscode-papia` now activates whenever a workspace contains a `papia.config.json` at any depth, in addition to the existing `onLanguage:markdown` / `onLanguage:mdx` triggers. This closes a real gap: in a clean VS Code profile without an MDX language extension installed, `.mdx` files open as Plain Text and the existing `onLanguage:mdx` event never fires — meaning a `.mdx`-only Kriolu writing workspace (e.g., `skola-research`) would otherwise never activate the extension and never register the bundled dictionary. The `papia.config.json` marker keeps activation targeted to actual Kriolu workspaces; we don't activate on every workspace.
+- **New activation log line `Kriolu dictionary registered with cSpell`** in the ALUPEC output channel when `wireCspellKea` succeeds. Useful diagnostic when verifying the API path is working vs. the toast fallback path.
+
+### Fixed
+
+- **The extension now walks up from the workspace folder looking for `papia.config.json`,** matching the CLI's discovery behavior. Previously, the extension only checked `<workspaceFolder>/papia.config.json` — so opening a subdirectory as your workspace silently fell through to the settings-defaults branch even when an ancestor config existed. Real-world break: a `skola-research/topics/<slug>/` workspace with the config at `skola-research/papia.config.json` saw the CLI apply `strictSpec: true` while the extension applied `strictSpec: false` on the same files. The walk-up uses the shared `findConfigUp` helper now living in `@papia/text-core@0.2.0`. The explicit `alupec.configPath` override still bypasses walk-up entirely.
+- **`$HOME` cap is now platform-aware.** Replaced the raw `startsWith(homedir + sep)` check with `path.relative`, which is case-insensitive on Windows and case-sensitive on POSIX. Without this, Windows workspaces could see `os.homedir()` (`C:\Users\me`) and `workspaceFolder.uri.fsPath` (`c:\Users\me\proj`) disagree only in drive-letter casing, causing valid in-home configs to be silently rejected and the extension to fall back to settings defaults.
+- **No more misleading `npm i -g @papia/cspell-kea` toast in writing-only workspaces.** The setup-prompt's no-`package.json` bail used to suggest a global npm install, which doesn't actually wire the dictionary into cSpell. The toast is now rescoped to "this command is for CLI/CI integration; the extension already loads the dictionary for editing."
+
+### Changed
+
+- **Legacy command `ALUPEC: Set Up cSpell Integration` rescoped to `ALUPEC: Set Up cSpell for CLI/CI`.** With the bundled-via-API path live, the npm-install + `.cspell.json` patch flow is only relevant for CLI/CI consumers (GitHub Actions running `cspell`, pre-commit hooks, etc.). The command stays in the manifest with the new title; existing workspaces that previously ran it continue to work.
+- **Setup-prompt notification is suppressed when the bundled-via-API path succeeded.** Added a session-scoped `isRegisteredViaApi` flag (module-level `let` in `extension.ts`, intentionally **not** workspace/global state so prompt suppression doesn't persist after a user uninstalls cSpell). When the flag is true, `maybeShowSetupPrompt` early-returns and the notification text reflects the CLI/CI purpose if the user opens the command palette manually.
+- **Walk-up is capped at `$HOME` and skipped in untrusted workspaces.** Tighter than the CLI (which walks to filesystem root) because the extension activates on language events — a planted `papia.config.json` above `$HOME` would otherwise inherit into every workspace. Untrusted workspaces fall through to settings defaults; trusting the workspace reactivates walk-up. The `alupec.configPath` description has been updated to reflect the new semantics.
+- **Activation log now includes the resolved config path** when `source=config-file`, so it's easy to see _which_ config the extension picked up when it lives above the workspace folder.
+- **Config auto-reloads on workspace trust grant.** The extension now listens for `vscode.workspace.onDidGrantWorkspaceTrust` and re-runs `loadConfig`, so granting trust to a previously-untrusted workspace immediately picks up an ancestor `papia.config.json` without a manual window reload. (Trust revocation isn't symmetric: VS Code reloads the extension host on revoke, which re-activates us with `isTrusted=false`.)
+- **First `node:fs` call introduced in the extension's production code** (`existsSync` inside `findConfigUp`). All other file I/O still goes through `vscode.workspace.fs`. This pins the extension to the workspace side of Remote-SSH / dev-containers (already implicit) and forecloses future web-host (`vscode.dev`) support until a `browser` field is added. Documented in the JSDoc of the relocated `walk-up.ts`.
+
+### Notes for existing users
+
+- **One-time silent cSpell install on update.** Because the manifest now declares `extensionDependencies: ["streetsidesoftware.code-spell-checker"]`, VS Code will install the cSpell extension automatically the first time you update to this version if it isn't already present. No prompt is shown; this is VS Code's standard behavior for declared extension dependencies. To opt out, you can disable cSpell after the install — `vscode-papia` falls back gracefully (with a one-time fallback toast keyed `alupec.cspellApiFallbackToastShown`) and Kriolu words will go back to being cSpell-flagged.
+- **`@papia/cspell-kea` on npm is unchanged.** The npm package stays published on the same cadence and is the source of truth for the bundled dictionary. It remains the recommended path for CLI/CI consumers (the rescoped legacy command will still wire it into a workspace `.cspell.json`).
+
+### Known limitations
+
+- **Glossary parity is out of scope.** `papia.glossary.json` discovery still uses the old workspace-root-only path at `src/workspace-config.ts:35`. Tracked as a separate follow-up issue — the glossary case has an extra `FileSystemWatcher(RelativePattern(folder, ...))` wrinkle that needs its own design.
+- **The walked-up config is not auto-reloaded on edit.** Window reload required, as before. Same as 0.3.1 — walk-up doesn't regress this but makes it more visible.
+
 ## [0.3.1] — 2026-05-16
 
 K-Txeka extension mark + DIGRAPH skip-mask awareness.

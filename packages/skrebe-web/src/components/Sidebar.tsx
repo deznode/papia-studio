@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { UserMenu } from "@/components/UserMenu";
 import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
+import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
+import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
 import {
   getSidebarNavItems,
   type SidebarNavItem,
@@ -76,23 +78,62 @@ function SidebarHeader({
   );
 }
 
+function NavBadge({
+  count,
+  label,
+  variant,
+}: {
+  count: number;
+  label: string;
+  variant: "collapsed" | "expanded";
+}): ReactNode {
+  if (count <= 0) return null;
+  const display = count > 99 ? "99+" : String(count);
+  if (variant === "collapsed") {
+    return (
+      <span
+        aria-label={`${count} ${label}`}
+        className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground ring-2 ring-background-secondary"
+      >
+        {display}
+      </span>
+    );
+  }
+  return (
+    <span
+      aria-label={`${count} ${label}`}
+      className="ml-auto inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground"
+    >
+      {display}
+    </span>
+  );
+}
+
 function CollapsedNav({
   items,
   activeBundleId,
   hasActiveDocument,
+  badges,
 }: {
   items: SidebarNavItem[];
   activeBundleId: string | null;
   hasActiveDocument: boolean;
+  badges: Record<string, number>;
 }) {
   return (
     <div className="flex flex-1 flex-col items-center gap-1 py-3">
       {items.map((item) => {
         const isActive = item.isActive?.(activeBundleId) ?? false;
+        const badgeCount = badges[item.id] ?? 0;
 
         const content = (
           <>
             {item.icon}
+            <NavBadge
+              count={badgeCount}
+              label={`${item.label} updates`}
+              variant="collapsed"
+            />
             {/* Tooltip — appears to the right */}
             <span className="pointer-events-none absolute left-full z-50 ml-2 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover/nav:opacity-100">
               {item.label}
@@ -141,6 +182,57 @@ function CollapsedNav({
         </div>
       )}
     </div>
+  );
+}
+
+function ExpandedNav({
+  items,
+  activeBundleId,
+  badges,
+}: {
+  items: SidebarNavItem[];
+  activeBundleId: string | null;
+  badges: Record<string, number>;
+}): ReactNode {
+  // Filter to "destination" links — the New Document button lives in the
+  // header and the Dashboard button is reachable via the logo, so showing
+  // both as a duplicated nav row in expanded mode adds noise. Keep just the
+  // route links (Papia ASR / Marketplace / Dictionary).
+  const linkItems = items.filter(
+    (item) => item.type === "link" && item.href !== undefined
+  );
+  if (linkItems.length === 0) return null;
+  return (
+    <nav aria-label="Primary" className="border-b border-border px-2 py-2">
+      <ul className="flex flex-col gap-0.5">
+        {linkItems.map((item) => {
+          const isActive = item.isActive?.(activeBundleId) ?? false;
+          const badgeCount = badges[item.id] ?? 0;
+          return (
+            <li key={item.id}>
+              <Link
+                href={item.href!}
+                className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
+                  isActive
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+                }`}
+              >
+                <span className="flex h-4 w-4 items-center justify-center">
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+                <NavBadge
+                  count={badgeCount}
+                  label={`${item.label} updates`}
+                  variant="expanded"
+                />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
@@ -251,6 +343,17 @@ export function Sidebar({
     [onNewBundle, onGoHome]
   );
 
+  // FR-006: surface the count of installed presets with newer catalog versions
+  // on the Marketplace nav item. Hook returns `count: 0` while loading, so the
+  // badge stays hidden during the first render. Pass the user's saved catalog
+  // URL so the badge count matches what the marketplace listing displays.
+  const savedCatalogUrl = useSavedCatalogUrl();
+  const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
+  const badges = useMemo<Record<string, number>>(
+    () => ({ marketplace: updateCount }),
+    [updateCount]
+  );
+
   return (
     <aside
       className={`flex h-full flex-col border-r border-border bg-background-secondary transition-all duration-200 select-none ${
@@ -268,9 +371,17 @@ export function Sidebar({
           items={navItems}
           activeBundleId={activeBundleId}
           hasActiveDocument={hasActiveDocument}
+          badges={badges}
         />
       ) : (
-        children
+        <div className="flex min-h-0 flex-1 flex-col">
+          <ExpandedNav
+            items={navItems}
+            activeBundleId={activeBundleId}
+            badges={badges}
+          />
+          <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+        </div>
       )}
 
       <SidebarFooter

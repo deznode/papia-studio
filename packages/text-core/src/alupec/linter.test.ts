@@ -141,23 +141,33 @@ describe("AND_CONSISTENCY_RULE", () => {
     const matches = annotations.filter(
       (a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY"
     );
-    expect(matches).toHaveLength(2);
-    for (const m of matches) {
-      expect(m.data?.found?.toLowerCase()).toBe("e");
-    }
+    // FR-009: one document-level diagnostic; the second `e` rides along
+    // via `related_positions`.
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.data?.found?.toLowerCase()).toBe("e");
+    const related = matches[0]!.data?.related_positions as
+      | Array<{ start: number; end: number }>
+      | undefined;
+    expect(related).toHaveLength(1);
+    expect(matches[0]!.data?.count_summary).toEqual({ i: 4, e: 2, y: 0 });
   });
 
-  it("flags all minority occurrences across multiple variants (i ×5, e ×3, y ×2)", () => {
+  it("flags all minority occurrences across multiple variants (i ×4, e ×3, y ×2)", () => {
     const text =
       "pai i mae i fidju i tudu i amor. pai e mae e fidju e. Pandas y NumPy y SciPy.";
     const annotations = linter.lint(text);
     const matches = annotations.filter(
       (a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY"
     );
-    // 3 `e` + 2 `y` = 5 matches.
-    expect(matches).toHaveLength(5);
-    const found = matches.map((m) => m.data?.found?.toLowerCase()).sort();
-    expect(found).toEqual(["e", "e", "e", "y", "y"]);
+    // FR-009: one document-level diagnostic; remaining 4 minority offsets
+    // (2 more `e` + 2 `y`) ride along via `related_positions`.
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.data?.found?.toLowerCase()).toBe("e");
+    const related = matches[0]!.data?.related_positions as
+      | Array<{ start: number; end: number }>
+      | undefined;
+    expect(related).toHaveLength(4);
+    expect(matches[0]!.data?.count_summary).toEqual({ i: 4, e: 3, y: 2 });
   });
 
   it("does not count `i` inside inline code spans", () => {
@@ -200,8 +210,13 @@ describe("AND_CONSISTENCY_RULE", () => {
     const matches = annotations.filter(
       (a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY"
     );
-    // 5 `i` vs 2 `e` → flag both `e` occurrences. `É` not counted.
-    expect(matches).toHaveLength(2);
+    // FR-009: 5 `i` vs 2 `e` → ONE document-level diagnostic at the first
+    // `e`, second `e` rides along via `related_positions`. `É` not counted.
+    expect(matches).toHaveLength(1);
+    const related = matches[0]!.data?.related_positions as
+      | Array<{ start: number; end: number }>
+      | undefined;
+    expect(related).toHaveLength(1);
   });
 
   it("does not count `i`/`e`/`y` inside YAML frontmatter", () => {
@@ -241,9 +256,18 @@ describe("AND_CONSISTENCY_RULE", () => {
     const matches = annotations.filter(
       (a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY"
     );
+    expect(matches).toHaveLength(1);
     for (const m of matches) {
       expect(text.slice(m.range.start, m.range.end).toLowerCase()).toBe("e");
       expect(m.range.end - m.range.start).toBe(1);
+      const related = m.data?.related_positions as
+        | Array<{ start: number; end: number }>
+        | undefined;
+      // FR-009: every related position is also a single-char `e`.
+      for (const r of related ?? []) {
+        expect(text.slice(r.start, r.end).toLowerCase()).toBe("e");
+        expect(r.end - r.start).toBe(1);
+      }
     }
   });
 
@@ -257,6 +281,26 @@ describe("AND_CONSISTENCY_RULE", () => {
     for (const m of matches) {
       expect(m.data?.expected).toBeUndefined();
     }
+  });
+
+  it("FR-009 acceptance: 4×i + 2×e doc emits one diagnostic at first `e`", () => {
+    // Spec FR-009 corpus. Note `ku` is not tracked by AND_CONSISTENCY (it's
+    // covered by AND_NP_NUDGE), so `count_summary` records {i, e, y} only.
+    const text = "pai i mae i fidju i tudu i amor. pai e mae. fidju e amor.";
+    const annotations = linter.lint(text);
+    const matches = annotations.filter(
+      (a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY"
+    );
+    expect(matches).toHaveLength(1);
+    expect(matches[0]!.data?.found?.toLowerCase()).toBe("e");
+    expect(matches[0]!.data?.count_summary).toEqual({ i: 4, e: 2, y: 0 });
+    const related = matches[0]!.data?.related_positions as
+      | Array<{ start: number; end: number }>
+      | undefined;
+    expect(related).toHaveLength(1);
+    expect(text.slice(related![0]!.start, related![0]!.end).toLowerCase()).toBe(
+      "e"
+    );
   });
 });
 
@@ -906,6 +950,91 @@ describe("Safe Autofix - Position-Based Replacement", () => {
       }
 
       expect(text).toBe("pa kaza, pa mininu, pa tudu");
+    });
+  });
+
+  describe("FR-004 — applyFix preserves source-text capitalization", () => {
+    // Helper: pick the first annotation matching a rule id from a linted text.
+    const fixWith = (text: string, ruleId: string): string => {
+      const annotations = linter.lint(text);
+      const ann = annotations.find((a) => a.rule_id === ruleId);
+      if (!ann) throw new Error(`expected a ${ruleId} annotation for: ${text}`);
+      return linter.applyFix(text, ann);
+    };
+
+    it("lowercase-only: junta → djunta (no case to preserve)", () => {
+      // The DJ rule's wordlist lookup returns lowercase `djunta`; FR-004 is
+      // idempotent on lowercase sources.
+      expect(fixWith("junta numerus", "ALUPEC_DIGRAPH_DJ")).toBe(
+        "djunta numerus"
+      );
+    });
+
+    it("sentence-initial uppercase: Junta → Djunta", () => {
+      // Without FR-004, applyFix would drop case: `Junta` → `djunta`.
+      expect(fixWith("Junta dois numerus", "ALUPEC_DIGRAPH_DJ")).toBe(
+        "Djunta dois numerus"
+      );
+    });
+
+    it("start-of-list-item bullet: - Junta → - Djunta", () => {
+      expect(fixWith("- Junta numerus", "ALUPEC_DIGRAPH_DJ")).toBe(
+        "- Djunta numerus"
+      );
+    });
+
+    it("inside-parens after uppercase: Merge (Junta) → Merge (Djunta)", () => {
+      // Regression class C from the field retrospective: parenthetical inside
+      // a heading lost case before FR-004.
+      expect(fixWith("Merge (Junta) Disionárius", "ALUPEC_DIGRAPH_DJ")).toBe(
+        "Merge (Djunta) Disionárius"
+      );
+    });
+
+    it("fully uppercase (≥ 2 chars) stays fully uppercase: JUNTA → DJUNTA", () => {
+      expect(fixWith("JUNTA NUMERUS", "ALUPEC_DIGRAPH_DJ")).toBe(
+        "DJUNTA NUMERUS"
+      );
+    });
+
+    it("does NOT all-cap a single-letter uppercase match (title-case semantics)", () => {
+      // preserveCase semantics: single uppercase letter is title-case, not
+      // all-caps. Construct a synthetic annotation to isolate the helper.
+      const annotation = {
+        id: "fr-004-single",
+        type: "alupec" as const,
+        severity: "warning" as const,
+        range: { side: "target" as const, start: 0, end: 1 },
+        message: "test",
+        rule_id: "TEST_FR_004",
+        data: { found: "A", expected: "b" },
+        createdAt: new Date().toISOString(),
+      };
+      // `A` has one uppercase letter → title-case ⇒ `B`, not `B` upcased.
+      expect(linter.applyFix("A", annotation)).toBe("B");
+    });
+
+    it("integration: multi-pattern fixture preserves case across positions", () => {
+      // Mirrors regression class C from the field retrospective: a heading
+      // followed by a list item, both using `Junta` in different positions.
+      const linterAll = createLinter().registerAll(ALL_ALUPEC_RULES);
+      let text = [
+        "### Merge (Junta) Disionárius",
+        "- Junta string ku int",
+      ].join("\n");
+
+      const annotations = linterAll.lint(text);
+      const djAnnotations = annotations
+        .filter((a) => a.rule_id === "ALUPEC_DIGRAPH_DJ")
+        .sort((a, b) => b.range.start - a.range.start);
+      expect(djAnnotations.length).toBe(2);
+
+      for (const ann of djAnnotations) {
+        text = linterAll.applyFix(text, ann);
+      }
+      expect(text).toBe(
+        ["### Merge (Djunta) Disionárius", "- Djunta string ku int"].join("\n")
+      );
     });
   });
 

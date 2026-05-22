@@ -1,7 +1,47 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { beforeEach, describe, it, expect, vi, afterEach } from "vitest";
 import { render, fireEvent, cleanup } from "@testing-library/react";
+
+// MobileTabBar pulls `useAvailableUpdates` to drive the Marketplace overflow
+// badge (spec-043 T-21). Mock it so the test stays isolated from the Dexie
+// stack that the real hook walks through `useInstalledPresets` + `useCatalog`.
+const availableUpdatesMock = vi.fn();
+vi.mock("@/hooks/useAvailableUpdates", () => ({
+  useAvailableUpdates: () => availableUpdatesMock(),
+}));
+
+// Stub out the saved-catalog-URL read so the test environment doesn't
+// require IndexedDB (settingsService → userPreferencesService → Dexie).
+vi.mock("@/hooks/useSavedCatalogUrl", () => ({
+  useSavedCatalogUrl: () => "https://example.test/catalog.json",
+}));
+
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    ...rest
+  }: {
+    href: string;
+    children: React.ReactNode;
+  } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
 import { MobileTabBar } from "../MobileTabBar";
+
+beforeEach(() => {
+  availableUpdatesMock.mockReset();
+  availableUpdatesMock.mockReturnValue({
+    rows: [],
+    updates: [],
+    count: 0,
+    isLoading: false,
+  });
+});
 
 afterEach(cleanup);
 
@@ -123,5 +163,52 @@ describe("MobileTabBar", () => {
       (t) => t.getAttribute("aria-label") === "More panels"
     );
     expect(moreTab?.getAttribute("aria-selected")).toBe("true");
+  });
+
+  // ── spec-043 T-21 ────────────────────────────────────────────────
+  it("exposes Marketplace as a link under the More popover", () => {
+    const { getAllByRole, getByLabelText } = render(
+      <MobileTabBar {...defaultProps} />
+    );
+    const tabs = getAllByRole("tab");
+    const moreTab = tabs.find(
+      (t) => t.getAttribute("aria-label") === "More panels"
+    );
+    fireEvent.click(moreTab!);
+    const link = getByLabelText("Marketplace") as HTMLAnchorElement;
+    expect(link.getAttribute("href")).toBe("/marketplace");
+  });
+
+  it("shows an update-count badge next to Marketplace when count > 0", () => {
+    availableUpdatesMock.mockReturnValue({
+      rows: [],
+      updates: [],
+      count: 4,
+      isLoading: false,
+    });
+    const { getAllByRole, getByLabelText } = render(
+      <MobileTabBar {...defaultProps} />
+    );
+    const tabs = getAllByRole("tab");
+    const moreTab = tabs.find(
+      (t) => t.getAttribute("aria-label") === "More panels"
+    );
+    fireEvent.click(moreTab!);
+    const link = getByLabelText("Marketplace");
+    expect(link.textContent).toContain("4");
+  });
+
+  it("does not show a badge on Marketplace when count is 0", () => {
+    const { getAllByRole, getByLabelText } = render(
+      <MobileTabBar {...defaultProps} />
+    );
+    const tabs = getAllByRole("tab");
+    const moreTab = tabs.find(
+      (t) => t.getAttribute("aria-label") === "More panels"
+    );
+    fireEvent.click(moreTab!);
+    const link = getByLabelText("Marketplace");
+    // No digits in the Marketplace entry when count is 0.
+    expect(link.textContent).not.toMatch(/\d/);
   });
 });

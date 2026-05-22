@@ -6,8 +6,9 @@ description: >-
   through SMOKE.md Runs A/B/C in isolated VS Code & Cursor profiles, invoke
   scripts/release-vscode-papia.sh, prefill draft release notes, and open the
   draft for human publish. MUST BE USED whenever the user asks to release,
-  ship, cut, publish, or tag a new version of vscode-papia / the ALUPEC
-  extension / the .vsix — even if they don't say "release" explicitly. Also
+  ship, cut, publish, or tag a new version of vscode-papia / Papia Studio
+  (formerly the ALUPEC extension) / the .vsix — even if they don't say
+  "release" explicitly. Also
   use when the user mentions "vscode-papia version", "next vsix", or asks
   what's left to ship for the extension.
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TodoWrite
@@ -22,6 +23,7 @@ Authoritative source for the manual flow this skill replaces: `RELEASING.md` (ro
 ## When to use
 
 The user wants to release a new `.vsix`. They might say:
+
 - "release vscode-papia 0.2.1" / "ship the extension"
 - "cut a vscode release"
 - "what's needed to release the extension"
@@ -33,14 +35,14 @@ Do **not** invoke for the umbrella project release (`vX.Y.Z` tag). That's a sepa
 
 Execute these phases in order. Each phase has a detailed runbook in `WORKFLOW.md` — read that file before starting Phase 1.
 
-| # | Phase | What Claude does | Operator gate |
-|---|-------|------------------|---------------|
-| 1 | Pre-flight & version proposal | Find last `vscode-papia-v*` tag, list relevant commits, categorize by Conventional Commits prefix, propose semver bump | Confirm the proposed version |
-| 2 | CHANGELOG drafting | Read `packages/vscode-papia/CHANGELOG.md`, draft `[Unreleased]` body from commits if empty, otherwise present existing body for review | Approve or edit the draft |
-| 3 | Build & Smoke | `pnpm -C packages/vscode-papia package`, then orchestrate Run A (dev host), Run B (clean install), Run C (Cursor) — each with a 14-check TodoWrite checklist | Confirm each check passes |
-| 4 | Release script | Invoke `./scripts/release-vscode-papia.sh <version> --skip-smoke` (the skill just drove smoke explicitly); stream output | Confirm commit/push/tag prompts inside the script |
-| 5 | Draft handling | Extract the new `[X.Y.Z]` CHANGELOG section, offer to prefill the draft via `gh release edit … --notes-file -`, then `gh release view … --web` to open the browser | Hand-edit if needed and click Publish |
-| 6 | Post-publish hygiene (optional) | Offer to update `next-actions.md` and `PROJECT-STATUS.md` per the project's existing pattern | Approve or skip |
+| #   | Phase                           | What Claude does                                                                                                                                                   | Operator gate                                     |
+| --- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| 1   | Pre-flight & version proposal   | Find last `vscode-papia-v*` tag, list relevant commits, categorize by Conventional Commits prefix, propose semver bump                                             | Confirm the proposed version                      |
+| 2   | CHANGELOG drafting              | Read `packages/vscode-papia/CHANGELOG.md`, draft `[Unreleased]` body from commits if empty, otherwise present existing body for review                             | Approve or edit the draft                         |
+| 3   | Build & Smoke                   | `pnpm -C packages/vscode-papia package`, then orchestrate Run A (dev host), Run B (clean install), Run C (Cursor) — each with a 14-check TodoWrite checklist       | Confirm each check passes                         |
+| 4   | Release script                  | Invoke `./scripts/release-vscode-papia.sh <version> --skip-smoke` (the skill just drove smoke explicitly); stream output                                           | Confirm commit/push/tag prompts inside the script |
+| 5   | Draft handling                  | Extract the new `[X.Y.Z]` CHANGELOG section, offer to prefill the draft via `gh release edit … --notes-file -`, then `gh release view … --web` to open the browser | Hand-edit if needed and click Publish             |
+| 6   | Post-publish hygiene (optional) | Offer to update `next-actions.md` and `PROJECT-STATUS.md` per the project's existing pattern                                                                       | Approve or skip                                   |
 
 ## Key invariants
 

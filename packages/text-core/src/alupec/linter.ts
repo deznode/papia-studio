@@ -22,25 +22,13 @@ import {
 } from "./rules/digraphs.js";
 import { AND_COPULA_RULE, AND_NP_NUDGE_RULE } from "./rules/function-words.js";
 import { buildSkipMask } from "./skip-mask.js";
+import { getFullWord } from "./word-utils.js";
 import type { UserWordEntry } from "./wordlist-merged.js";
 import type { GlossaryEntry } from "../glossary.js";
 import { GlossaryCheck } from "../qc/glossary.js";
 
 /** IDs of rules that require word list validation */
 const WORDLIST_RULE_IDS = new Set(WORDLIST_DIGRAPH_RULES.map((r) => r.id));
-
-/**
- * Extract the full word containing a match position.
- * Expands from match boundaries to word boundaries (\w characters).
- * Used to check user dictionary against full words, not partial matches.
- */
-function getFullWord(text: string, start: number, end: number): string {
-  let wordStart = start;
-  let wordEnd = end;
-  while (wordStart > 0 && /\w/.test(text[wordStart - 1]!)) wordStart--;
-  while (wordEnd < text.length && /\w/.test(text[wordEnd]!)) wordEnd++;
-  return text.slice(wordStart, wordEnd);
-}
 
 /**
  * Preserve the case pattern of the source word when replacing with target.
@@ -79,12 +67,6 @@ function computeExpected(
       return matchedWord.replace(/ç/gi, "s");
     case "ALUPEC_CHAR_TILDE_O":
       return matchedWord.replace(/õ/gi, "on");
-
-    // Digraph TX - anchored to word start to avoid corrupting multi-ch words
-    case "ALUPEC_DIGRAPH_TX":
-      return matchedWord.replace(/^ch/i, (m) =>
-        m === "CH" ? "TX" : m === "Ch" ? "Tx" : "tx"
-      );
 
     // Calques - whole word replacement with case preservation
     case "ALUPEC_CALQUE_MAS":
@@ -198,7 +180,7 @@ export class ALUPECLinter {
         annotations.push({
           id: nanoid(),
           type: "alupec",
-          severity: rule.severity,
+          severity: match.severity ?? rule.severity,
           range: {
             side: "target",
             start: match.start,
@@ -207,6 +189,7 @@ export class ALUPECLinter {
           message: rule.message,
           rule_id: rule.id,
           data: {
+            ...(match.data ?? {}),
             found: match.found,
             expected: match.expected,
           },
@@ -264,7 +247,9 @@ export class ALUPECLinter {
 
     const before = text.slice(0, annotation.range.start);
     const after = text.slice(annotation.range.end);
-    return before + annotation.data.expected + after;
+    // FR-004: every autofix inherits source-text capitalization preservation
+    // here at the chokepoint, so no per-rule emission needs to remember.
+    return before + preserveCase(currentText, annotation.data.expected) + after;
   }
 
   private runRule(
@@ -284,19 +269,17 @@ export class ALUPECLinter {
     const matches: RuleMatch[] = [];
     const requiresWordList = WORDLIST_RULE_IDS.has(rule.id);
 
-    const pattern = new RegExp(rule.pattern.source, rule.pattern.flags);
-
-    let match: RegExpExecArray | null;
-    while ((match = pattern.exec(text)) !== null) {
+    // `matchAll` requires the `g` flag and is stateless (no shared lastIndex),
+    // so the module-level regex on each rule can be reused safely without
+    // cloning per lint.
+    for (const match of text.matchAll(rule.pattern)) {
+      if (match.index === undefined) continue;
       const matchedWord = match[0];
 
       // Drop matches whose start lies inside a masked region (fenced code,
       // inline code, HTML/JSX tag, JSX expression, frontmatter). This is the
       // single chokepoint that gives the entire DIGRAPH family fence-awareness.
-      if (skipMask[match.index]) {
-        if (matchedWord.length === 0) pattern.lastIndex++;
-        continue;
-      }
+      if (skipMask[match.index]) continue;
 
       if (requiresWordList) {
         const correctedForm = validateDigraphMatch(matchedWord, rule.id);
@@ -309,19 +292,12 @@ export class ALUPECLinter {
           });
         }
       } else {
-        const ruleMatch: RuleMatch = {
+        matches.push({
           start: match.index,
           end: match.index + matchedWord.length,
           found: matchedWord,
           expected: computeExpected(rule.id, matchedWord),
-        };
-
-        matches.push(ruleMatch);
-      }
-
-      // Prevent infinite loop on zero-length matches
-      if (matchedWord.length === 0) {
-        pattern.lastIndex++;
+        });
       }
     }
 

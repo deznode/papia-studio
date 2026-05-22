@@ -7,7 +7,10 @@
  */
 
 export class Position {
-  constructor(public readonly line: number, public readonly character: number) {}
+  constructor(
+    public readonly line: number,
+    public readonly character: number
+  ) {}
 
   isEqual(other: Position): boolean {
     return this.line === other.line && this.character === other.character;
@@ -22,13 +25,19 @@ export class Range {
     startLineOrStart: number | Position,
     startCharOrEnd: number | Position,
     endLine?: number,
-    endChar?: number,
+    endChar?: number
   ) {
-    if (startLineOrStart instanceof Position && startCharOrEnd instanceof Position) {
+    if (
+      startLineOrStart instanceof Position &&
+      startCharOrEnd instanceof Position
+    ) {
       this.start = startLineOrStart;
       this.end = startCharOrEnd;
     } else {
-      this.start = new Position(startLineOrStart as number, startCharOrEnd as number);
+      this.start = new Position(
+        startLineOrStart as number,
+        startCharOrEnd as number
+      );
       this.end = new Position(endLine!, endChar!);
     }
   }
@@ -41,7 +50,9 @@ export class Range {
     if (other instanceof Position) {
       return positionLeq(this.start, other) && positionLeq(other, this.end);
     }
-    return positionLeq(this.start, other.start) && positionLeq(other.end, this.end);
+    return (
+      positionLeq(this.start, other.start) && positionLeq(other.end, this.end)
+    );
   }
 }
 
@@ -70,18 +81,21 @@ export class Diagnostic {
   constructor(
     public range: Range,
     public message: string,
-    public severity: DiagnosticSeverityValue = DiagnosticSeverity.Error,
+    public severity: DiagnosticSeverityValue = DiagnosticSeverity.Error
   ) {}
 }
 
 export class Uri {
-  constructor(public readonly scheme: string, public readonly path: string) {}
+  constructor(
+    public readonly scheme: string,
+    public readonly path: string
+  ) {}
   static file(p: string): Uri {
-    return new Uri('file', p);
+    return new Uri("file", p);
   }
   static parse(value: string): Uri {
     const match = /^([a-z][a-z0-9+\-.]*):(?:\/\/)?(.*)$/i.exec(value);
-    if (!match) return new Uri('file', value);
+    if (!match) return new Uri("file", value);
     return new Uri(match[1]!, match[2]!);
   }
   toString(): string {
@@ -115,14 +129,14 @@ interface MutableWorkspaceConfig {
   update(
     key: string,
     value: unknown,
-    target?: ConfigurationTargetValue | boolean,
+    target?: ConfigurationTargetValue | boolean
   ): Promise<void>;
 }
 
 export class RelativePattern {
   constructor(
     public readonly base: WorkspaceFolder | Uri | string,
-    public readonly pattern: string,
+    public readonly pattern: string
   ) {}
 }
 
@@ -134,38 +148,60 @@ export interface FileSystemWatcher extends Disposable {
 
 export const workspace = {
   getConfiguration: (_section?: string): MutableWorkspaceConfig => ({
-    get: <T,>(_key: string, defaultValue?: T): T | undefined => defaultValue,
+    get: <T>(_key: string, defaultValue?: T): T | undefined => defaultValue,
     update: async (
       _key: string,
       _value: unknown,
-      _target?: ConfigurationTargetValue | boolean,
+      _target?: ConfigurationTargetValue | boolean
     ): Promise<void> => undefined,
   }),
   fs: {
     readFile: async (_uri: Uri): Promise<Uint8Array> => new Uint8Array(),
-    writeFile: async (_uri: Uri, _content: Uint8Array): Promise<void> => undefined,
-    stat: async (_uri: Uri): Promise<{ size: number; type: number }> => ({ size: 0, type: 1 }),
+    writeFile: async (_uri: Uri, _content: Uint8Array): Promise<void> =>
+      undefined,
+    stat: async (_uri: Uri): Promise<{ size: number; type: number }> => ({
+      size: 0,
+      type: 1,
+    }),
   },
   workspaceFolders: undefined as readonly WorkspaceFolder[] | undefined,
+  isTrusted: true,
   textDocuments: [] as unknown[],
   applyEdit: async (_edit: WorkspaceEdit): Promise<boolean> => true,
   openTextDocument: async (_uri: Uri | string): Promise<unknown> => ({}),
-  onDidOpenTextDocument: (_listener: (doc: unknown) => void): { dispose: () => void } => ({
+  onDidOpenTextDocument: (
+    _listener: (doc: unknown) => void
+  ): { dispose: () => void } => ({
     dispose: () => undefined,
   }),
   onDidChangeTextDocument: (
-    _listener: (event: { document: unknown }) => void,
+    _listener: (event: { document: unknown }) => void
   ): { dispose: () => void } => ({ dispose: () => undefined }),
-  onDidSaveTextDocument: (_listener: (doc: unknown) => void): { dispose: () => void } => ({
+  onDidSaveTextDocument: (
+    _listener: (doc: unknown) => void
+  ): { dispose: () => void } => ({
     dispose: () => undefined,
   }),
-  onDidCloseTextDocument: (_listener: (doc: unknown) => void): { dispose: () => void } => ({
+  onDidCloseTextDocument: (
+    _listener: (doc: unknown) => void
+  ): { dispose: () => void } => ({
+    dispose: () => undefined,
+  }),
+  onDidGrantWorkspaceTrust: (
+    _listener: () => void
+  ): { dispose: () => void } => ({
     dispose: () => undefined,
   }),
   createFileSystemWatcher: (_pattern: RelativePattern): FileSystemWatcher => ({
-    onDidCreate: (_l: (uri: Uri) => void): Disposable => ({ dispose: () => undefined }),
-    onDidChange: (_l: (uri: Uri) => void): Disposable => ({ dispose: () => undefined }),
-    onDidDelete: (_l: (uri: Uri) => void): Disposable => ({ dispose: () => undefined }),
+    onDidCreate: (_l: (uri: Uri) => void): Disposable => ({
+      dispose: () => undefined,
+    }),
+    onDidChange: (_l: (uri: Uri) => void): Disposable => ({
+      dispose: () => undefined,
+    }),
+    onDidDelete: (_l: (uri: Uri) => void): Disposable => ({
+      dispose: () => undefined,
+    }),
     dispose: () => undefined,
   }),
 };
@@ -226,9 +262,9 @@ export const window = {
   }),
   createStatusBarItem: (
     alignment?: StatusBarAlignmentValue,
-    priority?: number,
+    priority?: number
   ): StatusBarItem => ({
-    text: '',
+    text: "",
     tooltip: undefined,
     command: undefined,
     alignment: alignment ?? StatusBarAlignment.Right,
@@ -238,11 +274,11 @@ export const window = {
     dispose: (): void => undefined,
   }),
   onDidChangeActiveTextEditor: (
-    _listener: (editor: unknown) => void,
+    _listener: (editor: unknown) => void
   ): { dispose: () => void } => ({ dispose: () => undefined }),
   showQuickPick: async <T>(
     items: T[] | Promise<T[]>,
-    _options?: unknown,
+    _options?: unknown
   ): Promise<T | undefined> => {
     const resolved = await items;
     return resolved[0];
@@ -264,8 +300,8 @@ export const window = {
     _options: ProgressOptions,
     task: (
       progress: Progress<{ message?: string; increment?: number }>,
-      token: CancellationToken,
-    ) => Promise<R>,
+      token: CancellationToken
+    ) => Promise<R>
   ): Promise<R> => {
     const tokenSource = new CancellationTokenSource();
     const progress: Progress<{ message?: string; increment?: number }> = {
@@ -305,7 +341,7 @@ export class EventEmitter<T> {
 
 export class DiagnosticCollectionMock implements Disposable {
   private store = new Map<string, Diagnostic[]>();
-  constructor(public readonly name = 'alupec') {}
+  constructor(public readonly name = "alupec") {}
   set(uri: Uri, diagnostics: Diagnostic[] | undefined): void {
     if (diagnostics === undefined) {
       this.store.delete(uri.toString());
@@ -336,10 +372,10 @@ export const languages = {
   registerCodeActionsProvider: (
     _selector: unknown,
     _provider: unknown,
-    _metadata?: unknown,
+    _metadata?: unknown
   ): Disposable => ({ dispose: () => undefined }),
   onDidChangeDiagnostics: (
-    _listener: (event: { uris: readonly Uri[] }) => void,
+    _listener: (event: { uris: readonly Uri[] }) => void
   ): Disposable => ({ dispose: () => undefined }),
 };
 
@@ -349,12 +385,16 @@ interface CommandRunner {
 
 export interface CommandsAPI {
   registerCommand(command: string, callback: CommandRunner): Disposable;
-  executeCommand<T>(command: string, ...args: unknown[]): Promise<T | undefined>;
+  executeCommand<T>(
+    command: string,
+    ...args: unknown[]
+  ): Promise<T | undefined>;
 }
 
 export const commands: CommandsAPI = {
   registerCommand: (_command, _callback) => ({ dispose: () => undefined }),
-  executeCommand: async <T>(_command: string, ..._args: unknown[]) => undefined as T | undefined,
+  executeCommand: async <T>(_command: string, ..._args: unknown[]) =>
+    undefined as T | undefined,
 };
 
 export interface TextDocument {
@@ -379,7 +419,7 @@ export class CancellationTokenSource implements Disposable {
     onCancellationRequested: () => ({ dispose: () => undefined }),
   };
   constructor() {
-    Object.defineProperty(this.token, 'isCancellationRequested', {
+    Object.defineProperty(this.token, "isCancellationRequested", {
       get: () => this.cancelled,
     });
     this.token.onCancellationRequested = (listener: () => void): Disposable => {
@@ -404,14 +444,15 @@ export class CancellationTokenSource implements Disposable {
 // --- Code Action surfaces (Wave 3) ---
 
 export const CodeActionKind = {
-  Empty: { value: '' },
-  QuickFix: { value: 'quickfix' },
-  Refactor: { value: 'refactor' },
-  Source: { value: 'source' },
-  SourceFixAll: { value: 'source.fixAll' },
+  Empty: { value: "" },
+  QuickFix: { value: "quickfix" },
+  Refactor: { value: "refactor" },
+  Source: { value: "source" },
+  SourceFixAll: { value: "source.fixAll" },
 } as const;
 
-export type CodeActionKindValue = (typeof CodeActionKind)[keyof typeof CodeActionKind];
+export type CodeActionKindValue =
+  (typeof CodeActionKind)[keyof typeof CodeActionKind];
 
 export interface CodeActionContext {
   readonly diagnostics: readonly Diagnostic[];
@@ -425,7 +466,10 @@ export class CodeAction {
   command?: { command: string; title: string; arguments?: unknown[] };
   isPreferred?: boolean;
   disabled?: { reason: string };
-  constructor(public title: string, public kind?: CodeActionKindValue) {}
+  constructor(
+    public title: string,
+    public kind?: CodeActionKindValue
+  ) {}
 }
 
 interface WorkspaceEditEntry {
@@ -446,15 +490,25 @@ export class WorkspaceEdit {
   }
 
   delete(uri: Uri, range: Range): void {
-    this.edits.push({ uri, range, newText: '' });
+    this.edits.push({ uri, range, newText: "" });
   }
 
   createFile(
     uri: Uri,
-    options?: { contents?: Uint8Array; ignoreIfExists?: boolean; overwrite?: boolean },
+    options?: {
+      contents?: Uint8Array;
+      ignoreIfExists?: boolean;
+      overwrite?: boolean;
+    }
   ): void {
-    const newText = options?.contents ? new TextDecoder('utf-8').decode(options.contents) : '';
-    this.edits.push({ uri, range: new Range(new Position(0, 0), new Position(0, 0)), newText });
+    const newText = options?.contents
+      ? new TextDecoder("utf-8").decode(options.contents)
+      : "";
+    this.edits.push({
+      uri,
+      range: new Range(new Position(0, 0), new Position(0, 0)),
+      newText,
+    });
   }
 
   get size(): number {

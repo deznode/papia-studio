@@ -1,18 +1,29 @@
 # Kriolu Pronunciation Dictionary — Starter
 # ============================================
 # Format: word<TAB>phone1 phone2 phone3 ...
-# Phoneset: portuguese_mfa (European Portuguese MFA model, IPA-style)
+# Phoneset: portuguese_mfa (combined Brazil + Portugal MFA model, IPA-style)
+#
+# Phoneset empirically captured 2026-05-22 from:
+#   `mfa model inspect acoustic portuguese_mfa`
+#   model version: 2.0.0rc4.dev19+ged818cb.d20220404 (train date 2022-05-28)
+# Full inventory (44 phones; see docs/papia-asr/30-research/mfa-install.md § 3):
+#   a ɐ ɐ̃ b β c d dʒ ð e ẽ ɛ f ɡ ɣ ɟ i ĩ j j̃ k l ʎ m n ɲ
+#   o õ ɔ p ɾ ʁ s ʃ t tʃ u ũ v w w̃ x z ʒ  (plus ɨ — EP schwa, unused in Kriolu)
 #
 # DESIGN NOTES:
-#   - /dʒ/ (ALUPEC "dj") split as `d ʒ` since PT lacks a single /dʒ/ phone
-#   - /tʃ/ (ALUPEC "tx") split as `t ʃ` for the same reason
-#   - Nasal vowels rendered as ã ẽ ĩ õ ũ (PT MFA convention)
-#   - When uncertain, multiple pronunciations are provided on separate lines
-#   - Uses Sotavento/Brava-leaning forms (e.g. "on" for Portuguese "ão")
+#   - /dʒ/ (ALUPEC "dj") encoded as the single phone `dʒ` — portuguese_mfa
+#     has it as a single token, not the `d ʒ` split. (Brazilian Portuguese
+#     retains the affricate; the combined model trained on it.)
+#   - /tʃ/ (ALUPEC "tx") encoded as the single phone `tʃ`, same reason.
+#   - Nasal vowels: open `ɐ̃` (NOT `ã` — model uses open-mid central, the
+#     Portuguese convention), plus `ẽ ĩ õ ũ`.
+#   - Plosive g is IPA `ɡ` (U+0261), not ASCII `g` (U+0067).
+#   - When uncertain, multiple pronunciations are provided on separate lines.
+#   - Uses Sotavento/Brava-leaning forms (e.g. "on" for Portuguese "ão").
 #
 # CAVEATS:
-#   - Verify phoneset against your installed portuguese_mfa version:
-#     `mfa model inspect dictionary portuguese_mfa | head -50`
+#   - If you re-download portuguese_mfa, re-verify the phoneset above:
+#     `mfa model inspect acoustic portuguese_mfa`
 #   - If phones below are not in the model's phoneset, MFA will error;
 #     swap to the model's actual symbols.
 #   - This is a STARTER. Expect to expand to ~500-1000 words for full
@@ -59,7 +70,7 @@ so	s ɔ
 pamodi	p a m ɔ d i
 puk	p u k
 porke	p ɔ ɾ k e
-kantu	k ã t u
+kantu	k ɐ̃ t u
 undi	ũ d i
 kuma	k u m a
 
@@ -82,7 +93,7 @@ durmi	d u ɾ m i
 kre	k ɾ ɛ
 pode	p ɔ d e
 sabe	s a b e
-odja	o d ʒ a
+odja	o dʒ a
 obi	o b i
 fla	f l a
 fala	f a l a
@@ -90,33 +101,33 @@ da	d a
 ba	b a
 bira	b i ɾ a
 abri	a b ɾ i
-intxi	ĩ t ʃ i
+intxi	ĩ tʃ i
 konxe	k õ ʃ e
 sai	s a j
 intra	ĩ t ɾ a
 pasa	p a s a
 fika	f i k a
-pega	p ɛ g a
+pega	p ɛ ɡ a
 sinta	s ĩ t a
-labanta	l a b ã t a
+labanta	l a b ɐ̃ t a
 toma	t ɔ m a
 poi	p o j
 po	p o
 oja	o ʒ a
-djubi	d ʒ u b i
-panha	p ã ɲ a
+djubi	dʒ u b i
+panha	p ɐ̃ ɲ a
 parti	p a ɾ t i
 mati	m a t i
-gosta	g ɔ s t a
-manda	m ã d a
+gosta	ɡ ɔ s t a
+manda	m ɐ̃ d a
 deisa	d e j s a
-djuda	d ʒ u d a
+djuda	dʒ u d a
 
 # ────────────────────────────────────────────────────────────────────
 # Nouns: people, body, family, time, place
 # ────────────────────────────────────────────────────────────────────
 kaza	k a z a
-agu	a g u
+agu	a ɡ u
 pon	p õ
 tera	t ɛ ɾ a
 dia	d i a
@@ -125,11 +136,11 @@ manha	m a ɲ a
 tardi	t a ɾ d i
 tempu	t ẽ p u
 genti	ʒ ẽ t i
-kriansa	k ɾ i ã s a
+kriansa	k ɾ i ɐ̃ s a
 mai	m a j
 pai	p a j
-fidju	f i d ʒ u
-fidja	f i d ʒ a
+fidju	f i dʒ u
+fidja	f i dʒ a
 omi	ɔ m i
 minjer	m i ɲ ɛ ɾ
 kabesa	k a b e s a
@@ -137,8 +148,8 @@ mon	m õ
 pe	p ɛ
 korpu	k ɔ ɾ p u
 nomi	n ɔ m i
-amigu	a m i g u
-amiga	a m i g a
+amigu	a m i ɡ u
+amiga	a m i ɡ a
 skola	s k ɔ l a
 kaminhu	k a m i ɲ u
 mar	m a ɾ
@@ -148,7 +159,7 @@ libru	l i b ɾ u
 karta	k a ɾ t a
 mesa	m e z a
 kadera	k a d e ɾ a
-djanela	d ʒ a n ɛ l a
+djanela	dʒ a n ɛ l a
 porta	p ɔ ɾ t a
 kintal	k ĩ t a l
 ru	ʁ u
@@ -176,16 +187,16 @@ des	d e s
 # ────────────────────────────────────────────────────────────────────
 bon	b õ
 mau	m a w
-grandi	g ɾ ã d i
+grandi	ɡ ɾ ɐ̃ d i
 piknin	p i k n ĩ
 pikinin	p i k i n ĩ
 bunitu	b u n i t u
 feiu	f e j u
-bedju	b e d ʒ u
+bedju	b e dʒ u
 nobu	n ɔ b u
 riku	ʁ i k u
 pobri	p ɔ b ɾ i
-kwentchi	k w ẽ t ʃ i
+kwentchi	k w ẽ tʃ i
 friu	f ɾ i u
 duro	d u ɾ u
 mole	m ɔ l e
@@ -197,10 +208,10 @@ ai	a j
 li	l i
 la	l a
 asin	a s ĩ
-agora	a g ɔ ɾ a
-gosi	g ɔ z i
+agora	a ɡ ɔ ɾ a
+gosi	ɡ ɔ z i
 onti	õ t i
-amanhan	a m a ɲ ã
+amanhan	a m a ɲ ɐ̃
 sempri	s ẽ p ɾ i
 nunka	n ũ k a
 tudu	t u d u
@@ -249,7 +260,7 @@ poku	p ɔ k u
 # tempo  //  tempu     (PT `tempo` untouched)
 #
 kasa	k a z a
-grande	g ɾ ã d i
+grande	ɡ ɾ ɐ̃ d i
 tarde	t a ɾ d i
 gente	ʒ ẽ t i
 sete	s ɛ t i

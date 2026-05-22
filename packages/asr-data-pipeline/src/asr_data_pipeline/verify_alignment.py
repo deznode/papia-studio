@@ -181,6 +181,13 @@ def group_into_phrases(
     return phrases
 
 
+def _positive_int(s: str) -> int:
+    n = int(s)
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"must be >= 1 (got {n})")
+    return n
+
+
 # ─────────────────────────────────────────────────────────────────────────
 # Main
 # ─────────────────────────────────────────────────────────────────────────
@@ -191,7 +198,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True, help="Output directory for clips + CSV")
     p.add_argument(
         "--sample-size",
-        type=int,
+        type=_positive_int,
         default=30,
         help="Number of segments to randomly sample for review",
     )

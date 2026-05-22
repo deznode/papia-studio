@@ -1,45 +1,3 @@
-# Kriolu Pronunciation Dictionary — Starter
-# ============================================
-# Format: word<TAB>phone1 phone2 phone3 ...
-# Phoneset: portuguese_mfa (combined Brazil + Portugal MFA model, IPA-style)
-#
-# Phoneset empirically captured 2026-05-22 from:
-#   `mfa model inspect acoustic portuguese_mfa`
-#   model version: 2.0.0rc4.dev19+ged818cb.d20220404 (train date 2022-05-28)
-# Full inventory (44 phones; see docs/papia-asr/30-research/mfa-install.md § 3):
-#   a ɐ ɐ̃ b β c d dʒ ð e ẽ ɛ f ɡ ɣ ɟ i ĩ j j̃ k l ʎ m n ɲ
-#   o õ ɔ p ɾ ʁ s ʃ t tʃ u ũ v w w̃ x z ʒ  (plus ɨ — EP schwa, unused in Kriolu)
-#
-# DESIGN NOTES:
-#   - /dʒ/ (ALUPEC "dj") encoded as the single phone `dʒ` — portuguese_mfa
-#     has it as a single token, not the `d ʒ` split. (Brazilian Portuguese
-#     retains the affricate; the combined model trained on it.)
-#   - /tʃ/ (ALUPEC "tx") encoded as the single phone `tʃ`, same reason.
-#   - Nasal vowels: open `ɐ̃` (NOT `ã` — model uses open-mid central, the
-#     Portuguese convention), plus `ẽ ĩ õ ũ`.
-#   - Plosive g is IPA `ɡ` (U+0261), not ASCII `g` (U+0067).
-#   - When uncertain, multiple pronunciations are provided on separate lines.
-#   - Uses Sotavento/Brava-leaning forms (e.g. "on" for Portuguese "ão").
-#
-# CAVEATS:
-#   - If you re-download portuguese_mfa, re-verify the phoneset above:
-#     `mfa model inspect acoustic portuguese_mfa`
-#   - If phones below are not in the model's phoneset, MFA will error;
-#     swap to the model's actual symbols.
-#   - This is a STARTER. Expect to expand to ~500-1000 words for full
-#     GRN coverage. Track unknown words MFA flags during alignment.
-#
-# Source word list informed by:
-#   - Peace Corps Kriolu-English Dictionary (extracted in packages/data-pipeline)
-#   - High-frequency function words from APiCS Brava survey
-#   - Common verb/noun stems from research/kriolu-asr-research.md
-
-# ────────────────────────────────────────────────────────────────────
-# Subject pronouns + clitics
-# ────────────────────────────────────────────────────────────────────
-# Note: 1sg pronoun is conventionally capitalized "N" in ALUPEC orthography,
-# but normalize() lowercases all transcripts before MFA lookup. Use lowercase
-# here so the lexicon matches post-normalize forms.
 n	n
 mi	m i
 bu	b u
@@ -47,10 +5,6 @@ el	ɛ l
 nu	n u
 nhos	ɲ o s
 es	e s
-
-# ────────────────────────────────────────────────────────────────────
-# Function words (TMA markers, prepositions, conjunctions, particles)
-# ────────────────────────────────────────────────────────────────────
 ki	k i
 ku	k u
 di	d i
@@ -73,10 +27,6 @@ porke	p ɔ ɾ k e
 kantu	k ɐ̃ t u
 undi	ũ d i
 kuma	k u m a
-
-# ────────────────────────────────────────────────────────────────────
-# High-frequency verbs
-# ────────────────────────────────────────────────────────────────────
 ser	s e ɾ
 tene	t e n e
 ten	t e n
@@ -122,10 +72,6 @@ gosta	ɡ ɔ s t a
 manda	m ɐ̃ d a
 deisa	d e j s a
 djuda	dʒ u d a
-
-# ────────────────────────────────────────────────────────────────────
-# Nouns: people, body, family, time, place
-# ────────────────────────────────────────────────────────────────────
 kaza	k a z a
 agu	a ɡ u
 pon	p õ
@@ -167,10 +113,6 @@ sidadi	s i d a d i
 ilha	i ʎ a
 brava	b ɾ a v a
 deus	d e w s
-
-# ────────────────────────────────────────────────────────────────────
-# Numbers
-# ────────────────────────────────────────────────────────────────────
 un	ũ
 dos	d o s
 tres	t ɾ e s
@@ -181,10 +123,6 @@ seti	s ɛ t i
 oitu	o j t u
 novi	n ɔ v i
 des	d e s
-
-# ────────────────────────────────────────────────────────────────────
-# Adjectives
-# ────────────────────────────────────────────────────────────────────
 bon	b õ
 mau	m a w
 grandi	ɡ ɾ ɐ̃ d i
@@ -200,10 +138,6 @@ kwentchi	k w ẽ tʃ i
 friu	f ɾ i u
 duro	d u ɾ u
 mole	m ɔ l e
-
-# ────────────────────────────────────────────────────────────────────
-# Adverbs / quantifiers / common
-# ────────────────────────────────────────────────────────────────────
 ai	a j
 li	l i
 la	l a
@@ -224,41 +158,6 @@ pertu	p ɛ ɾ t u
 lonji	l õ ʒ i
 muitu	m u j t u
 poku	p ɔ k u
-
-# ────────────────────────────────────────────────────────────────────
-# Defensive PT-residue alternates
-# ────────────────────────────────────────────────────────────────────
-# These rows are NOT canonical ALUPEC — they exist as a catch-net for
-# Portuguese-influenced spellings that survive normalize() unchanged
-# because the over-firing intervocalic `s→z` and word-final `e→i` rules
-# were removed (see ../alupec_normalize.py:66-73 for the rationale and
-# the regression tests at lines 300-320 that guard against re-adding).
-#
-# Each row points to the *same phones* as the canonical ALUPEC entry —
-# only the orthography differs. This lets MFA find a match when the
-# operator misses a PT-residue token during the ALUPEC pre-cleaning
-# pass, without us pretending the regex can handle the long tail.
-#
-# Audit policy: prune any row whose canonical counterpart never OOVs
-# during `mfa validate` runs against the GRN corpus. Expand the set
-# when `mfa validate` flags new high-frequency PT-residue OOVs whose
-# canonical form is already in the dictionary above.
-#
-# Each `<defensive-form> // <canonical-form>` pairing below mirrors a
-# canonical entry above. Format kept tab-separated and comment-free per
-# row so MFA's dictionary parser sees clean phones only.
-#
-# kasa   //  kaza      (PT `casa` → c→k → kasa)
-# grande //  grandi    (PT `grande` untouched)
-# tarde  //  tardi     (PT `tarde` untouched)
-# gente  //  genti     (PT `gente` untouched)
-# sete   //  seti      (PT `sete` untouched)
-# nove   //  novi      (PT `nove` untouched)
-# sempre //  sempri    (PT `sempre` untouched)
-# longe  //  lonji     (PT `longe` untouched)
-# pobre  //  pobri     (PT `pobre` untouched)
-# tempo  //  tempu     (PT `tempo` untouched)
-#
 kasa	k a z a
 grande	ɡ ɾ ɐ̃ d i
 tarde	t a ɾ d i

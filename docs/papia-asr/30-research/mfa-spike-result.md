@@ -69,6 +69,22 @@ before kicking off step 1, otherwise the spike result will be biased.
       (verified via `comm -23 lexicon-phones model-phones` → empty). See
       [`mfa-install.md` § 3](./mfa-install.md) for the inspection workflow.
 
+- [x] **`kriolu_lexicon.dict` parses cleanly through MFA's dictionary
+      loader.** Verified empirically 2026-05-22 by running
+      `mfa validate /tmp/fake_corpus packages/asr-data-pipeline/src/asr_data_pipeline/lexicons/kriolu_lexicon.dict --ignore_acoustics --output_directory /tmp/mfa_val --clean`
+      against a 1-utterance fake corpus (in-vocab transcript
+      "mi ta papia ku bu na kaza" + 2s silent 16 kHz mono WAV). Result:
+      0 missing words, 0 sound-file errors, 0 transcription mismatches,
+      MFA reported `Done! Everything took 2.322 seconds`.
+
+      Surfaced during this validation: MFA's `DictionaryModel` parser
+      (`montreal_forced_aligner/models.py:1172`) crashes on `#` comment
+      lines and blank lines with `ValueError: not enough values to unpack`.
+      All design notes / phoneset header / caveats that used to live inline
+      in `kriolu_lexicon.dict` were moved to
+      `packages/asr-data-pipeline/src/asr_data_pipeline/lexicons/README.md`.
+      The `.dict` is now 170 lines of pure `word<TAB>phones` entries.
+
 ---
 
 ## 1. Audio source

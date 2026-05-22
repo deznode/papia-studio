@@ -6,6 +6,16 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- **Package sunset on npm.** No further versions of `@papia/cspell-kea` will be published. The last published version, `2.0.2` (2026-05-15), remains installable. The package was created under the mistaken belief that npm publication was the only path to integrate a Kriolu dictionary with the cSpell VS Code extension; `vscode-papia@0.3.2` now bundles the dictionary and registers it via cSpell's public `registerConfig()` API directly, removing the need for npm-based distribution. `packages/cspell-kea/kea.txt` remains the build input for `vscode-papia`'s bundling step — only the public npm channel is closed. See [ADR-0018](../../docs/adr/0018-sunset-cspell-kea-npm-publication.md) for the full rationale.
+- `package.json` flipped to `"private": true` to guard against accidental future `pnpm publish -r` invocations.
+
+### Migration
+
+- **Kriolu spell-check in VS Code / Cursor:** install [`vscode-papia`](../vscode-papia/) — bundles this dictionary internally, no `.cspell.json` setup.
+- **Kriolu validation in CI / terminal:** install [`@papia/text-cli`](../text-cli/) and run `papia lint` — full ALUPEC rule engine, not just wordlist membership.
+
 ## [2.0.2] — 2026-05-14
 
 ### Changed

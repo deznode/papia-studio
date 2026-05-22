@@ -3,7 +3,7 @@
 **Date:** 2026-05-20
 **Status:** Accepted (2026-05-21, implemented in [#101](https://github.com/deznode/papia-studio/pull/101))
 **Deciders:** Joaquim Costa
-**Related ADRs:** ADR-0006 (Word-list validation), ADR-0014 (Papia vocabulary architecture)
+**Related ADRs:** ADR-0006 (Word-list validation), ADR-0014 (Papia vocabulary architecture), [ADR-0018](0018-sunset-cspell-kea-npm-publication.md) (Accepted 2026-05-22 — reverses §"Alternatives Considered" #3 of this ADR; sunsets the `@papia/cspell-kea` npm publication while preserving the .vsix-bundled path established here)
 **Related research:** [`~/.claude/plugins/research/cspell-vs-code-extension-custom-dictionary-distribution-for-no-package-json-workspaces.md`](../../../.claude/plugins/research/cspell-vs-code-extension-custom-dictionary-distribution-for-no-package-json-workspaces.md) (cached, promotable)
 **Affected packages:** `packages/vscode-papia`, `packages/cspell-kea`
 

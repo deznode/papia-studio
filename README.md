@@ -104,7 +104,7 @@ For deployment, see [Fly.io deployment docs](docs/skrebe/20-architecture/flyio-d
 | [`text-cli`](packages/text-cli/README.md) | **Active** | `papia` CLI — `lint` / `fix` / `suggest` for ALUPEC orthography |
 | [`llm-core`](packages/llm-core/README.md) | **Active** | LLM client + Kriolu prompt builders (Gemini-backed) |
 | [`vscode-papia`](packages/vscode-papia/README.md) | **Active** | VS Code / Cursor extension — inline ALUPEC squiggles + quick-fixes |
-| [`cspell-kea`](packages/cspell-kea/README.md) | **Active** | CSpell dictionary for Kriolu, generated from `text-core` |
+| [`cspell-kea`](packages/cspell-kea/README.md) | **Sunset** ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)) | Frozen at npm `2.0.2`; source stays as `vscode-papia` build input |
 | [`inference`](packages/inference/README.md) | **Active** | Python FastAPI server for local ASR inference |
 | [`data-pipeline`](packages/data-pipeline/README.md) | Scaffold | Dictionary extraction (live) + audio pipeline (TBD) |
 | [`training`](packages/training/README.md) | Scaffold | LoRA fine-tuning for Whisper (deps only) |

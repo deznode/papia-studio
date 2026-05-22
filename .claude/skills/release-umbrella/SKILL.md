@@ -7,7 +7,7 @@ description: >-
   `extract-release-notes.sh` and pipes the output straight to `gh release
   create`), so the prose in the file IS what ships. MUST BE USED whenever the
   user asks to cut, ship, tag, or release an umbrella `vX.Y.Z` version (NOT
-  per-package releases like vscode-papia / text-cli / cspell-kea — those have
+  per-package releases like vscode-papia / text-cli — those have
   their own skills/workflows). Also use when the user mentions "umbrella
   release", "monorepo release", "project release", "next vX.Y.Z", "cut a
   release", or asks why the GitHub release notes look like a wall of text.
@@ -28,7 +28,7 @@ The user wants to cut a root-level `vX.Y.Z` tag. They might say:
 - "release the project" / "next vX.Y.Z"
 - "why do our release notes look like a wall of text" (use this skill to fix `[Unreleased]` before they cut)
 
-Do **not** invoke for per-package releases — `vscode-papia-vX.Y.Z` has `release-vscode-papia`; `text-cli-vX.Y.Z` and `cspell-kea-vX.Y.Z` flow through their own tag-triggered workflows.
+Do **not** invoke for per-package releases — `vscode-papia-vX.Y.Z` has `release-vscode-papia`; `text-cli-vX.Y.Z` flows through its own tag-triggered workflow. `cspell-kea` no longer has a release flow (sunset 2026-05-22, ADR-0018) — never cut a `cspell-kea-v*` tag.
 
 ## The convention
 
@@ -98,7 +98,7 @@ A section is allowed to have just one `####` sub-header — don't omit it for br
 - Per-bullet refactor passes ("Refactor pass (`abc1234`): extracted X, consolidated Y").
 - LOC stats ("-30 LOC", "1320 L").
 - Internal scaffolding renames (`apple-touch-icon.png` → `apple-icon.png`) unless the rename has user-visible effect.
-- No-op canary releases. If `@papia/cspell-kea@2.0.2` exists only to validate a pipeline, it doesn't need a user-facing line.
+- No-op canary releases. A per-package version that exists only to validate a release pipeline doesn't need a user-facing line.
 
 ### Cross-link pattern
 
@@ -113,7 +113,6 @@ Per-package CHANGELOGs that carry detail:
 
 - `packages/vscode-papia/CHANGELOG.md`
 - `packages/text-cli/CHANGELOG.md`
-- `packages/cspell-kea/CHANGELOG.md`
 
 ### Shape exemplars (in-tree)
 

@@ -46,7 +46,7 @@ you have a stable URL list (e.g. captured from network inspector).
 
 DEPENDENCIES
 ------------
-  pip install requests soundfile librosa
+  uv sync  # installs requests, soundfile, librosa from pyproject.toml
 """
 
 from __future__ import annotations

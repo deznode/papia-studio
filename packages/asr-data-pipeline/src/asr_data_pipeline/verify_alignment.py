@@ -42,7 +42,7 @@ Then you tally: PASS / total ≥ 0.80 → green light.
 
 DEPENDENCIES
 ------------
-  pip install soundfile numpy
+  uv sync  # installs soundfile, numpy from pyproject.toml
 
   TextGrid parsing is done inline (no praatio/tgt dependency) since the
   format is simple and external libs add install friction for a spike.

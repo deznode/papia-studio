@@ -4,11 +4,15 @@ Two modes:
   fetch    Download MP3s from a list of URLs.
   prepare  Organize a local directory of MP3s.
 
-Both modes produce an MFA-ready corpus directory:
+Both modes produce an MFA-ready corpus directory. Each utt_id is the
+source MP3's filename stem (so `wol01.mp3` → `wol01.wav` + `wol01.txt`),
+keeping the WAV ↔ transcript binding stable across re-runs even when the
+source set grows (a new earlier-sorting MP3 will not silently re-index
+existing files).
 
     data/corpus/grn-wol/
     ├── speaker_grn/
-    │   ├── wol01.wav       # 16kHz mono WAV
+    │   ├── wol01.wav       # 16kHz mono WAV (stem matches wol01.mp3)
     │   ├── wol01.txt       # ALUPEC-normalized transcript (you fill this in)
     │   ├── wol02.wav
     │   ├── wol02.txt
@@ -165,8 +169,13 @@ def _convert_and_manifest(
     """Convert each MP3 to 16kHz mono WAV; write empty transcript stubs; manifest."""
     entries: list[ManifestEntry] = []
 
-    for idx, (source, mp3_path) in enumerate(sorted(pairs, key=lambda x: x[1].name), 1):
-        utt_id = f"wol{idx:02d}"
+    for source, mp3_path in sorted(pairs, key=lambda x: x[1].name):
+        # utt_id derived from source stem (not positional) so adding a
+        # new earlier-sorting MP3 can't silently rebind an existing
+        # wol{N}.wav to a different source while the operator-edited
+        # wol{N}.txt stays in place — that would feed mismatched
+        # audio/transcript pairs into MFA.
+        utt_id = mp3_path.stem
         wav_path = out_dir / f"{utt_id}.wav"
         txt_path = out_dir / f"{utt_id}.txt"
 

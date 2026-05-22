@@ -41,11 +41,33 @@ before kicking off step 1, otherwise the spike result will be biased.
   is either genuinely missing vocabulary (expand the lexicon) or a
   contract violation (fix the transcript).
 
-- [ ] **Phoneset matches your installed `portuguese_mfa` version.** Run
-      `mfa model inspect dictionary portuguese_mfa | head -50` and verify all
-      phones in `kriolu_lexicon.dict` are present. The `dj` and `tx` digraphs
-      are split as `d ʒ` / `t ʃ` per the lexicon's design notes — confirm those
-      IPA symbols are in the model's phoneset.
+- [x] **Phoneset matches your installed `portuguese_mfa` version.** Verified
+      empirically 2026-05-22 against `portuguese_mfa` model version
+      `2.0.0rc4.dev19+ged818cb.d20220404` (train date 2022-05-28), captured via
+      `mfa model inspect acoustic portuguese_mfa`. Full 44-phone inventory:
+
+      ```
+      a ɐ ɐ̃ b β c d dʒ ð e ẽ ɛ f ɡ ɣ ɟ i ĩ j j̃ k l ʎ m n ɲ
+      o õ ɔ p ɾ ʁ s ʃ t tʃ u ũ v w w̃ x z ʒ  (plus ɨ — unused in Kriolu)
+      ```
+
+      Cross-reference against `kriolu_lexicon.dict` surfaced three lexicon
+      issues, all fixed in this PR:
+
+      1. **Hard error:** `ã` (open front nasal) → `ɐ̃` (open-mid central nasal).
+         8 entries. Model uses Portuguese convention `ɐ̃`, not `ã`.
+      2. **Hard error:** ASCII `g` (U+0067) → IPA `ɡ` (U+0261). 9 entries.
+         Model encodes plosive g as IPA script g.
+      3. **Audit recommendation:** affricate re-encoding. `t ʃ` → `tʃ`
+         (2 entries) and `d ʒ` → `dʒ` (7 entries) as single phones, not splits.
+         portuguese_mfa has both as single tokens; the splits worked syntactically
+         but trained alignment against the wrong acoustic targets — exactly the
+         "choppy boundaries cluster around dj/tx" failure mode anticipated in
+         § 3 below.
+
+      Post-fix audit: 35 unique phones in lexicon, all present in model
+      (verified via `comm -23 lexicon-phones model-phones` → empty). See
+      [`mfa-install.md` § 3](./mfa-install.md) for the inspection workflow.
 
 ---
 

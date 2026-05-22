@@ -4,7 +4,6 @@ import { SonuMark } from "@/components/icons/SonuMark";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { CliIcon } from "@/components/icons/CliIcon";
 import { KTxekaIcon } from "@/components/icons/KTxekaIcon";
-import { CspellIcon } from "@/components/icons/CspellIcon";
 
 export type Audience =
   | "Translators"
@@ -75,19 +74,5 @@ export const TOOLS: readonly Tool[] = [
       external: true,
     },
     Mark: KTxekaIcon,
-  },
-  {
-    id: "cspell-kea",
-    name: "cspell-kea",
-    description:
-      "CSpell dictionary for Cape Verdean Kriolu — drop into any spell-check pipeline.",
-    audiences: ["Developers"],
-    cta: {
-      label: "View on npm",
-      href: "https://www.npmjs.com/package/@papia/cspell-kea",
-      external: true,
-    },
-    install: "npm i -D @papia/cspell-kea",
-    Mark: CspellIcon,
   },
 ] as const;

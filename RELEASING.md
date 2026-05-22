@@ -15,7 +15,7 @@ The two are independent. Umbrella tag versions and per-package versions don't ha
 |---|---|---|
 | `vscode-papia` | Public sideload `.vsix` via GitHub Releases | Per-package — `vscode-papia-vX.Y.Z` |
 | `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` |
-| `cspell-kea` | Public npm — [`@papia/cspell-kea`](https://www.npmjs.com/package/@papia/cspell-kea) | Per-package — `cspell-kea-vX.Y.Z` |
+| `cspell-kea` | **Sunset** ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)) — npm `2.0.2` frozen; source stays as `vscode-papia` build input | None |
 | `skrebe-web` | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`) | None — `git rev-parse HEAD` is what's running |
 | `text-core` | Internal workspace package (`private: true`) | None |
 | `llm-core` | Internal workspace package (`private: true`) | None |
@@ -97,7 +97,7 @@ Before opening any release session, run:
 pnpm release:audit
 ```
 
-This walks every publishable package (`text-cli`, `cspell-kea`, `vscode-papia`) and reports: local `package.json` version vs. what's actually published (npm registry or GitHub Releases), whether the matching git tag exists, and any source commits in the package since the last tag. Exit code 0 = clean, 1 = drift.
+This walks every publishable package (`text-cli`, `vscode-papia`) and reports: local `package.json` version vs. what's actually published (npm registry or GitHub Releases), whether the matching git tag exists, and any source commits in the package since the last tag. Exit code 0 = clean, 1 = drift.
 
 Read the table top-to-bottom; if anything is red, fix it before starting the release. Common failures and their fix:
 
@@ -107,30 +107,24 @@ Read the table top-to-bottom; if anything is red, fix it before starting the rel
 
 The audit is read-only — safe to run whenever.
 
-## Cutting a per-package npm release (`text-cli` / `cspell-kea`)
+## Cutting a per-package npm release (`text-cli`)
 
-Both run the same flow. Substitute `<pkg>` with `text-cli` or `cspell-kea`.
-
-1. Bump `packages/<pkg>/package.json` `version` to `X.Y.Z`.
-2. Replace `## [Unreleased]` in `packages/<pkg>/CHANGELOG.md` with `## [X.Y.Z] — YYYY-MM-DD` (em-dash, not hyphen) and add a fresh `## [Unreleased]` above it.
-3. For `cspell-kea` only: regenerate the dictionary to catch wordlist drift and commit any changes:
+1. Bump `packages/text-cli/package.json` `version` to `X.Y.Z`.
+2. Replace `## [Unreleased]` in `packages/text-cli/CHANGELOG.md` with `## [X.Y.Z] — YYYY-MM-DD` (em-dash, not hyphen) and add a fresh `## [Unreleased]` above it.
+3. Commit + push to `main`.
+4. Tag and push:
    ```sh
-   pnpm -C packages/text-core build:cspell-dict
-   git diff packages/cspell-kea/kea.txt    # commit if changed
+   git tag text-cli-vX.Y.Z
+   git push origin text-cli-vX.Y.Z
    ```
-   The CI workflow re-runs this and fails if `kea.txt` is stale, so you'll see the error on push if you skip the step. But running locally first is faster.
-4. Commit + push to `main`.
-5. Tag and push:
-   ```sh
-   git tag <pkg>-vX.Y.Z
-   git push origin <pkg>-vX.Y.Z
-   ```
-6. The workflow (`release-<pkg>.yml`) verifies the tag matches `package.json`, runs the test suite (text-cli) or wordlist drift check (cspell-kea), publishes to npm, extracts the `## [X.Y.Z]` section from `packages/<pkg>/CHANGELOG.md`, and creates a **draft** GitHub Release using that section as the body.
-7. Eyeball the draft release body in the GitHub UI — it should match what you wrote in the per-package CHANGELOG — then publish. If the workflow's `Extract per-package release notes` step failed, fix the CHANGELOG section and re-tag.
+5. The workflow (`release-text-cli.yml`) verifies the tag matches `package.json`, runs the test suite, publishes to npm, extracts the `## [X.Y.Z]` section from `packages/text-cli/CHANGELOG.md`, and creates a **draft** GitHub Release using that section as the body.
+6. Eyeball the draft release body in the GitHub UI — it should match what you wrote in the per-package CHANGELOG — then publish. If the workflow's `Extract per-package release notes` step failed, fix the CHANGELOG section and re-tag.
 
-Verify with `npm view @papia/<pkg> version` returning `X.Y.Z`.
+Verify with `npm view @papia/text-cli version` returning `X.Y.Z`.
 
-**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json` and `packages/cspell-kea/package.json`, and re-link ADR-0012 (and ADR-0013, the spec 038 "and" rule design) in `packages/text-cli/README.md`. All stripped pre-publish to avoid 404s from npm against the private repo.
+**TODO — when `papia-studio` repo flips public:** restore `repository`, `bugs`, and `homepage` fields in `packages/text-cli/package.json`, and re-link ADR-0012 (and ADR-0013, the spec 038 "and" rule design) in `packages/text-cli/README.md`. All stripped pre-publish to avoid 404s from npm against the private repo.
+
+> `@papia/cspell-kea` was previously released through this same flow — sunset 2026-05-22 per [ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md). Source directory stays as the `vscode-papia` build input; the npm publication channel is closed. No further `cspell-kea-v*` tags will be cut.
 
 ## Adding a new per-package release track
 
@@ -153,24 +147,25 @@ When a new artifact becomes shippable (e.g., the planned `skrebe-cli` from ADR-0
 
 Both npm-publishing workflows authenticate to npm via [Trusted Publishing](https://docs.npmjs.com/trusted-publishers), not a long-lived `NPM_TOKEN`. The workflow exchanges its GitHub Actions OIDC identity for a short-lived publish credential at runtime — no secret to leak, rotate, or revoke.
 
-**Provenance is currently disabled** because npm rejects provenance attestations from private source repos (`422 Unprocessable Entity — Unsupported GitHub Actions source repository visibility: "private"`). The publish itself works fine via OIDC; only the signed-attestation feature is gated on the repo flipping public. When `deznode/papia-studio` becomes public, add `--provenance` back to the `pnpm publish` line in both `release-text-cli.yml` and `release-cspell-kea.yml` — see the NOTE comment in those files. After that, downstream consumers can verify with `npm view <pkg>@<version> --json | jq .dist.attestations`.
+**Provenance is currently disabled** because npm rejects provenance attestations from private source repos (`422 Unprocessable Entity — Unsupported GitHub Actions source repository visibility: "private"`). The publish itself works fine via OIDC; only the signed-attestation feature is gated on the repo flipping public. When `deznode/papia-studio` becomes public, add `--provenance` back to the `pnpm publish` line in `release-text-cli.yml` — see the NOTE comment in that file. After that, downstream consumers can verify with `npm view <pkg>@<version> --json | jq .dist.attestations`.
 
 ### One-time setup (per package)
 
-For each npm package, configure the trusted publisher on the npm side:
+For the npm package, configure the trusted publisher on the npm side:
 
 1. Sign in to <https://www.npmjs.com> with the `@papia` org owner account.
 2. Navigate to the package settings:
-   - `@papia/cspell-kea` → <https://www.npmjs.com/package/@papia/cspell-kea/access>
    - `@papia/text-cli` → <https://www.npmjs.com/package/@papia/text-cli/access>
 3. Scroll to **Publishing access** → **Trusted Publisher** → **Add Publisher**.
 4. Fill in:
    - **Publisher**: `GitHub Actions`
    - **Organization or user**: `deznode`
    - **Repository**: `papia-studio`
-   - **Workflow filename**: `release-cspell-kea.yml` (or `release-text-cli.yml`)
+   - **Workflow filename**: `release-text-cli.yml`
    - **Environment name**: leave empty (we don't use GitHub Environments)
 5. Save. The package is now linked to that specific workflow file in that specific repo. Nothing else (other workflows, forks, manual `npm publish`) can publish on its behalf.
+
+> `@papia/cspell-kea` previously had a trusted-publisher entry pointed at `release-cspell-kea.yml`. With the workflow file deleted ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)), the npm-side entry is dormant — it grants no access because no workflow exists to use it. Leaving it in place is harmless; removing via the same UI is cleaner.
 
 ### What this replaces
 
@@ -194,11 +189,11 @@ After adding the publisher config on npm, push a low-risk patch tag (e.g., bump 
 
 ## License + npm posture
 
-**License:** MIT for all npm-published packages (`text-cli`, `cspell-kea`) and their bundled `text-core` / `llm-core` deps. LICENSE files in each package; `"license": "MIT"` in each `package.json`. `text-core` and `llm-core` remain `"private": true`.
+**License:** MIT for the npm-published `text-cli` and its bundled `text-core` / `llm-core` deps. LICENSE files in each package; `"license": "MIT"` in each `package.json`. `text-core` and `llm-core` remain `"private": true`. `cspell-kea` also carries MIT — its frozen `2.0.2` tarball stays installable on npm; see [ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md).
 
 **`@papia` scope claim** (already done; documented for the next maintainer): created the org at <https://www.npmjs.com/org/create>, enabled 2FA on the owner account. Add additional maintainers with `npm org set @papia <username> developer`.
 
-**Pre-publish stripping:** `repository`, `bugs`, and `homepage` fields are deliberately absent from `packages/text-cli/package.json` and `packages/cspell-kea/package.json` while `deznode/papia-studio` is still a private repo — those fields would render as 404 links on npmjs.com. Restore them when the repo flips public (also re-link ADR-0012 and ADR-0013 in `packages/text-cli/README.md`).
+**Pre-publish stripping:** `repository`, `bugs`, and `homepage` fields are deliberately absent from `packages/text-cli/package.json` while `deznode/papia-studio` is still a private repo — those fields would render as 404 links on npmjs.com. Restore them when the repo flips public (also re-link ADR-0012 and ADR-0013 in `packages/text-cli/README.md`). `packages/cspell-kea/package.json` is now `private: true` and won't be re-published, so its lack of these fields is permanent.
 
 ## Eval CI (LLM regression watch)
 

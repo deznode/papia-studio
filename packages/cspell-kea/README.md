@@ -1,67 +1,24 @@
-# @papia/cspell-kea
+# @papia/cspell-kea (archived — internal build artifact)
 
-[![npm version](https://img.shields.io/npm/v/@papia/cspell-kea.svg)](https://www.npmjs.com/package/@papia/cspell-kea)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/deznode/papia-studio/blob/main/packages/cspell-kea/LICENSE)
+> **No longer published to npm.** The last published version is `2.0.2` (2026-05-15). It remains installable from the npm registry but no future versions will be cut. See [ADR-0018](https://github.com/deznode/papia-studio/blob/main/docs/adr/0018-sunset-cspell-kea-npm-publication.md) for the full reasoning.
 
-CSpell-compatible **Cape Verdean Kriolu** (Kabuverdianu, ISO 639-3 `kea`) dictionary, generated from the `@papia/text-core` ALUPEC wordlist (3267 entries).
+CSpell-compatible **Cape Verdean Kriolu** (Kabuverdianu, ISO 639-3 `kea`) dictionary, generated from the `@papia/text-core` ALUPEC wordlist (3267 entries). Inside the Papia Studio monorepo, `packages/cspell-kea/kea.txt` is consumed at build time by `packages/vscode-papia/scripts/bundle-cspell-kea.mjs` and shipped inside the `vscode-papia` `.vsix`.
 
-Pairs cleanly with [`vscode-papia`](https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia) (sideload `.vsix` from [GitHub Releases](https://github.com/deznode/papia-studio/releases)) — when you're using both ALUPEC linting (for orthography) and CSpell (for spell-checking), this dictionary stops CSpell from flagging valid Kriolu words as misspelled.
+## Looking for…
 
-## Install
+- **Kriolu spell-check in VS Code / Cursor?** Install [`vscode-papia`](https://github.com/deznode/papia-studio/tree/main/packages/vscode-papia) (sideload `.vsix` from [GitHub Releases](https://github.com/deznode/papia-studio/releases)). It bundles this dictionary internally and registers it with the `streetsidesoftware.code-spell-checker` extension automatically — no `.cspell.json` setup needed.
+- **Kriolu validation in CI or terminal?** Install [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) and run `papia lint`. It enforces the full ALUPEC orthography rule set (digraphs, forbidden diacritics, conjunction rules, false friends like `mas`/`ma`, `nau` crossover detection), not just wordlist membership.
 
-```bash
-npm install -D @papia/cspell-kea
-# or
-pnpm add -D @papia/cspell-kea
-```
+## Why was it sunset?
 
-The package ships just `kea.txt` + `cspell-ext.json` — no build step, no runtime dependencies.
+The package was created under the mistaken belief that npm publication was the only way to integrate a Kriolu dictionary with the cSpell VS Code extension. The extension actually exposes a public `registerConfig()` API used by ~50 official companion language extensions; `vscode-papia@0.3.2` now uses that API, removing the need for npm-based distribution. With no observed external consumers and `@papia/text-cli` serving the CI use case more completely, the npm channel has no remaining purpose. Full reasoning in [ADR-0018](https://github.com/deznode/papia-studio/blob/main/docs/adr/0018-sunset-cspell-kea-npm-publication.md).
 
-## Usage
+## Regeneration (internal)
 
-In your `.cspell.json` (or `cspell.config.yaml`):
-
-```jsonc
-{
-  "import": ["@papia/cspell-kea/cspell-ext.json"],
-  "overrides": [
-    {
-      "filename": "**/{*.kea,kea}.{md,mdx}",
-      "dictionaries": ["kea"]
-    }
-  ]
-}
-```
-
-The `overrides` block scopes the dictionary to files that follow the same naming convention `vscode-papia` uses for Kriolu detection (`*.kea.{md,mdx}` or `kea.{md,mdx}`). For frontmatter-tagged files (`language: kea` in plain `.md`/`.mdx`), CSpell can't auto-detect from frontmatter — list those globs explicitly or set the override to apply repo-wide.
-
-To apply Kriolu spelling rules everywhere:
-
-```jsonc
-{
-  "import": ["@papia/cspell-kea/cspell-ext.json"],
-  "dictionaries": ["kea"]
-}
-```
-
-## Limitations
-
-The dictionary is a phonetic/orthographic baseline. It does **not** include:
-
-- **Proper nouns** (place names, personal names, organizations).
-- **Recent neologisms** that aren't in the source wordlist.
-- **Loanwords** from English/Portuguese still in flux.
-- **Technical jargon** (programming terms, scientific vocabulary).
-- **Words containing Portuguese-influenced characters** (`ç`, `ã`, `õ`, `ñ`) — these are explicitly forbidden by ALUPEC and excluded from the dictionary.
-
-Add project-specific words to your `cspell.json` `words` list as you encounter them, or contribute back upstream to `@papia/text-core/alupec-wordlist.json`.
-
-## Regeneration
-
-The dictionary is committed to the repo so consumers don't need to build text-core. To refresh it after a wordlist update:
+The dictionary file lives in this directory as a build artifact for `vscode-papia`. To refresh it after a wordlist update:
 
 ```sh
 pnpm -C packages/text-core build:cspell-dict
 ```
 
-This reads `packages/text-core/src/alupec/alupec-wordlist.json` and rewrites `kea.txt`. Determine the new entry count from the script's stdout, bump this package's `version` field if entries changed materially, then commit both.
+This reads `packages/text-core/src/alupec/alupec-wordlist.json` and rewrites `kea.txt`. The next `vscode-papia` build picks up the updated bytes automatically via its `prebuild` step.

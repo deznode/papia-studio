@@ -4,6 +4,7 @@ import { SonuMark } from "@/components/icons/SonuMark";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { CliIcon } from "@/components/icons/CliIcon";
 import { KTxekaIcon } from "@/components/icons/KTxekaIcon";
+import { MarketplaceIcon } from "@/components/icons/MarketplaceIcon";
 
 export type Audience =
   | "Translators"
@@ -74,5 +75,14 @@ export const TOOLS: readonly Tool[] = [
       external: true,
     },
     Mark: KTxekaIcon,
+  },
+  {
+    id: "marketplace",
+    name: "Marketplace",
+    description:
+      "Browse and install community Kriolu glossary presets — curated domain packs that merge into your translations.",
+    audiences: ["Translators", "Diaspora", "CV Community"],
+    cta: { label: "Browse marketplace", href: "/marketplace" },
+    Mark: MarketplaceIcon,
   },
 ] as const;

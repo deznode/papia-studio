@@ -130,6 +130,14 @@ def cmd_fetch(args: argparse.Namespace) -> int:
         except Exception as e:  # noqa: BLE001
             print(f"  FAILED {url}: {e}", file=sys.stderr)
 
+    if not fetched:
+        print(
+            f"No audio downloaded ({len(urls)} URL(s) attempted; all failed or list empty). "
+            f"Refusing to write an empty manifest.",
+            file=sys.stderr,
+        )
+        return 1
+
     return _convert_and_manifest(fetched, out_dir)
 
 

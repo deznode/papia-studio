@@ -228,7 +228,7 @@ def main(argv: list[str] | None = None) -> int:
     all_segments: list[tuple[str, Interval, Path]] = []
     first_parsed_empty: Path | None = None
 
-    for tg_path in sorted(tg_dir.glob("*.TextGrid")):
+    for tg_path in sorted(tg_dir.rglob("*.TextGrid")):
         utt_id = tg_path.stem
         wav_path = audio_dir / f"{utt_id}.wav"
         if not wav_path.exists():
@@ -270,7 +270,9 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"    {line.rstrip()}", file=sys.stderr)
         return 1
 
-    print(f"Found {len(all_segments)} segments across {len(list(tg_dir.glob('*.TextGrid')))} files")
+    print(
+        f"Found {len(all_segments)} segments across {len(list(tg_dir.rglob('*.TextGrid')))} files"
+    )
 
     # Random sample
     sample_size = min(args.sample_size, len(all_segments))

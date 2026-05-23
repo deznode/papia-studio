@@ -1,0 +1,32 @@
+# Data artifacts (large, regenerable)
+data/raw/
+data/corpus/
+data/aligned/
+data/clips/
+data/*.mp3
+data/*.wav
+data/*.TextGrid
+
+# Keep manifests and scoring CSVs (small, decision-relevant)
+!data/**/manifest.json
+!data/**/scoring.csv
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual envs / build
+.venv/
+dist/
+build/
+*.whl
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

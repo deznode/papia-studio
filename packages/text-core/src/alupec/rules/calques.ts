@@ -28,16 +28,14 @@ export const MAS_RULE: ALUPECRule = {
 /**
  * Rule: porque/porkê → pamodi
  *
- * Portuguese "porque" or "porkê" (because) should be
- * Kriolu "pamodi" or "pabia".
+ * Portuguese "porque" or "porkê" (because) should be Kriolu "pamodi".
  */
 export const PORQUE_RULE: ALUPECRule = {
   id: "ALUPEC_CALQUE_PORQUE",
   name: "Prefer pamodi over porque",
   category: "calque",
   severity: "warning",
-  message:
-    "Use 'pamodi' or 'pabia' instead of 'porque/porkê' for 'because' in Kriolu",
+  message: "Use 'pamodi' instead of 'porque/porkê' for 'because' in Kriolu",
   pattern: new RegExp(unicodeWord("(porque|porkê)"), "giu"),
 };
 

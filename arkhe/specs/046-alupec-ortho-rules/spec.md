@@ -2,7 +2,7 @@
 
 **ID:** 046-alupec-ortho-rules
 **Created:** 2026-05-24
-**Status:** Draft
+**Status:** Complete
 
 ---
 
@@ -28,69 +28,69 @@ Already handled elsewhere, MUST NOT double-fire: `ch`→`tx` (DIGRAPH_TX), `ç`�
 
 **Acceptance Criteria:**
 
-- [ ] Flags `casa`, `como`, `nunca`, `claru`, `que`, `aquel`, `cidade` in target Kriolu text
-- [ ] Does NOT flag `ch`-words (owned by DIGRAPH_TX) or `ç`-words (owned by CEDILLA)
-- [ ] Suppressed inside `skipMask` regions (code fences, inline code, HTML/JSX, frontmatter)
-- [ ] Suppressed for proper nouns / brand allowlist via `isProperNoun(getFullWord(...))` (e.g. `Cabo`, `Chrome`, `ChatGPT`, `Cisco`)
-- [ ] Suppressed for parenthetical English glosses via `isParentheticalGloss` (e.g. `enkadea (chain)`)
-- [ ] Suppressed when the full word is in the user dictionary
-- [ ] Unit tests cover each transform branch + each negative/carve-out
+- [x] Flags `casa`, `como`, `nunca`, `claru`, `que`, `aquel`, `cidade` in target Kriolu text
+- [x] Does NOT flag `ch`-words (owned by DIGRAPH_TX) or `ç`-words (owned by CEDILLA)
+- [x] Suppressed inside `skipMask` regions (code fences, inline code, HTML/JSX, frontmatter)
+- [x] Suppressed for proper nouns / brand allowlist via `isProperNoun(getFullWord(...))` (e.g. `Cabo`, `Chrome`, `ChatGPT`, `Cisco`)
+- [x] Suppressed for parenthetical English glosses via `isParentheticalGloss` (e.g. `enkadea (chain)`)
+- [x] Suppressed when the full word is in the user dictionary
+- [x] Unit tests cover each transform branch + each negative/carve-out
 
 ### FR-002: Defuse-first autofix posture for FR-001
 
 **Description:** Per spec-042, ship the `c`/`q` rule as **`warning` severity with NO `expected`** (no autofix) in this release. No `computeExpected` case, no `validateDigraphMatch` entry. Autofix may be added in a later patch once field-tested.
 **Acceptance Criteria:**
 
-- [ ] Annotations from the rule carry `severity: "warning"` and `data.expected === undefined`
-- [ ] `papia fix` does not mutate `c`/`q` matches (no fix emitted)
-- [ ] A test asserts no autofix is produced for this rule
+- [x] Annotations from the rule carry `severity: "warning"` and `data.expected === undefined`
+- [x] `papia fix` does not mutate `c`/`q` matches (no fix emitted)
+- [x] A test asserts no autofix is produced for this rule
 
 ### FR-003: Add `ñ` forbidden-character rule (error + autofix)
 
 **Description:** Add `ALUPEC_CHAR_TILDE_N` to `FORBIDDEN_CHAR_RULES`: pattern `/ñ/gi`, `error` severity, with autofix `ñ→nh` wired in `linter.ts::computeExpected` and case-preserving via the existing `applyFix` chokepoint. Export from `index.ts`.
 **Acceptance Criteria:**
 
-- [ ] `niño`-style text flags `ñ` as error and autofixes to `nh` (`ninho`)
-- [ ] Case preserved (`Ñ`→`Nh`, all-caps handled by `preserveCase`)
-- [ ] Rule appears in `ALL_ALUPEC_RULES` and surfaces in `papia lint`/`fix`
-- [ ] Unit tests: positive, autofix value, skipMask suppression
+- [x] `niño`-style text flags `ñ` as error and autofixes to `nh` (`ninho`)
+- [x] Case preserved (`Ñ`→`Nh`, all-caps handled by `preserveCase`)
+- [x] Rule appears in `ALL_ALUPEC_RULES` and surfaces in `papia lint`/`fix`
+- [x] Unit tests: positive, autofix value, skipMask suppression
 
 ### FR-004: Add circumflex/grave review rules (warning, no autofix)
 
 **Description:** Add warning-only forbidden-char rules for `â ê î ô û à` (Portuguese stress marks; ALUPEC uses only acute accents). No `computeExpected` cases — mirrors `TILDE_A_RULE` (contextual, no autofix). May be a single rule with a character-class pattern or per-character rules — implementer's choice, but messages must name the offending mark.
 **Acceptance Criteria:**
 
-- [ ] `â ê î ô û à` each flagged as `warning` in target text
-- [ ] No autofix emitted (`data.expected === undefined`)
-- [ ] Does NOT flag valid acute accents `á é í ó ú`
-- [ ] Suppressed inside skipMask regions
-- [ ] Unit tests cover each mark + the acute-accent negative
+- [x] `â ê î ô û à` each flagged as `warning` in target text
+- [x] No autofix emitted (`data.expected === undefined`)
+- [x] Does NOT flag valid acute accents `á é í ó ú`
+- [x] Suppressed inside skipMask regions
+- [x] Unit tests cover each mark + the acute-accent negative
 
 ### FR-005: Surface `strictSpec` in the skrebe-web UI (settings toggle, default OFF)
 
 **Description:** Add a `strictSpec` user preference (default `false`) on the `/settings` page. `useAnnotations` reads it and passes `createLinter({ policy: { strictSpec } })` so `AND_COPULA_RULE` + `AND_NP_NUDGE_RULE` fire in "Check my Kriolu" when enabled. Mirrors vscode-papia's opt-in.
 **Acceptance Criteria:**
 
-- [ ] `/settings` exposes a labeled strictSpec toggle, default OFF, persisted with other preferences
-- [ ] When OFF: `e`-as-and and NP-nudge do not appear in Check results (current behavior preserved)
-- [ ] When ON: `AND_COPULA` (warning) and `AND_NP_NUDGE` (info) appear
-- [ ] Setting change re-runs checks (linter re-created with new policy)
-- [ ] Toggle copy explains the e-copula false-positive trade-off
+- [x] `/settings` exposes a labeled strictSpec toggle, default OFF, persisted with other preferences
+- [x] When OFF: `e`-as-and and NP-nudge do not appear in Check results (current behavior preserved)
+- [x] When ON: `AND_COPULA` (warning) and `AND_NP_NUDGE` (info) appear
+- [x] Setting change re-runs checks (linter re-created with new policy)
+- [x] Toggle copy explains the e-copula false-positive trade-off
 
 ### FR-006: Correct the `kriolu-audit` skill `ñ` drift
 
 **Description:** `.claude/skills/kriolu-audit/SKILL.md` (description line ~8 and Level-1 forbidden-chars bullet ~41–43) claims `ñ` is caught. Once FR-003 lands the claim becomes true; verify the wording matches reality (ñ = error-level forbidden char) and tighten any remaining inaccuracy (e.g. note li/ni digraphs are wordlist-gated warnings, not errors).
 **Acceptance Criteria:**
 
-- [ ] SKILL.md `ñ` claims are accurate against the shipped rule set
-- [ ] No remaining claim of a rule that doesn't exist
+- [x] SKILL.md `ñ` claims are accurate against the shipped rule set
+- [x] No remaining claim of a rule that doesn't exist
 
 ### FR-007: Document the TILDE_A consistency decision
 
 **Description:** `TILDE_A` deliberately stays `warning` + no autofix (ã→an is contextual) while sibling `ç`/`õ` are error+autofix. Record this rationale so it doesn't read as an oversight (code comment is already present; ensure it's clear, and note in plan/ADR).
 **Acceptance Criteria:**
 
-- [ ] Rationale captured in code comment and spec/ADR; no code change to TILDE_A behavior
+- [x] Rationale captured in code comment and spec/ADR; no code change to TILDE_A behavior
 
 ---
 

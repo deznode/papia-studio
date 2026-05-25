@@ -142,6 +142,42 @@ describe("c/q elimination rules", () => {
       expect(anns).toHaveLength(0);
     });
 
+    it("defers `co` — owned by K_APOSTROPHE (→ `ku`), so c/q stays silent", () => {
+      // Whole-word `co` is owned by a more specific rule; the generic "use k"
+      // hint would point at the still-wrong `ko`. (Cross-rule ownership is
+      // asserted in linter.test.ts where ALL_ALUPEC_RULES is registered.)
+      expect(
+        linter
+          .lint("N ta papia co bo")
+          .filter((a) => a.rule_id.startsWith("ALUPEC_ORTHO_"))
+      ).toHaveLength(0);
+    });
+
+    it("defers `porque` — owned by PORQUE calque (→ `pamodi`), so c/q stays silent", () => {
+      expect(
+        linter
+          .lint("porque N ten fómi")
+          .filter((a) => a.rule_id.startsWith("ALUPEC_ORTHO_"))
+      ).toHaveLength(0);
+    });
+
+    it("deferral is case-insensitive (`Co`, `Porque`)", () => {
+      for (const word of ["Co", "Porque"]) {
+        expect(
+          linter.lint(word).filter((a) => a.rule_id.startsWith("ALUPEC_ORTHO_"))
+        ).toHaveLength(0);
+      }
+    });
+
+    it("does NOT over-suppress non-owned hard-c lookalikes (`contu` still flags)", () => {
+      // Guard against the skip set being too broad: `contu` is a hard-c word
+      // that no other rule owns, so C_HARD must still flag it.
+      expect(
+        linter.lint("contu").filter((a) => a.rule_id === "ALUPEC_ORTHO_C_HARD")
+          .length
+      ).toBeGreaterThan(0);
+    });
+
     it("suppresses words in the user dictionary", () => {
       const anns = linter
         .lint("casa", {

@@ -42,7 +42,12 @@ export const TILDE_O_RULE: ALUPECRule = {
  * Portuguese nasal vowel ã is typically 'an' in ALUPEC,
  * but some words may use it differently. Flag for review.
  *
- * NOTE: No autofix - requires contextual review.
+ * INTENTIONAL no-autofix: `ã` stays `warning` with no `computeExpected` case
+ * while its siblings `ç` (CEDILLA) and `õ` (TILDE_O) are `error` + autofix.
+ * This is a deliberate decision, NOT an oversight — `ã`→`an` is contextual
+ * (the correct ALUPEC spelling depends on the word), so there is no safe
+ * mechanical rewrite. The `CIRCUMFLEX_GRAVE_RULE` below follows the same
+ * warning/no-autofix posture for the same reason. See ADR-0019 (§4).
  */
 export const TILDE_A_RULE: ALUPECRule = {
   id: "ALUPEC_CHAR_TILDE_A",

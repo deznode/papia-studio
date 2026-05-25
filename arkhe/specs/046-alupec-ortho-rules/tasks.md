@@ -47,13 +47,13 @@ Create `C_HARD_RULE` (`ca/co/cu`/`c`+consonant→`k`), `C_SOFT_RULE` (`ce/ci`→
 
 ### Acceptance Criteria
 
-- [ ] `casa`, `como`, `kuza`-source `cuza`, `claru`-source `claru` flagged by C_HARD → suggests `k`
-- [ ] `cidade`, `centru` flagged by C_SOFT → suggests `s`
-- [ ] `que`, `aquel`, `quatru`-source flagged by Q with correct `k`/`ku` suggestion
-- [ ] `chiga` NOT flagged by C_HARD (following `h` excluded; owned by DIGRAPH_TX)
-- [ ] All emit `severity: "warning"`, `data.found` set, `data.expected` UNSET
-- [ ] Proper nouns (`Cabo`, `Cisco`, `Chrome`), parenthetical glosses, and skipMask regions suppress matches
-- [ ] Tests cover each branch + each carve-out (positive + negative)
+- [x] `casa`, `como`, `kuza`-source `cuza`, `claru`-source `claru` flagged by C_HARD → suggests `k`
+- [x] `cidade`, `centru` flagged by C_SOFT → suggests `s`
+- [x] `que`, `aquel`, `quatru`-source flagged by Q with correct `k`/`ku` suggestion
+- [x] `chiga` NOT flagged by C_HARD (following `h` excluded; owned by DIGRAPH_TX)
+- [x] All emit `severity: "warning"`, `data.found` set, `data.expected` UNSET
+- [x] Proper nouns (`Cabo`, `Cisco`, `Chrome`), parenthetical glosses, and skipMask regions suppress matches
+- [x] Tests cover each branch + each carve-out (positive + negative)
 
 ### Technical Notes
 
@@ -85,11 +85,11 @@ Add `TILDE_N_RULE` (`/ñ/gi`, `error`) with autofix `ñ→nh` via a `computeExpe
 
 ### Acceptance Criteria
 
-- [ ] `ñ` flagged as `error`, autofixes to `nh` (case-preserving: `Ñ`→`Nh`)
-- [ ] `â ê î ô û à` each flagged as `warning`, no autofix
-- [ ] Valid acute accents `á é í ó ú` NOT flagged
-- [ ] skipMask suppression holds
-- [ ] Tests: ñ positive + autofix value + case; each circumflex/grave mark; acute-accent negative
+- [x] `ñ` flagged as `error`, autofixes to `nh` (case-preserving: `Ñ`→`Nh`)
+- [x] `â ê î ô û à` each flagged as `warning`, no autofix
+- [x] Valid acute accents `á é í ó ú` NOT flagged
+- [x] skipMask suppression holds
+- [x] Tests: ñ positive + autofix value + case; each circumflex/grave mark; acute-accent negative
 
 ### Technical Notes
 
@@ -112,7 +112,7 @@ pnpm -C packages/text-core test -- forbidden-chars
 **Effort**: S
 **Dependencies**: [T-01, T-02]
 **Wave**: 2
-**Status**: SELECTED
+**Status**: COMPLETED
 **Files**: `packages/text-core/src/alupec/index.ts`, `packages/text-core/src/alupec/types.ts`, `packages/text-core/src/alupec/linter.test.ts`
 
 ### Description
@@ -121,10 +121,10 @@ Spread `C_ELISION_RULES` into `ALL_ALUPEC_RULES`; add named exports for all new 
 
 ### Acceptance Criteria
 
-- [ ] `createLinter().registerAll(ALL_ALUPEC_RULES).getRules()` includes all new rule IDs
-- [ ] New consts exported from `index.ts`
-- [ ] `tsc`/type-check passes with `"orthography"` category
-- [ ] linter.test.ts registration assertion updated and green
+- [x] `createLinter().registerAll(ALL_ALUPEC_RULES).getRules()` includes all new rule IDs
+- [x] New consts exported from `index.ts`
+- [x] `tsc`/type-check passes with `"orthography"` category
+- [x] linter.test.ts registration assertion updated and green
 
 ### Verification
 
@@ -152,11 +152,11 @@ Add a `strictSpec: boolean` preference (default `false`, persisted) with a label
 
 ### Acceptance Criteria
 
-- [ ] `/settings` shows a strictSpec toggle, default OFF, persisted with other prefs
-- [ ] OFF → `AND_COPULA`/`AND_NP_NUDGE` absent from Check results (current behavior)
-- [ ] ON → those rules appear (warning + info)
-- [ ] Changing the toggle re-runs checks (linter re-created)
-- [ ] Existing persisted prefs unaffected (additive field)
+- [x] `/settings` shows a strictSpec toggle, default OFF, persisted with other prefs
+- [x] OFF → `AND_COPULA`/`AND_NP_NUDGE` absent from Check results (current behavior)
+- [x] ON → those rules appear (warning + info)
+- [x] Changing the toggle re-runs checks (linter re-created)
+- [x] Existing persisted prefs unaffected (additive field)
 
 ### Technical Notes
 
@@ -179,7 +179,7 @@ pnpm test:web
 **Effort**: S
 **Dependencies**: [T-02]
 **Wave**: 2
-**Status**: SELECTED
+**Status**: COMPLETED
 **Files**: `.claude/skills/kriolu-audit/SKILL.md`, `packages/text-core/src/alupec/rules/forbidden-chars.ts` (comment)
 
 ### Description
@@ -188,8 +188,8 @@ Update `kriolu-audit` SKILL.md so the `ñ` claim is accurate (now true), and tig
 
 ### Acceptance Criteria
 
-- [ ] No SKILL.md claim references a non-existent rule
-- [ ] TILDE_A rationale documented in code comment
+- [x] No SKILL.md claim references a non-existent rule
+- [x] TILDE_A rationale documented in code comment
 
 ### Verification
 
@@ -208,7 +208,7 @@ grep -n "ñ" .claude/skills/kriolu-audit/SKILL.md
 **Effort**: S
 **Dependencies**: [T-01, T-02, T-03, T-04, T-05]
 **Wave**: 3
-**Status**: SELECTED
+**Status**: COMPLETED
 **Files**: (none — verification only)
 
 ### Description
@@ -217,11 +217,11 @@ Full verification gate: build core, run all suites, lint, and a manual skrebe sm
 
 ### Acceptance Criteria
 
-- [ ] `pnpm build:core` clean
-- [ ] `pnpm test:core` green (incl. new tests)
-- [ ] `pnpm test:web` green
-- [ ] `pnpm lint` clean (ESLint + Ruff)
-- [ ] Manual: typing `casa que cidade ñiru` in skrebe Check shows expected warnings/error; strictSpec toggle gates `e`-as-and
+- [x] `pnpm build:core` clean
+- [x] `pnpm test:core` green (incl. new tests) — 868/868
+- [x] `pnpm test:web` green — 750/750
+- [x] `pnpm lint` clean (ESLint + Ruff) — exit 0; 11 pre-existing warnings in untouched files, 0 errors
+- [x] Manual: typing `casa que cidade ñiru` in skrebe Check shows expected warnings/error; strictSpec toggle gates `e`-as-and — verified programmatically against the built bundle via `createLinter({ policy: { strictSpec } })` (ñ→error, c→k/s warns, qu→k warn; OFF=0 AND diagnostics, ON=`ALUPEC_FUNC_AND_COPULA`)
 
 ### Verification
 

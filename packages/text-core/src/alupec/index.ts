@@ -6,6 +6,7 @@
 
 import type { ALUPECRule } from "./types.js";
 import { FORBIDDEN_CHAR_RULES } from "./rules/forbidden-chars.js";
+import { C_ELISION_RULES } from "./rules/c-elimination.js";
 import { DIGRAPH_RULES } from "./rules/digraphs.js";
 import { CALQUE_RULES } from "./rules/calques.js";
 import { FUNCTION_WORD_RULES } from "./rules/function-words.js";
@@ -40,7 +41,16 @@ export {
   CEDILLA_RULE,
   TILDE_O_RULE,
   TILDE_A_RULE,
+  TILDE_N_RULE,
+  CIRCUMFLEX_GRAVE_RULE,
 } from "./rules/forbidden-chars.js";
+
+export {
+  C_ELISION_RULES,
+  C_HARD_RULE,
+  C_SOFT_RULE,
+  Q_RULE,
+} from "./rules/c-elimination.js";
 
 export {
   DIGRAPH_RULES,
@@ -125,9 +135,18 @@ export type {
   WordCorrectionOverlay,
 } from "./wordlist-merged.js";
 
-/** All ALUPEC rules combined */
+/**
+ * All ALUPEC rules combined.
+ *
+ * Order is by family and is not load-bearing for correctness — the linter
+ * collects matches from every rule independently (no first-match-wins). Where
+ * two families could fire on the same token, the narrower rule carves the
+ * broader one out explicitly (e.g. `C_ELISION_RULES` defers `co`/`porque` to
+ * the function-word/calque rules), so emission order does not change results.
+ */
 export const ALL_ALUPEC_RULES: ALUPECRule[] = [
   ...FORBIDDEN_CHAR_RULES,
+  ...C_ELISION_RULES,
   ...DIGRAPH_RULES,
   ...CALQUE_RULES,
   ...FUNCTION_WORD_RULES,

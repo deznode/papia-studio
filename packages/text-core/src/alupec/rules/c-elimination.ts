@@ -47,10 +47,25 @@ const C_SOFT_PATTERN = /c(?=[eiéí])/giu;
 const Q_PATTERN = /qu(?=[aeioáéíóú])|q/giu;
 
 /**
+ * Whole-word tokens that a more specific function-word or calque rule already
+ * owns and gives better-targeted advice for. The generic c/q hint ("use k")
+ * would point at a still-wrong intermediate form, so the c/q family defers:
+ *   - `co`     → `ALUPEC_FUNC_K_APOSTROPHE` (suggests `ku`, not `ko`)
+ *   - `porque` → `ALUPEC_CALQUE_PORQUE`    (suggests `pamodi`, not `porke`)
+ *
+ * Curated stopgap matched against the lowercased full word. The principled fix
+ * is a cross-rule ownership/priority mechanism (tracked as a follow-up); until
+ * then, new function-word/calque tokens containing `c`/`q` must be added here.
+ */
+const RULE_OWNED_TOKENS = new Set(["co", "porque"]);
+
+/**
  * Shared carve-out filter for the c/q family. Mirrors `CH_TO_TX_RULE`:
  * suppresses matches inside skip-mask regions, brand/proper-noun tokens, and
- * English parenthetical glosses. User-dictionary suppression is automatic via
- * the linter loop (`getFullWord` post-filter), so it is not repeated here.
+ * English parenthetical glosses. Also defers whole words already owned by a
+ * more specific rule (`RULE_OWNED_TOKENS`). User-dictionary suppression is
+ * automatic via the linter loop (`getFullWord` post-filter), so it is not
+ * repeated here.
  *
  * No `expected` is emitted — defuse-first (FR-002).
  */
@@ -66,6 +81,7 @@ function validateBareCorQ(
 
     const fullWord = getFullWord(text, m.index, m.index + m[0].length);
     if (isProperNoun(fullWord)) continue;
+    if (RULE_OWNED_TOKENS.has(fullWord.toLowerCase())) continue;
 
     // Re-derive Unicode full-word offsets so the gloss heuristic can inspect
     // the surrounding parenthetical context (matches CH_TO_TX_RULE).

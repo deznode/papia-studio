@@ -1,0 +1,16 @@
+{
+  "name": "papia-studio-plugins",
+  "metadata": {
+    "description": "Claude Code plugins for Cape Verdean Kriolu (Kabuverdianu) tooling from Papia Studio."
+  },
+  "owner": {
+    "name": "Papia Studio"
+  },
+  "plugins": [
+    {
+      "name": "kriolu",
+      "source": "./plugins/kriolu",
+      "description": "Kriolu ALUPEC proofreading + audit learning loop (papia-backed)."
+    }
+  ]
+}

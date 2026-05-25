@@ -1,0 +1,8 @@
+{
+  "name": "kriolu",
+  "description": "Cape Verdean Kriolu (ALUPEC) proofreading learning loop: deterministic papia linting + LLM contextual review, an append-only correction ledger, and a ledger auditor that proposes reference improvements. Works standalone and inside content pipelines.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Papia Studio"
+  }
+}

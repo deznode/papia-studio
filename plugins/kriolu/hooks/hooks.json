@@ -1,0 +1,16 @@
+{
+  "description": "Append kriolu-proofread findings to the kriolu ledger so kriolu-audit can learn from them",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/append_ledger.py"
+          }
+        ]
+      }
+    ]
+  }
+}

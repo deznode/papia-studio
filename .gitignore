@@ -208,3 +208,6 @@ design-intent/google-stitch/**/*.html
 .scratch
 reviews
 .claude-design
+
+# Kriolu proofread/audit learning-loop state (plugin: kriolu)
+.kriolu/

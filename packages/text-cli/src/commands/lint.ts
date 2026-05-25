@@ -5,6 +5,7 @@ import {
   type Annotation,
   type GlossaryEntry,
 } from "@papia/text-core";
+import pkg from "../../package.json" with { type: "json" };
 import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
 import { loadInput } from "../core/load-input.js";
 import { loadConfig } from "../config/load.js";
@@ -13,6 +14,7 @@ import type { ResolvedIO } from "../io.js";
 import { createReporter, type ReporterName } from "../reporters/index.js";
 import type { MarkdownReporterOptions } from "../reporters/markdown.js";
 import type { JsonReporterOptions } from "../reporters/json.js";
+import type { KrioluReporterOptions } from "../reporters/kriolu.js";
 import { KNOWN_EDITORS } from "../reporters/editor-registry.js";
 
 export function lintCommand(io: ResolvedIO) {
@@ -30,7 +32,7 @@ export function lintCommand(io: ResolvedIO) {
       reporter: {
         type: "string",
         default: "pretty",
-        description: "Output format: pretty | json | markdown",
+        description: "Output format: pretty | json | markdown | kriolu",
       },
       editor: {
         type: "string",
@@ -53,6 +55,7 @@ export function lintCommand(io: ResolvedIO) {
       let reporterName: ReporterName;
       if (reporterArg === "json") reporterName = "json";
       else if (reporterArg === "markdown") reporterName = "markdown";
+      else if (reporterArg === "kriolu") reporterName = "kriolu";
       else reporterName = "pretty";
 
       // --- Validate --skrebe-host (hard error — abort before linting) ---
@@ -60,7 +63,9 @@ export function lintCommand(io: ResolvedIO) {
         try {
           const parsed = new URL(String(args["skrebe-host"]));
           if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-            io.stderr.write(`papia lint: invalid --skrebe-host: must be an http(s) URL\n`);
+            io.stderr.write(
+              `papia lint: invalid --skrebe-host: must be an http(s) URL\n`
+            );
             process.exitCode = EXIT.ERROR;
             return;
           }
@@ -84,7 +89,7 @@ export function lintCommand(io: ResolvedIO) {
             validatedEditorNames.push(name);
           } else {
             io.stderr.write(
-              `papia lint: warning: unknown --editor name "${name}" — supported: ${KNOWN_EDITORS.join(", ")}\n`,
+              `papia lint: warning: unknown --editor name "${name}" — supported: ${KNOWN_EDITORS.join(", ")}\n`
             );
           }
         }
@@ -92,7 +97,13 @@ export function lintCommand(io: ResolvedIO) {
 
       // --- Validate --editor-url-template placeholders (soft warning) ---
       if (args["editor-url-template"]) {
-        const knownPlaceholders = new Set(["absPath", "relPath", "basename", "line", "col"]);
+        const knownPlaceholders = new Set([
+          "absPath",
+          "relPath",
+          "basename",
+          "line",
+          "col",
+        ]);
         const tmpl = String(args["editor-url-template"]);
         const placeholderRe = /\{(\w+)(?::raw)?\}/g;
         let match: RegExpExecArray | null;
@@ -100,20 +111,21 @@ export function lintCommand(io: ResolvedIO) {
           const name = match[1] ?? "";
           if (name && !knownPlaceholders.has(name)) {
             io.stderr.write(
-              `papia lint: warning: unknown template placeholder "{${name}}" — supported: absPath, relPath, basename, line, col\n`,
+              `papia lint: warning: unknown template placeholder "{${name}}" — supported: absPath, relPath, basename, line, col\n`
             );
           }
         }
       }
 
-      // --- Cross-flag warning: editor flags only affect json/markdown reporters ---
+      // --- Cross-flag warning: editor flags only affect json/markdown/kriolu reporters ---
       if (
         reporterName !== "markdown" &&
         reporterName !== "json" &&
+        reporterName !== "kriolu" &&
         (args["editor"] || args["editor-url-template"] || args["skrebe-host"])
       ) {
         io.stderr.write(
-          `papia lint: warning: --editor/--editor-url-template/--skrebe-host have no effect with --reporter=${reporterArg} (use --reporter=markdown or --reporter=json)\n`,
+          `papia lint: warning: --editor/--editor-url-template/--skrebe-host have no effect with --reporter=${reporterArg} (use --reporter=markdown, --reporter=json, or --reporter=kriolu)\n`
         );
       }
 
@@ -153,7 +165,7 @@ export function lintCommand(io: ResolvedIO) {
         }),
       });
       const diagnostics = annotations.map((a: Annotation) =>
-        fromLinterMatch(a, source.filePath, source.text),
+        fromLinterMatch(a, source.filePath, source.text)
       );
       const summary = computeSummary(diagnostics, 1);
 
@@ -162,18 +174,25 @@ export function lintCommand(io: ResolvedIO) {
         templates: args["editor-url-template"]
           ? [String(args["editor-url-template"])]
           : [],
-        skrebeHost: args["skrebe-host"] ? String(args["skrebe-host"]) : undefined,
+        skrebeHost: args["skrebe-host"]
+          ? String(args["skrebe-host"])
+          : undefined,
         workspaceRoot: process.cwd(),
       };
       const markdownOpts: MarkdownReporterOptions | undefined =
         reporterName === "markdown" ? editorOpts : undefined;
       const jsonOpts: JsonReporterOptions | undefined =
         reporterName === "json" ? editorOpts : undefined;
+      const krioluOpts: KrioluReporterOptions | undefined =
+        reporterName === "kriolu"
+          ? { ...editorOpts, papiaVersion: pkg.version }
+          : undefined;
 
       const reporter = createReporter(reporterName, {
         text: { color: (io.stdout as NodeJS.WriteStream).isTTY ?? false },
         json: jsonOpts,
         markdown: markdownOpts,
+        kriolu: krioluOpts,
       });
       io.stdout.write(reporter.format(diagnostics, summary));
 

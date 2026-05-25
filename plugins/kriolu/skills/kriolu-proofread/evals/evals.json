@@ -1,0 +1,23 @@
+{
+  "skill_name": "kriolu-proofread",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Proofread this Kriolu text for ALUPEC compliance:\n\nJDBC i manera ki es ta trabadja ku bazi di dadus. Kuandu bu ta prisiza le i skrebe dadus, JDBC ta fornese interface entre bu aplikason i bazi di dadus.\n\nMas tardi bu ta aprende kumu bu ta uza PreparedStatement, pamodi é mas seguru kontra SQL injection. Não é difisil — bu ta ve.\n\nPa bu kumesa, bu ta prisiza un driver. Chefo di es driver é un ponte entre Java i kualker bazi di dadus rilasional.",
+      "expected_output": "Review report identifying: 1 error (Chefo→Txefo digraph), warnings (Mas→Ma calque, Não→Ka calque), and a note distinguishing comparative 'mas' from conjunction 'mas'. NO 'and'-conjunction flag: the text uses 'i' for 'and' consistently, so papia ≥0.2.0 emits no ALUPEC_FUNC_AND_CONSISTENCY diagnostic and never rewrites 'i'→'e' (that would introduce copula homonymy). ALUPEC compliance score around 80-90%.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Fix this Kriolu text (--fix mode). Apply safe corrections:\n\nOji n' ta skrebe sobre kumu bu ta instala Docker na bu komputador. Pra kumesa, bu ta prisiza d' um konta na Docker Hub. Não é dificil, mas bu ta prisiza pasensia.\n\nPorque Docker ta uza containers, bu ta podi kore kualker aplikason sem preokupa k' dependencias. É txeu bon!",
+      "expected_output": "Corrected text with: n'→na, Pra→Pa, d'→di, Não→Ka, mas→ma, Porque→Pamodi, k'→ku. Should NOT change 'txeu' or other valid Kriolu. Should produce a diff summary of changes.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Review this Barlavento Kriolu text:\n\nM sta kontente pamodi m konsigi faze es tutorial. Ti ta trabadja ben na m komputador. Se bu tem duvida, bu podi manda mensajen pa nos email.\n\nEs é un ezemplu di kumu bu ta uza Python pa kria skrips simples. M ta spera ki bu gosta!",
+      "expected_output": "Should correctly detect Barlavento dialect (M pronoun, ti ta progressive). Should have very high ALUPEC compliance (95%+). Should NOT flag M→N or ti ta→sa ta as errors. May note 'skrips' as uncertain loanword adaptation.",
+      "files": []
+    }
+  ]
+}

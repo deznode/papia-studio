@@ -26,6 +26,7 @@ interface SettingsContextValue {
   setAutosaveInterval: (interval: number) => void;
   setAlupecEnabled: (enabled: boolean) => void;
   setGlossaryEnabled: (enabled: boolean) => void;
+  setStrictSpec: (enabled: boolean) => void;
   setAIProvider: (provider: AIProvider) => void;
   setAIModel: (model: string) => void;
   setTMFuzzyThreshold: (threshold: number) => void;
@@ -85,6 +86,10 @@ function loadAllSettings(): AppSettings {
       STORAGE_KEYS.glossaryEnabled,
       DEFAULT_SETTINGS.glossaryEnabled
     ),
+    strictSpec: loadSetting(
+      STORAGE_KEYS.strictSpec,
+      DEFAULT_SETTINGS.strictSpec
+    ),
     aiProvider,
     aiModel,
     tmFuzzyThreshold: loadSetting(
@@ -113,6 +118,12 @@ export function SettingsProvider({
   const [isHydrated, setIsHydrated] = useState(false);
 
   useLayoutEffect(() => {
+    // One-time hydration from localStorage after mount. Initial render must use
+    // DEFAULT_SETTINGS so the server pass and the client's first render match;
+    // we then sync the persisted values in. This setState-in-effect is the
+    // intended pattern for hydrating from an external system (localStorage),
+    // not a cascading-render bug.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSettings(loadAllSettings());
     setIsHydrated(true);
   }, []);
@@ -135,6 +146,11 @@ export function SettingsProvider({
   const setGlossaryEnabled = useCallback((enabled: boolean) => {
     setSettings((prev) => ({ ...prev, glossaryEnabled: enabled }));
     saveSetting(STORAGE_KEYS.glossaryEnabled, enabled);
+  }, []);
+
+  const setStrictSpec = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, strictSpec: enabled }));
+    saveSetting(STORAGE_KEYS.strictSpec, enabled);
   }, []);
 
   const setAIProvider = useCallback((provider: AIProvider) => {
@@ -179,6 +195,7 @@ export function SettingsProvider({
       setAutosaveInterval,
       setAlupecEnabled,
       setGlossaryEnabled,
+      setStrictSpec,
       setAIProvider,
       setAIModel,
       setTMFuzzyThreshold,
@@ -190,6 +207,7 @@ export function SettingsProvider({
       setAutosaveInterval,
       setAlupecEnabled,
       setGlossaryEnabled,
+      setStrictSpec,
       setAIProvider,
       setAIModel,
       setTMFuzzyThreshold,

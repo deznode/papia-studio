@@ -29,6 +29,11 @@ interface UseAnnotationsOptions {
   alupecEnabled?: boolean;
   /** Whether glossary enforcement is enabled (default: true) */
   glossaryEnabled?: boolean;
+  /**
+   * Opt-in spec-strict "and" rules (`AND_COPULA` + `AND_NP_NUDGE`).
+   * Default false — passed straight to `createLinter({ policy: { strictSpec } })`.
+   */
+  strictSpec?: boolean;
 }
 
 interface UseAnnotationsResult {
@@ -64,6 +69,7 @@ export function useAnnotations(
     userWords,
     alupecEnabled = true,
     glossaryEnabled = true,
+    strictSpec = false,
   } = options;
 
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
@@ -71,28 +77,36 @@ export function useAnnotations(
   const [isChecking, setIsChecking] = useState(false);
 
   const pipelineRef = useRef<ReturnType<typeof createPipeline> | null>(null);
-  const linterRef = useRef<ReturnType<typeof createLinter> | null>(null);
+  // The linter is state, not a ref, because its `strictSpec` policy is resolved
+  // at construction time (registers AND_COPULA + AND_NP_NUDGE). Holding it in
+  // state makes `runChecks` re-derive — and the auto-run effect re-fire — when
+  // the policy changes, without listing `strictSpec` as an unused dependency.
+  const [linter, setLinter] = useState<ReturnType<typeof createLinter> | null>(
+    null
+  );
 
   useEffect(() => {
     const pipeline = createPipeline();
-    const linter = createLinter();
+    const nextLinter = createLinter({ policy: { strictSpec } });
 
     pipeline.register(createPreservationCheck());
     pipeline.register(createGlossaryCheck());
-    linter.registerAll(ALL_ALUPEC_RULES);
+    nextLinter.registerAll(ALL_ALUPEC_RULES);
 
     pipelineRef.current = pipeline;
-    linterRef.current = linter;
+    setLinter(nextLinter);
 
     return () => {
       pipelineRef.current = null;
-      linterRef.current = null;
+      // Intentionally do NOT setLinter(null) here: on a strictSpec change the
+      // setup below immediately replaces it, and nulling first would add a
+      // redundant render/check cycle (the !linter guard fires, then the real
+      // check runs). The stale linter is simply overwritten.
     };
-  }, []);
+  }, [strictSpec]);
 
   const runChecks = useCallback(() => {
     const pipeline = pipelineRef.current;
-    const linter = linterRef.current;
 
     if (!pipeline || !linter) return;
 
@@ -157,6 +171,9 @@ export function useAnnotations(
     userWords,
     alupecEnabled,
     glossaryEnabled,
+    // The linter instance carries the strictSpec policy; re-running when it is
+    // rebuilt lets a policy change take effect.
+    linter,
   ]);
 
   const clearAnnotations = useCallback(() => {

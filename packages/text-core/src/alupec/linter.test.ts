@@ -57,9 +57,40 @@ describe("ALUPECLinter", () => {
       expect(linter.getRules().length).toBeGreaterThan(10);
     });
 
+    it("registers the new orthography (c/q) and diacritic rule IDs", () => {
+      const ids = new Set(linter.getRules().map((r) => r.id));
+      // c/q elimination family (T-01, wired via C_ELISION_RULES)
+      expect(ids.has("ALUPEC_ORTHO_C_HARD")).toBe(true);
+      expect(ids.has("ALUPEC_ORTHO_C_SOFT")).toBe(true);
+      expect(ids.has("ALUPEC_ORTHO_Q")).toBe(true);
+      // forbidden-diacritic additions (T-02)
+      expect(ids.has("ALUPEC_CHAR_TILDE_N")).toBe(true);
+      expect(ids.has("ALUPEC_CHAR_CIRCUMFLEX_GRAVE")).toBe(true);
+    });
+
     it("should return annotations for text with violations", () => {
       const annotations = linter.lint("N gosta di maçã");
       expect(annotations.length).toBeGreaterThan(0);
+    });
+
+    it("c/q family defers owned tokens to the more specific rule (spec-046)", () => {
+      // `co` → only K_APOSTROPHE fires (suggests `ku`), not C_HARD (`ko`)
+      const co = linter.lint("N ta papia co bo");
+      expect(
+        co.filter((a) => a.rule_id.startsWith("ALUPEC_ORTHO_"))
+      ).toHaveLength(0);
+      expect(
+        co.filter((a) => a.rule_id === "ALUPEC_FUNC_K_APOSTROPHE").length
+      ).toBeGreaterThan(0);
+
+      // `porque` → only PORQUE calque fires (suggests `pamodi`), not Q (`porke`)
+      const porque = linter.lint("porque N ten fómi");
+      expect(
+        porque.filter((a) => a.rule_id.startsWith("ALUPEC_ORTHO_"))
+      ).toHaveLength(0);
+      expect(
+        porque.filter((a) => a.rule_id === "ALUPEC_CALQUE_PORQUE").length
+      ).toBeGreaterThan(0);
     });
 
     it("should return empty annotations for clean text", () => {

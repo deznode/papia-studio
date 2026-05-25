@@ -509,6 +509,7 @@ export default function EditorPage() {
     userWords: allUserWords, // User words + corrections suppress false positives
     alupecEnabled: settings.alupecEnabled,
     glossaryEnabled: settings.glossaryEnabled,
+    strictSpec: settings.strictSpec,
   });
 
   // Convert glossary and user words to lightweight prompt context types.

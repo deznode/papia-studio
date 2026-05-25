@@ -67,6 +67,8 @@ function computeExpected(
       return matchedWord.replace(/ç/gi, "s");
     case "ALUPEC_CHAR_TILDE_O":
       return matchedWord.replace(/õ/gi, "on");
+    case "ALUPEC_CHAR_TILDE_N":
+      return matchedWord.replace(/ñ/gi, "nh");
 
     // Calques - whole word replacement with case preservation
     case "ALUPEC_CALQUE_MAS":

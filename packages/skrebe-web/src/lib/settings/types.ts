@@ -23,6 +23,12 @@ export interface AppSettings {
   autosaveInterval: number;
   alupecEnabled: boolean;
   glossaryEnabled: boolean;
+  /**
+   * Opt-in spec-strict "and" rules (`AND_COPULA` + `AND_NP_NUDGE`). Default
+   * false: `e`-as-and carries a known copula false-positive trade-off, so the
+   * stricter check stays off unless the user enables it. Mirrors vscode-papia.
+   */
+  strictSpec: boolean;
   aiProvider: AIProvider;
   aiModel: string;
   /** Fuzzy TM match threshold (75-100). Matches below this score are ignored. */
@@ -35,6 +41,7 @@ export const STORAGE_KEYS = {
   autosaveInterval: "skrebe-autosave-interval",
   alupecEnabled: "skrebe-alupec-enabled",
   glossaryEnabled: "skrebe-glossary-enabled",
+  strictSpec: "skrebe-strict-spec",
   aiProvider: "skrebe-ai-provider",
   aiModel: "skrebe-ai-model",
   tmFuzzyThreshold: "skrebe-tm-fuzzy-threshold",

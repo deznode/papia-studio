@@ -3,6 +3,7 @@ import type { Severity } from "../annotations.js";
 export type RuleCategory =
   | "forbidden-char" // Disallowed characters (ç, ã, õ)
   | "digraph" // Digraph consistency (dj, nh, lh, tx)
+  | "orthography" // Spelling elimination (bare c/q → k/s)
   | "calque" // Portuguese/English calques
   | "function-word" // Function word variants (e/i, pa/pra, etc.)
   | "tma" // Tense-mood-aspect markers

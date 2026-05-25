@@ -16,6 +16,9 @@ export const PROPER_NOUNS: ReadonlySet<string> = new Set([
   "chia",
   "chicago",
   "chechen",
+  // c/q-elimination brand/place carve-outs (spec 046, FR-001)
+  "cabo",
+  "cisco",
 ]);
 
 export function isProperNoun(token: string): boolean {

@@ -5,7 +5,6 @@ import {
   useContext,
   useState,
   useEffect,
-  useLayoutEffect,
   useCallback,
   useMemo,
   type ReactNode,
@@ -26,6 +25,7 @@ interface SettingsContextValue {
   setAutosaveInterval: (interval: number) => void;
   setAlupecEnabled: (enabled: boolean) => void;
   setGlossaryEnabled: (enabled: boolean) => void;
+  setStrictSpec: (enabled: boolean) => void;
   setAIProvider: (provider: AIProvider) => void;
   setAIModel: (model: string) => void;
   setTMFuzzyThreshold: (threshold: number) => void;
@@ -85,6 +85,10 @@ function loadAllSettings(): AppSettings {
       STORAGE_KEYS.glossaryEnabled,
       DEFAULT_SETTINGS.glossaryEnabled
     ),
+    strictSpec: loadSetting(
+      STORAGE_KEYS.strictSpec,
+      DEFAULT_SETTINGS.strictSpec
+    ),
     aiProvider,
     aiModel,
     tmFuzzyThreshold: loadSetting(
@@ -109,13 +113,10 @@ interface SettingsProviderProps {
 export function SettingsProvider({
   children,
 }: SettingsProviderProps): React.ReactNode {
-  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useLayoutEffect(() => {
-    setSettings(loadAllSettings());
-    setIsHydrated(true);
-  }, []);
+  const [settings, setSettings] = useState<AppSettings>(() =>
+    loadAllSettings()
+  );
+  const isHydrated = true;
 
   const setDefaultDialect = useCallback((dialect: DialectPreference) => {
     setSettings((prev) => ({ ...prev, defaultDialect: dialect }));
@@ -135,6 +136,11 @@ export function SettingsProvider({
   const setGlossaryEnabled = useCallback((enabled: boolean) => {
     setSettings((prev) => ({ ...prev, glossaryEnabled: enabled }));
     saveSetting(STORAGE_KEYS.glossaryEnabled, enabled);
+  }, []);
+
+  const setStrictSpec = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, strictSpec: enabled }));
+    saveSetting(STORAGE_KEYS.strictSpec, enabled);
   }, []);
 
   const setAIProvider = useCallback((provider: AIProvider) => {
@@ -179,6 +185,7 @@ export function SettingsProvider({
       setAutosaveInterval,
       setAlupecEnabled,
       setGlossaryEnabled,
+      setStrictSpec,
       setAIProvider,
       setAIModel,
       setTMFuzzyThreshold,
@@ -190,6 +197,7 @@ export function SettingsProvider({
       setAutosaveInterval,
       setAlupecEnabled,
       setGlossaryEnabled,
+      setStrictSpec,
       setAIProvider,
       setAIModel,
       setTMFuzzyThreshold,

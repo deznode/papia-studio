@@ -6,6 +6,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autosaveInterval: 500,
   alupecEnabled: true,
   glossaryEnabled: true,
+  strictSpec: false,
   aiProvider: "google",
   aiModel: "gemini-2.5-flash",
   tmFuzzyThreshold: 75,

@@ -30,14 +30,16 @@ import { getFullWord } from "../word-utils.js";
 import { isParentheticalGloss } from "../parenthetical-gloss.js";
 
 /**
- * Hard `c`: a `c` NOT followed by a front vowel (`e i é í`) and NOT followed by
- * `h` (which is `ch`, owned by DIGRAPH_TX). Covers `c`+back-vowel,
- * `c`+consonant, and word-final `c`. Suggests `k`.
+ * Hard `c`: a `c` NOT followed by a front vowel (`e i é í ê î`) and NOT followed
+ * by `h` (which is `ch`, owned by DIGRAPH_TX). Covers `c`+back-vowel,
+ * `c`+consonant, and word-final `c`. Suggests `k`. Circumflex front vowels are
+ * excluded here so they fall to C_SOFT, since `c` is soft (/s/) before any
+ * front vowel including the circumflex forms (e.g. `cêdo`→`sedo`).
  */
-const C_HARD_PATTERN = /c(?![eiéíh])/giu;
+const C_HARD_PATTERN = /c(?![eiéíêîh])/giu;
 
-/** Soft `c`: a `c` followed by a front vowel (`e i é í`). Suggests `s`. */
-const C_SOFT_PATTERN = /c(?=[eiéí])/giu;
+/** Soft `c`: a `c` followed by a front vowel (`e i é í ê î`). Suggests `s`. */
+const C_SOFT_PATTERN = /c(?=[eiéíêî])/giu;
 
 /**
  * `q` in any position. Matches the `qu` cluster when a vowel follows (silent-u

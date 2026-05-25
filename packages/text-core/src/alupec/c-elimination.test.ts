@@ -33,6 +33,14 @@ describe("c/q elimination rules", () => {
       expect(flags("cidade", "ALUPEC_ORTHO_C_HARD")).toHaveLength(0);
     });
 
+    for (const word of ["cêdo", "cî"]) {
+      it(`does NOT flag c before a circumflex front vowel (\`${word}\`) by C_HARD`, () => {
+        // `c` is soft (/s/) before any front vowel, circumflex included — these
+        // belong to C_SOFT ("use s"), not C_HARD ("use k").
+        expect(flags(word, "ALUPEC_ORTHO_C_HARD")).toHaveLength(0);
+      });
+    }
+
     it("flags c before an acute back vowel (`cá`)", () => {
       expect(flags("cá", "ALUPEC_ORTHO_C_HARD")).toHaveLength(1);
     });
@@ -51,6 +59,15 @@ describe("c/q elimination rules", () => {
 
     for (const word of ["cé", "cí"]) {
       it(`flags c before an acute front vowel (\`${word}\`)`, () => {
+        expect(flags(word, "ALUPEC_ORTHO_C_SOFT")).toHaveLength(1);
+      });
+    }
+
+    for (const word of ["cê", "cî"]) {
+      it(`flags c before a circumflex front vowel (\`${word}\`)`, () => {
+        // Regression: circumflex front vowels were previously omitted from both
+        // patterns, so `cêdo` fell through to C_HARD ("use k") instead of
+        // C_SOFT ("use s"). The correct ALUPEC rewrite is `sedo`.
         expect(flags(word, "ALUPEC_ORTHO_C_SOFT")).toHaveLength(1);
       });
     }

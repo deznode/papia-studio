@@ -1,7 +1,7 @@
 # ADR-0013: ALUPEC "and" Conjunction — Consistency-First Rule Design
 
 **Date:** 2026-05-13
-**Status:** Proposed
+**Status:** Accepted (2026-05-13, implemented in [#87](https://github.com/deznode/papia-studio/pull/87))
 **Deciders:** Joaquim Costa (native Kriolu speaker, Brava heritage)
 **Related spec:** [arkhe/specs/038-alupec-and-rule/](../../arkhe/specs/038-alupec-and-rule/)
 
@@ -12,7 +12,7 @@ The ALUPEC linter has shipped a rule (`ALUPEC_FUNC_I_TO_E`, in `packages/text-co
 This premise is wrong on three independent axes:
 
 1. **Spec-wrong.** The official ALUPEC standard (Decreto-Lei n.º 67/98, institutionalized by Decreto-Lei n.º 8/2009) reserves the letter **`y`** for the copulative conjunction — Spanish-style. `e` is not the spec form. See Wikipedia ALUPEC (linked below).
-2. **Direction-wrong.** Portuguese — the influence the linter is supposed to push back against — uses `e` for "and" (and `é` for "is"). The autofix produces *more* Portuguese-influenced text, not less.
+2. **Direction-wrong.** Portuguese — the influence the linter is supposed to push back against — uses `e` for "and" (and `é` for "is"). The autofix produces _more_ Portuguese-influenced text, not less.
 3. **Semantically harmful.** In Kriolu, `e`/`é` is the 3rd-person-singular copula ("is"). Replacing `i` with `e` in casual unaccented writing flips meaning:
    - Original: `Fásil di lé i skrebi` ("easy to read **and** write")
    - After autofix: `Fásil di lé e skrebi` ("easy to read **is** write")
@@ -21,16 +21,16 @@ Compounding this, our own research (`docs/research/kriolu-alupec-orthography-dia
 
 Additionally, APiCS Survey 31 (Brava — the dialect of primary interest to Papia Studio's owner) documents a fourth form that the existing rule had no concept of:
 
-> *"the preposition **ku** 'with' or 'and' is used as a nominal conjunction linking two nouns, as in irmon ku irman 'the brother and the sister'; otherwise the conjunction of coordination **y** is used."*
+> _"the preposition **ku** 'with' or 'and' is used as a nominal conjunction linking two nouns, as in irmon ku irman 'the brother and the sister'; otherwise the conjunction of coordination **y** is used."_
 
 So the actual landscape has **four** forms with grammatically-determined correctness:
 
-| Form | When it's right | Notes |
-|---|---|---|
-| `ku` | Coordinating noun phrases (`pai ku mai`, `Pandas ku NumPy`) | Per APiCS Brava |
-| `y` | Spec-correct clausal coordination | Decreto-Lei 8/2009; "for further study" letter |
-| `i` | Common clausal coordination; widely accepted in NP cases for casual register | Real-world dominant form |
-| `e` | **Never** correct for "and" | Portuguese-influenced; clashes with the copula |
+| Form | When it's right                                                              | Notes                                          |
+| ---- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| `ku` | Coordinating noun phrases (`pai ku mai`, `Pandas ku NumPy`)                  | Per APiCS Brava                                |
+| `y`  | Spec-correct clausal coordination                                            | Decreto-Lei 8/2009; "for further study" letter |
+| `i`  | Common clausal coordination; widely accepted in NP cases for casual register | Real-world dominant form                       |
+| `e`  | **Never** correct for "and"                                                  | Portuguese-influenced; clashes with the copula |
 
 The linter cannot reliably disambiguate NP-vs-clausal coordination by regex alone, and the spec itself explicitly marks `Y` as unsettled. So any rule that confidently rewrites between these forms will be wrong some of the time.
 
@@ -52,7 +52,7 @@ Replace `ALUPEC_FUNC_I_TO_E` with a **consistency-first** design composed of two
 2. **`ALUPEC_FUNC_AND_SPEC`** — default OFF, `category: function-word`, `severity: info`, **no autofix**.
    - Pattern-based, with educational messages.
    - **Not** included in the default `FUNCTION_WORD_RULES` bundle. Registered only when the linter is constructed with `createLinter({ strictSpec: true })`.
-   - Hard-flags `e` when used as "and" (warning text: *"`e` is the copula 'is' in Kriolu — use `ku` (NP) or `y`/`i` (clause) for 'and'"*).
+   - Hard-flags `e` when used as "and" (warning text: _"`e` is the copula 'is' in Kriolu — use `ku` (NP) or `y`/`i` (clause) for 'and'"_).
    - Best-effort NP-vs-clause heuristic: when `i`/`y` appears between two capital-letter neighbors (likely proper-noun coordination), suggests `ku`. Heuristic is informational only — it can be imperfect because the rule is `info`-severity with no autofix; the cost of a stray nudge is low.
 
 ### Configuration source-of-truth
@@ -68,7 +68,7 @@ Single boolean knob: **`alupec.strictSpec`**.
 
 `packages/llm-core/src/prompts/alupec-rules.ts` line 10 is rewritten to encode the four-form policy directly:
 
-> *For 'and': prefer `ku` to coordinate noun phrases (`pai ku mai`, `Pandas ku NumPy`); `y`/`i` for clausal coordination. Never substitute `e` for 'and' — `e`/`é` means 'is'.*
+> _For 'and': prefer `ku` to coordinate noun phrases (`pai ku mai`, `Pandas ku NumPy`); `y`/`i` for clausal coordination. Never substitute `e` for 'and' — `e`/`é` means 'is'._
 
 Two new few-shot translation examples are added to `examples.ts`: one demonstrating NP coordination with `ku`, one demonstrating clausal coordination with `y`/`i`.
 
@@ -95,12 +95,14 @@ Phase 0 audit confirmed the wordlist has only three `pos: conj` entries today (`
 Two separate rule objects; `AND_CONSISTENCY_RULE` always registered, `AND_SPEC_RULE` registered only under `strictSpec: true` via the existing `createLinter` factory.
 
 **Pros:**
+
 - Clean separation of concerns (consistency vs spec education are independently evolvable).
 - Reuses the existing `ALUPECRule.validate` callback — no interface changes.
 - Each rule has independent unit tests; failures pin to the right rule.
 - Trivial to disable either rule independently if it turns out to be wrong.
 
 **Cons:**
+
 - Two exports instead of one.
 
 ### Option 2: Single multiplexed `AND_RULE`
@@ -108,9 +110,11 @@ Two separate rule objects; `AND_CONSISTENCY_RULE` always registered, `AND_SPEC_R
 One rule with internal severity and behavior switching on a runtime `strictSpec` flag.
 
 **Pros:**
+
 - Slightly fewer exports.
 
 **Cons:**
+
 - Couples two concerns; changes to consistency logic risk breaking spec logic.
 - Unit tests need linter context per behavior — more setup, more brittleness.
 - Harder to evolve (e.g., promoting consistency to `error` while keeping spec at `info` would require a second flag).
@@ -120,9 +124,11 @@ One rule with internal severity and behavior switching on a runtime `strictSpec`
 JSON-declared rules + dynamic dispatch.
 
 **Pros:**
+
 - Future-proof for a much larger ruleset.
 
 **Cons:**
+
 - Overengineered for two rules.
 - Loses TypeScript type checking on rule shapes.
 - The existing `register` API already gives us composable rule loading at TS-level — no new machinery needed. YAGNI.
@@ -130,17 +136,21 @@ JSON-declared rules + dynamic dispatch.
 ### Option 4: Delete `I_TO_E_RULE`, ship nothing in its place
 
 **Pros:**
+
 - Maximum honesty about uncertainty.
 
 **Cons:**
-- Loses a legitimate signal: intra-document inconsistency in "and" choice is a real quality issue. The current rule's bug is the *direction* of correction, not the existence of the check.
+
+- Loses a legitimate signal: intra-document inconsistency in "and" choice is a real quality issue. The current rule's bug is the _direction_ of correction, not the existence of the check.
 
 ### Option 5: Flip the rule to `i → y` (strict-spec-only, on by default)
 
 **Pros:**
+
 - Matches the written ALUPEC spec literally.
 
 **Cons:**
+
 - `y` is rare in real-world Kriolu corpora; default-on would alienate authors.
 - Still picks a single global winner and ignores the NP/clause distinction (Brava `ku`).
 - Decree 8/2009 marks `Y` as "for further study" — confident autofix into an unsettled form is unsupported.
@@ -148,6 +158,7 @@ JSON-declared rules + dynamic dispatch.
 ## Consequences
 
 ### Positive
+
 - The linter stops imposing Portuguese orthography while claiming to enforce ALUPEC.
 - The semantic-ambiguity foot-gun (`i → e` flipping "and" to "is") is gone.
 - Authors who prefer `i` (the real-world dominant form) no longer get a screen of false positives.
@@ -156,12 +167,14 @@ JSON-declared rules + dynamic dispatch.
 - The design is reversible at low cost (un-register one rule; revert one ADR).
 
 ### Negative
+
 - Slightly more configuration surface (one new boolean field in `papia.config.json` and a VS Code setting).
 - Two new rule objects and a wordlist data change require coordinated changes across `text-core`, `llm-core`, `vscode-papia`, `skrebe-web`, docs, and a Claude skill — coordination cost paid once.
 - The NP-vs-clause heuristic in `AND_SPEC_RULE` is imperfect and may misclassify edge cases; we accept the imprecision because it's `info`-severity and informational, not prescriptive.
 - Existing LLM-generated content that drifted to `e` for "and" is not codemod'd — those documents trip the consistency rule once each instead, which is the appropriate signal.
 
 ### Neutral
+
 - The wordlist gains three new conjunction entries (`ku`, `y`, `i`). Downstream consumers of the wordlist (LLM glossary, dictionary browser) will surface these as legitimate vocabulary.
 - ALUPEC orthography is officially "for further study" for some letters; this decision is intentionally revisitable. ADR-0013 can be amended without invalidating the rule structure (e.g., if a future decree settles `Y` definitively, we can promote `AND_SPEC_RULE` to default-on).
 

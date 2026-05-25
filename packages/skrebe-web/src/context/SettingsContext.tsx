@@ -5,6 +5,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useLayoutEffect,
   useCallback,
   useMemo,
   type ReactNode,
@@ -113,10 +114,19 @@ interface SettingsProviderProps {
 export function SettingsProvider({
   children,
 }: SettingsProviderProps): React.ReactNode {
-  const [settings, setSettings] = useState<AppSettings>(() =>
-    loadAllSettings()
-  );
-  const isHydrated = true;
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useLayoutEffect(() => {
+    // One-time hydration from localStorage after mount. Initial render must use
+    // DEFAULT_SETTINGS so the server pass and the client's first render match;
+    // we then sync the persisted values in. This setState-in-effect is the
+    // intended pattern for hydrating from an external system (localStorage),
+    // not a cascading-render bug.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSettings(loadAllSettings());
+    setIsHydrated(true);
+  }, []);
 
   const setDefaultDialect = useCallback((dialect: DialectPreference) => {
     setSettings((prev) => ({ ...prev, defaultDialect: dialect }));

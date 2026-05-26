@@ -43,8 +43,6 @@ from __future__ import annotations
 
 import unicodedata
 
-import pytest
-
 from override_detect import (
     OverrideEvent,
     classify_override,
@@ -53,8 +51,7 @@ from override_detect import (
     make_human_run_id,
     make_override_row,
 )
-from snapshot import make_snapshot, nfc
-
+from snapshot import make_snapshot
 
 # ---------------------------------------------------------------------------
 # Locator tests
@@ -197,8 +194,12 @@ def test_locate_no_modify_when_prefix_does_not_match():
 
 def test_classify_no_override_when_token_unchanged():
     tok = {
-        "line": 1, "col": 11, "before": "mas", "after": "ma",
-        "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+        "line": 1,
+        "col": 11,
+        "before": "mas",
+        "after": "ma",
+        "rule_id": "CALQUE_MAS",
+        "verdict": "auto_fixed",
     }
     lines = ["N krê bai, ma N ka pode."]
     assert classify_override(tok, lines) is None
@@ -206,8 +207,12 @@ def test_classify_no_override_when_token_unchanged():
 
 def test_classify_revert_when_token_restored_to_before():
     tok = {
-        "line": 1, "col": 11, "before": "mas", "after": "ma",
-        "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+        "line": 1,
+        "col": 11,
+        "before": "mas",
+        "after": "ma",
+        "rule_id": "CALQUE_MAS",
+        "verdict": "auto_fixed",
     }
     lines = ["N krê bai, mas N ka pode."]
     event = classify_override(tok, lines)
@@ -223,8 +228,12 @@ def test_classify_modify_when_token_replaced_with_third_form():
     # prefix is structurally unchanged (only the token differs). Without
     # that evidence, classifier returns delete (line might be a rewrite).
     tok = {
-        "line": 1, "col": 11, "before": "mas", "after": "ma",
-        "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+        "line": 1,
+        "col": 11,
+        "before": "mas",
+        "after": "ma",
+        "rule_id": "CALQUE_MAS",
+        "verdict": "auto_fixed",
     }
     lines = ["N krê bai, nton N ka pode."]
     snapshot_lines = ["N krê bai, ma N ka pode."]
@@ -238,8 +247,12 @@ def test_classify_modify_without_snapshot_lines_falls_to_delete():
     # Same data, no snapshot_lines: classifier treats the missing `after`
     # token as a deletion (can't confirm in-place modification).
     tok = {
-        "line": 1, "col": 11, "before": "mas", "after": "ma",
-        "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+        "line": 1,
+        "col": 11,
+        "before": "mas",
+        "after": "ma",
+        "rule_id": "CALQUE_MAS",
+        "verdict": "auto_fixed",
     }
     lines = ["N krê bai, nton N ka pode."]
     event = classify_override(tok, lines)
@@ -250,8 +263,12 @@ def test_classify_modify_without_snapshot_lines_falls_to_delete():
 
 def test_classify_delete_when_token_absent_within_fuzz():
     tok = {
-        "line": 3, "col": 11, "before": "mas", "after": "ma",
-        "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+        "line": 3,
+        "col": 11,
+        "before": "mas",
+        "after": "ma",
+        "rule_id": "CALQUE_MAS",
+        "verdict": "auto_fixed",
     }
     # All lines are too short or word-internal at col 11 — locator finds
     # nothing within ±2 fuzz → deletion.
@@ -265,8 +282,12 @@ def test_classify_delete_when_token_absent_within_fuzz():
 def test_classify_digraph_revert():
     # Human typed Portuguese `chuva`; --fix wrote Kriolu `txuba`; human reverts.
     tok = {
-        "line": 1, "col": 8, "before": "chuva", "after": "txuba",
-        "rule_id": "CALQUE_TX", "verdict": "auto_fixed",
+        "line": 1,
+        "col": 8,
+        "before": "chuva",
+        "after": "txuba",
+        "rule_id": "CALQUE_TX",
+        "verdict": "auto_fixed",
     }
     lines = ["Oji ten chuva."]
     assert lines[0][8:13] == "chuva"
@@ -284,8 +305,12 @@ def test_classify_handles_nfd_input_via_normalize():
     # Confirm NFD ≠ NFC in bytes (ç + ã decompose to 2 codepoints each).
     assert nfd_line != "N kre informação."
     tok = {
-        "line": 1, "col": 6, "before": "informação", "after": "informasan",
-        "rule_id": "CALQUE_PT_ENDING", "verdict": "llm_fixed",
+        "line": 1,
+        "col": 6,
+        "before": "informação",
+        "after": "informasan",
+        "rule_id": "CALQUE_PT_ENDING",
+        "verdict": "llm_fixed",
     }
     event = classify_override(tok, [nfd_line])
     assert event is not None
@@ -310,12 +335,20 @@ def test_detect_overrides_with_mixed_touched_tokens():
         file_sha256="ignored",
         touched_tokens=[
             {
-                "line": 1, "col": 11, "before": "mas", "after": "ma",
-                "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+                "line": 1,
+                "col": 11,
+                "before": "mas",
+                "after": "ma",
+                "rule_id": "CALQUE_MAS",
+                "verdict": "auto_fixed",
             },
             {
-                "line": 2, "col": 0, "before": "tudo", "after": "tudu",
-                "rule_id": "CANONICAL_FORM", "verdict": "llm_fixed",
+                "line": 2,
+                "col": 0,
+                "before": "tudo",
+                "after": "tudu",
+                "rule_id": "CANONICAL_FORM",
+                "verdict": "llm_fixed",
             },
         ],
         content_at_snapshot="N krê bai, ma N ka pode.\ntudu sta dretu.\n",
@@ -330,12 +363,19 @@ def test_detect_overrides_with_mixed_touched_tokens():
 
 def test_detect_overrides_returns_empty_when_all_tokens_unchanged():
     snap = make_snapshot(
-        topic="t", file="f", snapshot_ts="ts", last_run_id="run-x",
+        topic="t",
+        file="f",
+        snapshot_ts="ts",
+        last_run_id="run-x",
         file_sha256="h",
         touched_tokens=[
             {
-                "line": 1, "col": 0, "before": "tudo", "after": "tudu",
-                "rule_id": "CANONICAL_FORM", "verdict": "auto_fixed",
+                "line": 1,
+                "col": 0,
+                "before": "tudo",
+                "after": "tudu",
+                "rule_id": "CANONICAL_FORM",
+                "verdict": "auto_fixed",
             },
         ],
         content_at_snapshot="tudu sta dretu.\n",
@@ -372,9 +412,12 @@ def test_make_override_row_revert_shape():
     event = OverrideEvent(
         kind="revert",
         snapshot_token={
-            "line": 40, "col": 11,
-            "before": "mas", "after": "ma",
-            "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+            "line": 40,
+            "col": 11,
+            "before": "mas",
+            "after": "ma",
+            "rule_id": "CALQUE_MAS",
+            "verdict": "auto_fixed",
         },
         current_value="mas",
         located_line=40,
@@ -410,9 +453,12 @@ def test_make_override_row_deletion_carries_empty_corrected():
     event = OverrideEvent(
         kind="delete",
         snapshot_token={
-            "line": 40, "col": 11,
-            "before": "mas", "after": "ma",
-            "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+            "line": 40,
+            "col": 11,
+            "before": "mas",
+            "after": "ma",
+            "rule_id": "CALQUE_MAS",
+            "verdict": "auto_fixed",
         },
         current_value="",
         located_line=40,
@@ -420,7 +466,10 @@ def test_make_override_row_deletion_carries_empty_corrected():
     )
     snap = {"topic": "t", "file": "f", "last_run_id": "run-xyz"}
     row = make_override_row(
-        event, snapshot=snap, detection_ts="ts", snapshot_path="p",
+        event,
+        snapshot=snap,
+        detection_ts="ts",
+        snapshot_path="p",
     )
     assert row["verdict"] == "human_override"
     assert row["corrected"] == ""
@@ -432,9 +481,12 @@ def test_make_override_row_modify_carries_third_form_as_corrected():
     event = OverrideEvent(
         kind="modify",
         snapshot_token={
-            "line": 1, "col": 11,
-            "before": "mas", "after": "ma",
-            "rule_id": "CALQUE_MAS", "verdict": "auto_fixed",
+            "line": 1,
+            "col": 11,
+            "before": "mas",
+            "after": "ma",
+            "rule_id": "CALQUE_MAS",
+            "verdict": "auto_fixed",
         },
         current_value="nton",
         located_line=1,

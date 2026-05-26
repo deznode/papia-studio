@@ -32,7 +32,7 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Shared state-dir resolver lives in the plugin's lib/. Prefer CLAUDE_PLUGIN_ROOT
@@ -137,14 +137,14 @@ def parse_iso(raw: str) -> str:
         except ValueError:
             pass
     try:
-        return datetime.fromisoformat(raw).astimezone(timezone.utc).isoformat()
+        return datetime.fromisoformat(raw).astimezone(UTC).isoformat()
     except ValueError:
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(UTC).isoformat()
 
 
 def make_run_id(report_path: Path, generated_ts: str) -> str:
     """Deterministic per-run id so reruns of the same report don't duplicate."""
-    h = hashlib.sha1(f"{report_path.resolve()}::{generated_ts}".encode("utf-8")).hexdigest()
+    h = hashlib.sha1(f"{report_path.resolve()}::{generated_ts}".encode()).hexdigest()
     return f"run-{h[:12]}"
 
 
@@ -172,7 +172,7 @@ def rotate_if_needed(ledger_path: Path) -> None:
         return
     if size < LEDGER_MAX_BYTES:
         return
-    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d")
     target = ledger_path.parent / f"ledger-{stamp}.jsonl"
     suffix = 1
     while target.exists():
@@ -191,10 +191,10 @@ def parse_fix_summary(text: str) -> tuple[list[dict], str | None, str | None]:
     generated_ts: str | None = None
 
     for line in text.splitlines():
-        if (m := PAPIA_VERSION_RE.match(line)):
+        if m := PAPIA_VERSION_RE.match(line):
             papia_version = m.group("v").strip()
             continue
-        if (m := GENERATED_RE.match(line)):
+        if m := GENERATED_RE.match(line):
             generated_ts = m.group("ts").strip()
             continue
         if line.startswith("## "):
@@ -271,10 +271,10 @@ def parse_report(text: str) -> tuple[list[dict], str | None, str | None]:
     generated_ts: str | None = None
 
     for line in text.splitlines():
-        if (m := PAPIA_VERSION_RE.match(line)):
+        if m := PAPIA_VERSION_RE.match(line):
             papia_version = m.group("v").strip()
             continue
-        if (m := GENERATED_RE.match(line)):
+        if m := GENERATED_RE.match(line):
             generated_ts = m.group("ts").strip()
             continue
         if line.startswith("## "):
@@ -342,7 +342,9 @@ def main() -> int:
         return 0
 
     base = report_path.name
-    is_fix_summary = base == "kriolu-fix-summary.md" or report_path.name.endswith(".kriolu-fix-summary.md")
+    is_fix_summary = base == "kriolu-fix-summary.md" or report_path.name.endswith(
+        ".kriolu-fix-summary.md"
+    )
     try:
         if is_fix_summary:
             rows, papia_version, generated_ts = parse_fix_summary(text)
@@ -372,7 +374,7 @@ def main() -> int:
         return 0
     ledger_path = ledger_dir / "ledger.jsonl"
 
-    generated_iso = parse_iso(generated_ts) if generated_ts else datetime.now(timezone.utc).isoformat()
+    generated_iso = parse_iso(generated_ts) if generated_ts else datetime.now(UTC).isoformat()
     run_id = make_run_id(report_path, generated_iso)
 
     # O(1) idempotency: check seen-runs.txt sidecar (one run_id per line).

@@ -35,7 +35,7 @@ import json
 import re
 import sys
 import unicodedata
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from rule_namespace import is_papia_rule
@@ -56,9 +56,7 @@ PAIR_ARROW = "→"  # U+2192 RIGHTWARDS ARROW; canonical separator in `# Pair:` 
 # Header regexes for lockout parsing (FR-008). Tolerant: leading whitespace OK,
 # arbitrary surrounding spaces around the arrow. Both sides NFC-normalized.
 _ACTION_HEADER_RE = re.compile(r"^#\s*Action:\s*(PROMOTE|REVISE|REMOVE)\s*$")
-_PAIR_HEADER_RE = re.compile(
-    rf"^#\s*Pair:\s*(.+?)\s*{re.escape(PAIR_ARROW)}\s*(.+?)\s*$"
-)
+_PAIR_HEADER_RE = re.compile(rf"^#\s*Pair:\s*(.+?)\s*{re.escape(PAIR_ARROW)}\s*(.+?)\s*$")
 
 
 def _nfc(s: str) -> str:
@@ -67,7 +65,9 @@ def _nfc(s: str) -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Propose reference-file diffs from a kriolu audit aggregate.")
+    p = argparse.ArgumentParser(
+        description="Propose reference-file diffs from a kriolu audit aggregate."
+    )
     p.add_argument("--aggregate", required=True, help="Path to aggregate.json")
     p.add_argument("--references", required=True, help="Path to kriolu-proofread/references/")
     p.add_argument("--out", required=True, help="Directory to write proposed diffs into")
@@ -169,9 +169,7 @@ def detect_canonical_candidates(
     return out
 
 
-def detect_foreign_candidates(
-    rules: dict, min_occurrences: int, min_topics: int
-) -> list[dict]:
+def detect_foreign_candidates(rules: dict, min_occurrences: int, min_topics: int) -> list[dict]:
     """
     A foreign-term candidate is `original` seen as skipped with a preservation
     reason across thresholds. We do not have `original` directly on skipped
@@ -253,9 +251,7 @@ def detect_contradicted_promotions(
                     "count": count,
                     "topics": sorted(set(topics)),
                     "run_ids": sorted(set(cp.get("run_ids", []))),
-                    "contradicted_run_ids": sorted(
-                        set(cp.get("contradicted_run_ids", []))
-                    ),
+                    "contradicted_run_ids": sorted(set(cp.get("contradicted_run_ids", []))),
                 }
             )
     return out
@@ -416,7 +412,7 @@ def _render_replacement_diff(
 
 
 def render_canonical_diff(cand: dict, learned_md: str) -> str:
-    first_seen = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    first_seen = datetime.now(UTC).strftime("%Y-%m-%d")
     new_row = (
         f"| `{cand['corrected']}` | `{cand['original']}` | {first_seen} "
         f"| `{','.join(cand['run_ids'])}` "
@@ -434,9 +430,7 @@ def render_canonical_diff(cand: dict, learned_md: str) -> str:
         f"# Promotion threshold: ≥{cand.get('min_occurrences', 3)} occurrences "
         f"across ≥{cand.get('min_topics', 2)} topics — MET"
     )
-    return _render_insertion_diff(
-        learned_md, CANONICAL_HEADING, new_row, evidence, headers=headers
-    )
+    return _render_insertion_diff(learned_md, CANONICAL_HEADING, new_row, evidence, headers=headers)
 
 
 def render_remove_diff(cand: dict, learned_md: str) -> str | None:
@@ -500,7 +494,7 @@ def render_revise_diff(cand: dict, learned_md: str) -> str | None:
     parsed = _parse_canonical_row(row_text)
     existing_reject = parsed[1] if parsed and parsed[1] else cand["corrected"]
 
-    first_seen = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    first_seen = datetime.now(UTC).strftime("%Y-%m-%d")
     new_row = (
         f"| `{cand['corrected']}` | `{cand['original']}` | {first_seen} "
         f"| `{','.join(cand['run_ids'])}` "
@@ -581,8 +575,7 @@ def read_locked_pairs(out_dir: Path) -> tuple[set[tuple[str, str]], list[str]]:
 
 def render_foreign_diff(cand: dict, learned_md: str) -> str:
     new_row = (
-        f"| `<term>` | `<source>` | `{cand['rule']} hotspot` "
-        f"| `{','.join(cand['run_ids'][:5])}` |"
+        f"| `<term>` | `<source>` | `{cand['rule']} hotspot` | `{','.join(cand['run_ids'][:5])}` |"
     )
     evidence = ["# Evidence (foreign-term hotspot; row needs human-completed term):"]
     evidence.extend(f"#   - run-id {rid}" for rid in cand["run_ids"][:10])
@@ -633,14 +626,12 @@ def main() -> int:
     )
 
     # Dedupe canonical candidates already promoted.
-    canonical_cands = [
-        c for c in canonical_cands if c["corrected"] not in already_canonical
-    ]
+    canonical_cands = [c for c in canonical_cands if c["corrected"] not in already_canonical]
 
     index_lines = [
         "# Proposed Diffs — INDEX",
         "",
-        f"**Generated:** {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+        f"**Generated:** {datetime.now(UTC).isoformat(timespec='seconds')}",
         f"**Aggregate:** `{aggregate_path}`",
         f"**Thresholds:** ≥{args.min_occurrences} occurrences across ≥{args.min_topics} topics",
         "",
@@ -664,7 +655,8 @@ def main() -> int:
             diff_path = out_dir / f"learned-corrections-{diff_count:03d}.diff"
             diff_path.write_text(diff_text, encoding="utf-8")
             index_lines.append(
-                f"- `{diff_path.name}` — promote `{cand['corrected']}` (reject `{cand['original']}`) "
+                f"- `{diff_path.name}` — promote `{cand['corrected']}` "
+                f"(reject `{cand['original']}`) "
                 f"— {cand['count']} verdicts across {len(cand['topics'])} topics"
             )
         index_lines.append("")
@@ -683,7 +675,8 @@ def main() -> int:
             diff_path = out_dir / f"learned-corrections-{diff_count:03d}.diff"
             diff_path.write_text(diff_text, encoding="utf-8")
             index_lines.append(
-                f"- `{diff_path.name}` — {cand['rule']}: {cand['preservation_count']} preservation skips "
+                f"- `{diff_path.name}` — {cand['rule']}: "
+                f"{cand['preservation_count']} preservation skips "
                 f"across {len(cand['topics'])} topics; fill in the term before applying"
             )
         index_lines.append("")

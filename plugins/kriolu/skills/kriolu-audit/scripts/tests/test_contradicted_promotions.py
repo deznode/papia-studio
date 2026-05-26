@@ -12,8 +12,6 @@ The analyzer's contract:
 
 from __future__ import annotations
 
-import pytest
-
 from propose_diffs import detect_contradicted_promotions
 
 
@@ -198,10 +196,16 @@ def test_malformed_pair_key_skipped():
         "CALQUE_MAS": {
             "contradiction_pairs": {
                 "malformed_no_arrow": {
-                    "count": 10, "run_ids": [], "contradicted_run_ids": [], "topics": ["x", "y"]
+                    "count": 10,
+                    "run_ids": [],
+                    "contradicted_run_ids": [],
+                    "topics": ["x", "y"],
                 },
                 "ma→mas": {
-                    "count": 3, "run_ids": [], "contradicted_run_ids": [], "topics": ["x", "y"]
+                    "count": 3,
+                    "run_ids": [],
+                    "contradicted_run_ids": [],
+                    "topics": ["x", "y"],
                 },
             },
         }

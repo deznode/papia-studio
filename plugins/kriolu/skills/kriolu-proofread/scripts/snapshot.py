@@ -86,10 +86,18 @@ def _normalize_snapshot_strings(snapshot: dict[str, Any]) -> dict[str, Any]:
         out["touched_tokens"] = [
             {
                 **tok,
-                "before": nfc(tok["before"]) if isinstance(tok.get("before"), str) else tok.get("before"),
-                "after": nfc(tok["after"]) if isinstance(tok.get("after"), str) else tok.get("after"),
-                "rule_id": nfc(tok["rule_id"]) if isinstance(tok.get("rule_id"), str) else tok.get("rule_id"),
-                "verdict": nfc(tok["verdict"]) if isinstance(tok.get("verdict"), str) else tok.get("verdict"),
+                "before": nfc(tok["before"])
+                if isinstance(tok.get("before"), str)
+                else tok.get("before"),
+                "after": nfc(tok["after"])
+                if isinstance(tok.get("after"), str)
+                else tok.get("after"),
+                "rule_id": nfc(tok["rule_id"])
+                if isinstance(tok.get("rule_id"), str)
+                else tok.get("rule_id"),
+                "verdict": nfc(tok["verdict"])
+                if isinstance(tok.get("verdict"), str)
+                else tok.get("verdict"),
             }
             for tok in out["touched_tokens"]
         ]

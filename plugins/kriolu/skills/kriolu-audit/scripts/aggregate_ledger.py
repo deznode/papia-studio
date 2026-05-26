@@ -36,7 +36,7 @@ import argparse
 import json
 import sys
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 KNOWN_VERDICTS = {"auto_fixed", "llm_fixed", "skipped", "suggestion", "human_override"}
@@ -83,7 +83,7 @@ def _extract_contradicted_run_id(reason: str | None) -> str | None:
     """
     if not reason or not reason.startswith("contradicts:"):
         return None
-    rest = reason[len("contradicts:"):].strip()
+    rest = reason[len("contradicts:") :].strip()
     return rest or None
 
 
@@ -98,7 +98,7 @@ def parse_since(value: str | None) -> datetime | None:
     if not value:
         return None
     try:
-        return datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        return datetime.strptime(value, "%Y-%m-%d").replace(tzinfo=UTC)
     except ValueError as e:
         sys.stderr.write(f"--since must be YYYY-MM-DD: {e}\n")
         sys.exit(2)
@@ -137,9 +137,7 @@ def discover_ledger_files(arg_path: Path) -> list[Path]:
     return [p for p in siblings if p.exists()]
 
 
-def aggregate_streaming(
-    path: Path, since: datetime | None
-) -> tuple[dict, int, int, int]:
+def aggregate_streaming(path: Path, since: datetime | None) -> tuple[dict, int, int, int]:
     """Single-pass parse → validate → since-filter → accumulate.
 
     Returns (aggregate, dropped_bad_rows, dropped_unknown_verdict_rows,
@@ -180,7 +178,9 @@ def aggregate_streaming(
 
                 missing = [f for f in REQUIRED_FIELDS if f not in row]
                 if missing:
-                    sys.stderr.write(f"[WARN] {file_path}:{lineno}: missing fields {missing}; skipping\n")
+                    sys.stderr.write(
+                        f"[WARN] {file_path}:{lineno}: missing fields {missing}; skipping\n"
+                    )
                     bad += 1
                     continue
 
@@ -260,7 +260,11 @@ def aggregate_streaming(
                 # propose_diffs.py) cross-references with
                 # contradiction_pairs to distinguish "agreement" from
                 # "contradiction" evidence.
-                if orig and corr and row["verdict"] in {"auto_fixed", "llm_fixed", "human_override"}:
+                if (
+                    orig
+                    and corr
+                    and row["verdict"] in {"auto_fixed", "llm_fixed", "human_override"}
+                ):
                     slot["token_pairs"][f"{orig}→{corr}"] += 1
 
                 reason = row.get("reason")

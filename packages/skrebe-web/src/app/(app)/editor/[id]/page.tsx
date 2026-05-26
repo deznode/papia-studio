@@ -354,8 +354,17 @@ export default function EditorPage() {
   }, [bundleId, captureSessionStateForActive]);
 
   // Initialize / re-derive activeFilePath when storage mode or bundleId
-  // changes. In FS mode prefer `?file=`; fall back to `<bundleId>.md`.
-  // In IDB mode clear the param so it doesn't linger across mode switches.
+  // changes. In FS mode prefer the `?file=` deep-link (authoritative). When
+  // there is no deep-link we DEFER the path — set it to `null` and let the
+  // post-load reconcile effect below derive the real extension from the
+  // loaded bundle's `meta.fileExtension`. In IDB mode clear the param so it
+  // doesn't linger across mode switches.
+  //
+  // #110: we must NOT hardcode `<bundleId>.md` here. Doing so makes FS
+  // autosave buffer the loaded body under `<bundleId>.md` while the bundle
+  // resolves, and the hook's switch-flush then writes that `.md` beside an
+  // existing `.mdx` — orphaning the canonical file. Keeping the path `null`
+  // until the real extension is known leaves autosave inert in the meantime.
   //
   // Wave B: in IDB mode, surface a one-time toast when the user arrives
   // with a `?file=` deep-link — the FS-only path can't be honored, but the
@@ -369,12 +378,8 @@ export default function EditorPage() {
       return;
     }
     const fromUrl = getActiveFile();
-    const next = fromUrl ?? (bundleId ? `${bundleId}.md` : null);
-    setActiveFilePath(next);
-    if (next && !fromUrl) {
-      // Sync URL so subsequent reads see the same canonical path.
-      setActiveFile(next);
-    }
+    // Deep-link wins; otherwise defer to the reconcile effect (null = inert).
+    setActiveFilePath(fromUrl ?? null);
   }, [storageMode, bundleId]);
 
   // Capture mtime snapshot when a bundle finishes loading in FS mode. This
@@ -411,6 +416,28 @@ export default function EditorPage() {
     externalEdit,
   ]);
 
+  // #110 reconcile: once a bundle has loaded in FS mode without a `?file=`
+  // deep-link, set `activeFilePath` from the bundle's real on-disk extension
+  // (`meta.fileExtension`, hydrated by the adapter from the file actually
+  // found on disk). This is the single source of truth the autosave path now
+  // writes to — so a `.mdx` is never orphaned by a guessed `.md`. The deps are
+  // stable across keystrokes (`bundleIdentity` + `loadedExtension`), so this
+  // does not re-fire while typing. The equality guard makes it idempotent: the
+  // one extra `loadByPath` triggered by `setActiveFile` resolves the same
+  // extension and the effect early-returns, so there is no render loop.
+  const loadedExtension = bundle?.meta?.fileExtension ?? null;
+  useEffect(() => {
+    if (storageMode !== "fs" || loading || !bundleIdentity) return;
+    if (getActiveFile()) return; // deep-link is authoritative — leave it
+    if (!bundleId || !loadedExtension) return;
+    const correct = `${bundleId}.${loadedExtension}`;
+    if (correct === activeFilePathRef.current) return; // idempotent
+    setActiveFilePath(correct);
+    // Sync URL so conflict (onBeforeWrite) and stat (onAfterWrite) checks,
+    // plus reloads, all resolve the correct extension.
+    setActiveFile(correct);
+  }, [storageMode, loading, bundleIdentity, loadedExtension, bundleId]);
+
   // Restore cursor + scroll when a freshly-loaded bundle's editor mounts.
   // We schedule via requestAnimationFrame so CodeMirror has painted the
   // initial selection before we override it; otherwise CM clobbers our
@@ -446,6 +473,9 @@ export default function EditorPage() {
     content: bundle?.target?.text ?? "",
     enabled: storageMode === "fs" && bundle !== null,
     delay: 500,
+    // #110 defense-in-depth: dev-only guard that warns if the write path's
+    // extension ever disagrees with the loaded bundle's on-disk extension.
+    expectedExtension: bundle?.meta?.fileExtension,
     onBeforeWrite: async (path) => {
       try {
         const { conflict } = await externalEdit.checkConflict(path);

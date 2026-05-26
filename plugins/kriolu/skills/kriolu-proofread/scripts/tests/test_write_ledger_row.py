@@ -18,7 +18,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
 import write_ledger_row as wlr_module
 from write_ledger_row import write_ledger_row
 

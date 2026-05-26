@@ -39,10 +39,8 @@ This script is stdlib-only (no pip deps) and matches the existing
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
-import sys
-from datetime import datetime, timezone
-from pathlib import Path
 
 # write_ledger_row imports `append_ledger` from the plugin's hooks/scripts/ for
 # `rotate_if_needed` / `load_seen_runs` (spec 040 § FR-003). Production callers
@@ -51,6 +49,9 @@ from pathlib import Path
 # CLAUDE_PLUGIN_ROOT (set by Claude Code); the parents[3] fallback resolves it
 # from this file's location (skills/kriolu-proofread/scripts/cli.py → plugin root).
 import os  # noqa: E402
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
 
 _PLUGIN_ROOT = (
     Path(os.environ["CLAUDE_PLUGIN_ROOT"]).resolve()
@@ -62,9 +63,7 @@ _LIB_DIR = (_PLUGIN_ROOT / "lib").resolve()
 assert _HOOKS_SCRIPTS_DIR.is_dir(), (
     f"hooks/scripts/ missing — check CLAUDE_PLUGIN_ROOT / parents[] depth in {__file__}"
 )
-assert _LIB_DIR.is_dir(), (
-    f"lib/ missing — check CLAUDE_PLUGIN_ROOT / parents[] depth in {__file__}"
-)
+assert _LIB_DIR.is_dir(), f"lib/ missing — check CLAUDE_PLUGIN_ROOT / parents[] depth in {__file__}"
 for _p in (_HOOKS_SCRIPTS_DIR, _LIB_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
@@ -97,7 +96,7 @@ def cmd_detect_overrides(args: argparse.Namespace) -> int:
     state_dir = _state_dir(args, repo_root)
     file_path = (repo_root / args.file).resolve()
     snap_path = snapshot_path(state_dir, args.topic, args.file)
-    detection_ts = args.detection_ts or datetime.now(timezone.utc).isoformat()
+    detection_ts = args.detection_ts or datetime.now(UTC).isoformat()
 
     summary: dict = {
         "topic": args.topic,
@@ -135,10 +134,8 @@ def cmd_detect_overrides(args: argparse.Namespace) -> int:
         # File was deleted between snapshot and now — emit BLOCKED-shaped
         # diagnostic, remove orphan snapshot (FR-002 edge case).
         summary["status"] = "file_removed_since_snapshot"
-        try:
+        with contextlib.suppress(OSError):
             snap_path.unlink()
-        except OSError:
-            pass
         print(json.dumps(summary))
         return 0
 
@@ -213,7 +210,7 @@ def cmd_write_snapshot(args: argparse.Namespace) -> int:
     snap = make_snapshot(
         topic=args.topic,
         file=args.file,
-        snapshot_ts=args.snapshot_ts or datetime.now(timezone.utc).isoformat(),
+        snapshot_ts=args.snapshot_ts or datetime.now(UTC).isoformat(),
         last_run_id=args.last_run_id,
         file_sha256=compute_sha256_bytes(raw),
         touched_tokens=touched_tokens,
@@ -221,11 +218,15 @@ def cmd_write_snapshot(args: argparse.Namespace) -> int:
     )
     write_snapshot(snap_path, snap)
 
-    print(json.dumps({
-        "status": "written",
-        "snapshot_path": str(snap_path),
-        "touched_token_count": len(touched_tokens),
-    }))
+    print(
+        json.dumps(
+            {
+                "status": "written",
+                "snapshot_path": str(snap_path),
+                "touched_token_count": len(touched_tokens),
+            }
+        )
+    )
     return 0
 
 
@@ -265,11 +266,15 @@ def cmd_gc_snapshots(args: argparse.Namespace) -> int:
             except OSError:
                 pass
 
-    print(json.dumps({
-        "removed": removed,
-        "checked": checked,
-        "removed_paths": removed_paths,
-    }))
+    print(
+        json.dumps(
+            {
+                "removed": removed,
+                "checked": checked,
+                "removed_paths": removed_paths,
+            }
+        )
+    )
     return 0
 
 
@@ -280,30 +285,63 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    detect = sub.add_parser("detect-overrides", help="Detect overrides against the existing snapshot, emit human_override ledger rows.")
-    detect.add_argument("--topic", required=True, help="Topic slug (matches content.json sibling dir).")
+    detect = sub.add_parser(
+        "detect-overrides",
+        help="Detect overrides against the existing snapshot, emit human_override ledger rows.",
+    )
+    detect.add_argument(
+        "--topic", required=True, help="Topic slug (matches content.json sibling dir)."
+    )
     detect.add_argument("--file", required=True, help="File path relative to repo root.")
-    detect.add_argument("--repo-root", required=True, help="Repo root absolute path (base for --file).")
-    detect.add_argument("--state-dir", help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR or <repo-root>/.kriolu).")
+    detect.add_argument(
+        "--repo-root", required=True, help="Repo root absolute path (base for --file)."
+    )
+    detect.add_argument(
+        "--state-dir",
+        help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR or <repo-root>/.kriolu).",
+    )
     detect.add_argument("--detection-ts", help="ISO-8601 timestamp; defaults to now.")
     detect.set_defaults(func=cmd_detect_overrides)
 
-    write = sub.add_parser("write-snapshot", help="Atomically write a fresh snapshot at the canonical path.")
+    write = sub.add_parser(
+        "write-snapshot", help="Atomically write a fresh snapshot at the canonical path."
+    )
     write.add_argument("--topic", required=True)
     write.add_argument("--file", required=True)
-    write.add_argument("--repo-root", required=True, help="Repo root absolute path (base for --file).")
-    write.add_argument("--state-dir", help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR or <repo-root>/.kriolu).")
-    write.add_argument("--last-run-id", required=True, help="run_id of the fix run producing this snapshot.")
     write.add_argument(
-        "--tokens-json", required=True,
-        help='JSON array of touched_tokens: [{"line":int,"col":int,"before":str,"after":str,"rule_id":str,"verdict":str}, ...]',
+        "--repo-root", required=True, help="Repo root absolute path (base for --file)."
+    )
+    write.add_argument(
+        "--state-dir",
+        help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR or <repo-root>/.kriolu).",
+    )
+    write.add_argument(
+        "--last-run-id", required=True, help="run_id of the fix run producing this snapshot."
+    )
+    write.add_argument(
+        "--tokens-json",
+        required=True,
+        help=(
+            "JSON array of touched_tokens: "
+            '[{"line":int,"col":int,"before":str,"after":str,'
+            '"rule_id":str,"verdict":str}, ...]'
+        ),
     )
     write.add_argument("--snapshot-ts", help="ISO-8601 timestamp; defaults to now.")
     write.set_defaults(func=cmd_write_snapshot)
 
-    gc = sub.add_parser("gc-snapshots", help="Remove orphan snapshots whose draft files no longer exist.")
-    gc.add_argument("--repo-root", required=True, help="Repo root absolute path (base for snapshot file existence checks).")
-    gc.add_argument("--state-dir", help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR or <repo-root>/.kriolu).")
+    gc = sub.add_parser(
+        "gc-snapshots", help="Remove orphan snapshots whose draft files no longer exist."
+    )
+    gc.add_argument(
+        "--repo-root",
+        required=True,
+        help="Repo root absolute path (base for snapshot file existence checks).",
+    )
+    gc.add_argument(
+        "--state-dir",
+        help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR or <repo-root>/.kriolu).",
+    )
     gc.set_defaults(func=cmd_gc_snapshots)
 
     args = p.parse_args(argv)

@@ -14,8 +14,6 @@ import json
 import unicodedata
 from pathlib import Path
 
-import pytest
-
 from snapshot import (
     SNAPSHOT_SCHEMA_VERSION,
     compute_file_sha256,

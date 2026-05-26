@@ -19,8 +19,6 @@ from __future__ import annotations
 
 import unicodedata
 
-import pytest
-
 from propose_diffs import (
     PAIR_ARROW,
     parse_diff_pair,
@@ -29,7 +27,6 @@ from propose_diffs import (
     render_remove_diff,
     render_revise_diff,
 )
-
 
 # Minimal learned-corrections.md fixture: one canonical row + the placeholder
 # row that render_canonical_diff inserts above.
@@ -110,7 +107,8 @@ def test_revise_diff_contains_action_pair_headers():
     third form, not the existing reject) → REVISE.
     """
     cand = _contradiction_candidate(
-        original="funsan", corrected="fonsan",
+        original="funsan",
+        corrected="fonsan",
     )
     diff = render_revise_diff(cand, LEARNED_MD_FIXTURE)
     assert diff is not None
@@ -180,7 +178,8 @@ def test_pair_header_sides_nfc_normalized_on_write():
         "| `café` | `cafe` | 2026-05-10 | `r-aa01,r-aa02,r-aa03` | NFC fixture |",
     )
     cand = _contradiction_candidate(
-        original=nfd_canonical, corrected=nfd_human_value,
+        original=nfd_canonical,
+        corrected=nfd_human_value,
     )
     diff = render_remove_diff(cand, learned_with_cafe)
     assert diff is not None
@@ -232,11 +231,7 @@ def test_parse_diff_pair_arrow_sides_nfc_normalized_on_parse():
     parse_diff_pair returns NFC values (so lockout comparisons are stable)."""
     nfd_left = unicodedata.normalize("NFD", "café")
     nfd_right = unicodedata.normalize("NFD", "kafé")
-    text = (
-        f"# Action: REMOVE\n"
-        f"# Pair: {nfd_left}{PAIR_ARROW}{nfd_right}\n"
-        "# Evidence:\n"
-    )
+    text = f"# Action: REMOVE\n# Pair: {nfd_left}{PAIR_ARROW}{nfd_right}\n# Evidence:\n"
     parsed = parse_diff_pair(text)
     assert parsed is not None
     action, orig, corr = parsed

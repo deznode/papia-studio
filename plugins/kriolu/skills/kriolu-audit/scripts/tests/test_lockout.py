@@ -24,9 +24,7 @@ import sys
 from pathlib import Path
 
 import pytest
-
 from propose_diffs import PAIR_ARROW, main
-
 
 # Fixture WITHOUT any canonical row — keeps the existing-canonical dedupe
 # filter dormant so PROMOTE candidates flow through and the lockout's effect
@@ -54,8 +52,12 @@ LEARNED_MD_FIXTURE_EMPTY = """# Learned Corrections
 
 
 def _promote_only_aggregate(
-    *, rule="STYLE_CANONICAL", original="funsun", corrected="funsan",
-    count=4, topics=("intro-python", "data-types", "control-flow"),
+    *,
+    rule="STYLE_CANONICAL",
+    original="funsun",
+    corrected="funsan",
+    count=4,
+    topics=("intro-python", "data-types", "control-flow"),
 ):
     pair_key = f"{original}{PAIR_ARROW}{corrected}"
     return {
@@ -96,14 +98,20 @@ def _run_main(
     out_dir: Path,
 ):
     monkeypatch.setattr(
-        sys, "argv",
+        sys,
+        "argv",
         [
             "propose_diffs.py",
-            "--aggregate", str(aggregate_path),
-            "--references", str(refs_dir),
-            "--out", str(out_dir),
-            "--min-occurrences", "3",
-            "--min-topics", "2",
+            "--aggregate",
+            str(aggregate_path),
+            "--references",
+            str(refs_dir),
+            "--out",
+            str(out_dir),
+            "--min-occurrences",
+            "3",
+            "--min-topics",
+            "2",
         ],
     )
     assert main() == 0
@@ -113,6 +121,7 @@ def _diff_actions_and_pairs(out_dir: Path) -> list[tuple[str, str, str]]:
     """For each `*.diff` in out_dir, parse `(Action, original, corrected)`.
     Returns a list of tuples. Diffs missing headers are skipped."""
     from propose_diffs import parse_diff_pair
+
     out: list[tuple[str, str, str]] = []
     for p in sorted(out_dir.glob("*.diff")):
         text = p.read_text(encoding="utf-8")
@@ -122,7 +131,9 @@ def _diff_actions_and_pairs(out_dir: Path) -> list[tuple[str, str, str]]:
     return out
 
 
-def _seed_remove_diff(out_dir: Path, *, original: str, corrected: str, filename: str = "000-existing-remove.diff"):
+def _seed_remove_diff(
+    out_dir: Path, *, original: str, corrected: str, filename: str = "000-existing-remove.diff"
+):
     """Pre-seed a REMOVE diff (representing 'previous audit emitted this and
     the human hasn't acted on it yet'). The diff body is minimal but carries
     the headers the lockout parser needs."""
@@ -154,9 +165,9 @@ def test_remove_diff_blocks_repromotion(tmp_path, monkeypatch):
     # The pre-seeded REMOVE is still there; assert NO new PROMOTE for the
     # locked pair appeared.
     promotes = [(a, o, c) for (a, o, c) in emitted if a == "PROMOTE"]
-    assert not any(
-        o == "funsun" and c == "funsan" for (_, o, c) in promotes
-    ), f"Lockout failed — PROMOTE emerged despite pending REMOVE: {promotes}"
+    assert not any(o == "funsun" and c == "funsan" for (_, o, c) in promotes), (
+        f"Lockout failed — PROMOTE emerged despite pending REMOVE: {promotes}"
+    )
 
 
 def test_delete_diff_restores_eligibility(tmp_path, monkeypatch):
@@ -169,9 +180,7 @@ def test_delete_diff_restores_eligibility(tmp_path, monkeypatch):
     # First run: PROMOTE locked.
     _run_main(monkeypatch, aggregate_path, refs_dir, out_dir)
     first = _diff_actions_and_pairs(out_dir)
-    assert not any(
-        a == "PROMOTE" and o == "funsun" and c == "funsan" for (a, o, c) in first
-    )
+    assert not any(a == "PROMOTE" and o == "funsun" and c == "funsan" for (a, o, c) in first)
 
     # Human removed the REMOVE diff file (applied it or discarded it).
     (out_dir / "000-existing-remove.diff").unlink()
@@ -179,9 +188,9 @@ def test_delete_diff_restores_eligibility(tmp_path, monkeypatch):
     # Second run: PROMOTE must re-emerge.
     _run_main(monkeypatch, aggregate_path, refs_dir, out_dir)
     second = _diff_actions_and_pairs(out_dir)
-    assert any(
-        a == "PROMOTE" and o == "funsun" and c == "funsan" for (a, o, c) in second
-    ), f"PROMOTE should re-emerge after REMOVE diff is deleted; got {second}"
+    assert any(a == "PROMOTE" and o == "funsun" and c == "funsan" for (a, o, c) in second), (
+        f"PROMOTE should re-emerge after REMOVE diff is deleted; got {second}"
+    )
 
 
 def test_rule_id_locked_only_for_specific_pair(tmp_path, monkeypatch):
@@ -226,9 +235,7 @@ def test_rule_id_locked_only_for_specific_pair(tmp_path, monkeypatch):
     )
 
 
-def test_pre_existing_promote_without_pair_header_does_not_crash(
-    tmp_path, monkeypatch, capsys
-):
+def test_pre_existing_promote_without_pair_header_does_not_crash(tmp_path, monkeypatch, capsys):
     """A pre-Wave-2 PROMOTE diff lacking `# Action:`/`# Pair:` headers is
     tolerated: the lockout parser records it under `missing_pair_diffs` and
     the audit continues without crashing (FR-007 AC 5)."""
@@ -237,8 +244,7 @@ def test_pre_existing_promote_without_pair_header_does_not_crash(
     out_dir.mkdir()
     # Legacy diff with no headers.
     (out_dir / "000-legacy.diff").write_text(
-        "# Evidence:\n# Legacy diff from before spec 040 shipped\n"
-        "--- a/refs.md\n+++ b/refs.md\n",
+        "# Evidence:\n# Legacy diff from before spec 040 shipped\n--- a/refs.md\n+++ b/refs.md\n",
         encoding="utf-8",
     )
 
@@ -249,6 +255,4 @@ def test_pre_existing_promote_without_pair_header_does_not_crash(
     # Legacy diff didn't lock anything, so PROMOTE still emerges.
     emitted = _diff_actions_and_pairs(out_dir)
     promotes = [(o, c) for (a, o, c) in emitted if a == "PROMOTE"]
-    assert ("funsun", "funsan") in promotes, (
-        f"Legacy diff should not lock anything: {emitted}"
-    )
+    assert ("funsun", "funsan") in promotes, f"Legacy diff should not lock anything: {emitted}"

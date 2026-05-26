@@ -16,16 +16,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
-
-import aggregate_ledger as agg
 from aggregate_ledger import (
     KNOWN_VERDICTS,
     _extract_contradicted_run_id,
     aggregate_streaming,
     is_valid_pair,
 )
-
 
 # ---------------------------------------------------------------------------
 # Pair validation (ADR-0013 table)
@@ -166,19 +162,34 @@ def test_contradiction_pairs_populated(tmp_path: Path):
         tmp_path,
         [
             _base_row(
-                run_id="run-h-1", tool="human", verdict="human_override",
-                original="ma", corrected="mas", reason="contradicts:run-orig-1",
-                topic="topic-a", papia_version=None,
+                run_id="run-h-1",
+                tool="human",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-orig-1",
+                topic="topic-a",
+                papia_version=None,
             ),
             _base_row(
-                run_id="run-h-2", tool="human", verdict="human_override",
-                original="ma", corrected="mas", reason="contradicts:run-orig-2",
-                topic="topic-b", papia_version=None,
+                run_id="run-h-2",
+                tool="human",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-orig-2",
+                topic="topic-b",
+                papia_version=None,
             ),
             _base_row(
-                run_id="run-h-3", tool="human", verdict="human_override",
-                original="ma", corrected="mas", reason="contradicts:run-orig-1",
-                topic="topic-a", papia_version=None,
+                run_id="run-h-3",
+                tool="human",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-orig-1",
+                topic="topic-a",
+                papia_version=None,
             ),
         ],
     )
@@ -205,8 +216,11 @@ def test_invalid_pair_dropped_human_with_auto_fixed(tmp_path: Path):
         tmp_path,
         [
             _base_row(
-                run_id="run-bad-1", tool="human", verdict="auto_fixed",
-                original="mas", corrected="ma",
+                run_id="run-bad-1",
+                tool="human",
+                verdict="auto_fixed",
+                original="mas",
+                corrected="ma",
             ),
         ],
     )
@@ -224,8 +238,12 @@ def test_invalid_pair_dropped_papia_with_human_override(tmp_path: Path):
         tmp_path,
         [
             _base_row(
-                run_id="run-bad-2", tool="papia", verdict="human_override",
-                original="ma", corrected="mas", reason="contradicts:run-x",
+                run_id="run-bad-2",
+                tool="papia",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-x",
             ),
         ],
     )
@@ -245,8 +263,12 @@ def test_invalid_pair_dropped_future_linter_with_human_override(tmp_path: Path):
         tmp_path,
         [
             _base_row(
-                run_id="run-bad-3", tool="future-linter", verdict="human_override",
-                original="ma", corrected="mas", reason="contradicts:run-x",
+                run_id="run-bad-3",
+                tool="future-linter",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-x",
             ),
         ],
     )
@@ -264,7 +286,9 @@ def test_portu_tool_auto_fixed_aggregates(tmp_path: Path):
         tmp_path,
         [
             _base_row(
-                run_id="run-pt-1", tool="portu", verdict="auto_fixed",
+                run_id="run-pt-1",
+                tool="portu",
+                verdict="auto_fixed",
                 rule_id="PORTU_RULE_X",
             ),
         ],
@@ -292,25 +316,44 @@ def test_mixed_ledger_full_path(tmp_path: Path):
             _base_row(run_id="run-l1", tool="llm", verdict="llm_fixed", topic="t-a"),
             # Skipped.
             _base_row(
-                run_id="run-s1", tool="llm", verdict="skipped",
-                original=None, corrected=None,
-                reason="loanword: preserve as-is", topic="t-b",
+                run_id="run-s1",
+                tool="llm",
+                verdict="skipped",
+                original=None,
+                corrected=None,
+                reason="loanword: preserve as-is",
+                topic="t-b",
             ),
             # Override evidence — 3 rows, 2 topics → would cross thresholds.
             _base_row(
-                run_id="run-h1", tool="human", verdict="human_override",
-                original="ma", corrected="mas",
-                reason="contradicts:run-p1", topic="t-a", papia_version=None,
+                run_id="run-h1",
+                tool="human",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-p1",
+                topic="t-a",
+                papia_version=None,
             ),
             _base_row(
-                run_id="run-h2", tool="human", verdict="human_override",
-                original="ma", corrected="mas",
-                reason="contradicts:run-p2", topic="t-a", papia_version=None,
+                run_id="run-h2",
+                tool="human",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-p2",
+                topic="t-a",
+                papia_version=None,
             ),
             _base_row(
-                run_id="run-h3", tool="human", verdict="human_override",
-                original="ma", corrected="mas",
-                reason="contradicts:run-p3", topic="t-b", papia_version=None,
+                run_id="run-h3",
+                tool="human",
+                verdict="human_override",
+                original="ma",
+                corrected="mas",
+                reason="contradicts:run-p3",
+                topic="t-b",
+                papia_version=None,
             ),
         ],
     )
@@ -353,7 +396,9 @@ def test_dropped_invalid_pair_in_output(tmp_path: Path):
         [
             _base_row(),  # valid
             _base_row(
-                run_id="run-bad", tool="human", verdict="auto_fixed",
+                run_id="run-bad",
+                tool="human",
+                verdict="auto_fixed",
             ),
         ],
     )

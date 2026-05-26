@@ -166,10 +166,7 @@ def locate_token(
     # Phase 3: modification — only at exact target_line, only when we
     # have evidence the line is structurally the same as the snapshot's
     # version (prefix match).
-    if (
-        snapshot_line_prefix is not None
-        and 1 <= target_line <= n_lines
-    ):
+    if snapshot_line_prefix is not None and 1 <= target_line <= n_lines:
         line = nfc(current_lines[target_line - 1])
         if line[:target_col] == nfc(snapshot_line_prefix):
             tok = _extract_token_at(line, target_col)
@@ -261,9 +258,7 @@ def detect_overrides(
     snapshot_lines = nfc(snapshot.get("content_at_snapshot", "")).splitlines()
     events: list[OverrideEvent] = []
     for tok in snapshot.get("touched_tokens", []):
-        event = classify_override(
-            tok, current_lines, fuzz=fuzz, snapshot_lines=snapshot_lines
-        )
+        event = classify_override(tok, current_lines, fuzz=fuzz, snapshot_lines=snapshot_lines)
         if event is not None:
             events.append(event)
     return events
@@ -278,7 +273,7 @@ def make_human_run_id(snapshot_path: str, detection_ts: str) -> str:
     short-circuits the second emit). Uses sha1 to match
     `append_ledger.make_run_id`'s shape (`run-` + first 12 hex chars).
     """
-    h = hashlib.sha1(f"{snapshot_path}::{detection_ts}".encode("utf-8")).hexdigest()
+    h = hashlib.sha1(f"{snapshot_path}::{detection_ts}".encode()).hexdigest()
     return f"run-{h[:12]}"
 
 

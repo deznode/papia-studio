@@ -167,6 +167,15 @@ def snapshot_path(state_dir: Path, topic: str, draft_relpath: str) -> Path:
     `lib/kriolu_state.py::resolve_state_dir`). Per FR-001 the snapshot lives at
     `<state-dir>/snapshots/<topic>/<file-basename>.snapshot.json` — in Skola
     that resolves to `<repo>/.kriolu/snapshots/...`, identical to before.
+
+    `topic` must be a single path component: it is joined into the write path,
+    so a value containing separators or `..` would let a snapshot escape the
+    state dir. Reject anything that does not round-trip through `Path(...).name`.
     """
+    safe_topic = Path(topic).name
+    if not safe_topic or safe_topic != topic or safe_topic in (".", ".."):
+        raise ValueError(
+            f"topic must be a single path component (no separators or '..'); got {topic!r}"
+        )
     basename = Path(draft_relpath).name
-    return state_dir / "snapshots" / topic / f"{basename}.snapshot.json"
+    return state_dir / "snapshots" / safe_topic / f"{basename}.snapshot.json"

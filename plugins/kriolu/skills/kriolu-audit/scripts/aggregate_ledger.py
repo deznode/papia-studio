@@ -120,7 +120,14 @@ def discover_ledger_files(arg_path: Path) -> list[Path]:
 
     Accepts either a directory (glob `ledger*.jsonl` inside) or a file path
     (read the file plus rotated siblings `ledger-*.jsonl` in the same dir).
+
+    Resolve to an absolute path first: a bare relative path (e.g.
+    `Path("ledger.jsonl")`) has parent `Path(".")`, which would glob against the
+    process CWD rather than the intended state dir. `main()` already resolves,
+    but harden the function so direct/programmatic callers can't silently search
+    the wrong directory.
     """
+    arg_path = arg_path.resolve()
     if arg_path.is_dir():
         return sorted(arg_path.glob("ledger*.jsonl"))
     parent = arg_path.parent if arg_path.parent != Path() else Path(".")

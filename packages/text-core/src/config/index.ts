@@ -38,6 +38,21 @@ export type {
 } from "./papia-glossary-schema.js";
 
 export {
+  PAPIA_DICTIONARY_VERSION,
+  dictionaryWordSchema,
+  papiaDictionarySchema,
+  parsePapiaDictionary,
+  toUserWordEntries,
+} from "./papia-dictionary-schema.js";
+export type {
+  DictionaryWord,
+  PapiaDictionary,
+  ParsePapiaDictionaryError,
+  ParsePapiaDictionarySuccess,
+  ParsePapiaDictionaryResult,
+} from "./papia-dictionary-schema.js";
+
+export {
   PAPIA_TM_VERSION,
   projectTMEntrySchema,
   papiaTMSchema,

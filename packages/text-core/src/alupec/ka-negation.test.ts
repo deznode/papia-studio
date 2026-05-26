@@ -295,6 +295,43 @@ describe("FR-005 — NAU_CROSSOVER_RULE", () => {
   });
 });
 
+describe("Code-fence awareness (skipMask self-filter)", () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.registerAll(NEGATION_RULES);
+  });
+
+  const npiAnns = (text: string) =>
+    linter.lint(text).filter((a) => a.rule_id === "ALUPEC_NEGATION_NPI");
+  const kaAnns = (text: string) =>
+    linter.lint(text).filter((a) => a.rule_id === "ALUPEC_NEGATION_KA_POS");
+
+  it("does NOT flag NPI inside a fenced code block", () => {
+    // Mirrors the real intro-python regression: a Python comment inside a
+    // ```python fence ("# .add() … nada ta muda") tripped NPI concord.
+    const text = "Nota:\n```python\nfrutas.add('manga')  # nada ta muda\n```\n";
+    expect(npiAnns(text)).toHaveLength(0);
+  });
+
+  it("does NOT flag NPI inside an inline code span", () => {
+    expect(npiAnns("Skrebi `nada ta muda` na konsola.")).toHaveLength(0);
+  });
+
+  it("still flags NPI in prose outside a fence", () => {
+    const text = "El nunka faze es.\n```python\nnada\n```\n";
+    expect(npiAnns(text)).toHaveLength(1);
+    expect(npiAnns(text)[0]!.data?.found).toBe("nunka");
+  });
+
+  it("does NOT flag KA position inside a fenced code block", () => {
+    // `konxi` is a known noun → would trip KA_POS in prose.
+    const text = "Nota:\n```python\nx = 'ka konxi'\n```\n";
+    expect(kaAnns(text)).toHaveLength(0);
+  });
+});
+
 describe("All Negation Rules", () => {
   let linter: ALUPECLinter;
 

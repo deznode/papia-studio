@@ -3,11 +3,13 @@ import {
   DEFAULT_API_KEY_ENV_VAR,
   type PapiaConfig,
   type ProjectGlossary,
+  type UserWordEntry,
   parsePapiaConfig,
   resolveApiKey,
 } from "@papia/text-core";
 import { findConfigUp } from "@papia/text-core/node";
 import { loadProjectGlossary } from "./load-glossary.js";
+import { loadProjectDictionary } from "./load-dictionary.js";
 
 export interface LoadConfigOptions {
   /** Absolute path provided via `--config <path>`; overrides walk-up. */
@@ -18,6 +20,8 @@ export interface LoadConfigOptions {
   getEnv?: (name: string) => string | undefined;
   /** Absolute path to papia.glossary.json; bypasses glossary walk-up. */
   explicitGlossary?: string;
+  /** Absolute path to papia.dictionary.json; bypasses dictionary walk-up. */
+  explicitDictionary?: string;
 }
 
 export interface LoadConfigResult {
@@ -32,6 +36,14 @@ export interface LoadConfigResult {
   glossary: ProjectGlossary | null;
   /** Absolute path of the glossary file, or `null` when none was found. */
   glossarySource: string | null;
+  /**
+   * Project word allowlist loaded from `papia.dictionary.json`. `null` when no
+   * dictionary file is reachable from `cwd`. Discovered by an independent
+   * walk-up, like the glossary. Feeds the linter's `userWords` suppression.
+   */
+  userWords: UserWordEntry[] | null;
+  /** Absolute path of the dictionary file, or `null` when none was found. */
+  dictionarySource: string | null;
 }
 
 /**
@@ -62,6 +74,14 @@ export async function loadConfig(
     }),
   });
 
+  // Dictionary discovery is likewise independent of config/glossary discovery.
+  const dictionaryResult = await loadProjectDictionary({
+    cwd,
+    ...(opts.explicitDictionary !== undefined && {
+      explicit: opts.explicitDictionary,
+    }),
+  });
+
   const source = opts.explicit ?? findConfigUp(cwd);
   if (!source) {
     // No config file anywhere — fall back to provider-default env vars so a
@@ -79,6 +99,8 @@ export async function loadConfig(
       source: null,
       glossary: glossaryResult.glossary,
       glossarySource: glossaryResult.source,
+      userWords: dictionaryResult.userWords,
+      dictionarySource: dictionaryResult.source,
     };
   }
 
@@ -119,5 +141,7 @@ export async function loadConfig(
     source,
     glossary: glossaryResult.glossary,
     glossarySource: glossaryResult.source,
+    userWords: dictionaryResult.userWords,
+    dictionarySource: dictionaryResult.source,
   };
 }

@@ -47,11 +47,11 @@ Status = `BLOCKED` if a topic context is active. Otherwise just exit.
 
 The skill is in topic mode when an upward walk from the invocation cwd finds `content.json`. Read `content.json#language` — if not `kea`, exit cleanly with `Topic language is <lang>; kriolu-proofread only operates on kea content.` and stop.
 
-Glob `drafts/**/*.{md,mdx}` from the topic root (lessons live as `.mdx`, microlearn/cheatsheets as `.md`). Skip any path ending in `-proofread-report.md` or `.kriolu-report.md` (mirrors the cli-job's skip-list at `pipeline-app/lib/cli-jobs/papia.ts:236-255`). Sort the resulting relative paths lexicographically.
+Glob `drafts/**/*.{md,mdx}` from the topic root (lessons live as `.mdx`, microlearn/cheatsheets as `.md`). Skip any path under a `.meta/` segment (`**/.meta/**`) and any path ending in `-proofread-report.md` or `.kriolu-report.md` (mirrors the cli-job's skip-list at `pipeline-app/lib/cli-jobs/papia.ts:236-255`). The `.meta/` skip is load-bearing now that the report is written to `drafts/.meta/kriolu-report.md` — without it the report would re-enter the glob as a `.md` input. Sort the resulting relative paths lexicographically.
 
 ### Single-file mode
 
-If a file path was passed and no topic context exists, the target set is that single file. The output report lives at `<file>.kriolu-report.md` next to the target.
+If a file path was passed and no topic context exists, the target set is that single file. The output report lives at `<file-parent>/.meta/<file>.kriolu-report.md` (create the `.meta/` dir with `mkdir -p` if absent).
 
 ### Empty target set
 
@@ -242,8 +242,10 @@ Never invent new rule IDs in papia's territory (`CALQUE_*`, `DIGRAPH_*`, `FUNC_*
 single source of truth for the report shape via `papia lint --reporter kriolu`. Use
 its stdout verbatim and only append the LLM contextual section.
 
-Write to `<topic-root>/kriolu-report.md` (topic mode) or `<file>.kriolu-report.md`
-(single-file mode).
+Write to `<topic-root>/drafts/.meta/kriolu-report.md` (topic mode),
+`<dir>/.meta/kriolu-report.md` (explicit-directory mode), or
+`<file-parent>/.meta/<file>.kriolu-report.md` (single-file mode). Create the
+`.meta/` dir with `mkdir -p` before writing.
 
 **Single-file / single-target mode:**
 
@@ -282,7 +284,7 @@ LLM contextual review section — appended last, only if non-empty.
 
 ## 9. Emit `kriolu-fix-summary.md` (fix mode only)
 
-Sidecar at `<topic-root>/kriolu-fix-summary.md` (or `<file>.kriolu-fix-summary.md`):
+Sidecar in the same `.meta/` dir as the report — `<topic-root>/drafts/.meta/kriolu-fix-summary.md` (topic mode) or `<file-parent>/.meta/<file>.kriolu-fix-summary.md` (single-file mode):
 
 ```markdown
 # Kriolu Fix Summary
@@ -367,6 +369,6 @@ Report to the user via the response (and the pipeline state, if applicable):
 ## Reference checklist
 
 - The report shape is defined in [SKILL.md § Report shape](SKILL.md#report-shape) — that is the canonical spec for this skill. (Skola's pipeline-app Gate 7 emits the same shape for interop; if you change the shape here, keep Skola's `papia-report.ts::formatKriolueReport` in lockstep.)
-- In Skola-topic mode, skip diagnostic artifacts when globbing: any path ending in `-proofread-report.md` or `.kriolu-report.md`.
+- In Skola-topic mode, skip diagnostic artifacts when globbing: any path under a `.meta/` segment (`**/.meta/**`), and any path ending in `-proofread-report.md` or `.kriolu-report.md`.
 - Editor links are emitted by papia; the skill is a verbatim pass-through.
 - Never construct ALUPEC rule IDs other than the `TMA_*`/`KA_*`/`DIALECT_*`/`STYLE_*` set reserved above.

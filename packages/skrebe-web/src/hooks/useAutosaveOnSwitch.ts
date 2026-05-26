@@ -50,6 +50,15 @@ export interface UseAutosaveOnSwitchOptions {
    * subsequent edit retries the write after the user resolves the conflict.
    */
   onBeforeWrite?: (path: string, content: string) => Promise<boolean> | boolean;
+  /**
+   * Optional (#110): the loaded bundle's on-disk extension (e.g. "mdx").
+   * Defense-in-depth only — in non-production builds, a `console.warn` fires
+   * if the `activePath` being written disagrees with this extension, flagging
+   * a potential orphan write (writing `<id>.md` beside an existing `<id>.mdx`).
+   * Does not alter what is written; the caller is responsible for handing a
+   * correct path. No-op in production.
+   */
+  expectedExtension?: string;
 }
 
 export interface UseAutosaveOnSwitchResult {
@@ -66,6 +75,7 @@ export function useAutosaveOnSwitch({
   onAfterWrite,
   onError,
   onBeforeWrite,
+  expectedExtension,
 }: UseAutosaveOnSwitchOptions): UseAutosaveOnSwitchResult {
   // Refs hold the latest values so timers and event listeners don't capture
   // stale closures. Writes happen in an effect so we don't mutate refs during
@@ -96,6 +106,7 @@ export function useAutosaveOnSwitch({
   const onAfterWriteRef = useRef(onAfterWrite);
   const onErrorRef = useRef(onError);
   const onBeforeWriteRef = useRef(onBeforeWrite);
+  const expectedExtensionRef = useRef(expectedExtension);
 
   useEffect(() => {
     adapterRef.current = adapter;
@@ -103,6 +114,7 @@ export function useAutosaveOnSwitch({
     onAfterWriteRef.current = onAfterWrite;
     onErrorRef.current = onError;
     onBeforeWriteRef.current = onBeforeWrite;
+    expectedExtensionRef.current = expectedExtension;
   });
 
   /**
@@ -143,6 +155,23 @@ export function useAutosaveOnSwitch({
           return;
         }
         if (!proceed) return;
+      }
+      // #110 defense-in-depth: warn (dev only) if the path we're about to
+      // write disagrees with the loaded bundle's extension — the signature of
+      // an orphan write (`<id>.md` beside an existing `<id>.mdx`).
+      if (
+        process.env.NODE_ENV !== "production" &&
+        expectedExtensionRef.current
+      ) {
+        const dot = path.lastIndexOf(".");
+        const actualExt = dot >= 0 ? path.slice(dot + 1).toLowerCase() : "";
+        if (actualExt !== expectedExtensionRef.current.toLowerCase()) {
+          console.warn(
+            `[useAutosaveOnSwitch] writing "${path}" but the loaded bundle's ` +
+              `extension is ".${expectedExtensionRef.current}" — possible ` +
+              `orphan write (see #110).`
+          );
+        }
       }
       try {
         await adapterRef.current.writeFile(path, body);

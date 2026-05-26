@@ -465,4 +465,99 @@ describe("useAutosaveOnSwitch", () => {
 
     expect(onError).toHaveBeenCalledWith("a.md", expect.any(Error));
   });
+
+  // #110: orphaning .mdx as a new .md
+  describe("#110 — extension fidelity", () => {
+    it("autosaves to the .mdx path it is given, never a .md", async () => {
+      const { adapter, writeFile } = makeAdapter();
+
+      renderHook(() =>
+        useAutosaveOnSwitch({
+          adapter,
+          activePath: "doc1.mdx",
+          content: "kriolu body",
+          delay: 500,
+        })
+      );
+
+      await advance(500);
+
+      expect(writeFile).toHaveBeenCalledWith("doc1.mdx", "kriolu body");
+      expect(writeFile).not.toHaveBeenCalledWith(
+        expect.stringMatching(/\.md$/),
+        expect.anything()
+      );
+    });
+
+    it("deferred reconcile (null → .mdx) writes only the .mdx, no orphan", async () => {
+      // Mirrors the editor page's #110 fix: activeFilePath is `null` (inert)
+      // until the bundle loads, then set to the real `.mdx` extension. The
+      // hook must never write a `.md`, even transiently.
+      const { adapter, writeFile } = makeAdapter();
+
+      const { rerender } = renderHook(
+        ({ activePath }: { activePath: string | null }) =>
+          useAutosaveOnSwitch({
+            adapter,
+            activePath,
+            content: "body",
+            enabled: true,
+            delay: 500,
+          }),
+        { initialProps: { activePath: null as string | null } }
+      );
+
+      // Reconcile resolves the real extension.
+      rerender({ activePath: "doc1.mdx" });
+      await advance(500);
+
+      // User edit lands after reconcile.
+      rerender({ activePath: "doc1.mdx" });
+      await advance(500);
+
+      expect(writeFile).not.toHaveBeenCalledWith("doc1.md", expect.anything());
+      const paths = writeFile.mock.calls.map((c) => c[0]);
+      expect(paths.every((p) => p === "doc1.mdx")).toBe(true);
+    });
+
+    it("warns (dev) when the write path disagrees with expectedExtension", async () => {
+      const { adapter } = makeAdapter();
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      renderHook(() =>
+        useAutosaveOnSwitch({
+          adapter,
+          activePath: "doc1.md",
+          content: "body",
+          delay: 500,
+          expectedExtension: "mdx",
+        })
+      );
+
+      await advance(500);
+
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("possible orphan write")
+      );
+    });
+
+    it("does not warn when the write path matches expectedExtension", async () => {
+      const { adapter } = makeAdapter();
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+      renderHook(() =>
+        useAutosaveOnSwitch({
+          adapter,
+          activePath: "doc1.mdx",
+          content: "body",
+          delay: 500,
+          expectedExtension: "mdx",
+        })
+      );
+
+      await advance(500);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+  });
 });

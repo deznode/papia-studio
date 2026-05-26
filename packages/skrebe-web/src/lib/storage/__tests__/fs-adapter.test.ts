@@ -720,6 +720,30 @@ describe("FilesystemStorageAdapter — title + extension persistence", () => {
     const loaded = await adapter.load("doc1");
     expect(loaded?.meta.fileExtension).toBe("mdx");
   });
+
+  // #110: the editor page's reconcile effect reads meta.fileExtension to set
+  // the autosave path. Pin both extensions so a regression in extension
+  // inference would surface here.
+  it("load() reports fileExtension='md' when only <id>.md exists", async () => {
+    const fake = createFakeDir();
+    fake.seed("doc1.md", "content");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    const loaded = await adapter.load("doc1");
+    expect(loaded?.meta.fileExtension).toBe("md");
+  });
+
+  // #110: the raw write path used by FS autosave (writeFile) must target
+  // exactly the path it is given — writing <id>.mdx must NOT create <id>.md.
+  it("writeFile('<id>.mdx', …) overwrites the .mdx and creates no .md orphan", async () => {
+    const fake = createFakeDir();
+    fake.seed("doc1.mdx", "original mdx");
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+
+    await adapter.writeFile("doc1.mdx", "edited mdx");
+
+    expect(fake.files.get("doc1.mdx")?.content).toBe("edited mdx");
+    expect(fake.files.has("doc1.md")).toBe(false);
+  });
 });
 
 describe("FilesystemStorageAdapter — slug-derived create()", () => {

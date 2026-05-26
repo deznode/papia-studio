@@ -21,6 +21,14 @@ const warnDiag: Diagnostic = {
   line: 6,
   column: 2,
 };
+const infoDiag: Diagnostic = {
+  ruleId: "ALUPEC_FUNC_AND_NP_NUDGE",
+  severity: "info",
+  message: "NP coordination — consider `ku`",
+  filePath: "/Users/me/proj/drafts/intro.kea",
+  line: 8,
+  column: 3,
+};
 
 describe("KrioluReporter", () => {
   it("emits the canonical header with deterministic timestamp + version", () => {
@@ -88,5 +96,39 @@ describe("KrioluReporter", () => {
       warnings: 0,
     });
     expect(out).toContain("No kea drafts found to lint.");
+  });
+
+  it("renders info-only runs instead of the clean-run sentinel", () => {
+    // `computeSummary` does not count `info`, so summary shows 0/0 — the
+    // reporter must still render the diagnostics rather than reporting clean.
+    const out = new KrioluReporter({ workspaceRoot, generatedAt }).format(
+      [infoDiag],
+      { files: 1, errors: 0, warnings: 0 }
+    );
+    expect(out).not.toContain("✅ No ALUPEC violations found");
+    expect(out).toContain("**Info:** 1");
+    expect(out).toContain("### Info (1)");
+    expect(out).toContain("- **[ALUPEC_FUNC_AND_NP_NUDGE]**");
+  });
+
+  it("keeps info out of the Warnings bucket so counts match the header", () => {
+    const out = new KrioluReporter({ workspaceRoot, generatedAt }).format(
+      [errorDiag, warnDiag, infoDiag],
+      { files: 1, errors: 1, warnings: 1 }
+    );
+    expect(out).toContain("**Warnings:** 1");
+    expect(out).toContain("**Info:** 1");
+    expect(out).toContain("### Warnings (1)");
+    expect(out).toContain("### Info (1)");
+    // Ordering within the file section: Errors → Warnings → Info.
+    expect(out.indexOf("### Warnings")).toBeLessThan(out.indexOf("### Info"));
+  });
+
+  it("omits the Info header line when there are no info diagnostics", () => {
+    const out = new KrioluReporter({ workspaceRoot, generatedAt }).format(
+      [errorDiag],
+      { files: 1, errors: 1, warnings: 0 }
+    );
+    expect(out).not.toContain("**Info:**");
   });
 });

@@ -17,6 +17,9 @@
   "publishConfig": {
     "access": "public"
   },
+  "engines": {
+    "node": ">=20.10.0"
+  },
   "type": "module",
   "main": "./dist/cli.js",
   "bin": {

@@ -6,6 +6,17 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-05-25
+
+### Added
+
+- **`--reporter=kriolu` output format.** New reporter that emits the canonical "Kriolu Proofread Report" markdown — the single source of truth for the report shape consumed by the `kriolu-proofread` Claude Code skill (and Skola's Gate 7). Deterministic given `(diagnostics, summary, generatedAt)`. Honors `--editor`/`--editor-url-template`/`--skrebe-host` for per-diagnostic deep links, and surfaces the `papia` version in the report header. Diagnostics are grouped per file into `### Errors` / `### Warnings` / `### Info` sections.
+- **ALUPEC orthography rules from spec-046 now surface via `papia lint`** (shipped in `@papia/text-core`): `c`/`q` elimination toward `k`/`s`, forbidden `ñ` (use `nh`), and forbidden circumflex/grave diacritics. The opt-in strict-spec `ku`-coordination nudge (`ALUPEC_FUNC_AND_NP_NUDGE`) is emitted at `info` severity.
+
+### Fixed
+
+- **`kriolu` reporter no longer drops `info`-only runs.** The clean-run sentinel now keys off the actual diagnostic list rather than the error/warning summary counters (which exclude `info`), so a run whose only findings are `info`-severity renders those diagnostics instead of falsely reporting "✅ No ALUPEC violations found". `info` diagnostics are also no longer mislabeled and counted under `### Warnings`; they get a dedicated `### Info` block and an `**Info:**` header line.
+
 ## [0.2.0] — 2026-05-18
 
 ### Fixed

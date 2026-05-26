@@ -50,6 +50,10 @@ export class KrioluReporter implements Reporter {
 
   format(diagnostics: Diagnostic[], summary: ReporterSummary): string {
     const generatedAt = this.generatedAt ?? new Date();
+    // `computeSummary` only counts error/warning; `info` is invisible to it.
+    // Count info locally so the header stays consistent with the per-file
+    // sections below (where info diagnostics get their own block).
+    const infoCount = diagnostics.filter((d) => d.severity === "info").length;
     const headerLines: string[] = [
       "# Kriolu Proofread Report",
       "",
@@ -60,19 +64,24 @@ export class KrioluReporter implements Reporter {
     }
     headerLines.push(
       `**Errors:** ${summary.errors}`,
-      `**Warnings:** ${summary.warnings}`,
-      `**Files linted:** ${summary.files}`,
-      "",
-      TIP,
-      ""
+      `**Warnings:** ${summary.warnings}`
     );
+    if (infoCount > 0) {
+      headerLines.push(`**Info:** ${infoCount}`);
+    }
+    headerLines.push(`**Files linted:** ${summary.files}`, "", TIP, "");
 
     if (summary.files === 0) {
       headerLines.push("No kea drafts found to lint.", "");
       return headerLines.join("\n");
     }
 
-    if (summary.errors === 0 && summary.warnings === 0) {
+    // Gate the clean-run sentinel on the actual diagnostic list, not the
+    // error/warning summary counters — `computeSummary` ignores `info`-severity
+    // diagnostics (e.g. strictSpec `AND_NP_NUDGE`), so keying off
+    // `errors === 0 && warnings === 0` would report an info-only run as clean
+    // and silently drop those diagnostics.
+    if (diagnostics.length === 0) {
       headerLines.push(
         `✅ No ALUPEC violations found in ${summary.files} file(s).`,
         ""
@@ -110,22 +119,25 @@ export class KrioluReporter implements Reporter {
     });
 
     const errors = sorted.filter((d) => d.severity === "error");
-    const others = sorted.filter((d) => d.severity !== "error");
+    const warnings = sorted.filter((d) => d.severity === "warning");
+    const infos = sorted.filter((d) => d.severity === "info");
 
     const lines: string[] = [`## ${this.toRelPath(filePath)}`, ""];
 
-    if (errors.length > 0) {
-      lines.push(`### Errors (${errors.length})`, "");
-      for (const d of errors)
-        lines.push(this.formatDiagnosticLine(filePath, d));
+    const pushSection = (heading: string, group: Diagnostic[]) => {
+      if (group.length === 0) return;
+      lines.push(`### ${heading} (${group.length})`, "");
+      for (const d of group) lines.push(this.formatDiagnosticLine(filePath, d));
       lines.push("");
-    }
-    if (others.length > 0) {
-      lines.push(`### Warnings (${others.length})`, "");
-      for (const d of others)
-        lines.push(this.formatDiagnosticLine(filePath, d));
-      lines.push("");
-    }
+    };
+
+    // Keep `info` in its own block — it must not be counted as a warning
+    // (the header `**Warnings:**` excludes info, so a shared bucket would
+    // make the section count diverge from the header).
+    pushSection("Errors", errors);
+    pushSection("Warnings", warnings);
+    pushSection("Info", infos);
+
     return lines.join("\n");
   }
 
@@ -150,5 +162,7 @@ export class KrioluReporter implements Reporter {
 }
 
 function severityRank(severity: Diagnostic["severity"]): number {
-  return severity === "error" ? 0 : 1;
+  if (severity === "error") return 0;
+  if (severity === "warning") return 1;
+  return 2; // info
 }

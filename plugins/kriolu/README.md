@@ -31,6 +31,52 @@ wired in `hooks/hooks.json`.
   the single owner of the report shape; the skill never falls back to pure-prompt
   reasoning over the reference files.
 
+## Installation
+
+### 1. Install the `papia` CLI
+
+The plugin shells out to `papia` for deterministic ALUPEC linting — install it
+first (≥ 0.3.0 for `--reporter kriolu`):
+
+```bash
+pnpm add -g @papia/text-cli
+papia --version   # verify it's on PATH
+```
+
+No global install? The skill also runs it via `npx @papia/text-cli` — slower per
+invocation, but zero PATH setup.
+
+### 2. Add the marketplace and install the plugin
+
+The plugin ships from the `papia-studio-plugins` marketplace inside this repo.
+While `deznode/papia-studio` is private, add it from a local checkout:
+
+```bash
+git clone https://github.com/deznode/papia-studio.git
+```
+
+Then, in Claude Code:
+
+```
+/plugin marketplace add ./papia-studio
+/plugin install kriolu@papia-studio-plugins
+```
+
+> Once the repo is public, skip the clone and add it by GitHub shorthand:
+> `/plugin marketplace add deznode/papia-studio`.
+
+### Standalone projects (outside Skola)
+
+The plugin works in any project (Skrebe, nosilha, cabo-verde-pos). For a non-Skola
+consumer, point the learning loop at a state dir and ignore it in git:
+
+```bash
+export KRIOLU_STATE_DIR="$PWD/.kriolu"   # or rely on git-root auto-detection
+echo ".kriolu/" >> .gitignore
+```
+
+See [State directory](#state-directory-kriolu) below for the full resolution order.
+
 ## State directory (`.kriolu/`)
 
 Ledger, dedup sidecar, and override snapshots live in the resolved state dir,

@@ -53,7 +53,7 @@ function nextWord(text: string, afterPos: number): string | null {
 
 // ── Rule A: NPI Negative Concord ─────────────────────────────────
 
-function validateNpiConcord(text: string): RuleMatch[] {
+function validateNpiConcord(text: string, ctx: RuleContext): RuleMatch[] {
   const matches: RuleMatch[] = [];
 
   for (const sentence of splitSentences(text)) {
@@ -63,6 +63,11 @@ function validateNpiConcord(text: string): RuleMatch[] {
       for (const m of sentence.text.matchAll(pattern)) {
         if (m.index === undefined) continue;
         const absStart = sentence.start + m.index;
+        // Document-scope rules must self-filter masked offsets (see RuleScope
+        // docs in types.ts) — the linter pipeline only post-filters
+        // region-scope (pattern-based) rules. Without this, NPIs inside fenced
+        // code blocks / inline code falsely trip the concord requirement.
+        if (ctx.skipMask[absStart]) continue;
         const found = m[0];
 
         // FR-008: emphatic uppercase style (≥ 2 chars, fully uppercase) is
@@ -96,6 +101,7 @@ export const NPI_CONCORD_RULE: ALUPECRule = {
   name: "NPI requires ka",
   category: "negation",
   severity: "error",
+  scope: "document",
   message:
     "Negative polarity items (ningen, nada, nunka, ninhun) require the negation marker 'ka' in the same sentence.",
   validate: validateNpiConcord,
@@ -107,13 +113,17 @@ export const NPI_CONCORD_RULE: ALUPECRule = {
  * Flag ka when followed by a known non-verb.
  * Conservative: skips unknown words.
  */
-function validateKaPosition(text: string): RuleMatch[] {
+function validateKaPosition(text: string, ctx: RuleContext): RuleMatch[] {
   const matches: RuleMatch[] = [];
   const verbs = getVerbSet();
   const nonVerbs = getNonVerbSet();
 
   for (const m of text.matchAll(KA_PATTERN)) {
     if (m.index === undefined) continue;
+
+    // Document-scope rule: self-filter masked offsets so `ka` inside fenced
+    // code / inline code isn't position-checked (see validateNpiConcord).
+    if (ctx.skipMask[m.index]) continue;
 
     // FR-006: parenthetical / elliptical contrastive shorthand carve-out.
     // Walk back past whitespace to find the preceding non-whitespace char;
@@ -159,6 +169,7 @@ export const KA_POSITION_RULE: ALUPECRule = {
   name: "ka should precede verb",
   category: "negation",
   severity: "warning",
+  scope: "document",
   message:
     "The negation marker 'ka' should be followed by a verb or TMA marker, not a noun or adjective.",
   validate: validateKaPosition,

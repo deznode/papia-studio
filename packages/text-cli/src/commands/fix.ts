@@ -5,6 +5,7 @@ import {
   createLinter,
   type Annotation,
   type GlossaryEntry,
+  type UserWordEntry,
 } from "@papia/text-core";
 import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
 import { loadInput } from "../core/load-input.js";
@@ -16,7 +17,8 @@ export function fixCommand(io: ResolvedIO) {
   return defineCommand({
     meta: {
       name: "fix",
-      description: "Apply auto-fixable ALUPEC corrections; emit corrected text.",
+      description:
+        "Apply auto-fixable ALUPEC corrections; emit corrected text.",
     },
     args: {
       file: {
@@ -43,7 +45,7 @@ export function fixCommand(io: ResolvedIO) {
 
       if (args.write && source.filePath === null) {
         io.stderr.write(
-          "papia fix: --write requires a file path argument; cannot --write to stdin\n",
+          "papia fix: --write requires a file path argument; cannot --write to stdin\n"
         );
         process.exitCode = EXIT.ERROR;
         return;
@@ -54,9 +56,13 @@ export function fixCommand(io: ResolvedIO) {
       // typically fire because text-cli sees a single .md (no separate
       // source-language text for must/should evaluation).
       let glossaryEntries: GlossaryEntry[] | undefined;
+      let userWords: UserWordEntry[] | undefined;
       try {
         const cfg = await loadConfig();
         glossaryEntries = cfg.glossary?.entries;
+        // Project word allowlist (papia.dictionary.json): keep listed tokens
+        // out of both the fix pass and the residual re-lint count.
+        userWords = cfg.userWords ?? undefined;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         io.stderr.write(`papia fix: ${message}\n`);
@@ -67,16 +73,21 @@ export function fixCommand(io: ResolvedIO) {
       const linter = createLinter();
       linter.registerAll(ALL_ALUPEC_RULES);
 
-      const lintOptions =
-        glossaryEntries !== undefined
-          ? { glossary: glossaryEntries, source: source.text }
-          : {};
+      const lintOptions = {
+        ...(glossaryEntries !== undefined && {
+          glossary: glossaryEntries,
+          source: source.text,
+        }),
+        ...(userWords !== undefined && { userWords }),
+      };
 
       // Apply fixes right-to-left so each annotation's offsets remain valid in the
       // running buffer. linter.applyFix is a no-op when an annotation lacks
       // data.expected, so unfixable violations pass through untouched.
       const annotations = linter.lint(source.text, lintOptions);
-      const sorted = [...annotations].sort((a, b) => b.range.start - a.range.start);
+      const sorted = [...annotations].sort(
+        (a, b) => b.range.start - a.range.start
+      );
       let fixed = source.text;
       for (const annotation of sorted) {
         fixed = linter.applyFix(fixed, annotation);
@@ -88,9 +99,10 @@ export function fixCommand(io: ResolvedIO) {
           glossary: glossaryEntries,
           source: fixed,
         }),
+        ...(userWords !== undefined && { userWords }),
       });
       const remainingDiagnostics = remaining.map((a: Annotation) =>
-        fromLinterMatch(a, source.filePath, fixed),
+        fromLinterMatch(a, source.filePath, fixed)
       );
       const remainingSummary = computeSummary(remainingDiagnostics, 1);
 
@@ -100,7 +112,8 @@ export function fixCommand(io: ResolvedIO) {
         io.stdout.write(fixed);
       }
 
-      process.exitCode = remainingSummary.errors > 0 ? EXIT.VIOLATIONS : EXIT.OK;
+      process.exitCode =
+        remainingSummary.errors > 0 ? EXIT.VIOLATIONS : EXIT.OK;
     },
   });
 }

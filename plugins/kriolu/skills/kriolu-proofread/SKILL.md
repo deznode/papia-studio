@@ -60,7 +60,7 @@ Tightens the LLM rule-space pass for dialect-specific markers. Default is permis
 
 The report shape below is **canonical for this skill** — emit it verbatim. (It is byte-compatible with Skola's pipeline-app Gate 7 writer `papia-report.ts::formatKriolueReport`, so a report produced here is interchangeable with one produced by Gate 7. When this shape changes, keep Skola's writer in lockstep.)
 
-In Skola-topic mode (`content.json` found via an upward walk), `kriolu-report.md` is written at the topic root; a reviewer sees the same header + per-file structure they'd see if Gate 7 had run from the dashboard.
+In Skola-topic mode (`content.json` found via an upward walk), `kriolu-report.md` is written to `drafts/.meta/` under the topic root; a reviewer sees the same header + per-file structure they'd see if Gate 7 had run from the dashboard.
 
 The shape has two optional surfaces:
 
@@ -114,11 +114,11 @@ LLM rule-space findings live in an appended section after the per-file diagnosti
 - Line 8: possible `dj`-form miss — papia didn't flag, may be a rule gap.
 ```
 
-If invoked outside a topic, write the report next to the target file as `<file>.kriolu-report.md` and skip pipeline-state propagation.
+If invoked outside a topic, write the report to `<file-parent>/.meta/<file>.kriolu-report.md` and skip pipeline-state propagation.
 
 ## Sidecar (fix mode only)
 
-`kriolu-fix-summary.md`, written next to `kriolu-report.md`, audits what was changed:
+`kriolu-fix-summary.md`, written into the same `.meta/` dir as `kriolu-report.md`, audits what was changed:
 
 ```markdown
 # Kriolu Fix Summary
@@ -142,10 +142,12 @@ If invoked outside a topic, write the report next to the target file as `<file>.
 
 The skill works standalone (any project — Skrebe, nosilha, cabo-verde-pos) and inside the Skola pipeline. Resolution order:
 
-1. **Explicit file argument** (primary) — lint that file only. Write the report next to it as `<file>.kriolu-report.md`.
-2. **Explicit directory argument** (primary) — glob `**/*.{kea,md,mdx}` under it, skipping any `*-proofread-report.md` / `*.kriolu-report.md` artifacts. Write `kriolu-report.md` at the directory root.
-3. **Skola-topic mode** (auto, only when invoked with no explicit target AND an upward walk finds `content.json` with `language: kea`) — glob `drafts/**/*.{md,mdx}` from the topic root (`.md` = microlearn/cheatsheet, `.mdx` = lessons), skipping the same artifacts, and write `kriolu-report.md` at the topic root in the canonical Gate-7 shape. If `content.json` exists but `language` ≠ `kea`, exit cleanly with a one-line note.
+1. **Explicit file argument** (primary) — lint that file only. Write the report to `<file-parent>/.meta/<file>.kriolu-report.md`.
+2. **Explicit directory argument** (primary) — glob `**/*.{kea,md,mdx}` under it, skipping any `**/.meta/**`, `*-proofread-report.md`, or `*.kriolu-report.md` artifacts. Write `<dir>/.meta/kriolu-report.md`.
+3. **Skola-topic mode** (auto, only when invoked with no explicit target AND an upward walk finds `content.json` with `language: kea`) — glob `drafts/**/*.{md,mdx}` from the topic root (`.md` = microlearn/cheatsheet, `.mdx` = lessons), skipping the same artifacts, and write `<topic-root>/drafts/.meta/kriolu-report.md` in the canonical Gate-7 shape. If `content.json` exists but `language` ≠ `kea`, exit cleanly with a one-line note.
 4. **No target and no `content.json`** — exit cleanly with a one-line usage note.
+
+In every mode the report is written into a `.meta/` subdir of its anchor directory (created with `mkdir -p` if absent), keeping content directories free of generated artifacts. The `.meta/` dir is excluded from the glob so a report is never re-linted as input.
 
 State (ledger + snapshots) is written to the resolved `.kriolu` dir — `$KRIOLU_STATE_DIR`, else the nearest `.kriolu/`, else `<git-root>/.kriolu`, else `<target>/.kriolu` (see `lib/kriolu_state.py`).
 
@@ -161,7 +163,7 @@ State (ledger + snapshots) is written to the resolved `.kriolu` dir — `$KRIOLU
 When invoked inside a topic (upward walk finds `content.json`):
 
 - Read `content.json#language` — only proceed if `kea`.
-- Write `kriolu-report.md` at the topic root.
+- Write `kriolu-report.md` to `drafts/.meta/` under the topic root.
 - Report status using the Confession Pattern: `DONE` (no errors, ≤2 warnings), `DONE_WITH_CONCERNS` (residual warnings after fix mode), `NEEDS_CONTEXT` (rollback fired in step 5, or papia couldn't be resolved), `BLOCKED` (papia binary missing and user has no install path).
 
 ## Override detection (spec 040)

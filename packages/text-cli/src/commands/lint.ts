@@ -4,6 +4,7 @@ import {
   createLinter,
   type Annotation,
   type GlossaryEntry,
+  type UserWordEntry,
 } from "@papia/text-core";
 import pkg from "../../package.json" with { type: "json" };
 import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
@@ -146,9 +147,13 @@ export function lintCommand(io: ResolvedIO) {
       // pass `source: source.text` for symmetry but most matches come from
       // `avoid` entries.
       let glossaryEntries: GlossaryEntry[] | undefined;
+      let userWords: UserWordEntry[] | undefined;
       try {
         const cfg = await loadConfig();
         glossaryEntries = cfg.glossary?.entries;
+        // Project word allowlist (papia.dictionary.json): suppresses ALUPEC
+        // diagnostics on listed brand/technical tokens. See load-dictionary.ts.
+        userWords = cfg.userWords ?? undefined;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         io.stderr.write(`papia lint: ${message}\n`);
@@ -163,6 +168,7 @@ export function lintCommand(io: ResolvedIO) {
           glossary: glossaryEntries,
           source: source.text,
         }),
+        ...(userWords !== undefined && { userWords }),
       });
       const diagnostics = annotations.map((a: Annotation) =>
         fromLinterMatch(a, source.filePath, source.text)

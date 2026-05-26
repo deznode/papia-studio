@@ -245,6 +245,23 @@ export {
   parsePapiaGlossary,
 } from "./config/index.js";
 
+// Project-root word allowlist schema (papia.dictionary.json) — feeds the
+// linter's userWords suppression path.
+export type {
+  DictionaryWord,
+  PapiaDictionary,
+  ParsePapiaDictionaryError,
+  ParsePapiaDictionaryResult,
+  ParsePapiaDictionarySuccess,
+} from "./config/index.js";
+export {
+  PAPIA_DICTIONARY_VERSION,
+  dictionaryWordSchema,
+  papiaDictionarySchema,
+  parsePapiaDictionary,
+  toUserWordEntries,
+} from "./config/index.js";
+
 // Project-root translation memory schema (papia.tm.json) — per ADR-0012 P2/P4
 export type {
   ProjectTM,

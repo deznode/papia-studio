@@ -36,37 +36,28 @@ export default function OpengraphImage() {
           gap: 32,
         }}
       >
-        {/* Sonu D — solid chip variant, 140×140 (scaled from 64 viewBox in SonuMark.tsx) */}
-        <svg width={140} height={140} viewBox="0 0 64 64" fill="none">
-          <rect x="2" y="2" width="60" height="60" rx="13" fill={FLAG_BLUE} />
+        {/* Skrebe pencil-tip K — the Papia Studio umbrella mark. 140×140 render of the canonical 32-viewBox SVG (assets/skrebe-icon.svg). */}
+        <svg width={140} height={140} viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="7" fill={FLAG_BLUE} />
           <path
-            d="M14 14 H50 a3 3 0 0 1 3 3 V37 a3 3 0 0 1 -3 3 H26 L18 48 V40 H14 a3 3 0 0 1 -3 -3 V17 a3 3 0 0 1 3 -3 Z"
+            d="M10 6V26"
             stroke="#ffffff"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-            opacity="0.95"
-          />
-          <g stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round">
-            <line x1="17" y1="27" x2="17" y2="27" />
-            <line x1="20.6" y1="23" x2="20.6" y2="31" />
-            <line x1="24.2" y1="20" x2="24.2" y2="34" />
-            <line x1="27.8" y1="22" x2="27.8" y2="32" />
-          </g>
-          <path
-            d="M34 22 L40 27 L34 32"
-            stroke="#ffffff"
-            strokeWidth="2.5"
+            strokeWidth="3"
             strokeLinecap="round"
-            strokeLinejoin="round"
           />
-          <rect
-            x="43"
-            y="22"
-            width="3.6"
-            height="10"
-            rx="0.8"
-            fill={ACCENT_GOLD}
+          <path
+            d="M11 16L22 7"
+            stroke="#ffffff"
+            strokeWidth="3"
+            strokeLinecap="round"
           />
+          <path
+            d="M11 16L20 25"
+            stroke="#ffffff"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path d="M22 7L25 4L26 7L23 8Z" fill={ACCENT_GOLD} />
         </svg>
         <div
           style={{

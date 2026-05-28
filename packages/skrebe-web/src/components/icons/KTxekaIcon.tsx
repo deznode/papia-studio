@@ -12,36 +12,26 @@ export function KTxekaIcon({ className }: KTxekaIconProps) {
       aria-hidden="true"
     >
       <rect width="32" height="32" rx="7" fill="#2B4ACB" />
-      {/* K vertical bar */}
+      <path d="M10 6V26" stroke="white" strokeWidth="3" strokeLinecap="round" />
       <path
-        d="M7 6V22"
+        d="M11 16L20 7"
         stroke="white"
-        strokeWidth="2.6"
+        strokeWidth="3"
         strokeLinecap="round"
       />
-      {/* K upper arm */}
       <path
-        d="M8 14L17 6"
+        d="M11 16L18 23"
         stroke="white"
-        strokeWidth="2.6"
+        strokeWidth="3"
         strokeLinecap="round"
       />
-      {/* K lower arm */}
       <path
-        d="M8 14L16 22"
-        stroke="white"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      {/* Gold diamond at K junction — Skrebe family signature */}
-      <path d="M17 6L19 4L20 6L18 7Z" fill="#E5A83B" />
-      {/* Gold checkmark — "verified" gesture */}
-      <path
-        d="M19 19L22 22L28 16"
+        d="M20 23L22.5 25.5L26 22"
         stroke="#E5A83B"
-        strokeWidth="2.4"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
+        fill="none"
       />
     </svg>
   );

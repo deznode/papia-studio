@@ -206,13 +206,32 @@ export function DictionaryWorkbench() {
   );
 
   const handleBulkMarkResolved = useCallback(async () => {
+    // Mark-resolved must clear BOTH:
+    //   (a) user-applied flags on an existing correction, and
+    //   (b) the ADR-0011 Phase 0 virtual `confidence === 0 → needs-review`
+    //       mapping on entries with no prior correction row.
+    // We upsert a correction with `flags: []` + `reviewedAt: now`; the
+    // virtual-flag predicates (useDictionaryEntries, DictionaryList) honor
+    // `reviewedAt` to suppress (a) the row dot and (b) the sidebar count.
+    const now = new Date().toISOString();
     for (const headword of checkedIds) {
       const existing = await WordCorrectionService.getByWord(
         activeProvider,
         headword
       );
-      if (existing && existing.flags.length > 0) {
-        await WordCorrectionService.update(existing.id, { flags: [] });
+      if (existing) {
+        await WordCorrectionService.update(existing.id, {
+          flags: [],
+          reviewedAt: now,
+        });
+      } else {
+        await WordCorrectionService.create({
+          sourceId: activeProvider,
+          originalWord: headword,
+          corrections: {},
+          flags: [],
+          reviewedAt: now,
+        });
       }
     }
     clearChecked();
@@ -308,8 +327,17 @@ export function DictionaryWorkbench() {
     for (const entry of checkedEntries) {
       const correction = getCorrectionForWord(entry.headword);
       if (correction) {
-        withCorrection += 1;
-        if (correction.flags.length > 0) flagged += 1;
+        // Count a correction row as a "correction" only when it carries
+        // real user data — empty `flags: []` + `reviewedAt` rows are pure
+        // resolution markers, not corrections.
+        const hasCorrectionData =
+          Object.keys(correction.corrections).length > 0 || !!correction.notes;
+        if (hasCorrectionData) withCorrection += 1;
+        if (correction.flags.length > 0) {
+          flagged += 1;
+        } else if (entry.confidence === 0 && !correction.reviewedAt) {
+          flagged += 1;
+        }
       } else if (entry.confidence === 0) {
         flagged += 1;
       }

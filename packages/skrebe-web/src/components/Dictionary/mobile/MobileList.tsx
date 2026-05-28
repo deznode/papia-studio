@@ -251,7 +251,7 @@ export function MobileList(props: MobileListProps) {
                   const correction = getCorrectionForWord(entry.headword);
                   const isFlagged =
                     (correction?.flags?.length ?? 0) > 0 ||
-                    entry.confidence === 0;
+                    (entry.confidence === 0 && !correction?.reviewedAt);
                   const english = entry.definitions[0]?.gloss ?? "";
                   return (
                     <li

@@ -60,7 +60,8 @@ export function MobileDetail(props: MobileDetailProps) {
   const dialect = entry.dialects[0] ?? "common";
   const hasPronunciation = Boolean(entry.pronunciation);
   const flags = correction?.flags ?? [];
-  const isFlagged = flags.length > 0 || entry.confidence === 0;
+  const isFlagged =
+    flags.length > 0 || (entry.confidence === 0 && !correction?.reviewedAt);
   const examples = entry.definitions[0]?.examples ?? [];
 
   return (

@@ -225,7 +225,8 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
     if (!entry) return <EmptyDetail />;
 
     const hasUserFlags = (correction?.flags?.length ?? 0) > 0;
-    const isVirtualNeedsReview = entry.confidence === 0 && !hasUserFlags;
+    const isVirtualNeedsReview =
+      entry.confidence === 0 && !hasUserFlags && !correction?.reviewedAt;
     const showFlagCallout = hasUserFlags || isVirtualNeedsReview;
     const calloutFlagsLabel = hasUserFlags
       ? (correction!.flags.map((f) => FLAG_LABEL[f]).join(" · ") as string)

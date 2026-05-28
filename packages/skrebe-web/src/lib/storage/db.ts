@@ -53,6 +53,13 @@ export interface WordCorrection {
   flags: CorrectionFlag[];
   /** Free-text notes */
   notes?: string;
+  /**
+   * ISO timestamp marking the entry as user-acknowledged-reviewed. When set,
+   * suppresses the ADR-0011 Phase 0 virtual `confidence === 0 → needs-review`
+   * mapping. Independent from `flags` so editing a gloss does not implicitly
+   * resolve a low-confidence review (spec 047 W5d).
+   */
+  reviewedAt?: string;
   /** ISO timestamp of creation */
   createdAt: string;
   /** ISO timestamp of last update */

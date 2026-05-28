@@ -141,6 +141,58 @@ describe("WordCorrectionService", () => {
     });
   });
 
+  describe("reviewedAt (spec 047 W5d)", () => {
+    it("create() persists reviewedAt when provided", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "abandona",
+        corrections: {},
+        flags: [],
+        reviewedAt: "2026-05-28T12:00:00.000Z",
+      });
+
+      expect(created.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+      const fetched = await WordCorrectionService.getByWord(
+        "peace-corps",
+        "abandona"
+      );
+      expect(fetched?.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+    });
+
+    it("create() omits reviewedAt when not provided (undefined, not null)", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "abandona",
+        corrections: { english: "to abandon" },
+      });
+
+      expect(created.reviewedAt).toBeUndefined();
+    });
+
+    it("update() sets reviewedAt on an existing correction", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "abandona",
+        corrections: { english: "to abandon" },
+        flags: ["needs-review"],
+      });
+      expect(created.reviewedAt).toBeUndefined();
+
+      const updated = await WordCorrectionService.update(created.id, {
+        flags: [],
+        reviewedAt: "2026-05-28T12:00:00.000Z",
+      });
+
+      expect(updated?.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+      expect(updated?.flags).toEqual([]);
+      // Editing fields without passing reviewedAt must NOT clobber it.
+      const refetched = await WordCorrectionService.update(created.id, {
+        corrections: { english: "feel low" },
+      });
+      expect(refetched?.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+    });
+  });
+
   describe("delete()", () => {
     it("deletes a correction", async () => {
       const created = await WordCorrectionService.create({

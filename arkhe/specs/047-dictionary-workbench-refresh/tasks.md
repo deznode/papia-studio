@@ -785,7 +785,7 @@ ls arkhe/specs/047-dictionary-workbench-refresh/visual-diff/*.png | wc -l
 **Type**: task
 **Priority**: P0
 **Effort**: M
-**Status**: COMPLETED (desktop subset in Wave 5; mobile smoke (list/detail/filters/fix + search) verified in Wave 5b; A-Z letter filter + edit-PC-entry + export-patch desktop flows verified in Wave 5c — see `wave-5c-context.md`. Mark-resolved flow surfaced a Wave-3 logic bug (handler is a no-op for ADR-0011 virtual-flagged entries) — tracked as a separate follow-up.)
+**Status**: COMPLETED (desktop subset in Wave 5; mobile smoke (list/detail/filters/fix + search) verified in Wave 5b; A-Z letter filter + edit-PC-entry + export-patch desktop flows verified in Wave 5c — see `wave-5c-context.md`. Mark-resolved flow surfaced a Wave-3 logic bug (handler was a no-op for ADR-0011 virtual-flagged entries) — **fixed in Wave 5d (T-29 / T-30) via a `reviewedAt` overlay marker on `WordCorrection`** — see `wave-5d-context.md`.)
 **Dependencies**: T-10, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22
 **Wave**: 5
 **Files**: none
@@ -845,6 +845,79 @@ Sanity-check that other surfaces linking into the dictionary (AppHeader brand, S
 #### Verification
 
 Manual: click each known cross-link in dev.
+
+---
+
+## Wave 5d — Mark-resolved fix (carried-forward W5c follow-up #1)
+
+### T-29: Diagnose Mark-resolved no-op for ADR-0011 virtual flags
+
+**Type**: research
+**Priority**: P0
+**Effort**: XS
+**Status**: COMPLETED
+**Dependencies**: T-12, T-23
+**Wave**: 5d
+**Files**: none
+
+#### Acceptance Criteria
+
+- [ ] Root cause identified and documented: `WordCorrection` had no way to suppress the virtual `confidence === 0 → needs-review` mapping; the bulk handler short-circuited when no flag-bearing correction row existed.
+- [ ] Five virtual-flag predicate sites enumerated (3 in `useDictionaryEntries.ts`, 1 in `DictionaryList.tsx`, 1 in `EntryDetail.tsx`; plus two mobile sites in `MobileList.tsx` + `MobileDetail.tsx`; plus the `bulkSummary` count in `DictionaryWorkbench.tsx`).
+- [ ] Architecture chosen: additive `reviewedAt?: string` on `WordCorrection` (no schema bump, no `flags` union pollution). Editing must NOT implicitly clear `reviewedAt`.
+
+---
+
+### T-30: Implement Mark-resolved fix + unit test
+
+**Type**: feature
+**Priority**: P0
+**Effort**: S
+**Status**: COMPLETED
+**Dependencies**: T-29
+**Wave**: 5d
+**Files**:
+
+- `packages/skrebe-web/src/lib/storage/db.ts`
+- `packages/skrebe-web/src/lib/storage/word-corrections.ts`
+- `packages/skrebe-web/src/lib/storage/__tests__/word-corrections.test.ts`
+- `packages/skrebe-web/src/hooks/useDictionaryEntries.ts`
+- `packages/skrebe-web/src/components/Dictionary/DictionaryList.tsx`
+- `packages/skrebe-web/src/components/Dictionary/DictionaryWorkbench.tsx`
+- `packages/skrebe-web/src/components/Dictionary/EntryDetail.tsx`
+- `packages/skrebe-web/src/components/Dictionary/mobile/MobileList.tsx`
+- `packages/skrebe-web/src/components/Dictionary/mobile/MobileDetail.tsx`
+
+#### Acceptance Criteria
+
+- [ ] `WordCorrection` interface adds optional `reviewedAt?: string` (jsdoc explains the ADR-0011 suppression role); `Create`/`Update` inputs accept it; `create`/`update` pass it through.
+- [ ] `handleBulkMarkResolved` upserts `{ flags: [], reviewedAt: now }` (creates a marker row when no correction exists; preserves correction data when one does).
+- [ ] All 5 virtual-flag predicates check `!correction?.reviewedAt`: row dot, sidebar `needsReview` count, toolbar progress bar, flag-filter, EntryDetail callout, mobile row/detail.
+- [ ] `bulkSummary.flagged` count honors `reviewedAt` (otherwise the BulkPane lead-in says "N flagged" but Mark-resolved appears to "clear" nothing).
+- [ ] `bulkSummary.withCorrection` excludes pure resolution markers (`corrections: {}` + `notes: undefined`) so empty marker rows don't inflate the count.
+- [ ] Editing a gloss in EntryDetail does NOT set or clear `reviewedAt` (the `Update` input only assigns when `reviewedAt !== undefined`).
+- [ ] Unit tests added in `word-corrections.test.ts`: round-trip `reviewedAt` on create, `update` to set it later, and confirm subsequent `update(corrections: {…})` does not clobber it.
+
+---
+
+### W5d: Quality gates + commit
+
+**Type**: verify
+**Priority**: P0
+**Effort**: XS
+**Status**: COMPLETED
+**Dependencies**: T-30
+**Wave**: 5d
+
+#### Verification
+
+```bash
+pnpm -C packages/skrebe-web lint && \
+pnpm -C packages/skrebe-web typecheck && \
+pnpm -C packages/skrebe-web test
+```
+
+Baseline maintained: 0 lint errors, 22 pre-existing warnings; typecheck clean; 759 tests passing (3 new for `reviewedAt`).
 
 ---
 

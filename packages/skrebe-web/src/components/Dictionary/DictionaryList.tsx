@@ -287,7 +287,9 @@ export function DictionaryList({
             const correction = getCorrectionForWord(entry.headword);
             const hasUserFlag = (correction?.flags?.length ?? 0) > 0;
             const hasVirtualFlag =
-              flagOnZeroConfidence && entry.confidence === 0;
+              flagOnZeroConfidence &&
+              entry.confidence === 0 &&
+              !correction?.reviewedAt;
             return (
               <DictionaryListRow
                 key={`${entry.sourceId}-${entry.headword}`}

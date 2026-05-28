@@ -290,14 +290,15 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
 
     // Flag filter: 3-facet union. If any facet is on, include entries
     // matching ANY enabled facet (logical OR). `review` preserves the
-    // ADR-0011 Phase 0 virtual `needs-review` behavior for confidence===0.
+    // ADR-0011 Phase 0 virtual `needs-review` behavior for confidence===0,
+    // suppressed when the correction has been explicitly `reviewedAt`.
     if (isAnyFlagOn(flagFilter)) {
       result = result.filter((e) => {
         const correction = correctionMap.get(e.headword.toLowerCase());
         const flags = correction?.flags ?? [];
         if (flagFilter.review) {
           if (flags.includes("needs-review")) return true;
-          if (e.confidence === 0) return true;
+          if (e.confidence === 0 && !correction?.reviewedAt) return true;
         }
         if (flagFilter.ocr && flags.includes("ocr-artifact")) return true;
         if (flagFilter.nonalupec && flags.includes("non-alupec")) return true;
@@ -345,7 +346,10 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
         posCounts[pos] = (posCounts[pos] ?? 0) + 1;
       }
       const flags = correction?.flags ?? [];
-      if (flags.includes("needs-review") || e.confidence === 0)
+      if (
+        flags.includes("needs-review") ||
+        (e.confidence === 0 && !correction?.reviewedAt)
+      )
         needsReview += 1;
       if (flags.includes("ocr-artifact")) ocrArtifact += 1;
       if (flags.includes("non-alupec")) nonAlupec += 1;
@@ -368,7 +372,11 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     for (const e of allEntries) {
       const correction = correctionMap.get(e.headword.toLowerCase());
       const hasFlags = (correction?.flags?.length ?? 0) > 0;
-      if (hasFlags || e.confidence === 0) needsReview += 1;
+      if (hasFlags) {
+        needsReview += 1;
+        continue;
+      }
+      if (e.confidence === 0 && !correction?.reviewedAt) needsReview += 1;
     }
     const clean = total - needsReview;
     return {

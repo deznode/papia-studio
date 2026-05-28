@@ -133,8 +133,11 @@ export function MobileDictionary(props: MobileDictionaryProps) {
             : {}),
         };
         if (existing) {
+          // Merge with prior corrections — `corrections` here is built from
+          // only the fields that differ from the live entry, so a naked
+          // replace would silently drop unchanged prior overrides.
           await WordCorrectionService.update(existing.id, {
-            corrections,
+            corrections: { ...existing.corrections, ...corrections },
             notes: noteText || undefined,
           });
         } else {

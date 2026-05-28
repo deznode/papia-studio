@@ -139,6 +139,48 @@ describe("WordCorrectionService", () => {
       });
       expect(result).toBeUndefined();
     });
+
+    // PR #116 review (codex bot): documents the replace contract so
+    // consumers know they MUST merge before update. The previous
+    // DictionaryWorkbench.handleSave and MobileDictionary.handleSubmitFix
+    // bug was a naked replace that silently dropped prior overrides
+    // (e.g. editing only flags/notes erased word/english/pos).
+    it("update() with partial corrections REPLACES the prior object", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "word1",
+        corrections: { word: "kanpu", english: "old", pos: "noun" },
+      });
+      await WordCorrectionService.update(created.id, {
+        corrections: { english: "new" },
+      });
+      const fetched = await WordCorrectionService.getByWord(
+        "peace-corps",
+        "word1"
+      );
+      expect(fetched?.corrections).toEqual({ english: "new" });
+    });
+
+    it("update() preserves prior fields when consumer merges first", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "word1",
+        corrections: { word: "kanpu", english: "old", pos: "noun" },
+      });
+      const partial = { english: "new" };
+      await WordCorrectionService.update(created.id, {
+        corrections: { ...created.corrections, ...partial },
+      });
+      const fetched = await WordCorrectionService.getByWord(
+        "peace-corps",
+        "word1"
+      );
+      expect(fetched?.corrections).toEqual({
+        word: "kanpu",
+        english: "new",
+        pos: "noun",
+      });
+    });
   });
 
   describe("reviewedAt (spec 047 W5d)", () => {

@@ -108,8 +108,12 @@ export function DictionaryWorkbench() {
         originalWord
       );
       if (existing) {
+        // Merge with prior corrections — payload only carries fields the user
+        // actually changed (e.g. editing only flags/notes sends no
+        // word/english/pos), so a naked replace would silently drop existing
+        // headword/gloss overrides from IndexedDB.
         await WordCorrectionService.update(existing.id, {
-          corrections: correctionFields,
+          corrections: { ...existing.corrections, ...correctionFields },
           flags,
           notes: payload.notes,
         });

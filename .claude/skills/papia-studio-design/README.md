@@ -30,7 +30,7 @@ This design system is derived from the **`deznode/papia-studio`** monorepo (priv
 - `docs/skrebe/10-product/design-system.md` — Obsidian + Linear philosophy, type scale, components
 - `docs/skrebe/10-product/branding.md` — naming, taglines, voice & tone
 - `packages/skrebe-web/src/components/` — React/Tailwind component primitives (Header, Home, FlagBar, PanuDiTerra, RecordingInterface, etc.)
-- `packages/skrebe-web/src/app/icon.svg` and `packages/skrebe-web/src/components/icons/PapiaIcon.tsx` — original product marks (the marks shipped here are evolved versions, see Iconography)
+- `packages/skrebe-web/src/components/icons/` — production marks (`SkrebeIcon`, `SonuMark`, `DictionaryIcon`, `CliIcon`, `KTxekaIcon`, `MarketplaceIcon`, `WordmarkWithFlag`); the locked SVGs in `assets/` are the canonical sources these components track.
 
 ---
 

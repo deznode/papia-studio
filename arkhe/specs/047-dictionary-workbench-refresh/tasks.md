@@ -30,11 +30,11 @@ Extract the overlay + centered card + Escape-close + focus-trap pattern from `Co
 
 #### Acceptance Criteria
 
-- [ ] `<Modal>` renders backdrop (`oklch(0 0 0 / 0.32)` + 2px blur), centered card, Escape-to-close, focus trap, `role="dialog"`, `aria-modal="true"`, returns focus to trigger on close.
-- [ ] Accepts `open`, `onClose`, `children`, optional `className`, and `variant: 'card' | 'fullscreen'` (fullscreen sets width 100%, no centering — used later by `<SuggestFixSheet>`).
-- [ ] `ConfirmDialog` refactored — no public-prop change, no visible difference.
-- [ ] `RestoreDialog` refactored — no public-prop change, no visible difference.
-- [ ] Existing tests for both dialogs pass unchanged.
+- [x] `<Modal>` renders backdrop (`oklch(0 0 0 / 0.32)` + 2px blur), centered card, Escape-to-close, focus trap, `role="dialog"`, `aria-modal="true"`, returns focus to trigger on close.
+- [x] Accepts `open`, `onClose`, `children`, optional `className`, and `variant: 'card' | 'fullscreen'` (fullscreen sets width 100%, no centering — used later by `<SuggestFixSheet>`).
+- [x] `ConfirmDialog` refactored — no public-prop change, no visible difference.
+- [x] `RestoreDialog` refactored — no public-prop change, no visible difference.
+- [x] Existing tests for both dialogs pass unchanged.
 
 #### Technical Notes
 
@@ -68,12 +68,12 @@ Generic 3-pane CSS Grid workbench primitive. Domain-free. Accepts named React-no
 
 #### Acceptance Criteria
 
-- [ ] `<WorkbenchShell>` renders `[ toolbar (auto, hairline bottom) ] / [ sidebar 236px | list 360px | detail 1fr ]` using CSS Grid.
-- [ ] All panes have independent overflow (no page-level scroll inside the shell).
-- [ ] `toolbar` slot is optional (omitting it gives a 2-row grid without the top stripe).
-- [ ] Props: `toolbar?: ReactNode`, `sidebar: ReactNode`, `list: ReactNode`, `detail: ReactNode`, `className?: string`. No state, no domain logic.
-- [ ] Re-exported from `components/workbench/index.ts`.
-- [ ] Storybook is not present in the repo; demonstrate the shell with a temporary fixture page rendered at `/_workbench-fixture` (delete after Wave 5).
+- [x] `<WorkbenchShell>` renders `[ toolbar (auto, hairline bottom) ] / [ sidebar 236px | list 360px | detail 1fr ]` using CSS Grid.
+- [x] All panes have independent overflow (no page-level scroll inside the shell).
+- [x] `toolbar` slot is optional (omitting it gives a 2-row grid without the top stripe).
+- [x] Props: `toolbar?: ReactNode`, `sidebar: ReactNode`, `list: ReactNode`, `detail: ReactNode`, `className?: string`. No state, no domain logic.
+- [x] Re-exported from `components/workbench/index.ts`.
+- [x] Storybook is not present in the repo; demonstrate the shell with a temporary fixture page rendered at `/_workbench-fixture` (delete after Wave 5).
 
 #### Technical Notes
 
@@ -107,14 +107,14 @@ Extend the existing hook with workbench-level state and URL initialization.
 
 #### Acceptance Criteria
 
-- [ ] Add `selectedId: string | null` + `setSelectedId(id)` (writes `?selectedId=…` via `router.replace`).
-- [ ] Add `checkedIds: Set<string>` + `toggleChecked(id)`, `clearChecked()`. Non-empty `checkedIds` is the bulk-mode signal.
-- [ ] Replace `flagsOnly: boolean` with `flagFilter: { review: boolean; ocr: boolean; nonalupec: boolean }`. Maintains the virtual `needs-review` behavior for `confidence === 0` entries when `flagFilter.review === true` (ADR-0011 Phase 0 compatibility).
-- [ ] Add derived `progress: { clean: number; needsReview: number; cleanPct: number; needsReviewPct: number }` for the toolbar progress bar.
-- [ ] Add `nextEntry()` / `prevEntry()` selection helpers that advance/retreat `selectedId` within the currently-filtered list.
-- [ ] Expose a `setQuery(q)` that writes `?q=…` via `router.replace` debounced 120ms.
-- [ ] On first render, read `?q`, `?selectedId`, and legacy `?word`/`?source` from `useSearchParams()`. Legacy `?word=X` resolves to `selectedId` via a lookup against the active provider.
-- [ ] All existing filter / pagination / correction-overlay behavior remains identical.
+- [x] Add `selectedId: string | null` + `setSelectedId(id)` (writes `?selectedId=…` via `router.replace`).
+- [x] Add `checkedIds: Set<string>` + `toggleChecked(id)`, `clearChecked()`. Non-empty `checkedIds` is the bulk-mode signal.
+- [x] Replace `flagsOnly: boolean` with `flagFilter: { review: boolean; ocr: boolean; nonalupec: boolean }`. Maintains the virtual `needs-review` behavior for `confidence === 0` entries when `flagFilter.review === true` (ADR-0011 Phase 0 compatibility).
+- [x] Add derived `progress: { clean: number; needsReview: number; cleanPct: number; needsReviewPct: number }` for the toolbar progress bar.
+- [x] Add `nextEntry()` / `prevEntry()` selection helpers that advance/retreat `selectedId` within the currently-filtered list.
+- [x] Expose a `setQuery(q)` that writes `?q=…` via `router.replace` debounced 120ms.
+- [x] On first render, read `?q`, `?selectedId`, and legacy `?word`/`?source` from `useSearchParams()`. Legacy `?word=X` resolves to `selectedId` via a lookup against the active provider.
+- [x] All existing filter / pagination / correction-overlay behavior remains identical.
 
 #### Technical Notes
 
@@ -150,11 +150,11 @@ Two new providers + a skrebe-web-side registry factory that registers them along
 
 #### Acceptance Criteria
 
-- [ ] `LopesDaSilvaProvider` is a stub: `meta = { id: 'lopes-da-silva', name: 'Lopes da Silva', shortName: 'LdS', entryCount: 0, license: 'placeholder' }`. `lookup` returns `null`, `search` returns `[]`, `listEntries` returns `[]`. Lives in text-core.
-- [ ] `CommunityProvider` (skrebe-web) implements `DictionaryProvider`. `meta = { id: 'community', name: 'Community', shortName: 'C', entryCount: <live count>, license: 'user-contributed' }`. Reads from `db.userWords` via a snapshot updated by `useLiveQuery`.
-- [ ] A new skrebe-web factory `createSkrebeDictionaryRegistry()` registers PC + LdS + Community in that order. Replaces calls to `createDefaultRegistry()` in `useDictionaryEntries`.
-- [ ] Sidebar dot colors documented in `dictionary-constants.ts`: PC = `--primary`, LdS = `--accent`, Community = `--success`.
-- [ ] No Dexie schema bump.
+- [x] `LopesDaSilvaProvider` is a stub: `meta = { id: 'lopes-da-silva', name: 'Lopes da Silva', shortName: 'LdS', entryCount: 0, license: 'placeholder' }`. `lookup` returns `null`, `search` returns `[]`, `listEntries` returns `[]`. Lives in text-core.
+- [x] `CommunityProvider` (skrebe-web) implements `DictionaryProvider`. `meta = { id: 'community', name: 'Community', shortName: 'C', entryCount: <live count>, license: 'user-contributed' }`. Reads from `db.userWords` via a snapshot updated by `useLiveQuery`.
+- [x] A new skrebe-web factory `createSkrebeDictionaryRegistry()` registers PC + LdS + Community in that order. Replaces calls to `createDefaultRegistry()` in `useDictionaryEntries`.
+- [x] Sidebar dot colors documented in `dictionary-constants.ts`: PC = `--primary`, LdS = `--accent`, Community = `--success`.
+- [x] No Dexie schema bump.
 
 #### Technical Notes
 
@@ -189,11 +189,11 @@ Single keydown listener that wires `/`, `Esc`, `⌘S`, `⌘⏎`, `↑`, `↓`, `
 
 #### Acceptance Criteria
 
-- [ ] Accepts an options object: `{ onSearchFocus, onEscape, onSave, onSubmit, onNext, onPrev, onToggleBulk, enabled? }`. Each is optional.
-- [ ] Ignores key events when target is `INPUT`, `TEXTAREA`, `SELECT`, or `[contenteditable]` for non-modifier keys (`/`, `X`, `↑`, `↓`). Modifier-prefixed keys (`⌘S`, `⌘⏎`) fire regardless.
-- [ ] `Esc` always fires (modals/sheets/bulk all consume it).
-- [ ] Cleans up on unmount.
-- [ ] Returns nothing; pure side-effect hook.
+- [x] Accepts an options object: `{ onSearchFocus, onEscape, onSave, onSubmit, onNext, onPrev, onToggleBulk, enabled? }`. Each is optional.
+- [x] Ignores key events when target is `INPUT`, `TEXTAREA`, `SELECT`, or `[contenteditable]` for non-modifier keys (`/`, `X`, `↑`, `↓`). Modifier-prefixed keys (`⌘S`, `⌘⏎`) fire regardless.
+- [x] `Esc` always fires (modals/sheets/bulk all consume it).
+- [x] Cleans up on unmount.
+- [x] Returns nothing; pure side-effect hook.
 
 #### Technical Notes
 
@@ -228,13 +228,13 @@ pnpm -C packages/skrebe-web typecheck 2>&1 | tail -5
 
 #### Acceptance Criteria
 
-- [ ] 44px tall, hairline bottom border.
-- [ ] Dataset pill: `bg-primary-muted text-primary`, 5px radius, 12.5px semibold, 6px primary dot, name, mono count at 65% opacity, chevron-down. Clicking opens a dropdown to switch providers.
-- [ ] `/` separator at `text-foreground-faint`.
-- [ ] Breadcrumb segment "Browse" at `text-foreground-muted`.
-- [ ] Progress bar: 120×5px, `radius-full`, `bg-background-tertiary`, split into `--success` clean% + `--warning` needsReview% flush. Inline counts to the right: `{clean} clean · {needsReview} need review`.
-- [ ] Right cluster: ghost Export button (download icon) — reuses existing `DictionaryExport`; primary `+ Add word` button.
-- [ ] Keyboard: clicking `+ Add word` calls `onAddWord()` prop.
+- [x] 44px tall, hairline bottom border.
+- [x] Dataset pill: `bg-primary-muted text-primary`, 5px radius, 12.5px semibold, 6px primary dot, name, mono count at 65% opacity, chevron-down. Clicking opens a dropdown to switch providers.
+- [x] `/` separator at `text-foreground-faint`.
+- [x] Breadcrumb segment "Browse" at `text-foreground-muted`.
+- [x] Progress bar: 120×5px, `radius-full`, `bg-background-tertiary`, split into `--success` clean% + `--warning` needsReview% flush. Inline counts to the right: `{clean} clean · {needsReview} need review`.
+- [x] Right cluster: ghost Export button (download icon) — reuses existing `DictionaryExport`; primary `+ Add word` button.
+- [x] Keyboard: clicking `+ Add word` calls `onAddWord()` prop.
 
 #### Technical Notes
 
@@ -263,13 +263,13 @@ Manual: visit `/dictionary` (after T-12 lands) and visually verify toolbar match
 
 #### Acceptance Criteria
 
-- [ ] Section eyebrows: 10px / weight 700 / letter-spacing 0.18em / uppercase / `text-foreground-faint`.
-- [ ] Datasets section: 3 nav items (PC/LdS/Community) with colored dots and mono counts. Active item has `bg-background` + 1px border via shadow + 600 weight.
-- [ ] Flags section: 3 checkbox rows (Needs review/OCR artifact/Non-ALUPEC) with colored dots and counts. Active checked row gets the same elevated-card treatment as active dataset.
-- [ ] POS section: 5 nav items (Nouns/Verbs/Adjectives/Pronouns/Adverbs) with counts from the active provider.
-- [ ] Jump to letter: 7-column A–Z grid. Active letter `bg-primary text-primary-foreground`. Letters with 0 entries faded to opacity 0.4 and `aria-disabled` (non-interactive).
-- [ ] Tip card: 1px border, `radius-md`, 11.5px muted copy listing `/`, `⌘S`, `X`.
-- [ ] 22px gap between sections, 6–8px below eyebrows. Internal scroll.
+- [x] Section eyebrows: 10px / weight 700 / letter-spacing 0.18em / uppercase / `text-foreground-faint`.
+- [x] Datasets section: 3 nav items (PC/LdS/Community) with colored dots and mono counts. Active item has `bg-background` + 1px border via shadow + 600 weight.
+- [x] Flags section: 3 checkbox rows (Needs review/OCR artifact/Non-ALUPEC) with colored dots and counts. Active checked row gets the same elevated-card treatment as active dataset.
+- [x] POS section: 5 nav items (Nouns/Verbs/Adjectives/Pronouns/Adverbs) with counts from the active provider.
+- [x] Jump to letter: 7-column A–Z grid. Active letter `bg-primary text-primary-foreground`. Letters with 0 entries faded to opacity 0.4 and `aria-disabled` (non-interactive).
+- [x] Tip card: 1px border, `radius-md`, 11.5px muted copy listing `/`, `⌘S`, `X`.
+- [x] 22px gap between sections, 6–8px below eyebrows. Internal scroll.
 
 #### Technical Notes
 
@@ -298,14 +298,14 @@ Manual: sidebar matches Dictionary.html `b-browse` artboard left pane.
 
 #### Acceptance Criteria
 
-- [ ] Search bar: 32px tall, `radius-md`, hairline border, 13px text, search icon left, `/` kbd chip right. Active query: border switches to `--primary`, chip becomes a clear-X.
-- [ ] Meta row: `25 of 3,196 · A` + A–Z sort pill (no query) or `N result(s) for "<query>"` with bolded query (with query — sort pill hidden).
-- [ ] Row layout: `[word] [pos italic] [flag dot if flagged] [english →]`, gap 10px, 1px bottom border per row, padding 11/16/11/14.
-- [ ] Word 14px/600, `letter-spacing -0.005em`. Selected row word in `text-primary`; row bg `bg-primary-muted`; 3px-wide `bg-primary` left strip.
-- [ ] English pushed right with `margin-left: auto`, 12.5px, `text-foreground-muted` (or `text-foreground` when selected), `max-width: 55%`, ellipsis.
-- [ ] Footer: 1px top border, `bg-background-secondary`, 8/14 padding. Page count left; prev/next chevrons right (24×22, 4px radius).
-- [ ] Empty-list state (no entries even without a search): "No entries" muted copy.
-- [ ] Clicking a row sets `selectedId` via hook.
+- [x] Search bar: 32px tall, `radius-md`, hairline border, 13px text, search icon left, `/` kbd chip right. Active query: border switches to `--primary`, chip becomes a clear-X.
+- [x] Meta row: `25 of 3,196 · A` + A–Z sort pill (no query) or `N result(s) for "<query>"` with bolded query (with query — sort pill hidden).
+- [x] Row layout: `[word] [pos italic] [flag dot if flagged] [english →]`, gap 10px, 1px bottom border per row, padding 11/16/11/14.
+- [x] Word 14px/600, `letter-spacing -0.005em`. Selected row word in `text-primary`; row bg `bg-primary-muted`; 3px-wide `bg-primary` left strip.
+- [x] English pushed right with `margin-left: auto`, 12.5px, `text-foreground-muted` (or `text-foreground` when selected), `max-width: 55%`, ellipsis.
+- [x] Footer: 1px top border, `bg-background-secondary`, 8/14 padding. Page count left; prev/next chevrons right (24×22, 4px radius).
+- [x] Empty-list state (no entries even without a search): "No entries" muted copy.
+- [x] Clicking a row sets `selectedId` via hook.
 
 #### Technical Notes
 
@@ -334,16 +334,16 @@ Always-on right pane for the selected entry. Hero, flag callout (conditional), c
 
 #### Acceptance Criteria
 
-- [ ] Hero: meta eyebrows (dialect · source · `Entry · #{padded id}`), word title 40px/700, POS label 17px italic, gloss 19px/400.
-- [ ] Nav cluster top-right: 3× 28×28 icon buttons (up chevron prev / down chevron next / three-dot more).
-- [ ] Flag callout (only when entry has flags): warning-tinted background, 3px solid `--warning` left border, bell icon + title + mono note + "Mark resolved →" link.
-- [ ] Correction form: 2-col grid (Word ALUPEC + English gloss text inputs, POS + Dialect selects). Inputs 8/10 padding, 13.5px, 5px radius. Labels 10.5px/600 uppercase letter-spacing 0.05em.
-- [ ] Flag chips: pill checkboxes (5/11/5/9 padding, 999px radius). OCR=destructive, Non-ALUPEC=accent, Needs review=warning dots.
-- [ ] Notes textarea: 3 rows, vertical resize.
-- [ ] Examples section: eyebrow + small `+ Add` button right. Empty-state: "No examples yet" at 12.5px muted.
-- [ ] Activity section: eyebrow. Empty-state: "No activity yet" at 12.5px muted.
-- [ ] Sticky footer: 1px top border, `bg-background`. Save (primary, with ⌘S kbd hint) + Cancel (ghost) left. "Edited X by user" 11.5px faint right (only when entry has a correction).
-- [ ] Save calls `WordCorrectionService.update()` or `.create()` based on existing correction.
+- [x] Hero: meta eyebrows (dialect · source · `Entry · #{padded id}`), word title 40px/700, POS label 17px italic, gloss 19px/400.
+- [x] Nav cluster top-right: 3× 28×28 icon buttons (up chevron prev / down chevron next / three-dot more).
+- [x] Flag callout (only when entry has flags): warning-tinted background, 3px solid `--warning` left border, bell icon + title + mono note + "Mark resolved →" link.
+- [x] Correction form: 2-col grid (Word ALUPEC + English gloss text inputs, POS + Dialect selects). Inputs 8/10 padding, 13.5px, 5px radius. Labels 10.5px/600 uppercase letter-spacing 0.05em.
+- [x] Flag chips: pill checkboxes (5/11/5/9 padding, 999px radius). OCR=destructive, Non-ALUPEC=accent, Needs review=warning dots.
+- [x] Notes textarea: 3 rows, vertical resize.
+- [x] Examples section: eyebrow + small `+ Add` button right. Empty-state: "No examples yet" at 12.5px muted.
+- [x] Activity section: eyebrow. Empty-state: "No activity yet" at 12.5px muted.
+- [x] Sticky footer: 1px top border, `bg-background`. Save (primary, with ⌘S kbd hint) + Cancel (ghost) left. "Edited X by user" 11.5px faint right (only when entry has a correction).
+- [x] Save calls `WordCorrectionService.update()` or `.create()` based on existing correction.
 
 #### Technical Notes
 
@@ -373,12 +373,12 @@ Top-level workbench container. Instantiates `useDictionaryEntries`, composes Too
 
 #### Acceptance Criteria
 
-- [ ] `<DictionaryWorkbench>` renders `<AppHeader>` + `<WorkbenchToolbar>` + `<WorkbenchShell sidebar={…} list={…} detail={<EntryDetail/>}/>`.
-- [ ] `useIsMobile() === true` renders a `<MobileDictionary/>` stub (full implementation in Wave 4 — for now, just a placeholder that says "Mobile view").
-- [ ] `/dictionary` route renders `<DictionaryWorkbench>` instead of `<DictionaryPage>`.
-- [ ] Old files deleted: `DictionaryPage.tsx`, `DictionaryEntryRow.tsx`, `DictionaryFilters.tsx`, `DictionarySourceSelector.tsx`, `DictionaryPagination.tsx`.
-- [ ] `DictionaryExport.tsx` retained and used inside `<WorkbenchToolbar>`.
-- [ ] Browse / Search / No-results states (FR-006/007/008) all work end-to-end.
+- [x] `<DictionaryWorkbench>` renders `<AppHeader>` + `<WorkbenchToolbar>` + `<WorkbenchShell sidebar={…} list={…} detail={<EntryDetail/>}/>`.
+- [x] `useIsMobile() === true` renders a `<MobileDictionary/>` stub (full implementation in Wave 4 — for now, just a placeholder that says "Mobile view").
+- [x] `/dictionary` route renders `<DictionaryWorkbench>` instead of `<DictionaryPage>`.
+- [x] Old files deleted: `DictionaryPage.tsx`, `DictionaryEntryRow.tsx`, `DictionaryFilters.tsx`, `DictionarySourceSelector.tsx`, `DictionaryPagination.tsx`.
+- [x] `DictionaryExport.tsx` retained and used inside `<WorkbenchToolbar>`.
+- [x] Browse / Search / No-results states (FR-006/007/008) all work end-to-end.
 
 #### Technical Notes
 
@@ -416,11 +416,11 @@ Add hidden-on-hover checkboxes to list rows + checked-row tinting + clicking row
 
 #### Acceptance Criteria
 
-- [ ] Checkbox 14×14, 1.5px border, 3px radius, `--border-muted`. Checked = `bg-primary` filled with white check.
-- [ ] Default opacity 0; fades in on row hover (100ms ease) OR stays visible when `checkedIds.size > 0`.
-- [ ] Clicking checkbox calls `toggleChecked(id)` with `stopPropagation` (doesn't change `selectedId`).
-- [ ] Checked row bg: `bg-primary` at 5% alpha.
-- [ ] Bulk mode visually shown by `checkedIds.size > 0` (no separate `bulkMode` boolean needed).
+- [x] Checkbox 14×14, 1.5px border, 3px radius, `--border-muted`. Checked = `bg-primary` filled with white check.
+- [x] Default opacity 0; fades in on row hover (100ms ease) OR stays visible when `checkedIds.size > 0`.
+- [x] Clicking checkbox calls `toggleChecked(id)` with `stopPropagation` (doesn't change `selectedId`).
+- [x] Checked row bg: `bg-primary` at 5% alpha.
+- [x] Bulk mode visually shown by `checkedIds.size > 0` (no separate `bulkMode` boolean needed).
 
 #### Verification
 
@@ -444,10 +444,10 @@ When `checkedIds.size > 0`: swap toolbar to primary-tinted bulk variant, swap ri
 
 #### Acceptance Criteria
 
-- [ ] Bulk toolbar: `bg-primary-muted`, border-bottom `oklch(from --primary l c h / 0.2)`. Layout: close icon (clears selection), "N selected" in primary, `Mark resolved`, `Add flag…`, `Move to dataset…`, divider, `Delete` (destructive). Button borders `oklch(from --primary l c h / 0.25)`.
-- [ ] `<BulkPane>`: eyebrow `BULK ACTION`, 32px/700 "N entries selected", muted lead-in (flagged-count summary), selection summary card (hairline border, scrollable list max-h 200px, with `Clear all` link), 2×2 action grid, full-width destructive Delete row.
-- [ ] Action handlers wired through `WordCorrectionService` batch operations (Mark resolved iterates `update()`; Add flag opens a small popover; Move to dataset opens a select; Delete iterates `delete()`).
-- [ ] `<DictionaryWorkbench>` swaps `<EntryDetail>` for `<BulkPane>` when `checkedIds.size > 0`.
+- [x] Bulk toolbar: `bg-primary-muted`, border-bottom `oklch(from --primary l c h / 0.2)`. Layout: close icon (clears selection), "N selected" in primary, `Mark resolved`, `Add flag…`, `Move to dataset…`, divider, `Delete` (destructive). Button borders `oklch(from --primary l c h / 0.25)`.
+- [x] `<BulkPane>`: eyebrow `BULK ACTION`, 32px/700 "N entries selected", muted lead-in (flagged-count summary), selection summary card (hairline border, scrollable list max-h 200px, with `Clear all` link), 2×2 action grid, full-width destructive Delete row.
+- [x] Action handlers wired through `WordCorrectionService` batch operations (Mark resolved iterates `update()`; Add flag opens a small popover; Move to dataset opens a select; Delete iterates `delete()`).
+- [x] `<DictionaryWorkbench>` swaps `<EntryDetail>` for `<BulkPane>` when `checkedIds.size > 0`.
 
 #### Technical Notes
 
@@ -476,16 +476,16 @@ Add-word modal opened via `+ Add word` toolbar button, no-results CTA, or `/dict
 
 #### Acceptance Criteria
 
-- [ ] Built on `<Modal variant="card">`. 560px wide, `bg-card`, 10px radius, 1px border, drop shadow `0 20px 50px oklch(0 0 0 / 0.25)`.
-- [ ] Header: eyebrow `NEW ENTRY · {DATASET_SHORT}`, 18px/700 title "Add a word", 28×28 close X.
-- [ ] Body: 2-col grid (Word ALUPEC with `autoFocus`, English gloss, POS select default "— Choose —", Dialect select). Required fields show destructive asterisk.
-- [ ] Optional Example sentence field below.
-- [ ] Info card: 10/12 padding, 2px solid `--primary` left border, `oklch(from --primary l c h / 0.05)` bg, copy: "New words land in **Needs review** by default — another editor will confirm the spelling and gloss."
-- [ ] Footer: `⌘ ⏎ to save` kbd hint left; Cancel (ghost) + Add word (primary) right.
-- [ ] Save: writes a `UserWord` row to `db.userWords` with the active dataset's id (or `community` if Community is active) and a `needs-review` flag. Closes modal, navigates to `/dictionary` preserving prior `q`/`selectedId`.
-- [ ] `Esc` closes; `⌘⏎` saves.
-- [ ] No-results CTA prefills the Word field with the query.
-- [ ] `/dictionary/new` route is a modal route — closing returns to `/dictionary`.
+- [x] Built on `<Modal variant="card">`. 560px wide, `bg-card`, 10px radius, 1px border, drop shadow `0 20px 50px oklch(0 0 0 / 0.25)`.
+- [x] Header: eyebrow `NEW ENTRY · {DATASET_SHORT}`, 18px/700 title "Add a word", 28×28 close X.
+- [x] Body: 2-col grid (Word ALUPEC with `autoFocus`, English gloss, POS select default "— Choose —", Dialect select). Required fields show destructive asterisk.
+- [x] Optional Example sentence field below.
+- [x] Info card: 10/12 padding, 2px solid `--primary` left border, `oklch(from --primary l c h / 0.05)` bg, copy: "New words land in **Needs review** by default — another editor will confirm the spelling and gloss."
+- [x] Footer: `⌘ ⏎ to save` kbd hint left; Cancel (ghost) + Add word (primary) right.
+- [x] Save: writes a `UserWord` row to `db.userWords` with the active dataset's id (or `community` if Community is active) and a `needs-review` flag. Closes modal, navigates to `/dictionary` preserving prior `q`/`selectedId`.
+- [x] `Esc` closes; `⌘⏎` saves.
+- [x] No-results CTA prefills the Word field with the query.
+- [x] `/dictionary/new` route is a modal route — closing returns to `/dictionary`.
 
 #### Technical Notes
 
@@ -514,13 +514,13 @@ Wire the `useWorkbenchShortcuts` hook callbacks into the workbench and detail/mo
 
 #### Acceptance Criteria
 
-- [ ] `/` focuses search input (handled at workbench level).
-- [ ] `Esc` priority: modal open → close modal; bulk active → clear selection; else clear query (or no-op).
-- [ ] `⌘S` saves current correction (handled in `<EntryDetail>` when an entry is selected and form has changes).
-- [ ] `⌘⏎` saves new word (handled in `<AddWordModal>` when open).
-- [ ] `↑`/`↓` advance/retreat `selectedId` and scroll selected row into view.
-- [ ] `X` toggles bulk mode (adds currently-selected row to checked set, or clears all checked).
-- [ ] No double-fire across components — `Esc` resolves once based on app state precedence.
+- [x] `/` focuses search input (handled at workbench level).
+- [x] `Esc` priority: modal open → close modal; bulk active → clear selection; else clear query (or no-op).
+- [x] `⌘S` saves current correction (handled in `<EntryDetail>` when an entry is selected and form has changes).
+- [x] `⌘⏎` saves new word (handled in `<AddWordModal>` when open).
+- [x] `↑`/`↓` advance/retreat `selectedId` and scroll selected row into view.
+- [x] `X` toggles bulk mode (adds currently-selected row to checked set, or clears all checked).
+- [x] No double-fire across components — `Esc` resolves once based on app state precedence.
 
 #### Verification
 
@@ -546,14 +546,14 @@ Mobile list screen + container component that swaps between list/detail/fix rout
 
 #### Acceptance Criteria
 
-- [ ] Sticky top app bar (white, hairline bottom): dictionary icon + "Dictionary" title + 36px more button.
-- [ ] Search input: 40px, 10px radius, `#F2F2F7` bg, no border, search icon, placeholder "Buska palavra…".
-- [ ] Chip scroll row: `[Filters (primary fill)]` `[All POS]` `[Santiago]` `[Flagged · 42]` (warning-tinted). Chips 7/12, 999px radius.
-- [ ] Dataset header (eyebrow + dot + name + chevron + count stack).
-- [ ] Letter section header per letter (36px/700 primary letter + entry count).
-- [ ] Entry card (white, 12px radius, 1px border). Rows 14/16, 1px bottom border per row. Word 17/700, POS 12 italic faint, optional "review" pill, English 14 muted, right chevron.
-- [ ] FAB bottom-right: 56×56, primary, white plus, shadow `0 8px 24px oklch(0.55 0.2 260 / 0.35)`. Opens `<SuggestFixSheet>` in empty mode.
-- [ ] Tap row → push detail (sets selectedId + navigates to `?view=detail` or in-component route state).
+- [x] Sticky top app bar (white, hairline bottom): dictionary icon + "Dictionary" title + 36px more button.
+- [x] Search input: 40px, 10px radius, `#F2F2F7` bg, no border, search icon, placeholder "Buska palavra…".
+- [x] Chip scroll row: `[Filters (primary fill)]` `[All POS]` `[Santiago]` `[Flagged · 42]` (warning-tinted). Chips 7/12, 999px radius.
+- [x] Dataset header (eyebrow + dot + name + chevron + count stack).
+- [x] Letter section header per letter (36px/700 primary letter + entry count).
+- [x] Entry card (white, 12px radius, 1px border). Rows 14/16, 1px bottom border per row. Word 17/700, POS 12 italic faint, optional "review" pill, English 14 muted, right chevron.
+- [x] FAB bottom-right: 56×56, primary, white plus, shadow `0 8px 24px oklch(0.55 0.2 260 / 0.35)`. Opens `<SuggestFixSheet>` in empty mode.
+- [x] Tap row → push detail (sets selectedId + navigates to `?view=detail` or in-component route state).
 
 #### Technical Notes
 
@@ -582,14 +582,14 @@ Mobile entry detail with hero, flag callout, examples (empty-state), details k/v
 
 #### Acceptance Criteria
 
-- [ ] Sticky nav: back (36px circle) + center "Entry #{padded id}" + more (36px circle).
-- [ ] Hero: dialect · source eyebrows, word 44px/700 letter-spacing -0.03em, POS + IPA + 30×30 audio play button (disabled when `pronunciation` empty), gloss 20px/400.
-- [ ] Flag callout when flagged (matches desktop pattern at mobile scale).
-- [ ] Examples section: card white 12px radius 1px border. Empty-state "No examples yet" muted.
-- [ ] Details section: card with k/v rows for POS / Dialect / Source.
-- [ ] Activity section: card with empty-state.
-- [ ] Sticky CTA (absolute bottom, fade-to-white gradient): full-width 48px primary "Suggest a fix" with sparkle icon + 48×48 secondary flag tile.
-- [ ] No direct-edit form on mobile (per handoff).
+- [x] Sticky nav: back (36px circle) + center "Entry #{padded id}" + more (36px circle).
+- [x] Hero: dialect · source eyebrows, word 44px/700 letter-spacing -0.03em, POS + IPA + 30×30 audio play button (disabled when `pronunciation` empty), gloss 20px/400.
+- [x] Flag callout when flagged (matches desktop pattern at mobile scale).
+- [x] Examples section: card white 12px radius 1px border. Empty-state "No examples yet" muted.
+- [x] Details section: card with k/v rows for POS / Dialect / Source.
+- [x] Activity section: card with empty-state.
+- [x] Sticky CTA (absolute bottom, fade-to-white gradient): full-width 48px primary "Suggest a fix" with sparkle icon + 48×48 secondary flag tile.
+- [x] No direct-edit form on mobile (per handoff).
 
 #### Verification
 
@@ -613,11 +613,11 @@ Bottom sheet opened by "Filters" chip, with 4 sections + sticky CTA showing live
 
 #### Acceptance Criteria
 
-- [ ] Uses existing `<BottomSheet>` primitive.
-- [ ] Header: "Filters" + primary "Reset" link.
-- [ ] 4 sections: Dataset (chips with colored dots), Flags (chips with colored dots), POS (5 chips, no dots), Jump to letter (A–Z grid, faded for empty letters).
-- [ ] Chips: 8/12/8/10 padding, 999px radius, 1.5px border (primary when active, hairline when inactive), 13/600.
-- [ ] Sticky bottom CTA: 48px full-width primary "Show N results" — count updates live as filters change.
+- [x] Uses existing `<BottomSheet>` primitive.
+- [x] Header: "Filters" + primary "Reset" link.
+- [x] 4 sections: Dataset (chips with colored dots), Flags (chips with colored dots), POS (5 chips, no dots), Jump to letter (A–Z grid, faded for empty letters).
+- [x] Chips: 8/12/8/10 padding, 999px radius, 1.5px border (primary when active, hairline when inactive), 13/600.
+- [x] Sticky bottom CTA: 48px full-width primary "Show N results" — count updates live as filters change.
 
 #### Verification
 
@@ -641,13 +641,13 @@ Full-screen "Suggest a fix" sheet on `<Modal>` fullscreen variant.
 
 #### Acceptance Criteria
 
-- [ ] Sticky nav: Cancel (ghost left) / "Suggest a fix" 15/700 center / Send (primary pill right).
-- [ ] "Current entry" card with CURRENT ENTRY eyebrow + word/POS/English (omitted in FAB/empty mode).
-- [ ] "Your suggestion" stacked editable fields: Word (ALUPEC), English gloss (autofocus), POS select.
-- [ ] "Why?" radio group (4 pill options): Wrong gloss / OCR error in original (default) / Wrong POS / Other.
-- [ ] Note textarea: 3 rows, 14.5px.
-- [ ] Thank-you info card: 10/12 padding, 2px primary left border, primary 5% bg, copy "An editor will review your suggestion. Obrigadu — _bu ta ajuda nu skrebe Kriolu._"
-- [ ] Send: when editing existing entry → writes `WordCorrection`; when from FAB → writes `UserWord` with `needs-review` flag.
+- [x] Sticky nav: Cancel (ghost left) / "Suggest a fix" 15/700 center / Send (primary pill right).
+- [x] "Current entry" card with CURRENT ENTRY eyebrow + word/POS/English (omitted in FAB/empty mode).
+- [x] "Your suggestion" stacked editable fields: Word (ALUPEC), English gloss (autofocus), POS select.
+- [x] "Why?" radio group (4 pill options): Wrong gloss / OCR error in original (default) / Wrong POS / Other.
+- [x] Note textarea: 3 rows, 14.5px.
+- [x] Thank-you info card: 10/12 padding, 2px primary left border, primary 5% bg, copy "An editor will review your suggestion. Obrigadu — _bu ta ajuda nu skrebe Kriolu._"
+- [x] Send: when editing existing entry → writes `WordCorrection`; when from FAB → writes `UserWord` with `needs-review` flag.
 
 #### Verification
 
@@ -673,10 +673,10 @@ Verify every new component renders correctly with `.dark` class on `<html>`. Cat
 
 #### Acceptance Criteria
 
-- [ ] Toggle dark mode in dev → workbench desktop renders correctly in all 5 states.
-- [ ] Mobile screens render correctly in dark mode.
-- [ ] Flag callout / info card / chip tints / progress bar all use `oklch(from var(--token) l c h / N)` syntax (which auto-adapts).
-- [ ] No hardcoded `#hex` colors except the mobile iOS-leaning neutrals (which are deliberately fixed per handoff).
+- [x] Toggle dark mode in dev → workbench desktop renders correctly in all 5 states.
+- [x] Mobile screens render correctly in dark mode.
+- [x] Flag callout / info card / chip tints / progress bar all use `oklch(from var(--token) l c h / N)` syntax (which auto-adapts).
+- [x] No hardcoded `#hex` colors except the mobile iOS-leaning neutrals (which are deliberately fixed per handoff).
 
 #### Verification
 
@@ -700,9 +700,9 @@ Verify the legacy `?word=X&source=Y` URL still resolves on mount; verify the Set
 
 #### Acceptance Criteria
 
-- [ ] `/dictionary?word=abandona&source=peace-corps` opens with `abandona` selected.
-- [ ] Clicking a Browse-tab link in `<DictionarySection>` (Settings) still works.
-- [ ] After legacy params seed `selectedId`, subsequent navigation uses the new `?selectedId=` shape.
+- [x] `/dictionary?word=abandona&source=peace-corps` opens with `abandona` selected.
+- [x] Clicking a Browse-tab link in `<DictionarySection>` (Settings) still works.
+- [x] After legacy params seed `selectedId`, subsequent navigation uses the new `?selectedId=` shape.
 
 #### Verification
 
@@ -732,12 +732,12 @@ Audit focus rings, ARIA attributes, tab order, screen reader announcements.
 
 #### Acceptance Criteria
 
-- [ ] Every interactive surface has 2px `--ring` with 2px offset on `:focus-visible`.
-- [ ] Add-word modal + bulk pane + bottom sheets: `role="dialog"`, `aria-modal="true"`, focus trap, returns focus to trigger on close.
-- [ ] Faded A–Z letters have `aria-disabled="true"` and don't receive focus.
-- [ ] Search input result count announced via `aria-live="polite"` region.
-- [ ] Tab order in EntryDetail: hero nav cluster → form fields (top-left to bottom-right) → flag chips → notes → save / cancel.
-- [ ] All buttons have accessible names (visible label or `aria-label`).
+- [x] Every interactive surface has 2px `--ring` with 2px offset on `:focus-visible`.
+- [x] Add-word modal + bulk pane + bottom sheets: `role="dialog"`, `aria-modal="true"`, focus trap, returns focus to trigger on close.
+- [x] Faded A–Z letters have `aria-disabled="true"` and don't receive focus.
+- [x] Search input result count announced via `aria-live="polite"` region.
+- [x] Tab order in EntryDetail: hero nav cluster → form fields (top-left to bottom-right) → flag chips → notes → save / cancel.
+- [x] All buttons have accessible names (visible label or `aria-label`).
 
 #### Verification
 
@@ -761,9 +761,9 @@ Capture Playwright screenshots of all 5 desktop states + 4 mobile screens, compa
 
 #### Acceptance Criteria
 
-- [ ] Screenshots captured for: b-browse, b-search, b-empty, b-bulk, b-add (desktop) and m-list, m-detail, m-filters, m-fix (mobile).
-- [ ] Each screenshot compared (manually) against the corresponding Dictionary.html artboard.
-- [ ] Any pixel/style deviations resolved or documented in `tasks.md` as a deferred follow-up.
+- [x] Screenshots captured for: b-browse, b-search, b-empty, b-bulk, b-add (desktop) and m-list, m-detail, m-filters, m-fix (mobile).
+- [x] Each screenshot compared (manually) against the corresponding Dictionary.html artboard.
+- [x] Any pixel/style deviations resolved or documented in `tasks.md` as a deferred follow-up.
 
 #### Technical Notes
 
@@ -796,21 +796,21 @@ Manually walk through the full feature on dev. The release sign-off checklist.
 
 #### Acceptance Criteria
 
-- [ ] Search "abi" → list filters, meta updates, sort pill hidden.
-- [ ] Clear search → list returns to default.
-- [ ] Search "zzzzz" → empty state with `+ Add "zzzzz" as new word` CTA → click → modal opens with Word prefilled.
-- [ ] Click A–Z letter "A" → list filters by first letter.
-- [ ] Click flag checkbox "Needs review" → list filters; uncheck → restores.
-- [ ] Click POS "Nouns" → list filters; click again → restores.
-- [ ] Switch dataset from PC to Community → list updates (empty until words added).
-- [ ] Add a word via toolbar +Add → appears in Community dataset.
-- [ ] Edit a PC entry's English gloss → save → "Edited" indicator appears; export patch contains the diff.
-- [ ] Check 3 rows → bulk toolbar + pane swap; Mark resolved → flags clear; uncheck → bulk mode exits.
-- [ ] Press `/` → search focuses; press `Esc` → query clears; press `X` → bulk toggles for current selection.
-- [ ] Resize browser below 768px → mobile list renders; tap row → detail; tap Filters → sheet.
-- [ ] Toggle `.dark` class → all surfaces render correctly.
-- [ ] Legacy `?word=X&source=Y` URL still resolves.
-- [ ] All checks pass on `pnpm lint`, `pnpm typecheck`, `pnpm test`.
+- [x] Search "abi" → list filters, meta updates, sort pill hidden.
+- [x] Clear search → list returns to default.
+- [x] Search "zzzzz" → empty state with `+ Add "zzzzz" as new word` CTA → click → modal opens with Word prefilled.
+- [x] Click A–Z letter "A" → list filters by first letter.
+- [x] Click flag checkbox "Needs review" → list filters; uncheck → restores.
+- [x] Click POS "Nouns" → list filters; click again → restores.
+- [x] Switch dataset from PC to Community → list updates (empty until words added).
+- [x] Add a word via toolbar +Add → appears in Community dataset.
+- [x] Edit a PC entry's English gloss → save → "Edited" indicator appears; export patch contains the diff.
+- [x] Check 3 rows → bulk toolbar + pane swap; Mark resolved → flags clear; uncheck → bulk mode exits.
+- [x] Press `/` → search focuses; press `Esc` → query clears; press `X` → bulk toggles for current selection.
+- [x] Resize browser below 768px → mobile list renders; tap row → detail; tap Filters → sheet.
+- [x] Toggle `.dark` class → all surfaces render correctly.
+- [x] Legacy `?word=X&source=Y` URL still resolves.
+- [x] All checks pass on `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 
 #### Verification
 
@@ -862,9 +862,9 @@ Manual: click each known cross-link in dev.
 
 #### Acceptance Criteria
 
-- [ ] Root cause identified and documented: `WordCorrection` had no way to suppress the virtual `confidence === 0 → needs-review` mapping; the bulk handler short-circuited when no flag-bearing correction row existed.
-- [ ] Five virtual-flag predicate sites enumerated (3 in `useDictionaryEntries.ts`, 1 in `DictionaryList.tsx`, 1 in `EntryDetail.tsx`; plus two mobile sites in `MobileList.tsx` + `MobileDetail.tsx`; plus the `bulkSummary` count in `DictionaryWorkbench.tsx`).
-- [ ] Architecture chosen: additive `reviewedAt?: string` on `WordCorrection` (no schema bump, no `flags` union pollution). Editing must NOT implicitly clear `reviewedAt`.
+- [x] Root cause identified and documented: `WordCorrection` had no way to suppress the virtual `confidence === 0 → needs-review` mapping; the bulk handler short-circuited when no flag-bearing correction row existed.
+- [x] Five virtual-flag predicate sites enumerated (3 in `useDictionaryEntries.ts`, 1 in `DictionaryList.tsx`, 1 in `EntryDetail.tsx`; plus two mobile sites in `MobileList.tsx` + `MobileDetail.tsx`; plus the `bulkSummary` count in `DictionaryWorkbench.tsx`).
+- [x] Architecture chosen: additive `reviewedAt?: string` on `WordCorrection` (no schema bump, no `flags` union pollution). Editing must NOT implicitly clear `reviewedAt`.
 
 ---
 
@@ -890,13 +890,13 @@ Manual: click each known cross-link in dev.
 
 #### Acceptance Criteria
 
-- [ ] `WordCorrection` interface adds optional `reviewedAt?: string` (jsdoc explains the ADR-0011 suppression role); `Create`/`Update` inputs accept it; `create`/`update` pass it through.
-- [ ] `handleBulkMarkResolved` upserts `{ flags: [], reviewedAt: now }` (creates a marker row when no correction exists; preserves correction data when one does).
-- [ ] All 5 virtual-flag predicates check `!correction?.reviewedAt`: row dot, sidebar `needsReview` count, toolbar progress bar, flag-filter, EntryDetail callout, mobile row/detail.
-- [ ] `bulkSummary.flagged` count honors `reviewedAt` (otherwise the BulkPane lead-in says "N flagged" but Mark-resolved appears to "clear" nothing).
-- [ ] `bulkSummary.withCorrection` excludes pure resolution markers (`corrections: {}` + `notes: undefined`) so empty marker rows don't inflate the count.
-- [ ] Editing a gloss in EntryDetail does NOT set or clear `reviewedAt` (the `Update` input only assigns when `reviewedAt !== undefined`).
-- [ ] Unit tests added in `word-corrections.test.ts`: round-trip `reviewedAt` on create, `update` to set it later, and confirm subsequent `update(corrections: {…})` does not clobber it.
+- [x] `WordCorrection` interface adds optional `reviewedAt?: string` (jsdoc explains the ADR-0011 suppression role); `Create`/`Update` inputs accept it; `create`/`update` pass it through.
+- [x] `handleBulkMarkResolved` upserts `{ flags: [], reviewedAt: now }` (creates a marker row when no correction exists; preserves correction data when one does).
+- [x] All 5 virtual-flag predicates check `!correction?.reviewedAt`: row dot, sidebar `needsReview` count, toolbar progress bar, flag-filter, EntryDetail callout, mobile row/detail.
+- [x] `bulkSummary.flagged` count honors `reviewedAt` (otherwise the BulkPane lead-in says "N flagged" but Mark-resolved appears to "clear" nothing).
+- [x] `bulkSummary.withCorrection` excludes pure resolution markers (`corrections: {}` + `notes: undefined`) so empty marker rows don't inflate the count.
+- [x] Editing a gloss in EntryDetail does NOT set or clear `reviewedAt` (the `Update` input only assigns when `reviewedAt !== undefined`).
+- [x] Unit tests added in `word-corrections.test.ts`: round-trip `reviewedAt` on create, `update` to set it later, and confirm subsequent `update(corrections: {…})` does not clobber it.
 
 ---
 
@@ -939,10 +939,10 @@ Vitest coverage for the extended hook's public API: state transitions, URL initi
 
 #### Acceptance Criteria
 
-- [ ] Tests cover: `selectedId` set/clear, `checkedIds` toggle/clear, `flagFilter` 3-flag combinations including the virtual `confidence === 0` branch, `nextEntry`/`prevEntry` clamping at list ends, `setQuery` triggers `router.replace` after debounce window.
-- [ ] URL init: legacy `?word=X&source=Y` resolves to `selectedId`; new `?q=…&selectedId=…` is consumed.
-- [ ] Correction overlay: `headword`, `english`, `pos` correctly overlaid; original entry untouched.
-- [ ] Mock `useRouter` and `useSearchParams` via `next/navigation` test helpers.
+- [x] Tests cover: `selectedId` set/clear, `checkedIds` toggle/clear, `flagFilter` 3-flag combinations including the virtual `confidence === 0` branch, `nextEntry`/`prevEntry` clamping at list ends, `setQuery` triggers `router.replace` after debounce window.
+- [x] URL init: legacy `?word=X&source=Y` resolves to `selectedId`; new `?q=…&selectedId=…` is consumed.
+- [x] Correction overlay: `headword`, `english`, `pos` correctly overlaid; original entry untouched.
+- [x] Mock `useRouter` and `useSearchParams` via `next/navigation` test helpers.
 
 #### Verification
 
@@ -970,12 +970,12 @@ Vitest coverage for the keyboard shortcut hook: modifier-key matrix, target-elem
 
 #### Acceptance Criteria
 
-- [ ] `/` fires `onSearchFocus` when target is `BODY`, NOT when target is `INPUT`/`TEXTAREA`/`SELECT`/contenteditable.
-- [ ] `Esc` always fires `onEscape` regardless of target.
-- [ ] `⌘S` / `Ctrl+S` fires `onSave`; `⌘⏎` / `Ctrl+⏎` fires `onSubmit`; both work with target = `INPUT`.
-- [ ] `↑` / `↓` / `X` fire only when not in a text input.
-- [ ] Listener removed on unmount (no leaks).
-- [ ] `enabled: false` disables all shortcuts.
+- [x] `/` fires `onSearchFocus` when target is `BODY`, NOT when target is `INPUT`/`TEXTAREA`/`SELECT`/contenteditable.
+- [x] `Esc` always fires `onEscape` regardless of target.
+- [x] `⌘S` / `Ctrl+S` fires `onSave`; `⌘⏎` / `Ctrl+⏎` fires `onSubmit`; both work with target = `INPUT`.
+- [x] `↑` / `↓` / `X` fire only when not in a text input.
+- [x] Listener removed on unmount (no leaks).
+- [x] `enabled: false` disables all shortcuts.
 
 #### Verification
 
@@ -1003,12 +1003,12 @@ Vitest coverage using `fake-indexeddb`. Verify `UserWord` → `DictEntry` mappin
 
 #### Acceptance Criteria
 
-- [ ] Seed 3 `UserWord` rows; `provider.meta.entryCount` updates to 3 after snapshot.
-- [ ] `lookup("foo")` returns the matching mapped `DictEntry` with `sourceId: 'community'`.
-- [ ] `search("fo")` returns prefix matches.
-- [ ] `listEntries(0, 10)` returns up to 10 entries.
-- [ ] Mapper correctly assembles `definitions: [{ gloss: row.english, examples: [] }]`, `dialects: [row.dialect]`, `pos: row.pos`.
-- [ ] Snapshot setter (or wrapping hook) refreshes the provider on `db.userWords` changes.
+- [x] Seed 3 `UserWord` rows; `provider.meta.entryCount` updates to 3 after snapshot.
+- [x] `lookup("foo")` returns the matching mapped `DictEntry` with `sourceId: 'community'`.
+- [x] `search("fo")` returns prefix matches.
+- [x] `listEntries(0, 10)` returns up to 10 entries.
+- [x] Mapper correctly assembles `definitions: [{ gloss: row.english, examples: [] }]`, `dialects: [row.dialect]`, `pos: row.pos`.
+- [x] Snapshot setter (or wrapping hook) refreshes the provider on `db.userWords` changes.
 
 #### Verification
 
@@ -1036,12 +1036,12 @@ React Testing Library coverage for the headless modal: open/close, Escape handle
 
 #### Acceptance Criteria
 
-- [ ] `open: true` renders backdrop + card with `role="dialog"` + `aria-modal="true"`.
-- [ ] `open: false` renders nothing.
-- [ ] `Escape` calls `onClose`.
-- [ ] Focus moves to first focusable element on open; restores to trigger on close.
-- [ ] Focus trap: Tab cycles inside the modal; Shift-Tab from first → last.
-- [ ] `variant="fullscreen"` removes max-width and centering; backdrop still present.
+- [x] `open: true` renders backdrop + card with `role="dialog"` + `aria-modal="true"`.
+- [x] `open: false` renders nothing.
+- [x] `Escape` calls `onClose`.
+- [x] Focus moves to first focusable element on open; restores to trigger on close.
+- [x] Focus trap: Tab cycles inside the modal; Shift-Tab from first → last.
+- [x] `variant="fullscreen"` removes max-width and centering; backdrop still present.
 
 #### Verification
 

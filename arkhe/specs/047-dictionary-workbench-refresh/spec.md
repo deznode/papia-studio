@@ -2,7 +2,7 @@
 
 **ID:** 047-dictionary-workbench-refresh
 **Created:** 2026-05-28
-**Status:** Draft
+**Status:** Complete
 **Supersedes (UI only):** [025-dictionary-browser](../025-dictionary-browser/spec.md) (data layer reused; presentation replaced)
 
 ---

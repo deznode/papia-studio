@@ -1053,6 +1053,107 @@ pnpm -C packages/skrebe-web test --run Modal 2>&1 | tail -10
 
 ---
 
+## Wave 7 — ESLint cleanup (W6 follow-up #6)
+
+### T-31: Refactor `useDictionaryEntries` registry ref → `useState` lazy init
+
+**Type**: refactor
+**Priority**: P1
+**Effort**: S
+**Status**: COMPLETED
+**Dependencies**: T-03
+**Wave**: 7
+**Files**: `packages/skrebe-web/src/hooks/useDictionaryEntries.ts`
+
+Replace the `useRef<SkrebeDictionaryRegistry | null>(null)` + `if (!ref.current) ref.current = createSkrebeDictionaryRegistry()` lazy-init pattern with `useState(() => createSkrebeDictionaryRegistry())`. Eliminates 9 `react-hooks/refs` warnings (lines 121, 132×2, 233×2, 255×2, 422×2). The destructured `{registry, community}` is referentially stable across renders — safe to use in `useMemo`/`useEffect` deps without tripping the rule.
+
+---
+
+### T-32: Move `useAutosave` `dataRef` write into effect
+
+**Type**: refactor
+**Priority**: P2
+**Effort**: XS
+**Status**: COMPLETED
+**Dependencies**: none
+**Wave**: 7
+**Files**: `packages/skrebe-web/src/hooks/useAutosave.ts`
+
+`dataRef.current = data;` at top level of the hook runs during render, tripping `react-hooks/refs`. Move into `useEffect(() => { dataRef.current = data; }, [data])`. Consumer closures (`save`, unmount-save effect) still read the latest committed value.
+
+---
+
+### T-33: Justify `userWordsQuery` dep on `useDictionaryEntries:262`
+
+**Type**: refactor
+**Priority**: P2
+**Effort**: XS
+**Status**: COMPLETED
+**Dependencies**: T-31
+**Wave**: 7
+**Files**: `packages/skrebe-web/src/hooks/useDictionaryEntries.ts`
+
+The `useMemo` for `allEntries` depends on `[provider, userWordsQuery]` but doesn't reference `userWordsQuery` in its body. The dep is intentional — `CommunityProvider` mutates its snapshot in place so `provider.meta.entryCount` shifts without `provider` itself changing. Added `// eslint-disable-next-line react-hooks/exhaustive-deps` with an architectural-reason comment inline.
+
+---
+
+### T-34: Convert 3 `setState-in-effect` prop-syncs to compute-during-render
+
+**Type**: refactor
+**Priority**: P1
+**Effort**: S
+**Status**: COMPLETED
+**Dependencies**: none
+**Wave**: 7
+**Files**:
+
+- `packages/skrebe-web/src/components/Dictionary/DictionaryList.tsx`
+- `packages/skrebe-web/src/components/Settings/AIProviderSection.tsx`
+- `packages/skrebe-web/src/components/ui/BottomSheet.tsx`
+
+Canonical React 19 idiom for "sync external state to local state": replace `useEffect(() => setX(deriveX(prop)), [prop])` with `if (prevProp !== prop) { setPrevProp(prop); setX(deriveX(prop)); }` during render. Three sites refactored:
+
+1. `DictionaryList.tsx` — `input` ↔ `appliedQuery` sync (also dropped the now-unused `lastAppliedRef`).
+2. `AIProviderSection.tsx` — 4 setters on provider switch. `lastProvider` sentinel is `null` so the first client render seeds from localStorage; SSR-safe because `getApiKey` returns `null` when `window` is undefined.
+3. `BottomSheet.tsx` — `translateY` reset on `open` flip.
+
+---
+
+### T-35: Configure ESLint `no-unused-vars` to honor `^_` prefix
+
+**Type**: refactor
+**Priority**: P2
+**Effort**: XS
+**Status**: COMPLETED
+**Dependencies**: none
+**Wave**: 7
+**Files**: `packages/skrebe-web/eslint.config.mjs` + 3 consumers
+
+Add `@typescript-eslint/no-unused-vars` override with `argsIgnorePattern`, `varsIgnorePattern`, and `caughtErrorsIgnorePattern` all set to `^_`. Clears 8 warnings in `lint-decorations.ts` where underscore-prefixed params mark the no-op `suggestionBridge` API surface. Also removed 5 now-redundant `// eslint-disable-next-line @typescript-eslint/no-unused-vars` directives in `app/(app)/editor/[id]/page.tsx`, `lib/dictionary/community-provider.ts`, and `lib/storage/idb-adapter.ts`.
+
+---
+
+### W7-G: Quality gates + commit (without `--no-verify`)
+
+**Type**: verify
+**Priority**: P0
+**Effort**: XS
+**Status**: COMPLETED
+**Dependencies**: T-31, T-32, T-33, T-34, T-35
+**Wave**: 7
+
+#### Verification
+
+```bash
+pnpm -C packages/skrebe-web lint && \
+pnpm -C packages/skrebe-web typecheck && \
+pnpm -C packages/skrebe-web test
+```
+
+**Result:** `pnpm lint` is clean (0 errors, 0 warnings, exit 0 — down from 22 warnings); typecheck clean; 814 tests passing (W6 baseline maintained). Commit lands via the standard lefthook flow — no `--no-verify` needed.
+
+---
+
 ## Dependency Diagram
 
 ```mermaid
@@ -1171,7 +1272,8 @@ graph LR
 | 4 — Mobile companion           | T-15, T-16, T-17, T-18             | L+L+M+M ≈ 12–16h    | Wave 2 (parallel-with Wave 3 OK)  |
 | 5 — Polish                     | T-19, T-20, T-21, T-22, T-23, T-24 | M+S+M+M+M+S ≈ 8–12h | Waves 2–4                         |
 | 6 — Tests for new abstractions | T-25, T-26, T-27, T-28             | M+S+M+S ≈ 6–8h      | Wave 1 (parallel-with Wave 2+ OK) |
-| **Total**                      | 28                                 | **~60–84h**         |                                   |
+| 7 — ESLint cleanup (W6 #6)     | T-31, T-32, T-33, T-34, T-35       | S+XS+XS+S+XS ≈ 1–2h | Wave 1 (T-31 only)                |
+| **Total**                      | 35                                 | **~62–86h**         |                                   |
 
 ---
 

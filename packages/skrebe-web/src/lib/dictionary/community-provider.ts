@@ -87,7 +87,6 @@ export class CommunityProvider implements DictionaryProvider {
     (this.meta as { entryCount: number }).entryCount = rows.length;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   lookup(headword: string, _options?: LookupOptions): DictEntry | undefined {
     const target = headword.toLowerCase();
     const row = this.snapshot.find((r) => r.word.toLowerCase() === target);

@@ -116,12 +116,12 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Stable registry instance across renders.
-  const registryRef = useRef<SkrebeDictionaryRegistry | null>(null);
-  if (!registryRef.current) {
-    registryRef.current = createSkrebeDictionaryRegistry();
-  }
-  const { registry, community } = registryRef.current;
+  // Stable registry instance across renders. useState's lazy initializer
+  // runs once on mount and the destructured `registry`/`community` are
+  // referentially stable thereafter — safe to use in useMemo/useEffect deps.
+  const [{ registry, community }] = useState<SkrebeDictionaryRegistry>(() =>
+    createSkrebeDictionaryRegistry()
+  );
 
   // Subscribe to userWords for Community provider snapshot.
   const userWordsQuery = useLiveQuery(() => db.userWords.toArray(), []);
@@ -256,10 +256,17 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     [registry, activeProvider]
   );
 
-  const allEntries = useMemo(() => {
-    if (!provider) return [];
-    return provider.listEntries(0, provider.meta.entryCount);
-  }, [provider, userWordsQuery]); // userWordsQuery re-deps Community after snapshot
+  const allEntries = useMemo(
+    () => {
+      if (!provider) return [];
+      return provider.listEntries(0, provider.meta.entryCount);
+    },
+    // CommunityProvider mutates its snapshot in place — `provider` stays
+    // referentially equal but `provider.meta.entryCount` shifts. Tracking
+    // `userWordsQuery` is what forces recompute after `setSnapshot` fires.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [provider, userWordsQuery]
+  );
 
   const filteredEntries = useMemo(() => {
     let result = allEntries;

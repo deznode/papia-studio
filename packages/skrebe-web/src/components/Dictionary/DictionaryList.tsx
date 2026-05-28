@@ -3,7 +3,6 @@
 import {
   forwardRef,
   useCallback,
-  useEffect,
   useRef,
   useState,
   type RefObject,
@@ -180,17 +179,16 @@ export function DictionaryList({
   // Local input value mirrors what the user is typing (immediate);
   // the hook applies the debounced setQuery to `filters.search`.
   const [input, setInput] = useState(appliedQuery);
-  const lastAppliedRef = useRef(appliedQuery);
+  const [lastApplied, setLastApplied] = useState(appliedQuery);
   const localSearchRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    // Sync from upstream when the URL or filter clears externally
-    // (e.g., Esc handler in the workbench).
-    if (appliedQuery !== lastAppliedRef.current) {
-      lastAppliedRef.current = appliedQuery;
-      setInput(appliedQuery);
-    }
-  }, [appliedQuery]);
+  // Sync from upstream when the URL or filter clears externally
+  // (e.g., Esc handler in the workbench). Compute-during-render per
+  // the React 19 idiom — avoids `setState` inside `useEffect`.
+  if (appliedQuery !== lastApplied) {
+    setLastApplied(appliedQuery);
+    setInput(appliedQuery);
+  }
 
   const handleChange = useCallback(
     (v: string) => {

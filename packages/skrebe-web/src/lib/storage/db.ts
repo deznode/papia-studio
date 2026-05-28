@@ -80,6 +80,18 @@ export interface UserWord {
   source: "user" | "imported";
   /** Optional notes about usage or meaning */
   notes?: string;
+  /**
+   * Optional triage flags (parallel to `WordCorrection.flags`). Added in
+   * spec 047 / T-13 for the Add-word modal so new community words land in
+   * "needs-review" by default. Field is unindexed — additive, no schema bump.
+   */
+  flags?: CorrectionFlag[];
+  /**
+   * Optional example sentence captured from the Add-word modal. Mirrors the
+   * `examples` array on bundled `DictEntry.definitions` but stored flat on
+   * the row (single example in v1). Unindexed.
+   */
+  example?: string;
 }
 
 /**

@@ -125,6 +125,7 @@ export type {
   LookupOptions,
 } from "./dictionary/index.js";
 export { PeaceCorpsProvider } from "./dictionary/index.js";
+export { LopesDaSilvaProvider } from "./dictionary/index.js";
 export {
   DictionaryRegistry,
   createDefaultRegistry,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DictionaryPage } from "@/components/Dictionary/DictionaryPage";
+import { DictionaryWorkbench } from "@/components/Dictionary/DictionaryWorkbench";
 
 export const metadata: Metadata = {
   title: "Dictionary",
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function Dictionary(): React.ReactNode {
   return (
     <Suspense>
-      <DictionaryPage />
+      <DictionaryWorkbench />
     </Suspense>
   );
 }

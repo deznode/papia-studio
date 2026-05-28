@@ -9,7 +9,8 @@ export type {
   DictMeta,
   DictionaryProvider,
   LookupOptions,
-} from './types.js';
+} from "./types.js";
 
-export { PeaceCorpsProvider } from './peace-corps-provider.js';
-export { DictionaryRegistry, createDefaultRegistry } from './registry.js';
+export { PeaceCorpsProvider } from "./peace-corps-provider.js";
+export { LopesDaSilvaProvider } from "./lopes-da-silva-provider.js";
+export { DictionaryRegistry, createDefaultRegistry } from "./registry.js";

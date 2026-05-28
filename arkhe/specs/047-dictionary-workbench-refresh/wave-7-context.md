@@ -365,10 +365,17 @@ W7 file count: 9 (modified)
 
 ## Wave 7 Follow-ups (carried forward to spec 048 / future)
 
-The W6 follow-up list survives W7 minus #6:
+The W6 follow-up list survives W7 minus #6 and #1:
 
-1. **Hook-level integration test** for `CommunityProvider ↔ useLiveQuery`
-   snapshot wiring (carried since W6).
+1. ~~Hook-level integration test for `CommunityProvider ↔ useLiveQuery`
+   snapshot wiring~~ — **CLOSED post-W7** via
+   `useDictionaryEntries.community-snapshot.test.tsx` (10 tests). Documents
+   the W7/T-33 `userWordsQuery` dep is load-bearing: the test's `settle()`
+   helper re-creates the fresh-array-ref emit Dexie's `liveQuery` does in
+   prod, and asserts that mutations propagate end-to-end (entries,
+   `meta.entryCount` in-place mutation, ADR-0011 virtual `needs-review`
+   facet). Live-DB writes from the Add-word modal remain covered by W5
+   smoke flows.
 2. **`useDictionaryEntries` URL → `selectedId` init** under realistic prod
    ordering (carried since W6).
 3. **Lighthouse a11y audit** on `/dictionary` (carried since W5).

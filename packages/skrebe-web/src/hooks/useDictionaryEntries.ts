@@ -147,6 +147,12 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didInitFromUrlRef = useRef(false);
+  // Set when the URL-init effect applies a selection from `?selectedId=` or
+  // legacy `?word=`. The default-selection effect skips its very next pass
+  // when this is set — otherwise both effects race in the same commit and
+  // the default-selection write (with stale `selectedId === null`) overwrites
+  // the URL-driven selection.
+  const urlSelectionPendingRef = useRef(false);
 
   const writeParam = useCallback(
     (key: string, value: string | null) => {
@@ -415,6 +421,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
 
     if (selectedParam) {
       setSelectedIdRaw(selectedParam);
+      urlSelectionPendingRef.current = true;
     } else if (wordParam) {
       // Legacy ?word=X — resolve against the (possibly switched) provider.
       const targetProvider =
@@ -424,7 +431,10 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       const match = targetProvider
         ?.listEntries(0, targetProvider.meta.entryCount)
         .find((e) => e.headword.toLowerCase() === wordParam.toLowerCase());
-      if (match) setSelectedIdRaw(match.headword);
+      if (match) {
+        setSelectedIdRaw(match.headword);
+        urlSelectionPendingRef.current = true;
+      }
     }
   }, [provider, registry, searchParams]);
 
@@ -432,6 +442,15 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   // selected. Runs whenever the filtered list changes.
   useEffect(() => {
     if (!didInitFromUrlRef.current) return;
+    if (urlSelectionPendingRef.current) {
+      // URL-init queued a `setSelectedIdRaw(...)` in the same commit. The
+      // rendered `selectedId` is still stale (`null`) here, so a fallthrough
+      // would race-write the first entry and erase the URL selection. Skip
+      // this pass; the effect re-runs next render with the URL value in
+      // `selectedId` and the normal logic takes over.
+      urlSelectionPendingRef.current = false;
+      return;
+    }
     if (selectedId) {
       const found = filteredEntries.some((e) => e.headword === selectedId);
       if (found) return;

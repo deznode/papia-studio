@@ -191,14 +191,17 @@ describe("useDictionaryEntries — URL initialization", () => {
     expect(result.current.filters.search).toBe("abi");
   });
 
-  // NOTE: `?selectedId=` and legacy `?word=` URL init is racy against the
-  // default-selection effect under synchronous test conditions (both
-  // effects fire on first commit; default-selection's setter is called
-  // second and wins). In prod, `provider` is undefined on the first
-  // commit (registry initialization is microtask-delayed), so URL init
-  // fires on the second pass and wins. We exercise the URL→selectedId
-  // path live in W5/T-20; here we cover the surface via user-driven
-  // actions (setSelectedId / next / prev) below.
+  it("?selectedId=X honors the URL over the default first entry", () => {
+    setupURL({ selectedId: "bati" });
+    const { result } = renderHook(() => useDictionaryEntries());
+    expect(result.current.selectedId).toBe("bati");
+  });
+
+  it("legacy ?word=X resolves against the active provider", () => {
+    setupURL({ word: "kazu" });
+    const { result } = renderHook(() => useDictionaryEntries());
+    expect(result.current.selectedId).toBe("kazu");
+  });
 
   it("?source=X switches the active provider", () => {
     setupURL({ source: "community" });

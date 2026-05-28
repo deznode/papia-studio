@@ -928,10 +928,10 @@ Baseline maintained: 0 lint errors, 22 pre-existing warnings; typecheck clean; 7
 **Type**: test
 **Priority**: P2
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (W6 — 13 tests; URL→selectedId path scoped to user-driven actions because the URL-init effect races with default-selection under synchronous test conditions, prod uses microtask-delayed `provider` to win the race; live URL→selectedId path remains covered by W5/T-20)
 **Dependencies**: T-03
 **Wave**: 6
-**Files**: `packages/skrebe-web/src/hooks/__tests__/useDictionaryEntries.test.ts` (new)
+**Files**: `packages/skrebe-web/src/hooks/__tests__/useDictionaryEntries.test.tsx` (new)
 
 #### Description
 
@@ -959,7 +959,7 @@ pnpm -C packages/skrebe-web test --run useDictionaryEntries 2>&1 | tail -10
 **Type**: test
 **Priority**: P2
 **Effort**: S
-**Status**: DEFERRED
+**Status**: COMPLETED (W6 — 11 tests)
 **Dependencies**: T-05
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/hooks/__tests__/useWorkbenchShortcuts.test.ts` (new)
@@ -992,7 +992,7 @@ pnpm -C packages/skrebe-web test --run useWorkbenchShortcuts 2>&1 | tail -10
 **Type**: test
 **Priority**: P2
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (W6 — 17 tests; pure in-memory against `setSnapshot`, no `fake-indexeddb` required)
 **Dependencies**: T-04
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/lib/dictionary/__tests__/community-provider.test.ts` (new)
@@ -1025,7 +1025,7 @@ pnpm -C packages/skrebe-web test --run community-provider 2>&1 | tail -10
 **Type**: test
 **Priority**: P2
 **Effort**: S
-**Status**: DEFERRED
+**Status**: COMPLETED (W6 — 14 tests)
 **Dependencies**: T-01
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/components/ui/__tests__/Modal.test.tsx` (new)

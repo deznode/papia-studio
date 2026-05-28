@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { SonuMark } from "@/components/icons/SonuMark";
+import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
 import { GithubIcon } from "./GithubIcon";
 
 export function MarketingHeader() {
@@ -8,7 +8,7 @@ export function MarketingHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
         <div className="flex items-center gap-2.5">
-          <SonuMark size={28} className="shrink-0 rounded-md shadow-sm" />
+          <SkrebeIcon className="h-7 w-7 shrink-0 rounded-md shadow-sm" />
           <span className="font-semibold tracking-tight text-foreground">
             Papia Studio
           </span>

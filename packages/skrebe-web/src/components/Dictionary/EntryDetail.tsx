@@ -451,7 +451,7 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Add curator notes…"
-                className="w-full resize-y rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+                className="w-full resize-y rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               />
             </div>
           </section>
@@ -536,7 +536,7 @@ function FieldText({
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+        className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
       />
     </label>
   );
@@ -561,7 +561,7 @@ function FieldSelect<V extends string>({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as V)}
-        className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+        className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
       >
         {options.map((o) => (
           <option key={String(o.value)} value={o.value}>

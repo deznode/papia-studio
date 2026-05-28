@@ -721,7 +721,7 @@ curl -sI 'http://localhost:3001/dictionary?word=abandona&source=peace-corps' | h
 **Type**: task
 **Priority**: P1
 **Effort**: M
-**Status**: COMPLETED (desktop verified in Wave 5; mobile verified in Wave 5b — see `wave-5b-context.md`. Mobile a11y grep audit clean. Desktop `ring-offset-2` follow-up still open.)
+**Status**: COMPLETED (desktop verified in Wave 5; mobile verified in Wave 5b — see `wave-5b-context.md`. Mobile a11y grep audit clean. Desktop `ring-offset-2` shipped in Wave 5c — see `wave-5c-context.md`. Lighthouse audit + tab-order walk still deferred to user-run.)
 **Dependencies**: T-14, T-15, T-16, T-17, T-18
 **Wave**: 5
 **Files**: all new dictionary components
@@ -750,7 +750,7 @@ Manual: tab through the workbench desktop and mobile screens; run an a11y check 
 **Type**: task
 **Priority**: P1
 **Effort**: M
-**Status**: COMPLETED (5 desktop + 1 dark reference in Wave 5; 4 mobile screens (m-list, m-detail, m-filters, m-fix) + 2 mobile-dark references captured in Wave 5b — see `visual-diff/mobile/`.)
+**Status**: COMPLETED (5 desktop + 1 dark reference in Wave 5; 4 mobile screens (m-list, m-detail, m-filters, m-fix) + 2 mobile-dark references captured in Wave 5b — see `visual-diff/mobile/`. Dark reference re-captured in Wave 5c in clean default-browse state.)
 **Dependencies**: T-10, T-12, T-13, T-15, T-16, T-17, T-18
 **Wave**: 5
 **Files**: temp `arkhe/specs/047-dictionary-workbench-refresh/visual-diff/` (screenshots)
@@ -785,7 +785,7 @@ ls arkhe/specs/047-dictionary-workbench-refresh/visual-diff/*.png | wc -l
 **Type**: task
 **Priority**: P0
 **Effort**: M
-**Status**: COMPLETED (desktop subset in Wave 5; mobile smoke (list/detail/filters/fix + search) verified in Wave 5b — see `wave-5b-context.md`. Mark-resolved + A-Z letter + export-patch desktop flows still deferred.)
+**Status**: COMPLETED (desktop subset in Wave 5; mobile smoke (list/detail/filters/fix + search) verified in Wave 5b; A-Z letter filter + edit-PC-entry + export-patch desktop flows verified in Wave 5c — see `wave-5c-context.md`. Mark-resolved flow surfaced a Wave-3 logic bug (handler is a no-op for ADR-0011 virtual-flagged entries) — tracked as a separate follow-up.)
 **Dependencies**: T-10, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22
 **Wave**: 5
 **Files**: none

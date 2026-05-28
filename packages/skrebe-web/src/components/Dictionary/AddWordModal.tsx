@@ -152,7 +152,7 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
                   onChange={(e) => setWord(e.target.value)}
                   placeholder="e.g. kumida"
                   autoFocus
-                  className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+                  className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
                 />
               </Field>
               <Field label="English gloss" required>
@@ -161,14 +161,14 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
                   value={english}
                   onChange={(e) => setEnglish(e.target.value)}
                   placeholder="e.g. food"
-                  className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+                  className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
                 />
               </Field>
               <Field label="Part of speech">
                 <select
                   value={pos}
                   onChange={(e) => setPos(e.target.value as PartOfSpeech | "")}
-                  className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+                  className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
                 >
                   <option value="">— Choose —</option>
                   {POS_OPTIONS.map((o) => (
@@ -182,7 +182,7 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
                 <select
                   value={dialect}
                   onChange={(e) => setDialect(e.target.value as Dialect)}
-                  className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+                  className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
                 >
                   {DIALECT_OPTIONS.map((o) => (
                     <option key={o.value} value={o.value}>
@@ -199,7 +199,7 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
                 value={example}
                 onChange={(e) => setExample(e.target.value)}
                 placeholder="e.g. N ta gosta di kumida."
-                className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:outline-none"
+                className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               />
             </Field>
 

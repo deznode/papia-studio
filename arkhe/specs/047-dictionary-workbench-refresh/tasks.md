@@ -662,7 +662,7 @@ Manual: open from detail CTA, fill, send → correction persisted; open from FAB
 **Type**: task
 **Priority**: P2
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (desktop; mobile portion still deferred until Wave 4)
 **Dependencies**: T-10, T-12, T-13, T-15, T-16, T-17, T-18
 **Wave**: 5
 **Files**: all new dictionary components
@@ -689,7 +689,7 @@ Manual: toggle `.dark` class via DevTools; verify visual parity with light mode 
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: T-10
 **Wave**: 5
 **Files**: none (verification only) — but may patch `useDictionaryEntries` if regressions found
@@ -721,7 +721,7 @@ curl -sI 'http://localhost:3001/dictionary?word=abandona&source=peace-corps' | h
 **Type**: task
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (desktop; mobile portion still deferred until Wave 4; `ring-offset-2` follow-up open)
 **Dependencies**: T-14, T-15, T-16, T-17, T-18
 **Wave**: 5
 **Files**: all new dictionary components
@@ -750,7 +750,7 @@ Manual: tab through the workbench desktop and mobile screens; run an a11y check 
 **Type**: task
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (5 desktop screenshots + 1 dark reference captured; 4 mobile screens still deferred until Wave 4)
 **Dependencies**: T-10, T-12, T-13, T-15, T-16, T-17, T-18
 **Wave**: 5
 **Files**: temp `arkhe/specs/047-dictionary-workbench-refresh/visual-diff/` (screenshots)
@@ -785,7 +785,7 @@ ls arkhe/specs/047-dictionary-workbench-refresh/visual-diff/*.png | wc -l
 **Type**: task
 **Priority**: P0
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED (desktop subset; mobile portion deferred until Wave 4; Mark-resolved + A-Z letter + export-patch flows deferred as Wave-5 follow-ups)
 **Dependencies**: T-10, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22
 **Wave**: 5
 **Files**: none
@@ -827,7 +827,7 @@ pnpm lint && pnpm -C packages/skrebe-web typecheck && pnpm test
 **Type**: task
 **Priority**: P2
 **Effort**: S
-**Status**: DEFERRED
+**Status**: DEFERRED (requires user-driven manual click test; legacy resolver verified in T-20)
 **Dependencies**: T-10
 **Wave**: 5
 **Files**: none

@@ -47,7 +47,7 @@ export const FLAG_OPTIONS: { value: CorrectionFlag; label: string }[] = [
 /**
  * Sidebar dot color for each dataset, expressed as a CSS custom property
  * name (without the leading `--`). Resolved by callers via
- * `oklch(from var(--<token>) l c h / 1)` or `bg-[var(--<token>)]`.
+ * oklch(from var(--TOKEN) l c h / 1) or bg-[var(--TOKEN)] at runtime.
  */
 export const DATASET_DOT_TOKEN: Record<string, string> = {
   "peace-corps": "primary",

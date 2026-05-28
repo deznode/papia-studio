@@ -28,26 +28,10 @@ import {
   type AddWordSubmission,
 } from "./AddWordModal";
 import type { EntryDetailHandle } from "./EntryDetail";
+import { MobileDictionary } from "./mobile/MobileDictionary";
 
 /** Datasets eligible as Move-to targets (PC ↔ Community only in v1). */
 const MOVE_TARGETS = ["peace-corps", "community"];
-
-function MobileDictionaryStub() {
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex flex-1 items-center justify-center px-6 text-center text-foreground-muted">
-        <div>
-          <p className="text-[15px] font-semibold text-foreground">
-            Mobile view
-          </p>
-          <p className="mt-1 text-[13px]">
-            Mobile companion ships in a later wave.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function DictionaryWorkbench() {
   const isMobile = useIsMobile();
@@ -392,7 +376,27 @@ export function DictionaryWorkbench() {
           title="Dictionary"
           icon={<DictionaryIcon className="h-5 w-5" />}
         />
-        <MobileDictionaryStub />
+        <MobileDictionary
+          entries={entries}
+          totalCount={totalCount}
+          providers={providers}
+          activeProvider={activeProvider}
+          setActiveProvider={setActiveProvider}
+          filters={filters}
+          setFilters={setFilters}
+          flagFilter={flagFilter}
+          setFlagFilter={setFlagFilter}
+          facets={facets}
+          selectedEntry={selectedEntry}
+          selectedId={selectedId}
+          setSelectedId={setSelectedId}
+          setQuery={setQuery}
+          getCorrectionForWord={getCorrectionForWord}
+          page={page}
+          pageCount={pageCount}
+          setPage={setPage}
+          progress={progress}
+        />
       </div>
     );
   }

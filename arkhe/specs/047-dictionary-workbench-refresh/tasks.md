@@ -535,7 +535,7 @@ Manual: keyboard navigate the workbench end-to-end without touching the mouse.
 **Type**: feature
 **Priority**: P1
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: T-03, T-10
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/components/Dictionary/mobile/MobileList.tsx` (new), `packages/skrebe-web/src/components/Dictionary/mobile/MobileDictionary.tsx` (new shell)
@@ -571,7 +571,7 @@ Manual: resize browser below 768px → list renders; tap row → detail screen p
 **Type**: feature
 **Priority**: P1
 **Effort**: L
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: T-15
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/components/Dictionary/mobile/MobileDetail.tsx` (new)
@@ -602,7 +602,7 @@ Manual: tap row on mobile → detail renders; tap "Suggest a fix" → sheet open
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: T-15
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/components/Dictionary/mobile/MobileFiltersSheet.tsx` (new)
@@ -630,7 +630,7 @@ Manual: tap Filters chip → sheet opens; toggle filters; tap "Show N results" �
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: DEFERRED
+**Status**: COMPLETED
 **Dependencies**: T-01, T-15
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/components/Dictionary/mobile/SuggestFixSheet.tsx` (new)

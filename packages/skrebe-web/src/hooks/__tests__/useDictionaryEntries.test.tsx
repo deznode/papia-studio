@@ -353,4 +353,36 @@ describe("useDictionaryEntries — correction overlay", () => {
     expect(abi?.definitions[0]?.gloss).toBe("to open (corrected)");
     expect(abi?.pos).toBe("noun");
   });
+
+  // Regression for spec 047 W7 follow-up #3: DictionaryWorkbench.handleSave
+  // and handleMarkResolved compute their Dexie compound-key lookup as
+  // `selectedCorrection?.originalWord ?? selectedEntry.headword`. The hook
+  // must expose `getCorrectionForWord(overlaidHeadword)` such that the
+  // returned `correction.originalWord` is the PRE-correction word — otherwise
+  // a second save on a renamed entry would miss the existing row and create
+  // a duplicate keyed to the new word.
+  it("getCorrectionForWord(overlaidHeadword) returns correction with the pre-rename originalWord", () => {
+    correctionsSnapshot = [
+      {
+        id: "c1",
+        sourceId: "peace-corps",
+        originalWord: "abi", // stored key
+        corrections: { word: "abii" }, // displayed (overlaid) headword
+        flags: [],
+        createdAt: "2026-05-28T12:00:00.000Z",
+        updatedAt: "2026-05-28T12:00:00.000Z",
+      },
+    ];
+    const { result } = renderHook(() => useDictionaryEntries());
+    // Resolving via the OVERLAID headword (what selectedEntry.headword would be)
+    // must still return the correction row, and `originalWord` must be the
+    // pre-rename key needed for the compound-index lookup.
+    const correction = result.current.getCorrectionForWord("abii");
+    expect(correction).toBeDefined();
+    expect(correction?.originalWord).toBe("abi");
+    // And resolving via the original headword still works (correctionMap is
+    // indexed by both keys per useDictionaryEntries.ts:243-252).
+    const sameCorrection = result.current.getCorrectionForWord("abi");
+    expect(sameCorrection?.id).toBe(correction?.id);
+  });
 });

@@ -96,7 +96,12 @@ export function DictionaryWorkbench() {
         correctionFields.dialect = payload.dialect as Dialect;
 
       const flags = payload.flags as CorrectionFlag[];
-      const originalWord = selectedEntry.headword;
+      // `selectedEntry.headword` is correction-overlaid (rename), so use the
+      // pre-correction `originalWord` for the compound-key lookup. Without
+      // this, re-saving a renamed entry misses the existing row and creates
+      // a duplicate keyed to the new word.
+      const originalWord =
+        selectedCorrection?.originalWord ?? selectedEntry.headword;
 
       const existing = await WordCorrectionService.getByWord(
         activeProvider,
@@ -118,8 +123,39 @@ export function DictionaryWorkbench() {
         });
       }
     },
-    [activeProvider, selectedEntry]
+    [activeProvider, selectedEntry, selectedCorrection]
   );
+
+  const handleMarkResolved = useCallback(async () => {
+    // Single-entry counterpart to `handleBulkMarkResolved`: writes
+    // `reviewedAt` + clears flags so the ADR-0011 virtual `confidence === 0
+    // → needs-review` predicate stays suppressed across reload. EntryDetail's
+    // "Mark resolved →" button calls this directly — the previous local-only
+    // `clearFlags()` was a no-op after the next `useLiveQuery` emit (regressed
+    // W5d on the single-entry path).
+    if (!selectedEntry) return;
+    const originalWord =
+      selectedCorrection?.originalWord ?? selectedEntry.headword;
+    const now = new Date().toISOString();
+    const existing = await WordCorrectionService.getByWord(
+      activeProvider,
+      originalWord
+    );
+    if (existing) {
+      await WordCorrectionService.update(existing.id, {
+        flags: [],
+        reviewedAt: now,
+      });
+    } else {
+      await WordCorrectionService.create({
+        sourceId: activeProvider,
+        originalWord,
+        corrections: {},
+        flags: [],
+        reviewedAt: now,
+      });
+    }
+  }, [activeProvider, selectedEntry, selectedCorrection]);
 
   const navigateToModal = useCallback(
     (prefill?: string) => {
@@ -213,8 +249,18 @@ export function DictionaryWorkbench() {
     // We upsert a correction with `flags: []` + `reviewedAt: now`; the
     // virtual-flag predicates (useDictionaryEntries, DictionaryList) honor
     // `reviewedAt` to suppress (a) the row dot and (b) the sidebar count.
+    // For community entries the virtual flag's source is `UserWord.flags`
+    // via CommunityProvider.toEntry; also clear that row so a state wipe
+    // can't resurface the flag from the (now-stale) UserWord side.
     const now = new Date().toISOString();
-    for (const headword of checkedIds) {
+    for (const entry of checkedEntries) {
+      const headword = entry.headword;
+      if (entry.sourceId === "community") {
+        const row = await db.userWords.where("word").equals(headword).first();
+        if (row?.flags?.length) {
+          await db.userWords.update(row.id, { flags: [] });
+        }
+      }
       const existing = await WordCorrectionService.getByWord(
         activeProvider,
         headword
@@ -235,7 +281,7 @@ export function DictionaryWorkbench() {
       }
     }
     clearChecked();
-  }, [activeProvider, checkedIds, clearChecked]);
+  }, [activeProvider, checkedEntries, clearChecked]);
 
   const handleBulkAddFlag = useCallback(
     async (flag: CorrectionFlag) => {
@@ -518,6 +564,7 @@ export function DictionaryWorkbench() {
                 onPrev={prevEntry}
                 onNext={nextEntry}
                 onSave={handleSave}
+                onMarkResolved={handleMarkResolved}
               />
             )
           }

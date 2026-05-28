@@ -57,6 +57,14 @@ interface EntryDetailProps {
   onPrev?: () => void;
   onNext?: () => void;
   onSave: (payload: EntryDetailSavePayload) => Promise<void> | void;
+  /**
+   * Persist a Mark-resolved action immediately (writes `reviewedAt` + clears
+   * flags via the workbench's correction service). Without this prop, the
+   * "Mark resolved →" button is a local-state no-op that does not survive
+   * a Dexie re-emit — spec 047 W5d's virtual-flag suppression depends on
+   * the DB write, not on the form's flag-chip state.
+   */
+  onMarkResolved?: () => Promise<void> | void;
   /** Optional: clear in-progress edits without committing. */
   onCancel?: () => void;
 }
@@ -144,7 +152,16 @@ function EmptyDetail() {
 
 export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
   function EntryDetail(
-    { entry, correction, entryNumber, onPrev, onNext, onSave, onCancel },
+    {
+      entry,
+      correction,
+      entryNumber,
+      onPrev,
+      onNext,
+      onSave,
+      onMarkResolved,
+      onCancel,
+    },
     ref
   ) {
     // Form state — reset whenever `entry` identity changes.
@@ -241,7 +258,12 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
       });
     };
 
-    const clearFlags = () => setFlags(new Set());
+    const handleMarkResolved = () => {
+      // Local reset for immediate UI feedback on the flag chips; the parent's
+      // onMarkResolved writes `reviewedAt` so the suppression survives reload.
+      setFlags(new Set());
+      void onMarkResolved?.();
+    };
 
     const dialectTag = entry.dialects[0] ?? "common";
     const sourceShort =
@@ -367,7 +389,7 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
               </div>
               <button
                 type="button"
-                onClick={clearFlags}
+                onClick={handleMarkResolved}
                 className="shrink-0 text-[12px] font-semibold text-primary hover:text-primary-hover"
               >
                 Mark resolved →

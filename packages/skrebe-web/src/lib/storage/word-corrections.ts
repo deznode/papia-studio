@@ -24,6 +24,7 @@ export interface CreateCorrectionInput {
   corrections: CorrectionFields;
   flags?: CorrectionFlag[];
   notes?: string;
+  reviewedAt?: string;
 }
 
 /**
@@ -33,6 +34,7 @@ export interface UpdateCorrectionInput {
   corrections?: CorrectionFields;
   flags?: CorrectionFlag[];
   notes?: string;
+  reviewedAt?: string;
 }
 
 /**
@@ -72,6 +74,7 @@ export const WordCorrectionService = {
       corrections: input.corrections,
       flags: input.flags ?? [],
       notes: input.notes,
+      reviewedAt: input.reviewedAt,
       createdAt: now,
       updatedAt: now,
     };
@@ -134,6 +137,7 @@ export const WordCorrectionService = {
       }),
       ...(input.flags !== undefined && { flags: input.flags }),
       ...(input.notes !== undefined && { notes: input.notes }),
+      ...(input.reviewedAt !== undefined && { reviewedAt: input.reviewedAt }),
     };
 
     await db.wordCorrections.update(id, updates);

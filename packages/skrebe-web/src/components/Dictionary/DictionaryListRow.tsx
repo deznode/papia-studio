@@ -1,0 +1,114 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { DictEntry } from "@papia/text-core";
+import { POS_LABELS } from "@/lib/dictionary-constants";
+
+interface DictionaryListRowProps {
+  entry: DictEntry;
+  selected: boolean;
+  checked: boolean;
+  hasFlag: boolean;
+  /** When true (any row checked anywhere in the list), the checkbox stays visible. */
+  bulkMode: boolean;
+  onSelect: () => void;
+  onToggleCheck: () => void;
+}
+
+/**
+ * Single row in the dictionary workbench list pane.
+ *
+ * Layout: [checkbox] [word] [pos italic] [flag dot if flagged] [english →]
+ *
+ * Checkbox visibility: hidden by default, fades in on row hover (100ms)
+ * OR stays visible when the row is checked OR when `bulkMode` is on
+ * (i.e. any row in the list is checked). Toggling the checkbox does NOT
+ * change `selectedId` — the inputs are separate click targets.
+ *
+ * Selected row: `bg-primary-muted` + 3px primary left strip (inset shadow).
+ * Checked (and not selected) row: 5% primary tint.
+ */
+export function DictionaryListRow({
+  entry,
+  selected,
+  checked,
+  hasFlag,
+  bulkMode,
+  onSelect,
+  onToggleCheck,
+}: DictionaryListRowProps) {
+  const definition = entry.definitions[0];
+  const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Keep the selected row in view when selection advances via ↑/↓
+    // (FR-016). `block: 'nearest'` avoids gratuitous jumps for rows that
+    // are already on-screen.
+    if (selected && rowRef.current) {
+      rowRef.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [selected]);
+
+  const rowTint = selected
+    ? "bg-primary-muted shadow-[inset_3px_0_0_0_var(--primary)]"
+    : checked
+      ? "bg-[oklch(from_var(--primary)_l_c_h/0.05)]"
+      : "hover:bg-background-secondary";
+
+  const checkboxVisibility =
+    bulkMode || checked
+      ? "opacity-100"
+      : "opacity-0 group-hover/row:opacity-100 focus:opacity-100";
+
+  return (
+    <div
+      ref={rowRef}
+      className={`group/row flex w-full items-center border-b border-border transition-colors ${rowTint}`}
+    >
+      <span className="flex shrink-0 items-center pr-1 pl-[14px]">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onToggleCheck}
+          aria-label={`Select ${entry.headword}`}
+          className={`h-3.5 w-3.5 rounded-[3px] border-[1.5px] border-border-muted accent-primary transition-opacity duration-100 ${checkboxVisibility}`}
+        />
+      </span>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-current={selected ? "true" : undefined}
+        className="flex min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-4 pl-1 text-left"
+      >
+        <span
+          className={`truncate text-[14px] font-semibold tracking-[-0.005em] ${
+            selected ? "text-primary" : "text-foreground"
+          }`}
+        >
+          {entry.headword}
+        </span>
+        {posLabel ? (
+          <span className="text-[11px] text-foreground-faint italic">
+            {posLabel}
+          </span>
+        ) : null}
+        {hasFlag ? (
+          <span
+            className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-warning"
+            aria-label="Flagged"
+          />
+        ) : null}
+        {definition ? (
+          <span
+            className={`ml-auto max-w-[55%] truncate text-[12.5px] ${
+              selected ? "text-foreground" : "text-foreground-muted"
+            }`}
+          >
+            {definition.gloss}
+          </span>
+        ) : null}
+      </button>
+    </div>
+  );
+}

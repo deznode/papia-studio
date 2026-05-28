@@ -1159,7 +1159,6 @@ export default function EditorPage() {
     const { exportGlossaryCSV } = await import("@/lib/storage/glossary-io");
     // Export all visible entries (global + bundle), stripping transient _origin field
     const entriesToExport = effectiveGlossary.map((entry) => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { _origin, ...rest } = entry;
       return rest;
     });

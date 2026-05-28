@@ -26,8 +26,12 @@ export function useAutosave<T>({
   const isMountedRef = useRef(true);
   const pendingSaveRef = useRef(false);
 
-  // Keep data ref updated
-  dataRef.current = data;
+  // Keep data ref updated. Effect (not render) write so we don't violate
+  // the "no refs during render" rule; reads of `dataRef.current` in the
+  // debounced save / unmount-save closures still see the latest commit.
+  useEffect(() => {
+    dataRef.current = data;
+  }, [data]);
 
   // Manual save function
   const save = useCallback(async () => {

@@ -26,15 +26,16 @@ export function BottomSheet({
   const titleId = useId();
   const sheetRef = useRef<HTMLDivElement>(null);
   const [translateY, setTranslateY] = useState(50); // percentage from top
+  const [lastOpen, setLastOpen] = useState(open);
   const dragStartY = useRef<number | null>(null);
   const dragStartTranslate = useRef(50);
 
-  // Reset position when opening
-  useEffect(() => {
-    if (open) {
-      setTranslateY(50);
-    }
-  }, [open]);
+  // Reset position when opening — compute-during-render per the React 19
+  // idiom (replaces a `setState in effect` prop-sync).
+  if (open !== lastOpen) {
+    setLastOpen(open);
+    if (open) setTranslateY(50);
+  }
 
   useBodyScrollLock(open);
 

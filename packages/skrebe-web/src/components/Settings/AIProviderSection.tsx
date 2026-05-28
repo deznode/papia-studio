@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useState,
-  useCallback,
-  useEffect,
-  type ReactNode,
-  type ChangeEvent,
-} from "react";
+import { useState, useCallback, type ReactNode, type ChangeEvent } from "react";
 import { Key, Eye, EyeOff, Cpu } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
@@ -49,15 +43,20 @@ export function AIProviderSection({
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Sentinel `null` so the first client render seeds from localStorage;
+  // SSR renders pass through since `getApiKey` is SSR-safe (returns null).
+  const [lastProvider, setLastProvider] = useState<AIProvider | null>(null);
 
-  // Load stored key when provider changes
-  useEffect(() => {
+  // Load stored key when provider changes — compute-during-render per
+  // React 19 idiom (replaces a `setState in effect` prop-sync).
+  if (lastProvider !== settings.aiProvider) {
+    setLastProvider(settings.aiProvider);
     const storedKey = getApiKey(settings.aiProvider);
     setKey(storedKey ?? "");
     setSavedKey(storedKey);
     setShowKey(false);
     setError(null);
-  }, [settings.aiProvider]);
+  }
 
   const saved = savedKey !== null;
   const isDirty = saved ? key !== savedKey : key.length > 0;

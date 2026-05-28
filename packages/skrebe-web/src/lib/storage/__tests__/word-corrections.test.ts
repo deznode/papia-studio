@@ -139,6 +139,100 @@ describe("WordCorrectionService", () => {
       });
       expect(result).toBeUndefined();
     });
+
+    // PR #116 review (codex bot): documents the replace contract so
+    // consumers know they MUST merge before update. The previous
+    // DictionaryWorkbench.handleSave and MobileDictionary.handleSubmitFix
+    // bug was a naked replace that silently dropped prior overrides
+    // (e.g. editing only flags/notes erased word/english/pos).
+    it("update() with partial corrections REPLACES the prior object", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "word1",
+        corrections: { word: "kanpu", english: "old", pos: "noun" },
+      });
+      await WordCorrectionService.update(created.id, {
+        corrections: { english: "new" },
+      });
+      const fetched = await WordCorrectionService.getByWord(
+        "peace-corps",
+        "word1"
+      );
+      expect(fetched?.corrections).toEqual({ english: "new" });
+    });
+
+    it("update() preserves prior fields when consumer merges first", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "word1",
+        corrections: { word: "kanpu", english: "old", pos: "noun" },
+      });
+      const partial = { english: "new" };
+      await WordCorrectionService.update(created.id, {
+        corrections: { ...created.corrections, ...partial },
+      });
+      const fetched = await WordCorrectionService.getByWord(
+        "peace-corps",
+        "word1"
+      );
+      expect(fetched?.corrections).toEqual({
+        word: "kanpu",
+        english: "new",
+        pos: "noun",
+      });
+    });
+  });
+
+  describe("reviewedAt (spec 047 W5d)", () => {
+    it("create() persists reviewedAt when provided", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "abandona",
+        corrections: {},
+        flags: [],
+        reviewedAt: "2026-05-28T12:00:00.000Z",
+      });
+
+      expect(created.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+      const fetched = await WordCorrectionService.getByWord(
+        "peace-corps",
+        "abandona"
+      );
+      expect(fetched?.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+    });
+
+    it("create() omits reviewedAt when not provided (undefined, not null)", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "abandona",
+        corrections: { english: "to abandon" },
+      });
+
+      expect(created.reviewedAt).toBeUndefined();
+    });
+
+    it("update() sets reviewedAt on an existing correction", async () => {
+      const created = await WordCorrectionService.create({
+        sourceId: "peace-corps",
+        originalWord: "abandona",
+        corrections: { english: "to abandon" },
+        flags: ["needs-review"],
+      });
+      expect(created.reviewedAt).toBeUndefined();
+
+      const updated = await WordCorrectionService.update(created.id, {
+        flags: [],
+        reviewedAt: "2026-05-28T12:00:00.000Z",
+      });
+
+      expect(updated?.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+      expect(updated?.flags).toEqual([]);
+      // Editing fields without passing reviewedAt must NOT clobber it.
+      const refetched = await WordCorrectionService.update(created.id, {
+        corrections: { english: "feel low" },
+      });
+      expect(refetched?.reviewedAt).toBe("2026-05-28T12:00:00.000Z");
+    });
   });
 
   describe("delete()", () => {

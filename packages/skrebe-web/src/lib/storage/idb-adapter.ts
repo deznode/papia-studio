@@ -48,10 +48,7 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     return migrated;
   }
 
-  async loadByPath(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    _path: string
-  ): Promise<DocumentBundle | undefined> {
+  async loadByPath(_path: string): Promise<DocumentBundle | undefined> {
     throw new NotSupportedError("loadByPath", "idb");
   }
 
@@ -73,7 +70,6 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     id: string,
     // IDB has no concept of paths; `opts.path` is silently ignored to keep
     // the call shape uniform with the FS adapter.
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _opts?: { path?: string }
   ): Promise<void> {
     await this.db.bundles.delete(id);
@@ -97,7 +93,6 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     newTitle: string,
     // IDB has no concept of paths; `opts.path` is silently ignored to keep
     // the call shape uniform with the FS adapter.
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     _opts?: { path?: string }
   ): Promise<{ newId: string; newPath: string | null }> {
     const slug = slugifyTitle(newTitle);

@@ -1,16 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 56" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none" role="img" aria-label="Papia Studio">
+  
   <rect width="40" height="40" x="8" y="8" rx="9" fill="#2B4ACB"></rect>
-  <circle cx="28" cy="15" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="34.5" cy="17.1" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="38.6" cy="22.6" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="38.6" cy="29.4" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="34.5" cy="34.9" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="28" cy="37" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="21.5" cy="34.9" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="17.4" cy="29.4" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="17.4" cy="22.6" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="21.5" cy="17.1" r="1.7" fill="#E5A83B"></circle>
-  <circle cx="25" cy="26" r="1.7" fill="white"></circle>
-  <path d="M28 24a2.4 2.4 0 0 1 0 4" stroke="white" stroke-width="1.6" stroke-linecap="round"></path>
-  <text x="64" y="36" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#1a1a1a" letter-spacing="-0.02em">Papia Studio</text>
+  <path d="M16 14 V42" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"></path>
+  <path d="M17 28 L31 14" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"></path>
+  <path d="M17 28 L29 41" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"></path>
+  <path d="M31 14 L35 9 L36 14 L33 15 Z" fill="#E5A83B"></path>
+
+  
+  <text x="60" y="38" font-family="Inter, system-ui, sans-serif" font-size="32" font-weight="800" fill="#0a0a0a" letter-spacing="-1.5">Papia</text>
+  <text x="158" y="38" font-family="Inter, system-ui, sans-serif" font-size="32" font-weight="500" fill="#737373" letter-spacing="-1.5">Studio</text>
+
+  
+  <rect x="60" y="46" width="133" height="3" fill="#2B4ACB"></rect>
+  <rect x="193" y="46" width="33" height="3" fill="#E5A83B"></rect>
+  <rect x="226" y="46" width="33" height="3" fill="#cf3a3a"></rect>
 </svg>

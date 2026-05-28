@@ -2,7 +2,8 @@
 const { useState: usePR, useEffect: usePE } = React;
 
 function PapiaIcon({ size = 28 }) {
-  // Sonu — Papia Studio umbrella mark. Papia ASR now uses Sonu as its product chip.
+  // Sonu — Papia ASR's product mark. Speech bubble holding a waveform,
+  // a chevron, and a gold cursor. "Speech becomes text, in one tile."
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
       <rect width="32" height="32" rx="7" fill="var(--primary, #2B4ACB)" />

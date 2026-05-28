@@ -8,13 +8,17 @@ Tools for **Cape Verdean Kriolu (Kabuverdianu)** language preservation. This des
 
 ## Products at a glance
 
-| Product          | Tagline                         | What it does                                                                                                                                                                                       |
-| ---------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Papia ASR**    | _"Bu ta papia. Nu ta skrebe."_  | Offline speech recognition for Kriolu. Record voice → get text.                                                                                                                                    |
-| **Skrebe**       | _"Skrebe Kriolu."_              | Markdown translation editor: English → Kriolu (ALUPEC), with linting & glossary.                                                                                                                   |
-| **Papia Studio** | umbrella platform · _Sonu_ mark | Both products together; future home for Glossary, Projects, etc. The studio has its own mark — **Sonu** (speech bubble with waveform + cursor) — that signals the speech-to-text mission directly. |
+| Product                                            | Tagline                        | What it does                                                                                                   |
+| -------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| **Papia Studio** · K mark (umbrella)               | _"Bu ta papia. Nu ta skrebe."_ | The writing studio. Six product surfaces under one wordmark — the Skrebe pencil-tip **K** anchors the brand.   |
+| **Skrebe** · pencil-tip K                          | _"Skrebe Kriolu."_             | Markdown translation editor: English → Kriolu (ALUPEC), with linting & glossary.                               |
+| **Papia ASR** · Sonu                               | _"Bu ta papia. Nu ta skrebe."_ | Offline speech recognition for Kriolu. Record voice → get text.                                                |
+| **Dictionary** · open book + ribbon                | —                              | Browse and search the Kriolu wordlist used across Papia Studio tools.                                          |
+| **papia CLI** · terminal prompt                    | —                              | Lint and validate ALUPEC orthography from the terminal.                                                        |
+| **VS Code extension** · K family · linting variant | —                              | ALUPEC linting and quick-fixes inline in your editor.                                                          |
+| **Marketplace** · storefront + striped awning      | —                              | Browse and install community Kriolu glossary presets — curated domain packs that merge into your translations. |
 
-Both products live in a single Next.js web app (`/skrebe`, `/papia`). The Skrebe editor is the most developed surface; Papia ASR ships as a recording UI that hits a FastAPI/Modal backend.
+The web products (Skrebe, Papia ASR, Dictionary, Marketplace) live in a single Next.js web app under `/skrebe`, `/papia`, `/dictionary`, `/marketplace`. The Skrebe editor is the most developed surface; Papia ASR ships as a recording UI that hits a FastAPI/Modal backend. The developer tools (papia CLI, VS Code extension) ship through npm and the VS Code Marketplace.
 
 ---
 
@@ -26,8 +30,7 @@ This design system is derived from the **`deznode/papia-studio`** monorepo (priv
 - `docs/skrebe/10-product/design-system.md` — Obsidian + Linear philosophy, type scale, components
 - `docs/skrebe/10-product/branding.md` — naming, taglines, voice & tone
 - `packages/skrebe-web/src/components/` — React/Tailwind component primitives (Header, Home, FlagBar, PanuDiTerra, RecordingInterface, etc.)
-- `packages/skrebe-web/src/app/icon.svg` — Skrebe logo
-- `packages/skrebe-web/src/components/icons/PapiaIcon.tsx` — Papia ASR mark
+- `packages/skrebe-web/src/components/icons/` — production marks (`SkrebeIcon`, `SonuMark`, `DictionaryIcon`, `CliIcon`, `KTxekaIcon`, `MarketplaceIcon`, `WordmarkWithFlag`); the locked SVGs in `assets/` are the canonical sources these components track.
 
 ---
 
@@ -36,10 +39,9 @@ This design system is derived from the **`deznode/papia-studio`** monorepo (priv
 | File                  | What's inside                                                                |
 | --------------------- | ---------------------------------------------------------------------------- |
 | `README.md`           | this file — context, voice, visual foundations, iconography                  |
-| `colors_and_type.css` | drop-in CSS variables (light/dark + 3 brand themes) and semantic type styles |
+| `colors_and_type.css` | drop-in CSS variables (light/dark + 4 brand themes) and semantic type styles |
 | `SKILL.md`            | machine-readable entry point for design agents                               |
-| `assets/`             | logos, icon SVGs, pattern art (Panu di Terra)                                |
-| `fonts/`              | webfont files (Inter, JetBrains Mono)                                        |
+| `assets/`             | logos, icon SVGs, pattern art (Panu di Terra, CV flag bar)                   |
 | `preview/`            | small HTML cards rendered in the Design System tab                           |
 | `ui_kits/skrebe/`     | Skrebe editor recreation — components + index.html                           |
 | `ui_kits/papia/`      | Papia ASR recording UI recreation                                            |
@@ -106,19 +108,6 @@ The codebase explicitly substitutes warmer phrases:
 
 ## Visual foundations
 
-### Brand hierarchy
-
-```
-Papia Studio · Sonu               (umbrella)
-   ├── Skrebe · pencil-tip K      (product)
-   ├── Papia ASR · Sonu reused    (product — same mark as umbrella)
-   └── Dictionary · book chip     (product)
-```
-
-The umbrella mark (Sonu) sits above. **Skrebe carries its own product mark; Papia ASR adopts Sonu** because the waveform-in-bubble already says what ASR does — using a different mark would split the signal. The Dictionary and developer tools (papia CLI, VS Code ext, cspell-kea) keep their existing chips.
-
-This is a **minimal, additive** hierarchy: one umbrella mark, two distinct product marks, several utility chips. No re-skinning of existing components, no new color tokens.
-
 ### Philosophy: Obsidian Light + Linear
 
 Content-first, keyboard-native, minimal chrome. Hierarchy is built from spacing and weight, not borders and color blocks. Most surfaces are pure white (or pure dark) with hairline borders and barely-there shadows.
@@ -137,19 +126,6 @@ Content-first, keyboard-native, minimal chrome. Hierarchy is built from spacing 
 - **JetBrains Mono** for code, transcripts, and fix suggestions.
 - Type scale runs `12 / 14 / 16 / 18 / 20 / 24px` — small, dense, calm. Body is 16px / 1.5. Editor text is mono.
 - **Tracking** is the secret sauce: section eyebrows use `tracking-[0.2em] uppercase text-xs` (`MY DRAFTS`); page titles use `tracking-tight font-bold`.
-
-### Wordmark + flag-bar — a product-home pattern
-
-The bold wordmark with a 4 : 1 : 1 blue / gold / red bar underneath — already shipped on the Skrebe drafts home — is now a system used on every product-home / hero surface.
-
-**Spec:**
-
-- Wordmark: `Inter` `weight: 800`, `letter-spacing: -0.04em`, body-foreground color.
-- Optional accented split (`Papia Studio`, `Papia ASR`): leading word at weight 800, trailing word at weight 500 and `--foreground-muted`.
-- Flag bar: width-match to the wordmark, height = `font-size × 0.08` (3px floor). 4 : 1 : 1 ratio, hard-pulled from `--flag-blue`, `--flag-gold`, `--flag-red`. Tiny `border-radius: 1px` to soften print artifacts.
-- Optional subtitle below at `font-size × 0.22` in `--foreground-muted`.
-
-**Reserved for product-home / hero moments only.** Never headers or chrome — those keep the compact chip + wordmark lockup. The bar's red continues to obey the FlagBar reservation: never functional UI.
 
 ### Spacing & rhythm
 
@@ -172,12 +148,7 @@ The bold wordmark with a 4 : 1 : 1 blue / gold / red bar underneath — already 
 
 - **Fast and subtle.** Color/opacity transitions at 150ms ease; transform at 200ms ease-out; layout at 300ms ease-in-out.
 - **No bounces, no springs.** The codebase does not use Framer Motion or Popmotion in the editor.
-- **Two signature animations:**
-  1. **`sonu-live`** — the umbrella mark's listening state. Five waveform bars bob on staggered intervals (1.20s → 1.80s, ease-in-out), gold cursor blinks on a 1.1s `steps(1)` interval. Used on the Papia ASR record button, splash screens, and any global "listening" indicator. The mark IS the indicator IS the button.
-  2. **`recording-pulse`** — kept as a secondary state. A 2s scale + box-shadow ripple at the destructive (red) hue. Used on the active stop-recording control inside the recorder.
-
-  Both disabled under `prefers-reduced-motion` (replaced with static states).
-
+- **One signature animation:** `recording-pulse` on the Papia ASR record button — a 2s scale + box-shadow ripple at the destructive (red) hue. Disabled under `prefers-reduced-motion` (replaced with a static glow).
 - **Tooltip fade-in** is 150ms with a 4px upward translate.
 
 ### Hover & press states
@@ -209,11 +180,21 @@ A Skrebe card is: `bg-card border border-border rounded-xl p-6 shadow-sm`. On ho
 
 **Library:** [`lucide-react`](https://lucide.dev) — one CDN-friendly icon family used everywhere in the codebase. Stroke-based, 1.5–2px weight, rounded line caps. We mirror that style in this design system. Lucide is loaded from `unpkg` in the UI kits.
 
-**Custom marks:** Three hand-built SVGs in `assets/`. All share construction rules — 32×32 frame, `rx=7`, white linework on blue (or blue on white), single gold accent in the upper-right quadrant.
+**Custom marks (locked):** Seven hand-built SVGs in `assets/`. They share the same construction rules — 32×32 viewBox, `rx=7` rounded square, white linework on `--primary` blue, a single gold (`#E5A83B`) accent per mark.
 
-- **Papia Studio · Sonu** (`assets/sonu-icon.svg`) — the **umbrella mark**. A speech bubble holding a waveform, a `>` chevron, and a gold cursor block. Reads as "speech becomes text" in one tile. Two variants ship: a solid blue chip for headers / chips / favicons, and an outline form (`assets/sonu-icon-outline.svg`) for marketing heroes and dark backgrounds. The animated variant (`assets/sonu-icon-live.svg`) is reserved for active-listening states.
-- **Skrebe** (`assets/skrebe-icon.svg`) — a stylized **K** in white-on-blue with a small **gold diamond** at the K's junction (the diamond echoes the _Panu di Terra_ motif). Stays as the Skrebe product mark inside Skrebe surfaces.
-- **Papia ASR** — now uses the Sonu mark as its product chip. The waveform-in-bubble is exactly what Papia ASR does, so unifying the two prevents the umbrella and the product from competing visually. The older 10-dot ring (`assets/legacy/papia-icon-v1.svg`) is preserved for reference.
+- **Papia Studio** (umbrella) — uses **`assets/skrebe-icon.svg`**. The K _is_ the brand; Papia Studio is the writing studio.
+- **Skrebe** (`assets/skrebe-icon.svg`) — a **"pencil-tip K"**: a clean K whose top arm sharpens into a pencil with a gold tip. Direct "this is for writing." Same asset as the umbrella — Skrebe is the flagship.
+- **Papia ASR** (`assets/sonu-icon.svg`) — **Sonu**, a speech bubble holding a waveform, a `›` chevron, and a gold cursor block. "Speech becomes text, in one tile." Ships alongside `sonu-icon-outline.svg` (no-fill marketing variant) and `sonu-icon-live.svg` (animated "listening" state).
+- **Dictionary** (`assets/dictionary-icon.svg`) — an **open book** with a gold ribbon-bookmark; the wordlist surface across the studio.
+- **papia CLI** (`assets/cli-icon.svg`) — a **terminal prompt**: white chevron with a gold cursor underscore.
+- **VS Code extension** (`assets/vscode-icon.svg`) — a **K family · linting variant**: the same K stem and arms as Skrebe, but the gold pencil-tip is swapped for a gold spell-check accent. Visually announces "ALUPEC linting is the Skrebe quality bar, inside your editor."
+- **Marketplace** (`assets/marketplace-icon.svg`) — a **storefront with a striped awning**; the center stripe is gold (a quiet nod to the CV flag bar) and the doorway shows the brand-blue beneath the white facade.
+
+**K-family rule.** The K appears on Papia Studio (umbrella), Skrebe (product), and VS Code (Skrebe sibling). Each variant changes only the upper-right gold accent — that's the design call. Anything that isn't a Skrebe-flavored writing/linting tool gets its own silhouette.
+
+**Wordmark + 4:1:1 flag-bar lockup** (`assets/papia-studio-wordmark.svg`) — Inter `weight: 800` for the leading word + `weight: 500 + muted` for the trailing word, with a width-matched 4 : 1 : 1 blue / gold / red bar underneath at `font-size × 0.08` (3px floor). Reserved for **product-home / hero moments only** — never headers or chrome. The bar's red obeys the FlagBar reservation: never functional UI.
+
+**Legacy:** `assets/legacy/papia-icon-10dot.svg` — the original 10-dot ring + speaker glyph used pre-Sonu. Kept for historical reference only; do not use in new surfaces.
 
 **Pattern art:**
 
@@ -244,4 +225,3 @@ Four brand themes ship in the codebase, all toggled via `[data-brand="…"]` plu
 - **Fonts.** Inter and JetBrains Mono ship as Google Fonts in this design system (the source repo references them by name only). UI kits load them from Google Fonts via `<link>`. **Flag for review:** if Papia Studio licenses self-hosted weights, swap `<link>` tags for `@font-face`.
 - **Lucide-react** loads from `https://unpkg.com/lucide@latest/dist/umd/lucide.js` in the UI kits (the original app uses the React package — we use the UMD build to stay framework-free).
 - **Component recreations are cosmetic.** They don't talk to a real ASR backend or IndexedDB; they're click-throughs.
-- **The umbrella mark (Sonu) is the only addition to the brand system since v1.** Color tokens, type, spacing, radius, shadow values, voice & tone, and the Skrebe mark are unchanged.

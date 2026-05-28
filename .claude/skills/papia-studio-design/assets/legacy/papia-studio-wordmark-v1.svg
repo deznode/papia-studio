@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 56" fill="none">
+  <rect width="40" height="40" x="8" y="8" rx="9" fill="#2B4ACB"></rect>
+  <circle cx="28" cy="15" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="34.5" cy="17.1" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="38.6" cy="22.6" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="38.6" cy="29.4" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="34.5" cy="34.9" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="28" cy="37" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="21.5" cy="34.9" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="17.4" cy="29.4" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="17.4" cy="22.6" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="21.5" cy="17.1" r="1.7" fill="#E5A83B"></circle>
+  <circle cx="25" cy="26" r="1.7" fill="white"></circle>
+  <path d="M28 24a2.4 2.4 0 0 1 0 4" stroke="white" stroke-width="1.6" stroke-linecap="round"></path>
+  <text x="64" y="36" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#1a1a1a" letter-spacing="-0.02em">Papia Studio</text>
+</svg>

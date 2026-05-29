@@ -111,7 +111,7 @@ export function parseCollectionCSV(text: string): {
       line: 1,
       reason:
         "header missing required columns (word, english) — got: " +
-          headerCells.join(",") || "(empty)",
+        (headerCells.join(",") || "(empty)"),
     });
     return { valid, skipped };
   }

@@ -1,0 +1,143 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
+import type { DictMeta } from "@papia/text-core";
+import { MobileFiltersSheet } from "../MobileFiltersSheet";
+import type {
+  DictionaryFacets,
+  DictionaryFilters,
+  FlagFilter,
+} from "@/hooks/useDictionaryEntries";
+import { DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
+
+beforeEach(() => {
+  document.body.replaceChildren();
+});
+
+function makeMeta(overrides: Partial<DictMeta>): DictMeta {
+  return {
+    id: "x",
+    name: "X",
+    shortName: "X",
+    entryCount: 0,
+    license: "public-domain",
+    ...overrides,
+  };
+}
+
+const FILTERS: DictionaryFilters = {
+  search: "",
+  pos: "",
+  dialect: "",
+  letter: "",
+};
+const FLAG_FILTER: FlagFilter = {
+  review: false,
+  ocr: false,
+  nonalupec: false,
+};
+const FACETS: DictionaryFacets = {
+  letters: new Set<string>(),
+  posCounts: {},
+  flagCounts: { needsReview: 0, ocrArtifact: 0, nonAlupec: 0 },
+};
+
+const PC = makeMeta({
+  id: "peace-corps",
+  name: "Peace Corps",
+  shortName: "PC",
+  entryCount: 100,
+});
+const DEFAULT_COLLECTION = makeMeta({
+  id: DEFAULT_COLLECTION_ID,
+  name: "My words",
+  shortName: "M",
+  entryCount: 12,
+  license: "user-contributed",
+});
+const FOGO = makeMeta({
+  id: "col_fogo",
+  name: "Fogo fieldwork",
+  shortName: "F",
+  entryCount: 47,
+  license: "user-contributed",
+});
+
+describe("MobileFiltersSheet — My Collections section (spec 048 T-22)", () => {
+  it("renders Dataset + My Collections + the dashed New-collection pill", () => {
+    const onCreate = vi.fn();
+    const { getByText, getByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[DEFAULT_COLLECTION, FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={59}
+        onCreateCollection={onCreate}
+      />
+    );
+    expect(getByText("Dataset")).toBeTruthy();
+    expect(getByText("My Collections")).toBeTruthy();
+    expect(getByText("Peace Corps")).toBeTruthy();
+    expect(getByText("My words")).toBeTruthy();
+    expect(getByText("Fogo fieldwork")).toBeTruthy();
+    expect(getByLabelText("New collection")).toBeTruthy();
+    fireEvent.click(getByLabelText("New collection"));
+    expect(onCreate).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the dashed pill when onCreateCollection is undefined", () => {
+    const { queryByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={0}
+      />
+    );
+    expect(queryByLabelText("New collection")).toBeNull();
+  });
+
+  it("selecting a collection chip stages it as the draftProvider (applies on CTA)", () => {
+    const setActive = vi.fn();
+    const onClose = vi.fn();
+    const { getByText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={onClose}
+        bundledProviders={[PC]}
+        collectionProviders={[DEFAULT_COLLECTION, FOGO]}
+        activeProvider="peace-corps"
+        setActiveProvider={setActive}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={47}
+      />
+    );
+    fireEvent.click(getByText("Fogo fieldwork"));
+    // The chip selection is a draft; nothing committed yet.
+    expect(setActive).not.toHaveBeenCalled();
+    // Tapping the "Show N results" CTA commits.
+    fireEvent.click(getByText(/Show 47 results/));
+    expect(setActive).toHaveBeenCalledWith("col_fogo");
+    expect(onClose).toHaveBeenCalled();
+  });
+});

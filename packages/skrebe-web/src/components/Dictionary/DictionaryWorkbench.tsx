@@ -2,7 +2,16 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import type { Dialect, PartOfSpeech } from "@papia/text-core";
+import {
+  type Dialect,
+  type PartOfSpeech,
+  slugifyTitle,
+} from "@papia/text-core";
+import { downloadBlob } from "@/lib/utils";
+import {
+  formatCollectionCSV,
+  formatCollectionJSON,
+} from "@/lib/dictionary/dictionary-io";
 import { AppHeader } from "@/components/AppHeader";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { useDictionaryEntries } from "@/hooks/useDictionaryEntries";
@@ -11,7 +20,8 @@ import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
 import { WorkbenchShell } from "@/components/workbench/WorkbenchShell";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { WordCorrectionService } from "@/lib/storage/word-corrections";
-import { db } from "@/lib/storage/db";
+import { db, DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
+import { nanoid } from "nanoid";
 import type {
   CorrectionFields,
   CorrectionFlag,
@@ -29,9 +39,15 @@ import {
 } from "./AddWordModal";
 import type { EntryDetailHandle } from "./EntryDetail";
 import { MobileDictionary } from "./mobile/MobileDictionary";
-
-/** Datasets eligible as Move-to targets (PC ↔ Community only in v1). */
-const MOVE_TARGETS = ["peace-corps", "community"];
+import {
+  NewCollectionModal,
+  type CollectionFormSubmission,
+} from "./NewCollectionModal";
+import { CollectionEmptyState } from "./CollectionEmptyState";
+import {
+  ImportCollectionDialog,
+  type ImportTarget,
+} from "./ImportCollectionDialog";
 
 export function DictionaryWorkbench() {
   const isMobile = useIsMobile();
@@ -54,6 +70,8 @@ export function DictionaryWorkbench() {
     filters,
     setFilters,
     providers,
+    bundledProviders,
+    collectionProviders,
     activeProvider,
     setActiveProvider,
     corrections,
@@ -76,6 +94,50 @@ export function DictionaryWorkbench() {
   } = useDictionaryEntries();
 
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Collection-CRUD modal state. `mode` discriminates create vs rename, so
+  // the same `NewCollectionModal` component handles both per FR-009.
+  const [collectionModal, setCollectionModal] = useState<{
+    mode: "create" | "rename";
+    id?: string;
+    initialName?: string;
+  } | null>(null);
+  // Confirm-dialog state for collection delete (separate from the bulk-delete
+  // confirm above so the two never collide on a hot path).
+  const [confirmDeleteCollection, setConfirmDeleteCollection] = useState<{
+    id: string;
+    name: string;
+    entryCount: number;
+  } | null>(null);
+  // Import-collection dialog state (T-25). `target` distinguishes
+  // "import into this empty collection" (empty-state CTA) from
+  // "create new from file" (sidebar header).
+  const [importDialog, setImportDialog] = useState<{
+    open: boolean;
+    target?: ImportTarget;
+  } | null>(null);
+
+  // Dynamic move-to targets (FR-014 / T-20): writable user collections.
+  // Bundled providers (PC) are NOT move targets — you can't move INTO a
+  // bundled dataset per the spec.
+  const moveTargetIds = useMemo(
+    () => collectionProviders.map((p) => p.id),
+    [collectionProviders]
+  );
+  const isCollectionProvider = useCallback(
+    (id: string) => collectionProviders.some((p) => p.id === id),
+    [collectionProviders]
+  );
+
+  // Empty-state gate (FR-012 / T-21): true when the active provider is a
+  // user collection with zero entries. Distinguished from "filter excluded
+  // everything" (which DictionaryList already handles) by reading the raw
+  // `entryCount` off `meta`, not the filtered list length.
+  const activeCollectionMeta = useMemo(
+    () => collectionProviders.find((p) => p.id === activeProvider),
+    [collectionProviders, activeProvider]
+  );
+  const showEmptyCollectionState =
+    !!activeCollectionMeta && activeCollectionMeta.entryCount === 0;
 
   const selectedCorrection = selectedEntry
     ? getCorrectionForWord(selectedEntry.headword)
@@ -184,33 +246,44 @@ export function DictionaryWorkbench() {
     [navigateToModal]
   );
 
-  const activeProviderMeta = useMemo(
-    () => providers.find((p) => p.id === activeProvider),
-    [providers, activeProvider]
+  // Destination-picker options for AddWordModal (T-23): writable user
+  // collections only. Bundled providers are never targets. Default-pick
+  // logic: active provider if it is itself a user collection, otherwise
+  // fall back to the seeded default collection.
+  const addWordCollections = useMemo(
+    () => collectionProviders.map((p) => ({ id: p.id, name: p.name })),
+    [collectionProviders]
   );
-  const addWordDatasetShort = activeProviderMeta?.shortName ?? "C";
+  const addWordDefaultCollectionId = useMemo(
+    () =>
+      isCollectionProvider(activeProvider)
+        ? activeProvider
+        : DEFAULT_COLLECTION_ID,
+    [activeProvider, isCollectionProvider]
+  );
 
   const handleAddWordSubmit = useCallback(
     async (submission: AddWordSubmission) => {
-      // UserWords always belong to the Community provider (see ADR for
-      // spec 025 — the registry maps `db.userWords` to `sourceId: 'community'`).
-      // We honor `activeProvider` only by switching to Community after save
-      // so the new entry is visible.
-      await db.userWords.add({
-        id: crypto.randomUUID(),
+      // Writes land in the picked destination collection (T-23). The
+      // payload guarantees `destinationCollectionId` is set because the
+      // modal seeds it from `addWordDefaultCollectionId` on open.
+      const collectionId = submission.destinationCollectionId;
+      const newId = nanoid();
+      await db.collectionEntries.add({
+        id: newId,
+        collectionId,
         word: submission.word,
         english: submission.english,
         pos: submission.pos || undefined,
         dialect: submission.dialect,
-        createdAt: new Date().toISOString(),
-        source: "user",
+        createdAt: Date.now(),
         flags: ["needs-review"],
         example: submission.example,
       });
-      if (activeProvider !== "community") {
-        setActiveProvider("community");
+      if (activeProvider !== collectionId) {
+        setActiveProvider(collectionId);
       }
-      setSelectedId(submission.word);
+      setSelectedId(newId);
       closeAddWordModal();
     },
     [activeProvider, closeAddWordModal, setActiveProvider, setSelectedId]
@@ -253,16 +326,18 @@ export function DictionaryWorkbench() {
     // We upsert a correction with `flags: []` + `reviewedAt: now`; the
     // virtual-flag predicates (useDictionaryEntries, DictionaryList) honor
     // `reviewedAt` to suppress (a) the row dot and (b) the sidebar count.
-    // For community entries the virtual flag's source is `UserWord.flags`
-    // via CommunityProvider.toEntry; also clear that row so a state wipe
-    // can't resurface the flag from the (now-stale) UserWord side.
+    // For user-collection entries the virtual flag's source is
+    // `CollectionEntry.flags` via UserCollectionProvider.toEntry; also clear
+    // that row so a state wipe can't resurface the flag from the (now-stale)
+    // collection side. `entry.uid` IS the collectionEntries row id.
     const now = new Date().toISOString();
     for (const entry of checkedEntries) {
       const headword = entry.headword;
-      if (entry.sourceId === "community") {
-        const row = await db.userWords.where("word").equals(headword).first();
+      const isCollectionEntry = entry.sourceId !== "peace-corps";
+      if (isCollectionEntry) {
+        const row = await db.collectionEntries.get(entry.uid);
         if (row?.flags?.length) {
-          await db.userWords.update(row.id, { flags: [] });
+          await db.collectionEntries.update(row.id, { flags: [] });
         }
       }
       const existing = await WordCorrectionService.getByWord(
@@ -289,8 +364,11 @@ export function DictionaryWorkbench() {
 
   const handleBulkAddFlag = useCallback(
     async (flag: CorrectionFlag) => {
-      for (const headword of checkedIds) {
-        await upsertCorrection(headword, (existing) => {
+      // `checkedIds` holds DictEntry.uid post-T-15; bulk handlers iterate
+      // `checkedEntries` (already the correction-overlaid set) so the
+      // upsert keys land on the right headword.
+      for (const entry of checkedEntries) {
+        await upsertCorrection(entry.headword, (existing) => {
           const flags = new Set(existing?.flags ?? []);
           flags.add(flag);
           return { flags: Array.from(flags) };
@@ -298,13 +376,13 @@ export function DictionaryWorkbench() {
       }
       clearChecked();
     },
-    [checkedIds, clearChecked, upsertCorrection]
+    [checkedEntries, clearChecked, upsertCorrection]
   );
 
   const handleBulkChangeDialect = useCallback(
     async (dialect: Dialect) => {
-      for (const headword of checkedIds) {
-        await upsertCorrection(headword, (existing) => ({
+      for (const entry of checkedEntries) {
+        await upsertCorrection(entry.headword, (existing) => ({
           corrections: {
             ...(existing?.corrections ?? {}),
             dialect,
@@ -313,50 +391,190 @@ export function DictionaryWorkbench() {
       }
       clearChecked();
     },
-    [checkedIds, clearChecked, upsertCorrection]
+    [checkedEntries, clearChecked, upsertCorrection]
   );
 
   const handleBulkMoveTo = useCallback(
     async (datasetId: string) => {
-      // v1: PC ↔ Community only. Source bundles (PC) are read-only, so a
-      // "move" can only clone-out to Community. Reverse direction (Community →
-      // PC) is a no-op until a PC contribution flow exists.
-      if (datasetId !== "community") {
+      // Move targets are dynamic — any user collection. Bundled providers
+      // (PC) are NEVER valid destinations per FR-014. The picker upstream
+      // already filters them out; this guard is defense-in-depth.
+      if (!isCollectionProvider(datasetId)) {
         clearChecked();
         return;
       }
       for (const entry of checkedEntries) {
-        if (entry.sourceId === "community") continue;
-        const existing = await db.userWords
-          .where("word")
-          .equals(entry.headword)
+        // Skip entries that already belong to the target collection.
+        if (entry.sourceId === datasetId) continue;
+        const isCollectionEntry = isCollectionProvider(entry.sourceId);
+        // Bundled → user-collection: clone the entry into the target.
+        // User-collection → user-collection: also a clone (true relocation
+        // requires deleting the source row, deferred to a future iteration).
+        const existing = await db.collectionEntries
+          .where("[collectionId+word]")
+          .equals([datasetId, entry.headword.toLowerCase()])
           .first();
         if (existing) continue;
-        await db.userWords.add({
-          id: crypto.randomUUID(),
+        await db.collectionEntries.add({
+          id: nanoid(),
+          collectionId: datasetId,
           word: entry.headword,
           english: entry.definitions[0]?.gloss,
           pos: entry.pos ?? undefined,
-          dialect: "common",
-          createdAt: new Date().toISOString(),
-          source: "user",
+          dialect: isCollectionEntry ? "common" : "common",
+          createdAt: Date.now(),
         });
       }
       clearChecked();
     },
-    [checkedEntries, clearChecked]
+    [checkedEntries, clearChecked, isCollectionProvider]
+  );
+
+  // ---------- Collection CRUD (T-18) ----------
+
+  const handleCreateCollection = useCallback(() => {
+    setCollectionModal({ mode: "create" });
+  }, []);
+
+  const handleImportNewCollection = useCallback(() => {
+    setImportDialog({ open: true });
+  }, []);
+
+  const handleImportIntoActiveCollection = useCallback(() => {
+    if (!activeCollectionMeta) return;
+    setImportDialog({
+      open: true,
+      target: { id: activeCollectionMeta.id, name: activeCollectionMeta.name },
+    });
+  }, [activeCollectionMeta]);
+
+  const handleImportLanded = useCallback(
+    (collectionId: string, _importedCount: number) => {
+      if (activeProvider !== collectionId) {
+        setActiveProvider(collectionId);
+      }
+    },
+    [activeProvider, setActiveProvider]
+  );
+
+  const handleRenameCollection = useCallback(
+    (id: string) => {
+      const meta = collectionProviders.find((p) => p.id === id);
+      if (!meta) return;
+      setCollectionModal({ mode: "rename", id, initialName: meta.name });
+    },
+    [collectionProviders]
+  );
+
+  const handleExportCollection = useCallback(
+    async (id: string, format: "csv" | "json") => {
+      const meta = collectionProviders.find((p) => p.id === id);
+      if (!meta) return;
+      const rows = await db.collectionEntries
+        .where("collectionId")
+        .equals(id)
+        .toArray();
+      // Stable on-disk ordering: oldest first by createdAt (mirrors the
+      // sidebar's chronological default). Falls back to id when timestamps
+      // collide (Dexie auto-indexes are millisecond-coarse).
+      rows.sort(
+        (a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)
+      );
+      const slug = slugifyTitle(meta.name) || "collection";
+      if (format === "csv") {
+        const text = formatCollectionCSV(rows);
+        downloadBlob(
+          new Blob([text], { type: "text/csv" }),
+          `${slug}-collection.csv`
+        );
+      } else {
+        const text = formatCollectionJSON({ name: meta.name, entries: rows });
+        downloadBlob(
+          new Blob([text], { type: "application/json" }),
+          `${slug}-collection.json`
+        );
+      }
+    },
+    [collectionProviders]
+  );
+
+  const handleDeleteCollection = useCallback(
+    (id: string) => {
+      // Hard-gate: the default collection has no Delete affordance in the
+      // sidebar, but defend at the handler too so a stale callback can't
+      // wipe it via direct invocation.
+      if (id === DEFAULT_COLLECTION_ID) return;
+      const meta = collectionProviders.find((p) => p.id === id);
+      if (!meta) return;
+      setConfirmDeleteCollection({
+        id,
+        name: meta.name,
+        entryCount: meta.entryCount,
+      });
+    },
+    [collectionProviders]
+  );
+
+  const performDeleteCollection = useCallback(async () => {
+    const target = confirmDeleteCollection;
+    if (!target) return;
+    if (target.id === DEFAULT_COLLECTION_ID) {
+      // Defense-in-depth — UI prevents this path; if it ever fires, bail.
+      setConfirmDeleteCollection(null);
+      return;
+    }
+    await db.transaction(
+      "rw",
+      db.collections,
+      db.collectionEntries,
+      async () => {
+        await db.collectionEntries
+          .where("collectionId")
+          .equals(target.id)
+          .delete();
+        await db.collections.delete(target.id);
+      }
+    );
+    // If the active provider is the one we just deleted, fall back to the
+    // default collection so the workbench keeps a stable view.
+    if (activeProvider === target.id) {
+      setActiveProvider(DEFAULT_COLLECTION_ID);
+    }
+    setConfirmDeleteCollection(null);
+  }, [confirmDeleteCollection, activeProvider, setActiveProvider]);
+
+  const handleCollectionFormSubmit = useCallback(
+    async ({ name }: CollectionFormSubmission) => {
+      if (!collectionModal) return;
+      const now = Date.now();
+      if (collectionModal.mode === "create") {
+        const newId = nanoid();
+        await db.collections.add({
+          id: newId,
+          name,
+          createdAt: now,
+          updatedAt: now,
+        });
+        // Switch to the freshly-created collection so the empty-state CTAs
+        // land in the right context.
+        setActiveProvider(newId);
+      } else if (collectionModal.id) {
+        await db.collections.update(collectionModal.id, {
+          name,
+          updatedAt: now,
+        });
+      }
+      setCollectionModal(null);
+    },
+    [collectionModal, setActiveProvider]
   );
 
   const handleBulkDelete = useCallback(async () => {
     for (const entry of checkedEntries) {
-      if (entry.sourceId === "community") {
-        const userWord = await db.userWords
-          .where("word")
-          .equals(entry.headword)
-          .first();
-        if (userWord) {
-          await db.userWords.delete(userWord.id);
-        }
+      const isCollectionEntry = entry.sourceId !== "peace-corps";
+      if (isCollectionEntry) {
+        // entry.uid IS the collectionEntries row id (ADR-0020 / T-11).
+        await db.collectionEntries.delete(entry.uid);
         continue;
       }
       const correction = await WordCorrectionService.getByWord(
@@ -458,6 +676,8 @@ export function DictionaryWorkbench() {
           entries={entries}
           totalCount={totalCount}
           providers={providers}
+          bundledProviders={bundledProviders}
+          collectionProviders={collectionProviders}
           activeProvider={activeProvider}
           setActiveProvider={setActiveProvider}
           filters={filters}
@@ -474,6 +694,7 @@ export function DictionaryWorkbench() {
           pageCount={pageCount}
           setPage={setPage}
           progress={progress}
+          onCreateCollection={handleCreateCollection}
         />
       </div>
     );
@@ -492,7 +713,7 @@ export function DictionaryWorkbench() {
               <BulkToolbar
                 count={checkedIds.size}
                 datasets={providers}
-                moveTargets={MOVE_TARGETS}
+                moveTargets={moveTargetIds}
                 activeProvider={activeProvider}
                 onClose={clearChecked}
                 onMarkResolved={handleBulkMarkResolved}
@@ -513,7 +734,8 @@ export function DictionaryWorkbench() {
           }
           sidebar={
             <DictionarySidebar
-              providers={providers}
+              bundledProviders={bundledProviders}
+              collectionProviders={collectionProviders}
               activeProvider={activeProvider}
               onSelectProvider={setActiveProvider}
               filters={filters}
@@ -521,6 +743,11 @@ export function DictionaryWorkbench() {
               flagFilter={flagFilter}
               setFlagFilter={setFlagFilter}
               facets={facets}
+              onCreateCollection={handleCreateCollection}
+              onImportCollection={handleImportNewCollection}
+              onRenameCollection={handleRenameCollection}
+              onExportCollection={handleExportCollection}
+              onDeleteCollection={handleDeleteCollection}
             />
           }
           list={
@@ -550,7 +777,7 @@ export function DictionaryWorkbench() {
                 flaggedCount={bulkSummary.flagged}
                 correctionCount={bulkSummary.withCorrection}
                 datasets={providers}
-                moveTargets={MOVE_TARGETS}
+                moveTargets={moveTargetIds}
                 activeProvider={activeProvider}
                 onClearAll={clearChecked}
                 onMarkResolved={handleBulkMarkResolved}
@@ -558,6 +785,13 @@ export function DictionaryWorkbench() {
                 onChangeDialect={handleBulkChangeDialect}
                 onMoveTo={handleBulkMoveTo}
                 onDelete={() => setConfirmDelete(true)}
+              />
+            ) : showEmptyCollectionState && activeCollectionMeta ? (
+              <CollectionEmptyState
+                collectionName={activeCollectionMeta.name}
+                dotClass="bg-success"
+                onAddWord={() => handleAddWord()}
+                onImport={handleImportIntoActiveCollection}
               />
             ) : (
               <EntryDetail
@@ -590,9 +824,35 @@ export function DictionaryWorkbench() {
         ref={addWordModalRef}
         open={addWordModalOpen}
         onClose={closeAddWordModal}
-        datasetShort={addWordDatasetShort}
+        collections={addWordCollections}
+        defaultCollectionId={addWordDefaultCollectionId}
         initialWord={addWordPrefill}
         onSubmit={handleAddWordSubmit}
+      />
+      <NewCollectionModal
+        open={collectionModal !== null}
+        mode={collectionModal?.mode}
+        initialName={collectionModal?.initialName ?? ""}
+        onClose={() => setCollectionModal(null)}
+        onSubmit={handleCollectionFormSubmit}
+      />
+      {confirmDeleteCollection ? (
+        <ConfirmDialog
+          title={`Delete "${confirmDeleteCollection.name}"?`}
+          message={`This permanently removes the collection and its ${confirmDeleteCollection.entryCount} ${
+            confirmDeleteCollection.entryCount === 1 ? "entry" : "entries"
+          }. Corrections in other collections are unaffected. This can't be undone.`}
+          confirmLabel="Delete collection"
+          variant="destructive"
+          onConfirm={performDeleteCollection}
+          onCancel={() => setConfirmDeleteCollection(null)}
+        />
+      ) : null}
+      <ImportCollectionDialog
+        open={importDialog?.open ?? false}
+        onClose={() => setImportDialog(null)}
+        target={importDialog?.target}
+        onImported={handleImportLanded}
       />
     </div>
   );

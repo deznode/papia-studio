@@ -8,7 +8,8 @@ import type {
   PartOfSpeech,
 } from "@papia/text-core";
 import type { WordCorrection } from "@/lib/storage/db";
-import { db } from "@/lib/storage/db";
+import { db, DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
+import { nanoid } from "nanoid";
 import { WordCorrectionService } from "@/lib/storage/word-corrections";
 import type {
   DictionaryFacets,
@@ -38,6 +39,10 @@ export interface MobileDictionaryProps {
   entries: DictEntry[];
   totalCount: number;
   providers: DictMeta[];
+  /** Bundled subset of `providers` — passed through to the filters sheet. */
+  bundledProviders: DictMeta[];
+  /** Collection subset of `providers` — passed through to the filters sheet. */
+  collectionProviders: DictMeta[];
   activeProvider: string;
   setActiveProvider: (id: string) => void;
   filters: DictionaryFilters;
@@ -54,6 +59,8 @@ export interface MobileDictionaryProps {
   pageCount: number;
   setPage: (n: number) => void;
   progress: DictionaryProgress;
+  /** Opens the New-collection modal — passed to the mobile filters sheet. */
+  onCreateCollection?: () => void;
 }
 
 export interface SuggestFixPayload {
@@ -76,8 +83,8 @@ export function MobileDictionary(props: MobileDictionaryProps) {
   const [fixState, setFixState] = useState<FixState>(null);
 
   const handleSelectEntry = useCallback(
-    (headword: string) => {
-      setSelectedId(headword);
+    (uid: string) => {
+      setSelectedId(uid);
       setRoute("detail");
     },
     [setSelectedId]
@@ -150,15 +157,16 @@ export function MobileDictionary(props: MobileDictionaryProps) {
           });
         }
       } else {
-        // FAB → write UserWord with needs-review.
-        await db.userWords.add({
-          id: crypto.randomUUID(),
+        // FAB → write to the default user collection with needs-review.
+        // Spec 048 transition: T-23 (W5) will swap in the picker.
+        await db.collectionEntries.add({
+          id: nanoid(),
+          collectionId: DEFAULT_COLLECTION_ID,
           word: payload.word,
           english: payload.english,
           pos: (payload.pos || undefined) as PartOfSpeech | undefined,
           dialect: "common" as Dialect,
-          createdAt: new Date().toISOString(),
-          source: "user",
+          createdAt: Date.now(),
           flags: ["needs-review"],
         });
       }
@@ -208,7 +216,8 @@ export function MobileDictionary(props: MobileDictionaryProps) {
       <MobileFiltersSheet
         open={filtersOpen}
         onClose={handleCloseFilters}
-        providers={props.providers}
+        bundledProviders={props.bundledProviders}
+        collectionProviders={props.collectionProviders}
         activeProvider={props.activeProvider}
         setActiveProvider={props.setActiveProvider}
         filters={props.filters}
@@ -217,6 +226,7 @@ export function MobileDictionary(props: MobileDictionaryProps) {
         setFlagFilter={props.setFlagFilter}
         facets={props.facets}
         liveCount={props.totalCount}
+        onCreateCollection={props.onCreateCollection}
       />
 
       <SuggestFixSheet

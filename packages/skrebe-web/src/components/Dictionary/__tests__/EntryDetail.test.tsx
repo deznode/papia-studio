@@ -11,6 +11,7 @@ beforeEach(() => {
 
 function makeEntry(overrides: Partial<DictEntry> = {}): DictEntry {
   return {
+    uid: "peace-corps:abu",
     headword: "abu",
     pos: "verb",
     dialects: ["common"],

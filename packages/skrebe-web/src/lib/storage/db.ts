@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import { nanoid } from "nanoid";
 import type {
   DocumentBundle,
   PartOfSpeech,
@@ -8,6 +9,19 @@ import type {
   CatalogIndex,
   InstalledPreset,
 } from "@papia/text-core";
+
+/**
+ * Stable id literal for the default user collection seeded by the v9→v10
+ * migration. Hard-coded (NOT a `nanoid()`) so re-running the upgrade is
+ * a no-op and the UI can hard-gate it against deletion. Per ADR-0020.
+ */
+export const DEFAULT_COLLECTION_ID = "default-user-collection";
+
+/**
+ * Display name for the default collection. Migration target only; users
+ * can rename it via the sidebar after v10 lands.
+ */
+export const DEFAULT_COLLECTION_NAME = "My words";
 
 /**
  * Stored bundle record. The canonical bundle shape lives in `@papia/text-core`
@@ -156,6 +170,61 @@ export interface UserPreference {
   updatedAt: number;
 }
 
+/**
+ * A user-owned bucket of dictionary entries (added in v10, spec 048).
+ *
+ * Backs `UserCollectionProvider` instances in the skrebe dictionary
+ * registry — one Dexie row per registered provider. The reserved id
+ * `"default-user-collection"` is the migration target for legacy
+ * `userWords` rows (ADR-0020) and is hard-gated against UI deletion.
+ */
+export interface Collection {
+  /** Primary key — `nanoid()` for user-created, stable literal for default. */
+  id: string;
+  /** Human-readable name (sidebar + AddWordModal picker). */
+  name: string;
+  /** Optional licence tag (e.g., "user-contributed", "CC-BY"). */
+  license?: string;
+  /** Optional free-text description shown in collection settings. */
+  description?: string;
+  /** Epoch milliseconds; indexed for stable sidebar ordering. */
+  createdAt: number;
+  /** Epoch milliseconds; indexed; updated on rename / metadata edits. */
+  updatedAt: number;
+}
+
+/**
+ * A single dictionary entry inside a `Collection` (added in v10, spec 048).
+ *
+ * Shape mirrors `UserWord` so the v9→v10 migration is a 1:1 field copy
+ * with a fresh `nanoid()` id and the `collectionId` FK. The `id` field
+ * also doubles as `DictEntry.uid` for the user-collection provider
+ * (mixed-UID identity model per ADR-0020 / FR-006), buying rename
+ * stability for curator workflows.
+ */
+export interface CollectionEntry {
+  /** Primary key (`nanoid()`); also serves as `DictEntry.uid`. */
+  id: string;
+  /** FK to `collections.id`. Indexed. */
+  collectionId: string;
+  /** ALUPEC headword (lowercased). Indexed. */
+  word: string;
+  /** English gloss. */
+  english?: string;
+  /** Part of speech (indexed). */
+  pos?: PartOfSpeech;
+  /** Dialect tag (indexed). */
+  dialect?: Dialect;
+  /** Usage example (unindexed). */
+  example?: string;
+  /** Curator notes (unindexed). */
+  notes?: string;
+  /** Triage flags (e.g., `["needs-review"]`); powers ADR-0011 overlay. */
+  flags?: CorrectionFlag[];
+  /** Epoch milliseconds (indexed). */
+  createdAt: number;
+}
+
 export class BundleDatabase extends Dexie {
   bundles!: Table<BundleRecord, string>;
   userWords!: Table<UserWord, string>;
@@ -166,9 +235,11 @@ export class BundleDatabase extends Dexie {
   installedPresets!: Table<InstalledPreset, string>;
   catalogCache!: Table<CatalogCacheEntry, string>;
   userPreferences!: Table<UserPreference, string>;
+  collections!: Table<Collection, string>;
+  collectionEntries!: Table<CollectionEntry, string>;
 
-  constructor() {
-    super("skrebe");
+  constructor(name = "skrebe") {
+    super(name);
 
     // v1: Initial schema with bundles only
     this.version(1).stores({
@@ -270,7 +341,88 @@ export class BundleDatabase extends Dexie {
       catalogCache: "url, fetchedAt",
       userPreferences: "key",
     });
+
+    // v10: Add collections + collectionEntries tables (spec 048, ADR-0020).
+    // First real `upgrade(tx => ...)` callback in this repo — seeds the
+    // default user collection and bulk-migrates every `userWords` row into
+    // `collectionEntries`. The `userWords` table is preserved untouched for
+    // rollback safety; drop is scheduled for a later version.
+    // CRITICAL: re-declare ALL existing tables — omission would delete them.
+    this.version(10)
+      .stores({
+        bundles: "meta.id, meta.updatedAt, archived",
+        userWords: "id, word, pos, dialect, createdAt",
+        globalGlossary: "id, source, policy",
+        wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
+        translationMemory:
+          "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
+        dirHandles: "id",
+        installedPresets: "id, manifest.domain, installedAt",
+        catalogCache: "url, fetchedAt",
+        userPreferences: "key",
+        collections: "id, createdAt, updatedAt",
+        collectionEntries:
+          "id, collectionId, word, pos, dialect, createdAt, [collectionId+word]",
+      })
+      .upgrade(async (tx) => {
+        const collections = tx.table<Collection, string>("collections");
+        const entries = tx.table<CollectionEntry, string>("collectionEntries");
+        const userWords = tx.table<UserWord, string>("userWords");
+
+        // Idempotency guard: if the default collection already holds entries
+        // (re-run, restore from backup, etc.) skip the seed + bulk migrate.
+        // Dexie runs `upgrade` exactly once per origin per version, but the
+        // count check is a belt-and-suspenders defence against edge cases.
+        const existingDefaultEntries = await entries
+          .where("collectionId")
+          .equals(DEFAULT_COLLECTION_ID)
+          .count();
+        if (existingDefaultEntries > 0) return;
+
+        const now = Date.now();
+        await collections.put({
+          id: DEFAULT_COLLECTION_ID,
+          name: DEFAULT_COLLECTION_NAME,
+          createdAt: now,
+          updatedAt: now,
+        });
+
+        const allUserWords = await userWords.toArray();
+        if (allUserWords.length === 0) return;
+
+        await entries.bulkAdd(
+          allUserWords.map(
+            (u): CollectionEntry => ({
+              id: nanoid(),
+              collectionId: DEFAULT_COLLECTION_ID,
+              word: u.word,
+              english: u.english,
+              pos: u.pos,
+              dialect: u.dialect,
+              example: u.example,
+              notes: u.notes,
+              flags: u.flags,
+              createdAt: toEpochMs(u.createdAt, now),
+            })
+          )
+        );
+      });
   }
+}
+
+/**
+ * Coerce a legacy `userWords.createdAt` (ISO string) to epoch ms for
+ * `collectionEntries.createdAt` (number). Falls back to a caller-supplied
+ * `fallback` (typically `Date.now()`) if the string is missing or unparseable
+ * so a malformed source row can't poison the migration.
+ */
+function toEpochMs(value: unknown, fallback: number): number {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
 }
 
 // Singleton instance

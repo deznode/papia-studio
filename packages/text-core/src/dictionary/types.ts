@@ -5,7 +5,7 @@
  * Each source (Peace Corps, Wiktionary, etc.) implements DictionaryProvider.
  */
 
-import type { PartOfSpeech } from '../alupec/wordlist.js';
+import type { PartOfSpeech } from "../alupec/wordlist.js";
 
 /**
  * Island-level dialect tags for dictionary entries.
@@ -13,18 +13,18 @@ import type { PartOfSpeech } from '../alupec/wordlist.js';
  * per-island tagging for richer dictionary metadata.
  */
 export type DialectTag =
-  | 'santiago'
-  | 'santo-antao'
-  | 'sao-vicente'
-  | 'fogo'
-  | 'brava'
-  | 'sal'
-  | 'boa-vista'
-  | 'maio'
-  | 'sao-nicolau'
-  | 'sotavento'
-  | 'barlavento'
-  | 'common';
+  | "santiago"
+  | "santo-antao"
+  | "sao-vicente"
+  | "fogo"
+  | "brava"
+  | "sal"
+  | "boa-vista"
+  | "maio"
+  | "sao-nicolau"
+  | "sotavento"
+  | "barlavento"
+  | "common";
 
 /**
  * A single definition within a dictionary entry.
@@ -46,6 +46,19 @@ export interface DictDefinition {
  * Named DictEntry to avoid conflict with glossary's DictionaryEntry.
  */
 export interface DictEntry {
+  /**
+   * Stable identifier used for selection, URLs, and bulk-operation keys.
+   *
+   * Mixed-UID model (per ADR-0020):
+   * - **Bundled providers** synthesize `uid = ${sourceId}:${headword}` so
+   *   deep-links stay human-readable (e.g. `?selectedId=peace-corps:kaza`).
+   * - **User-collection providers** use the stored `db.collectionEntries.id`
+   *   (a `nanoid()`) directly, so renaming an entry's headword does not
+   *   invalidate bookmarks.
+   *
+   * Consumers MUST treat this as opaque — never compose or destructure it.
+   */
+  uid: string;
   /** Headword in ALUPEC spelling */
   headword: string;
   /** Definitions grouped by target language */

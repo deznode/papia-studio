@@ -15,8 +15,6 @@ export interface MobileDetailProps {
 
 const DATASET_LABEL: Record<string, string> = {
   "peace-corps": "Peace Corps",
-  "lopes-da-silva": "Lopes da Silva",
-  community: "Community",
 };
 
 function padEntryNumber(value: string): string {

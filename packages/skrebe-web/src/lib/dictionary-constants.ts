@@ -51,8 +51,6 @@ export const FLAG_OPTIONS: { value: CorrectionFlag; label: string }[] = [
  */
 export const DATASET_DOT_TOKEN: Record<string, string> = {
   "peace-corps": "primary",
-  "lopes-da-silva": "accent",
-  community: "success",
 };
 
 /**

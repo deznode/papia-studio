@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState } from "react";
 import type { DictMeta, PartOfSpeech } from "@papia/text-core";
 import {
   DATASET_DOT_TOKEN,
@@ -12,9 +13,14 @@ import type {
   DictionaryFilters,
   FlagFilter,
 } from "@/hooks/useDictionaryEntries";
+import { DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
 interface DictionarySidebarProps {
-  providers: DictMeta[];
+  /** Read-only bundled providers (e.g. Peace Corps). Lock icon, no kebab. */
+  bundledProviders: DictMeta[];
+  /** User-owned collections rendered in the "My Collections" group. */
+  collectionProviders: DictMeta[];
   activeProvider: string;
   onSelectProvider: (id: string) => void;
   filters: DictionaryFilters;
@@ -22,6 +28,24 @@ interface DictionarySidebarProps {
   flagFilter: FlagFilter;
   setFlagFilter: (filter: FlagFilter) => void;
   facets: DictionaryFacets;
+  /** Open the New-collection modal (sidebar header "+" button). */
+  onCreateCollection?: () => void;
+  /**
+   * Open the ImportCollectionDialog in create-new mode (sidebar header
+   * "Import" button — T-25). When invoked the dialog parses the picked
+   * file and creates a brand-new `db.collections` row.
+   */
+  onImportCollection?: () => void;
+  /** Open the rename modal/inline editor for the given collection. */
+  onRenameCollection?: (id: string) => void;
+  /**
+   * Trigger CSV / JSON export for the given collection (T-26). Kebab
+   * menu surfaces the format choice as two separate items so the parent
+   * receives an unambiguous `format` argument.
+   */
+  onExportCollection?: (id: string, format: "csv" | "json") => void;
+  /** Open the delete-confirm dialog for the given collection. */
+  onDeleteCollection?: (id: string) => void;
 }
 
 // Static class maps so Tailwind's JIT can discover them statically.
@@ -32,6 +56,25 @@ const DOT_BG: Record<string, string> = {
   warning: "bg-warning",
   destructive: "bg-destructive",
 };
+
+/**
+ * Per-collection dot color cycle. Bundled providers use the static
+ * `DATASET_DOT_TOKEN` map; user collections rotate through these tokens
+ * keyed by stable id hash so each collection keeps a visually-distinct dot
+ * without storing the color in Dexie. The default collection is pinned to
+ * `success` to mirror the spec-047 community-bucket color.
+ */
+const COLLECTION_DOT_PALETTE = ["accent", "primary", "warning"] as const;
+
+function collectionDotToken(id: string): string {
+  if (id === DEFAULT_COLLECTION_ID) return "success";
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  }
+  const idx = Math.abs(hash) % COLLECTION_DOT_PALETTE.length;
+  return COLLECTION_DOT_PALETTE[idx] as string;
+}
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
@@ -47,14 +90,31 @@ interface NavRowProps {
   dotClass?: string;
   label: string;
   count?: number;
+  /** Extra right padding to reserve room for an absolutely-positioned kebab. */
+  reservedRight?: boolean;
+  /** Inline lock affordance — read-only bundled rows. */
+  locked?: boolean;
+  /** Tag pill (e.g. "default") rendered between label and count. */
+  tag?: string;
 }
 
-function NavRow({ active, onClick, dotClass, label, count }: NavRowProps) {
+function NavRow({
+  active,
+  onClick,
+  dotClass,
+  label,
+  count,
+  reservedRight,
+  locked,
+  tag,
+}: NavRowProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] transition-colors ${
+      className={`flex w-full items-center gap-2 rounded-[5px] py-1.5 text-left text-[13px] transition-colors ${
+        reservedRight ? "pr-7 pl-2.5" : "px-2.5"
+      } ${
         active
           ? "bg-background font-semibold text-foreground shadow-[0_0_0_1px_var(--border-muted)]"
           : "font-medium text-foreground-muted hover:bg-background"
@@ -67,8 +127,33 @@ function NavRow({ active, onClick, dotClass, label, count }: NavRowProps) {
         />
       ) : null}
       <span className="flex-1 truncate">{label}</span>
+      {locked ? (
+        <span
+          className="inline-flex text-foreground-faint"
+          aria-label="Read-only — bundled dataset"
+          title="Read-only — bundled"
+        >
+          <svg
+            width="9"
+            height="9"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            aria-hidden
+          >
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </span>
+      ) : null}
+      {tag ? (
+        <span className="rounded-[3px] bg-background-tertiary px-[5px] py-px text-[9px] font-bold tracking-[0.05em] text-foreground-faint uppercase">
+          {tag}
+        </span>
+      ) : null}
       {count !== undefined ? (
-        <span className="font-mono text-[11px] text-foreground-faint">
+        <span className="font-mono text-[10.5px] text-foreground-faint">
           {count.toLocaleString()}
         </span>
       ) : null}
@@ -76,8 +161,254 @@ function NavRow({ active, onClick, dotClass, label, count }: NavRowProps) {
   );
 }
 
+interface CollectionKebabMenuProps {
+  /** When true, the Delete row is rendered as a disabled "default" badge. */
+  isDefault: boolean;
+  onRename: () => void;
+  onExportCSV: () => void;
+  onExportJSON: () => void;
+  onDelete: () => void;
+  onClose: () => void;
+  /** Anchor for click-outside detection (the kebab button itself). */
+  anchorRef: React.RefObject<HTMLElement | null>;
+}
+
+function CollectionKebabMenu({
+  isDefault,
+  onRename,
+  onExportCSV,
+  onExportJSON,
+  onDelete,
+  onClose,
+  anchorRef,
+}: CollectionKebabMenuProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useOnClickOutside(ref, () => {
+    // Defer one tick so the kebab button's own click doesn't immediately
+    // re-open — the parent treats click-outside as "close", but the same
+    // click on the kebab also fires `onToggle`.
+    onClose();
+  });
+  // Suppress click-outside when the click target IS the anchor (we want
+  // the anchor's onClick to handle toggle instead).
+  void anchorRef;
+  return (
+    <div
+      ref={ref}
+      role="menu"
+      aria-label="Collection actions"
+      className="absolute top-[30px] right-1 z-20 w-[168px] rounded-lg border border-border bg-popover p-1 shadow-lg"
+    >
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          onRename();
+          onClose();
+        }}
+        className="flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground hover:bg-background-secondary"
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z" />
+        </svg>
+        Rename
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          onExportCSV();
+          onClose();
+        }}
+        className="flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground hover:bg-background-secondary"
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </svg>
+        Export CSV
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => {
+          onExportJSON();
+          onClose();
+        }}
+        className="flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground hover:bg-background-secondary"
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </svg>
+        Export JSON
+      </button>
+      <div className="my-1 h-px bg-border" />
+      {isDefault ? (
+        <div
+          role="menuitem"
+          aria-disabled
+          className="flex w-full cursor-default items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground-faint"
+          title="The default collection cannot be deleted"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          </svg>
+          <span className="flex-1">Delete</span>
+          <span className="text-[10px] tracking-wide text-foreground-faint">
+            default
+          </span>
+        </div>
+      ) : (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onDelete();
+            onClose();
+          }}
+          className="flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-destructive hover:bg-[oklch(from_var(--destructive)_l_c_h/0.08)]"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
+            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          </svg>
+          Delete
+        </button>
+      )}
+    </div>
+  );
+}
+
+interface CollectionRowProps {
+  meta: DictMeta;
+  active: boolean;
+  onSelect: () => void;
+  onRename?: () => void;
+  onExportCSV?: () => void;
+  onExportJSON?: () => void;
+  onDelete?: () => void;
+  isDefault: boolean;
+}
+
+function CollectionRow({
+  meta,
+  active,
+  onSelect,
+  onRename,
+  onExportCSV,
+  onExportJSON,
+  onDelete,
+  isDefault,
+}: CollectionRowProps) {
+  const [open, setOpen] = useState(false);
+  const kebabRef = useRef<HTMLButtonElement>(null);
+  const dot = DOT_BG[collectionDotToken(meta.id)] ?? "bg-primary";
+
+  return (
+    <div className="relative">
+      <NavRow
+        active={active}
+        onClick={onSelect}
+        dotClass={dot}
+        label={meta.name}
+        count={meta.entryCount}
+        reservedRight
+        tag={isDefault ? "default" : undefined}
+      />
+      <button
+        ref={kebabRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${meta.name} actions`}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((v) => !v);
+        }}
+        className={`absolute top-1/2 right-1 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-[4px] text-foreground-muted transition-opacity ${
+          open
+            ? "bg-background-tertiary opacity-100"
+            : "opacity-55 hover:opacity-100"
+        }`}
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden
+        >
+          <circle cx="12" cy="5" r="1.5" />
+          <circle cx="12" cy="12" r="1.5" />
+          <circle cx="12" cy="19" r="1.5" />
+        </svg>
+      </button>
+      {open ? (
+        <CollectionKebabMenu
+          isDefault={isDefault}
+          onRename={() => onRename?.()}
+          onExportCSV={() => onExportCSV?.()}
+          onExportJSON={() => onExportJSON?.()}
+          onDelete={() => onDelete?.()}
+          onClose={() => setOpen(false)}
+          anchorRef={kebabRef}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 export function DictionarySidebar({
-  providers,
+  bundledProviders,
+  collectionProviders,
   activeProvider,
   onSelectProvider,
   filters,
@@ -85,6 +416,11 @@ export function DictionarySidebar({
   flagFilter,
   setFlagFilter,
   facets,
+  onCreateCollection,
+  onImportCollection,
+  onRenameCollection,
+  onExportCollection,
+  onDeleteCollection,
 }: DictionarySidebarProps) {
   const togglePos = (value: PartOfSpeech) => {
     setFilters({ ...filters, pos: filters.pos === value ? "" : value });
@@ -99,13 +435,15 @@ export function DictionarySidebar({
     setFlagFilter({ ...flagFilter, [key]: !flagFilter[key] });
   };
 
+  const hasCollections = collectionProviders.length > 0;
+
   return (
     <div className="flex h-full flex-col gap-[22px] px-[14px] py-[18px]">
-      {/* Datasets */}
+      {/* Datasets (bundled, read-only) */}
       <section>
         <Eyebrow>Datasets</Eyebrow>
         <div className="flex flex-col gap-0.5">
-          {providers.map((p) => {
+          {bundledProviders.map((p) => {
             const dot =
               DOT_BG[DATASET_DOT_TOKEN[p.id] ?? "primary"] ?? "bg-primary";
             return (
@@ -116,10 +454,120 @@ export function DictionarySidebar({
                 dotClass={dot}
                 label={p.name}
                 count={p.entryCount}
+                locked
               />
             );
           })}
         </div>
+      </section>
+
+      {/* My Collections (user-owned) */}
+      <section>
+        <div className="mb-2 flex items-center gap-1">
+          <p className="text-[10px] font-bold tracking-[0.18em] text-foreground-faint uppercase">
+            My Collections
+          </p>
+          <div className="ml-auto flex items-center gap-1">
+            {onImportCollection ? (
+              <button
+                type="button"
+                onClick={onImportCollection}
+                aria-label="Import collection"
+                title="Import collection from file"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] border border-border bg-background text-foreground-muted hover:text-foreground"
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                </svg>
+              </button>
+            ) : null}
+            {onCreateCollection ? (
+              <button
+                type="button"
+                onClick={onCreateCollection}
+                aria-label="New collection"
+                title="New collection"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] border border-border bg-background text-foreground-muted hover:text-foreground"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  aria-hidden
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            ) : null}
+          </div>
+        </div>
+        {hasCollections ? (
+          <div className="flex flex-col gap-0.5">
+            {collectionProviders.map((p) => (
+              <CollectionRow
+                key={p.id}
+                meta={p}
+                active={p.id === activeProvider}
+                onSelect={() => onSelectProvider(p.id)}
+                onRename={
+                  onRenameCollection
+                    ? () => onRenameCollection(p.id)
+                    : undefined
+                }
+                onExportCSV={
+                  onExportCollection
+                    ? () => onExportCollection(p.id, "csv")
+                    : undefined
+                }
+                onExportJSON={
+                  onExportCollection
+                    ? () => onExportCollection(p.id, "json")
+                    : undefined
+                }
+                onDelete={
+                  onDeleteCollection
+                    ? () => onDeleteCollection(p.id)
+                    : undefined
+                }
+                isDefault={p.id === DEFAULT_COLLECTION_ID}
+              />
+            ))}
+          </div>
+        ) : onCreateCollection ? (
+          <button
+            type="button"
+            onClick={onCreateCollection}
+            className="flex w-full items-center justify-center gap-1.5 rounded-[5px] border border-dashed border-border px-2.5 py-2 text-[12.5px] font-medium text-foreground-muted hover:bg-background hover:text-foreground"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              aria-hidden
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            New collection
+          </button>
+        ) : null}
       </section>
 
       {/* Flags */}

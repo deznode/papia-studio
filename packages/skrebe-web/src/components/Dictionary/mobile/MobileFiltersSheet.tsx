@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import type { DictMeta, PartOfSpeech } from "@papia/text-core";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
 import type {
   DictionaryFacets,
   DictionaryFilters,
@@ -12,7 +13,10 @@ import type {
 export interface MobileFiltersSheetProps {
   open: boolean;
   onClose: () => void;
-  providers: DictMeta[];
+  /** Read-only bundled datasets (rendered in Dataset section). */
+  bundledProviders: DictMeta[];
+  /** User-owned collections (rendered in "My Collections" section). */
+  collectionProviders: DictMeta[];
   activeProvider: string;
   setActiveProvider: (id: string) => void;
   filters: DictionaryFilters;
@@ -25,13 +29,29 @@ export interface MobileFiltersSheetProps {
    * The sticky CTA shows this count.
    */
   liveCount: number;
+  /** Optional — opens the create-collection modal (mirrors desktop sidebar "+"). */
+  onCreateCollection?: () => void;
 }
 
 const DATASET_DOT_COLORS: Record<string, string> = {
   "peace-corps": "var(--primary)",
-  "lopes-da-silva": "var(--accent)",
-  community: "var(--success)",
 };
+
+const COLLECTION_DOT_PALETTE = [
+  "var(--accent)",
+  "var(--primary)",
+  "var(--warning)",
+];
+
+function collectionDotColor(id: string, isDefault: boolean): string {
+  if (isDefault) return "var(--success)";
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = (hash * 31 + id.charCodeAt(i)) | 0;
+  }
+  const idx = Math.abs(hash) % COLLECTION_DOT_PALETTE.length;
+  return COLLECTION_DOT_PALETTE[idx] as string;
+}
 
 const POS_OPTIONS: { value: PartOfSpeech; label: string }[] = [
   { value: "noun", label: "Noun" },
@@ -54,7 +74,8 @@ export function MobileFiltersSheet(props: MobileFiltersSheetProps) {
 function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
   const {
     onClose,
-    providers,
+    bundledProviders,
+    collectionProviders,
     activeProvider,
     setActiveProvider,
     filters,
@@ -63,6 +84,7 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
     setFlagFilter,
     facets,
     liveCount,
+    onCreateCollection,
   } = props;
 
   // Working copy — committed on "Show N results". Keeps sheet feeling like a
@@ -129,10 +151,10 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
       }
     >
       <div className="flex-1 overflow-y-auto px-4 pt-2 pb-28">
-        {/* Dataset */}
+        {/* Dataset (read-only bundled) */}
         <FilterSection title="Dataset">
           <div className="flex flex-wrap gap-2">
-            {providers.map((p) => {
+            {bundledProviders.map((p) => {
               const active = p.id === draftProvider;
               return (
                 <ChipButton
@@ -149,9 +171,72 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
                     aria-hidden="true"
                   />
                   {p.name}
+                  <svg
+                    width="9"
+                    height="9"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    aria-label="Read-only — bundled"
+                  >
+                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
                 </ChipButton>
               );
             })}
+          </div>
+        </FilterSection>
+
+        {/* My Collections (user-owned) */}
+        <FilterSection title="My Collections">
+          <div className="flex flex-wrap gap-2">
+            {collectionProviders.map((p) => {
+              const active = p.id === draftProvider;
+              const isDefault = p.id === DEFAULT_COLLECTION_ID;
+              return (
+                <ChipButton
+                  key={p.id}
+                  active={active}
+                  onClick={() => setDraftProvider(p.id)}
+                >
+                  <span
+                    className="inline-block h-2 w-2 rounded-full"
+                    style={{
+                      backgroundColor: collectionDotColor(p.id, isDefault),
+                    }}
+                    aria-hidden="true"
+                  />
+                  {p.name}
+                </ChipButton>
+              );
+            })}
+            {onCreateCollection ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onCreateCollection();
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-[#A1A1A6] bg-transparent px-2.5 py-2 text-[13px] font-semibold text-[#1C1C1E]"
+                aria-label="New collection"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                New collection
+              </button>
+            ) : null}
           </div>
         </FilterSection>
 

@@ -39,6 +39,30 @@ describe("parsePapiaDictionary", () => {
     const r = parsePapiaDictionary({ version: 1, words: [""] });
     expect(r.ok).toBe(false);
   });
+
+  it("accepts curator-emitted fields (name, pos, dialect, example) per spec 048", () => {
+    const r = parsePapiaDictionary({
+      version: 1,
+      name: "Fogo fieldwork",
+      words: [
+        {
+          word: "kumida",
+          english: "food",
+          pos: "noun",
+          dialect: "common",
+          example: "N gosta di kumida.",
+        },
+      ],
+    });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.value.name).toBe("Fogo fieldwork");
+      const w = r.value.words[0];
+      expect(
+        typeof w === "object" && w !== null && "pos" in w ? w.pos : null
+      ).toBe("noun");
+    }
+  });
 });
 
 describe("toUserWordEntries", () => {

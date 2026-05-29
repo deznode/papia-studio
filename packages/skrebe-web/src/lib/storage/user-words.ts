@@ -7,7 +7,7 @@
  */
 
 import { nanoid } from "nanoid";
-import { db, type UserWord } from "./db";
+import { db, type CorrectionFlag, type UserWord } from "./db";
 import type { PartOfSpeech, Dialect } from "@papia/text-core";
 
 /**
@@ -156,6 +156,14 @@ export const UserWordService = {
   /**
    * Import user words from JSON.
    * Existing words with the same ID will be overwritten.
+   *
+   * Spec 048 / T-28 (FR-015): every imported row receives
+   * `flags: ["needs-review"]` so the editor's word panel triages new
+   * arrivals exactly like `db.collectionEntries` writes in the dictionary
+   * workbench. Existing flags on the import payload are preserved and
+   * merged via a `Set` so re-importing a previously-curated dump doesn't
+   * lose user state.
+   *
    * @returns Number of words imported.
    */
   async importJSON(json: string): Promise<number> {
@@ -164,13 +172,18 @@ export const UserWordService = {
     // Validate and normalize imported words
     const validWords = words
       .filter((w) => w.word && typeof w.word === "string")
-      .map((w) => ({
-        ...w,
-        id: w.id || nanoid(),
-        word: normalizeWord(w.word),
-        source: "imported" as const,
-        createdAt: w.createdAt || new Date().toISOString(),
-      }));
+      .map((w) => {
+        const merged = new Set<CorrectionFlag>(w.flags ?? []);
+        merged.add("needs-review");
+        return {
+          ...w,
+          id: w.id || nanoid(),
+          word: normalizeWord(w.word),
+          source: "imported" as const,
+          createdAt: w.createdAt || new Date().toISOString(),
+          flags: Array.from(merged),
+        };
+      });
 
     await db.userWords.bulkPut(validWords);
     return validWords.length;

@@ -5,13 +5,14 @@
  * lookups across all registered providers.
  */
 
+import { getEntries } from "../alupec/wordlist.js";
 import type {
   DictEntry,
   DictMeta,
   DictionaryProvider,
   LookupOptions,
-} from './types.js';
-import { PeaceCorpsProvider } from './peace-corps-provider.js';
+} from "./types.js";
+import { BundledProvider } from "./bundled-provider.js";
 
 export class DictionaryRegistry {
   private providers = new Map<string, DictionaryProvider>();
@@ -19,6 +20,15 @@ export class DictionaryRegistry {
   /** Register a dictionary provider */
   register(provider: DictionaryProvider): void {
     this.providers.set(provider.meta.id, provider);
+  }
+
+  /**
+   * Unregister a provider by ID. No-op if the id is unknown.
+   * Used by skrebe-web's `useCollectionRegistry` to reconcile registry
+   * membership against a livequery of `db.collections`.
+   */
+  unregister(id: string): void {
+    this.providers.delete(id);
   }
 
   /** Get a provider by ID */
@@ -62,6 +72,15 @@ export class DictionaryRegistry {
 /** Create a registry pre-loaded with the default providers */
 export function createDefaultRegistry(): DictionaryRegistry {
   const registry = new DictionaryRegistry();
-  registry.register(new PeaceCorpsProvider());
+  registry.register(
+    new BundledProvider({
+      id: "peace-corps",
+      name: "Peace Corps",
+      shortName: "PC",
+      license: "public-domain",
+      attribution: "Peace Corps Cape Verde",
+      entries: getEntries(),
+    })
+  );
   return registry;
 }

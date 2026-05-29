@@ -140,6 +140,36 @@ describe("parseCollectionCSV", () => {
     expect(skipped).toEqual([]);
     expect(valid).toHaveLength(2);
   });
+
+  it("preserves embedded newlines inside quoted fields (record tokenizer)", () => {
+    // The exporter quotes any field containing \n or \r. A naive
+    // split-on-newlines parser breaks the row into 2 broken half-records
+    // and drops the second half of the multiline field; the record
+    // tokenizer must hold open-quote state across line breaks.
+    const csv =
+      "word,english,example\n" +
+      'kumida,food,"line1\nline2"\n' +
+      "papia,speak,\n";
+    const { valid, skipped } = parseCollectionCSV(csv);
+    expect(skipped).toEqual([]);
+    expect(valid).toHaveLength(2);
+    expect(valid[0]?.example).toBe("line1\nline2");
+    expect(valid[1]?.word).toBe("papia");
+  });
+
+  it("reports skip lines using the record's starting physical line", () => {
+    // After a 3-line embedded-newline record, the next bad record's
+    // physical start line is 5 (1 header + record spanning 2–4 + bad row).
+    const csv =
+      "word,english,example\n" +
+      'kumida,food,"line1\nline2\nline3"\n' +
+      ",no-word-here\n";
+    const { valid, skipped } = parseCollectionCSV(csv);
+    expect(valid).toHaveLength(1);
+    expect(skipped).toHaveLength(1);
+    expect(skipped[0]?.line).toBe(5);
+    expect(skipped[0]?.reason).toContain("missing word");
+  });
 });
 
 describe("formatCollectionJSON", () => {

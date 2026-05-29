@@ -98,27 +98,25 @@ export function parseCollectionCSV(text: string): {
 } {
   const valid: CollectionEntryInput[] = [];
   const skipped: SkipReason[] = [];
-  const lines = text.split(/\r?\n/);
-  if (lines.length === 0 || (lines.length === 1 && lines[0]!.trim() === "")) {
+  const records = parseCSVRecords(text);
+  if (records.length === 0) {
     return { valid, skipped };
   }
-  const headerCells = parseCSVLine(lines[0] ?? "").map((h) =>
-    h.trim().toLowerCase()
-  );
+  const header = records[0]!;
+  const headerCells = header.fields.map((h) => h.trim().toLowerCase());
   const cols = mapHeaderColumns(headerCells);
   if (cols.word === undefined || cols.english === undefined) {
     skipped.push({
-      line: 1,
+      line: header.line,
       reason:
         "header missing required columns (word, english) — got: " +
         (headerCells.join(",") || "(empty)"),
     });
     return { valid, skipped };
   }
-  for (let i = 1; i < lines.length; i++) {
-    const raw = lines[i] ?? "";
-    if (raw.trim().length === 0) continue;
-    const fields = parseCSVLine(raw);
+  for (let i = 1; i < records.length; i++) {
+    const record = records[i]!;
+    const fields = record.fields;
     const get = (col: CsvColumn): string => {
       const idx = cols[col];
       if (idx === undefined) return "";
@@ -128,11 +126,14 @@ export function parseCollectionCSV(text: string): {
     const word = get("word");
     const english = get("english");
     if (!word) {
-      skipped.push({ line: i + 1, reason: "missing word" });
+      skipped.push({ line: record.line, reason: "missing word" });
       continue;
     }
     if (!english) {
-      skipped.push({ line: i + 1, reason: `missing english: "${word}"` });
+      skipped.push({
+        line: record.line,
+        reason: `missing english: "${word}"`,
+      });
       continue;
     }
     const pos = get("pos");
@@ -141,14 +142,14 @@ export function parseCollectionCSV(text: string): {
     const notes = get("notes");
     if (pos && !VALID_POS.includes(pos as PartOfSpeech)) {
       skipped.push({
-        line: i + 1,
+        line: record.line,
         reason: `invalid pos "${pos}" on "${word}"`,
       });
       continue;
     }
     if (dialect && !VALID_DIALECT.includes(dialect as Dialect)) {
       skipped.push({
-        line: i + 1,
+        line: record.line,
         reason: `invalid dialect "${dialect}" on "${word}"`,
       });
       continue;
@@ -311,36 +312,79 @@ function csvEscape(value: string): string {
   return value;
 }
 
-/** Single-line CSV parser with `""`-style quote escaping. */
-function parseCSVLine(line: string): string[] {
-  const fields: string[] = [];
+interface CSVRecord {
+  /** Parsed field values for this record (one per CSV column). */
+  fields: string[];
+  /** 1-based physical line on which this record begins. */
+  line: number;
+}
+
+/**
+ * RFC-4180 record tokenizer. Walks the input char-by-char tracking quote
+ * state, so embedded `\n`/`\r` inside quoted fields are preserved instead
+ * of splitting a single record into multiple broken rows. Each emitted
+ * record carries its starting physical line so `SkipReason.line` stays
+ * meaningful even when prior records contained multiline content.
+ *
+ * Handles `\r`, `\n`, and `\r\n` as record terminators (unquoted) and
+ * preserves them verbatim inside quoted fields. Blank input lines between
+ * records are skipped silently (matching the prior line-split behavior).
+ */
+function parseCSVRecords(text: string): CSVRecord[] {
+  const records: CSVRecord[] = [];
+  let fields: string[] = [];
   let current = "";
   let inQuotes = false;
+  let physicalLine = 1;
+  let recordStartLine = 1;
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
     if (inQuotes) {
       if (ch === '"') {
-        if (i + 1 < line.length && line[i + 1] === '"') {
+        if (text[i + 1] === '"') {
           current += '"';
           i++;
         } else {
           inQuotes = false;
         }
+      } else if (ch === "\r") {
+        current += ch;
+        physicalLine++;
+        if (text[i + 1] === "\n") {
+          current += "\n";
+          i++;
+        }
+      } else if (ch === "\n") {
+        current += ch;
+        physicalLine++;
       } else {
         current += ch;
       }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      fields.push(current);
+      current = "";
+    } else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      physicalLine++;
+      if (fields.length > 0 || current.length > 0) {
         fields.push(current);
+        records.push({ fields, line: recordStartLine });
+        fields = [];
         current = "";
-      } else {
-        current += ch;
       }
+      recordStartLine = physicalLine;
+    } else {
+      current += ch;
     }
   }
-  fields.push(current);
-  return fields;
+
+  if (fields.length > 0 || current.length > 0) {
+    fields.push(current);
+    records.push({ fields, line: recordStartLine });
+  }
+
+  return records;
 }

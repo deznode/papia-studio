@@ -131,6 +131,19 @@ const FIXTURE: CollectionEntry[] = [
     notes: 'fields with apostrophes "and" embedded quotes',
     createdAt: 12,
   },
+  {
+    id: "r13",
+    collectionId: "c1",
+    word: "djuda",
+    english: "to help",
+    pos: "verb",
+    // Multi-line `example` (LF) and `notes` (CRLF) — the exporter quotes
+    // any field containing \n or \r, so the parser MUST preserve embedded
+    // line breaks across record boundaries instead of splitting the row.
+    example: "N pidi djuda.\nE djuda-m.",
+    notes: "fieldwork note line 1\r\nfieldwork note line 2",
+    createdAt: 13,
+  },
 ];
 
 /** Strip id + collectionId + createdAt so equality compares only payload fields. */

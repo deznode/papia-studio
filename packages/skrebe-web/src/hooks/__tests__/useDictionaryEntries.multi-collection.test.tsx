@@ -114,12 +114,22 @@ vi.mock("@/lib/dictionary/registry", () => ({
 
 // useCollectionRegistry mock — mirror the real hook's reconciliation
 // behavior against `collectionsSnapshot`. Add newcomers; remove drops.
+// Returns a monotonic version counter (spec 048 W6/T-29.5 hotfix) so
+// `useDictionaryEntries`'s `providers` memo recomputes after the registry
+// has been mutated, even when only `db.collections` changed (an empty
+// collection create doesn't emit on `db.collectionEntries`).
+//
+// The mock's reconciliation runs SYNCHRONOUSLY during render — different
+// from the real hook (whose reconciler is a `useEffect`) — but the
+// counter is still load-bearing as the memo dep that locks in the
+// reactive contract.
 vi.mock("@/hooks/useCollectionRegistry", () => ({
   useCollectionRegistry: (
     _registry: DictionaryRegistry,
     providers: Map<string, UserCollectionProvider>
-  ) => {
-    if (!collectionsSnapshot) return;
+  ): number => {
+    if (!collectionsSnapshot) return 0;
+    let bumped = 0;
     const currentIds = new Set(collectionsSnapshot.map((r) => r.id));
     for (const row of collectionsSnapshot) {
       if (!providers.has(row.id)) {
@@ -130,11 +140,16 @@ vi.mock("@/hooks/useCollectionRegistry", () => ({
             name: row.name,
           })
         );
+        bumped += 1;
       }
     }
     for (const id of providers.keys()) {
-      if (!currentIds.has(id)) providers.delete(id);
+      if (!currentIds.has(id)) {
+        providers.delete(id);
+        bumped += 1;
+      }
     }
+    return bumped + providers.size;
   },
 }));
 
@@ -354,6 +369,32 @@ describe("useDictionaryEntries — multi-collection snapshot wiring (T-14)", () 
       "abi",
       "bati",
     ]);
+  });
+
+  it("REGRESSION (W6/T-29.5): creating a NEW EMPTY collection refreshes the `providers` list", () => {
+    // The bug discovered during T-31 smoke: when a curator creates a new
+    // collection via the NewCollectionModal, Dexie gets the row but the
+    // sidebar's My Collections group stays stuck on the empty-state hint.
+    // Root cause was the `providers` useMemo depending ONLY on
+    // `collectionEntriesQuery` — an empty-collection create only emits on
+    // `db.collections`, never on `db.collectionEntries`. The hotfix wires
+    // `useCollectionRegistry`'s return value (a Collection[] snapshot)
+    // into the memo deps. This test locks in that contract.
+    collectionsSnapshot = [];
+    collectionEntriesSnapshot = [];
+    const { result, rerender } = renderHook(() => useDictionaryEntries());
+    expect(result.current.collectionProviders).toEqual([]);
+
+    // Simulate the NewCollectionModal create handler: ONLY db.collections
+    // emits a fresh snapshot; db.collectionEntries does NOT (no entries
+    // were added). Pre-hotfix the providers memo stayed stale here.
+    collectionsSnapshot = [collection("c_new", "Field trip")];
+    rerender();
+
+    expect(result.current.collectionProviders.map((p) => p.id)).toEqual([
+      "c_new",
+    ]);
+    expect(result.current.collectionProviders[0]?.name).toBe("Field trip");
   });
 
   it("`needs-review` flag on a collection entry propagates to facets.flagCounts.needsReview", () => {

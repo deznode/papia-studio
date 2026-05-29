@@ -129,7 +129,15 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     useState<SkrebeDictionaryRegistry>(() => createSkrebeDictionaryRegistry());
 
   // Hydrate user-collection providers from `db.collections` (spec 048 T-12).
-  useCollectionRegistry(registry, collectionProviders);
+  // The returned `registryVersion` is a monotonic counter bumped by the
+  // reconciler effect AFTER registry mutation (register/unregister/rename).
+  // Used as a memo dep below so `registry.listProviders()` becomes reactive
+  // for collection-only changes — creating an empty collection emits on
+  // `db.collections` but NOT on `db.collectionEntries`, so an
+  // entries-livequery-only dep would never recompute. Surfacing the
+  // post-mutation counter ensures the next render reads a registry that
+  // already has the new provider (spec 048 W6/T-29.5 hotfix).
+  const registryVersion = useCollectionRegistry(registry, collectionProviders);
 
   // Stable set of bundled-provider ids for sidebar partitioning. Bundled
   // membership never changes after factory construction; user-collection
@@ -267,15 +275,16 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   }, []);
 
   // `listProviders()` reflects current registry membership including
-  // dynamically registered user-collection providers. Track
-  // `collectionEntriesQuery` so the memo recomputes after `useCollectionRegistry`
-  // mutates the registry on a `db.collections` emit — the entries livequery
-  // fires in lockstep with the collections livequery on Dexie commits.
-
+  // dynamically registered user-collection providers. Track BOTH the
+  // `registryVersion` counter (bumped POST-reconciliation by
+  // `useCollectionRegistry` — covers add/remove/rename of any collection,
+  // including empty ones) and `collectionEntriesQuery` (covers in-place
+  // `meta.entryCount` mutations driven by `setSnapshot`).
+  // See spec 048 W6/T-29.5 hotfix.
   const providers = useMemo(
     () => registry.listProviders(),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [registry, collectionEntriesQuery]
+    [registry, registryVersion, collectionEntriesQuery]
   );
 
   // Partition providers into bundled vs collection metas for the sidebar

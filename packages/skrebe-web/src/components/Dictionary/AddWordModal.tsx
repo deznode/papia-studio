@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useMemo,
   useState,
   type FormEvent,
 } from "react";
@@ -12,12 +13,23 @@ import type { Dialect, PartOfSpeech } from "@papia/text-core";
 import { Modal } from "@/components/ui/Modal";
 import { DIALECT_OPTIONS, POS_OPTIONS } from "@/lib/dictionary-constants";
 
+export interface AddWordCollectionOption {
+  id: string;
+  name: string;
+}
+
 export interface AddWordSubmission {
   word: string;
   english: string;
   pos: PartOfSpeech | "";
   dialect: Dialect;
   example?: string;
+  /**
+   * Spec 048 / T-23: the collection the new entry lands in. Always set
+   * because the parent provides at least the default collection in
+   * `collections` and `defaultCollectionId`.
+   */
+  destinationCollectionId: string;
 }
 
 export interface AddWordModalHandle {
@@ -28,8 +40,17 @@ export interface AddWordModalHandle {
 interface AddWordModalProps {
   open: boolean;
   onClose: () => void;
-  /** Active dataset short label shown in the eyebrow (e.g. "PC", "C"). */
-  datasetShort: string;
+  /**
+   * Writable user collections offered in the destination picker (spec 048
+   * FR-008). Bundled providers (PC) are never targets here — they're a
+   * read-only seam.
+   */
+  collections: AddWordCollectionOption[];
+  /**
+   * Picker default. Workbench passes the active provider if it's a user
+   * collection, else the default collection id.
+   */
+  defaultCollectionId: string;
   /** Optional initial value for the Word field (e.g. from a no-results CTA). */
   initialWord?: string;
   onSubmit: (data: AddWordSubmission) => Promise<void> | void;
@@ -38,20 +59,29 @@ interface AddWordModalProps {
 /**
  * Add-word modal — opens from the toolbar `+ Add word` button, the
  * no-results CTA, or visiting `/dictionary/new`. Built on the `<Modal>`
- * shell (FR-020).
+ * shell (spec-047 T-01).
  *
- * Esc closes (via Modal). `⌘⏎` submits — both an inline keydown handler
- * (works while focused in the form) and the workbench-level shortcut
- * (works while focus is elsewhere) call `submit()`.
- *
- * Save writes a `UserWord` row with a `needs-review` flag (FR-010).
+ * Spec 048 / T-23: the first form control is a destination-collection
+ * picker. The eyebrow tracks the chosen collection's name so the user
+ * sees where the entry is about to land. `handleAddWordSubmit` writes
+ * to `db.collectionEntries` keyed on `destinationCollectionId` and
+ * switches `activeProvider` to surface the new row.
  */
 export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
   function AddWordModal(
-    { open, onClose, datasetShort, initialWord = "", onSubmit },
+    {
+      open,
+      onClose,
+      collections,
+      defaultCollectionId,
+      initialWord = "",
+      onSubmit,
+    },
     ref
   ) {
     const titleId = useId();
+    const [destinationCollectionId, setDestinationCollectionId] =
+      useState(defaultCollectionId);
     const [word, setWord] = useState(initialWord);
     const [english, setEnglish] = useState("");
     const [pos, setPos] = useState<PartOfSpeech | "">("");
@@ -60,18 +90,31 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Reset form state whenever the modal (re-)opens; also re-sync the prefill.
+    // Reset form state whenever the modal (re-)opens; also re-sync the
+    // destination default + prefill.
     useEffect(() => {
       if (!open) return;
+      setDestinationCollectionId(defaultCollectionId);
       setWord(initialWord);
       setEnglish("");
       setPos("");
       setDialect("common");
       setExample("");
       setError(null);
-    }, [open, initialWord]);
+    }, [open, initialWord, defaultCollectionId]);
 
-    const isValid = word.trim().length > 0 && english.trim().length > 0;
+    // Eyebrow tracks the selected destination's name. Falling back to a
+    // bare id keeps the modal robust if a collection is removed mid-edit
+    // (unlikely but defensible).
+    const destinationName = useMemo(() => {
+      const match = collections.find((c) => c.id === destinationCollectionId);
+      return match?.name ?? destinationCollectionId;
+    }, [collections, destinationCollectionId]);
+
+    const isValid =
+      word.trim().length > 0 &&
+      english.trim().length > 0 &&
+      destinationCollectionId.length > 0;
 
     const handleSubmit = async (event?: FormEvent) => {
       event?.preventDefault();
@@ -85,6 +128,7 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
           pos,
           dialect,
           example: example.trim() || undefined,
+          destinationCollectionId,
         });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Could not save");
@@ -99,6 +143,8 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
       },
     }));
 
+    const collectionSelectId = useId();
+
     return (
       <Modal
         open={open}
@@ -111,7 +157,7 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
           <header className="flex items-start justify-between gap-3 border-b border-border px-[22px] py-[18px]">
             <div>
               <p className="text-[10.5px] font-bold tracking-[0.18em] text-foreground-faint uppercase">
-                New entry · {datasetShort}
+                New entry · {destinationName}
               </p>
               <h2
                 id={titleId}
@@ -144,6 +190,21 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
 
           {/* Body */}
           <div className="space-y-4 px-[22px] py-5">
+            <Field label="Add to" required htmlFor={collectionSelectId}>
+              <select
+                id={collectionSelectId}
+                value={destinationCollectionId}
+                onChange={(e) => setDestinationCollectionId(e.target.value)}
+                className="w-full rounded-[5px] border border-border bg-background px-2 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
+              >
+                {collections.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
             <div className="grid grid-cols-2 gap-[14px]">
               <Field label="Word (ALUPEC)" required>
                 <input
@@ -252,14 +313,16 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
 function Field({
   label,
   required,
+  htmlFor,
   children,
 }: {
   label: string;
   required?: boolean;
+  htmlFor?: string;
   children: React.ReactNode;
 }) {
-  return (
-    <label className="block">
+  const inner = (
+    <>
       <span className="mb-[5px] block text-[10.5px] font-bold tracking-[0.05em] text-foreground-muted uppercase">
         {label}
         {required ? (
@@ -269,6 +332,14 @@ function Field({
         ) : null}
       </span>
       {children}
-    </label>
+    </>
   );
+  if (htmlFor) {
+    return (
+      <label htmlFor={htmlFor} className="block">
+        {inner}
+      </label>
+    );
+  }
+  return <label className="block">{inner}</label>;
 }

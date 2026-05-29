@@ -84,12 +84,14 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
    - Markdown translation editor for English → Kriolu (main route)
    - `/editor/[id]` route: Document editor with split-view
    - `/papia` route: ASR interface for speech-to-text (per ADR-0007)
+   - `/dictionary` route: Dictionary workbench (bundled datasets + user "My Collections", per ADR-0020)
    - `/settings` route: User preferences (theme, language model)
    - `api/translate` route: Server-side translation via Vercel AI SDK + Google Gemini
    - Split-view editor: source (English) left, target (Kriolu) right
    - Uses CodeMirror 6 for editing
    - Local-first with IndexedDB (Dexie) storage
    - Document format: `.papia.json` bundles containing source, target, segments, annotations, glossary
+   - Dictionary storage: `db.collections` + `db.collectionEntries` (Dexie v10, spec 048). Bundled datasets (Peace Corps) and user-owned collections share the same `DictionaryProvider` interface; user collections are the curator's add/import/export surface.
    - Depends on `@papia/text-core` shared package
    - Runs on port 3001 in development
 

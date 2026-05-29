@@ -1,7 +1,7 @@
 # ADR-0020: Dictionary Collections — Data Model & Migration
 
 **Date:** 2026-05-28
-**Status:** Proposed
+**Status:** Accepted (2026-05-29 — spec 048 W6 close)
 **Deciders:** Joaquim Costa
 **Related spec:** [arkhe/specs/048-dictionary-collections/](../../arkhe/specs/048-dictionary-collections/)
 **Related ADRs:** ADR-0011 (typed variant fields / corrections), ADR-0014 (normative vs descriptive), ADR-0018 (cspell-kea sunset)

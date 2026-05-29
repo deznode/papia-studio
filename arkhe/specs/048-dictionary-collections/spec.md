@@ -2,7 +2,7 @@
 
 **ID:** 048-dictionary-collections
 **Created:** 2026-05-28
-**Status:** Draft
+**Status:** Complete (2026-05-29 — W6 verification + docs + ADR-0020 Accepted)
 
 ---
 

@@ -333,7 +333,7 @@ export function DictionaryWorkbench() {
     const now = new Date().toISOString();
     for (const entry of checkedEntries) {
       const headword = entry.headword;
-      const isCollectionEntry = entry.sourceId !== "peace-corps";
+      const isCollectionEntry = isCollectionProvider(entry.sourceId);
       if (isCollectionEntry) {
         const row = await db.collectionEntries.get(entry.uid);
         if (row?.flags?.length) {
@@ -360,7 +360,7 @@ export function DictionaryWorkbench() {
       }
     }
     clearChecked();
-  }, [activeProvider, checkedEntries, clearChecked]);
+  }, [activeProvider, checkedEntries, clearChecked, isCollectionProvider]);
 
   const handleBulkAddFlag = useCallback(
     async (flag: CorrectionFlag) => {
@@ -571,7 +571,7 @@ export function DictionaryWorkbench() {
 
   const handleBulkDelete = useCallback(async () => {
     for (const entry of checkedEntries) {
-      const isCollectionEntry = entry.sourceId !== "peace-corps";
+      const isCollectionEntry = isCollectionProvider(entry.sourceId);
       if (isCollectionEntry) {
         // entry.uid IS the collectionEntries row id (ADR-0020 / T-11).
         await db.collectionEntries.delete(entry.uid);
@@ -587,7 +587,7 @@ export function DictionaryWorkbench() {
     }
     clearChecked();
     setConfirmDelete(false);
-  }, [checkedEntries, clearChecked]);
+  }, [checkedEntries, clearChecked, isCollectionProvider]);
 
   const bulkSummary = useMemo(() => {
     let flagged = 0;

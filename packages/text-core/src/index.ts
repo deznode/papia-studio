@@ -124,8 +124,8 @@ export type {
   DictionaryProvider,
   LookupOptions,
 } from "./dictionary/index.js";
-export { PeaceCorpsProvider } from "./dictionary/index.js";
-export { LopesDaSilvaProvider } from "./dictionary/index.js";
+export { BundledProvider } from "./dictionary/index.js";
+export type { BundledProviderOptions } from "./dictionary/index.js";
 export {
   DictionaryRegistry,
   createDefaultRegistry,

@@ -11,6 +11,6 @@ export type {
   LookupOptions,
 } from "./types.js";
 
-export { PeaceCorpsProvider } from "./peace-corps-provider.js";
-export { LopesDaSilvaProvider } from "./lopes-da-silva-provider.js";
+export { BundledProvider } from "./bundled-provider.js";
+export type { BundledProviderOptions } from "./bundled-provider.js";
 export { DictionaryRegistry, createDefaultRegistry } from "./registry.js";

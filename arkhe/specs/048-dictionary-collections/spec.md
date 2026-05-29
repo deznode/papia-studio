@@ -234,11 +234,33 @@ Replace the single hardcoded "Community" user-words bucket with a peer-collectio
 
 ## Visual Direction
 
-**Route:** Existing designs
+**Route:** High-fidelity design handoff (HTML + JSX prototype)
 
-**Direction:** This spec extends the dictionary workbench design system established in spec-047 (Obsidian Light + Linear, content-first, 44px toolbar, `oklch` semantic tokens). No new visual language: sidebar gets a new group following the existing section pattern (`NavRow` reused verbatim), modal gets one new form control (`<select>` styled per existing `Input` tokens), toolbar adds one icon-button. Empty-state copy follows the subtle, non-promotional voice used elsewhere in the workbench.
+**Bundle:** `.claude-design/collections/design_handoff_dictionary/`
 
-Reference: `docs/skrebe/10-product/design-system.md`, plus the recently shipped 047 components in `packages/skrebe-web/src/components/Dictionary/`.
+| File                        | Purpose                                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md`                 | Authoritative handoff doc — section "Dictionary Collections (spec 048)" covers FR-007–014 with per-artboard visual specs, token usage, and component breakdown    |
+| `Dictionary.html`           | Interactive pan/zoom canvas of all 8 collection artboards (`c-active`, `c-kebab`, `c-new`, `c-add`, `c-import`, `c-empty`, `c-move`, `c-delete`)                  |
+| `papia/Collections.jsx`     | Working JSX prototype — all 8 states with token bindings (`var(--primary)`, `var(--background-secondary)`, etc.). Use as visual ground truth, NOT as drop-in code |
+| `papia/Mobile.jsx`          | Mobile parity for `MobileFiltersSheet` (My Collections group)                                                                                                     |
+| `papia/entries.js`          | Fixtures: `COLLECTIONS`, `COLLECTION_ENTRIES`, `IMPORT_SKIPS` for prototype-matching test setups                                                                  |
+| `papia/colors_and_type.css` | Token snapshot — DO NOT copy; reference only. Live source is `packages/skrebe-web/src/app/globals.css`                                                            |
+
+**Direction:** Recreate the handoff pixel-perfectly in the existing Next.js + Tailwind codebase, reusing spec-047's `Modal` shell, `NavRow`, `WorkbenchToolbar`, and token system. No new visual language — every surface is a layered enhancement of the spec-047 workbench. Implement as enhancements to existing components, not forks.
+
+**Key visual decisions locked by the handoff:**
+
+- Sidebar "My Collections" group renders **between "Datasets" and "Flags"** with inline 20×20 "+" button in the eyebrow header; Peace Corps row gains a 9px padlock icon to signal read-only.
+- Kebab popover (168px wide, `bg-popover`, `shadow-lg`): Rename / Export… / divider / Delete (destructive, disabled with `default` tag when on the default collection).
+- `NewCollectionModal`: **420px** wide, single autofocused Name field, `⌘⏎ to create` hint.
+- `AddWordModal`: **560px** wide, destination picker is the **first** control (28px left padding for inset dot), helper "Only your collections — bundled datasets are read-only", footer CTA reads "Add to `<collection>`".
+- `ImportSummaryModal`: **480px** wide, two stat cards side-by-side (success-tinted "imported", warning-tinted "skipped"), 26px counts, skip-list with `row N` mono tags, "Download skip report" + "Done" footer.
+- `DeleteCollectionDialog`: 420px via existing `ConfirmDialog`, 38×38 destructive-tinted alert tile, names the entry count being removed.
+- `CollectionEmptyState`: 64×64 rounded folder tile, dot+name header, two CTAs (primary "Add a word" + ghost "Import file"), Needs-review sub-note.
+- Dynamic `MoveToMenu`: 210px popover anchored under entry kebab, lists writable collections only, footer note "Bundled datasets aren't move targets".
+
+Reference: `docs/skrebe/10-product/design-system.md` for the underlying token system.
 
 ---
 

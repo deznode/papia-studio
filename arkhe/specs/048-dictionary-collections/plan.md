@@ -229,10 +229,45 @@ skrebe-web (Dexie consumer)
 
 ## Design Assets
 
-**Source:** Existing designs (Skrebe spec-047 dictionary workbench design system).
-**Reference:** `docs/skrebe/10-product/design-system.md` + `packages/skrebe-web/src/components/Dictionary/` (spec-047 output).
-**Status:** Ready — no new visual language; pure extension of the existing pattern.
-**Notes:** Sidebar group reuses `NavRow`; modal adds one `<select>` styled per existing `Input` tokens; toolbar adds one icon-button. Empty-state copy follows the subtle, content-first voice already established.
+**Source:** High-fidelity design handoff bundle (HTML + JSX prototype).
+**Bundle path:** `.claude-design/collections/design_handoff_dictionary/`
+**Status:** Ready — visuals locked, token-system-compliant, every FR-007–014 surface mocked.
+
+### Artifacts
+
+| Asset                                             | Role in implementation                                                                                                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `README.md` § "Dictionary Collections (spec 048)" | Authoritative visual spec — per-artboard breakdown for FR-007–014. Read first.                                                                                                           |
+| `Dictionary.html`                                 | Interactive prototype canvas — 8 collection artboards (`c-active`, `c-kebab`, `c-new`, `c-add`, `c-import`, `c-empty`, `c-move`, `c-delete`). Visual ground truth.                       |
+| `papia/Collections.jsx`                           | Working JSX prototype (~600 LOC). Use for token bindings, layout numbers, popover positioning. **Not drop-in code** — recreate in Next.js client components using the spec-047 patterns. |
+| `papia/Mobile.jsx`                                | Mobile parity reference for `MobileFiltersSheet` (My Collections group between Dataset and Flags).                                                                                       |
+| `papia/entries.js`                                | Fixture data (`COLLECTIONS`, `COLLECTION_ENTRIES`, `IMPORT_SKIPS`) — useful for visual regression tests + Storybook-like fixtures.                                                       |
+| `papia/colors_and_type.css`                       | Token snapshot. **Do NOT import** — live source is `packages/skrebe-web/src/app/globals.css`. Use for cross-checking only.                                                               |
+
+### Component mapping (handoff → existing codebase)
+
+| Handoff component                     | Existing component to enhance                                                                                     | New component to create                              |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `CollSidebar` (`c-active`)            | `DictionarySidebar.tsx` — split props into `bundledProviders` / `collectionProviders`, add `My Collections` group | —                                                    |
+| `CollKebabMenu` (`c-kebab`)           | —                                                                                                                 | `CollectionKebabMenu.tsx` (Rename / Export / Delete) |
+| `NewCollectionModal` (`c-new`)        | Reuses spec-047 `Modal` shell                                                                                     | `NewCollectionModal.tsx`                             |
+| `CollAddWordModal` (`c-add`)          | `AddWordModal.tsx` — prepend destination picker                                                                   | —                                                    |
+| `ImportSummaryModal` (`c-import`)     | Reuses spec-047 `Modal` shell                                                                                     | `ImportCollectionDialog.tsx`                         |
+| `DeleteCollectionDialog` (`c-delete`) | Reuses spec-047 `ConfirmDialog` shell                                                                             | — (config only)                                      |
+| `CollEmptyState` (`c-empty`)          | —                                                                                                                 | `CollectionEmptyState.tsx`                           |
+| `MoveToMenu` (`c-move`)               | `DictionaryWorkbench.tsx` — replace hardcoded `MOVE_TARGETS`                                                      | `MoveToMenu.tsx` (popover)                           |
+| `CollToolbar`                         | `WorkbenchToolbar.tsx` — swap dataset pill source + add `Import` + `New collection` buttons + `Editable` tag      | —                                                    |
+
+### Visual fidelity expectations
+
+- **Pixel-perfect** to the handoff: spacing, font sizes (e.g. eyebrow `10/700/0.18em`, dataset pill `12.5/600`), popover widths (kebab 168px, MoveTo 210px, NewCollection modal 420px, AddWord 560px, ImportSummary 480px).
+- **Token-system-strict**: no hardcoded colors / radii / shadows; use existing CSS variables from `globals.css`. Handoff CSS file is reference only.
+- **Dark mode + a11y**: full parity — every state must be tested in dark mode (via existing `.dark` class) and pass the screen-reader smoke that spec-047 W5b established. New focus rings follow the `ring-offset-2` adjustment from spec-047 W5c.
+- **Mobile parity** for the `My Collections` sidebar group is REQUIRED (T-22 enforces).
+
+### Out of handoff scope (still in spec 048)
+
+- Non-visual: storage migration (FR-001/002), provider refactor (FR-003/004), registry hydration (FR-005), mixed-UID identity (FR-006), `dictionary-io.ts` parser/serializer (FR-010/011), bug fix (FR-015). Handoff doesn't cover these — pure code work.
 
 ---
 

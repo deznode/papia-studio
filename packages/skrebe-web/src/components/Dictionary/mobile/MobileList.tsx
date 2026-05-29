@@ -26,7 +26,7 @@ export interface MobileListProps {
   setPage: (n: number) => void;
   progress: DictionaryProgress;
   onOpenFilters: () => void;
-  onSelectEntry: (headword: string) => void;
+  onSelectEntry: (uid: string) => void;
   onOpenFab: () => void;
 }
 
@@ -255,7 +255,7 @@ export function MobileList(props: MobileListProps) {
                   const english = entry.definitions[0]?.gloss ?? "";
                   return (
                     <li
-                      key={entry.headword}
+                      key={entry.uid}
                       className={
                         idx < group.entries.length - 1
                           ? "border-b border-[#E5E5EA]"
@@ -264,7 +264,7 @@ export function MobileList(props: MobileListProps) {
                     >
                       <button
                         type="button"
-                        onClick={() => onSelectEntry(entry.headword)}
+                        onClick={() => onSelectEntry(entry.uid)}
                         className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-[#F5F5F7]"
                       >
                         <div className="min-w-0 flex-1">

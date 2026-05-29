@@ -290,14 +290,14 @@ export function DictionaryList({
               !correction?.reviewedAt;
             return (
               <DictionaryListRow
-                key={`${entry.sourceId}-${entry.headword}`}
+                key={entry.uid}
                 entry={entry}
-                selected={selectedId === entry.headword}
-                checked={checkedIds.has(entry.headword)}
+                selected={selectedId === entry.uid}
+                checked={checkedIds.has(entry.uid)}
                 bulkMode={bulkMode}
                 hasFlag={hasUserFlag || hasVirtualFlag}
-                onSelect={() => onSelect(entry.headword)}
-                onToggleCheck={() => onToggleCheck(entry.headword)}
+                onSelect={() => onSelect(entry.uid)}
+                onToggleCheck={() => onToggleCheck(entry.uid)}
               />
             );
           })

@@ -15,18 +15,17 @@ import type { WordCorrection } from "@/lib/storage/db";
  * Strategy:
  * - Mock `next/navigation` so the hook sees a controllable URL.
  * - Mock `@/lib/dictionary/registry` to return a tiny synthetic registry
- *   (Peace Corps + Community), avoiding the 3,196-row PC bundle and the
- *   Dexie-driven Community snapshot.
+ *   (Peace Corps only), avoiding the 3,196-row PC bundle.
  * - Mock `dexie-react-hooks::useLiveQuery` so we can inject correction
- *   rows + userWords snapshots without touching IDB.
+ *   rows + collectionEntries snapshots without touching IDB.
+ * - Mock `@/hooks/useCollectionRegistry` to a no-op — we exercise the
+ *   single-bundled-provider path here; multi-collection wiring lives in
+ *   `useDictionaryEntries.multi-collection.test.tsx`.
  *
- * What we cover (in priority order):
- * - URL initialization: `?q`, `?selectedId`, and legacy `?word=X&source=Y`.
- * - Selection: `nextEntry`/`prevEntry` clamp; `setSelectedId` writes URL.
- * - Bulk: `toggleChecked` / `clearChecked` state shape.
- * - Debounced `setQuery` writes `?q=`.
- * - `flagCounts.needsReview` honors `reviewedAt` (the W5d invariant).
- * - Correction overlay (headword + english + pos rename).
+ * Identity model (spec 048 T-15): `selectedId` and `checkedIds` hold
+ * `DictEntry.uid`. Fixtures synthesize `uid = "peace-corps:<headword>"`
+ * to mirror BundledProvider's compound. Legacy `?word=X` and bare
+ * `?selectedId=X` URL params resolve via `provider.lookup(x)?.uid`.
  */
 
 // ──────────────────────────────────────────────────────────────────────
@@ -44,26 +43,33 @@ vi.mock("next/navigation", () => ({
 
 // ──────────────────────────────────────────────────────────────────────
 // dexie-react-hooks mock
-// `useLiveQuery` returns the value that the test pushes via the
-// per-call recorder; the hook calls it twice (userWords + corrections),
-// so we differentiate by call index — userWords first, then corrections.
+// `useLiveQuery` is called twice (collectionEntries + corrections); we
+// discriminate by the dependency array shape — collectionEntries has
+// `[]`; corrections depends on `activeProvider` (length 1).
 // ──────────────────────────────────────────────────────────────────────
 
-let userWordsSnapshot: unknown[] = [];
+let collectionEntriesSnapshot: unknown[] = [];
 let correctionsSnapshot: WordCorrection[] = [];
 
 vi.mock("dexie-react-hooks", () => ({
   useLiveQuery: vi.fn((_factory: () => unknown, deps?: unknown[]) => {
-    // Discriminate by the dependency array shape: `userWords` query has
-    // an empty deps array (`[]`); `corrections` query depends on
-    // `activeProvider` (length 1).
-    if (Array.isArray(deps) && deps.length === 0) return userWordsSnapshot;
+    if (Array.isArray(deps) && deps.length === 0)
+      return collectionEntriesSnapshot;
     return correctionsSnapshot;
   }),
 }));
 
 // ──────────────────────────────────────────────────────────────────────
-// Registry mock — tiny synthetic Peace Corps + Community
+// useCollectionRegistry mock — no-op (this test exercises the
+// single-provider path; multi-collection wiring is in T-16).
+// ──────────────────────────────────────────────────────────────────────
+
+vi.mock("@/hooks/useCollectionRegistry", () => ({
+  useCollectionRegistry: vi.fn(),
+}));
+
+// ──────────────────────────────────────────────────────────────────────
+// Registry mock — tiny synthetic Peace Corps + empty collection Map
 // ──────────────────────────────────────────────────────────────────────
 
 interface SyntheticEntry {
@@ -75,6 +81,7 @@ interface SyntheticEntry {
 
 function buildEntries(entries: SyntheticEntry[]): DictEntry[] {
   return entries.map((e) => ({
+    uid: `peace-corps:${e.headword}`,
     headword: e.headword,
     pos: e.pos ?? null,
     dialects: ["common"],
@@ -116,36 +123,25 @@ let testEntries: DictEntry[] = [];
 vi.mock("@/lib/dictionary/registry", () => ({
   createSkrebeDictionaryRegistry: () => {
     const pc = makeProvider("peace-corps", testEntries);
-    const community = {
-      meta: {
-        id: "community",
-        name: "Community",
-        shortName: "C",
-        entryCount: 0,
-        license: "user-contributed",
-      } as DictMeta,
-      setSnapshot: vi.fn(),
-      lookup: () => undefined,
-      search: () => [],
-      listEntries: () => [],
-    };
-    const providers: DictionaryProvider[] = [
-      pc,
-      community as unknown as DictionaryProvider,
-    ];
+    const providers: DictionaryProvider[] = [pc];
     const registry: DictionaryRegistry = {
       register: vi.fn(),
+      unregister: vi.fn(),
       getProvider: (id: string) => providers.find((p) => p.meta.id === id),
       listProviders: () => providers.map((p) => p.meta),
     } as unknown as DictionaryRegistry;
-    return { registry, community };
+    return {
+      registry,
+      bundledProviders: [pc],
+      collectionProviders: new Map(),
+    };
   },
 }));
 
 // db is touched only inside the useLiveQuery factory which we've stubbed.
 vi.mock("@/lib/storage/db", () => ({
   db: {
-    userWords: { toArray: () => [] },
+    collectionEntries: { toArray: () => [] },
     wordCorrections: {
       where: () => ({ equals: () => ({ toArray: () => [] }) }),
     },
@@ -165,7 +161,7 @@ function setupURL(params: Record<string, string>): void {
 beforeEach(() => {
   vi.useRealTimers();
   routerReplaceMock.mockReset();
-  userWordsSnapshot = [];
+  collectionEntriesSnapshot = [];
   correctionsSnapshot = [];
   testEntries = buildEntries([
     { headword: "abi", english: "to open", pos: "verb" },
@@ -191,75 +187,87 @@ describe("useDictionaryEntries — URL initialization", () => {
     expect(result.current.filters.search).toBe("abi");
   });
 
-  it("?selectedId=X honors the URL over the default first entry", () => {
+  it("?selectedId=<bare headword> resolves to the bundled uid", () => {
     setupURL({ selectedId: "bati" });
     const { result } = renderHook(() => useDictionaryEntries());
-    expect(result.current.selectedId).toBe("bati");
+    // PR #116 backward-compat: bare headword in URL resolves through the
+    // provider lookup to its uid (spec 048 T-15 / FR-006).
+    expect(result.current.selectedId).toBe("peace-corps:bati");
   });
 
-  it("legacy ?word=X resolves against the active provider", () => {
+  it("?selectedId=<compound uid> passes through unchanged", () => {
+    setupURL({ selectedId: "peace-corps:kazu" });
+    const { result } = renderHook(() => useDictionaryEntries());
+    expect(result.current.selectedId).toBe("peace-corps:kazu");
+  });
+
+  it("legacy ?word=X resolves to provider.lookup(X)?.uid", () => {
     setupURL({ word: "kazu" });
     const { result } = renderHook(() => useDictionaryEntries());
-    expect(result.current.selectedId).toBe("kazu");
-  });
-
-  it("?source=X switches the active provider", () => {
-    setupURL({ source: "community" });
-    const { result } = renderHook(() => useDictionaryEntries());
-    expect(result.current.activeProvider).toBe("community");
+    expect(result.current.selectedId).toBe("peace-corps:kazu");
   });
 });
 
 describe("useDictionaryEntries — selection", () => {
-  it("default selection picks the first filtered entry when none is set", () => {
+  it("default selection picks the first filtered entry (by uid) when none is set", () => {
     const { result } = renderHook(() => useDictionaryEntries());
-    expect(result.current.selectedId).toBe("abi");
+    expect(result.current.selectedId).toBe("peace-corps:abi");
     expect(result.current.selectedEntry?.headword).toBe("abi");
+    expect(result.current.selectedEntry?.uid).toBe("peace-corps:abi");
   });
 
-  it("nextEntry advances and clamps at the end", () => {
+  it("nextEntry advances and clamps at the end (uid identity)", () => {
     const { result } = renderHook(() => useDictionaryEntries());
-    act(() => result.current.setSelectedId("bati"));
+    act(() => result.current.setSelectedId("peace-corps:bati"));
     act(() => result.current.nextEntry());
-    expect(result.current.selectedId).toBe("kazu");
+    expect(result.current.selectedId).toBe("peace-corps:kazu");
     act(() => result.current.nextEntry());
-    expect(result.current.selectedId).toBe("kazu");
+    expect(result.current.selectedId).toBe("peace-corps:kazu");
   });
 
-  it("prevEntry retreats and clamps at the start", () => {
+  it("prevEntry retreats and clamps at the start (uid identity)", () => {
     const { result } = renderHook(() => useDictionaryEntries());
-    act(() => result.current.setSelectedId("abu"));
+    act(() => result.current.setSelectedId("peace-corps:abu"));
     act(() => result.current.prevEntry());
-    expect(result.current.selectedId).toBe("abi");
+    expect(result.current.selectedId).toBe("peace-corps:abi");
     act(() => result.current.prevEntry());
-    expect(result.current.selectedId).toBe("abi");
+    expect(result.current.selectedId).toBe("peace-corps:abi");
   });
 
   it("setSelectedId writes ?selectedId= via router.replace", () => {
     const { result } = renderHook(() => useDictionaryEntries());
-    act(() => result.current.setSelectedId("bati"));
+    act(() => result.current.setSelectedId("peace-corps:bati"));
     expect(routerReplaceMock).toHaveBeenCalled();
     const lastCall = routerReplaceMock.mock.calls.at(-1)?.[0] as string;
-    expect(lastCall).toContain("selectedId=bati");
+    expect(lastCall).toContain("selectedId=peace-corps");
   });
 });
 
 describe("useDictionaryEntries — bulk selection", () => {
-  it("toggleChecked adds, then removes", () => {
+  it("toggleChecked adds, then removes (uid identity)", () => {
     const { result } = renderHook(() => useDictionaryEntries());
-    act(() => result.current.toggleChecked("abi"));
-    expect(result.current.checkedIds.has("abi")).toBe(true);
-    act(() => result.current.toggleChecked("abi"));
-    expect(result.current.checkedIds.has("abi")).toBe(false);
+    act(() => result.current.toggleChecked("peace-corps:abi"));
+    expect(result.current.checkedIds.has("peace-corps:abi")).toBe(true);
+    act(() => result.current.toggleChecked("peace-corps:abi"));
+    expect(result.current.checkedIds.has("peace-corps:abi")).toBe(false);
   });
 
   it("clearChecked empties the set", () => {
     const { result } = renderHook(() => useDictionaryEntries());
-    act(() => result.current.toggleChecked("abi"));
-    act(() => result.current.toggleChecked("bati"));
+    act(() => result.current.toggleChecked("peace-corps:abi"));
+    act(() => result.current.toggleChecked("peace-corps:bati"));
     expect(result.current.checkedIds.size).toBe(2);
     act(() => result.current.clearChecked());
     expect(result.current.checkedIds.size).toBe(0);
+  });
+
+  it("checkedEntries resolves the uid set against allEntries", () => {
+    const { result } = renderHook(() => useDictionaryEntries());
+    act(() => result.current.toggleChecked("peace-corps:abi"));
+    act(() => result.current.toggleChecked("peace-corps:bati"));
+    expect(result.current.checkedEntries.map((e) => e.headword).sort()).toEqual(
+      ["abi", "bati"]
+    );
   });
 });
 

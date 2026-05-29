@@ -10,11 +10,12 @@ import {
 import { useLiveQuery } from "dexie-react-hooks";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { db } from "@/lib/storage/db";
-import type { WordCorrection } from "@/lib/storage/db";
+import type { CollectionEntry, WordCorrection } from "@/lib/storage/db";
 import {
   createSkrebeDictionaryRegistry,
   type SkrebeDictionaryRegistry,
 } from "@/lib/dictionary/registry";
+import { useCollectionRegistry } from "@/hooks/useCollectionRegistry";
 
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_KEY = "dictionary-page-size";
@@ -76,11 +77,15 @@ export interface UseDictionaryEntriesResult {
   filters: DictionaryFilters;
   setFilters: (filters: DictionaryFilters) => void;
   providers: DictMeta[];
+  /** Read-only bundled datasets (e.g. Peace Corps). Subset of `providers`. */
+  bundledProviders: DictMeta[];
+  /** User-owned collections (one DictMeta per `db.collections` row). Subset of `providers`. */
+  collectionProviders: DictMeta[];
   activeProvider: string;
   setActiveProvider: (id: string) => void;
   corrections: WordCorrection[];
   getCorrectionForWord: (word: string) => WordCorrection | undefined;
-  // spec-047 additions
+  // spec-047 additions (identity migrated to DictEntry.uid in spec 048 T-15)
   selectedId: string | null;
   setSelectedId: (id: string | null) => void;
   checkedIds: Set<string>;
@@ -117,19 +122,44 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   const searchParams = useSearchParams();
 
   // Stable registry instance across renders. useState's lazy initializer
-  // runs once on mount and the destructured `registry`/`community` are
-  // referentially stable thereafter — safe to use in useMemo/useEffect deps.
-  const [{ registry, community }] = useState<SkrebeDictionaryRegistry>(() =>
-    createSkrebeDictionaryRegistry()
+  // runs once on mount; the destructured refs (registry, bundledProviders,
+  // collectionProviders) stay referentially stable thereafter — safe to use
+  // in useMemo/useEffect deps. Per spec-047 W7/T-31.
+  const [{ registry, bundledProviders, collectionProviders }] =
+    useState<SkrebeDictionaryRegistry>(() => createSkrebeDictionaryRegistry());
+
+  // Hydrate user-collection providers from `db.collections` (spec 048 T-12).
+  useCollectionRegistry(registry, collectionProviders);
+
+  // Stable set of bundled-provider ids for sidebar partitioning. Bundled
+  // membership never changes after factory construction; user-collection
+  // membership changes via the livequery reconciliation above.
+  const bundledIds = useMemo(
+    () => new Set(bundledProviders.map((p) => p.meta.id)),
+    [bundledProviders]
   );
 
-  // Subscribe to userWords for Community provider snapshot.
-  const userWordsQuery = useLiveQuery(() => db.userWords.toArray(), []);
+  // Subscribe to all collection entries; per-collection dispatch happens
+  // below by grouping by `collectionId`.
+  const collectionEntriesQuery = useLiveQuery(
+    () => db.collectionEntries.toArray(),
+    []
+  );
   useEffect(() => {
-    if (userWordsQuery) {
-      community.setSnapshot(userWordsQuery);
+    if (!collectionEntriesQuery) return;
+    // Group rows by collectionId, then `setSnapshot` each provider.
+    // Providers not represented in this emit receive an empty snapshot —
+    // this is the correct behavior when a collection has no entries.
+    const grouped = new Map<string, CollectionEntry[]>();
+    for (const row of collectionEntriesQuery) {
+      const arr = grouped.get(row.collectionId);
+      if (arr) arr.push(row);
+      else grouped.set(row.collectionId, [row]);
     }
-  }, [userWordsQuery, community]);
+    for (const [id, provider] of collectionProviders) {
+      provider.setSnapshot(grouped.get(id) ?? []);
+    }
+  }, [collectionEntriesQuery, collectionProviders]);
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSizeRaw] = useState(getStoredPageSize);
@@ -236,7 +266,30 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     };
   }, []);
 
-  const providers = useMemo(() => registry.listProviders(), [registry]);
+  // `listProviders()` reflects current registry membership including
+  // dynamically registered user-collection providers. Track
+  // `collectionEntriesQuery` so the memo recomputes after `useCollectionRegistry`
+  // mutates the registry on a `db.collections` emit — the entries livequery
+  // fires in lockstep with the collections livequery on Dexie commits.
+
+  const providers = useMemo(
+    () => registry.listProviders(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [registry, collectionEntriesQuery]
+  );
+
+  // Partition providers into bundled vs collection metas for the sidebar
+  // split-props contract (spec 048 T-17). Stable refs as long as the
+  // underlying `providers` array is — important for the sidebar's render
+  // perf (no spurious memo invalidations on a no-op livequery emit).
+  const bundledProviderMetas = useMemo(
+    () => providers.filter((p) => bundledIds.has(p.id)),
+    [providers, bundledIds]
+  );
+  const collectionProviderMetas = useMemo(
+    () => providers.filter((p) => !bundledIds.has(p.id)),
+    [providers, bundledIds]
+  );
 
   // Load corrections from IndexedDB (reactive).
   const correctionsQuery = useLiveQuery(
@@ -267,11 +320,13 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       if (!provider) return [];
       return provider.listEntries(0, provider.meta.entryCount);
     },
-    // CommunityProvider mutates its snapshot in place — `provider` stays
-    // referentially equal but `provider.meta.entryCount` shifts. Tracking
-    // `userWordsQuery` is what forces recompute after `setSnapshot` fires.
+    // Per-collection providers mutate their snapshot in place — `provider`
+    // stays referentially equal but `provider.meta.entryCount` shifts.
+    // Tracking `collectionEntriesQuery` is what forces recompute after a
+    // `setSnapshot` fires. Same pattern as spec-047 W7/T-33 (formerly
+    // `userWordsQuery`).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [provider, userWordsQuery]
+    [provider, collectionEntriesQuery]
   );
 
   const filteredEntries = useMemo(() => {
@@ -401,6 +456,14 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   }, [allEntries, correctionMap]);
 
   // Initialize from URL once on mount (after provider is ready).
+  //
+  // Identity tolerance (spec 048 FR-006 / T-15): `?selectedId=` accepts
+  // three shapes — bundled compound (`peace-corps:kaza`), opaque
+  // collection uid (nanoid), or bare-headword legacy (`kaza`). We try a
+  // headword `lookup` first; on hit, normalize to `match.uid`. On miss,
+  // pass the param through unchanged — it's already a uid (or will fall
+  // through the default-selection effect's "selection filtered out"
+  // branch). Legacy `?word=X` resolves via the same `lookup` → `uid`.
   useEffect(() => {
     if (didInitFromUrlRef.current) return;
     if (!provider) return;
@@ -419,20 +482,19 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       setActiveProviderRaw(sourceParam);
     }
 
+    const targetProvider =
+      sourceParam && registry.getProvider(sourceParam)
+        ? registry.getProvider(sourceParam)
+        : provider;
+
     if (selectedParam) {
-      setSelectedIdRaw(selectedParam);
+      const match = targetProvider?.lookup(selectedParam);
+      setSelectedIdRaw(match?.uid ?? selectedParam);
       urlSelectionPendingRef.current = true;
     } else if (wordParam) {
-      // Legacy ?word=X — resolve against the (possibly switched) provider.
-      const targetProvider =
-        sourceParam && registry.getProvider(sourceParam)
-          ? registry.getProvider(sourceParam)
-          : provider;
-      const match = targetProvider
-        ?.listEntries(0, targetProvider.meta.entryCount)
-        .find((e) => e.headword.toLowerCase() === wordParam.toLowerCase());
+      const match = targetProvider?.lookup(wordParam);
       if (match) {
-        setSelectedIdRaw(match.headword);
+        setSelectedIdRaw(match.uid);
         urlSelectionPendingRef.current = true;
       }
     }
@@ -452,38 +514,38 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       return;
     }
     if (selectedId) {
-      const found = filteredEntries.some((e) => e.headword === selectedId);
+      const found = filteredEntries.some((e) => e.uid === selectedId);
       if (found) return;
       // Selection filtered out — fall back to first visible entry.
       const first = filteredEntries[0];
-      setSelectedIdRaw(first ? first.headword : null);
+      setSelectedIdRaw(first ? first.uid : null);
       return;
     }
     const first = filteredEntries[0];
-    if (first) setSelectedIdRaw(first.headword);
+    if (first) setSelectedIdRaw(first.uid);
   }, [filteredEntries, selectedId]);
 
   const nextEntry = useCallback(() => {
     if (filteredEntries.length === 0) return;
     setSelectedIdRaw((current) => {
-      if (!current) return filteredEntries[0]?.headword ?? null;
-      const idx = filteredEntries.findIndex((e) => e.headword === current);
-      if (idx === -1) return filteredEntries[0]?.headword ?? null;
+      if (!current) return filteredEntries[0]?.uid ?? null;
+      const idx = filteredEntries.findIndex((e) => e.uid === current);
+      if (idx === -1) return filteredEntries[0]?.uid ?? null;
       const nextIdx = Math.min(idx + 1, filteredEntries.length - 1);
       const next = filteredEntries[nextIdx];
-      return next ? next.headword : current;
+      return next ? next.uid : current;
     });
   }, [filteredEntries]);
 
   const prevEntry = useCallback(() => {
     if (filteredEntries.length === 0) return;
     setSelectedIdRaw((current) => {
-      if (!current) return filteredEntries[0]?.headword ?? null;
-      const idx = filteredEntries.findIndex((e) => e.headword === current);
-      if (idx === -1) return filteredEntries[0]?.headword ?? null;
+      if (!current) return filteredEntries[0]?.uid ?? null;
+      const idx = filteredEntries.findIndex((e) => e.uid === current);
+      if (idx === -1) return filteredEntries[0]?.uid ?? null;
       const prevIdx = Math.max(idx - 1, 0);
       const prev = filteredEntries[prevIdx];
-      return prev ? prev.headword : current;
+      return prev ? prev.uid : current;
     });
   }, [filteredEntries]);
 
@@ -501,22 +563,22 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
 
   const selectedIndex = useMemo(() => {
     if (!selectedId) return null;
-    const idx = filteredEntries.findIndex((e) => e.headword === selectedId);
+    const idx = filteredEntries.findIndex((e) => e.uid === selectedId);
     return idx === -1 ? null : idx + 1;
   }, [filteredEntries, selectedId]);
 
   const selectedEntry = useMemo<DictEntry | null>(() => {
     if (!selectedId) return null;
-    return filteredEntries.find((e) => e.headword === selectedId) ?? null;
+    return filteredEntries.find((e) => e.uid === selectedId) ?? null;
   }, [filteredEntries, selectedId]);
 
-  // Resolve `checkedIds` (a Set of correction-overlaid headwords) against the
-  // full active-dataset entry list — independent of the current filter, so
-  // bulk operations still target rows that were checked before the user
+  // Resolve `checkedIds` (a Set of DictEntry.uid values) against the full
+  // active-dataset entry list — independent of the current filter, so bulk
+  // operations still target rows that were checked before the user
   // narrowed the filter and hid them.
   const checkedEntries = useMemo<DictEntry[]>(() => {
     if (checkedIds.size === 0) return [];
-    const byHeadword = new Map<string, DictEntry>();
+    const byUid = new Map<string, DictEntry>();
     for (const e of allEntries) {
       const correction = correctionMap.get(e.headword.toLowerCase());
       const firstDef = e.definitions[0];
@@ -532,11 +594,11 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
             pos: correction.corrections.pos ?? e.pos,
           }
         : e;
-      byHeadword.set(overlaid.headword, overlaid);
+      byUid.set(overlaid.uid, overlaid);
     }
     const out: DictEntry[] = [];
     for (const id of checkedIds) {
-      const entry = byHeadword.get(id);
+      const entry = byUid.get(id);
       if (entry) out.push(entry);
     }
     return out;
@@ -553,6 +615,8 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     filters,
     setFilters,
     providers,
+    bundledProviders: bundledProviderMetas,
+    collectionProviders: collectionProviderMetas,
     activeProvider,
     setActiveProvider,
     corrections,

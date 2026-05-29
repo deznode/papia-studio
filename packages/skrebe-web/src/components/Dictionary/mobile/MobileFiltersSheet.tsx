@@ -35,8 +35,6 @@ export interface MobileFiltersSheetProps {
 
 const DATASET_DOT_COLORS: Record<string, string> = {
   "peace-corps": "var(--primary)",
-  "lopes-da-silva": "var(--accent)",
-  community: "var(--success)",
 };
 
 const COLLECTION_DOT_PALETTE = [

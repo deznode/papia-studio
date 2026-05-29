@@ -32,8 +32,6 @@ export interface MobileListProps {
 
 const DATASET_DOT_COLORS: Record<string, string> = {
   "peace-corps": "var(--primary)",
-  "lopes-da-silva": "var(--accent)",
-  community: "var(--success)",
 };
 
 function formatNumber(n: number): string {

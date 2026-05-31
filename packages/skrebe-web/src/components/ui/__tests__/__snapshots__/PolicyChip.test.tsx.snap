@@ -1,0 +1,109 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`PolicyChip > snapshot — avoid @ lg 1`] = `
+<DocumentFragment>
+  <span
+    class="inline-flex items-center rounded-full font-semibold tracking-[0.05em] uppercase select-none h-[22px] px-2 text-[12px] gap-1.5"
+    data-policy="avoid"
+    data-size="lg"
+    style="background: oklch(from var(--destructive) l c h / 0.12); color: var(--destructive);"
+  >
+    <span
+      aria-hidden="true"
+      class="rounded-full h-[6px] w-[6px]"
+      style="background: var(--destructive);"
+    />
+    AVOID
+  </span>
+</DocumentFragment>
+`;
+
+exports[`PolicyChip > snapshot — avoid @ sm 1`] = `
+<DocumentFragment>
+  <span
+    class="inline-flex items-center rounded-full font-semibold tracking-[0.05em] uppercase select-none h-[18px] px-1.5 text-[10.5px] gap-1"
+    data-policy="avoid"
+    data-size="sm"
+    style="background: oklch(from var(--destructive) l c h / 0.12); color: var(--destructive);"
+  >
+    <span
+      aria-hidden="true"
+      class="rounded-full h-[5px] w-[5px]"
+      style="background: var(--destructive);"
+    />
+    AVOID
+  </span>
+</DocumentFragment>
+`;
+
+exports[`PolicyChip > snapshot — must @ lg 1`] = `
+<DocumentFragment>
+  <span
+    class="inline-flex items-center rounded-full font-semibold tracking-[0.05em] uppercase select-none h-[22px] px-2 text-[12px] gap-1.5"
+    data-policy="must"
+    data-size="lg"
+    style="background: oklch(from var(--success) l c h / 0.12); color: var(--success);"
+  >
+    <span
+      aria-hidden="true"
+      class="rounded-full h-[6px] w-[6px]"
+      style="background: var(--success);"
+    />
+    MUST
+  </span>
+</DocumentFragment>
+`;
+
+exports[`PolicyChip > snapshot — must @ sm 1`] = `
+<DocumentFragment>
+  <span
+    class="inline-flex items-center rounded-full font-semibold tracking-[0.05em] uppercase select-none h-[18px] px-1.5 text-[10.5px] gap-1"
+    data-policy="must"
+    data-size="sm"
+    style="background: oklch(from var(--success) l c h / 0.12); color: var(--success);"
+  >
+    <span
+      aria-hidden="true"
+      class="rounded-full h-[5px] w-[5px]"
+      style="background: var(--success);"
+    />
+    MUST
+  </span>
+</DocumentFragment>
+`;
+
+exports[`PolicyChip > snapshot — should @ lg 1`] = `
+<DocumentFragment>
+  <span
+    class="inline-flex items-center rounded-full font-semibold tracking-[0.05em] uppercase select-none h-[22px] px-2 text-[12px] gap-1.5"
+    data-policy="should"
+    data-size="lg"
+    style="background: oklch(from var(--warning) l c h / 0.12); color: var(--warning);"
+  >
+    <span
+      aria-hidden="true"
+      class="rounded-full h-[6px] w-[6px]"
+      style="background: var(--warning);"
+    />
+    SHOULD
+  </span>
+</DocumentFragment>
+`;
+
+exports[`PolicyChip > snapshot — should @ sm 1`] = `
+<DocumentFragment>
+  <span
+    class="inline-flex items-center rounded-full font-semibold tracking-[0.05em] uppercase select-none h-[18px] px-1.5 text-[10.5px] gap-1"
+    data-policy="should"
+    data-size="sm"
+    style="background: oklch(from var(--warning) l c h / 0.12); color: var(--warning);"
+  >
+    <span
+      aria-hidden="true"
+      class="rounded-full h-[5px] w-[5px]"
+      style="background: var(--warning);"
+    />
+    SHOULD
+  </span>
+</DocumentFragment>
+`;

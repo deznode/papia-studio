@@ -45,7 +45,16 @@ export type EntryOrigin =
       installedAt: number;
     }
   | { kind: "global" }
-  | { kind: "bundle" };
+  | { kind: "bundle" }
+  // Spec 049: consumed by cross-ref selectors only (CollectionHit ↔ EntryOrigin).
+  // Not produced by mergeGlossaries — the dictionary side is NEVER merged into
+  // the effective glossary (ADR-0014 normative-vs-descriptive boundary).
+  | {
+      kind: "collection";
+      collectionId: string;
+      collectionName: string;
+      entryUid: string;
+    };
 
 export type EffectiveGlossaryEntry = GlossaryEntry & {
   _origin: EntryOrigin;

@@ -127,6 +127,7 @@ data/test/*.flac
 
 # Brainstorming visual companion artifacts
 .superpowers/
+.prototype
 
 # -----------------------------------------------------------------------------
 # OS Generated

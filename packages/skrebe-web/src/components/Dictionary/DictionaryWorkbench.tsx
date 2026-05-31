@@ -728,7 +728,7 @@ export function DictionaryWorkbench() {
                 onSelectProvider={setActiveProvider}
                 progress={progress}
                 correctionCount={corrections.length}
-                onAddWord={handleAddWord}
+                onAddWord={() => handleAddWord()}
               />
             )
           }

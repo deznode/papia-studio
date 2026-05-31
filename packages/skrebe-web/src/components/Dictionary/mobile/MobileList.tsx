@@ -336,7 +336,7 @@ export function MobileList(props: MobileListProps) {
         type="button"
         onClick={onOpenFab}
         aria-label="Suggest a fix"
-        className="absolute right-5 bottom-6 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-white"
+        className="fixed right-5 bottom-6 z-40 inline-flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[var(--primary)] text-white"
         style={{ boxShadow: "0 8px 24px oklch(0.55 0.2 260 / 0.35)" }}
       >
         <svg

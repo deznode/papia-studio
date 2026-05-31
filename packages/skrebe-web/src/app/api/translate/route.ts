@@ -11,6 +11,7 @@ import {
 } from "@/lib/model-factory";
 import { PROVIDER_CONFIGS } from "@/lib/ai-providers";
 import {
+  type DictionaryContext,
   type GlossaryContext,
   type UserWordContext,
   buildTranslateSystemPrompt,
@@ -20,12 +21,65 @@ import {
 const MAX_TEXT_LENGTH = 5_000;
 const MAX_GLOSSARY_ENTRIES = 50;
 const MAX_USER_WORDS = 100;
+/**
+ * Spec-049 FR-006: server-side cap on TOTAL dictionary-context entries (sum
+ * across all opted-in collections). Excess entries are silently dropped from
+ * the trailing (newest) collections — the caller pre-sorts by
+ * `Collection.createdAt` ASC so user intent matches the eviction order.
+ */
+const MAX_DICTIONARY_ENTRIES = 200;
 
 interface TranslateRequestBody {
   text?: string;
   variant?: Variant;
   glossary?: GlossaryContext[];
   userWords?: UserWordContext[];
+  /** Spec-049 FR-006 opt-in collection context (caller pre-sorted oldest-first). */
+  dictionary?: DictionaryContext[];
+}
+
+/**
+ * Trim the dictionary array so the total entry count does not exceed
+ * `MAX_DICTIONARY_ENTRIES`. Drops from the tail (newest collections) so the
+ * caller's `createdAt`-ASC sort drives the eviction order. Returns `undefined`
+ * for empty / nullish input to preserve the FR-006 prompt-cache invariance —
+ * the prompt builder must receive `undefined`, not an empty array, to skip
+ * the `<dictionary_context>` block entirely (Risk 7).
+ */
+function capDictionaryContext(
+  input: DictionaryContext[] | undefined
+): DictionaryContext[] | undefined {
+  if (!input?.length) return undefined;
+  const capped: DictionaryContext[] = [];
+  let total = 0;
+  let droppedCollections = 0;
+  let droppedEntries = 0;
+  for (const collection of input) {
+    if (total >= MAX_DICTIONARY_ENTRIES) {
+      droppedCollections += 1;
+      droppedEntries += collection.entries.length;
+      continue;
+    }
+    const remaining = MAX_DICTIONARY_ENTRIES - total;
+    if (collection.entries.length <= remaining) {
+      capped.push(collection);
+      total += collection.entries.length;
+      continue;
+    }
+    capped.push({
+      collection: collection.collection,
+      entries: collection.entries.slice(0, remaining),
+    });
+    droppedEntries += collection.entries.length - remaining;
+    total = MAX_DICTIONARY_ENTRIES;
+  }
+  if (droppedEntries > 0 || droppedCollections > 0) {
+    console.warn(
+      `[translate] dictionary capped at ${MAX_DICTIONARY_ENTRIES} entries: ` +
+        `dropped ${droppedEntries} entries across ${droppedCollections} fully-dropped collections`
+    );
+  }
+  return capped.length > 0 ? capped : undefined;
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -44,7 +98,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (quota?.errorResponse) return quota.errorResponse;
 
     const body = (await request.json()) as TranslateRequestBody;
-    const { text, variant = "Sotavento", glossary, userWords } = body;
+    const {
+      text,
+      variant = "Sotavento",
+      glossary,
+      userWords,
+      dictionary,
+    } = body;
 
     if (!text?.trim()) {
       return NextResponse.json({ error: "No text provided" }, { status: 400 });
@@ -76,6 +136,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
     const cappedGlossary = glossary?.slice(0, MAX_GLOSSARY_ENTRIES);
     const cappedUserWords = userWords?.slice(0, MAX_USER_WORDS);
+    const cappedDictionary = capDictionaryContext(dictionary);
 
     // Eval harness pins sampling to greedy decode (temperature: 0, topK: 1)
     // to reduce variance that otherwise flips pass/fail across runs.
@@ -89,6 +150,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       prompt: buildTranslateUserPrompt(text, {
         glossary: cappedGlossary,
         userWords: cappedUserWords,
+        dictionary: cappedDictionary,
       }),
       temperature: isEvalRun ? 0 : 0.3,
       ...(isEvalRun && { topK: 1 }),

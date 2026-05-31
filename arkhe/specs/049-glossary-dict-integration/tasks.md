@@ -346,7 +346,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/DictionaryL
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none (independent of W1/W2)
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/lib/storage/translation-context.ts`, `packages/skrebe-web/src/lib/storage/__tests__/translation-context.test.ts`
@@ -381,7 +381,7 @@ pnpm -C packages/skrebe-web test src/lib/storage/__tests__/translation-context.t
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04, T-10]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/DictionarySidebar.tsx`
@@ -418,7 +418,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/DictionaryS
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/WorkbenchToolbar.tsx`
@@ -449,7 +449,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/WorkbenchTo
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04, T-10]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/mobile/MobileFiltersSheet.tsx`, corresponding `__tests__`
@@ -480,7 +480,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/mobile/__tests__/Mobi
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/DictionaryWorkbench.tsx`
@@ -514,7 +514,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/DictionaryW
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05, T-06, T-10]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/services/translationService.ts`, `packages/skrebe-web/src/app/api/translate/route.ts`, `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
@@ -550,7 +550,7 @@ pnpm -C packages/skrebe-web test src/services/__tests__/translationService.test.
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05, T-15]
 **Wave**: 3
 **Files**: `packages/llm-core/src/prompts/translate-prompt.ts`, `packages/llm-core/src/prompts/__tests__/translate-prompt.test.ts`

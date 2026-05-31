@@ -192,3 +192,160 @@ describe("MobileFiltersSheet — My Collections section (spec 048 T-22)", () => 
     expect(onClose).toHaveBeenCalled();
   });
 });
+
+describe("MobileFiltersSheet — translation-context toggles (spec-049 FR-005 mobile parity)", () => {
+  it("renders a MiniToggle next to each writable collection when handler is wired", () => {
+    const { getByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[DEFAULT_COLLECTION, FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={59}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    expect(
+      getByLabelText(/Enable My words as translation context/i)
+    ).toBeTruthy();
+    expect(
+      getByLabelText(/Enable Fogo fieldwork as translation context/i)
+    ).toBeTruthy();
+  });
+
+  it("does NOT render any toggle when handler is omitted", () => {
+    const { queryByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={0}
+      />
+    );
+    expect(
+      queryByLabelText(/Fogo fieldwork as translation context/i)
+    ).toBeNull();
+  });
+
+  it("reflects checked state from enabledTranslationContextIds", () => {
+    const { getByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[DEFAULT_COLLECTION, FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={59}
+        enabledTranslationContextIds={["col_fogo"]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    const fogoToggle = getByLabelText(
+      /Disable Fogo fieldwork as translation context/i
+    );
+    expect(fogoToggle.getAttribute("aria-checked")).toBe("true");
+    const defaultToggle = getByLabelText(
+      /Enable My words as translation context/i
+    );
+    expect(defaultToggle.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("fires onToggleTranslationContext immediately on tap (no draft, no Apply)", () => {
+    const onToggle = vi.fn();
+    const setActive = vi.fn();
+    const { getByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        setActiveProvider={setActive}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={47}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={onToggle}
+      />
+    );
+    fireEvent.click(
+      getByLabelText(/Enable Fogo fieldwork as translation context/i)
+    );
+    expect(onToggle).toHaveBeenCalledWith("col_fogo");
+    // Toggle is single-source — does NOT bubble into the dataset draft.
+    expect(setActive).not.toHaveBeenCalled();
+  });
+
+  it("renders the caption when handler is wired and ≥1 collection exists", () => {
+    const { getByText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={0}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    expect(
+      getByText(/Toggle a collection to use as translation context/i)
+    ).toBeTruthy();
+  });
+
+  it("does NOT render the caption when no collections exist (avoids dangling tip)", () => {
+    const { queryByText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[]}
+        activeProvider="peace-corps"
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={0}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    expect(
+      queryByText(/Toggle a collection to use as translation context/i)
+    ).toBeNull();
+  });
+});

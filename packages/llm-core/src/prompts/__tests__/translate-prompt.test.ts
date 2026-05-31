@@ -96,3 +96,82 @@ describe("buildTranslateUserPrompt", () => {
     expect(prompt).toContain("<source_text>");
   });
 });
+
+describe("buildTranslateUserPrompt — spec-049 <dictionary_context> block", () => {
+  const SAMPLE_DICTIONARY = [
+    {
+      collection: "Fogo fieldwork",
+      entries: [
+        { headword: "txuba", pos: "noun" as const, english: "rain" },
+        { headword: "djuda", pos: "verb" as const, english: "help" },
+      ],
+    },
+  ];
+
+  it("emits <dictionary_context> when dictionary is non-empty", () => {
+    const prompt = buildTranslateUserPrompt("Hello", {
+      dictionary: SAMPLE_DICTIONARY,
+    });
+    expect(prompt).toContain("<dictionary_context>");
+    expect(prompt).toContain("</dictionary_context>");
+    expect(prompt).toContain("Fogo fieldwork");
+    expect(prompt).toContain("txuba");
+    expect(prompt).toContain("djuda");
+  });
+
+  it("does NOT emit <dictionary_context> when dictionary is empty array", () => {
+    const prompt = buildTranslateUserPrompt("Hello", { dictionary: [] });
+    expect(prompt).not.toContain("<dictionary_context>");
+  });
+
+  it("does NOT emit <dictionary_context> when dictionary is omitted", () => {
+    const prompt = buildTranslateUserPrompt("Hello");
+    expect(prompt).not.toContain("<dictionary_context>");
+  });
+
+  it("places <dictionary_context> AFTER <accepted_vocabulary> and BEFORE <source_text>", () => {
+    const prompt = buildTranslateUserPrompt("Hello", {
+      glossary: [{ source: "hello", targets: ["ola"], policy: "must" }],
+      userWords: [{ word: "txuba" }],
+      dictionary: SAMPLE_DICTIONARY,
+    });
+    const glossaryIdx = prompt.indexOf("<glossary>");
+    const acceptedIdx = prompt.indexOf("<accepted_vocabulary>");
+    const dictionaryIdx = prompt.indexOf("<dictionary_context>");
+    const sourceIdx = prompt.indexOf("<source_text>");
+    expect(glossaryIdx).toBeGreaterThanOrEqual(0);
+    expect(acceptedIdx).toBeGreaterThan(glossaryIdx);
+    expect(dictionaryIdx).toBeGreaterThan(acceptedIdx);
+    expect(sourceIdx).toBeGreaterThan(dictionaryIdx);
+  });
+
+  // ---- Risk 7: prompt-cache invariance ----
+
+  it("RISK 7 — empty dictionary array yields byte-for-byte identical prompt to a no-dictionary call", () => {
+    const a = buildTranslateUserPrompt("Hello world", { dictionary: [] });
+    const b = buildTranslateUserPrompt("Hello world");
+    expect(a).toBe(b);
+  });
+
+  it("RISK 7 — omitted dictionary key yields the same prompt with or without other options", () => {
+    const withDict = buildTranslateUserPrompt("Hello", {
+      glossary: [{ source: "hello", targets: ["ola"], policy: "must" }],
+      userWords: [{ word: "txuba" }],
+      dictionary: [],
+    });
+    const withoutDict = buildTranslateUserPrompt("Hello", {
+      glossary: [{ source: "hello", targets: ["ola"], policy: "must" }],
+      userWords: [{ word: "txuba" }],
+    });
+    expect(withDict).toBe(withoutDict);
+  });
+
+  it("RISK 7 — frozen baseline: pre-049 no-context prompt is byte-for-byte stable", () => {
+    // This is the "any future prompt-builder edit that breaks empty-array
+    // invariance fails CI fast" assertion. The exact string is the canonical
+    // pre-049 shape (just <source_text>); any drift here forces the
+    // contributor to explicitly own the cache-busting change.
+    const prompt = buildTranslateUserPrompt("Hello world");
+    expect(prompt).toBe("<source_text>\nHello world\n</source_text>");
+  });
+});

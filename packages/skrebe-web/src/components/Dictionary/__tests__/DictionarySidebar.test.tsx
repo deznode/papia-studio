@@ -306,3 +306,181 @@ describe("DictionarySidebar — My Collections section", () => {
     expect(queryByLabelText("New collection")).toBeTruthy();
   });
 });
+
+describe("DictionarySidebar — translation-context toggles (spec-049 FR-005)", () => {
+  it("renders a MiniToggle on each writable collection row when handler is wired", () => {
+    const { getByLabelText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[DEFAULT_COLLECTION, FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        onCreateCollection={vi.fn()}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    expect(
+      getByLabelText(/Enable My words as translation context/i)
+    ).toBeTruthy();
+    expect(
+      getByLabelText(/Enable Fogo fieldwork as translation context/i)
+    ).toBeTruthy();
+  });
+
+  it("does NOT render a MiniToggle on bundled rows even when handler is wired", () => {
+    const { queryByLabelText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    expect(queryByLabelText(/Peace Corps as translation context/i)).toBeNull();
+  });
+
+  it("does NOT render any MiniToggle when onToggleTranslationContext is absent", () => {
+    const { queryByLabelText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+      />
+    );
+    expect(
+      queryByLabelText(/Fogo fieldwork as translation context/i)
+    ).toBeNull();
+  });
+
+  it("reflects checked state from enabledTranslationContextIds", () => {
+    const { getByLabelText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[DEFAULT_COLLECTION, FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        enabledTranslationContextIds={["col_fogo"]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    const fogoToggle = getByLabelText(
+      /Disable Fogo fieldwork as translation context/i
+    );
+    expect(fogoToggle.getAttribute("aria-checked")).toBe("true");
+    const defaultToggle = getByLabelText(
+      /Enable My words as translation context/i
+    );
+    expect(defaultToggle.getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("fires onToggleTranslationContext(id) when the switch is clicked", () => {
+    const onToggle = vi.fn();
+    const { getByLabelText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={onToggle}
+      />
+    );
+    fireEvent.click(
+      getByLabelText(/Enable Fogo fieldwork as translation context/i)
+    );
+    expect(onToggle).toHaveBeenCalledWith("col_fogo");
+  });
+
+  it("toggle click does not bubble to row select", () => {
+    const onSelect = vi.fn();
+    const onToggle = vi.fn();
+    const { getByLabelText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        onSelectProvider={onSelect}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={onToggle}
+      />
+    );
+    fireEvent.click(
+      getByLabelText(/Enable Fogo fieldwork as translation context/i)
+    );
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("renders the FR-005 caption when handler is wired (under My Collections)", () => {
+    const { getByText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        enabledTranslationContextIds={[]}
+        onToggleTranslationContext={vi.fn()}
+      />
+    );
+    expect(
+      getByText(/Toggle a collection to use as translation context/i)
+    ).toBeTruthy();
+  });
+
+  it("does NOT render the caption when no handler is wired", () => {
+    const { queryByText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+      />
+    );
+    expect(
+      queryByText(/Toggle a collection to use as translation context/i)
+    ).toBeNull();
+  });
+});

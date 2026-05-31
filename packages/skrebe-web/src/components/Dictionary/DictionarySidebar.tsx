@@ -15,6 +15,7 @@ import type {
 } from "@/hooks/useDictionaryEntries";
 import { DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { MiniToggle } from "@/components/ui/MiniToggle";
 
 interface DictionarySidebarProps {
   /** Read-only bundled providers (e.g. Peace Corps). Lock icon, no kebab. */
@@ -46,6 +47,18 @@ interface DictionarySidebarProps {
   onExportCollection?: (id: string, format: "csv" | "json") => void;
   /** Open the delete-confirm dialog for the given collection. */
   onDeleteCollection?: (id: string) => void;
+  /**
+   * IDs of writable collections currently enabled as translation context
+   * (spec-049 FR-005). Drives the per-row MiniToggle state. Empty array when
+   * no collections are enabled.
+   */
+  enabledTranslationContextIds?: string[];
+  /**
+   * Fired when the user toggles the translation-context MiniToggle on a
+   * writable collection row (spec-049 FR-005). The handler is expected to
+   * persist via `translationContextService.add/remove(id)`.
+   */
+  onToggleTranslationContext?: (collectionId: string) => void;
 }
 
 // Static class maps so Tailwind's JIT can discover them statically.
@@ -90,8 +103,12 @@ interface NavRowProps {
   dotClass?: string;
   label: string;
   count?: number;
-  /** Extra right padding to reserve room for an absolutely-positioned kebab. */
-  reservedRight?: boolean;
+  /**
+   * Extra right padding to reserve room for absolutely-positioned overlays:
+   * - `"kebab"` (~28px): kebab only (bundled / unwired collection rows).
+   * - `"kebab-toggle"` (~54px): MiniToggle + kebab (FR-005-eligible collection rows).
+   */
+  reservedRight?: "kebab" | "kebab-toggle";
   /** Inline lock affordance — read-only bundled rows. */
   locked?: boolean;
   /** Tag pill (e.g. "default") rendered between label and count. */
@@ -108,13 +125,17 @@ function NavRow({
   locked,
   tag,
 }: NavRowProps) {
+  const reservedRightClass =
+    reservedRight === "kebab-toggle"
+      ? "pr-[54px] pl-2.5"
+      : reservedRight === "kebab"
+        ? "pr-7 pl-2.5"
+        : "px-2.5";
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-[5px] py-1.5 text-left text-[13px] transition-colors ${
-        reservedRight ? "pr-7 pl-2.5" : "px-2.5"
-      } ${
+      className={`flex w-full items-center gap-2 rounded-[5px] py-1.5 text-left text-[13px] transition-colors ${reservedRightClass} ${
         active
           ? "bg-background font-semibold text-foreground shadow-[0_0_0_1px_var(--border-muted)]"
           : "font-medium text-foreground-muted hover:bg-background"
@@ -336,6 +357,15 @@ interface CollectionRowProps {
   onExportJSON?: () => void;
   onDelete?: () => void;
   isDefault: boolean;
+  /**
+   * Whether this collection is currently enabled as translation context
+   * (spec-049 FR-005). When `onToggleTranslationContext` is omitted, the
+   * MiniToggle is not rendered (e.g. on bundled rows or when the workbench
+   * hasn't wired the handler yet).
+   */
+  translationContextChecked?: boolean;
+  /** Fired when the user toggles the per-collection translation-context switch. */
+  onToggleTranslationContext?: () => void;
 }
 
 function CollectionRow({
@@ -347,10 +377,13 @@ function CollectionRow({
   onExportJSON,
   onDelete,
   isDefault,
+  translationContextChecked,
+  onToggleTranslationContext,
 }: CollectionRowProps) {
   const [open, setOpen] = useState(false);
   const kebabRef = useRef<HTMLButtonElement>(null);
   const dot = DOT_BG[collectionDotToken(meta.id)] ?? "bg-primary";
+  const hasToggle = Boolean(onToggleTranslationContext);
 
   return (
     <div className="relative">
@@ -360,9 +393,29 @@ function CollectionRow({
         dotClass={dot}
         label={meta.name}
         count={meta.entryCount}
-        reservedRight
+        reservedRight={hasToggle ? "kebab-toggle" : "kebab"}
         tag={isDefault ? "default" : undefined}
       />
+      {hasToggle ? (
+        <span
+          // Absolutely positioned so it sits inside the reserved right pad
+          // between the count and the kebab without disturbing the existing
+          // NavRow flex layout (and so it doesn't bubble row-select clicks).
+          className="absolute top-1/2 right-[30px] -translate-y-1/2"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <MiniToggle
+            checked={Boolean(translationContextChecked)}
+            onChange={() => onToggleTranslationContext?.()}
+            title={
+              translationContextChecked
+                ? `Disable ${meta.name} as translation context`
+                : `Enable ${meta.name} as translation context`
+            }
+          />
+        </span>
+      ) : null}
       <button
         ref={kebabRef}
         type="button"
@@ -421,7 +474,10 @@ export function DictionarySidebar({
   onRenameCollection,
   onExportCollection,
   onDeleteCollection,
+  enabledTranslationContextIds,
+  onToggleTranslationContext,
 }: DictionarySidebarProps) {
+  const enabledSet = new Set(enabledTranslationContextIds ?? []);
   const togglePos = (value: PartOfSpeech) => {
     setFilters({ ...filters, pos: filters.pos === value ? "" : value });
   };
@@ -517,6 +573,28 @@ export function DictionarySidebar({
         </div>
         {hasCollections ? (
           <div className="flex flex-col gap-0.5">
+            {onToggleTranslationContext ? (
+              <p
+                className="mb-1 flex items-center gap-1.5 px-2.5 text-[11px] leading-snug text-foreground-muted"
+                role="note"
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <span>Toggle a collection to use as translation context</span>
+              </p>
+            ) : null}
             {collectionProviders.map((p) => (
               <CollectionRow
                 key={p.id}
@@ -544,6 +622,12 @@ export function DictionarySidebar({
                     : undefined
                 }
                 isDefault={p.id === DEFAULT_COLLECTION_ID}
+                translationContextChecked={enabledSet.has(p.id)}
+                onToggleTranslationContext={
+                  onToggleTranslationContext
+                    ? () => onToggleTranslationContext(p.id)
+                    : undefined
+                }
               />
             ))}
           </div>

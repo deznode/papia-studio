@@ -15,6 +15,7 @@ import {
 import { AppHeader } from "@/components/AppHeader";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { useCrossRefIndex } from "@/hooks/useCrossRefIndex";
+import { useLiveQuery } from "dexie-react-hooks";
 import { useDictionaryEntries } from "@/hooks/useDictionaryEntries";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
@@ -22,6 +23,7 @@ import { WorkbenchShell } from "@/components/workbench/WorkbenchShell";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { WordCorrectionService } from "@/lib/storage/word-corrections";
 import { db, DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
+import { translationContextService } from "@/lib/storage/translation-context";
 import { nanoid } from "nanoid";
 import type {
   CorrectionFields,
@@ -98,6 +100,30 @@ export function DictionaryWorkbench() {
   // and per-row G badges (DictionaryListRow, T-09). Derives from
   // `globalGlossary` + `collections` + `collectionEntries` Dexie tables.
   const crossRefIndex = useCrossRefIndex();
+
+  // Spec 049 T-11/T-12/T-14: live snapshot of opted-in translation-context
+  // IDs (FR-005). Drives the per-row MiniToggle (sidebar + mobile), the
+  // toolbar "Translation context: on" pill (toolbar count), and the
+  // delete-handler reconciliation so the orphan-ID guarantee in T-14 stays
+  // honest in the UI between Dexie writes. Memoized so the `[]` fallback
+  // doesn't churn callback deps on every render.
+  const translationContextSnapshot = useLiveQuery<string[]>(async () => {
+    const row = await db.userPreferences.get("translationContextCollections");
+    return Array.isArray(row?.value) ? (row.value as string[]) : [];
+  }, []);
+  const enabledTranslationContextIds = useMemo(
+    () => translationContextSnapshot ?? [],
+    [translationContextSnapshot]
+  );
+  const handleToggleTranslationContext = useCallback(
+    async (collectionId: string) => {
+      const next = enabledTranslationContextIds.includes(collectionId)
+        ? translationContextService.remove(collectionId)
+        : translationContextService.add(collectionId);
+      await next;
+    },
+    [enabledTranslationContextIds]
+  );
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Collection-CRUD modal state. `mode` discriminates create vs rename, so
@@ -541,6 +567,13 @@ export function DictionaryWorkbench() {
         await db.collections.delete(target.id);
       }
     );
+    // spec-049 FR-005 deletion reconciliation: drop the deleted collection's
+    // ID from the enabled translation-context list BEFORE the modal closes
+    // and BEFORE the active-provider fallback. Awaiting here (same handler,
+    // no separate effect) prevents the render-cycle race window where a
+    // translate call between the Dexie delete and a deferred prefs cleanup
+    // could observe the orphan ID and send it through the prompt builder.
+    await translationContextService.remove(target.id);
     // If the active provider is the one we just deleted, fall back to the
     // default collection so the workbench keeps a stable view.
     if (activeProvider === target.id) {
@@ -738,6 +771,8 @@ export function DictionaryWorkbench() {
             progress={progress}
             onCreateCollection={handleCreateCollection}
             onImportCollection={handleImportNewCollection}
+            enabledTranslationContextIds={enabledTranslationContextIds}
+            onToggleTranslationContext={handleToggleTranslationContext}
           />
         </div>
         {sharedModals}
@@ -774,6 +809,7 @@ export function DictionaryWorkbench() {
                 progress={progress}
                 correctionCount={corrections.length}
                 onAddWord={() => handleAddWord()}
+                translationContextCount={enabledTranslationContextIds.length}
               />
             )
           }
@@ -793,6 +829,8 @@ export function DictionaryWorkbench() {
               onRenameCollection={handleRenameCollection}
               onExportCollection={handleExportCollection}
               onDeleteCollection={handleDeleteCollection}
+              enabledTranslationContextIds={enabledTranslationContextIds}
+              onToggleTranslationContext={handleToggleTranslationContext}
             />
           }
           list={

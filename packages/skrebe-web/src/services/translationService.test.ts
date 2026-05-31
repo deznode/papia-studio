@@ -108,6 +108,62 @@ describe("translateToKriolu", () => {
     expect(body.userWords).toBeUndefined();
   });
 
+  // ---- spec-049 T-15: dictionary translation-context field ----
+
+  it("includes dictionary in request body when non-empty (FR-005/006)", async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: "Ola", provider: "google" }),
+      headers: new Headers(),
+    });
+
+    const dictionary = [
+      {
+        collection: "Fogo fieldwork",
+        entries: [{ headword: "txuba", pos: "noun" as const, english: "rain" }],
+      },
+      {
+        collection: "Brava fieldwork",
+        entries: [{ headword: "djuda", pos: "verb" as const, english: "help" }],
+      },
+    ];
+    await translateToKriolu("Hello", "Sotavento", { dictionary });
+
+    const call = mockFetch.mock.calls[0]!;
+    const body = JSON.parse(call[1]!.body);
+    expect(body.dictionary).toEqual(dictionary);
+  });
+
+  it("omits dictionary from body when empty array (prompt-cache invariance)", async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: "Ola", provider: "google" }),
+      headers: new Headers(),
+    });
+
+    await translateToKriolu("Hello", "Sotavento", { dictionary: [] });
+
+    const call = mockFetch.mock.calls[0]!;
+    const body = JSON.parse(call[1]!.body);
+    // Must NOT appear at all — sending `dictionary: []` would still be a
+    // serialized JSON key change vs. the no-dictionary baseline.
+    expect("dictionary" in body).toBe(false);
+  });
+
+  it("omits dictionary from body when omitted from options", async () => {
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ translation: "Ola", provider: "google" }),
+      headers: new Headers(),
+    });
+
+    await translateToKriolu("Hello", "Sotavento", {});
+
+    const call = mockFetch.mock.calls[0]!;
+    const body = JSON.parse(call[1]!.body);
+    expect("dictionary" in body).toBe(false);
+  });
+
   it("extracts rate-limit headers when present", async () => {
     const headers = new Headers({
       "X-RateLimit-Remaining": "42",

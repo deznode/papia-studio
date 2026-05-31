@@ -1,6 +1,10 @@
 import type { Variant } from "@/types";
 import type { AIProvider } from "@/lib/ai-providers";
-import type { GlossaryContext, UserWordContext } from "@/lib/prompts";
+import type {
+  DictionaryContext,
+  GlossaryContext,
+  UserWordContext,
+} from "@/lib/prompts";
 import { buildRequestHeaders } from "@/lib/api-key-store";
 import {
   extractRateLimitHeaders,
@@ -21,6 +25,15 @@ export interface TranslateOptions {
   modelId?: string;
   glossary?: GlossaryContext[];
   userWords?: UserWordContext[];
+  /**
+   * Opt-in per-user-collection translation context (spec-049 FR-005 / FR-006).
+   * Caller MUST pre-sort by `Collection.createdAt` ASC so the server-side
+   * `formatDictionaryContext` evicts NEWEST collections first when the
+   * 1000-char budget is exceeded (Risk 5 in plan.md). An empty array is
+   * omitted from the request body so the prompt builder stays byte-for-byte
+   * identical to a no-dictionary call (Risk 7 — prompt-cache invariance).
+   */
+  dictionary?: DictionaryContext[];
 }
 
 export async function translateToKriolu(
@@ -40,6 +53,7 @@ export async function translateToKriolu(
       variant,
       ...(options?.glossary?.length && { glossary: options.glossary }),
       ...(options?.userWords?.length && { userWords: options.userWords }),
+      ...(options?.dictionary?.length && { dictionary: options.dictionary }),
     }),
   });
 

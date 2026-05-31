@@ -7,8 +7,12 @@ export {
   type SuggestPromptOptions,
   formatGlossary,
   formatUserWords,
+  formatDictionaryContext,
+  DICTIONARY_CONTEXT_CHAR_LIMIT,
   toGlossaryContext,
   toUserWordContext,
   type GlossaryContext,
   type UserWordContext,
+  type DictionaryContext,
+  type DictionaryContextEntry,
 } from "@papia/llm-core";

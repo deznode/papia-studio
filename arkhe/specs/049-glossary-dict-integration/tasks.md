@@ -229,7 +229,7 @@ pnpm typecheck
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-06]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/hooks/useCrossRefIndex.ts`, `packages/skrebe-web/src/hooks/__tests__/useCrossRefIndex.test.ts`
@@ -265,7 +265,7 @@ pnpm -C packages/skrebe-web test src/hooks/__tests__/useCrossRefIndex.test.ts
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-03, T-07]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/components/Dictionary/EntryDetail.tsx`
@@ -308,7 +308,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/EntryDetail
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-07]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/components/Dictionary/DictionaryListRow.tsx`, `packages/skrebe-web/src/components/Dictionary/DictionaryList.tsx`

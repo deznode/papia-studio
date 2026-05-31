@@ -14,6 +14,7 @@ import {
 } from "@/lib/dictionary/dictionary-io";
 import { AppHeader } from "@/components/AppHeader";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
+import { useCrossRefIndex } from "@/hooks/useCrossRefIndex";
 import { useDictionaryEntries } from "@/hooks/useDictionaryEntries";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
@@ -92,6 +93,11 @@ export function DictionaryWorkbench() {
     prevEntry,
     setQuery,
   } = useDictionaryEntries();
+
+  // Spec 049 T-08: live cross-ref index for the glossary inlay (EntryDetail)
+  // and per-row G badges (DictionaryListRow, T-09). Derives from
+  // `globalGlossary` + `collections` + `collectionEntries` Dexie tables.
+  const crossRefIndex = useCrossRefIndex();
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Collection-CRUD modal state. `mode` discriminates create vs rename, so
@@ -807,6 +813,7 @@ export function DictionaryWorkbench() {
               searchInputRef={searchInputRef}
               checkedIds={checkedIds}
               onToggleCheck={toggleChecked}
+              crossRefIndex={crossRefIndex}
             />
           }
           detail={
@@ -842,6 +849,7 @@ export function DictionaryWorkbench() {
                 onNext={nextEntry}
                 onSave={handleSave}
                 onMarkResolved={handleMarkResolved}
+                crossRefIndex={crossRefIndex}
               />
             )
           }

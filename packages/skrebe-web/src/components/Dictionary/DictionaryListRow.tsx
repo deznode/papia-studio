@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { DictEntry } from "@papia/text-core";
+import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import { POS_LABELS } from "@/lib/dictionary-constants";
+import { XRefBadge } from "@/components/ui/XRefBadge";
 
 interface DictionaryListRowProps {
   entry: DictEntry;
@@ -13,6 +14,12 @@ interface DictionaryListRowProps {
   bulkMode: boolean;
   onSelect: () => void;
   onToggleCheck: () => void;
+  /**
+   * Pre-computed glossary match for this row (spec 049 T-09 / FR-001).
+   * Derived in `DictionaryList` from `useCrossRefIndex()` + the row's
+   * post-correction `effectiveEnglish` (Risk 2). Null/undefined → no G badge.
+   */
+  glossaryMatch?: GlossaryEntry | null;
 }
 
 /**
@@ -36,6 +43,7 @@ export function DictionaryListRow({
   bulkMode,
   onSelect,
   onToggleCheck,
+  glossaryMatch,
 }: DictionaryListRowProps) {
   const definition = entry.definitions[0];
   const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
@@ -92,6 +100,14 @@ export function DictionaryListRow({
           <span className="text-[11px] text-foreground-faint italic">
             {posLabel}
           </span>
+        ) : null}
+        {glossaryMatch ? (
+          <XRefBadge
+            variant="g"
+            title={`Glossary: ${glossaryMatch.policy.toUpperCase()} → ${glossaryMatch.targets.join(
+              ", "
+            )}`}
+          />
         ) : null}
         {hasFlag ? (
           <span

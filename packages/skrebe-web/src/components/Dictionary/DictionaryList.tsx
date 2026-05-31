@@ -9,6 +9,11 @@ import {
 } from "react";
 import type { DictEntry } from "@papia/text-core";
 import type { WordCorrection } from "@/lib/storage/db";
+import {
+  glossaryForEntry,
+  type CrossRefIndex,
+} from "@/lib/dictionary/cross-ref";
+import { XRefBadge } from "@/components/ui/XRefBadge";
 import { DictionaryListRow } from "./DictionaryListRow";
 
 interface DictionaryListProps {
@@ -42,6 +47,13 @@ interface DictionaryListProps {
   /** Bulk selection set (per-row checked state derived from this). */
   checkedIds: Set<string>;
   onToggleCheck: (id: string) => void;
+  /**
+   * Live cross-ref index for the FR-001 per-row G badge + list-header legend
+   * (spec 049 T-09). `null`/`undefined` while the underlying livequery loads
+   * — rows render without badges, legend is hidden. Per-row lookup uses
+   * `effectiveEnglish` (correction-overridden gloss) to honor Risk 2.
+   */
+  crossRefIndex?: CrossRefIndex | null;
 }
 
 const SearchInput = forwardRef<
@@ -175,6 +187,7 @@ export function DictionaryList({
   searchInputRef,
   checkedIds,
   onToggleCheck,
+  crossRefIndex,
 }: DictionaryListProps) {
   // Local input value mirrors what the user is typing (immediate);
   // the hook applies the debounced setQuery to `filters.search`.
@@ -270,6 +283,19 @@ export function DictionaryList({
         </div>
       </div>
 
+      {/* FR-001 list-header legend (spec 049 T-09) — visible whenever the
+          cross-ref index has loaded. Subtle by design; consumers learn the
+          G badge meaning by adjacency. */}
+      {crossRefIndex ? (
+        <div
+          className="flex items-center gap-1.5 border-b border-border bg-background-secondary px-4 py-1.5 text-[10.5px] tracking-[0.04em] text-foreground-faint"
+          aria-label="Legend"
+        >
+          <XRefBadge variant="g" title="Glossary link" />
+          <span>glossary link</span>
+        </div>
+      ) : null}
+
       {/* Rows */}
       <div className="flex-1 overflow-y-auto">
         {isEmpty ? (
@@ -288,6 +314,18 @@ export function DictionaryList({
               flagOnZeroConfidence &&
               entry.confidence === 0 &&
               !correction?.reviewedAt;
+            // Per-row glossary match (spec 049 T-09 / FR-001).
+            // Risk 2: lookup uses correction-overridden English, never raw
+            // `entry.definitions[0].gloss` — this expression IS the
+            // `effectiveEnglish` mirror of the EntryDetail logic.
+            const effectiveEnglish =
+              correction?.corrections.english ??
+              entry.definitions[0]?.gloss ??
+              "";
+            const glossaryMatch =
+              crossRefIndex && effectiveEnglish.trim() !== ""
+                ? glossaryForEntry(crossRefIndex, effectiveEnglish)
+                : null;
             return (
               <DictionaryListRow
                 key={entry.uid}
@@ -298,6 +336,7 @@ export function DictionaryList({
                 hasFlag={hasUserFlag || hasVirtualFlag}
                 onSelect={() => onSelect(entry.uid)}
                 onToggleCheck={() => onToggleCheck(entry.uid)}
+                glossaryMatch={glossaryMatch}
               />
             );
           })

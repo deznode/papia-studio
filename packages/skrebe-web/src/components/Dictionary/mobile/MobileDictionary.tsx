@@ -61,6 +61,8 @@ export interface MobileDictionaryProps {
   progress: DictionaryProgress;
   /** Opens the New-collection modal — passed to the mobile filters sheet. */
   onCreateCollection?: () => void;
+  /** Opens the Import-collection dialog — passed to the mobile filters sheet. */
+  onImportCollection?: () => void;
 }
 
 export interface SuggestFixPayload {
@@ -227,6 +229,7 @@ export function MobileDictionary(props: MobileDictionaryProps) {
         facets={props.facets}
         liveCount={props.totalCount}
         onCreateCollection={props.onCreateCollection}
+        onImportCollection={props.onImportCollection}
       />
 
       <SuggestFixSheet

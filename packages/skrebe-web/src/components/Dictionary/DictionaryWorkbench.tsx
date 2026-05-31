@@ -665,38 +665,77 @@ export function DictionaryWorkbench() {
     },
   });
 
+  // Modals that need to mount in BOTH mobile + desktop branches live at the
+  // fragment root below so the mobile early-return doesn't leave them behind
+  // (spec 048 T-32 carry: pre-fix, tapping mobile's "+ New collection" or
+  // "Import file" pill was a no-op because the modal mounts were nested
+  // inside the desktop-only return).
+  const sharedModals = (
+    <>
+      <NewCollectionModal
+        open={collectionModal !== null}
+        mode={collectionModal?.mode}
+        initialName={collectionModal?.initialName ?? ""}
+        onClose={() => setCollectionModal(null)}
+        onSubmit={handleCollectionFormSubmit}
+      />
+      <ImportCollectionDialog
+        open={importDialog?.open ?? false}
+        onClose={() => setImportDialog(null)}
+        target={importDialog?.target}
+        onImported={handleImportLanded}
+      />
+      {confirmDeleteCollection ? (
+        <ConfirmDialog
+          title={`Delete "${confirmDeleteCollection.name}"?`}
+          message={`This permanently removes the collection and its ${confirmDeleteCollection.entryCount} ${
+            confirmDeleteCollection.entryCount === 1 ? "entry" : "entries"
+          }. Corrections in other collections are unaffected. This can't be undone.`}
+          confirmLabel="Delete collection"
+          variant="destructive"
+          onConfirm={performDeleteCollection}
+          onCancel={() => setConfirmDeleteCollection(null)}
+        />
+      ) : null}
+    </>
+  );
+
   if (isMobile) {
     return (
-      <div className="flex min-h-screen flex-col bg-background">
-        <AppHeader
-          title="Dictionary"
-          icon={<DictionaryIcon className="h-5 w-5" />}
-        />
-        <MobileDictionary
-          entries={entries}
-          totalCount={totalCount}
-          providers={providers}
-          bundledProviders={bundledProviders}
-          collectionProviders={collectionProviders}
-          activeProvider={activeProvider}
-          setActiveProvider={setActiveProvider}
-          filters={filters}
-          setFilters={setFilters}
-          flagFilter={flagFilter}
-          setFlagFilter={setFlagFilter}
-          facets={facets}
-          selectedEntry={selectedEntry}
-          selectedId={selectedId}
-          setSelectedId={setSelectedId}
-          setQuery={setQuery}
-          getCorrectionForWord={getCorrectionForWord}
-          page={page}
-          pageCount={pageCount}
-          setPage={setPage}
-          progress={progress}
-          onCreateCollection={handleCreateCollection}
-        />
-      </div>
+      <>
+        <div className="flex min-h-screen flex-col bg-background">
+          <AppHeader
+            title="Dictionary"
+            icon={<DictionaryIcon className="h-5 w-5" />}
+          />
+          <MobileDictionary
+            entries={entries}
+            totalCount={totalCount}
+            providers={providers}
+            bundledProviders={bundledProviders}
+            collectionProviders={collectionProviders}
+            activeProvider={activeProvider}
+            setActiveProvider={setActiveProvider}
+            filters={filters}
+            setFilters={setFilters}
+            flagFilter={flagFilter}
+            setFlagFilter={setFlagFilter}
+            facets={facets}
+            selectedEntry={selectedEntry}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
+            setQuery={setQuery}
+            getCorrectionForWord={getCorrectionForWord}
+            page={page}
+            pageCount={pageCount}
+            setPage={setPage}
+            progress={progress}
+            onCreateCollection={handleCreateCollection}
+            onImportCollection={handleImportNewCollection}
+          />
+        </div>
+        {sharedModals}
+      </>
     );
   }
 
@@ -829,31 +868,7 @@ export function DictionaryWorkbench() {
         initialWord={addWordPrefill}
         onSubmit={handleAddWordSubmit}
       />
-      <NewCollectionModal
-        open={collectionModal !== null}
-        mode={collectionModal?.mode}
-        initialName={collectionModal?.initialName ?? ""}
-        onClose={() => setCollectionModal(null)}
-        onSubmit={handleCollectionFormSubmit}
-      />
-      {confirmDeleteCollection ? (
-        <ConfirmDialog
-          title={`Delete "${confirmDeleteCollection.name}"?`}
-          message={`This permanently removes the collection and its ${confirmDeleteCollection.entryCount} ${
-            confirmDeleteCollection.entryCount === 1 ? "entry" : "entries"
-          }. Corrections in other collections are unaffected. This can't be undone.`}
-          confirmLabel="Delete collection"
-          variant="destructive"
-          onConfirm={performDeleteCollection}
-          onCancel={() => setConfirmDeleteCollection(null)}
-        />
-      ) : null}
-      <ImportCollectionDialog
-        open={importDialog?.open ?? false}
-        onClose={() => setImportDialog(null)}
-        target={importDialog?.target}
-        onImported={handleImportLanded}
-      />
+      {sharedModals}
     </div>
   );
 }

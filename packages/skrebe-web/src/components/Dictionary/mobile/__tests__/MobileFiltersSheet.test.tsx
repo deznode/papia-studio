@@ -66,10 +66,11 @@ const FOGO = makeMeta({
 describe("MobileFiltersSheet — My Collections section (spec 048 T-22)", () => {
   it("renders Dataset + My Collections + the dashed New-collection pill", () => {
     const onCreate = vi.fn();
+    const onClose = vi.fn();
     const { getByText, getByLabelText } = render(
       <MobileFiltersSheet
         open
-        onClose={vi.fn()}
+        onClose={onClose}
         bundledProviders={[PC]}
         collectionProviders={[DEFAULT_COLLECTION, FOGO]}
         activeProvider={DEFAULT_COLLECTION_ID}
@@ -91,6 +92,10 @@ describe("MobileFiltersSheet — My Collections section (spec 048 T-22)", () => 
     expect(getByLabelText("New collection")).toBeTruthy();
     fireEvent.click(getByLabelText("New collection"));
     expect(onCreate).toHaveBeenCalledTimes(1);
+    // Sheet closes after firing the callback so the parent-mounted modal
+    // takes focus — pre-fix this was the user-visible no-op symptom of the
+    // spec 048 T-32 carry bug.
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("hides the dashed pill when onCreateCollection is undefined", () => {
@@ -111,6 +116,52 @@ describe("MobileFiltersSheet — My Collections section (spec 048 T-22)", () => 
       />
     );
     expect(queryByLabelText("New collection")).toBeNull();
+  });
+
+  it("renders the Import file pill when onImportCollection is wired and closes the sheet on tap", () => {
+    const onImport = vi.fn();
+    const onClose = vi.fn();
+    const { getByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={onClose}
+        bundledProviders={[PC]}
+        collectionProviders={[DEFAULT_COLLECTION]}
+        activeProvider={DEFAULT_COLLECTION_ID}
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={12}
+        onImportCollection={onImport}
+      />
+    );
+    expect(getByLabelText("Import file")).toBeTruthy();
+    fireEvent.click(getByLabelText("Import file"));
+    expect(onImport).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("hides the Import file pill when onImportCollection is undefined", () => {
+    const { queryByLabelText } = render(
+      <MobileFiltersSheet
+        open
+        onClose={vi.fn()}
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        setActiveProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        liveCount={0}
+      />
+    );
+    expect(queryByLabelText("Import file")).toBeNull();
   });
 
   it("selecting a collection chip stages it as the draftProvider (applies on CTA)", () => {

@@ -31,6 +31,8 @@ export interface MobileFiltersSheetProps {
   liveCount: number;
   /** Optional — opens the create-collection modal (mirrors desktop sidebar "+"). */
   onCreateCollection?: () => void;
+  /** Optional — opens the import-collection dialog (mirrors desktop sidebar Import). */
+  onImportCollection?: () => void;
 }
 
 const DATASET_DOT_COLORS: Record<string, string> = {
@@ -85,6 +87,7 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
     facets,
     liveCount,
     onCreateCollection,
+    onImportCollection,
   } = props;
 
   // Working copy — committed on "Show N results". Keeps sheet feeling like a
@@ -235,6 +238,34 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 New collection
+              </button>
+            ) : null}
+            {onImportCollection ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onImportCollection();
+                  onClose();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-[#A1A1A6] bg-transparent px-2.5 py-2 text-[13px] font-semibold text-[#1C1C1E]"
+                aria-label="Import file"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3v12" />
+                  <path d="M7 8l5-5 5 5" />
+                  <path d="M5 21h14" />
+                </svg>
+                Import file
               </button>
             ) : null}
           </div>

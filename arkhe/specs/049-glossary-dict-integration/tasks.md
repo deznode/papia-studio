@@ -587,7 +587,7 @@ pnpm -C packages/llm-core test src/prompts/__tests__/translate-prompt.test.ts
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-03]
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/components/Dictionary/CreateGlossaryPolicyModal.tsx`, corresponding `__tests__`
@@ -624,7 +624,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/CreateGloss
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-08, T-17]
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/components/Dictionary/EntryDetail.tsx`, `packages/skrebe-web/src/components/Dictionary/DictionaryListRow.tsx`, `packages/skrebe-web/src/components/Dictionary/DictionaryWorkbench.tsx`
@@ -655,7 +655,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/DictionaryW
 **Type**: test
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-17]
 **Wave**: 4
 **Files**: `packages/skrebe-web/src/components/Dictionary/__tests__/CreateGlossaryPolicyModal.test.tsx`

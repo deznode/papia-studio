@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render } from "@testing-library/react";
+import { render, fireEvent, act } from "@testing-library/react";
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import { DictionaryListRow } from "../DictionaryListRow";
 
@@ -142,5 +142,75 @@ describe("DictionaryListRow — G badge (spec 049 T-09)", () => {
     const match = gloss("g1", "to swallow", ["nguli"], "must");
     rerender(<DictionaryListRow {...baseProps} glossaryMatch={match} />);
     expect(queryByLabelText(/Glossary:/i)).not.toBeNull();
+  });
+});
+
+/**
+ * Row-kebab tests for spec 049 T-18 / FR-004.
+ *
+ * The kebab is invisible until `onCreateGlossaryPolicy` is wired by the
+ * parent (DictionaryList → DictionaryWorkbench). When wired, clicking the
+ * kebab toggles a single-item menu; the item invokes the handler unless
+ * `hasEffectiveEnglish` is false, in which case it stays disabled with a
+ * tooltip.
+ */
+describe("DictionaryListRow — row kebab (spec 049 T-18)", () => {
+  function baseProps() {
+    return {
+      entry: entry(),
+      selected: false,
+      checked: false,
+      hasFlag: false,
+      bulkMode: false,
+      onSelect: vi.fn(),
+      onToggleCheck: vi.fn(),
+    };
+  }
+
+  it("does NOT render the kebab when onCreateGlossaryPolicy is undefined", () => {
+    const { queryByLabelText } = render(<DictionaryListRow {...baseProps()} />);
+    expect(queryByLabelText(/Actions for /i)).toBeNull();
+  });
+
+  it("renders the kebab and opens the menu on click", () => {
+    const { getByLabelText, queryByRole } = render(
+      <DictionaryListRow {...baseProps()} onCreateGlossaryPolicy={vi.fn()} />
+    );
+    expect(queryByRole("menu")).toBeNull();
+    fireEvent.click(getByLabelText(/Actions for /i));
+    expect(queryByRole("menu")).not.toBeNull();
+  });
+
+  it("menu item invokes onCreateGlossaryPolicy and closes the menu", () => {
+    const onCreate = vi.fn();
+    const { getByLabelText, getByText, queryByRole } = render(
+      <DictionaryListRow {...baseProps()} onCreateGlossaryPolicy={onCreate} />
+    );
+    fireEvent.click(getByLabelText(/Actions for /i));
+    act(() => {
+      fireEvent.click(getByText("Create glossary policy"));
+    });
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(queryByRole("menu")).toBeNull();
+  });
+
+  it("menu item is disabled with tooltip when hasEffectiveEnglish=false", () => {
+    const onCreate = vi.fn();
+    const { getByLabelText, getByText } = render(
+      <DictionaryListRow
+        {...baseProps()}
+        onCreateGlossaryPolicy={onCreate}
+        hasEffectiveEnglish={false}
+      />
+    );
+    fireEvent.click(getByLabelText(/Actions for /i));
+    const item = getByText("Create glossary policy").closest(
+      "button"
+    ) as HTMLButtonElement;
+    expect(item.disabled).toBe(true);
+    expect(item.getAttribute("title")).toBe("Add an English gloss first");
+
+    fireEvent.click(item);
+    expect(onCreate).not.toHaveBeenCalled();
   });
 });

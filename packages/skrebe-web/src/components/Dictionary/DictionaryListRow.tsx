@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import { POS_LABELS } from "@/lib/dictionary-constants";
 import { XRefBadge } from "@/components/ui/XRefBadge";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
 interface DictionaryListRowProps {
   entry: DictEntry;
@@ -20,17 +21,37 @@ interface DictionaryListRowProps {
    * post-correction `effectiveEnglish` (Risk 2). Null/undefined → no G badge.
    */
   glossaryMatch?: GlossaryEntry | null;
+  /**
+   * FR-004 row kebab action (spec 049 T-18). When defined, the row exposes a
+   * 3-dot button on hover with a single "Create glossary policy" menu item.
+   * The handler is invoked with no arguments — the parent already knows
+   * which entry the row represents (it owns the per-row callback closure).
+   * Disabled-with-tooltip when `entry`'s post-correction English gloss is
+   * empty; the parent decides emptiness via `hasEffectiveEnglish`.
+   */
+  onCreateGlossaryPolicy?: () => void;
+  /**
+   * Per-row "does this entry have an English gloss?" flag (post-correction).
+   * Drives the kebab item's disabled-with-tooltip state. Defaults to true
+   * when omitted so older callers without the spec-049 wiring keep working.
+   */
+  hasEffectiveEnglish?: boolean;
 }
 
 /**
  * Single row in the dictionary workbench list pane.
  *
- * Layout: [checkbox] [word] [pos italic] [flag dot if flagged] [english →]
+ * Layout: [checkbox] [word] [pos italic] [flag dot if flagged] [english →] [kebab]
  *
  * Checkbox visibility: hidden by default, fades in on row hover (100ms)
  * OR stays visible when the row is checked OR when `bulkMode` is on
  * (i.e. any row in the list is checked). Toggling the checkbox does NOT
  * change `selectedId` — the inputs are separate click targets.
+ *
+ * Kebab (spec 049 T-18 / FR-004): mirrors the checkbox visibility rules
+ * (opacity-0 → 100 on hover). Renders ONLY when `onCreateGlossaryPolicy`
+ * is wired; the menu has a single item, disabled with a tooltip when the
+ * row's effective English is empty.
  *
  * Selected row: `bg-primary-muted` + 3px primary left strip (inset shadow).
  * Checked (and not selected) row: 5% primary tint.
@@ -44,10 +65,14 @@ export function DictionaryListRow({
   onSelect,
   onToggleCheck,
   glossaryMatch,
+  onCreateGlossaryPolicy,
+  hasEffectiveEnglish = true,
 }: DictionaryListRowProps) {
   const definition = entry.definitions[0];
   const posLabel = entry.pos ? (POS_LABELS[entry.pos] ?? entry.pos) : null;
   const rowRef = useRef<HTMLDivElement>(null);
+  const kebabRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     // Keep the selected row in view when selection advances via ↑/↓
@@ -57,6 +82,8 @@ export function DictionaryListRow({
       rowRef.current.scrollIntoView({ block: "nearest" });
     }
   }, [selected]);
+
+  useOnClickOutside(kebabRef, () => setMenuOpen(false), menuOpen);
 
   const rowTint = selected
     ? "bg-primary-muted shadow-[inset_3px_0_0_0_var(--primary)]"
@@ -68,6 +95,11 @@ export function DictionaryListRow({
     bulkMode || checked
       ? "opacity-100"
       : "opacity-0 group-hover/row:opacity-100 focus:opacity-100";
+
+  const kebabVisibility =
+    menuOpen || selected
+      ? "opacity-100"
+      : "opacity-0 group-hover/row:opacity-100 focus-within:opacity-100";
 
   return (
     <div
@@ -87,7 +119,7 @@ export function DictionaryListRow({
         type="button"
         onClick={onSelect}
         aria-current={selected ? "true" : undefined}
-        className="flex min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-4 pl-1 text-left"
+        className="flex min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-1 pl-1 text-left"
       >
         <span
           className={`truncate text-[14px] font-semibold tracking-[-0.005em] ${
@@ -125,6 +157,74 @@ export function DictionaryListRow({
           </span>
         ) : null}
       </button>
+      {onCreateGlossaryPolicy ? (
+        <div
+          ref={kebabRef}
+          className={`relative flex shrink-0 items-center pr-3 pl-1 transition-opacity duration-100 ${kebabVisibility}`}
+        >
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label={`Actions for ${entry.headword}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setMenuOpen((open) => !open);
+            }}
+            className="grid h-6 w-6 place-items-center rounded-[5px] border border-transparent text-foreground-muted hover:border-border hover:text-foreground"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 12 12"
+              fill="none"
+              aria-hidden
+            >
+              <circle cx="2.5" cy="6" r="1" fill="currentColor" />
+              <circle cx="6" cy="6" r="1" fill="currentColor" />
+              <circle cx="9.5" cy="6" r="1" fill="currentColor" />
+            </svg>
+          </button>
+          {menuOpen ? (
+            <div
+              role="menu"
+              aria-label="Entry actions"
+              className="absolute top-[28px] right-1 z-20 w-[228px] rounded-lg border border-border bg-popover p-1 shadow-lg"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!hasEffectiveEnglish}
+                title={
+                  hasEffectiveEnglish ? undefined : "Add an English gloss first"
+                }
+                onClick={() => {
+                  if (!hasEffectiveEnglish) return;
+                  setMenuOpen(false);
+                  onCreateGlossaryPolicy();
+                }}
+                className="flex w-full items-center gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z" />
+                  <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20" />
+                </svg>
+                Create glossary policy
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

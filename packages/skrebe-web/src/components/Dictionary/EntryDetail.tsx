@@ -720,15 +720,13 @@ function GlossaryInlay({
       </div>
       <button
         type="button"
-        // W2 ships the button as a placeholder — W4 wires the composer modal
-        // through `onCreateGlossaryPolicy`. Keep the prop optional and the
-        // button disabled until W4 lands.
-        disabled
-        title={
-          onCreateGlossaryPolicy
-            ? undefined
-            : "Coming in W4 — composer modal not wired yet"
-        }
+        // W4 wires the composer modal through `onCreateGlossaryPolicy`. The
+        // inlay only renders when `effectiveEnglish` is non-empty, so the
+        // "Add an English gloss first" disabled state for the EntryDetail
+        // surface is implicit (no inlay → no button). The button stays
+        // disabled when no `onCreateGlossaryPolicy` is wired (defensive —
+        // shouldn't happen in production).
+        disabled={!onCreateGlossaryPolicy}
         onClick={onCreateGlossaryPolicy}
         className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
       >

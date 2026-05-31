@@ -4,6 +4,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   type Dialect,
+  type DictEntry,
+  type GlossaryEntry,
   type PartOfSpeech,
   slugifyTitle,
 } from "@papia/text-core";
@@ -51,6 +53,7 @@ import {
   ImportCollectionDialog,
   type ImportTarget,
 } from "./ImportCollectionDialog";
+import { CreateGlossaryPolicyModal } from "./CreateGlossaryPolicyModal";
 
 export function DictionaryWorkbench() {
   const isMobile = useIsMobile();
@@ -100,6 +103,25 @@ export function DictionaryWorkbench() {
   // and per-row G badges (DictionaryListRow, T-09). Derives from
   // `globalGlossary` + `collections` + `collectionEntries` Dexie tables.
   const crossRefIndex = useCrossRefIndex();
+
+  // Spec 049 T-17/T-18: FR-004 composer state. `composerEntry === null` keeps
+  // the modal closed; setting it opens the modal pre-filled from that entry.
+  // Both EntryDetail's empty-state button and the row kebab set this state.
+  const [composerEntry, setComposerEntry] = useState<DictEntry | null>(null);
+
+  // Live `globalGlossary` snapshot for the duplicate-guard banner inside the
+  // composer (FR-004). Same subscription pattern the editor uses via
+  // `useEffectiveGlossary`, but the composer needs the *raw* writable set
+  // (not the merged effective glossary) — bundle glossary entries can't be
+  // edited from the dictionary surface anyway.
+  const globalGlossarySnapshot = useLiveQuery<GlossaryEntry[]>(
+    () => db.globalGlossary.toArray(),
+    []
+  );
+  const globalGlossary = useMemo(
+    () => globalGlossarySnapshot ?? [],
+    [globalGlossarySnapshot]
+  );
 
   // Spec 049 T-11/T-12/T-14: live snapshot of opted-in translation-context
   // IDs (FR-005). Drives the per-row MiniToggle (sidebar + mobile), the
@@ -852,6 +874,7 @@ export function DictionaryWorkbench() {
               checkedIds={checkedIds}
               onToggleCheck={toggleChecked}
               crossRefIndex={crossRefIndex}
+              onCreateGlossaryPolicy={setComposerEntry}
             />
           }
           detail={
@@ -888,6 +911,11 @@ export function DictionaryWorkbench() {
                 onSave={handleSave}
                 onMarkResolved={handleMarkResolved}
                 crossRefIndex={crossRefIndex}
+                onCreateGlossaryPolicy={
+                  selectedEntry
+                    ? () => setComposerEntry(selectedEntry)
+                    : undefined
+                }
               />
             )
           }
@@ -914,6 +942,33 @@ export function DictionaryWorkbench() {
         initialWord={addWordPrefill}
         onSubmit={handleAddWordSubmit}
       />
+      {/* Spec 049 T-17/T-18: FR-004 "Create glossary policy" composer.
+          Prefill mirrors EntryDetail's `baseEnglish`/`baseWord` derivation so
+          the modal always sees the post-correction view (Risk 2). */}
+      {(() => {
+        if (!composerEntry) return null;
+        const composerCorrection = getCorrectionForWord(composerEntry.headword);
+        const composerEffectiveEnglish =
+          composerCorrection?.corrections.english ??
+          composerEntry.definitions[0]?.gloss ??
+          "";
+        const composerEffectiveHeadword =
+          composerCorrection?.corrections.word ?? composerEntry.headword;
+        const composerPrefillContext =
+          composerEntry.definitions[0]?.examples?.[0] ?? "";
+        return (
+          <CreateGlossaryPolicyModal
+            open={composerEntry !== null}
+            onClose={() => setComposerEntry(null)}
+            entry={composerEntry}
+            effectiveEnglish={composerEffectiveEnglish}
+            effectiveHeadword={composerEffectiveHeadword}
+            prefillContext={composerPrefillContext}
+            prefillNotes={composerCorrection?.notes ?? ""}
+            existingGlossary={globalGlossary}
+          />
+        );
+      })()}
       {sharedModals}
     </div>
   );

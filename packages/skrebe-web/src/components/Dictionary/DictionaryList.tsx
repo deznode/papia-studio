@@ -54,6 +54,13 @@ interface DictionaryListProps {
    * `effectiveEnglish` (correction-overridden gloss) to honor Risk 2.
    */
   crossRefIndex?: CrossRefIndex | null;
+  /**
+   * FR-004 row kebab handler (spec 049 T-18). When defined, each row renders
+   * a 3-dot kebab on hover with a "Create glossary policy" item. The list
+   * forwards the row's entry to the workbench so it can prefill the modal.
+   * Pass `undefined` to hide the kebab entirely.
+   */
+  onCreateGlossaryPolicy?: (entry: DictEntry) => void;
 }
 
 const SearchInput = forwardRef<
@@ -188,6 +195,7 @@ export function DictionaryList({
   checkedIds,
   onToggleCheck,
   crossRefIndex,
+  onCreateGlossaryPolicy,
 }: DictionaryListProps) {
   // Local input value mirrors what the user is typing (immediate);
   // the hook applies the debounced setQuery to `filters.search`.
@@ -337,6 +345,12 @@ export function DictionaryList({
                 onSelect={() => onSelect(entry.uid)}
                 onToggleCheck={() => onToggleCheck(entry.uid)}
                 glossaryMatch={glossaryMatch}
+                onCreateGlossaryPolicy={
+                  onCreateGlossaryPolicy
+                    ? () => onCreateGlossaryPolicy(entry)
+                    : undefined
+                }
+                hasEffectiveEnglish={effectiveEnglish.trim() !== ""}
               />
             );
           })

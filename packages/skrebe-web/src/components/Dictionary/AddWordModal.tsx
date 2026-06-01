@@ -111,10 +111,16 @@ export const AddWordModal = forwardRef<AddWordModalHandle, AddWordModalProps>(
       return match?.name ?? destinationCollectionId;
     }, [collections, destinationCollectionId]);
 
+    // `destinationCollectionId` must resolve to an actual writable collection —
+    // otherwise the controlled `<select>` displays the first option as a
+    // visual fallback while React state holds the unmatched id, and submit
+    // would write an orphan entry. Guard catches stale ids seeded from
+    // callers that haven't migrated past legacy fallback ids.
+    const destinationIsKnown = collections.some(
+      (c) => c.id === destinationCollectionId
+    );
     const isValid =
-      word.trim().length > 0 &&
-      english.trim().length > 0 &&
-      destinationCollectionId.length > 0;
+      word.trim().length > 0 && english.trim().length > 0 && destinationIsKnown;
 
     const handleSubmit = async (event?: FormEvent) => {
       event?.preventDefault();

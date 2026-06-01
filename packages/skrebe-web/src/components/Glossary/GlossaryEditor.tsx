@@ -124,6 +124,12 @@ export function GlossaryEditor() {
    * We're handed one specific hit by the row/detail pane (the first hit
    * the cross-ref returned). We re-resolve here so the rule is enforced
    * in one place and the row/detail panes stay presentational.
+   *
+   * The nav URL carries `?source=<collectionId>` so the workbench's URL
+   * parser switches active provider to the target collection on mount —
+   * without it the user lands on /dictionary with the right `selectedId`
+   * but the wrong active provider, so the highlighted entry is invisible
+   * until they manually click the matching collection in the sidebar.
    */
   const handleOpenHit = useCallback(
     (entryHits: readonly CollectionHit[]) => {
@@ -133,9 +139,9 @@ export function GlossaryEditor() {
       );
       const target = writable ?? entryHits[0];
       if (!target) return;
-      router.push(
-        `/dictionary?selectedId=${encodeURIComponent(target.entryUid)}`
-      );
+      const source = encodeURIComponent(target.collectionId);
+      const selectedId = encodeURIComponent(target.entryUid);
+      router.push(`/dictionary?source=${source}&selectedId=${selectedId}`);
     },
     [router, writableCollectionIds]
   );

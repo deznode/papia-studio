@@ -122,8 +122,10 @@ interface NavRowProps {
   count?: number;
   /**
    * Extra right padding to reserve room for absolutely-positioned overlays:
-   * - `"kebab"` (~28px): kebab only (bundled / unwired collection rows).
-   * - `"kebab-toggle"` (~54px): MiniToggle + kebab (FR-005-eligible collection rows).
+   * - `"kebab"` (28px): kebab only (bundled / unwired collection rows).
+   * - `"kebab-toggle"` (68px): MiniToggle + kebab. Math: kebab (right-1, w-5) +
+   *   gap + MiniToggle (right-[30px], w-[26px]) → toggle's left edge sits 56px
+   *   from container right, so the count must end at ≥ 64px to clear it.
    */
   reservedRight?: "kebab" | "kebab-toggle";
   /** Inline lock affordance — read-only bundled rows. */
@@ -144,7 +146,7 @@ function NavRow({
 }: NavRowProps) {
   const reservedRightClass =
     reservedRight === "kebab-toggle"
-      ? "pr-[54px] pl-2.5"
+      ? "pr-[68px] pl-2.5"
       : reservedRight === "kebab"
         ? "pr-7 pl-2.5"
         : "px-2.5";

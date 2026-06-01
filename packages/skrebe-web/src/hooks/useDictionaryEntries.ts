@@ -476,12 +476,24 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   useEffect(() => {
     if (didInitFromUrlRef.current) return;
     if (!provider) return;
-    didInitFromUrlRef.current = true;
 
     const qParam = searchParams?.get("q");
     const selectedParam = searchParams?.get("selectedId");
     const wordParam = searchParams?.get("word");
     const sourceParam = searchParams?.get("source");
+
+    // Defer the one-shot lock when `?source=<userCollectionId>` arrives
+    // BEFORE `useCollectionRegistry` has finished its first Dexie reconcile
+    // — without this guard, deep-links from /glossary's D-badge nav land
+    // before the target collection is registered, the lookup misses, and
+    // the effect locks → user lands on /dictionary with the URL targeted
+    // but the wrong active provider (spec 049 W6 fix).
+    const sourcePending =
+      Boolean(sourceParam) &&
+      !registry.getProvider(sourceParam!) &&
+      registryVersion === 0;
+    if (sourcePending) return;
+    didInitFromUrlRef.current = true;
 
     if (qParam) {
       setFiltersRaw((prev) => ({ ...prev, search: qParam }));
@@ -507,7 +519,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
         urlSelectionPendingRef.current = true;
       }
     }
-  }, [provider, registry, searchParams]);
+  }, [provider, registry, searchParams, registryVersion]);
 
   // Default selection: first entry of the active dataset if nothing
   // selected. Runs whenever the filtered list changes.

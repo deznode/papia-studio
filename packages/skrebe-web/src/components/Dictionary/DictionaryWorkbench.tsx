@@ -312,7 +312,10 @@ export function DictionaryWorkbench() {
   // Destination-picker options for AddWordModal (T-23): writable user
   // collections only. Bundled providers are never targets. Default-pick
   // logic: active provider if it is itself a user collection, otherwise
-  // fall back to the seeded default collection.
+  // the first registered user collection. `DEFAULT_COLLECTION_ID` only
+  // exists as a Collection row on devices that ran the v9→v10 userWords
+  // migration — using it as a synthetic fallback on fresh devices wrote
+  // orphan entries whose collectionId didn't match any Collection row.
   const addWordCollections = useMemo(
     () => collectionProviders.map((p) => ({ id: p.id, name: p.name })),
     [collectionProviders]
@@ -321,16 +324,23 @@ export function DictionaryWorkbench() {
     () =>
       isCollectionProvider(activeProvider)
         ? activeProvider
-        : DEFAULT_COLLECTION_ID,
-    [activeProvider, isCollectionProvider]
+        : (collectionProviders[0]?.id ?? ""),
+    [activeProvider, isCollectionProvider, collectionProviders]
   );
 
   const handleAddWordSubmit = useCallback(
     async (submission: AddWordSubmission) => {
       // Writes land in the picked destination collection (T-23). The
       // payload guarantees `destinationCollectionId` is set because the
-      // modal seeds it from `addWordDefaultCollectionId` on open.
+      // modal seeds it from `addWordDefaultCollectionId` on open. Reject
+      // any id that doesn't match a registered user collection so the
+      // modal surfaces an error rather than silently writing an orphan.
       const collectionId = submission.destinationCollectionId;
+      if (!collectionProviders.some((p) => p.id === collectionId)) {
+        throw new Error(
+          "Pick a writable collection — that destination no longer exists."
+        );
+      }
       const newId = nanoid();
       await db.collectionEntries.add({
         id: newId,
@@ -349,7 +359,13 @@ export function DictionaryWorkbench() {
       setSelectedId(newId);
       closeAddWordModal();
     },
-    [activeProvider, closeAddWordModal, setActiveProvider, setSelectedId]
+    [
+      activeProvider,
+      collectionProviders,
+      closeAddWordModal,
+      setActiveProvider,
+      setSelectedId,
+    ]
   );
 
   // ---------- Bulk handlers ----------

@@ -21,7 +21,12 @@
 import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import type { GlossaryEntry } from "@papia/text-core";
-import { db, type Collection, type CollectionEntry } from "@/lib/storage/db";
+import {
+  db,
+  type Collection,
+  type CollectionEntry,
+  type WordCorrection,
+} from "@/lib/storage/db";
 import {
   buildCrossRefIndex,
   type CrossRefIndex,
@@ -31,16 +36,20 @@ interface CrossRefSnapshot {
   glossary: GlossaryEntry[];
   collections: Collection[];
   entries: CollectionEntry[];
+  corrections: WordCorrection[];
 }
 
 export function useCrossRefIndex(): CrossRefIndex | null {
   const snapshot = useLiveQuery<CrossRefSnapshot>(async () => {
-    const [glossary, collections, entries] = await Promise.all([
+    // wordCorrections is included so the glossary→dictionary side honors
+    // renames (FR-003 symmetry under WordCorrection.corrections.word).
+    const [glossary, collections, entries, corrections] = await Promise.all([
       db.globalGlossary.toArray(),
       db.collections.toArray(),
       db.collectionEntries.toArray(),
+      db.wordCorrections.toArray(),
     ]);
-    return { glossary, collections, entries };
+    return { glossary, collections, entries, corrections };
   }, []);
 
   return useMemo(() => {
@@ -48,7 +57,8 @@ export function useCrossRefIndex(): CrossRefIndex | null {
     return buildCrossRefIndex(
       snapshot.glossary,
       snapshot.collections,
-      snapshot.entries
+      snapshot.entries,
+      snapshot.corrections
     );
   }, [snapshot]);
 }

@@ -58,30 +58,6 @@ export async function commitPresetBundle(
   );
   const landingCollectionId = nanoid();
 
-  // Pre-compute glossary survivors + skip count OUTSIDE the transaction
-  // body so the transaction stays short and predictable. The set-mutation
-  // inside the loop tracks within-bundle dupes too.
-  const survivors: GlossaryEntry[] = [];
-  const seen = new Set(existingSources);
-  let glossarySkipped = 0;
-  for (const entry of bundle.glossary) {
-    if (!isValidGlossaryEntryRow(entry)) {
-      // Malformed rows are dropped — `parsePresetBundle` already
-      // validates the envelope; this is defense-in-depth.
-      glossarySkipped++;
-      continue;
-    }
-    const norm = entry.source.trim().toLowerCase();
-    if (seen.has(norm)) {
-      glossarySkipped++;
-      continue;
-    }
-    // Fresh id so we never collide with a same-id entry already in Dexie
-    // (e.g., curator exported, edited locally, re-imported with same nanoid).
-    survivors.push({ ...entry, id: nanoid() });
-    seen.add(norm);
-  }
-
   const entryRows: CollectionEntry[] = bundle.collection.words.map((w) => ({
     id: nanoid(),
     collectionId: landingCollectionId,
@@ -103,12 +79,57 @@ export async function commitPresetBundle(
     createdAt: now,
   }));
 
+  let glossaryAdded = 0;
+  let glossarySkipped = 0;
+
   await db.transaction(
     "rw",
     db.collections,
     db.collectionEntries,
     db.globalGlossary,
     async () => {
+      // Recompute the duplicate-source set from the LIVE table inside the
+      // transaction so a concurrent globalGlossary write between the
+      // modal's `existingSources` snapshot and this commit can't sneak a
+      // duplicate `source` past the merge rule. `existingSources` is kept
+      // as a parameter for the preview stats (now treated as a hint).
+      const liveGlossary = await db.globalGlossary.toArray();
+      const seen = new Set<string>(existingSources);
+      for (const g of liveGlossary) seen.add(g.source.trim().toLowerCase());
+
+      const survivors: GlossaryEntry[] = [];
+      for (const entry of bundle.glossary) {
+        if (!isValidGlossaryEntryRow(entry)) {
+          // Malformed rows are dropped — `parsePresetBundle` already
+          // validates the envelope; this is defense-in-depth.
+          glossarySkipped++;
+          continue;
+        }
+        const norm = entry.source.trim().toLowerCase();
+        if (seen.has(norm)) {
+          glossarySkipped++;
+          continue;
+        }
+        // Explicit field copy (not `{...entry, id}`) so foreign keys on the
+        // parsed row — `_origin`, future fields, prototype-shaped junk —
+        // never reach Dexie. `isValidGlossaryEntryRow` doesn't cover every
+        // optional field, so we list them here.
+        const survivor: GlossaryEntry = {
+          id: nanoid(),
+          source: entry.source,
+          targets: [...entry.targets],
+          policy: entry.policy,
+        };
+        if (entry.context !== undefined) survivor.context = entry.context;
+        if (entry.notes !== undefined) survivor.notes = entry.notes;
+        if (entry.targetMeta !== undefined)
+          survivor.targetMeta = entry.targetMeta;
+        survivors.push(survivor);
+        seen.add(norm);
+      }
+
+      glossaryAdded = survivors.length;
+
       await db.collections.add({
         id: landingCollectionId,
         name: landingCollectionName,
@@ -128,7 +149,7 @@ export async function commitPresetBundle(
     landingCollectionId,
     landingCollectionName,
     collectionEntriesAdded: entryRows.length,
-    glossaryAdded: survivors.length,
+    glossaryAdded,
     glossarySkipped,
   };
 }

@@ -59,6 +59,14 @@ import { ImportBundlePreviewModal } from "./ImportBundlePreviewModal";
 import { commitPresetBundle } from "@/lib/preset/preset-bundle-import";
 import type { PapiaPresetBundle } from "@/lib/preset/preset-bundle-io";
 
+// DictEntry.dialects is DialectTag[] (per-island tags); CollectionEntry.dialect
+// is the narrower Badiu/Sanpajudu/common union. Map to the narrow form when
+// possible, fall back to "common" otherwise.
+function narrowDialect(tag: string | undefined): Dialect {
+  if (tag === "badiu" || tag === "sanpajudu" || tag === "common") return tag;
+  return "common";
+}
+
 export function DictionaryWorkbench() {
   const isMobile = useIsMobile();
   const router = useRouter();
@@ -485,13 +493,16 @@ export function DictionaryWorkbench() {
       for (const entry of checkedEntries) {
         // Skip entries that already belong to the target collection.
         if (entry.sourceId === datasetId) continue;
-        const isCollectionEntry = isCollectionProvider(entry.sourceId);
         // Bundled → user-collection: clone the entry into the target.
         // User-collection → user-collection: also a clone (true relocation
         // requires deleting the source row, deferred to a future iteration).
+        // Lookup keys the [collectionId+word] index by raw `entry.headword`
+        // so it matches the raw value the write side stores below — earlier
+        // .toLowerCase() here caused the dedupe to miss its own prior write
+        // for any uppercased headword and silently produced duplicates.
         const existing = await db.collectionEntries
           .where("[collectionId+word]")
-          .equals([datasetId, entry.headword.toLowerCase()])
+          .equals([datasetId, entry.headword])
           .first();
         if (existing) continue;
         await db.collectionEntries.add({
@@ -500,7 +511,12 @@ export function DictionaryWorkbench() {
           word: entry.headword,
           english: entry.definitions[0]?.gloss,
           pos: entry.pos ?? undefined,
-          dialect: isCollectionEntry ? "common" : "common",
+          // Preserve the source entry's dialect when it maps to the
+          // collections-side Dialect union (Badiu/Sanpajudu/common); other
+          // DialectTag values (per-island tags from DictEntry) fall back to
+          // "common" — the prior `isCollectionEntry ? "common" : "common"`
+          // ternary silently stripped dialect on every move.
+          dialect: narrowDialect(entry.dialects[0]),
           createdAt: Date.now(),
         });
       }
@@ -549,7 +565,11 @@ export function DictionaryWorkbench() {
   // collection opens immediately on commit.
   const handleCommitBundle = useCallback(
     async (bundle: PapiaPresetBundle, existingSources: Set<string>) => {
-      const existingNames = new Set(collectionProviders.map((p) => p.name));
+      // Collision-check the landing name against EVERY registered provider
+      // (bundled + user), not just user collections — otherwise a bundle
+      // named "Peace Corps" lands as a second "Peace Corps" alongside the
+      // bundled dataset and the sidebar shows two indistinguishable rows.
+      const existingNames = new Set(providers.map((p) => p.name));
       const result = await commitPresetBundle(
         bundle,
         existingSources,
@@ -558,11 +578,12 @@ export function DictionaryWorkbench() {
       );
       setActiveProvider(result.landingCollectionId);
       return {
+        landingCollectionId: result.landingCollectionId,
         glossaryAdded: result.glossaryAdded,
         glossarySkipped: result.glossarySkipped,
       };
     },
-    [collectionProviders, setActiveProvider]
+    [providers, setActiveProvider]
   );
 
   const handleRenameCollection = useCallback(

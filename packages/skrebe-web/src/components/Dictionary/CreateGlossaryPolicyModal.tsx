@@ -127,11 +127,16 @@ export function CreateGlossaryPolicyModal({
   }, [open, effectiveEnglish, effectiveHeadword, prefillContext, prefillNotes]);
 
   // Case-insensitive duplicate guard. Memoize so the banner doesn't blink
-  // while typing into unrelated fields.
+  // while typing into unrelated fields. Both sides trim — bundle-imported
+  // glossary rows persist their source verbatim, so a stored " hello "
+  // would otherwise never match a typed "hello" and silently allow a dupe.
   const duplicate = useMemo<GlossaryEntry | null>(() => {
     const key = source.trim().toLowerCase();
     if (key === "") return null;
-    return existingGlossary.find((g) => g.source.toLowerCase() === key) ?? null;
+    return (
+      existingGlossary.find((g) => g.source.trim().toLowerCase() === key) ??
+      null
+    );
   }, [source, existingGlossary]);
 
   const trimmedSource = source.trim();

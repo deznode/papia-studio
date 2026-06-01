@@ -43,11 +43,18 @@ export interface ImportBundlePreviewModalProps {
    * caller's transaction doesn't have to recompute the skip rule). Should
    * write inside a single `db.transaction('rw', ...)` and may throw to
    * surface an error back in the preview phase.
+   *
+   * Returns the landing collection id (so this modal can forward it to
+   * `onImported`) plus the glossary add/skip counts.
    */
   onCommit: (
     bundle: PapiaPresetBundle,
     existingSources: Set<string>
-  ) => Promise<{ glossaryAdded: number; glossarySkipped: number }>;
+  ) => Promise<{
+    landingCollectionId: string;
+    glossaryAdded: number;
+    glossarySkipped: number;
+  }>;
   /**
    * Optional callback fired after a successful commit. Receives the
    * landing collection id so the workbench can switch `activeProvider`.
@@ -158,10 +165,10 @@ export function ImportBundlePreviewModal({
     setError(null);
     try {
       const result = await onCommit(bundle, existingSources);
-      onImported?.(bundle.collection.name ?? "");
-      // Quiet success — the workbench takes over from here (auto-switches
-      // activeProvider on `onImported`). We just close.
-      void result;
+      // Forward the landing collection ID — the prop docstring promises an
+      // id so the workbench can `setActiveProvider`; the earlier code
+      // passed the bundle's display NAME, which never matched a provider.
+      onImported?.(result.landingCollectionId);
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed");
@@ -169,10 +176,19 @@ export function ImportBundlePreviewModal({
     }
   }, [bundle, existingSources, onCommit, onImported, onClose]);
 
+  // Block close attempts (Escape, click-outside, header X, Cancel button)
+  // while the Dexie write is in flight — otherwise the in-flight promise
+  // keeps running, lands the bundle, and the workbench teleports into the
+  // imported collection even though the user just "cancelled".
+  const handleAttemptClose = useCallback(() => {
+    if (phase === "writing") return;
+    onClose();
+  }, [phase, onClose]);
+
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={handleAttemptClose}
       labelledBy={titleId}
       className="w-[480px] max-w-[92vw] overflow-hidden rounded-[10px] border border-border bg-card shadow-[0_20px_50px_oklch(0_0_0/0.25)]"
     >
@@ -190,9 +206,10 @@ export function ImportBundlePreviewModal({
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={handleAttemptClose}
+          disabled={phase === "writing"}
           aria-label="Close"
-          className="grid h-7 w-7 place-items-center rounded-md border border-border text-foreground-muted hover:text-foreground"
+          className="grid h-7 w-7 place-items-center rounded-md border border-border text-foreground-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none" aria-hidden>
             <path
@@ -265,8 +282,9 @@ export function ImportBundlePreviewModal({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onClose}
-            className="rounded-md border border-border bg-transparent px-3 py-1.5 text-[12.5px] font-medium text-foreground-muted hover:text-foreground"
+            onClick={handleAttemptClose}
+            disabled={phase === "writing"}
+            className="rounded-md border border-border bg-transparent px-3 py-1.5 text-[12.5px] font-medium text-foreground-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             Cancel
           </button>

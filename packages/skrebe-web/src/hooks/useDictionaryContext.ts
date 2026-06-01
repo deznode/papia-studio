@@ -36,9 +36,13 @@ export function useDictionaryContext(): DictionaryContext[] | null {
     if (enabledIds.length === 0) return [];
 
     const enabledSet = new Set(enabledIds);
-    const [collections, entries] = await Promise.all([
+    // Subscribing to `wordCorrections` here also makes the hook re-emit
+    // when a user edits a gloss in `EntryDetail` — without it, corrections
+    // would only land in the prompt on the NEXT unrelated Dexie write.
+    const [collections, entries, corrections] = await Promise.all([
       db.collections.where("id").anyOf(enabledIds).toArray(),
       db.collectionEntries.where("collectionId").anyOf(enabledIds).toArray(),
+      db.wordCorrections.where("sourceId").anyOf(enabledIds).toArray(),
     ]);
 
     // Sort collections oldest-first (Risk 5) so the formatter's tail-drop
@@ -55,20 +59,47 @@ export function useDictionaryContext(): DictionaryContext[] | null {
       else entriesByCollection.set(entry.collectionId, [entry]);
     }
 
-    return sortedCollections.map((collection) => ({
-      collection: collection.name,
-      entries: (entriesByCollection.get(collection.id) ?? [])
+    // Build a `[sourceId, normalizedOriginalWord] → correction` map so each
+    // entry can be overlaid in O(1). `originalWord` is stored normalized
+    // (trim+lowercase) by `WordCorrectionService` — match that here.
+    const correctionByKey = new Map<string, (typeof corrections)[number]>();
+    for (const c of corrections) {
+      correctionByKey.set(`${c.sourceId} ${c.originalWord}`, c);
+    }
+    const lookupCorrection = (collectionId: string, rawWord: string) =>
+      correctionByKey.get(`${collectionId} ${rawWord.trim().toLowerCase()}`);
+
+    return sortedCollections.map((collection) => {
+      const overlaidEntries = (entriesByCollection.get(collection.id) ?? [])
+        .map((e) => {
+          const correction = lookupCorrection(collection.id, e.word);
+          const overlay = correction?.corrections;
+          // Use the corrected fields when present so the LLM sees the same
+          // headword/gloss/pos the user is editing in the UI. Without this
+          // overlay the prompt silently shipped the raw `db.collectionEntries`
+          // values, hiding the user's edits.
+          return {
+            headword: overlay?.word ?? e.word,
+            english: overlay?.english ?? e.english,
+            pos: overlay?.pos ?? e.pos,
+            example: e.example,
+          };
+        })
         // Caller filters empty english per the DictionaryContextEntry contract
         // (the formatter does not). Sending entries without a gloss would
         // produce noisy `headword (pos): — example` rows for the model.
         .filter((e) => Boolean(e.english && e.english.trim()))
         .map((e) => ({
-          headword: e.word,
+          headword: e.headword,
           ...(e.pos ? { pos: e.pos } : {}),
           english: e.english!,
           ...(e.example ? { example: e.example } : {}),
-        })),
-    }));
+        }));
+      return {
+        collection: collection.name,
+        entries: overlaidEntries,
+      };
+    });
   }, []);
 
   return useMemo(() => result ?? null, [result]);

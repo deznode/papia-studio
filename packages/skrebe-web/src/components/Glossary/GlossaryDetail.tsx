@@ -53,13 +53,19 @@ export function GlossaryDetail({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Reset draft fields whenever a different entry is selected so editing
-  // entry A then clicking entry B doesn't leak A's pending edits.
+  // Reset draft fields whenever a different entry is SELECTED so editing
+  // entry A then clicking entry B doesn't leak A's pending edits. We
+  // intentionally exclude `entry.context`/`entry.notes` from the deps —
+  // a Dexie re-emit (e.g. from a multi-tab save) would otherwise clobber
+  // the in-progress draft mid-keystroke. After save, `dirty` will already
+  // be false; if the live-query value diverges from the local draft the
+  // user can use Cancel to take the new value explicitly.
   useEffect(() => {
     setContext(entry.context ?? "");
     setNotes(entry.notes ?? "");
     setError(null);
-  }, [entry.id, entry.context, entry.notes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: see comment above.
+  }, [entry.id]);
 
   const dirty =
     (entry.context ?? "") !== context || (entry.notes ?? "") !== notes;

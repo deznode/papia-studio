@@ -49,12 +49,17 @@ interface TranslateRequestBody {
 function capDictionaryContext(
   input: DictionaryContext[] | undefined
 ): DictionaryContext[] | undefined {
-  if (!input?.length) return undefined;
+  // TranslateRequestBody is a TS cast over JSON.parse — defend against
+  // malformed shapes (non-array `dictionary`, items without `entries`)
+  // so a bad client surfaces as the prompt skipping the section, not
+  // a 500 from `collection.entries.length` dereferencing undefined.
+  if (!Array.isArray(input) || input.length === 0) return undefined;
   const capped: DictionaryContext[] = [];
   let total = 0;
   let droppedCollections = 0;
   let droppedEntries = 0;
   for (const collection of input) {
+    if (!collection || !Array.isArray(collection.entries)) continue;
     if (total >= MAX_DICTIONARY_ENTRIES) {
       droppedCollections += 1;
       droppedEntries += collection.entries.length;

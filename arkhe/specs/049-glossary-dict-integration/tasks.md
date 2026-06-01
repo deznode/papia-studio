@@ -688,7 +688,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/CreateGloss
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none (parallel with W4)
 **Wave**: 5
 **Files**: `packages/skrebe-web/src/lib/preset/preset-bundle-io.ts`, `packages/skrebe-web/src/lib/dictionary/dictionary-io.ts`, corresponding `__tests__`
@@ -724,7 +724,7 @@ pnpm -C packages/skrebe-web test src/lib/preset/__tests__/preset-bundle-io.test.
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-20]
 **Wave**: 5
 **Files**: `packages/skrebe-web/src/components/Dictionary/CollectionKebabMenu.tsx`, `packages/skrebe-web/src/components/Dictionary/DictionarySidebar.tsx`, `packages/skrebe-web/src/components/Dictionary/DictionaryWorkbench.tsx`
@@ -755,7 +755,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/CollectionK
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-20]
 **Wave**: 5
 **Files**: `packages/skrebe-web/src/components/Dictionary/ImportBundlePreviewModal.tsx`, `packages/skrebe-web/src/components/Dictionary/DictionarySidebar.tsx`, corresponding `__tests__`
@@ -787,7 +787,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/ImportBundl
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-22]
 **Wave**: 5
 **Files**: `packages/skrebe-web/src/components/Dictionary/DictionaryWorkbench.tsx`, `packages/skrebe-web/src/lib/preset/preset-bundle-import.ts` (new), corresponding `__tests__`
@@ -824,7 +824,7 @@ pnpm -C packages/skrebe-web test src/lib/preset/__tests__/preset-bundle-import.t
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-20, T-21, T-22, T-23]
 **Wave**: 5
 **Files**: `packages/skrebe-web/src/lib/preset/__tests__/preset-bundle-roundtrip.test.ts`

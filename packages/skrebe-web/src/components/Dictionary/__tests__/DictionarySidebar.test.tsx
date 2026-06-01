@@ -204,6 +204,81 @@ describe("DictionarySidebar — My Collections section", () => {
     expect(onExport).toHaveBeenLastCalledWith("col_fogo", "json");
   });
 
+  it("renders the Bundle export item beneath Export JSON (spec-049 T-21)", () => {
+    const { getByLabelText, getByText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        onCreateCollection={vi.fn()}
+        onExportCollection={vi.fn()}
+      />
+    );
+    fireEvent.click(getByLabelText("Fogo fieldwork actions"));
+    expect(getByText("Bundle (collection + glossary)")).toBeTruthy();
+    expect(getByText(".papia-preset.json")).toBeTruthy();
+  });
+
+  it("Bundle export forwards format 'bundle' to onExportCollection (spec-049 T-21)", () => {
+    const onExport = vi.fn();
+    const { getByLabelText, getByText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        onCreateCollection={vi.fn()}
+        onExportCollection={onExport}
+      />
+    );
+    fireEvent.click(getByLabelText("Fogo fieldwork actions"));
+    fireEvent.click(getByText("Bundle (collection + glossary)"));
+    expect(onExport).toHaveBeenLastCalledWith("col_fogo", "bundle");
+  });
+
+  it("Bundle item is disabled with tooltip when glossaryEmpty=true (spec-049 FR-007 AC)", () => {
+    const onExport = vi.fn();
+    const { getByLabelText, getByText } = render(
+      <DictionarySidebar
+        bundledProviders={[PC]}
+        collectionProviders={[FOGO]}
+        activeProvider="peace-corps"
+        onSelectProvider={vi.fn()}
+        filters={FILTERS}
+        setFilters={vi.fn()}
+        flagFilter={FLAG_FILTER}
+        setFlagFilter={vi.fn()}
+        facets={FACETS}
+        onCreateCollection={vi.fn()}
+        onExportCollection={onExport}
+        glossaryEmpty
+      />
+    );
+    fireEvent.click(getByLabelText("Fogo fieldwork actions"));
+    const bundleRow = getByText("Bundle (collection + glossary)").closest(
+      '[role="menuitem"]'
+    );
+    expect(bundleRow).toBeTruthy();
+    expect(bundleRow?.getAttribute("aria-disabled")).toBe("true");
+    expect(bundleRow?.getAttribute("title")).toBe(
+      "Add at least one glossary entry first"
+    );
+    // Clicking the disabled row does NOT fire onExportCollection.
+    fireEvent.click(bundleRow as Element);
+    expect(onExport).not.toHaveBeenCalled();
+  });
+
   it("renders Delete as disabled (with default badge) for the default collection", () => {
     const onDelete = vi.fn();
     const { getByLabelText, getAllByText } = render(

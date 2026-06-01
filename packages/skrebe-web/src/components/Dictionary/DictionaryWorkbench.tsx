@@ -14,6 +14,7 @@ import {
   formatCollectionCSV,
   formatCollectionJSON,
 } from "@/lib/dictionary/dictionary-io";
+import { formatPresetBundle } from "@/lib/preset/preset-bundle-io";
 import { AppHeader } from "@/components/AppHeader";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { useCrossRefIndex } from "@/hooks/useCrossRefIndex";
@@ -54,6 +55,9 @@ import {
   type ImportTarget,
 } from "./ImportCollectionDialog";
 import { CreateGlossaryPolicyModal } from "./CreateGlossaryPolicyModal";
+import { ImportBundlePreviewModal } from "./ImportBundlePreviewModal";
+import { commitPresetBundle } from "@/lib/preset/preset-bundle-import";
+import type { PapiaPresetBundle } from "@/lib/preset/preset-bundle-io";
 
 export function DictionaryWorkbench() {
   const isMobile = useIsMobile();
@@ -169,6 +173,11 @@ export function DictionaryWorkbench() {
     open: boolean;
     target?: ImportTarget;
   } | null>(null);
+
+  // Spec 049 T-22/T-23: bundle-import preview modal state. A simple
+  // boolean — the modal owns its own parse/preview/write phase
+  // machine (mirrors `ImportCollectionDialog`).
+  const [importBundleOpen, setImportBundleOpen] = useState(false);
 
   // Dynamic move-to targets (FR-014 / T-20): writable user collections.
   // Bundled providers (PC) are NOT move targets — you can't move INTO a
@@ -511,6 +520,35 @@ export function DictionaryWorkbench() {
     [activeProvider, setActiveProvider]
   );
 
+  // Spec 049 T-22: open the bundle-import preview modal.
+  const handleImportBundle = useCallback(() => {
+    setImportBundleOpen(true);
+  }, []);
+
+  // Spec 049 T-23: commit handler passed to ImportBundlePreviewModal.
+  // Resolves the existing collection-name set from the workbench's
+  // current `collectionProviders` snapshot (mirrors the duplicate-source
+  // set, which the modal already computed). Runs the atomic
+  // `commitPresetBundle` and flips `activeProvider` so the imported
+  // collection opens immediately on commit.
+  const handleCommitBundle = useCallback(
+    async (bundle: PapiaPresetBundle, existingSources: Set<string>) => {
+      const existingNames = new Set(collectionProviders.map((p) => p.name));
+      const result = await commitPresetBundle(
+        bundle,
+        existingSources,
+        existingNames,
+        db
+      );
+      setActiveProvider(result.landingCollectionId);
+      return {
+        glossaryAdded: result.glossaryAdded,
+        glossarySkipped: result.glossarySkipped,
+      };
+    },
+    [collectionProviders, setActiveProvider]
+  );
+
   const handleRenameCollection = useCallback(
     (id: string) => {
       const meta = collectionProviders.find((p) => p.id === id);
@@ -521,7 +559,7 @@ export function DictionaryWorkbench() {
   );
 
   const handleExportCollection = useCallback(
-    async (id: string, format: "csv" | "json") => {
+    async (id: string, format: "csv" | "json" | "bundle") => {
       const meta = collectionProviders.find((p) => p.id === id);
       if (!meta) return;
       const rows = await db.collectionEntries
@@ -541,11 +579,27 @@ export function DictionaryWorkbench() {
           new Blob([text], { type: "text/csv" }),
           `${slug}-collection.csv`
         );
-      } else {
+      } else if (format === "json") {
         const text = formatCollectionJSON({ name: meta.name, entries: rows });
         downloadBlob(
           new Blob([text], { type: "application/json" }),
           `${slug}-collection.json`
+        );
+      } else {
+        // Spec-049 FR-007: joint preset bundle (collection + every
+        // device-local glossary entry). The kebab item is gated upstream
+        // when `globalGlossary` is empty, but we re-read the live
+        // snapshot here so a race between menu open and click can't ship
+        // a stale empty array.
+        const allGlossary = await db.globalGlossary.toArray();
+        const text = formatPresetBundle(
+          { name: meta.name, entries: rows },
+          allGlossary
+        );
+        const date = new Date().toISOString().slice(0, 10);
+        downloadBlob(
+          new Blob([text], { type: "application/json" }),
+          `${slug}-bundle-${date}.papia-preset.json`
         );
       }
     },
@@ -746,6 +800,12 @@ export function DictionaryWorkbench() {
         target={importDialog?.target}
         onImported={handleImportLanded}
       />
+      <ImportBundlePreviewModal
+        open={importBundleOpen}
+        onClose={() => setImportBundleOpen(false)}
+        existingGlossary={globalGlossary}
+        onCommit={handleCommitBundle}
+      />
       {confirmDeleteCollection ? (
         <ConfirmDialog
           title={`Delete "${confirmDeleteCollection.name}"?`}
@@ -848,8 +908,10 @@ export function DictionaryWorkbench() {
               facets={facets}
               onCreateCollection={handleCreateCollection}
               onImportCollection={handleImportNewCollection}
+              onImportBundle={handleImportBundle}
               onRenameCollection={handleRenameCollection}
               onExportCollection={handleExportCollection}
+              glossaryEmpty={globalGlossary.length === 0}
               onDeleteCollection={handleDeleteCollection}
               enabledTranslationContextIds={enabledTranslationContextIds}
               onToggleTranslationContext={handleToggleTranslationContext}

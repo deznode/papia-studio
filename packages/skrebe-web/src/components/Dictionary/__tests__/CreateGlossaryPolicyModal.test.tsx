@@ -20,13 +20,14 @@ const ENTRY: DictEntry = {
   definitions: [
     {
       gloss: "house",
-      partOfSpeech: "n",
+      targetLang: "en",
+      pos: "noun",
       examples: ["Nha kaza ta pertu di pratja."],
     },
   ],
   dialects: ["santiago"],
   sourceId: "peace-corps",
-  pos: "n",
+  pos: "noun",
 };
 
 const EXISTING_GLOSSARY: GlossaryEntry[] = [

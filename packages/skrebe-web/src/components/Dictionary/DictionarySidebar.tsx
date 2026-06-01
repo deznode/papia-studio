@@ -37,14 +37,31 @@ interface DictionarySidebarProps {
    * file and creates a brand-new `db.collections` row.
    */
   onImportCollection?: () => void;
+  /**
+   * Open the ImportBundlePreviewModal (spec-049 T-22). When invoked the
+   * modal accepts a `.papia-preset.json` file, validates the envelope,
+   * and surfaces a preview-before-commit UI for the joint bundle.
+   */
+  onImportBundle?: () => void;
   /** Open the rename modal/inline editor for the given collection. */
   onRenameCollection?: (id: string) => void;
   /**
-   * Trigger CSV / JSON export for the given collection (T-26). Kebab
-   * menu surfaces the format choice as two separate items so the parent
-   * receives an unambiguous `format` argument.
+   * Trigger CSV / JSON / bundle export for the given collection (spec-048
+   * T-26 + spec-049 T-21). Kebab menu surfaces the format choice as three
+   * separate items so the parent receives an unambiguous `format`
+   * argument. `"bundle"` produces a `.papia-preset.json` joint export
+   * (collection + every device-local glossary entry) — disabled when
+   * `glossaryEmpty` is true.
    */
-  onExportCollection?: (id: string, format: "csv" | "json") => void;
+  onExportCollection?: (id: string, format: "csv" | "json" | "bundle") => void;
+  /**
+   * True when `db.globalGlossary` is empty. Disables the "Bundle"
+   * kebab item with a tooltip explaining the empty glossary blocks
+   * joint export (spec-049 FR-007 AC). When omitted, defaults to false
+   * (Bundle item enabled) — callers that don't render glossary policies
+   * should pass `true`.
+   */
+  glossaryEmpty?: boolean;
   /** Open the delete-confirm dialog for the given collection. */
   onDeleteCollection?: (id: string) => void;
   /**
@@ -188,6 +205,14 @@ interface CollectionKebabMenuProps {
   onRename: () => void;
   onExportCSV: () => void;
   onExportJSON: () => void;
+  /** Trigger the joint preset-bundle export (spec-049 T-21). */
+  onExportBundle: () => void;
+  /**
+   * When true, the Bundle item is rendered disabled with a tooltip
+   * instructing the curator to add a glossary policy first. Toggles
+   * with the live `db.globalGlossary` count.
+   */
+  bundleDisabled: boolean;
   onDelete: () => void;
   onClose: () => void;
   /** Anchor for click-outside detection (the kebab button itself). */
@@ -199,6 +224,8 @@ function CollectionKebabMenu({
   onRename,
   onExportCSV,
   onExportJSON,
+  onExportBundle,
+  bundleDisabled,
   onDelete,
   onClose,
   anchorRef,
@@ -218,7 +245,7 @@ function CollectionKebabMenu({
       ref={ref}
       role="menu"
       aria-label="Collection actions"
-      className="absolute top-[30px] right-1 z-20 w-[168px] rounded-lg border border-border bg-popover p-1 shadow-lg"
+      className="absolute top-[30px] right-1 z-20 w-[224px] rounded-lg border border-border bg-popover p-1 shadow-lg"
     >
       <button
         type="button"
@@ -292,6 +319,68 @@ function CollectionKebabMenu({
         </svg>
         Export JSON
       </button>
+      {bundleDisabled ? (
+        <div
+          role="menuitem"
+          aria-disabled
+          title="Add at least one glossary entry first"
+          className="flex w-full cursor-default items-start gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground-faint"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mt-[2px] shrink-0"
+            aria-hidden
+          >
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+          </svg>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">Bundle (collection + glossary)</span>
+            <span className="truncate text-[10px] tracking-wide text-foreground-faint">
+              Add a glossary entry first
+            </span>
+          </span>
+        </div>
+      ) : (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onExportBundle();
+            onClose();
+          }}
+          className="flex w-full items-start gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground hover:bg-background-secondary"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mt-[2px] shrink-0 text-primary"
+            aria-hidden
+          >
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+          </svg>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">Bundle (collection + glossary)</span>
+            <span className="truncate font-mono text-[10px] tracking-wide text-foreground-faint">
+              .papia-preset.json
+            </span>
+          </span>
+        </button>
+      )}
       <div className="my-1 h-px bg-border" />
       {isDefault ? (
         <div
@@ -355,6 +444,9 @@ interface CollectionRowProps {
   onRename?: () => void;
   onExportCSV?: () => void;
   onExportJSON?: () => void;
+  onExportBundle?: () => void;
+  /** Live "glossary is empty" flag; disables the Bundle kebab item. */
+  bundleDisabled: boolean;
   onDelete?: () => void;
   isDefault: boolean;
   /**
@@ -375,6 +467,8 @@ function CollectionRow({
   onRename,
   onExportCSV,
   onExportJSON,
+  onExportBundle,
+  bundleDisabled,
   onDelete,
   isDefault,
   translationContextChecked,
@@ -450,6 +544,8 @@ function CollectionRow({
           onRename={() => onRename?.()}
           onExportCSV={() => onExportCSV?.()}
           onExportJSON={() => onExportJSON?.()}
+          onExportBundle={() => onExportBundle?.()}
+          bundleDisabled={bundleDisabled}
           onDelete={() => onDelete?.()}
           onClose={() => setOpen(false)}
           anchorRef={kebabRef}
@@ -471,13 +567,16 @@ export function DictionarySidebar({
   facets,
   onCreateCollection,
   onImportCollection,
+  onImportBundle,
   onRenameCollection,
   onExportCollection,
+  glossaryEmpty,
   onDeleteCollection,
   enabledTranslationContextIds,
   onToggleTranslationContext,
 }: DictionarySidebarProps) {
   const enabledSet = new Set(enabledTranslationContextIds ?? []);
+  const bundleDisabled = Boolean(glossaryEmpty);
   const togglePos = (value: PartOfSpeech) => {
     setFilters({ ...filters, pos: filters.pos === value ? "" : value });
   };
@@ -544,6 +643,30 @@ export function DictionarySidebar({
                   aria-hidden
                 >
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                </svg>
+              </button>
+            ) : null}
+            {onImportBundle ? (
+              <button
+                type="button"
+                onClick={onImportBundle}
+                aria-label="Import preset bundle"
+                title="Import preset bundle (.papia-preset.json)"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] border border-border bg-background text-foreground-muted hover:text-foreground"
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
                 </svg>
               </button>
             ) : null}
@@ -616,6 +739,12 @@ export function DictionarySidebar({
                     ? () => onExportCollection(p.id, "json")
                     : undefined
                 }
+                onExportBundle={
+                  onExportCollection
+                    ? () => onExportCollection(p.id, "bundle")
+                    : undefined
+                }
+                bundleDisabled={bundleDisabled}
                 onDelete={
                   onDeleteCollection
                     ? () => onDeleteCollection(p.id)

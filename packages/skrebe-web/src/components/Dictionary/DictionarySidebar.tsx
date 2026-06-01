@@ -15,6 +15,7 @@ import type {
 } from "@/hooks/useDictionaryEntries";
 import { DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { MiniToggle } from "@/components/ui/MiniToggle";
 
 interface DictionarySidebarProps {
   /** Read-only bundled providers (e.g. Peace Corps). Lock icon, no kebab. */
@@ -36,16 +37,45 @@ interface DictionarySidebarProps {
    * file and creates a brand-new `db.collections` row.
    */
   onImportCollection?: () => void;
+  /**
+   * Open the ImportBundlePreviewModal (spec-049 T-22). When invoked the
+   * modal accepts a `.papia-preset.json` file, validates the envelope,
+   * and surfaces a preview-before-commit UI for the joint bundle.
+   */
+  onImportBundle?: () => void;
   /** Open the rename modal/inline editor for the given collection. */
   onRenameCollection?: (id: string) => void;
   /**
-   * Trigger CSV / JSON export for the given collection (T-26). Kebab
-   * menu surfaces the format choice as two separate items so the parent
-   * receives an unambiguous `format` argument.
+   * Trigger CSV / JSON / bundle export for the given collection (spec-048
+   * T-26 + spec-049 T-21). Kebab menu surfaces the format choice as three
+   * separate items so the parent receives an unambiguous `format`
+   * argument. `"bundle"` produces a `.papia-preset.json` joint export
+   * (collection + every device-local glossary entry) — disabled when
+   * `glossaryEmpty` is true.
    */
-  onExportCollection?: (id: string, format: "csv" | "json") => void;
+  onExportCollection?: (id: string, format: "csv" | "json" | "bundle") => void;
+  /**
+   * True when `db.globalGlossary` is empty. Disables the "Bundle"
+   * kebab item with a tooltip explaining the empty glossary blocks
+   * joint export (spec-049 FR-007 AC). When omitted, defaults to false
+   * (Bundle item enabled) — callers that don't render glossary policies
+   * should pass `true`.
+   */
+  glossaryEmpty?: boolean;
   /** Open the delete-confirm dialog for the given collection. */
   onDeleteCollection?: (id: string) => void;
+  /**
+   * IDs of writable collections currently enabled as translation context
+   * (spec-049 FR-005). Drives the per-row MiniToggle state. Empty array when
+   * no collections are enabled.
+   */
+  enabledTranslationContextIds?: string[];
+  /**
+   * Fired when the user toggles the translation-context MiniToggle on a
+   * writable collection row (spec-049 FR-005). The handler is expected to
+   * persist via `translationContextService.add/remove(id)`.
+   */
+  onToggleTranslationContext?: (collectionId: string) => void;
 }
 
 // Static class maps so Tailwind's JIT can discover them statically.
@@ -90,8 +120,14 @@ interface NavRowProps {
   dotClass?: string;
   label: string;
   count?: number;
-  /** Extra right padding to reserve room for an absolutely-positioned kebab. */
-  reservedRight?: boolean;
+  /**
+   * Extra right padding to reserve room for absolutely-positioned overlays:
+   * - `"kebab"` (28px): kebab only (bundled / unwired collection rows).
+   * - `"kebab-toggle"` (68px): MiniToggle + kebab. Math: kebab (right-1, w-5) +
+   *   gap + MiniToggle (right-[30px], w-[26px]) → toggle's left edge sits 56px
+   *   from container right, so the count must end at ≥ 64px to clear it.
+   */
+  reservedRight?: "kebab" | "kebab-toggle";
   /** Inline lock affordance — read-only bundled rows. */
   locked?: boolean;
   /** Tag pill (e.g. "default") rendered between label and count. */
@@ -108,13 +144,17 @@ function NavRow({
   locked,
   tag,
 }: NavRowProps) {
+  const reservedRightClass =
+    reservedRight === "kebab-toggle"
+      ? "pr-[68px] pl-2.5"
+      : reservedRight === "kebab"
+        ? "pr-7 pl-2.5"
+        : "px-2.5";
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center gap-2 rounded-[5px] py-1.5 text-left text-[13px] transition-colors ${
-        reservedRight ? "pr-7 pl-2.5" : "px-2.5"
-      } ${
+      className={`flex w-full items-center gap-2 rounded-[5px] py-1.5 text-left text-[13px] transition-colors ${reservedRightClass} ${
         active
           ? "bg-background font-semibold text-foreground shadow-[0_0_0_1px_var(--border-muted)]"
           : "font-medium text-foreground-muted hover:bg-background"
@@ -167,6 +207,14 @@ interface CollectionKebabMenuProps {
   onRename: () => void;
   onExportCSV: () => void;
   onExportJSON: () => void;
+  /** Trigger the joint preset-bundle export (spec-049 T-21). */
+  onExportBundle: () => void;
+  /**
+   * When true, the Bundle item is rendered disabled with a tooltip
+   * instructing the curator to add a glossary policy first. Toggles
+   * with the live `db.globalGlossary` count.
+   */
+  bundleDisabled: boolean;
   onDelete: () => void;
   onClose: () => void;
   /** Anchor for click-outside detection (the kebab button itself). */
@@ -178,6 +226,8 @@ function CollectionKebabMenu({
   onRename,
   onExportCSV,
   onExportJSON,
+  onExportBundle,
+  bundleDisabled,
   onDelete,
   onClose,
   anchorRef,
@@ -197,7 +247,7 @@ function CollectionKebabMenu({
       ref={ref}
       role="menu"
       aria-label="Collection actions"
-      className="absolute top-[30px] right-1 z-20 w-[168px] rounded-lg border border-border bg-popover p-1 shadow-lg"
+      className="absolute top-[30px] right-1 z-20 w-[224px] rounded-lg border border-border bg-popover p-1 shadow-lg"
     >
       <button
         type="button"
@@ -271,6 +321,68 @@ function CollectionKebabMenu({
         </svg>
         Export JSON
       </button>
+      {bundleDisabled ? (
+        <div
+          role="menuitem"
+          aria-disabled
+          title="Add at least one glossary entry first"
+          className="flex w-full cursor-default items-start gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground-faint"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mt-[2px] shrink-0"
+            aria-hidden
+          >
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+          </svg>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">Bundle (collection + glossary)</span>
+            <span className="truncate text-[10px] tracking-wide text-foreground-faint">
+              Add a glossary entry first
+            </span>
+          </span>
+        </div>
+      ) : (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            onExportBundle();
+            onClose();
+          }}
+          className="flex w-full items-start gap-2.5 rounded-[5px] px-2.5 py-1.5 text-left text-[13px] font-medium text-foreground hover:bg-background-secondary"
+        >
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mt-[2px] shrink-0 text-primary"
+            aria-hidden
+          >
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+            <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+          </svg>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate">Bundle (collection + glossary)</span>
+            <span className="truncate font-mono text-[10px] tracking-wide text-foreground-faint">
+              .papia-preset.json
+            </span>
+          </span>
+        </button>
+      )}
       <div className="my-1 h-px bg-border" />
       {isDefault ? (
         <div
@@ -334,8 +446,20 @@ interface CollectionRowProps {
   onRename?: () => void;
   onExportCSV?: () => void;
   onExportJSON?: () => void;
+  onExportBundle?: () => void;
+  /** Live "glossary is empty" flag; disables the Bundle kebab item. */
+  bundleDisabled: boolean;
   onDelete?: () => void;
   isDefault: boolean;
+  /**
+   * Whether this collection is currently enabled as translation context
+   * (spec-049 FR-005). When `onToggleTranslationContext` is omitted, the
+   * MiniToggle is not rendered (e.g. on bundled rows or when the workbench
+   * hasn't wired the handler yet).
+   */
+  translationContextChecked?: boolean;
+  /** Fired when the user toggles the per-collection translation-context switch. */
+  onToggleTranslationContext?: () => void;
 }
 
 function CollectionRow({
@@ -345,12 +469,17 @@ function CollectionRow({
   onRename,
   onExportCSV,
   onExportJSON,
+  onExportBundle,
+  bundleDisabled,
   onDelete,
   isDefault,
+  translationContextChecked,
+  onToggleTranslationContext,
 }: CollectionRowProps) {
   const [open, setOpen] = useState(false);
   const kebabRef = useRef<HTMLButtonElement>(null);
   const dot = DOT_BG[collectionDotToken(meta.id)] ?? "bg-primary";
+  const hasToggle = Boolean(onToggleTranslationContext);
 
   return (
     <div className="relative">
@@ -360,9 +489,29 @@ function CollectionRow({
         dotClass={dot}
         label={meta.name}
         count={meta.entryCount}
-        reservedRight
+        reservedRight={hasToggle ? "kebab-toggle" : "kebab"}
         tag={isDefault ? "default" : undefined}
       />
+      {hasToggle ? (
+        <span
+          // Absolutely positioned so it sits inside the reserved right pad
+          // between the count and the kebab without disturbing the existing
+          // NavRow flex layout (and so it doesn't bubble row-select clicks).
+          className="absolute top-1/2 right-[30px] -translate-y-1/2"
+          onClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <MiniToggle
+            checked={Boolean(translationContextChecked)}
+            onChange={() => onToggleTranslationContext?.()}
+            title={
+              translationContextChecked
+                ? `Disable ${meta.name} as translation context`
+                : `Enable ${meta.name} as translation context`
+            }
+          />
+        </span>
+      ) : null}
       <button
         ref={kebabRef}
         type="button"
@@ -397,6 +546,8 @@ function CollectionRow({
           onRename={() => onRename?.()}
           onExportCSV={() => onExportCSV?.()}
           onExportJSON={() => onExportJSON?.()}
+          onExportBundle={() => onExportBundle?.()}
+          bundleDisabled={bundleDisabled}
           onDelete={() => onDelete?.()}
           onClose={() => setOpen(false)}
           anchorRef={kebabRef}
@@ -418,10 +569,16 @@ export function DictionarySidebar({
   facets,
   onCreateCollection,
   onImportCollection,
+  onImportBundle,
   onRenameCollection,
   onExportCollection,
+  glossaryEmpty,
   onDeleteCollection,
+  enabledTranslationContextIds,
+  onToggleTranslationContext,
 }: DictionarySidebarProps) {
+  const enabledSet = new Set(enabledTranslationContextIds ?? []);
+  const bundleDisabled = Boolean(glossaryEmpty);
   const togglePos = (value: PartOfSpeech) => {
     setFilters({ ...filters, pos: filters.pos === value ? "" : value });
   };
@@ -491,6 +648,30 @@ export function DictionarySidebar({
                 </svg>
               </button>
             ) : null}
+            {onImportBundle ? (
+              <button
+                type="button"
+                onClick={onImportBundle}
+                aria-label="Import preset bundle"
+                title="Import preset bundle (.papia-preset.json)"
+                className="inline-flex h-5 w-5 items-center justify-center rounded-[4px] border border-border bg-background text-foreground-muted hover:text-foreground"
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                  <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+                </svg>
+              </button>
+            ) : null}
             {onCreateCollection ? (
               <button
                 type="button"
@@ -517,6 +698,28 @@ export function DictionarySidebar({
         </div>
         {hasCollections ? (
           <div className="flex flex-col gap-0.5">
+            {onToggleTranslationContext ? (
+              <p
+                className="mb-1 flex items-center gap-1.5 px-2.5 text-[11px] leading-snug text-foreground-muted"
+                role="note"
+              >
+                <svg
+                  width="11"
+                  height="11"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                </svg>
+                <span>Toggle a collection to use as translation context</span>
+              </p>
+            ) : null}
             {collectionProviders.map((p) => (
               <CollectionRow
                 key={p.id}
@@ -538,12 +741,24 @@ export function DictionarySidebar({
                     ? () => onExportCollection(p.id, "json")
                     : undefined
                 }
+                onExportBundle={
+                  onExportCollection
+                    ? () => onExportCollection(p.id, "bundle")
+                    : undefined
+                }
+                bundleDisabled={bundleDisabled}
                 onDelete={
                   onDeleteCollection
                     ? () => onDeleteCollection(p.id)
                     : undefined
                 }
                 isDefault={p.id === DEFAULT_COLLECTION_ID}
+                translationContextChecked={enabledSet.has(p.id)}
+                onToggleTranslationContext={
+                  onToggleTranslationContext
+                    ? () => onToggleTranslationContext(p.id)
+                    : undefined
+                }
               />
             ))}
           </div>

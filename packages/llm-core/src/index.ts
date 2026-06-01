@@ -1,6 +1,16 @@
-export type { GlossaryContext, UserWordContext } from "./prompts/types.js";
+export type {
+  GlossaryContext,
+  UserWordContext,
+  DictionaryContext,
+  DictionaryContextEntry,
+} from "./prompts/types.js";
 export { toGlossaryContext, toUserWordContext } from "./prompts/types.js";
-export { formatGlossary, formatUserWords } from "./prompts/glossary-formatter.js";
+export {
+  formatGlossary,
+  formatUserWords,
+  formatDictionaryContext,
+  DICTIONARY_CONTEXT_CHAR_LIMIT,
+} from "./prompts/glossary-formatter.js";
 export {
   buildTranslateSystemPrompt,
   buildTranslateUserPrompt,

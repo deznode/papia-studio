@@ -16,6 +16,13 @@ interface WorkbenchToolbarProps {
   correctionCount: number;
   onAddWord: () => void;
   breadcrumb?: string;
+  /**
+   * Count of writable collections currently enabled as translation context
+   * (spec-049 FR-005). When ≥1, a "Translation context: on" pill renders
+   * between the breadcrumb and the progress cluster. When 0, the pill is
+   * absent (parity with prompt-cache invariance — no UI noise when off).
+   */
+  translationContextCount?: number;
 }
 
 // Static map so Tailwind's JIT can statically discover the class strings.
@@ -35,6 +42,7 @@ export function WorkbenchToolbar({
   correctionCount,
   onAddWord,
   breadcrumb = "Browse",
+  translationContextCount = 0,
 }: WorkbenchToolbarProps) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -122,6 +130,29 @@ export function WorkbenchToolbar({
         /
       </span>
       <span className="text-[12.5px] text-foreground-muted">{breadcrumb}</span>
+
+      {/* Translation-context pill (spec-049 FR-005) — absent when 0 enabled */}
+      {translationContextCount > 0 ? (
+        <span
+          role="status"
+          aria-label={`${translationContextCount} ${
+            translationContextCount === 1 ? "collection" : "collections"
+          } enabled as translation context`}
+          title={`${translationContextCount} ${
+            translationContextCount === 1 ? "collection" : "collections"
+          } enabled as translation context`}
+          className="flex items-center gap-1.5 rounded-[5px] bg-[oklch(from_var(--success)_l_c_h/0.12)] px-2 py-1 text-[11.5px] font-semibold text-success"
+        >
+          <span
+            className="inline-block h-1.5 w-1.5 rounded-full bg-success"
+            aria-hidden
+          />
+          Translation context: on
+          <span className="font-mono text-[10.5px] opacity-65">
+            {translationContextCount}
+          </span>
+        </span>
+      ) : null}
 
       {/* Progress */}
       <div className="ml-2 flex items-center gap-3">

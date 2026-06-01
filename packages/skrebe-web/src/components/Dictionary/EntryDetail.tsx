@@ -7,13 +7,24 @@ import {
   useMemo,
   useState,
 } from "react";
-import type { Dialect, DictEntry, PartOfSpeech } from "@papia/text-core";
+import type {
+  Dialect,
+  DictEntry,
+  GlossaryEntry,
+  PartOfSpeech,
+} from "@papia/text-core";
 import type { CorrectionFlag, WordCorrection } from "@/lib/storage/db";
 import {
   DIALECT_OPTIONS,
   FLAG_DOT_TOKEN,
   POS_OPTIONS,
 } from "@/lib/dictionary-constants";
+import {
+  glossaryForEntry,
+  type CrossRefIndex,
+} from "@/lib/dictionary/cross-ref";
+import { XRefBadge } from "@/components/ui/XRefBadge";
+import { PolicyChip } from "@/components/ui/PolicyChip";
 
 const DOT_BG: Record<string, string> = {
   primary: "bg-primary",
@@ -67,6 +78,20 @@ interface EntryDetailProps {
   onMarkResolved?: () => Promise<void> | void;
   /** Optional: clear in-progress edits without committing. */
   onCancel?: () => void;
+  /**
+   * Live cross-reference index for the FR-002 glossary inlay (spec 049 T-08).
+   * `null` while the underlying livequery is loading; `undefined` when the
+   * workbench has not opted into the inlay yet. EntryDetail performs the
+   * lookup internally using the post-correction `baseEnglish` (Risk 2: never
+   * use raw `entry.definitions[0].gloss`).
+   */
+  crossRefIndex?: CrossRefIndex | null;
+  /**
+   * Callback invoked when the empty-state "Create glossary policy" button is
+   * clicked. W2 leaves the button disabled — W4 wires the composer modal and
+   * activates the button. Optional so the existing-tests-pass AC holds.
+   */
+  onCreateGlossaryPolicy?: () => void;
 }
 
 function pad4(n: number): string {
@@ -161,6 +186,8 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
       onSave,
       onMarkResolved,
       onCancel,
+      crossRefIndex,
+      onCreateGlossaryPolicy,
     },
     ref
   ) {
@@ -245,6 +272,22 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
     const isVirtualNeedsReview =
       entry.confidence === 0 && !hasUserFlags && !correction?.reviewedAt;
     const showFlagCallout = hasUserFlags || isVirtualNeedsReview;
+
+    // FR-002 glossary inlay (spec 049 T-08).
+    //
+    // Risk 2: lookup uses the POST-correction `baseEnglish`, never raw
+    // `entry.definitions[0].gloss`. `baseEnglish` is defined above and is
+    // the single source of truth — keep this expression on the same value.
+    //
+    // The inlay is hidden entirely when `baseEnglish` is empty; when present
+    // but unmatched, the empty-state prompt renders (button disabled until W4
+    // wires the composer).
+    const effectiveEnglishKey = baseEnglish.trim();
+    const showGlossaryInlay =
+      effectiveEnglishKey !== "" && crossRefIndex != null;
+    const glossaryMatch: GlossaryEntry | null = showGlossaryInlay
+      ? glossaryForEntry(crossRefIndex, effectiveEnglishKey)
+      : null;
     const calloutFlagsLabel = hasUserFlags
       ? (correction!.flags.map((f) => FLAG_LABEL[f]).join(" · ") as string)
       : "Needs review · OCR artifact";
@@ -351,6 +394,20 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
               </IconButton>
             </div>
           </div>
+
+          {/* FR-002 glossary inlay (spec 049 T-08) */}
+          {showGlossaryInlay ? (
+            <GlossaryInlay
+              match={glossaryMatch}
+              sourceShort={
+                entry.sourceId === "peace-corps"
+                  ? "Peace Corps"
+                  : entry.sourceId
+              }
+              effectiveEnglish={effectiveEnglishKey}
+              onCreateGlossaryPolicy={onCreateGlossaryPolicy}
+            />
+          ) : null}
 
           {/* Flag callout */}
           {showFlagCallout ? (
@@ -540,6 +597,144 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
 );
 
 // ---------- helpers ----------
+
+/**
+ * FR-002 glossary inlay (spec 049 T-08). Rendered between the Hero and the
+ * Flag callout when `effectiveEnglish` is non-empty AND `crossRefIndex` is
+ * available. Two states:
+ *
+ * - **Matched** (`match` truthy): G badge + GLOSSARY POLICY eyebrow +
+ *   "Open in glossary" link + PolicyChip lg + arrow + mono target tokens +
+ *   footnote.
+ * - **Empty** (`match` null): dashed-border prompt + book icon +
+ *   "No glossary policy yet" + primary "Create glossary policy" button.
+ *   Button is disabled in W2 — W4 will wire it via `onCreateGlossaryPolicy`.
+ *
+ * The "Open in glossary" link's `/glossary?selectedId=...` route is added
+ * in W6; the link will 404 until then (intentional — verified via Playwright
+ * in W7). The relative href avoids `useRouter` (Next.js client islands).
+ */
+function GlossaryInlay({
+  match,
+  sourceShort,
+  effectiveEnglish: _effectiveEnglish,
+  onCreateGlossaryPolicy,
+}: {
+  match: GlossaryEntry | null;
+  sourceShort: string;
+  effectiveEnglish: string;
+  onCreateGlossaryPolicy?: () => void;
+}) {
+  if (match) {
+    const tooltip = `Glossary: ${match.policy.toUpperCase()} → ${match.targets.join(", ")}`;
+    return (
+      <aside
+        aria-label="Glossary policy for this entry"
+        className="mt-5 rounded-md border border-border bg-background-secondary px-4 py-3"
+      >
+        {/* Header */}
+        <div className="flex items-center gap-2">
+          <XRefBadge variant="g" title={tooltip} />
+          <span className="text-[10.5px] font-bold tracking-[0.18em] text-foreground-faint uppercase">
+            Glossary policy
+          </span>
+          <span aria-hidden className="flex-1" />
+          <a
+            href={`/glossary?selectedId=${encodeURIComponent(match.id)}`}
+            className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:text-primary-hover"
+          >
+            Open in glossary
+            <svg
+              className="h-3 w-3"
+              viewBox="0 0 12 12"
+              fill="none"
+              aria-hidden
+            >
+              <path
+                d="M4 2h6v6M10 2L4 8M2 5v5h5"
+                stroke="currentColor"
+                strokeWidth={1.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </a>
+        </div>
+        {/* Body */}
+        <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <PolicyChip policy={match.policy} size="lg" />
+          <span aria-hidden className="text-foreground-faint">
+            →
+          </span>
+          {match.targets.map((target) => (
+            <span
+              key={target}
+              className="rounded-[5px] border border-border bg-background px-2 py-0.5 font-mono text-[12.5px] text-foreground"
+            >
+              {target}
+            </span>
+          ))}
+        </div>
+        {/* Footnote */}
+        <p className="mt-2.5 text-[11.5px] text-foreground-faint">
+          Linked from the global glossary on &lsquo;{sourceShort}&rsquo;.
+          Editing the policy happens in the glossary, not here.
+        </p>
+      </aside>
+    );
+  }
+
+  // Empty state.
+  return (
+    <aside
+      aria-label="No glossary policy yet"
+      className="mt-5 flex items-start gap-3 rounded-md border border-dashed border-border-muted px-4 py-3"
+    >
+      <svg
+        className="mt-0.5 h-4 w-4 shrink-0 text-foreground-faint"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden
+      >
+        <path
+          d="M3 2.5h6.5a2 2 0 012 2V13H5a2 2 0 00-2 2V2.5z"
+          stroke="currentColor"
+          strokeWidth={1.3}
+          strokeLinejoin="round"
+        />
+        <path
+          d="M3 2.5v10.5"
+          stroke="currentColor"
+          strokeWidth={1.3}
+          strokeLinecap="round"
+        />
+      </svg>
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-semibold text-foreground">
+          No glossary policy yet
+        </p>
+        <p className="mt-0.5 text-[12px] text-foreground-muted">
+          Lock the translation by adding a MUST/SHOULD/AVOID rule for this
+          gloss.
+        </p>
+      </div>
+      <button
+        type="button"
+        // W4 wires the composer modal through `onCreateGlossaryPolicy`. The
+        // inlay only renders when `effectiveEnglish` is non-empty, so the
+        // "Add an English gloss first" disabled state for the EntryDetail
+        // surface is implicit (no inlay → no button). The button stays
+        // disabled when no `onCreateGlossaryPolicy` is wired (defensive —
+        // shouldn't happen in production).
+        disabled={!onCreateGlossaryPolicy}
+        onClick={onCreateGlossaryPolicy}
+        className="shrink-0 rounded-md bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        Create glossary policy
+      </button>
+    </aside>
+  );
+}
 
 function FieldText({
   label,

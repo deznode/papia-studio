@@ -85,13 +85,16 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
    - `/editor/[id]` route: Document editor with split-view
    - `/papia` route: ASR interface for speech-to-text (per ADR-0007)
    - `/dictionary` route: Dictionary workbench (bundled datasets + user "My Collections", per ADR-0020)
+   - `/glossary` route: Global glossary editor (normative `must`/`should`/`avoid` policies, per ADR-0021). Two-pane list+detail with D-badge cross-refs back into dictionary collections. Deep-link contract: `?selectedId={GlossaryEntry.id}`.
    - `/settings` route: User preferences (theme, language model)
-   - `api/translate` route: Server-side translation via Vercel AI SDK + Google Gemini
+   - `api/translate` route: Server-side translation via Vercel AI SDK + Google Gemini. Accepts optional `dictionary?: DictionaryContext[]` field (capped 200 entries server-side); emits `<dictionary_context>` between `<accepted_vocabulary>` and `<source_text>` when non-empty (ADR-0021 prompt-cache invariance: empty → byte-identical to pre-spec-049).
    - Split-view editor: source (English) left, target (Kriolu) right
    - Uses CodeMirror 6 for editing
    - Local-first with IndexedDB (Dexie) storage
    - Document format: `.papia.json` bundles containing source, target, segments, annotations, glossary
    - Dictionary storage: `db.collections` + `db.collectionEntries` (Dexie v10, spec 048). Bundled datasets (Peace Corps) and user-owned collections share the same `DictionaryProvider` interface; user collections are the curator's add/import/export surface.
+   - Translation-context opt-in: `db.userPreferences["translationContextCollections"]: string[]` lists writable collection IDs the user has toggled "Use for translation" (spec 049 FR-005). Default empty array (all off); reconciled on collection delete inside the same handler.
+   - Joint preset bundle: `.papia-preset.json` envelope (`PapiaPresetBundle` v1) bundles one collection + the entire device-local global glossary for curator hand-off (spec 049 FR-007/008). Export from the per-collection kebab; import via the My Collections eyebrow with a preview-before-commit modal + atomic three-table Dexie transaction + skip-on-`source` glossary merge.
    - Depends on `@papia/text-core` shared package
    - Runs on port 3001 in development
 

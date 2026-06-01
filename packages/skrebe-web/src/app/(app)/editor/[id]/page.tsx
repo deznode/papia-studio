@@ -75,6 +75,7 @@ import { useVersionHistory } from "@/hooks/useVersionHistory";
 import { useReviewLog } from "@/hooks/useReviewLog";
 import { useSegments } from "@/hooks/useSegments";
 import { useEffectiveGlossary } from "@/hooks/useEffectiveGlossary";
+import { useDictionaryContext } from "@/hooks/useDictionaryContext";
 import { useProjectConfig } from "@/hooks/useProjectConfig";
 import { resolveEffectiveGlossary } from "@/lib/glossary/project-glossary-source";
 import { useTMIngestion } from "@/hooks/useTMIngestion";
@@ -555,6 +556,21 @@ export default function EditorPage() {
   const userWordContext = useMemo(
     () => userWords.map(toUserWordContext),
     [userWords]
+  );
+
+  // spec-049 FR-005/FR-006: opt-in dictionary translation context.
+  // `useDictionaryContext` returns `null` before the first emit AND an empty
+  // array when no collections are enabled. Both cases must be sent as
+  // `dictionary: undefined` (i.e. the key MUST be absent from the request)
+  // so the prompt builder stays byte-for-byte identical to the no-dictionary
+  // baseline (Risk 7 — prompt-cache invariance).
+  const dictionaryContextSnapshot = useDictionaryContext();
+  const dictionaryContext = useMemo(
+    () =>
+      dictionaryContextSnapshot && dictionaryContextSnapshot.length > 0
+        ? dictionaryContextSnapshot
+        : undefined,
+    [dictionaryContextSnapshot]
   );
 
   // Suggestion candidates (ALUPEC, glossary, AI)
@@ -1575,6 +1591,7 @@ export default function EditorPage() {
                 modelId: settings.aiModel,
                 glossary: glossaryContext,
                 userWords: userWordContext,
+                dictionary: dictionaryContext,
               }}
               glossaryEntries={effectiveGlossary}
               tmFuzzyThreshold={settings.tmFuzzyThreshold}

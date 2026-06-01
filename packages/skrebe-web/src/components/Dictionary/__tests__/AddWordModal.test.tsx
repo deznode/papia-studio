@@ -174,4 +174,32 @@ describe("AddWordModal — submission", () => {
     fireEvent.change(english, { target: { value: "food" } });
     expect(submit.disabled).toBe(false);
   });
+
+  it("submit stays disabled when defaultCollectionId is not in the picker options", () => {
+    // Regression: a stale fallback id (e.g. legacy DEFAULT_COLLECTION_ID
+    // that no longer has a matching Collection row on a fresh device)
+    // would visually fall back to the first <option> while React state
+    // kept the unmatched id, allowing an orphan entry write.
+    const { getByLabelText, getByText } = render(
+      <AddWordModal
+        open
+        onClose={vi.fn()}
+        collections={COLLECTIONS}
+        defaultCollectionId="ghost-collection"
+        onSubmit={vi.fn()}
+      />
+    );
+    const word = getByLabelText(/Word \(ALUPEC\)/i) as HTMLInputElement;
+    const english = getByLabelText(/English gloss/i) as HTMLInputElement;
+    fireEvent.change(word, { target: { value: "kumida" } });
+    fireEvent.change(english, { target: { value: "food" } });
+
+    const submit = getByText(/Add word/i) as HTMLButtonElement;
+    expect(submit.disabled).toBe(true);
+
+    // Picking a real collection re-enables submit.
+    const picker = getByLabelText(/Add to/i) as HTMLSelectElement;
+    fireEvent.change(picker, { target: { value: "fogo-1" } });
+    expect(submit.disabled).toBe(false);
+  });
 });

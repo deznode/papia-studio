@@ -4,6 +4,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   type Dialect,
+  type DictEntry,
+  type GlossaryEntry,
   type PartOfSpeech,
   slugifyTitle,
 } from "@papia/text-core";
@@ -12,8 +14,11 @@ import {
   formatCollectionCSV,
   formatCollectionJSON,
 } from "@/lib/dictionary/dictionary-io";
+import { formatPresetBundle } from "@/lib/preset/preset-bundle-io";
 import { AppHeader } from "@/components/AppHeader";
 import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
+import { useCrossRefIndex } from "@/hooks/useCrossRefIndex";
+import { useLiveQuery } from "dexie-react-hooks";
 import { useDictionaryEntries } from "@/hooks/useDictionaryEntries";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
@@ -21,6 +26,7 @@ import { WorkbenchShell } from "@/components/workbench/WorkbenchShell";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { WordCorrectionService } from "@/lib/storage/word-corrections";
 import { db, DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
+import { translationContextService } from "@/lib/storage/translation-context";
 import { nanoid } from "nanoid";
 import type {
   CorrectionFields,
@@ -48,6 +54,18 @@ import {
   ImportCollectionDialog,
   type ImportTarget,
 } from "./ImportCollectionDialog";
+import { CreateGlossaryPolicyModal } from "./CreateGlossaryPolicyModal";
+import { ImportBundlePreviewModal } from "./ImportBundlePreviewModal";
+import { commitPresetBundle } from "@/lib/preset/preset-bundle-import";
+import type { PapiaPresetBundle } from "@/lib/preset/preset-bundle-io";
+
+// DictEntry.dialects is DialectTag[] (per-island tags); CollectionEntry.dialect
+// is the narrower Badiu/Sanpajudu/common union. Map to the narrow form when
+// possible, fall back to "common" otherwise.
+function narrowDialect(tag: string | undefined): Dialect {
+  if (tag === "badiu" || tag === "sanpajudu" || tag === "common") return tag;
+  return "common";
+}
 
 export function DictionaryWorkbench() {
   const isMobile = useIsMobile();
@@ -93,6 +111,54 @@ export function DictionaryWorkbench() {
     setQuery,
   } = useDictionaryEntries();
 
+  // Spec 049 T-08: live cross-ref index for the glossary inlay (EntryDetail)
+  // and per-row G badges (DictionaryListRow, T-09). Derives from
+  // `globalGlossary` + `collections` + `collectionEntries` Dexie tables.
+  const crossRefIndex = useCrossRefIndex();
+
+  // Spec 049 T-17/T-18: FR-004 composer state. `composerEntry === null` keeps
+  // the modal closed; setting it opens the modal pre-filled from that entry.
+  // Both EntryDetail's empty-state button and the row kebab set this state.
+  const [composerEntry, setComposerEntry] = useState<DictEntry | null>(null);
+
+  // Live `globalGlossary` snapshot for the duplicate-guard banner inside the
+  // composer (FR-004). Same subscription pattern the editor uses via
+  // `useEffectiveGlossary`, but the composer needs the *raw* writable set
+  // (not the merged effective glossary) — bundle glossary entries can't be
+  // edited from the dictionary surface anyway.
+  const globalGlossarySnapshot = useLiveQuery<GlossaryEntry[]>(
+    () => db.globalGlossary.toArray(),
+    []
+  );
+  const globalGlossary = useMemo(
+    () => globalGlossarySnapshot ?? [],
+    [globalGlossarySnapshot]
+  );
+
+  // Spec 049 T-11/T-12/T-14: live snapshot of opted-in translation-context
+  // IDs (FR-005). Drives the per-row MiniToggle (sidebar + mobile), the
+  // toolbar "Translation context: on" pill (toolbar count), and the
+  // delete-handler reconciliation so the orphan-ID guarantee in T-14 stays
+  // honest in the UI between Dexie writes. Memoized so the `[]` fallback
+  // doesn't churn callback deps on every render.
+  const translationContextSnapshot = useLiveQuery<string[]>(async () => {
+    const row = await db.userPreferences.get("translationContextCollections");
+    return Array.isArray(row?.value) ? (row.value as string[]) : [];
+  }, []);
+  const enabledTranslationContextIds = useMemo(
+    () => translationContextSnapshot ?? [],
+    [translationContextSnapshot]
+  );
+  const handleToggleTranslationContext = useCallback(
+    async (collectionId: string) => {
+      const next = enabledTranslationContextIds.includes(collectionId)
+        ? translationContextService.remove(collectionId)
+        : translationContextService.add(collectionId);
+      await next;
+    },
+    [enabledTranslationContextIds]
+  );
+
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Collection-CRUD modal state. `mode` discriminates create vs rename, so
   // the same `NewCollectionModal` component handles both per FR-009.
@@ -115,6 +181,11 @@ export function DictionaryWorkbench() {
     open: boolean;
     target?: ImportTarget;
   } | null>(null);
+
+  // Spec 049 T-22/T-23: bundle-import preview modal state. A simple
+  // boolean — the modal owns its own parse/preview/write phase
+  // machine (mirrors `ImportCollectionDialog`).
+  const [importBundleOpen, setImportBundleOpen] = useState(false);
 
   // Dynamic move-to targets (FR-014 / T-20): writable user collections.
   // Bundled providers (PC) are NOT move targets — you can't move INTO a
@@ -249,7 +320,10 @@ export function DictionaryWorkbench() {
   // Destination-picker options for AddWordModal (T-23): writable user
   // collections only. Bundled providers are never targets. Default-pick
   // logic: active provider if it is itself a user collection, otherwise
-  // fall back to the seeded default collection.
+  // the first registered user collection. `DEFAULT_COLLECTION_ID` only
+  // exists as a Collection row on devices that ran the v9→v10 userWords
+  // migration — using it as a synthetic fallback on fresh devices wrote
+  // orphan entries whose collectionId didn't match any Collection row.
   const addWordCollections = useMemo(
     () => collectionProviders.map((p) => ({ id: p.id, name: p.name })),
     [collectionProviders]
@@ -258,16 +332,23 @@ export function DictionaryWorkbench() {
     () =>
       isCollectionProvider(activeProvider)
         ? activeProvider
-        : DEFAULT_COLLECTION_ID,
-    [activeProvider, isCollectionProvider]
+        : (collectionProviders[0]?.id ?? ""),
+    [activeProvider, isCollectionProvider, collectionProviders]
   );
 
   const handleAddWordSubmit = useCallback(
     async (submission: AddWordSubmission) => {
       // Writes land in the picked destination collection (T-23). The
       // payload guarantees `destinationCollectionId` is set because the
-      // modal seeds it from `addWordDefaultCollectionId` on open.
+      // modal seeds it from `addWordDefaultCollectionId` on open. Reject
+      // any id that doesn't match a registered user collection so the
+      // modal surfaces an error rather than silently writing an orphan.
       const collectionId = submission.destinationCollectionId;
+      if (!collectionProviders.some((p) => p.id === collectionId)) {
+        throw new Error(
+          "Pick a writable collection — that destination no longer exists."
+        );
+      }
       const newId = nanoid();
       await db.collectionEntries.add({
         id: newId,
@@ -286,7 +367,13 @@ export function DictionaryWorkbench() {
       setSelectedId(newId);
       closeAddWordModal();
     },
-    [activeProvider, closeAddWordModal, setActiveProvider, setSelectedId]
+    [
+      activeProvider,
+      collectionProviders,
+      closeAddWordModal,
+      setActiveProvider,
+      setSelectedId,
+    ]
   );
 
   // ---------- Bulk handlers ----------
@@ -406,13 +493,16 @@ export function DictionaryWorkbench() {
       for (const entry of checkedEntries) {
         // Skip entries that already belong to the target collection.
         if (entry.sourceId === datasetId) continue;
-        const isCollectionEntry = isCollectionProvider(entry.sourceId);
         // Bundled → user-collection: clone the entry into the target.
         // User-collection → user-collection: also a clone (true relocation
         // requires deleting the source row, deferred to a future iteration).
+        // Lookup keys the [collectionId+word] index by raw `entry.headword`
+        // so it matches the raw value the write side stores below — earlier
+        // .toLowerCase() here caused the dedupe to miss its own prior write
+        // for any uppercased headword and silently produced duplicates.
         const existing = await db.collectionEntries
           .where("[collectionId+word]")
-          .equals([datasetId, entry.headword.toLowerCase()])
+          .equals([datasetId, entry.headword])
           .first();
         if (existing) continue;
         await db.collectionEntries.add({
@@ -421,7 +511,12 @@ export function DictionaryWorkbench() {
           word: entry.headword,
           english: entry.definitions[0]?.gloss,
           pos: entry.pos ?? undefined,
-          dialect: isCollectionEntry ? "common" : "common",
+          // Preserve the source entry's dialect when it maps to the
+          // collections-side Dialect union (Badiu/Sanpajudu/common); other
+          // DialectTag values (per-island tags from DictEntry) fall back to
+          // "common" — the prior `isCollectionEntry ? "common" : "common"`
+          // ternary silently stripped dialect on every move.
+          dialect: narrowDialect(entry.dialects[0]),
           createdAt: Date.now(),
         });
       }
@@ -457,6 +552,40 @@ export function DictionaryWorkbench() {
     [activeProvider, setActiveProvider]
   );
 
+  // Spec 049 T-22: open the bundle-import preview modal.
+  const handleImportBundle = useCallback(() => {
+    setImportBundleOpen(true);
+  }, []);
+
+  // Spec 049 T-23: commit handler passed to ImportBundlePreviewModal.
+  // Resolves the existing collection-name set from the workbench's
+  // current `collectionProviders` snapshot (mirrors the duplicate-source
+  // set, which the modal already computed). Runs the atomic
+  // `commitPresetBundle` and flips `activeProvider` so the imported
+  // collection opens immediately on commit.
+  const handleCommitBundle = useCallback(
+    async (bundle: PapiaPresetBundle, existingSources: Set<string>) => {
+      // Collision-check the landing name against EVERY registered provider
+      // (bundled + user), not just user collections — otherwise a bundle
+      // named "Peace Corps" lands as a second "Peace Corps" alongside the
+      // bundled dataset and the sidebar shows two indistinguishable rows.
+      const existingNames = new Set(providers.map((p) => p.name));
+      const result = await commitPresetBundle(
+        bundle,
+        existingSources,
+        existingNames,
+        db
+      );
+      setActiveProvider(result.landingCollectionId);
+      return {
+        landingCollectionId: result.landingCollectionId,
+        glossaryAdded: result.glossaryAdded,
+        glossarySkipped: result.glossarySkipped,
+      };
+    },
+    [providers, setActiveProvider]
+  );
+
   const handleRenameCollection = useCallback(
     (id: string) => {
       const meta = collectionProviders.find((p) => p.id === id);
@@ -467,7 +596,7 @@ export function DictionaryWorkbench() {
   );
 
   const handleExportCollection = useCallback(
-    async (id: string, format: "csv" | "json") => {
+    async (id: string, format: "csv" | "json" | "bundle") => {
       const meta = collectionProviders.find((p) => p.id === id);
       if (!meta) return;
       const rows = await db.collectionEntries
@@ -487,11 +616,27 @@ export function DictionaryWorkbench() {
           new Blob([text], { type: "text/csv" }),
           `${slug}-collection.csv`
         );
-      } else {
+      } else if (format === "json") {
         const text = formatCollectionJSON({ name: meta.name, entries: rows });
         downloadBlob(
           new Blob([text], { type: "application/json" }),
           `${slug}-collection.json`
+        );
+      } else {
+        // Spec-049 FR-007: joint preset bundle (collection + every
+        // device-local glossary entry). The kebab item is gated upstream
+        // when `globalGlossary` is empty, but we re-read the live
+        // snapshot here so a race between menu open and click can't ship
+        // a stale empty array.
+        const allGlossary = await db.globalGlossary.toArray();
+        const text = formatPresetBundle(
+          { name: meta.name, entries: rows },
+          allGlossary
+        );
+        const date = new Date().toISOString().slice(0, 10);
+        downloadBlob(
+          new Blob([text], { type: "application/json" }),
+          `${slug}-bundle-${date}.papia-preset.json`
         );
       }
     },
@@ -535,6 +680,13 @@ export function DictionaryWorkbench() {
         await db.collections.delete(target.id);
       }
     );
+    // spec-049 FR-005 deletion reconciliation: drop the deleted collection's
+    // ID from the enabled translation-context list BEFORE the modal closes
+    // and BEFORE the active-provider fallback. Awaiting here (same handler,
+    // no separate effect) prevents the render-cycle race window where a
+    // translate call between the Dexie delete and a deferred prefs cleanup
+    // could observe the orphan ID and send it through the prompt builder.
+    await translationContextService.remove(target.id);
     // If the active provider is the one we just deleted, fall back to the
     // default collection so the workbench keeps a stable view.
     if (activeProvider === target.id) {
@@ -685,6 +837,12 @@ export function DictionaryWorkbench() {
         target={importDialog?.target}
         onImported={handleImportLanded}
       />
+      <ImportBundlePreviewModal
+        open={importBundleOpen}
+        onClose={() => setImportBundleOpen(false)}
+        existingGlossary={globalGlossary}
+        onCommit={handleCommitBundle}
+      />
       {confirmDeleteCollection ? (
         <ConfirmDialog
           title={`Delete "${confirmDeleteCollection.name}"?`}
@@ -732,6 +890,8 @@ export function DictionaryWorkbench() {
             progress={progress}
             onCreateCollection={handleCreateCollection}
             onImportCollection={handleImportNewCollection}
+            enabledTranslationContextIds={enabledTranslationContextIds}
+            onToggleTranslationContext={handleToggleTranslationContext}
           />
         </div>
         {sharedModals}
@@ -768,6 +928,7 @@ export function DictionaryWorkbench() {
                 progress={progress}
                 correctionCount={corrections.length}
                 onAddWord={() => handleAddWord()}
+                translationContextCount={enabledTranslationContextIds.length}
               />
             )
           }
@@ -784,9 +945,13 @@ export function DictionaryWorkbench() {
               facets={facets}
               onCreateCollection={handleCreateCollection}
               onImportCollection={handleImportNewCollection}
+              onImportBundle={handleImportBundle}
               onRenameCollection={handleRenameCollection}
               onExportCollection={handleExportCollection}
+              glossaryEmpty={globalGlossary.length === 0}
               onDeleteCollection={handleDeleteCollection}
+              enabledTranslationContextIds={enabledTranslationContextIds}
+              onToggleTranslationContext={handleToggleTranslationContext}
             />
           }
           list={
@@ -807,6 +972,8 @@ export function DictionaryWorkbench() {
               searchInputRef={searchInputRef}
               checkedIds={checkedIds}
               onToggleCheck={toggleChecked}
+              crossRefIndex={crossRefIndex}
+              onCreateGlossaryPolicy={setComposerEntry}
             />
           }
           detail={
@@ -842,6 +1009,12 @@ export function DictionaryWorkbench() {
                 onNext={nextEntry}
                 onSave={handleSave}
                 onMarkResolved={handleMarkResolved}
+                crossRefIndex={crossRefIndex}
+                onCreateGlossaryPolicy={
+                  selectedEntry
+                    ? () => setComposerEntry(selectedEntry)
+                    : undefined
+                }
               />
             )
           }
@@ -868,6 +1041,33 @@ export function DictionaryWorkbench() {
         initialWord={addWordPrefill}
         onSubmit={handleAddWordSubmit}
       />
+      {/* Spec 049 T-17/T-18: FR-004 "Create glossary policy" composer.
+          Prefill mirrors EntryDetail's `baseEnglish`/`baseWord` derivation so
+          the modal always sees the post-correction view (Risk 2). */}
+      {(() => {
+        if (!composerEntry) return null;
+        const composerCorrection = getCorrectionForWord(composerEntry.headword);
+        const composerEffectiveEnglish =
+          composerCorrection?.corrections.english ??
+          composerEntry.definitions[0]?.gloss ??
+          "";
+        const composerEffectiveHeadword =
+          composerCorrection?.corrections.word ?? composerEntry.headword;
+        const composerPrefillContext =
+          composerEntry.definitions[0]?.examples?.[0] ?? "";
+        return (
+          <CreateGlossaryPolicyModal
+            open={composerEntry !== null}
+            onClose={() => setComposerEntry(null)}
+            entry={composerEntry}
+            effectiveEnglish={composerEffectiveEnglish}
+            effectiveHeadword={composerEffectiveHeadword}
+            prefillContext={composerPrefillContext}
+            prefillNotes={composerCorrection?.notes ?? ""}
+            existingGlossary={globalGlossary}
+          />
+        );
+      })()}
       {sharedModals}
     </div>
   );

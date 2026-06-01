@@ -1,11 +1,27 @@
-import type { GlossaryContext, UserWordContext } from "./types.js";
+import type {
+  DictionaryContext,
+  GlossaryContext,
+  UserWordContext,
+} from "./types.js";
 import { ALUPEC_RULES_SUMMARY } from "./alupec-rules.js";
 import { TRANSLATION_EXAMPLES } from "./examples.js";
-import { formatGlossary, formatUserWords } from "./glossary-formatter.js";
+import {
+  formatDictionaryContext,
+  formatGlossary,
+  formatUserWords,
+} from "./glossary-formatter.js";
 
 export interface TranslatePromptOptions {
   glossary?: GlossaryContext[];
   userWords?: UserWordContext[];
+  /**
+   * Opt-in per-user-collection translation context (spec-049 FR-006). Emitted
+   * as `<dictionary_context>` BETWEEN `<accepted_vocabulary>` and
+   * `<source_text>` when non-empty. Empty / nullish → block is omitted AND
+   * the rest of the prompt is byte-for-byte identical to a no-dictionary call
+   * (the prompt-cache invariance contract — Risk 7 in plan.md).
+   */
+  dictionary?: DictionaryContext[];
 }
 
 function buildPersonaSection(variant: string): string {
@@ -57,6 +73,19 @@ export function buildTranslateUserPrompt(
   if (userWordsText) {
     sections.push(
       `<accepted_vocabulary>\nThese words are valid Kriolu — do not flag or change them:\n${userWordsText}\n</accepted_vocabulary>`
+    );
+  }
+
+  // Spec-049 FR-006: emit the per-collection translation context BETWEEN the
+  // accepted-vocabulary block (if any) and the source text. The formatter
+  // returns an empty string when `dictionary` is nullish or empty, which
+  // skips the block entirely — load-bearing for prompt-cache invariance
+  // (Risk 7): empty `dictionary` → byte-for-byte identical prompt to a
+  // no-dictionary call.
+  const dictionaryText = formatDictionaryContext(options?.dictionary ?? []);
+  if (dictionaryText) {
+    sections.push(
+      `<dictionary_context>\nReference glosses from the user's opted-in dictionary collections (informational; the glossary block above wins on conflicts):\n${dictionaryText}\n</dictionary_context>`
     );
   }
 

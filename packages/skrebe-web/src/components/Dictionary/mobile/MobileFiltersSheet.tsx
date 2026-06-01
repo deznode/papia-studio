@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import type { DictMeta, PartOfSpeech } from "@papia/text-core";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { MiniToggle } from "@/components/ui/MiniToggle";
 import { DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
 import type {
   DictionaryFacets,
@@ -33,6 +34,19 @@ export interface MobileFiltersSheetProps {
   onCreateCollection?: () => void;
   /** Optional — opens the import-collection dialog (mirrors desktop sidebar Import). */
   onImportCollection?: () => void;
+  /**
+   * IDs of writable collections currently enabled as translation context
+   * (spec-049 FR-005). Drives the per-collection MiniToggle state. Empty
+   * array (or omitted) when no collections are enabled.
+   */
+  enabledTranslationContextIds?: string[];
+  /**
+   * Fired when the user taps the translation-context MiniToggle on a writable
+   * collection (spec-049 FR-005). Mirrors the desktop sidebar handler — the
+   * parent persists via `translationContextService.add/remove(id)` so mobile
+   * and desktop share the same single source of truth.
+   */
+  onToggleTranslationContext?: (collectionId: string) => void;
 }
 
 const DATASET_DOT_COLORS: Record<string, string> = {
@@ -88,7 +102,10 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
     liveCount,
     onCreateCollection,
     onImportCollection,
+    enabledTranslationContextIds,
+    onToggleTranslationContext,
   } = props;
+  const enabledSet = new Set(enabledTranslationContextIds ?? []);
 
   // Working copy — committed on "Show N results". Keeps sheet feeling like a
   // staged form rather than mutating the list as the user toys with chips.
@@ -194,13 +211,34 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
 
         {/* My Collections (user-owned) */}
         <FilterSection title="My Collections">
+          {onToggleTranslationContext && collectionProviders.length > 0 ? (
+            <p
+              className="mb-2 flex items-center gap-1.5 text-[12px] leading-snug text-[#3C3C43]/70"
+              role="note"
+            >
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <span>Toggle a collection to use as translation context</span>
+            </p>
+          ) : null}
           <div className="flex flex-wrap gap-2">
             {collectionProviders.map((p) => {
               const active = p.id === draftProvider;
               const isDefault = p.id === DEFAULT_COLLECTION_ID;
-              return (
+              const chip = (
                 <ChipButton
-                  key={p.id}
                   active={active}
                   onClick={() => setDraftProvider(p.id)}
                 >
@@ -213,6 +251,27 @@ function MobileFiltersSheetBody(props: MobileFiltersSheetProps) {
                   />
                   {p.name}
                 </ChipButton>
+              );
+              if (!onToggleTranslationContext) {
+                return <span key={p.id}>{chip}</span>;
+              }
+              const checked = enabledSet.has(p.id);
+              return (
+                <span
+                  key={p.id}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E5EA] bg-white pr-2"
+                >
+                  {chip}
+                  <MiniToggle
+                    checked={checked}
+                    onChange={() => onToggleTranslationContext(p.id)}
+                    title={
+                      checked
+                        ? `Disable ${p.name} as translation context`
+                        : `Enable ${p.name} as translation context`
+                    }
+                  />
+                </span>
               );
             })}
             {onCreateCollection ? (

@@ -1,0 +1,28 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`XRefBadge > snapshot — D variant 1`] = `
+<DocumentFragment>
+  <span
+    aria-label="Dictionary"
+    class="inline-flex h-4 w-4 shrink-0 cursor-help items-center justify-center rounded-sm font-extrabold select-none text-[10px]"
+    role="img"
+    style="background: oklch(from var(--accent) l c h / 0.16); color: oklch(from var(--accent) calc(l - 0.12) c h);"
+    title="Dictionary"
+  >
+    D
+  </span>
+</DocumentFragment>
+`;
+
+exports[`XRefBadge > snapshot — G variant 1`] = `
+<DocumentFragment>
+  <span
+    aria-label="Glossary"
+    class="inline-flex h-4 w-4 shrink-0 cursor-help items-center justify-center rounded-sm font-extrabold select-none text-[10px] bg-primary-muted text-primary"
+    role="img"
+    title="Glossary"
+  >
+    G
+  </span>
+</DocumentFragment>
+`;

@@ -63,6 +63,14 @@ export interface MobileDictionaryProps {
   onCreateCollection?: () => void;
   /** Opens the Import-collection dialog — passed to the mobile filters sheet. */
   onImportCollection?: () => void;
+  /**
+   * Currently enabled translation-context collection IDs (spec-049 FR-005).
+   * Forwarded to MobileFiltersSheet so the per-row MiniToggle mirrors the
+   * desktop sidebar state via a single source of truth.
+   */
+  enabledTranslationContextIds?: string[];
+  /** Fires when the user taps the per-collection translation-context switch. */
+  onToggleTranslationContext?: (collectionId: string) => void;
 }
 
 export interface SuggestFixPayload {
@@ -230,6 +238,8 @@ export function MobileDictionary(props: MobileDictionaryProps) {
         liveCount={props.totalCount}
         onCreateCollection={props.onCreateCollection}
         onImportCollection={props.onImportCollection}
+        enabledTranslationContextIds={props.enabledTranslationContextIds}
+        onToggleTranslationContext={props.onToggleTranslationContext}
       />
 
       <SuggestFixSheet

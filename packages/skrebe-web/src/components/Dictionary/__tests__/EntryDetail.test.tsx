@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import type { DictEntry } from "@papia/text-core";
+import type { DictEntry, GlossaryEntry } from "@papia/text-core";
 import type { WordCorrection } from "@/lib/storage/db";
 import { EntryDetail } from "../EntryDetail";
+import { buildCrossRefIndex } from "@/lib/dictionary/cross-ref";
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -108,5 +109,145 @@ describe("EntryDetail — Mark resolved (spec 047 W7 follow-up #2)", () => {
     );
 
     expect(() => fireEvent.click(getByText("Mark resolved →"))).not.toThrow();
+  });
+});
+
+// ──────────────────────────────────────────────────────────────────────
+// spec 049 T-08 — glossary inlay (matched + empty + hidden states)
+//
+// EntryDetail receives a `crossRefIndex` prop (deviation from plan: the plan
+// proposed passing pre-computed `glossaryMatch`; we accept the index instead
+// so the Risk-2 contract — "lookup uses post-correction effectiveEnglish, NOT
+// raw entry.english" — is enforced INSIDE EntryDetail using its own
+// `baseEnglish` source-of-truth, and is unit-testable here).
+// ──────────────────────────────────────────────────────────────────────
+
+function glossEntry(
+  id: string,
+  source: string,
+  targets: string[],
+  policy: GlossaryEntry["policy"] = "must"
+): GlossaryEntry {
+  return { id, source, targets, policy };
+}
+
+describe("EntryDetail — glossary inlay (spec 049 T-08)", () => {
+  it("renders NO inlay when effectiveEnglish is empty (no gloss + no correction)", () => {
+    const index = buildCrossRefIndex([], [], []);
+    const { queryByText } = render(
+      <EntryDetail
+        entry={makeEntry({
+          definitions: [
+            { gloss: "", targetLang: "en", pos: "verb", examples: [] },
+          ],
+        })}
+        correction={undefined}
+        onSave={vi.fn()}
+        crossRefIndex={index}
+      />
+    );
+    expect(queryByText(/GLOSSARY POLICY/i)).toBeNull();
+    expect(queryByText(/No glossary policy yet/i)).toBeNull();
+  });
+
+  it("renders the empty-state inlay when effectiveEnglish present but no match", () => {
+    const index = buildCrossRefIndex([], [], []);
+    const { getByText } = render(
+      <EntryDetail
+        entry={makeEntry()}
+        correction={undefined}
+        onSave={vi.fn()}
+        crossRefIndex={index}
+      />
+    );
+    expect(getByText(/No glossary policy yet/i)).toBeTruthy();
+    const btn = getByText(/Create glossary policy/i).closest("button");
+    expect(btn).not.toBeNull();
+    // Disabled until W4 wires the modal.
+    expect(btn!.hasAttribute("disabled")).toBe(true);
+  });
+
+  it("renders the matched-state inlay with G badge + PolicyChip + mono targets", () => {
+    const glossary = [
+      glossEntry("g1", "to swallow", ["nguli", "krenu"], "must"),
+    ];
+    const index = buildCrossRefIndex(glossary, [], []);
+    const { getByText, getByLabelText } = render(
+      <EntryDetail
+        entry={makeEntry()}
+        correction={undefined}
+        onSave={vi.fn()}
+        crossRefIndex={index}
+      />
+    );
+    // GLOSSARY POLICY eyebrow + G badge (tooltip starts with "Glossary: <policy> → <targets>").
+    expect(getByText(/GLOSSARY POLICY/i)).toBeTruthy();
+    expect(getByLabelText(/Glossary: MUST/i)).toBeTruthy();
+    // PolicyChip lg with "MUST".
+    expect(getByText("MUST")).toBeTruthy();
+    // Mono target tokens.
+    expect(getByText("nguli")).toBeTruthy();
+    expect(getByText("krenu")).toBeTruthy();
+  });
+
+  it("renders 'Open in glossary' link with href=/glossary?selectedId=<id>", () => {
+    const glossary = [glossEntry("g1", "to swallow", ["nguli"], "should")];
+    const index = buildCrossRefIndex(glossary, [], []);
+    const { container } = render(
+      <EntryDetail
+        entry={makeEntry()}
+        correction={undefined}
+        onSave={vi.fn()}
+        crossRefIndex={index}
+      />
+    );
+    const link = container.querySelector('a[href="/glossary?selectedId=g1"]');
+    expect(link).not.toBeNull();
+  });
+
+  it("Risk 2: lookup uses correction-overridden English (effectiveEnglish), NOT raw entry.gloss", () => {
+    // Glossary has an entry for the *corrected* English, NOT the raw entry gloss.
+    const glossary = [
+      glossEntry("g1", "edible insect", ["bitxu di kumeda"], "should"),
+    ];
+    const index = buildCrossRefIndex(glossary, [], []);
+    const { getByText, queryByText } = render(
+      <EntryDetail
+        entry={makeEntry({
+          definitions: [
+            {
+              gloss: "to swallow",
+              targetLang: "en",
+              pos: "verb",
+              examples: [],
+            },
+          ],
+        })}
+        correction={makeCorrection({
+          corrections: { english: "edible insect" },
+          flags: [],
+        })}
+        onSave={vi.fn()}
+        crossRefIndex={index}
+      />
+    );
+    // Inlay is the MATCHED variant because correction.english → "edible insect"
+    // matches glossary g1. If the lookup used raw entry.gloss ("to swallow"),
+    // there would be no match and the empty state would render instead.
+    expect(getByText("SHOULD")).toBeTruthy();
+    expect(getByText("bitxu di kumeda")).toBeTruthy();
+    expect(queryByText(/No glossary policy yet/i)).toBeNull();
+  });
+
+  it("does NOT render the inlay when crossRefIndex prop is undefined (workbench still loading)", () => {
+    const { queryByText } = render(
+      <EntryDetail
+        entry={makeEntry()}
+        correction={undefined}
+        onSave={vi.fn()}
+      />
+    );
+    expect(queryByText(/GLOSSARY POLICY/i)).toBeNull();
+    expect(queryByText(/No glossary policy yet/i)).toBeNull();
   });
 });

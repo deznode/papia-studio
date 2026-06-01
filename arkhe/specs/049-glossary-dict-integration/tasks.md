@@ -1017,7 +1017,7 @@ pnpm -C packages/skrebe-web test src/components/Dictionary/__tests__/EntryDetail
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01..T-29]
 **Wave**: 7
 **Files**: n/a
@@ -1049,7 +1049,7 @@ pnpm lint && pnpm typecheck && pnpm test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-30]
 **Wave**: 7
 **Files**: `packages/skrebe-web/__tests__/e2e/spec-049-smoke.spec.ts`
@@ -1085,7 +1085,7 @@ pnpm -C packages/skrebe-web playwright test e2e/spec-049-smoke.spec.ts
 **Type**: task
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-30]
 **Wave**: 7
 **Files**: `docs/adr/0021-glossary-dictionary-integration-contracts.md`, `CLAUDE.md`, `docs/skrebe/10-product/glossary-dictionary-integration.md` (new)
@@ -1120,7 +1120,7 @@ grep -q "/glossary" CLAUDE.md
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-30, T-31, T-32]
 **Wave**: 7
 **Files**: `arkhe/specs/049-glossary-dict-integration/wave-7-context.md`

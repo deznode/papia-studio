@@ -2,7 +2,7 @@
 
 **ID:** 049-glossary-dict-integration
 **Created:** 2026-05-31
-**Status:** Draft
+**Status:** Complete (2026-05-31 — W7 close)
 
 ---
 

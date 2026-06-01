@@ -855,7 +855,7 @@ pnpm -C packages/skrebe-web test src/lib/preset/__tests__/preset-bundle-roundtri
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none (parallel with earlier waves but practically last)
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/app/(app)/glossary/page.tsx`, `packages/skrebe-web/src/components/Glossary/GlossaryEditor.tsx`
@@ -891,7 +891,7 @@ pnpm -C packages/skrebe-web test src/app/__tests__/glossary-route.test.tsx
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02, T-07, T-25]
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/components/Glossary/GlossaryListRow.tsx`
@@ -924,7 +924,7 @@ pnpm -C packages/skrebe-web test src/components/Glossary/__tests__/GlossaryListR
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-07, T-25]
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/components/Glossary/GlossaryDetail.tsx`
@@ -956,7 +956,7 @@ pnpm -C packages/skrebe-web test src/components/Glossary/__tests__/GlossaryDetai
 **Type**: feature
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-17, T-25]
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/components/Glossary/GlossaryEditor.tsx`
@@ -986,7 +986,7 @@ pnpm -C packages/skrebe-web test src/components/Glossary/__tests__/GlossaryEdito
 **Type**: test
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-25, T-08]
 **Wave**: 6
 **Files**: `packages/skrebe-web/src/components/Dictionary/__tests__/EntryDetail-glossary-link.test.tsx`

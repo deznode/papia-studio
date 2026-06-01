@@ -108,13 +108,19 @@ export function ImportBundlePreviewModal({
     if (!bundle) return null;
     let added = 0;
     let skipped = 0;
+    // Track sources seen *within this bundle* so intra-bundle duplicates
+    // are counted as skipped — matches `commitPresetBundle`'s `seen` set
+    // (preset-bundle-import.ts:97-128). Without this seed the preview
+    // promises more "Will add" rows than the import actually writes.
+    const seen = new Set<string>(existingSources);
     for (const entry of bundle.glossary) {
       if (!isValidGlossaryEntryRow(entry)) continue;
       const norm = normaliseSource(entry.source);
-      if (existingSources.has(norm)) {
+      if (seen.has(norm)) {
         skipped++;
       } else {
         added++;
+        seen.add(norm);
       }
     }
     return {

@@ -162,6 +162,46 @@ describe("ImportBundlePreviewModal — parse + preview", () => {
     });
   });
 
+  it("counts intra-bundle duplicate sources as skipped (matches commitPresetBundle)", async () => {
+    // Two bundle entries share the same source ("child") and "child" is
+    // NOT in the local glossary. `commitPresetBundle` skips the second
+    // one via its `seen` set (preset-bundle-import.ts:97-128), so the
+    // preview must do the same — otherwise it promises 2 adds for a
+    // commit that writes 1.
+    const { container, getByText } = render(
+      <ImportBundlePreviewModal
+        open
+        onClose={vi.fn()}
+        existingGlossary={NO_GLOSSARY}
+        onCommit={vi.fn()}
+      />
+    );
+    const input = container.querySelector(
+      'input[type="file"]'
+    ) as HTMLInputElement;
+    const dupBundle = makeBundleJSON({
+      glossary: [
+        { id: "g-1", source: "child", targets: ["minino"], policy: "must" },
+        { id: "g-2", source: "Child", targets: ["mininu"], policy: "should" },
+        { id: "g-3", source: "to help", targets: ["djuda"], policy: "must" },
+      ],
+    });
+    await act(async () => {
+      fireEvent.change(input, {
+        target: { files: [makeFile("dup.json", dupBundle)] },
+      });
+    });
+    await waitFor(() => {
+      expect(getByText(/Will create collection/i)).toBeTruthy();
+    });
+    const addedNumber =
+      getByText("Will add").previousElementSibling?.textContent;
+    const skippedNumber = getByText(/Already exist · skipped/i)
+      .previousElementSibling?.textContent;
+    expect(addedNumber).toBe("2");
+    expect(skippedNumber).toBe("1");
+  });
+
   it("rejects an invalid envelope and stays in idle phase", async () => {
     const { container, getByText } = render(
       <ImportBundlePreviewModal

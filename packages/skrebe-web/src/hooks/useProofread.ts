@@ -315,7 +315,17 @@ export interface UseProofread {
   ignoreCard(id: ParagraphId): void;
   editAndAccept(id: ParagraphId, after: string): void;
   markOutdated(id: ParagraphId): void;
-  acceptAll(): ProofreadAcceptAllResult;
+  /**
+   * State-only bulk-accept: marks every pending proposal as `applied` and
+   * returns skipped-by-category counts. Does NOT dispatch CodeMirror text
+   * edits — the underscore prefix signals "internal/test fixture only".
+   * Production callers want `handleProofreadAcceptAll` on the editor page,
+   * which applies hunks via the CM6 view in document order, then mirrors
+   * the result into this state machine via `acceptCard`. Calling this from
+   * the UI would silently mark proposals applied without ever writing the
+   * `after` text to the document.
+   */
+  _acceptAllStateOnly(): ProofreadAcceptAllResult;
   rejectAll(): void;
   focus(id: ParagraphId | null): void;
   /**
@@ -455,8 +465,12 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
   // Bulk-accept policy (T-11 acceptance: "skips cards with status ===
   // 'outdated' | 'ignored' | 'applied' and emits a count of skipped-outdated").
   // Reads the *current* state from the ref so the count is honest even
-  // when callers fire acceptAll in the same tick as other dispatches.
-  const acceptAll = useCallback<UseProofread["acceptAll"]>(() => {
+  // when callers fire it in the same tick as other dispatches. State-only —
+  // see JSDoc on `UseProofread._acceptAllStateOnly` for the rationale and
+  // the production-correct path (`handleProofreadAcceptAll`).
+  const _acceptAllStateOnly = useCallback<
+    UseProofread["_acceptAllStateOnly"]
+  >(() => {
     const snapshot = stateRef.current;
     const ordered = getProposalIdsInDocumentOrder(snapshot);
     const accepted: ParagraphId[] = [];
@@ -523,7 +537,7 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     ignoreCard,
     editAndAccept,
     markOutdated,
-    acceptAll,
+    _acceptAllStateOnly,
     rejectAll,
     focus,
     setActiveOverlay,

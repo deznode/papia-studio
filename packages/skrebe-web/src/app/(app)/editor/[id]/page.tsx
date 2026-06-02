@@ -1646,6 +1646,15 @@ export default function EditorPage() {
     onAcceptAll: (_id: string) => undefined as void,
     onRejectAll: (_id: string) => undefined as void,
   });
+  // Destructure stable useCallback members of `proofread` so the effect
+  // below depends on individually-stable refs rather than the fresh-object
+  // returned by `useProofread()` every render (which would re-fire the
+  // effect on every commit; benign today but a maintenance hazard).
+  const {
+    setActiveOverlay: setActiveProofreadOverlay,
+    acceptCard: acceptProofreadCard,
+    runParagraph: runProofreadParagraph,
+  } = proofread;
   useEffect(() => {
     proofreadBridgeHandlersRef.current = {
       onRunParagraph: (paragraphId) => {
@@ -1674,29 +1683,35 @@ export default function EditorPage() {
             text: hit.text,
             startOffset: hit.startOffset,
           };
-          proofread.setActiveOverlay(paragraph.id);
-          await proofread.runParagraph(paragraph, proofreadOptions);
+          setActiveProofreadOverlay(paragraph.id);
+          await runProofreadParagraph(paragraph, proofreadOptions);
         })();
       },
       onAcceptHunk: (id) => {
         // The CM6 dispatch already happened inside acceptFocusedHunk; we
         // just mirror the application into the rail card.
-        proofread.acceptCard(id);
-        proofread.setActiveOverlay(null);
+        acceptProofreadCard(id);
+        setActiveProofreadOverlay(null);
       },
       onRejectHunk: () => {
         // No-op for v1: per-hunk reject is handled visually by the user
         // pressing Esc on a focused hunk; future polish can add a ✕ button.
       },
       onAcceptAll: (id) => {
-        proofread.acceptCard(id);
-        proofread.setActiveOverlay(null);
+        acceptProofreadCard(id);
+        setActiveProofreadOverlay(null);
       },
       onRejectAll: () => {
-        proofread.setActiveOverlay(null);
+        setActiveProofreadOverlay(null);
       },
     };
-  }, [bundle?.target?.text, proofread, proofreadOptions]);
+  }, [
+    bundle?.target?.text,
+    proofreadOptions,
+    setActiveProofreadOverlay,
+    acceptProofreadCard,
+    runProofreadParagraph,
+  ]);
 
   const proofreadOverlayBridge = useMemo<ProofreadOverlayBridge>(
     () => ({

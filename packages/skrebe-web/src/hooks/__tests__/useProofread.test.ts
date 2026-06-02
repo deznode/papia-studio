@@ -412,7 +412,7 @@ describe("useProofread (hook integration)", () => {
     expect(result.current.state.errors["a:0"]?.kind).toBe("model");
   });
 
-  it("acceptAll counts skipped outdated/ignored/applied and dispatches per pending id", async () => {
+  it("_acceptAllStateOnly counts skipped outdated/ignored/applied and dispatches per pending id", async () => {
     const service = fakeService(async () => ({
       proposals: [
         proposal("a:0"),
@@ -439,9 +439,11 @@ describe("useProofread (hook integration)", () => {
       result.current.acceptCard("c:20");
     });
 
-    let outcome: ReturnType<typeof result.current.acceptAll> | undefined;
+    let outcome:
+      | ReturnType<typeof result.current._acceptAllStateOnly>
+      | undefined;
     act(() => {
-      outcome = result.current.acceptAll();
+      outcome = result.current._acceptAllStateOnly();
     });
 
     expect(outcome).toEqual({

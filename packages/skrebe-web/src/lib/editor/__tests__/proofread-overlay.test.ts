@@ -249,30 +249,99 @@ describe("Two-Tab idiom keymap (T-21)", () => {
     expect(bridge.calls.find((c) => c[0] === "onAcceptHunk")).toBeUndefined();
   });
 
-  it("second Tab accepts the focused hunk + dismisses the overlay", () => {
-    const view = makeView("Mas kel kasa é grandi.");
+  it("second Tab accepts a single-hunk proposal via onAcceptHunk + dismisses the overlay", () => {
+    // Single-hunk proposal: insert "," only. Per-hunk semantics still fire
+    // onAcceptHunk because hunks.length === 1 (multi-hunk goes through the
+    // PR-#122 onAcceptAll path — covered by the regression test below).
+    const view = makeView("hello world");
     const bridge = mockBridge();
     view.dispatch({
       effects: [
         setOverlayBridgeEffect.of(bridge),
         setProposalEffect.of(
           activeProposal({
-            paragraphId: "a3f9c1d2:0",
+            paragraphId: "aaaaaaaa:0",
             startOffset: 0,
-            before: "Mas kel kasa é grandi.",
-            after: "Ma kel kasa e grandi.",
+            before: "hello world",
+            after: "hello, world",
           })
         ),
       ],
     });
+    expect(view.state.field(proposalField)?.hunks.length).toBe(1);
+
     fireKey(view, "Tab"); // focus
     const docBefore = view.state.doc.toString();
     fireKey(view, "Tab"); // accept
 
     expect(bridge.calls.some((c) => c[0] === "onAcceptHunk")).toBe(true);
+    expect(bridge.calls.some((c) => c[0] === "onAcceptAll")).toBe(false);
     // CM6 doc should have changed.
     expect(view.state.doc.toString()).not.toBe(docBefore);
+    expect(view.state.doc.toString()).toBe("hello, world");
     // Overlay should be dismissed.
+    expect(view.state.field(proposalField)).toBeNull();
+  });
+
+  it("Tab/Enter on a focused hunk applies ALL hunks for multi-hunk proposals (PR #122 regression)", () => {
+    // Two-hunk proposal: "foo aaa bar bbb baz" → "foo ccc bar ddd baz".
+    // Pre-fix bug: only the first focused hunk applied to the doc while
+    // the bridge fired `onAcceptHunk` → reducer marked the whole proposal
+    // applied → second hunk orphaned in text, Accept-all skipped it.
+    const before = "foo aaa bar bbb baz";
+    const after = "foo ccc bar ddd baz";
+    const view = makeView(before);
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "deadbeef:0",
+            startOffset: 0,
+            before,
+            after,
+          })
+        ),
+      ],
+    });
+    expect(view.state.field(proposalField)?.hunks.length).toBeGreaterThan(1);
+
+    fireKey(view, "Tab"); // focus hunk 0
+    fireKey(view, "Tab"); // accept — should apply ALL hunks, not just the focused one
+
+    // Doc has BOTH fixes — no orphaned "bbb".
+    expect(view.state.doc.toString()).toBe(after);
+    // Bridge fired the whole-proposal event so rail/pendingIds stay in sync.
+    expect(bridge.calls.some((c) => c[0] === "onAcceptAll")).toBe(true);
+    expect(bridge.calls.some((c) => c[0] === "onAcceptHunk")).toBe(false);
+    expect(view.state.field(proposalField)).toBeNull();
+  });
+
+  it("Enter on a focused hunk applies ALL hunks for multi-hunk proposals (PR #122 regression)", () => {
+    const before = "foo aaa bar bbb baz";
+    const after = "foo ccc bar ddd baz";
+    const view = makeView(before);
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "deadbeef:0",
+            startOffset: 0,
+            before,
+            after,
+          })
+        ),
+      ],
+    });
+    fireKey(view, "Tab"); // focus hunk 0
+    fireKey(view, "Enter"); // accept via Enter — same all-hunks semantics
+
+    expect(view.state.doc.toString()).toBe(after);
+    expect(bridge.calls.some((c) => c[0] === "onAcceptAll")).toBe(true);
+    expect(bridge.calls.some((c) => c[0] === "onAcceptHunk")).toBe(false);
     expect(view.state.field(proposalField)).toBeNull();
   });
 

@@ -350,23 +350,29 @@ function acceptFocusedHunk(view: EditorView): boolean {
   const { focusedHunkIndex, paragraphId, hunks, startOffset } = proposal;
   if (focusedHunkIndex < 0 || focusedHunkIndex >= hunks.length) return false;
 
+  // For multi-hunk proposals, applying only the focused hunk would orphan
+  // the remaining hunks in the document while the rail flips the whole
+  // proposal to `applied` (via the bridge's `onAcceptHunk` → reducer
+  // dispatch), and Accept-all / `pendingIds` would skip the leftover
+  // fixes. Apply the FULL before→after replacement instead — matches the
+  // popover [Accept all] semantics and the schema's one-proposal-one-
+  // event model.
+  if (hunks.length > 1) {
+    return acceptAllHunks(view);
+  }
+
   const hunk = hunks[focusedHunkIndex]!;
   const from = startOffset + hunk.beforeStart;
   const to = startOffset + hunk.beforeEnd;
 
   // Notify React first so the rail (if mounted) syncs its accepted count
-  // BEFORE the CM6 change shifts offsets for any subsequent hunks.
+  // BEFORE the CM6 change shifts offsets.
   const bridge = view.state.field(bridgeField);
   bridge.onAcceptHunk(paragraphId, focusedHunkIndex);
 
   view.dispatch({
     changes: { from, to, insert: hunk.insText },
   });
-
-  // After dispatch, the document text changed; the proposal's stored hunk
-  // offsets are now invalid for subsequent hunks. Cleanest path: dismiss
-  // the overlay. The user can re-run via ✦ to get fresh hunks if there
-  // were more proposals to apply.
   view.dispatch({ effects: clearProposalEffect.of() });
   return true;
 }

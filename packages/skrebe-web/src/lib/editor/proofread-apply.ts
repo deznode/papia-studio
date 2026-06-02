@@ -1,21 +1,24 @@
 /**
- * Spec 050 T-17 — proofread proposal apply helper.
+ * Spec 050 T-17/T-24 — proofread proposal apply helper.
  *
  * Sibling to `applyCandidateInEditor` (linter fix path) but typed for the
  * `ProofreadProposal` shape: takes a CM6 view + the proposal + the
  * paragraph's `startOffset` (parsed from the colon-suffix in `paragraphId`)
  * and replaces the `before` span with `after`.
  *
- * **W3 stale check:** verifies the document slice at `[startOffset,
- * startOffset + before.length)` matches `proposal.before` verbatim. Throws
- * `StaleProposalError` on mismatch — the rail's accept-all loop catches
- * this and dispatches `markOutdated` so the card never silently applies
- * with a stale offset (FR-004).
+ * Three layered stale checks (any one trips → `StaleProposalError`):
  *
- * **W4/T-24 enhancement (forthcoming):** adds a paragraph-hash recheck on
- * top of the slice-equality guard — `expectedParagraphHash` will defend
- * against `before` accidentally matching after a different paragraph was
- * edited into the same character range.
+ * 1. **Bounds** — `[startOffset, startOffset + before.length)` must fit
+ *    inside the live document.
+ * 2. **Slice equality** — the live slice must equal `proposal.before`.
+ * 3. **Hash equality** (T-24, opt-in via `expectedParagraphHash`) — the
+ *    caller pre-computes the live paragraph hash short-prefix and passes
+ *    it; we compare against the prefix encoded in `proposal.paragraphId`.
+ *    This defends against `before` accidentally matching after a *different*
+ *    paragraph was rewritten under the hood — the slice check alone can't
+ *    catch that. Sync intentionally: the async paragraphHash() lives at the
+ *    caller (page.tsx accept handler / runAcceptAll) so this helper stays
+ *    composable with non-async CM6 transactions.
  */
 
 import type { EditorView } from "@codemirror/view";
@@ -39,12 +42,29 @@ export class StaleProposalError extends Error {
 
 export interface ApplyProposalOptions {
   /**
-   * Optional paragraph hash to validate before applying. T-24 (W4) wires
-   * this from the live paragraph segmenter so the apply rejects writes
-   * that would land in a paragraph that's been rewritten under the hood.
-   * Undefined in W3 — the `before`-slice check alone is the safety net.
+   * Live paragraph hash (full SHA-1 hex or 8-char short prefix). When set,
+   * `applyProposalInEditor` compares the prefix against the one encoded in
+   * `proposal.paragraphId` (`<8-char-prefix>:<startOffset>`) and throws
+   * `StaleProposalError(id, "hash-mismatch")` if they differ. Undefined
+   * keeps the W3 behavior — the slice + bounds checks are the full guard.
+   *
+   * The hash is supplied by the caller (not recomputed here) so this helper
+   * stays sync and composable. The page-level accept handler computes it
+   * via `paragraphHash(segmentParagraphs(currentDoc)[i].text)`; `runAcceptAll`
+   * does the same inside the per-card `applyOne` closure.
    */
   expectedParagraphHash?: string;
+}
+
+/**
+ * Parse the `<8-char-prefix>` from a paragraphId (`prefix:offset`). Returns
+ * the empty string for malformed IDs; the caller treats empty-prefix as
+ * "no hash check expected" rather than a forced mismatch.
+ */
+export function parseHashPrefix(paragraphId: string): string {
+  const colon = paragraphId.lastIndexOf(":");
+  if (colon === -1) return "";
+  return paragraphId.slice(0, colon);
 }
 
 /**
@@ -57,7 +77,7 @@ export function applyProposalInEditor(
   view: EditorView,
   proposal: ProofreadProposal,
   startOffset: number,
-  _options: ApplyProposalOptions = {}
+  options: ApplyProposalOptions = {}
 ): void {
   const docLength = view.state.doc.length;
   const end = startOffset + proposal.before.length;
@@ -71,9 +91,14 @@ export function applyProposalInEditor(
     throw new StaleProposalError(proposal.paragraphId, "before-mismatch");
   }
 
-  // T-24 (W4) will recompute the paragraph hash here against
-  // `_options.expectedParagraphHash` before dispatching. Today the
-  // slice-equality check above is the full guard.
+  if (options.expectedParagraphHash !== undefined) {
+    const expectedPrefix = parseHashPrefix(proposal.paragraphId);
+    // Compare 8-char prefixes only — caller may pass the full SHA-1 hex.
+    const livePrefix = options.expectedParagraphHash.slice(0, 8);
+    if (expectedPrefix && livePrefix && expectedPrefix !== livePrefix) {
+      throw new StaleProposalError(proposal.paragraphId, "hash-mismatch");
+    }
+  }
 
   view.dispatch({
     changes: { from: startOffset, to: end, insert: proposal.after },

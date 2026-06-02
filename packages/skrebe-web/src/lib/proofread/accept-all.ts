@@ -1,16 +1,25 @@
 /**
- * Spec 050 T-17 — accept-all flow.
+ * Spec 050 T-17 / T-24 — accept-all flow.
  *
  * Orchestrates the [Accept all] button on `ProposalRail`. Iterates pending
- * proposals in document order, applies each via the caller-supplied
- * `applyOne` callback (which wraps `applyProposalInEditor`), and translates
- * results into `useProofread` state transitions:
+ * proposals in **reverse document order** (T-24 carry-over from T-17
+ * confession), applies each via the caller-supplied `applyOne` callback
+ * (which wraps `applyProposalInEditor`), and translates results into
+ * `useProofread` state transitions:
  *
  * - apply resolves → `acceptCard(id)` → card → applied
  * - apply throws `StaleProposalError` → `markOutdated(id)` → card → outdated,
  *   counted as a "skipped during run" so the toast surfaces the right total.
  * - apply throws any other error → `markOutdated(id)` defensively, counted
  *   under `failed`. The UI keeps the rest of the run going.
+ *
+ * Why reverse: each `applyOne` may change the length of the paragraph (e.g.
+ * `after.length !== before.length`). Iterating in document order would
+ * invalidate the stored `startOffset` of every later proposal as soon as
+ * the first apply ran shorter/longer than its `before`. Reverse order
+ * keeps earlier (smaller-offset) proposals' offsets stable until their
+ * turn. The rail still PRESENTS proposals in document order; only the
+ * apply walk runs back-to-front.
  *
  * Pre-existing outdated / ignored / applied cards are NOT touched (FR-004:
  * outdated cards are skipped, never silently applied).
@@ -19,7 +28,11 @@
  * cards — re-run to refresh.` when `skippedOutdated + skippedDuringRun > 0`.
  */
 
-import type { ParagraphId, ProofreadProposal } from "@/lib/proofread/types";
+import {
+  parseOffsetFromParagraphId,
+  type ParagraphId,
+  type ProofreadProposal,
+} from "@/lib/proofread/types";
 import { StaleProposalError } from "@/lib/editor/proofread-apply";
 
 export interface AcceptAllRunResult {
@@ -55,7 +68,17 @@ export async function runAcceptAll(
   let skippedDuringRun = 0;
   let failed = 0;
 
-  for (const proposal of proposals) {
+  // Reverse-order iteration (T-24): apply latest paragraph first so earlier
+  // ones' `startOffset` values stay valid across the loop. Defensive sort
+  // — the rail passes pre-sorted document-order proposals, but we don't
+  // rely on that here.
+  const reversed = [...proposals].sort(
+    (a, b) =>
+      parseOffsetFromParagraphId(b.paragraphId) -
+      parseOffsetFromParagraphId(a.paragraphId)
+  );
+
+  for (const proposal of reversed) {
     if (outdated.has(proposal.paragraphId)) {
       // Already outdated before we started — count it but don't try to apply.
       skippedOutdated += 1;

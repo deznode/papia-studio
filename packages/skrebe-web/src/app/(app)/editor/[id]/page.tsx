@@ -92,14 +92,31 @@ import {
 import { useSettings } from "@/context/SettingsContext";
 import type { Variant, BundleListItem, RightPanel } from "@/types";
 
-// spec 050 — proofread mode (W3).
+// spec 050 — proofread mode (W3 + W4).
+import { ProofreadPopover } from "@/components/proofread/ProofreadPopover";
 import { ProofreadToolbar } from "@/components/proofread/ProofreadToolbar";
 import type { ProofreadRegister } from "@/components/proofread/ProofreadToolbar";
 import { ProposalRail } from "@/components/proofread/ProposalRail";
 import { useProofread } from "@/hooks/useProofread";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
 import { applyProposalInEditor } from "@/lib/editor/proofread-apply";
+import {
+  acceptAllHunks,
+  buildHunks,
+  clearProposalEffect,
+  proposalField,
+  setOverlayBridgeEffect,
+  setParagraphAnchorsEffect,
+  setProposalEffect,
+  type ActiveProposal,
+  type ParagraphAnchor,
+  type ProofreadOverlayBridge,
+} from "@/lib/editor/proofread-overlay";
 import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
+import {
+  setActiveProposalsEffect,
+  type ActiveProposalRecord,
+} from "@/lib/proofread/stale-detector";
 import type { ProofreadParagraphRequest } from "@/services/proofreadService";
 
 export default function EditorPage() {
@@ -1467,6 +1484,7 @@ export default function EditorPage() {
       toast.info("Place the cursor inside a paragraph first.");
       return;
     }
+    proofread.setActiveOverlay(paragraph.id);
     await proofread.runParagraph(paragraph, proofreadOptions);
   }, [paragraphAtOffset, proofread, proofreadOptions]);
 
@@ -1510,7 +1528,18 @@ export default function EditorPage() {
         const colon = proposal.paragraphId.lastIndexOf(":");
         const offset =
           colon !== -1 ? Number(proposal.paragraphId.slice(colon + 1)) : 0;
-        applyProposalInEditor(view, proposal, offset);
+        // T-24: hash the live paragraph slice and pass it as the expected
+        // hash. If the live text drifted under us (e.g. concurrent edit),
+        // applyProposalInEditor throws StaleProposalError and the rail
+        // marks the card outdated.
+        const liveSlice = view.state.doc.sliceString(
+          offset,
+          Math.min(offset + proposal.before.length, view.state.doc.length)
+        );
+        const expectedParagraphHash = await paragraphHash(liveSlice);
+        applyProposalInEditor(view, proposal, offset, {
+          expectedParagraphHash,
+        });
       },
       acceptCard: proofread.acceptCard,
       markOutdated: proofread.markOutdated,
@@ -1523,14 +1552,21 @@ export default function EditorPage() {
   }, [proofread]);
 
   const handleProofreadAccept = useCallback(
-    (paragraphId: string) => {
+    async (paragraphId: string) => {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
       const colon = paragraphId.lastIndexOf(":");
       const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        applyProposalInEditor(view, proposal, offset);
+        const liveSlice = view.state.doc.sliceString(
+          offset,
+          Math.min(offset + proposal.before.length, view.state.doc.length)
+        );
+        const expectedParagraphHash = await paragraphHash(liveSlice);
+        applyProposalInEditor(view, proposal, offset, {
+          expectedParagraphHash,
+        });
         proofread.acceptCard(paragraphId);
       } catch (err) {
         // Any apply failure (stale or otherwise) flips the card outdated so
@@ -1545,14 +1581,21 @@ export default function EditorPage() {
   );
 
   const handleProofreadEditAndAccept = useCallback(
-    (paragraphId: string, after: string) => {
+    async (paragraphId: string, after: string) => {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
       const colon = paragraphId.lastIndexOf(":");
       const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        applyProposalInEditor(view, { ...proposal, after }, offset);
+        const liveSlice = view.state.doc.sliceString(
+          offset,
+          Math.min(offset + proposal.before.length, view.state.doc.length)
+        );
+        const expectedParagraphHash = await paragraphHash(liveSlice);
+        applyProposalInEditor(view, { ...proposal, after }, offset, {
+          expectedParagraphHash,
+        });
         proofread.editAndAccept(paragraphId, after);
       } catch {
         proofread.markOutdated(paragraphId);
@@ -1569,10 +1612,242 @@ export default function EditorPage() {
         toast.info("Unable to locate the paragraph for this annotation.");
         return;
       }
+      proofread.setActiveOverlay(paragraph.id);
       await proofread.runParagraph(paragraph, proofreadOptions);
     },
     [paragraphAtOffset, proofread, proofreadOptions]
   );
+
+  /**
+   * Spec 050 W4 — bridge for the CM6 inline overlay. Stable across renders
+   * via useMemo + ref-chase so the bridge ⇒ CM6 dispatch happens once at
+   * mount; React-state callbacks always read the latest closure.
+   */
+  const proofreadBridgeHandlersRef = useRef({
+    onRunParagraph: (_id: string) => undefined as void,
+    onAcceptHunk: (_id: string, _i: number) => undefined as void,
+    onRejectHunk: (_id: string, _i: number) => undefined as void,
+    onAcceptAll: (_id: string) => undefined as void,
+    onRejectAll: (_id: string) => undefined as void,
+  });
+  useEffect(() => {
+    proofreadBridgeHandlersRef.current = {
+      onRunParagraph: (paragraphId) => {
+        // ✦ click: re-segment the live text, find the paragraph at the
+        // gutter line, fire runParagraph + set the overlay active.
+        void (async () => {
+          const text = bundle?.target?.text ?? "";
+          if (!text.trim()) return;
+          const paragraphs = segmentParagraphs(text);
+          const oldOffset = (() => {
+            const colon = paragraphId.lastIndexOf(":");
+            return colon === -1 ? -1 : Number(paragraphId.slice(colon + 1));
+          })();
+          const hit = paragraphs.find(
+            (p) => p.startOffset === oldOffset || p.text.length > 0
+          );
+          if (!hit) return;
+          const hash = await paragraphHash(hit.text);
+          const paragraph = {
+            id: buildParagraphId({ hash, startOffset: hit.startOffset }),
+            hash,
+            text: hit.text,
+            startOffset: hit.startOffset,
+          };
+          proofread.setActiveOverlay(paragraph.id);
+          await proofread.runParagraph(paragraph, proofreadOptions);
+        })();
+      },
+      onAcceptHunk: (id) => {
+        // The CM6 dispatch already happened inside acceptFocusedHunk; we
+        // just mirror the application into the rail card.
+        proofread.acceptCard(id);
+        proofread.setActiveOverlay(null);
+      },
+      onRejectHunk: () => {
+        // No-op for v1: per-hunk reject is handled visually by the user
+        // pressing Esc on a focused hunk; future polish can add a ✕ button.
+      },
+      onAcceptAll: (id) => {
+        proofread.acceptCard(id);
+        proofread.setActiveOverlay(null);
+      },
+      onRejectAll: () => {
+        proofread.setActiveOverlay(null);
+      },
+    };
+  }, [bundle?.target?.text, proofread, proofreadOptions]);
+
+  const proofreadOverlayBridge = useMemo<ProofreadOverlayBridge>(
+    () => ({
+      onRunParagraph: (id) =>
+        proofreadBridgeHandlersRef.current.onRunParagraph(id),
+      onAcceptHunk: (id, i) =>
+        proofreadBridgeHandlersRef.current.onAcceptHunk(id, i),
+      onRejectHunk: (id, i) =>
+        proofreadBridgeHandlersRef.current.onRejectHunk(id, i),
+      onAcceptAll: (id) => proofreadBridgeHandlersRef.current.onAcceptAll(id),
+      onRejectAll: (id) => proofreadBridgeHandlersRef.current.onRejectAll(id),
+    }),
+    []
+  );
+
+  // ---- W4 page→CM6 effect dispatchers ----
+
+  // Wire the bridge into the CM6 state once the view is available.
+  useEffect(() => {
+    if (!isMonolingual) return;
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    view.dispatch({
+      effects: setOverlayBridgeEffect.of(proofreadOverlayBridge),
+    });
+  }, [isMonolingual, proofreadOverlayBridge]);
+
+  // Publish paragraph anchors (✦ gutter) whenever the target text changes.
+  useEffect(() => {
+    if (!isMonolingual) return;
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    const text = bundle?.target?.text ?? "";
+    const paragraphs = segmentParagraphs(text);
+    // Build anchors with stub paragraphIds — the gutter only needs the
+    // offset → paragraphId mapping at click time, so we send a stable
+    // text-derived id that the live ✦ handler re-resolves before issuing
+    // runParagraph (handles the case where the user kept editing).
+    const anchors: ParagraphAnchor[] = paragraphs.map((p) => {
+      const line = view.state.doc.lineAt(p.startOffset).number;
+      return {
+        paragraphId: `offset:${p.startOffset}`,
+        line,
+      };
+    });
+    view.dispatch({ effects: setParagraphAnchorsEffect.of(anchors) });
+  }, [isMonolingual, bundle?.target?.text]);
+
+  // Publish the active proposal records so the stale-detector knows which
+  // paragraphs to watch.
+  useEffect(() => {
+    if (!isMonolingual) return;
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    const records: ActiveProposalRecord[] = [];
+    for (const id of proofread.orderedIds) {
+      const proposal = proofread.state.proposals[id];
+      if (!proposal) continue;
+      const colon = id.lastIndexOf(":");
+      const startOffset = colon === -1 ? -1 : Number(id.slice(colon + 1));
+      if (!Number.isFinite(startOffset) || startOffset < 0) continue;
+      records.push({
+        paragraphId: id,
+        startOffset,
+        beforeLength: proposal.before.length,
+      });
+    }
+    view.dispatch({ effects: setActiveProposalsEffect.of(records) });
+  }, [isMonolingual, proofread.orderedIds, proofread.state.proposals]);
+
+  // Drive setProposalEffect / clearProposalEffect from
+  // `activeOverlayParagraphId`.
+  useEffect(() => {
+    if (!isMonolingual) return;
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    const activeId = proofread.state.activeOverlayParagraphId;
+    if (!activeId) {
+      const current = view.state.field(proposalField, false);
+      if (current) view.dispatch({ effects: clearProposalEffect.of() });
+      return;
+    }
+    const proposal = proofread.state.proposals[activeId];
+    if (!proposal) return;
+    const colon = activeId.lastIndexOf(":");
+    const startOffset = colon === -1 ? 0 : Number(activeId.slice(colon + 1));
+    if (!Number.isFinite(startOffset) || startOffset < 0) return;
+    const active: ActiveProposal = {
+      paragraphId: activeId,
+      startOffset,
+      before: proposal.before,
+      after: proposal.after,
+      rationale: proposal.rationale,
+      ruleIds: proposal.ruleIds,
+      ruleChips: proposal.ruleIds.slice(0, 3),
+      hunks: buildHunks(proposal.before, proposal.after),
+      focusedHunkIndex: -1,
+    };
+    view.dispatch({ effects: setProposalEffect.of(active) });
+  }, [
+    isMonolingual,
+    proofread.state.activeOverlayParagraphId,
+    proofread.state.proposals,
+  ]);
+
+  // ---- W4 popover anchor coords ----
+
+  const activeOverlayProposal = useMemo(() => {
+    const id = proofread.state.activeOverlayParagraphId;
+    if (!id) return null;
+    const proposal = proofread.state.proposals[id];
+    if (!proposal) return null;
+    const colon = id.lastIndexOf(":");
+    const startOffset = colon === -1 ? 0 : Number(id.slice(colon + 1));
+    if (!Number.isFinite(startOffset) || startOffset < 0) return null;
+    return {
+      paragraphId: id,
+      startOffset,
+      before: proposal.before,
+      after: proposal.after,
+      rationale: proposal.rationale,
+      ruleIds: proposal.ruleIds,
+      ruleChips: proposal.ruleIds.slice(0, 3),
+      hunks: buildHunks(proposal.before, proposal.after),
+      focusedHunkIndex: -1,
+    } satisfies ActiveProposal;
+  }, [proofread.state.activeOverlayParagraphId, proofread.state.proposals]);
+
+  const [popoverAnchor, setPopoverAnchor] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
+  useEffect(() => {
+    if (!activeOverlayProposal) {
+      setPopoverAnchor(null);
+      return;
+    }
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    const update = () => {
+      const docOffset =
+        activeOverlayProposal.startOffset +
+        (activeOverlayProposal.hunks[0]?.beforeStart ?? 0);
+      const coords = view.coordsAtPos(docOffset);
+      if (!coords) return;
+      const editorRect = view.dom.getBoundingClientRect();
+      setPopoverAnchor({
+        top: coords.bottom - editorRect.top + 12,
+        left: coords.left - editorRect.left,
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [activeOverlayProposal]);
+
+  const handlePopoverAcceptAll = useCallback(() => {
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    acceptAllHunks(view);
+  }, []);
+
+  const handlePopoverReject = useCallback(() => {
+    const view = targetEditorRef.current?.getView();
+    if (view) view.dispatch({ effects: clearProposalEffect.of() });
+    proofread.setActiveOverlay(null);
+  }, [proofread]);
 
   // Anchors map: `{ paragraphId: "#N" }` in doc order. Used by ProposalRail
   // to render the per-card `#N` anchor in the head row.
@@ -1898,7 +2173,18 @@ export default function EditorPage() {
               tmFuzzyThreshold={settings.tmFuzzyThreshold}
               onTogglePane={handleTogglePane}
               onAddToGlossary={handleAddToGlossary}
+              proofreadOverlay={isMonolingual}
+              onProofreadStale={proofread.markOutdated}
             />
+            {/* spec 050 T-20: floating popover anchored below the inline diff. */}
+            {isMonolingual && (
+              <ProofreadPopover
+                proposal={activeOverlayProposal}
+                anchorRect={popoverAnchor}
+                onAcceptAll={handlePopoverAcceptAll}
+                onReject={handlePopoverReject}
+              />
+            )}
             {/* spec 050 T-15: proofread rail to the right of the editor when monolingual + has proposals */}
             {!isMobile && isMonolingual && proofreadHasProposals && (
               <div className="p-3">

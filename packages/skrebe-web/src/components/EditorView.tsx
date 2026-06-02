@@ -94,6 +94,19 @@ interface EditorViewProps {
   onTogglePane?: (action: PaneToggleAction) => void;
   /** Cmd/Ctrl+Shift+K — receives the side that fired and the selected text. */
   onAddToGlossary?: (side: "source" | "target", selection: string) => void;
+  /**
+   * Spec 050: enable the proofread inline overlay extension on the target
+   * editor. Page-level effects then drive `setProposalEffect`,
+   * `setParagraphAnchorsEffect`, `setActiveProposalsEffect`, and
+   * `setOverlayBridgeEffect` via `targetEditorRef`.
+   */
+  proofreadOverlay?: boolean;
+  /**
+   * Spec 050: callback invoked by the stale-detector ViewPlugin when an
+   * active proposal's paragraph is edited under the hood. The page wires
+   * this to `proofread.markOutdated`.
+   */
+  onProofreadStale?: (paragraphId: string) => void;
 }
 
 export function EditorView({
@@ -111,6 +124,8 @@ export function EditorView({
   tmFuzzyThreshold,
   onTogglePane,
   onAddToGlossary,
+  proofreadOverlay,
+  onProofreadStale,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -299,6 +314,8 @@ export function EditorView({
       tmGutterData={tmGutterData}
       onTogglePane={onTogglePane}
       onAddToGlossary={onAddToGlossary}
+      proofreadOverlay={proofreadOverlay}
+      onProofreadStale={onProofreadStale}
     />
   );
 }

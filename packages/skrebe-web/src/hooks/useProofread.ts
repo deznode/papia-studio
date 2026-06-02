@@ -53,8 +53,20 @@ export function proofreadReducer(
   action: ProofreadAction
 ): ProofreadState {
   switch (action.type) {
-    case "RUN_STARTED":
-      return { ...state, phase: "fetching", globalError: null };
+    case "RUN_STARTED": {
+      // T-25: whole-doc runs surface the rail and are mutually exclusive
+      // with any active inline overlay. Single-paragraph (re-)runs keep
+      // the overlay open so the same card the user clicked ✦ on stays
+      // anchored under the new proposal.
+      const activeOverlayParagraphId =
+        action.mode === "whole-doc" ? null : state.activeOverlayParagraphId;
+      return {
+        ...state,
+        phase: "fetching",
+        globalError: null,
+        activeOverlayParagraphId,
+      };
+    }
 
     case "RUN_SUCCEEDED": {
       // Replace cache for requested IDs ONLY. Sibling proposals are
@@ -191,6 +203,14 @@ export function proofreadReducer(
       return { ...state, phase: "review" };
     }
 
+    case "SET_OVERLAY":
+      // T-25: page-level CM6 listener mirrors the active inline overlay
+      // back into React. Replacing the value enforces the "one overlay at
+      // a time" contract on the React side; the CM6 side's `proposalField`
+      // already enforces it in the editor (single state slot).
+      if (state.activeOverlayParagraphId === action.id) return state;
+      return { ...state, activeOverlayParagraphId: action.id };
+
     case "CLEAR_ALL":
       return createInitialProofreadState();
 
@@ -282,6 +302,12 @@ export interface UseProofread {
   acceptAll(): ProofreadAcceptAllResult;
   rejectAll(): void;
   focus(id: ParagraphId | null): void;
+  /**
+   * Mirror the CM6 inline overlay state into React (T-25). Pass `null` to
+   * indicate no overlay; pass a `ParagraphId` to mark that paragraph as the
+   * single active inline surface. Idempotent on no-change.
+   */
+  setActiveOverlay(id: ParagraphId | null): void;
 
   // Derived selectors (memoized).
   orderedIds: ParagraphId[];
@@ -403,6 +429,13 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     dispatch({ type: "FOCUS_PROPOSAL", id });
   }, []);
 
+  const setActiveOverlay = useCallback<UseProofread["setActiveOverlay"]>(
+    (id) => {
+      dispatch({ type: "SET_OVERLAY", id });
+    },
+    []
+  );
+
   // Bulk-accept policy (T-11 acceptance: "skips cards with status ===
   // 'outdated' | 'ignored' | 'applied' and emits a count of skipped-outdated").
   // Reads the *current* state from the ref so the count is honest even
@@ -477,6 +510,7 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     acceptAll,
     rejectAll,
     focus,
+    setActiveOverlay,
     orderedIds,
     pendingIds,
     getStatus,

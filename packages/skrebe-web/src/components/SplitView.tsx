@@ -42,6 +42,10 @@ interface SplitViewProps {
   onTogglePane?: (action: PaneToggleAction) => void;
   /** Cmd/Ctrl+Shift+K — receives the side that fired and the selected text. */
   onAddToGlossary?: (side: "source" | "target", selection: string) => void;
+  /** Spec 050: forwarded to the **target** Editor instance only. */
+  proofreadOverlay?: boolean;
+  /** Spec 050: forwarded to the target Editor's stale-detector ViewPlugin. */
+  onProofreadStale?: (paragraphId: string) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -156,6 +160,8 @@ export function SplitView({
   tmGutterData,
   onTogglePane,
   onAddToGlossary,
+  proofreadOverlay,
+  onProofreadStale,
 }: SplitViewProps) {
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
@@ -329,6 +335,8 @@ export function SplitView({
         tmGutter={true}
         tmGutterData={tmGutterData}
         onAddToGlossary={onTargetAddToGlossary}
+        proofreadOverlay={proofreadOverlay}
+        onProofreadStale={onProofreadStale}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -488,6 +496,8 @@ export function SplitView({
                 tmGutter={true}
                 tmGutterData={tmGutterData}
                 onAddToGlossary={onTargetAddToGlossary}
+                proofreadOverlay={proofreadOverlay}
+                onProofreadStale={onProofreadStale}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -604,6 +614,8 @@ export function SplitView({
             tmGutter={true}
             tmGutterData={tmGutterData}
             onAddToGlossary={onTargetAddToGlossary}
+            proofreadOverlay={proofreadOverlay}
+            onProofreadStale={onProofreadStale}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">

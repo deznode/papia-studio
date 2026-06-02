@@ -6,6 +6,7 @@ import { EditorView } from "@codemirror/view";
 import {
   StaleProposalError,
   applyProposalInEditor,
+  parseHashPrefix,
   parseStartOffset,
 } from "../proofread-apply";
 import type { ProofreadProposal } from "@/lib/proofread/types";
@@ -101,5 +102,66 @@ describe("applyProposalInEditor", () => {
       expect(err.paragraphId).toBe("x:0");
       expect(err.reason).toBe("out-of-bounds");
     }
+  });
+
+  it("throws hash-mismatch when expectedParagraphHash disagrees with the paragraphId prefix (T-24)", () => {
+    const view = makeView("Mas kel kasa é grandi.");
+    // paragraphId hash-prefix is "a3f9c1d2"; live hash starts with "deadbeef".
+    expect(() =>
+      applyProposalInEditor(
+        view,
+        proposal(
+          "a3f9c1d2:0",
+          "Mas kel kasa é grandi.",
+          "Ma kel kasa e grandi."
+        ),
+        0,
+        { expectedParagraphHash: "deadbeefcafebabe" }
+      )
+    ).toThrow(StaleProposalError);
+  });
+
+  it("accepts when expectedParagraphHash matches the paragraphId prefix (T-24 happy path)", () => {
+    const view = makeView("Mas kel kasa é grandi.");
+    applyProposalInEditor(
+      view,
+      proposal("a3f9c1d2:0", "Mas kel kasa é grandi.", "Ma kel kasa e grandi."),
+      0,
+      { expectedParagraphHash: "a3f9c1d2" }
+    );
+    expect(view.state.doc.toString()).toBe("Ma kel kasa e grandi.");
+  });
+
+  it("accepts when expectedParagraphHash is a full SHA-1 (compares 8-char prefix)", () => {
+    const view = makeView("hello world");
+    applyProposalInEditor(
+      view,
+      proposal("a3f9c1d2:0", "hello world", "hello, world"),
+      0,
+      { expectedParagraphHash: "a3f9c1d2cafebabedeadbeef0011223344556677" }
+    );
+    expect(view.state.doc.toString()).toBe("hello, world");
+  });
+
+  it("preserves W3 behavior when expectedParagraphHash is omitted (no hash check)", () => {
+    const view = makeView("hello world");
+    applyProposalInEditor(
+      view,
+      proposal("a3f9c1d2:0", "hello world", "ola mundo"),
+      0
+    );
+    expect(view.state.doc.toString()).toBe("ola mundo");
+  });
+});
+
+describe("parseHashPrefix", () => {
+  it("extracts the prefix before the colon", () => {
+    expect(parseHashPrefix("a3f9c1d2:142")).toBe("a3f9c1d2");
+    expect(parseHashPrefix("deadbeef:0")).toBe("deadbeef");
+  });
+
+  it("returns empty string for malformed IDs", () => {
+    expect(parseHashPrefix("nope")).toBe("");
+    expect(parseHashPrefix("")).toBe("");
   });
 });

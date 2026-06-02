@@ -53,6 +53,19 @@ export interface ProofreadState {
   /** Last run-level error (network / rate-limit / cap) — not tied to a paragraph. */
   globalError: ProofreadError | null;
   lastRunAt: string | null;
+  /**
+   * Paragraph whose **inline overlay** (T-19/T-25) is currently mounted on
+   * the CM6 view, or `null` if no inline overlay is active. The rail's
+   * stacked cards and the inline overlay are mutually exclusive surfaces
+   * for the same paragraph: opening an inline overlay while the rail is
+   * showing the same paragraph card flips visual emphasis to the inline
+   * surface; closing the overlay returns focus to the rail card. The
+   * single-active enforcement itself happens on the CM6 side
+   * (`proposalField` replaces value on each `setProposalEffect`), so this
+   * field is observational — the page subscribes to it to keep the CM6
+   * state and React state in sync without conflicting.
+   */
+  activeOverlayParagraphId: ParagraphId | null;
 }
 
 /** Initial state factory. Tests + the hook share this so they can't drift. */
@@ -67,6 +80,7 @@ export function createInitialProofreadState(): ProofreadState {
     errors: {},
     globalError: null,
     lastRunAt: null,
+    activeOverlayParagraphId: null,
   };
 }
 
@@ -94,7 +108,8 @@ export type ProofreadAction =
   | { type: "APPLYING_STARTED" }
   | { type: "APPLYING_FINISHED" }
   | { type: "CLEAR_ALL" }
-  | { type: "CLEAR_PARAGRAPH"; id: ParagraphId };
+  | { type: "CLEAR_PARAGRAPH"; id: ParagraphId }
+  | { type: "SET_OVERLAY"; id: ParagraphId | null };
 
 /** Derive the view-state for a single paragraph ID. */
 export function getProposalStatus(

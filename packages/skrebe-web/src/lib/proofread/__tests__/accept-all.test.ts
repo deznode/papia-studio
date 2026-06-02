@@ -16,10 +16,10 @@ function proposal(id: string, after = `${id}-after`): ProofreadProposal {
 }
 
 describe("runAcceptAll", () => {
-  it("accepts each pending proposal in order and counts successes", async () => {
+  it("accepts each pending proposal in reverse document order and counts successes (T-24)", async () => {
     const acceptCard = vi.fn();
     const markOutdated = vi.fn();
-    const applyOne = vi.fn(async () => undefined);
+    const applyOne = vi.fn(async (_proposal: ProofreadProposal) => undefined);
 
     const result = await runAcceptAll({
       proposals: [proposal("a:0"), proposal("b:10"), proposal("c:20")],
@@ -35,13 +35,39 @@ describe("runAcceptAll", () => {
       skippedDuringRun: 0,
       failed: 0,
     });
-    expect(acceptCard.mock.calls.map((c) => c[0])).toEqual([
-      "a:0",
-      "b:10",
+    // Reverse-order iteration: latest offset first so earlier paragraphs'
+    // stored startOffsets stay valid across the loop.
+    expect(applyOne.mock.calls.map((c) => c[0].paragraphId)).toEqual([
       "c:20",
+      "b:10",
+      "a:0",
+    ]);
+    expect(acceptCard.mock.calls.map((c) => c[0])).toEqual([
+      "c:20",
+      "b:10",
+      "a:0",
     ]);
     expect(markOutdated).not.toHaveBeenCalled();
-    expect(applyOne).toHaveBeenCalledTimes(3);
+  });
+
+  it("reverse-order is robust even when the caller passes proposals out of document order", async () => {
+    const acceptCard = vi.fn();
+    const applyOne = vi.fn(async (_proposal: ProofreadProposal) => undefined);
+
+    // Caller hands them mis-shuffled — runAcceptAll still sorts internally.
+    await runAcceptAll({
+      proposals: [proposal("b:10"), proposal("a:0"), proposal("c:20")],
+      outdated: new Set(),
+      applyOne,
+      acceptCard,
+      markOutdated: vi.fn(),
+    });
+
+    expect(applyOne.mock.calls.map((c) => c[0].paragraphId)).toEqual([
+      "c:20",
+      "b:10",
+      "a:0",
+    ]);
   });
 
   it("skips pre-outdated cards without calling applyOne", async () => {
@@ -90,7 +116,8 @@ describe("runAcceptAll", () => {
       skippedDuringRun: 1,
       failed: 0,
     });
-    expect(acceptCard.mock.calls.map((c) => c[0])).toEqual(["a:0", "c:20"]);
+    // Reverse-order: c:20 applied first, then b:10 throws, then a:0 applied.
+    expect(acceptCard.mock.calls.map((c) => c[0])).toEqual(["c:20", "a:0"]);
     expect(markOutdated).toHaveBeenCalledWith("b:10");
   });
 

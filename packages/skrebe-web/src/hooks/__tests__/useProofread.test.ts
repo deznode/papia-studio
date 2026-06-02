@@ -540,4 +540,58 @@ describe("useProofread (hook integration)", () => {
     expect(result.current.state.activeId).toBeNull();
     expect(Object.keys(result.current.state.proposals)).toHaveLength(0);
   });
+
+  it("setActiveOverlay mirrors the inline overlay paragraph id (T-25)", async () => {
+    const { result } = renderHook(() => useProofread());
+    expect(result.current.state.activeOverlayParagraphId).toBeNull();
+    act(() => {
+      result.current.setActiveOverlay("a:0");
+    });
+    expect(result.current.state.activeOverlayParagraphId).toBe("a:0");
+    act(() => {
+      result.current.setActiveOverlay("b:10");
+    });
+    // Single slot — overwriting replaces, no accumulation (one overlay at a time).
+    expect(result.current.state.activeOverlayParagraphId).toBe("b:10");
+    act(() => {
+      result.current.setActiveOverlay(null);
+    });
+    expect(result.current.state.activeOverlayParagraphId).toBeNull();
+  });
+
+  it("whole-doc run() clears the inline overlay state (T-25 mutual exclusion)", async () => {
+    const service = fakeService(async () => ({
+      proposals: [proposal("a:0"), proposal("b:10")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    act(() => {
+      result.current.setActiveOverlay("a:0");
+    });
+    expect(result.current.state.activeOverlayParagraphId).toBe("a:0");
+    await act(async () => {
+      await result.current.run([
+        paragraphRequest("a:0"),
+        paragraphRequest("b:10"),
+      ]);
+    });
+    expect(result.current.state.activeOverlayParagraphId).toBeNull();
+  });
+
+  it("single-paragraph runParagraph keeps the inline overlay open (re-run preserves anchor)", async () => {
+    const service = fakeService(async () => ({
+      proposals: [proposal("a:0")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    act(() => {
+      result.current.setActiveOverlay("a:0");
+    });
+    await act(async () => {
+      await result.current.runParagraph(paragraphRequest("a:0"));
+    });
+    expect(result.current.state.activeOverlayParagraphId).toBe("a:0");
+  });
 });

@@ -58,6 +58,18 @@ interface EditorProps {
    * `deleteLine` for this chord.
    */
   onAddToGlossary?: (selection: string) => void;
+  /**
+   * Enable spec-050 proofread inline overlay (gutter ✦ + Tab idiom + stale
+   * detector). Mount once on the target editor when the document is in
+   * monolingual mode.
+   */
+  proofreadOverlay?: boolean;
+  /**
+   * Stale callback for the proofread paragraph-hash detector. Reads the
+   * latest React-side `proofread.markOutdated` via a ref so toggling the
+   * proposal set doesn't remount the editor.
+   */
+  onProofreadStale?: (paragraphId: string) => void;
 }
 
 /**
@@ -85,6 +97,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     tmGutter = false,
     tmGutterData,
     onAddToGlossary,
+    proofreadOverlay = false,
+    onProofreadStale,
   },
   ref
 ) {
@@ -92,6 +106,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const onAddToGlossaryRef = useRef(onAddToGlossary);
+  const onProofreadStaleRef = useRef(onProofreadStale);
   const prevCoverageRef = useRef<Set<string>>(new Set());
 
   const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
@@ -102,6 +117,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   useEffect(() => {
     onChangeRef.current = onChange;
     onAddToGlossaryRef.current = onAddToGlossary;
+    onProofreadStaleRef.current = onProofreadStale;
     glossaryTermsRef.current = glossaryEntries ?? [];
   });
   const glossarySource = useMemo(
@@ -123,6 +139,17 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     [enableAddToGlossary]
   );
 
+  // Same ref-closure pattern for the proofread stale callback so the React
+  // side can update its markOutdated handler without forcing an editor
+  // remount.
+  const stableOnProofreadStale = useMemo(
+    () =>
+      proofreadOverlay
+        ? (id: string) => onProofreadStaleRef.current?.(id)
+        : undefined,
+    [proofreadOverlay]
+  );
+
   // Expose EditorView via ref
   useImperativeHandle(ref, () => ({
     getView: () => viewRef.current,
@@ -141,6 +168,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         glossarySource,
         tmGutter,
         onAddToGlossary: stableOnAddToGlossary,
+        proofreadOverlay,
+        onProofreadStale: stableOnProofreadStale,
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
@@ -177,6 +206,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     glossarySource,
     tmGutter,
     stableOnAddToGlossary,
+    proofreadOverlay,
+    stableOnProofreadStale,
   ]);
 
   // Sync value from props when it changes externally

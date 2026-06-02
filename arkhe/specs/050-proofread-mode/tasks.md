@@ -564,7 +564,7 @@ Manual smoke: open a monolingual doc with linter issues → "Proofread this para
 
 ### T-19: CM6 `proofread-overlay` extension
 
-**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** COMPLETED
 **Dependencies:** T-02, T-09 · **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/editor/proofread-overlay.ts`, `packages/skrebe-web/src/lib/editor/proofread-overlay.test.ts`
 
@@ -596,7 +596,7 @@ pnpm -C packages/skrebe-web test -- proofread-overlay
 
 ### T-20: Floating popover
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-19 · **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/editor/proofread-overlay.ts`, `packages/skrebe-web/src/components/proofread/ProofreadPopover.tsx`
 
@@ -628,7 +628,7 @@ pnpm -C packages/skrebe-web test -- ProofreadPopover
 
 ### T-21: Two-Tab idiom keymap
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-19 · **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/editor/proofread-overlay.ts`
 
@@ -663,7 +663,7 @@ pnpm -C packages/skrebe-web test -- editor
 
 ### T-22: Gutter ✦ button
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-19 · **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/editor/proofread-overlay.ts`
 
@@ -688,7 +688,7 @@ Manual smoke: hover a paragraph → ✦ fades in → click → overlay appears.
 
 ### T-23: Paragraph-hash stale detector
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-02, T-19 · **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/proofread/stale-detector.ts`, `packages/skrebe-web/src/lib/proofread/stale-detector.test.ts`
 
@@ -720,7 +720,7 @@ pnpm -C packages/skrebe-web test -- stale-detector
 
 ### T-24: `applyCandidateInEditor` paragraph-hash check
 
-**Type:** refactor · **Priority:** P0 · **Effort:** S · **Status:** SELECTED
+**Type:** refactor · **Priority:** P0 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-02 · **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/editor/lint-decorations.ts`, `packages/skrebe-web/src/lib/editor/lint-decorations.test.ts`
 
@@ -747,7 +747,7 @@ pnpm -C packages/skrebe-web test -- lint-decorations
 
 ### T-25: Single-overlay-at-a-time enforcement
 
-**Type:** feature · **Priority:** P1 · **Effort:** S · **Status:** SELECTED
+**Type:** feature · **Priority:** P1 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-19 · **Wave:** 4
 **Files:** `packages/skrebe-web/src/lib/editor/proofread-overlay.ts`, `packages/skrebe-web/src/hooks/useProofread.ts`
 

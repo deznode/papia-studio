@@ -29,6 +29,8 @@ import {
   glossaryDecoField,
   glossaryTooltip,
 } from "./glossary-decorations";
+import { proofreadOverlay } from "./proofread-overlay";
+import { createProofreadStaleDetector } from "../proofread/stale-detector";
 
 interface EditorExtensionOptions {
   /** Make editor read-only */
@@ -49,6 +51,20 @@ interface EditorExtensionOptions {
    * CodeMirror's default `deleteLine` binding for this chord.
    */
   onAddToGlossary?: (selection: string) => void;
+  /**
+   * Enable the spec-050 proofread inline overlay + stale detector
+   * (monolingual target editor only). When set, the gutter ✦ button +
+   * Tab/Enter/Esc keymap + decoration ViewPlugin are mounted. The page
+   * dispatches `setOverlayBridgeEffect.of(bridge)` once after mount to
+   * wire React callbacks.
+   */
+  proofreadOverlay?: boolean;
+  /**
+   * Stale callback for the proofread paragraph-hash detector. Wired only
+   * when `proofreadOverlay` is true. Use a ref-closure on the caller side
+   * so React-state changes don't require an editor remount.
+   */
+  onProofreadStale?: (paragraphId: string) => void;
 }
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
@@ -155,6 +171,18 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
         ])
       )
     );
+  }
+
+  if (options.proofreadOverlay) {
+    extensions.push(proofreadOverlay());
+    const onStale = options.onProofreadStale;
+    if (onStale) {
+      extensions.push(
+        createProofreadStaleDetector({
+          onStale: (id) => onStale(id),
+        })
+      );
+    }
   }
 
   return extensions;

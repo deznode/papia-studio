@@ -29,20 +29,38 @@ export function InlineDiff({ segments, label }: InlineDiffProps) {
         <div className="max-h-40 overflow-y-auto rounded-md border border-border/50 bg-background-secondary/50 p-2 font-mono text-[13px] leading-relaxed">
           {segments.map(([type, text], i) => {
             if (type === -1) {
+              // Spec 050 refactor W2: `del` uses an oklch-from-token bg with
+              // 0.12 alpha (slightly stronger than the previous /10) for
+              // legibility in light + dark modes via globals.css tokens.
               return (
                 <del
                   key={i}
-                  className="rounded-sm bg-destructive/10 px-0.5 text-destructive no-underline"
+                  data-testid="inline-diff-del"
+                  className="px-0.5 text-destructive no-underline"
+                  style={{
+                    background: "oklch(from var(--destructive) l c h / 0.12)",
+                    borderRadius: "4px",
+                  }}
                 >
                   {text}
                 </del>
               );
             }
             if (type === 1) {
+              // Spec 050 refactor W2: `ins` matches `del` treatment with a
+              // 0.16 alpha (slightly stronger to keep insertions perceptibly
+              // dominant) plus a 2px left margin that gives breathing room
+              // when a `del` immediately precedes an `ins`.
               return (
                 <ins
                   key={i}
-                  className="rounded-sm bg-success/10 px-0.5 text-success no-underline"
+                  data-testid="inline-diff-ins"
+                  className="px-0.5 text-success no-underline"
+                  style={{
+                    background: "oklch(from var(--success) l c h / 0.16)",
+                    borderRadius: "4px",
+                    marginLeft: "2px",
+                  }}
                 >
                   {text}
                 </ins>

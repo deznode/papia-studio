@@ -114,6 +114,7 @@ import {
   type ProofreadOverlayBridge,
 } from "@/lib/editor/proofread-overlay";
 import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
+import { chipsFromProposal } from "@/lib/proofread/rule-labels";
 import {
   setActiveProposalsEffect,
   type ActiveProposalRecord,
@@ -1820,7 +1821,8 @@ export default function EditorPage() {
       after: proposal.after,
       rationale: proposal.rationale,
       ruleIds: proposal.ruleIds,
-      ruleChips: proposal.ruleIds.slice(0, 3),
+      // Refactor W2: title-case chip labels with dedup + junk filter.
+      ruleChips: chipsFromProposal(proposal),
       hunks: buildHunks(proposal.before, proposal.after),
       focusedHunkIndex: -1,
     };
@@ -1856,7 +1858,8 @@ export default function EditorPage() {
       after: proposal.after,
       rationale: proposal.rationale,
       ruleIds: proposal.ruleIds,
-      ruleChips: proposal.ruleIds.slice(0, 3),
+      // Refactor W2: title-case chip labels with dedup + junk filter.
+      ruleChips: chipsFromProposal(proposal),
       hunks: buildHunks(proposal.before, proposal.after),
       focusedHunkIndex: -1,
     } satisfies ActiveProposal;
@@ -1911,7 +1914,12 @@ export default function EditorPage() {
   const handlePopoverAcceptAll = useCallback(() => {
     const view = targetEditorRef.current?.getView();
     if (!view) return;
-    acceptAllHunks(view);
+    // Refactor W2: surface the user-visible "polished" affordance. The CM6
+    // helper already dispatches `clearProposalEffect` and the bridge clears
+    // the React-side active overlay; we just need the toast feedback when
+    // the overlay actually emptied (no hunks => button is disabled, so a
+    // truthy return guarantees something was applied).
+    if (acceptAllHunks(view)) toast.success("Paragraph polished");
   }, []);
 
   const handlePopoverReject = useCallback(() => {

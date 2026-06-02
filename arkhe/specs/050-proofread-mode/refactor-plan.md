@@ -2,7 +2,7 @@
 
 # Spec 050 — Proofread Mode Refactor Plan
 
-**Status:** W1 shipped (1406732); W2–W7 pending.
+**Status:** W1 shipped (1406732); W2 implementation complete + regression-check verified (W1 chrome intact, Proofread dropdown still wires correctly post-edits) — full rail-render A/B deferred to W7 end-of-branch smoke; W3–W7 pending. See `refactor-wave-2-context.md`.
 **Branch:** `feat/050-proofread-refactor` (off `main` @ `d9b2a55`)
 **Visual verification:** W1 A/B'd against handoff @ 2026-06-02 — screenshots `.playwright-cli/w1-0{1..4}-*.png` (mono-empty, mono-populated, proofread-dropdown, drafts-modechip). All audit IDs in W1 scope resolved (A1, A2 override, A10, C9, E2, E3, E5). Editor body font + line-number gutter + centered card stay as expected gaps for W4.
 **Driven by:** `.claude-design/Skrebe Proofread/design_handoff_proofread_mode_refactor/README.md` + `arkhe/specs/050-proofread-mode/visual-audit.md`
@@ -123,6 +123,8 @@ This is a **follow-up** to the already-shipped spec 050. Behavior (FR-001…FR-0
 ### W3 — Overlay anchoring + per-span mini ✓/✕
 
 **Goal:** fix the popover-floats-at-top-left blocker (B3) and ship the per-span mini toolbar the popover already advertises (B4).
+
+**W2 carry-over (added 2026-06-02):** The `Looks good.` transient pill / toast for zero-proposal selection runs (originally W2 §2.W2.3 + parked OQ#2) ships here. The cleanest seam is in `handleProofreadSelection` once `runParagraph` returns its dispatched result (or via an effect-watcher on `lastRunAt` + paragraph-not-present-in-proposals). See `refactor-wave-2-context.md` Confession 2 for the technical reason this was punted from W2.
 
 **Edits**
 

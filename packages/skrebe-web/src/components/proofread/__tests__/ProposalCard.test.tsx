@@ -29,8 +29,11 @@ describe("ProposalCard", () => {
       <ProposalCard proposal={proposal} anchor="#1" />
     );
     expect(getByText("#1")).toBeTruthy();
-    // The first category renders as a chip.
-    expect(getByText("orthography")).toBeTruthy();
+    // Refactor W2: chip labels are title-case (rule-ID-derived first, then
+    // category fallback). `ALUPEC_CALQUE_MAS` → "Calque", `orthography`
+    // dedups into the rule label.
+    expect(getByText("Calque")).toBeTruthy();
+    expect(getByText("Orthography")).toBeTruthy();
     expect(
       getByText(/Mas' is a Portuguese calque for the conjunction 'but'/)
     ).toBeTruthy();
@@ -164,7 +167,10 @@ describe("ProposalCard", () => {
     expect(focused.className).toMatch(/ring-2/);
   });
 
-  it("renders up to three chips and drops the rest", () => {
+  it("renders up to three title-case chips (rule labels first, categories second)", () => {
+    // Refactor W2 contract: rule-ID-derived labels surface before category
+    // labels, deduped case-insensitively, clamped at 3. Raw uppercase IDs
+    // never reach the DOM — labels are authored title-case.
     const proposal = makeProposal({
       categories: ["orthography", "glossary", "style"],
       ruleIds: ["ALUPEC_CALQUE_MAS", "ALUPEC_FORBIDDEN_ACCENT_ACUTE"],
@@ -172,12 +178,42 @@ describe("ProposalCard", () => {
     const { getByText, queryByText } = render(
       <ProposalCard proposal={proposal} anchor="#1" />
     );
-    expect(getByText("orthography")).toBeTruthy();
-    expect(getByText("glossary")).toBeTruthy();
-    expect(getByText("style")).toBeTruthy();
-    // The 4th and 5th chips never render.
+    // Three chips total; rule-derived labels come first.
+    expect(getByText("Calque")).toBeTruthy();
+    expect(getByText("Accent")).toBeTruthy();
+    expect(getByText("Orthography")).toBeTruthy();
+    // 4th + 5th category chips (`Glossary`, `Style`) clamp out.
+    expect(queryByText("Glossary")).toBeNull();
+    expect(queryByText("Style")).toBeNull();
+    // No raw uppercase ID ever surfaces.
     expect(queryByText("ALUPEC_CALQUE_MAS")).toBeNull();
     expect(queryByText("ALUPEC_FORBIDDEN_ACCENT_ACUTE")).toBeNull();
+    expect(queryByText("orthography")).toBeNull();
+  });
+
+  it("drops the Tailwind `uppercase` class from chip spans", () => {
+    // Refactor W2: chips are authored title-case (`Calque`, `Orthography`);
+    // the rendered span must not force-uppercase them via CSS.
+    const { getByText } = render(
+      <ProposalCard proposal={makeProposal()} anchor="#1" />
+    );
+    const chip = getByText("Calque");
+    expect(chip.className).not.toMatch(/\buppercase\b/);
+  });
+
+  it("filters junk rule IDs out of chip derivation", () => {
+    // Refactor W2: bare numerics and 2-char tokens are dropped at the chip
+    // layer instead of leaking through the schema's permissive `z.string()`.
+    const proposal = makeProposal({
+      categories: ["orthography"],
+      ruleIds: ["3", "", "ALUPEC_TX_DIGRAPH"],
+    });
+    const { getByText, queryByText } = render(
+      <ProposalCard proposal={proposal} anchor="#1" />
+    );
+    expect(getByText("Digraph")).toBeTruthy();
+    expect(getByText("Orthography")).toBeTruthy();
+    expect(queryByText("3")).toBeNull();
   });
 
   it("data-status reflects the prop value (default = 'pending')", () => {

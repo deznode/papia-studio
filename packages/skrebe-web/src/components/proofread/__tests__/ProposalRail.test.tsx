@@ -129,7 +129,7 @@ describe("ProposalRail", () => {
   });
 
   it("renders the empty state when no proposals + disables bulk actions", () => {
-    const { getByText, getByRole } = render(
+    const { getByText, getAllByRole } = render(
       <ProposalRail
         proposals={[]}
         anchors={{}}
@@ -142,8 +142,17 @@ describe("ProposalRail", () => {
     expect(getByText(/All set/)).toBeTruthy();
     expect((getByText("Accept all") as HTMLButtonElement).disabled).toBe(true);
     expect((getByText("Reject all") as HTMLButtonElement).disabled).toBe(true);
-    // role=status announces empty state for assistive tech.
-    expect(getByRole("status")).toBeTruthy();
+    // role=status announces empty state for assistive tech. The rail now
+    // carries TWO status regions: the empty-state visible message and the
+    // sr-only live-region announcer (W6 T-38). Both should mount.
+    const statuses = getAllByRole("status");
+    expect(statuses.length).toBeGreaterThanOrEqual(2);
+    expect(statuses.some((el) => /All set/.test(el.textContent ?? ""))).toBe(
+      true
+    );
+    expect(
+      statuses.some((el) => /All proposals resolved/.test(el.textContent ?? ""))
+    ).toBe(true);
   });
 
   it("returns null on mobile (sheet handles the mobile viewport)", () => {

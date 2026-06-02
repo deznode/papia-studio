@@ -76,7 +76,7 @@ export function ProofreadToolbar({
             <button
               type="button"
               role="menuitem"
-              className="w-full rounded-md px-2.5 py-2 text-left hover:bg-background-tertiary focus:bg-background-tertiary focus:outline-none"
+              className="w-full rounded-md px-2.5 py-2 text-left hover:bg-background-tertiary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
               onClick={() => pick("whole")}
             >
               <div className="text-[13px] font-semibold text-foreground">
@@ -89,7 +89,7 @@ export function ProofreadToolbar({
             <button
               type="button"
               role="menuitem"
-              className="w-full rounded-md px-2.5 py-2 text-left hover:bg-background-tertiary focus:bg-background-tertiary focus:outline-none"
+              className="w-full rounded-md px-2.5 py-2 text-left hover:bg-background-tertiary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
               onClick={() => pick("selection")}
             >
               <div className="text-[13px] font-semibold text-foreground">

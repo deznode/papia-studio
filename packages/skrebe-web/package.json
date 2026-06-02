@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "test:llm-regression": "playwright test --grep @llm-regression",
     "eval": "tsx src/eval/runner.ts",
+    "eval:proofread": "tsx src/eval/proofread/runner-proofread.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

@@ -168,7 +168,7 @@ export function ProofreadPopover({
           type="button"
           onClick={onAcceptAll}
           disabled={changeCount === 0}
-          className="min-h-[44px] rounded-md px-3 py-1.5 text-[13px] font-semibold md:min-h-0"
+          className="min-h-[44px] rounded-md px-3 py-1.5 text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none md:min-h-0"
           style={{
             background: "var(--primary)",
             color: "var(--primary-foreground)",
@@ -182,7 +182,7 @@ export function ProofreadPopover({
         <button
           type="button"
           onClick={onReject}
-          className="min-h-[44px] rounded-md px-3 py-1.5 text-[13px] font-semibold md:min-h-0"
+          className="min-h-[44px] rounded-md px-3 py-1.5 text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none md:min-h-0"
           style={{
             background: "transparent",
             color: "var(--foreground)",

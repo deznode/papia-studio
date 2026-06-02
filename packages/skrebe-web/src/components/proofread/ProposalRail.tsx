@@ -17,7 +17,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ProposalCard, type ProposalCardProps } from "./ProposalCard";
@@ -25,6 +25,8 @@ import type {
   ProofreadProposal,
   ProofreadProposalStatus,
 } from "@/lib/proofread/types";
+
+const ANNOUNCE_FADE_MS = 700;
 
 export interface ProposalRailProps {
   /** Ordered list of cards (doc order, only those with active proposals). */
@@ -71,10 +73,44 @@ export function ProposalRail({
   isMobile = false,
 }: ProposalRailProps): React.ReactElement | null {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  // NFR-002 / W6 T-38: transient SR-only announcement for the most recent
+  // accept/ignore action. Falls back to the remaining-count line so the
+  // live region always carries fresh state for assistive tech.
+  const [lastAction, setLastAction] = useState<string | null>(null);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    return () => {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    };
+  }, []);
+
+  function announce(message: string): void {
+    setLastAction(message);
+    if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    fadeTimerRef.current = setTimeout(
+      () => setLastAction(null),
+      ANNOUNCE_FADE_MS
+    );
+  }
+
+  function handleAccept(id: string): void {
+    onAccept?.(id);
+    announce("Proposal accepted");
+  }
+
+  function handleIgnore(id: string): void {
+    onIgnore?.(id);
+    announce("Proposal ignored");
+  }
 
   if (isMobile) return null;
 
   const visibleCount = proposals.length;
+  const liveMessage =
+    lastAction ??
+    (visibleCount === 0
+      ? "All proposals resolved."
+      : `${visibleCount} proposal${visibleCount === 1 ? "" : "s"} remaining.`);
 
   return (
     <aside
@@ -84,6 +120,14 @@ export function ProposalRail({
       aria-label="Proofread proposals"
       data-proofread-rail
     >
+      {/*
+       * Single sr-only live region for the rail. Mirrors the
+       * `DictionaryList.tsx:258` `aria-live="polite"` pattern: we never
+       * emit two competing polite regions in the same surface.
+       */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {liveMessage}
+      </span>
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold tracking-[0.1em] text-foreground-faint uppercase">
@@ -142,8 +186,8 @@ export function ProposalRail({
               status={getStatus(proposal.paragraphId)}
               isFocused={focusedId === proposal.paragraphId}
               isSelected={selectedId === proposal.paragraphId}
-              onAccept={onAccept}
-              onIgnore={onIgnore}
+              onAccept={onAccept ? handleAccept : undefined}
+              onIgnore={onIgnore ? handleIgnore : undefined}
               onEditAndAccept={onEditAndAccept}
               onRerun={onRerun}
               onSelect={onSelect}

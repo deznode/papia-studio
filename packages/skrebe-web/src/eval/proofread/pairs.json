@@ -1,0 +1,165 @@
+[
+  {
+    "id": "pp-orth-mas-conj",
+    "description": "PT calque conjunction `mas` + acute on copula `é` → `ma` + `e` (ALUPEC orthography).",
+    "paragraph": "Mas kel kasa é grandi.",
+    "categories": ["orthography"],
+    "acceptableRevisions": ["Ma kel kasa e grandi.", "Ma kel kasa e grandi"],
+    "forbiddenPatterns": ["mas ", "é"],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-orth-ch-digraph",
+    "description": "PT digraph `ch` must be ALUPEC `tx` (txuva, not chuva).",
+    "paragraph": "N gosta di chuva di Praia.",
+    "categories": ["orthography"],
+    "acceptableRevisions": [
+      "N gosta di txuva di Praia.",
+      "N gosta di txuva di Praia"
+    ],
+    "forbiddenPatterns": ["ch"],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-orth-j-digraph",
+    "description": "Initial `j` must be ALUPEC `dj` (djoga, djogu — not joga, jogo).",
+    "paragraph": "El djuda-nu jogá un jogo nobu.",
+    "categories": ["orthography"],
+    "acceptableRevisions": [
+      "El djuda-nu djogá un djogu nobu.",
+      "El djuda-nu djogá un djogo nobu.",
+      "El djuda-nu djogá un djogu nobu",
+      "El djuda-nu djogá un djogo nobu"
+    ],
+    "forbiddenPatterns": [" jog"],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-orth-acute-e-copula",
+    "description": "Acute accent on the copula `é` is forbidden ALUPEC; the copula spells `e`.",
+    "paragraph": "Kel rua é mutu kumprida.",
+    "categories": ["orthography"],
+    "acceptableRevisions": [
+      "Kel rua e mutu kumprida.",
+      "Kel rua e mutu kumprida"
+    ],
+    "forbiddenPatterns": ["é"],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-gloss-must-house",
+    "description": "Glossary `must` policy: replace `casa` (PT/c-spelling) with the canonical `kasa`.",
+    "paragraph": "N ten un casa na Praia.",
+    "categories": ["glossary", "orthography"],
+    "acceptableRevisions": [
+      "N ten un kasa na Praia.",
+      "N ten un kasa na Praia"
+    ],
+    "forbiddenPatterns": ["casa"],
+    "glossary": [{ "source": "house", "targets": ["kasa"], "policy": "must" }],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-gloss-avoid-pra",
+    "description": "Glossary `avoid` policy: drop PT particle `pra` in favor of ALUPEC `pa`.",
+    "paragraph": "El ben pra djuda-nu na trabadju.",
+    "categories": ["glossary"],
+    "acceptableRevisions": [
+      "El ben pa djuda-nu na trabadju.",
+      "El ben pa djuda-nu na trabadju"
+    ],
+    "forbiddenPatterns": ["pra"],
+    "glossary": [{ "source": "pra", "targets": ["pa"], "policy": "avoid" }],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-gloss-should-school",
+    "description": "Glossary `should` policy: prefer `skola` over `escola` (PT spelling).",
+    "paragraph": "Tudu mininu meste ba escola.",
+    "categories": ["glossary", "orthography"],
+    "acceptableRevisions": [
+      "Tudu mininu meste ba skola.",
+      "Tudu mininu meste ba skola"
+    ],
+    "forbiddenPatterns": ["escola"],
+    "glossary": [
+      { "source": "school", "targets": ["skola"], "policy": "should" }
+    ],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-gloss-must-thanks",
+    "description": "Glossary `must` policy: `obrigado` (PT) → `obrigadu` (ALUPEC).",
+    "paragraph": "Obrigado pa bo ajuda.",
+    "categories": ["glossary", "orthography"],
+    "acceptableRevisions": ["Obrigadu pa bo ajuda.", "Obrigadu pa bo ajuda"],
+    "forbiddenPatterns": ["obrigado"],
+    "glossary": [
+      { "source": "thank you", "targets": ["obrigadu"], "policy": "must" }
+    ],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-style-redundant",
+    "description": "Style: collapse redundant `grandi mé grandi` reduplication into an idiomatic intensifier.",
+    "paragraph": "Kel rua e grandi mé grandi, ku kabésa di djenti.",
+    "categories": ["style"],
+    "acceptableRevisions": [
+      "Kel rua e mutu grandi, ku txeu djenti.",
+      "Kel rua e mutu grandi ku txeu djenti.",
+      "Kel rua e mutu grandi, ku txeu djenti",
+      "Kel rua e mutu grandi ku txeu djenti"
+    ],
+    "forbiddenPatterns": [],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-style-clarity",
+    "description": "Style: tighten a verbose hedged intro sentence without changing meaning.",
+    "paragraph": "Si kalkulus ka sta erradu, parsi-m ma kel obra ta termina amanha pa nos.",
+    "categories": ["style"],
+    "acceptableRevisions": [
+      "Si N ka sta erradu, kel obra ta termina amanha.",
+      "Si N ka erra, kel obra ta termina amanha.",
+      "Kel obra ta termina amanha si N ka sta erradu.",
+      "Si N ka sta erradu, kel obra ta termina amanha pa nos."
+    ],
+    "forbiddenPatterns": [],
+    "register": "neutral",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-register-formal",
+    "description": "Register switch to formal: familiar `bu` → `sinhor`/`sinhora` direct address.",
+    "paragraph": "Bu ten ki txiga sedu pa reuniaun di amanha.",
+    "categories": ["register"],
+    "acceptableRevisions": [
+      "Sinhor ten ki txiga sedu pa reuniaun di amanha.",
+      "Sinhora ten ki txiga sedu pa reuniaun di amanha.",
+      "Sinhor ten ki txiga sedu pa reuniaun di amanha",
+      "Sinhora ten ki txiga sedu pa reuniaun di amanha"
+    ],
+    "forbiddenPatterns": [],
+    "register": "formal",
+    "skipStyle": false
+  },
+  {
+    "id": "pp-register-informal",
+    "description": "Register switch to informal + ALUPEC orthography: PT `Senhor` → familiar `bu` + ALUPEC spelling.",
+    "paragraph": "Senhor ten ki bem amanha.",
+    "categories": ["register", "orthography"],
+    "acceptableRevisions": ["Bu ten ki bem amanha.", "Bu ten ki bem amanha"],
+    "forbiddenPatterns": ["Senhor", "senhor"],
+    "register": "informal",
+    "skipStyle": false
+  }
+]

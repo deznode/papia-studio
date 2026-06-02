@@ -893,7 +893,7 @@ Manual mobile smoke: select an annotation → tap CTA → overlay appears.
 
 ### T-31: `proofread-pairs.json` eval corpus
 
-**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-08 · **Wave:** 6
 **Files:** `packages/skrebe-web/src/eval/proofread/pairs.json`
 
@@ -920,7 +920,7 @@ node -e "const p = require('./packages/skrebe-web/src/eval/proofread/pairs.json'
 
 ### T-32: `runner-proofread.ts`
 
-**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-31 · **Wave:** 6
 **Files:** `packages/skrebe-web/src/eval/proofread/runner-proofread.ts`
 
@@ -947,7 +947,7 @@ pnpm -C packages/skrebe-web eval:proofread -- --dry-run
 
 ### T-33: `score-proofread.ts`
 
-**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-31 · **Wave:** 6
 **Files:** `packages/skrebe-web/src/eval/proofread/score-proofread.ts`, `packages/skrebe-web/src/eval/proofread/score-proofread.test.ts`
 
@@ -974,7 +974,7 @@ pnpm -C packages/skrebe-web test:eval -- score-proofread
 
 ### T-34: `eval:proofread` script wiring + baseline snapshot
 
-**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** SELECTED
+**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-32, T-33 · **Wave:** 6
 **Files:** `packages/skrebe-web/package.json`, `arkhe/eval/runs/proofread-baseline.json`
 
@@ -1001,7 +1001,7 @@ pnpm -C packages/skrebe-web eval:proofread
 
 ### T-35: ADR-0022 finalize
 
-**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** SELECTED
+**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** all W1–W4 tasks done · **Wave:** 6
 **Files:** `docs/adr/0022-monolingual-proofread-mode.md`
 
@@ -1027,7 +1027,7 @@ grep -E "^Status:.*Accepted" docs/adr/0022-monolingual-proofread-mode.md
 
 ### T-36: CLAUDE.md updates
 
-**Type:** task · **Priority:** P2 · **Effort:** S · **Status:** SELECTED
+**Type:** task · **Priority:** P2 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-04 · **Wave:** 6
 **Files:** `CLAUDE.md`
 
@@ -1053,7 +1053,7 @@ grep -i "monolingual" CLAUDE.md && grep -i "eval:proofread" CLAUDE.md
 
 ### T-37: Playwright smoke flows
 
-**Type:** test · **Priority:** P1 · **Effort:** M · **Status:** SELECTED
+**Type:** test · **Priority:** P1 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** all W1–W5 · **Wave:** 6
 **Files:** `packages/skrebe-web/tests/playwright/proofread.smoke.spec.ts`
 
@@ -1082,7 +1082,7 @@ pnpm -C packages/skrebe-web playwright test proofread.smoke
 
 ### T-38: A11y verification
 
-**Type:** test · **Priority:** P1 · **Effort:** M · **Status:** SELECTED
+**Type:** test · **Priority:** P1 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** all W1–W5 · **Wave:** 6
 **Files:** `packages/skrebe-web/src/components/proofread/*.tsx`, `packages/skrebe-web/tests/playwright/proofread.a11y.spec.ts`
 

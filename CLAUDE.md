@@ -33,6 +33,7 @@ pnpm test:core              # Run text-core unit tests (Vitest)
 pnpm test:web               # Run skrebe-web tests
 pnpm -C packages/skrebe-web test:eval  # Eval scoring unit tests
 pnpm -C packages/skrebe-web eval       # LLM regression harness vs live dev server
+pnpm -C packages/skrebe-web eval:proofread  # Proofread regression harness (spec 050) vs live dev server
 
 # Run Python inference server (FastAPI on port 8000)
 pnpm dev:inference              # Start FastAPI inference server (port 8000)
@@ -82,12 +83,13 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 
 3. **packages/skrebe-web** - Next.js web app (Skrebe + Papia ASR)
    - Markdown translation editor for English → Kriolu (main route)
-   - `/editor/[id]` route: Document editor with split-view
+   - `/editor/[id]` route: Document editor — renders split-view for bilingual bundles (`DocumentBundle.source` non-empty) and a single-pane **monolingual proofread mode** when `mode: "monolingual"` or `source` is empty/absent (spec 050, ADR-0022). Monolingual mode adds `[Proofread ▾]` + `[Register ▾]` toolbar affordances, a per-paragraph ✦ gutter button for inline-diff "Quick Polish", and a right-rail proposal queue for whole-document review. Mobile collapses the rail to a `BottomSheet` (50/90 snap).
    - `/papia` route: ASR interface for speech-to-text (per ADR-0007)
    - `/dictionary` route: Dictionary workbench (bundled datasets + user "My Collections", per ADR-0020)
    - `/glossary` route: Global glossary editor (normative `must`/`should`/`avoid` policies, per ADR-0021). Two-pane list+detail with D-badge cross-refs back into dictionary collections. Deep-link contract: `?selectedId={GlossaryEntry.id}`.
    - `/settings` route: User preferences (theme, language model)
    - `api/translate` route: Server-side translation via Vercel AI SDK + Google Gemini. Accepts optional `dictionary?: DictionaryContext[]` field (capped 200 entries server-side); emits `<dictionary_context>` between `<accepted_vocabulary>` and `<source_text>` when non-empty (ADR-0021 prompt-cache invariance: empty → byte-identical to pre-spec-049).
+   - `api/proofread` route: Server-side proofread via Vercel AI SDK `generateObject()` + Google Gemini (spec 050, ADR-0022). Mirrors translate's BYOK / rate-limit / `x-eval-run` posture; FR-007 caps (20,000 chars, 200 paragraphs, 200 rule hints) return HTTP 413 with explicit cap codes. Same XML-envelope prompt-cache invariance contract as translate.
    - Split-view editor: source (English) left, target (Kriolu) right
    - Uses CodeMirror 6 for editing
    - Local-first with IndexedDB (Dexie) storage

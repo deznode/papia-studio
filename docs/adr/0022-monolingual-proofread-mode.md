@@ -1,7 +1,7 @@
 # ADR-0022: Monolingual Proofread Mode
 
 **Date:** 2026-06-01
-**Status:** Proposed (alongside spec 050)
+**Status:** Accepted (2026-06-02 — Waves 1–6 shipped on `feat/050-proofread-mode`)
 **Deciders:** Joaquim Costa
 **Related spec:** [arkhe/specs/050-proofread-mode/](../../arkhe/specs/050-proofread-mode/)
 **Related ADRs:** ADR-0014 (normative vs descriptive), ADR-0020 (dictionary collections), ADR-0021 (glossary↔dictionary integration contracts, prompt-cache invariance)
@@ -129,6 +129,21 @@ Rejected alternatives:
 
 - `DocumentBundle.mode` field is reserved for v2 explicit mode-switching UI; not exercised in v1 but in the type system.
 - `/api/proofread` uses `generateObject()` for the first time in this codebase; if it proves robust we should migrate `/api/suggest` to the same pattern.
+
+## What shipped (post-acceptance notes — 2026-06-02)
+
+Six waves on `feat/050-proofread-mode`:
+
+- **Wave 1** — `paragraph-hash.ts` + `segment-paragraphs.ts` in text-core; `DocumentBundle.mode` field; `editor/[id]/page.tsx` derives `isMonolingual` and renders single-pane when the bundle is monolingual.
+- **Wave 2** — `proofread-prompt.ts` + `proofread-schema.ts` in llm-core; `POST /api/proofread` route in skrebe-web with FR-007 caps + server-side filtering + the same `x-eval-run` posture as translate; `proofreadService` client; prompt-invariance baseline fixture committed (FR-006).
+- **Wave 3** — `useProofread` reducer; `ProposalCard` / `ProposalRail` / `ProofreadToolbar` mounted via a thin `<aside>` in `editor/[id]/page.tsx` (NOT `WorkbenchShell` — see "Open architectural choices" in plan.md); `useWorkbenchShortcuts` enhanced with `y` / `n` / `j` / `k`; IssuesPanel "Proofread paragraph" CTA wired.
+- **Wave 4** — `proofread-overlay` CM6 extension (inline diff via `Decoration.mark()`); `ProofreadPopover` with rule chips + rationale; two-Tab idiom keymap at `Prec.highest`; gutter ✦ button; `stale-detector` recomputes paragraph-hash on each CM6 update; `applyCandidateInEditor` paragraph-hash check; single-overlay-at-a-time enforcement.
+- **Wave 5** — `mobile/ProposalSheet.tsx` (BottomSheet 50/90 snap); all proposal CTAs `min-h-[44px] md:min-h-0`; popover anchors widen `anchorRect` with optional `viewportWidth` + `placement` (above-flip when the diff is in the bottom 30% of the viewport); IssuesPanel CTA auto-closes the mobile IssuesPanel sheet then `scrollIntoView` the overlay; in-component "Continue on desktop" affordance was DELIBERATELY OMITTED per FR-009.
+- **Wave 6** — `proofread-pairs.json` (12 pairs, all four categories ≥ 2); `runner-proofread.ts` (3-attempt majority vote, `x-eval-run`, snapshot under `arkhe/eval/runs/`, baseline at `arkhe/eval/proofread-{model}-baseline.json`); `score-proofread.ts` (per-category precision + ALUPEC delta with unit tests); `eval:proofread` pnpm script; Playwright smoke flows + a11y audit; this ADR finalized; CLAUDE.md updates.
+
+The production deltas from plan.md "Design Assets" all landed: CM6 `Decoration.mark()` replaced the prototype's `contentEditable` paragraphs; `generateObject()` replaced `ProofreadData.jsx` cans; `fast-diff` segment arrays render the API-returned `before`/`after` spans; SHA-1 short-hash + offset replaced the FNV-1a stand-in; the mobile sheet is the real `BottomSheet` primitive.
+
+A v2 candidate surfaced during W4/W5: a per-change hover mini-toolbar (✓ / ✕ at the diff-hunk level) was deferred — see the W4 confessions for the rationale.
 
 ## See also
 

@@ -643,6 +643,16 @@ export function proofreadOverlay(): Extension {
         borderColor: "oklch(from var(--primary) l c h / 0.25)",
         opacity: "1",
       },
+      ".cm-proofread-spark:focus-visible": {
+        // W6 T-38: visible focus ring on the gutter spark for keyboard-only
+        // users. Mirrors the `--ring` + `ring-offset-2` discipline used on
+        // ProposalCard (component class line 91) so the focus affordance is
+        // consistent across the proofread surfaces.
+        outline: "2px solid var(--ring)",
+        outlineOffset: "2px",
+        opacity: "1",
+        color: "var(--primary)",
+      },
       ".cm-proofread-looksgood": {
         whiteSpace: "nowrap",
         fontSize: "12px",

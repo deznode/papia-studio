@@ -14,6 +14,7 @@ import {
   LANGUAGE,
   variantToPreference,
   buildSkrebeEditorPath,
+  getBundleMode,
 } from "@papia/text-core";
 import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
@@ -556,6 +557,15 @@ export default function EditorPage() {
   const userWordContext = useMemo(
     () => userWords.map(toUserWordContext),
     [userWords]
+  );
+
+  // spec-050 FR-001: derive editor mode for the proofread surface. Explicit
+  // `bundle.meta`-adjacent `mode` field wins; absent → derived from `source`
+  // emptiness. W1 wires the badge + a `data-bundle-mode` hook on `<main>`;
+  // W3/W4 mount the proofread toolbar and rail off that derivation.
+  const bundleMode = useMemo(
+    () => (bundle ? getBundleMode(bundle) : "bilingual"),
+    [bundle]
   );
 
   // spec-049 FR-005/FR-006: opt-in dictionary translation context.
@@ -1559,6 +1569,7 @@ export default function EditorPage() {
 
         <main
           className={`flex min-w-0 flex-1 flex-col ${isMobile ? "pb-14" : ""}`}
+          data-bundle-mode={bundleMode}
         >
           <Header
             bundle={bundle}
@@ -1574,6 +1585,7 @@ export default function EditorPage() {
             checkSummary={checkSummary}
             isDirty={isDirty}
             onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
+            mode={bundleMode}
           />
           <div className="flex flex-1 overflow-hidden">
             <EditorView

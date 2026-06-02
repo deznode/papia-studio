@@ -2,9 +2,9 @@
  * Document Bundle types for .papia.json format (v0.3)
  */
 
-import type { Annotation } from '../annotations.js';
-import type { GlossaryEntry } from '../glossary.js';
-import type { TMEntry } from '../tm/types.js';
+import type { Annotation } from "../annotations.js";
+import type { GlossaryEntry } from "../glossary.js";
+import type { TMEntry } from "../tm/types.js";
 
 /**
  * DocumentBundle v0.3 — bilingual or single-language documents.
@@ -40,6 +40,16 @@ export interface DocumentBundle {
 
   /** Translation memory snapshot (entries used in this bundle, for portability) */
   translationMemory?: TMEntry[];
+
+  /**
+   * Editor mode (spec 050 — proofread mode).
+   *
+   * `"monolingual"` → render the editor as a single Kriolu pane (the
+   * `[Proofread ▾]` surface lives here). `"bilingual"` → the existing
+   * source-left / target-right `SplitView`. When absent, `getBundleMode()`
+   * derives the value from `source` emptiness (additive, no migration).
+   */
+  mode?: "monolingual" | "bilingual";
 }
 
 export interface BundleMeta {
@@ -65,14 +75,14 @@ export interface BundleMeta {
   targetLanguage?: string;
 
   /** Kriolu dialect preference for linting (sotavento, barlavento, or general) */
-  dialect_preference?: 'sotavento' | 'barlavento' | 'general';
+  dialect_preference?: "sotavento" | "barlavento" | "general";
 
   /**
    * On-disk file extension (FS mode only). Defaults to "md" when undefined.
    * Persisted via the sidecar so `.mdx` files round-trip without being
    * silently rewritten as `.md` (see fs-adapter `save()` and `rename()`).
    */
-  fileExtension?: 'md' | 'mdx';
+  fileExtension?: "md" | "mdx";
 
   /**
    * Workspace-relative POSIX path (FS mode only). Set by
@@ -117,7 +127,7 @@ export interface Segment {
 }
 
 /** Segment approval status */
-export type SegmentStatus = 'draft' | 'edited' | 'approved';
+export type SegmentStatus = "draft" | "edited" | "approved";
 
 /**
  * Review event for tracking changes and approvals
@@ -141,12 +151,12 @@ export interface ReviewEvent {
 
 /** Review event types */
 export type ReviewEventType =
-  | 'created'
-  | 'generated'
-  | 'edited'
-  | 'accepted'
-  | 'rejected'
-  | 'approved';
+  | "created"
+  | "generated"
+  | "edited"
+  | "accepted"
+  | "rejected"
+  | "approved";
 
 /**
  * Saved version/snapshot

@@ -15,6 +15,9 @@ import {
   variantToPreference,
   buildSkrebeEditorPath,
   getBundleMode,
+  segmentParagraphs,
+  paragraphHash,
+  paragraphId as buildParagraphId,
 } from "@papia/text-core";
 import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
@@ -88,6 +91,16 @@ import {
 } from "@/lib/editor/lint-decorations";
 import { useSettings } from "@/context/SettingsContext";
 import type { Variant, BundleListItem, RightPanel } from "@/types";
+
+// spec 050 — proofread mode (W3).
+import { ProofreadToolbar } from "@/components/proofread/ProofreadToolbar";
+import type { ProofreadRegister } from "@/components/proofread/ProofreadToolbar";
+import { ProposalRail } from "@/components/proofread/ProposalRail";
+import { useProofread } from "@/hooks/useProofread";
+import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
+import { applyProposalInEditor } from "@/lib/editor/proofread-apply";
+import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
+import type { ProofreadParagraphRequest } from "@/services/proofreadService";
 
 export default function EditorPage() {
   const params = useParams();
@@ -567,6 +580,23 @@ export default function EditorPage() {
     () => (bundle ? getBundleMode(bundle) : "bilingual"),
     [bundle]
   );
+  const isMonolingual = bundleMode === "monolingual";
+
+  // spec-050 W3 — proofread review state. Register + skipStyle are per-run
+  // (NOT persisted to Dexie / localStorage — FR-005). The reducer in
+  // `useProofread` owns proposal state and the phase machine.
+  const [proofreadRegister, setProofreadRegister] =
+    useState<ProofreadRegister>("neutral");
+  const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
+  const proofread = useProofread();
+  const proofreadProposalCount = useMemo(
+    () => Object.keys(proofread.state.proposals).length,
+    [proofread.state.proposals]
+  );
+  const proofreadHasProposals = proofreadProposalCount > 0;
+  const proofreadIsBusy =
+    proofread.state.phase === "fetching" ||
+    proofread.state.phase === "applying";
 
   // spec-049 FR-005/FR-006: opt-in dictionary translation context.
   // `useDictionaryContext` returns `null` before the first emit AND an empty
@@ -1350,6 +1380,253 @@ export default function EditorPage() {
     }
   }, [annotations, currentIssueIndex, handleNavigateToIssue]);
 
+  // ---- spec 050 W3 — proofread handlers ----
+
+  /**
+   * Build the request paragraph list for the *whole document* in one pass.
+   * Segments + hashes the live target text via text-core. Empty docs return
+   * an empty list — `proofreadService.run()` short-circuits before any
+   * round-trip in that case.
+   */
+  const buildProofreadParagraphRequests = useCallback(async (): Promise<
+    ProofreadParagraphRequest[]
+  > => {
+    const text = bundle?.target?.text ?? "";
+    if (!text.trim()) return [];
+    const paragraphs = segmentParagraphs(text);
+    return Promise.all(
+      paragraphs.map(async (p) => {
+        const hash = await paragraphHash(p.text);
+        return {
+          id: buildParagraphId({ hash, startOffset: p.startOffset }),
+          hash,
+          text: p.text,
+          startOffset: p.startOffset,
+        };
+      })
+    );
+  }, [bundle?.target?.text]);
+
+  /** Find the paragraph containing the given doc offset, or null. */
+  const paragraphAtOffset = useCallback(
+    async (offset: number): Promise<ProofreadParagraphRequest | null> => {
+      const text = bundle?.target?.text ?? "";
+      if (!text.trim()) return null;
+      const paragraphs = segmentParagraphs(text);
+      const hit = paragraphs.find(
+        (p) => offset >= p.startOffset && offset <= p.endOffset
+      );
+      if (!hit) return null;
+      const hash = await paragraphHash(hit.text);
+      return {
+        id: buildParagraphId({ hash, startOffset: hit.startOffset }),
+        hash,
+        text: hit.text,
+        startOffset: hit.startOffset,
+      };
+    },
+    [bundle?.target?.text]
+  );
+
+  const proofreadOptions = useMemo(
+    () => ({
+      provider: settings.aiProvider,
+      modelId: settings.aiModel,
+      glossary: glossaryContext.length > 0 ? glossaryContext : undefined,
+      userWords: userWordContext.length > 0 ? userWordContext : undefined,
+      dictionary: dictionaryContext,
+      register: proofreadRegister,
+      skipStyle: proofreadSkipStyle,
+    }),
+    [
+      settings.aiProvider,
+      settings.aiModel,
+      glossaryContext,
+      userWordContext,
+      dictionaryContext,
+      proofreadRegister,
+      proofreadSkipStyle,
+    ]
+  );
+
+  const handleProofreadWholeDoc = useCallback(async () => {
+    const paragraphs = await buildProofreadParagraphRequests();
+    if (paragraphs.length === 0) {
+      toast.info("Nothing to proofread — the document is empty.");
+      return;
+    }
+    await proofread.run(paragraphs, proofreadOptions);
+  }, [buildProofreadParagraphRequests, proofread, proofreadOptions]);
+
+  const handleProofreadSelection = useCallback(async () => {
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    const head = view.state.selection.main.head;
+    const paragraph = await paragraphAtOffset(head);
+    if (!paragraph) {
+      toast.info("Place the cursor inside a paragraph first.");
+      return;
+    }
+    await proofread.runParagraph(paragraph, proofreadOptions);
+  }, [paragraphAtOffset, proofread, proofreadOptions]);
+
+  const handleProofreadRerun = useCallback(
+    async (paragraphId: string) => {
+      // Rebuild the paragraph from current doc state (the original `before`
+      // may have changed — that's the whole point of rerun).
+      const paragraphs = await buildProofreadParagraphRequests();
+      // Match by the offset embedded in the original id; otherwise fall
+      // through to no-op if the paragraph has been deleted.
+      const colon = paragraphId.lastIndexOf(":");
+      const oldOffset =
+        colon !== -1 ? Number(paragraphId.slice(colon + 1)) : -1;
+      const match =
+        paragraphs.find(
+          (p) =>
+            p.id === paragraphId ||
+            (oldOffset >= 0 && p.startOffset === oldOffset)
+        ) ?? null;
+      if (!match) {
+        proofread.markOutdated(paragraphId);
+        return;
+      }
+      await proofread.rerun(match, proofreadOptions);
+    },
+    [buildProofreadParagraphRequests, proofread, proofreadOptions]
+  );
+
+  const handleProofreadAcceptAll = useCallback(async () => {
+    const view = targetEditorRef.current?.getView();
+    if (!view) return;
+    // Iterate pending IDs in doc order; the helper handles per-card stale
+    // catches and the toast count.
+    const pendingProposals = proofread.pendingIds
+      .map((id) => proofread.state.proposals[id])
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
+    const result = await runAcceptAll({
+      proposals: pendingProposals,
+      outdated: proofread.state.outdated,
+      applyOne: async (proposal) => {
+        const colon = proposal.paragraphId.lastIndexOf(":");
+        const offset =
+          colon !== -1 ? Number(proposal.paragraphId.slice(colon + 1)) : 0;
+        applyProposalInEditor(view, proposal, offset);
+      },
+      acceptCard: proofread.acceptCard,
+      markOutdated: proofread.markOutdated,
+    });
+    const formatted = formatAcceptAllToast(result);
+    if (formatted) {
+      if (formatted.kind === "warning") toast.warning(formatted.message);
+      else toast.success(formatted.message);
+    }
+  }, [proofread]);
+
+  const handleProofreadAccept = useCallback(
+    (paragraphId: string) => {
+      const view = targetEditorRef.current?.getView();
+      const proposal = proofread.state.proposals[paragraphId];
+      if (!view || !proposal) return;
+      const colon = paragraphId.lastIndexOf(":");
+      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
+      try {
+        applyProposalInEditor(view, proposal, offset);
+        proofread.acceptCard(paragraphId);
+      } catch (err) {
+        // Any apply failure (stale or otherwise) flips the card outdated so
+        // the user sees the Re-run path instead of a silent no-op.
+        proofread.markOutdated(paragraphId);
+        if (err instanceof Error) {
+          toast.warning(`Proposal stale — re-run to refresh.`);
+        }
+      }
+    },
+    [proofread]
+  );
+
+  const handleProofreadEditAndAccept = useCallback(
+    (paragraphId: string, after: string) => {
+      const view = targetEditorRef.current?.getView();
+      const proposal = proofread.state.proposals[paragraphId];
+      if (!view || !proposal) return;
+      const colon = paragraphId.lastIndexOf(":");
+      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
+      try {
+        applyProposalInEditor(view, { ...proposal, after }, offset);
+        proofread.editAndAccept(paragraphId, after);
+      } catch {
+        proofread.markOutdated(paragraphId);
+        toast.warning(`Proposal stale — re-run to refresh.`);
+      }
+    },
+    [proofread]
+  );
+
+  const handleProofreadByAnnotation = useCallback(
+    async (annotation: Annotation) => {
+      const paragraph = await paragraphAtOffset(annotation.range.start);
+      if (!paragraph) {
+        toast.info("Unable to locate the paragraph for this annotation.");
+        return;
+      }
+      await proofread.runParagraph(paragraph, proofreadOptions);
+    },
+    [paragraphAtOffset, proofread, proofreadOptions]
+  );
+
+  // Anchors map: `{ paragraphId: "#N" }` in doc order. Used by ProposalRail
+  // to render the per-card `#N` anchor in the head row.
+  const proofreadAnchors = useMemo(() => {
+    const anchors: Record<string, string> = {};
+    proofread.orderedIds.forEach((id, index) => {
+      anchors[id] = `#${index + 1}`;
+    });
+    return anchors;
+  }, [proofread.orderedIds]);
+
+  const orderedProposals = useMemo(
+    () =>
+      proofread.orderedIds
+        .map((id) => proofread.state.proposals[id])
+        .filter((p): p is NonNullable<typeof p> => Boolean(p)),
+    [proofread.orderedIds, proofread.state.proposals]
+  );
+
+  // Wire j/k/y/n + Esc bindings to the rail when it's mounted. Activation
+  // gate ensures dictionary navigation `j`/`k` doesn't fire here in the
+  // editor (and the editable-target guard inside the hook prevents
+  // accidental triggers while typing in the editor).
+  useWorkbenchShortcuts({
+    proofreadRailActive: isMonolingual && proofreadHasProposals,
+    onNextProposal: () => {
+      const ids = proofread.pendingIds;
+      if (ids.length === 0) return;
+      const current = proofread.state.activeId;
+      const idx = current ? ids.indexOf(current) : -1;
+      const nextId = ids[(idx + 1) % ids.length];
+      if (nextId) proofread.focus(nextId);
+    },
+    onPrevProposal: () => {
+      const ids = proofread.pendingIds;
+      if (ids.length === 0) return;
+      const current = proofread.state.activeId;
+      const idx = current ? ids.indexOf(current) : -1;
+      const prevId = ids[(idx - 1 + ids.length) % ids.length];
+      if (prevId) proofread.focus(prevId);
+    },
+    onAcceptProposal: () => {
+      const id = proofread.state.activeId;
+      if (id) handleProofreadAccept(id);
+    },
+    onRejectProposal: () => {
+      const id = proofread.state.activeId;
+      if (id) proofread.ignoreCard(id);
+    },
+    onEscape: () => {
+      if (isMonolingual && proofreadHasProposals) proofread.rejectAll();
+    },
+  });
+
   // Keyboard shortcuts (T036, T037)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -1587,6 +1864,18 @@ export default function EditorPage() {
             onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
             mode={bundleMode}
           />
+          {/* spec 050 T-15: proofread toolbar above the doc when monolingual */}
+          {isMonolingual && (
+            <ProofreadToolbar
+              register={proofreadRegister}
+              skipStyle={proofreadSkipStyle}
+              isBusy={proofreadIsBusy}
+              onRunWholeDoc={handleProofreadWholeDoc}
+              onRunSelection={handleProofreadSelection}
+              onRegisterChange={setProofreadRegister}
+              onSkipStyleChange={setProofreadSkipStyle}
+            />
+          )}
           <div className="flex flex-1 overflow-hidden">
             <EditorView
               bundle={bundle}
@@ -1610,6 +1899,26 @@ export default function EditorPage() {
               onTogglePane={handleTogglePane}
               onAddToGlossary={handleAddToGlossary}
             />
+            {/* spec 050 T-15: proofread rail to the right of the editor when monolingual + has proposals */}
+            {!isMobile && isMonolingual && proofreadHasProposals && (
+              <div className="p-3">
+                <ProposalRail
+                  proposals={orderedProposals}
+                  anchors={proofreadAnchors}
+                  getStatus={proofread.getStatus}
+                  focusedId={proofread.state.activeId}
+                  selectedId={proofread.state.activeId}
+                  onClose={() => proofread.rejectAll()}
+                  onAcceptAll={handleProofreadAcceptAll}
+                  onRejectAll={() => proofread.rejectAll()}
+                  onAccept={handleProofreadAccept}
+                  onIgnore={proofread.ignoreCard}
+                  onEditAndAccept={handleProofreadEditAndAccept}
+                  onRerun={handleProofreadRerun}
+                  onSelect={proofread.focus}
+                />
+              </div>
+            )}
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (
               <>
@@ -1628,6 +1937,9 @@ export default function EditorPage() {
                   onApplyCandidate={handleApplyCandidate}
                   onDismissAnnotation={handleDismissAnnotation}
                   onAddToWordList={handleAddToWordList}
+                  onProofreadParagraph={
+                    isMonolingual ? handleProofreadByAnnotation : undefined
+                  }
                 />
                 <VersionHistoryPanel
                   versions={versions}
@@ -1771,6 +2083,9 @@ export default function EditorPage() {
                 onApplyCandidate={handleApplyCandidate}
                 onDismissAnnotation={handleDismissAnnotation}
                 onAddToWordList={handleAddToWordList}
+                onProofreadParagraph={
+                  isMonolingual ? handleProofreadByAnnotation : undefined
+                }
                 embedded
               />
             </BottomSheet>

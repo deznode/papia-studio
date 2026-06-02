@@ -1,0 +1,139 @@
+/**
+ * Spec 050 client-side types for the proofread review surface.
+ *
+ * `ProofreadProposal` (the wire shape) lives in `@papia/llm-core`; this module
+ * adds the ephemeral view-state the reducer needs ("pending" / "applied" /
+ * "ignored" / "outdated") plus the cap / rate-limit / network / validation
+ * error envelope the UI surfaces.
+ *
+ * Persistence: none. All state lives in the `useProofread` reducer.
+ */
+
+import type { ProofreadProposal } from "@/lib/prompts";
+
+/** Stable paragraph identity returned by `paragraphId(hash, startOffset)`. */
+export type ParagraphId = string;
+
+/** Reducer phase machine (data-models.md § 4). */
+export type ProofreadPhase = "idle" | "fetching" | "review" | "applying";
+
+/** View-state stamped on each proposal in the reducer cache. */
+export type ProofreadProposalStatus =
+  | "pending"
+  | "applied"
+  | "ignored"
+  | "outdated";
+
+/** Error envelope surfaced by the service / route. */
+export type ProofreadError =
+  | { kind: "stale-range" }
+  | { kind: "cap"; code: string; cap: number; received: number }
+  | { kind: "rate-limit"; resetAt?: string }
+  | { kind: "network"; message: string }
+  | { kind: "validation"; details: string[] }
+  | { kind: "model"; message: string; status?: number };
+
+/** Re-exported wire shape so callers can `import type { ProofreadProposal }` from one place. */
+export type { ProofreadProposal };
+
+/**
+ * Reducer state. `applied` / `ignored` / `outdated` are sets of paragraph IDs
+ * (data-models.md § 4 verbatim). `getStatus(state, id)` derives the view-state
+ * union from set membership; the redundancy is intentional — the sets make
+ * counting cheap and the view derivation easy to test.
+ */
+export interface ProofreadState {
+  phase: ProofreadPhase;
+  proposals: Record<ParagraphId, ProofreadProposal>;
+  applied: Set<ParagraphId>;
+  ignored: Set<ParagraphId>;
+  outdated: Set<ParagraphId>;
+  activeId: ParagraphId | null;
+  errors: Record<ParagraphId, ProofreadError>;
+  /** Last run-level error (network / rate-limit / cap) — not tied to a paragraph. */
+  globalError: ProofreadError | null;
+  lastRunAt: string | null;
+}
+
+/** Initial state factory. Tests + the hook share this so they can't drift. */
+export function createInitialProofreadState(): ProofreadState {
+  return {
+    phase: "idle",
+    proposals: {},
+    applied: new Set(),
+    ignored: new Set(),
+    outdated: new Set(),
+    activeId: null,
+    errors: {},
+    globalError: null,
+    lastRunAt: null,
+  };
+}
+
+/** Reducer actions. Mirrors data-models.md § 4 with three additions: */
+export type ProofreadAction =
+  | { type: "RUN_STARTED"; mode: "single-paragraph" | "whole-doc" }
+  | {
+      type: "RUN_SUCCEEDED";
+      requestedIds: ParagraphId[];
+      proposals: ProofreadProposal[];
+      at: string;
+    }
+  | { type: "RUN_FAILED"; error: ProofreadError; scope: "global" }
+  | {
+      type: "RUN_FAILED";
+      error: ProofreadError;
+      scope: "paragraph";
+      id: ParagraphId;
+    }
+  | { type: "ACCEPT_PROPOSAL"; id: ParagraphId }
+  | { type: "IGNORE_PROPOSAL"; id: ParagraphId }
+  | { type: "EDIT_AND_ACCEPT"; id: ParagraphId; after: string }
+  | { type: "MARK_OUTDATED"; id: ParagraphId }
+  | { type: "FOCUS_PROPOSAL"; id: ParagraphId | null }
+  | { type: "APPLYING_STARTED" }
+  | { type: "APPLYING_FINISHED" }
+  | { type: "CLEAR_ALL" }
+  | { type: "CLEAR_PARAGRAPH"; id: ParagraphId };
+
+/** Derive the view-state for a single paragraph ID. */
+export function getProposalStatus(
+  state: ProofreadState,
+  id: ParagraphId
+): ProofreadProposalStatus | null {
+  if (state.outdated.has(id)) return "outdated";
+  if (state.applied.has(id)) return "applied";
+  if (state.ignored.has(id)) return "ignored";
+  if (state.proposals[id]) return "pending";
+  return null;
+}
+
+/**
+ * Parse the `{hash-prefix}:{startOffset}` paragraphId scheme and return the
+ * numeric offset. Used to sort proposals into document order without storing
+ * a separate `order: ParagraphId[]` array. Returns `Number.MAX_SAFE_INTEGER`
+ * for malformed IDs so they sort to the end instead of corrupting the run.
+ */
+export function parseOffsetFromParagraphId(id: ParagraphId): number {
+  const colon = id.lastIndexOf(":");
+  if (colon === -1) return Number.MAX_SAFE_INTEGER;
+  const parsed = Number(id.slice(colon + 1));
+  return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
+}
+
+/** Return paragraph IDs with active proposals in document (offset) order. */
+export function getProposalIdsInDocumentOrder(
+  state: ProofreadState
+): ParagraphId[] {
+  return Object.keys(state.proposals).sort(
+    (a, b) => parseOffsetFromParagraphId(a) - parseOffsetFromParagraphId(b)
+  );
+}
+
+/** Bulk-accept eligibility report — used by `acceptAll`. */
+export interface ProofreadAcceptAllResult {
+  acceptedIds: ParagraphId[];
+  skippedOutdated: number;
+  skippedIgnored: number;
+  skippedApplied: number;
+}

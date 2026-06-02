@@ -28,6 +28,12 @@ interface IssueRowProps {
   onDismiss?: () => void;
   /** Add flagged word to user dictionary */
   onAddToWordList?: () => void;
+  /**
+   * Spec 050 T-18: run a single-paragraph proofread for the paragraph this
+   * annotation belongs to. Only shown when `onProofreadParagraph` is set
+   * (monolingual mount-site) — bilingual editors never surface this.
+   */
+  onProofreadParagraph?: () => void;
 }
 
 /**
@@ -61,6 +67,7 @@ export function IssueRow({
   onApplyCandidate,
   onDismiss,
   onAddToWordList,
+  onProofreadParagraph,
 }: IssueRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -147,6 +154,24 @@ export function IssueRow({
                 d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
               />
             </svg>
+          </button>
+        )}
+
+        {/* Proofread paragraph CTA (visible on hover, monolingual-only — spec 050 T-18) */}
+        {onProofreadParagraph && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onProofreadParagraph();
+            }}
+            className="hidden h-full shrink-0 items-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-primary"
+            aria-label="Proofread this paragraph"
+            title="Proofread this paragraph"
+          >
+            <span aria-hidden="true" className="text-[14px] leading-none">
+              ✦
+            </span>
           </button>
         )}
 

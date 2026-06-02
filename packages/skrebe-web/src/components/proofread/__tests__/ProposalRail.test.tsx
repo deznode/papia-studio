@@ -1,0 +1,222 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+
+import { ProposalRail } from "../ProposalRail";
+import type {
+  ProofreadProposal,
+  ProofreadProposalStatus,
+} from "@/lib/proofread/types";
+
+function proposal(
+  id: string,
+  category: ProofreadProposal["categories"][number] = "orthography"
+): ProofreadProposal {
+  return {
+    paragraphId: id,
+    before: `${id}-before`,
+    after: `${id}-after`,
+    rationale: `${id} rationale`,
+    categories: [category],
+    ruleIds: [],
+  };
+}
+
+const noStatus = () => null as ProofreadProposalStatus | null;
+
+afterEach(cleanup);
+
+describe("ProposalRail", () => {
+  it("renders the proofread eyebrow, count pill, and header actions", () => {
+    const { getByText, getByLabelText } = render(
+      <ProposalRail
+        proposals={[proposal("a:0"), proposal("b:10")]}
+        anchors={{ "a:0": "#1", "b:10": "#2" }}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(getByText("Proofread")).toBeTruthy();
+    expect(getByLabelText("2 proposals")).toBeTruthy();
+    expect(getByText("Accept all")).toBeTruthy();
+    expect(getByText("Reject all")).toBeTruthy();
+    expect(getByLabelText("Close proofread rail (Esc)")).toBeTruthy();
+  });
+
+  it("renders one card per proposal in the order given", () => {
+    const { getAllByRole } = render(
+      <ProposalRail
+        proposals={[proposal("a:0"), proposal("b:10"), proposal("c:20")]}
+        anchors={{ "a:0": "#1", "b:10": "#2", "c:20": "#3" }}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    const articles = getAllByRole("article");
+    expect(articles).toHaveLength(3);
+    expect(articles[0]?.getAttribute("aria-label")).toBe("Proposal #1");
+    expect(articles[1]?.getAttribute("aria-label")).toBe("Proposal #2");
+    expect(articles[2]?.getAttribute("aria-label")).toBe("Proposal #3");
+  });
+
+  it("Accept all button fires onAcceptAll", () => {
+    const onAcceptAll = vi.fn();
+    const { getByText } = render(
+      <ProposalRail
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={onAcceptAll}
+        onRejectAll={() => {}}
+      />
+    );
+    fireEvent.click(getByText("Accept all"));
+    expect(onAcceptAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("Reject all opens a ConfirmDialog; onRejectAll fires only on confirm", () => {
+    const onRejectAll = vi.fn();
+    const { getByText, getAllByText, queryByText } = render(
+      <ProposalRail
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={onRejectAll}
+      />
+    );
+    fireEvent.click(getByText("Reject all"));
+    // Confirm dialog appears with destructive variant.
+    expect(getByText("Reject all proposals?")).toBeTruthy();
+    expect(onRejectAll).not.toHaveBeenCalled();
+
+    // Cancel out — handler still hasn't fired.
+    fireEvent.click(getByText("Cancel"));
+    expect(queryByText("Reject all proposals?")).toBeNull();
+    expect(onRejectAll).not.toHaveBeenCalled();
+
+    // Open + confirm — handler fires once.
+    fireEvent.click(getByText("Reject all"));
+    // The Confirm button inside the dialog matches the header's "Reject all"
+    // text; getAllByText returns both, and the dialog's confirm is the last.
+    const rejectButtons = getAllByText("Reject all");
+    const dialogConfirm = rejectButtons[rejectButtons.length - 1];
+    if (!dialogConfirm) throw new Error("expected dialog confirm button");
+    fireEvent.click(dialogConfirm);
+    expect(onRejectAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("Close button fires onClose", () => {
+    const onClose = vi.fn();
+    const { getByLabelText } = render(
+      <ProposalRail
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onClose={onClose}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    fireEvent.click(getByLabelText("Close proofread rail (Esc)"));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders the empty state when no proposals + disables bulk actions", () => {
+    const { getByText, getByRole } = render(
+      <ProposalRail
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(getByText(/All set/)).toBeTruthy();
+    expect((getByText("Accept all") as HTMLButtonElement).disabled).toBe(true);
+    expect((getByText("Reject all") as HTMLButtonElement).disabled).toBe(true);
+    // role=status announces empty state for assistive tech.
+    expect(getByRole("status")).toBeTruthy();
+  });
+
+  it("returns null on mobile (sheet handles the mobile viewport)", () => {
+    const { container } = render(
+      <ProposalRail
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        isMobile={true}
+      />
+    );
+    expect(container.firstChild).toBeNull();
+  });
+
+  it("renders the j/k/y/n/Esc kbd hint footer", () => {
+    const { getByText } = render(
+      <ProposalRail
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(getByText("j")).toBeTruthy();
+    expect(getByText("k")).toBeTruthy();
+    expect(getByText("y")).toBeTruthy();
+    expect(getByText("n")).toBeTruthy();
+    expect(getByText("Esc")).toBeTruthy();
+  });
+
+  it("propagates onAccept / onIgnore / onSelect from cards", () => {
+    const onAccept = vi.fn();
+    const onIgnore = vi.fn();
+    const onSelect = vi.fn();
+    const { getAllByText, getByText } = render(
+      <ProposalRail
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        onAccept={onAccept}
+        onIgnore={onIgnore}
+        onSelect={onSelect}
+      />
+    );
+    // Accept all is in the header; the card's Accept button is a separate node.
+    const accepts = getAllByText("Accept");
+    fireEvent.click(accepts[accepts.length - 1]!);
+    expect(onAccept).toHaveBeenCalledWith("a:0");
+
+    fireEvent.click(getByText("Ignore"));
+    expect(onIgnore).toHaveBeenCalledWith("a:0");
+  });
+
+  it("forwards getStatus result through to the card chrome", () => {
+    const { getByText } = render(
+      <ProposalRail
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={(id) => (id === "a:0" ? "outdated" : null)}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(getByText(/Outdated/)).toBeTruthy();
+    expect(getByText("↻ Re-run")).toBeTruthy();
+  });
+});

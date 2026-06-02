@@ -52,6 +52,13 @@ interface IssuesPanelProps {
   onDismissAnnotation?: (annotation: Annotation) => void;
   /** Add flagged word to user dictionary (ALUPEC annotations only) */
   onAddToWordList?: (annotation: Annotation) => void;
+  /**
+   * Spec 050 T-18: run a single-paragraph proofread for the paragraph the
+   * annotation belongs to. Only wired up by the monolingual editor mount;
+   * IssuesPanel itself stays bundle-mode agnostic — the prop just doesn't
+   * get passed in for bilingual editors.
+   */
+  onProofreadParagraph?: (annotation: Annotation) => void;
   /** When true, hides panel chrome (header, kbd hints) for use inside a BottomSheet */
   embedded?: boolean;
 }
@@ -91,6 +98,7 @@ export function IssuesPanel({
   onApplyCandidate,
   onDismissAnnotation,
   onAddToWordList,
+  onProofreadParagraph,
   embedded = false,
 }: IssuesPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>("all");
@@ -225,6 +233,11 @@ export function IssuesPanel({
                 annotation.type === "alupec" &&
                 annotation.data?.found
                   ? () => onAddToWordList(annotation)
+                  : undefined
+              }
+              onProofreadParagraph={
+                onProofreadParagraph
+                  ? () => onProofreadParagraph(annotation)
                   : undefined
               }
             />

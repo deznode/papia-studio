@@ -11,6 +11,24 @@ export interface UseWorkbenchShortcutsOptions {
   onPrev?: () => void;
   onToggleBulk?: () => void;
   enabled?: boolean;
+
+  // Spec 050 proofread rail (T-16). All four take precedence over
+  // `onNext`/`onPrev` while `proofreadRailActive` is true: j/ArrowDown and
+  // k/ArrowUp route to the proposal-rail callbacks instead of dictionary
+  // navigation. `y` and `n` only fire when the rail is active. Esc closes
+  // the rail via the existing `onEscape` handler (the rail registers it).
+  onNextProposal?: () => void;
+  onPrevProposal?: () => void;
+  onAcceptProposal?: () => void;
+  onRejectProposal?: () => void;
+  /**
+   * Activates the proofread rail shortcuts. Mount-site sets this to `true`
+   * while the rail is visible; matches the `data-proofread-rail-focused`
+   * body attribute referenced in spec.md FR-003. When `true`, j/k/y/n + the
+   * arrow-key proposal navigation take precedence over the dictionary
+   * workbench's existing bindings.
+   */
+  proofreadRailActive?: boolean;
 }
 
 const NON_MODIFIER_GUARDED_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
@@ -51,6 +69,11 @@ export function useWorkbenchShortcuts(
     onPrev,
     onToggleBulk,
     enabled = true,
+    onNextProposal,
+    onPrevProposal,
+    onAcceptProposal,
+    onRejectProposal,
+    proofreadRailActive = false,
   } = options;
 
   useEffect(() => {
@@ -87,6 +110,47 @@ export function useWorkbenchShortcuts(
 
       // Non-modifier shortcuts respect the editable-target guard.
       if (isEditableTarget(event.target)) return;
+
+      // Spec 050 proofread rail bindings take precedence when the rail is
+      // focused. `j`/`ArrowDown` → next proposal; `k`/`ArrowUp` → previous;
+      // `y` accepts; `n` ignores. Falls through to dictionary navigation
+      // (`onNext`/`onPrev`) only when the rail is inactive.
+      if (proofreadRailActive) {
+        switch (event.key) {
+          case "j":
+          case "ArrowDown":
+            if (onNextProposal) {
+              event.preventDefault();
+              onNextProposal();
+              return;
+            }
+            break;
+          case "k":
+          case "ArrowUp":
+            if (onPrevProposal) {
+              event.preventDefault();
+              onPrevProposal();
+              return;
+            }
+            break;
+          case "y":
+          case "Y":
+            if (onAcceptProposal) {
+              event.preventDefault();
+              onAcceptProposal();
+              return;
+            }
+            break;
+          case "n":
+          case "N":
+            if (onRejectProposal) {
+              event.preventDefault();
+              onRejectProposal();
+              return;
+            }
+            break;
+        }
+      }
 
       switch (event.key) {
         case "/":
@@ -128,5 +192,10 @@ export function useWorkbenchShortcuts(
     onNext,
     onPrev,
     onToggleBulk,
+    onNextProposal,
+    onPrevProposal,
+    onAcceptProposal,
+    onRejectProposal,
+    proofreadRailActive,
   ]);
 }

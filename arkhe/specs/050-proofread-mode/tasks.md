@@ -333,7 +333,7 @@ pnpm -C packages/llm-core test -- proofread-prompt
 
 ### T-11: `useProofread` reducer
 
-**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** COMPLETED
 **Dependencies:** T-09 · **Wave:** 3
 **Files:** `packages/skrebe-web/src/hooks/useProofread.ts`, `packages/skrebe-web/src/hooks/useProofread.test.ts`
 
@@ -361,7 +361,7 @@ pnpm -C packages/skrebe-web test -- useProofread
 
 ### T-12: `ProposalCard` component
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-11 · **Wave:** 3
 **Files:** `packages/skrebe-web/src/components/proofread/ProposalCard.tsx`, `packages/skrebe-web/src/components/proofread/ProposalCard.test.tsx`
 
@@ -390,7 +390,7 @@ pnpm -C packages/skrebe-web test -- ProposalCard
 
 ### T-13: `ProposalRail` component
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-12 · **Wave:** 3
 **Files:** `packages/skrebe-web/src/components/proofread/ProposalRail.tsx`, `packages/skrebe-web/src/components/proofread/ProposalRail.test.tsx`
 
@@ -424,7 +424,7 @@ pnpm -C packages/skrebe-web test -- ProposalRail
 
 ### T-14: `ProofreadToolbar` component
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-09 · **Wave:** 3
 **Files:** `packages/skrebe-web/src/components/proofread/ProofreadToolbar.tsx`, `packages/skrebe-web/src/components/proofread/ProofreadToolbar.test.tsx`
 
@@ -454,7 +454,7 @@ pnpm -C packages/skrebe-web test -- ProofreadToolbar
 
 ### T-15: Mount toolbar + rail in `editor/[id]/page.tsx`
 
-**Type:** feature · **Priority:** P0 · **Effort:** S · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-04, T-13, T-14 · **Wave:** 3
 **Files:** `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
@@ -478,7 +478,7 @@ Manual smoke on `pnpm dev:web` with a monolingual fixture — toolbar + empty st
 
 ### T-16: `useWorkbenchShortcuts` enhancement
 
-**Type:** refactor · **Priority:** P1 · **Effort:** S · **Status:** SELECTED
+**Type:** refactor · **Priority:** P1 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-13 · **Wave:** 3
 **Files:** `packages/skrebe-web/src/hooks/useWorkbenchShortcuts.ts`, `packages/skrebe-web/src/hooks/useWorkbenchShortcuts.test.ts`
 
@@ -505,9 +505,11 @@ pnpm -C packages/skrebe-web test -- useWorkbenchShortcuts
 
 ### T-17: Accept-all flow
 
-**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P1 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-11, T-12, T-13 · **Wave:** 3
-**Files:** `packages/skrebe-web/src/components/proofread/ProposalRail.tsx`, `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
+
+> **W3 deviation note:** T-17 ships as `lib/proofread/accept-all.ts` (orchestration helper) + `lib/editor/proofread-apply.ts` (CM6 dispatcher) rather than modifying `lib/editor/lint-decorations.ts`. The proposal shape differs from the linter `Annotation` shape, so reusing `applyCandidateInEditor` directly would conflate two concerns. T-24 (W4) will graft the paragraph-hash check onto the sibling helper — same defense-in-depth, different surface.
+> **Files:** `packages/skrebe-web/src/components/proofread/ProposalRail.tsx`, `packages/skrebe-web/src/lib/editor/lint-decorations.ts`
 
 #### Description
 
@@ -533,9 +535,11 @@ pnpm -C packages/skrebe-web test -- ProposalRail
 
 ### T-18: `IssuesPanel` "Proofread this paragraph" CTA
 
-**Type:** feature · **Priority:** P2 · **Effort:** S · **Status:** SELECTED
+**Type:** feature · **Priority:** P2 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-09 · **Wave:** 3
-**Files:** `packages/skrebe-web/src/components/IssuesPanel.tsx`
+
+> **W3 scope note:** the spec asked for the CTA "per annotation cluster". The production `IssuesPanel` renders a flat list (no per-paragraph clustering today), so the CTA was surfaced on every `IssueRow` as a hover-revealed ✦ button. A future polish task can introduce visual grouping; the behavior contract (one tap → proofread that paragraph) ships unchanged.
+> **Files:** `packages/skrebe-web/src/components/IssuesPanel.tsx`
 
 #### Description
 

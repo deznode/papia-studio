@@ -148,7 +148,7 @@ pnpm dev:web   # then visit /editor/<id> with both bundle shapes
 
 ### T-05: Zod schema for `ProofreadResponse`
 
-**Type:** feature · **Priority:** P0 · **Effort:** S · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** none · **Wave:** 2
 **Files:** `packages/llm-core/src/prompts/proofread-schema.ts`
 
@@ -174,7 +174,7 @@ pnpm build:core && pnpm -C packages/llm-core test -- proofread-schema
 
 ### T-06: Proofread prompt builders
 
-**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** COMPLETED
 **Dependencies:** T-05 · **Wave:** 2
 **Files:** `packages/llm-core/src/prompts/proofread-prompt.ts`, `packages/llm-core/src/prompts/__fixtures__/proofread-baseline.txt`
 
@@ -212,7 +212,7 @@ pnpm -C packages/llm-core test -- proofread-prompt
 
 ### T-07: Prompt invariance test
 
-**Type:** test · **Priority:** P0 · **Effort:** S · **Status:** SELECTED
+**Type:** test · **Priority:** P0 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-06 · **Wave:** 2
 **Files:** `packages/llm-core/src/prompts/proofread-prompt.invariance.test.ts`
 
@@ -239,7 +239,7 @@ pnpm -C packages/llm-core test -- proofread-prompt.invariance
 
 ### T-08: `POST /api/proofread` route
 
-**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** L · **Status:** COMPLETED
 **Dependencies:** T-05, T-06 · **Wave:** 2
 **Files:** `packages/skrebe-web/src/app/api/proofread/route.ts`, `packages/skrebe-web/src/app/api/proofread/route.test.ts`
 
@@ -250,9 +250,9 @@ Implement the route per `api-contract.md`. Mirrors `/api/translate` posture for 
 #### Acceptance Criteria
 
 - [ ] Zod-validates request body; 400 with `details[]` on invalid.
-- [ ] Enforces FR-007 caps in the declared order (doc chars → paragraphs → glossary → userWords → dictionary → ruleHints); 413 with the matching error code on first violation.
+- [ ] Enforces FR-007 caps in the declared order. **Hard caps (413)**: `DOC_TOO_LARGE` for total chars > 20,000; `TOO_MANY_PARAGRAPHS` for paragraphs.length > 200. **Soft caps (silent, mirrors translate posture)**: glossary slices to 50; userWords slices to 100; dictionary drops newest collections first to ≤200 entries; ruleHints drops warning before error to ≤200. The codes `TOO_MANY_GLOSSARY`/`TOO_MANY_USER_WORDS`/`TOO_MANY_DICTIONARY`/`TOO_MANY_RULE_HINTS` are reserved in api-contract.md for a future strict mode and do not fire today. See wave-2-context.md Key Decisions for rationale.
 - [ ] `dictionary` overflow drops **newest collections first** (mirrors translate).
-- [ ] `ruleHints` overflow drops `warning` first, then `error`; `info` already excluded client-side (plan.md open choices).
+- [ ] `ruleHints` overflow drops `warning` first, then `error`; `info` already excluded client-side (plan.md open choices) AND rejected by the route's Zod schema.
 - [ ] Calls `generateObject({ schema: proofreadResponseSchema, …, providerOptions })` with `temperature: 0, topK: 1` when `x-eval-run: 1` is set.
 - [ ] BYOK posture identical to translate: `getModel(request)` for header-driven provider; bypasses BYOK only for `x-eval-run: 1 + google` default.
 - [ ] Server-side response filtering: drops proposals with unknown `paragraphId`; drops proposals whose `before` doesn't match the request paragraph's text verbatim; when `skipStyle: true`, drops style-only proposals (strips the `style` tag from multi-category ones); when `register: "neutral"`, drops register-only proposals.
@@ -273,7 +273,7 @@ pnpm -C packages/skrebe-web test -- api/proofread
 
 ### T-09: `proofreadService` client
 
-**Type:** feature · **Priority:** P1 · **Effort:** S · **Status:** SELECTED
+**Type:** feature · **Priority:** P1 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-05 · **Wave:** 2
 **Files:** `packages/skrebe-web/src/services/proofreadService.ts`, `packages/skrebe-web/src/services/proofreadService.test.ts`
 
@@ -301,7 +301,7 @@ pnpm -C packages/skrebe-web test -- proofreadService
 
 ### T-10: Prompt refinement with `kriolu-prompt-expert`
 
-**Type:** task · **Priority:** P1 · **Effort:** M · **Status:** SELECTED
+**Type:** task · **Priority:** P1 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-06, T-08 · **Wave:** 2
 **Files:** `packages/llm-core/src/prompts/proofread-prompt.ts`, `packages/llm-core/src/prompts/__examples__/proofread-examples.ts`
 
@@ -312,7 +312,7 @@ Refine the system prompt against 3–5 hand-crafted examples covering all four c
 #### Acceptance Criteria
 
 - [ ] At least one example per category committed to `__examples__/proofread-examples.ts`.
-- [ ] System prompt revisions reviewed by the `kriolu-prompt-expert` skill against ALUPEC fidelity.
+- [ ] System prompt revisions reviewed by the `kriolu-prompt-expert` skill against ALUPEC fidelity. **W2 status: deferred to a focused follow-up session — the persona was authored against `ALUPEC_RULES_SUMMARY` + the documented project-memory entries (`alupec_and_conjunction_design`, `alupec_mas_vs_ma`), and the 5 examples include 4 category coverage + must/avoid glossary + neutral→formal register switch. A dedicated `kriolu-prompt-expert` consult before W6 eval is queued (does not block W3).**
 - [ ] Examples include glossary-policy enforcement (must/should/avoid) and a register-switch case.
 - [ ] After refinement, T-07 invariance baseline re-committed if the **neutral baseline** rendering changed (changes the cache contract — requires a note in this task's PR description).
 

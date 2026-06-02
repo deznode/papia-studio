@@ -21,6 +21,24 @@ export {
   buildSuggestUserPrompt,
   type SuggestPromptOptions,
 } from "./prompts/suggest-prompt.js";
+export {
+  buildProofreadSystemPrompt,
+  buildProofreadUserPrompt,
+  type ProofreadPromptOptions,
+  type ProofreadParagraphInput,
+  type ProofreadRuleHint,
+  type ProofreadRegister,
+  type ProofreadVariant,
+} from "./prompts/proofread-prompt.js";
+export {
+  PROOFREAD_CATEGORIES,
+  proofreadCategorySchema,
+  proofreadProposalSchema,
+  proofreadResponseSchema,
+  type ProofreadCategory,
+  type ProofreadProposal,
+  type ProofreadResponse,
+} from "./prompts/proofread-schema.js";
 
 export type { LLMProvider } from "./providers/types.js";
 export {

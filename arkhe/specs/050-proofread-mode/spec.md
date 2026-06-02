@@ -119,7 +119,7 @@ Each proposal carries `ruleIds[]` + `categories[]` so future per-rule suppressio
 - [ ] Glossary capped at 50 entries (mirrors translate).
 - [ ] Dictionary capped at 200 entries (mirrors translate); overflow drops newest collections first.
 - [ ] User words capped at 100 (mirrors translate).
-- [ ] Rule hints capped at 200 annotations total; overflow drops `info`-severity first, then `warning`, preserves `error`.
+- [ ] Rule hints capped at 200 annotations total; overflow drops `warning` first, preserves `error`. `info` severity is excluded client-side per plan.md "Open architectural choices" (strictSpec rules are not surfaced to the proofreader in v1) AND rejected by the route's Zod schema.
 
 ### FR-008: Eval baseline + regression harness
 

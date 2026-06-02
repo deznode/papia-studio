@@ -1,0 +1,149 @@
+/**
+ * Spec 050 W5 T-26 — mobile `ProposalSheet`.
+ *
+ * `BottomSheet` wrapper around `ProposalCard` content. Snap defaults to 50%;
+ * expands to 90% (snapTo=10) when a card is selected — driven by the
+ * `selectedId` prop. The sheet header carries the count badge + Accept all /
+ * Reject all CTAs (≥44px tap targets per FR-009 / T-27). The desktop kbd
+ * hint footer (j/k/y/n) is intentionally omitted — mobile is tap-only and
+ * NO "Continue on desktop" affordance is shown (FR-009).
+ *
+ * Closing the sheet calls `onClose` which the page wires to
+ * `proofread.rejectAll()`, mirroring the desktop ✕ behavior so dismissing
+ * the surface always clears state.
+ */
+
+"use client";
+
+import { useState } from "react";
+
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ProposalCard, type ProposalCardProps } from "../ProposalCard";
+import type {
+  ProofreadProposal,
+  ProofreadProposalStatus,
+} from "@/lib/proofread/types";
+
+export interface ProposalSheetProps {
+  open: boolean;
+  onClose: () => void;
+  proposals: ProofreadProposal[];
+  getStatus(paragraphId: string): ProofreadProposalStatus | null;
+  anchors: Record<string, string>;
+  focusedId?: string | null;
+  selectedId?: string | null;
+  onAcceptAll: () => void;
+  onRejectAll: () => void;
+  onAccept?: ProposalCardProps["onAccept"];
+  onIgnore?: ProposalCardProps["onIgnore"];
+  onEditAndAccept?: ProposalCardProps["onEditAndAccept"];
+  onRerun?: ProposalCardProps["onRerun"];
+  onSelect?: ProposalCardProps["onSelect"];
+}
+
+const TAP_TARGET = "min-h-[44px]";
+const HEADER_BTN =
+  "rounded-md px-3 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50";
+
+export function ProposalSheet({
+  open,
+  onClose,
+  proposals,
+  getStatus,
+  anchors,
+  focusedId,
+  selectedId,
+  onAcceptAll,
+  onRejectAll,
+  onAccept,
+  onIgnore,
+  onEditAndAccept,
+  onRerun,
+  onSelect,
+}: ProposalSheetProps): React.ReactElement | null {
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+
+  if (!open) return null;
+
+  const visibleCount = proposals.length;
+  // Expand to 90% (snapTo=10) when a card is selected; default 50%.
+  const snapTo = selectedId ? 10 : 50;
+
+  return (
+    <>
+      <BottomSheet
+        open={open}
+        onClose={onClose}
+        title={`Proofread (${visibleCount})`}
+        snapTo={snapTo}
+        actions={
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className={`${HEADER_BTN} ${TAP_TARGET}`}
+              onClick={onAcceptAll}
+              disabled={visibleCount === 0}
+              aria-label="Accept all proposals"
+            >
+              Accept all
+            </button>
+            <button
+              type="button"
+              className={`${HEADER_BTN} ${TAP_TARGET}`}
+              onClick={() => setShowRejectConfirm(true)}
+              disabled={visibleCount === 0}
+              aria-label="Reject all proposals"
+            >
+              Reject all
+            </button>
+          </div>
+        }
+      >
+        <div
+          className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-3"
+          data-proofread-sheet-body
+        >
+          {visibleCount === 0 ? (
+            <div
+              className="px-4 py-8 text-center text-[13px] text-foreground-muted italic"
+              role="status"
+            >
+              All set — your Kriolu looks clean.
+            </div>
+          ) : (
+            proposals.map((proposal) => (
+              <ProposalCard
+                key={proposal.paragraphId}
+                proposal={proposal}
+                anchor={anchors[proposal.paragraphId] ?? "#?"}
+                status={getStatus(proposal.paragraphId)}
+                isFocused={focusedId === proposal.paragraphId}
+                isSelected={selectedId === proposal.paragraphId}
+                onAccept={onAccept}
+                onIgnore={onIgnore}
+                onEditAndAccept={onEditAndAccept}
+                onRerun={onRerun}
+                onSelect={onSelect}
+              />
+            ))
+          )}
+        </div>
+      </BottomSheet>
+
+      {showRejectConfirm && (
+        <ConfirmDialog
+          title="Reject all proposals?"
+          message="All open proposals will be discarded. You can re-run Proofread from the toolbar to bring them back."
+          confirmLabel="Reject all"
+          variant="destructive"
+          onConfirm={() => {
+            setShowRejectConfirm(false);
+            onRejectAll();
+          }}
+          onCancel={() => setShowRejectConfirm(false)}
+        />
+      )}
+    </>
+  );
+}

@@ -1,0 +1,223 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+
+import { ProposalSheet } from "../ProposalSheet";
+import type {
+  ProofreadProposal,
+  ProofreadProposalStatus,
+} from "@/lib/proofread/types";
+
+function proposal(
+  id: string,
+  category: ProofreadProposal["categories"][number] = "orthography"
+): ProofreadProposal {
+  return {
+    paragraphId: id,
+    before: `${id}-before`,
+    after: `${id}-after`,
+    rationale: `${id} rationale`,
+    categories: [category],
+    ruleIds: [],
+  };
+}
+
+const noStatus = () => null as ProofreadProposalStatus | null;
+
+afterEach(cleanup);
+
+describe("ProposalSheet (spec 050 W5 T-26)", () => {
+  it("renders nothing when open=false", () => {
+    const { container } = render(
+      <ProposalSheet
+        open={false}
+        onClose={() => {}}
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("renders header count + Accept all / Reject all when open with proposals", () => {
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[proposal("a:0"), proposal("b:10")]}
+        anchors={{ "a:0": "#1", "b:10": "#2" }}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(screen.getByText("Proofread (2)")).toBeTruthy();
+    expect(screen.getByLabelText("Accept all proposals")).toBeTruthy();
+    expect(screen.getByLabelText("Reject all proposals")).toBeTruthy();
+  });
+
+  it("renders the empty-state copy when there are no proposals", () => {
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(screen.getByText("All set — your Kriolu looks clean.")).toBeTruthy();
+  });
+
+  it("renders one ProposalCard per proposal in the order given", () => {
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[proposal("a:0"), proposal("b:10"), proposal("c:20")]}
+        anchors={{ "a:0": "#1", "b:10": "#2", "c:20": "#3" }}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    const articles = screen.getAllByRole("article");
+    expect(articles).toHaveLength(3);
+    expect(articles[0]!.getAttribute("aria-label")).toBe("Proposal #1");
+    expect(articles[1]!.getAttribute("aria-label")).toBe("Proposal #2");
+    expect(articles[2]!.getAttribute("aria-label")).toBe("Proposal #3");
+  });
+
+  it("opens at 50% by default and expands to 10% (90% height) when a card is selected", () => {
+    const { container, rerender } = render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        selectedId={null}
+      />
+    );
+    const dialogDefault =
+      container.querySelector<HTMLDivElement>('[role="dialog"]');
+    expect(dialogDefault!.style.top).toBe("50%");
+
+    rerender(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        selectedId="a:0"
+      />
+    );
+    const dialogExpanded =
+      container.querySelector<HTMLDivElement>('[role="dialog"]');
+    expect(dialogExpanded!.style.top).toBe("10%");
+  });
+
+  it("calls onAcceptAll when the header Accept all button is clicked", () => {
+    const onAcceptAll = vi.fn();
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onAcceptAll={onAcceptAll}
+        onRejectAll={() => {}}
+      />
+    );
+    fireEvent.click(screen.getByLabelText("Accept all proposals"));
+    expect(onAcceptAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables header CTAs when the proposal list is empty", () => {
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(
+      screen.getByLabelText<HTMLButtonElement>("Accept all proposals").disabled
+    ).toBe(true);
+    expect(
+      screen.getByLabelText<HTMLButtonElement>("Reject all proposals").disabled
+    ).toBe(true);
+  });
+
+  it("opens a confirm dialog before invoking onRejectAll", () => {
+    const onRejectAll = vi.fn();
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={onRejectAll}
+      />
+    );
+    fireEvent.click(screen.getByLabelText("Reject all proposals"));
+    // The confirm dialog renders the dangerous button + the description.
+    expect(screen.getByText("Reject all proposals?")).toBeTruthy();
+    expect(onRejectAll).not.toHaveBeenCalled();
+    const confirms = screen.getAllByText("Reject all");
+    // Last "Reject all" is the destructive confirm CTA in ConfirmDialog.
+    fireEvent.click(confirms[confirms.length - 1]!);
+    expect(onRejectAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("invokes onClose when the backdrop is clicked (mirrors desktop ✕ behavior)", () => {
+    const onClose = vi.fn();
+    const { container } = render(
+      <ProposalSheet
+        open
+        onClose={onClose}
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    const backdrop = container.querySelector(".backdrop-blur-sm");
+    fireEvent.click(backdrop!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("the body never contains the desktop j/k/y/n kbd hints (FR-009: mobile is tap-only)", () => {
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[proposal("a:0")]}
+        anchors={{ "a:0": "#1" }}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    expect(screen.queryByText(/j.*k.*move/i)).toBeNull();
+    expect(screen.queryByText(/Continue on desktop/i)).toBeNull();
+  });
+});

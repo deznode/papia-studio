@@ -181,4 +181,111 @@ describe("useWorkbenchShortcuts", () => {
       dispatchKey("x", { target: document.body });
     }).not.toThrow();
   });
+
+  // ---- Spec 050 proofread rail bindings (T-16) ----
+
+  it("j/k fire next/prev proposal when proofreadRailActive=true", () => {
+    const onNextProposal = vi.fn();
+    const onPrevProposal = vi.fn();
+    renderHook(() =>
+      useWorkbenchShortcuts({
+        onNextProposal,
+        onPrevProposal,
+        proofreadRailActive: true,
+      })
+    );
+
+    dispatchKey("j", { target: document.body });
+    dispatchKey("k", { target: document.body });
+
+    expect(onNextProposal).toHaveBeenCalledTimes(1);
+    expect(onPrevProposal).toHaveBeenCalledTimes(1);
+  });
+
+  it("y/n + uppercase Y/N fire accept/reject when proofreadRailActive=true", () => {
+    const onAcceptProposal = vi.fn();
+    const onRejectProposal = vi.fn();
+    renderHook(() =>
+      useWorkbenchShortcuts({
+        onAcceptProposal,
+        onRejectProposal,
+        proofreadRailActive: true,
+      })
+    );
+
+    dispatchKey("y", { target: document.body });
+    dispatchKey("Y", { target: document.body });
+    dispatchKey("n", { target: document.body });
+    dispatchKey("N", { target: document.body });
+
+    expect(onAcceptProposal).toHaveBeenCalledTimes(2);
+    expect(onRejectProposal).toHaveBeenCalledTimes(2);
+  });
+
+  it("ArrowDown/ArrowUp route to proposal handlers when rail is active, suppressing onNext/onPrev", () => {
+    const onNext = vi.fn();
+    const onPrev = vi.fn();
+    const onNextProposal = vi.fn();
+    const onPrevProposal = vi.fn();
+    renderHook(() =>
+      useWorkbenchShortcuts({
+        onNext,
+        onPrev,
+        onNextProposal,
+        onPrevProposal,
+        proofreadRailActive: true,
+      })
+    );
+
+    dispatchKey("ArrowDown", { target: document.body });
+    dispatchKey("ArrowUp", { target: document.body });
+
+    expect(onNextProposal).toHaveBeenCalledTimes(1);
+    expect(onPrevProposal).toHaveBeenCalledTimes(1);
+    expect(onNext).not.toHaveBeenCalled();
+    expect(onPrev).not.toHaveBeenCalled();
+  });
+
+  it("proofread rail bindings are inactive when proofreadRailActive=false", () => {
+    const onNextProposal = vi.fn();
+    const onAcceptProposal = vi.fn();
+    const onToggleBulk = vi.fn();
+    renderHook(() =>
+      useWorkbenchShortcuts({
+        onNextProposal,
+        onAcceptProposal,
+        onToggleBulk,
+        proofreadRailActive: false,
+      })
+    );
+
+    dispatchKey("j", { target: document.body });
+    dispatchKey("y", { target: document.body });
+    dispatchKey("x", { target: document.body });
+
+    expect(onNextProposal).not.toHaveBeenCalled();
+    expect(onAcceptProposal).not.toHaveBeenCalled();
+    // The non-proofread handlers still fire normally.
+    expect(onToggleBulk).toHaveBeenCalledTimes(1);
+  });
+
+  it("proofread bindings respect the editable-target guard (no-op inside INPUT)", () => {
+    const onNextProposal = vi.fn();
+    const onAcceptProposal = vi.fn();
+    renderHook(() =>
+      useWorkbenchShortcuts({
+        onNextProposal,
+        onAcceptProposal,
+        proofreadRailActive: true,
+      })
+    );
+
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    dispatchKey("j", { target: input });
+    dispatchKey("y", { target: input });
+
+    expect(onNextProposal).not.toHaveBeenCalled();
+    expect(onAcceptProposal).not.toHaveBeenCalled();
+  });
 });

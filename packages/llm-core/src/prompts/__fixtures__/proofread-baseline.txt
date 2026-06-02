@@ -1,0 +1,10 @@
+<options>
+register: neutral
+skip_style_rewrites: false
+</options>
+
+<paragraphs>
+<paragraph id="5268de94:0" offset="0">
+BASELINE_TEST
+</paragraph>
+</paragraphs>

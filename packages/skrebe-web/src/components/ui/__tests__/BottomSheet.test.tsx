@@ -76,4 +76,38 @@ describe("BottomSheet", () => {
     );
     expect(contentArea).toBeTruthy();
   });
+
+  it("opens at the requested snapTo position (spec 050 W5 T-26)", () => {
+    const { container } = render(
+      <BottomSheet open onClose={() => {}} snapTo={10}>
+        <div>Content</div>
+      </BottomSheet>
+    );
+    const dialog = container.querySelector(
+      '[role="dialog"]'
+    ) as HTMLDivElement | null;
+    expect(dialog).toBeTruthy();
+    expect(dialog!.style.top).toBe("10%");
+  });
+
+  it("animates to a new snapTo value while open", () => {
+    const { container, rerender } = render(
+      <BottomSheet open onClose={() => {}} snapTo={50}>
+        <div>Content</div>
+      </BottomSheet>
+    );
+    const dialog = container.querySelector(
+      '[role="dialog"]'
+    ) as HTMLDivElement | null;
+    expect(dialog!.style.top).toBe("50%");
+    rerender(
+      <BottomSheet open onClose={() => {}} snapTo={10}>
+        <div>Content</div>
+      </BottomSheet>
+    );
+    const dialog2 = container.querySelector(
+      '[role="dialog"]'
+    ) as HTMLDivElement | null;
+    expect(dialog2!.style.top).toBe("10%");
+  });
 });

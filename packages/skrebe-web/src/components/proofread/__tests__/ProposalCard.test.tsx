@@ -1,0 +1,194 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+
+import { ProposalCard } from "../ProposalCard";
+import type { ProofreadProposal } from "@/lib/proofread/types";
+
+function makeProposal(
+  overrides: Partial<ProofreadProposal> = {}
+): ProofreadProposal {
+  return {
+    paragraphId: "a3f9c1d2:0",
+    before: "Mas kel kasa é grandi.",
+    after: "Ma kel kasa e grandi.",
+    rationale:
+      "'Mas' is a Portuguese calque for the conjunction 'but'; ALUPEC uses 'ma'.",
+    categories: ["orthography"],
+    ruleIds: ["ALUPEC_CALQUE_MAS"],
+    ...overrides,
+  };
+}
+
+afterEach(cleanup);
+
+describe("ProposalCard", () => {
+  it("renders anchor + chip + rationale + Accept/Ignore/Edit footer in default state", () => {
+    const proposal = makeProposal();
+    const { getByText, queryByText } = render(
+      <ProposalCard proposal={proposal} anchor="#1" />
+    );
+    expect(getByText("#1")).toBeTruthy();
+    // The first category renders as a chip.
+    expect(getByText("orthography")).toBeTruthy();
+    expect(
+      getByText(/Mas' is a Portuguese calque for the conjunction 'but'/)
+    ).toBeTruthy();
+    expect(getByText("Accept")).toBeTruthy();
+    expect(getByText("Ignore")).toBeTruthy();
+    expect(getByText("Edit then accept")).toBeTruthy();
+    expect(queryByText(/Outdated/)).toBeNull();
+  });
+
+  it("Accept button fires onAccept with paragraph ID and stops propagation", () => {
+    const onAccept = vi.fn();
+    const onSelect = vi.fn();
+    const { getByText } = render(
+      <ProposalCard
+        proposal={makeProposal()}
+        anchor="#1"
+        onAccept={onAccept}
+        onSelect={onSelect}
+      />
+    );
+    fireEvent.click(getByText("Accept"));
+    expect(onAccept).toHaveBeenCalledWith("a3f9c1d2:0");
+    // The footer click handler stops propagation — onSelect must NOT fire.
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("Ignore button fires onIgnore", () => {
+    const onIgnore = vi.fn();
+    const { getByText } = render(
+      <ProposalCard proposal={makeProposal()} anchor="#1" onIgnore={onIgnore} />
+    );
+    fireEvent.click(getByText("Ignore"));
+    expect(onIgnore).toHaveBeenCalledWith("a3f9c1d2:0");
+  });
+
+  it("clicking the card body surfaces onSelect with the paragraph ID", () => {
+    const onSelect = vi.fn();
+    const { getByRole } = render(
+      <ProposalCard proposal={makeProposal()} anchor="#1" onSelect={onSelect} />
+    );
+    fireEvent.click(getByRole("article"));
+    expect(onSelect).toHaveBeenCalledWith("a3f9c1d2:0");
+  });
+
+  it("renders the outdated footer (↻ Re-run only) when status is 'outdated'", () => {
+    const onRerun = vi.fn();
+    const { getByText, queryByText } = render(
+      <ProposalCard
+        proposal={makeProposal()}
+        anchor="#1"
+        status="outdated"
+        onRerun={onRerun}
+      />
+    );
+    expect(getByText(/Outdated/)).toBeTruthy();
+    expect(getByText("↻ Re-run")).toBeTruthy();
+    // Accept/Ignore/Edit are hidden in the outdated state per T-12 acceptance.
+    expect(queryByText("Accept")).toBeNull();
+    expect(queryByText("Ignore")).toBeNull();
+    expect(queryByText("Edit then accept")).toBeNull();
+
+    fireEvent.click(getByText("↻ Re-run"));
+    expect(onRerun).toHaveBeenCalledWith("a3f9c1d2:0");
+  });
+
+  it("hides actions in `applied` and `ignored` states", () => {
+    const { queryByText } = render(
+      <ProposalCard proposal={makeProposal()} anchor="#1" status="applied" />
+    );
+    expect(queryByText("Accept")).toBeNull();
+    expect(queryByText("Ignore")).toBeNull();
+    expect(queryByText("Edit then accept")).toBeNull();
+  });
+
+  it("`Edit then accept` swaps the body for a textarea + Save/Cancel footer", () => {
+    const onEditAndAccept = vi.fn();
+    const { getByText, getByRole, queryByText } = render(
+      <ProposalCard
+        proposal={makeProposal()}
+        anchor="#1"
+        onEditAndAccept={onEditAndAccept}
+      />
+    );
+    fireEvent.click(getByText("Edit then accept"));
+    const textarea = getByRole("textbox") as HTMLTextAreaElement;
+    expect(textarea.value).toBe("Ma kel kasa e grandi.");
+    expect(getByText("Save & accept")).toBeTruthy();
+    expect(getByText("Cancel")).toBeTruthy();
+    // Accept/Ignore/Edit hidden while editing.
+    expect(queryByText("Accept")).toBeNull();
+
+    fireEvent.change(textarea, {
+      target: { value: "Ma kel kasa e mutu grandi." },
+    });
+    fireEvent.click(getByText("Save & accept"));
+    expect(onEditAndAccept).toHaveBeenCalledWith(
+      "a3f9c1d2:0",
+      "Ma kel kasa e mutu grandi."
+    );
+  });
+
+  it("Cancel returns to the default footer without firing the callback", () => {
+    const onEditAndAccept = vi.fn();
+    const { getByText, queryByRole } = render(
+      <ProposalCard
+        proposal={makeProposal()}
+        anchor="#1"
+        onEditAndAccept={onEditAndAccept}
+      />
+    );
+    fireEvent.click(getByText("Edit then accept"));
+    expect(queryByRole("textbox")).not.toBeNull();
+    fireEvent.click(getByText("Cancel"));
+    expect(queryByRole("textbox")).toBeNull();
+    expect(onEditAndAccept).not.toHaveBeenCalled();
+    expect(getByText("Accept")).toBeTruthy();
+  });
+
+  it("focus state stamps aria-current and the focus-ring class", () => {
+    const { getByRole, rerender } = render(
+      <ProposalCard proposal={makeProposal()} anchor="#1" isFocused={false} />
+    );
+    expect(getByRole("article").getAttribute("aria-current")).toBeNull();
+
+    rerender(
+      <ProposalCard proposal={makeProposal()} anchor="#1" isFocused={true} />
+    );
+    const focused = getByRole("article");
+    expect(focused.getAttribute("aria-current")).toBe("true");
+    expect(focused.className).toMatch(/border-primary/);
+    expect(focused.className).toMatch(/ring-2/);
+  });
+
+  it("renders up to three chips and drops the rest", () => {
+    const proposal = makeProposal({
+      categories: ["orthography", "glossary", "style"],
+      ruleIds: ["ALUPEC_CALQUE_MAS", "ALUPEC_FORBIDDEN_ACCENT_ACUTE"],
+    });
+    const { getByText, queryByText } = render(
+      <ProposalCard proposal={proposal} anchor="#1" />
+    );
+    expect(getByText("orthography")).toBeTruthy();
+    expect(getByText("glossary")).toBeTruthy();
+    expect(getByText("style")).toBeTruthy();
+    // The 4th and 5th chips never render.
+    expect(queryByText("ALUPEC_CALQUE_MAS")).toBeNull();
+    expect(queryByText("ALUPEC_FORBIDDEN_ACCENT_ACUTE")).toBeNull();
+  });
+
+  it("data-status reflects the prop value (default = 'pending')", () => {
+    const { getByRole, rerender } = render(
+      <ProposalCard proposal={makeProposal()} anchor="#1" />
+    );
+    expect(getByRole("article").getAttribute("data-status")).toBe("pending");
+
+    rerender(
+      <ProposalCard proposal={makeProposal()} anchor="#1" status="outdated" />
+    );
+    expect(getByRole("article").getAttribute("data-status")).toBe("outdated");
+  });
+});

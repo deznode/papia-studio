@@ -146,8 +146,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Eval harness pins sampling to greedy decode (temperature: 0, topK: 1)
     // to reduce variance that otherwise flips pass/fail across runs.
     // Temperature alone is insufficient for Gemini; topK: 1 forces top-1
-    // token at each step.
-    const isEvalRun = request.headers.get("x-eval-run") === "1";
+    // token at each step. Hard-gate the header on `NODE_ENV !== 'production'`
+    // so production traffic can't pin sampling via an unauthenticated header.
+    const isEvalRun =
+      request.headers.get("x-eval-run") === "1" &&
+      process.env.NODE_ENV !== "production";
 
     const { text: rawTranslation } = await generateText({
       model,

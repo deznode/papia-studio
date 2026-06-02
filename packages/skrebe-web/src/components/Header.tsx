@@ -1,7 +1,11 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
-import type { DocumentBundle, CheckSummary } from "@papia/text-core";
+import type {
+  DocumentBundle,
+  CheckSummary,
+  BundleMode,
+} from "@papia/text-core";
 import type { Variant } from "@/types";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
@@ -352,6 +356,27 @@ interface HeaderProps {
   checkSummary?: CheckSummary | null;
   isDirty?: boolean;
   onOpenSidebar?: () => void;
+  /**
+   * Editor mode for spec 050 — when `monolingual`, renders the MONOLINGUAL
+   * chip beside the title. Derived by the page via `getBundleMode(bundle)`.
+   */
+  mode?: BundleMode;
+}
+
+/**
+ * Small status chip rendered next to the title when a bundle is in
+ * monolingual mode. Matches design handoff `01-editor-monolingual.png`:
+ * 10px / 700 uppercase, primary tint pill, full radius.
+ */
+function MonolingualBadge() {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-primary uppercase"
+      data-testid="monolingual-badge"
+    >
+      Monolingual
+    </span>
+  );
 }
 
 export function Header({
@@ -368,6 +393,7 @@ export function Header({
   checkSummary,
   isDirty,
   onOpenSidebar,
+  mode,
 }: HeaderProps) {
   const isMobile = useIsMobile();
 
@@ -399,6 +425,8 @@ export function Header({
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
           {bundle.meta.title || "Untitled Document"}
         </span>
+
+        {mode === "monolingual" && <MonolingualBadge />}
 
         {isDirty && (
           <div
@@ -459,6 +487,7 @@ export function Header({
             placeholder="Untitled Document"
             className="w-40 min-w-0 border-b border-transparent bg-transparent py-0.5 text-sm font-bold text-foreground transition-colors hover:border-border focus:border-primary focus:outline-none lg:w-64"
           />
+          {mode === "monolingual" && <MonolingualBadge />}
           {isDirty && (
             <div
               className="h-2 w-2 shrink-0 rounded-full bg-warning"

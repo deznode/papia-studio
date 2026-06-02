@@ -1,0 +1,247 @@
+/**
+ * ProposalRail — sticky right aside hosting the proofread review queue (T-13).
+ *
+ * Visual contract: `.claude-design/skrebe-proofread/design_handoff_proofread_mode/proofread.css`
+ * `.rail*` rules + screenshot `03-review-rail.png`. Per plan.md "Open
+ * architectural choices", the rail is a thin `<aside>` mounted directly in
+ * `editor/[id]/page.tsx` — NOT routed through `WorkbenchShell`. We reuse
+ * the surface tokens (`--background-secondary`, `--radius-xl`) but the
+ * shell trichotomy is overkill for the editor:rail pairing.
+ *
+ * Empty state matches FR-003 acceptance: "renders only paragraphs with ≥1
+ * proposed change" — cards are filtered out at the call site. When the
+ * filtered list is empty AND `state.lastRunAt` is set, the rail shows
+ * "All set"; when the rail is opened with no run yet, the body is
+ * intentionally empty (the toolbar's [Proofread ▾] is the entry point).
+ */
+
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ProposalCard, type ProposalCardProps } from "./ProposalCard";
+import type {
+  ProofreadProposal,
+  ProofreadProposalStatus,
+} from "@/lib/proofread/types";
+
+const ANNOUNCE_FADE_MS = 700;
+
+export interface ProposalRailProps {
+  /** Ordered list of cards (doc order, only those with active proposals). */
+  proposals: ProofreadProposal[];
+  /** Status per paragraph (used to render outdated / applied / ignored chrome). */
+  getStatus(paragraphId: string): ProofreadProposalStatus | null;
+  /** Anchor map: `{ paragraphId: "#3" }`. Caller derives from doc order. */
+  anchors: Record<string, string>;
+  focusedId?: string | null;
+  selectedId?: string | null;
+
+  onClose: () => void;
+  onAcceptAll: () => void;
+  /**
+   * Called after the user confirms "Reject all". The rail's own
+   * `ConfirmDialog` runs first; the prop only fires on confirm.
+   */
+  onRejectAll: () => void;
+
+  onAccept?: ProposalCardProps["onAccept"];
+  onIgnore?: ProposalCardProps["onIgnore"];
+  onEditAndAccept?: ProposalCardProps["onEditAndAccept"];
+  onRerun?: ProposalCardProps["onRerun"];
+  onSelect?: ProposalCardProps["onSelect"];
+
+  /** When true (mobile viewport) the rail renders nothing (T-26 ProposalSheet handles mobile). */
+  isMobile?: boolean;
+}
+
+export function ProposalRail({
+  proposals,
+  getStatus,
+  anchors,
+  focusedId,
+  selectedId,
+  onClose,
+  onAcceptAll,
+  onRejectAll,
+  onAccept,
+  onIgnore,
+  onEditAndAccept,
+  onRerun,
+  onSelect,
+  isMobile = false,
+}: ProposalRailProps): React.ReactElement | null {
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  // NFR-002 / W6 T-38: transient SR-only announcement for the most recent
+  // accept/ignore action. Falls back to the remaining-count line so the
+  // live region always carries fresh state for assistive tech.
+  const [lastAction, setLastAction] = useState<string | null>(null);
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    return () => {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    };
+  }, []);
+
+  function announce(message: string): void {
+    setLastAction(message);
+    if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current);
+    fadeTimerRef.current = setTimeout(
+      () => setLastAction(null),
+      ANNOUNCE_FADE_MS
+    );
+  }
+
+  function handleAccept(id: string): void {
+    onAccept?.(id);
+    announce("Proposal accepted");
+  }
+
+  function handleIgnore(id: string): void {
+    onIgnore?.(id);
+    announce("Proposal ignored");
+  }
+
+  if (isMobile) return null;
+
+  const visibleCount = proposals.length;
+  const liveMessage =
+    lastAction ??
+    (visibleCount === 0
+      ? "All proposals resolved."
+      : `${visibleCount} proposal${visibleCount === 1 ? "" : "s"} remaining.`);
+
+  return (
+    <aside
+      className="sticky top-12 flex w-[380px] flex-col self-start overflow-hidden rounded-xl border border-border bg-background-secondary shadow-sm"
+      style={{ maxHeight: "calc(100vh - 96px)" }}
+      role="complementary"
+      aria-label="Proofread proposals"
+      data-proofread-rail
+    >
+      {/*
+       * Single sr-only live region for the rail. Mirrors the
+       * `DictionaryList.tsx:258` `aria-live="polite"` pattern: we never
+       * emit two competing polite regions in the same surface.
+       */}
+      <span className="sr-only" role="status" aria-live="polite">
+        {liveMessage}
+      </span>
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold tracking-[0.1em] text-foreground-faint uppercase">
+            Proofread
+          </span>
+          <span
+            className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary/10 px-1.5 text-[11px] font-bold text-primary"
+            aria-label={`${visibleCount} proposal${visibleCount === 1 ? "" : "s"}`}
+          >
+            {visibleCount}
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            className="rounded-md bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+            onClick={onAcceptAll}
+            disabled={visibleCount === 0}
+          >
+            Accept all
+          </button>
+          <button
+            type="button"
+            className="rounded-md bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+            onClick={() => setShowRejectConfirm(true)}
+            disabled={visibleCount === 0}
+          >
+            Reject all
+          </button>
+          <button
+            type="button"
+            className="flex h-6 w-6 items-center justify-center rounded-md text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+            aria-label="Close proofread rail (Esc)"
+            title="Close (Esc)"
+            onClick={onClose}
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
+        {visibleCount === 0 ? (
+          <div
+            className="px-4 py-8 text-center text-[13px] text-foreground-muted italic"
+            role="status"
+          >
+            All set — your Kriolu looks clean.
+          </div>
+        ) : (
+          proposals.map((proposal) => (
+            <ProposalCard
+              key={proposal.paragraphId}
+              proposal={proposal}
+              anchor={anchors[proposal.paragraphId] ?? "#?"}
+              status={getStatus(proposal.paragraphId)}
+              isFocused={focusedId === proposal.paragraphId}
+              isSelected={selectedId === proposal.paragraphId}
+              onAccept={onAccept ? handleAccept : undefined}
+              onIgnore={onIgnore ? handleIgnore : undefined}
+              onEditAndAccept={onEditAndAccept}
+              onRerun={onRerun}
+              onSelect={onSelect}
+            />
+          ))
+        )}
+      </div>
+
+      {/*
+       * Spec 050 W5 T-29: kbd hint footer is desktop-only. The `isMobile`
+       * early-return above already prevents the rail from rendering on
+       * mobile, but `max-md:hidden md:flex` is belt-and-suspenders: if the
+       * rail ever ships in a viewport-aware container that ignores
+       * `isMobile`, the CSS still hides the kbd footer below the `md`
+       * breakpoint (FR-009 — mobile is tap-driven, no "Continue on
+       * desktop" affordance).
+       */}
+      <footer className="border-t border-border px-4 py-2.5 max-md:hidden md:block">
+        <span className="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-[0.1em] text-foreground-faint uppercase">
+          <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
+            j
+          </kbd>
+          <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
+            k
+          </kbd>
+          move ·{" "}
+          <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
+            y
+          </kbd>{" "}
+          accept ·{" "}
+          <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
+            n
+          </kbd>{" "}
+          ignore ·{" "}
+          <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
+            Esc
+          </kbd>{" "}
+          close
+        </span>
+      </footer>
+
+      {showRejectConfirm && (
+        <ConfirmDialog
+          title="Reject all proposals?"
+          message="All open proposals will be discarded. You can re-run Proofread from the toolbar to bring them back."
+          confirmLabel="Reject all"
+          variant="destructive"
+          onConfirm={() => {
+            setShowRejectConfirm(false);
+            onRejectAll();
+          }}
+          onCancel={() => setShowRejectConfirm(false)}
+        />
+      )}
+    </aside>
+  );
+}

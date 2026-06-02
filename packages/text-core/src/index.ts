@@ -29,6 +29,10 @@ export type {
 } from "./bundle/index.js";
 export { deriveSegments, reconcileSegments } from "./bundle/index.js";
 
+// Editor mode (spec 050 — proofread mode)
+export type { BundleMode } from "./bundle/index.js";
+export { getBundleMode, isMonolingualBundle } from "./bundle/index.js";
+
 // Sidecar schema (ADR-0012 P1 / spec 035) — companion `<id>.papia.json` for filesystem mode
 export type { Sidecar } from "./bundle/index.js";
 export {
@@ -185,7 +189,12 @@ export {
 export type { MarketplaceValidators } from "./marketplace/index.js";
 
 // Tokenizer module
-export type { SentenceInfo, Token, TokenizeResult } from "./tokenizer/index.js";
+export type {
+  ProseParagraph,
+  SentenceInfo,
+  Token,
+  TokenizeResult,
+} from "./tokenizer/index.js";
 export { normalizeText, normalizeTMKey } from "./tokenizer/index.js";
 export {
   segmentSentences,
@@ -193,6 +202,14 @@ export {
   detectPhrases,
   MWE_LIST,
   tokenize,
+} from "./tokenizer/index.js";
+// Paragraph segmentation + hashing (spec 050 — proofread mode)
+export {
+  segmentParagraphs,
+  normalizeForHash,
+  paragraphHash,
+  paragraphId,
+  paragraphIdShort,
 } from "./tokenizer/index.js";
 
 // Translation Memory types and lookup

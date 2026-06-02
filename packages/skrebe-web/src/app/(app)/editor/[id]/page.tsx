@@ -1650,7 +1650,11 @@ export default function EditorPage() {
     proofreadBridgeHandlersRef.current = {
       onRunParagraph: (paragraphId) => {
         // ✦ click: re-segment the live text, find the paragraph at the
-        // gutter line, fire runParagraph + set the overlay active.
+        // gutter line, fire runParagraph + set the overlay active. The
+        // `paragraphId` is `offset:N`; fall back to the first paragraph
+        // when the live segments have shifted under the click — the prior
+        // `|| p.text.length > 0` short-circuit silently picked paragraph 0
+        // even when the offset match failed.
         void (async () => {
           const text = bundle?.target?.text ?? "";
           if (!text.trim()) return;
@@ -1659,9 +1663,9 @@ export default function EditorPage() {
             const colon = paragraphId.lastIndexOf(":");
             return colon === -1 ? -1 : Number(paragraphId.slice(colon + 1));
           })();
-          const hit = paragraphs.find(
-            (p) => p.startOffset === oldOffset || p.text.length > 0
-          );
+          const hit =
+            paragraphs.find((p) => p.startOffset === oldOffset) ??
+            paragraphs[0];
           if (!hit) return;
           const hash = await paragraphHash(hit.text);
           const paragraph = {
@@ -1721,16 +1725,20 @@ export default function EditorPage() {
   }, [isMonolingual, proofreadOverlayBridge]);
 
   // Publish paragraph anchors (✦ gutter) whenever the target text changes.
+  // The dispatch must happen after the editor view exists AND after the
+  // initial value-sync — both effects fire on the same commit when a
+  // monolingual bundle first loads, so we wait one rAF to ensure the
+  // value-sync's doc transaction has settled before publishing anchors,
+  // and then call `requestMeasure` to nudge the gutter ViewPlugin into
+  // re-rendering for the new RangeSet. Without the measure the sparks
+  // don't appear until the user types (which would otherwise be the
+  // first docChanged transaction CM6's gutter recomputes markers for).
   useEffect(() => {
     if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const text = bundle?.target?.text ?? "";
     const paragraphs = segmentParagraphs(text);
-    // Build anchors with stub paragraphIds — the gutter only needs the
-    // offset → paragraphId mapping at click time, so we send a stable
-    // text-derived id that the live ✦ handler re-resolves before issuing
-    // runParagraph (handles the case where the user kept editing).
     const anchors: ParagraphAnchor[] = paragraphs.map((p) => {
       const line = view.state.doc.lineAt(p.startOffset).number;
       return {
@@ -1738,17 +1746,27 @@ export default function EditorPage() {
         line,
       };
     });
-    view.dispatch({ effects: setParagraphAnchorsEffect.of(anchors) });
+    const raf = requestAnimationFrame(() => {
+      const v = targetEditorRef.current?.getView();
+      if (!v) return;
+      v.dispatch({ effects: setParagraphAnchorsEffect.of(anchors) });
+      v.requestMeasure();
+    });
+    return () => cancelAnimationFrame(raf);
   }, [isMonolingual, bundle?.target?.text]);
 
   // Publish the active proposal records so the stale-detector knows which
-  // paragraphs to watch.
+  // paragraphs to watch. Pending-only — applied/ignored/outdated paragraphs
+  // don't need watching: their records' (startOffset, beforeLength) snapshot
+  // is from request time and grows stale the moment the doc length changes,
+  // which would re-fire the detector's bounds check on every commit and
+  // recursively flip MARK_OUTDATED in a loop after Accept all.
   useEffect(() => {
     if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const records: ActiveProposalRecord[] = [];
-    for (const id of proofread.orderedIds) {
+    for (const id of proofread.pendingIds) {
       const proposal = proofread.state.proposals[id];
       if (!proposal) continue;
       const colon = id.lastIndexOf(":");
@@ -1761,7 +1779,7 @@ export default function EditorPage() {
       });
     }
     view.dispatch({ effects: setActiveProposalsEffect.of(records) });
-  }, [isMonolingual, proofread.orderedIds, proofread.state.proposals]);
+  }, [isMonolingual, proofread.pendingIds, proofread.state.proposals]);
 
   // Drive setProposalEffect / clearProposalEffect from
   // `activeOverlayParagraphId`.

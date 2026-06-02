@@ -1,8 +1,9 @@
 # Kriolu Proofread Mode Specification
 
 **Spec ID:** 050-proofread-mode
-**Status:** Draft (Phase 1 — Requirements)
+**Status:** Complete (Phase 5 — W1–W7 shipped, all blocker bugs cleared)
 **Created:** 2026-06-01
+**Completed:** 2026-06-02
 
 ---
 

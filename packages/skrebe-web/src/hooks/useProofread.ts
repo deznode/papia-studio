@@ -140,6 +140,12 @@ export function proofreadReducer(
 
     case "ACCEPT_PROPOSAL": {
       if (!state.proposals[action.id]) return state;
+      // Idempotent — return same state if already applied and not ignored.
+      // Otherwise a redundant dispatch (e.g. stale callback) re-creates the
+      // Sets every time and triggers wasted re-renders + downstream effects.
+      if (state.applied.has(action.id) && !state.ignored.has(action.id)) {
+        return state;
+      }
       const nextApplied = new Set(state.applied);
       nextApplied.add(action.id);
       const nextIgnored = new Set(state.ignored);
@@ -151,6 +157,9 @@ export function proofreadReducer(
 
     case "IGNORE_PROPOSAL": {
       if (!state.proposals[action.id]) return state;
+      if (state.ignored.has(action.id) && !state.applied.has(action.id)) {
+        return state;
+      }
       const nextIgnored = new Set(state.ignored);
       nextIgnored.add(action.id);
       const nextApplied = new Set(state.applied);
@@ -179,6 +188,13 @@ export function proofreadReducer(
 
     case "MARK_OUTDATED": {
       if (!state.proposals[action.id]) return state;
+      // Idempotent — already outdated and not lingering in applied. Without
+      // this guard, a redundant MARK_OUTDATED (e.g. fired by the stale
+      // detector across re-publishes) returns a fresh `outdated` Set every
+      // time and re-triggers every effect dep'd on state.
+      if (state.outdated.has(action.id) && !state.applied.has(action.id)) {
+        return state;
+      }
       const nextOutdated = new Set(state.outdated);
       nextOutdated.add(action.id);
       // Rollback any prior accept — T-17 catches StaleProposalError and

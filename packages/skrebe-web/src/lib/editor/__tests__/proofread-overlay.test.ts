@@ -5,11 +5,15 @@ import { EditorView } from "@codemirror/view";
 
 import {
   acceptAllHunks,
+  acceptHunkAt,
   buildHunks,
   clearProposalEffect,
   focusHunkEffect,
+  getSpanCoords,
   proofreadOverlay,
   proposalField,
+  rejectHunkAt,
+  removeHunkEffect,
   setLooksGoodEffect,
   setOverlayBridgeEffect,
   setParagraphAnchorsEffect,
@@ -66,6 +70,7 @@ function mockBridge(): ProofreadOverlayBridge & {
     onRejectHunk: (id, i) => calls.push(["onRejectHunk", id, i]),
     onAcceptAll: (id) => calls.push(["onAcceptAll", id]),
     onRejectAll: (id) => calls.push(["onRejectAll", id]),
+    onAnchorChange: (rect) => calls.push(["onAnchorChange", rect]),
     calls,
   };
 }
@@ -480,6 +485,317 @@ describe("gutter ✦ button (T-22)", () => {
   });
 });
 
+// ---------- W3 (refactor) — per-hunk mini ✓/✕ + anchor publisher ----------
+
+describe("W3 — HunkActionsWidget (per-span ✓ / ✕)", () => {
+  it("renders an accept + reject button for every hunk", () => {
+    const view = makeView("foo aaa bar bbb baz");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "deadbeef:0",
+          startOffset: 0,
+          before: "foo aaa bar bbb baz",
+          after: "foo ccc bar ddd baz",
+        })
+      ),
+    });
+    const hunkCount = view.state.field(proposalField)?.hunks.length ?? 0;
+    expect(hunkCount).toBeGreaterThan(1);
+    const accepts = view.dom.querySelectorAll(".cm-proofread-hunk-accept");
+    const rejects = view.dom.querySelectorAll(".cm-proofread-hunk-reject");
+    expect(accepts.length).toBe(hunkCount);
+    expect(rejects.length).toBe(hunkCount);
+  });
+
+  it("clicking ✓ on a single-hunk proposal accepts via onAcceptHunk", () => {
+    const view = makeView("hello world");
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "aaaaaaaa:0",
+            startOffset: 0,
+            before: "hello world",
+            after: "hello, world",
+          })
+        ),
+      ],
+    });
+    const accept = view.dom.querySelector<HTMLButtonElement>(
+      ".cm-proofread-hunk-accept"
+    );
+    expect(accept).not.toBeNull();
+    accept!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(bridge.calls.some((c) => c[0] === "onAcceptHunk")).toBe(true);
+    expect(view.state.doc.toString()).toBe("hello, world");
+    expect(view.state.field(proposalField)).toBeNull();
+  });
+
+  it("clicking ✓ on a multi-hunk proposal falls through to onAcceptAll", () => {
+    const before = "foo aaa bar bbb baz";
+    const after = "foo ccc bar ddd baz";
+    const view = makeView(before);
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "deadbeef:0",
+            startOffset: 0,
+            before,
+            after,
+          })
+        ),
+      ],
+    });
+    const accept = view.dom.querySelector<HTMLButtonElement>(
+      ".cm-proofread-hunk-accept"
+    );
+    accept!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    // Multi-hunk → accept-all semantics (matches the keymap behaviour to
+    // avoid orphaning remaining hunks against shifted offsets).
+    expect(bridge.calls.some((c) => c[0] === "onAcceptAll")).toBe(true);
+    expect(view.state.doc.toString()).toBe(after);
+  });
+
+  it("clicking ✕ on a single-hunk proposal rejects all and clears overlay", () => {
+    const view = makeView("hello world");
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "aaaaaaaa:0",
+            startOffset: 0,
+            before: "hello world",
+            after: "hello, world",
+          })
+        ),
+      ],
+    });
+    const reject = view.dom.querySelector<HTMLButtonElement>(
+      ".cm-proofread-hunk-reject"
+    );
+    reject!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(bridge.calls.some((c) => c[0] === "onRejectHunk")).toBe(true);
+    expect(bridge.calls.some((c) => c[0] === "onRejectAll")).toBe(true);
+    expect(view.state.field(proposalField)).toBeNull();
+    // No document edit — reject is overlay-state only.
+    expect(view.state.doc.toString()).toBe("hello world");
+  });
+
+  it("clicking ✕ on a multi-hunk proposal drops just that hunk (overlay stays open)", () => {
+    const before = "foo aaa bar bbb baz";
+    const after = "foo ccc bar ddd baz";
+    const view = makeView(before);
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "deadbeef:0",
+            startOffset: 0,
+            before,
+            after,
+          })
+        ),
+      ],
+    });
+    const initialHunks = view.state.field(proposalField)!.hunks.length;
+    const rejectFirst = view.dom.querySelector<HTMLButtonElement>(
+      `.cm-proofread-hunk-reject[data-hunk-index="0"]`
+    );
+    rejectFirst!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    const after1 = view.state.field(proposalField);
+    expect(after1).not.toBeNull();
+    expect(after1!.hunks.length).toBe(initialHunks - 1);
+    // No document edit — original text intact.
+    expect(view.state.doc.toString()).toBe(before);
+    expect(bridge.calls.some((c) => c[0] === "onRejectHunk")).toBe(true);
+    // Multi-hunk reject does NOT fire onRejectAll until the last hunk goes.
+    expect(bridge.calls.some((c) => c[0] === "onRejectAll")).toBe(false);
+  });
+});
+
+describe("W3 — removeHunkEffect", () => {
+  it("removes the indexed hunk and slides focusedHunkIndex down", () => {
+    const view = makeView("foo aaa bar bbb baz");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "deadbeef:0",
+          startOffset: 0,
+          before: "foo aaa bar bbb baz",
+          after: "foo ccc bar ddd baz",
+        })
+      ),
+    });
+    const before = view.state.field(proposalField)!;
+    expect(before.hunks.length).toBeGreaterThan(1);
+    // Focus hunk 1, then drop hunk 0 → focus shifts to 0.
+    view.dispatch({ effects: focusHunkEffect.of(1) });
+    view.dispatch({ effects: removeHunkEffect.of(0) });
+    const after = view.state.field(proposalField);
+    expect(after).not.toBeNull();
+    expect(after!.hunks.length).toBe(before.hunks.length - 1);
+    expect(after!.focusedHunkIndex).toBe(0);
+  });
+
+  it("clears the proposal when removing the last hunk", () => {
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "aaaaaaaa:0",
+          startOffset: 0,
+          before: "hello world",
+          after: "hello, world",
+        })
+      ),
+    });
+    expect(view.state.field(proposalField)?.hunks.length).toBe(1);
+    view.dispatch({ effects: removeHunkEffect.of(0) });
+    expect(view.state.field(proposalField)).toBeNull();
+  });
+
+  it("ignores an out-of-range hunk index", () => {
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "aaaaaaaa:0",
+          startOffset: 0,
+          before: "hello world",
+          after: "hello, world",
+        })
+      ),
+    });
+    view.dispatch({ effects: removeHunkEffect.of(99) });
+    expect(view.state.field(proposalField)?.hunks.length).toBe(1);
+  });
+});
+
+describe("W3 — acceptHunkAt / rejectHunkAt helpers (programmatic)", () => {
+  it("acceptHunkAt returns false when no proposal is active", () => {
+    const view = makeView("hello");
+    expect(acceptHunkAt(view, 0)).toBe(false);
+    expect(rejectHunkAt(view, 0)).toBe(false);
+  });
+});
+
+describe("W3 — getSpanCoords", () => {
+  it("returns null when the requested paragraph is not active", () => {
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "aaaaaaaa:0",
+          startOffset: 0,
+          before: "hello world",
+          after: "hello, world",
+        })
+      ),
+    });
+    expect(getSpanCoords(view, "different-id", 0)).toBeNull();
+  });
+
+  it("returns null when the hunk index is out of range", () => {
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "aaaaaaaa:0",
+          startOffset: 0,
+          before: "hello world",
+          after: "hello, world",
+        })
+      ),
+    });
+    expect(getSpanCoords(view, "aaaaaaaa:0", 99)).toBeNull();
+    expect(getSpanCoords(view, "aaaaaaaa:0", -1)).toBeNull();
+  });
+
+  it("returns a span rect (or null) for an in-range hunk", () => {
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "aaaaaaaa:0",
+          startOffset: 0,
+          before: "hello world",
+          after: "hello, world",
+        })
+      ),
+    });
+    // In happy-dom, `coordsAtPos` may return null because the view isn't
+    // laid out. Either branch is a valid contract: rect with numbers or
+    // null. The real-DOM Playwright path is covered in W7.
+    const rect = getSpanCoords(view, "aaaaaaaa:0", 0);
+    if (rect !== null) {
+      expect(typeof rect.lineTop).toBe("number");
+      expect(typeof rect.lineBottom).toBe("number");
+      expect(typeof rect.left).toBe("number");
+      expect(typeof rect.right).toBe("number");
+    } else {
+      expect(rect).toBeNull();
+    }
+  });
+});
+
+describe("W3 — popoverAnchorPub (bridge.onAnchorChange)", () => {
+  it("fires onAnchorChange after a proposal is activated", async () => {
+    const view = makeView("hello world");
+    const bridge = mockBridge();
+    // Wire the bridge first so the publisher can call into it.
+    view.dispatch({ effects: setOverlayBridgeEffect.of(bridge) });
+    await flushMicrotasks();
+    bridge.calls.length = 0;
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "aaaaaaaa:0",
+          startOffset: 0,
+          before: "hello world",
+          after: "hello, world",
+        })
+      ),
+    });
+    await flushMicrotasks();
+    expect(bridge.calls.some((c) => c[0] === "onAnchorChange")).toBe(true);
+  });
+
+  it("fires onAnchorChange(null) after the proposal is cleared", async () => {
+    const view = makeView("hello world");
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "aaaaaaaa:0",
+            startOffset: 0,
+            before: "hello world",
+            after: "hello, world",
+          })
+        ),
+      ],
+    });
+    await flushMicrotasks();
+    bridge.calls.length = 0;
+    view.dispatch({ effects: clearProposalEffect.of() });
+    await flushMicrotasks();
+    const last = bridge.calls.find((c) => c[0] === "onAnchorChange");
+    expect(last).toBeDefined();
+    expect(last![1]).toBeNull();
+  });
+});
+
 // ---------- helpers ----------
 
 function fireKey(view: EditorView, key: string): boolean {
@@ -489,4 +805,13 @@ function fireKey(view: EditorView, key: string): boolean {
     cancelable: true,
   });
   return view.contentDOM.dispatchEvent(event);
+}
+
+/**
+ * Yield to the microtask queue so deferred work in CM6 ViewPlugins
+ * (specifically `popoverAnchorPub`'s `queueMicrotask`-scheduled publish)
+ * has a chance to run before assertions.
+ */
+function flushMicrotasks(): Promise<void> {
+  return Promise.resolve();
 }

@@ -283,6 +283,17 @@ function normalizeError(err: unknown): ProofreadError {
   };
 }
 
+/**
+ * W3 (refactor) — outcome returned by `runParagraph` / `rerun` so callers
+ * can react to zero-result single-paragraph runs (e.g. `Looks good.`
+ * pill). `proposalCount` is the number of returned proposals whose
+ * `paragraphId` matched the requested set — proposals returned for
+ * unrelated paragraphs are excluded.
+ */
+export type ProofreadRunResult =
+  | { ok: true; proposalCount: number }
+  | { ok: false; error: ProofreadError };
+
 // ---------- hook options ----------
 
 export interface UseProofreadOptions {
@@ -304,11 +315,11 @@ export interface UseProofread {
   runParagraph(
     paragraph: ProofreadParagraphRequest,
     options?: ProofreadOptions
-  ): Promise<void>;
+  ): Promise<ProofreadRunResult>;
   rerun(
     paragraph: ProofreadParagraphRequest,
     options?: ProofreadOptions
-  ): Promise<void>;
+  ): Promise<ProofreadRunResult>;
 
   // Sync state mutations.
   acceptCard(id: ParagraphId): void;
@@ -370,8 +381,8 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
       mode: "single-paragraph" | "whole-doc",
       paragraphs: ProofreadParagraphRequest[],
       runOptions?: ProofreadOptions
-    ) => {
-      if (paragraphs.length === 0) return;
+    ): Promise<ProofreadRunResult> => {
+      if (paragraphs.length === 0) return { ok: true, proposalCount: 0 };
 
       dispatch({ type: "RUN_STARTED", mode });
       try {
@@ -380,12 +391,21 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
           paragraphs,
           options: runOptions,
         });
+        const requestedIds = paragraphs.map((p) => p.id);
         dispatch({
           type: "RUN_SUCCEEDED",
-          requestedIds: paragraphs.map((p) => p.id),
+          requestedIds,
           proposals: result.proposals,
           at: now(),
         });
+        // W3 (refactor) — count proposals attached to requested paragraphs
+        // so the caller can fire the "Looks good." pill on zero-result
+        // selection runs (refactor-wave-2-context.md Confession 2).
+        const requestedSet = new Set(requestedIds);
+        const proposalCount = result.proposals.filter((p) =>
+          requestedSet.has(p.paragraphId)
+        ).length;
+        return { ok: true, proposalCount };
       } catch (err) {
         const error = normalizeError(err);
         const onlyParagraph =
@@ -402,14 +422,16 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
         } else {
           dispatch({ type: "RUN_FAILED", scope: "global", error });
         }
+        return { ok: false, error };
       }
     },
     [service, now]
   );
 
   const run = useCallback<UseProofread["run"]>(
-    (paragraphs, runOptions) =>
-      runWithMode("whole-doc", paragraphs, runOptions),
+    async (paragraphs, runOptions) => {
+      await runWithMode("whole-doc", paragraphs, runOptions);
+    },
     [runWithMode]
   );
 

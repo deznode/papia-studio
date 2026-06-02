@@ -97,6 +97,22 @@ export interface ParagraphAnchor {
   line: number;
 }
 
+/**
+ * W3 anchor rect: viewport coords of the first hunk's del/ins span. The page
+ * uses these to position the floating popover via `position: fixed`. Null
+ * means the popover should hide (no proposal active, or off-viewport).
+ */
+export interface SpanRect {
+  /** Viewport-relative top edge of the span's line. */
+  lineTop: number;
+  /** Viewport-relative bottom edge of the span's line. */
+  lineBottom: number;
+  /** Viewport-relative left edge of the span. */
+  left: number;
+  /** Viewport-relative right edge of the span. */
+  right: number;
+}
+
 export interface ProofreadOverlayBridge {
   /** ✦ click → page-level handler that calls `useProofread.runParagraph`. */
   onRunParagraph(paragraphId: string): void;
@@ -108,6 +124,12 @@ export interface ProofreadOverlayBridge {
   onAcceptAll(paragraphId: string): void;
   /** Whole-paragraph reject (Esc / popover [Reject] button). */
   onRejectAll(paragraphId: string): void;
+  /**
+   * W3 (refactor) — push viewport coords of the first hunk on every
+   * `view.update` so the React popover stays pinned to the diff line on
+   * scroll, edit, or wrap-reflow. `null` → no proposal active (hide).
+   */
+  onAnchorChange(rect: SpanRect | null): void;
 }
 
 const noopBridge: ProofreadOverlayBridge = {
@@ -116,6 +138,7 @@ const noopBridge: ProofreadOverlayBridge = {
   onRejectHunk: () => undefined,
   onAcceptAll: () => undefined,
   onRejectAll: () => undefined,
+  onAnchorChange: () => undefined,
 };
 
 // ---------- effects ----------
@@ -123,6 +146,15 @@ const noopBridge: ProofreadOverlayBridge = {
 export const setProposalEffect = StateEffect.define<ActiveProposal>();
 export const clearProposalEffect = StateEffect.define<void>();
 export const focusHunkEffect = StateEffect.define<number>();
+/**
+ * W3 (refactor) — drop a single hunk from the active proposal. Fired by the
+ * ✕ mini-button in `HunkActionsWidget`. If the dropped hunk was the last one
+ * the field clears to null (overlay dismisses); otherwise the remaining
+ * hunks keep their original `beforeStart`/`beforeEnd` offsets — the
+ * decoration ViewPlugin re-renders only the surviving hunks against the
+ * (still-untouched) `before` text.
+ */
+export const removeHunkEffect = StateEffect.define<number>();
 export const setParagraphAnchorsEffect =
   StateEffect.define<ParagraphAnchor[]>();
 export const setLooksGoodEffect = StateEffect.define<{
@@ -193,6 +225,22 @@ export const proposalField = StateField.define<ActiveProposal | null>({
         next = null;
       } else if (effect.is(focusHunkEffect) && next) {
         next = { ...next, focusedHunkIndex: effect.value };
+      } else if (effect.is(removeHunkEffect) && next) {
+        const idx = effect.value;
+        if (idx < 0 || idx >= next.hunks.length) continue;
+        const nextHunks = next.hunks.filter((_, i) => i !== idx);
+        if (nextHunks.length === 0) {
+          next = null;
+        } else {
+          let nextFocus = next.focusedHunkIndex;
+          if (nextFocus === idx) nextFocus = -1;
+          else if (nextFocus > idx) nextFocus = nextFocus - 1;
+          next = {
+            ...next,
+            hunks: nextHunks,
+            focusedHunkIndex: nextFocus,
+          };
+        }
       }
     }
     return next;
@@ -273,6 +321,58 @@ class InsWidget extends WidgetType {
   }
 }
 
+/**
+ * W3 (refactor) — per-hunk floating ✓ / ✕ mini toolbar. Rendered as a
+ * `side: -1` widget before the del span so it shares the `.cm-line` parent
+ * for CSS-hover reveal. Click handling lives in `hunkActionsClickPlugin`
+ * via event delegation (keeps the widget DOM pure and lets the same
+ * delegate observe both the accept and reject buttons).
+ */
+class HunkActionsWidget extends WidgetType {
+  constructor(readonly hunkIndex: number) {
+    super();
+  }
+  toDOM() {
+    // Outer wrapper sits inline (zero size) and is `position: relative` so
+    // the absolutely-positioned inner toolbar floats above the line
+    // regardless of whether CM6's `.cm-line` is positioned.
+    const wrapper = document.createElement("span");
+    wrapper.className = "cm-proofread-hunk-actions";
+    wrapper.dataset.hunkIndex = String(this.hunkIndex);
+    wrapper.setAttribute("aria-hidden", "true");
+
+    const inner = document.createElement("span");
+    inner.className = "cm-proofread-hunk-actions-inner";
+
+    const accept = document.createElement("button");
+    accept.type = "button";
+    accept.className = "cm-proofread-hunk-accept";
+    accept.dataset.hunkIndex = String(this.hunkIndex);
+    accept.setAttribute("aria-label", "Accept this change");
+    accept.tabIndex = -1;
+    accept.textContent = "✓";
+
+    const reject = document.createElement("button");
+    reject.type = "button";
+    reject.className = "cm-proofread-hunk-reject";
+    reject.dataset.hunkIndex = String(this.hunkIndex);
+    reject.setAttribute("aria-label", "Reject this change");
+    reject.tabIndex = -1;
+    reject.textContent = "✕";
+
+    inner.append(accept, reject);
+    wrapper.append(inner);
+    return wrapper;
+  }
+  eq(other: HunkActionsWidget) {
+    return other.hunkIndex === this.hunkIndex;
+  }
+  ignoreEvent() {
+    // Let click events bubble out to `hunkActionsClickPlugin`.
+    return false;
+  }
+}
+
 function buildDecorationSet(
   proposal: ActiveProposal | null,
   docLength: number
@@ -289,6 +389,17 @@ function buildDecorationSet(
     const delTo = startOffset + hunk.beforeEnd;
     // Clip defensively — paragraph boundary is the absolute floor.
     if (delFrom < startOffset || delTo > paragraphEnd) return;
+    // W3 (refactor): floating ✓ / ✕ mini-toolbar — `side: -1` so it sorts
+    // before the del mark / ins widget at the same position. Hidden by
+    // default; revealed via `.cm-line:hover` (see baseTheme below).
+    builder.add(
+      delFrom,
+      delFrom,
+      Decoration.widget({
+        widget: new HunkActionsWidget(index),
+        side: -1,
+      })
+    );
     if (delFrom < delTo) {
       builder.add(
         delFrom,
@@ -325,7 +436,8 @@ const decorationsField = StateField.define<DecorationSet>({
       (e) =>
         e.is(setProposalEffect) ||
         e.is(clearProposalEffect) ||
-        e.is(focusHunkEffect)
+        e.is(focusHunkEffect) ||
+        e.is(removeHunkEffect)
     );
     if (proposalEffectFired || tx.docChanged) {
       return buildDecorationSet(proposal, tx.state.doc.length);
@@ -457,8 +569,185 @@ export function acceptAllHunks(view: EditorView): boolean {
   return true;
 }
 
+/**
+ * W3 (refactor) — accept a single hunk by index. Shares the multi-hunk
+ * fall-through semantics with `acceptFocusedHunk` (the keymap path):
+ * applying only one hunk of a multi-hunk proposal would orphan the
+ * remaining hunks against shifted offsets, so multi-hunk proposals route
+ * through `acceptAllHunks` instead. Single-hunk proposals apply just the
+ * one and fire `bridge.onAcceptHunk` so the rail stays in sync.
+ */
+export function acceptHunkAt(view: EditorView, hunkIndex: number): boolean {
+  const proposal = view.state.field(proposalField);
+  if (!proposal) return false;
+  if (hunkIndex < 0 || hunkIndex >= proposal.hunks.length) return false;
+  if (proposal.hunks.length > 1) {
+    return acceptAllHunks(view);
+  }
+  const hunk = proposal.hunks[hunkIndex]!;
+  const from = proposal.startOffset + hunk.beforeStart;
+  const to = proposal.startOffset + hunk.beforeEnd;
+  const bridge = view.state.field(bridgeField);
+  bridge.onAcceptHunk(proposal.paragraphId, hunkIndex);
+  view.dispatch({ changes: { from, to, insert: hunk.insText } });
+  view.dispatch({ effects: clearProposalEffect.of() });
+  return true;
+}
+
+/**
+ * W3 (refactor) — reject a single hunk by index. Fires
+ * `bridge.onRejectHunk` either way; for a single-hunk proposal this is
+ * effectively reject-all (overlay clears), for multi-hunk proposals just
+ * the indexed hunk drops via `removeHunkEffect` and the overlay stays open
+ * on the remaining hunks. No document edit either way — reject only
+ * mutates the overlay state.
+ */
+export function rejectHunkAt(view: EditorView, hunkIndex: number): boolean {
+  const proposal = view.state.field(proposalField);
+  if (!proposal) return false;
+  if (hunkIndex < 0 || hunkIndex >= proposal.hunks.length) return false;
+  const bridge = view.state.field(bridgeField);
+  bridge.onRejectHunk(proposal.paragraphId, hunkIndex);
+  if (proposal.hunks.length === 1) {
+    bridge.onRejectAll(proposal.paragraphId);
+    view.dispatch({ effects: clearProposalEffect.of() });
+    return true;
+  }
+  view.dispatch({ effects: removeHunkEffect.of(hunkIndex) });
+  return true;
+}
+
+/**
+ * W3 (refactor) — return viewport-relative coords of the hunk's del/ins
+ * span. Used by the popover anchor plugin to position the floating
+ * popover under the first changed line. Returns null when:
+ * - the proposal is gone or the paragraph id mismatches (re-issued
+ *   overlay during async transition),
+ * - `coordsAtPos` returns null (off-viewport / un-laid-out — happy-dom
+ *   returns {top:0,…} which the caller treats as "no anchor"),
+ * - the hunk index is out of range.
+ */
+export function getSpanCoords(
+  view: EditorView,
+  paragraphId: string,
+  hunkIndex: number
+): SpanRect | null {
+  const proposal = view.state.field(proposalField);
+  if (!proposal || proposal.paragraphId !== paragraphId) return null;
+  if (hunkIndex < 0 || hunkIndex >= proposal.hunks.length) return null;
+  const hunk = proposal.hunks[hunkIndex]!;
+  const docLen = view.state.doc.length;
+  const startPos = Math.min(docLen, proposal.startOffset + hunk.beforeStart);
+  const endPos = Math.min(
+    docLen,
+    proposal.startOffset + Math.max(hunk.beforeStart, hunk.beforeEnd)
+  );
+  const startCoords = view.coordsAtPos(startPos);
+  const endCoords = view.coordsAtPos(endPos);
+  if (!startCoords && !endCoords) return null;
+  const ref = startCoords ?? endCoords!;
+  return {
+    lineTop: ref.top,
+    lineBottom: ref.bottom,
+    left: ref.left,
+    right: endCoords?.right ?? ref.right,
+  };
+}
+
 // Public helper for next-hunk navigation (popover keyboard hint).
 export { focusNextHunk };
+
+// ---------- click delegation for ✓ / ✕ mini-toolbar ----------
+
+const hunkActionsClickPlugin = ViewPlugin.fromClass(
+  class {
+    constructor(public view: EditorView) {
+      view.dom.addEventListener("click", this.onClick);
+    }
+    onClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const acceptBtn = target.closest<HTMLButtonElement>(
+        ".cm-proofread-hunk-accept"
+      );
+      const rejectBtn = target.closest<HTMLButtonElement>(
+        ".cm-proofread-hunk-reject"
+      );
+      const btn = acceptBtn ?? rejectBtn;
+      if (!btn) return;
+      const raw = btn.dataset.hunkIndex;
+      const idx = raw === undefined ? NaN : Number(raw);
+      if (!Number.isFinite(idx)) return;
+      const proposal = this.view.state.field(proposalField);
+      if (!proposal) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (acceptBtn) {
+        acceptHunkAt(this.view, idx);
+      } else {
+        rejectHunkAt(this.view, idx);
+      }
+    };
+    destroy() {
+      this.view.dom.removeEventListener("click", this.onClick);
+    }
+  }
+);
+
+// ---------- popover anchor publisher (W3) ----------
+
+/**
+ * Push the first hunk's viewport coords through the bridge on every CM6
+ * `view.update`. Captures scroll, edit-driven reflow, and wrap reflow
+ * without the page needing to wire its own scroll/resize listeners. Emits
+ * null when no proposal is active so the popover hides cleanly.
+ */
+const popoverAnchorPub = ViewPlugin.fromClass(
+  class {
+    lastSentNull = true;
+    scheduled = false;
+    destroyed = false;
+    constructor(public view: EditorView) {
+      this.schedule();
+    }
+    update(_u: ViewUpdate) {
+      this.schedule();
+    }
+    /**
+     * Defer the publish() to a microtask. CM6 disallows `view.coordsAtPos`
+     * during a transaction update ("Reading the editor layout isn't
+     * allowed during an update"); microtask scheduling guarantees we run
+     * after the transaction has settled. A single in-flight slot coalesces
+     * bursts (e.g. setProposal + focusHunk in the same tx).
+     */
+    schedule() {
+      if (this.scheduled) return;
+      this.scheduled = true;
+      queueMicrotask(() => {
+        this.scheduled = false;
+        if (this.destroyed) return;
+        this.publish();
+      });
+    }
+    publish() {
+      const proposal = this.view.state.field(proposalField);
+      const bridge = this.view.state.field(bridgeField);
+      if (!proposal) {
+        if (!this.lastSentNull) {
+          bridge.onAnchorChange(null);
+          this.lastSentNull = true;
+        }
+        return;
+      }
+      const rect = getSpanCoords(this.view, proposal.paragraphId, 0);
+      bridge.onAnchorChange(rect);
+      this.lastSentNull = rect === null;
+    }
+    destroy() {
+      this.destroyed = true;
+    }
+  }
+);
 
 // ---------- gutter ----------
 
@@ -595,6 +884,8 @@ export function proofreadOverlay(): Extension {
     decorationsField,
     sparkGutter,
     looksGoodDismisser,
+    hunkActionsClickPlugin,
+    popoverAnchorPub,
     overlayKeymap,
     EditorView.baseTheme({
       ".cm-proofread-del": {
@@ -617,6 +908,64 @@ export function proofreadOverlay(): Extension {
       ".cm-proofread-ins.is-focused": {
         boxShadow: "0 0 0 2px oklch(from var(--primary) l c h / 0.18)",
       },
+      // ---------- W3 per-hunk ✓ / ✕ floating toolbar ----------
+      // Two-layer: outer wrapper is inline + relative + zero-size; inner
+      // toolbar is absolute, floats above the line. This works regardless
+      // of whether CM6's `.cm-line` is itself positioned.
+      ".cm-proofread-hunk-actions": {
+        position: "relative",
+        display: "inline-block",
+        width: "0",
+        height: "0",
+        verticalAlign: "baseline",
+      },
+      ".cm-proofread-hunk-actions-inner": {
+        position: "absolute",
+        top: "-26px",
+        left: "0",
+        display: "inline-flex",
+        gap: "2px",
+        opacity: "0",
+        transition: "opacity 120ms ease",
+        pointerEvents: "auto",
+        zIndex: "10",
+        whiteSpace: "nowrap",
+      },
+      ".cm-proofread-hunk-actions-inner > button": {
+        width: "22px",
+        height: "22px",
+        borderRadius: "11px",
+        fontSize: "12px",
+        lineHeight: "1",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        border: "1px solid var(--border)",
+        cursor: "pointer",
+        padding: "0",
+        fontWeight: "700",
+        boxShadow: "var(--shadow-sm, 0 1px 2px rgba(0,0,0,0.08))",
+      },
+      ".cm-proofread-hunk-accept": {
+        background: "oklch(from var(--success) l c h / 0.15)",
+        color: "var(--success)",
+      },
+      ".cm-proofread-hunk-accept:hover": {
+        background: "var(--success)",
+        color: "var(--primary-foreground, white)",
+      },
+      ".cm-proofread-hunk-reject": {
+        background: "oklch(from var(--destructive) l c h / 0.12)",
+        color: "var(--destructive)",
+      },
+      ".cm-proofread-hunk-reject:hover": {
+        background: "var(--destructive)",
+        color: "var(--primary-foreground, white)",
+      },
+      ".cm-line:hover .cm-proofread-hunk-actions-inner, .cm-proofread-hunk-actions-inner:hover":
+        {
+          opacity: "1",
+        },
       ".cm-proofread-gutter": {
         width: "34px",
         backgroundColor: "transparent",

@@ -112,7 +112,7 @@ export function ProofreadPopover({
       aria-labelledby={titleId}
       data-testid="proofread-popover"
       data-placement={isAbove ? "above" : "below"}
-      className="absolute z-30 max-w-[520px] rounded-lg border bg-popover text-popover-foreground shadow-md"
+      className="fixed z-30 max-w-[520px] rounded-lg border bg-popover text-popover-foreground shadow-md"
       style={{
         top: styleTop,
         left: clampedLeft,

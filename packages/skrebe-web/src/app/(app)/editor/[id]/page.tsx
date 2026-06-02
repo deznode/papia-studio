@@ -106,12 +106,14 @@ import {
   buildHunks,
   clearProposalEffect,
   proposalField,
+  setLooksGoodEffect,
   setOverlayBridgeEffect,
   setParagraphAnchorsEffect,
   setProposalEffect,
   type ActiveProposal,
   type ParagraphAnchor,
   type ProofreadOverlayBridge,
+  type SpanRect,
 } from "@/lib/editor/proofread-overlay";
 import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
 import { chipsFromProposal } from "@/lib/proofread/rule-labels";
@@ -1487,7 +1489,28 @@ export default function EditorPage() {
       return;
     }
     proofread.setActiveOverlay(paragraph.id);
-    await proofread.runParagraph(paragraph, proofreadOptions);
+    const result = await proofread.runParagraph(paragraph, proofreadOptions);
+    // W3 (refactor, W2 carry-over) — transient "Looks good." pill when a
+    // selection-scoped run returns zero proposals. The pill renders via
+    // the CM6 gutter (`looksGoodField`), so no React layout shift. Skip
+    // when the run errored (handled via toast in the rail/IssuesPanel).
+    if (result.ok && result.proposalCount === 0) {
+      const liveView = targetEditorRef.current?.getView();
+      if (liveView) {
+        const safeOffset = Math.min(
+          paragraph.startOffset,
+          liveView.state.doc.length
+        );
+        const line = liveView.state.doc.lineAt(safeOffset).number;
+        liveView.dispatch({
+          effects: setLooksGoodEffect.of({
+            paragraphId: paragraph.id,
+            line,
+            until: Date.now() + 1500,
+          }),
+        });
+      }
+    }
   }, [paragraphAtOffset, proofread, proofreadOptions]);
 
   const handleProofreadRerun = useCallback(
@@ -1646,6 +1669,7 @@ export default function EditorPage() {
     onRejectHunk: (_id: string, _i: number) => undefined as void,
     onAcceptAll: (_id: string) => undefined as void,
     onRejectAll: (_id: string) => undefined as void,
+    onAnchorChange: (_rect: SpanRect | null) => undefined as void,
   });
   // Destructure stable useCallback members of `proofread` so the effect
   // below depends on individually-stable refs rather than the fresh-object
@@ -1685,7 +1709,30 @@ export default function EditorPage() {
             startOffset: hit.startOffset,
           };
           setActiveProofreadOverlay(paragraph.id);
-          await runProofreadParagraph(paragraph, proofreadOptions);
+          const result = await runProofreadParagraph(
+            paragraph,
+            proofreadOptions
+          );
+          // W3 (refactor, W2 carry-over) — same "Looks good." pill UX
+          // for the ✦ gutter click path as for the toolbar Proofread
+          // dropdown selection-scoped run.
+          if (result.ok && result.proposalCount === 0) {
+            const liveView = targetEditorRef.current?.getView();
+            if (liveView) {
+              const safeOffset = Math.min(
+                paragraph.startOffset,
+                liveView.state.doc.length
+              );
+              const line = liveView.state.doc.lineAt(safeOffset).number;
+              liveView.dispatch({
+                effects: setLooksGoodEffect.of({
+                  paragraphId: paragraph.id,
+                  line,
+                  until: Date.now() + 1500,
+                }),
+              });
+            }
+          }
         })();
       },
       onAcceptHunk: (id) => {
@@ -1704,6 +1751,28 @@ export default function EditorPage() {
       },
       onRejectAll: () => {
         setActiveProofreadOverlay(null);
+      },
+      onAnchorChange: (rect) => {
+        // W3 (refactor): the CM6 ViewPlugin pushes viewport coords on every
+        // view.update. The page translates the line-rect into the popover
+        // anchor shape, choosing above/below placement based on viewport
+        // position. `position: fixed` on ProofreadPopover means we no
+        // longer need editorRect-relative coords or scroll/resize listeners.
+        if (!rect) {
+          setPopoverAnchor(null);
+          return;
+        }
+        const viewportHeight =
+          typeof window !== "undefined" ? window.innerHeight : 0;
+        const viewportWidth =
+          typeof window !== "undefined" ? window.innerWidth : 0;
+        const isLow = rect.lineTop > viewportHeight * 0.7;
+        setPopoverAnchor({
+          top: isLow ? rect.lineTop : rect.lineBottom,
+          left: rect.left,
+          placement: isLow ? "above" : "below",
+          viewportWidth,
+        });
       },
     };
   }, [
@@ -1724,6 +1793,8 @@ export default function EditorPage() {
         proofreadBridgeHandlersRef.current.onRejectHunk(id, i),
       onAcceptAll: (id) => proofreadBridgeHandlersRef.current.onAcceptAll(id),
       onRejectAll: (id) => proofreadBridgeHandlersRef.current.onRejectAll(id),
+      onAnchorChange: (rect) =>
+        proofreadBridgeHandlersRef.current.onAnchorChange(rect),
     }),
     []
   );
@@ -1865,51 +1936,17 @@ export default function EditorPage() {
     } satisfies ActiveProposal;
   }, [proofread.state.activeOverlayParagraphId, proofread.state.proposals]);
 
+  // W3 (refactor): popover anchor lives in state but is now pushed by the
+  // CM6 ViewPlugin via `bridge.onAnchorChange`. The page no longer wires
+  // scroll/resize listeners — every editor update (scroll, edit, wrap
+  // reflow) already triggers a `view.update` which the publisher hooks.
+  // Coords are viewport-relative; ProofreadPopover uses `position: fixed`.
   const [popoverAnchor, setPopoverAnchor] = useState<{
     top: number;
     left: number;
     placement?: "below" | "above";
     viewportWidth?: number;
   } | null>(null);
-  useEffect(() => {
-    if (!activeOverlayProposal) {
-      setPopoverAnchor(null);
-      return;
-    }
-    const view = targetEditorRef.current?.getView();
-    if (!view) return;
-    const update = () => {
-      const docOffset =
-        activeOverlayProposal.startOffset +
-        (activeOverlayProposal.hunks[0]?.beforeStart ?? 0);
-      const coords = view.coordsAtPos(docOffset);
-      if (!coords) return;
-      const editorRect = view.dom.getBoundingClientRect();
-      // Spec 050 W5 T-28: when the diff line is in the bottom 30% of the
-      // viewport, flip the popover above so it doesn't get clipped off
-      // the bottom edge. The popover applies `translateY(-100% - gap)`
-      // via CSS; the page just signals placement + the line's top edge.
-      const viewportHeight = window.innerHeight;
-      const isLow = coords.top > viewportHeight * 0.7;
-      const placement: "below" | "above" = isLow ? "above" : "below";
-      const top = isLow
-        ? coords.top - editorRect.top
-        : coords.bottom - editorRect.top;
-      setPopoverAnchor({
-        top,
-        left: coords.left - editorRect.left,
-        placement,
-        viewportWidth: window.innerWidth,
-      });
-    };
-    update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
-  }, [activeOverlayProposal]);
 
   const handlePopoverAcceptAll = useCallback(() => {
     const view = targetEditorRef.current?.getView();

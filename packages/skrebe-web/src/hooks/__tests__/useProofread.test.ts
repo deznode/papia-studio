@@ -596,4 +596,55 @@ describe("useProofread (hook integration)", () => {
     });
     expect(result.current.state.activeOverlayParagraphId).toBe("a:0");
   });
+
+  // ---------- W3 (refactor) — ProofreadRunResult contract ----------
+
+  it("runParagraph resolves with ok:true and proposalCount=1 when a proposal is returned", async () => {
+    const service = fakeService(async () => ({
+      proposals: [proposal("a:0")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<
+      ReturnType<typeof result.current.runParagraph>
+    > | null = null;
+    await act(async () => {
+      runResult = await result.current.runParagraph(paragraphRequest("a:0"));
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 1 });
+  });
+
+  it("runParagraph resolves with ok:true and proposalCount=0 when no proposal matches the request", async () => {
+    // Service returns a proposal for a DIFFERENT paragraph — count for the
+    // requested paragraph stays zero. This is the "Looks good." trigger.
+    const service = fakeService(async () => ({
+      proposals: [proposal("other:0")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<
+      ReturnType<typeof result.current.runParagraph>
+    > | null = null;
+    await act(async () => {
+      runResult = await result.current.runParagraph(paragraphRequest("a:0"));
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 0 });
+  });
+
+  it("runParagraph resolves with ok:false on error (no Looks good. pill fired)", async () => {
+    const service = fakeService(async () => {
+      throw new ProofreadRateLimitError("2026-06-01T00:30:00.000Z");
+    });
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<
+      ReturnType<typeof result.current.runParagraph>
+    > | null = null;
+    await act(async () => {
+      runResult = await result.current.runParagraph(paragraphRequest("a:0"));
+    });
+    expect(runResult).not.toBeNull();
+    expect(runResult!.ok).toBe(false);
+  });
 });

@@ -151,4 +151,85 @@ describe("ProofreadPopover", () => {
     );
     expect(accept.disabled).toBe(true);
   });
+
+  describe("mobile anchoring (spec 050 W5 T-28)", () => {
+    it("clamps `left` to the viewport when viewportWidth is provided", () => {
+      // viewportWidth=375 (mobile); requested left=320; max-width=520; gap=8.
+      // Expected clamp: max(8, min(320, 375 - 520 - 8)) = max(8, -153) = 8.
+      render(
+        <ProofreadPopover
+          proposal={makeProposal({})}
+          anchorRect={{ top: 200, left: 320, viewportWidth: 375 }}
+          onAcceptAll={() => undefined}
+          onReject={() => undefined}
+        />
+      );
+      const popover = screen.getByTestId<HTMLDivElement>("proofread-popover");
+      expect(popover.style.left).toBe("8px");
+    });
+
+    it("honours the caller's `left` verbatim when viewportWidth is omitted", () => {
+      render(
+        <ProofreadPopover
+          proposal={makeProposal({})}
+          anchorRect={{ top: 200, left: 200 }}
+          onAcceptAll={() => undefined}
+          onReject={() => undefined}
+        />
+      );
+      const popover = screen.getByTestId<HTMLDivElement>("proofread-popover");
+      expect(popover.style.left).toBe("200px");
+    });
+
+    it("flips above when placement='above' (line is in bottom 30% of viewport)", () => {
+      render(
+        <ProofreadPopover
+          proposal={makeProposal({})}
+          anchorRect={{ top: 700, left: 50, placement: "above" }}
+          onAcceptAll={() => undefined}
+          onReject={() => undefined}
+        />
+      );
+      const popover = screen.getByTestId<HTMLDivElement>("proofread-popover");
+      expect(popover.getAttribute("data-placement")).toBe("above");
+      // Above-placement removes the below-gap and applies a translateY so
+      // the popover bottom sits above `top` by POPOVER_GAP (12px).
+      expect(popover.style.marginTop).toBe("0px");
+      expect(popover.style.transform.includes("translateY")).toBe(true);
+    });
+
+    it("defaults to below-placement when no placement is supplied", () => {
+      render(
+        <ProofreadPopover
+          proposal={makeProposal({})}
+          anchorRect={{ top: 100, left: 50 }}
+          onAcceptAll={() => undefined}
+          onReject={() => undefined}
+        />
+      );
+      const popover = screen.getByTestId<HTMLDivElement>("proofread-popover");
+      expect(popover.getAttribute("data-placement")).toBe("below");
+      expect(popover.style.marginTop).toBe("12px");
+      expect(popover.style.transform).toBe("");
+    });
+
+    it("Accept all / Reject CTAs carry min-h-[44px] for mobile tap targets", () => {
+      render(
+        <ProofreadPopover
+          proposal={makeProposal({})}
+          anchorRect={{ top: 0, left: 0 }}
+          onAcceptAll={() => undefined}
+          onReject={() => undefined}
+        />
+      );
+      const accept = screen.getByTestId<HTMLButtonElement>(
+        "proofread-popover-accept-all"
+      );
+      const reject = screen.getByTestId<HTMLButtonElement>(
+        "proofread-popover-reject"
+      );
+      expect(accept.className.includes("min-h-[44px]")).toBe(true);
+      expect(reject.className.includes("min-h-[44px]")).toBe(true);
+    });
+  });
 });

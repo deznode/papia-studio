@@ -97,6 +97,7 @@ import { ProofreadPopover } from "@/components/proofread/ProofreadPopover";
 import { ProofreadToolbar } from "@/components/proofread/ProofreadToolbar";
 import type { ProofreadRegister } from "@/components/proofread/ProofreadToolbar";
 import { ProposalRail } from "@/components/proofread/ProposalRail";
+import { ProposalSheet } from "@/components/proofread/mobile/ProposalSheet";
 import { useProofread } from "@/hooks/useProofread";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
 import { applyProposalInEditor } from "@/lib/editor/proofread-apply";
@@ -1612,10 +1613,25 @@ export default function EditorPage() {
         toast.info("Unable to locate the paragraph for this annotation.");
         return;
       }
+      // Spec 050 W5 T-30: on mobile the IssuesPanel mounts inside a
+      // BottomSheet that covers ~50% of the viewport; if we leave it open
+      // after firing the CTA, the inline overlay scrolls into view behind
+      // the sheet and the user sees nothing. Close it first so the
+      // editor + overlay surface is visible.
+      if (isMobile && isIssuesPanelExpanded) {
+        toggleIssuesPanel();
+      }
       proofread.setActiveOverlay(paragraph.id);
       await proofread.runParagraph(paragraph, proofreadOptions);
     },
-    [paragraphAtOffset, proofread, proofreadOptions]
+    [
+      paragraphAtOffset,
+      proofread,
+      proofreadOptions,
+      isMobile,
+      isIssuesPanelExpanded,
+      toggleIssuesPanel,
+    ]
   );
 
   /**
@@ -1775,7 +1791,15 @@ export default function EditorPage() {
       hunks: buildHunks(proposal.before, proposal.after),
       focusedHunkIndex: -1,
     };
-    view.dispatch({ effects: setProposalEffect.of(active) });
+    // Spec 050 W5 T-30: when the overlay activates from off-screen (mobile
+    // IssuesPanel CTA dispatches `runParagraph` for a paragraph that may
+    // not be in view), scroll the paragraph into the editor viewport.
+    view.dispatch({
+      effects: [
+        setProposalEffect.of(active),
+        CMEditorView.scrollIntoView(startOffset, { y: "center" }),
+      ],
+    });
   }, [
     isMonolingual,
     proofread.state.activeOverlayParagraphId,
@@ -1808,6 +1832,8 @@ export default function EditorPage() {
   const [popoverAnchor, setPopoverAnchor] = useState<{
     top: number;
     left: number;
+    placement?: "below" | "above";
+    viewportWidth?: number;
   } | null>(null);
   useEffect(() => {
     if (!activeOverlayProposal) {
@@ -1823,9 +1849,21 @@ export default function EditorPage() {
       const coords = view.coordsAtPos(docOffset);
       if (!coords) return;
       const editorRect = view.dom.getBoundingClientRect();
+      // Spec 050 W5 T-28: when the diff line is in the bottom 30% of the
+      // viewport, flip the popover above so it doesn't get clipped off
+      // the bottom edge. The popover applies `translateY(-100% - gap)`
+      // via CSS; the page just signals placement + the line's top edge.
+      const viewportHeight = window.innerHeight;
+      const isLow = coords.top > viewportHeight * 0.7;
+      const placement: "below" | "above" = isLow ? "above" : "below";
+      const top = isLow
+        ? coords.top - editorRect.top
+        : coords.bottom - editorRect.top;
       setPopoverAnchor({
-        top: coords.bottom - editorRect.top + 12,
+        top,
         left: coords.left - editorRect.left,
+        placement,
+        viewportWidth: window.innerWidth,
       });
     };
     update();
@@ -2204,6 +2242,28 @@ export default function EditorPage() {
                   onSelect={proofread.focus}
                 />
               </div>
+            )}
+            {/* spec 050 W5 T-26: mobile proposal sheet — same proposal
+                content as the desktop rail, served via BottomSheet (50/90
+                snap) with a tap-only header. Dismissing the sheet calls
+                `proofread.rejectAll()` to mirror desktop ✕ semantics. */}
+            {isMobile && isMonolingual && (
+              <ProposalSheet
+                open={proofreadHasProposals}
+                onClose={() => proofread.rejectAll()}
+                proposals={orderedProposals}
+                anchors={proofreadAnchors}
+                getStatus={proofread.getStatus}
+                focusedId={proofread.state.activeId}
+                selectedId={proofread.state.activeId}
+                onAcceptAll={handleProofreadAcceptAll}
+                onRejectAll={() => proofread.rejectAll()}
+                onAccept={handleProofreadAccept}
+                onIgnore={proofread.ignoreCard}
+                onEditAndAccept={handleProofreadEditAndAccept}
+                onRerun={handleProofreadRerun}
+                onSelect={proofread.focus}
+              />
             )}
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (

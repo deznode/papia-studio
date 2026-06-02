@@ -152,7 +152,16 @@ export function ProposalRail({
         )}
       </div>
 
-      <footer className="border-t border-border px-4 py-2.5">
+      {/*
+       * Spec 050 W5 T-29: kbd hint footer is desktop-only. The `isMobile`
+       * early-return above already prevents the rail from rendering on
+       * mobile, but `max-md:hidden md:flex` is belt-and-suspenders: if the
+       * rail ever ships in a viewport-aware container that ignores
+       * `isMobile`, the CSS still hides the kbd footer below the `md`
+       * breakpoint (FR-009 — mobile is tap-driven, no "Continue on
+       * desktop" affordance).
+       */}
+      <footer className="border-t border-border px-4 py-2.5 max-md:hidden md:block">
         <span className="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-[0.1em] text-foreground-faint uppercase">
           <kbd className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted normal-case not-italic">
             j

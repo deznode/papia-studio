@@ -172,10 +172,15 @@ export function ProposalCard({
         className="mt-2.5 flex flex-wrap items-center gap-1"
         onClick={(event) => event.stopPropagation()}
       >
+        {/*
+         * Spec 050 W5 T-27: mobile tap-target audit. All CTAs carry
+         * `min-h-[44px] md:min-h-0` so on mobile (`viewport < md`) the
+         * button height is ≥44px while desktop stays at the W3 baseline.
+         */}
         {outdated ? (
           <button
             type="button"
-            className="rounded-md border border-border bg-background px-2.5 py-1.5 text-[12px] font-semibold text-foreground hover:bg-background-tertiary"
+            className="min-h-[44px] rounded-md border border-border bg-background px-2.5 py-1.5 text-[12px] font-semibold text-foreground hover:bg-background-tertiary md:min-h-0"
             onClick={() => onRerun?.(proposal.paragraphId)}
           >
             ↻ Re-run
@@ -184,14 +189,14 @@ export function ProposalCard({
           <>
             <button
               type="button"
-              className="rounded-md border border-transparent bg-primary px-2.5 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary-hover"
+              className="min-h-[44px] rounded-md border border-transparent bg-primary px-2.5 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary-hover md:min-h-0"
               onClick={commitEdit}
             >
               Save & accept
             </button>
             <button
               type="button"
-              className="rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+              className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={cancelEdit}
             >
               Cancel
@@ -201,21 +206,21 @@ export function ProposalCard({
           <>
             <button
               type="button"
-              className="rounded-md border border-transparent bg-primary px-2.5 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary-hover"
+              className="min-h-[44px] rounded-md border border-transparent bg-primary px-2.5 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary-hover md:min-h-0"
               onClick={() => onAccept?.(proposal.paragraphId)}
             >
               Accept
             </button>
             <button
               type="button"
-              className="rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+              className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={() => onIgnore?.(proposal.paragraphId)}
             >
               Ignore
             </button>
             <button
               type="button"
-              className="rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+              className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={startEdit}
             >
               Edit then accept

@@ -26,16 +26,36 @@ export interface ProofreadPopoverProps {
    */
   proposal: ActiveProposal | null;
   /**
-   * Absolute coords (relative to the document) for the popover top-left.
-   * The page measures these via `editorView.coordsAtPos(...)`. `null`
-   * → render nothing (the overlay is hidden or off-viewport).
+   * Absolute coords (relative to the editor container) for the popover
+   * anchor — the page passes the *line bottom* (for default below-anchoring)
+   * and the *line top* (for above-anchoring when the diff line lives in the
+   * bottom 30% of the viewport). Both are computed via
+   * `editorView.coordsAtPos(...)`. `null` → render nothing (the overlay is
+   * hidden or off-viewport).
+   *
+   * The `placement` field (T-28) lets the caller request `"above"` when the
+   * diff line is in the bottom 30% of the viewport; the popover then anchors
+   * its bottom edge to `anchorRect.top` instead of dropping below. The
+   * default is `"below"` for backward compatibility with W4 callers.
+   *
+   * `viewportWidth` (optional) lets the popover clamp `left` to keep it
+   * fully visible on mobile (FR-009). When omitted the popover uses the
+   * caller-supplied `left` verbatim (desktop / SSR-safe).
    */
-  anchorRect: { top: number; left: number } | null;
+  anchorRect: {
+    top: number;
+    left: number;
+    placement?: "below" | "above";
+    viewportWidth?: number;
+  } | null;
   onAcceptAll(): void;
   onReject(): void;
 }
 
 const RATIONALE_TRUNCATE_AT = 200;
+const HORIZONTAL_MARGIN = 8;
+const POPOVER_MAX_WIDTH = 520;
+const POPOVER_GAP = 12;
 
 function truncateRationale(text: string): string {
   if (text.length <= RATIONALE_TRUNCATE_AT) return text;
@@ -61,16 +81,43 @@ export function ProofreadPopover({
   // re-clip here so this component is self-sufficient if reused.
   const chips = proposal.ruleChips.slice(0, 3);
 
+  // Spec 050 W5 T-28: clamp `left` so the popover never overflows the
+  // viewport horizontally. When `viewportWidth` isn't provided (legacy /
+  // SSR-safe), the caller's `left` is honoured verbatim.
+  const clampedLeft =
+    typeof anchorRect.viewportWidth === "number"
+      ? Math.max(
+          HORIZONTAL_MARGIN,
+          Math.min(
+            anchorRect.left,
+            anchorRect.viewportWidth - POPOVER_MAX_WIDTH - HORIZONTAL_MARGIN
+          )
+        )
+      : anchorRect.left;
+
+  // Spec 050 W5 T-28: when the page detects the diff line is in the bottom
+  // 30% of the viewport, it passes `placement: "above"` + `top = lineTop`,
+  // and the popover flips so its bottom edge sits `POPOVER_GAP` above the
+  // line. CSS transform avoids a synchronous measure of our own height.
+  const isAbove = anchorRect.placement === "above";
+  const styleTop = anchorRect.top;
+  const transform = isAbove
+    ? `translateY(calc(-100% - ${POPOVER_GAP}px))`
+    : undefined;
+  const marginTop = isAbove ? 0 : POPOVER_GAP;
+
   return (
     <div
       role="dialog"
       aria-labelledby={titleId}
       data-testid="proofread-popover"
+      data-placement={isAbove ? "above" : "below"}
       className="absolute z-30 max-w-[520px] rounded-lg border bg-popover text-popover-foreground shadow-md"
       style={{
-        top: anchorRect.top,
-        left: anchorRect.left,
-        marginTop: 12,
+        top: styleTop,
+        left: clampedLeft,
+        marginTop,
+        transform,
         padding: "12px 14px",
         animation: "proofread-popover-in 150ms ease",
       }}
@@ -113,11 +160,15 @@ export function ProofreadPopover({
       )}
 
       <div className="flex items-center gap-2">
+        {/*
+         * T-28: primary CTAs carry `min-h-[44px] md:min-h-0` so mobile users
+         * get ≥44px tap targets (FR-009 + spec 048 mobile audit pattern).
+         */}
         <button
           type="button"
           onClick={onAcceptAll}
           disabled={changeCount === 0}
-          className="rounded-md px-3 py-1.5 text-[13px] font-semibold"
+          className="min-h-[44px] rounded-md px-3 py-1.5 text-[13px] font-semibold md:min-h-0"
           style={{
             background: "var(--primary)",
             color: "var(--primary-foreground)",
@@ -131,7 +182,7 @@ export function ProofreadPopover({
         <button
           type="button"
           onClick={onReject}
-          className="rounded-md px-3 py-1.5 text-[13px] font-semibold"
+          className="min-h-[44px] rounded-md px-3 py-1.5 text-[13px] font-semibold md:min-h-0"
           style={{
             background: "transparent",
             color: "var(--foreground)",
@@ -143,7 +194,7 @@ export function ProofreadPopover({
           Reject
         </button>
         <span
-          className="ml-auto text-[11px]"
+          className="ml-auto hidden text-[11px] md:inline"
           style={{ color: "var(--foreground-faint)" }}
         >
           Hover a change for ✓ / ✕

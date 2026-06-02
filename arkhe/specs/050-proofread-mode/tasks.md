@@ -774,7 +774,7 @@ Manual smoke: open overlay on paragraph 1 → click ✦ on paragraph 3 → parag
 
 ### T-26: `ProposalSheet` mobile wrapper
 
-**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** SELECTED
+**Type:** feature · **Priority:** P0 · **Effort:** M · **Status:** COMPLETED
 **Dependencies:** T-13 · **Wave:** 5
 **Files:** `packages/skrebe-web/src/components/proofread/mobile/ProposalSheet.tsx`
 
@@ -798,7 +798,7 @@ Manual mobile-viewport smoke + Playwright mobile screenshot in T-37.
 
 ### T-27: Mobile tap-target audit
 
-**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** SELECTED
+**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-12, T-26 · **Wave:** 5
 **Files:** `packages/skrebe-web/src/components/proofread/ProposalCard.tsx`, `packages/skrebe-web/src/components/proofread/mobile/ProposalSheet.tsx`
 
@@ -823,7 +823,7 @@ grep -r "min-height" packages/skrebe-web/src/components/proofread/ | grep -E "(2
 
 ### T-28: Mobile popover anchoring
 
-**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** SELECTED
+**Type:** task · **Priority:** P1 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-20 · **Wave:** 5
 **Files:** `packages/skrebe-web/src/components/proofread/ProofreadPopover.tsx`
 
@@ -845,7 +845,7 @@ Manual mobile-viewport smoke: open ✦ on top, middle, and bottom paragraphs.
 
 ### T-29: Mobile keyboard-model doc
 
-**Type:** task · **Priority:** P3 · **Effort:** S · **Status:** SELECTED
+**Type:** task · **Priority:** P3 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-26 · **Wave:** 5
 **Files:** `packages/skrebe-web/src/components/proofread/ProposalRail.tsx`
 
@@ -866,7 +866,7 @@ Inspect rail at 375px viewport: kbd footer absent; functionality intact.
 
 ### T-30: `MobileFiltersSheet` parity for IssuesPanel CTA
 
-**Type:** feature · **Priority:** P2 · **Effort:** S · **Status:** SELECTED
+**Type:** feature · **Priority:** P2 · **Effort:** S · **Status:** COMPLETED
 **Dependencies:** T-18 · **Wave:** 5
 **Files:** `packages/skrebe-web/src/components/MobileFiltersSheet.tsx` (or wherever the IssuesPanel mobile mount lives)
 

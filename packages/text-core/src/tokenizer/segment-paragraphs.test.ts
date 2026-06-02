@@ -130,6 +130,32 @@ describe("segmentParagraphs", () => {
     expect(out[1]?.text).toBe("Sigundu.");
   });
 
+  it("preserves CRLF inside multi-line prose paragraphs (round-trip)", () => {
+    // Regression for PR #122 review: collectBlocks() stripped trailing `\r`
+    // and the join re-emitted LF-only, breaking the
+    // `source.slice(startOffset, endOffset) === text` invariant on Windows
+    // documents and causing proofread proposals to be marked stale.
+    const text = "Linha un\r\nLinha dos\r\n\r\nDi novu.";
+    const out = segmentParagraphs(text);
+    expect(out).toHaveLength(2);
+    expect(out[0]?.text).toBe("Linha un\r\nLinha dos");
+    expect(text.slice(out[0]!.startOffset, out[0]!.endOffset)).toBe(
+      out[0]!.text
+    );
+    expect(out[1]?.text).toBe("Di novu.");
+  });
+
+  it("preserves CRLF inside multi-line blockquote paragraphs", () => {
+    const text = "> Citasaun.\r\n> Sigundu linha.";
+    const out = segmentParagraphs(text);
+    expect(out).toHaveLength(1);
+    expect(out[0]?.kind).toBe("blockquote");
+    expect(out[0]?.text).toBe("> Citasaun.\r\n> Sigundu linha.");
+    expect(text.slice(out[0]!.startOffset, out[0]!.endOffset)).toBe(
+      out[0]!.text
+    );
+  });
+
   it("offsets round-trip back to the original document", () => {
     const text =
       "Primeru paragrafu di nos teste.\n\nSegundu, ku un sentensu ku marka maritima.\n\n- un item\n- dos items\n\nUltimu.";

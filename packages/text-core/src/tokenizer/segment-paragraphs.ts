@@ -91,6 +91,17 @@ function isMdxOnlyLine(line: string): boolean {
 
 interface PendingBlock {
   lines: string[];
+  /**
+   * Per-line separator that originally followed each line within the block.
+   * `lines[i]` was followed by `eols[i]` in the source. Only entries
+   * `eols[0..lines.length - 2]` are used when joining (the trailing entry
+   * is the separator before the block terminator and is discarded).
+   * Preserved so multi-line prose/blockquote paragraphs round-trip CRLF
+   * input — without this, the LF-only join produced a `proposal.before`
+   * that no longer matched the live editor slice and the proofread apply
+   * path silently marked the proposal stale.
+   */
+  eols: string[];
   startOffset: number;
   endOffset: number;
 }
@@ -118,10 +129,14 @@ function collectBlocks(
 
     const raw = source.slice(lineStart, lineEnd);
     // Strip a trailing `\r` so CRLF docs match LF for content comparisons.
-    const line =
-      raw.length > 0 && raw.charCodeAt(raw.length - 1) === 13
-        ? raw.slice(0, -1)
-        : raw;
+    const hadCr = raw.length > 0 && raw.charCodeAt(raw.length - 1) === 13;
+    const line = hadCr ? raw.slice(0, -1) : raw;
+    const consumedNewline = lineEnd < sliceEnd;
+    const eol: "\r\n" | "\n" | "" = consumedNewline
+      ? hadCr
+        ? "\r\n"
+        : "\n"
+      : "";
 
     const isBlank = line.trim().length === 0;
     const isMdxOnly = isMdxOnlyLine(line);
@@ -133,10 +148,20 @@ function collectBlocks(
       }
     } else {
       if (!current) {
-        current = { lines: [], startOffset: lineStart, endOffset: lineEnd };
+        current = {
+          lines: [],
+          eols: [],
+          startOffset: lineStart,
+          endOffset: lineEnd,
+        };
       }
       current.lines.push(line);
-      current.endOffset = lineEnd;
+      current.eols.push(eol);
+      // For CRLF lines we already stripped the `\r` for content comparison,
+      // so the paragraph's content end is one byte before the terminating
+      // `\n`. Without this adjustment, `text.slice(startOffset, endOffset)`
+      // would include the trailing `\r` and break the round-trip invariant.
+      current.endOffset = hadCr ? lineEnd - 1 : lineEnd;
     }
 
     // Advance past the newline (if any).
@@ -202,7 +227,16 @@ export function segmentParagraphs(text: string): ProseParagraph[] {
         continue;
       }
 
-      const joinedRaw = block.lines.join("\n");
+      // Rejoin with each line's original separator so the resulting text
+      // matches `source.slice(startOffset, endOffset)` byte-for-byte on
+      // CRLF documents. The terminal eol (block.eols[last]) is the
+      // separator BEFORE the block terminator and is not part of the
+      // paragraph text.
+      let joinedRaw = "";
+      for (let i = 0; i < block.lines.length; i++) {
+        if (i > 0) joinedRaw += block.eols[i - 1];
+        joinedRaw += block.lines[i];
+      }
       const trimmed = joinedRaw.trim();
       if (!trimmed) continue;
 

@@ -2,11 +2,36 @@
 
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Plus } from "lucide-react";
+import type { BundleMode } from "@papia/text-core";
 import type { BundleListItem } from "@/types";
 import { AppHeader } from "@/components/AppHeader";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { TitleAccent } from "@/components/TitleAccent";
 import { NewBundleButton } from "@/components/NewBundleButton";
+
+/**
+ * Spec 050 refactor / W1 — audit-E5: small mode chip on each draft
+ * card so the curator can see whether a draft is `Monolingual`
+ * (proofread editor) or `Bilingual` (split-view editor) before
+ * opening it. Primary tint for monolingual signals proofread mode;
+ * neutral tint for bilingual matches the legacy translation flow.
+ */
+function ModeChip({ mode }: { mode: BundleMode }) {
+  const isMono = mode === "monolingual";
+  return (
+    <span
+      data-testid="mode-chip"
+      data-mode={mode}
+      className={
+        isMono
+          ? "rounded-full bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.1em] text-primary uppercase"
+          : "rounded-full border border-border bg-background-tertiary px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.1em] text-foreground-muted uppercase"
+      }
+    >
+      {isMono ? "Monolingual" : "Bilingual"}
+    </span>
+  );
+}
 
 interface HomeProps {
   bundles: BundleListItem[];
@@ -96,10 +121,13 @@ export function Home({
               }}
               className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card p-6 text-left shadow-sm transition-all hover:border-primary/30 hover:bg-background-secondary hover:shadow-md"
             >
-              <div className="mb-3 flex items-start justify-between">
-                <h3 className="truncate pr-4 text-base font-semibold text-foreground transition-colors group-hover:text-primary">
-                  {bundle.title || "Untitled Document"}
-                </h3>
+              <div className="mb-3 flex items-start justify-between gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <h3 className="truncate text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+                    {bundle.title || "Untitled Document"}
+                  </h3>
+                  {bundle.mode && <ModeChip mode={bundle.mode} />}
+                </div>
                 <button
                   onClick={(e) => handleDelete(e, bundle.id)}
                   className="rounded p-1 text-foreground-faint opacity-0 transition-colors group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"

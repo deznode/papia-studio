@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, type ReactNode } from "react";
 import type {
   DocumentBundle,
   CheckSummary,
@@ -186,6 +186,7 @@ function OverflowMenu({
   onSave,
   variant,
   onVariantChange,
+  hideRunChecks,
 }: {
   onRunChecks?: () => void;
   isChecking?: boolean;
@@ -194,6 +195,11 @@ function OverflowMenu({
   onSave: () => void;
   variant: Variant;
   onVariantChange: (v: Variant) => void;
+  /**
+   * Spec 050 refactor / W1 — when true, hides the `Check my Kriolu`
+   * menuitem in mobile mode (monolingual proofread mode replaces it).
+   */
+  hideRunChecks?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -228,7 +234,7 @@ function OverflowMenu({
 
       {isOpen && (
         <div className="absolute top-full right-0 z-50 mt-1 w-56 rounded-lg border border-border bg-background py-1 shadow-xl">
-          {onRunChecks && (
+          {onRunChecks && !hideRunChecks && (
             <button
               onClick={() => {
                 onRunChecks();
@@ -359,8 +365,24 @@ interface HeaderProps {
   /**
    * Editor mode for spec 050 — when `monolingual`, renders the MONOLINGUAL
    * chip beside the title. Derived by the page via `getBundleMode(bundle)`.
+   *
+   * **Spec 050 refactor / W1:** also drives the consolidated-header
+   * behavior — when `monolingual`, the `[Check (N)]` button is hidden
+   * (the proofread rail subsumes it; audit A10) and `proofreadAction`
+   * is rendered in the right cluster instead. The Sotavento /
+   * Barlavento toggle stays visible in all modes (audit-A2 override —
+   * the dialect setting is meaningful to the linter even when there's
+   * no source pane).
    */
   mode?: BundleMode;
+  /**
+   * Spec 050 refactor / W1 — slot for the `Proofread ▾` dropdown
+   * trigger. Rendered in the desktop right cluster between Check and
+   * SaveStatus when `mode === "monolingual"`. The parent owns the
+   * trigger so the run-options state (Register, Skip-style) lives
+   * with the proofread reducer instead of leaking into Header props.
+   */
+  proofreadAction?: ReactNode;
 }
 
 /**
@@ -394,8 +416,10 @@ export function Header({
   isDirty,
   onOpenSidebar,
   mode,
+  proofreadAction,
 }: HeaderProps) {
   const isMobile = useIsMobile();
+  const isMonolingual = mode === "monolingual";
 
   if (isMobile) {
     return (
@@ -435,6 +459,9 @@ export function Header({
           />
         )}
 
+        {/* W1: mobile Proofread trigger lives in the right cluster too. */}
+        {proofreadAction}
+
         <SaveIndicatorCompact status={saveStatus} />
 
         <OverflowMenu
@@ -445,6 +472,7 @@ export function Header({
           onSave={onSave}
           variant={variant}
           onVariantChange={onVariantChange}
+          hideRunChecks={isMonolingual}
         />
       </header>
     );
@@ -513,7 +541,7 @@ export function Header({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-        {onRunChecks && (
+        {onRunChecks && !isMonolingual && (
           <button
             onClick={onRunChecks}
             disabled={isChecking}
@@ -552,12 +580,17 @@ export function Header({
           </button>
         )}
 
+        {/* W1: Proofread ▾ slot — rendered between Check/Save and Export
+            when in monolingual mode. The parent owns the trigger so the
+            dropdown menu state lives with the proofread reducer. */}
+        {proofreadAction}
+
         <SaveStatusText status={saveStatus} onRetry={onSave} />
 
         <button
           onClick={onExport}
           className="flex items-center gap-2 rounded-md bg-primary px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
-          aria-label="Export Markdown"
+          aria-label={isMonolingual ? "Save and share" : "Export Markdown"}
         >
           <svg
             className="h-3.5 w-3.5"
@@ -572,7 +605,7 @@ export function Header({
               d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
             />
           </svg>
-          Export
+          {isMonolingual ? "Save & share" : "Export"}
         </button>
       </div>
     </header>

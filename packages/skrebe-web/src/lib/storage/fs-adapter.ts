@@ -501,6 +501,10 @@ export class FilesystemStorageAdapter implements StorageAdapter {
         title: id,
         updatedAt: new Date(md.lastModified).toISOString(),
         ...(sourcePreview !== undefined && { sourcePreview }),
+        // W1 / audit-E5: FS-mode docs default to monolingual — a bare
+        // `.md` file is target-only by convention. If we ever need
+        // bilingual precision here, read the `.papia.json` sidecar.
+        mode: "monolingual",
       });
     }
     return previews.sort((a, b) => {

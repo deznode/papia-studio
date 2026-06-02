@@ -9,6 +9,7 @@ import {
   type ReviewEvent,
   type GlossaryEntry,
   type TMBand,
+  type BundleMode,
 } from "@papia/text-core";
 import { SplitView, type PaneToggleAction } from "./SplitView";
 import type { EditorHandle } from "./Editor";
@@ -107,6 +108,11 @@ interface EditorViewProps {
    * this to `proofread.markOutdated`.
    */
   onProofreadStale?: (paragraphId: string) => void;
+  /**
+   * Spec 050 refactor / W1 — forwarded to `SplitView.mode`. Drives the
+   * audit-A1 fix (suppress `+ Add English source` chrome in monolingual).
+   */
+  mode?: BundleMode;
 }
 
 export function EditorView({
@@ -126,6 +132,7 @@ export function EditorView({
   onAddToGlossary,
   proofreadOverlay,
   onProofreadStale,
+  mode,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -316,6 +323,7 @@ export function EditorView({
       onAddToGlossary={onAddToGlossary}
       proofreadOverlay={proofreadOverlay}
       onProofreadStale={onProofreadStale}
+      mode={mode}
     />
   );
 }

@@ -5,6 +5,7 @@ import type {
   DocumentBundle,
   Annotation,
   GlossaryEntry,
+  BundleMode,
 } from "@papia/text-core";
 import { Editor, type EditorHandle } from "./Editor";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
@@ -46,6 +47,14 @@ interface SplitViewProps {
   proofreadOverlay?: boolean;
   /** Spec 050: forwarded to the target Editor's stale-detector ViewPlugin. */
   onProofreadStale?: (paragraphId: string) => void;
+  /**
+   * Spec 050 refactor / W1 — bundle mode. Drives the audit-A1 fix: when
+   * `monolingual`, the target-only header (with `KRIOLU / SOTAVENTO`
+   * eyebrow and `+ Add English source` affordance) is **not rendered**
+   * — converting mono → bilingual is a deliberate command, not a chrome
+   * button. Bilingual + source-only paths are unchanged.
+   */
+  mode?: BundleMode;
 }
 
 const MIN_PANE_PCT = 20;
@@ -162,7 +171,9 @@ export function SplitView({
   onAddToGlossary,
   proofreadOverlay,
   onProofreadStale,
+  mode,
 }: SplitViewProps) {
+  const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -406,7 +417,7 @@ export function SplitView({
         <div className="flex flex-1 flex-col overflow-hidden">
           {hasTarget ? (
             <>
-              {targetOnlyHeader}
+              {!isMonolingual && targetOnlyHeader}
               {targetEditor}
             </>
           ) : (
@@ -518,7 +529,7 @@ export function SplitView({
         <div className="flex w-full flex-col">
           {hasTarget ? (
             <>
-              {targetOnlyHeader}
+              {!isMonolingual && targetOnlyHeader}
               {targetEditor}
             </>
           ) : (

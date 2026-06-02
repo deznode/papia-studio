@@ -2209,19 +2209,20 @@ export default function EditorPage() {
             isDirty={isDirty}
             onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
             mode={bundleMode}
+            proofreadAction={
+              isMonolingual ? (
+                <ProofreadToolbar
+                  register={proofreadRegister}
+                  skipStyle={proofreadSkipStyle}
+                  isBusy={proofreadIsBusy}
+                  onRunWholeDoc={handleProofreadWholeDoc}
+                  onRunSelection={handleProofreadSelection}
+                  onRegisterChange={setProofreadRegister}
+                  onSkipStyleChange={setProofreadSkipStyle}
+                />
+              ) : undefined
+            }
           />
-          {/* spec 050 T-15: proofread toolbar above the doc when monolingual */}
-          {isMonolingual && (
-            <ProofreadToolbar
-              register={proofreadRegister}
-              skipStyle={proofreadSkipStyle}
-              isBusy={proofreadIsBusy}
-              onRunWholeDoc={handleProofreadWholeDoc}
-              onRunSelection={handleProofreadSelection}
-              onRegisterChange={setProofreadRegister}
-              onSkipStyleChange={setProofreadSkipStyle}
-            />
-          )}
           <div className="flex flex-1 overflow-hidden">
             <EditorView
               bundle={bundle}
@@ -2246,6 +2247,7 @@ export default function EditorPage() {
               onAddToGlossary={handleAddToGlossary}
               proofreadOverlay={isMonolingual}
               onProofreadStale={proofread.markOutdated}
+              mode={bundleMode}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
             {isMonolingual && (
@@ -2409,7 +2411,10 @@ export default function EditorPage() {
                   ? "—"
                   : `${bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words`}
               </span>
-              {totalCount > 0 && (
+              {/* W1 / audit-E2: APPROVED + TM PAUSED are translation-flow
+                  segments — hide them in monolingual mode so the status
+                  bar reads as proofread-relevant only. */}
+              {!isMonolingual && totalCount > 0 && (
                 <>
                   <span className="h-3 w-px bg-border"></span>
                   <span
@@ -2419,7 +2424,7 @@ export default function EditorPage() {
                   </span>
                 </>
               )}
-              {!isTMAligned && totalCount > 0 && (
+              {!isMonolingual && !isTMAligned && totalCount > 0 && (
                 <span
                   className="text-[10px] tracking-wider text-warning uppercase"
                   title="Source and target have different paragraph counts — TM will not record approvals until aligned."

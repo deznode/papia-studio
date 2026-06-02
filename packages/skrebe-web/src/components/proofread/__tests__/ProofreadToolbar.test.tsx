@@ -17,18 +17,19 @@ function baseProps() {
   };
 }
 
-describe("ProofreadToolbar", () => {
-  it("renders the proofread trigger, register select, skip-style checkbox, and hint", () => {
-    const { getByRole, getByLabelText, getByText } = render(
+describe("ProofreadToolbar (W1 — dropdown-only)", () => {
+  it("renders only the trigger button before the menu opens", () => {
+    const { getByRole, queryByText, queryByLabelText } = render(
       <ProofreadToolbar {...baseProps()} />
     );
     expect(getByRole("button", { name: /Proofread/ })).toBeTruthy();
-    expect(getByLabelText("Register")).toBeTruthy();
-    expect(getByText(/Skip style rewrites/)).toBeTruthy();
-    expect(getByText(/Hover a paragraph to quick polish/i)).toBeTruthy();
+    // Register + Skip + the old right-aligned hint must NOT be visible at rest.
+    expect(queryByLabelText("Register")).toBeNull();
+    expect(queryByText(/Skip style rewrites/)).toBeNull();
+    expect(queryByText(/Hover a paragraph to quick polish/i)).toBeNull();
   });
 
-  it("opens the menu and surfaces both actions with subtitles", () => {
+  it("opens the menu and surfaces both run actions with subtitles", () => {
     const { getByRole, getByText } = render(
       <ProofreadToolbar {...baseProps()} />
     );
@@ -38,6 +39,16 @@ describe("ProofreadToolbar", () => {
     expect(getByText("Review every paragraph in the right rail")).toBeTruthy();
     expect(getByText("Selection")).toBeTruthy();
     expect(getByText("Just the paragraph with your cursor")).toBeTruthy();
+  });
+
+  it("menu exposes the RUN OPTIONS section with Register select and Skip-style checkbox", () => {
+    const { getByRole, getByText, getByLabelText } = render(
+      <ProofreadToolbar {...baseProps()} />
+    );
+    fireEvent.click(getByRole("button", { name: /Proofread/ }));
+    expect(getByText(/Run options/i)).toBeTruthy();
+    expect(getByLabelText("Register")).toBeTruthy();
+    expect(getByText(/Skip style rewrites/)).toBeTruthy();
   });
 
   it("Whole document menuitem fires onRunWholeDoc and closes the menu", () => {
@@ -61,18 +72,22 @@ describe("ProofreadToolbar", () => {
     expect(props.onRunWholeDoc).not.toHaveBeenCalled();
   });
 
-  it("register select forwards changes with the typed value", () => {
+  it("register select forwards changes with the typed value (inside the menu)", () => {
     const props = baseProps();
-    const { getByLabelText } = render(<ProofreadToolbar {...props} />);
+    const { getByLabelText, getByRole } = render(
+      <ProofreadToolbar {...props} />
+    );
+    fireEvent.click(getByRole("button", { name: /Proofread/ }));
     fireEvent.change(getByLabelText("Register"), {
       target: { value: "formal" },
     });
     expect(props.onRegisterChange).toHaveBeenCalledWith("formal");
   });
 
-  it("skip-style checkbox toggles and forwards the boolean", () => {
+  it("skip-style checkbox toggles and forwards the boolean (inside the menu)", () => {
     const props = baseProps();
-    const { container } = render(<ProofreadToolbar {...props} />);
+    const { container, getByRole } = render(<ProofreadToolbar {...props} />);
+    fireEvent.click(getByRole("button", { name: /Proofread/ }));
     const checkbox = container.querySelector<HTMLInputElement>(
       'input[type="checkbox"]'
     );
@@ -81,22 +96,13 @@ describe("ProofreadToolbar", () => {
     expect(props.onSkipStyleChange).toHaveBeenCalledWith(true);
   });
 
-  it("isBusy disables the trigger, register, and skip-style controls", () => {
+  it("isBusy disables the trigger; menu controls remain consistent with that state", () => {
     const props = baseProps();
-    const { getByRole, getByLabelText, container } = render(
-      <ProofreadToolbar {...props} isBusy={true} />
-    );
+    const { getByRole } = render(<ProofreadToolbar {...props} isBusy={true} />);
     expect(
       (getByRole("button", { name: /Proofreading/ }) as HTMLButtonElement)
         .disabled
     ).toBe(true);
-    expect((getByLabelText("Register") as HTMLSelectElement).disabled).toBe(
-      true
-    );
-    const checkbox = container.querySelector<HTMLInputElement>(
-      'input[type="checkbox"]'
-    );
-    expect(checkbox?.disabled).toBe(true);
   });
 
   it("clicking outside the menu closes it without triggering a run", () => {

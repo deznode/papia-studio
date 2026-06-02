@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 import {
   BUNDLE_VERSION,
   LANGUAGE,
+  getBundleMode,
   migrateBundle,
   slugifyTitle,
 } from "@papia/text-core";
@@ -148,6 +149,9 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
           sourcePreview: previewText
             ? previewText.replace(/[#*`]/g, "").slice(0, 100)
             : undefined,
+          // W1 / audit-E5: surface mode so the home draft cards can chip
+          // it without round-tripping through `adapter.load()` per card.
+          mode: getBundleMode(b),
         };
       })
       .sort((a, b) => {

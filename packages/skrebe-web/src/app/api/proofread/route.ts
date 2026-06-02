@@ -219,9 +219,15 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   }
 
   try {
-    const isEvalRun = request.headers.get("x-eval-run") === "1";
-    // Eval mode bypasses BYOK auth + rate-limit on the default google path
-    // (matches translate posture). Other providers still require BYOK.
+    // Eval-run sampling pin + auth bypass are dev/test affordances for the
+    // local regression harness (`pnpm eval:proofread` against
+    // `http://localhost:3001`). Hard-gating on `NODE_ENV !== 'production'`
+    // keeps the bypass dead code in `next build` so a `x-eval-run: 1` header
+    // can never drain the server's `GOOGLE_GENERATIVE_AI_API_KEY` quota
+    // from a deployed environment.
+    const isEvalRun =
+      request.headers.get("x-eval-run") === "1" &&
+      process.env.NODE_ENV !== "production";
     const evalBypassesAuth = isEvalRun && provider === "google";
 
     const quota =
@@ -345,10 +351,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       );
     }
     console.error("Proofread API error:", error);
+    // Only echo the underlying error message on the BYOK path — server-key
+    // requests get the fixed string to avoid leaking model-provider internals
+    // (matches translate's posture in `api/translate/route.ts`).
     return NextResponse.json(
       {
         error: "MODEL_ERROR",
-        details: error instanceof Error ? error.message : "Proofread failed",
+        details:
+          byok && error instanceof Error ? error.message : "Proofread failed",
       },
       { status: 500 }
     );

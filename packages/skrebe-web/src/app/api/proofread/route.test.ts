@@ -328,6 +328,35 @@ describe("POST /api/proofread", () => {
     expect(checkAuthAndRateLimit).not.toHaveBeenCalled();
   });
 
+  // S1 hardening: the eval-run header is a dev/test affordance for the local
+  // regression harness. In production it must be inert so a public caller
+  // can't drain the server's `GOOGLE_GENERATIVE_AI_API_KEY` quota or pin
+  // sampling to greedy via an unauthenticated header.
+  it("does NOT bypass rate-limit when x-eval-run: 1 in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      await POST(makeRequest(validBody(), { "x-eval-run": "1" }));
+      expect(checkAuthAndRateLimit).toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("does NOT pin sampling when x-eval-run: 1 in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      await POST(makeRequest(validBody(), { "x-eval-run": "1" }));
+      const call = vi.mocked(generateObject).mock.calls[0]![0] as {
+        temperature: number;
+        topK?: number;
+      };
+      expect(call.temperature).toBeGreaterThan(0);
+      expect(call.topK).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   // --- Server-side response filtering --------------------------------------
 
   it("drops proposals with unknown paragraphId", async () => {
@@ -521,7 +550,26 @@ describe("POST /api/proofread", () => {
     expect(body.provider).toBe("anthropic");
   });
 
-  it("returns 500 MODEL_ERROR when generateObject throws", async () => {
+  it("returns 500 MODEL_ERROR with fixed details string on non-BYOK path", async () => {
+    // S2: server-key requests must not leak the underlying error message;
+    // mirrors `api/translate/route.ts`'s fixed-string posture.
+    vi.mocked(generateObject).mockRejectedValue(new Error("upstream blew up"));
+    const res = await POST(makeRequest(validBody()));
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.error).toBe("MODEL_ERROR");
+    expect(body.details).toBe("Proofread failed");
+  });
+
+  it("returns 500 MODEL_ERROR with error.message details on BYOK path", async () => {
+    // S2: BYOK callers own the upstream key, so surfacing the provider's
+    // message is useful (and matches the existing 401 BYOK posture below).
+    vi.mocked(getModel).mockReturnValue({
+      model: "mock-byok-model" as never,
+      provider: "google",
+      modelId: "gemini-2.5-flash",
+      byok: true,
+    });
     vi.mocked(generateObject).mockRejectedValue(new Error("upstream blew up"));
     const res = await POST(makeRequest(validBody()));
     expect(res.status).toBe(500);

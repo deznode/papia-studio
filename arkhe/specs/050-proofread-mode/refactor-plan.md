@@ -2,8 +2,9 @@
 
 # Spec 050 — Proofread Mode Refactor Plan
 
-**Status:** In Progress
+**Status:** W1 shipped (1406732); W2–W7 pending.
 **Branch:** `feat/050-proofread-refactor` (off `main` @ `d9b2a55`)
+**Visual verification:** W1 A/B'd against handoff @ 2026-06-02 — screenshots `.playwright-cli/w1-0{1..4}-*.png` (mono-empty, mono-populated, proofread-dropdown, drafts-modechip). All audit IDs in W1 scope resolved (A1, A2 override, A10, C9, E2, E3, E5). Editor body font + line-number gutter + centered card stay as expected gaps for W4.
 **Driven by:** `.claude-design/Skrebe Proofread/design_handoff_proofread_mode_refactor/README.md` + `arkhe/specs/050-proofread-mode/visual-audit.md`
 **PR posture:** Single branch, single PR at end (W1–W7 land as wave-tagged commits).
 

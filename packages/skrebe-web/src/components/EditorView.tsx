@@ -124,6 +124,14 @@ interface EditorViewProps {
    * Owned by the editor page (persisted per-document via localStorage).
    */
   sourceView?: boolean;
+  /**
+   * PR #123 fix #3 — fires with the underlying target editor's view-epoch
+   * every time its CM6 `EditorView` is (re-)constructed. The page threads
+   * this into its proofread-wiring effect deps so bridge / anchors /
+   * proposals reattach after a remount (sourceView / lineNumbers /
+   * monolingual flip).
+   */
+  onTargetViewEpochChange?: (epoch: number) => void;
 }
 
 export function EditorView({
@@ -146,6 +154,7 @@ export function EditorView({
   mode,
   lineNumbers,
   sourceView,
+  onTargetViewEpochChange,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -350,6 +359,7 @@ export function EditorView({
       mode={mode}
       lineNumbers={lineNumbers}
       sourceView={sourceView}
+      onTargetViewEpochChange={onTargetViewEpochChange}
     />
   );
 }

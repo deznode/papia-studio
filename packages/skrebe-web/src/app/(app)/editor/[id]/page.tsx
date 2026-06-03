@@ -247,6 +247,14 @@ export default function EditorPage() {
   // Refs to editors for external access (scroll-to-position, read selection)
   const sourceEditorRef = useRef<EditorHandle | null>(null);
   const targetEditorRef = useRef<EditorHandle | null>(null);
+  // PR #123 fix #3 — observed view-epoch for the target editor. Bumps every
+  // time the underlying CM6 `EditorView` is reconstructed (sourceView /
+  // lineNumbers / monolingual toggle, etc). Threading it into the four
+  // proofread-wiring effect dep arrays below re-attaches bridge / paragraph
+  // anchors / active proposals / proposal-effect dispatcher after a
+  // remount. Without it, the new view starts with no bridge and the
+  // proofread loop silently dies.
+  const [targetViewEpoch, setTargetViewEpoch] = useState(0);
 
   // FS-mode active file path (spec 036 §Active-file routing). In IDB mode,
   // null. In FS mode, mirrors the `?file=` query param if present, else
@@ -1880,6 +1888,10 @@ export default function EditorPage() {
   // ---- W4 page→CM6 effect dispatchers ----
 
   // Wire the bridge into the CM6 state once the view is available.
+  // PR #123 fix #3 — depend on `targetViewEpoch` so this re-fires after
+  // the target Editor's CM6 view is reconstructed (sourceView / lineNumbers
+  // toggle). Without it the new view starts with no bridge and the
+  // proofread loop silently dies on the next ✦ click.
   useEffect(() => {
     if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
@@ -1887,7 +1899,7 @@ export default function EditorPage() {
     view.dispatch({
       effects: setOverlayBridgeEffect.of(proofreadOverlayBridge),
     });
-  }, [isMonolingual, proofreadOverlayBridge]);
+  }, [isMonolingual, proofreadOverlayBridge, targetViewEpoch]);
 
   // Publish paragraph anchors (✦ gutter) whenever the target text changes.
   // The dispatch must happen after the editor view exists AND after the
@@ -1918,7 +1930,10 @@ export default function EditorPage() {
       v.requestMeasure();
     });
     return () => cancelAnimationFrame(raf);
-  }, [isMonolingual, bundle?.target?.text]);
+    // PR #123 fix #3 — `targetViewEpoch` re-publishes anchors after a
+    // view remount; the new view starts with empty anchors and would not
+    // render any ✦ gutter sparks until the next docChanged.
+  }, [isMonolingual, bundle?.target?.text, targetViewEpoch]);
 
   // Publish the active proposal records so the stale-detector knows which
   // paragraphs to watch. Pending-only — applied/ignored/outdated paragraphs
@@ -1944,7 +1959,17 @@ export default function EditorPage() {
       });
     }
     view.dispatch({ effects: setActiveProposalsEffect.of(records) });
-  }, [isMonolingual, proofread.pendingIds, proofread.state.proposals]);
+    // PR #123 fix #3 — re-publish the active proposal records after a
+    // view remount so the new stale-detector ViewPlugin knows what to
+    // watch. Without this, any pending proposals survive in React state
+    // but the detector treats the doc as having zero records and never
+    // flips MARK_OUTDATED.
+  }, [
+    isMonolingual,
+    proofread.pendingIds,
+    proofread.state.proposals,
+    targetViewEpoch,
+  ]);
 
   // Drive setProposalEffect / clearProposalEffect from
   // `activeOverlayParagraphId`.
@@ -1984,10 +2009,13 @@ export default function EditorPage() {
         CMEditorView.scrollIntoView(startOffset, { y: "center" }),
       ],
     });
+    // PR #123 fix #3 — re-dispatch setProposalEffect after a remount so
+    // an active overlay (if any) reappears on the new view.
   }, [
     isMonolingual,
     proofread.state.activeOverlayParagraphId,
     proofread.state.proposals,
+    targetViewEpoch,
   ]);
 
   // ---- W4 popover anchor coords ----
@@ -2375,6 +2403,7 @@ export default function EditorPage() {
               mode={bundleMode}
               lineNumbers={settings.lineNumbers}
               sourceView={sourceView}
+              onTargetViewEpochChange={setTargetViewEpoch}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
             {isMonolingual && (

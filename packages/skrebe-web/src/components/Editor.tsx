@@ -90,6 +90,16 @@ interface EditorProps {
    * extension set is structural, not a runtime reconfigure.
    */
   sourceView?: boolean;
+  /**
+   * PR #123 fix #3 — fires with a monotonically increasing integer every
+   * time the underlying `EditorView` is (re-)constructed. The page-level
+   * effects that dispatch CM6 effects via `targetEditorRef.current?.getView()`
+   * must thread this epoch into their dep arrays so they re-fire and
+   * reattach bridge/anchors/proposals after a remount (sourceView toggle,
+   * monolingual flip, lineNumbers toggle). Without it the new view starts
+   * with no bridge wired and the proofread loop silently dies.
+   */
+  onViewEpochChange?: (epoch: number) => void;
 }
 
 /**
@@ -122,14 +132,17 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     monolingual = false,
     lineNumbers = false,
     sourceView = false,
+    onViewEpochChange,
   },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const viewEpochRef = useRef(0);
   const onChangeRef = useRef(onChange);
   const onAddToGlossaryRef = useRef(onAddToGlossary);
   const onProofreadStaleRef = useRef(onProofreadStale);
+  const onViewEpochChangeRef = useRef(onViewEpochChange);
   const prevCoverageRef = useRef<Set<string>>(new Set());
 
   const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
@@ -141,6 +154,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onChangeRef.current = onChange;
     onAddToGlossaryRef.current = onAddToGlossary;
     onProofreadStaleRef.current = onProofreadStale;
+    onViewEpochChangeRef.current = onViewEpochChange;
     glossaryTermsRef.current = glossaryEntries ?? [];
   });
   const glossarySource = useMemo(
@@ -215,6 +229,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     });
 
     viewRef.current = view;
+
+    // PR #123 fix #3 — bump the view epoch so the page's effects that need
+    // to re-attach (bridge / paragraph anchors / active proposals /
+    // proposal-effect dispatcher) can observe the remount via dep arrays.
+    // Notifying via a ref-captured callback keeps the prop reactive without
+    // re-triggering this effect (which would be a remount loop).
+    viewEpochRef.current += 1;
+    onViewEpochChangeRef.current?.(viewEpochRef.current);
 
     return () => {
       view.destroy();

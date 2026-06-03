@@ -68,6 +68,12 @@ interface SplitViewProps {
    * surface fills the editor pane.
    */
   sourceView?: boolean;
+  /**
+   * PR #123 fix #3 — forwarded onto every target `<Editor>` instance so
+   * the page can observe target-view remounts and reattach its proofread
+   * effects.
+   */
+  onTargetViewEpochChange?: (epoch: number) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -187,6 +193,7 @@ export function SplitView({
   mode,
   lineNumbers = false,
   sourceView = false,
+  onTargetViewEpochChange,
 }: SplitViewProps) {
   const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
@@ -366,6 +373,7 @@ export function SplitView({
         monolingual={isMonolingual}
         lineNumbers={lineNumbers}
         sourceView={sourceView}
+        onViewEpochChange={onTargetViewEpochChange}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -527,6 +535,7 @@ export function SplitView({
                 onAddToGlossary={onTargetAddToGlossary}
                 proofreadOverlay={proofreadOverlay}
                 onProofreadStale={onProofreadStale}
+                onViewEpochChange={onTargetViewEpochChange}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -666,6 +675,7 @@ export function SplitView({
             onAddToGlossary={onTargetAddToGlossary}
             proofreadOverlay={proofreadOverlay}
             onProofreadStale={onProofreadStale}
+            onViewEpochChange={onTargetViewEpochChange}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">

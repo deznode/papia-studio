@@ -84,7 +84,7 @@ Toolbar shape becomes mode-invariant. Button set, naming, and heights match in b
 
 ## Component & file changes
 
-**A. FS adapter lock + StartChooser**
+#### A. FS adapter lock + StartChooser
 
 - `packages/skrebe-web/src/lib/storage/fs-adapter.ts`
   - `create()`: throw when `source !== undefined`
@@ -92,13 +92,13 @@ Toolbar shape becomes mode-invariant. Button set, naming, and heights match in b
 - `packages/skrebe-web/src/components/StartChooser.tsx`: disable Bilingual `ChoiceCard` when adapter kind is FS; tooltip
 - `packages/skrebe-web/src/components/Home.tsx`: pass adapter kind down to StartChooser
 
-**B. Mode chip → convert dropdown**
+#### B. Mode chip → convert dropdown
 
 - `packages/skrebe-web/src/components/Header.tsx`: `ModeChip` becomes interactive (click opens menu)
 - New `packages/skrebe-web/src/components/ModeConvertMenu.tsx`: dropdown with the two mode options + confirmation modal for destructive direction
 - `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`: `handleConvertMode(target: BundleMode)` handler that mutates `bundle.mode` (+ deletes `bundle.source` for bilingual→mono); reuses existing save path
 
-**C. Header consolidation**
+#### C. Header consolidation
 
 - `packages/skrebe-web/src/components/Header.tsx`:
   - Drop `!isMonolingual` guard on Check at `:613`
@@ -108,7 +108,7 @@ Toolbar shape becomes mode-invariant. Button set, naming, and heights match in b
   - Add `title=` tooltips to every action button
 - `packages/skrebe-web/src/components/EditorView.tsx:232,274`: rename "AI Translate" → "AI Draft"; swap sparkle → `Languages` icon
 
-**D. Tests**
+#### D. Tests
 
 - `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter.test.ts`:
   - `create({ source })` throws
@@ -123,7 +123,7 @@ Toolbar shape becomes mode-invariant. Button set, naming, and heights match in b
 - `packages/skrebe-web/src/components/__tests__/StartChooser.test.tsx`:
   - Bilingual ChoiceCard disabled-state when FS adapter
 
-**E. Docs**
+#### E. Docs
 
 - New ADR (**ADR-0023**): "FS-mode is monolingual-only"
 - Update memory `[[050_fs_adapter_sidecar_mode_followup]]` → mark resolved-by-different-mechanism (link to ADR-0023)

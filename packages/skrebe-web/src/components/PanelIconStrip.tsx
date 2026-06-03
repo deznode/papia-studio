@@ -1,27 +1,26 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { BundleMode, CheckSummary } from "@papia/text-core";
+import type { CheckSummary } from "@papia/text-core";
+import {
+  Sparkles,
+  TriangleAlert,
+  Clock,
+  ListChecks,
+  Bookmark,
+  BookOpen,
+} from "lucide-react";
 import type { RightPanel } from "@/types";
 import {
   BADGE_SEVERITY_STYLES,
   BADGE_DEFAULT_STYLE,
   type BadgeSeverity,
 } from "@/lib/badge-styles";
-import { SparkleIcon } from "./icons/SparkleIcon";
 
 interface PanelIconStripProps {
   activePanel: RightPanel;
   onTogglePanel: (panel: Exclude<RightPanel, "none">) => void;
-  /**
-   * Spec 050 refactor / W5 — drives the first activity-bar slot.
-   * `"monolingual"` swaps the top item from Issues → Proofread; bilingual
-   * keeps Issues. The four common items (history, reviewlog, glossary,
-   * wordlist) are mode-invariant.
-   */
-  mode: BundleMode;
   issuesSummary: CheckSummary | null;
-  /** Spec 050 refactor / W5 — Proofread badge count (monolingual only). */
   proofreadProposalCount: number;
   versionCount: number;
   reviewLogCount: number;
@@ -42,33 +41,19 @@ interface PanelItem {
   ariaLabel?: string;
 }
 
-const ISSUES_ITEM: PanelItem = {
-  id: "issues",
-  label: "Issues",
-  shortcut: "⌘⇧M",
-  icon: (
-    <svg
-      className="h-5 w-5"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-      />
-    </svg>
-  ),
-};
-
 const PROOFREAD_ITEM: PanelItem = {
   id: "proofread",
   label: "Proofread",
   shortcut: "⌘⇧P",
-  icon: <SparkleIcon className="h-5 w-5" />,
+  icon: <Sparkles className="h-5 w-5" aria-hidden="true" />,
   ariaLabel: "Toggle Proofread panel",
+};
+
+const ISSUES_ITEM: PanelItem = {
+  id: "issues",
+  label: "Issues",
+  shortcut: "⌘⇧M",
+  icon: <TriangleAlert className="h-5 w-5" aria-hidden="true" />,
 };
 
 const COMMON_ITEMS: PanelItem[] = [
@@ -76,88 +61,31 @@ const COMMON_ITEMS: PanelItem[] = [
     id: "history",
     label: "History",
     shortcut: "⌘⇧H",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
+    icon: <Clock className="h-5 w-5" aria-hidden="true" />,
   },
   {
     id: "reviewlog",
     label: "Review Log",
     shortcut: "⌘⇧R",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-        />
-      </svg>
-    ),
+    icon: <ListChecks className="h-5 w-5" aria-hidden="true" />,
   },
   {
     id: "glossary",
     label: "Glossary",
     shortcut: "⌘⇧G",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-        />
-      </svg>
-    ),
+    icon: <Bookmark className="h-5 w-5" aria-hidden="true" />,
   },
   {
     id: "wordlist",
     label: "Dictionary",
     shortcut: "⌘K",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
-        />
-      </svg>
-    ),
+    icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
   },
 ];
 
 export function PanelIconStrip({
   activePanel,
   onTogglePanel,
-  mode,
   issuesSummary,
   proofreadProposalCount,
   versionCount,
@@ -165,9 +93,6 @@ export function PanelIconStrip({
   glossaryCount,
   wordListCount,
 }: PanelIconStripProps) {
-  const isMonolingual = mode === "monolingual";
-  const firstItem = isMonolingual ? PROOFREAD_ITEM : ISSUES_ITEM;
-
   function getBadge(panelId: PanelItem["id"]): BadgeInfo | null {
     switch (panelId) {
       case "issues": {
@@ -235,15 +160,18 @@ export function PanelIconStrip({
     <div className="flex w-12 shrink-0 flex-col items-center border-l border-border bg-background-secondary">
       <div className="h-9 w-full shrink-0 border-b border-border" />
       <div className="flex w-full flex-col items-center gap-1 py-2">
-        {renderItem(firstItem)}
-        {/* Spec 050 refactor / W5 — hairline separator between the
-            mode-specific first item (Issues or Proofread) and the four
-            mode-invariant common items. */}
+        {renderItem(PROOFREAD_ITEM)}
+        {/* Spec 050 refactor / W5 (revised 2026-06-03) — permanent hairline
+            between "this-document review" (Proofread) and shared/global
+            knowledge sources (Issues + History + Review log + Glossary +
+            Dictionary). Reads as a section rule, not a mode marker — strip
+            is mode-invariant per the design-intent override. */}
         <div
           aria-hidden="true"
           className="mt-1 mb-2 h-px w-6 bg-border"
           data-testid="panel-strip-separator"
         />
+        {renderItem(ISSUES_ITEM)}
         {COMMON_ITEMS.map(renderItem)}
       </div>
     </div>

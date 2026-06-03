@@ -656,22 +656,6 @@ export default function EditorPage() {
     });
   }, [sourceViewKey]);
 
-  // Spec 050 refactor / W5 — when the bundle mode flips, coerce the docked
-  // panel selection so the activity bar stays consistent with the surface:
-  //   monolingual → never resolve "issues"  (Proofread takes its slot)
-  //   bilingual   → never resolve "proofread" (Issues comes back)
-  // Other panels (history/glossary/wordlist/reviewlog) are mode-invariant
-  // and pass through untouched. Guard mirrors the canonical pre-load pattern
-  // (see line 485) so this effect never acts on a fallback `bundleMode`.
-  useEffect(() => {
-    if (loading || !bundle) return;
-    if (isMonolingual && activeRightPanel === "issues") {
-      setActiveRightPanel("proofread");
-    } else if (!isMonolingual && activeRightPanel === "proofread") {
-      setActiveRightPanel("issues");
-    }
-  }, [loading, bundle, isMonolingual, activeRightPanel]);
-
   // spec-050 W3 — proofread review state. Register + skipStyle are per-run
   // (NOT persisted to Dexie / localStorage — FR-005). The reducer in
   // `useProofread` owns proposal state and the phase machine.
@@ -2541,7 +2525,6 @@ export default function EditorPage() {
                 <PanelIconStrip
                   activePanel={activeRightPanel}
                   onTogglePanel={togglePanel}
-                  mode={bundleMode}
                   issuesSummary={checkSummary}
                   proofreadProposalCount={proofreadProposalCount}
                   versionCount={versions.length}

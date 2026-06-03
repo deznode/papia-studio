@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, type ReactNode } from "react";
+import { CodeXml } from "lucide-react";
 import type {
   DocumentBundle,
   CheckSummary,
@@ -443,21 +444,7 @@ function SourceViewToggle({
           : "border-border text-foreground-muted hover:bg-background-tertiary hover:text-foreground")
       }
     >
-      <svg
-        className="h-[15px] w-[15px]"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.8}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        {/* "</>" angle brackets — IDE convention; mirrors the prototype's
-         * etop view-control button. */}
-        <path d="M8 6l-5 6 5 6" />
-        <path d="M16 6l5 6-5 6" />
-      </svg>
+      <CodeXml className="h-[15px] w-[15px]" aria-hidden="true" />
     </button>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from "react";
 import Link from "next/link";
-import { Store } from "lucide-react";
+import { Sparkles, Store } from "lucide-react";
 import type { BundleMode } from "@papia/text-core";
 import type { RightPanel } from "@/types";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
@@ -13,7 +13,6 @@ import {
   BADGE_DEFAULT_STYLE,
   type BadgeSeverity,
 } from "@/lib/badge-styles";
-import { SparkleIcon } from "./icons/SparkleIcon";
 
 interface MobileTabBarProps {
   activePanel: RightPanel;
@@ -65,7 +64,7 @@ const ISSUES_TAB: TabItem = {
 const PROOFREAD_TAB: TabItem = {
   id: "proofread",
   label: "Proofread",
-  icon: <SparkleIcon className="h-5 w-5" />,
+  icon: <Sparkles className="h-5 w-5" aria-hidden="true" />,
 };
 
 const COMMON_PRIMARY_TABS: TabItem[] = [

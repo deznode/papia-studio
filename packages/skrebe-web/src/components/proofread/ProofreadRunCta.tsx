@@ -13,7 +13,7 @@
 
 "use client";
 
-import { SparkleIcon } from "@/components/icons/SparkleIcon";
+import { Sparkles } from "lucide-react";
 
 export interface ProofreadRunCtaProps {
   isBusy: boolean;
@@ -29,7 +29,7 @@ export function ProofreadRunCta({
       className="flex flex-col items-center gap-3 px-4 py-10 text-center"
       data-proofread-run-cta
     >
-      <SparkleIcon className="h-6 w-6 text-foreground-faint" />
+      <Sparkles className="h-6 w-6 text-foreground-faint" aria-hidden="true" />
       <p className="max-w-[26ch] text-[13px] text-foreground-muted">
         Check this document for orthography and style.
       </p>

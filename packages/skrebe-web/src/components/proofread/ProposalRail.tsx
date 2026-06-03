@@ -18,6 +18,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { ProofreadRunCta } from "./ProofreadRunCta";
@@ -222,19 +223,7 @@ export function ProposalRail({
           aria-label="Close proofread rail (Esc)"
           title="Close (Esc)"
         >
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </header>
 

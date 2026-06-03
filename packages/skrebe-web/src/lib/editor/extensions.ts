@@ -178,6 +178,15 @@ const monolingualTheme = EditorView.theme({
   "&.cm-focused": {
     outline: "none",
   },
+  // Suppress the global `:focus-visible` ring (globals.css:367) on the
+  // contenteditable surface. The manuscript card's `overflow-hidden`
+  // clips the top/right/bottom of the ring but leaves a 4px blue strip
+  // visible inside the gutter column on the left. CM6 already owns the
+  // caret/selection affordances; the global ring just bleeds chrome.
+  ".cm-content:focus-visible, .cm-content:focus": {
+    outline: "none",
+    boxShadow: "none",
+  },
 });
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {

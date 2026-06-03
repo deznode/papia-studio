@@ -8,9 +8,12 @@
  * hint footer (j/k/y/n) is intentionally omitted — mobile is tap-only and
  * NO "Continue on desktop" affordance is shown (FR-009).
  *
- * Closing the sheet calls `onClose` which the page wires to
- * `proofread.rejectAll()`, mirroring the desktop ✕ behavior so dismissing
- * the surface always clears state.
+ * `onClose` is the non-destructive "hide the sheet" gesture — page wires it
+ * to a panel-collapse so the proposal queue survives a backdrop tap.
+ * `onRejectAll` is the destructive "discard the run" action and lives
+ * behind the explicit "Reject all" header button + ConfirmDialog. (PR #123
+ * review fix #6 — desktop's docked-rail ✕ also collapses; both surfaces
+ * now share the same semantic.)
  */
 
 "use client";

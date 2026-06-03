@@ -187,8 +187,13 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
     expect(onRejectAll).toHaveBeenCalledTimes(1);
   });
 
-  it("invokes onClose when the backdrop is clicked (mirrors desktop ✕ behavior)", () => {
+  it("invokes onClose (non-destructive) — NOT onRejectAll — when the backdrop is clicked", () => {
+    // PR #123 fix #6: backdrop close is panel-collapse, not "discard the
+    // run". The destructive escape lives behind the explicit "Reject all"
+    // header button + ConfirmDialog. Asserting they're distinct callbacks
+    // protects against a future refactor accidentally collapsing them.
     const onClose = vi.fn();
+    const onRejectAll = vi.fn();
     const { container } = render(
       <ProposalSheet
         open
@@ -197,12 +202,13 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
         anchors={{ "a:0": "#1" }}
         getStatus={noStatus}
         onAcceptAll={() => {}}
-        onRejectAll={() => {}}
+        onRejectAll={onRejectAll}
       />
     );
     const backdrop = container.querySelector(".backdrop-blur-sm");
     fireEvent.click(backdrop!);
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onRejectAll).not.toHaveBeenCalled();
   });
 
   it("the body never contains the desktop j/k/y/n kbd hints (FR-009: mobile is tap-only)", () => {

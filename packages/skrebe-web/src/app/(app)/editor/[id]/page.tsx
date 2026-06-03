@@ -2385,14 +2385,19 @@ export default function EditorPage() {
                 onReject={handlePopoverReject}
               />
             )}
-            {/* spec 050 W5 T-26: mobile proposal sheet — same proposal
-                content as the desktop rail, served via BottomSheet (50/90
-                snap) with a tap-only header. Dismissing the sheet calls
-                `proofread.rejectAll()` to mirror desktop ✕ semantics. */}
+            {/* spec 050 W5 T-26 / PR #123 fix #6: mobile proposal sheet —
+                same proposal content as the desktop rail, served via
+                BottomSheet (50/90 snap) with a tap-only header. Closing
+                the sheet collapses the panel (non-destructive) — the
+                queue stays alive and can be re-opened from the toolbar.
+                Destructive "discard the run" lives behind the explicit
+                "Reject all" header button with a ConfirmDialog. This
+                matches desktop's docked-rail ✕ semantics (panel collapse,
+                not rejectAll). */}
             {isMobile && isMonolingual && (
               <ProposalSheet
                 open={proofreadHasProposals}
-                onClose={() => proofread.rejectAll()}
+                onClose={toggleProofreadPanel}
                 proposals={orderedProposals}
                 anchors={proofreadAnchors}
                 getStatus={proofread.getStatus}

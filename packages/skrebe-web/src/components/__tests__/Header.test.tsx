@@ -82,6 +82,21 @@ describe("Header — mode chip", () => {
     expect(screen.getByTestId("monolingual-badge")).toBeTruthy();
   });
 
+  it("shows the Check button in monolingual mode (spec 2026-06-03 D3)", () => {
+    render(
+      <Header {...minimalProps} mode="monolingual" onRunChecks={vi.fn()} />
+    );
+    expect(screen.getByRole("button", { name: /check/i })).toBeTruthy();
+  });
+
+  it("Check button has a tooltip", () => {
+    render(
+      <Header {...minimalProps} mode="monolingual" onRunChecks={vi.fn()} />
+    );
+    const checkBtn = screen.getByRole("button", { name: /check/i });
+    expect(checkBtn.getAttribute("title")).toBe("Run ALUPEC + glossary checks");
+  });
+
   it("keeps the dropdown open while the destructive ConfirmDialog is up (outside-click veto)", () => {
     // Regression for the over-broad `role="dialog"` veto fix:
     // - Old code vetoed dropdown close whenever ANY [role=dialog] existed

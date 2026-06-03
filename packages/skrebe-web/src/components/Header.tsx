@@ -194,7 +194,6 @@ function OverflowMenu({
   onSave,
   variant,
   onVariantChange,
-  hideRunChecks,
 }: {
   onRunChecks?: () => void;
   isChecking?: boolean;
@@ -203,11 +202,6 @@ function OverflowMenu({
   onSave: () => void;
   variant: Variant;
   onVariantChange: (v: Variant) => void;
-  /**
-   * Spec 050 refactor / W1 — when true, hides the `Check my Kriolu`
-   * menuitem in mobile mode (monolingual proofread mode replaces it).
-   */
-  hideRunChecks?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -242,7 +236,7 @@ function OverflowMenu({
 
       {isOpen && (
         <div className="absolute top-full right-0 z-50 mt-1 w-56 rounded-lg border border-border bg-background py-1 shadow-xl">
-          {onRunChecks && !hideRunChecks && (
+          {onRunChecks && (
             <button
               onClick={() => {
                 onRunChecks();
@@ -646,7 +640,6 @@ export function Header({
           onSave={onSave}
           variant={variant}
           onVariantChange={onVariantChange}
-          hideRunChecks={isMonolingual}
         />
       </header>
     );
@@ -717,9 +710,10 @@ export function Header({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-        {onRunChecks && !isMonolingual && (
+        {onRunChecks && (
           <button
             onClick={onRunChecks}
+            title="Run ALUPEC + glossary checks"
             disabled={isChecking}
             className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-[11px] font-bold transition-all ${
               isChecking

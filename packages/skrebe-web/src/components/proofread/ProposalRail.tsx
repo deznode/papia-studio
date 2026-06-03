@@ -54,6 +54,16 @@ export interface ProposalRailProps {
 
   /** When true (mobile viewport) the rail renders nothing (T-26 ProposalSheet handles mobile). */
   isMobile?: boolean;
+
+  /**
+   * Spec 050 refactor / W5 — when true, render flush as a docked activity-bar
+   * panel (border-l, square corners, no shadow, no sticky/max-height floating
+   * margin). Mirrors the IssuesPanel/VersionHistoryPanel/etc. surface so the
+   * right strip behaves like a real VS Code activity bar with one panel
+   * docked at a time. Default `false` keeps the legacy floating-card look
+   * for any caller still mounting outside the docked slot.
+   */
+  docked?: boolean;
 }
 
 export function ProposalRail({
@@ -71,6 +81,7 @@ export function ProposalRail({
   onRerun,
   onSelect,
   isMobile = false,
+  docked = false,
 }: ProposalRailProps): React.ReactElement | null {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
   // NFR-002 / W6 T-38: transient SR-only announcement for the most recent
@@ -114,11 +125,21 @@ export function ProposalRail({
 
   return (
     <aside
-      className="sticky top-12 flex w-[380px] flex-col self-start overflow-hidden rounded-xl border border-border bg-background-secondary shadow-sm"
-      style={{ maxHeight: "calc(100vh - 96px)" }}
+      className={
+        docked
+          ? // Spec 050 refactor / W5 — docked activity-bar panel. Matches
+            // IssuesPanel et al.: border-l, square corners, no shadow, full
+            // editor-area height, bg-background-secondary surface.
+            "flex w-[380px] flex-col self-stretch overflow-hidden border-l border-border bg-background-secondary"
+          : // Legacy floating card — kept for callers that still mount the
+            // rail outside the docked slot.
+            "sticky top-12 flex w-[380px] flex-col self-start overflow-hidden rounded-xl border border-border bg-background-secondary shadow-sm"
+      }
+      style={docked ? undefined : { maxHeight: "calc(100vh - 96px)" }}
       role="complementary"
       aria-label="Proofread proposals"
       data-proofread-rail
+      data-proofread-rail-docked={docked || undefined}
     >
       {/*
        * Single sr-only live region for the rail. Mirrors the

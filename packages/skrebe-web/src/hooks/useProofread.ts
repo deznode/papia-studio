@@ -308,10 +308,17 @@ export interface UseProofread {
   dispatch: React.Dispatch<ProofreadAction>;
 
   // Async drivers.
+  /**
+   * Whole-document run. Returns the same {@link ProofreadRunResult} shape
+   * as `runParagraph` so the editor can branch on `proposalCount` — e.g.
+   * spec-050 refactor W5 auto-opens the docked Proofread panel only when
+   * a whole-doc run yields ≥1 proposal. Errors are still dispatched to
+   * the reducer; callers usually `await` the promise and check `result.ok`.
+   */
   run(
     paragraphs: ProofreadParagraphRequest[],
     options?: ProofreadOptions
-  ): Promise<void>;
+  ): Promise<ProofreadRunResult>;
   runParagraph(
     paragraph: ProofreadParagraphRequest,
     options?: ProofreadOptions
@@ -429,9 +436,8 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
   );
 
   const run = useCallback<UseProofread["run"]>(
-    async (paragraphs, runOptions) => {
-      await runWithMode("whole-doc", paragraphs, runOptions);
-    },
+    (paragraphs, runOptions) =>
+      runWithMode("whole-doc", paragraphs, runOptions),
     [runWithMode]
   );
 

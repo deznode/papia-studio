@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { Store } from "lucide-react";
+import type { BundleMode } from "@papia/text-core";
 import type { RightPanel } from "@/types";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
@@ -12,12 +13,23 @@ import {
   BADGE_DEFAULT_STYLE,
   type BadgeSeverity,
 } from "@/lib/badge-styles";
+import { SparkleIcon } from "./icons/SparkleIcon";
 
 interface MobileTabBarProps {
   activePanel: RightPanel;
   onTogglePanel: (panel: Exclude<RightPanel, "none">) => void;
+  /**
+   * Spec 050 refactor / W5 — drives the first primary tab.
+   * `"monolingual"` swaps Issues → Proofread (sparkle ✦ + primary badge of
+   * `proofreadProposalCount`); bilingual keeps Issues. The other three
+   * primary tabs (Glossary, Dictionary, History) and the overflow tab are
+   * mode-invariant.
+   */
+  mode: BundleMode;
   issueCount: number;
   issuesSeverity?: BadgeSeverity;
+  /** Spec 050 refactor / W5 — Proofread badge count (monolingual only). */
+  proofreadProposalCount: number;
   glossaryCount: number;
   wordListCount: number;
   versionCount: number;
@@ -30,26 +42,33 @@ interface TabItem {
   icon: React.ReactNode;
 }
 
-const PRIMARY_TABS: TabItem[] = [
-  {
-    id: "issues",
-    label: "Issues",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-        />
-      </svg>
-    ),
-  },
+const ISSUES_TAB: TabItem = {
+  id: "issues",
+  label: "Issues",
+  icon: (
+    <svg
+      className="h-5 w-5"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+      />
+    </svg>
+  ),
+};
+
+const PROOFREAD_TAB: TabItem = {
+  id: "proofread",
+  label: "Proofread",
+  icon: <SparkleIcon className="h-5 w-5" />,
+};
+
+const COMMON_PRIMARY_TABS: TabItem[] = [
   {
     id: "glossary",
     label: "Glossary",
@@ -153,8 +172,10 @@ function TabBadge({
 export function MobileTabBar({
   activePanel,
   onTogglePanel,
+  mode,
   issueCount,
   issuesSeverity,
+  proofreadProposalCount,
   glossaryCount,
   wordListCount,
   versionCount,
@@ -173,10 +194,19 @@ export function MobileTabBar({
   const { count: marketplaceUpdateCount } =
     useAvailableUpdates(savedCatalogUrl);
 
+  // Spec 050 refactor / W5 — first primary tab is mode-derived: Proofread
+  // (sparkle ✦) in monolingual, Issues in bilingual. The other three
+  // primary tabs and the overflow tab are mode-invariant.
+  const isMonolingual = mode === "monolingual";
+  const firstTab = isMonolingual ? PROOFREAD_TAB : ISSUES_TAB;
+  const PRIMARY_TABS: TabItem[] = [firstTab, ...COMMON_PRIMARY_TABS];
+
   function getBadgeCount(panelId: TabItem["id"]): number {
     switch (panelId) {
       case "issues":
         return issueCount;
+      case "proofread":
+        return proofreadProposalCount;
       case "glossary":
         return glossaryCount;
       case "wordlist":
@@ -192,6 +222,7 @@ export function MobileTabBar({
 
   function getBadgeSeverity(panelId: TabItem["id"]): BadgeSeverity | undefined {
     if (panelId === "issues" && issueCount > 0) return issuesSeverity;
+    if (panelId === "proofread" && proofreadProposalCount > 0) return "info";
     return undefined;
   }
 

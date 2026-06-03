@@ -48,7 +48,9 @@ afterEach(cleanup);
 const defaultProps = {
   activePanel: "none" as const,
   onTogglePanel: vi.fn(),
+  mode: "bilingual" as const,
   issueCount: 0,
+  proofreadProposalCount: 0,
   glossaryCount: 0,
   wordListCount: 0,
   versionCount: 0,
@@ -210,5 +212,59 @@ describe("MobileTabBar", () => {
     const link = getByLabelText("Marketplace");
     // No digits in the Marketplace entry when count is 0.
     expect(link.textContent).not.toMatch(/\d/);
+  });
+
+  // ── spec 050 refactor / W5 ────────────────────────────────────────
+  describe("monolingual mode", () => {
+    it("replaces the Issues tab with Proofread", () => {
+      const { container } = render(
+        <MobileTabBar {...defaultProps} mode="monolingual" />
+      );
+      const text = container.textContent;
+      expect(text).toContain("Proofread");
+      expect(text).not.toContain("Issues");
+    });
+
+    it("calls onTogglePanel('proofread') when the Proofread tab is clicked", () => {
+      const onToggle = vi.fn();
+      const { getAllByRole } = render(
+        <MobileTabBar
+          {...defaultProps}
+          mode="monolingual"
+          onTogglePanel={onToggle}
+        />
+      );
+      const tabs = getAllByRole("tab");
+      const proofreadTab = tabs.find(
+        (t) => t.getAttribute("aria-label") === "Proofread"
+      );
+      fireEvent.click(proofreadTab!);
+      expect(onToggle).toHaveBeenCalledWith("proofread");
+    });
+
+    it("shows a primary-coloured badge with proofreadProposalCount", () => {
+      const { container } = render(
+        <MobileTabBar
+          {...defaultProps}
+          mode="monolingual"
+          proofreadProposalCount={3}
+        />
+      );
+      const badge = container.querySelector(".text-primary");
+      expect(badge).toBeTruthy();
+      expect(badge!.textContent).toBe("3");
+    });
+
+    it("hides the proofread badge when count is 0", () => {
+      const { container } = render(
+        <MobileTabBar
+          {...defaultProps}
+          mode="monolingual"
+          proofreadProposalCount={0}
+        />
+      );
+      const badges = container.querySelectorAll(".rounded-full");
+      expect(badges.length).toBe(0);
+    });
   });
 });

@@ -5,6 +5,7 @@ export type Variant = "Sotavento" | "Barlavento";
 export type RightPanel =
   | "none"
   | "issues"
+  | "proofread"
   | "history"
   | "glossary"
   | "wordlist"

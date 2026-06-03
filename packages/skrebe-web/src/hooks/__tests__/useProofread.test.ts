@@ -320,7 +320,7 @@ describe("useProofread (hook integration)", () => {
 
     expect(result.current.state.phase).toBe("idle");
 
-    let runFinished: Promise<void> | undefined;
+    let runFinished: ReturnType<typeof result.current.run> | undefined;
     act(() => {
       runFinished = result.current.run([paragraphRequest("a:0", 0)]);
     });
@@ -646,5 +646,67 @@ describe("useProofread (hook integration)", () => {
     });
     expect(runResult).not.toBeNull();
     expect(runResult!.ok).toBe(false);
+  });
+
+  // ---------- W5 (refactor) — whole-doc run() returns the same result ----------
+  // Pinned so the editor's auto-open-dock branch
+  // (`if (result.ok && result.proposalCount > 0)`) can rely on the result.
+
+  it("run() resolves with ok:true and proposalCount=count of requested-id matches", async () => {
+    const service = fakeService(async () => ({
+      // Two proposals returned, but only one matches a requested paragraph.
+      proposals: [proposal("a:0"), proposal("orphan:99")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([
+        paragraphRequest("a:0", 0),
+        paragraphRequest("b:10", 10),
+      ]);
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 1 });
+  });
+
+  it("run() resolves with ok:true and proposalCount=0 when no proposal matches", async () => {
+    const service = fakeService(async () => ({
+      proposals: [],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([paragraphRequest("a:0", 0)]);
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 0 });
+  });
+
+  it("run() resolves with ok:false on transport error (dock stays closed)", async () => {
+    const service = fakeService(async () => {
+      throw new ProofreadRateLimitError("2026-06-01T00:30:00.000Z");
+    });
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([paragraphRequest("a:0", 0)]);
+    });
+    expect(runResult).not.toBeNull();
+    expect(runResult!.ok).toBe(false);
+  });
+
+  it("run() with zero paragraphs short-circuits to ok:true, proposalCount=0", async () => {
+    const runImpl = vi.fn();
+    const { result } = renderHook(() =>
+      useProofread({ service: fakeService(runImpl) })
+    );
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([]);
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 0 });
+    expect(runImpl).not.toHaveBeenCalled();
   });
 });

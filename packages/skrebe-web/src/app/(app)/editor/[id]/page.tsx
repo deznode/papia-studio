@@ -146,6 +146,9 @@ export default function EditorPage() {
   // Right panel state (mutual exclusivity)
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>("none");
   const isIssuesPanelExpanded = activeRightPanel === "issues";
+  // Spec 050 refactor / W5 — docked Proofread panel; mutually exclusive with
+  // the other right-strip panels. Mounted alongside IssuesPanel etc. below.
+  const isProofreadPanelExpanded = activeRightPanel === "proofread";
   const isVersionHistoryExpanded = activeRightPanel === "history";
   const isGlossaryExpanded = activeRightPanel === "glossary";
   const isWordListExpanded = activeRightPanel === "wordlist";
@@ -602,6 +605,20 @@ export default function EditorPage() {
     [bundle]
   );
   const isMonolingual = bundleMode === "monolingual";
+
+  // Spec 050 refactor / W5 — when the bundle mode flips, coerce the docked
+  // panel selection so the activity bar stays consistent with the surface:
+  //   monolingual → never resolve "issues"  (Proofread takes its slot)
+  //   bilingual   → never resolve "proofread" (Issues comes back)
+  // Other panels (history/glossary/wordlist/reviewlog) are mode-invariant
+  // and pass through untouched.
+  useEffect(() => {
+    if (isMonolingual && activeRightPanel === "issues") {
+      setActiveRightPanel("proofread");
+    } else if (!isMonolingual && activeRightPanel === "proofread") {
+      setActiveRightPanel("issues");
+    }
+  }, [isMonolingual, activeRightPanel]);
 
   // spec-050 W3 — proofread review state. Register + skipStyle are per-run
   // (NOT persisted to Dexie / localStorage — FR-005). The reducer in
@@ -1304,6 +1321,13 @@ export default function EditorPage() {
     () => togglePanel("issues"),
     [togglePanel]
   );
+  // Spec 050 refactor / W5 — Proofread takes the Issues activity-bar slot in
+  // monolingual mode. The toggle is symmetric (open/close/swap from another
+  // panel) like the other factories.
+  const toggleProofreadPanel = useCallback(
+    () => togglePanel("proofread"),
+    [togglePanel]
+  );
   const toggleHistoryPanel = useCallback(
     () => togglePanel("history"),
     [togglePanel]
@@ -1476,7 +1500,13 @@ export default function EditorPage() {
       toast.info("Nothing to proofread — the document is empty.");
       return;
     }
-    await proofread.run(paragraphs, proofreadOptions);
+    const result = await proofread.run(paragraphs, proofreadOptions);
+    // Spec 050 refactor / W5 — auto-open the docked Proofread panel when a
+    // whole-doc run yields ≥1 proposal. Empty-result runs leave the dock
+    // closed; the [Proofread ▾] toolbar entry is the explicit re-entry.
+    if (result.ok && result.proposalCount > 0) {
+      setActiveRightPanel("proofread");
+    }
   }, [buildProofreadParagraphRequests, proofread, proofreadOptions]);
 
   const handleProofreadSelection = useCallback(async () => {
@@ -2304,26 +2334,6 @@ export default function EditorPage() {
                 onReject={handlePopoverReject}
               />
             )}
-            {/* spec 050 T-15: proofread rail to the right of the editor when monolingual + has proposals */}
-            {!isMobile && isMonolingual && proofreadHasProposals && (
-              <div className="p-3">
-                <ProposalRail
-                  proposals={orderedProposals}
-                  anchors={proofreadAnchors}
-                  getStatus={proofread.getStatus}
-                  focusedId={proofread.state.activeId}
-                  selectedId={proofread.state.activeId}
-                  onClose={() => proofread.rejectAll()}
-                  onAcceptAll={handleProofreadAcceptAll}
-                  onRejectAll={() => proofread.rejectAll()}
-                  onAccept={handleProofreadAccept}
-                  onIgnore={proofread.ignoreCard}
-                  onEditAndAccept={handleProofreadEditAndAccept}
-                  onRerun={handleProofreadRerun}
-                  onSelect={proofread.focus}
-                />
-              </div>
-            )}
             {/* spec 050 W5 T-26: mobile proposal sheet — same proposal
                 content as the desktop rail, served via BottomSheet (50/90
                 snap) with a tap-only header. Dismissing the sheet calls
@@ -2368,6 +2378,30 @@ export default function EditorPage() {
                     isMonolingual ? handleProofreadByAnnotation : undefined
                   }
                 />
+                {/* Spec 050 refactor / W5 — docked Proofread panel. Takes
+                    the activity-bar "Issues" slot in monolingual mode and
+                    is mutually exclusive with the other docked panels. */}
+                {isMonolingual && isProofreadPanelExpanded && (
+                  <ProposalRail
+                    docked
+                    proposals={orderedProposals}
+                    anchors={proofreadAnchors}
+                    getStatus={proofread.getStatus}
+                    focusedId={proofread.state.activeId}
+                    selectedId={proofread.state.activeId}
+                    onClose={toggleProofreadPanel}
+                    onAcceptAll={handleProofreadAcceptAll}
+                    onRejectAll={() => {
+                      proofread.rejectAll();
+                      setActiveRightPanel("none");
+                    }}
+                    onAccept={handleProofreadAccept}
+                    onIgnore={proofread.ignoreCard}
+                    onEditAndAccept={handleProofreadEditAndAccept}
+                    onRerun={handleProofreadRerun}
+                    onSelect={proofread.focus}
+                  />
+                )}
                 <VersionHistoryPanel
                   versions={versions}
                   selectedVersionId={selectedVersionId}
@@ -2415,7 +2449,9 @@ export default function EditorPage() {
                 <PanelIconStrip
                   activePanel={activeRightPanel}
                   onTogglePanel={togglePanel}
+                  mode={bundleMode}
                   issuesSummary={checkSummary}
+                  proofreadProposalCount={proofreadProposalCount}
                   versionCount={versions.length}
                   reviewLogCount={reviewLogStats.total}
                   glossaryCount={effectiveGlossary.length}
@@ -2665,6 +2701,7 @@ export default function EditorPage() {
           <MobileTabBar
             activePanel={activeRightPanel}
             onTogglePanel={togglePanel}
+            mode={bundleMode}
             issueCount={checkSummary?.total ?? 0}
             issuesSeverity={
               checkSummary?.errors
@@ -2673,6 +2710,7 @@ export default function EditorPage() {
                   ? "warning"
                   : "info"
             }
+            proofreadProposalCount={proofreadProposalCount}
             glossaryCount={effectiveGlossary.length}
             wordListCount={userWords.length}
             versionCount={versions.length}

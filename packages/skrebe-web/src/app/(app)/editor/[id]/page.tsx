@@ -2293,6 +2293,7 @@ export default function EditorPage() {
               proofreadOverlay={isMonolingual}
               onProofreadStale={proofread.markOutdated}
               mode={bundleMode}
+              lineNumbers={settings.lineNumbers}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
             {isMonolingual && (

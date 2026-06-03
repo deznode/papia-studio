@@ -55,6 +55,12 @@ interface SplitViewProps {
    * button. Bilingual + source-only paths are unchanged.
    */
   mode?: BundleMode;
+  /**
+   * Spec 050 refactor / W4 — user preference for the line-number gutter
+   * in monolingual mode. Forwarded to the target Editor; bilingual mode
+   * ignores it. Defaults to `false` per the manuscript-first surface.
+   */
+  lineNumbers?: boolean;
 }
 
 const MIN_PANE_PCT = 20;
@@ -172,6 +178,7 @@ export function SplitView({
   proofreadOverlay,
   onProofreadStale,
   mode,
+  lineNumbers = false,
 }: SplitViewProps) {
   const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
@@ -348,6 +355,8 @@ export function SplitView({
         onAddToGlossary={onTargetAddToGlossary}
         proofreadOverlay={proofreadOverlay}
         onProofreadStale={onProofreadStale}
+        monolingual={isMonolingual}
+        lineNumbers={lineNumbers}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -522,8 +531,24 @@ export function SplitView({
     );
   }
 
-  // Desktop single-pane: full-width sidebar-to-sidebar, no opposing pane, no divider
+  // Desktop single-pane: full-width sidebar-to-sidebar, no opposing pane, no divider.
+  // Monolingual desktop wraps the target editor in a centered manuscript card
+  // (W4 §2.W4.3) inside a flex container so the editor still has a bounded
+  // height (CM6 keeps its internal scroll). Bilingual / source-only paths and
+  // mobile keep the edge-to-edge layout.
   if (isSinglePane) {
+    if (hasTarget && isMonolingual) {
+      return (
+        <div className="flex flex-1 overflow-hidden bg-background-secondary px-7 pt-8 pb-8">
+          <div className="mx-auto flex w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            {/* targetEditor's outer `relative flex-1 overflow-hidden` fills the
+             * card; CM6's monolingualTheme provides the manuscript padding
+             * (36px / 40px on `.cm-content`). */}
+            {targetEditor}
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="flex flex-1 overflow-hidden">
         <div className="flex w-full flex-col">

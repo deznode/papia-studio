@@ -2,7 +2,7 @@
 
 # Spec 050 — Proofread Mode Refactor Plan
 
-**Status:** W1 + W2 shipped (1406732 / 945c94f). W3 implementation complete + gates green (1315 tests, typecheck/lint clean) — popover anchor + per-span ✓/✕ A/B deferred to W7 end-of-branch smoke (happy-dom `coordsAtPos` is null in units). W4–W7 pending. See `refactor-wave-3-context.md`.
+**Status:** W1 + W2 + W3 shipped (1406732 / 945c94f / becd685). W4 implementation complete + gates green (1320 tests, typecheck/lint clean) — manuscript editor surface (Inter 17px / 1.72 leading, centered card on `bg-background-secondary` rail, `lineNumbers` user setting). Card wrapper is desktop-only; mobile mono gets the theme but not the card. Visual A/B + per-row line-number hover-fade deferred to W7 smoke; see `refactor-wave-4-context.md` Confessions 1–3 for the deviations from plan-as-written (card padding moved into CM6 theme, bounded scroll rail instead of page-scroll, hover-fade not implemented). W5–W7 pending.
 **Branch:** `feat/050-proofread-refactor` (off `main` @ `d9b2a55`)
 **Visual verification:** W1 A/B'd against handoff @ 2026-06-02 — screenshots `.playwright-cli/w1-0{1..4}-*.png` (mono-empty, mono-populated, proofread-dropdown, drafts-modechip). All audit IDs in W1 scope resolved (A1, A2 override, A10, C9, E2, E3, E5). Editor body font + line-number gutter + centered card stay as expected gaps for W4.
 **Driven by:** `.claude-design/Skrebe Proofread/design_handoff_proofread_mode_refactor/README.md` + `arkhe/specs/050-proofread-mode/visual-audit.md`

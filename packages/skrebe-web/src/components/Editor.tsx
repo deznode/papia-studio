@@ -70,6 +70,19 @@ interface EditorProps {
    * proposal set doesn't remount the editor.
    */
   onProofreadStale?: (paragraphId: string) => void;
+  /**
+   * Spec 050 refactor / W4 — opt the target editor into the manuscript
+   * surface (Inter 17px, 1.72 leading, 36×40 content padding, no gutter
+   * chrome). Toggling this prop re-creates the underlying EditorView since
+   * the theme + lineNumbers swap is structural, not a runtime reconfigure.
+   */
+  monolingual?: boolean;
+  /**
+   * Spec 050 refactor / W4 — user-controlled line-number gutter in
+   * monolingual mode (default off). Bilingual mode ignores this prop; the
+   * gutter stays on there to keep the code-editor look.
+   */
+  lineNumbers?: boolean;
 }
 
 /**
@@ -99,6 +112,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onAddToGlossary,
     proofreadOverlay = false,
     onProofreadStale,
+    monolingual = false,
+    lineNumbers = false,
   },
   ref
 ) {
@@ -170,6 +185,8 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         onAddToGlossary: stableOnAddToGlossary,
         proofreadOverlay,
         onProofreadStale: stableOnProofreadStale,
+        monolingual,
+        lineNumbers,
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
@@ -208,6 +225,11 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     stableOnAddToGlossary,
     proofreadOverlay,
     stableOnProofreadStale,
+    // Structural extension swaps — flipping either re-creates the view so the
+    // new theme + (optional) lineNumbers gutter take effect cleanly. The plan
+    // (refactor-plan §2.W4.2) explicitly calls for view re-creation here.
+    monolingual,
+    lineNumbers,
   ]);
 
   // Sync value from props when it changes externally

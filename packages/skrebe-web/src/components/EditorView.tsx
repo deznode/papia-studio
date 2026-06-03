@@ -113,6 +113,11 @@ interface EditorViewProps {
    * audit-A1 fix (suppress `+ Add English source` chrome in monolingual).
    */
   mode?: BundleMode;
+  /**
+   * Spec 050 refactor / W4 — user preference for the line-number gutter
+   * in monolingual mode. Forwarded to SplitView; bilingual mode ignores it.
+   */
+  lineNumbers?: boolean;
 }
 
 export function EditorView({
@@ -133,6 +138,7 @@ export function EditorView({
   proofreadOverlay,
   onProofreadStale,
   mode,
+  lineNumbers,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -324,6 +330,7 @@ export function EditorView({
       proofreadOverlay={proofreadOverlay}
       onProofreadStale={onProofreadStale}
       mode={mode}
+      lineNumbers={lineNumbers}
     />
   );
 }

@@ -27,6 +27,7 @@ interface SettingsContextValue {
   setAlupecEnabled: (enabled: boolean) => void;
   setGlossaryEnabled: (enabled: boolean) => void;
   setStrictSpec: (enabled: boolean) => void;
+  setLineNumbers: (enabled: boolean) => void;
   setAIProvider: (provider: AIProvider) => void;
   setAIModel: (model: string) => void;
   setTMFuzzyThreshold: (threshold: number) => void;
@@ -89,6 +90,10 @@ function loadAllSettings(): AppSettings {
     strictSpec: loadSetting(
       STORAGE_KEYS.strictSpec,
       DEFAULT_SETTINGS.strictSpec
+    ),
+    lineNumbers: loadSetting(
+      STORAGE_KEYS.lineNumbers,
+      DEFAULT_SETTINGS.lineNumbers
     ),
     aiProvider,
     aiModel,
@@ -153,6 +158,11 @@ export function SettingsProvider({
     saveSetting(STORAGE_KEYS.strictSpec, enabled);
   }, []);
 
+  const setLineNumbers = useCallback((enabled: boolean) => {
+    setSettings((prev) => ({ ...prev, lineNumbers: enabled }));
+    saveSetting(STORAGE_KEYS.lineNumbers, enabled);
+  }, []);
+
   const setAIProvider = useCallback((provider: AIProvider) => {
     const defaultModel = PROVIDER_CONFIGS[provider].defaultModel;
     setSettings((prev) => ({
@@ -196,6 +206,7 @@ export function SettingsProvider({
       setAlupecEnabled,
       setGlossaryEnabled,
       setStrictSpec,
+      setLineNumbers,
       setAIProvider,
       setAIModel,
       setTMFuzzyThreshold,
@@ -208,6 +219,7 @@ export function SettingsProvider({
       setAlupecEnabled,
       setGlossaryEnabled,
       setStrictSpec,
+      setLineNumbers,
       setAIProvider,
       setAIModel,
       setTMFuzzyThreshold,

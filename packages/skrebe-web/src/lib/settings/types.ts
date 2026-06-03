@@ -29,6 +29,12 @@ export interface AppSettings {
    * stricter check stays off unless the user enables it. Mirrors vscode-papia.
    */
   strictSpec: boolean;
+  /**
+   * Spec 050 refactor / W4 §9 — show CM6 line-number gutter in the
+   * **monolingual** editor (manuscript surface). Default off. Bilingual mode
+   * always shows the gutter and ignores this preference.
+   */
+  lineNumbers: boolean;
   aiProvider: AIProvider;
   aiModel: string;
   /** Fuzzy TM match threshold (75-100). Matches below this score are ignored. */
@@ -42,6 +48,7 @@ export const STORAGE_KEYS = {
   alupecEnabled: "skrebe-alupec-enabled",
   glossaryEnabled: "skrebe-glossary-enabled",
   strictSpec: "skrebe-strict-spec",
+  lineNumbers: "skrebe-line-numbers",
   aiProvider: "skrebe-ai-provider",
   aiModel: "skrebe-ai-model",
   tmFuzzyThreshold: "skrebe-tm-fuzzy-threshold",

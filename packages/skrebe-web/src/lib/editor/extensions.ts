@@ -65,11 +65,119 @@ interface EditorExtensionOptions {
    * so React-state changes don't require an editor remount.
    */
   onProofreadStale?: (paragraphId: string) => void;
+  /**
+   * Spec 050 refactor / W4 — manuscript editor surface. When `true`, swaps
+   * the CM6 theme to Inter 17px / 1.72 line-height / 36×40px content padding
+   * (matches the centered card SplitView wraps the editor in). Also drops
+   * the default `lineNumbers()` gutter unless `lineNumbers` is explicitly
+   * `true`. Bilingual mode (omit / `false`) keeps the existing 16px
+   * monospace theme + gutter unchanged.
+   */
+  monolingual?: boolean;
+  /**
+   * Spec 050 refactor / W4 — user-controlled line-numbers toggle (default
+   * off in monolingual). Only consulted when `monolingual === true`; in
+   * bilingual mode the gutter is always on. Set via the Settings → Editor
+   * surface.
+   */
+  lineNumbers?: boolean;
 }
 
+// Bilingual / source editor theme — 16px monospace, edge-to-edge gutter,
+// shared since spec 050 W1. Untouched by the W4 refactor.
+const bilingualTheme = EditorView.theme({
+  "&": {
+    fontSize: "16px",
+    height: "100%",
+    backgroundColor: "var(--background)",
+    color: "var(--foreground)",
+  },
+  ".cm-scroller": {
+    fontFamily:
+      'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
+    overflow: "auto",
+    overscrollBehavior: "contain",
+  },
+  ".cm-content": {
+    padding: "12px 0",
+  },
+  ".cm-line": {
+    padding: "0 12px",
+  },
+  ".cm-gutters": {
+    backgroundColor: "var(--background-secondary)",
+    borderRight: "1px solid var(--border)",
+    color: "var(--foreground-muted)",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "var(--background-tertiary)",
+  },
+  ".cm-activeLine": {
+    backgroundColor: "transparent",
+  },
+  "&.cm-focused": {
+    outline: "none",
+  },
+});
+
+// Spec 050 refactor / W4 — manuscript surface. Inter 17px / 1.72 line-height,
+// generous content padding so the editor sits cleanly inside the centered
+// card SplitView wraps it in. Gutter loses the secondary-bg / border-right
+// because the card itself provides the chrome; line-numbers (when opted in)
+// render in `--foreground-faint` so they don't compete with the ✦ button.
+const monolingualTheme = EditorView.theme({
+  "&": {
+    fontSize: "17px",
+    height: "100%",
+    backgroundColor: "transparent",
+    color: "var(--foreground)",
+  },
+  ".cm-scroller": {
+    fontFamily: "var(--font-sans), Inter, ui-sans-serif, system-ui, sans-serif",
+    lineHeight: "1.72",
+    overflow: "auto",
+    overscrollBehavior: "contain",
+  },
+  ".cm-content": {
+    padding: "36px 40px",
+  },
+  ".cm-line": {
+    padding: "0",
+  },
+  ".cm-gutters": {
+    backgroundColor: "transparent",
+    borderRight: "none",
+    color: "var(--foreground-faint)",
+  },
+  ".cm-lineNumbers .cm-gutterElement": {
+    color: "var(--foreground-faint)",
+    fontFamily:
+      'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
+    fontSize: "12px",
+    padding: "0 8px 0 4px",
+    transition: "opacity 120ms ease",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "transparent",
+    color: "var(--foreground-muted)",
+  },
+  ".cm-activeLine": {
+    backgroundColor: "transparent",
+  },
+  "&.cm-focused": {
+    outline: "none",
+  },
+});
+
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
+  // In monolingual mode the line-number gutter is opt-in (W4 §9). In bilingual
+  // mode it stays on — the manuscript surface is mono-only.
+  const showLineNumbers = options.monolingual
+    ? options.lineNumbers === true
+    : true;
+
   const extensions = [
-    lineNumbers(),
+    ...(showLineNumbers ? [lineNumbers()] : []),
     highlightActiveLine(),
     drawSelection(),
     history(),
@@ -82,40 +190,7 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
       autocorrect: "off",
       autocapitalize: "off",
     }),
-    EditorView.theme({
-      "&": {
-        fontSize: "16px",
-        height: "100%",
-        backgroundColor: "var(--background)",
-        color: "var(--foreground)",
-      },
-      ".cm-scroller": {
-        fontFamily:
-          'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
-        overflow: "auto",
-        overscrollBehavior: "contain",
-      },
-      ".cm-content": {
-        padding: "12px 0",
-      },
-      ".cm-line": {
-        padding: "0 12px",
-      },
-      ".cm-gutters": {
-        backgroundColor: "var(--background-secondary)",
-        borderRight: "1px solid var(--border)",
-        color: "var(--foreground-muted)",
-      },
-      ".cm-activeLineGutter": {
-        backgroundColor: "var(--background-tertiary)",
-      },
-      ".cm-activeLine": {
-        backgroundColor: "transparent",
-      },
-      "&.cm-focused": {
-        outline: "none",
-      },
-    }),
+    options.monolingual ? monolingualTheme : bilingualTheme,
   ];
 
   if (options.readOnly) {

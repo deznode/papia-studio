@@ -910,6 +910,11 @@ const looksGoodDismisser = ViewPlugin.define((view) => {
     }, wait);
   }
 
+  // PR #123 Finding #13 — defensive initial schedule so a pre-seeded
+  // `looksGoodField` (state restoration, hot reload, `field.init(...)`) can't
+  // leave the pill stuck. Unreachable from the app today but cheap insurance.
+  rescheduleFromState();
+
   return {
     update(update: ViewUpdate) {
       const pillChanged = update.transactions.some((tx) =>

@@ -12,6 +12,7 @@ import {
   getSpanCoords,
   proofreadOverlay,
   proposalField,
+  looksGoodField,
   rejectHunkAt,
   removeHunkEffect,
   setLooksGoodEffect,
@@ -479,6 +480,37 @@ describe("gutter ✦ button (T-22)", () => {
       vi.advanceTimersByTime(1600);
       // Allow the timer callback to dispatch.
       expect(view.dom.querySelector(".cm-proofread-looksgood")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // PR #123 Finding #13 — the dismisser factory used to skip the initial
+  // schedule, so any path that constructed the view with a pre-seeded
+  // `looksGoodField` (state restoration, hot reload, `field.init(...)`)
+  // would leave the pill stuck forever. Latent today because every mount
+  // path starts from the field's null `create()`, but a 2-line defensive
+  // schedule keeps it safe for future seed paths.
+  it("auto-dismisses a pre-seeded pill at construction (regression for #13)", () => {
+    vi.useFakeTimers();
+    try {
+      const until = Date.now() + 1500;
+      const state = EditorState.create({
+        doc: "Hello",
+        extensions: [
+          proofreadOverlay(),
+          looksGoodField.init(() => ({
+            paragraphId: "aaaaaaaa:0",
+            line: 1,
+            until,
+          })),
+        ],
+      });
+      const view = new EditorView({ state, parent: document.body });
+      views.push(view);
+      expect(view.state.field(looksGoodField)).not.toBeNull();
+      vi.advanceTimersByTime(1600);
+      expect(view.state.field(looksGoodField)).toBeNull();
     } finally {
       vi.useRealTimers();
     }

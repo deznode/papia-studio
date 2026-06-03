@@ -2,6 +2,7 @@
 
 import { useRef, useState, type RefObject } from "react";
 import { toast } from "sonner";
+import { Languages } from "lucide-react";
 import {
   deriveSegments,
   type DocumentBundle,
@@ -229,7 +230,8 @@ export function EditorView({
     <button
       onClick={handleAutoTranslate}
       disabled={isDisabled}
-      aria-label="AI Translate"
+      aria-label="AI Draft"
+      title="Generate Kriolu draft from source"
       className={`flex items-center gap-2 rounded-md border px-3 py-1 text-[10px] font-bold whitespace-nowrap transition-all ${
         isDisabled
           ? "cursor-not-allowed border-border bg-background-tertiary text-foreground-faint"
@@ -258,20 +260,8 @@ export function EditorView({
         </>
       ) : (
         <>
-          <svg
-            className="h-3.5 w-3.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 10V3L4 14h7v7l9-11h-7z"
-            />
-          </svg>
-          <span className="hidden lg:inline">AI Translate</span>
+          <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden lg:inline">AI Draft</span>
         </>
       )}
     </button>

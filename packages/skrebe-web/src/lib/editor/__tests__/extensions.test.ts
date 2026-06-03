@@ -70,3 +70,73 @@ describe("createEditorExtensions — monolingual switch", () => {
     expect(a.length).toBe(b.length);
   });
 });
+
+describe("createEditorExtensions — W7 §9 source view switch", () => {
+  it("monolingual + sourceView=true re-mounts the line-numbers gutter the manuscript dropped", () => {
+    const manuscript = createEditorExtensions({ monolingual: true });
+    const source = createEditorExtensions({
+      monolingual: true,
+      sourceView: true,
+    });
+    // Manuscript surface (monolingual default) drops lineNumbers; source view
+    // forces it back on. The structural difference is the same single slot
+    // counted in the monolingual switch tests above.
+    expect(source.length - manuscript.length).toBe(1);
+  });
+
+  it("monolingual + sourceView=true ignores the `lineNumbers: false` opt-out", () => {
+    // sourceView is IDE mode — line numbers are inherent to it. A user toggle
+    // for `lineNumbers: false` on the prose surface must not bleed into source
+    // view; otherwise the gutter would be empty and the IDE look would break.
+    const a = createEditorExtensions({
+      monolingual: true,
+      sourceView: true,
+      lineNumbers: false,
+    });
+    const b = createEditorExtensions({
+      monolingual: true,
+      sourceView: true,
+      lineNumbers: true,
+    });
+    expect(a.length).toBe(b.length);
+  });
+
+  it("monolingual + sourceView=true suppresses the proofread overlay extension", () => {
+    // The gutter belongs to line numbers in source view, so the inline ✦
+    // trigger and its companion stale detector are dropped. Proofreading
+    // stays reachable via Proofread ▾ and the docked rail.
+    const overlayOff = createEditorExtensions({
+      monolingual: true,
+      sourceView: true,
+      proofreadOverlay: true,
+      onProofreadStale: () => {},
+    });
+    const overlayOnInProse = createEditorExtensions({
+      monolingual: true,
+      sourceView: false,
+      proofreadOverlay: true,
+      onProofreadStale: () => {},
+    });
+    // overlayOnInProse adds: the proofreadOverlay extension + the stale
+    // detector (when onProofreadStale present). overlayOff drops both. Net
+    // structural delta is 2.
+    // overlayOnInProse also drops the lineNumbers slot vs source view, so
+    // the net visible delta is `overlayOnInProse.length - overlayOff.length
+    // === (2 overlay extensions) - (1 lineNumbers slot) === 1`.
+    expect(overlayOnInProse.length - overlayOff.length).toBe(1);
+  });
+
+  it("sourceView is ignored in bilingual mode (manuscript theme is mono-only)", () => {
+    const a = createEditorExtensions({
+      monolingual: false,
+      sourceView: true,
+    });
+    const b = createEditorExtensions({ monolingual: false });
+    expect(a.length).toBe(b.length);
+  });
+
+  it("monolingual + sourceView=true boots a real state cleanly", () => {
+    const state = buildState({ monolingual: true, sourceView: true });
+    expect(state.doc.lines).toBe(3);
+  });
+});

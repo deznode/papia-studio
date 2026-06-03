@@ -83,6 +83,13 @@ interface EditorProps {
    * gutter stays on there to keep the code-editor look.
    */
   lineNumbers?: boolean;
+  /**
+   * Spec 050 refactor / W7 §9 — IDE / raw-source editor surface. Only
+   * meaningful when `monolingual === true`. Flipping this re-creates the
+   * underlying EditorView since the theme + lineNumbers + proofread
+   * extension set is structural, not a runtime reconfigure.
+   */
+  sourceView?: boolean;
 }
 
 /**
@@ -114,6 +121,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onProofreadStale,
     monolingual = false,
     lineNumbers = false,
+    sourceView = false,
   },
   ref
 ) {
@@ -187,6 +195,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         onProofreadStale: stableOnProofreadStale,
         monolingual,
         lineNumbers,
+        sourceView,
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
@@ -225,11 +234,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     stableOnAddToGlossary,
     proofreadOverlay,
     stableOnProofreadStale,
-    // Structural extension swaps — flipping either re-creates the view so the
-    // new theme + (optional) lineNumbers gutter take effect cleanly. The plan
-    // (refactor-plan §2.W4.2) explicitly calls for view re-creation here.
+    // Structural extension swaps — flipping any of these re-creates the view
+    // so the new theme + (optional) lineNumbers gutter + (W7 §9) source-view
+    // surface take effect cleanly. Refactor-plan §2.W4.2 explicitly calls
+    // for view re-creation on monolingual/lineNumbers; W7 adds sourceView.
     monolingual,
     lineNumbers,
+    sourceView,
   ]);
 
   // Sync value from props when it changes externally

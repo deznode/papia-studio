@@ -81,6 +81,17 @@ interface EditorExtensionOptions {
    * surface.
    */
   lineNumbers?: boolean;
+  /**
+   * Spec 050 refactor / W7 §9 — IDE / raw-source view. Only consulted
+   * when `monolingual === true`. When `true`, swaps the manuscript theme
+   * for the bilingual-like monospace surface (edge-to-edge, JetBrains
+   * Mono / SF Mono fallback) and forces the line-number gutter on. The
+   * proofread inline overlay is **suppressed** here so the gutter belongs
+   * to the line numbers — proofreading stays reachable via the
+   * `Proofread ▾` menu and the docked review rail. Toggles the editor
+   * surface only; the consolidated header chrome stays unchanged.
+   */
+  sourceView?: boolean;
 }
 
 // Bilingual / source editor theme — 16px monospace, edge-to-edge gutter,
@@ -170,11 +181,26 @@ const monolingualTheme = EditorView.theme({
 });
 
 export function createEditorExtensions(options: EditorExtensionOptions = {}) {
+  // W7 §9 — Source view re-uses the bilingual monospace + edge-to-edge
+  // surface treatment for IDE-style reading. The flag is only meaningful
+  // when the editor is monolingual; bilingual mode ignores it.
+  const inSourceView =
+    options.monolingual === true && options.sourceView === true;
+
   // In monolingual mode the line-number gutter is opt-in (W4 §9). In bilingual
-  // mode it stays on — the manuscript surface is mono-only.
-  const showLineNumbers = options.monolingual
-    ? options.lineNumbers === true
-    : true;
+  // mode it stays on — the manuscript surface is mono-only. Source view forces
+  // the gutter on (line numbers are inherent to IDE mode).
+  const showLineNumbers = inSourceView
+    ? true
+    : options.monolingual
+      ? options.lineNumbers === true
+      : true;
+
+  const theme = inSourceView
+    ? bilingualTheme
+    : options.monolingual
+      ? monolingualTheme
+      : bilingualTheme;
 
   const extensions = [
     ...(showLineNumbers ? [lineNumbers()] : []),
@@ -190,7 +216,7 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
       autocorrect: "off",
       autocapitalize: "off",
     }),
-    options.monolingual ? monolingualTheme : bilingualTheme,
+    theme,
   ];
 
   if (options.readOnly) {
@@ -248,7 +274,14 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
     );
   }
 
-  if (options.proofreadOverlay) {
+  // W7 §9 — in Source view the gutter belongs to line numbers, so the
+  // inline ✦ trigger is suppressed. The Proofread ▾ menu + docked review
+  // rail are still wired and remain the primary proofreading affordances
+  // in source view (the rail mutates editor text directly without needing
+  // the inline overlay), so curators don't lose proofreading; they lose
+  // the gutter shortcut. The stale detector follows the overlay — it's a
+  // companion to the inline workflow, not the rail.
+  if (options.proofreadOverlay && !inSourceView) {
     extensions.push(proofreadOverlay());
     const onStale = options.onProofreadStale;
     if (onStale) {

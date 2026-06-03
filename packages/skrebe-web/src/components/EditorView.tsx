@@ -118,6 +118,12 @@ interface EditorViewProps {
    * in monolingual mode. Forwarded to SplitView; bilingual mode ignores it.
    */
   lineNumbers?: boolean;
+  /**
+   * Spec 050 refactor / W7 §9 — IDE / raw-source view for monolingual
+   * docs. Forwarded to SplitView → Editor; bilingual mode ignores it.
+   * Owned by the editor page (persisted per-document via localStorage).
+   */
+  sourceView?: boolean;
 }
 
 export function EditorView({
@@ -139,6 +145,7 @@ export function EditorView({
   onProofreadStale,
   mode,
   lineNumbers,
+  sourceView,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -342,6 +349,7 @@ export function EditorView({
       onProofreadStale={onProofreadStale}
       mode={mode}
       lineNumbers={lineNumbers}
+      sourceView={sourceView}
     />
   );
 }

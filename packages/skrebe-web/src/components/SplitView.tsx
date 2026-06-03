@@ -61,6 +61,13 @@ interface SplitViewProps {
    * ignores it. Defaults to `false` per the manuscript-first surface.
    */
   lineNumbers?: boolean;
+  /**
+   * Spec 050 refactor / W7 §9 — IDE / raw-source view for monolingual
+   * documents. When `true`, the centered manuscript card wrapper is
+   * skipped and the target Editor renders edge-to-edge so the monospace
+   * surface fills the editor pane.
+   */
+  sourceView?: boolean;
 }
 
 const MIN_PANE_PCT = 20;
@@ -179,6 +186,7 @@ export function SplitView({
   onProofreadStale,
   mode,
   lineNumbers = false,
+  sourceView = false,
 }: SplitViewProps) {
   const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
@@ -357,6 +365,7 @@ export function SplitView({
         onProofreadStale={onProofreadStale}
         monolingual={isMonolingual}
         lineNumbers={lineNumbers}
+        sourceView={sourceView}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -537,7 +546,12 @@ export function SplitView({
   // height (CM6 keeps its internal scroll). Bilingual / source-only paths and
   // mobile keep the edge-to-edge layout.
   if (isSinglePane) {
-    if (hasTarget && isMonolingual) {
+    // W7 §9 — Source view is an IDE-style edge-to-edge surface, so drop
+    // the centered manuscript card wrapper. The CM6 sourceView theme
+    // (bilingual monospace + edge-to-edge) fills the pane on its own;
+    // wrapping it in the card would re-introduce the reading-mode padding
+    // and undo the IDE look.
+    if (hasTarget && isMonolingual && !sourceView) {
       return (
         <div className="flex flex-1 overflow-hidden bg-background-secondary px-7 pt-8 pb-8">
           <div className="mx-auto flex w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">

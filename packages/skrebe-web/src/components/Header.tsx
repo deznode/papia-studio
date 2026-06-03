@@ -383,6 +383,15 @@ interface HeaderProps {
    * with the proofread reducer instead of leaking into Header props.
    */
   proofreadAction?: ReactNode;
+  /**
+   * Spec 050 refactor / W7 §9 — Source view (`</>` IDE-mode) state.
+   * The page owns the toggle so it can persist per-document via
+   * localStorage; the Header only renders the trigger when the doc is
+   * monolingual. Omit (or pass `onToggleSourceView: undefined`) to hide
+   * the button. `aria-pressed` reflects `sourceView`.
+   */
+  sourceView?: boolean;
+  onToggleSourceView?: () => void;
 }
 
 /**
@@ -398,6 +407,58 @@ function MonolingualBadge() {
     >
       Monolingual
     </span>
+  );
+}
+
+/**
+ * Spec 050 refactor / W7 §9 — `</>` Source view toggle.
+ *
+ * 34×34 icon button left of `proofreadAction`. Primary tint + filled bg
+ * when on (mirrors the activity-bar `is-active` treatment), neutral
+ * border otherwise. `aria-pressed` carries the state for AT.
+ *
+ * Hidden when the bundle is bilingual: source view re-uses the bilingual
+ * monospace surface, so the toggle would be a no-op outside monolingual
+ * mode.
+ */
+function SourceViewToggle({
+  pressed,
+  onClick,
+}: {
+  pressed: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label="Source view"
+      aria-pressed={pressed}
+      title={pressed ? "Source view (on)" : "Source view"}
+      onClick={onClick}
+      data-testid="source-view-toggle"
+      className={
+        "flex h-[34px] w-[34px] items-center justify-center rounded-md border transition-colors " +
+        (pressed
+          ? "border-primary/30 bg-primary/10 text-primary"
+          : "border-border text-foreground-muted hover:bg-background-tertiary hover:text-foreground")
+      }
+    >
+      <svg
+        className="h-[15px] w-[15px]"
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* "</>" angle brackets — IDE convention; mirrors the prototype's
+         * etop view-control button. */}
+        <path d="M8 6l-5 6 5 6" />
+        <path d="M16 6l5 6-5 6" />
+      </svg>
+    </button>
   );
 }
 
@@ -434,6 +495,8 @@ export function Header({
   onOpenSidebar,
   mode,
   proofreadAction,
+  sourceView,
+  onToggleSourceView,
 }: HeaderProps) {
   const isMobile = useIsMobile();
   const isMonolingual = mode === "monolingual";
@@ -597,6 +660,17 @@ export function Header({
               </>
             )}
           </button>
+        )}
+
+        {/* W7 §9: Source view (`</>`) — sits left of `Proofread ▾` in
+            monolingual mode. The page owns the toggle state so it can
+            persist per-document. Hidden in bilingual mode (the source
+            view re-uses the bilingual surface, so it'd be a no-op). */}
+        {isMonolingual && onToggleSourceView && (
+          <SourceViewToggle
+            pressed={sourceView === true}
+            onClick={onToggleSourceView}
+          />
         )}
 
         {/* W1: Proofread ▾ slot — rendered between Check/Save and Export

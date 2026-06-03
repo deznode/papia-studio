@@ -606,6 +606,33 @@ export default function EditorPage() {
   );
   const isMonolingual = bundleMode === "monolingual";
 
+  // Spec 050 refactor / W7 §9 — Source view toggle, per-document.
+  // Persisted in localStorage keyed on `bundleId` rather than added to the
+  // `DocumentBundle` schema: it's a view preference (like which sidebar
+  // panel is open), not a content concern, and keeping it out of the
+  // bundle keeps `.papia.json` round-trips byte-identical.
+  const sourceViewKey = `papia.editor.sourceView.${bundleId}`;
+  const [sourceView, setSourceView] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(sourceViewKey);
+      setSourceView(raw === "1");
+    } catch {
+      /* ignore localStorage failures (private mode) — defaults to off */
+    }
+  }, [sourceViewKey]);
+  const toggleSourceView = useCallback(() => {
+    setSourceView((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(sourceViewKey, next ? "1" : "0");
+      } catch {
+        /* best-effort persistence */
+      }
+      return next;
+    });
+  }, [sourceViewKey]);
+
   // Spec 050 refactor / W5 — when the bundle mode flips, coerce the docked
   // panel selection so the activity bar stays consistent with the surface:
   //   monolingual → never resolve "issues"  (Proofread takes its slot)
@@ -2284,6 +2311,8 @@ export default function EditorPage() {
             isDirty={isDirty}
             onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
             mode={bundleMode}
+            sourceView={sourceView}
+            onToggleSourceView={isMonolingual ? toggleSourceView : undefined}
             proofreadAction={
               isMonolingual ? (
                 <ProofreadToolbar
@@ -2324,6 +2353,7 @@ export default function EditorPage() {
               onProofreadStale={proofread.markOutdated}
               mode={bundleMode}
               lineNumbers={settings.lineNumbers}
+              sourceView={sourceView}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
             {isMonolingual && (

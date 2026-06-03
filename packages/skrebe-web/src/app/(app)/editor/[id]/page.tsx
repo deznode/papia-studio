@@ -1765,6 +1765,8 @@ export default function EditorPage() {
     setActiveOverlay: setActiveProofreadOverlay,
     acceptCard: acceptProofreadCard,
     runParagraph: runProofreadParagraph,
+    acceptHunk: proofreadAcceptHunk,
+    rejectHunk: proofreadRejectHunk,
   } = proofread;
   useEffect(() => {
     proofreadBridgeHandlersRef.current = {
@@ -1821,15 +1823,22 @@ export default function EditorPage() {
           }
         })();
       },
-      onAcceptHunk: (id) => {
-        // The CM6 dispatch already happened inside acceptFocusedHunk; we
-        // just mirror the application into the rail card.
-        acceptProofreadCard(id);
-        setActiveProofreadOverlay(null);
+      onAcceptHunk: (id, hunkIndex) => {
+        // PR #123 fix #4: true per-hunk accept. The CM6 doc edit already
+        // happened in acceptHunkAt/acceptFocusedHunk; we mirror the splice
+        // into the reducer so `proposal.before` updates. For multi-hunk
+        // the reducer keeps activeOverlayParagraphId set so effect 4
+        // re-publishes the overlay with the surviving hunks; for terminal
+        // (last hunk) the reducer flips to applied AND clears the overlay
+        // anchor so the now-stale proposal doesn't get re-attached.
+        proofreadAcceptHunk(id, hunkIndex);
       },
-      onRejectHunk: () => {
-        // No-op for v1: per-hunk reject is handled visually by the user
-        // pressing Esc on a focused hunk; future polish can add a ✕ button.
+      onRejectHunk: (id, hunkIndex) => {
+        // PR #123 fix #4: per-hunk reject. No doc change here — the
+        // reducer recomputes `proposal.after` so the rejected span
+        // disappears from the diff. Terminal reject (last surviving hunk)
+        // flips the paragraph to ignored and clears the overlay anchor.
+        proofreadRejectHunk(id, hunkIndex);
       },
       onAcceptAll: (id) => {
         acceptProofreadCard(id);
@@ -1867,6 +1876,8 @@ export default function EditorPage() {
     setActiveProofreadOverlay,
     acceptProofreadCard,
     runProofreadParagraph,
+    proofreadAcceptHunk,
+    proofreadRejectHunk,
   ]);
 
   const proofreadOverlayBridge = useMemo<ProofreadOverlayBridge>(

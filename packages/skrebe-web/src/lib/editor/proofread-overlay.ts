@@ -601,15 +601,20 @@ export function acceptHunkAt(view: EditorView, hunkIndex: number): boolean {
   const proposal = view.state.field(proposalField);
   if (!proposal) return false;
   if (hunkIndex < 0 || hunkIndex >= proposal.hunks.length) return false;
-  if (proposal.hunks.length > 1) {
-    return acceptAllHunks(view);
-  }
+  // PR #123 fix #4 — true per-hunk accept. The previous multi-hunk path
+  // silently fell through to `acceptAllHunks`, making the per-span ✓
+  // button's `aria-label="Accept this change"` a lie. Now we always apply
+  // exactly the one hunk. The single-dispatch contract (review fix #10)
+  // is preserved: doc change + clearProposalEffect ship in one tx. For
+  // multi-hunk, the page-level effect dispatcher re-fires on the next
+  // commit (proofread.acceptHunk mutated proposal.before) and dispatches
+  // a fresh setProposalEffect with the remaining hunks — the overlay
+  // returns within a frame.
   const hunk = proposal.hunks[hunkIndex]!;
   const from = proposal.startOffset + hunk.beforeStart;
   const to = proposal.startOffset + hunk.beforeEnd;
   const bridge = view.state.field(bridgeField);
   bridge.onAcceptHunk(proposal.paragraphId, hunkIndex);
-  // PR #123 fix #4 — userEvent tag for stale-detector exemption.
   view.dispatch({
     changes: { from, to, insert: hunk.insText },
     effects: clearProposalEffect.of(),
@@ -769,8 +774,16 @@ const popoverAnchorPub = ViewPlugin.fromClass(
     publish() {
       const proposal = this.view.state.field(proposalField);
       const bridge = this.view.state.field(bridgeField);
+      // PR #123 fix #4 (design Q8): follow the focused hunk's coords, not
+      // a hardcoded hunks[0]. After per-hunk accept, the surviving hunks
+      // are reindexed; without this fix the popover would jump to the
+      // first remaining hunk's span regardless of which one focus moved to.
       const next = proposal
-        ? getSpanCoords(this.view, proposal.paragraphId, 0)
+        ? getSpanCoords(
+            this.view,
+            proposal.paragraphId,
+            Math.max(0, proposal.focusedHunkIndex)
+          )
         : null;
       // Review fix #12: dedup component-equal rects to kill the setState
       // storm on scroll/typing — `view.update` fires for every keystroke

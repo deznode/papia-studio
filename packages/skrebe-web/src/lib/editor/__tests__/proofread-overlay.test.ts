@@ -561,7 +561,13 @@ describe("W3 — HunkActionsWidget (per-span ✓ / ✕)", () => {
     expect(view.state.field(proposalField)).toBeNull();
   });
 
-  it("clicking ✓ on a multi-hunk proposal falls through to onAcceptAll", () => {
+  it("clicking ✓ on a multi-hunk proposal applies exactly that one hunk (PR #123 fix #4)", () => {
+    // The old behavior fell through to onAcceptAll for multi-hunk,
+    // making the ✓ button's aria-label="Accept this change" a lie.
+    // Now: applies the indexed hunk only, fires onAcceptHunk(id, index),
+    // does NOT fire onAcceptAll. The page-side reducer mutates
+    // proposal.before so the next setProposalEffect re-renders the
+    // overlay with the surviving hunks.
     const before = "foo aaa bar bbb baz";
     const after = "foo ccc bar ddd baz";
     const view = makeView(before);
@@ -579,14 +585,20 @@ describe("W3 — HunkActionsWidget (per-span ✓ / ✕)", () => {
         ),
       ],
     });
+    // Click the FIRST hunk's ✓ button.
     const accept = view.dom.querySelector<HTMLButtonElement>(
       ".cm-proofread-hunk-accept"
     );
     accept!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-    // Multi-hunk → accept-all semantics (matches the keymap behaviour to
-    // avoid orphaning remaining hunks against shifted offsets).
-    expect(bridge.calls.some((c) => c[0] === "onAcceptAll")).toBe(true);
-    expect(view.state.doc.toString()).toBe(after);
+    // onAcceptHunk fires with hunk index 0, onAcceptAll does NOT.
+    expect(
+      bridge.calls.some((c) => c[0] === "onAcceptHunk" && c[2] === 0)
+    ).toBe(true);
+    expect(bridge.calls.some((c) => c[0] === "onAcceptAll")).toBe(false);
+    // The doc reflects ONLY hunk 0 applied (aaa→ccc); hunk 1 (bbb→ddd)
+    // is untouched until the page-level reducer cycles re-publish the
+    // shorter proposal back into the editor.
+    expect(view.state.doc.toString()).toBe("foo ccc bar bbb baz");
   });
 
   it("clicking ✕ on a single-hunk proposal rejects all and clears overlay", () => {

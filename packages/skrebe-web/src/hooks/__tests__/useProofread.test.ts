@@ -157,6 +157,134 @@ describe("proofreadReducer", () => {
     expect(state.applied.has("a:0")).toBe(false);
   });
 
+  it("ACCEPT_HUNK on multi-hunk: mutates before to post-accept slice, keeps after (PR #123 fix #4)", () => {
+    const multiHunkProposal: ProofreadProposal = {
+      paragraphId: "m:0",
+      before: "foo aaa bar bbb baz",
+      after: "foo ccc bar ddd baz",
+      rationale: "two hunks",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["m:0"],
+        proposals: [multiHunkProposal],
+        at: "now",
+      },
+      { type: "ACCEPT_HUNK", id: "m:0", hunkIndex: 0 },
+    ]);
+    const updated = state.proposals["m:0"]!;
+    // hunk 0 (aaa→ccc) applied; before now starts with the post-accept text.
+    expect(updated.before).toBe("foo ccc bar bbb baz");
+    // after still represents the LLM's full revision so "Accept all" still works.
+    expect(updated.after).toBe("foo ccc bar ddd baz");
+    // Not yet applied — surviving hunk[1] (bbb→ddd) remains.
+    expect(state.applied.has("m:0")).toBe(false);
+    expect(state.activeOverlayParagraphId).toBeNull();
+  });
+
+  it("ACCEPT_HUNK on last surviving hunk flips to applied + clears overlay anchor", () => {
+    const single: ProofreadProposal = {
+      paragraphId: "s:0",
+      before: "hello world",
+      after: "hello, world",
+      rationale: "single hunk",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["s:0"],
+        proposals: [single],
+        at: "now",
+      },
+      { type: "SET_OVERLAY", id: "s:0" },
+      { type: "ACCEPT_HUNK", id: "s:0", hunkIndex: 0 },
+    ]);
+    expect(state.applied.has("s:0")).toBe(true);
+    expect(state.activeOverlayParagraphId).toBeNull();
+  });
+
+  it("ACCEPT_HUNK is idempotent on terminal states (no-op return = same reference)", () => {
+    const single: ProofreadProposal = {
+      paragraphId: "s:0",
+      before: "hello world",
+      after: "hello, world",
+      rationale: "single hunk",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const after = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["s:0"],
+        proposals: [single],
+        at: "now",
+      },
+      { type: "ACCEPT_PROPOSAL", id: "s:0" },
+    ]);
+    // Same dispatch on an already-applied paragraph should return the
+    // same reference (the reducer's no-op contract).
+    const next = proofreadReducer(after, {
+      type: "ACCEPT_HUNK",
+      id: "s:0",
+      hunkIndex: 0,
+    });
+    expect(next).toBe(after);
+  });
+
+  it("REJECT_HUNK on multi-hunk: recomputes `after` so the rejected span disappears from the diff", () => {
+    const multi: ProofreadProposal = {
+      paragraphId: "m:0",
+      before: "foo aaa bar bbb baz",
+      after: "foo ccc bar ddd baz",
+      rationale: "two hunks",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["m:0"],
+        proposals: [multi],
+        at: "now",
+      },
+      { type: "REJECT_HUNK", id: "m:0", hunkIndex: 0 },
+    ]);
+    const updated = state.proposals["m:0"]!;
+    // hunk 0 (aaa→ccc) rejected: the new `after` keeps `aaa` and applies
+    // only hunk 1 (bbb→ddd) to `before`.
+    expect(updated.before).toBe("foo aaa bar bbb baz");
+    expect(updated.after).toBe("foo aaa bar ddd baz");
+    expect(state.ignored.has("m:0")).toBe(false);
+  });
+
+  it("REJECT_HUNK on last surviving hunk flips to ignored + clears overlay anchor", () => {
+    const single: ProofreadProposal = {
+      paragraphId: "s:0",
+      before: "hello world",
+      after: "hello, world",
+      rationale: "single hunk",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["s:0"],
+        proposals: [single],
+        at: "now",
+      },
+      { type: "SET_OVERLAY", id: "s:0" },
+      { type: "REJECT_HUNK", id: "s:0", hunkIndex: 0 },
+    ]);
+    expect(state.ignored.has("s:0")).toBe(true);
+    expect(state.activeOverlayParagraphId).toBeNull();
+  });
+
   it("EDIT_AND_ACCEPT updates `after` and marks applied", () => {
     const state = reduceAll([
       {

@@ -103,6 +103,21 @@ export type ProofreadAction =
   | { type: "ACCEPT_PROPOSAL"; id: ParagraphId }
   | { type: "IGNORE_PROPOSAL"; id: ParagraphId }
   | { type: "EDIT_AND_ACCEPT"; id: ParagraphId; after: string }
+  /**
+   * PR #123 fix #4 — true per-hunk accept. Mutates `proposal.before` to the
+   * post-accept paragraph slice (apply hunk[k]) while keeping `proposal.after`
+   * intact, so `buildHunks(new_before, after)` produces the surviving hunks
+   * naturally. When the last surviving hunk is accepted, flips the paragraph
+   * to `applied`.
+   */
+  | { type: "ACCEPT_HUNK"; id: ParagraphId; hunkIndex: number }
+  /**
+   * PR #123 fix #4 — per-hunk reject. Mutates `proposal.after` by applying
+   * every hunk EXCEPT the rejected one to `proposal.before`, so the rejected
+   * span disappears from the diff. When the last surviving hunk is rejected,
+   * flips the paragraph to `ignored`.
+   */
+  | { type: "REJECT_HUNK"; id: ParagraphId; hunkIndex: number }
   | { type: "MARK_OUTDATED"; id: ParagraphId }
   | { type: "FOCUS_PROPOSAL"; id: ParagraphId | null }
   | { type: "APPLYING_STARTED" }

@@ -45,6 +45,7 @@ import {
   type ProofreadError,
   type ProofreadState,
 } from "@/lib/proofread/types";
+import { buildHunks } from "@/lib/editor/proofread-overlay";
 
 // ---------- reducer (pure, exported for direct testing) ----------
 
@@ -184,6 +185,94 @@ export function proofreadReducer(
         applied: nextApplied,
         ignored: nextIgnored,
       };
+    }
+
+    case "ACCEPT_HUNK": {
+      const proposal = state.proposals[action.id];
+      if (!proposal) return state;
+      // Idempotent on terminal states — defense in depth against the
+      // CM6 short-circuit so any dispatcher (tests, future kbd handler)
+      // gets the same contract.
+      if (
+        state.applied.has(action.id) ||
+        state.ignored.has(action.id) ||
+        state.outdated.has(action.id)
+      ) {
+        return state;
+      }
+      const hunks = buildHunks(proposal.before, proposal.after);
+      if (action.hunkIndex < 0 || action.hunkIndex >= hunks.length) {
+        return state;
+      }
+      const h = hunks[action.hunkIndex]!;
+      const newBefore =
+        proposal.before.slice(0, h.beforeStart) +
+        h.insText +
+        proposal.before.slice(h.beforeEnd);
+      // Last surviving hunk: paragraph is now complete → applied. Keep the
+      // proposal record for `getProposalStatus` to read "applied". Also
+      // clear the inline-overlay anchor — the page effect that drives
+      // setProposalEffect would otherwise keep dispatching the now-applied
+      // proposal back into the editor as a fresh overlay.
+      if (hunks.length === 1) {
+        const nextApplied = new Set(state.applied);
+        nextApplied.add(action.id);
+        const activeOverlayParagraphId =
+          state.activeOverlayParagraphId === action.id
+            ? null
+            : state.activeOverlayParagraphId;
+        return { ...state, applied: nextApplied, activeOverlayParagraphId };
+      }
+      // Multi-hunk: mutate proposal.before to the post-accept slice; keep
+      // `after` intact so `buildHunks(new_before, after)` yields the
+      // remaining hunks naturally. No splice/shift bookkeeping in state.
+      const nextProposals = {
+        ...state.proposals,
+        [action.id]: { ...proposal, before: newBefore },
+      };
+      return { ...state, proposals: nextProposals };
+    }
+
+    case "REJECT_HUNK": {
+      const proposal = state.proposals[action.id];
+      if (!proposal) return state;
+      if (
+        state.applied.has(action.id) ||
+        state.ignored.has(action.id) ||
+        state.outdated.has(action.id)
+      ) {
+        return state;
+      }
+      const hunks = buildHunks(proposal.before, proposal.after);
+      if (action.hunkIndex < 0 || action.hunkIndex >= hunks.length) {
+        return state;
+      }
+      // Compute new `after` by applying every hunk EXCEPT the rejected one
+      // to `before`. Apply in reverse to avoid offset shifts. When zero
+      // surviving hunks → flip to ignored.
+      let newAfter = proposal.before;
+      for (let i = hunks.length - 1; i >= 0; i--) {
+        if (i === action.hunkIndex) continue;
+        const h = hunks[i]!;
+        newAfter =
+          newAfter.slice(0, h.beforeStart) +
+          h.insText +
+          newAfter.slice(h.beforeEnd);
+      }
+      if (newAfter === proposal.before) {
+        const nextIgnored = new Set(state.ignored);
+        nextIgnored.add(action.id);
+        const activeOverlayParagraphId =
+          state.activeOverlayParagraphId === action.id
+            ? null
+            : state.activeOverlayParagraphId;
+        return { ...state, ignored: nextIgnored, activeOverlayParagraphId };
+      }
+      const nextProposals = {
+        ...state.proposals,
+        [action.id]: { ...proposal, after: newAfter },
+      };
+      return { ...state, proposals: nextProposals };
     }
 
     case "MARK_OUTDATED": {
@@ -334,6 +423,19 @@ export interface UseProofread {
   editAndAccept(id: ParagraphId, after: string): void;
   markOutdated(id: ParagraphId): void;
   /**
+   * PR #123 fix #4 — accept a single hunk of a multi-hunk proposal. The CM6
+   * inline overlay calls this via `bridge.onAcceptHunk`. Mutates
+   * `proposal.before` to the post-accept slice; when the last surviving
+   * hunk is accepted, the paragraph flips to `applied`.
+   */
+  acceptHunk(id: ParagraphId, hunkIndex: number): void;
+  /**
+   * PR #123 fix #4 — reject a single hunk. Mutates `proposal.after` by
+   * applying every other hunk to `before`; when the last surviving hunk is
+   * rejected, the paragraph flips to `ignored`.
+   */
+  rejectHunk(id: ParagraphId, hunkIndex: number): void;
+  /**
    * State-only bulk-accept: marks every pending proposal as `applied` and
    * returns skipped-by-category counts. Does NOT dispatch CodeMirror text
    * edits — the underscore prefix signals "internal/test fixture only".
@@ -475,6 +577,20 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     dispatch({ type: "MARK_OUTDATED", id });
   }, []);
 
+  const acceptHunk = useCallback<UseProofread["acceptHunk"]>(
+    (id, hunkIndex) => {
+      dispatch({ type: "ACCEPT_HUNK", id, hunkIndex });
+    },
+    []
+  );
+
+  const rejectHunk = useCallback<UseProofread["rejectHunk"]>(
+    (id, hunkIndex) => {
+      dispatch({ type: "REJECT_HUNK", id, hunkIndex });
+    },
+    []
+  );
+
   const rejectAll = useCallback<UseProofread["rejectAll"]>(() => {
     dispatch({ type: "CLEAR_ALL" });
   }, []);
@@ -565,6 +681,8 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     ignoreCard,
     editAndAccept,
     markOutdated,
+    acceptHunk,
+    rejectHunk,
     _acceptAllStateOnly,
     rejectAll,
     focus,

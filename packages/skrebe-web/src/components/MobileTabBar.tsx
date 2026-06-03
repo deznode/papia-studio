@@ -2,8 +2,16 @@
 
 import { useState, useCallback, useRef } from "react";
 import Link from "next/link";
-import { Sparkles, Store } from "lucide-react";
-import type { BundleMode } from "@papia/text-core";
+import {
+  Sparkles,
+  TriangleAlert,
+  Bookmark,
+  BookOpen,
+  Clock,
+  ListChecks,
+  MoreHorizontal,
+  Store,
+} from "lucide-react";
 import type { RightPanel } from "@/types";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
@@ -17,17 +25,8 @@ import {
 interface MobileTabBarProps {
   activePanel: RightPanel;
   onTogglePanel: (panel: Exclude<RightPanel, "none">) => void;
-  /**
-   * Spec 050 refactor / W5 — drives the first primary tab.
-   * `"monolingual"` swaps Issues → Proofread (sparkle ✦ + primary badge of
-   * `proofreadProposalCount`); bilingual keeps Issues. The other three
-   * primary tabs (Glossary, Dictionary, History) and the overflow tab are
-   * mode-invariant.
-   */
-  mode: BundleMode;
   issueCount: number;
   issuesSeverity?: BadgeSeverity;
-  /** Spec 050 refactor / W5 — Proofread badge count (monolingual only). */
   proofreadProposalCount: number;
   glossaryCount: number;
   wordListCount: number;
@@ -41,113 +40,56 @@ interface TabItem {
   icon: React.ReactNode;
 }
 
-const ISSUES_TAB: TabItem = {
-  id: "issues",
-  label: "Issues",
-  icon: (
-    <svg
-      className="h-5 w-5"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-      />
-    </svg>
-  ),
-};
-
 const PROOFREAD_TAB: TabItem = {
   id: "proofread",
   label: "Proofread",
   icon: <Sparkles className="h-5 w-5" aria-hidden="true" />,
 };
 
-const COMMON_PRIMARY_TABS: TabItem[] = [
-  {
-    id: "glossary",
-    label: "Glossary",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "wordlist",
-    label: "Dictionary",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
-        />
-      </svg>
-    ),
-  },
-  {
-    id: "history",
-    label: "History",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-        />
-      </svg>
-    ),
-  },
+const ISSUES_TAB: TabItem = {
+  id: "issues",
+  label: "Issues",
+  icon: <TriangleAlert className="h-5 w-5" aria-hidden="true" />,
+};
+
+const GLOSSARY_TAB: TabItem = {
+  id: "glossary",
+  label: "Glossary",
+  icon: <Bookmark className="h-5 w-5" aria-hidden="true" />,
+};
+
+const DICTIONARY_TAB: TabItem = {
+  id: "wordlist",
+  label: "Dictionary",
+  icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
+};
+
+const HISTORY_TAB: TabItem = {
+  id: "history",
+  label: "History",
+  icon: <Clock className="h-5 w-5" aria-hidden="true" />,
+};
+
+const REVIEWLOG_TAB: TabItem = {
+  id: "reviewlog",
+  label: "Review Log",
+  icon: <ListChecks className="h-5 w-5" aria-hidden="true" />,
+};
+
+// Spec 050 refactor (revised 2026-06-03 PM) — mobile bar is **mode-invariant**
+// and mirrors the desktop activity strip's design intent (both Proofread and
+// Issues stay visible in both modes; see PanelIconStrip.tsx). 5-slot layout at
+// 375px: 4 primary tabs + More for the time-based overflow group. History
+// moves to overflow alongside Review Log so the bar fits comfortably with
+// ≥44px tap targets.
+const PRIMARY_TABS: TabItem[] = [
+  PROOFREAD_TAB,
+  ISSUES_TAB,
+  GLOSSARY_TAB,
+  DICTIONARY_TAB,
 ];
 
-const OVERFLOW_TABS: TabItem[] = [
-  {
-    id: "reviewlog",
-    label: "Review Log",
-    icon: (
-      <svg
-        className="h-5 w-5"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-        />
-      </svg>
-    ),
-  },
-];
+const OVERFLOW_TABS: TabItem[] = [HISTORY_TAB, REVIEWLOG_TAB];
 
 function TabBadge({
   count,
@@ -171,7 +113,6 @@ function TabBadge({
 export function MobileTabBar({
   activePanel,
   onTogglePanel,
-  mode,
   issueCount,
   issuesSeverity,
   proofreadProposalCount,
@@ -192,13 +133,6 @@ export function MobileTabBar({
   const savedCatalogUrl = useSavedCatalogUrl();
   const { count: marketplaceUpdateCount } =
     useAvailableUpdates(savedCatalogUrl);
-
-  // Spec 050 refactor / W5 — first primary tab is mode-derived: Proofread
-  // (sparkle ✦) in monolingual, Issues in bilingual. The other three
-  // primary tabs and the overflow tab are mode-invariant.
-  const isMonolingual = mode === "monolingual";
-  const firstTab = isMonolingual ? PROOFREAD_TAB : ISSUES_TAB;
-  const PRIMARY_TABS: TabItem[] = [firstTab, ...COMMON_PRIMARY_TABS];
 
   function getBadgeCount(panelId: TabItem["id"]): number {
     switch (panelId) {
@@ -276,19 +210,7 @@ export function MobileTabBar({
                 : "text-foreground-muted"
             }`}
           >
-            <svg
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M5 12h.01M12 12h.01M19 12h.01"
-              />
-            </svg>
+            <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
             <span className="text-[10px] leading-tight font-medium">More</span>
           </button>
 

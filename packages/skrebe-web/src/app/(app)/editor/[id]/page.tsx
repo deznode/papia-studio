@@ -2774,7 +2774,6 @@ export default function EditorPage() {
           <MobileTabBar
             activePanel={activeRightPanel}
             onTogglePanel={togglePanel}
-            mode={bundleMode}
             issueCount={checkSummary?.total ?? 0}
             issuesSeverity={
               checkSummary?.errors

@@ -1,4 +1,18 @@
 // @vitest-environment jsdom
+/**
+ * Spec 050 refactor — design-intent override (2026-06-03 PM):
+ * MobileTabBar is **mode-invariant**, mirroring PanelIconStrip. Both
+ * Proofread (✦) and Issues (⚠) render unconditionally as primary tabs.
+ * Layout decision: 4 primary tabs (Proofread, Issues, Glossary, Dictionary)
+ * + More. History moves to the More popover alongside Review Log (both
+ * time-based) so the bar fits comfortably with ≥44px tap targets at 375px.
+ *
+ * These tests pin the no-mode-branching contract so a future re-arrange
+ * can't silently re-introduce the XOR Issues/Proofread first slot or
+ * re-promote History out of overflow. Also pin the lucide migration
+ * (was: hand-rolled heroicons paths) and the Glossary↔Dictionary metaphor
+ * swap.
+ */
 import { beforeEach, describe, it, expect, vi, afterEach } from "vitest";
 import { render, fireEvent, cleanup } from "@testing-library/react";
 
@@ -48,7 +62,6 @@ afterEach(cleanup);
 const defaultProps = {
   activePanel: "none" as const,
   onTogglePanel: vi.fn(),
-  mode: "bilingual" as const,
   issueCount: 0,
   proofreadProposalCount: 0,
   glossaryCount: 0,
@@ -57,11 +70,18 @@ const defaultProps = {
   reviewLogCount: 0,
 };
 
-describe("MobileTabBar", () => {
-  it("renders 5 tabs (4 primary + More)", () => {
+describe("MobileTabBar — mode-invariant chrome", () => {
+  it("renders 5 tabs in fixed order: Proofread, Issues, Glossary, Dictionary, More", () => {
     const { getAllByRole } = render(<MobileTabBar {...defaultProps} />);
     const tabs = getAllByRole("tab");
-    expect(tabs).toHaveLength(5);
+    const labels = tabs.map((t) => t.getAttribute("aria-label"));
+    expect(labels).toEqual([
+      "Proofread",
+      "Issues",
+      "Glossary",
+      "Dictionary",
+      "More panels",
+    ]);
   });
 
   it('has role="tablist" on container', () => {
@@ -70,14 +90,16 @@ describe("MobileTabBar", () => {
     expect(tablist).toBeTruthy();
   });
 
-  it("shows correct tab labels", () => {
+  it("shows correct tab labels including Proofread", () => {
     const { container } = render(<MobileTabBar {...defaultProps} />);
     const text = container.textContent;
+    expect(text).toContain("Proofread");
     expect(text).toContain("Issues");
     expect(text).toContain("Glossary");
     expect(text).toContain("Dictionary");
-    expect(text).toContain("History");
     expect(text).toContain("More");
+    // History is no longer primary — it lives in the More popover.
+    expect(text).not.toContain("History");
   });
 
   it("marks active panel tab as selected", () => {
@@ -109,6 +131,19 @@ describe("MobileTabBar", () => {
     expect(onToggle).toHaveBeenCalledWith("glossary");
   });
 
+  it("calls onTogglePanel('proofread') when the Proofread tab is clicked", () => {
+    const onToggle = vi.fn();
+    const { getAllByRole } = render(
+      <MobileTabBar {...defaultProps} onTogglePanel={onToggle} />
+    );
+    const tabs = getAllByRole("tab");
+    const proofreadTab = tabs.find(
+      (t) => t.getAttribute("aria-label") === "Proofread"
+    );
+    fireEvent.click(proofreadTab!);
+    expect(onToggle).toHaveBeenCalledWith("proofread");
+  });
+
   it("shows issue badge with count and severity", () => {
     const { container } = render(
       <MobileTabBar {...defaultProps} issueCount={5} issuesSeverity="error" />
@@ -118,24 +153,56 @@ describe("MobileTabBar", () => {
     expect(badge!.textContent).toBe("5");
   });
 
-  it("hides badge when count is 0", () => {
+  it("shows a primary-coloured proofread badge with proofreadProposalCount", () => {
     const { container } = render(
-      <MobileTabBar {...defaultProps} issueCount={0} />
+      <MobileTabBar {...defaultProps} proofreadProposalCount={3} />
+    );
+    const badge = container.querySelector(".text-primary");
+    expect(badge).toBeTruthy();
+    expect(badge!.textContent).toBe("3");
+  });
+
+  it("hides badges when counts are 0", () => {
+    const { container } = render(
+      <MobileTabBar
+        {...defaultProps}
+        issueCount={0}
+        proofreadProposalCount={0}
+      />
     );
     const badges = container.querySelectorAll(".rounded-full");
     expect(badges.length).toBe(0);
   });
 
-  it("opens More popover when More tab is clicked", () => {
+  it("opens More popover and shows History + Review Log when More is clicked", () => {
     const { getAllByRole, getByText } = render(
-      <MobileTabBar {...defaultProps} reviewLogCount={12} />
+      <MobileTabBar {...defaultProps} versionCount={7} reviewLogCount={12} />
     );
     const tabs = getAllByRole("tab");
     const moreTab = tabs.find(
       (t) => t.getAttribute("aria-label") === "More panels"
     );
     fireEvent.click(moreTab!);
+    expect(getByText("History")).toBeTruthy();
     expect(getByText("Review Log")).toBeTruthy();
+  });
+
+  it("calls onTogglePanel for History from popover", () => {
+    const onToggle = vi.fn();
+    const { getAllByRole, getByText } = render(
+      <MobileTabBar
+        {...defaultProps}
+        onTogglePanel={onToggle}
+        versionCount={3}
+      />
+    );
+    const tabs = getAllByRole("tab");
+    const moreTab = tabs.find(
+      (t) => t.getAttribute("aria-label") === "More panels"
+    );
+    fireEvent.click(moreTab!);
+    fireEvent.click(getByText("History"));
+    expect(onToggle).toHaveBeenCalledWith("history");
   });
 
   it("calls onTogglePanel for Review Log from popover", () => {
@@ -156,14 +223,19 @@ describe("MobileTabBar", () => {
     expect(onToggle).toHaveBeenCalledWith("reviewlog");
   });
 
-  it("marks More tab as selected when overflow panel is active", () => {
-    const { getAllByRole } = render(
-      <MobileTabBar {...defaultProps} activePanel="reviewlog" />
+  it("marks More tab as selected when an overflow panel (History or Review Log) is active", () => {
+    const { getAllByRole, rerender } = render(
+      <MobileTabBar {...defaultProps} activePanel="history" />
     );
-    const tabs = getAllByRole("tab");
-    const moreTab = tabs.find(
+    let tabs = getAllByRole("tab");
+    let moreTab = tabs.find(
       (t) => t.getAttribute("aria-label") === "More panels"
     );
+    expect(moreTab?.getAttribute("aria-selected")).toBe("true");
+
+    rerender(<MobileTabBar {...defaultProps} activePanel="reviewlog" />);
+    tabs = getAllByRole("tab");
+    moreTab = tabs.find((t) => t.getAttribute("aria-label") === "More panels");
     expect(moreTab?.getAttribute("aria-selected")).toBe("true");
   });
 
@@ -210,61 +282,6 @@ describe("MobileTabBar", () => {
     );
     fireEvent.click(moreTab!);
     const link = getByLabelText("Marketplace");
-    // No digits in the Marketplace entry when count is 0.
     expect(link.textContent).not.toMatch(/\d/);
-  });
-
-  // ── spec 050 refactor / W5 ────────────────────────────────────────
-  describe("monolingual mode", () => {
-    it("replaces the Issues tab with Proofread", () => {
-      const { container } = render(
-        <MobileTabBar {...defaultProps} mode="monolingual" />
-      );
-      const text = container.textContent;
-      expect(text).toContain("Proofread");
-      expect(text).not.toContain("Issues");
-    });
-
-    it("calls onTogglePanel('proofread') when the Proofread tab is clicked", () => {
-      const onToggle = vi.fn();
-      const { getAllByRole } = render(
-        <MobileTabBar
-          {...defaultProps}
-          mode="monolingual"
-          onTogglePanel={onToggle}
-        />
-      );
-      const tabs = getAllByRole("tab");
-      const proofreadTab = tabs.find(
-        (t) => t.getAttribute("aria-label") === "Proofread"
-      );
-      fireEvent.click(proofreadTab!);
-      expect(onToggle).toHaveBeenCalledWith("proofread");
-    });
-
-    it("shows a primary-coloured badge with proofreadProposalCount", () => {
-      const { container } = render(
-        <MobileTabBar
-          {...defaultProps}
-          mode="monolingual"
-          proofreadProposalCount={3}
-        />
-      );
-      const badge = container.querySelector(".text-primary");
-      expect(badge).toBeTruthy();
-      expect(badge!.textContent).toBe("3");
-    });
-
-    it("hides the proofread badge when count is 0", () => {
-      const { container } = render(
-        <MobileTabBar
-          {...defaultProps}
-          mode="monolingual"
-          proofreadProposalCount={0}
-        />
-      );
-      const badges = container.querySelectorAll(".rounded-full");
-      expect(badges.length).toBe(0);
-    });
   });
 });

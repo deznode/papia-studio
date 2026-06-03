@@ -186,6 +186,13 @@ export function ProposalRail({
       <span className="sr-only" role="status" aria-live="polite">
         {liveMessage}
       </span>
+      {/*
+       * PR #123 follow-up: at 320px (w-80) the prior single-row header
+       * ("Proofread" + count + Accept all + Reject all + ✕) overflowed and
+       * wrapped the bulk-action labels to two lines. Bulk actions moved to
+       * a dedicated toolbar row below; they only mount when there's
+       * something to act on, so the empty / Run-CTA state stays uncluttered.
+       */}
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="text-[10px] font-bold tracking-[0.1em] text-foreground-faint uppercase">
@@ -198,34 +205,35 @@ export function ProposalRail({
             {visibleCount}
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <button
+          type="button"
+          className="flex h-6 w-6 items-center justify-center rounded-md text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+          aria-label="Close proofread rail (Esc)"
+          title="Close (Esc)"
+          onClick={onClose}
+        >
+          ✕
+        </button>
+      </header>
+
+      {visibleCount > 0 && (
+        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
           <button
             type="button"
-            className="rounded-md bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+            className="flex-1 rounded-md bg-background-tertiary px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary/80 hover:text-foreground"
             onClick={onAcceptAll}
-            disabled={visibleCount === 0}
           >
             Accept all
           </button>
           <button
             type="button"
-            className="rounded-md bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+            className="flex-1 rounded-md bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
             onClick={() => setShowRejectConfirm(true)}
-            disabled={visibleCount === 0}
           >
             Reject all
           </button>
-          <button
-            type="button"
-            className="flex h-6 w-6 items-center justify-center rounded-md text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
-            aria-label="Close proofread rail (Esc)"
-            title="Close (Esc)"
-            onClick={onClose}
-          >
-            ✕
-          </button>
         </div>
-      </header>
+      )}
 
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
         {visibleCount === 0 && !hasRun && onRunWholeDocument ? (

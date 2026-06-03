@@ -30,8 +30,8 @@ export function ProofreadRunCta({
       data-proofread-run-cta
     >
       <SparkleIcon className="h-6 w-6 text-foreground-faint" />
-      <p className="max-w-[24ch] text-[13px] text-foreground-muted">
-        Check this document for orthography, glossary, and style.
+      <p className="max-w-[26ch] text-[13px] text-foreground-muted">
+        Check this document for orthography and style.
       </p>
       <button
         type="button"

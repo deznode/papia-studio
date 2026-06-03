@@ -128,8 +128,12 @@ describe("ProposalRail", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("renders the empty state when no proposals + disables bulk actions", () => {
-    const { getByText, getAllByRole } = render(
+  it("renders the empty state when no proposals + hides the bulk-action toolbar", () => {
+    // PR #123 follow-up: bulk Accept all / Reject all moved out of the header
+    // into a secondary toolbar row that only mounts when visibleCount > 0.
+    // Empty-state docked rail at 320px doesn't waste real estate on disabled
+    // buttons; the empty-state copy / Run-CTA owns the body instead.
+    const { getByText, getAllByRole, queryByText } = render(
       <ProposalRail
         proposals={[]}
         anchors={{}}
@@ -140,8 +144,8 @@ describe("ProposalRail", () => {
       />
     );
     expect(getByText(/All set/)).toBeTruthy();
-    expect((getByText("Accept all") as HTMLButtonElement).disabled).toBe(true);
-    expect((getByText("Reject all") as HTMLButtonElement).disabled).toBe(true);
+    expect(queryByText("Accept all")).toBeNull();
+    expect(queryByText("Reject all")).toBeNull();
     // role=status announces empty state for assistive tech. The rail now
     // carries TWO status regions: the empty-state visible message and the
     // sr-only live-region announcer (W6 T-38). Both should mount.

@@ -70,6 +70,12 @@ export function ChoiceCard({
   // Modal: tight pair, compact padding. Hero: full-bleed empty state, larger preview + breathing room.
   const sizing = size === "hero" ? "p-7 min-h-[260px]" : "p-5 min-h-[220px]";
 
+  // a11y: disabled cards must not paint a focus ring (would confuse keyboard
+  // users — they'd see a focusable affordance that does nothing). And the
+  // `title` tooltip isn't reliably exposed to AT, so we mirror the reason
+  // into a visually-hidden span linked via aria-describedby.
+  const reasonId = useId();
+
   return (
     <button
       type="button"
@@ -79,13 +85,13 @@ export function ChoiceCard({
       }}
       disabled={disabled}
       title={disabled ? disabledReason : undefined}
+      aria-describedby={disabled && disabledReason ? reasonId : undefined}
       data-testid={`choice-${isMono ? "mono" : "bilingual"}`}
       className={cn(
         "group relative flex flex-col items-start gap-3 rounded-xl border border-border bg-card text-left transition-all",
         disabled
-          ? "cursor-not-allowed opacity-50"
-          : "hover:border-primary/40 hover:bg-background-secondary hover:shadow-md",
-        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+          ? "cursor-not-allowed opacity-50 focus-visible:outline-none"
+          : "hover:border-primary/40 hover:bg-background-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
         sizing
       )}
     >
@@ -129,6 +135,14 @@ export function ChoiceCard({
       <span className="text-[12px] leading-relaxed text-foreground-muted">
         {description}
       </span>
+
+      {/* AT-only mirror of the `title` tooltip. Rendered only when disabled
+          so it doesn't leak into the enabled card's accessible name. */}
+      {disabled && disabledReason ? (
+        <span id={reasonId} className="sr-only">
+          {disabledReason}
+        </span>
+      ) : null}
     </button>
   );
 }

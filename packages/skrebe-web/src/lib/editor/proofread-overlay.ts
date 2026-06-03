@@ -60,6 +60,11 @@ import {
 } from "@codemirror/view";
 import diff from "fast-diff";
 
+import {
+  PROOFREAD_ACCEPT_ALL_EVENT,
+  PROOFREAD_ACCEPT_HUNK_EVENT,
+} from "./proofread-events";
+
 // ---------- types ----------
 
 export interface ProofreadHunk {
@@ -483,9 +488,13 @@ function acceptFocusedHunk(view: EditorView): boolean {
   bridge.onAcceptHunk(paragraphId, focusedHunkIndex);
 
   // Review fix #10 — single dispatch (see acceptAllHunks comment).
+  // PR #123 fix #4 — userEvent tag tells the stale-detector this is a
+  // proofread self-edit so it doesn't fire MARK_OUTDATED on the paragraph
+  // we just modified.
   view.dispatch({
     changes: { from, to, insert: hunk.insText },
     effects: clearProposalEffect.of(),
+    userEvent: PROOFREAD_ACCEPT_HUNK_EVENT,
   });
   return true;
 }
@@ -571,9 +580,11 @@ export function acceptAllHunks(view: EditorView): boolean {
   const to = proposal.startOffset + proposal.before.length;
   const bridge = view.state.field(bridgeField);
   bridge.onAcceptAll(proposal.paragraphId);
+  // PR #123 fix #4 — userEvent tag for stale-detector exemption.
   view.dispatch({
     changes: { from, to, insert: proposal.after },
     effects: clearProposalEffect.of(),
+    userEvent: PROOFREAD_ACCEPT_ALL_EVENT,
   });
   return true;
 }
@@ -598,9 +609,11 @@ export function acceptHunkAt(view: EditorView, hunkIndex: number): boolean {
   const to = proposal.startOffset + hunk.beforeEnd;
   const bridge = view.state.field(bridgeField);
   bridge.onAcceptHunk(proposal.paragraphId, hunkIndex);
+  // PR #123 fix #4 — userEvent tag for stale-detector exemption.
   view.dispatch({
     changes: { from, to, insert: hunk.insText },
     effects: clearProposalEffect.of(),
+    userEvent: PROOFREAD_ACCEPT_HUNK_EVENT,
   });
   return true;
 }

@@ -37,10 +37,11 @@
 
 "use client";
 
-import { StateEffect, type Extension } from "@codemirror/state";
+import { StateEffect, Transaction, type Extension } from "@codemirror/state";
 import { ViewPlugin, type ViewUpdate } from "@codemirror/view";
 
 import { parseHashPrefix } from "@/lib/editor/proofread-apply";
+import { PROOFREAD_USER_EVENT_PREFIX } from "@/lib/editor/proofread-events";
 
 export interface ActiveProposalRecord {
   /** `<8-char-prefix>:<startOffset>` from the proposal. */
@@ -180,7 +181,10 @@ export function createProofreadStaleDetector(
     return {
       update(update: ViewUpdate) {
         // Pull in any new active-proposal snapshot first so the recheck
-        // below runs against the freshly published record set.
+        // below runs against the freshly published record set. This step
+        // is NOT gated on the proofread-system bail below — a per-hunk
+        // accept dispatched alongside an updated record set must still
+        // land its new records.
         for (const tx of update.transactions) {
           for (const effect of tx.effects) {
             if (effect.is(setActiveProposalsEffect)) {
@@ -189,6 +193,20 @@ export function createProofreadStaleDetector(
             }
           }
         }
+        // PR #123 fix #4: skip the recheck when ANY transaction in this
+        // update carries a proofread-system userEvent. The detector would
+        // otherwise see the paragraph hash flip under a self-edit (per-hunk
+        // accept, popover accept-all, rail accept) and silently dispatch
+        // MARK_OUTDATED on the very paragraphs we just modified —
+        // making surviving hunks vanish into outdated between clicks.
+        const isProofreadSelfEdit = update.transactions.some((tx) => {
+          const evt = tx.annotation(Transaction.userEvent);
+          return (
+            typeof evt === "string" &&
+            evt.startsWith(PROOFREAD_USER_EVENT_PREFIX)
+          );
+        });
+        if (isProofreadSelfEdit) return;
         recheckAfterUpdate(update);
       },
       destroy() {

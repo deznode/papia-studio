@@ -23,6 +23,8 @@
 
 import type { EditorView } from "@codemirror/view";
 
+import { PROOFREAD_ACCEPT_CARD_EVENT } from "./proofread-events";
+
 import type { ProofreadProposal } from "@/lib/proofread/types";
 
 export class StaleProposalError extends Error {
@@ -100,8 +102,10 @@ export function applyProposalInEditor(
     }
   }
 
+  // PR #123 fix #4 — userEvent tag for stale-detector exemption.
   view.dispatch({
     changes: { from: startOffset, to: end, insert: proposal.after },
+    userEvent: PROOFREAD_ACCEPT_CARD_EVENT,
   });
 }
 

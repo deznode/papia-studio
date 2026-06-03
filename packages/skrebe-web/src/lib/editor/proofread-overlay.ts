@@ -745,6 +745,13 @@ const popoverAnchorPub = ViewPlugin.fromClass(
     }
     destroy() {
       this.destroyed = true;
+      // If a proposal popover was anchored at teardown (sourceView toggle,
+      // monolingual flip, lineNumbers toggle, editor unmount), the React
+      // side never gets a clear signal otherwise — push null directly.
+      if (this.lastSentNull) return;
+      const bridge = this.view.state.field(bridgeField);
+      bridge.onAnchorChange(null);
+      this.lastSentNull = true;
     }
   }
 );

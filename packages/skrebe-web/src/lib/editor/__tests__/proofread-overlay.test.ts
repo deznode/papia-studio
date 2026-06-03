@@ -794,6 +794,46 @@ describe("W3 — popoverAnchorPub (bridge.onAnchorChange)", () => {
     expect(last).toBeDefined();
     expect(last![1]).toBeNull();
   });
+
+  it("fires onAnchorChange(null) when the view is destroyed mid-proposal", async () => {
+    // Spec 050 refactor W7 — sourceView toggle / monolingual flip /
+    // lineNumbers toggle / editor unmount all destroy the EditorView. If a
+    // popover was open at teardown, the React floating popover state needs
+    // a null signal or it stays pinned at the last viewport coords.
+    const view = makeView("hello world");
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "aaaaaaaa:0",
+            startOffset: 0,
+            before: "hello world",
+            after: "hello, world",
+          })
+        ),
+      ],
+    });
+    await flushMicrotasks();
+    bridge.calls.length = 0;
+    view.destroy();
+    const last = bridge.calls.findLast((c) => c[0] === "onAnchorChange");
+    expect(last).toBeDefined();
+    expect(last![1]).toBeNull();
+  });
+
+  it("does not re-emit onAnchorChange(null) on destroy when no proposal was active", async () => {
+    const view = makeView("hello world");
+    const bridge = mockBridge();
+    view.dispatch({ effects: setOverlayBridgeEffect.of(bridge) });
+    await flushMicrotasks();
+    bridge.calls.length = 0;
+    view.destroy();
+    expect(bridge.calls.filter((c) => c[0] === "onAnchorChange")).toHaveLength(
+      0
+    );
+  });
 });
 
 // ---------- helpers ----------

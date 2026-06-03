@@ -97,6 +97,17 @@ describe("Header — mode chip", () => {
     expect(checkBtn.getAttribute("title")).toBe("Run ALUPEC + glossary checks");
   });
 
+  it("shows the Proofread action in bilingual mode (spec 2026-06-03 D3)", () => {
+    render(
+      <Header
+        {...minimalProps}
+        mode="bilingual"
+        proofreadAction={<button>Proofread</button>}
+      />
+    );
+    expect(screen.getByRole("button", { name: /proofread/i })).toBeTruthy();
+  });
+
   it("keeps the dropdown open while the destructive ConfirmDialog is up (outside-click veto)", () => {
     // Regression for the over-broad `role="dialog"` veto fix:
     // - Old code vetoed dropdown close whenever ANY [role=dialog] existed

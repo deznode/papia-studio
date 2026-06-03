@@ -2389,17 +2389,15 @@ export default function EditorPage() {
             sourceView={sourceView}
             onToggleSourceView={isMonolingual ? toggleSourceView : undefined}
             proofreadAction={
-              isMonolingual ? (
-                <ProofreadToolbar
-                  register={proofreadRegister}
-                  skipStyle={proofreadSkipStyle}
-                  isBusy={proofreadIsBusy}
-                  onRunWholeDoc={handleProofreadWholeDoc}
-                  onRunSelection={handleProofreadSelection}
-                  onRegisterChange={setProofreadRegister}
-                  onSkipStyleChange={setProofreadSkipStyle}
-                />
-              ) : undefined
+              <ProofreadToolbar
+                register={proofreadRegister}
+                skipStyle={proofreadSkipStyle}
+                isBusy={proofreadIsBusy}
+                onRunWholeDoc={handleProofreadWholeDoc}
+                onRunSelection={handleProofreadSelection}
+                onRegisterChange={setProofreadRegister}
+                onSkipStyleChange={setProofreadSkipStyle}
+              />
             }
           />
           <div className="flex flex-1 overflow-hidden">

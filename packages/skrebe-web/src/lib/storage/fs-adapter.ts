@@ -526,7 +526,7 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     if (source !== undefined) {
       throw new Error(
         "Bilingual documents are not supported in folder mode. " +
-          "Switch to browser storage (the K logo → Storage menu)."
+          "Switch to browser storage from the home screen."
       );
     }
 
@@ -538,34 +538,26 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     // without an unbounded probe.
     const bundleId = await this.resolveCreateId(title);
 
-    const isZeroArg = source === undefined && target === undefined;
-    const hasSource = source !== undefined;
-    const hasTarget = isZeroArg || target !== undefined;
-
-    // W7 §10b — same explicit-mode contract as the IDB adapter (see
-    // `idb-adapter.ts::create`). FS-mode users can also create through
-    // the StartChooser, so the empty-source bilingual sentinel has to
-    // produce a `mode: "bilingual"` bundle here too.
-    const mode: "monolingual" | "bilingual" | undefined = hasSource
-      ? "bilingual"
-      : undefined;
-
+    // Post-guard invariant (ADR-0023): `source` is always undefined here,
+    // so the bundle is monolingual by construction. We omit `mode` from
+    // the on-disk payload — `listWithPreview` and `get` both reconstruct
+    // `mode: "monolingual"` on read, and the sidecar schema (v1) can't
+    // carry mode anyway (see follow-up: spec 050 sidecar v2). Target is
+    // always present: either the caller-supplied text or "" for the
+    // zero-arg StartChooser path.
     const bundle: DocumentBundle = {
       version: BUNDLE_VERSION,
-      ...(mode && { mode }),
       meta: {
         id: bundleId,
         title: title ?? bundleId,
         createdAt: now,
         updatedAt: now,
-        ...(hasSource && { sourceLanguage: LANGUAGE.ENGLISH }),
-        ...(hasTarget && { targetLanguage: LANGUAGE.KRIOLU }),
+        targetLanguage: LANGUAGE.KRIOLU,
         ...(input.provenance && { source: input.provenance }),
         dialect_preference: "general",
         fileExtension: "md",
       },
-      ...(hasSource && { source: { text: source ?? "" } }),
-      ...(hasTarget && { target: { text: target ?? "" } }),
+      target: { text: target ?? "" },
       reviewLog: [
         {
           id: nanoid(),

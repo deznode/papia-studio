@@ -1907,13 +1907,12 @@ export default function EditorPage() {
   // toggle). Without it the new view starts with no bridge and the
   // proofread loop silently dies on the next ✦ click.
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     view.dispatch({
       effects: setOverlayBridgeEffect.of(proofreadOverlayBridge),
     });
-  }, [isMonolingual, proofreadOverlayBridge, targetViewEpoch]);
+  }, [proofreadOverlayBridge, targetViewEpoch]);
 
   // Publish paragraph anchors (✦ gutter) whenever the target text changes.
   // The dispatch must happen after the editor view exists AND after the
@@ -1925,7 +1924,6 @@ export default function EditorPage() {
   // don't appear until the user types (which would otherwise be the
   // first docChanged transaction CM6's gutter recomputes markers for).
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const text = bundle?.target?.text ?? "";
@@ -1947,7 +1945,7 @@ export default function EditorPage() {
     // PR #123 fix #3 — `targetViewEpoch` re-publishes anchors after a
     // view remount; the new view starts with empty anchors and would not
     // render any ✦ gutter sparks until the next docChanged.
-  }, [isMonolingual, bundle?.target?.text, targetViewEpoch]);
+  }, [bundle?.target?.text, targetViewEpoch]);
 
   // Publish the active proposal records so the stale-detector knows which
   // paragraphs to watch. Pending-only — applied/ignored/outdated paragraphs
@@ -1956,7 +1954,6 @@ export default function EditorPage() {
   // which would re-fire the detector's bounds check on every commit and
   // recursively flip MARK_OUTDATED in a loop after Accept all.
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const records: ActiveProposalRecord[] = [];
@@ -1978,17 +1975,11 @@ export default function EditorPage() {
     // watch. Without this, any pending proposals survive in React state
     // but the detector treats the doc as having zero records and never
     // flips MARK_OUTDATED.
-  }, [
-    isMonolingual,
-    proofread.pendingIds,
-    proofread.state.proposals,
-    targetViewEpoch,
-  ]);
+  }, [proofread.pendingIds, proofread.state.proposals, targetViewEpoch]);
 
   // Drive setProposalEffect / clearProposalEffect from
   // `activeOverlayParagraphId`.
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const activeId = proofread.state.activeOverlayParagraphId;
@@ -2026,7 +2017,6 @@ export default function EditorPage() {
     // PR #123 fix #3 — re-dispatch setProposalEffect after a remount so
     // an active overlay (if any) reappears on the new view.
   }, [
-    isMonolingual,
     proofread.state.activeOverlayParagraphId,
     proofread.state.proposals,
     targetViewEpoch,
@@ -2108,7 +2098,7 @@ export default function EditorPage() {
   // editor (and the editable-target guard inside the hook prevents
   // accidental triggers while typing in the editor).
   useWorkbenchShortcuts({
-    proofreadRailActive: isMonolingual && proofreadHasProposals,
+    proofreadRailActive: proofreadHasProposals,
     onNextProposal: () => {
       const ids = proofread.pendingIds;
       if (ids.length === 0) return;
@@ -2134,7 +2124,7 @@ export default function EditorPage() {
       if (id) proofread.ignoreCard(id);
     },
     onEscape: () => {
-      if (isMonolingual && proofreadHasProposals) proofread.rejectAll();
+      if (proofreadHasProposals) proofread.rejectAll();
     },
   });
 
@@ -2412,7 +2402,7 @@ export default function EditorPage() {
               tmFuzzyThreshold={settings.tmFuzzyThreshold}
               onTogglePane={handleTogglePane}
               onAddToGlossary={handleAddToGlossary}
-              proofreadOverlay={isMonolingual}
+              proofreadOverlay={true}
               onProofreadStale={proofread.markOutdated}
               mode={bundleMode}
               lineNumbers={settings.lineNumbers}
@@ -2420,14 +2410,12 @@ export default function EditorPage() {
               onTargetViewEpochChange={setTargetViewEpoch}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
-            {isMonolingual && (
-              <ProofreadPopover
-                proposal={activeOverlayProposal}
-                anchorRect={popoverAnchor}
-                onAcceptAll={handlePopoverAcceptAll}
-                onReject={handlePopoverReject}
-              />
-            )}
+            <ProofreadPopover
+              proposal={activeOverlayProposal}
+              anchorRect={popoverAnchor}
+              onAcceptAll={handlePopoverAcceptAll}
+              onReject={handlePopoverReject}
+            />
             {/* spec 050 W5 T-26 / PR #123 fix #6: mobile proposal sheet —
                 same proposal content as the desktop rail, served via
                 BottomSheet (50/90 snap) with a tap-only header. Closing
@@ -2437,7 +2425,7 @@ export default function EditorPage() {
                 "Reject all" header button with a ConfirmDialog. This
                 matches desktop's docked-rail ✕ semantics (panel collapse,
                 not rejectAll). */}
-            {isMobile && isMonolingual && (
+            {isMobile && (
               <ProposalSheet
                 open={isProofreadPanelExpanded}
                 onClose={toggleProofreadPanel}
@@ -2476,38 +2464,36 @@ export default function EditorPage() {
                   onApplyCandidate={handleApplyCandidate}
                   onDismissAnnotation={handleDismissAnnotation}
                   onAddToWordList={handleAddToWordList}
-                  onProofreadParagraph={
-                    isMonolingual ? handleProofreadByAnnotation : undefined
-                  }
+                  onProofreadParagraph={handleProofreadByAnnotation}
                 />
-                {/* Spec 050 refactor / W5 — docked Proofread panel. Takes
-                    the activity-bar "Issues" slot in monolingual mode and
-                    is mutually exclusive with the other docked panels. */}
-                {isMonolingual && (
-                  <ProposalRail
-                    docked
-                    isExpanded={isProofreadPanelExpanded}
-                    proposals={orderedProposals}
-                    anchors={proofreadAnchors}
-                    getStatus={proofread.getStatus}
-                    focusedId={proofread.state.activeId}
-                    selectedId={proofread.state.activeId}
-                    onClose={toggleProofreadPanel}
-                    onAcceptAll={handleProofreadAcceptAll}
-                    onRejectAll={() => {
-                      proofread.rejectAll();
-                      setActiveRightPanel("none");
-                    }}
-                    onAccept={handleProofreadAccept}
-                    onIgnore={proofread.ignoreCard}
-                    onEditAndAccept={handleProofreadEditAndAccept}
-                    onRerun={handleProofreadRerun}
-                    onSelect={proofread.focus}
-                    hasRun={proofreadHasRun}
-                    isBusy={proofreadIsBusy}
-                    onRunWholeDocument={handleProofreadWholeDoc}
-                  />
-                )}
+                {/* Spec 050 refactor / W5 — docked Proofread panel. Shares
+                    the activity strip with Issues in both modes (design
+                    intent override 2026-06-03) and is mutually exclusive
+                    with the other docked panels. In bilingual mode the
+                    rail still drives the Kriolu/target editor only. */}
+                <ProposalRail
+                  docked
+                  isExpanded={isProofreadPanelExpanded}
+                  proposals={orderedProposals}
+                  anchors={proofreadAnchors}
+                  getStatus={proofread.getStatus}
+                  focusedId={proofread.state.activeId}
+                  selectedId={proofread.state.activeId}
+                  onClose={toggleProofreadPanel}
+                  onAcceptAll={handleProofreadAcceptAll}
+                  onRejectAll={() => {
+                    proofread.rejectAll();
+                    setActiveRightPanel("none");
+                  }}
+                  onAccept={handleProofreadAccept}
+                  onIgnore={proofread.ignoreCard}
+                  onEditAndAccept={handleProofreadEditAndAccept}
+                  onRerun={handleProofreadRerun}
+                  onSelect={proofread.focus}
+                  hasRun={proofreadHasRun}
+                  isBusy={proofreadIsBusy}
+                  onRunWholeDocument={handleProofreadWholeDoc}
+                />
                 <VersionHistoryPanel
                   versions={versions}
                   selectedVersionId={selectedVersionId}
@@ -2655,9 +2641,7 @@ export default function EditorPage() {
                 onApplyCandidate={handleApplyCandidate}
                 onDismissAnnotation={handleDismissAnnotation}
                 onAddToWordList={handleAddToWordList}
-                onProofreadParagraph={
-                  isMonolingual ? handleProofreadByAnnotation : undefined
-                }
+                onProofreadParagraph={handleProofreadByAnnotation}
                 embedded
               />
             </BottomSheet>

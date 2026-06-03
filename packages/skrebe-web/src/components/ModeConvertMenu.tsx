@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { BundleMode } from "@papia/text-core";
 import { ConfirmDialog } from "./ui/ConfirmDialog";
 
@@ -14,6 +14,15 @@ interface ModeConvertMenuProps {
   onConvert: (target: BundleMode) => void;
   /** Close the surrounding dropdown — fired after no-op / commit / cancel. */
   onClose: () => void;
+  /**
+   * Optional echo for the destructive `ConfirmDialog` state. The header
+   * uses this to suppress its outside-click handler while the dialog is
+   * up — otherwise a click on the dialog backdrop would race with the
+   * dropdown dismissal and unmount the dialog mid-decision. Wired via
+   * callback (not a DOM query) to avoid `role="dialog"`-coupling: other
+   * `role="dialog"` consumers (e.g. ProofreadPopover) used to wedge this.
+   */
+  onPendingDestructiveChange?: (pending: boolean) => void;
 }
 
 /**
@@ -27,8 +36,19 @@ export function ModeConvertMenu({
   currentMode,
   onConvert,
   onClose,
+  onPendingDestructiveChange,
 }: ModeConvertMenuProps) {
   const [pendingDestructive, setPendingDestructive] = useState(false);
+
+  // Echo the dialog-open state up to the surrounding chip so it can gate
+  // its outside-click handler. Effect (not inline call) so we don't notify
+  // during render. Cleanup resets to `false` if we unmount mid-dialog.
+  useEffect(() => {
+    onPendingDestructiveChange?.(pendingDestructive);
+    return () => {
+      if (pendingDestructive) onPendingDestructiveChange?.(false);
+    };
+  }, [pendingDestructive, onPendingDestructiveChange]);
 
   const pick = (target: BundleMode) => {
     if (target === currentMode) {

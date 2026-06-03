@@ -426,8 +426,10 @@ interface HeaderProps {
  * which owns the destructive bilingual→monolingual confirm flow.
  *
  * Outside-click + Escape close the dropdown. Importantly, the wrapper's
- * outside-click handler doesn't fire while a portaled descendant (the
- * destructive `ConfirmDialog`) is open — see the `pointerdown` guard.
+ * outside-click and Escape handlers both defer to the destructive
+ * `ConfirmDialog` while it's open — gated on a `pendingDestructive` flag
+ * echoed up from `ModeConvertMenu` so the gate isn't coupled to a
+ * `role="dialog"` DOM query (ProofreadPopover shares that role).
  */
 function ModeChip({
   mode,
@@ -437,6 +439,12 @@ function ModeChip({
   onConvertMode?: (target: BundleMode) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // Mirrors ModeConvertMenu's destructive-ConfirmDialog state. Used to gate
+  // outside-click + Escape so the chip defers to the dialog while it's up.
+  // Wired via callback prop (not a `role="dialog"` DOM query) so the
+  // ProofreadPopover — which also carries `role="dialog"` — doesn't wedge
+  // this open. See review-fix comment block on Issue 1.
+  const [pendingDestructive, setPendingDestructive] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const interactive = onConvertMode !== undefined;
   const testId =
@@ -449,42 +457,42 @@ function ModeChip({
   const baseClass =
     "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] uppercase";
 
-  // Escape closes the dropdown. Bound only while open so we don't leak
-  // listeners across renders.
+  // Escape closes the dropdown — unless the destructive ConfirmDialog is
+  // open, in which case Modal owns Escape (and calls preventDefault on it).
+  // We still defer to `pendingDestructive` explicitly because Modal binds
+  // its own window listener and we can't rely on listener order alone.
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      if (pendingDestructive) return; // Modal handles it
+      if (e.defaultPrevented) return; // belt + suspenders
+      setOpen(false);
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, pendingDestructive]);
 
-  // Pointer-down outside the chip wrapper closes the dropdown — but the
-  // ConfirmDialog (rendered as a sibling via React, NOT a portal in this
-  // codebase) lives inside the same React subtree, so we still need the
-  // `contains()` check. If the destructive dialog appears to be open in
-  // the document, we skip outside-close so dismissing the dialog Cancel
-  // (which leaves the dropdown open per ModeConvertMenu contract) doesn't
-  // race with this handler.
+  // Pointer-down outside the chip wrapper closes the dropdown — but skip
+  // dismissal while the destructive ConfirmDialog is up so its Cancel /
+  // backdrop click doesn't race with our handler and unmount the dialog
+  // mid-decision. We track that via `pendingDestructive` (echoed from
+  // ModeConvertMenu via callback) rather than `document.querySelector
+  // ('[role="dialog"]')`: the ProofreadPopover also carries
+  // `role="dialog"` and the DOM query would freeze the chip open whenever
+  // it was visible.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: PointerEvent) {
       const target = e.target as Node | null;
       if (!target) return;
       if (wrapperRef.current && wrapperRef.current.contains(target)) return;
-      // If any modal dialog is mounted (e.g. the destructive ConfirmDialog
-      // owned by ModeConvertMenu), let it own the dismissal — its
-      // `onCancel` doesn't close the dropdown by design. Without this,
-      // a click on the dialog backdrop would race with our handler and
-      // leave the user with a half-collapsed UI.
-      const dialog = document.querySelector('[role="dialog"]');
-      if (dialog) return;
+      if (pendingDestructive) return;
       setOpen(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  }, [open, pendingDestructive]);
 
   if (!interactive) {
     return (
@@ -516,6 +524,7 @@ function ModeChip({
             currentMode={mode}
             onConvert={onConvertMode}
             onClose={() => setOpen(false)}
+            onPendingDestructiveChange={setPendingDestructive}
           />
         </div>
       )}

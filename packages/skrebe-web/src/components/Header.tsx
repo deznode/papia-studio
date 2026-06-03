@@ -549,7 +549,7 @@ function SourceViewToggle({
       type="button"
       aria-label="Source view"
       aria-pressed={pressed}
-      title={pressed ? "Source view (on)" : "Source view"}
+      title="Toggle source view"
       onClick={onClick}
       data-testid="source-view-toggle"
       className={

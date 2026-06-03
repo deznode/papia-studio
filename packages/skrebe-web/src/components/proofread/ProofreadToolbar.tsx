@@ -63,6 +63,7 @@ export function ProofreadToolbar({
         disabled={isBusy}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
+        title="AI-assisted proofread suggestions"
       >
         {isBusy ? "Proofreading…" : "Proofread"}
         <span aria-hidden="true">▾</span>

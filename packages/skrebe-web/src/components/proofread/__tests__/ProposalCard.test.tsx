@@ -39,7 +39,14 @@ describe("ProposalCard", () => {
     ).toBeTruthy();
     expect(getByText("Accept")).toBeTruthy();
     expect(getByText("Ignore")).toBeTruthy();
-    expect(getByText("Edit then accept")).toBeTruthy();
+    // PR #123 follow-up #15: label shortened from "Edit then accept" → "Edit"
+    // so the three default-state buttons fit in the new w-80 docked rail
+    // without wrapping. The aria-label preserves the "then accept" intent
+    // for assistive tech.
+    expect(getByText("Edit")).toBeTruthy();
+    expect(getByText("Edit").getAttribute("aria-label")).toBe(
+      "Edit proposal then accept"
+    );
     expect(queryByText(/Outdated/)).toBeNull();
   });
 
@@ -93,7 +100,7 @@ describe("ProposalCard", () => {
     // Accept/Ignore/Edit are hidden in the outdated state per T-12 acceptance.
     expect(queryByText("Accept")).toBeNull();
     expect(queryByText("Ignore")).toBeNull();
-    expect(queryByText("Edit then accept")).toBeNull();
+    expect(queryByText("Edit")).toBeNull();
 
     fireEvent.click(getByText("↻ Re-run"));
     expect(onRerun).toHaveBeenCalledWith("a3f9c1d2:0");
@@ -105,10 +112,10 @@ describe("ProposalCard", () => {
     );
     expect(queryByText("Accept")).toBeNull();
     expect(queryByText("Ignore")).toBeNull();
-    expect(queryByText("Edit then accept")).toBeNull();
+    expect(queryByText("Edit")).toBeNull();
   });
 
-  it("`Edit then accept` swaps the body for a textarea + Save/Cancel footer", () => {
+  it("`Edit` swaps the body for a textarea + Save/Cancel footer", () => {
     const onEditAndAccept = vi.fn();
     const { getByText, getByRole, queryByText } = render(
       <ProposalCard
@@ -117,7 +124,7 @@ describe("ProposalCard", () => {
         onEditAndAccept={onEditAndAccept}
       />
     );
-    fireEvent.click(getByText("Edit then accept"));
+    fireEvent.click(getByText("Edit"));
     const textarea = getByRole("textbox") as HTMLTextAreaElement;
     expect(textarea.value).toBe("Ma kel kasa e grandi.");
     expect(getByText("Save & accept")).toBeTruthy();
@@ -144,7 +151,7 @@ describe("ProposalCard", () => {
         onEditAndAccept={onEditAndAccept}
       />
     );
-    fireEvent.click(getByText("Edit then accept"));
+    fireEvent.click(getByText("Edit"));
     expect(queryByRole("textbox")).not.toBeNull();
     fireEvent.click(getByText("Cancel"));
     expect(queryByRole("textbox")).toBeNull();

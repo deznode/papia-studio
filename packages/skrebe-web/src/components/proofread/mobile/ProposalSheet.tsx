@@ -22,6 +22,7 @@ import { useState } from "react";
 
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ProofreadRunCta } from "../ProofreadRunCta";
 import { ProposalCard, type ProposalCardProps } from "../ProposalCard";
 import type {
   ProofreadProposal,
@@ -43,6 +44,22 @@ export interface ProposalSheetProps {
   onEditAndAccept?: ProposalCardProps["onEditAndAccept"];
   onRerun?: ProposalCardProps["onRerun"];
   onSelect?: ProposalCardProps["onSelect"];
+
+  /**
+   * PR #123 follow-up #14 — true once a proofread run has completed (any
+   * mode). Distinguishes the "never ran" empty state (shows Run-CTA) from
+   * the "ran, all clean" state ("All set" copy).
+   */
+  hasRun?: boolean;
+
+  /** True while a request is in-flight; disables the Run-CTA. */
+  isBusy?: boolean;
+
+  /**
+   * Called when the user taps the empty-state Run-CTA. Wired by the page
+   * to the same whole-document handler as the desktop toolbar.
+   */
+  onRunWholeDocument?: () => void;
 }
 
 const TAP_TARGET = "min-h-[44px]";
@@ -64,6 +81,9 @@ export function ProposalSheet({
   onEditAndAccept,
   onRerun,
   onSelect,
+  hasRun = false,
+  isBusy = false,
+  onRunWholeDocument,
 }: ProposalSheetProps): React.ReactElement | null {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
 
@@ -107,7 +127,9 @@ export function ProposalSheet({
           className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-3"
           data-proofread-sheet-body
         >
-          {visibleCount === 0 ? (
+          {visibleCount === 0 && !hasRun && onRunWholeDocument ? (
+            <ProofreadRunCta isBusy={isBusy} onRun={onRunWholeDocument} />
+          ) : visibleCount === 0 ? (
             <div
               className="px-4 py-8 text-center text-[13px] text-foreground-muted italic"
               role="status"

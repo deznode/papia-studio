@@ -688,6 +688,9 @@ export default function EditorPage() {
   const proofreadIsBusy =
     proofread.state.phase === "fetching" ||
     proofread.state.phase === "applying";
+  // PR #123 follow-up #14: distinguishes the "never ran" empty state (Run
+  // CTA inside the rail/sheet) from the "ran, all clean" copy ("All set").
+  const proofreadHasRun = proofread.state.lastRunAt !== null;
 
   // spec-049 FR-005/FR-006: opt-in dictionary translation context.
   // `useDictionaryContext` returns `null` before the first emit AND an empty
@@ -2436,7 +2439,7 @@ export default function EditorPage() {
                 not rejectAll). */}
             {isMobile && isMonolingual && (
               <ProposalSheet
-                open={proofreadHasProposals}
+                open={isProofreadPanelExpanded}
                 onClose={toggleProofreadPanel}
                 proposals={orderedProposals}
                 anchors={proofreadAnchors}
@@ -2450,6 +2453,9 @@ export default function EditorPage() {
                 onEditAndAccept={handleProofreadEditAndAccept}
                 onRerun={handleProofreadRerun}
                 onSelect={proofread.focus}
+                hasRun={proofreadHasRun}
+                isBusy={proofreadIsBusy}
+                onRunWholeDocument={handleProofreadWholeDoc}
               />
             )}
             {/* Desktop: inline panels + icon strip */}
@@ -2477,9 +2483,10 @@ export default function EditorPage() {
                 {/* Spec 050 refactor / W5 — docked Proofread panel. Takes
                     the activity-bar "Issues" slot in monolingual mode and
                     is mutually exclusive with the other docked panels. */}
-                {isMonolingual && isProofreadPanelExpanded && (
+                {isMonolingual && (
                   <ProposalRail
                     docked
+                    isExpanded={isProofreadPanelExpanded}
                     proposals={orderedProposals}
                     anchors={proofreadAnchors}
                     getStatus={proofread.getStatus}
@@ -2496,6 +2503,9 @@ export default function EditorPage() {
                     onEditAndAccept={handleProofreadEditAndAccept}
                     onRerun={handleProofreadRerun}
                     onSelect={proofread.focus}
+                    hasRun={proofreadHasRun}
+                    isBusy={proofreadIsBusy}
+                    onRunWholeDocument={handleProofreadWholeDoc}
                   />
                 )}
                 <VersionHistoryPanel

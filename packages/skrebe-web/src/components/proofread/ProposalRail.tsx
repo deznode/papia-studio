@@ -20,6 +20,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ProofreadRunCta } from "./ProofreadRunCta";
 import { ProposalCard, type ProposalCardProps } from "./ProposalCard";
 import type {
   ProofreadProposal,
@@ -64,6 +65,32 @@ export interface ProposalRailProps {
    * for any caller still mounting outside the docked slot.
    */
   docked?: boolean;
+
+  /**
+   * PR #123 follow-up #15 — only meaningful when `docked` is true. Drives the
+   * width-collapse animation so the rail behaves like its siblings (Issues,
+   * Glossary, Dictionary): always mounted in monolingual mode, animates
+   * `w-80 ↔ w-0` on toggle. Ignored for the floating variant which is
+   * mounted/unmounted by the caller.
+   */
+  isExpanded?: boolean;
+
+  /**
+   * PR #123 follow-up #14 — true once at least one proofread run has
+   * completed. Used to pick between the "Run proofread" CTA empty state
+   * (never run) and the "All set" copy (ran, nothing left).
+   */
+  hasRun?: boolean;
+
+  /** True while a proofread request is in-flight; disables the CTA. */
+  isBusy?: boolean;
+
+  /**
+   * Called when the user clicks the Run-CTA in the empty state. Wired by
+   * the page to the same whole-document run that the toolbar dropdown
+   * triggers, so the mobile/desktop entry points stay consistent.
+   */
+  onRunWholeDocument?: () => void;
 }
 
 export function ProposalRail({
@@ -82,6 +109,10 @@ export function ProposalRail({
   onSelect,
   isMobile = false,
   docked = false,
+  isExpanded = true,
+  hasRun = false,
+  isBusy = false,
+  onRunWholeDocument,
 }: ProposalRailProps): React.ReactElement | null {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
   // NFR-002 / W6 T-38: transient SR-only announcement for the most recent
@@ -127,10 +158,15 @@ export function ProposalRail({
     <aside
       className={
         docked
-          ? // Spec 050 refactor / W5 — docked activity-bar panel. Matches
-            // IssuesPanel et al.: border-l, square corners, no shadow, full
-            // editor-area height, bg-background-secondary surface.
-            "flex w-[380px] flex-col self-stretch overflow-hidden border-l border-border bg-background-secondary"
+          ? // PR #123 follow-up #15 — conform to the shared docked-panel
+            // chrome (IssuesPanel, GlossaryPanel, WordListPanel,
+            // VersionHistoryPanel): always-mounted, animates `w-80 ↔ w-0`
+            // on toggle, `bg-background` (not `-secondary`), no shadow,
+            // border-l drops with the width so a collapsed rail leaves no
+            // hairline behind.
+            `flex shrink-0 flex-col overflow-hidden bg-background transition-all duration-200 ${
+              isExpanded ? "w-80 border-l border-border" : "w-0"
+            }`
           : // Legacy floating card — kept for callers that still mount the
             // rail outside the docked slot.
             "sticky top-12 flex w-[380px] flex-col self-start overflow-hidden rounded-xl border border-border bg-background-secondary shadow-sm"
@@ -138,6 +174,7 @@ export function ProposalRail({
       style={docked ? undefined : { maxHeight: "calc(100vh - 96px)" }}
       role="complementary"
       aria-label="Proofread proposals"
+      aria-hidden={docked && !isExpanded ? true : undefined}
       data-proofread-rail
       data-proofread-rail-docked={docked || undefined}
     >
@@ -191,7 +228,9 @@ export function ProposalRail({
       </header>
 
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
-        {visibleCount === 0 ? (
+        {visibleCount === 0 && !hasRun && onRunWholeDocument ? (
+          <ProofreadRunCta isBusy={isBusy} onRun={onRunWholeDocument} />
+        ) : visibleCount === 0 ? (
           <div
             className="px-4 py-8 text-center text-[13px] text-foreground-muted italic"
             role="status"

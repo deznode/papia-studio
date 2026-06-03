@@ -69,9 +69,36 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
         getStatus={noStatus}
         onAcceptAll={() => {}}
         onRejectAll={() => {}}
+        hasRun
       />
     );
     expect(screen.getByText("All set — your Kriolu looks clean.")).toBeTruthy();
+  });
+
+  // PR #123 follow-up #14: prior behavior gated the sheet on
+  // `proofreadHasProposals`, so tapping the mobile Proofread tab when no
+  // run had fired was a no-op. The sheet now opens on the same panel-active
+  // signal as Glossary / Dictionary / History and surfaces a Run-CTA when
+  // the queue is empty + nothing has been run yet.
+  it("renders a Run-CTA when open + no proposals + hasRun=false", () => {
+    const onRunWholeDocument = vi.fn();
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        hasRun={false}
+        onRunWholeDocument={onRunWholeDocument}
+      />
+    );
+    expect(screen.getByText("Run proofread")).toBeTruthy();
+    expect(screen.queryByText("All set — your Kriolu looks clean.")).toBeNull();
+    fireEvent.click(screen.getByText("Run proofread"));
+    expect(onRunWholeDocument).toHaveBeenCalledTimes(1);
   });
 
   it("renders one ProposalCard per proposal in the order given", () => {

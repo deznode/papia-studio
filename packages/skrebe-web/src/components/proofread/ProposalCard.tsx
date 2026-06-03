@@ -216,8 +216,9 @@ export function ProposalCard({
               type="button"
               className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={startEdit}
+              aria-label="Edit proposal then accept"
             >
-              Edit then accept
+              Edit
             </button>
           </>
         )}

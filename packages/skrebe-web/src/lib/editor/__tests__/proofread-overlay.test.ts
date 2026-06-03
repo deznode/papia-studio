@@ -508,6 +508,33 @@ describe("W3 — HunkActionsWidget (per-span ✓ / ✕)", () => {
     expect(rejects.length).toBe(hunkCount);
   });
 
+  it("does not aria-hide the wrapper that contains real buttons (review fix #8)", () => {
+    // Regression guard: the wrapper used to carry aria-hidden="true" while
+    // wrapping real <button aria-label=...> children, so AT could not
+    // announce the per-hunk ✓ / ✕ affordances at all. The wrapper has no
+    // semantic role itself — the buttons carry the labels — so it must not
+    // hide its descendants from the accessibility tree.
+    const view = makeView("hello world");
+    view.dispatch({
+      effects: setProposalEffect.of(
+        activeProposal({
+          paragraphId: "aaaaaaaa:0",
+          startOffset: 0,
+          before: "hello world",
+          after: "hello, world",
+        })
+      ),
+    });
+    const wrapper = view.dom.querySelector(".cm-proofread-hunk-actions");
+    expect(wrapper).not.toBeNull();
+    expect(wrapper!.hasAttribute("aria-hidden")).toBe(false);
+    // Sanity: the buttons inside still carry their aria-labels.
+    const accept = wrapper!.querySelector(".cm-proofread-hunk-accept");
+    const reject = wrapper!.querySelector(".cm-proofread-hunk-reject");
+    expect(accept?.getAttribute("aria-label")).toBe("Accept this change");
+    expect(reject?.getAttribute("aria-label")).toBe("Reject this change");
+  });
+
   it("clicking ✓ on a single-hunk proposal accepts via onAcceptHunk", () => {
     const view = makeView("hello world");
     const bridge = mockBridge();
@@ -830,6 +857,50 @@ describe("W3 — popoverAnchorPub (bridge.onAnchorChange)", () => {
     await flushMicrotasks();
     bridge.calls.length = 0;
     view.destroy();
+    expect(bridge.calls.filter((c) => c[0] === "onAnchorChange")).toHaveLength(
+      0
+    );
+  });
+
+  it("deduplicates consecutive identical anchor publishes (review fix #12)", async () => {
+    // Regression guard: every view.update used to re-emit
+    // bridge.onAnchorChange even when the rect was component-equal to the
+    // last publish, producing a setState storm on scroll/typing. The
+    // publisher now skips republishes when the new rect matches the last
+    // one sent (rect→same-rect AND null→same-null both short-circuit).
+    const view = makeView("hello world");
+    const bridge = mockBridge();
+    view.dispatch({
+      effects: [
+        setOverlayBridgeEffect.of(bridge),
+        setProposalEffect.of(
+          activeProposal({
+            paragraphId: "aaaaaaaa:0",
+            startOffset: 0,
+            before: "hello world",
+            after: "hello, world",
+          })
+        ),
+      ],
+    });
+    await flushMicrotasks();
+    bridge.calls.length = 0;
+    // Fire three additional view.update cycles by re-dispatching the same
+    // proposal (a no-op for the field but still produces an update). Each
+    // would have re-emitted under the old code; with dedup, none should.
+    for (let i = 0; i < 3; i++) {
+      view.dispatch({
+        effects: setProposalEffect.of(
+          activeProposal({
+            paragraphId: "aaaaaaaa:0",
+            startOffset: 0,
+            before: "hello world",
+            after: "hello, world",
+          })
+        ),
+      });
+      await flushMicrotasks();
+    }
     expect(bridge.calls.filter((c) => c[0] === "onAnchorChange")).toHaveLength(
       0
     );

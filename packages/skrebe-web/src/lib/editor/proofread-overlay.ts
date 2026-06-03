@@ -335,11 +335,11 @@ class HunkActionsWidget extends WidgetType {
   toDOM() {
     // Outer wrapper sits inline (zero size) and is `position: relative` so
     // the absolutely-positioned inner toolbar floats above the line
-    // regardless of whether CM6's `.cm-line` is positioned.
+    // regardless of whether CM6's `.cm-line` is positioned. No aria-hidden —
+    // the buttons inside carry real aria-labels and must be announced by AT.
     const wrapper = document.createElement("span");
     wrapper.className = "cm-proofread-hunk-actions";
     wrapper.dataset.hunkIndex = String(this.hunkIndex);
-    wrapper.setAttribute("aria-hidden", "true");
 
     const inner = document.createElement("span");
     inner.className = "cm-proofread-hunk-actions-inner";
@@ -713,9 +713,22 @@ const hunkActionsClickPlugin = ViewPlugin.fromClass(
  * without the page needing to wire its own scroll/resize listeners. Emits
  * null when no proposal is active so the popover hides cleanly.
  */
+function rectEquals(a: SpanRect | null, b: SpanRect | null): boolean {
+  if (a === null || b === null) return a === b;
+  return (
+    a.lineTop === b.lineTop &&
+    a.lineBottom === b.lineBottom &&
+    a.left === b.left &&
+    a.right === b.right
+  );
+}
+
 const popoverAnchorPub = ViewPlugin.fromClass(
   class {
-    lastSentNull = true;
+    // `undefined` = nothing published yet; `null` = last publish was the
+    // hide signal; SpanRect = last published coords. Dedup short-circuits
+    // both null→null and rect→same-rect republishes (scroll/typing storm).
+    lastSent: SpanRect | null | undefined = undefined;
     scheduled = false;
     destroyed = false;
     constructor(public view: EditorView) {
@@ -743,26 +756,27 @@ const popoverAnchorPub = ViewPlugin.fromClass(
     publish() {
       const proposal = this.view.state.field(proposalField);
       const bridge = this.view.state.field(bridgeField);
-      if (!proposal) {
-        if (!this.lastSentNull) {
-          bridge.onAnchorChange(null);
-          this.lastSentNull = true;
-        }
+      const next = proposal
+        ? getSpanCoords(this.view, proposal.paragraphId, 0)
+        : null;
+      // Review fix #12: dedup component-equal rects to kill the setState
+      // storm on scroll/typing — `view.update` fires for every keystroke
+      // and every wheel tick, but the anchor coords usually don't move.
+      if (this.lastSent !== undefined && rectEquals(this.lastSent, next)) {
         return;
       }
-      const rect = getSpanCoords(this.view, proposal.paragraphId, 0);
-      bridge.onAnchorChange(rect);
-      this.lastSentNull = rect === null;
+      bridge.onAnchorChange(next);
+      this.lastSent = next;
     }
     destroy() {
       this.destroyed = true;
       // If a proposal popover was anchored at teardown (sourceView toggle,
       // monolingual flip, lineNumbers toggle, editor unmount), the React
       // side never gets a clear signal otherwise — push null directly.
-      if (this.lastSentNull) return;
+      if (this.lastSent === null || this.lastSent === undefined) return;
       const bridge = this.view.state.field(bridgeField);
       bridge.onAnchorChange(null);
-      this.lastSentNull = true;
+      this.lastSent = null;
     }
   }
 );

@@ -13,7 +13,7 @@ export function TitleAccent(): ReactNode {
 
   if (brandTheme === "classic") {
     return (
-      <div className="absolute -bottom-1 left-0 h-1 w-1/3 rounded-full bg-primary" />
+      <div className="absolute -bottom-1 left-0 h-1 w-[88px] rounded-full bg-primary" />
     );
   }
 

@@ -134,15 +134,17 @@ export function Home({
                   onSelectBundle(bundle.id);
                 }
               }}
-              className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card p-6 text-left shadow-sm transition-all hover:border-primary/30 hover:bg-background-secondary hover:shadow-md"
+              className="group relative flex min-h-[178px] cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card p-6 text-left shadow-sm transition-all hover:border-primary/30 hover:bg-background-secondary hover:shadow-md"
             >
-              <div className="mb-3 flex items-start justify-between gap-2">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <h3 className="truncate text-base font-semibold text-foreground transition-colors group-hover:text-primary">
-                    {bundle.title || "Untitled Document"}
-                  </h3>
-                  {bundle.mode && <ModeChip mode={bundle.mode} />}
-                </div>
+              <div className="mb-3 flex items-start gap-2">
+                <h3 className="line-clamp-2 min-w-0 flex-1 text-[17px] leading-snug font-bold tracking-[-0.01em] text-foreground sm:text-[18px]">
+                  {bundle.title || "Untitled Document"}
+                </h3>
+                {bundle.mode && (
+                  <span className="ml-auto self-start">
+                    <ModeChip mode={bundle.mode} />
+                  </span>
+                )}
                 <button
                   onClick={(e) => handleDelete(e, bundle.id)}
                   className="rounded p-1 text-foreground-faint opacity-0 transition-colors group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
@@ -294,12 +296,12 @@ export function Home({
         heroContent={
           <div>
             <div className="relative mb-1 inline-block">
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <h1 className="text-[38px] leading-none font-extrabold tracking-[-0.03em] text-foreground">
                 Skrebe
               </h1>
               <TitleAccent />
             </div>
-            <p className="mt-2 text-sm font-medium text-foreground-muted">
+            <p className="mt-4 text-base text-foreground-muted">
               Kriolu Translation Editor
             </p>
           </div>
@@ -310,22 +312,22 @@ export function Home({
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         {storageBar}
         {/* Hero Title */}
-        <div ref={titleRef} className="mb-10 hidden sm:mb-12 md:block">
+        <div ref={titleRef} className="mb-12 hidden sm:mb-14 md:block">
           <div className="relative mb-1 inline-block">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="text-[38px] leading-none font-extrabold tracking-[-0.03em] text-foreground sm:text-[46px]">
               Skrebe
             </h1>
             <TitleAccent />
           </div>
-          <p className="mt-2 text-sm font-medium text-foreground-muted">
+          <p className="mt-4 text-base text-foreground-muted">
             Kriolu Translation Editor
           </p>
         </div>
 
         {/* Search Bar */}
-        <div className="relative mb-8 max-w-xl sm:mb-10">
+        <div className="relative mb-8 sm:mb-10">
           <svg
-            className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-foreground-faint"
+            className="absolute top-1/2 left-[18px] h-5 w-5 -translate-y-1/2 text-foreground-faint"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -342,7 +344,7 @@ export function Home({
             placeholder="Search documents..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-border bg-background py-3 pr-4 pl-12 text-sm text-foreground shadow-sm transition-all placeholder:text-foreground-faint focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-card py-[15px] pr-4 pl-[50px] text-[15px] text-foreground shadow-sm transition-all placeholder:text-foreground-faint focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
           />
         </div>
 

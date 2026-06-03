@@ -28,7 +28,7 @@ export function NavLinks(): ReactNode {
             aria-current={isActive ? "page" : undefined}
             className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm transition-colors ${
               isActive
-                ? "bg-primary/5 font-semibold text-primary"
+                ? "bg-primary/10 font-semibold text-primary"
                 : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
             }`}
           >

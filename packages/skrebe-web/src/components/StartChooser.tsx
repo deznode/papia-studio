@@ -22,7 +22,14 @@
  */
 
 import { useId, type ReactNode } from "react";
-import { Pen, Languages, FolderOpen, Upload, Plus } from "lucide-react";
+import {
+  Pen,
+  Languages,
+  FolderOpen,
+  Upload,
+  Plus,
+  ChevronDown,
+} from "lucide-react";
 import type { BundleMode } from "@papia/text-core";
 import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
@@ -224,9 +231,12 @@ export function StartChooser({
 }
 
 /**
- * The trigger button in the header. Replaces the old caret-split
- * `[+ New] [▾]` cluster — there's nothing for the caret to drop, since the
- * chooser is the single entry point. Body click opens the chooser.
+ * The trigger button in the header. Split `[+ New] [▾]` cluster per the
+ * Proofread v2 design handoff. Both halves open the chooser — the caret is a
+ * visual cue (matches the prototype's `.btn-new-caret`), not a separate
+ * dropdown menu, so the choice flow stays funneled through one explicit
+ * modal. Hidden on mobile; the bottom-right `+` FAB in `Home.tsx` covers
+ * thumb-reach creation when the header collapses.
  */
 export function StartChooserTrigger({
   onClick,
@@ -234,16 +244,27 @@ export function StartChooserTrigger({
   onClick: () => void;
 }): ReactNode {
   return (
-    <div className="relative hidden sm:inline-flex">
+    <div className="hidden sm:inline-flex" data-testid="new-bundle-trigger">
       <button
         type="button"
         aria-label="New document"
         onClick={onClick}
-        className="flex h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
-        data-testid="new-bundle-trigger"
+        className="inline-flex h-[38px] items-center gap-2 rounded-l-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
       >
-        <Plus className="h-4 w-4" aria-hidden="true" />
+        <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
         New
+      </button>
+      <button
+        type="button"
+        aria-label="New options"
+        onClick={onClick}
+        className="inline-flex h-[38px] items-center rounded-r-md border-l border-primary-foreground/25 bg-primary px-2 text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
+      >
+        <ChevronDown
+          className="h-3.5 w-3.5"
+          aria-hidden="true"
+          strokeWidth={2.2}
+        />
       </button>
     </div>
   );

@@ -7,7 +7,11 @@ import type { BundleListItem } from "@/types";
 import { AppHeader } from "@/components/AppHeader";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { TitleAccent } from "@/components/TitleAccent";
-import { NewBundleButton } from "@/components/NewBundleButton";
+import {
+  ChoiceCard,
+  StartChooser,
+  StartChooserTrigger,
+} from "@/components/StartChooser";
 
 /**
  * Spec 050 refactor / W1 — audit-E5: small mode chip on each draft
@@ -36,11 +40,18 @@ function ModeChip({ mode }: { mode: BundleMode }) {
 interface HomeProps {
   bundles: BundleListItem[];
   onSelectBundle: (id: string) => void;
-  onNewBundle: () => void;
+  /**
+   * Spec 050 refactor / W7 §10b — mode is picked at creation time via the
+   * `StartChooser` (`monolingual` → proofread editor; `bilingual` →
+   * English↔Kriolu split). Home owns the chooser state and forwards the
+   * mode here; SkrebeApp branches on it to call `adapter.create()` with or
+   * without a `source` field.
+   */
+  onCreateBundle: (mode: BundleMode) => void;
   onImport: (file: File) => void;
   onDeleteBundle: (id: string) => void;
   isImporting?: boolean;
-  /** Folder-picker click handler. `undefined` renders the menu item disabled. */
+  /** Folder-picker click handler. `undefined` renders the chooser footer button disabled. */
   onOpenFolder?: () => void;
   /** Tooltip explaining why "Open folder" is disabled. */
   openFolderDisabledReason?: string;
@@ -51,7 +62,7 @@ interface HomeProps {
 export function Home({
   bundles,
   onSelectBundle,
-  onNewBundle,
+  onCreateBundle,
   onImport,
   onDeleteBundle,
   isImporting,
@@ -62,8 +73,12 @@ export function Home({
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [heroInView, setHeroInView] = useState(true);
+  const [chooserOpen, setChooserOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+
+  const openChooser = () => setChooserOpen(true);
+  const closeChooser = () => setChooserOpen(false);
 
   useEffect(() => {
     const el = titleRef.current;
@@ -185,44 +200,47 @@ export function Home({
     }
 
     if (bundles.length === 0) {
+      // W7 §10b — full-bleed empty-state hero. Promotes the same two
+      // ChoiceCards used inside the modal: when there's nothing else on
+      // screen, teaching the mode choice is worth the space.
       return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background-secondary/30 py-32 text-center">
-          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-border bg-background shadow-sm">
-            <svg
-              className="h-8 w-8 text-foreground-faint"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-          </div>
+        <div
+          className="rounded-2xl border border-dashed border-border bg-background-secondary/30 p-8 sm:p-10"
+          data-testid="home-empty-hero"
+        >
           <h3 className="mb-2 text-lg font-semibold text-foreground">
-            No documents yet
+            Start a document
           </h3>
-          <p className="mx-auto mb-8 max-w-xs text-sm text-foreground-muted">
-            Start your first Kriolu translation by creating a new document or
-            importing a file.
+          <p className="mb-6 max-w-md text-sm text-foreground-muted">
+            Pick how you want to begin. A draft keeps its kind &mdash; you
+            can&rsquo;t switch between the two later.
           </p>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onNewBundle}
-              className="rounded-md bg-primary px-6 py-2.5 font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
-            >
-              Create document
-            </button>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ChoiceCard
+              mode="monolingual"
+              onPick={onCreateBundle}
+              size="hero"
+            />
+            <ChoiceCard mode="bilingual" onPick={onCreateBundle} size="hero" />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-[12px] text-foreground-muted">
             <button
               onClick={handleImportClick}
               disabled={isImporting}
-              className="rounded-md border border-border px-6 py-2.5 font-semibold text-foreground-muted transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md border border-border px-3 py-1.5 font-medium transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isImporting ? "Importing..." : "Import file"}
+              {isImporting ? "Importing…" : "Import .papia.json…"}
             </button>
+            {onOpenFolder && (
+              <button
+                onClick={onOpenFolder}
+                disabled={Boolean(openFolderDisabledReason)}
+                title={openFolderDisabledReason}
+                className="rounded-md border border-border px-3 py-1.5 font-medium transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Open folder…
+              </button>
+            )}
           </div>
         </div>
       );
@@ -286,15 +304,7 @@ export function Home({
             </p>
           </div>
         }
-        actions={
-          <NewBundleButton
-            onNewBundle={onNewBundle}
-            onImport={handleImportClick}
-            onOpenFolder={onOpenFolder}
-            openFolderDisabledReason={openFolderDisabledReason}
-            isImporting={isImporting}
-          />
-        }
+        actions={<StartChooserTrigger onClick={openChooser} />}
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -346,7 +356,7 @@ export function Home({
 
       {/* Mobile FAB */}
       <button
-        onClick={onNewBundle}
+        onClick={openChooser}
         className="fixed right-6 bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:bg-primary-hover active:scale-95 sm:hidden"
         style={{
           bottom: "max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))",
@@ -369,6 +379,16 @@ export function Home({
           onCancel={() => setDeleteTarget(null)}
         />
       )}
+
+      <StartChooser
+        open={chooserOpen}
+        onClose={closeChooser}
+        onPick={onCreateBundle}
+        onImport={handleImportClick}
+        isImporting={isImporting}
+        onOpenFolder={onOpenFolder}
+        openFolderDisabledReason={openFolderDisabledReason}
+      />
     </div>
   );
 }

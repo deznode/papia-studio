@@ -528,8 +528,17 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     const hasSource = source !== undefined;
     const hasTarget = isZeroArg || target !== undefined;
 
+    // W7 §10b — same explicit-mode contract as the IDB adapter (see
+    // `idb-adapter.ts::create`). FS-mode users can also create through
+    // the StartChooser, so the empty-source bilingual sentinel has to
+    // produce a `mode: "bilingual"` bundle here too.
+    const mode: "monolingual" | "bilingual" | undefined = hasSource
+      ? "bilingual"
+      : undefined;
+
     const bundle: DocumentBundle = {
       version: BUNDLE_VERSION,
+      ...(mode && { mode }),
       meta: {
         id: bundleId,
         title: title ?? bundleId,

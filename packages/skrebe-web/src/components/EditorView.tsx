@@ -276,17 +276,28 @@ export function EditorView({
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
+        aria-hidden="true"
       >
+        {/* Sparkle (community-voice cue, mirrors the gutter ✦). */}
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={1.5}
-          d="M13 10V3L4 14h7v7l9-11h-7z"
+          d="M12 3l1.8 4.4L18 9l-4.2 1.6L12 15l-1.8-4.4L6 9l4.2-1.6L12 3z"
         />
       </svg>
-      <span className="text-sm font-bold">AI Translate</span>
-      <span className="text-xs text-foreground-muted">
-        Generate a Kriolu translation from your source text
+      {/* W7 §10b — empty-target CTA in bilingual mode. Community voice
+       * per the design system: a "draft" is something the curator makes
+       * and stays in control of, not something the AI delivers. The
+       * action label stays a single-imperative call so the curator can
+       * scan the button without reading the description. */}
+      <span className="text-sm font-bold">Make a draft</span>
+      <span
+        className="max-w-[18rem] text-center text-xs text-foreground-muted"
+        data-testid="make-a-draft-desc"
+      >
+        Skrebe reads your English source and writes a first Kriolu draft — you
+        review and polish every line.
       </span>
     </button>
   );

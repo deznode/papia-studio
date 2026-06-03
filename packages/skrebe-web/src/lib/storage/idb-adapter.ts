@@ -184,8 +184,19 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     const hasSource = source !== undefined;
     const hasTarget = isZeroArg || target !== undefined;
 
+    // W7 §10b — the StartChooser creates bilingual bundles by passing
+    // `source: ""`. The derivation in `getBundleMode()` treats an empty
+    // string as monolingual (a blank source pane can't be meaningfully
+    // proofread *against*), so persist an explicit `mode` on creation
+    // — the explicit field wins, and the curator's intent is preserved
+    // even before they've typed anything into the source pane.
+    const mode: "monolingual" | "bilingual" | undefined = hasSource
+      ? "bilingual"
+      : undefined;
+
     const bundle: DocumentBundle = {
       version: BUNDLE_VERSION,
+      ...(mode && { mode }),
       meta: {
         id: bundleId,
         title,

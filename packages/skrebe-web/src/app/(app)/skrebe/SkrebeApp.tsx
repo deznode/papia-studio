@@ -19,6 +19,7 @@ import {
 } from "@/lib/storage/dir-handle-store";
 import { parseImportedBundle } from "@/lib/storage/export";
 import type { BundleListItem } from "@/types";
+import type { BundleMode } from "@papia/text-core";
 
 const MIGRATION_DISMISSED_KEY = "papia.migrationDismissed";
 const MIGRATION_DISMISS_DAYS = 30;
@@ -85,8 +86,17 @@ export default function SkrebeApp() {
   }, [fsAvailable]);
 
   // Handlers
-  const handleNewBundle = async () => {
-    const bundle = await adapter.create({ title: "Untitled Document" });
+  //
+  // W7 §10b — mode is chosen up-front in the StartChooser. `bilingual` born
+  // with an empty `source` so `getBundleMode()` returns `bilingual` and the
+  // editor route lands on the split view; `monolingual` keeps today's
+  // target-only path (zero-arg create).
+  const handleNewBundle = async (mode: BundleMode) => {
+    const input =
+      mode === "bilingual"
+        ? { title: "Untitled Document", source: "", target: "" }
+        : { title: "Untitled Document" };
+    const bundle = await adapter.create(input);
     router.push(`/editor/${bundle.meta.id}`);
   };
 
@@ -252,7 +262,7 @@ export default function SkrebeApp() {
       <Home
         bundles={bundles}
         onSelectBundle={handleSelectBundle}
-        onNewBundle={handleNewBundle}
+        onCreateBundle={handleNewBundle}
         onImport={handleImport}
         onDeleteBundle={handleDeleteBundle}
         isImporting={isImporting}

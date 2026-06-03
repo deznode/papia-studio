@@ -401,6 +401,23 @@ function MonolingualBadge() {
   );
 }
 
+/**
+ * Spec 050 refactor / W7 §10b — counterpart to {@link MonolingualBadge}
+ * for the bilingual destination. Neutral border + muted text so the
+ * editor stays content-first; mirrors the prototype `.pf-mode-badge.bi`.
+ * Sized to keep the consolidated header rhythm consistent between modes.
+ */
+function BilingualBadge() {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center rounded-full border border-border bg-background-tertiary px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-foreground-muted uppercase"
+      data-testid="bilingual-badge"
+    >
+      Bilingual
+    </span>
+  );
+}
+
 export function Header({
   bundle,
   onTitleChange,
@@ -451,6 +468,7 @@ export function Header({
         </span>
 
         {mode === "monolingual" && <MonolingualBadge />}
+        {mode === "bilingual" && <BilingualBadge />}
 
         {isDirty && (
           <div
@@ -516,6 +534,7 @@ export function Header({
             className="w-40 min-w-0 border-b border-transparent bg-transparent py-0.5 text-sm font-bold text-foreground transition-colors hover:border-border focus:border-primary focus:outline-none lg:w-64"
           />
           {mode === "monolingual" && <MonolingualBadge />}
+          {mode === "bilingual" && <BilingualBadge />}
           {isDirty && (
             <div
               className="h-2 w-2 shrink-0 rounded-full bg-warning"

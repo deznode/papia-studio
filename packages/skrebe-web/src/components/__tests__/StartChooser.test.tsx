@@ -1,0 +1,141 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
+import { ChoiceCard, StartChooser } from "../StartChooser";
+
+/**
+ * Tests for the W7 §10b "Start a document" chooser. The behaviors that
+ * matter most here are the explicit two-option mode pick — body click +
+ * Esc + onPick payload + secondary footer routing.
+ */
+describe("ChoiceCard", () => {
+  beforeEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it("renders the monolingual card with the canonical title + description", () => {
+    const { getByTestId, getByText } = render(
+      <ChoiceCard mode="monolingual" onPick={() => {}} />
+    );
+    expect(getByTestId("choice-mono")).toBeTruthy();
+    expect(getByText("Kriolu draft")).toBeTruthy();
+    expect(getByText(/Write and polish Kriolu directly/i)).toBeTruthy();
+  });
+
+  it("renders the bilingual card with the canonical title + description", () => {
+    const { getByTestId, getByText } = render(
+      <ChoiceCard mode="bilingual" onPick={() => {}} />
+    );
+    expect(getByTestId("choice-bilingual")).toBeTruthy();
+    expect(getByText("English → Kriolu translation")).toBeTruthy();
+    expect(getByText(/draft the Kriolu beside it/i)).toBeTruthy();
+  });
+
+  it("fires onPick with the exact bundle mode", () => {
+    const onPick = vi.fn();
+    const { getByTestId } = render(
+      <ChoiceCard mode="bilingual" onPick={onPick} />
+    );
+    fireEvent.click(getByTestId("choice-bilingual"));
+    expect(onPick).toHaveBeenCalledTimes(1);
+    expect(onPick).toHaveBeenCalledWith("bilingual");
+  });
+});
+
+describe("StartChooser", () => {
+  beforeEach(() => {
+    document.body.replaceChildren();
+  });
+
+  const defaultProps = {
+    open: true,
+    onClose: () => {},
+    onPick: () => {},
+    onImport: () => {},
+  };
+
+  it("renders nothing when open=false", () => {
+    const { container } = render(
+      <StartChooser {...defaultProps} open={false} />
+    );
+    expect(container.innerHTML).toBe("");
+  });
+
+  it("renders both choice cards + title + description", () => {
+    const { getByTestId, getByText } = render(
+      <StartChooser {...defaultProps} />
+    );
+    expect(getByTestId("start-chooser-title").textContent).toBe(
+      "Start a document"
+    );
+    expect(getByTestId("choice-mono")).toBeTruthy();
+    expect(getByTestId("choice-bilingual")).toBeTruthy();
+    expect(getByText(/Pick how you want to begin/i)).toBeTruthy();
+  });
+
+  it("calling onPick from a card also closes the modal", () => {
+    const onPick = vi.fn();
+    const onClose = vi.fn();
+    const { getByTestId } = render(
+      <StartChooser {...defaultProps} onPick={onPick} onClose={onClose} />
+    );
+    fireEvent.click(getByTestId("choice-mono"));
+    expect(onPick).toHaveBeenCalledWith("monolingual");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Open folder click fires onOpenFolder + closes", () => {
+    const onOpenFolder = vi.fn();
+    const onClose = vi.fn();
+    const { getByTestId } = render(
+      <StartChooser
+        {...defaultProps}
+        onClose={onClose}
+        onOpenFolder={onOpenFolder}
+      />
+    );
+    fireEvent.click(getByTestId("start-chooser-open-folder"));
+    expect(onOpenFolder).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Open folder is disabled when onOpenFolder is undefined", () => {
+    const { getByTestId } = render(<StartChooser {...defaultProps} />);
+    const btn = getByTestId("start-chooser-open-folder") as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+  });
+
+  it("Open folder is disabled with reason when openFolderDisabledReason is set", () => {
+    const onOpenFolder = vi.fn();
+    const { getByTestId } = render(
+      <StartChooser
+        {...defaultProps}
+        onOpenFolder={onOpenFolder}
+        openFolderDisabledReason="Already in that folder"
+      />
+    );
+    const btn = getByTestId("start-chooser-open-folder") as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(btn.title).toBe("Already in that folder");
+  });
+
+  it("Import click fires onImport + closes", () => {
+    const onImport = vi.fn();
+    const onClose = vi.fn();
+    const { getByTestId } = render(
+      <StartChooser {...defaultProps} onImport={onImport} onClose={onClose} />
+    );
+    fireEvent.click(getByTestId("start-chooser-import"));
+    expect(onImport).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Import button is disabled while importing", () => {
+    const { getByTestId, getByText } = render(
+      <StartChooser {...defaultProps} isImporting />
+    );
+    const btn = getByTestId("start-chooser-import") as HTMLButtonElement;
+    expect(btn.disabled).toBe(true);
+    expect(getByText("Importing…")).toBeTruthy();
+  });
+});

@@ -58,7 +58,7 @@ export function ProofreadToolbar({
     <div ref={menuRef} className="relative">
       <button
         type="button"
-        className="inline-flex items-center gap-1 rounded-md border border-transparent bg-primary px-3 py-1.5 text-[12px] font-semibold text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex h-7 items-center gap-1 rounded-md border border-transparent bg-primary px-3 text-[11px] font-semibold text-primary-foreground hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
         onClick={() => setMenuOpen((open) => !open)}
         disabled={isBusy}
         aria-haspopup="menu"

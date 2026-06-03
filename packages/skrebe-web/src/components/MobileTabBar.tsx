@@ -101,7 +101,7 @@ function TabBadge({
   if (count === 0) return null;
   return (
     <span
-      className={`absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold ${
+      className={`absolute -top-1.5 -right-1.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold ${
         severity ? BADGE_SEVERITY_STYLES[severity] : BADGE_DEFAULT_STYLE
       }`}
     >

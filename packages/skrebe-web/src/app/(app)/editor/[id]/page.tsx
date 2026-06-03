@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type {
   DocumentBundle,
   Annotation,
+  BundleMode,
   GlossaryEntry,
   ReviewEvent,
   SuggestionCandidate,
@@ -906,6 +907,40 @@ export default function EditorPage() {
       }
       next.meta = meta;
       return next;
+    });
+    setIsDirty(true);
+  }, []);
+
+  /**
+   * Spec 2026-06-03 D2 — converts the open bundle between monolingual
+   * and bilingual modes. Wired into `<Header onConvertMode>` only when
+   * `storageMode === "idb"`; FS bundles are monolingual-only on disk
+   * (ADR-0023) and the chip stays static.
+   *
+   * Destructive bilingual → monolingual confirmation is owned by
+   * `ModeConvertMenu`; this handler trusts the caller and drops
+   * `bundle.source` unconditionally. Autosave persists the change via
+   * the existing IDB effect.
+   */
+  const handleConvertMode = useCallback((target: BundleMode) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      if (target === "monolingual") {
+        const { source: _drop, ...rest } = prev;
+        const meta = { ...prev.meta };
+        delete meta.sourceLanguage;
+        return { ...rest, meta, mode: "monolingual" } as DocumentBundle;
+      }
+      // mono → bilingual: seed an empty source pane so SplitView mounts.
+      return {
+        ...prev,
+        mode: "bilingual",
+        source: prev.source ?? { text: "" },
+        meta: {
+          ...prev.meta,
+          sourceLanguage: prev.meta.sourceLanguage ?? LANGUAGE.ENGLISH,
+        },
+      };
     });
     setIsDirty(true);
   }, []);
@@ -2348,6 +2383,9 @@ export default function EditorPage() {
             isDirty={isDirty}
             onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
             mode={bundleMode}
+            onConvertMode={
+              storageMode === "idb" ? handleConvertMode : undefined
+            }
             sourceView={sourceView}
             onToggleSourceView={isMonolingual ? toggleSourceView : undefined}
             proofreadAction={

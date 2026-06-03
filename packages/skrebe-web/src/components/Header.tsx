@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useCallback, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+  type ReactNode,
+} from "react";
 import { CodeXml } from "lucide-react";
 import type {
   DocumentBundle,
@@ -11,6 +17,7 @@ import type { Variant } from "@/types";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { KTxekaIconLive } from "@/components/icons/KTxekaIconLive";
+import { ModeConvertMenu } from "@/components/ModeConvertMenu";
 
 type SaveStatus = "idle" | "saving" | "saved" | "error";
 
@@ -377,6 +384,14 @@ interface HeaderProps {
    */
   mode?: BundleMode;
   /**
+   * Spec 2026-06-03 D2 — when provided, the mode chip becomes an
+   * interactive dropdown trigger that opens {@link ModeConvertMenu}. Omit
+   * (e.g. in FS / folder mode per ADR-0023) to keep the chip a static
+   * badge — FS-mode bundles are monolingual-only on disk and cannot be
+   * converted in place.
+   */
+  onConvertMode?: (target: BundleMode) => void;
+  /**
    * Spec 050 refactor / W1 — slot for the `Proofread ▾` dropdown
    * trigger. Rendered in the desktop right cluster between Check and
    * SaveStatus when `mode === "monolingual"`. The parent owns the
@@ -396,18 +411,115 @@ interface HeaderProps {
 }
 
 /**
- * Small status chip rendered next to the title when a bundle is in
- * monolingual mode. Matches design handoff `01-editor-monolingual.png`:
- * 10px / 700 uppercase, primary tint pill, full radius.
+ * Spec 2026-06-03 D2 — mode chip rendered next to the title. Subsumes
+ * the spec-050 Monolingual + W7 Bilingual badges into a single
+ * mode-aware primitive.
+ *
+ * Static (no `onConvertMode`): renders the same `<span>` pill the badges
+ * shipped — primary tint for monolingual, neutral border for bilingual.
+ * Used in FS mode (per ADR-0023, FS bundles are monolingual-only on disk
+ * and cannot be converted in place).
+ *
+ * Interactive (`onConvertMode` provided): renders the chip as a
+ * `<button>` with the same visuals plus a trailing `▾` caret. Clicking
+ * opens an absolutely-positioned dropdown housing `ModeConvertMenu`,
+ * which owns the destructive bilingual→monolingual confirm flow.
+ *
+ * Outside-click + Escape close the dropdown. Importantly, the wrapper's
+ * outside-click handler doesn't fire while a portaled descendant (the
+ * destructive `ConfirmDialog`) is open — see the `pointerdown` guard.
  */
-function MonolingualBadge() {
+function ModeChip({
+  mode,
+  onConvertMode,
+}: {
+  mode: "monolingual" | "bilingual";
+  onConvertMode?: (target: BundleMode) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const interactive = onConvertMode !== undefined;
+  const testId =
+    mode === "monolingual" ? "monolingual-badge" : "bilingual-badge";
+  const label = mode === "monolingual" ? "Monolingual" : "Bilingual";
+  const visualClass =
+    mode === "monolingual"
+      ? "bg-primary/10 text-primary"
+      : "border border-border bg-background-tertiary text-foreground-muted";
+  const baseClass =
+    "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] uppercase";
+
+  // Escape closes the dropdown. Bound only while open so we don't leak
+  // listeners across renders.
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Pointer-down outside the chip wrapper closes the dropdown — but the
+  // ConfirmDialog (rendered as a sibling via React, NOT a portal in this
+  // codebase) lives inside the same React subtree, so we still need the
+  // `contains()` check. If the destructive dialog appears to be open in
+  // the document, we skip outside-close so dismissing the dialog Cancel
+  // (which leaves the dropdown open per ModeConvertMenu contract) doesn't
+  // race with this handler.
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: PointerEvent) {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (wrapperRef.current && wrapperRef.current.contains(target)) return;
+      // If any modal dialog is mounted (e.g. the destructive ConfirmDialog
+      // owned by ModeConvertMenu), let it own the dismissal — its
+      // `onCancel` doesn't close the dropdown by design. Without this,
+      // a click on the dialog backdrop would race with our handler and
+      // leave the user with a half-collapsed UI.
+      const dialog = document.querySelector('[role="dialog"]');
+      if (dialog) return;
+      setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
+  if (!interactive) {
+    return (
+      <span className={`${baseClass} ${visualClass}`} data-testid={testId}>
+        {label}
+      </span>
+    );
+  }
+
   return (
-    <span
-      className="inline-flex shrink-0 items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-primary uppercase"
-      data-testid="monolingual-badge"
-    >
-      Monolingual
-    </span>
+    <div ref={wrapperRef} className="relative inline-flex">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title="Click to convert"
+        data-testid={testId}
+        className={`${baseClass} ${visualClass} cursor-pointer gap-1`}
+      >
+        {label}
+        <span aria-hidden="true" className="text-[8px] leading-none">
+          ▾
+        </span>
+      </button>
+      {open && (
+        <div className="absolute top-full left-0 z-50 mt-1 w-44 rounded-lg border border-border bg-background shadow-xl">
+          <ModeConvertMenu
+            currentMode={mode}
+            onConvert={onConvertMode}
+            onClose={() => setOpen(false)}
+          />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -449,23 +561,6 @@ function SourceViewToggle({
   );
 }
 
-/**
- * Spec 050 refactor / W7 §10b — counterpart to {@link MonolingualBadge}
- * for the bilingual destination. Neutral border + muted text so the
- * editor stays content-first; mirrors the prototype `.pf-mode-badge.bi`.
- * Sized to keep the consolidated header rhythm consistent between modes.
- */
-function BilingualBadge() {
-  return (
-    <span
-      className="inline-flex shrink-0 items-center rounded-full border border-border bg-background-tertiary px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] text-foreground-muted uppercase"
-      data-testid="bilingual-badge"
-    >
-      Bilingual
-    </span>
-  );
-}
-
 export function Header({
   bundle,
   onTitleChange,
@@ -481,6 +576,7 @@ export function Header({
   isDirty,
   onOpenSidebar,
   mode,
+  onConvertMode,
   proofreadAction,
   sourceView,
   onToggleSourceView,
@@ -517,8 +613,9 @@ export function Header({
           {bundle.meta.title || "Untitled Document"}
         </span>
 
-        {mode === "monolingual" && <MonolingualBadge />}
-        {mode === "bilingual" && <BilingualBadge />}
+        {(mode === "monolingual" || mode === "bilingual") && (
+          <ModeChip mode={mode} onConvertMode={onConvertMode} />
+        )}
 
         {isDirty && (
           <div
@@ -583,8 +680,9 @@ export function Header({
             placeholder="Untitled Document"
             className="w-40 min-w-0 border-b border-transparent bg-transparent py-0.5 text-sm font-bold text-foreground transition-colors hover:border-border focus:border-primary focus:outline-none lg:w-64"
           />
-          {mode === "monolingual" && <MonolingualBadge />}
-          {mode === "bilingual" && <BilingualBadge />}
+          {(mode === "monolingual" || mode === "bilingual") && (
+            <ModeChip mode={mode} onConvertMode={onConvertMode} />
+          )}
           {isDirty && (
             <div
               className="h-2 w-2 shrink-0 rounded-full bg-warning"

@@ -553,13 +553,13 @@ function SourceViewToggle({
       onClick={onClick}
       data-testid="source-view-toggle"
       className={
-        "flex h-[34px] w-[34px] items-center justify-center rounded-md border transition-colors " +
+        "flex h-7 w-7 items-center justify-center rounded-md border transition-colors " +
         (pressed
           ? "border-primary/30 bg-primary/10 text-primary"
           : "border-border text-foreground-muted hover:bg-background-tertiary hover:text-foreground")
       }
     >
-      <CodeXml className="h-[15px] w-[15px]" aria-hidden="true" />
+      <CodeXml className="h-[14px] w-[14px]" aria-hidden="true" />
     </button>
   );
 }
@@ -715,7 +715,7 @@ export function Header({
             onClick={onRunChecks}
             title="Run ALUPEC + glossary checks"
             disabled={isChecking}
-            className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-[11px] font-bold transition-all ${
+            className={`flex h-7 items-center gap-2 rounded-md border px-3 text-[11px] font-bold transition-all ${
               isChecking
                 ? "cursor-not-allowed border-border bg-background-tertiary text-foreground-faint"
                 : "border-border text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
@@ -770,8 +770,9 @@ export function Header({
 
         <button
           onClick={onExport}
-          className="flex items-center gap-2 rounded-md bg-primary px-4 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
-          aria-label={isMonolingual ? "Save and share" : "Export Markdown"}
+          title="Download as Markdown"
+          aria-label="Export Markdown"
+          className="flex h-7 items-center gap-2 rounded-md bg-primary px-4 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
         >
           <svg
             className="h-3.5 w-3.5"
@@ -786,7 +787,7 @@ export function Header({
               d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
             />
           </svg>
-          {isMonolingual ? "Save & share" : "Export"}
+          Export
         </button>
       </div>
     </header>

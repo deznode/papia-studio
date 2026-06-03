@@ -108,6 +108,24 @@ describe("Header — mode chip", () => {
     expect(screen.getByRole("button", { name: /proofread/i })).toBeTruthy();
   });
 
+  it("Export button shows 'Export' in both modes (no 'Save & share' variant)", () => {
+    const { rerender } = render(<Header {...minimalProps} mode="bilingual" />);
+    // Use accessible name (aria-label "Export Markdown" or visible "Export")
+    expect(screen.getByRole("button", { name: /^export/i })).toBeTruthy();
+    // Should NOT find a "Save & share" button anywhere
+    expect(screen.queryByText(/save & share/i)).toBeNull();
+
+    rerender(<Header {...minimalProps} mode="monolingual" />);
+    expect(screen.getByRole("button", { name: /^export/i })).toBeTruthy();
+    expect(screen.queryByText(/save & share/i)).toBeNull();
+  });
+
+  it("Export button has a tooltip", () => {
+    render(<Header {...minimalProps} mode="bilingual" />);
+    const exportBtn = screen.getByRole("button", { name: /^export/i });
+    expect(exportBtn.getAttribute("title")).toBe("Download as Markdown");
+  });
+
   it("keeps the dropdown open while the destructive ConfirmDialog is up (outside-click veto)", () => {
     // Regression for the over-broad `role="dialog"` veto fix:
     // - Old code vetoed dropdown close whenever ANY [role=dialog] existed

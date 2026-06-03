@@ -501,9 +501,10 @@ export class FilesystemStorageAdapter implements StorageAdapter {
         title: id,
         updatedAt: new Date(md.lastModified).toISOString(),
         ...(sourcePreview !== undefined && { sourcePreview }),
-        // W1 / audit-E5: FS-mode docs default to monolingual — a bare
-        // `.md` file is target-only by convention. If we ever need
-        // bilingual precision here, read the `.papia.json` sidecar.
+        // FS = monolingual by construction (ADR-0023). Bilingual creation is
+        // rejected at create() so every bundle on disk is single-pane. The
+        // .papia.json sidecar never carried bundle.source either, so even legacy
+        // FS bundles (created before ADR-0023) reload as monolingual.
         mode: "monolingual",
       });
     }
@@ -516,6 +517,19 @@ export class FilesystemStorageAdapter implements StorageAdapter {
 
   async create(input: CreateBundleInput = {}): Promise<DocumentBundle> {
     const { source, target, title } = input;
+
+    // ADR-0023: FS-mode is monolingual-only. Bilingual round-trip would
+    // require sidecar source-text persistence (rejected — see spec
+    // 2026-06-03-mode-convert-and-fs-monolingual-design.md). Reject at the
+    // adapter boundary so the StartChooser, page-level create flows, and
+    // any future caller all hit the same error.
+    if (source !== undefined) {
+      throw new Error(
+        "Bilingual documents are not supported in folder mode. " +
+          "Switch to browser storage (the K logo → Storage menu)."
+      );
+    }
+
     const now = new Date().toISOString();
 
     // Title-derived slug becomes the on-disk filename (and the bundle id).

@@ -610,9 +610,29 @@ describe("FilesystemStorageAdapter — listWithPreview()", () => {
     const old = previews.find((p) => p.id === "old");
     expect(old?.sourcePreview).not.toMatch(/[#*`]/);
   });
+
+  it("listWithPreview always returns mode='monolingual' (FS = mono by construction)", async () => {
+    const fake = createFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await adapter.create({ title: "doc-a" });
+    await adapter.create({ title: "doc-b" });
+    const previews = await adapter.listWithPreview();
+    expect(previews).toHaveLength(2);
+    for (const p of previews) {
+      expect(p.mode).toBe("monolingual");
+    }
+  });
 });
 
 describe("FilesystemStorageAdapter — create() and addReviewEvent()", () => {
+  it("rejects bilingual creation (source provided)", async () => {
+    const fake = createFakeDir();
+    const adapter = new FilesystemStorageAdapter(fake.dir);
+    await expect(
+      adapter.create({ source: "Hello", target: "Olá" })
+    ).rejects.toThrow(/folder mode/i);
+  });
+
   it("create() persists <id>.md only, no sidecar (AC-5.2 lazy-create)", async () => {
     const fake = createFakeDir();
     const adapter = new FilesystemStorageAdapter(fake.dir);

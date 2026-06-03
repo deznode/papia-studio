@@ -638,14 +638,16 @@ export default function EditorPage() {
   //   monolingual → never resolve "issues"  (Proofread takes its slot)
   //   bilingual   → never resolve "proofread" (Issues comes back)
   // Other panels (history/glossary/wordlist/reviewlog) are mode-invariant
-  // and pass through untouched.
+  // and pass through untouched. Guard mirrors the canonical pre-load pattern
+  // (see line 485) so this effect never acts on a fallback `bundleMode`.
   useEffect(() => {
+    if (loading || !bundle) return;
     if (isMonolingual && activeRightPanel === "issues") {
       setActiveRightPanel("proofread");
     } else if (!isMonolingual && activeRightPanel === "proofread") {
       setActiveRightPanel("issues");
     }
-  }, [isMonolingual, activeRightPanel]);
+  }, [loading, bundle, isMonolingual, activeRightPanel]);
 
   // spec-050 W3 — proofread review state. Register + skipStyle are per-run
   // (NOT persisted to Dexie / localStorage — FR-005). The reducer in

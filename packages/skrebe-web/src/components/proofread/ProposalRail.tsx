@@ -193,26 +193,48 @@ export function ProposalRail({
        * a dedicated toolbar row below; they only mount when there's
        * something to act on, so the empty / Run-CTA state stays uncluttered.
        */}
-      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+      {/*
+       * Header height + spacing mirror VersionHistoryPanel / IssuesPanel /
+       * GlossaryPanel / WordListPanel: `h-9` (36px) row, eyebrow + small
+       * count pill on the left, icon-only close on the right. Bulk actions
+       * live in the secondary toolbar row below — keeping them out of the
+       * header avoids the 320px overflow that wrapped "Accept all" /
+       * "Reject all" to two lines.
+       */}
+      <header className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold tracking-[0.1em] text-foreground-faint uppercase">
+          <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
             Proofread
           </span>
-          <span
-            className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary/10 px-1.5 text-[11px] font-bold text-primary"
-            aria-label={`${visibleCount} proposal${visibleCount === 1 ? "" : "s"}`}
-          >
-            {visibleCount}
-          </span>
+          {visibleCount > 0 && (
+            <span
+              className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted"
+              aria-label={`${visibleCount} proposal${visibleCount === 1 ? "" : "s"}`}
+            >
+              {visibleCount}
+            </span>
+          )}
         </div>
         <button
           type="button"
-          className="flex h-6 w-6 items-center justify-center rounded-md text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+          onClick={onClose}
+          className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
           aria-label="Close proofread rail (Esc)"
           title="Close (Esc)"
-          onClick={onClose}
         >
-          ✕
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
         </button>
       </header>
 

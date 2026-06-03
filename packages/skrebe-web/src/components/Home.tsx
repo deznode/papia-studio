@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  type ReactNode,
+} from "react";
 import { Plus } from "lucide-react";
 import type { BundleMode } from "@papia/text-core";
 import type { BundleListItem } from "@/types";
@@ -76,6 +82,29 @@ export function Home({
   const [chooserOpen, setChooserOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+
+  // Review fix #7 — double-tap on a ChoiceCard would fire `onCreateBundle`
+  // twice while the first `adapter.create()` + `router.push()` chain is
+  // still in flight, creating two orphaned bundles. SkrebeApp's handler
+  // is `() => void`-typed so we can't await it here — gate via a ref
+  // that latches until navigation unmounts this component. A defensive
+  // timeout releases the latch if create() fails silently and no nav
+  // happens.
+  const isCreatingRef = useRef(false);
+  const handleCreateBundle = useCallback(
+    (mode: BundleMode) => {
+      if (isCreatingRef.current) return;
+      isCreatingRef.current = true;
+      try {
+        onCreateBundle(mode);
+      } finally {
+        setTimeout(() => {
+          isCreatingRef.current = false;
+        }, 2000);
+      }
+    },
+    [onCreateBundle]
+  );
 
   const openChooser = () => setChooserOpen(true);
   const closeChooser = () => setChooserOpen(false);
@@ -220,10 +249,14 @@ export function Home({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ChoiceCard
               mode="monolingual"
-              onPick={onCreateBundle}
+              onPick={handleCreateBundle}
               size="hero"
             />
-            <ChoiceCard mode="bilingual" onPick={onCreateBundle} size="hero" />
+            <ChoiceCard
+              mode="bilingual"
+              onPick={handleCreateBundle}
+              size="hero"
+            />
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3 text-[12px] text-foreground-muted">
             <button
@@ -385,7 +418,7 @@ export function Home({
       <StartChooser
         open={chooserOpen}
         onClose={closeChooser}
-        onPick={onCreateBundle}
+        onPick={handleCreateBundle}
         onImport={handleImportClick}
         isImporting={isImporting}
         onOpenFolder={onOpenFolder}

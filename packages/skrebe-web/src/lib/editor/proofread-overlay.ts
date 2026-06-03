@@ -482,10 +482,11 @@ function acceptFocusedHunk(view: EditorView): boolean {
   const bridge = view.state.field(bridgeField);
   bridge.onAcceptHunk(paragraphId, focusedHunkIndex);
 
+  // Review fix #10 — single dispatch (see acceptAllHunks comment).
   view.dispatch({
     changes: { from, to, insert: hunk.insText },
+    effects: clearProposalEffect.of(),
   });
-  view.dispatch({ effects: clearProposalEffect.of() });
   return true;
 }
 
@@ -557,6 +558,12 @@ const overlayKeymap = Prec.highest(
 );
 
 // Public helper for non-keymap accept paths (popover [Accept all] button).
+//
+// Review fix #10 — batch the doc edit and `clearProposalEffect` into a single
+// `view.dispatch` so the decorations field never rebuilds against the
+// post-edit doc while the proposal is still set. Two separate dispatches let
+// a transient frame compute widget offsets from `proposal.startOffset +
+// hunk.beforeStart` against a doc that has already shifted.
 export function acceptAllHunks(view: EditorView): boolean {
   const proposal = view.state.field(proposalField);
   if (!proposal) return false;
@@ -564,8 +571,10 @@ export function acceptAllHunks(view: EditorView): boolean {
   const to = proposal.startOffset + proposal.before.length;
   const bridge = view.state.field(bridgeField);
   bridge.onAcceptAll(proposal.paragraphId);
-  view.dispatch({ changes: { from, to, insert: proposal.after } });
-  view.dispatch({ effects: clearProposalEffect.of() });
+  view.dispatch({
+    changes: { from, to, insert: proposal.after },
+    effects: clearProposalEffect.of(),
+  });
   return true;
 }
 
@@ -589,8 +598,10 @@ export function acceptHunkAt(view: EditorView, hunkIndex: number): boolean {
   const to = proposal.startOffset + hunk.beforeEnd;
   const bridge = view.state.field(bridgeField);
   bridge.onAcceptHunk(proposal.paragraphId, hunkIndex);
-  view.dispatch({ changes: { from, to, insert: hunk.insText } });
-  view.dispatch({ effects: clearProposalEffect.of() });
+  view.dispatch({
+    changes: { from, to, insert: hunk.insText },
+    effects: clearProposalEffect.of(),
+  });
   return true;
 }
 

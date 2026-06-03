@@ -121,8 +121,13 @@ interface StartChooserProps {
   onPick: (mode: BundleMode) => void;
   onImport: () => void;
   isImporting?: boolean;
-  /** Folder-picker handler. `undefined` renders the secondary button disabled. */
-  onOpenFolder?: () => void;
+  /**
+   * Folder-picker handler. `undefined` renders the secondary button disabled.
+   * Returning a Promise (e.g., `showDirectoryPicker`) is awaited before the
+   * modal closes so the picker isn't backgrounded against a hidden modal.
+   * If the handler throws, the modal stays open so the user can retry.
+   */
+  onOpenFolder?: () => void | Promise<void>;
   /** Tooltip explaining why "Open folder" is disabled (browser unsupported, etc.). */
   openFolderDisabledReason?: string;
 }
@@ -190,9 +195,15 @@ export function StartChooser({
       <div className="flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
-          onClick={() => {
+          onClick={async () => {
             if (folderDisabled) return;
-            onOpenFolder?.();
+            try {
+              await onOpenFolder?.();
+            } catch {
+              // User cancel / picker error — keep modal open so they
+              // can retry or pick a different create flow.
+              return;
+            }
             onClose();
           }}
           disabled={folderDisabled}

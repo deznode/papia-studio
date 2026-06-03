@@ -612,15 +612,30 @@ export default function EditorPage() {
   // panel is open), not a content concern, and keeping it out of the
   // bundle keeps `.papia.json` round-trips byte-identical.
   const sourceViewKey = `papia.editor.sourceView.${bundleId}`;
-  const [sourceView, setSourceView] = useState(false);
-  useEffect(() => {
+  // Read localStorage during render so navigating A → B picks up B's
+  // persisted value on the FIRST paint. A useState(false) + useEffect
+  // would leave the previous doc's value in place for one render,
+  // causing a visible flash and an extra Editor (CM6) remount.
+  // Uses the React "adjust state during render" pattern (see
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+  // because Next.js reuses this component across `[id]` route changes.
+  const readSourceViewPref = (key: string): boolean => {
+    if (typeof window === "undefined") return false;
     try {
-      const raw = window.localStorage.getItem(sourceViewKey);
-      setSourceView(raw === "1");
+      return window.localStorage.getItem(key) === "1";
     } catch {
-      /* ignore localStorage failures (private mode) — defaults to off */
+      return false;
     }
-  }, [sourceViewKey]);
+  };
+  const [sourceView, setSourceView] = useState<boolean>(() =>
+    readSourceViewPref(sourceViewKey)
+  );
+  const [trackedSourceViewKey, setTrackedSourceViewKey] =
+    useState(sourceViewKey);
+  if (trackedSourceViewKey !== sourceViewKey) {
+    setTrackedSourceViewKey(sourceViewKey);
+    setSourceView(readSourceViewPref(sourceViewKey));
+  }
   const toggleSourceView = useCallback(() => {
     setSourceView((prev) => {
       const next = !prev;
@@ -656,10 +671,11 @@ export default function EditorPage() {
     useState<ProofreadRegister>("neutral");
   const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
   const proofread = useProofread();
-  const proofreadProposalCount = useMemo(
-    () => Object.keys(proofread.state.proposals).length,
-    [proofread.state.proposals]
-  );
+  // Activity-bar / mobile-tab badge: count only ACTIONABLE proposals.
+  // The reducer keeps applied/ignored/outdated entries in `state.proposals`
+  // for audit history, so the dict size never shrinks on accept/reject —
+  // derive the badge from `pendingIds` (already filtered by status).
+  const proofreadProposalCount = proofread.pendingIds.length;
   const proofreadHasProposals = proofreadProposalCount > 0;
   const proofreadIsBusy =
     proofread.state.phase === "fetching" ||
@@ -719,9 +735,12 @@ export default function EditorPage() {
   } = useReviewLog({ reviewLog: bundle?.reviewLog ?? [] });
 
   // Handlers
-  const handleNewBundle = async () => {
-    const newBundle = await adapter.create({ title: "Untitled Document" });
-    router.push(`/editor/${newBundle.meta.id}`);
+  // W7 §10b — mode must be chosen explicitly at creation time via the
+  // StartChooser on Home. Bouncing the sidebar `+ New` to `/` keeps a
+  // single creation funnel; silently calling `adapter.create()` here
+  // would drop the bundle into monolingual mode without the chooser.
+  const handleNewBundle = () => {
+    router.push("/");
   };
 
   const handleSelectBundle = (id: string) => {

@@ -84,8 +84,8 @@ describe("StartChooser", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("Open folder click fires onOpenFolder + closes", () => {
-    const onOpenFolder = vi.fn();
+  it("Open folder click fires onOpenFolder + closes (awaits async handler)", async () => {
+    const onOpenFolder = vi.fn().mockResolvedValue(undefined);
     const onClose = vi.fn();
     const { getByTestId } = render(
       <StartChooser
@@ -96,7 +96,27 @@ describe("StartChooser", () => {
     );
     fireEvent.click(getByTestId("start-chooser-open-folder"));
     expect(onOpenFolder).toHaveBeenCalledTimes(1);
+    // onClose is awaited behind the picker promise — flush microtasks first.
+    await Promise.resolve();
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Open folder keeps the modal open when the picker throws", async () => {
+    const onOpenFolder = vi.fn().mockRejectedValue(new Error("user cancel"));
+    const onClose = vi.fn();
+    const { getByTestId } = render(
+      <StartChooser
+        {...defaultProps}
+        onClose={onClose}
+        onOpenFolder={onOpenFolder}
+      />
+    );
+    fireEvent.click(getByTestId("start-chooser-open-folder"));
+    // Allow the rejected promise to settle before asserting.
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(onOpenFolder).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("Open folder is disabled when onOpenFolder is undefined", () => {

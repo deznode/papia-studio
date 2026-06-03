@@ -158,4 +158,21 @@ describe("StartChooser", () => {
     expect(btn.disabled).toBe(true);
     expect(getByText("Importing…")).toBeTruthy();
   });
+
+  it("disables the bilingual ChoiceCard when adapter mode is fs", () => {
+    const { getByTestId } = render(
+      <StartChooser {...defaultProps} adapterMode="fs" />
+    );
+    const bilingualCard = getByTestId("choice-bilingual") as HTMLButtonElement;
+    expect(bilingualCard.disabled).toBe(true);
+    expect(bilingualCard.title).toMatch(/folder mode/i);
+  });
+
+  it("keeps the bilingual ChoiceCard enabled when adapter mode is idb", () => {
+    const { getByTestId } = render(
+      <StartChooser {...defaultProps} adapterMode="idb" />
+    );
+    const bilingualCard = getByTestId("choice-bilingual") as HTMLButtonElement;
+    expect(bilingualCard.disabled).toBe(false);
+  });
 });

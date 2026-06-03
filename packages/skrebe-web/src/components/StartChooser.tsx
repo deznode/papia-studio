@@ -33,6 +33,7 @@ import {
 import type { BundleMode } from "@papia/text-core";
 import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
+import type { StorageMode } from "@/components/storage/StorageModeProvider";
 import { cn } from "@/lib/utils";
 
 interface ChoiceCardProps {
@@ -40,6 +41,10 @@ interface ChoiceCardProps {
   onPick: (mode: BundleMode) => void;
   /** Card layout variant. `modal` = compact pair inside the chooser; `hero` = full-bleed empty-state. */
   size?: "modal" | "hero";
+  /** Render the card as disabled (no click, opacity-dimmed, tooltip shown). */
+  disabled?: boolean;
+  /** Tooltip shown on hover when `disabled` is true. */
+  disabledReason?: string;
 }
 
 /**
@@ -48,7 +53,13 @@ interface ChoiceCardProps {
  * split, and that's the consequence we want curators to see *before*
  * picking. Don't replace the preview blocks with an icon.
  */
-export function ChoiceCard({ mode, onPick, size = "modal" }: ChoiceCardProps) {
+export function ChoiceCard({
+  mode,
+  onPick,
+  size = "modal",
+  disabled = false,
+  disabledReason,
+}: ChoiceCardProps) {
   const isMono = mode === "monolingual";
   const Icon = isMono ? Pen : Languages;
   const title = isMono ? "Kriolu draft" : "English → Kriolu translation";
@@ -62,11 +73,18 @@ export function ChoiceCard({ mode, onPick, size = "modal" }: ChoiceCardProps) {
   return (
     <button
       type="button"
-      onClick={() => onPick(mode)}
+      onClick={() => {
+        if (disabled) return;
+        onPick(mode);
+      }}
+      disabled={disabled}
+      title={disabled ? disabledReason : undefined}
       data-testid={`choice-${isMono ? "mono" : "bilingual"}`}
       className={cn(
         "group relative flex flex-col items-start gap-3 rounded-xl border border-border bg-card text-left transition-all",
-        "hover:border-primary/40 hover:bg-background-secondary hover:shadow-md",
+        disabled
+          ? "cursor-not-allowed opacity-50"
+          : "hover:border-primary/40 hover:bg-background-secondary hover:shadow-md",
         "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
         sizing
       )}
@@ -130,7 +148,16 @@ interface StartChooserProps {
   onOpenFolder?: () => void | Promise<void>;
   /** Tooltip explaining why "Open folder" is disabled (browser unsupported, etc.). */
   openFolderDisabledReason?: string;
+  /**
+   * Active storage adapter kind. In `"fs"` mode the bilingual ChoiceCard
+   * is disabled per ADR-0023 (folder mode is monolingual-only — the FS
+   * adapter throws on bilingual creation).
+   */
+  adapterMode?: StorageMode;
 }
+
+const FS_BILINGUAL_DISABLED_REASON =
+  "Bilingual documents are not supported in folder mode. Switch to browser storage.";
 
 const DEFAULT_FS_UNSUPPORTED_REASON =
   "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
@@ -148,6 +175,7 @@ export function StartChooser({
   isImporting,
   onOpenFolder,
   openFolderDisabledReason,
+  adapterMode = "idb",
 }: StartChooserProps): ReactNode {
   const titleId = useId();
   const descId = useId();
@@ -181,13 +209,18 @@ export function StartChooser({
         id={descId}
         className="mt-1.5 text-[12px] leading-relaxed text-foreground-muted"
       >
-        Pick how you want to begin. A draft keeps its kind — you can&rsquo;t
-        switch between the two later.
+        Pick how you want to begin. You can convert between the two later from
+        the document header.
       </p>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
         <ChoiceCard mode="monolingual" onPick={handlePick} />
-        <ChoiceCard mode="bilingual" onPick={handlePick} />
+        <ChoiceCard
+          mode="bilingual"
+          onPick={handlePick}
+          disabled={adapterMode === "fs"}
+          disabledReason={FS_BILINGUAL_DISABLED_REASON}
+        />
       </div>
 
       <div className="my-5 border-t border-border" />

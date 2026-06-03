@@ -18,6 +18,7 @@ import {
   StartChooser,
   StartChooserTrigger,
 } from "@/components/StartChooser";
+import { useStorageMode } from "@/components/storage/StorageModeProvider";
 
 /**
  * Spec 050 refactor / W1 — audit-E5: small mode chip on each draft
@@ -82,6 +83,10 @@ export function Home({
   const [chooserOpen, setChooserOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  // Spec 050 Task 2 / ADR-0023 — FS mode is monolingual-only; surface the
+  // constraint in the StartChooser so the bilingual card is honestly disabled
+  // (the FsAdapter throws on bilingual creation since Task 1).
+  const { mode: storageMode } = useStorageMode();
 
   // Review fix #7 — double-tap on a ChoiceCard would fire `onCreateBundle`
   // twice while the first `adapter.create()` + `router.push()` chain is
@@ -423,6 +428,7 @@ export function Home({
         isImporting={isImporting}
         onOpenFolder={onOpenFolder}
         openFolderDisabledReason={openFolderDisabledReason}
+        adapterMode={storageMode}
       />
     </div>
   );

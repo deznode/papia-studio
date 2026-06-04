@@ -286,6 +286,15 @@ export default function EditorPage() {
     "removeSource" | "removeTarget" | null
   >(null);
 
+  // Pending mode conversion awaiting destructive confirmation. Set only when
+  // the user picks `bilingual → monolingual` on a bundle whose `source.text`
+  // is non-empty — converting in that direction drops `bundle.source` and
+  // can't be undone. See `handleConvertMode` below. This gate lives at the
+  // page level (not inside ModeConvertMenu) so both the desktop chip
+  // dropdown and the mobile OverflowMenu route through the same flow.
+  const [pendingModeConvert, setPendingModeConvert] =
+    useState<BundleMode | null>(null);
+
   // Load bundle list for sidebar
   const refreshBundleList = useCallback(async () => {
     const list = await adapter.listWithPreview();
@@ -912,17 +921,12 @@ export default function EditorPage() {
   }, []);
 
   /**
-   * Spec 2026-06-03 D2 — converts the open bundle between monolingual
-   * and bilingual modes. Wired into `<Header onConvertMode>` only when
-   * `storageMode === "idb"`; FS bundles are monolingual-only on disk
-   * (ADR-0023) and the chip stays static.
-   *
-   * Destructive bilingual → monolingual confirmation is owned by
-   * `ModeConvertMenu`; this handler trusts the caller and drops
-   * `bundle.source` unconditionally. Autosave persists the change via
-   * the existing IDB effect.
+   * Commits a mode conversion immediately, with no confirmation. Internal
+   * helper used by `handleConvertMode` (non-destructive path) and the
+   * page-level destructive `ConfirmDialog` (post-confirm). Autosave
+   * persists the change via the existing IDB effect.
    */
-  const handleConvertMode = useCallback((target: BundleMode) => {
+  const commitConvertMode = useCallback((target: BundleMode) => {
     setBundle((prev) => {
       if (!prev) return prev;
       if (target === "monolingual") {
@@ -944,6 +948,36 @@ export default function EditorPage() {
     });
     setIsDirty(true);
   }, []);
+
+  /**
+   * Spec 2026-06-03 D2 — converts the open bundle between monolingual
+   * and bilingual modes. Wired into `<Header onConvertMode>` only when
+   * `storageMode === "idb"`; FS bundles are monolingual-only on disk
+   * (ADR-0023) and the chip stays static.
+   *
+   * Destructive bilingual → monolingual confirmation is owned by THIS
+   * handler (lifted out of `ModeConvertMenu` in the 2026-06-03 mobile-
+   * parity follow-up so the mobile `OverflowMenu`'s Convert action
+   * routes through the same gate). If the user is converting to
+   * monolingual AND `bundle.source.text` is non-empty, we stash the
+   * target in `pendingModeConvert` and open the page-level
+   * `ConfirmDialog`; otherwise we commit immediately.
+   */
+  const handleConvertMode = useCallback(
+    (target: BundleMode) => {
+      if (pendingModeConvert) return;
+      if (
+        target === "monolingual" &&
+        bundle?.source?.text &&
+        bundle.source.text.trim().length > 0
+      ) {
+        setPendingModeConvert("monolingual");
+        return;
+      }
+      commitConvertMode(target);
+    },
+    [bundle, commitConvertMode, pendingModeConvert]
+  );
 
   const handleTogglePane = useCallback(
     (action: PaneToggleAction) => {
@@ -2897,6 +2931,28 @@ export default function EditorPage() {
               setPendingPaneRemoval(null);
             }}
             onCancel={() => setPendingPaneRemoval(null)}
+          />
+        )}
+
+        {/*
+         * Destructive bilingual → monolingual conversion confirmation
+         * (spec 050 mobile-parity follow-up, 2026-06-03). Owned at the
+         * page level so both the desktop chip dropdown (ModeConvertMenu)
+         * and the mobile OverflowMenu's Convert action route through the
+         * same gate. `handleConvertMode` only sets `pendingModeConvert`
+         * when `bundle.source.text` is non-empty.
+         */}
+        {pendingModeConvert && (
+          <ConfirmDialog
+            title="Convert to Monolingual?"
+            message="Source pane content will be permanently deleted. This cannot be undone."
+            confirmLabel="Convert to Monolingual"
+            variant="destructive"
+            onConfirm={() => {
+              commitConvertMode(pendingModeConvert);
+              setPendingModeConvert(null);
+            }}
+            onCancel={() => setPendingModeConvert(null)}
           />
         )}
       </div>

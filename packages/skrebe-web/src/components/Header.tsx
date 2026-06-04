@@ -483,13 +483,15 @@ interface HeaderProps {
  * Interactive (`onConvertMode` provided): renders the chip as a
  * `<button>` with the same visuals plus a trailing `▾` caret. Clicking
  * opens an absolutely-positioned dropdown housing `ModeConvertMenu`,
- * which owns the destructive bilingual→monolingual confirm flow.
+ * which now simply fires `onConvertMode(target)` directly.
  *
- * Outside-click + Escape close the dropdown. Importantly, the wrapper's
- * outside-click and Escape handlers both defer to the destructive
- * `ConfirmDialog` while it's open — gated on a `pendingDestructive` flag
- * echoed up from `ModeConvertMenu` so the gate isn't coupled to a
- * `role="dialog"` DOM query (ProofreadPopover shares that role).
+ * Destructive bilingual→monolingual confirmation is owned by the
+ * page-level `handleConvertMode` (see `editor/[id]/page.tsx`) — the
+ * gate was lifted out of `ModeConvertMenu` in the 2026-06-03 mobile-
+ * parity follow-up so the mobile OverflowMenu's Convert action routes
+ * through the same ConfirmDialog. The page-level ConfirmDialog is a
+ * modal overlay anchored to the page root, so the chip dropdown can
+ * close freely on outside-click / Escape without affecting it.
  */
 function ModeChip({
   mode,
@@ -499,12 +501,6 @@ function ModeChip({
   onConvertMode?: (target: BundleMode) => void;
 }) {
   const [open, setOpen] = useState(false);
-  // Mirrors ModeConvertMenu's destructive-ConfirmDialog state. Used to gate
-  // outside-click + Escape so the chip defers to the dialog while it's up.
-  // Wired via callback prop (not a `role="dialog"` DOM query) so the
-  // ProofreadPopover — which also carries `role="dialog"` — doesn't wedge
-  // this open. See review-fix comment block on Issue 1.
-  const [pendingDestructive, setPendingDestructive] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const interactive = onConvertMode !== undefined;
   const testId =
@@ -517,42 +513,34 @@ function ModeChip({
   const baseClass =
     "inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-bold tracking-[0.12em] uppercase";
 
-  // Escape closes the dropdown — unless the destructive ConfirmDialog is
-  // open, in which case Modal owns Escape (and calls preventDefault on it).
-  // We still defer to `pendingDestructive` explicitly because Modal binds
-  // its own window listener and we can't rely on listener order alone.
+  // Escape closes the dropdown. The page-level destructive ConfirmDialog
+  // (when up) lives outside the chip and is unaffected by dropdown unmount,
+  // so no dialog-aware gating is needed here anymore.
   useEffect(() => {
     if (!open) return;
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
-      if (pendingDestructive) return; // Modal handles it
       if (e.defaultPrevented) return; // belt + suspenders
       setOpen(false);
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, pendingDestructive]);
+  }, [open]);
 
-  // Pointer-down outside the chip wrapper closes the dropdown — but skip
-  // dismissal while the destructive ConfirmDialog is up so its Cancel /
-  // backdrop click doesn't race with our handler and unmount the dialog
-  // mid-decision. We track that via `pendingDestructive` (echoed from
-  // ModeConvertMenu via callback) rather than `document.querySelector
-  // ('[role="dialog"]')`: the ProofreadPopover also carries
-  // `role="dialog"` and the DOM query would freeze the chip open whenever
-  // it was visible.
+  // Pointer-down outside the chip wrapper closes the dropdown. The
+  // page-level ConfirmDialog (if up) overlays the whole page and survives
+  // dropdown dismissal, so there's no race to guard against.
   useEffect(() => {
     if (!open) return;
     function onPointerDown(e: PointerEvent) {
       const target = e.target as Node | null;
       if (!target) return;
       if (wrapperRef.current && wrapperRef.current.contains(target)) return;
-      if (pendingDestructive) return;
       setOpen(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open, pendingDestructive]);
+  }, [open]);
 
   if (!interactive) {
     return (
@@ -584,7 +572,6 @@ function ModeChip({
             currentMode={mode}
             onConvert={onConvertMode}
             onClose={() => setOpen(false)}
-            onPendingDestructiveChange={setPendingDestructive}
           />
         </div>
       )}

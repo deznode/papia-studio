@@ -5,6 +5,15 @@ import { ModeConvertMenu } from "../ModeConvertMenu";
 
 afterEach(cleanup);
 
+/**
+ * ModeConvertMenu contract (post 2026-06-03 mobile-parity follow-up):
+ * the component is now a thin radio-menu shell. Picking the current mode
+ * is a silent no-op; picking the other mode immediately fires `onConvert`
+ * and closes the dropdown. The destructive bilingual → monolingual
+ * `ConfirmDialog` was lifted into `editor/[id]/page.tsx`
+ * (`handleConvertMode`) so the mobile OverflowMenu's Convert action goes
+ * through the same flow.
+ */
 describe("ModeConvertMenu", () => {
   it("renders the current mode as selected", () => {
     render(
@@ -24,67 +33,37 @@ describe("ModeConvertMenu", () => {
 
   it("calls onConvert directly when picking the non-destructive direction (mono→bilingual)", () => {
     const onConvert = vi.fn();
+    const onClose = vi.fn();
     render(
       <ModeConvertMenu
         currentMode="monolingual"
         onConvert={onConvert}
-        onClose={() => {}}
+        onClose={onClose}
       />
     );
     fireEvent.click(screen.getByRole("menuitemradio", { name: /bilingual/i }));
     expect(onConvert).toHaveBeenCalledWith("bilingual");
+    expect(onClose).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("opens a destructive ConfirmDialog when picking bilingual→monolingual", () => {
+  it("calls onConvert directly when picking the destructive direction (bilingual→monolingual) — the page-level handler now owns the confirm", () => {
     const onConvert = vi.fn();
+    const onClose = vi.fn();
     render(
       <ModeConvertMenu
         currentMode="bilingual"
         onConvert={onConvert}
-        onClose={() => {}}
+        onClose={onClose}
       />
     );
     fireEvent.click(
       screen.getByRole("menuitemradio", { name: /monolingual/i })
-    );
-    expect(onConvert).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText(/permanently deleted/i)).toBeTruthy();
-  });
-
-  it("commits the destructive conversion on Confirm", () => {
-    const onConvert = vi.fn();
-    render(
-      <ModeConvertMenu
-        currentMode="bilingual"
-        onConvert={onConvert}
-        onClose={() => {}}
-      />
-    );
-    fireEvent.click(
-      screen.getByRole("menuitemradio", { name: /monolingual/i })
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: /convert to monolingual/i })
     );
     expect(onConvert).toHaveBeenCalledWith("monolingual");
-  });
-
-  it("aborts the destructive conversion on Cancel", () => {
-    const onConvert = vi.fn();
-    render(
-      <ModeConvertMenu
-        currentMode="bilingual"
-        onConvert={onConvert}
-        onClose={() => {}}
-      />
-    );
-    fireEvent.click(
-      screen.getByRole("menuitemradio", { name: /monolingual/i })
-    );
-    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-    expect(onConvert).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalled();
+    // No internal ConfirmDialog anymore — it's mounted by page.tsx.
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("is a no-op when picking the current mode", () => {

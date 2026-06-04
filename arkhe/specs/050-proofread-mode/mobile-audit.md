@@ -201,7 +201,7 @@ The mobile-parity follow-up spec ([`mobile-parity-spec.md`](./mobile-parity-spec
 
 - **M1** — Source-view now appears in mobile `OverflowMenu` between "Check my Kriolu" and "Convert to …". Closed by FR-MP-002.
 - **M2 + M3** — `@media (hover: none) and (pointer: coarse)` block in `proofread-overlay.ts` + cursor-bound `engagedLinePlugin` (wired via CM6's `gutterLineClass` facet so the `.cm-proofread-engaged` decoration reaches both the `.cm-content` line and the gutter `✦` element) reveals ✦ persistently at 40 % and per-span ✓/✕ at 100 % on the engaged paragraph. Closed by FR-MP-003.
-- **M4** — Interactive ModeChip removed from mobile header; mode-convert action lives in `OverflowMenu` as a Title Case "Convert to {target}" row. Closed by FR-MP-001.
+- **M4** — Interactive ModeChip removed from mobile header; mode-convert action lives in `OverflowMenu` as a Title Case "Convert to {target}" row. Closed by FR-MP-001. The destructive bilingual → monolingual `ConfirmDialog` is now owned by `handleConvertMode` in `editor/[id]/page.tsx` (lifted out of `ModeConvertMenu` in the 2026-06-03 post-fix) so both surfaces — desktop chip dropdown and mobile `OverflowMenu` — route through the same page-level gate.
 
 The label-consistency sweep (FR-MP-004) additionally fixed `Check`/`Export` desktop visible text, normalized `Checking...` → `Checking…`, and Title Cased `ModeConvertMenu` confirm strings.
 

@@ -53,6 +53,7 @@ import {
   EditorView,
   gutter,
   GutterMarker,
+  gutterLineClass,
   keymap,
   ViewPlugin,
   WidgetType,
@@ -891,6 +892,80 @@ const sparkGutter = gutter({
   },
 });
 
+// ---------- touch-engaged paragraph reveal (mobile-parity M2 + M3) ----------
+
+/**
+ * Mobile-parity C3 — paint a line-decoration on the `.cm-line` containing
+ * `selection.main.head`. Paired with the `@media (hover: none) and
+ * (pointer: coarse)` block in `baseTheme`, this produces the cursor-bound
+ * engagement model from `mobile-audit.md` (Option B) for the in-content
+ * affordances — the per-span `.cm-proofread-hunk-actions-inner` ✓/✕
+ * mini-toolbar (which is hover-only on desktop) reveals when its host line
+ * is engaged.
+ *
+ * The companion `engagedGutterClassField` below handles the ✦ spark, which
+ * lives in the sibling `.cm-gutters` subtree and isn't reachable via a
+ * `.cm-line` descendant selector.
+ *
+ * The plugin is intentionally tiny — recomputes a single line decoration on
+ * `selectionSet | docChanged | viewportChanged`. Cost is trivial; no
+ * throttling needed.
+ */
+const proofreadEngagedLineDecoration = Decoration.line({
+  class: "cm-proofread-engaged",
+});
+
+const engagedLinePlugin = ViewPlugin.fromClass(
+  class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) {
+      this.decorations = this.compute(view);
+    }
+    update(update: ViewUpdate) {
+      if (update.selectionSet || update.docChanged || update.viewportChanged) {
+        this.decorations = this.compute(update.view);
+      }
+    }
+    private compute(view: EditorView): DecorationSet {
+      const head = view.state.selection.main.head;
+      const line = view.state.doc.lineAt(head);
+      return Decoration.set([proofreadEngagedLineDecoration.range(line.from)]);
+    }
+  },
+  { decorations: (v) => v.decorations }
+);
+
+/**
+ * Mobile-parity C3 — companion to `engagedLinePlugin` that paints
+ * `.cm-proofread-engaged` on the matching `.cm-gutterElement` via CM6's
+ * `gutterLineClass` facet. The line-decoration above only reaches DOM under
+ * `.cm-content`; the ✦ spark lives in the sibling `.cm-gutters` subtree, so
+ * a separate marker is required to escalate its opacity on touch viewports.
+ *
+ * `GutterMarker.elementClass` (per `@codemirror/view`) appends the class
+ * directly to the gutter element — see docs for `gutterLineClass`:
+ * markers must use `elementClass` only, no `toDOM`.
+ */
+class EngagedGutterMarker extends GutterMarker {
+  elementClass = "cm-proofread-engaged";
+}
+const engagedGutterMarker = new EngagedGutterMarker();
+
+const engagedGutterClassField = StateField.define<RangeSet<GutterMarker>>({
+  create(state) {
+    const head = state.selection.main.head;
+    const line = state.doc.lineAt(head);
+    return RangeSet.of([engagedGutterMarker.range(line.from)]);
+  },
+  update(value, tr) {
+    if (!tr.selection && !tr.docChanged) return value;
+    const head = tr.state.selection.main.head;
+    const line = tr.state.doc.lineAt(head);
+    return RangeSet.of([engagedGutterMarker.range(line.from)]);
+  },
+  provide: (f) => gutterLineClass.from(f),
+});
+
 // ---------- "Looks good." auto-dismiss ----------
 
 const looksGoodDismisser = ViewPlugin.define((view) => {
@@ -946,6 +1021,8 @@ export function proofreadOverlay(): Extension {
     bridgeField,
     decorationsField,
     sparkGutter,
+    engagedLinePlugin,
+    engagedGutterClassField,
     looksGoodDismisser,
     hunkActionsClickPlugin,
     popoverAnchorPub,
@@ -1079,6 +1156,41 @@ export function proofreadOverlay(): Extension {
         backgroundColor: "oklch(from var(--success) l c h / 0.10)",
         padding: "3px 9px",
         borderRadius: "var(--radius-full)",
+      },
+      // ---------- Mobile-parity C3 (M2 + M3) ----------
+      // Touch viewport: persistent ✦ at 40% opacity on every paragraph,
+      // 100% on the engaged paragraph (the one carrying the cursor); per-
+      // span ✓/✕ mini-toolbar hidden except on the engaged paragraph, where
+      // it's 32×32 to clear the 44px tap target via padding.
+      "@media (hover: none) and (pointer: coarse)": {
+        ".cm-proofread-spark": {
+          opacity: "0.4",
+          width: "32px",
+          height: "32px",
+          fontSize: "16px",
+        },
+        // C3 fix — the spark ✦ lives in `.cm-gutters > .cm-gutter >
+        // .cm-gutterElement`, NOT under `.cm-content > .cm-line`. The
+        // `engagedGutterClassField` (gutterLineClass facet) paints
+        // `.cm-proofread-engaged` directly onto the matching gutter
+        // element, so the selector targets it there instead of trying
+        // to descend from `.cm-line`.
+        ".cm-gutterElement.cm-proofread-engaged .cm-proofread-spark": {
+          opacity: "1",
+        },
+        ".cm-proofread-hunk-actions-inner": {
+          opacity: "0",
+          pointerEvents: "none",
+        },
+        ".cm-line.cm-proofread-engaged .cm-proofread-hunk-actions-inner": {
+          opacity: "1",
+          pointerEvents: "auto",
+        },
+        ".cm-proofread-hunk-actions-inner > button": {
+          width: "32px",
+          height: "32px",
+          borderRadius: "16px",
+        },
       },
     }),
   ];

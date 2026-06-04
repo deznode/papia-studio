@@ -951,6 +951,69 @@ describe("W3 — popoverAnchorPub (bridge.onAnchorChange)", () => {
   });
 });
 
+describe("engagedLinePlugin", () => {
+  it("marks the line containing selection.main.head with .cm-proofread-engaged", () => {
+    const view = makeView("para one\n\npara two\n\npara three");
+    // place cursor on line 3 (offset of "para two" + a bit)
+    const line3From = view.state.doc.line(3).from; // 1-indexed, so line 3 = "para two"
+    view.dispatch({ selection: { anchor: line3From + 2 } });
+
+    const engaged = view.dom.querySelectorAll(".cm-line.cm-proofread-engaged");
+    expect(engaged.length).toBe(1);
+    expect(engaged[0]?.textContent).toContain("para two");
+  });
+
+  it("updates the engaged line when the selection moves", () => {
+    const view = makeView("para one\n\npara two\n\npara three");
+    const line1From = view.state.doc.line(1).from;
+    const line5From = view.state.doc.line(5).from;
+
+    view.dispatch({ selection: { anchor: line1From } });
+    let engaged = view.dom.querySelectorAll(".cm-line.cm-proofread-engaged");
+    expect(engaged[0]?.textContent).toContain("para one");
+
+    view.dispatch({ selection: { anchor: line5From } });
+    engaged = view.dom.querySelectorAll(".cm-line.cm-proofread-engaged");
+    expect(engaged.length).toBe(1);
+    expect(engaged[0]?.textContent).toContain("para three");
+  });
+});
+
+describe("engagedGutterClassField (C3 fix)", () => {
+  // Mobile-parity C3 — the `.cm-line.cm-proofread-engaged` selector only
+  // reaches DOM under `.cm-content`. The ✦ spark lives in a separate
+  // `.cm-gutters > .cm-gutter` tree, so we need a `gutterLineClass` facet
+  // to paint `.cm-proofread-engaged` on the matching `.cm-gutterElement`.
+  it("applies cm-proofread-engaged to the gutter element on the cursor's line", () => {
+    const view = makeView("para one\n\npara two\n\npara three");
+    const line3From = view.state.doc.line(3).from; // line 3 = "para two"
+    view.dispatch({ selection: { anchor: line3From + 2 } });
+
+    const engagedGutter = view.dom.querySelectorAll(
+      ".cm-gutterElement.cm-proofread-engaged"
+    );
+    expect(engagedGutter.length).toBe(1);
+  });
+
+  it("moves cm-proofread-engaged to a new gutter element when the cursor moves", () => {
+    const view = makeView("para one\n\npara two\n\npara three");
+    const line1From = view.state.doc.line(1).from;
+    const line5From = view.state.doc.line(5).from;
+
+    view.dispatch({ selection: { anchor: line1From } });
+    let engaged = view.dom.querySelectorAll(
+      ".cm-gutterElement.cm-proofread-engaged"
+    );
+    expect(engaged.length).toBe(1);
+
+    view.dispatch({ selection: { anchor: line5From } });
+    engaged = view.dom.querySelectorAll(
+      ".cm-gutterElement.cm-proofread-engaged"
+    );
+    expect(engaged.length).toBe(1);
+  });
+});
+
 // ---------- helpers ----------
 
 function fireKey(view: EditorView, key: string): boolean {

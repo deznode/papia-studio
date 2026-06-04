@@ -1,8 +1,9 @@
 # Spec 050 — Mobile Parity (post-audit follow-up)
 
 **Spec ID:** 050-proofread-mode / mobile-parity
-**Status:** Draft
+**Status:** Complete
 **Created:** 2026-06-03
+**Completed:** 2026-06-03
 **Branch (suggested):** `feat/050-mobile-parity`
 **Companion docs:** [`mobile-audit.md`](./mobile-audit.md), [`spec.md`](./spec.md)
 

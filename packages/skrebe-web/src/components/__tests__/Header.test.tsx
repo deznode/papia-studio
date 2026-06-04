@@ -156,3 +156,80 @@ describe("Header — mode chip", () => {
     expect(screen.queryByRole("dialog")).not.toBeNull();
   });
 });
+
+describe("mobile OverflowMenu", () => {
+  beforeEach(() => {
+    // Re-stub matchMedia as MOBILE (matches: true for `(max-width: ...)`)
+    // so `useIsMobile()` reports the mobile branch in these tests.
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }))
+    );
+  });
+
+  it("renders 'Source view' item when isMonolingual && onToggleSourceView", () => {
+    const onToggleSourceView = vi.fn();
+    render(
+      <Header
+        {...minimalProps}
+        mode="monolingual"
+        onToggleSourceView={onToggleSourceView}
+        sourceView={false}
+      />
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.getByText("Source view")).toBeTruthy();
+  });
+
+  it("does not render 'Source view' item when bilingual", () => {
+    render(
+      <Header
+        {...minimalProps}
+        mode="bilingual"
+        onToggleSourceView={vi.fn()}
+        sourceView={false}
+      />
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.queryByText("Source view")).toBeNull();
+  });
+
+  it("renders 'Convert to Bilingual' when mode is monolingual + onConvertMode wired", () => {
+    render(
+      <Header {...minimalProps} mode="monolingual" onConvertMode={vi.fn()} />
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.getByText("Convert to Bilingual")).toBeTruthy();
+    expect(screen.queryByText("Convert to Monolingual")).toBeNull();
+  });
+
+  it("renders 'Convert to Monolingual' when mode is bilingual + onConvertMode wired", () => {
+    render(
+      <Header {...minimalProps} mode="bilingual" onConvertMode={vi.fn()} />
+    );
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.getByText("Convert to Monolingual")).toBeTruthy();
+  });
+
+  it("renders neither Convert item when onConvertMode is undefined (FS mode)", () => {
+    render(<Header {...minimalProps} mode="monolingual" />);
+    fireEvent.click(screen.getByLabelText("More actions"));
+    expect(screen.queryByText(/Convert to/)).toBeNull();
+  });
+
+  it("does not render ModeChip on mobile branch", () => {
+    render(
+      <Header {...minimalProps} mode="monolingual" onConvertMode={vi.fn()} />
+    );
+    // The desktop chip exposes a button with name "Monolingual" (or
+    // "Bilingual") plus the ▾ caret when interactive, and a non-button
+    // <span> with role="badge" via data-testid when static. Mobile branch
+    // should render neither.
+    expect(screen.queryByRole("button", { name: /Monolingual/i })).toBeNull();
+    expect(screen.queryByTestId("monolingual-badge")).toBeNull();
+  });
+});

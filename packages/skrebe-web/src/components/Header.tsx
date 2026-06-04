@@ -194,6 +194,10 @@ function OverflowMenu({
   onSave,
   variant,
   onVariantChange,
+  isSourceView,
+  onToggleSourceView,
+  mode,
+  onConvertMode,
 }: {
   onRunChecks?: () => void;
   isChecking?: boolean;
@@ -202,6 +206,15 @@ function OverflowMenu({
   onSave: () => void;
   variant: Variant;
   onVariantChange: (v: Variant) => void;
+  // Spec 050 mobile-parity C2 (M1 + M4): mobile branch surfaces the
+  // Source-view toggle and the bilingual ↔ monolingual converter inside
+  // the OverflowMenu since the mobile header drops the ModeChip + inline
+  // `</>` toggle to give the title input full middle width. Desktop branch
+  // omits all four props — the chip + toggle still live in the toolbar.
+  isSourceView?: boolean;
+  onToggleSourceView?: () => void;
+  mode?: BundleMode;
+  onConvertMode?: (target: BundleMode) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -262,6 +275,59 @@ function OverflowMenu({
               {checkSummary && checkSummary.total > 0 && (
                 <CheckSummaryBadge summary={checkSummary} />
               )}
+            </button>
+          )}
+
+          {/* Spec 050 mobile-parity C2 (M1): Source view (`</>`) lives in
+              the OverflowMenu on mobile — same `aria-pressed` contract as
+              the desktop SourceViewToggle. Hidden when bilingual since
+              source view re-uses the bilingual surface (no-op). */}
+          {mode === "monolingual" && onToggleSourceView && (
+            <button
+              onClick={() => {
+                onToggleSourceView();
+                setIsOpen(false);
+              }}
+              aria-pressed={isSourceView === true}
+              className={menuItemClass}
+            >
+              <CodeXml className="h-4 w-4" aria-hidden="true" />
+              Source view
+            </button>
+          )}
+
+          {/* Spec 050 mobile-parity C2 (M4): Convert action lives in the
+              OverflowMenu on mobile (replaces the mobile ModeChip
+              dropdown). FS mode omits `onConvertMode`, so the row stays
+              hidden there (ADR-0023). */}
+          {mode && onConvertMode && (
+            <button
+              onClick={() => {
+                onConvertMode(
+                  mode === "monolingual" ? "bilingual" : "monolingual"
+                );
+                setIsOpen(false);
+              }}
+              className={menuItemClass}
+            >
+              {/* arrows-left-right icon */}
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M8 7h12m0 0l-4-4m4 4l-4 4M16 17H4m0 0l4 4m-4-4l4-4"
+                />
+              </svg>
+              {mode === "monolingual"
+                ? "Convert to Bilingual"
+                : "Convert to Monolingual"}
             </button>
           )}
 
@@ -616,9 +682,11 @@ export function Header({
           {bundle.meta.title || "Untitled Document"}
         </span>
 
-        {(mode === "monolingual" || mode === "bilingual") && (
-          <ModeChip mode={mode} onConvertMode={onConvertMode} />
-        )}
+        {/* Spec 050 mobile-parity C2 (M1 + M4 + H2): mobile drops the
+            ModeChip and inline `</>` toggle entirely — both moved into
+            the OverflowMenu below — so the title input regains the full
+            middle width. The desktop ModeChip render (~line 685) stays
+            untouched per ADR-0023. */}
 
         {isDirty && (
           <div
@@ -640,6 +708,10 @@ export function Header({
           onSave={onSave}
           variant={variant}
           onVariantChange={onVariantChange}
+          isSourceView={sourceView}
+          onToggleSourceView={onToggleSourceView}
+          mode={mode}
+          onConvertMode={onConvertMode}
         />
       </header>
     );

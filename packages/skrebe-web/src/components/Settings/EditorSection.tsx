@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, type ReactNode, type ChangeEvent } from "react";
-import { Languages, Clock } from "lucide-react";
+import { Languages, Clock, ListOrdered } from "lucide-react";
 import type { DialectPreference } from "@papia/text-core";
 
 import { useSettings } from "@/context/SettingsContext";
 import { AUTOSAVE_OPTIONS } from "@/lib/settings";
+import { Switch } from "@/components/ui/Switch";
 import { SettingsCard, SettingsRow } from "./SettingsCard";
 import { cn } from "@/lib/utils";
 
@@ -16,7 +17,8 @@ interface EditorSectionProps {
 export function EditorSection({
   onSettingChange,
 }: EditorSectionProps): ReactNode {
-  const { settings, setDefaultDialect, setAutosaveInterval } = useSettings();
+  const { settings, setDefaultDialect, setAutosaveInterval, setLineNumbers } =
+    useSettings();
 
   const handleDialectChange = useCallback(
     (dialect: DialectPreference) => {
@@ -32,6 +34,14 @@ export function EditorSection({
       onSettingChange();
     },
     [setAutosaveInterval, onSettingChange]
+  );
+
+  const handleLineNumbersToggle = useCallback(
+    (checked: boolean) => {
+      setLineNumbers(checked);
+      onSettingChange();
+    },
+    [setLineNumbers, onSettingChange]
   );
 
   return (
@@ -62,6 +72,17 @@ export function EditorSection({
             </option>
           ))}
         </select>
+      </SettingsRow>
+      <SettingsRow
+        icon={ListOrdered}
+        label="Line numbers"
+        description="Show line numbers in the monolingual editor. Bilingual mode always shows them."
+      >
+        <Switch
+          checked={settings.lineNumbers}
+          onChange={handleLineNumbersToggle}
+          aria-label="Toggle line numbers in monolingual editor"
+        />
       </SettingsRow>
     </SettingsCard>
   );

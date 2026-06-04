@@ -128,8 +128,12 @@ describe("ProposalRail", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("renders the empty state when no proposals + disables bulk actions", () => {
-    const { getByText, getAllByRole } = render(
+  it("renders the empty state when no proposals + hides the bulk-action toolbar", () => {
+    // PR #123 follow-up: bulk Accept all / Reject all moved out of the header
+    // into a secondary toolbar row that only mounts when visibleCount > 0.
+    // Empty-state docked rail at 320px doesn't waste real estate on disabled
+    // buttons; the empty-state copy / Run-CTA owns the body instead.
+    const { getByText, getAllByRole, queryByText } = render(
       <ProposalRail
         proposals={[]}
         anchors={{}}
@@ -140,8 +144,8 @@ describe("ProposalRail", () => {
       />
     );
     expect(getByText(/All set/)).toBeTruthy();
-    expect((getByText("Accept all") as HTMLButtonElement).disabled).toBe(true);
-    expect((getByText("Reject all") as HTMLButtonElement).disabled).toBe(true);
+    expect(queryByText("Accept all")).toBeNull();
+    expect(queryByText("Reject all")).toBeNull();
     // role=status announces empty state for assistive tech. The rail now
     // carries TWO status regions: the empty-state visible message and the
     // sr-only live-region announcer (W6 T-38). Both should mount.
@@ -227,5 +231,91 @@ describe("ProposalRail", () => {
     );
     expect(getByText(/Outdated/)).toBeTruthy();
     expect(getByText("↻ Re-run")).toBeTruthy();
+  });
+
+  // PR #123 follow-up #15: docked variant conforms to the shared activity-bar
+  // panel chrome — w-80 + bg-background + transition-all width collapse —
+  // matching IssuesPanel / GlossaryPanel / WordListPanel siblings.
+  it("docked variant collapses to w-0 when isExpanded=false (matches sibling panels)", () => {
+    const { container } = render(
+      <ProposalRail
+        docked
+        isExpanded={false}
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    const aside = container.querySelector("[data-proofread-rail-docked]");
+    expect(aside).not.toBeNull();
+    // Collapsed width + ARIA hidden so AT skips the offscreen content.
+    expect(aside?.className ?? "").toMatch(/w-0/);
+    expect(aside?.className ?? "").not.toMatch(/w-80\b/);
+    expect(aside?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("docked variant renders w-80 + border-l when isExpanded=true", () => {
+    const { container } = render(
+      <ProposalRail
+        docked
+        isExpanded={true}
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+      />
+    );
+    const aside = container.querySelector("[data-proofread-rail-docked]");
+    expect(aside).not.toBeNull();
+    expect(aside?.className ?? "").toMatch(/w-80\b/);
+    expect(aside?.className ?? "").toMatch(/border-l\b/);
+    expect(aside?.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  // PR #123 follow-up #14: empty-state Run-CTA replaces "All set" when the
+  // panel opens before any proofread run has fired. Mobile tab parity —
+  // tapping Proofread should give the user something to do, not a blank
+  // sheet.
+  it("renders the Run-CTA empty state when hasRun=false + onRunWholeDocument supplied", () => {
+    const onRunWholeDocument = vi.fn();
+    const { getByText, queryByText } = render(
+      <ProposalRail
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        hasRun={false}
+        onRunWholeDocument={onRunWholeDocument}
+      />
+    );
+    expect(getByText("Run proofread")).toBeTruthy();
+    // The "All set" copy stays out — that's the post-run empty state.
+    expect(queryByText(/All set/)).toBeNull();
+    fireEvent.click(getByText("Run proofread"));
+    expect(onRunWholeDocument).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders the All-set copy (not the Run-CTA) when hasRun=true and no proposals", () => {
+    const { getByText, queryByText } = render(
+      <ProposalRail
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onClose={() => {}}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        hasRun={true}
+        onRunWholeDocument={() => {}}
+      />
+    );
+    expect(getByText(/All set/)).toBeTruthy();
+    expect(queryByText("Run proofread")).toBeNull();
   });
 });

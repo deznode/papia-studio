@@ -45,6 +45,7 @@ import {
   type ProofreadError,
   type ProofreadState,
 } from "@/lib/proofread/types";
+import { buildHunks } from "@/lib/editor/proofread-overlay";
 
 // ---------- reducer (pure, exported for direct testing) ----------
 
@@ -186,6 +187,94 @@ export function proofreadReducer(
       };
     }
 
+    case "ACCEPT_HUNK": {
+      const proposal = state.proposals[action.id];
+      if (!proposal) return state;
+      // Idempotent on terminal states — defense in depth against the
+      // CM6 short-circuit so any dispatcher (tests, future kbd handler)
+      // gets the same contract.
+      if (
+        state.applied.has(action.id) ||
+        state.ignored.has(action.id) ||
+        state.outdated.has(action.id)
+      ) {
+        return state;
+      }
+      const hunks = buildHunks(proposal.before, proposal.after);
+      if (action.hunkIndex < 0 || action.hunkIndex >= hunks.length) {
+        return state;
+      }
+      const h = hunks[action.hunkIndex]!;
+      const newBefore =
+        proposal.before.slice(0, h.beforeStart) +
+        h.insText +
+        proposal.before.slice(h.beforeEnd);
+      // Last surviving hunk: paragraph is now complete → applied. Keep the
+      // proposal record for `getProposalStatus` to read "applied". Also
+      // clear the inline-overlay anchor — the page effect that drives
+      // setProposalEffect would otherwise keep dispatching the now-applied
+      // proposal back into the editor as a fresh overlay.
+      if (hunks.length === 1) {
+        const nextApplied = new Set(state.applied);
+        nextApplied.add(action.id);
+        const activeOverlayParagraphId =
+          state.activeOverlayParagraphId === action.id
+            ? null
+            : state.activeOverlayParagraphId;
+        return { ...state, applied: nextApplied, activeOverlayParagraphId };
+      }
+      // Multi-hunk: mutate proposal.before to the post-accept slice; keep
+      // `after` intact so `buildHunks(new_before, after)` yields the
+      // remaining hunks naturally. No splice/shift bookkeeping in state.
+      const nextProposals = {
+        ...state.proposals,
+        [action.id]: { ...proposal, before: newBefore },
+      };
+      return { ...state, proposals: nextProposals };
+    }
+
+    case "REJECT_HUNK": {
+      const proposal = state.proposals[action.id];
+      if (!proposal) return state;
+      if (
+        state.applied.has(action.id) ||
+        state.ignored.has(action.id) ||
+        state.outdated.has(action.id)
+      ) {
+        return state;
+      }
+      const hunks = buildHunks(proposal.before, proposal.after);
+      if (action.hunkIndex < 0 || action.hunkIndex >= hunks.length) {
+        return state;
+      }
+      // Compute new `after` by applying every hunk EXCEPT the rejected one
+      // to `before`. Apply in reverse to avoid offset shifts. When zero
+      // surviving hunks → flip to ignored.
+      let newAfter = proposal.before;
+      for (let i = hunks.length - 1; i >= 0; i--) {
+        if (i === action.hunkIndex) continue;
+        const h = hunks[i]!;
+        newAfter =
+          newAfter.slice(0, h.beforeStart) +
+          h.insText +
+          newAfter.slice(h.beforeEnd);
+      }
+      if (newAfter === proposal.before) {
+        const nextIgnored = new Set(state.ignored);
+        nextIgnored.add(action.id);
+        const activeOverlayParagraphId =
+          state.activeOverlayParagraphId === action.id
+            ? null
+            : state.activeOverlayParagraphId;
+        return { ...state, ignored: nextIgnored, activeOverlayParagraphId };
+      }
+      const nextProposals = {
+        ...state.proposals,
+        [action.id]: { ...proposal, after: newAfter },
+      };
+      return { ...state, proposals: nextProposals };
+    }
+
     case "MARK_OUTDATED": {
       if (!state.proposals[action.id]) return state;
       // Idempotent — already outdated and not lingering in applied. Without
@@ -283,6 +372,17 @@ function normalizeError(err: unknown): ProofreadError {
   };
 }
 
+/**
+ * W3 (refactor) — outcome returned by `runParagraph` / `rerun` so callers
+ * can react to zero-result single-paragraph runs (e.g. `Looks good.`
+ * pill). `proposalCount` is the number of returned proposals whose
+ * `paragraphId` matched the requested set — proposals returned for
+ * unrelated paragraphs are excluded.
+ */
+export type ProofreadRunResult =
+  | { ok: true; proposalCount: number }
+  | { ok: false; error: ProofreadError };
+
 // ---------- hook options ----------
 
 export interface UseProofreadOptions {
@@ -297,24 +397,44 @@ export interface UseProofread {
   dispatch: React.Dispatch<ProofreadAction>;
 
   // Async drivers.
+  /**
+   * Whole-document run. Returns the same {@link ProofreadRunResult} shape
+   * as `runParagraph` so the editor can branch on `proposalCount` — e.g.
+   * spec-050 refactor W5 auto-opens the docked Proofread panel only when
+   * a whole-doc run yields ≥1 proposal. Errors are still dispatched to
+   * the reducer; callers usually `await` the promise and check `result.ok`.
+   */
   run(
     paragraphs: ProofreadParagraphRequest[],
     options?: ProofreadOptions
-  ): Promise<void>;
+  ): Promise<ProofreadRunResult>;
   runParagraph(
     paragraph: ProofreadParagraphRequest,
     options?: ProofreadOptions
-  ): Promise<void>;
+  ): Promise<ProofreadRunResult>;
   rerun(
     paragraph: ProofreadParagraphRequest,
     options?: ProofreadOptions
-  ): Promise<void>;
+  ): Promise<ProofreadRunResult>;
 
   // Sync state mutations.
   acceptCard(id: ParagraphId): void;
   ignoreCard(id: ParagraphId): void;
   editAndAccept(id: ParagraphId, after: string): void;
   markOutdated(id: ParagraphId): void;
+  /**
+   * PR #123 fix #4 — accept a single hunk of a multi-hunk proposal. The CM6
+   * inline overlay calls this via `bridge.onAcceptHunk`. Mutates
+   * `proposal.before` to the post-accept slice; when the last surviving
+   * hunk is accepted, the paragraph flips to `applied`.
+   */
+  acceptHunk(id: ParagraphId, hunkIndex: number): void;
+  /**
+   * PR #123 fix #4 — reject a single hunk. Mutates `proposal.after` by
+   * applying every other hunk to `before`; when the last surviving hunk is
+   * rejected, the paragraph flips to `ignored`.
+   */
+  rejectHunk(id: ParagraphId, hunkIndex: number): void;
   /**
    * State-only bulk-accept: marks every pending proposal as `applied` and
    * returns skipped-by-category counts. Does NOT dispatch CodeMirror text
@@ -370,8 +490,8 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
       mode: "single-paragraph" | "whole-doc",
       paragraphs: ProofreadParagraphRequest[],
       runOptions?: ProofreadOptions
-    ) => {
-      if (paragraphs.length === 0) return;
+    ): Promise<ProofreadRunResult> => {
+      if (paragraphs.length === 0) return { ok: true, proposalCount: 0 };
 
       dispatch({ type: "RUN_STARTED", mode });
       try {
@@ -380,12 +500,21 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
           paragraphs,
           options: runOptions,
         });
+        const requestedIds = paragraphs.map((p) => p.id);
         dispatch({
           type: "RUN_SUCCEEDED",
-          requestedIds: paragraphs.map((p) => p.id),
+          requestedIds,
           proposals: result.proposals,
           at: now(),
         });
+        // W3 (refactor) — count proposals attached to requested paragraphs
+        // so the caller can fire the "Looks good." pill on zero-result
+        // selection runs (refactor-wave-2-context.md Confession 2).
+        const requestedSet = new Set(requestedIds);
+        const proposalCount = result.proposals.filter((p) =>
+          requestedSet.has(p.paragraphId)
+        ).length;
+        return { ok: true, proposalCount };
       } catch (err) {
         const error = normalizeError(err);
         const onlyParagraph =
@@ -402,6 +531,7 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
         } else {
           dispatch({ type: "RUN_FAILED", scope: "global", error });
         }
+        return { ok: false, error };
       }
     },
     [service, now]
@@ -446,6 +576,20 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
   const markOutdated = useCallback<UseProofread["markOutdated"]>((id) => {
     dispatch({ type: "MARK_OUTDATED", id });
   }, []);
+
+  const acceptHunk = useCallback<UseProofread["acceptHunk"]>(
+    (id, hunkIndex) => {
+      dispatch({ type: "ACCEPT_HUNK", id, hunkIndex });
+    },
+    []
+  );
+
+  const rejectHunk = useCallback<UseProofread["rejectHunk"]>(
+    (id, hunkIndex) => {
+      dispatch({ type: "REJECT_HUNK", id, hunkIndex });
+    },
+    []
+  );
 
   const rejectAll = useCallback<UseProofread["rejectAll"]>(() => {
     dispatch({ type: "CLEAR_ALL" });
@@ -537,6 +681,8 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     ignoreCard,
     editAndAccept,
     markOutdated,
+    acceptHunk,
+    rejectHunk,
     _acceptAllStateOnly,
     rejectAll,
     focus,

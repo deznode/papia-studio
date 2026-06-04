@@ -14,7 +14,7 @@ export function SaveIndicator({ status }: SaveIndicatorProps) {
       {status === "saving" && (
         <>
           <Loader2 className="h-4 w-4 animate-spin text-foreground-muted" />
-          <span className="text-foreground-muted">Saving...</span>
+          <span className="text-foreground-muted">Saving…</span>
         </>
       )}
       {status === "saved" && (

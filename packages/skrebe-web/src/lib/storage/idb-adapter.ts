@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 import {
   BUNDLE_VERSION,
   LANGUAGE,
+  getBundleMode,
   migrateBundle,
   slugifyTitle,
 } from "@papia/text-core";
@@ -148,6 +149,9 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
           sourcePreview: previewText
             ? previewText.replace(/[#*`]/g, "").slice(0, 100)
             : undefined,
+          // W1 / audit-E5: surface mode so the home draft cards can chip
+          // it without round-tripping through `adapter.load()` per card.
+          mode: getBundleMode(b),
         };
       })
       .sort((a, b) => {
@@ -180,8 +184,19 @@ export class IndexedDBStorageAdapter implements StorageAdapter {
     const hasSource = source !== undefined;
     const hasTarget = isZeroArg || target !== undefined;
 
+    // W7 §10b — the StartChooser creates bilingual bundles by passing
+    // `source: ""`. The derivation in `getBundleMode()` treats an empty
+    // string as monolingual (a blank source pane can't be meaningfully
+    // proofread *against*), so persist an explicit `mode` on creation
+    // — the explicit field wins, and the curator's intent is preserved
+    // even before they've typed anything into the source pane.
+    const mode: "monolingual" | "bilingual" | undefined = hasSource
+      ? "bilingual"
+      : undefined;
+
     const bundle: DocumentBundle = {
       version: BUNDLE_VERSION,
+      ...(mode && { mode }),
       meta: {
         id: bundleId,
         title,

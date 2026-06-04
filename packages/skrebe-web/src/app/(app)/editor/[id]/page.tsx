@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import type {
   DocumentBundle,
   Annotation,
+  BundleMode,
   GlossaryEntry,
   ReviewEvent,
   SuggestionCandidate,
@@ -106,14 +107,17 @@ import {
   buildHunks,
   clearProposalEffect,
   proposalField,
+  setLooksGoodEffect,
   setOverlayBridgeEffect,
   setParagraphAnchorsEffect,
   setProposalEffect,
   type ActiveProposal,
   type ParagraphAnchor,
   type ProofreadOverlayBridge,
+  type SpanRect,
 } from "@/lib/editor/proofread-overlay";
 import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
+import { chipsFromProposal } from "@/lib/proofread/rule-labels";
 import {
   setActiveProposalsEffect,
   type ActiveProposalRecord,
@@ -143,6 +147,9 @@ export default function EditorPage() {
   // Right panel state (mutual exclusivity)
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>("none");
   const isIssuesPanelExpanded = activeRightPanel === "issues";
+  // Spec 050 refactor / W5 — docked Proofread panel; mutually exclusive with
+  // the other right-strip panels. Mounted alongside IssuesPanel etc. below.
+  const isProofreadPanelExpanded = activeRightPanel === "proofread";
   const isVersionHistoryExpanded = activeRightPanel === "history";
   const isGlossaryExpanded = activeRightPanel === "glossary";
   const isWordListExpanded = activeRightPanel === "wordlist";
@@ -241,6 +248,14 @@ export default function EditorPage() {
   // Refs to editors for external access (scroll-to-position, read selection)
   const sourceEditorRef = useRef<EditorHandle | null>(null);
   const targetEditorRef = useRef<EditorHandle | null>(null);
+  // PR #123 fix #3 — observed view-epoch for the target editor. Bumps every
+  // time the underlying CM6 `EditorView` is reconstructed (sourceView /
+  // lineNumbers / monolingual toggle, etc). Threading it into the four
+  // proofread-wiring effect dep arrays below re-attaches bridge / paragraph
+  // anchors / active proposals / proposal-effect dispatcher after a
+  // remount. Without it, the new view starts with no bridge and the
+  // proofread loop silently dies.
+  const [targetViewEpoch, setTargetViewEpoch] = useState(0);
 
   // FS-mode active file path (spec 036 §Active-file routing). In IDB mode,
   // null. In FS mode, mirrors the `?file=` query param if present, else
@@ -270,6 +285,15 @@ export default function EditorPage() {
   const [pendingPaneRemoval, setPendingPaneRemoval] = useState<
     "removeSource" | "removeTarget" | null
   >(null);
+
+  // Pending mode conversion awaiting destructive confirmation. Set only when
+  // the user picks `bilingual → monolingual` on a bundle whose `source.text`
+  // is non-empty — converting in that direction drops `bundle.source` and
+  // can't be undone. See `handleConvertMode` below. This gate lives at the
+  // page level (not inside ModeConvertMenu) so both the desktop chip
+  // dropdown and the mobile OverflowMenu route through the same flow.
+  const [pendingModeConvert, setPendingModeConvert] =
+    useState<BundleMode | null>(null);
 
   // Load bundle list for sidebar
   const refreshBundleList = useCallback(async () => {
@@ -600,6 +624,48 @@ export default function EditorPage() {
   );
   const isMonolingual = bundleMode === "monolingual";
 
+  // Spec 050 refactor / W7 §9 — Source view toggle, per-document.
+  // Persisted in localStorage keyed on `bundleId` rather than added to the
+  // `DocumentBundle` schema: it's a view preference (like which sidebar
+  // panel is open), not a content concern, and keeping it out of the
+  // bundle keeps `.papia.json` round-trips byte-identical.
+  const sourceViewKey = `papia.editor.sourceView.${bundleId}`;
+  // Read localStorage during render so navigating A → B picks up B's
+  // persisted value on the FIRST paint. A useState(false) + useEffect
+  // would leave the previous doc's value in place for one render,
+  // causing a visible flash and an extra Editor (CM6) remount.
+  // Uses the React "adjust state during render" pattern (see
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+  // because Next.js reuses this component across `[id]` route changes.
+  const readSourceViewPref = (key: string): boolean => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem(key) === "1";
+    } catch {
+      return false;
+    }
+  };
+  const [sourceView, setSourceView] = useState<boolean>(() =>
+    readSourceViewPref(sourceViewKey)
+  );
+  const [trackedSourceViewKey, setTrackedSourceViewKey] =
+    useState(sourceViewKey);
+  if (trackedSourceViewKey !== sourceViewKey) {
+    setTrackedSourceViewKey(sourceViewKey);
+    setSourceView(readSourceViewPref(sourceViewKey));
+  }
+  const toggleSourceView = useCallback(() => {
+    setSourceView((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(sourceViewKey, next ? "1" : "0");
+      } catch {
+        /* best-effort persistence */
+      }
+      return next;
+    });
+  }, [sourceViewKey]);
+
   // spec-050 W3 — proofread review state. Register + skipStyle are per-run
   // (NOT persisted to Dexie / localStorage — FR-005). The reducer in
   // `useProofread` owns proposal state and the phase machine.
@@ -607,14 +673,18 @@ export default function EditorPage() {
     useState<ProofreadRegister>("neutral");
   const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
   const proofread = useProofread();
-  const proofreadProposalCount = useMemo(
-    () => Object.keys(proofread.state.proposals).length,
-    [proofread.state.proposals]
-  );
+  // Activity-bar / mobile-tab badge: count only ACTIONABLE proposals.
+  // The reducer keeps applied/ignored/outdated entries in `state.proposals`
+  // for audit history, so the dict size never shrinks on accept/reject —
+  // derive the badge from `pendingIds` (already filtered by status).
+  const proofreadProposalCount = proofread.pendingIds.length;
   const proofreadHasProposals = proofreadProposalCount > 0;
   const proofreadIsBusy =
     proofread.state.phase === "fetching" ||
     proofread.state.phase === "applying";
+  // PR #123 follow-up #14: distinguishes the "never ran" empty state (Run
+  // CTA inside the rail/sheet) from the "ran, all clean" copy ("All set").
+  const proofreadHasRun = proofread.state.lastRunAt !== null;
 
   // spec-049 FR-005/FR-006: opt-in dictionary translation context.
   // `useDictionaryContext` returns `null` before the first emit AND an empty
@@ -670,9 +740,12 @@ export default function EditorPage() {
   } = useReviewLog({ reviewLog: bundle?.reviewLog ?? [] });
 
   // Handlers
-  const handleNewBundle = async () => {
-    const newBundle = await adapter.create({ title: "Untitled Document" });
-    router.push(`/editor/${newBundle.meta.id}`);
+  // W7 §10b — mode must be chosen explicitly at creation time via the
+  // StartChooser on Home. Bouncing the sidebar `+ New` to `/` keeps a
+  // single creation funnel; silently calling `adapter.create()` here
+  // would drop the bundle into monolingual mode without the chooser.
+  const handleNewBundle = () => {
+    router.push("/");
   };
 
   const handleSelectBundle = (id: string) => {
@@ -846,6 +919,65 @@ export default function EditorPage() {
     });
     setIsDirty(true);
   }, []);
+
+  /**
+   * Commits a mode conversion immediately, with no confirmation. Internal
+   * helper used by `handleConvertMode` (non-destructive path) and the
+   * page-level destructive `ConfirmDialog` (post-confirm). Autosave
+   * persists the change via the existing IDB effect.
+   */
+  const commitConvertMode = useCallback((target: BundleMode) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      if (target === "monolingual") {
+        const { source: _drop, ...rest } = prev;
+        const meta = { ...prev.meta };
+        delete meta.sourceLanguage;
+        return { ...rest, meta, mode: "monolingual" } as DocumentBundle;
+      }
+      // mono → bilingual: seed an empty source pane so SplitView mounts.
+      return {
+        ...prev,
+        mode: "bilingual",
+        source: prev.source ?? { text: "" },
+        meta: {
+          ...prev.meta,
+          sourceLanguage: prev.meta.sourceLanguage ?? LANGUAGE.ENGLISH,
+        },
+      };
+    });
+    setIsDirty(true);
+  }, []);
+
+  /**
+   * Spec 2026-06-03 D2 — converts the open bundle between monolingual
+   * and bilingual modes. Wired into `<Header onConvertMode>` only when
+   * `storageMode === "idb"`; FS bundles are monolingual-only on disk
+   * (ADR-0023) and the chip stays static.
+   *
+   * Destructive bilingual → monolingual confirmation is owned by THIS
+   * handler (lifted out of `ModeConvertMenu` in the 2026-06-03 mobile-
+   * parity follow-up so the mobile `OverflowMenu`'s Convert action
+   * routes through the same gate). If the user is converting to
+   * monolingual AND `bundle.source.text` is non-empty, we stash the
+   * target in `pendingModeConvert` and open the page-level
+   * `ConfirmDialog`; otherwise we commit immediately.
+   */
+  const handleConvertMode = useCallback(
+    (target: BundleMode) => {
+      if (pendingModeConvert) return;
+      if (
+        target === "monolingual" &&
+        bundle?.source?.text &&
+        bundle.source.text.trim().length > 0
+      ) {
+        setPendingModeConvert("monolingual");
+        return;
+      }
+      commitConvertMode(target);
+    },
+    [bundle, commitConvertMode, pendingModeConvert]
+  );
 
   const handleTogglePane = useCallback(
     (action: PaneToggleAction) => {
@@ -1301,6 +1433,13 @@ export default function EditorPage() {
     () => togglePanel("issues"),
     [togglePanel]
   );
+  // Spec 050 refactor / W5 — Proofread takes the Issues activity-bar slot in
+  // monolingual mode. The toggle is symmetric (open/close/swap from another
+  // panel) like the other factories.
+  const toggleProofreadPanel = useCallback(
+    () => togglePanel("proofread"),
+    [togglePanel]
+  );
   const toggleHistoryPanel = useCallback(
     () => togglePanel("history"),
     [togglePanel]
@@ -1473,7 +1612,13 @@ export default function EditorPage() {
       toast.info("Nothing to proofread — the document is empty.");
       return;
     }
-    await proofread.run(paragraphs, proofreadOptions);
+    const result = await proofread.run(paragraphs, proofreadOptions);
+    // Spec 050 refactor / W5 — auto-open the docked Proofread panel when a
+    // whole-doc run yields ≥1 proposal. Empty-result runs leave the dock
+    // closed; the [Proofread ▾] toolbar entry is the explicit re-entry.
+    if (result.ok && result.proposalCount > 0) {
+      setActiveRightPanel("proofread");
+    }
   }, [buildProofreadParagraphRequests, proofread, proofreadOptions]);
 
   const handleProofreadSelection = useCallback(async () => {
@@ -1486,7 +1631,28 @@ export default function EditorPage() {
       return;
     }
     proofread.setActiveOverlay(paragraph.id);
-    await proofread.runParagraph(paragraph, proofreadOptions);
+    const result = await proofread.runParagraph(paragraph, proofreadOptions);
+    // W3 (refactor, W2 carry-over) — transient "Looks good." pill when a
+    // selection-scoped run returns zero proposals. The pill renders via
+    // the CM6 gutter (`looksGoodField`), so no React layout shift. Skip
+    // when the run errored (handled via toast in the rail/IssuesPanel).
+    if (result.ok && result.proposalCount === 0) {
+      const liveView = targetEditorRef.current?.getView();
+      if (liveView) {
+        const safeOffset = Math.min(
+          paragraph.startOffset,
+          liveView.state.doc.length
+        );
+        const line = liveView.state.doc.lineAt(safeOffset).number;
+        liveView.dispatch({
+          effects: setLooksGoodEffect.of({
+            paragraphId: paragraph.id,
+            line,
+            until: Date.now() + 1500,
+          }),
+        });
+      }
+    }
   }, [paragraphAtOffset, proofread, proofreadOptions]);
 
   const handleProofreadRerun = useCallback(
@@ -1645,6 +1811,7 @@ export default function EditorPage() {
     onRejectHunk: (_id: string, _i: number) => undefined as void,
     onAcceptAll: (_id: string) => undefined as void,
     onRejectAll: (_id: string) => undefined as void,
+    onAnchorChange: (_rect: SpanRect | null) => undefined as void,
   });
   // Destructure stable useCallback members of `proofread` so the effect
   // below depends on individually-stable refs rather than the fresh-object
@@ -1654,6 +1821,8 @@ export default function EditorPage() {
     setActiveOverlay: setActiveProofreadOverlay,
     acceptCard: acceptProofreadCard,
     runParagraph: runProofreadParagraph,
+    acceptHunk: proofreadAcceptHunk,
+    rejectHunk: proofreadRejectHunk,
   } = proofread;
   useEffect(() => {
     proofreadBridgeHandlersRef.current = {
@@ -1684,18 +1853,48 @@ export default function EditorPage() {
             startOffset: hit.startOffset,
           };
           setActiveProofreadOverlay(paragraph.id);
-          await runProofreadParagraph(paragraph, proofreadOptions);
+          const result = await runProofreadParagraph(
+            paragraph,
+            proofreadOptions
+          );
+          // W3 (refactor, W2 carry-over) — same "Looks good." pill UX
+          // for the ✦ gutter click path as for the toolbar Proofread
+          // dropdown selection-scoped run.
+          if (result.ok && result.proposalCount === 0) {
+            const liveView = targetEditorRef.current?.getView();
+            if (liveView) {
+              const safeOffset = Math.min(
+                paragraph.startOffset,
+                liveView.state.doc.length
+              );
+              const line = liveView.state.doc.lineAt(safeOffset).number;
+              liveView.dispatch({
+                effects: setLooksGoodEffect.of({
+                  paragraphId: paragraph.id,
+                  line,
+                  until: Date.now() + 1500,
+                }),
+              });
+            }
+          }
         })();
       },
-      onAcceptHunk: (id) => {
-        // The CM6 dispatch already happened inside acceptFocusedHunk; we
-        // just mirror the application into the rail card.
-        acceptProofreadCard(id);
-        setActiveProofreadOverlay(null);
+      onAcceptHunk: (id, hunkIndex) => {
+        // PR #123 fix #4: true per-hunk accept. The CM6 doc edit already
+        // happened in acceptHunkAt/acceptFocusedHunk; we mirror the splice
+        // into the reducer so `proposal.before` updates. For multi-hunk
+        // the reducer keeps activeOverlayParagraphId set so effect 4
+        // re-publishes the overlay with the surviving hunks; for terminal
+        // (last hunk) the reducer flips to applied AND clears the overlay
+        // anchor so the now-stale proposal doesn't get re-attached.
+        proofreadAcceptHunk(id, hunkIndex);
       },
-      onRejectHunk: () => {
-        // No-op for v1: per-hunk reject is handled visually by the user
-        // pressing Esc on a focused hunk; future polish can add a ✕ button.
+      onRejectHunk: (id, hunkIndex) => {
+        // PR #123 fix #4: per-hunk reject. No doc change here — the
+        // reducer recomputes `proposal.after` so the rejected span
+        // disappears from the diff. Terminal reject (last surviving hunk)
+        // flips the paragraph to ignored and clears the overlay anchor.
+        proofreadRejectHunk(id, hunkIndex);
       },
       onAcceptAll: (id) => {
         acceptProofreadCard(id);
@@ -1704,6 +1903,28 @@ export default function EditorPage() {
       onRejectAll: () => {
         setActiveProofreadOverlay(null);
       },
+      onAnchorChange: (rect) => {
+        // W3 (refactor): the CM6 ViewPlugin pushes viewport coords on every
+        // view.update. The page translates the line-rect into the popover
+        // anchor shape, choosing above/below placement based on viewport
+        // position. `position: fixed` on ProofreadPopover means we no
+        // longer need editorRect-relative coords or scroll/resize listeners.
+        if (!rect) {
+          setPopoverAnchor(null);
+          return;
+        }
+        const viewportHeight =
+          typeof window !== "undefined" ? window.innerHeight : 0;
+        const viewportWidth =
+          typeof window !== "undefined" ? window.innerWidth : 0;
+        const isLow = rect.lineTop > viewportHeight * 0.7;
+        setPopoverAnchor({
+          top: isLow ? rect.lineTop : rect.lineBottom,
+          left: rect.left,
+          placement: isLow ? "above" : "below",
+          viewportWidth,
+        });
+      },
     };
   }, [
     bundle?.target?.text,
@@ -1711,6 +1932,8 @@ export default function EditorPage() {
     setActiveProofreadOverlay,
     acceptProofreadCard,
     runProofreadParagraph,
+    proofreadAcceptHunk,
+    proofreadRejectHunk,
   ]);
 
   const proofreadOverlayBridge = useMemo<ProofreadOverlayBridge>(
@@ -1723,6 +1946,8 @@ export default function EditorPage() {
         proofreadBridgeHandlersRef.current.onRejectHunk(id, i),
       onAcceptAll: (id) => proofreadBridgeHandlersRef.current.onAcceptAll(id),
       onRejectAll: (id) => proofreadBridgeHandlersRef.current.onRejectAll(id),
+      onAnchorChange: (rect) =>
+        proofreadBridgeHandlersRef.current.onAnchorChange(rect),
     }),
     []
   );
@@ -1730,14 +1955,17 @@ export default function EditorPage() {
   // ---- W4 page→CM6 effect dispatchers ----
 
   // Wire the bridge into the CM6 state once the view is available.
+  // PR #123 fix #3 — depend on `targetViewEpoch` so this re-fires after
+  // the target Editor's CM6 view is reconstructed (sourceView / lineNumbers
+  // toggle). Without it the new view starts with no bridge and the
+  // proofread loop silently dies on the next ✦ click.
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     view.dispatch({
       effects: setOverlayBridgeEffect.of(proofreadOverlayBridge),
     });
-  }, [isMonolingual, proofreadOverlayBridge]);
+  }, [proofreadOverlayBridge, targetViewEpoch]);
 
   // Publish paragraph anchors (✦ gutter) whenever the target text changes.
   // The dispatch must happen after the editor view exists AND after the
@@ -1749,7 +1977,6 @@ export default function EditorPage() {
   // don't appear until the user types (which would otherwise be the
   // first docChanged transaction CM6's gutter recomputes markers for).
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const text = bundle?.target?.text ?? "";
@@ -1768,7 +1995,10 @@ export default function EditorPage() {
       v.requestMeasure();
     });
     return () => cancelAnimationFrame(raf);
-  }, [isMonolingual, bundle?.target?.text]);
+    // PR #123 fix #3 — `targetViewEpoch` re-publishes anchors after a
+    // view remount; the new view starts with empty anchors and would not
+    // render any ✦ gutter sparks until the next docChanged.
+  }, [bundle?.target?.text, targetViewEpoch]);
 
   // Publish the active proposal records so the stale-detector knows which
   // paragraphs to watch. Pending-only — applied/ignored/outdated paragraphs
@@ -1777,7 +2007,6 @@ export default function EditorPage() {
   // which would re-fire the detector's bounds check on every commit and
   // recursively flip MARK_OUTDATED in a loop after Accept all.
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const records: ActiveProposalRecord[] = [];
@@ -1794,12 +2023,16 @@ export default function EditorPage() {
       });
     }
     view.dispatch({ effects: setActiveProposalsEffect.of(records) });
-  }, [isMonolingual, proofread.pendingIds, proofread.state.proposals]);
+    // PR #123 fix #3 — re-publish the active proposal records after a
+    // view remount so the new stale-detector ViewPlugin knows what to
+    // watch. Without this, any pending proposals survive in React state
+    // but the detector treats the doc as having zero records and never
+    // flips MARK_OUTDATED.
+  }, [proofread.pendingIds, proofread.state.proposals, targetViewEpoch]);
 
   // Drive setProposalEffect / clearProposalEffect from
   // `activeOverlayParagraphId`.
   useEffect(() => {
-    if (!isMonolingual) return;
     const view = targetEditorRef.current?.getView();
     if (!view) return;
     const activeId = proofread.state.activeOverlayParagraphId;
@@ -1820,7 +2053,8 @@ export default function EditorPage() {
       after: proposal.after,
       rationale: proposal.rationale,
       ruleIds: proposal.ruleIds,
-      ruleChips: proposal.ruleIds.slice(0, 3),
+      // Refactor W2: title-case chip labels with dedup + junk filter.
+      ruleChips: chipsFromProposal(proposal),
       hunks: buildHunks(proposal.before, proposal.after),
       focusedHunkIndex: -1,
     };
@@ -1833,10 +2067,12 @@ export default function EditorPage() {
         CMEditorView.scrollIntoView(startOffset, { y: "center" }),
       ],
     });
+    // PR #123 fix #3 — re-dispatch setProposalEffect after a remount so
+    // an active overlay (if any) reappears on the new view.
   }, [
-    isMonolingual,
     proofread.state.activeOverlayParagraphId,
     proofread.state.proposals,
+    targetViewEpoch,
   ]);
 
   // ---- W4 popover anchor coords ----
@@ -1856,62 +2092,34 @@ export default function EditorPage() {
       after: proposal.after,
       rationale: proposal.rationale,
       ruleIds: proposal.ruleIds,
-      ruleChips: proposal.ruleIds.slice(0, 3),
+      // Refactor W2: title-case chip labels with dedup + junk filter.
+      ruleChips: chipsFromProposal(proposal),
       hunks: buildHunks(proposal.before, proposal.after),
       focusedHunkIndex: -1,
     } satisfies ActiveProposal;
   }, [proofread.state.activeOverlayParagraphId, proofread.state.proposals]);
 
+  // W3 (refactor): popover anchor lives in state but is now pushed by the
+  // CM6 ViewPlugin via `bridge.onAnchorChange`. The page no longer wires
+  // scroll/resize listeners — every editor update (scroll, edit, wrap
+  // reflow) already triggers a `view.update` which the publisher hooks.
+  // Coords are viewport-relative; ProofreadPopover uses `position: fixed`.
   const [popoverAnchor, setPopoverAnchor] = useState<{
     top: number;
     left: number;
     placement?: "below" | "above";
     viewportWidth?: number;
   } | null>(null);
-  useEffect(() => {
-    if (!activeOverlayProposal) {
-      setPopoverAnchor(null);
-      return;
-    }
-    const view = targetEditorRef.current?.getView();
-    if (!view) return;
-    const update = () => {
-      const docOffset =
-        activeOverlayProposal.startOffset +
-        (activeOverlayProposal.hunks[0]?.beforeStart ?? 0);
-      const coords = view.coordsAtPos(docOffset);
-      if (!coords) return;
-      const editorRect = view.dom.getBoundingClientRect();
-      // Spec 050 W5 T-28: when the diff line is in the bottom 30% of the
-      // viewport, flip the popover above so it doesn't get clipped off
-      // the bottom edge. The popover applies `translateY(-100% - gap)`
-      // via CSS; the page just signals placement + the line's top edge.
-      const viewportHeight = window.innerHeight;
-      const isLow = coords.top > viewportHeight * 0.7;
-      const placement: "below" | "above" = isLow ? "above" : "below";
-      const top = isLow
-        ? coords.top - editorRect.top
-        : coords.bottom - editorRect.top;
-      setPopoverAnchor({
-        top,
-        left: coords.left - editorRect.left,
-        placement,
-        viewportWidth: window.innerWidth,
-      });
-    };
-    update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
-  }, [activeOverlayProposal]);
 
   const handlePopoverAcceptAll = useCallback(() => {
     const view = targetEditorRef.current?.getView();
     if (!view) return;
-    acceptAllHunks(view);
+    // Refactor W2: surface the user-visible "polished" affordance. The CM6
+    // helper already dispatches `clearProposalEffect` and the bridge clears
+    // the React-side active overlay; we just need the toast feedback when
+    // the overlay actually emptied (no hunks => button is disabled, so a
+    // truthy return guarantees something was applied).
+    if (acceptAllHunks(view)) toast.success("Paragraph polished");
   }, []);
 
   const handlePopoverReject = useCallback(() => {
@@ -1943,7 +2151,7 @@ export default function EditorPage() {
   // editor (and the editable-target guard inside the hook prevents
   // accidental triggers while typing in the editor).
   useWorkbenchShortcuts({
-    proofreadRailActive: isMonolingual && proofreadHasProposals,
+    proofreadRailActive: proofreadHasProposals,
     onNextProposal: () => {
       const ids = proofread.pendingIds;
       if (ids.length === 0) return;
@@ -1969,7 +2177,7 @@ export default function EditorPage() {
       if (id) proofread.ignoreCard(id);
     },
     onEscape: () => {
-      if (isMonolingual && proofreadHasProposals) proofread.rejectAll();
+      if (proofreadHasProposals) proofread.rejectAll();
     },
   });
 
@@ -2118,7 +2326,7 @@ export default function EditorPage() {
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex items-center gap-3 text-foreground-muted">
           <Spinner className="h-5 w-5" />
-          Loading...
+          Loading…
         </div>
       </div>
     );
@@ -2209,19 +2417,23 @@ export default function EditorPage() {
             isDirty={isDirty}
             onOpenSidebar={() => setIsSidebarDrawerOpen(true)}
             mode={bundleMode}
+            onConvertMode={
+              storageMode === "idb" ? handleConvertMode : undefined
+            }
+            sourceView={sourceView}
+            onToggleSourceView={isMonolingual ? toggleSourceView : undefined}
+            proofreadAction={
+              <ProofreadToolbar
+                register={proofreadRegister}
+                skipStyle={proofreadSkipStyle}
+                isBusy={proofreadIsBusy}
+                onRunWholeDoc={handleProofreadWholeDoc}
+                onRunSelection={handleProofreadSelection}
+                onRegisterChange={setProofreadRegister}
+                onSkipStyleChange={setProofreadSkipStyle}
+              />
+            }
           />
-          {/* spec 050 T-15: proofread toolbar above the doc when monolingual */}
-          {isMonolingual && (
-            <ProofreadToolbar
-              register={proofreadRegister}
-              skipStyle={proofreadSkipStyle}
-              isBusy={proofreadIsBusy}
-              onRunWholeDoc={handleProofreadWholeDoc}
-              onRunSelection={handleProofreadSelection}
-              onRegisterChange={setProofreadRegister}
-              onSkipStyleChange={setProofreadSkipStyle}
-            />
-          )}
           <div className="flex flex-1 overflow-hidden">
             <EditorView
               bundle={bundle}
@@ -2244,46 +2456,33 @@ export default function EditorPage() {
               tmFuzzyThreshold={settings.tmFuzzyThreshold}
               onTogglePane={handleTogglePane}
               onAddToGlossary={handleAddToGlossary}
-              proofreadOverlay={isMonolingual}
+              proofreadOverlay={true}
               onProofreadStale={proofread.markOutdated}
+              mode={bundleMode}
+              lineNumbers={settings.lineNumbers}
+              sourceView={sourceView}
+              onTargetViewEpochChange={setTargetViewEpoch}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
-            {isMonolingual && (
-              <ProofreadPopover
-                proposal={activeOverlayProposal}
-                anchorRect={popoverAnchor}
-                onAcceptAll={handlePopoverAcceptAll}
-                onReject={handlePopoverReject}
-              />
-            )}
-            {/* spec 050 T-15: proofread rail to the right of the editor when monolingual + has proposals */}
-            {!isMobile && isMonolingual && proofreadHasProposals && (
-              <div className="p-3">
-                <ProposalRail
-                  proposals={orderedProposals}
-                  anchors={proofreadAnchors}
-                  getStatus={proofread.getStatus}
-                  focusedId={proofread.state.activeId}
-                  selectedId={proofread.state.activeId}
-                  onClose={() => proofread.rejectAll()}
-                  onAcceptAll={handleProofreadAcceptAll}
-                  onRejectAll={() => proofread.rejectAll()}
-                  onAccept={handleProofreadAccept}
-                  onIgnore={proofread.ignoreCard}
-                  onEditAndAccept={handleProofreadEditAndAccept}
-                  onRerun={handleProofreadRerun}
-                  onSelect={proofread.focus}
-                />
-              </div>
-            )}
-            {/* spec 050 W5 T-26: mobile proposal sheet — same proposal
-                content as the desktop rail, served via BottomSheet (50/90
-                snap) with a tap-only header. Dismissing the sheet calls
-                `proofread.rejectAll()` to mirror desktop ✕ semantics. */}
-            {isMobile && isMonolingual && (
+            <ProofreadPopover
+              proposal={activeOverlayProposal}
+              anchorRect={popoverAnchor}
+              onAcceptAll={handlePopoverAcceptAll}
+              onReject={handlePopoverReject}
+            />
+            {/* spec 050 W5 T-26 / PR #123 fix #6: mobile proposal sheet —
+                same proposal content as the desktop rail, served via
+                BottomSheet (50/90 snap) with a tap-only header. Closing
+                the sheet collapses the panel (non-destructive) — the
+                queue stays alive and can be re-opened from the toolbar.
+                Destructive "discard the run" lives behind the explicit
+                "Reject all" header button with a ConfirmDialog. This
+                matches desktop's docked-rail ✕ semantics (panel collapse,
+                not rejectAll). */}
+            {isMobile && (
               <ProposalSheet
-                open={proofreadHasProposals}
-                onClose={() => proofread.rejectAll()}
+                open={isProofreadPanelExpanded}
+                onClose={toggleProofreadPanel}
                 proposals={orderedProposals}
                 anchors={proofreadAnchors}
                 getStatus={proofread.getStatus}
@@ -2296,6 +2495,9 @@ export default function EditorPage() {
                 onEditAndAccept={handleProofreadEditAndAccept}
                 onRerun={handleProofreadRerun}
                 onSelect={proofread.focus}
+                hasRun={proofreadHasRun}
+                isBusy={proofreadIsBusy}
+                onRunWholeDocument={handleProofreadWholeDoc}
               />
             )}
             {/* Desktop: inline panels + icon strip */}
@@ -2316,9 +2518,35 @@ export default function EditorPage() {
                   onApplyCandidate={handleApplyCandidate}
                   onDismissAnnotation={handleDismissAnnotation}
                   onAddToWordList={handleAddToWordList}
-                  onProofreadParagraph={
-                    isMonolingual ? handleProofreadByAnnotation : undefined
-                  }
+                  onProofreadParagraph={handleProofreadByAnnotation}
+                />
+                {/* Spec 050 refactor / W5 — docked Proofread panel. Shares
+                    the activity strip with Issues in both modes (design
+                    intent override 2026-06-03) and is mutually exclusive
+                    with the other docked panels. In bilingual mode the
+                    rail still drives the Kriolu/target editor only. */}
+                <ProposalRail
+                  docked
+                  isExpanded={isProofreadPanelExpanded}
+                  proposals={orderedProposals}
+                  anchors={proofreadAnchors}
+                  getStatus={proofread.getStatus}
+                  focusedId={proofread.state.activeId}
+                  selectedId={proofread.state.activeId}
+                  onClose={toggleProofreadPanel}
+                  onAcceptAll={handleProofreadAcceptAll}
+                  onRejectAll={() => {
+                    proofread.rejectAll();
+                    setActiveRightPanel("none");
+                  }}
+                  onAccept={handleProofreadAccept}
+                  onIgnore={proofread.ignoreCard}
+                  onEditAndAccept={handleProofreadEditAndAccept}
+                  onRerun={handleProofreadRerun}
+                  onSelect={proofread.focus}
+                  hasRun={proofreadHasRun}
+                  isBusy={proofreadIsBusy}
+                  onRunWholeDocument={handleProofreadWholeDoc}
                 />
                 <VersionHistoryPanel
                   versions={versions}
@@ -2368,6 +2596,7 @@ export default function EditorPage() {
                   activePanel={activeRightPanel}
                   onTogglePanel={togglePanel}
                   issuesSummary={checkSummary}
+                  proofreadProposalCount={proofreadProposalCount}
                   versionCount={versions.length}
                   reviewLogCount={reviewLogStats.total}
                   glossaryCount={effectiveGlossary.length}
@@ -2409,7 +2638,10 @@ export default function EditorPage() {
                   ? "—"
                   : `${bundle.target.text.split(/\s+/).filter(Boolean).length} Kriolu Words`}
               </span>
-              {totalCount > 0 && (
+              {/* W1 / audit-E2: APPROVED + TM PAUSED are translation-flow
+                  segments — hide them in monolingual mode so the status
+                  bar reads as proofread-relevant only. */}
+              {!isMonolingual && totalCount > 0 && (
                 <>
                   <span className="h-3 w-px bg-border"></span>
                   <span
@@ -2419,7 +2651,7 @@ export default function EditorPage() {
                   </span>
                 </>
               )}
-              {!isTMAligned && totalCount > 0 && (
+              {!isMonolingual && !isTMAligned && totalCount > 0 && (
                 <span
                   className="text-[10px] tracking-wider text-warning uppercase"
                   title="Source and target have different paragraph counts — TM will not record approvals until aligned."
@@ -2462,9 +2694,7 @@ export default function EditorPage() {
                 onApplyCandidate={handleApplyCandidate}
                 onDismissAnnotation={handleDismissAnnotation}
                 onAddToWordList={handleAddToWordList}
-                onProofreadParagraph={
-                  isMonolingual ? handleProofreadByAnnotation : undefined
-                }
+                onProofreadParagraph={handleProofreadByAnnotation}
                 embedded
               />
             </BottomSheet>
@@ -2622,6 +2852,7 @@ export default function EditorPage() {
                   ? "warning"
                   : "info"
             }
+            proofreadProposalCount={proofreadProposalCount}
             glossaryCount={effectiveGlossary.length}
             wordListCount={userWords.length}
             versionCount={versions.length}
@@ -2700,6 +2931,28 @@ export default function EditorPage() {
               setPendingPaneRemoval(null);
             }}
             onCancel={() => setPendingPaneRemoval(null)}
+          />
+        )}
+
+        {/*
+         * Destructive bilingual → monolingual conversion confirmation
+         * (spec 050 mobile-parity follow-up, 2026-06-03). Owned at the
+         * page level so both the desktop chip dropdown (ModeConvertMenu)
+         * and the mobile OverflowMenu's Convert action route through the
+         * same gate. `handleConvertMode` only sets `pendingModeConvert`
+         * when `bundle.source.text` is non-empty.
+         */}
+        {pendingModeConvert && (
+          <ConfirmDialog
+            title="Convert to Monolingual?"
+            message="Source pane content will be permanently deleted. This cannot be undone."
+            confirmLabel="Convert to Monolingual"
+            variant="destructive"
+            onConfirm={() => {
+              commitConvertMode(pendingModeConvert);
+              setPendingModeConvert(null);
+            }}
+            onCancel={() => setPendingModeConvert(null)}
           />
         )}
       </div>

@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+/**
+ * Spec 050 refactor — design-intent override (2026-06-03):
+ * the right activity strip is **mode-invariant**. Both Proofread (✦) and
+ * Issues (⚠) render unconditionally, separated by a permanent hairline
+ * that reads as a section rule between "this-document review" (Proofread)
+ * and "shared/global knowledge" (Issues + History + Review log + Glossary
+ * + Dictionary) — not a mode marker.
+ *
+ * These tests pin the no-mode-branching contract so a future "let's hide
+ * Issues in mono" or "let's gate Proofread to mono" change can't sneak
+ * through. Also pin the lucide migration (was: hand-rolled heroicons
+ * paths) and the Glossary↔Dictionary metaphor swap.
+ */
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, fireEvent, cleanup } from "@testing-library/react";
+
+import { PanelIconStrip } from "../PanelIconStrip";
+
+afterEach(cleanup);
+
+const defaultProps = {
+  activePanel: "none" as const,
+  onTogglePanel: vi.fn(),
+  issuesSummary: null,
+  proofreadProposalCount: 0,
+  versionCount: 0,
+  reviewLogCount: 0,
+  glossaryCount: 0,
+  wordListCount: 0,
+};
+
+describe("PanelIconStrip — mode-invariant chrome", () => {
+  it("renders 6 buttons in fixed order: Proofread, Issues, History, Review Log, Glossary, Dictionary", () => {
+    const { container } = render(<PanelIconStrip {...defaultProps} />);
+    const labels = Array.from(container.querySelectorAll("button"))
+      .map((b) => b.getAttribute("aria-label") ?? "")
+      .filter(Boolean);
+    expect(labels).toEqual([
+      "Toggle Proofread panel",
+      "Toggle Issues",
+      "Toggle History",
+      "Toggle Review Log",
+      "Toggle Glossary",
+      "Toggle Dictionary",
+    ]);
+  });
+
+  it("renders a hairline separator between the Proofread slot and the shared knowledge group", () => {
+    const { getByTestId, container } = render(
+      <PanelIconStrip {...defaultProps} />
+    );
+    const sep = getByTestId("panel-strip-separator");
+    expect(sep.className).toContain("h-px");
+    // The separator must sit between the first button (Proofread) and the
+    // second button (Issues) — verifying it isn't accidentally hoisted to
+    // the top or buried at the bottom of the strip.
+    const buttons = Array.from(container.querySelectorAll("button"));
+    const allChildren = Array.from(sep.parentElement!.children);
+    const proofreadIdx = allChildren.indexOf(buttons[0]!);
+    const sepIdx = allChildren.indexOf(sep);
+    const issuesIdx = allChildren.indexOf(buttons[1]!);
+    expect(proofreadIdx).toBeLessThan(sepIdx);
+    expect(sepIdx).toBeLessThan(issuesIdx);
+  });
+
+  it("shows an Issues badge when checkSummary.total > 0", () => {
+    const { container } = render(
+      <PanelIconStrip
+        {...defaultProps}
+        issuesSummary={{
+          total: 7,
+          errors: 1,
+          warnings: 2,
+          info: 4,
+          annotations: [],
+        }}
+      />
+    );
+    const badge = container.querySelector(".text-destructive");
+    expect(badge).toBeTruthy();
+    expect(badge!.textContent).toBe("7");
+  });
+
+  it("shows a primary-coloured Proofread badge with proofreadProposalCount", () => {
+    const { container } = render(
+      <PanelIconStrip {...defaultProps} proofreadProposalCount={4} />
+    );
+    const badge = container.querySelector(".text-primary");
+    expect(badge).toBeTruthy();
+    expect(badge!.textContent).toBe("4");
+  });
+
+  it("hides badges when their counts are 0", () => {
+    const { container } = render(<PanelIconStrip {...defaultProps} />);
+    const badges = container.querySelectorAll(".rounded-full");
+    expect(badges.length).toBe(0);
+  });
+
+  it("dispatches onTogglePanel('proofread') when the Proofread button is clicked", () => {
+    const onToggle = vi.fn();
+    const { getByLabelText } = render(
+      <PanelIconStrip {...defaultProps} onTogglePanel={onToggle} />
+    );
+    fireEvent.click(getByLabelText("Toggle Proofread panel"));
+    expect(onToggle).toHaveBeenCalledWith("proofread");
+  });
+
+  it("dispatches onTogglePanel('issues') when the Issues button is clicked", () => {
+    const onToggle = vi.fn();
+    const { getByLabelText } = render(
+      <PanelIconStrip {...defaultProps} onTogglePanel={onToggle} />
+    );
+    fireEvent.click(getByLabelText("Toggle Issues"));
+    expect(onToggle).toHaveBeenCalledWith("issues");
+  });
+
+  it("highlights the active panel (border-l-2 + text-primary)", () => {
+    const { getByLabelText } = render(
+      <PanelIconStrip {...defaultProps} activePanel="proofread" />
+    );
+    const btn = getByLabelText("Toggle Proofread panel");
+    expect(btn.getAttribute("aria-pressed")).toBe("true");
+    expect(btn.className).toContain("border-primary");
+    expect(btn.className).toContain("text-primary");
+  });
+
+  it("renders lucide stroke-only icons (fill='none') across the strip", () => {
+    // Heroicons SVGs were swapped for lucide named exports — every icon
+    // in the strip now follows the lucide stroke-only convention.
+    // Regression guard for accidental reintroduction of fill='currentColor'
+    // hand-rolled paths.
+    const { container } = render(<PanelIconStrip {...defaultProps} />);
+    const svgs = container.querySelectorAll("button svg");
+    expect(svgs.length).toBe(6);
+    for (const svg of Array.from(svgs)) {
+      expect(svg.getAttribute("fill")).toBe("none");
+    }
+  });
+});

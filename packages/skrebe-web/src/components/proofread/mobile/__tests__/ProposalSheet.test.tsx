@@ -69,9 +69,36 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
         getStatus={noStatus}
         onAcceptAll={() => {}}
         onRejectAll={() => {}}
+        hasRun
       />
     );
     expect(screen.getByText("All set — your Kriolu looks clean.")).toBeTruthy();
+  });
+
+  // PR #123 follow-up #14: prior behavior gated the sheet on
+  // `proofreadHasProposals`, so tapping the mobile Proofread tab when no
+  // run had fired was a no-op. The sheet now opens on the same panel-active
+  // signal as Glossary / Dictionary / History and surfaces a Run-CTA when
+  // the queue is empty + nothing has been run yet.
+  it("renders a Run-CTA when open + no proposals + hasRun=false", () => {
+    const onRunWholeDocument = vi.fn();
+    render(
+      <ProposalSheet
+        open
+        onClose={() => {}}
+        proposals={[]}
+        anchors={{}}
+        getStatus={noStatus}
+        onAcceptAll={() => {}}
+        onRejectAll={() => {}}
+        hasRun={false}
+        onRunWholeDocument={onRunWholeDocument}
+      />
+    );
+    expect(screen.getByText("Run proofread")).toBeTruthy();
+    expect(screen.queryByText("All set — your Kriolu looks clean.")).toBeNull();
+    fireEvent.click(screen.getByText("Run proofread"));
+    expect(onRunWholeDocument).toHaveBeenCalledTimes(1);
   });
 
   it("renders one ProposalCard per proposal in the order given", () => {
@@ -187,8 +214,13 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
     expect(onRejectAll).toHaveBeenCalledTimes(1);
   });
 
-  it("invokes onClose when the backdrop is clicked (mirrors desktop ✕ behavior)", () => {
+  it("invokes onClose (non-destructive) — NOT onRejectAll — when the backdrop is clicked", () => {
+    // PR #123 fix #6: backdrop close is panel-collapse, not "discard the
+    // run". The destructive escape lives behind the explicit "Reject all"
+    // header button + ConfirmDialog. Asserting they're distinct callbacks
+    // protects against a future refactor accidentally collapsing them.
     const onClose = vi.fn();
+    const onRejectAll = vi.fn();
     const { container } = render(
       <ProposalSheet
         open
@@ -197,12 +229,13 @@ describe("ProposalSheet (spec 050 W5 T-26)", () => {
         anchors={{ "a:0": "#1" }}
         getStatus={noStatus}
         onAcceptAll={() => {}}
-        onRejectAll={() => {}}
+        onRejectAll={onRejectAll}
       />
     );
     const backdrop = container.querySelector(".backdrop-blur-sm");
     fireEvent.click(backdrop!);
     expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onRejectAll).not.toHaveBeenCalled();
   });
 
   it("the body never contains the desktop j/k/y/n kbd hints (FR-009: mobile is tap-only)", () => {

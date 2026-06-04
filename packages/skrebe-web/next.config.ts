@@ -22,6 +22,7 @@ const cspDirectives = [
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  allowedDevOrigins: ["192.168.2.56"],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "img.clerk.com" },

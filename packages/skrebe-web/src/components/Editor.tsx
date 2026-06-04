@@ -70,6 +70,36 @@ interface EditorProps {
    * proposal set doesn't remount the editor.
    */
   onProofreadStale?: (paragraphId: string) => void;
+  /**
+   * Spec 050 refactor / W4 — opt the target editor into the manuscript
+   * surface (Inter 17px, 1.72 leading, 36×40 content padding, no gutter
+   * chrome). Toggling this prop re-creates the underlying EditorView since
+   * the theme + lineNumbers swap is structural, not a runtime reconfigure.
+   */
+  monolingual?: boolean;
+  /**
+   * Spec 050 refactor / W4 — user-controlled line-number gutter in
+   * monolingual mode (default off). Bilingual mode ignores this prop; the
+   * gutter stays on there to keep the code-editor look.
+   */
+  lineNumbers?: boolean;
+  /**
+   * Spec 050 refactor / W7 §9 — IDE / raw-source editor surface. Only
+   * meaningful when `monolingual === true`. Flipping this re-creates the
+   * underlying EditorView since the theme + lineNumbers + proofread
+   * extension set is structural, not a runtime reconfigure.
+   */
+  sourceView?: boolean;
+  /**
+   * PR #123 fix #3 — fires with a monotonically increasing integer every
+   * time the underlying `EditorView` is (re-)constructed. The page-level
+   * effects that dispatch CM6 effects via `targetEditorRef.current?.getView()`
+   * must thread this epoch into their dep arrays so they re-fire and
+   * reattach bridge/anchors/proposals after a remount (sourceView toggle,
+   * monolingual flip, lineNumbers toggle). Without it the new view starts
+   * with no bridge wired and the proofread loop silently dies.
+   */
+  onViewEpochChange?: (epoch: number) => void;
 }
 
 /**
@@ -99,14 +129,20 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onAddToGlossary,
     proofreadOverlay = false,
     onProofreadStale,
+    monolingual = false,
+    lineNumbers = false,
+    sourceView = false,
+    onViewEpochChange,
   },
   ref
 ) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const viewEpochRef = useRef(0);
   const onChangeRef = useRef(onChange);
   const onAddToGlossaryRef = useRef(onAddToGlossary);
   const onProofreadStaleRef = useRef(onProofreadStale);
+  const onViewEpochChangeRef = useRef(onViewEpochChange);
   const prevCoverageRef = useRef<Set<string>>(new Set());
 
   const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
@@ -118,6 +154,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onChangeRef.current = onChange;
     onAddToGlossaryRef.current = onAddToGlossary;
     onProofreadStaleRef.current = onProofreadStale;
+    onViewEpochChangeRef.current = onViewEpochChange;
     glossaryTermsRef.current = glossaryEntries ?? [];
   });
   const glossarySource = useMemo(
@@ -170,6 +207,9 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         onAddToGlossary: stableOnAddToGlossary,
         proofreadOverlay,
         onProofreadStale: stableOnProofreadStale,
+        monolingual,
+        lineNumbers,
+        sourceView,
       }),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
@@ -190,6 +230,14 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
 
     viewRef.current = view;
 
+    // PR #123 fix #3 — bump the view epoch so the page's effects that need
+    // to re-attach (bridge / paragraph anchors / active proposals /
+    // proposal-effect dispatcher) can observe the remount via dep arrays.
+    // Notifying via a ref-captured callback keeps the prop reactive without
+    // re-triggering this effect (which would be a remount loop).
+    viewEpochRef.current += 1;
+    onViewEpochChangeRef.current?.(viewEpochRef.current);
+
     return () => {
       view.destroy();
       viewRef.current = null;
@@ -208,6 +256,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     stableOnAddToGlossary,
     proofreadOverlay,
     stableOnProofreadStale,
+    // Structural extension swaps — flipping any of these re-creates the view
+    // so the new theme + (optional) lineNumbers gutter + (W7 §9) source-view
+    // surface take effect cleanly. Refactor-plan §2.W4.2 explicitly calls
+    // for view re-creation on monolingual/lineNumbers; W7 adds sourceView.
+    monolingual,
+    lineNumbers,
+    sourceView,
   ]);
 
   // Sync value from props when it changes externally

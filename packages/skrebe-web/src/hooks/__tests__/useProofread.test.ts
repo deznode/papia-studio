@@ -157,6 +157,134 @@ describe("proofreadReducer", () => {
     expect(state.applied.has("a:0")).toBe(false);
   });
 
+  it("ACCEPT_HUNK on multi-hunk: mutates before to post-accept slice, keeps after (PR #123 fix #4)", () => {
+    const multiHunkProposal: ProofreadProposal = {
+      paragraphId: "m:0",
+      before: "foo aaa bar bbb baz",
+      after: "foo ccc bar ddd baz",
+      rationale: "two hunks",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["m:0"],
+        proposals: [multiHunkProposal],
+        at: "now",
+      },
+      { type: "ACCEPT_HUNK", id: "m:0", hunkIndex: 0 },
+    ]);
+    const updated = state.proposals["m:0"]!;
+    // hunk 0 (aaa→ccc) applied; before now starts with the post-accept text.
+    expect(updated.before).toBe("foo ccc bar bbb baz");
+    // after still represents the LLM's full revision so "Accept all" still works.
+    expect(updated.after).toBe("foo ccc bar ddd baz");
+    // Not yet applied — surviving hunk[1] (bbb→ddd) remains.
+    expect(state.applied.has("m:0")).toBe(false);
+    expect(state.activeOverlayParagraphId).toBeNull();
+  });
+
+  it("ACCEPT_HUNK on last surviving hunk flips to applied + clears overlay anchor", () => {
+    const single: ProofreadProposal = {
+      paragraphId: "s:0",
+      before: "hello world",
+      after: "hello, world",
+      rationale: "single hunk",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["s:0"],
+        proposals: [single],
+        at: "now",
+      },
+      { type: "SET_OVERLAY", id: "s:0" },
+      { type: "ACCEPT_HUNK", id: "s:0", hunkIndex: 0 },
+    ]);
+    expect(state.applied.has("s:0")).toBe(true);
+    expect(state.activeOverlayParagraphId).toBeNull();
+  });
+
+  it("ACCEPT_HUNK is idempotent on terminal states (no-op return = same reference)", () => {
+    const single: ProofreadProposal = {
+      paragraphId: "s:0",
+      before: "hello world",
+      after: "hello, world",
+      rationale: "single hunk",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const after = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["s:0"],
+        proposals: [single],
+        at: "now",
+      },
+      { type: "ACCEPT_PROPOSAL", id: "s:0" },
+    ]);
+    // Same dispatch on an already-applied paragraph should return the
+    // same reference (the reducer's no-op contract).
+    const next = proofreadReducer(after, {
+      type: "ACCEPT_HUNK",
+      id: "s:0",
+      hunkIndex: 0,
+    });
+    expect(next).toBe(after);
+  });
+
+  it("REJECT_HUNK on multi-hunk: recomputes `after` so the rejected span disappears from the diff", () => {
+    const multi: ProofreadProposal = {
+      paragraphId: "m:0",
+      before: "foo aaa bar bbb baz",
+      after: "foo ccc bar ddd baz",
+      rationale: "two hunks",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["m:0"],
+        proposals: [multi],
+        at: "now",
+      },
+      { type: "REJECT_HUNK", id: "m:0", hunkIndex: 0 },
+    ]);
+    const updated = state.proposals["m:0"]!;
+    // hunk 0 (aaa→ccc) rejected: the new `after` keeps `aaa` and applies
+    // only hunk 1 (bbb→ddd) to `before`.
+    expect(updated.before).toBe("foo aaa bar bbb baz");
+    expect(updated.after).toBe("foo aaa bar ddd baz");
+    expect(state.ignored.has("m:0")).toBe(false);
+  });
+
+  it("REJECT_HUNK on last surviving hunk flips to ignored + clears overlay anchor", () => {
+    const single: ProofreadProposal = {
+      paragraphId: "s:0",
+      before: "hello world",
+      after: "hello, world",
+      rationale: "single hunk",
+      categories: ["orthography"],
+      ruleIds: [],
+    };
+    const state = reduceAll([
+      {
+        type: "RUN_SUCCEEDED",
+        requestedIds: ["s:0"],
+        proposals: [single],
+        at: "now",
+      },
+      { type: "SET_OVERLAY", id: "s:0" },
+      { type: "REJECT_HUNK", id: "s:0", hunkIndex: 0 },
+    ]);
+    expect(state.ignored.has("s:0")).toBe(true);
+    expect(state.activeOverlayParagraphId).toBeNull();
+  });
+
   it("EDIT_AND_ACCEPT updates `after` and marks applied", () => {
     const state = reduceAll([
       {
@@ -320,7 +448,7 @@ describe("useProofread (hook integration)", () => {
 
     expect(result.current.state.phase).toBe("idle");
 
-    let runFinished: Promise<void> | undefined;
+    let runFinished: ReturnType<typeof result.current.run> | undefined;
     act(() => {
       runFinished = result.current.run([paragraphRequest("a:0", 0)]);
     });
@@ -595,5 +723,118 @@ describe("useProofread (hook integration)", () => {
       await result.current.runParagraph(paragraphRequest("a:0"));
     });
     expect(result.current.state.activeOverlayParagraphId).toBe("a:0");
+  });
+
+  // ---------- W3 (refactor) — ProofreadRunResult contract ----------
+
+  it("runParagraph resolves with ok:true and proposalCount=1 when a proposal is returned", async () => {
+    const service = fakeService(async () => ({
+      proposals: [proposal("a:0")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<
+      ReturnType<typeof result.current.runParagraph>
+    > | null = null;
+    await act(async () => {
+      runResult = await result.current.runParagraph(paragraphRequest("a:0"));
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 1 });
+  });
+
+  it("runParagraph resolves with ok:true and proposalCount=0 when no proposal matches the request", async () => {
+    // Service returns a proposal for a DIFFERENT paragraph — count for the
+    // requested paragraph stays zero. This is the "Looks good." trigger.
+    const service = fakeService(async () => ({
+      proposals: [proposal("other:0")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<
+      ReturnType<typeof result.current.runParagraph>
+    > | null = null;
+    await act(async () => {
+      runResult = await result.current.runParagraph(paragraphRequest("a:0"));
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 0 });
+  });
+
+  it("runParagraph resolves with ok:false on error (no Looks good. pill fired)", async () => {
+    const service = fakeService(async () => {
+      throw new ProofreadRateLimitError("2026-06-01T00:30:00.000Z");
+    });
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<
+      ReturnType<typeof result.current.runParagraph>
+    > | null = null;
+    await act(async () => {
+      runResult = await result.current.runParagraph(paragraphRequest("a:0"));
+    });
+    expect(runResult).not.toBeNull();
+    expect(runResult!.ok).toBe(false);
+  });
+
+  // ---------- W5 (refactor) — whole-doc run() returns the same result ----------
+  // Pinned so the editor's auto-open-dock branch
+  // (`if (result.ok && result.proposalCount > 0)`) can rely on the result.
+
+  it("run() resolves with ok:true and proposalCount=count of requested-id matches", async () => {
+    const service = fakeService(async () => ({
+      // Two proposals returned, but only one matches a requested paragraph.
+      proposals: [proposal("a:0"), proposal("orphan:99")],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([
+        paragraphRequest("a:0", 0),
+        paragraphRequest("b:10", 10),
+      ]);
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 1 });
+  });
+
+  it("run() resolves with ok:true and proposalCount=0 when no proposal matches", async () => {
+    const service = fakeService(async () => ({
+      proposals: [],
+      provider: "google",
+      model: "gemini-2.5-flash",
+    }));
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([paragraphRequest("a:0", 0)]);
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 0 });
+  });
+
+  it("run() resolves with ok:false on transport error (dock stays closed)", async () => {
+    const service = fakeService(async () => {
+      throw new ProofreadRateLimitError("2026-06-01T00:30:00.000Z");
+    });
+    const { result } = renderHook(() => useProofread({ service }));
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([paragraphRequest("a:0", 0)]);
+    });
+    expect(runResult).not.toBeNull();
+    expect(runResult!.ok).toBe(false);
+  });
+
+  it("run() with zero paragraphs short-circuits to ok:true, proposalCount=0", async () => {
+    const runImpl = vi.fn();
+    const { result } = renderHook(() =>
+      useProofread({ service: fakeService(runImpl) })
+    );
+    let runResult: Awaited<ReturnType<typeof result.current.run>> | null = null;
+    await act(async () => {
+      runResult = await result.current.run([]);
+    });
+    expect(runResult).toEqual({ ok: true, proposalCount: 0 });
+    expect(runImpl).not.toHaveBeenCalled();
   });
 });

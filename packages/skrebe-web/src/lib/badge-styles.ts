@@ -6,5 +6,4 @@ export const BADGE_SEVERITY_STYLES: Record<BadgeSeverity, string> = {
   info: "bg-primary/15 text-primary",
 };
 
-export const BADGE_DEFAULT_STYLE =
-  "bg-foreground-faint/15 text-foreground-muted";
+export const BADGE_DEFAULT_STYLE = "bg-foreground/10 text-foreground";

@@ -1,0 +1,329 @@
+"use client";
+
+/**
+ * Spec 050 refactor / W7 §10b — "Start a document" chooser.
+ *
+ * Replaces the silent monolingual default in `Home.tsx` / `NewBundleButton`.
+ * Mode is consequential and effectively irreversible (the W5 mode-coercion
+ * logic forbids a mid-document mono↔bilingual flip — see refactor README
+ * §10b), so we make the choice explicit and *equally weighted* at creation
+ * time instead of burying one option behind a caret menu.
+ *
+ * Exports:
+ * - `ChoiceCard` — one of the two equal options. Reused full-bleed in the
+ *   empty-state hero (when there are zero drafts), wrapped in the modal
+ *   below otherwise.
+ * - `StartChooser` — the modal: two cards, secondary footer (Open folder…
+ *   + Import .papia.json…), Esc/backdrop dismiss via the Modal shell.
+ *
+ * Wiring contract (see `Home.tsx`):
+ * - `onPick("monolingual")` → `adapter.create({ target: "" })` → proofread editor.
+ * - `onPick("bilingual")`  → `adapter.create({ source: "", target: "" })` → split editor.
+ */
+
+import { useId, type ReactNode } from "react";
+import {
+  Pen,
+  Languages,
+  FolderOpen,
+  Upload,
+  Plus,
+  ChevronDown,
+} from "lucide-react";
+import type { BundleMode } from "@papia/text-core";
+import { Modal } from "@/components/ui/Modal";
+import { Spinner } from "@/components/ui/Spinner";
+import type { StorageMode } from "@/components/storage/StorageModeProvider";
+import { cn } from "@/lib/utils";
+
+interface ChoiceCardProps {
+  mode: BundleMode;
+  onPick: (mode: BundleMode) => void;
+  /** Card layout variant. `modal` = compact pair inside the chooser; `hero` = full-bleed empty-state. */
+  size?: "modal" | "hero";
+  /** Render the card as disabled (no click, opacity-dimmed, tooltip shown). */
+  disabled?: boolean;
+  /** Tooltip shown on hover when `disabled` is true. */
+  disabledReason?: string;
+}
+
+/**
+ * One of the two equal "starting points". The two-pane preview is the
+ * payload — a plain text menu can't show that bilingual = side-by-side
+ * split, and that's the consequence we want curators to see *before*
+ * picking. Don't replace the preview blocks with an icon.
+ */
+export function ChoiceCard({
+  mode,
+  onPick,
+  size = "modal",
+  disabled = false,
+  disabledReason,
+}: ChoiceCardProps) {
+  const isMono = mode === "monolingual";
+  const Icon = isMono ? Pen : Languages;
+  const title = isMono ? "Kriolu draft" : "English → Kriolu translation";
+  const description = isMono
+    ? "Write and polish Kriolu directly. One pane, with proofread review. No English source."
+    : "Start from an English source and draft the Kriolu beside it, line by line.";
+
+  // Modal: tight pair, compact padding. Hero: full-bleed empty state, larger preview + breathing room.
+  const sizing = size === "hero" ? "p-7 min-h-[260px]" : "p-5 min-h-[220px]";
+
+  // a11y: disabled cards must not paint a focus ring (would confuse keyboard
+  // users — they'd see a focusable affordance that does nothing). And the
+  // `title` tooltip isn't reliably exposed to AT, so we mirror the reason
+  // into a visually-hidden span linked via aria-describedby.
+  const reasonId = useId();
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (disabled) return;
+        onPick(mode);
+      }}
+      disabled={disabled}
+      title={disabled ? disabledReason : undefined}
+      aria-describedby={disabled && disabledReason ? reasonId : undefined}
+      data-testid={`choice-${isMono ? "mono" : "bilingual"}`}
+      className={cn(
+        "group relative flex flex-col items-start gap-3 rounded-xl border border-border bg-card text-left transition-all",
+        disabled
+          ? "cursor-not-allowed opacity-50 focus-visible:outline-none"
+          : "hover:border-primary/40 hover:bg-background-secondary hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
+        sizing
+      )}
+    >
+      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary/10 text-primary">
+        <Icon className="h-4 w-4" aria-hidden="true" strokeWidth={1.8} />
+      </span>
+
+      {/* Mini preview — single pane vs. split. Pure decorative; aria-hidden. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "flex w-full gap-1.5 rounded-md border border-border bg-background-secondary p-2",
+          size === "hero" ? "h-20" : "h-14"
+        )}
+      >
+        {isMono ? (
+          <span className="flex h-full w-full flex-col justify-between rounded-sm bg-card px-2 py-1.5">
+            <span className="h-1 w-3/4 rounded-full bg-border" />
+            <span className="h-1 w-2/3 rounded-full bg-border" />
+            <span className="h-1 w-1/2 rounded-full bg-border" />
+          </span>
+        ) : (
+          <>
+            <span className="flex h-full flex-1 flex-col justify-between rounded-sm bg-background-tertiary px-2 py-1.5">
+              <span className="h-1 w-3/4 rounded-full bg-border" />
+              <span className="h-1 w-2/3 rounded-full bg-border" />
+              <span className="h-1 w-1/2 rounded-full bg-border" />
+            </span>
+            <span className="flex h-full flex-1 flex-col justify-between rounded-sm bg-card px-2 py-1.5">
+              <span className="h-1 w-3/4 rounded-full bg-border" />
+              <span className="h-1 w-2/3 rounded-full bg-border" />
+              <span className="h-1 w-1/2 rounded-full bg-border" />
+            </span>
+          </>
+        )}
+      </span>
+
+      <span className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+        {title}
+      </span>
+      <span className="text-[12px] leading-relaxed text-foreground-muted">
+        {description}
+      </span>
+
+      {/* AT-only mirror of the `title` tooltip. Rendered only when disabled
+          so it doesn't leak into the enabled card's accessible name. */}
+      {disabled && disabledReason ? (
+        <span id={reasonId} className="sr-only">
+          {disabledReason}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+interface StartChooserProps {
+  open: boolean;
+  onClose: () => void;
+  onPick: (mode: BundleMode) => void;
+  onImport: () => void;
+  isImporting?: boolean;
+  /**
+   * Folder-picker handler. `undefined` renders the secondary button disabled.
+   * Returning a Promise (e.g., `showDirectoryPicker`) is awaited before the
+   * modal closes so the picker isn't backgrounded against a hidden modal.
+   * If the handler throws, the modal stays open so the user can retry.
+   */
+  onOpenFolder?: () => void | Promise<void>;
+  /** Tooltip explaining why "Open folder" is disabled (browser unsupported, etc.). */
+  openFolderDisabledReason?: string;
+  /**
+   * Active storage adapter kind. In `"fs"` mode the bilingual ChoiceCard
+   * is disabled per ADR-0023 (folder mode is monolingual-only — the FS
+   * adapter throws on bilingual creation).
+   */
+  adapterMode?: StorageMode;
+}
+
+const FS_BILINGUAL_DISABLED_REASON =
+  "Bilingual documents are not supported in folder mode. Switch to browser storage.";
+
+const DEFAULT_FS_UNSUPPORTED_REASON =
+  "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
+
+/**
+ * The modal. Two equal cards + a secondary footer that hosts the previous
+ * caret-menu actions (Open folder… / Import .papia.json…). Esc / backdrop
+ * click dismiss via the `Modal` shell.
+ */
+export function StartChooser({
+  open,
+  onClose,
+  onPick,
+  onImport,
+  isImporting,
+  onOpenFolder,
+  openFolderDisabledReason,
+  adapterMode = "idb",
+}: StartChooserProps): ReactNode {
+  const titleId = useId();
+  const descId = useId();
+
+  const handlePick = (mode: BundleMode) => {
+    onPick(mode);
+    onClose();
+  };
+
+  const folderDisabled = !onOpenFolder || Boolean(openFolderDisabledReason);
+  const folderTitle = folderDisabled
+    ? (openFolderDisabledReason ?? DEFAULT_FS_UNSUPPORTED_REASON)
+    : undefined;
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      labelledBy={titleId}
+      describedBy={descId}
+      className="w-full max-w-[640px] rounded-xl border border-border bg-background p-6 shadow-xl sm:p-7"
+    >
+      <h2
+        id={titleId}
+        className="text-base font-bold text-foreground"
+        data-testid="start-chooser-title"
+      >
+        Start a document
+      </h2>
+      <p
+        id={descId}
+        className="mt-1.5 text-[12px] leading-relaxed text-foreground-muted"
+      >
+        Pick how you want to begin. You can convert between the two later from
+        the document header.
+      </p>
+
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <ChoiceCard mode="monolingual" onPick={handlePick} />
+        <ChoiceCard
+          mode="bilingual"
+          onPick={handlePick}
+          disabled={adapterMode === "fs"}
+          disabledReason={FS_BILINGUAL_DISABLED_REASON}
+        />
+      </div>
+
+      <div className="my-5 border-t border-border" />
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <button
+          type="button"
+          onClick={async () => {
+            if (folderDisabled) return;
+            try {
+              await onOpenFolder?.();
+            } catch {
+              // User cancel / picker error — keep modal open so they
+              // can retry or pick a different create flow.
+              return;
+            }
+            onClose();
+          }}
+          disabled={folderDisabled}
+          title={folderTitle}
+          className={cn(
+            "inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-[12px] font-medium transition-all",
+            folderDisabled
+              ? "cursor-not-allowed text-foreground-faint"
+              : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+          )}
+          data-testid="start-chooser-open-folder"
+        >
+          <FolderOpen className="h-4 w-4" aria-hidden="true" />
+          Open folder…
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onImport();
+            onClose();
+          }}
+          disabled={isImporting}
+          className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-[12px] font-medium text-foreground-muted transition-all hover:bg-background-tertiary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60"
+          data-testid="start-chooser-import"
+        >
+          {isImporting ? (
+            <Spinner className="h-4 w-4" />
+          ) : (
+            <Upload className="h-4 w-4" aria-hidden="true" />
+          )}
+          {isImporting ? "Importing…" : "Import .papia.json…"}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * The trigger button in the header. Split `[+ New] [▾]` cluster per the
+ * Proofread v2 design handoff. Both halves open the chooser — the caret is a
+ * visual cue (matches the prototype's `.btn-new-caret`), not a separate
+ * dropdown menu, so the choice flow stays funneled through one explicit
+ * modal. Hidden on mobile; the bottom-right `+` FAB in `Home.tsx` covers
+ * thumb-reach creation when the header collapses.
+ */
+export function StartChooserTrigger({
+  onClick,
+}: {
+  onClick: () => void;
+}): ReactNode {
+  return (
+    <div className="hidden sm:inline-flex" data-testid="new-bundle-trigger">
+      <button
+        type="button"
+        aria-label="New document"
+        onClick={onClick}
+        className="inline-flex h-[38px] items-center gap-2 rounded-l-md bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
+      >
+        <Plus className="h-4 w-4" aria-hidden="true" strokeWidth={2.2} />
+        New
+      </button>
+      <button
+        type="button"
+        aria-label="New options"
+        onClick={onClick}
+        className="inline-flex h-[38px] items-center rounded-r-md border-l border-primary-foreground/25 bg-primary px-2 text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover"
+      >
+        <ChevronDown
+          className="h-3.5 w-3.5"
+          aria-hidden="true"
+          strokeWidth={2.2}
+        />
+      </button>
+    </div>
+  );
+}

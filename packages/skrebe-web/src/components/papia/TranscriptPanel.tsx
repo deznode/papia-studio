@@ -96,7 +96,7 @@ export function TranscriptPanel({
           <p className="text-[15px]">{transcript}</p>
         ) : (
           <p className="text-foreground-faint italic">
-            Start speaking to see transcript...
+            Start speaking to see transcript…
           </p>
         )}
       </div>

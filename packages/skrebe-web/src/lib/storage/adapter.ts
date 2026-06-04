@@ -55,6 +55,13 @@ export interface BundlePreview {
   updatedAt: string;
   /** First ~100 chars of source (preferred) or target text, with markdown stripped. */
   sourcePreview?: string;
+  /**
+   * Spec 050 refactor / W1 — drives the draft-card mode chip on the
+   * Skrebe home (audit E5). Adapters populate this so the home doesn't
+   * need to load each bundle to detect mode. IDB derives via
+   * `getBundleMode()`; FS defaults to `monolingual` (single `.md` file).
+   */
+  mode?: import("@papia/text-core").BundleMode;
 }
 
 /**

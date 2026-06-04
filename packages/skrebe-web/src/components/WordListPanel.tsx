@@ -183,9 +183,7 @@ export function WordListPanel({
         <input
           type="text"
           placeholder={
-            activeTab === "my-words"
-              ? "Search words..."
-              : "Search dictionary..."
+            activeTab === "my-words" ? "Search words…" : "Search dictionary…"
           }
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -285,7 +283,7 @@ export function WordListPanel({
               className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               title="Import dictionary"
             >
-              {isImporting ? "Importing..." : "Import"}
+              {isImporting ? "Importing…" : "Import"}
             </button>
             <span className="text-foreground-faint">|</span>
             <button

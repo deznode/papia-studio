@@ -2,6 +2,7 @@
 
 import { useRef, useState, type RefObject } from "react";
 import { toast } from "sonner";
+import { Languages } from "lucide-react";
 import {
   deriveSegments,
   type DocumentBundle,
@@ -9,6 +10,7 @@ import {
   type ReviewEvent,
   type GlossaryEntry,
   type TMBand,
+  type BundleMode,
 } from "@papia/text-core";
 import { SplitView, type PaneToggleAction } from "./SplitView";
 import type { EditorHandle } from "./Editor";
@@ -107,6 +109,30 @@ interface EditorViewProps {
    * this to `proofread.markOutdated`.
    */
   onProofreadStale?: (paragraphId: string) => void;
+  /**
+   * Spec 050 refactor / W1 — forwarded to `SplitView.mode`. Drives the
+   * audit-A1 fix (suppress `+ Add English source` chrome in monolingual).
+   */
+  mode?: BundleMode;
+  /**
+   * Spec 050 refactor / W4 — user preference for the line-number gutter
+   * in monolingual mode. Forwarded to SplitView; bilingual mode ignores it.
+   */
+  lineNumbers?: boolean;
+  /**
+   * Spec 050 refactor / W7 §9 — IDE / raw-source view for monolingual
+   * docs. Forwarded to SplitView → Editor; bilingual mode ignores it.
+   * Owned by the editor page (persisted per-document via localStorage).
+   */
+  sourceView?: boolean;
+  /**
+   * PR #123 fix #3 — fires with the underlying target editor's view-epoch
+   * every time its CM6 `EditorView` is (re-)constructed. The page threads
+   * this into its proofread-wiring effect deps so bridge / anchors /
+   * proposals reattach after a remount (sourceView / lineNumbers /
+   * monolingual flip).
+   */
+  onTargetViewEpochChange?: (epoch: number) => void;
 }
 
 export function EditorView({
@@ -126,6 +152,10 @@ export function EditorView({
   onAddToGlossary,
   proofreadOverlay,
   onProofreadStale,
+  mode,
+  lineNumbers,
+  sourceView,
+  onTargetViewEpochChange,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -200,7 +230,8 @@ export function EditorView({
     <button
       onClick={handleAutoTranslate}
       disabled={isDisabled}
-      aria-label="AI Translate"
+      aria-label="AI Draft"
+      title="Generate Kriolu draft from source"
       className={`flex items-center gap-2 rounded-md border px-3 py-1 text-[10px] font-bold whitespace-nowrap transition-all ${
         isDisabled
           ? "cursor-not-allowed border-border bg-background-tertiary text-foreground-faint"
@@ -229,20 +260,8 @@ export function EditorView({
         </>
       ) : (
         <>
-          <svg
-            className="h-3.5 w-3.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M13 10V3L4 14h7v7l9-11h-7z"
-            />
-          </svg>
-          <span className="hidden lg:inline">AI Translate</span>
+          <Languages className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="hidden lg:inline">AI Draft</span>
         </>
       )}
     </button>
@@ -263,17 +282,28 @@ export function EditorView({
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
+        aria-hidden="true"
       >
+        {/* Sparkle (community-voice cue, mirrors the gutter ✦). */}
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth={1.5}
-          d="M13 10V3L4 14h7v7l9-11h-7z"
+          d="M12 3l1.8 4.4L18 9l-4.2 1.6L12 15l-1.8-4.4L6 9l4.2-1.6L12 3z"
         />
       </svg>
-      <span className="text-sm font-bold">AI Translate</span>
-      <span className="text-xs text-foreground-muted">
-        Generate a Kriolu translation from your source text
+      {/* W7 §10b — empty-target CTA in bilingual mode. Community voice
+       * per the design system: a "draft" is something the curator makes
+       * and stays in control of, not something the AI delivers. The
+       * action label stays a single-imperative call so the curator can
+       * scan the button without reading the description. */}
+      <span className="text-sm font-bold">Make a draft</span>
+      <span
+        className="max-w-[18rem] text-center text-xs text-foreground-muted"
+        data-testid="make-a-draft-desc"
+      >
+        Skrebe reads your English source and writes a first Kriolu draft — you
+        review and polish every line.
       </span>
     </button>
   );
@@ -316,6 +346,10 @@ export function EditorView({
       onAddToGlossary={onAddToGlossary}
       proofreadOverlay={proofreadOverlay}
       onProofreadStale={onProofreadStale}
+      mode={mode}
+      lineNumbers={lineNumbers}
+      sourceView={sourceView}
+      onTargetViewEpochChange={onTargetViewEpochChange}
     />
   );
 }

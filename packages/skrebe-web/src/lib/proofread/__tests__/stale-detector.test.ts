@@ -1,8 +1,13 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EditorState } from "@codemirror/state";
+import { EditorState, Transaction } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 
+import {
+  PROOFREAD_ACCEPT_HUNK_EVENT,
+  PROOFREAD_ACCEPT_ALL_EVENT,
+  PROOFREAD_REJECT_HUNK_EVENT,
+} from "@/lib/editor/proofread-events";
 import {
   __internal,
   createProofreadStaleDetector,
@@ -200,6 +205,96 @@ describe("createProofreadStaleDetector", () => {
     const elapsed = performance.now() - start;
     expect(elapsed).toBeLessThan(15); // 5ms target + jitter headroom for happy-dom.
     expect(onStale).toHaveBeenCalledTimes(1); // only paragraph 0 was touched.
+  });
+});
+
+describe("userEvent contract (PR #123 fix #4)", () => {
+  // Highest-regression-risk guard from the design /think:
+  // Every proofread-system dispatch carries a `Transaction.userEvent`
+  // annotation starting with "proofread.". The detector early-bails on
+  // those so applying our own change to a watched paragraph does NOT
+  // flip MARK_OUTDATED. If any single dispatch path forgets to tag, the
+  // symptom is silent — surviving hunks vanish into outdated between
+  // clicks on the layouts where the paragraph hash flips.
+  function runDispatchAgainstWatchedParagraph(
+    dispatchFn: (view: EditorView) => void
+  ): { onStale: ReturnType<typeof vi.fn>; view: EditorView } {
+    const onStale = vi.fn();
+    const original = "Paragraph one.";
+    const view = makeView(
+      original,
+      createProofreadStaleDetector({ onStale, hashFn: syncHash })
+    );
+    const prefix = syncHash(original).slice(0, 8);
+    const records: ActiveProposalRecord[] = [
+      record(`${prefix}:0`, 0, original.length),
+    ];
+    view.dispatch({ effects: setActiveProposalsEffect.of(records) });
+    dispatchFn(view);
+    return { onStale, view };
+  }
+
+  it("does NOT call onStale for a dispatch tagged proofread.accept.hunk", () => {
+    const { onStale } = runDispatchAgainstWatchedParagraph((view) => {
+      view.dispatch({
+        changes: { from: 0, to: 1, insert: "X" },
+        userEvent: PROOFREAD_ACCEPT_HUNK_EVENT,
+      });
+    });
+    expect(onStale).not.toHaveBeenCalled();
+  });
+
+  it("does NOT call onStale for a dispatch tagged proofread.accept.all", () => {
+    const { onStale } = runDispatchAgainstWatchedParagraph((view) => {
+      view.dispatch({
+        changes: { from: 0, to: 1, insert: "X" },
+        userEvent: PROOFREAD_ACCEPT_ALL_EVENT,
+      });
+    });
+    expect(onStale).not.toHaveBeenCalled();
+  });
+
+  it("does NOT call onStale for a dispatch tagged proofread.reject.hunk", () => {
+    // Reject usually doesn't change the doc, but defense-in-depth: if a
+    // reject path ever shrinks/edits the paragraph, the tag still suppresses.
+    const { onStale } = runDispatchAgainstWatchedParagraph((view) => {
+      view.dispatch({
+        changes: { from: 0, to: 1, insert: "X" },
+        userEvent: PROOFREAD_REJECT_HUNK_EVENT,
+      });
+    });
+    expect(onStale).not.toHaveBeenCalled();
+  });
+
+  it("DOES call onStale for a user-typing dispatch (no userEvent annotation)", () => {
+    // Negative control: removing the tag must still trip the detector
+    // — otherwise the bail is matching too broadly.
+    const { onStale } = runDispatchAgainstWatchedParagraph((view) => {
+      view.dispatch({ changes: { from: 0, to: 1, insert: "X" } });
+    });
+    expect(onStale).toHaveBeenCalledTimes(1);
+  });
+
+  it("DOES call onStale for an unrelated userEvent like input.type", () => {
+    const { onStale } = runDispatchAgainstWatchedParagraph((view) => {
+      view.dispatch({
+        changes: { from: 0, to: 1, insert: "X" },
+        userEvent: "input.type",
+      });
+    });
+    expect(onStale).toHaveBeenCalledTimes(1);
+  });
+
+  it("annotation present without a doc change is a no-op (no false negatives)", () => {
+    // The detector doesn't recheck when docChanged is false, so this is
+    // really a regression guard that the bail check doesn't accidentally
+    // mark records as fired.
+    const { onStale } = runDispatchAgainstWatchedParagraph((view) => {
+      view.dispatch({
+        annotations: Transaction.userEvent.of(PROOFREAD_ACCEPT_HUNK_EVENT),
+      });
+    });
+    expect(onStale).not.toHaveBeenCalled();
   });
 });
 

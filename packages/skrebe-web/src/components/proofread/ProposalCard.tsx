@@ -20,6 +20,7 @@ import diff from "fast-diff";
 
 import { InlineDiff } from "@/components/InlineDiff";
 import type { DiffSegment } from "@/hooks/useVersionHistory";
+import { chipsFromProposal } from "@/lib/proofread/rule-labels";
 import type {
   ProofreadProposal,
   ProofreadProposalStatus,
@@ -46,10 +47,6 @@ export interface ProposalCardProps {
   onRerun?: (id: string) => void;
 }
 
-function clamp3<T>(arr: T[]): T[] {
-  return arr.slice(0, 3);
-}
-
 export function ProposalCard({
   proposal,
   anchor,
@@ -74,14 +71,11 @@ export function ProposalCard({
     [proposal.before, proposal.after]
   );
 
-  // Chips: first three categories surface as the visible chips (proofread.css
-  // `.pcard-head` caps at 3 for layout — extras would wrap awkwardly).
-  const chips = clamp3([
-    ...proposal.categories,
-    ...proposal.ruleIds.filter(
-      (id) => !proposal.categories.includes(id as never)
-    ),
-  ]);
+  // Refactor W2: chips come from the shared `chipsFromProposal` helper —
+  // rule-ID-derived labels first, then category labels, deduped, junk IDs
+  // dropped, clamped to 3 (proofread.css `.pcard-head` cap). Labels are
+  // authored title-case so the rendered span no longer needs `uppercase`.
+  const chips = chipsFromProposal(proposal);
 
   const containerClass = [
     "bg-card border border-border rounded-lg p-3.5 shadow-sm",
@@ -134,7 +128,7 @@ export function ProposalCard({
         {chips.map((chip) => (
           <span
             key={chip}
-            className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-wider text-primary uppercase"
+            className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-wider text-primary"
           >
             {chip}
           </span>
@@ -222,8 +216,9 @@ export function ProposalCard({
               type="button"
               className="min-h-[44px] rounded-md border border-transparent bg-transparent px-2.5 py-1.5 text-[12px] font-semibold text-foreground-muted hover:bg-background-tertiary hover:text-foreground md:min-h-0"
               onClick={startEdit}
+              aria-label="Edit proposal then accept"
             >
-              Edit then accept
+              Edit
             </button>
           </>
         )}

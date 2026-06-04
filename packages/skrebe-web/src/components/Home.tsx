@@ -1,21 +1,64 @@
 "use client";
 
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useCallback,
+  type ReactNode,
+} from "react";
 import { Plus } from "lucide-react";
+import type { BundleMode } from "@papia/text-core";
 import type { BundleListItem } from "@/types";
 import { AppHeader } from "@/components/AppHeader";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { TitleAccent } from "@/components/TitleAccent";
-import { NewBundleButton } from "@/components/NewBundleButton";
+import {
+  ChoiceCard,
+  StartChooser,
+  StartChooserTrigger,
+} from "@/components/StartChooser";
+import { useStorageMode } from "@/components/storage/StorageModeProvider";
+
+/**
+ * Spec 050 refactor / W1 — audit-E5: small mode chip on each draft
+ * card so the curator can see whether a draft is `Monolingual`
+ * (proofread editor) or `Bilingual` (split-view editor) before
+ * opening it. Primary tint for monolingual signals proofread mode;
+ * neutral tint for bilingual matches the legacy translation flow.
+ */
+function ModeChip({ mode }: { mode: BundleMode }) {
+  const isMono = mode === "monolingual";
+  return (
+    <span
+      data-testid="mode-chip"
+      data-mode={mode}
+      className={
+        isMono
+          ? "rounded-full bg-primary/10 px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.1em] text-primary uppercase"
+          : "rounded-full border border-border bg-background-tertiary px-1.5 py-0.5 text-[9.5px] font-bold tracking-[0.1em] text-foreground-muted uppercase"
+      }
+    >
+      {isMono ? "Monolingual" : "Bilingual"}
+    </span>
+  );
+}
 
 interface HomeProps {
   bundles: BundleListItem[];
   onSelectBundle: (id: string) => void;
-  onNewBundle: () => void;
+  /**
+   * Spec 050 refactor / W7 §10b — mode is picked at creation time via the
+   * `StartChooser` (`monolingual` → proofread editor; `bilingual` →
+   * English↔Kriolu split). Home owns the chooser state and forwards the
+   * mode here; SkrebeApp branches on it to call `adapter.create()` with or
+   * without a `source` field.
+   */
+  onCreateBundle: (mode: BundleMode) => void;
   onImport: (file: File) => void;
   onDeleteBundle: (id: string) => void;
   isImporting?: boolean;
-  /** Folder-picker click handler. `undefined` renders the menu item disabled. */
+  /** Folder-picker click handler. `undefined` renders the chooser footer button disabled. */
   onOpenFolder?: () => void;
   /** Tooltip explaining why "Open folder" is disabled. */
   openFolderDisabledReason?: string;
@@ -26,7 +69,7 @@ interface HomeProps {
 export function Home({
   bundles,
   onSelectBundle,
-  onNewBundle,
+  onCreateBundle,
   onImport,
   onDeleteBundle,
   isImporting,
@@ -37,8 +80,39 @@ export function Home({
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [heroInView, setHeroInView] = useState(true);
+  const [chooserOpen, setChooserOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLDivElement>(null);
+  // Spec 050 Task 2 / ADR-0023 — FS mode is monolingual-only; surface the
+  // constraint in the StartChooser so the bilingual card is honestly disabled
+  // (the FsAdapter throws on bilingual creation since Task 1).
+  const { mode: storageMode } = useStorageMode();
+
+  // Review fix #7 — double-tap on a ChoiceCard would fire `onCreateBundle`
+  // twice while the first `adapter.create()` + `router.push()` chain is
+  // still in flight, creating two orphaned bundles. SkrebeApp's handler
+  // is `() => void`-typed so we can't await it here — gate via a ref
+  // that latches until navigation unmounts this component. A defensive
+  // timeout releases the latch if create() fails silently and no nav
+  // happens.
+  const isCreatingRef = useRef(false);
+  const handleCreateBundle = useCallback(
+    (mode: BundleMode) => {
+      if (isCreatingRef.current) return;
+      isCreatingRef.current = true;
+      try {
+        onCreateBundle(mode);
+      } finally {
+        setTimeout(() => {
+          isCreatingRef.current = false;
+        }, 2000);
+      }
+    },
+    [onCreateBundle]
+  );
+
+  const openChooser = () => setChooserOpen(true);
+  const closeChooser = () => setChooserOpen(false);
 
   useEffect(() => {
     const el = titleRef.current;
@@ -94,12 +168,17 @@ export function Home({
                   onSelectBundle(bundle.id);
                 }
               }}
-              className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card p-6 text-left shadow-sm transition-all hover:border-primary/30 hover:bg-background-secondary hover:shadow-md"
+              className="group relative flex min-h-[178px] cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card p-6 text-left shadow-sm transition-all hover:border-primary/30 hover:bg-background-secondary hover:shadow-md"
             >
-              <div className="mb-3 flex items-start justify-between">
-                <h3 className="truncate pr-4 text-base font-semibold text-foreground transition-colors group-hover:text-primary">
+              <div className="mb-3 flex items-start gap-2">
+                <h3 className="line-clamp-2 min-w-0 flex-1 text-[17px] leading-snug font-bold tracking-[-0.01em] text-foreground sm:text-[18px]">
                   {bundle.title || "Untitled Document"}
                 </h3>
+                {bundle.mode && (
+                  <span className="ml-auto self-start">
+                    <ModeChip mode={bundle.mode} />
+                  </span>
+                )}
                 <button
                   onClick={(e) => handleDelete(e, bundle.id)}
                   className="rounded p-1 text-foreground-faint opacity-0 transition-colors group-hover:opacity-100 hover:bg-destructive/10 hover:text-destructive"
@@ -122,7 +201,7 @@ export function Home({
               </div>
 
               <p className="mb-6 line-clamp-3 flex-1 text-sm leading-relaxed text-foreground-muted">
-                {bundle.sourcePreview || "No content yet..."}
+                {bundle.sourcePreview || "No content yet…"}
               </p>
 
               <div className="mt-auto flex items-center justify-between">
@@ -157,44 +236,51 @@ export function Home({
     }
 
     if (bundles.length === 0) {
+      // W7 §10b — full-bleed empty-state hero. Promotes the same two
+      // ChoiceCards used inside the modal: when there's nothing else on
+      // screen, teaching the mode choice is worth the space.
       return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-border bg-background-secondary/30 py-32 text-center">
-          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-border bg-background shadow-sm">
-            <svg
-              className="h-8 w-8 text-foreground-faint"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
-            </svg>
-          </div>
+        <div
+          className="rounded-2xl border border-dashed border-border bg-background-secondary/30 p-8 sm:p-10"
+          data-testid="home-empty-hero"
+        >
           <h3 className="mb-2 text-lg font-semibold text-foreground">
-            No documents yet
+            Start a document
           </h3>
-          <p className="mx-auto mb-8 max-w-xs text-sm text-foreground-muted">
-            Start your first Kriolu translation by creating a new document or
-            importing a file.
+          <p className="mb-6 max-w-md text-sm text-foreground-muted">
+            Pick how you want to begin. A draft keeps its kind &mdash; you
+            can&rsquo;t switch between the two later.
           </p>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onNewBundle}
-              className="rounded-md bg-primary px-6 py-2.5 font-semibold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
-            >
-              Create document
-            </button>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ChoiceCard
+              mode="monolingual"
+              onPick={handleCreateBundle}
+              size="hero"
+            />
+            <ChoiceCard
+              mode="bilingual"
+              onPick={handleCreateBundle}
+              size="hero"
+            />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3 text-[12px] text-foreground-muted">
             <button
               onClick={handleImportClick}
               disabled={isImporting}
-              className="rounded-md border border-border px-6 py-2.5 font-semibold text-foreground-muted transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md border border-border px-3 py-1.5 font-medium transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isImporting ? "Importing..." : "Import file"}
+              {isImporting ? "Importing…" : "Import .papia.json…"}
             </button>
+            {onOpenFolder && (
+              <button
+                onClick={onOpenFolder}
+                disabled={Boolean(openFolderDisabledReason)}
+                title={openFolderDisabledReason}
+                className="rounded-md border border-border px-3 py-1.5 font-medium transition-all hover:bg-background-secondary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Open folder…
+              </button>
+            )}
           </div>
         </div>
       );
@@ -248,46 +334,38 @@ export function Home({
         heroContent={
           <div>
             <div className="relative mb-1 inline-block">
-              <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              <h1 className="text-[38px] leading-none font-extrabold tracking-[-0.03em] text-foreground">
                 Skrebe
               </h1>
               <TitleAccent />
             </div>
-            <p className="mt-2 text-sm font-medium text-foreground-muted">
+            <p className="mt-4 text-base text-foreground-muted">
               Kriolu Translation Editor
             </p>
           </div>
         }
-        actions={
-          <NewBundleButton
-            onNewBundle={onNewBundle}
-            onImport={handleImportClick}
-            onOpenFolder={onOpenFolder}
-            openFolderDisabledReason={openFolderDisabledReason}
-            isImporting={isImporting}
-          />
-        }
+        actions={<StartChooserTrigger onClick={openChooser} />}
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         {storageBar}
         {/* Hero Title */}
-        <div ref={titleRef} className="mb-10 hidden sm:mb-12 md:block">
+        <div ref={titleRef} className="mb-12 hidden sm:mb-14 md:block">
           <div className="relative mb-1 inline-block">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="text-[38px] leading-none font-extrabold tracking-[-0.03em] text-foreground sm:text-[46px]">
               Skrebe
             </h1>
             <TitleAccent />
           </div>
-          <p className="mt-2 text-sm font-medium text-foreground-muted">
+          <p className="mt-4 text-base text-foreground-muted">
             Kriolu Translation Editor
           </p>
         </div>
 
         {/* Search Bar */}
-        <div className="relative mb-8 max-w-xl sm:mb-10">
+        <div className="relative mb-8 sm:mb-10">
           <svg
-            className="absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-foreground-faint"
+            className="absolute top-1/2 left-[18px] h-5 w-5 -translate-y-1/2 text-foreground-faint"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -301,10 +379,10 @@ export function Home({
           </svg>
           <input
             type="text"
-            placeholder="Search documents..."
+            placeholder="Search documents…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-border bg-background py-3 pr-4 pl-12 text-sm text-foreground shadow-sm transition-all placeholder:text-foreground-faint focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-card py-[15px] pr-4 pl-[50px] text-[15px] text-foreground shadow-sm transition-all placeholder:text-foreground-faint focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"
           />
         </div>
 
@@ -318,7 +396,7 @@ export function Home({
 
       {/* Mobile FAB */}
       <button
-        onClick={onNewBundle}
+        onClick={openChooser}
         className="fixed right-6 bottom-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:bg-primary-hover active:scale-95 sm:hidden"
         style={{
           bottom: "max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem))",
@@ -341,6 +419,17 @@ export function Home({
           onCancel={() => setDeleteTarget(null)}
         />
       )}
+
+      <StartChooser
+        open={chooserOpen}
+        onClose={closeChooser}
+        onPick={handleCreateBundle}
+        onImport={handleImportClick}
+        isImporting={isImporting}
+        onOpenFolder={onOpenFolder}
+        openFolderDisabledReason={openFolderDisabledReason}
+        adapterMode={storageMode}
+      />
     </div>
   );
 }

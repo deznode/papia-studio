@@ -5,6 +5,7 @@ import type {
   DocumentBundle,
   Annotation,
   GlossaryEntry,
+  BundleMode,
 } from "@papia/text-core";
 import { Editor, type EditorHandle } from "./Editor";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
@@ -46,6 +47,33 @@ interface SplitViewProps {
   proofreadOverlay?: boolean;
   /** Spec 050: forwarded to the target Editor's stale-detector ViewPlugin. */
   onProofreadStale?: (paragraphId: string) => void;
+  /**
+   * Spec 050 refactor / W1 — bundle mode. Drives the audit-A1 fix: when
+   * `monolingual`, the target-only header (with `KRIOLU / SOTAVENTO`
+   * eyebrow and `+ Add English source` affordance) is **not rendered**
+   * — converting mono → bilingual is a deliberate command, not a chrome
+   * button. Bilingual + source-only paths are unchanged.
+   */
+  mode?: BundleMode;
+  /**
+   * Spec 050 refactor / W4 — user preference for the line-number gutter
+   * in monolingual mode. Forwarded to the target Editor; bilingual mode
+   * ignores it. Defaults to `false` per the manuscript-first surface.
+   */
+  lineNumbers?: boolean;
+  /**
+   * Spec 050 refactor / W7 §9 — IDE / raw-source view for monolingual
+   * documents. When `true`, the centered manuscript card wrapper is
+   * skipped and the target Editor renders edge-to-edge so the monospace
+   * surface fills the editor pane.
+   */
+  sourceView?: boolean;
+  /**
+   * PR #123 fix #3 — forwarded onto every target `<Editor>` instance so
+   * the page can observe target-view remounts and reattach its proofread
+   * effects.
+   */
+  onTargetViewEpochChange?: (epoch: number) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -162,7 +190,12 @@ export function SplitView({
   onAddToGlossary,
   proofreadOverlay,
   onProofreadStale,
+  mode,
+  lineNumbers = false,
+  sourceView = false,
+  onTargetViewEpochChange,
 }: SplitViewProps) {
+  const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
   const [activeTab, setActiveTab] = useState<"source" | "target">("target");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -337,6 +370,10 @@ export function SplitView({
         onAddToGlossary={onTargetAddToGlossary}
         proofreadOverlay={proofreadOverlay}
         onProofreadStale={onProofreadStale}
+        monolingual={isMonolingual}
+        lineNumbers={lineNumbers}
+        sourceView={sourceView}
+        onViewEpochChange={onTargetViewEpochChange}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -406,7 +443,7 @@ export function SplitView({
         <div className="flex flex-1 flex-col overflow-hidden">
           {hasTarget ? (
             <>
-              {targetOnlyHeader}
+              {!isMonolingual && targetOnlyHeader}
               {targetEditor}
             </>
           ) : (
@@ -498,6 +535,7 @@ export function SplitView({
                 onAddToGlossary={onTargetAddToGlossary}
                 proofreadOverlay={proofreadOverlay}
                 onProofreadStale={onProofreadStale}
+                onViewEpochChange={onTargetViewEpochChange}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -511,14 +549,35 @@ export function SplitView({
     );
   }
 
-  // Desktop single-pane: full-width sidebar-to-sidebar, no opposing pane, no divider
+  // Desktop single-pane: full-width sidebar-to-sidebar, no opposing pane, no divider.
+  // Monolingual desktop wraps the target editor in a centered manuscript card
+  // (W4 §2.W4.3) inside a flex container so the editor still has a bounded
+  // height (CM6 keeps its internal scroll). Bilingual / source-only paths and
+  // mobile keep the edge-to-edge layout.
   if (isSinglePane) {
+    // W7 §9 — Source view is an IDE-style edge-to-edge surface, so drop
+    // the centered manuscript card wrapper. The CM6 sourceView theme
+    // (bilingual monospace + edge-to-edge) fills the pane on its own;
+    // wrapping it in the card would re-introduce the reading-mode padding
+    // and undo the IDE look.
+    if (hasTarget && isMonolingual && !sourceView) {
+      return (
+        <div className="flex flex-1 overflow-hidden bg-background-secondary px-7 pt-8 pb-8">
+          <div className="mx-auto flex w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            {/* targetEditor's outer `relative flex-1 overflow-hidden` fills the
+             * card; CM6's monolingualTheme provides the manuscript padding
+             * (36px / 40px on `.cm-content`). */}
+            {targetEditor}
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="flex flex-1 overflow-hidden">
         <div className="flex w-full flex-col">
           {hasTarget ? (
             <>
-              {targetOnlyHeader}
+              {!isMonolingual && targetOnlyHeader}
               {targetEditor}
             </>
           ) : (
@@ -616,6 +675,7 @@ export function SplitView({
             onAddToGlossary={onTargetAddToGlossary}
             proofreadOverlay={proofreadOverlay}
             onProofreadStale={onProofreadStale}
+            onViewEpochChange={onTargetViewEpochChange}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">

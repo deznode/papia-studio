@@ -501,6 +501,11 @@ export class FilesystemStorageAdapter implements StorageAdapter {
         title: id,
         updatedAt: new Date(md.lastModified).toISOString(),
         ...(sourcePreview !== undefined && { sourcePreview }),
+        // FS = monolingual by construction (ADR-0023). Bilingual creation is
+        // rejected at create() so every bundle on disk is single-pane. The
+        // .papia.json sidecar never carried bundle.source either, so even legacy
+        // FS bundles (created before ADR-0023) reload as monolingual.
+        mode: "monolingual",
       });
     }
     return previews.sort((a, b) => {
@@ -512,6 +517,19 @@ export class FilesystemStorageAdapter implements StorageAdapter {
 
   async create(input: CreateBundleInput = {}): Promise<DocumentBundle> {
     const { source, target, title } = input;
+
+    // ADR-0023: FS-mode is monolingual-only. Bilingual round-trip would
+    // require sidecar source-text persistence (rejected — see spec
+    // 2026-06-03-mode-convert-and-fs-monolingual-design.md). Reject at the
+    // adapter boundary so the StartChooser, page-level create flows, and
+    // any future caller all hit the same error.
+    if (source !== undefined) {
+      throw new Error(
+        "Bilingual documents are not supported in folder mode. " +
+          "Switch to browser storage from the home screen."
+      );
+    }
+
     const now = new Date().toISOString();
 
     // Title-derived slug becomes the on-disk filename (and the bundle id).
@@ -520,10 +538,13 @@ export class FilesystemStorageAdapter implements StorageAdapter {
     // without an unbounded probe.
     const bundleId = await this.resolveCreateId(title);
 
-    const isZeroArg = source === undefined && target === undefined;
-    const hasSource = source !== undefined;
-    const hasTarget = isZeroArg || target !== undefined;
-
+    // Post-guard invariant (ADR-0023): `source` is always undefined here,
+    // so the bundle is monolingual by construction. We omit `mode` from
+    // the on-disk payload — `listWithPreview` and `get` both reconstruct
+    // `mode: "monolingual"` on read, and the sidecar schema (v1) can't
+    // carry mode anyway (see follow-up: spec 050 sidecar v2). Target is
+    // always present: either the caller-supplied text or "" for the
+    // zero-arg StartChooser path.
     const bundle: DocumentBundle = {
       version: BUNDLE_VERSION,
       meta: {
@@ -531,14 +552,12 @@ export class FilesystemStorageAdapter implements StorageAdapter {
         title: title ?? bundleId,
         createdAt: now,
         updatedAt: now,
-        ...(hasSource && { sourceLanguage: LANGUAGE.ENGLISH }),
-        ...(hasTarget && { targetLanguage: LANGUAGE.KRIOLU }),
+        targetLanguage: LANGUAGE.KRIOLU,
         ...(input.provenance && { source: input.provenance }),
         dialect_preference: "general",
         fileExtension: "md",
       },
-      ...(hasSource && { source: { text: source ?? "" } }),
-      ...(hasTarget && { target: { text: target ?? "" } }),
+      target: { text: target ?? "" },
       reviewLog: [
         {
           id: nanoid(),

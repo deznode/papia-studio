@@ -145,6 +145,14 @@ The production deltas from plan.md "Design Assets" all landed: CM6 `Decoration.m
 
 A v2 candidate surfaced during W4/W5: a per-change hover mini-toolbar (✓ / ✕ at the diff-hunk level) was deferred — see the W4 confessions for the rationale.
 
+## Refactor follow-up (2026-06)
+
+A chrome-only refactor (`feat/050-proofread-refactor`, W1–W5) reshaped the activity bar, editor surface, and header IA around the existing pipeline. **Behavior is unchanged** (FR-001…FR-009, the API contract, paragraph segmentation, hash-based stale detection, and ADR-0021 prompt-cache invariance are all preserved by construction — the `/api/proofread` route, `proofreadService`, prompt builders, `useProofread` reducer, `applyCandidateInEditor`, and the paragraph-hash stale detector were not touched). The v2 mini-toolbar shipped here (see [`arkhe/specs/050-proofread-mode/refactor-plan.md`](../../arkhe/specs/050-proofread-mode/refactor-plan.md) §W3).
+
+**No new ADR is needed.** The `RightPanel` union (`packages/skrebe-web/src/types.ts`) already enforces mutual exclusion across panel slots at the type level; W5 only added a `"proofread"` member + UI semantics ("the Proofread slot occupies the Issues slot in monolingual mode") and a mode-coercion effect on bundle-mode flip. Revisit only if review surfaces a stronger structural argument for a separate ADR.
+
+**Known follow-up — bilingual create flow (Skrebe IA, out of scope here).** During the W6 docs pass we noticed the consequence of the W1 chrome branch: today's only first-class create surface is the `[+ New]` button on `/skrebe`, which always produces a monolingual bundle (`adapter.create({ title })` with zero args → `target`-only → `getBundleMode() = "monolingual"`). The `+ Add English source` affordance inside the editor's target-pane header exists, but it is suppressed in monolingual mode (per refactor-plan §4 — "no conversion command between mono ↔ bilingual"). A curator who wants to start a brand-new English → Kriolu translation has no first-class entry point today; the path is import-an-existing-`.papia.json` or use the FS folder mode. **Decision:** treat as a Skrebe-side IA gap to be addressed by a separate spec (Home create modes / chevron menu options / `New bilingual` item), not as part of this refactor PR. Cross-references: [`arkhe/specs/050-proofread-mode/spec.md` §Visual Direction (monolingual, post-refactor)](../../arkhe/specs/050-proofread-mode/spec.md), [`visual-audit.md` §Refactor delta](../../arkhe/specs/050-proofread-mode/visual-audit.md).
+
 ## See also
 
 - [spec.md](../../arkhe/specs/050-proofread-mode/spec.md) — requirements

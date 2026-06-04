@@ -311,7 +311,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
         <div className="relative hidden md:block" ref={dropdownRef}>
           <button
             onClick={() => setPopoverOpen((prev) => !prev)}
-            className="flex h-11 w-11 items-center justify-center rounded-md border border-border transition-all hover:bg-background-secondary"
+            className="flex h-[38px] w-[38px] items-center justify-center rounded-md border border-border text-foreground-muted transition-all hover:bg-background-secondary hover:text-foreground"
             aria-expanded={popoverOpen}
             aria-haspopup="true"
             aria-label="Account menu"
@@ -319,7 +319,7 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
             {isSignedIn && displayName ? (
               <UserAvatar name={displayName} avatarUrl={avatarUrl} />
             ) : (
-              <User className="h-5 w-5 text-foreground-muted" />
+              <User className="h-[18px] w-[18px]" />
             )}
           </button>
 

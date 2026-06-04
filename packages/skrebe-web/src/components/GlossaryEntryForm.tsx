@@ -274,7 +274,7 @@ export function GlossaryEntryForm({
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Context or guidance for translators..."
+              placeholder="Context or guidance for translators…"
               rows={2}
               className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-faint focus:ring-2 focus:ring-ring focus:outline-none"
             />

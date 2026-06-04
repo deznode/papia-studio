@@ -2292,7 +2292,7 @@ export default function EditorPage() {
       <div className="flex h-screen w-screen items-center justify-center bg-background">
         <div className="flex items-center gap-3 text-foreground-muted">
           <Spinner className="h-5 w-5" />
-          Loading...
+          Loading…
         </div>
       </div>
     );

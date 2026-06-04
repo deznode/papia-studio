@@ -12,7 +12,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-foreground-muted" />
         <Input
           type="search"
-          placeholder="Search documents..."
+          placeholder="Search documents…"
           className="h-9 w-full max-w-[320px] border-border-muted bg-background pl-9 transition-colors focus:border-ring"
           ref={ref}
           {...props}

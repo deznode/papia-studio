@@ -47,7 +47,7 @@ export function BundleList({
           </svg>
           <input
             type="text"
-            placeholder="Find translation..."
+            placeholder="Find translation…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-md border border-border bg-background-tertiary py-1.5 pr-3 pl-9 text-xs text-foreground placeholder-foreground-faint transition-all outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/20"

@@ -167,7 +167,7 @@ export function UserWordForm({
               onChange={(e) => setPos(e.target.value as PartOfSpeech | "")}
               className="w-full rounded-md border border-border bg-background px-3 py-2 text-[13px] text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
             >
-              <option value="">Select...</option>
+              <option value="">Select…</option>
               {POS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
@@ -234,7 +234,7 @@ export function UserWordForm({
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Usage notes, context..."
+              placeholder="Usage notes, context…"
               rows={2}
               className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-foreground-faint focus:ring-2 focus:ring-ring focus:outline-none"
             />

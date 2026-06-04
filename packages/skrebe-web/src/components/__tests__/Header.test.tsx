@@ -110,7 +110,7 @@ describe("Header — mode chip", () => {
 
   it("Export button shows 'Export' in both modes (no 'Save & share' variant)", () => {
     const { rerender } = render(<Header {...minimalProps} mode="bilingual" />);
-    // Use accessible name (aria-label "Export Markdown" or visible "Export")
+    // Both aria-label and visible text are "Export Markdown" post-C1 sweep.
     expect(screen.getByRole("button", { name: /^export/i })).toBeTruthy();
     // Should NOT find a "Save & share" button anywhere
     expect(screen.queryByText(/save & share/i)).toBeNull();

@@ -201,7 +201,7 @@ export function Home({
               </div>
 
               <p className="mb-6 line-clamp-3 flex-1 text-sm leading-relaxed text-foreground-muted">
-                {bundle.sourcePreview || "No content yet..."}
+                {bundle.sourcePreview || "No content yet…"}
               </p>
 
               <div className="mt-auto flex items-center justify-between">
@@ -379,7 +379,7 @@ export function Home({
           </svg>
           <input
             type="text"
-            placeholder="Search documents..."
+            placeholder="Search documents…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-lg border border-border bg-card py-[15px] pr-4 pl-[50px] text-[15px] text-foreground shadow-sm transition-all placeholder:text-foreground-faint focus:border-primary/40 focus:ring-2 focus:ring-primary/20 focus:outline-none"

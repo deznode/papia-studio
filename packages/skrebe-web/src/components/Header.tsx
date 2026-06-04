@@ -258,7 +258,7 @@ function OverflowMenu({
                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              {isChecking ? "Checking..." : "Check my Kriolu"}
+              {isChecking ? "Checking…" : "Check my Kriolu"}
               {checkSummary && checkSummary.total > 0 && (
                 <CheckSummaryBadge summary={checkSummary} />
               )}
@@ -741,7 +741,7 @@ export function Header({
                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                   />
                 </svg>
-                Check
+                Check my Kriolu
                 {checkSummary && checkSummary.total > 0 && (
                   <CheckSummaryBadge summary={checkSummary} />
                 )}
@@ -787,7 +787,7 @@ export function Header({
               d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12"
             />
           </svg>
-          Export
+          Export Markdown
         </button>
       </div>
     </header>

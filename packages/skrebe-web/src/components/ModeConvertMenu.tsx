@@ -99,9 +99,9 @@ export function ModeConvertMenu({
 
       {pendingDestructive && (
         <ConfirmDialog
-          title="Convert to monolingual?"
+          title="Convert to Monolingual?"
           message="Source pane content will be permanently deleted. This cannot be undone."
-          confirmLabel="Convert to monolingual"
+          confirmLabel="Convert to Monolingual"
           variant="destructive"
           onConfirm={() => {
             setPendingDestructive(false);

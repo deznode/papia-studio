@@ -132,7 +132,7 @@ export function TranslationMemorySection({
         description="Load translation memory from a TMX file"
       >
         <label className="cursor-pointer text-sm text-foreground-muted transition-colors hover:text-foreground">
-          {isImporting ? "Importing..." : "Import"}
+          {isImporting ? "Importing…" : "Import"}
           <input
             ref={fileInputRef}
             type="file"

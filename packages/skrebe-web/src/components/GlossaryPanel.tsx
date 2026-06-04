@@ -215,7 +215,7 @@ export function GlossaryPanel({
             className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             title="Import glossary"
           >
-            {isImporting ? "Importing..." : "Import"}
+            {isImporting ? "Importing…" : "Import"}
           </button>
           <span className="text-foreground-faint">|</span>
           <button

@@ -7,45 +7,123 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-06-04
+
 ### Added
 
 #### @papia/vscode-papia
 
-- **`@papia/vscode-papia@0.3.2` — bundled Cape Verdean Kriolu cSpell dictionary via the cSpell extension API** ([#101](../../pull/101), [ADR-0016](docs/adr/0016-bundle-kriolu-dictionary-via-cspell-extension-api.md)): the `@papia/cspell-kea` Kriolu wordlist (3267 entries today, expanding over time) now auto-registers with `streetsidesoftware.code-spell-checker` via its public `registerConfig()` API on every activation, in any workspace — including writing-only workspaces with no `package.json`. New `scripts/bundle-cspell-kea.mjs` runs from `prebuild` / `prepackage` so every `.vsix` ships the latest npm snapshot at `extension/dist/{kea.txt, cspell-ext.json}`. The bundled `cspell-ext.json` uses `languageSettings` with `languageId: "*"` to enable the `kea` dictionary across all file types (the top-level `dictionaries` form doesn't reliably auto-enable when a config is registered via `registerConfig()` — matches the pattern used by official cSpell companion language extensions). New `workspaceContains:**/papia.config.json` activation event ensures dictionary registration fires in `.mdx`-only writing workspaces where `onLanguage:mdx` would otherwise never fire (in a clean profile without an MDX language extension, `.mdx` files open as Plain Text). `extensionDependencies: ["streetsidesoftware.code-spell-checker"]` makes cSpell auto-install on update via VS Code's standard dependency mechanism. The legacy npm-install + `.cspell.json` patch flow is rescoped to CLI/CI consumers under the renamed command **ALUPEC: Set Up cSpell for CLI/CI**. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#032--2026-05-21).
-- **K-Txeka extension mark** (`@papia/vscode-papia@0.3.1`): the extension now ships with the K-Txeka mark (the Skrebe K + gold diamond signature + gold checkmark) as its marketplace icon. Shows in the VS Code Extensions sidebar list, the marketplace listing's big tile, and sideload installs. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#031--2026-05-16).
+- **`@papia/vscode-papia@0.3.2` — bundled Kriolu cSpell dictionary via the cSpell extension API** ([#101](../../pull/101), [ADR-0016](docs/adr/0016-bundle-kriolu-dictionary-via-cspell-extension-api.md)): the bundled `kea` Kriolu wordlist now auto-registers with cSpell on activation in any workspace, including writing-only ones with no `package.json`.
+  - cSpell auto-installs via `extensionDependencies` on VS Code's standard update mechanism.
+  - Activation also fires on `workspaceContains:**/papia.config.json` so `.mdx`-only workspaces (which open as Plain Text without an MDX language extension) get covered.
+  - The legacy npm-install + `.cspell.json` patch flow is rescoped to CLI/CI consumers under the renamed command **ALUPEC: Set Up cSpell for CLI/CI**.
+  - Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#032--2026-05-21).
+- **K-Txeka extension mark** (`@papia/vscode-papia@0.3.1`): the extension ships with the K-Txeka mark (Skrebe K + gold diamond + gold checkmark) as its marketplace icon. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#031--2026-05-16).
+
+#### @papia/text-cli
+
+- **`@papia/text-cli@0.3.0` — `--reporter=kriolu` Kriolu Proofread Report mode**: new reporter emits the canonical Kriolu Proofread Report markdown — the source-of-truth report shape consumed by the `kriolu-proofread` Claude Code skill.
+  - Output is deterministic given `(diagnostics, summary, generatedAt)`.
+  - Honors `--editor` / `--editor-url-template` / `--skrebe-host` for per-diagnostic deep links; surfaces the `papia` version in the report header.
+  - Diagnostics are grouped per file into `### Errors` / `### Warnings` / `### Info` sections.
+  - Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#030--2026-05-25).
 
 #### @papia/skrebe-web
 
-- **Glossary marketplace** (spec [043-glossary-marketplace](arkhe/specs/043-glossary-marketplace/), [#97](../../pull/97)): new `/marketplace` route lets users browse and install curated glossary presets (domain-specific Kriolu vocabularies) into their workspace `papia.glossary.json`. Smoke-test fixes against the seed preset shipped as a follow-up. A `MarketplaceIcon` card was later added to the marketing tools grid on the home page (reclaiming the slot vacated by the cspell-kea sunset; see Removed below) so the marketplace surfaces alongside Skrebe, Papia ASR, and the other product tiles.
+- **Glossary marketplace** (spec [043-glossary-marketplace](arkhe/specs/043-glossary-marketplace/), [#97](../../pull/97)): new `/marketplace` route lets users browse and install curated glossary presets (domain-specific Kriolu vocabularies) into their workspace `papia.glossary.json`. A `MarketplaceIcon` card on the home tools grid surfaces it alongside Skrebe, Papia ASR, and the dictionary.
+
+- **Dictionary workbench — multi-source datasets + user-owned collections** (specs [047-dictionary-workbench-refresh](arkhe/specs/047-dictionary-workbench-refresh/) [#116](../../pull/116), [048-dictionary-collections](arkhe/specs/048-dictionary-collections/) [#117](../../pull/117), [ADR-0020](docs/adr/0020-dictionary-collections-data-model.md)): the `/dictionary` route is now a real workbench with bundled datasets *and* user-owned collections under one roof.
+  - **Bulk editing**: row checkboxes, bulk-mode toolbar, mass Mark-resolved across `needs-review` entries (ADR-0011 virtual flags), per-entry edit/restore.
+  - **My Collections**: a curator surface for user-owned dictionaries — sidebar group with kebab CRUD (rename / delete / set default), New Collection modal, collection-first Add Word.
+  - **Mobile parity**: full mobile workbench (list / detail / sticky CTA / filters sheet / suggest-fix sheet) — feature-equivalent to desktop.
+  - **Import / Export per collection**: CSV + JSON parser/serializer with round-trip integrity, CLI-compatible.
+
+- **Glossary editor + glossary↔dictionary integration** (spec [049-glossary-dict-integration](arkhe/specs/049-glossary-dict-integration/), [#119](../../pull/119), [ADR-0021](docs/adr/0021-glossary-dictionary-integration-contracts.md)): new `/glossary` route with a two-pane editor for `papia.glossary.json` policies, plus opt-in dictionary context for translations.
+  - **`/glossary` route**: list + detail editor with policy chips (must / should / avoid), cross-ref D-badges back into dictionary collections, "In dictionary" card, deep-link contract `?selectedId={GlossaryEntry.id}`.
+  - **Dictionary cross-refs**: dictionary row G-badge + EntryDetail glossary inlay shows which policies apply to a term; "Open in glossary" jumps to the policy editor.
+  - **Opt-in translation context**: per-collection "Use for translation" toggle ships writable collection entries into `/api/translate` as `<dictionary_context>`. Empty toggle list → byte-identical prompt to pre-spec-049 (prompt-cache invariance).
+  - **`.papia-preset.json` preset bundles**: export one collection + the device-local global glossary as a curator hand-off bundle; import previews changes before commit and merges atomically (skip-on-`source` for glossary).
+
+- **Proofread mode + monolingual editor refactor** (spec [050-proofread-mode](arkhe/specs/050-proofread-mode/), [#122](../../pull/122) + [#123](../../pull/123), [ADR-0022](docs/adr/0022-monolingual-proofread-mode.md), [ADR-0023](docs/adr/0023-fs-mode-is-monolingual-only.md)): a Kriolu-only writing surface with paragraph-level AI proofread suggestions, plus a chrome refactor so monolingual is a first-class mode alongside bilingual.
+  - **Monolingual mode**: single-pane editor when `mode: "monolingual"` (or `bundle.source` is empty/absent). FS-mode (folder storage) is monolingual-only by construction.
+  - **Proofread (`/api/proofread`)**: per-paragraph or whole-document AI proofread via Vercel AI SDK + Gemini with structured Zod output; same BYOK / rate-limit / `x-eval-run` posture as `/api/translate`. FR-007 caps (20,000 chars, 200 paragraphs, 200 rule hints) return HTTP 413 with explicit cap codes.
+  - **Editor surface**: ✦ gutter button for inline "Quick Polish", inline overlays with per-span ✓/✕ mini toolbar, right-rail proposal queue with j/k/y/n shortcuts and Two-Tab idiom, paragraph-hash stale detection so edits invalidate proposals automatically.
+  - **Mode conversion**: header mode chip is a clickable dropdown — monolingual ↔ bilingual, with a confirm modal on the destructive bilingual → mono direction.
+  - **Mobile parity**: bottom-sheet proposal queue (50/90 snap), ≥44px tap-target audit, mobile popover anchoring, OverflowMenu hosts Source view + Convert.
+  - **Eval harness**: `pnpm eval:proofread` regression harness against a `proofread-pairs.json` corpus.
+
+#### Project-wide
+
+- **Kriolu plugin extraction at `plugins/kriolu/`**: the `kriolu-code-auditor` and `kriolu-proofread` Claude Code skills, hooks, libraries, and tests are now packaged as a reusable Claude-marketplace plugin (registered via `.claude-plugin/marketplace.json`). The plugin pairs with the new `papia lint --reporter=kriolu` mode in `@papia/text-cli@0.3.0` so downstream consumers (skola.dev) can drop their forked report-formatting code. Renames `kriolu-audit` skill → `kriolu-code-auditor`.
+
+- **ALUPEC orthography rules — c/q elimination + forbidden diacritics** (spec [046-alupec-ortho-rules](arkhe/specs/046-alupec-ortho-rules/), [#108](../../pull/108), [ADR-0019](docs/adr/0019-alupec-c-q-elimination-and-forbidden-diacritics.md)): expanded ALUPEC rule coverage in `@papia/text-core` so `c`/`q` consonants and Portuguese diacritics (`ñ`, circumflex, grave) are flagged as ALUPEC violations.
+  - New `c → k` elimination rule family + `ñ` / `^` / `` ` `` forbidden-char rules + `TILDE_A` (`ã`) consistency check.
+  - `alupec.strictSpec` setting in `skrebe-web` opts in to spec-strict checking; `papia.config.json` overrides per ADR-0014.
+  - The broad `C_HARD` rule is overlap-deferred via `RULE_OWNED_TOKENS` so it no longer double-fires with specific function-word rules on shared tokens (`co`, `porque`).
 
 ### Changed
 
 #### @papia/vscode-papia
 
-- **`@papia/vscode-papia@0.4.0` — Papia Studio rebrand** ([#105](../../pull/105), spec [044-vscode-papia-rebrand](arkhe/specs/044-vscode-papia-rebrand/)): clean-break rename of the VS Code extension surface in one shot — no migration shim, no legacy command aliases, no settings fallback reader. The extension is now branded as **Papia Studio**, the home for upcoming sibling features (Translation Memory, glossary tooling, ASR integration) alongside ALUPEC orthography linting. **Breaking for users:** 10 command IDs renamed `alupec.*` → `papia.*` (9 stay under the **ALUPEC** palette category; `papia.openConfig` moves to the new **Papia** category); 9 setting keys renamed (`alupec.configPath` → `papia.configPath` at the root; the eight orthography settings nest under `papia.alupec.*`). Old `alupec.*` settings in `settings.json` are silently ignored — copy values to the new keys. Custom keybindings referencing `"command": "alupec.X"` fall silent — search-and-replace `alupec.` → `papia.` in `keybindings.json`; the rest of the binding stays the same. The one-time cSpell setup prompt may re-appear once (workspaceState key migrated `alupec.setupPromptDone` → `papia.setupPromptDone`). The output channel is now **"Papia Studio"**; status-bar text is `Papia $(check)` / `Papia $(error) N $(warning) M`; toast and error prefixes are `Papia:` / `Papia Studio:`. The semantic diagnostic source label (`source: "alupec"`) is **intentionally preserved** — it identifies the rule system, not the product. Internal feature-folder restructure under `src/alupec/` (ALUPEC-specific commands, adapters, status bar, cSpell wiring) and `src/shared/` (config loader, workspace-config watcher, utils, `papia.openConfig`); `extension.ts` collapses from 776 → 36 lines as a DI wiring entry point. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#040--2026-05-21).
+- **`@papia/vscode-papia@0.4.0` — Papia Studio rebrand** ([#105](../../pull/105), spec [044-vscode-papia-rebrand](arkhe/specs/044-vscode-papia-rebrand/)): clean-break rename of the extension surface in one shot. The extension is now **Papia Studio**, the home for upcoming sibling features (Translation Memory, glossary tooling, ASR integration) alongside ALUPEC linting.
+  - **Breaking — 10 command IDs renamed** `alupec.*` → `papia.*` (9 stay under the **ALUPEC** palette category; `papia.openConfig` moves to a new **Papia** category). Custom keybindings: search-and-replace `alupec.` → `papia.` in `keybindings.json`.
+  - **Breaking — 9 settings renamed**: `papia.configPath` at root + eight orthography settings under `papia.alupec.*`. Old `alupec.*` keys are silently ignored — copy values to the new keys.
+  - **One-time prompt may re-appear**: the cSpell setup prompt's workspaceState key was renamed `alupec.setupPromptDone` → `papia.setupPromptDone`.
+  - **Preserved on purpose**: the diagnostic `source: "alupec"` label identifies the rule system, not the product.
+  - Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#040--2026-05-21).
 
 #### @papia/skrebe-web
 
-- **Production rate limiter + health checks hardened** (spec [040-health-ratelimit](arkhe/specs/040-health-ratelimit/), [ADR-0015](docs/adr/0015-upstash-redis-rate-limiting.md)): the in-process `Map` rate limiter migrated to `@upstash/ratelimit` v2 backed by Fly-provisioned Upstash Redis (`fly redis create --region iad`), so rate-limit state survives Fly cold starts. Two-layer defense: IP-keyed token-bucket burst (60/hr) + tier sliding-window quota (anon 5/hr, auth 50/day) — the advertised demo caps are now actually enforced. `/api/health` stays shallow (Fly-polled, `{status, uptime_seconds}` with zero downstream calls) per Fly's official guidance; new off-band `/api/health/deep` reports Clerk/Gemini/Upstash env presence + Upstash PING reachability (2s timeout, 10s in-memory cache) for ops visibility. Upstash rate-limiters use an explicit 1s timeout with fail-open semantics so Redis hiccups don't gate request paths. Operator setup: see [`RELEASING.md`](RELEASING.md) "One-time per-environment setup — Upstash Redis for rate limiter".
+- **Production rate limiter + health checks hardened** (spec [040-health-ratelimit](arkhe/specs/040-health-ratelimit/), [ADR-0015](docs/adr/0015-upstash-redis-rate-limiting.md)): the in-process `Map` rate limiter migrated to `@upstash/ratelimit` v2 backed by Fly-provisioned Upstash Redis, so rate-limit state survives cold starts.
+  - **Two-layer defense**: IP-keyed token-bucket burst (60/hr) + tier sliding-window quota (anon 5/hr, auth 50/day) — the advertised demo caps are now actually enforced.
+  - **Health surfaces split**: `/api/health` stays shallow (Fly-polled, zero downstream calls); new `/api/health/deep` reports Clerk/Gemini/Upstash env + Upstash PING with a 2s timeout and 10s cache.
+  - **Fail-open under Redis hiccups**: rate-limiters use a 1s timeout with fail-open semantics so Redis issues don't gate the request path.
+  - Operator setup: [`RELEASING.md`](RELEASING.md) "One-time per-environment setup — Upstash Redis for rate limiter".
 
 ### Fixed
 
 #### @papia/vscode-papia
 
-- **`@papia/vscode-papia@0.3.3` — recursive `workspaceContains` activation glob** ([#103](../../pull/103)): the 0.3.2 manifest declared `workspaceContains:papia.config.json`, which per VS Code's relative-glob semantics only matches at the workspace root — so a `.mdx`-only workspace with the config under a subdirectory wouldn't activate the extension in a clean profile, defeating the activation-event addition shipped in 0.3.2. Changed to `workspaceContains:**/papia.config.json` to match the recursive convention used by other config-driven extensions (ESLint, Prettier). The 0.3.2 CHANGELOG entry already promised "at any depth"; this hotfix makes the manifest match that promise. Caught by Codex on PR #102. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#033--2026-05-21).
-- **`@papia/vscode-papia@0.3.2` — walk-up `papia.config.json` discovery parity with the CLI** ([#94](https://github.com/deznode/papia-studio/issues/94)): the extension now walks from the workspace folder up the directory tree looking for `papia.config.json`, matching `@papia/text-cli`'s discovery behavior. Previously, opening a subdirectory as your workspace silently fell through to settings defaults when an ancestor config existed — same files, different verdicts between `papia lint` (strict) and the extension's Problems panel (defaults). Walk-up is capped at `$HOME` and skipped in untrusted workspaces (tighter than the CLI; the extension activates on language events and would otherwise read configs the user never opened, including `envVar:` API-key indirections). Granting trust now auto-reloads the resolved config via `onDidGrantWorkspaceTrust` — no manual window reload needed to pick up an ancestor config after trusting. Walk-up is powered by a new shared `findConfigUp` export from the Node-only `@papia/text-core/node` subpath introduced in `@papia/text-core@0.2.0` (promoted from text-cli — same signature, same behavior; subpath isolation keeps `node:fs` out of the main barrel so `skrebe-web` client modules stay Turbopack-safe). The extension now does one `node:fs.existsSync` read in production code; all other I/O still goes through `vscode.workspace.fs`. Pins the extension to the workspace side of Remote-SSH / dev-containers (already implicit) and forecloses future `vscode.dev` web-host support until a `browser` field is added. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#032--2026-05-21).
+- **`@papia/vscode-papia@0.3.3` — recursive `workspaceContains` activation glob** ([#103](../../pull/103)): the 0.3.2 manifest declared `workspaceContains:papia.config.json` (root-only per VS Code's relative-glob semantics) — so a `.mdx`-only workspace with the config under a subdirectory wouldn't activate in a clean profile. Changed to `workspaceContains:**/papia.config.json` to match the recursive convention used by ESLint and Prettier. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#033--2026-05-21).
+
+- **`@papia/vscode-papia@0.3.2` — walk-up `papia.config.json` discovery parity with the CLI** ([#94](https://github.com/deznode/papia-studio/issues/94)): the extension now walks from the workspace folder up the directory tree looking for `papia.config.json`, matching `@papia/text-cli`. Previously, opening a subdirectory as your workspace silently fell through to settings defaults when an ancestor config existed.
+  - Walk-up is capped at `$HOME` and skipped in untrusted workspaces (tighter than the CLI).
+  - Granting trust auto-reloads the resolved config via `onDidGrantWorkspaceTrust` — no manual window reload needed.
+  - Powered by a new shared `findConfigUp` export from the Node-only `@papia/text-core/node` subpath introduced in `@papia/text-core@0.2.0`.
+  - Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#032--2026-05-21).
+
+- **`@papia/vscode-papia@0.3.1` — DIGRAPH skip-mask awareness**: the `DIGRAPH_TX / DJ / LH / NH` rule family now uses the shared skip mask (fenced code, inline code, HTML tags, JSX expressions, YAML frontmatter), matching the function-word rules. On a representative cheatsheet, `ALUPEC_DIGRAPH_TX` false positives drop from 7 hits to 1. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#031--2026-05-16).
 
 #### @papia/text-cli
 
-- **`@papia/text-cli@0.1.4` — Unicode-aware word boundaries + brand allowlist** (spec [041-papia-unicode-brand](arkhe/specs/041-papia-unicode-brand/), retro [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md)): every ALUPEC rule regex moved from JavaScript's ASCII-only `\b` to Unicode-aware `\p{L}\p{N}_` lookarounds, so markers and keywords no longer false-match inside words containing non-ASCII letters (e.g. TMA `sa` matched inside `saúdi`; `ka` matched inside `kachupa`). `ALUPEC_DIGRAPH_TX` now consults a small proper-noun allowlist (`ChatGPT`, `Chrome`, `Cherokee`, `Chia`, `Chicago`, `Chechen`) so brand names are no longer rewritten (e.g. `ChatGPT` → `TxatGPT` is gone). A regression-guard test bans raw `\b` in `rules/*.ts`. Bundled `@papia/text-core` upgrade: `0.1.1` → `0.1.2`. Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#014--2026-05-17).
-- **`@papia/text-cli@0.2.0` — defuse-first linter safety + field-retrospective fixes** (spec [042-papia-tma-autofix-safety](arkhe/specs/042-papia-tma-autofix-safety/), [#96](../../pull/96), retro [`docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md`](docs/30-research/text-cli-field-retrospective-intro-python-2026-05.md)): nine consumer-impact fixes from the 2026-05 intro-Python field retrospective. `ALUPEC_TMA_INCONSISTENT` no longer autofixes — previously, `papia fix` conflated `sta` / `sta na` (statal/locative copula) with the aspect marker `ta`, producing semantically wrong rewrites (`sta na lista` → `ta lista`; `Sta kenti!` → `ta kenti!`). All autofixes now preserve capitalization at the `Linter.applyFix` chokepoint, so heading-case and start-of-list-item replacements stay correctly cased (e.g. `### Merge (Junta)` → `### Merge (Djunta)` instead of `### Merge (djunta)`). `ALUPEC_DIGRAPH_TX` skips English-jargon parenthetical glosses like `enkadea (chain)`, `kade (cache)`. New `ALUPEC_NEGATION_NAU_CROSSOVER` rule warns when Barlavento-style `nau + TMA` appears in non-Barlavento text (suppressed by `--dialect=barlavento`; review-only, no autofix). `ALUPEC_NEGATION_KA_POS` adds carve-outs for parenthetical/elliptical `ka` (after `(` or `,`) and `ka na <digit>`. Emphatic uppercase NPIs (`NUNKA`, `NADA`, `NINGEN`, `NINHUN`) downgrade from `error` to `warning` and carry `data.emphatic_uppercase: true` so reporters can compose a "downgraded — emphatic style" hint. **Breaking for downstream JSON consumers:** `ALUPEC_FUNC_AND_CONSISTENCY` annotation count drops from N → 1 per document; the single diagnostic carries `data.related_positions: Array<{start, end}>` and `data.count_summary: {i, e, y}` for the remaining occurrences and per-variant totals. New public exports from `@papia/text-core@0.1.3` (bundled): `isParentheticalGloss`, `PARENTHETICAL_JARGON` allowlist, and optional `RuleMatch.severity?` / `RuleMatch.data?` fields. 848/848 tests pass. Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#020--2026-05-18).
-- **`@papia/vscode-papia@0.3.1` — DIGRAPH skip-mask awareness**: the `DIGRAPH_TX / DJ / LH / NH` rule family now uses the shared skip mask (fenced code, inline code, HTML tags, JSX expressions, YAML frontmatter), matching the behavior the function-word rules already had. On a representative cheatsheet, `ALUPEC_DIGRAPH_TX` false positives drop from 7 hits to 1. Details: [`packages/vscode-papia/CHANGELOG.md`](packages/vscode-papia/CHANGELOG.md#031--2026-05-16).
+- **`@papia/text-cli@0.2.0` — defuse-first linter safety + field-retrospective fixes** (spec [042-papia-tma-autofix-safety](arkhe/specs/042-papia-tma-autofix-safety/), [#96](../../pull/96)): nine consumer-impact fixes from the 2026-05 intro-Python field retrospective.
+  - **`ALUPEC_TMA_INCONSISTENT` no longer autofixes** — `papia fix` previously conflated `sta` / `sta na` (statal/locative copula) with the aspect marker `ta`, producing semantically wrong rewrites.
+  - **Capitalization preserved** at the `Linter.applyFix` chokepoint, so heading-case and start-of-list-item replacements stay correctly cased.
+  - **New `ALUPEC_NEGATION_NAU_CROSSOVER` rule** warns when Barlavento-style `nau + TMA` appears in non-Barlavento text (suppressed by `--dialect=barlavento`).
+  - **`ALUPEC_DIGRAPH_TX` skips English-jargon parenthetical glosses** like `enkadea (chain)`, `kade (cache)`.
+  - **Breaking for downstream JSON consumers**: `ALUPEC_FUNC_AND_CONSISTENCY` annotation count drops from N → 1 per document; the single diagnostic carries `data.related_positions` and `data.count_summary: {i, e, y}`.
+  - Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#020--2026-05-18).
+
+- **`@papia/text-cli@0.1.4` — Unicode-aware word boundaries + brand allowlist** (spec [041-papia-unicode-brand](arkhe/specs/041-papia-unicode-brand/), [#95](../../pull/95)): every ALUPEC rule regex moved from JavaScript's ASCII-only `\b` to Unicode-aware `\p{L}\p{N}_` lookarounds.
+  - Markers no longer false-match inside words containing non-ASCII letters (e.g. `sa` inside `saúdi`, `ka` inside `kachupa`).
+  - `ALUPEC_DIGRAPH_TX` consults a proper-noun allowlist so brand names (`ChatGPT`, `Chrome`, `Chicago`) are no longer rewritten.
+  - A regression-guard test bans raw `\b` in `rules/*.ts`.
+  - Details: [`packages/text-cli/CHANGELOG.md`](packages/text-cli/CHANGELOG.md#014--2026-05-17).
+
+#### @papia/skrebe-web
+
+- **FS-mode `.mdx` edits no longer orphan to a new `.md`** ([#111](../../pull/111)): saving a `.mdx` file in folder mode was silently creating a sibling `.md` and writing into it instead, so the `.mdx` source went stale. The FS adapter now preserves the source extension on save.
+- **Marketing icons + header sync to design system v2** ([#115](../../pull/115)): home-page tool icons, favicon, OpenGraph image, and apple-touch icon now match the v2 unified marks (Skrebe K with gold diamond + checkmark).
+- **Dictionary sidebar reactivity for empty collections** + mobile collection modal mount fix: the dictionary sidebar no longer goes silent when an empty collection is the active selection; mobile Create / Import / Delete modals now mount above the mobile early-return branch.
 
 ### Removed
 
 #### @papia/cspell-kea
 
-- **`@papia/cspell-kea` npm publication sunset** ([#106](../../pull/106), [ADR-0018](docs/adr/0018-sunset-cspell-kea-npm.md)): we stopped publishing `@papia/cspell-kea` to npm. The package was created from an architectural misunderstanding — cSpell's `extensionDependencies` integration works via bundled dictionaries inside the VS Code extension binary (the path now shipped in `vscode-papia@0.3.2` via `registerConfig()`), not via a separate npm package. Version `2.0.2` stays installable on npm as a legacy artifact; no deprecation notice required. The `packages/cspell-kea/` directory remains as the build input for bundling the dictionary into `vscode-papia`. The package-status table in `README.md` flips `cspell-kea` from **Active** to **Sunset** (links to ADR-0018); the `.github/workflows/release-cspell-kea.yml` CI/CD pipeline was removed; marketing references in `skrebe-web` were rewired to point at the new Glossary Marketplace.
+- **`@papia/cspell-kea` npm publication sunset** ([#106](../../pull/106), [ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)): we stopped publishing `@papia/cspell-kea` to npm. The package was created from an architectural misunderstanding — cSpell's `extensionDependencies` integration works via bundled dictionaries inside the VS Code extension binary (the path now shipped in `vscode-papia@0.3.2` via `registerConfig()`).
+  - Version `2.0.2` stays installable on npm as a legacy artifact; no deprecation notice.
+  - `packages/cspell-kea/` stays in the tree as the build input for bundling the dictionary into `vscode-papia`.
+  - The `.github/workflows/release-cspell-kea.yml` CI pipeline was removed; the README package-status table flips `cspell-kea` from **Active** to **Sunset**.
 
 ## [0.12.0] - 2026-05-14
 
@@ -408,7 +486,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/deznode/papia-studio/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/deznode/papia-studio/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/deznode/papia-studio/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/deznode/papia-studio/compare/v0.9.0...v0.10.0

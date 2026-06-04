@@ -109,6 +109,42 @@ function NavBadge({
   );
 }
 
+function activeRowClass(isActive: boolean, base: string): string {
+  return `${base} ${
+    isActive
+      ? "bg-primary/10 text-primary"
+      : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+  }`;
+}
+
+function NavItemElement({
+  item,
+  className,
+  children,
+}: {
+  item: SidebarNavItem;
+  className: string;
+  children: ReactNode;
+}) {
+  if (item.type === "link" && item.href) {
+    return (
+      <Link href={item.href} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={item.onClick}
+      className={className}
+      aria-label={item.label}
+    >
+      {children}
+    </button>
+  );
+}
+
 function CollapsedNav({
   items,
   activeBundleId,
@@ -125,16 +161,18 @@ function CollapsedNav({
       {items.map((item) => {
         const isActive = item.isActive?.(activeBundleId) ?? false;
         const badgeCount = badges[item.id] ?? 0;
-
-        const content = (
-          <>
+        const className = activeRowClass(
+          isActive,
+          "group/nav relative p-2 rounded-md transition-colors"
+        );
+        return (
+          <NavItemElement key={item.id} item={item} className={className}>
             {item.icon}
             <NavBadge
               count={badgeCount}
               label={`${item.label} updates`}
               variant="collapsed"
             />
-            {/* Tooltip — appears to the right */}
             <span className="pointer-events-none absolute left-full z-50 ml-2 rounded-md border border-border bg-popover px-2 py-1 text-xs font-medium whitespace-nowrap text-popover-foreground opacity-0 shadow-md transition-opacity group-hover/nav:opacity-100">
               {item.label}
               {item.shortcut && (
@@ -143,36 +181,10 @@ function CollapsedNav({
                 </span>
               )}
             </span>
-          </>
-        );
-
-        const className = `group/nav relative p-2 rounded-md transition-colors ${
-          isActive
-            ? "bg-primary/10 text-primary"
-            : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
-        }`;
-
-        if (item.type === "link" && item.href) {
-          return (
-            <Link key={item.id} href={item.href} className={className}>
-              {content}
-            </Link>
-          );
-        }
-
-        return (
-          <button
-            key={item.id}
-            onClick={item.onClick}
-            className={className}
-            aria-label={item.label}
-          >
-            {content}
-          </button>
+          </NavItemElement>
         );
       })}
 
-      {/* Active document indicator */}
       {hasActiveDocument && (
         <div className="flex items-center justify-center p-2">
           <div
@@ -194,30 +206,23 @@ function ExpandedNav({
   activeBundleId: string | null;
   badges: Record<string, number>;
 }): ReactNode {
-  // Filter to "destination" links — the New Document button lives in the
-  // header and the Dashboard button is reachable via the logo, so showing
-  // both as a duplicated nav row in expanded mode adds noise. Keep just the
-  // route links (Papia ASR / Marketplace / Dictionary).
-  const linkItems = items.filter(
-    (item) => item.type === "link" && item.href !== undefined
-  );
-  if (linkItems.length === 0) return null;
+  // New Document lives in the header when expanded; everything else (Dashboard
+  // button + cross-app links) renders as a nav row here.
+  const navRows = items.filter((item) => item.id !== "new-document");
+  if (navRows.length === 0) return null;
   return (
     <nav aria-label="Primary" className="border-b border-border px-2 py-2">
       <ul className="flex flex-col gap-0.5">
-        {linkItems.map((item) => {
+        {navRows.map((item) => {
           const isActive = item.isActive?.(activeBundleId) ?? false;
           const badgeCount = badges[item.id] ?? 0;
+          const className = activeRowClass(
+            isActive,
+            "flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors"
+          );
           return (
             <li key={item.id}>
-              <Link
-                href={item.href!}
-                className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
-                  isActive
-                    ? "bg-primary/10 text-primary"
-                    : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
-                }`}
-              >
+              <NavItemElement item={item} className={className}>
                 <span className="flex h-4 w-4 items-center justify-center">
                   {item.icon}
                 </span>
@@ -227,7 +232,7 @@ function ExpandedNav({
                   label={`${item.label} updates`}
                   variant="expanded"
                 />
-              </Link>
+              </NavItemElement>
             </li>
           );
         })}
@@ -343,10 +348,9 @@ export function Sidebar({
     [onNewBundle, onGoHome]
   );
 
-  // FR-006: surface the count of installed presets with newer catalog versions
-  // on the Marketplace nav item. Hook returns `count: 0` while loading, so the
-  // badge stays hidden during the first render. Pass the user's saved catalog
-  // URL so the badge count matches what the marketplace listing displays.
+  // FR-006: badge surfaces the count of installed presets with newer catalog
+  // versions. `count: 0` during load keeps it hidden on first render; the
+  // saved catalog URL keeps the count aligned with the marketplace listing.
   const savedCatalogUrl = useSavedCatalogUrl();
   const { count: updateCount } = useAvailableUpdates(savedCatalogUrl);
   const badges = useMemo<Record<string, number>>(

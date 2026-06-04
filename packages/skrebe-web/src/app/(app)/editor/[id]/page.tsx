@@ -2366,7 +2366,6 @@ export default function EditorPage() {
                 bundles={bundles}
                 activeBundleId={bundleId}
                 onSelectBundle={handleSelectBundle}
-                onGoHome={handleGoHome}
               />
             );
 

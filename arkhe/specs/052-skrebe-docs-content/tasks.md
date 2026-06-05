@@ -724,7 +724,7 @@ pnpm lint:docs && curl -sf http://localhost:3001/docs/explanation/why-monolingua
 **Type**: task
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-11, T-16, T-20, T-21, T-22]
 **Wave**: 5
 **Files**: `docs/skrebe/10-product/docs-audit.md`
@@ -755,7 +755,7 @@ grep -c "🔴" docs/skrebe/10-product/docs-audit.md
 **Type**: task
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-23]
 **Wave**: 5
 **Files**: `arkhe/specs/052-skrebe-docs-content/{spec.md,wave-5-context.md}`, `CHANGELOG.md` (root, Unreleased)

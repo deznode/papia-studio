@@ -1,0 +1,114 @@
+---
+quadrant: tutorial
+title: "Translate your first document end-to-end"
+description: "Walk through Skrebe's bilingual editor: paste English, generate a Kriolu draft, review with the linter and glossary, save and export."
+order: 20
+updated: 2026-06-04
+route: /editor/[id]
+---
+
+This tutorial takes you from a blank document to a saved, exported English → Kriolu translation, using Skrebe's bilingual editor. Plan on about ten minutes for a paragraph or two of text — the editor is fast, but the review pass is where the value lives.
+
+## What you'll do
+
+<Steps>
+
+<div>Start a bilingual document from the workspace chooser.</div>
+<div>Paste your English source.</div>
+<div>Generate a Kriolu draft with **AI Draft**.</div>
+<div>Review the draft with the inline ALUPEC linter and the Issues panel.</div>
+<div>Save your work and export the document.</div>
+
+</Steps>
+
+## Before you start
+
+You don't need an API key for this tutorial — Skrebe's demo mode handles short paragraphs out of the box. For longer texts or daily use, [bring your own key](/docs/tutorial/setup-byok). Drafts live in your browser's local storage; closing the tab does not lose them.
+
+If your goal is to polish a Kriolu draft you already have (not to translate from English), the [Polish a Kriolu draft in 5 minutes](/docs/tutorial/polish-a-draft-in-5-minutes) tutorial is the better starting point.
+
+## Step 1 — Start a bilingual document
+
+Open Skrebe. On the workspace page you'll see a *Start a document* chooser with two equal options. Pick **English → Kriolu translation**.
+
+<img
+  src="/skrebe-docs-images/translate-your-first-document/start-chooser.png"
+  alt="The Skrebe workspace empty state — Start a document chooser with two ChoiceCards (Kriolu draft and English → Kriolu translation) plus secondary Open folder and Import actions."
+  width="1280"
+  height="720"
+/>
+
+The bilingual editor opens. You'll see two panes — the English source on the left, the Kriolu target on the right — separated by a draggable divider. The header shows a **Bilingual** badge so you always know which mode you're in.
+
+<Callout type="note" title="Bilingual vs monolingual">
+"Bilingual" means there is a source pane (English) and a target pane (Kriolu). It's the right choice when you start from an English document. "Monolingual" is for editing Kriolu alone — see [Polish a Kriolu draft in 5 minutes](/docs/tutorial/polish-a-draft-in-5-minutes).
+</Callout>
+
+## Step 2 — Paste your English source
+
+Click into the left pane and paste your English text. A short paragraph is the easiest starting point for this tutorial — pick something you'd plausibly want in Kriolu (a notice, a recipe, a piece of dialogue). Skrebe handles longer texts too, but a single paragraph keeps the review pass fast.
+
+The right pane stays empty for now. Skrebe doesn't auto-translate when you paste — you trigger it on purpose.
+
+## Step 3 — Generate a Kriolu draft
+
+In the toolbar above the right pane, click **AI Draft** (or press <Kbd>Cmd</Kbd> + <Kbd>Enter</Kbd> on macOS, <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> on Windows / Linux). Skrebe sends your English text to the configured AI model and streams the Kriolu translation into the right pane.
+
+What to expect:
+
+- The draft streams paragraph by paragraph; you can start reading the top while the bottom is still arriving.
+- It uses ALUPEC orthography by default (`tx` for the *ch* sound, `dj` for the *j* sound, no `ç` / `ã` / `ñ`).
+- If your source has names, idioms, or domain terms, the draft will sometimes guess — that's what Step 4 is for.
+
+<Callout type="tip" title="Re-running AI Draft">
+You can click **AI Draft** again at any time. Skrebe will warn you if it's about to overwrite work you've edited by hand.
+</Callout>
+
+## Step 4 — Review the draft
+
+Click into the right pane. As you read, you'll notice two passes of feedback:
+
+**Inline ALUPEC linter.** Forbidden characters (`ç`, `ã`, `ñ`, accented vowels that don't belong) and common Portuguese-interfered spellings get a wavy underline. Hover for the suggested replacement; click to accept.
+
+**Issues panel.** On the right edge of the editor there's an Issues icon (a small triangle). Click it to open the panel. You'll see the same lint findings grouped by severity, plus glossary mismatches if you have a glossary configured.
+
+Work through the list top to bottom. For each item:
+
+<Steps>
+
+<div>Click the item in the Issues panel — the editor jumps to that line.</div>
+<div>Read Skrebe's suggestion in the popover.</div>
+<div>Accept it (the suggested fix replaces your text) or dismiss it (the underline disappears for that occurrence).</div>
+
+</Steps>
+
+Issues that you accept or dismiss leave the list. When the list is empty, your draft passes Skrebe's baseline checks.
+
+## Step 5 — Save and export
+
+Skrebe autosaves as you type — the header shows a **Saved** chip when your work is on disk. There's nothing to commit, no save button to remember.
+
+To take your translation out of Skrebe, click **Export** in the toolbar. You get two choices:
+
+- **`.papia.json` bundle** — the round-trippable Skrebe format. Re-import later to keep the source / target alignment and the issue history.
+- **Plain Markdown / text** — just the Kriolu side, ready to paste into a CMS, a Markdown editor, or an email.
+
+<Callout type="note" title="Where your draft lives">
+The bilingual document lives in your browser's IndexedDB storage. It survives reloads but is per-browser-profile. If you switch machines or clear site data, export first.
+</Callout>
+
+## Success check
+
+You're done with this tutorial when:
+
+- The right pane contains a Kriolu translation of your English source.
+- The Issues panel shows zero remaining ALUPEC lint findings (or only the ones you've consciously dismissed).
+- You have an exported `.papia.json` bundle or a copied Kriolu text file.
+
+That's the full bilingual loop: paste, draft, review, export.
+
+## What's next
+
+- **[Navigate the proofread queue (j/k, accept-all, dismiss)](/docs/how-to/navigate-the-proofread-queue)** — keyboard shortcuts for working through issues faster.
+- **[Supported BYOK providers and models](/docs/reference/byok-providers-and-models)** — switch from demo mode once you outgrow it.
+- **[Polish a Kriolu draft in 5 minutes](/docs/tutorial/polish-a-draft-in-5-minutes)** — the same review pass, but on a Kriolu-only document.

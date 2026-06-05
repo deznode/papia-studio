@@ -1,9 +1,9 @@
 # ADR-0025: In-App Help Drawer + Changelog Feed Architecture
 
 **Date:** 2026-06-04
-**Status:** Proposed
+**Status:** Accepted (2026-06-04) — architecture only; implementation deferred to spec 053
 **Deciders:** Joaquim Costa
-**Related spec:** [arkhe/specs/051-skrebe-docs-audit/spec.md](../../arkhe/specs/051-skrebe-docs-audit/spec.md)
+**Related spec:** [arkhe/specs/051-skrebe-docs-audit/spec.md](../../arkhe/specs/051-skrebe-docs-audit/spec.md); accepted at Phase 0 of [spec 052](../../arkhe/specs/052-skrebe-docs-content/spec.md); implementation tracked under spec 053
 **Related ADRs:** ADR-0024 (MDX pipeline — companion)
 **Audit:** [docs/skrebe/10-product/docs-audit.md](../skrebe/10-product/docs-audit.md)
 

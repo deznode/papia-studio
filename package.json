@@ -12,8 +12,10 @@
     "build:web": "pnpm --filter @papia/skrebe-web build",
     "build:core": "pnpm --filter @papia/text-core build",
     "build:llm-core": "pnpm --filter @papia/llm-core build",
-    "lint": "pnpm -r lint",
+    "lint": "pnpm -r lint && pnpm lint:docs",
     "lint:web": "pnpm --filter @papia/skrebe-web lint",
+    "lint:docs": "node scripts/lint-doc-frontmatter.mjs",
+    "lint:docs:test": "node scripts/test-lint-doc-frontmatter.mjs",
     "test": "pnpm -r test && pnpm test:inference",
     "test:core": "pnpm --filter @papia/text-core test",
     "test:web": "pnpm --filter @papia/skrebe-web test",
@@ -34,12 +36,16 @@
     "@commitlint/cli": "^19.6.0",
     "@commitlint/config-conventional": "^19.6.0",
     "@papia/text-cli": "workspace:*",
+    "gray-matter": "^4.0.3",
     "lefthook": "^2.1.4",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2"
   },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "sharp"],
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp"
+    ],
     "overrides": {
       "@lezer/common": "^1.5.2"
     }

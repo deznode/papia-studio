@@ -1,0 +1,126 @@
+---
+quadrant: tutorial
+title: "Set up your own API key (BYOK)"
+description: "Add your own provider API key to Skrebe so you stop sharing demo-mode rate limits. Walks through Google, Anthropic, and OpenAI."
+order: 40
+updated: 2026-06-04
+route: /settings
+---
+
+Demo mode is fine for trying Skrebe, but it shares a small pool of free-tier capacity. For real work, bring your own API key. Your key stays in your browser — Skrebe doesn't ship it to a Skrebe-owned server.
+
+This tutorial walks through:
+
+<Steps>
+
+<div>Picking a provider (Google, Anthropic, or OpenAI).</div>
+<div>Getting an API key from the provider's console.</div>
+<div>Pasting it into Skrebe's Settings page.</div>
+<div>Choosing the model you want to use.</div>
+<div>Verifying it works.</div>
+
+</Steps>
+
+Budget: about ten minutes the first time, mostly waiting on the provider's signup. Two minutes on every machine after.
+
+## Before you start
+
+You need:
+
+- A provider account — Google, Anthropic, or OpenAI. All three offer pay-as-you-go billing; you only pay for what you use.
+- A browser profile you trust. Skrebe stores the key in this browser's local storage. Anyone with access to the same browser profile can read it.
+
+If you're not sure which provider to pick, default to **Google Gemini** — the free tier is generous, the models are fast, and Skrebe's defaults are tuned for Gemini.
+
+<Callout type="note" title="Where the key lives">
+Your API key is stored in your browser's local storage. Skrebe sends it with each request as a per-request header. There is no Skrebe-side database of keys, and your key is never sent cross-provider.
+</Callout>
+
+## Step 1 — Pick a provider
+
+Open Skrebe's [Settings](/settings) page from the user menu. Find the **AI Provider** section. The Provider dropdown lists three choices:
+
+- **Google Gemini** — fastest defaults, generous free tier. The recommended pick.
+- **Anthropic Claude** — strong on long-form rewriting and idiomatic nuance.
+- **OpenAI GPT** — also strong, broader model lineup.
+
+<img
+  src="/skrebe-docs-images/setup-byok/settings-ai-provider.png"
+  alt="Skrebe Settings page open to the AI Provider section — Provider and Model dropdowns, API Key input, and the badge that flips from Demo to Active when a key is saved."
+  width="1440"
+  height="900"
+/>
+
+Pick one for now — you can switch later without losing settings. For the rest of this tutorial we'll use Google as the example; the steps for Anthropic and OpenAI are identical, just on a different signup page.
+
+## Step 2 — Get an API key
+
+Open the provider's console in a new tab:
+
+| Provider          | Where to create a key                                          |
+| ----------------- | -------------------------------------------------------------- |
+| Google Gemini     | [aistudio.google.com](https://aistudio.google.com/apikey)      |
+| Anthropic Claude  | [console.anthropic.com](https://console.anthropic.com/)        |
+| OpenAI GPT        | [platform.openai.com](https://platform.openai.com/api-keys)    |
+
+Sign in (or sign up), find the API keys section, and create a new key. You'll usually get a one-time prompt to copy the key — copy it then, because most providers will not show it again. If you lose it, you can always create another.
+
+<Callout type="warning" title="Treat the key like a password">
+Anyone with this key can spend on your account up to the provider's monthly cap. Don't paste it into chat, don't commit it to git, don't share it across machines. Rotate it in the provider's console if you suspect leakage.
+</Callout>
+
+## Step 3 — Paste the key into Skrebe
+
+Back in Skrebe's Settings page, paste your key into the **API Key** field for the provider you picked.
+
+When you save, Skrebe validates the key shape (length and prefix). If validation passes, the AI Provider section shows an **Active** badge. The previous **Demo** badge disappears.
+
+If validation fails, Skrebe shows a short inline error. Common causes:
+
+- A trailing space copied with the key — re-paste cleanly.
+- The wrong provider selected for the key (e.g. an OpenAI key under Google).
+- A free-tier-only key that the provider has not activated yet — check the provider console.
+
+## Step 4 — Pick a model
+
+The Model dropdown unlocks once your key is valid. Choices vary by provider, but the rule of thumb is the same:
+
+- **Pro / Sonnet / GPT-4.1** — long documents, tricky idioms, second-pass nuance.
+- **Flash / Haiku / Mini** — routine drafting and per-paragraph polish. Cheapest and almost always good enough.
+- **Flash Lite / Nano** — cost-sensitive, you'll review every line anyway.
+
+For day-to-day Skrebe work, the **Flash / Haiku / Mini** tier is the right default. You can switch model at any time without re-entering the key.
+
+See [Supported BYOK providers and models](/docs/reference/byok-providers-and-models) for the full per-provider list and pricing posture.
+
+## Step 5 — Verify it works
+
+Open a document. The fastest check is:
+
+<Steps>
+
+<div>From the workspace, start a Kriolu draft.</div>
+<div>Paste any short paragraph.</div>
+<div>Click the ✦ Quick Polish button in the gutter.</div>
+
+</Steps>
+
+If you see an inline diff overlay (or a "Looks good." pill on a clean paragraph), BYOK is working. The request hit your provider account, not Skrebe's demo pool.
+
+You can also check provider-side: most consoles show "last used" timestamps within a few seconds of the request.
+
+## Success check
+
+You're done when:
+
+- The **AI Provider** section in Settings shows an **Active** badge.
+- The Model dropdown lists models for your provider.
+- A Quick Polish or AI Draft action runs without the demo-mode rate-limit banner.
+
+You can now use Skrebe without sharing demo-mode capacity. The Settings page is the place to switch model, rotate the key, or delete it — see [Switch model, rotate, delete your API key](/docs/how-to/manage-your-api-key) for those operations.
+
+## What's next
+
+- **[Supported BYOK providers and models](/docs/reference/byok-providers-and-models)** — pick the right model for your work.
+- **[Free-tier rate limits + BYOK quotas](/docs/reference/rate-limits-and-quotas)** — understand the limits before you hit them.
+- **[Switch model, rotate, delete your API key](/docs/how-to/manage-your-api-key)** — day-to-day key management.

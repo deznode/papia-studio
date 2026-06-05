@@ -1,0 +1,54 @@
+---
+quadrant: reference
+title: "Supported BYOK providers and models"
+description: "The AI providers Skrebe supports, the models you can pick per provider, and how your key is stored."
+order: 10
+updated: 2026-06-04
+route: /settings
+---
+
+Skrebe runs AI features — translation and proofread — through one of three providers. You choose the provider, you bring the API key. This page is the lookup table.
+
+## At a glance
+
+<Callout type="note" title="Where keys live">
+Your API key never leaves the browser. Skrebe stores it in the browser's local storage and sends it on each request as a one-off header — there is no Skrebe-side database of keys.
+</Callout>
+
+| Provider          | Models                                                            | Where to get a key                                           |
+| ----------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+| Google Gemini     | Gemini 2.5 Flash · Gemini 2.5 Flash Lite · Gemini 2.5 Pro         | [aistudio.google.com](https://aistudio.google.com/apikey)    |
+| Anthropic Claude  | Claude Sonnet 4.6 · Claude Haiku 4.5                              | [console.anthropic.com](https://console.anthropic.com/)      |
+| OpenAI GPT        | GPT-4.1 · GPT-4.1 Mini · GPT-4.1 Nano                             | [platform.openai.com](https://platform.openai.com/api-keys)  |
+
+Skrebe defaults to Google Gemini 2.5 Flash because it's the fastest of the three for short paragraph-sized rewrites, which is what Skrebe asks the model to do most of the time.
+
+## Picking a model
+
+A few rules of thumb:
+
+- **Pro / Sonnet / GPT-4.1** for long documents, tricky idioms, or when you've reviewed the output and want a second pass with more nuance.
+- **Flash / Haiku / Mini** for routine drafting and quick paragraph polishing. They're the cheapest and almost always good enough for Kriolu (ALUPEC) drafting.
+- **Flash Lite / Nano** if you're cost-sensitive and short on time, and you'll review every line anyway.
+
+You can switch model at any time from `/settings` without re-entering your key.
+
+## Storage details
+
+Your key is read on-page and held in memory while Skrebe is open. Reloads pull it back from local storage. Cleared site data → key gone. Skrebe never logs the key, never sends it to a Skrebe-owned server, and never sends it cross-provider.
+
+<Callout type="warning" title="Sharing a browser">
+Local storage is per-browser-profile, not per-OS-user. If someone else uses the same browser profile, they can read the key from devtools. Use a separate profile or sign out of the browser when handing the machine over.
+</Callout>
+
+## Switching providers
+
+From the `/settings` page, change the provider dropdown, paste the new key, hit save. Press <Kbd>Esc</Kbd> to dismiss the modal. The next translation or proofread request uses the new provider.
+
+## What Skrebe does NOT support yet
+
+- Local models (Ollama, llama.cpp, etc.) — tracked for a future spec.
+- Custom endpoint URLs (proxies, Azure OpenAI, Vertex AI gateways).
+- Per-feature provider overrides (e.g. "use Claude for translation, Gemini for proofread"). One provider, one model, app-wide.
+
+For free-tier limits and BYOK quota behavior, see [Free-tier rate limits + BYOK quotas](/docs/reference/rate-limits-and-quotas).

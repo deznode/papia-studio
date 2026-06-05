@@ -661,7 +661,7 @@ pnpm lint && pnpm build:web
 **Type**: feature
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-20]
 **Wave**: 4
 **Files**: `packages/skrebe-web/content/docs/reference/rate-limits-and-quotas.mdx`
@@ -691,7 +691,7 @@ pnpm lint:docs && curl -sf http://localhost:3001/docs/reference/rate-limits-and-
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-20]
 **Wave**: 4
 **Files**: `packages/skrebe-web/content/docs/explanation/why-monolingual-is-first-class.mdx`

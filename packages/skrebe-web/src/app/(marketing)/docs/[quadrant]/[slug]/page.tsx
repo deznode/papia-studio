@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import { DocsReader } from "@/components/marketing/docs/DocsReader";
 import { mdxComponents } from "@/lib/docs/mdx-components";
 import { getDocBySlug, getNeighbors, listDocs } from "@/lib/docs";
@@ -50,7 +51,11 @@ export default async function DocArticlePage({ params }: ArticlePageProps) {
       prev={prev}
       next={next}
     >
-      <MDXRemote source={doc.content} components={mdxComponents} />
+      <MDXRemote
+        source={doc.content}
+        components={mdxComponents}
+        options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+      />
     </DocsReader>
   );
 }

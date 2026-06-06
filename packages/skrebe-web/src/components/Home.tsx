@@ -316,10 +316,13 @@ export function Home({
         {/* Mobile hero — chip wordmark hides <440px, so give /skrebe a
             text identity on phones until the md hero kicks in. */}
         <div className="mb-8 md:hidden">
-          <h1 className="text-[28px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
-            Skrebe
-          </h1>
-          <p className="mt-2 text-sm text-foreground-muted">
+          <div className="relative mb-1 inline-block">
+            <h1 className="text-[28px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
+              Skrebe
+            </h1>
+            <TitleAccent />
+          </div>
+          <p className="mt-3 text-sm text-foreground-muted">
             Kriolu Translation Editor
           </p>
         </div>

@@ -93,13 +93,13 @@ graph LR
 | T-03 | Export pure `mergeGlossaries`/`orderPresets` + types                      | 1    | M      | T-01             | COMPLETED |
 | T-04 | Package-local type re-export check (`SuggestionCandidate`)                | 1    | S      | T-01             | COMPLETED |
 | T-05 | `createTranslateAdapter`/`createSuggestAdapter` (`/ai`)                   | 1    | M      | T-02             | COMPLETED |
-| T-06 | Move `Editor.tsx` + pure CM6 extensions                                   | 2    | M      | T-01             | SELECTED  |
-| T-07 | ENHANCE `lint-decorations` — break circular ref                           | 2    | M      | T-06             | SELECTED  |
-| T-08 | ENHANCE `proofread-overlay` — relocate `lib/proofread/`                   | 2    | M      | T-06             | SELECTED  |
-| T-09 | ENHANCE `SplitView`/`EditorView` — inject services                        | 2    | M      | T-06, T-02       | SELECTED  |
-| T-10 | Move panels (Issues, ReviewLog, Glossary, VersionHistory, SaveIndicator)  | 2    | M      | T-02             | SELECTED  |
-| T-11 | Confirm `SettingsContext` stays in host                                   | 2    | S      | T-10             | SELECTED  |
-| T-12 | Ship `styles.css` (self-contained, root-scoped)                           | 2    | S      | T-09, T-10       | SELECTED  |
+| T-06 | Move `Editor.tsx` + pure CM6 extensions                                   | 2    | M      | T-01             | COMPLETED |
+| T-07 | ENHANCE `lint-decorations` — break circular ref                           | 2    | M      | T-06             | COMPLETED |
+| T-08 | ENHANCE `proofread-overlay` — relocate `lib/proofread/`                   | 2    | M      | T-06             | COMPLETED |
+| T-09 | ENHANCE `SplitView`/`EditorView` — inject services                        | 2    | M      | T-06, T-02       | COMPLETED |
+| T-10 | Move panels (Issues, ReviewLog, Glossary, VersionHistory, SaveIndicator)  | 2    | M      | T-02             | COMPLETED |
+| T-11 | Confirm `SettingsContext` stays in host                                   | 2    | S      | T-10             | COMPLETED |
+| T-12 | Ship `styles.css` (self-contained, root-scoped)                           | 2    | S      | T-09, T-10       | COMPLETED |
 | T-13 | Extract `useSkrebeController` (open-document state)                       | 3    | L      | T-03, T-09, T-10 | SELECTED  |
 | T-14 | Imperative ref `get/setViewState`                                         | 3    | M      | T-06, T-13       | SELECTED  |
 | T-15 | Inject services into open-document hooks                                  | 3    | L      | T-13             | SELECTED  |
@@ -226,7 +226,7 @@ Confirm `SuggestionCandidate` is the real text-core export; ensure `BundleListIt
 
 ## T-06: Move `Editor.tsx` + pure CM6 extensions
 
-**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 2 · **Status**: SELECTED
+**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `src/components/Editor.tsx`, `src/editor/{extensions,segment-decorations,glossary-decorations,glossary-completion,glossary-gaps,tm-gutter,proofread-apply,proofread-events}.ts`
 
 ### Description
@@ -240,7 +240,7 @@ Move `Editor.tsx` and the pure CodeMirror extensions classified REUSE in the mat
 
 ## T-07: ENHANCE `lint-decorations` — break circular ref
 
-**Type**: refactor · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06 · **Wave**: 2 · **Status**: SELECTED
+**Type**: refactor · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `src/editor/lint-decorations.ts`, `src/components/AnnotationTooltip.tsx`
 
 ### Description
@@ -253,7 +253,7 @@ Co-move `AnnotationTooltip` and break the `lint-decorations ↔ components/Annot
 
 ## T-08: ENHANCE `proofread-overlay` — relocate `lib/proofread/`
 
-**Type**: refactor · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06 · **Wave**: 2 · **Status**: SELECTED
+**Type**: refactor · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `src/editor/proofread-overlay.ts`, `src/proofread/stale-detector.ts`
 
 ### Description
@@ -266,7 +266,7 @@ Relocate the `lib/proofread/` subtree (`stale-detector`) the overlay pulls in.
 
 ## T-09: ENHANCE `SplitView`/`EditorView` — inject services
 
-**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-06, T-02 · **Wave**: 2 · **Status**: SELECTED
+**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-06, T-02 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `src/components/SplitView.tsx`, `src/components/EditorView.tsx`, `src/hooks/useIsMobile.ts`
 
 ### Description
@@ -280,7 +280,7 @@ Co-move `useIsMobile`; convert `EditorView`'s direct imports of `translationServ
 
 ## T-10: Move panels
 
-**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-02 · **Wave**: 2 · **Status**: SELECTED
+**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-02 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `src/components/{IssuesPanel,IssueRow,ReviewLogPanel,ReviewEventRow,GlossaryPanel,GlossaryEntryForm,VersionHistoryPanel,SaveIndicator}.tsx`
 
 ### Description
@@ -294,7 +294,7 @@ Move the panels (REUSE/ENHANCE per matrix); co-move the hook-owned types (`Filte
 
 ## T-11: Confirm `SettingsContext` stays in host
 
-**Type**: task · **Priority**: P2 · **Effort**: S · **Dependencies**: T-10 · **Wave**: 2 · **Status**: SELECTED
+**Type**: task · **Priority**: P2 · **Effort**: S · **Dependencies**: T-10 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: (verification only)
 
 ### Description
@@ -315,7 +315,7 @@ Verify no moved component/hook calls `useSettings()`; settings flow as props (ma
 
 ## T-12: Ship `styles.css` (self-contained, root-scoped)
 
-**Type**: feature · **Priority**: P1 · **Effort**: S · **Dependencies**: T-09, T-10 · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P1 · **Effort**: S · **Dependencies**: T-09, T-10 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/styles.css`, build step
 
 ### Description

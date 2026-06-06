@@ -21,7 +21,8 @@ export default defineConfig({
   dts: true,
   treeshake: true,
   external: ["react", "react-dom", /^@codemirror\//, /^@papia\//],
-  // Self-contained, root-class-scoped styles are authored in src/styles.css
-  // (filled in W2/T-12). Copy verbatim so `./styles.css` resolves from dist.
-  onSuccess: "cp src/styles.css dist/styles.css",
+  // Self-contained, `.skrebe-editor`-scoped styles (W2/T-12): compile the
+  // Tailwind v4 source (tokens + theme mapping + CM6 component CSS + utilities,
+  // no host preflight) into dist/styles.css so `./styles.css` resolves from dist.
+  onSuccess: "tailwindcss -i src/styles.css -o dist/styles.css --minify",
 });

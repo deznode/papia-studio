@@ -1,0 +1,9 @@
+/*
+ * @papia/skrebe-editor — self-contained styles (placeholder).
+ *
+ * W1 ships an empty, resolvable stylesheet so the `./styles.css` export and the
+ * tsup copy step work end-to-end. W2 (T-12) fills this with compiled,
+ * `.skrebe-editor`-root-scoped Tailwind v4 utilities + CSS custom-property token
+ * defaults so a bare consumer gets a fully styled editor with no host Tailwind
+ * config (FR-009).
+ */

@@ -86,31 +86,31 @@ graph LR
 
 ## Summary table
 
-| Task | Title                                                                     | Wave | Effort | Deps             | Status   |
-| ---- | ------------------------------------------------------------------------- | ---- | ------ | ---------------- | -------- |
-| T-01 | Scaffold `packages/skrebe-editor/` (tsup)                                 | 1    | S      | —                | SELECTED |
-| T-02 | Public types (`SkrebeEditorProps`, handle, flags, adapters, `SaveStatus`) | 1    | M      | T-01             | SELECTED |
-| T-03 | Export pure `mergeGlossaries`/`orderPresets` + types                      | 1    | M      | T-01             | SELECTED |
-| T-04 | Package-local type re-export check (`SuggestionCandidate`)                | 1    | S      | T-01             | SELECTED |
-| T-05 | `createTranslateAdapter`/`createSuggestAdapter` (`/ai`)                   | 1    | M      | T-02             | SELECTED |
-| T-06 | Move `Editor.tsx` + pure CM6 extensions                                   | 2    | M      | T-01             | SELECTED |
-| T-07 | ENHANCE `lint-decorations` — break circular ref                           | 2    | M      | T-06             | SELECTED |
-| T-08 | ENHANCE `proofread-overlay` — relocate `lib/proofread/`                   | 2    | M      | T-06             | SELECTED |
-| T-09 | ENHANCE `SplitView`/`EditorView` — inject services                        | 2    | M      | T-06, T-02       | SELECTED |
-| T-10 | Move panels (Issues, ReviewLog, Glossary, VersionHistory, SaveIndicator)  | 2    | M      | T-02             | SELECTED |
-| T-11 | Confirm `SettingsContext` stays in host                                   | 2    | S      | T-10             | SELECTED |
-| T-12 | Ship `styles.css` (self-contained, root-scoped)                           | 2    | S      | T-09, T-10       | SELECTED |
-| T-13 | Extract `useSkrebeController` (open-document state)                       | 3    | L      | T-03, T-09, T-10 | SELECTED |
-| T-14 | Imperative ref `get/setViewState`                                         | 3    | M      | T-06, T-13       | SELECTED |
-| T-15 | Inject services into open-document hooks                                  | 3    | L      | T-13             | SELECTED |
-| T-16 | Feature-flag gating + AI presence rendering                               | 3    | M      | T-13, T-10       | SELECTED |
-| T-17 | Replace open-document slice of `page.tsx`                                 | 4    | L      | T-13, T-14, T-16 | SELECTED |
-| T-18 | Wire translate/suggest to `/api/*` via adapters                           | 4    | S      | T-05, T-17       | SELECTED |
-| T-19 | Verify parity (IDB + FS)                                                  | 4    | M      | T-17, T-18       | SELECTED |
-| T-20 | Finalize tsup output/exports/`sideEffects`                                | 5    | M      | T-17             | SELECTED |
-| T-21 | Wordlist delivery (eager v0.1)                                            | 5    | S      | T-20             | SELECTED |
-| T-22 | README + examples                                                         | 5    | M      | T-19             | SELECTED |
-| T-23 | Release ceremony (`skrebe-editor-v0.1.0`)                                 | 5    | S      | T-19, T-20, T-21 | SELECTED |
+| Task | Title                                                                     | Wave | Effort | Deps             | Status    |
+| ---- | ------------------------------------------------------------------------- | ---- | ------ | ---------------- | --------- |
+| T-01 | Scaffold `packages/skrebe-editor/` (tsup)                                 | 1    | S      | —                | COMPLETED |
+| T-02 | Public types (`SkrebeEditorProps`, handle, flags, adapters, `SaveStatus`) | 1    | M      | T-01             | COMPLETED |
+| T-03 | Export pure `mergeGlossaries`/`orderPresets` + types                      | 1    | M      | T-01             | COMPLETED |
+| T-04 | Package-local type re-export check (`SuggestionCandidate`)                | 1    | S      | T-01             | COMPLETED |
+| T-05 | `createTranslateAdapter`/`createSuggestAdapter` (`/ai`)                   | 1    | M      | T-02             | COMPLETED |
+| T-06 | Move `Editor.tsx` + pure CM6 extensions                                   | 2    | M      | T-01             | SELECTED  |
+| T-07 | ENHANCE `lint-decorations` — break circular ref                           | 2    | M      | T-06             | SELECTED  |
+| T-08 | ENHANCE `proofread-overlay` — relocate `lib/proofread/`                   | 2    | M      | T-06             | SELECTED  |
+| T-09 | ENHANCE `SplitView`/`EditorView` — inject services                        | 2    | M      | T-06, T-02       | SELECTED  |
+| T-10 | Move panels (Issues, ReviewLog, Glossary, VersionHistory, SaveIndicator)  | 2    | M      | T-02             | SELECTED  |
+| T-11 | Confirm `SettingsContext` stays in host                                   | 2    | S      | T-10             | SELECTED  |
+| T-12 | Ship `styles.css` (self-contained, root-scoped)                           | 2    | S      | T-09, T-10       | SELECTED  |
+| T-13 | Extract `useSkrebeController` (open-document state)                       | 3    | L      | T-03, T-09, T-10 | SELECTED  |
+| T-14 | Imperative ref `get/setViewState`                                         | 3    | M      | T-06, T-13       | SELECTED  |
+| T-15 | Inject services into open-document hooks                                  | 3    | L      | T-13             | SELECTED  |
+| T-16 | Feature-flag gating + AI presence rendering                               | 3    | M      | T-13, T-10       | SELECTED  |
+| T-17 | Replace open-document slice of `page.tsx`                                 | 4    | L      | T-13, T-14, T-16 | SELECTED  |
+| T-18 | Wire translate/suggest to `/api/*` via adapters                           | 4    | S      | T-05, T-17       | SELECTED  |
+| T-19 | Verify parity (IDB + FS)                                                  | 4    | M      | T-17, T-18       | SELECTED  |
+| T-20 | Finalize tsup output/exports/`sideEffects`                                | 5    | M      | T-17             | SELECTED  |
+| T-21 | Wordlist delivery (eager v0.1)                                            | 5    | S      | T-20             | SELECTED  |
+| T-22 | README + examples                                                         | 5    | M      | T-19             | SELECTED  |
+| T-23 | Release ceremony (`skrebe-editor-v0.1.0`)                                 | 5    | S      | T-19, T-20, T-21 | SELECTED  |
 
 **Totals:** 23 tasks · 2 L + ~10 M + ~7 S (W3-1/T-13 and T-15/T-17 carry the risk).
 
@@ -120,7 +120,7 @@ graph LR
 
 ## T-01: Scaffold `packages/skrebe-editor/` (tsup)
 
-**Type**: task · **Priority**: P0 · **Effort**: S · **Dependencies**: none · **Wave**: 1 · **Status**: SELECTED
+**Type**: task · **Priority**: P0 · **Effort**: S · **Dependencies**: none · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/{package.json,tsup.config.ts,vitest.config.ts,tsconfig.json,src/index.ts}`
 
 ### Description
@@ -148,7 +148,7 @@ pnpm --filter @papia/skrebe-editor build && ls packages/skrebe-editor/dist/index
 
 ## T-02: Public types
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/types.ts`, `src/index.ts`
 
 ### Description
@@ -164,7 +164,7 @@ Define `SkrebeEditorProps` (controlled v0.1), `SkrebeEditorHandle`, `EditorViewS
 
 ## T-03: Export pure glossary merge
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/glossary/merge.ts`, `merge.test.ts`
 
 ### Description
@@ -187,7 +187,7 @@ pnpm --filter @papia/skrebe-editor test merge && ! grep -rE "dexie|settingsServi
 
 ## T-04: Package-local type re-export check
 
-**Type**: task · **Priority**: P1 · **Effort**: S · **Dependencies**: T-01 · **Wave**: 1 · **Status**: SELECTED
+**Type**: task · **Priority**: P1 · **Effort**: S · **Dependencies**: T-01 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/types.ts`
 
 ### Description
@@ -208,7 +208,7 @@ Confirm `SuggestionCandidate` is the real text-core export; ensure `BundleListIt
 
 ## T-05: AI adapters (`/ai` subpath)
 
-**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-02 · **Wave**: 1 · **Status**: SELECTED
+**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-02 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/adapters/ai.ts`
 
 ### Description

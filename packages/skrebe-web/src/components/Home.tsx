@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useState,
-  useRef,
-  useEffect,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { useState, useRef, useCallback, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { BundleMode } from "@papia/text-core";
 import type { BundleListItem } from "@/types";
@@ -79,10 +73,8 @@ export function Home({
 }: HomeProps): ReactNode {
   const [searchQuery, setSearchQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-  const [heroInView, setHeroInView] = useState(true);
   const [chooserOpen, setChooserOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
   // Spec 050 Task 2 / ADR-0023 — FS mode is monolingual-only; surface the
   // constraint in the StartChooser so the bilingual card is honestly disabled
   // (the FsAdapter throws on bilingual creation since Task 1).
@@ -113,19 +105,6 @@ export function Home({
 
   const openChooser = () => setChooserOpen(true);
   const closeChooser = () => setChooserOpen(false);
-
-  useEffect(() => {
-    const el = titleRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry) setHeroInView(entry.isIntersecting);
-      },
-      { threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   const query = searchQuery.toLowerCase();
   const filteredBundles = bundles.filter(
@@ -328,29 +307,24 @@ export function Home({
       />
 
       <AppHeader
-        title="Skrebe"
-        titleVisible={!heroInView}
         onImport={handleImportClick}
-        heroContent={
-          <div>
-            <div className="relative mb-1 inline-block">
-              <h1 className="text-[38px] leading-none font-extrabold tracking-[-0.03em] text-foreground">
-                Skrebe
-              </h1>
-              <TitleAccent />
-            </div>
-            <p className="mt-4 text-base text-foreground-muted">
-              Kriolu Translation Editor
-            </p>
-          </div>
-        }
         actions={<StartChooserTrigger onClick={openChooser} />}
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         {storageBar}
+        {/* Mobile hero — chip wordmark hides <440px, so give /skrebe a
+            text identity on phones until the md hero kicks in. */}
+        <div className="mb-8 md:hidden">
+          <h1 className="text-[28px] leading-none font-extrabold tracking-[-0.02em] text-foreground">
+            Skrebe
+          </h1>
+          <p className="mt-2 text-sm text-foreground-muted">
+            Kriolu Translation Editor
+          </p>
+        </div>
         {/* Hero Title */}
-        <div ref={titleRef} className="mb-12 hidden sm:mb-14 md:block">
+        <div className="mb-12 hidden sm:mb-14 md:block">
           <div className="relative mb-1 inline-block">
             <h1 className="text-[38px] leading-none font-extrabold tracking-[-0.03em] text-foreground sm:text-[46px]">
               Skrebe

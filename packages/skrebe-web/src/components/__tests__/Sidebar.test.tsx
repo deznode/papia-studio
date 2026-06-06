@@ -99,7 +99,7 @@ describe("<Sidebar /> nav items (T-21)", () => {
     expect(dictionary).toBeTruthy();
   });
 
-  it("orders Marketplace between Papia ASR and Dictionary in expanded mode", () => {
+  it("orders Marketplace between Papia and Dictionary in expanded mode", () => {
     const { getAllByRole } = renderSidebar();
     const links = getAllByRole("link");
     const hrefs = links

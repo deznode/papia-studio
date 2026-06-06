@@ -39,7 +39,7 @@ vi.mock("@/hooks/useIsMobile", () => ({
 // AppHeader pulls in UserMenu → Clerk's useUser, which requires a real
 // <ClerkProvider> in tests. Stub it to keep this suite focused on onboarding.
 vi.mock("@/components/AppHeader", () => ({
-  AppHeader: ({ title }: { title: string }) => <header>{title}</header>,
+  AppHeader: () => <header />,
 }));
 
 // installFlow mock — record install calls + control resolution per test.

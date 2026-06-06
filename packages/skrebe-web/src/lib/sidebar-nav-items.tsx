@@ -66,7 +66,7 @@ export function getSidebarNavItems(
     },
     {
       id: "papia-asr",
-      label: "Papia ASR",
+      label: "Papia",
       icon: (
         <svg
           className="h-4 w-4"

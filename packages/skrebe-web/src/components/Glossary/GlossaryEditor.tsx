@@ -6,7 +6,6 @@ import { useLiveQuery } from "dexie-react-hooks";
 import type { GlossaryEntry } from "@papia/text-core";
 
 import { AppHeader } from "@/components/AppHeader";
-import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { CreateGlossaryPolicyModal } from "@/components/Dictionary/CreateGlossaryPolicyModal";
 import { GlossaryListRow } from "./GlossaryListRow";
 import { GlossaryDetail } from "./GlossaryDetail";
@@ -174,10 +173,7 @@ export function GlossaryEditor() {
 
   return (
     <div className="flex h-screen flex-col bg-background">
-      <AppHeader
-        title="Glossary"
-        icon={<DictionaryIcon className="h-5 w-5" />}
-      />
+      <AppHeader />
 
       {/* Toolbar — matches gx-glossary artboard:
           left: "Global glossary" pill (book icon + mono count) + caption

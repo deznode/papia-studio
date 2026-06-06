@@ -19,7 +19,7 @@ import { useMemo, useState } from "react";
 import diff from "fast-diff";
 
 import { InlineDiff } from "@/components/InlineDiff";
-import type { DiffSegment } from "@/hooks/useVersionHistory";
+import type { DiffSegment } from "@papia/skrebe-editor";
 import { chipsFromProposal } from "@/lib/proofread/rule-labels";
 import type {
   ProofreadProposal,

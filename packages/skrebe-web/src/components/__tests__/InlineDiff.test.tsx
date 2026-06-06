@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 
 import { InlineDiff } from "../InlineDiff";
-import type { DiffSegment } from "@/hooks/useVersionHistory";
+import type { DiffSegment } from "@papia/skrebe-editor";
 
 afterEach(cleanup);
 

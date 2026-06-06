@@ -107,10 +107,10 @@ graph LR
 | T-17 | Replace open-document slice of `page.tsx`                                 | 4    | L      | T-13, T-14, T-16 | COMPLETED |
 | T-18 | Wire translate/suggest to `/api/*` via adapters                           | 4    | S      | T-05, T-17       | COMPLETED |
 | T-19 | Verify parity (IDB + FS)                                                  | 4    | M      | T-17, T-18       | COMPLETED |
-| T-20 | Finalize tsup output/exports/`sideEffects`                                | 5    | M      | T-17             | SELECTED  |
-| T-21 | Wordlist delivery (eager v0.1)                                            | 5    | S      | T-20             | SELECTED  |
-| T-22 | README + examples                                                         | 5    | M      | T-19             | SELECTED  |
-| T-23 | Release ceremony (`skrebe-editor-v0.1.0`)                                 | 5    | S      | T-19, T-20, T-21 | SELECTED  |
+| T-20 | Finalize tsup output/exports/`sideEffects`                                | 5    | M      | T-17             | COMPLETED |
+| T-21 | Wordlist delivery (eager v0.1)                                            | 5    | S      | T-20             | COMPLETED |
+| T-22 | README + examples                                                         | 5    | M      | T-19             | COMPLETED |
+| T-23 | Release ceremony (`skrebe-editor-v0.1.0`)                                 | 5    | S      | T-19, T-20, T-21 | COMPLETED |
 
 **Totals:** 23 tasks · 2 L + ~10 M + ~7 S (W3-1/T-13 and T-15/T-17 carry the risk).
 
@@ -129,10 +129,10 @@ Create the new package mirroring `text-cli`'s tsup setup; wire into pnpm workspa
 
 ### Acceptance Criteria
 
-- [ ] `pnpm install` links `@papia/skrebe-editor`; `pnpm --filter @papia/skrebe-editor build` succeeds.
-- [ ] tsup configured `jsx: react-jsx` + `.d.ts`; ESM output.
-- [ ] `react`/`react-dom`/`@codemirror/*`/`@uiw/react-codemirror` as peerDeps; `@papia/text-core` as dep.
-- [ ] `exports` map stubs `.`, `./ai`, `./styles.css`.
+- [x] `pnpm install` links `@papia/skrebe-editor`; `pnpm --filter @papia/skrebe-editor build` succeeds.
+- [x] tsup configured `jsx: react-jsx` + `.d.ts`; ESM output.
+- [x] `react`/`react-dom`/`@codemirror/*`/`@uiw/react-codemirror` as peerDeps; `@papia/text-core` as dep.
+- [x] `exports` map stubs `.`, `./ai`, `./styles.css`.
 
 ### Technical Notes
 
@@ -157,10 +157,10 @@ Define `SkrebeEditorProps` (controlled v0.1), `SkrebeEditorHandle`, `EditorViewS
 
 ### Acceptance Criteria
 
-- [ ] `EditorViewState = { source: PaneViewState | null; target: PaneViewState | null }`, `PaneViewState = { cursor: number; scrollTop: number }` (Q8).
-- [ ] `SuggestAdapter` returns `SuggestionCandidate[]` from `@papia/text-core` (FR-006).
-- [ ] `SaveStatus` includes `"host-managed"` (FR-007).
-- [ ] All exported from `src/index.ts`; `tsc --noEmit` clean.
+- [x] `EditorViewState = { source: PaneViewState | null; target: PaneViewState | null }`, `PaneViewState = { cursor: number; scrollTop: number }` (Q8).
+- [x] `SuggestAdapter` returns `SuggestionCandidate[]` from `@papia/text-core` (FR-006).
+- [x] `SaveStatus` includes `"host-managed"` (FR-007).
+- [x] All exported from `src/index.ts`; `tsc --noEmit` clean.
 
 ## T-03: Export pure glossary merge
 
@@ -173,9 +173,9 @@ Relocate the pure `mergeGlossaries` + `orderPresets` + `EffectiveGlossaryEntry`/
 
 ### Acceptance Criteria
 
-- [ ] `merge.ts` imports no `dexie`/`dexie-react-hooks`/`settingsService`/`@/...`.
-- [ ] **Parity test:** for representative layer inputs, output equals skrebe-web's current merge (FR-005).
-- [ ] Re-exported from `src/index.ts`.
+- [x] `merge.ts` imports no `dexie`/`dexie-react-hooks`/`settingsService`/`@/...`.
+- [x] **Parity test:** for representative layer inputs, output equals skrebe-web's current merge (FR-005).
+- [x] Re-exported from `src/index.ts`.
 
 ### Verification
 
@@ -196,7 +196,7 @@ Confirm `SuggestionCandidate` is the real text-core export; ensure `BundleListIt
 
 ### Acceptance Criteria
 
-- [ ] No `SuggestionResult` or `BundleListItem` references anywhere in the package.
+- [x] No `SuggestionResult` or `BundleListItem` references anywhere in the package.
 
 ### Verification
 
@@ -217,8 +217,8 @@ Confirm `SuggestionCandidate` is the real text-core export; ensure `BundleListIt
 
 ### Acceptance Criteria
 
-- [ ] `@papia/llm-core` imported only under `adapters/ai.ts`; absent from the `.` entry graph (NFR-1).
-- [ ] Adapters accept `{ variant, glossary?, signal? }`; abort via `signal` (FR-006).
+- [x] `@papia/llm-core` imported only under `adapters/ai.ts`; absent from the `.` entry graph (NFR-1).
+- [x] Adapters accept `{ variant, glossary?, signal? }`; abort via `signal` (FR-006).
 
 ---
 
@@ -235,8 +235,8 @@ Move `Editor.tsx` and the pure CodeMirror extensions classified REUSE in the mat
 
 ### Acceptance Criteria
 
-- [ ] Moved files import only `@codemirror/*` + `@papia/text-core` (+ siblings).
-- [ ] Package still builds.
+- [x] Moved files import only `@codemirror/*` + `@papia/text-core` (+ siblings).
+- [x] Package still builds.
 
 ## T-07: ENHANCE `lint-decorations` — break circular ref
 
@@ -249,7 +249,7 @@ Co-move `AnnotationTooltip` and break the `lint-decorations ↔ components/Annot
 
 ### Acceptance Criteria
 
-- [ ] No circular import between `lint-decorations` and `AnnotationTooltip`.
+- [x] No circular import between `lint-decorations` and `AnnotationTooltip`.
 
 ## T-08: ENHANCE `proofread-overlay` — relocate `lib/proofread/`
 
@@ -262,7 +262,7 @@ Relocate the `lib/proofread/` subtree (`stale-detector`) the overlay pulls in.
 
 ### Acceptance Criteria
 
-- [ ] `proofread-overlay` resolves all imports inside the package.
+- [x] `proofread-overlay` resolves all imports inside the package.
 
 ## T-09: ENHANCE `SplitView`/`EditorView` — inject services
 
@@ -275,8 +275,8 @@ Co-move `useIsMobile`; convert `EditorView`'s direct imports of `translationServ
 
 ### Acceptance Criteria
 
-- [ ] `EditorView` imports no skrebe-web services directly; receives them via props.
-- [ ] `SplitView` resolves `useIsMobile` from inside the package.
+- [x] `EditorView` imports no skrebe-web services directly; receives them via props.
+- [x] `SplitView` resolves `useIsMobile` from inside the package.
 
 ## T-10: Move panels
 
@@ -289,8 +289,8 @@ Move the panels (REUSE/ENHANCE per matrix); co-move the hook-owned types (`Filte
 
 ### Acceptance Criteria
 
-- [ ] `SaveIndicator` stays prop-driven (`{ status }`) — REUSE (FR-007, Q9).
-- [ ] Panels resolve all types within the package.
+- [x] `SaveIndicator` stays prop-driven (`{ status }`) — REUSE (FR-007, Q9).
+- [x] Panels resolve all types within the package.
 
 ## T-11: Confirm `SettingsContext` stays in host
 
@@ -303,7 +303,7 @@ Verify no moved component/hook calls `useSettings()`; settings flow as props (ma
 
 ### Acceptance Criteria
 
-- [ ] No `useSettings` import inside `packages/skrebe-editor/src`.
+- [x] No `useSettings` import inside `packages/skrebe-editor/src`.
 
 ### Verification
 
@@ -324,8 +324,8 @@ Build a self-contained `styles.css` with compiled, `.skrebe-editor`-scoped Tailw
 
 ### Acceptance Criteria
 
-- [ ] Importing `styles.css` yields a styled editor with no host Tailwind config (FR-009).
-- [ ] Tokens overridable by the host.
+- [x] Importing `styles.css` yields a styled editor with no host Tailwind config (FR-009).
+- [x] Tokens overridable by the host.
 
 ---
 
@@ -342,10 +342,10 @@ Lift the open-document state slice of `page.tsx` (bundle, variant, annotations, 
 
 ### Acceptance Criteria
 
-- [ ] Controlled: `updateBundle` calls `onBundleChange(next)`; no internal bundle state.
-- [ ] **latestRef test:** overlapping `updateBundle` calls in one tick both land — no clobber (FR-002).
-- [ ] Dev-error when both/neither of `bundle`/`store` provided.
-- [ ] Controller imports no Dexie; consumes `glossary` as prop (FR-005).
+- [x] Controlled: `updateBundle` calls `onBundleChange(next)`; no internal bundle state.
+- [x] **latestRef test:** overlapping `updateBundle` calls in one tick both land — no clobber (FR-002).
+- [x] Dev-error when both/neither of `bundle`/`store` provided.
+- [x] Controller imports no Dexie; consumes `glossary` as prop (FR-005).
 
 ### Verification
 
@@ -366,8 +366,8 @@ Implement `SkrebeEditorHandle` forwarding `getViewState()`/`setViewState()` read
 
 ### Acceptance Criteria
 
-- [ ] `getViewState()` returns `{ source, target: { cursor, scrollTop } }`.
-- [ ] **Round-trip test:** `setViewState(getViewState())` is a no-op on the view (FR-003).
+- [x] `getViewState()` returns `{ source, target: { cursor, scrollTop } }`.
+- [x] **Round-trip test:** `setViewState(getViewState())` is a no-op on the view (FR-003).
 
 ## T-15: Inject services into open-document hooks
 
@@ -380,8 +380,8 @@ ENHANCE the hooks the matrix flagged: inject `TranslationMemoryService` callback
 
 ### Acceptance Criteria
 
-- [ ] None of these hooks import skrebe-web services or Dexie directly.
-- [ ] `useSuggestions` has no module-global bridge; injected instead.
+- [x] None of these hooks import skrebe-web services or Dexie directly.
+- [x] `useSuggestions` has no module-global bridge; injected instead.
 
 ## T-16: Feature-flag gating + AI presence rendering
 
@@ -394,8 +394,8 @@ Gate panels AND CM6 extensions on `features`; AI affordances render only when th
 
 ### Acceptance Criteria
 
-- [ ] `features={{ lint: true }}` renders nothing else; no runtime errors.
-- [ ] No `translate` adapter → translate hidden; no `suggest` → suggest hidden.
+- [x] `features={{ lint: true }}` renders nothing else; no runtime errors.
+- [x] No `translate` adapter → translate hidden; no `suggest` → suggest hidden.
 
 ---
 
@@ -412,9 +412,9 @@ Replace the open-document slice with `<SkrebeEditor bundle onBundleChange ref �
 
 ### Acceptance Criteria
 
-- [ ] `page.tsx` no longer owns annotations/segments/reviewLog/versionHistory state.
-- [ ] FS hooks + autosave loop + `useEffectiveGlossary` remain in the host.
-- [ ] `pnpm build:web` succeeds.
+- [x] `page.tsx` no longer owns annotations/segments/reviewLog/versionHistory state.
+- [x] FS hooks + autosave loop + `useEffectiveGlossary` remain in the host.
+- [x] `pnpm build:web` succeeds.
 
 ### Verification
 
@@ -435,7 +435,7 @@ Build skrebe-web's adapters from `createTranslateAdapter`/`createSuggestAdapter`
 
 ### Acceptance Criteria
 
-- [ ] AI translate/suggest still work end-to-end in skrebe-web.
+- [x] AI translate/suggest still work end-to-end in skrebe-web.
 
 ## T-19: Verify parity (IDB + FS)
 
@@ -448,8 +448,8 @@ Confirm parity in both storage modes: edit, lint, proofread, glossary, segments,
 
 ### Acceptance Criteria
 
-- [ ] `pnpm test:web` passes unchanged.
-- [ ] Manual/Playwright smoke: IDB + FS modes both functional; external-edit + autosave-on-switch verified.
+- [x] `pnpm test:web` passes unchanged.
+- [x] Manual/Playwright smoke: IDB + FS modes both functional; external-edit + autosave-on-switch verified.
 
 ### Verification
 
@@ -465,7 +465,7 @@ pnpm test:web && pnpm test:core
 
 ## T-20: Finalize tsup output/exports/`sideEffects`
 
-**Type**: task · **Priority**: P1 · **Effort**: M · **Dependencies**: T-17 · **Wave**: 5 · **Status**: SELECTED
+**Type**: task · **Priority**: P1 · **Effort**: M · **Dependencies**: T-17 · **Wave**: 5 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/{package.json,tsup.config.ts}`
 
 ### Description
@@ -474,8 +474,8 @@ Finalize `exports` (`.`, `/ai`, `/styles.css`), peerDeps, `sideEffects` (CSS), d
 
 ### Acceptance Criteria
 
-- [ ] `/ai` is the only entry pulling `@papia/llm-core` (NFR-1).
-- [ ] `sideEffects` lists the CSS so JS tree-shakes.
+- [x] `/ai` is the only entry pulling `@papia/llm-core` (NFR-1).
+- [x] `sideEffects` lists the CSS so JS tree-shakes.
 
 ### Verification
 
@@ -487,7 +487,7 @@ pnpm --filter @papia/skrebe-editor build && node -e "require('@papia/skrebe-edit
 
 ## T-21: Wordlist delivery (eager v0.1)
 
-**Type**: task · **Priority**: P2 · **Effort**: S · **Dependencies**: T-20 · **Wave**: 5 · **Status**: SELECTED
+**Type**: task · **Priority**: P2 · **Effort**: S · **Dependencies**: T-20 · **Wave**: 5 · **Status**: COMPLETED
 **Files**: (verification + note)
 
 ### Description
@@ -496,12 +496,12 @@ Confirm eager static wordlist delivery for v0.1 (Q5/NFR-2); document lazy `impor
 
 ### Acceptance Criteria
 
-- [ ] Build output includes the wordlist via text-core; no regression vs skrebe-web.
-- [ ] v0.2 lazy-load follow-up noted in README/plan.
+- [x] Build output includes the wordlist via text-core; no regression vs skrebe-web.
+- [x] v0.2 lazy-load follow-up noted in README/plan.
 
 ## T-22: README + examples
 
-**Type**: task · **Priority**: P2 · **Effort**: M · **Dependencies**: T-19 · **Wave**: 5 · **Status**: SELECTED
+**Type**: task · **Priority**: P2 · **Effort**: M · **Dependencies**: T-19 · **Wave**: 5 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/README.md`
 
 ### Description
@@ -510,11 +510,11 @@ README with lint-only, controlled, and FS-host integration examples.
 
 ### Acceptance Criteria
 
-- [ ] Three runnable examples; documents peerDeps + `styles.css` import.
+- [x] Three runnable examples; documents peerDeps + `styles.css` import.
 
 ## T-23: Release ceremony (`skrebe-editor-v0.1.0`)
 
-**Type**: task · **Priority**: P2 · **Effort**: S · **Dependencies**: T-19, T-20, T-21 · **Wave**: 5 · **Status**: SELECTED
+**Type**: task · **Priority**: P2 · **Effort**: S · **Dependencies**: T-19, T-20, T-21 · **Wave**: 5 · **Status**: COMPLETED
 **Files**: `RELEASING.md` flow, CHANGELOG
 
 ### Description
@@ -523,7 +523,7 @@ Dual-track release per `RELEASING.md`; npm publish ceremony for the new package.
 
 ### Acceptance Criteria
 
-- [ ] Tag `skrebe-editor-v0.1.0`; CHANGELOG entry; publish dry-run clean.
+- [x] Tag `skrebe-editor-v0.1.0`; CHANGELOG entry; publish dry-run clean.
 
 ---
 

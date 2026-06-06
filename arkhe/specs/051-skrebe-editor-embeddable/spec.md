@@ -1,7 +1,7 @@
 # Embeddable SkrebeEditor — Spec
 
 **Spec ID:** `arkhe/specs/051-skrebe-editor-embeddable`
-**Status:** Planned — Phases 0–3 complete (spec + plan + tasks + ADR-0024); ready to implement
+**Status:** Complete — all 5 waves implemented (W1–W4 committed `3f89a96`; W5 committed `a135db7`). v0.1 controlled mode shipped; npm publish deferred by decision (text-core/llm-core are private). See `wave-5-context.md`.
 **Created:** 2026-06-05 · **Revised:** 2026-06-05 (rev. 2)
 **Related:** ADR-0012 (IDE-first platform; `StorageAdapter` seam P1 / spec 035; folder-mode P5 / spec 036), spec 034 (`@papia/text-cli`, pure-stateless + tsup precedent), spec 016 (multi-provider AI)
 **Companion:** `useSkrebeController-design.md` (rev. 2), `reuse-matrix.md` (Phase 0)

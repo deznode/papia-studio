@@ -16,7 +16,6 @@ import type {
 import type { Variant } from "@/types";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
-import { BrandChip } from "@/components/BrandChip";
 import { KTxekaIconLive } from "@/components/icons/KTxekaIconLive";
 import { ModeConvertMenu } from "@/components/ModeConvertMenu";
 
@@ -708,8 +707,6 @@ export function Header({
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background px-4 select-none lg:px-6">
       <div className="flex min-w-0 items-center gap-3 lg:gap-4">
-        <BrandChip variant="compact" />
-        <div className="h-4 w-px shrink-0 bg-border" />
         <div className="flex min-w-0 items-center gap-3">
           <svg
             className="h-4 w-4 shrink-0 text-foreground-faint"

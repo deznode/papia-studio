@@ -1,0 +1,156 @@
+"use client";
+
+/**
+ * useTMIngestion — writes translation-memory entries when a segment is approved
+ * (spec 051, T-15).
+ *
+ * ENHANCE: the host version imported `TranslationMemoryService` from
+ * `@/lib/storage/translation-memory` (a Dexie wrapper) directly. That coupling
+ * is cut here — the service is **injected** as `TMServiceLike`. When absent (no
+ * host TM), ingestion is a no-op, which is correct for lint-only / TM-less
+ * consumers (presence-driven, mirrors the FR-006 adapter posture).
+ */
+
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import type { DocumentBundle } from "@papia/text-core";
+import { deriveSegments, normalizeTMKey, LANGUAGE } from "@papia/text-core";
+
+/** One TM entry written on approval. Structural — no Dexie types leak in. */
+export interface TMUpsertEntry {
+  sourceText: string;
+  targetText: string;
+  sourceNormalized: string;
+  confidence: number;
+  approved: boolean;
+  bundleId: string;
+  segmentId: string;
+  sourceLanguage: string;
+  targetLanguage: string;
+}
+
+/**
+ * Injected translation-memory sink. The host wires this to its Dexie-backed
+ * `TranslationMemoryService` (or any store); the package never imports it.
+ */
+export interface TMServiceLike {
+  upsert(entry: TMUpsertEntry): Promise<unknown>;
+  deleteBySegment(bundleId: string, segmentId: string): Promise<unknown>;
+}
+
+export interface UseTMIngestionResult {
+  /** Call from handleReviewEvent when type === 'approved' */
+  handleApproval: (segmentId: string) => void;
+  /** Call when unapproving or when reconciler demotes approved→edited */
+  handleUnapproval: (segmentId: string) => void;
+  /** False when source/target paragraph counts differ */
+  isAligned: boolean;
+}
+
+/**
+ * Hook for TM ingestion on segment approval/unapproval.
+ *
+ * Event-driven: the controller calls handleApproval/handleUnapproval directly
+ * from the review event handler, not via useEffect diffing.
+ *
+ * Uses a ref for bundle to keep callbacks stable (avoids cascading re-renders
+ * through onReviewEvent → useSegments → EditorView).
+ *
+ * @param bundle  the open document (or null)
+ * @param tmService  injected TM sink; when omitted, ingestion is a no-op.
+ */
+export function useTMIngestion(
+  bundle: DocumentBundle | null,
+  tmService?: TMServiceLike
+): UseTMIngestionResult {
+  // Ref keeps callbacks stable — bundle changes don't recreate them
+  const bundleRef = useRef(bundle);
+  useEffect(() => {
+    bundleRef.current = bundle;
+  });
+
+  // Ref so the injected service is read at call time without re-binding callbacks
+  const tmServiceRef = useRef(tmService);
+  useEffect(() => {
+    tmServiceRef.current = tmService;
+  });
+
+  // Derive paragraphs once; reused by both isAligned and handleApproval
+  const { sourceParas, targetParas } = useMemo(() => {
+    if (!bundle) return { sourceParas: [], targetParas: [] };
+    return {
+      sourceParas: deriveSegments(bundle.source?.text ?? ""),
+      targetParas: deriveSegments(bundle.target?.text ?? ""),
+    };
+  }, [bundle]);
+
+  const isAligned = sourceParas.length === targetParas.length;
+
+  // Ref so handleApproval reads current segments without dependency
+  const parasRef = useRef({ sourceParas, targetParas });
+  useEffect(() => {
+    parasRef.current = { sourceParas, targetParas };
+  });
+
+  const handleApproval = useCallback(
+    (segmentId: string) => {
+      const b = bundleRef.current;
+      if (!b) return;
+      const tm = tmServiceRef.current;
+      if (!tm) return;
+
+      const { sourceParas: sp, targetParas: tp } = parasRef.current;
+
+      if (sp.length !== tp.length) {
+        console.warn(
+          `[TM] Skipping ingestion: source has ${sp.length} paragraphs, target has ${tp.length}. Counts must match.`
+        );
+        return;
+      }
+
+      const storedSegments = b.target?.segments ?? [];
+      const segmentIndex = storedSegments.findIndex((s) => s.id === segmentId);
+      if (segmentIndex === -1) {
+        console.warn(`[TM] Segment ${segmentId} not found in bundle`);
+        return;
+      }
+
+      const sourcePara = sp[segmentIndex];
+      const targetPara = tp[segmentIndex];
+      if (!sourcePara || !targetPara) {
+        console.warn(`[TM] Paragraph at index ${segmentIndex} not found`);
+        return;
+      }
+
+      tm.upsert({
+        sourceText: sourcePara.text,
+        targetText: targetPara.text,
+        sourceNormalized: normalizeTMKey(sourcePara.text),
+        confidence: 1.0,
+        approved: true,
+        bundleId: b.meta.id,
+        segmentId,
+        sourceLanguage: LANGUAGE.ENGLISH,
+        targetLanguage: LANGUAGE.KRIOLU,
+      }).catch((err) => {
+        console.error("[TM] Failed to store entry:", err);
+      });
+    },
+    [] // stable — reads from bundleRef, parasRef, tmServiceRef
+  );
+
+  const handleUnapproval = useCallback(
+    (segmentId: string) => {
+      const b = bundleRef.current;
+      if (!b) return;
+      const tm = tmServiceRef.current;
+      if (!tm) return;
+
+      tm.deleteBySegment(b.meta.id, segmentId).catch((err) => {
+        console.error("[TM] Failed to delete entry:", err);
+      });
+    },
+    [] // stable — reads from bundleRef, tmServiceRef
+  );
+
+  return { handleApproval, handleUnapproval, isAligned };
+}

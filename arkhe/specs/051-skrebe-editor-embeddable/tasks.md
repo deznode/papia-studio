@@ -100,13 +100,13 @@ graph LR
 | T-10 | Move panels (Issues, ReviewLog, Glossary, VersionHistory, SaveIndicator)  | 2    | M      | T-02             | COMPLETED |
 | T-11 | Confirm `SettingsContext` stays in host                                   | 2    | S      | T-10             | COMPLETED |
 | T-12 | Ship `styles.css` (self-contained, root-scoped)                           | 2    | S      | T-09, T-10       | COMPLETED |
-| T-13 | Extract `useSkrebeController` (open-document state)                       | 3    | L      | T-03, T-09, T-10 | SELECTED  |
-| T-14 | Imperative ref `get/setViewState`                                         | 3    | M      | T-06, T-13       | SELECTED  |
-| T-15 | Inject services into open-document hooks                                  | 3    | L      | T-13             | SELECTED  |
-| T-16 | Feature-flag gating + AI presence rendering                               | 3    | M      | T-13, T-10       | SELECTED  |
-| T-17 | Replace open-document slice of `page.tsx`                                 | 4    | L      | T-13, T-14, T-16 | SELECTED  |
-| T-18 | Wire translate/suggest to `/api/*` via adapters                           | 4    | S      | T-05, T-17       | SELECTED  |
-| T-19 | Verify parity (IDB + FS)                                                  | 4    | M      | T-17, T-18       | SELECTED  |
+| T-13 | Extract `useSkrebeController` (open-document state)                       | 3    | L      | T-03, T-09, T-10 | COMPLETED |
+| T-14 | Imperative ref `get/setViewState`                                         | 3    | M      | T-06, T-13       | COMPLETED |
+| T-15 | Inject services into open-document hooks                                  | 3    | L      | T-13             | COMPLETED |
+| T-16 | Feature-flag gating + AI presence rendering                               | 3    | M      | T-13, T-10       | COMPLETED |
+| T-17 | Replace open-document slice of `page.tsx`                                 | 4    | L      | T-13, T-14, T-16 | COMPLETED |
+| T-18 | Wire translate/suggest to `/api/*` via adapters                           | 4    | S      | T-05, T-17       | COMPLETED |
+| T-19 | Verify parity (IDB + FS)                                                  | 4    | M      | T-17, T-18       | COMPLETED |
 | T-20 | Finalize tsup output/exports/`sideEffects`                                | 5    | M      | T-17             | SELECTED  |
 | T-21 | Wordlist delivery (eager v0.1)                                            | 5    | S      | T-20             | SELECTED  |
 | T-22 | README + examples                                                         | 5    | M      | T-19             | SELECTED  |
@@ -333,7 +333,7 @@ Build a self-contained `styles.css` with compiled, `.skrebe-editor`-scoped Tailw
 
 ## T-13: Extract `useSkrebeController` (open-document state)
 
-**Type**: feature · **Priority**: P0 · **Effort**: L · **Dependencies**: T-03, T-09, T-10 · **Wave**: 3 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: L · **Dependencies**: T-03, T-09, T-10 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `src/controller/useSkrebeController.ts`, `useSkrebeController.test.ts`
 
 ### Description
@@ -357,7 +357,7 @@ pnpm --filter @papia/skrebe-editor test useSkrebeController
 
 ## T-14: Imperative ref `get/setViewState`
 
-**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06, T-13 · **Wave**: 3 · **Status**: SELECTED
+**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06, T-13 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `src/SkrebeEditor.tsx`, `src/components/Editor.tsx`, `*.test.tsx`
 
 ### Description
@@ -371,7 +371,7 @@ Implement `SkrebeEditorHandle` forwarding `getViewState()`/`setViewState()` read
 
 ## T-15: Inject services into open-document hooks
 
-**Type**: refactor · **Priority**: P0 · **Effort**: L · **Dependencies**: T-13 · **Wave**: 3 · **Status**: SELECTED
+**Type**: refactor · **Priority**: P0 · **Effort**: L · **Dependencies**: T-13 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `src/hooks/{useTMIngestion,useProofread,useSuggestions,useVersionHistory}.ts`, `src/lib/versions.ts`
 
 ### Description
@@ -385,7 +385,7 @@ ENHANCE the hooks the matrix flagged: inject `TranslationMemoryService` callback
 
 ## T-16: Feature-flag gating + AI presence rendering
 
-**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-13, T-10 · **Wave**: 3 · **Status**: SELECTED
+**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-13, T-10 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `src/SkrebeEditor.tsx`, `src/controller/useSkrebeController.ts`
 
 ### Description
@@ -403,7 +403,7 @@ Gate panels AND CM6 extensions on `features`; AI affordances render only when th
 
 ## T-17: Replace open-document slice of `page.tsx`
 
-**Type**: refactor · **Priority**: P0 · **Effort**: L · **Dependencies**: T-13, T-14, T-16 · **Wave**: 4 · **Status**: SELECTED
+**Type**: refactor · **Priority**: P0 · **Effort**: L · **Dependencies**: T-13, T-14, T-16 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
 ### Description
@@ -426,7 +426,7 @@ pnpm build:web
 
 ## T-18: Wire translate/suggest to `/api/*` via adapters
 
-**Type**: feature · **Priority**: P1 · **Effort**: S · **Dependencies**: T-05, T-17 · **Wave**: 4 · **Status**: SELECTED
+**Type**: feature · **Priority**: P1 · **Effort**: S · **Dependencies**: T-05, T-17 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
 ### Description
@@ -439,7 +439,7 @@ Build skrebe-web's adapters from `createTranslateAdapter`/`createSuggestAdapter`
 
 ## T-19: Verify parity (IDB + FS)
 
-**Type**: test · **Priority**: P0 · **Effort**: M · **Dependencies**: T-17, T-18 · **Wave**: 4 · **Status**: SELECTED
+**Type**: test · **Priority**: P0 · **Effort**: M · **Dependencies**: T-17, T-18 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: existing skrebe-web tests + smoke
 
 ### Description

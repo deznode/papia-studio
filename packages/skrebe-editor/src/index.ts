@@ -26,3 +26,101 @@ export type {
 // ── Pure glossary merge (T-03 / FR-005) ──────────────────────────────
 export { mergeGlossaries, orderPresets } from "./glossary/merge";
 export type { EffectiveGlossaryEntry, EntryOrigin } from "./glossary/merge";
+
+// ── Component + controller (W3 / T-13, T-14, T-16) ───────────────────
+export { SkrebeEditor } from "./SkrebeEditor";
+export type { SkrebeEditorExtraProps } from "./SkrebeEditor";
+export {
+  useSkrebeController,
+  normalizeFeatures,
+} from "./controller/useSkrebeController";
+export type {
+  ControllerInput,
+  ControllerResult,
+  ControllerLinterOptions,
+  ReviewEventInput,
+} from "./controller/useSkrebeController";
+
+// ── Open-document hooks — composable public surface (W3 / T-15). The host
+//    (and external consumers) inject services into these directly. ────────
+export { useAnnotations } from "./hooks/useAnnotations";
+export type {
+  UseAnnotationsOptions,
+  UseAnnotationsResult,
+} from "./hooks/useAnnotations";
+export { useSegments } from "./hooks/useSegments";
+export type {
+  UseSegmentsOptions,
+  UseSegmentsResult,
+  SegmentWithPosition,
+} from "./hooks/useSegments";
+export { useReviewLog } from "./hooks/useReviewLog";
+export type {
+  UseReviewLogOptions,
+  UseReviewLogResult,
+  FilterValue,
+  ReviewLogStats,
+} from "./hooks/useReviewLog";
+export { useVersionHistory } from "./hooks/useVersionHistory";
+export type {
+  UseVersionHistoryOptions,
+  UseVersionHistoryResult,
+  DiffSegment,
+} from "./hooks/useVersionHistory";
+export { useTMIngestion } from "./hooks/useTMIngestion";
+export type {
+  TMServiceLike,
+  TMUpsertEntry,
+  UseTMIngestionResult,
+} from "./hooks/useTMIngestion";
+export {
+  useSuggestions,
+  extractStaticCandidates,
+  deduplicateCandidates,
+} from "./hooks/useSuggestions";
+export type {
+  UseSuggestionsOptions,
+  UseSuggestionsResult,
+  AISuggestFetcher,
+  AISuggestRequest,
+  AISuggestResult,
+  SuggestionBridgeTarget,
+} from "./hooks/useSuggestions";
+export { useProofread, proofreadReducer } from "./hooks/useProofread";
+export type {
+  UseProofread,
+  UseProofreadOptions,
+  ProofreadRunResult,
+} from "./hooks/useProofread";
+
+// ── Pure version helpers (W3 / T-15) ─────────────────────────────────
+export {
+  createVersion,
+  renameVersion,
+  restoreVersion,
+  deleteVersion,
+  pruneVersions,
+  hasContentChanged,
+} from "./lib/versions";
+
+// ── Proofread contract (W3 / T-15) — host injects the service ────────
+export type {
+  ProofreadServiceLike,
+  ProofreadParagraphRequest,
+  ProofreadOptions,
+  ProofreadRunRequest,
+  ProofreadResult,
+} from "./proofread/service";
+export {
+  ProofreadCapError,
+  ProofreadRateLimitError,
+  ProofreadModelError,
+} from "./proofread/service";
+export type {
+  ProofreadProposal,
+  ProofreadCategory,
+  ProofreadState,
+  ProofreadAction,
+  ProofreadError,
+  ParagraphId,
+} from "./proofread/types";

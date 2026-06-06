@@ -58,10 +58,16 @@ export function BrandChip({ variant = "full" }: BrandChipProps): ReactNode {
           >
             <span
               className="grow-[4]"
-              style={{ background: "var(--flag-blue)" }}
+              style={{ background: "var(--flag-blue, #2B4ACB)" }}
             />
-            <span className="grow" style={{ background: "var(--flag-gold)" }} />
-            <span className="grow" style={{ background: "var(--flag-red)" }} />
+            <span
+              className="grow"
+              style={{ background: "var(--flag-gold, #E5C24B)" }}
+            />
+            <span
+              className="grow"
+              style={{ background: "var(--flag-red, #C0392B)" }}
+            />
           </span>
         )}
       </div>

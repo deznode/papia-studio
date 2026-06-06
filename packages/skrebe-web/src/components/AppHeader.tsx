@@ -13,7 +13,7 @@ interface AppHeaderProps {
 export function AppHeader({ actions, onImport }: AppHeaderProps): ReactNode {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto grid min-h-16 max-w-5xl grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6">
+      <div className="mx-auto grid min-h-16 max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-x-4 px-4 sm:px-6">
         <div className="justify-self-start">
           <BrandChip />
         </div>

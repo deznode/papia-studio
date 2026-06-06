@@ -18,14 +18,15 @@ interface BrandChipProps {
  * R2 umbrella chip — "Papia Studio" identity rendered on every app route.
  *
  * Anatomy (full): K mark · two-line column (wordmark + divider + italic
- * tagline, then 4:1:1 flag bar). Clicking the chip routes to `/skrebe`
- * (studio home), matching Linear/Notion in-app logo behavior. The flag bar
- * is decorative-only per the FlagBar reservation.
+ * tagline, then 4:1:1 flag bar). Clicking the chip routes to `/` (the public
+ * marketing landing), so the brand mark always returns to the top-of-funnel
+ * home page from anywhere in the app. The flag bar is decorative-only per
+ * the FlagBar reservation.
  */
 export function BrandChip({ variant = "full" }: BrandChipProps): ReactNode {
   return (
     <Link
-      href="/skrebe"
+      href="/"
       aria-label="Papia Studio — home"
       className="-mx-2 flex min-h-11 shrink-0 items-center gap-[9px] rounded-md px-2 py-[5px] transition-colors hover:bg-background-tertiary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
     >

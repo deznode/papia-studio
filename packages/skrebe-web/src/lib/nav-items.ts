@@ -10,6 +10,6 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/skrebe", label: "Skrebe", icon: Home },
   { href: "/papia", label: "Papia", icon: Mic },
-  { href: "/marketplace", label: "Marketplace", icon: Store },
   { href: "/dictionary", label: "Dictionary", icon: BookOpen },
+  { href: "/marketplace", label: "Marketplace", icon: Store },
 ];

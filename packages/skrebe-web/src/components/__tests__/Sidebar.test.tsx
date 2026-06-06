@@ -99,18 +99,18 @@ describe("<Sidebar /> nav items (T-21)", () => {
     expect(dictionary).toBeTruthy();
   });
 
-  it("orders Marketplace between Papia and Dictionary in expanded mode", () => {
+  it("orders Dictionary between Papia and Marketplace in expanded mode", () => {
     const { getAllByRole } = renderSidebar();
     const links = getAllByRole("link");
     const hrefs = links
       .map((a) => a.getAttribute("href"))
       .filter((h): h is string => h !== null);
     const papia = hrefs.indexOf("/papia");
-    const market = hrefs.indexOf("/marketplace");
     const dict = hrefs.indexOf("/dictionary");
+    const market = hrefs.indexOf("/marketplace");
     expect(papia).toBeGreaterThanOrEqual(0);
-    expect(market).toBeGreaterThan(papia);
-    expect(dict).toBeGreaterThan(market);
+    expect(dict).toBeGreaterThan(papia);
+    expect(market).toBeGreaterThan(dict);
   });
 
   it("renders no update badge when count is 0", () => {

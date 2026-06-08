@@ -34,9 +34,9 @@
     "@commitlint/cli": "^19.6.0",
     "@commitlint/config-conventional": "^19.6.0",
     "@papia/text-cli": "workspace:*",
-    "lefthook": "^2.1.4",
-    "prettier": "^3.8.1",
-    "prettier-plugin-tailwindcss": "^0.7.2"
+    "lefthook": "^2.1.9",
+    "prettier": "^3.8.3",
+    "prettier-plugin-tailwindcss": "^0.8.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": ["esbuild", "sharp"],

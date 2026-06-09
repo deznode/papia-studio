@@ -50,6 +50,44 @@ export interface DocumentBundle {
    * derives the value from `source` emptiness (additive, no migration).
    */
   mode?: "monolingual" | "bilingual";
+
+  /**
+   * Persisted proofread review state (spec 050 follow-up). Lets the editor
+   * surface "last run X ago" on reopen and resume an in-flight review without
+   * re-spending tokens on the LLM call. `applied` proposals are NOT persisted
+   * here — the accepted text edit is already durable in `target.text`.
+   * Additive field; absent on every bundle that hasn't been proofread yet.
+   */
+  proofread?: PersistedProofread;
+}
+
+/**
+ * Proofread review state persisted on the bundle. Mirrors the wire
+ * `ProofreadProposal` shape from `@papia/llm-core` so text-core has no
+ * downstream dependency, but the fields are kept structurally identical.
+ */
+export type PersistedProofreadCategory =
+  | "orthography"
+  | "glossary"
+  | "style"
+  | "register";
+
+export interface PersistedProofreadProposal {
+  paragraphId: string;
+  before: string;
+  after: string;
+  rationale: string;
+  categories: PersistedProofreadCategory[];
+  ruleIds: string[];
+}
+
+export interface PersistedProofread {
+  /** ISO 8601 timestamp of the most recent proofread run. */
+  lastRunAt: string;
+  /** Proposals still pending review (not applied, ignored, or outdated). */
+  proposals: PersistedProofreadProposal[];
+  /** Paragraph IDs the user explicitly dismissed in the rail. */
+  ignored: string[];
 }
 
 export interface BundleMeta {

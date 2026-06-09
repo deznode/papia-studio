@@ -14,6 +14,9 @@ export type {
   ReviewEvent,
   ReviewEventType,
   Version,
+  PersistedProofread,
+  PersistedProofreadProposal,
+  PersistedProofreadCategory,
 } from "./types.js";
 
 // Constants

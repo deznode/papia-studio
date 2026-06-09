@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * useAnnotations — runs ALUPEC lint + preservation/glossary checks over the
+ * open document (spec 051, T-15). Relocated verbatim from skrebe-web; it was
+ * already decoupled (imports only `@papia/text-core`), so the move is a pure
+ * REUSE with no service injection needed.
+ */
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   type Annotation,
@@ -14,7 +21,7 @@ import {
   ALL_ALUPEC_RULES,
 } from "@papia/text-core";
 
-interface UseAnnotationsOptions {
+export interface UseAnnotationsOptions {
   /** Debounce delay in milliseconds (default: 300) */
   debounceMs?: number;
   /** Whether to run checks automatically on text change (default: true) */
@@ -36,7 +43,7 @@ interface UseAnnotationsOptions {
   strictSpec?: boolean;
 }
 
-interface UseAnnotationsResult {
+export interface UseAnnotationsResult {
   /** Current annotations from last check run */
   annotations: Annotation[];
   /** Summary counts by severity */

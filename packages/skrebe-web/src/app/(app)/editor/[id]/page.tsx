@@ -9,7 +9,6 @@ import type {
   BundleMode,
   GlossaryEntry,
   PersistedProofread,
-  ReviewEvent,
   SuggestionCandidate,
 } from "@papia/text-core";
 import {
@@ -53,7 +52,6 @@ import type { UserWord } from "@/lib/storage/db";
 import { db } from "@/lib/storage/db";
 import { UserWordService } from "@/lib/storage/user-words";
 import type { EditorHandle } from "@/components/Editor";
-import { addReviewEvent } from "@/lib/storage/bundles";
 import { pruneVersions } from "@/lib/storage/versions";
 import { exportMarkdown } from "@/lib/storage/export";
 import {
@@ -75,21 +73,23 @@ import {
   setActiveFile,
 } from "@/lib/project/active-file";
 import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallback-toast";
+// spec 051 (T-17): the open-document state slice (annotations, segments, review
+// log, version history, TM ingestion) is now owned by `useSkrebeController` from
+// `@papia/skrebe-editor`. The host keeps everything else (FS orchestration,
+// autosave loop, useEffectiveGlossary, useSuggestions, useProofread, chrome).
+import { useSkrebeController } from "@papia/skrebe-editor";
+import { TranslationMemoryService } from "@/lib/storage/translation-memory";
+// Deep-link auto-reopen (from main): saved-handle reopen + FS-mode flip.
 import {
   AUTO_REOPEN_TOAST_ID,
   tryAutoReopenOnDeepLink,
 } from "@/lib/project/auto-reopen-on-deep-link";
 import { saveDirHandle } from "@/lib/storage/dir-handle-store";
-import { useAnnotations } from "@/hooks/useAnnotations";
 import { useSuggestions } from "@/hooks/useSuggestions";
-import { useVersionHistory } from "@/hooks/useVersionHistory";
-import { useReviewLog } from "@/hooks/useReviewLog";
-import { useSegments } from "@/hooks/useSegments";
 import { useEffectiveGlossary } from "@/hooks/useEffectiveGlossary";
 import { useDictionaryContext } from "@/hooks/useDictionaryContext";
 import { useProjectConfig } from "@/hooks/useProjectConfig";
 import { resolveEffectiveGlossary } from "@/lib/glossary/project-glossary-source";
-import { useTMIngestion } from "@/hooks/useTMIngestion";
 import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
 import {
@@ -137,6 +137,18 @@ import {
   type ActiveProposalRecord,
 } from "@/lib/proofread/stale-detector";
 import type { ProofreadParagraphRequest } from "@/services/proofreadService";
+
+// Stable placeholder fed to `useSkrebeController` while `bundle` is still
+// loading (null). It carries NO source/target, so the controller's
+// open-document hooks behave exactly as the host's old `useAnnotations(null)` /
+// `useSegments(bundle:null)` did (empty annotations, no segment reconcile on
+// first paint). The host still gates the editor JSX on its own `bundle`.
+const EMPTY_BUNDLE: DocumentBundle = {
+  version: "0.3",
+  meta: { id: "", title: "", createdAt: "", updatedAt: "" },
+  reviewLog: [],
+  versions: [],
+};
 
 export default function EditorPage() {
   const params = useParams();
@@ -651,21 +663,56 @@ export default function EditorPage() {
     delay: settings.autosaveInterval,
   });
 
-  // Quality checks (ALUPEC linting + preservation + glossary enforcement)
-  // Respects user settings for enabling/disabling checks
-  const {
-    annotations,
-    summary: checkSummary,
-    isChecking,
-    runChecks,
-  } = useAnnotations(bundle?.source?.text ?? "", bundle?.target?.text ?? "", {
+  // ── Open-document state (spec 051, T-17) ─────────────────────────────────
+  // One controller call replaces the host's useAnnotations / useSegments /
+  // useReviewLog / useVersionHistory / useTMIngestion + the review-event /
+  // functional-updater plumbing. The host keeps its own AI wiring
+  // (useSuggestions + translateOptions), autosave loop, FS orchestration, and
+  // useEffectiveGlossary — so NO `adapters` are passed (the controller's adapter
+  // seam serves external embedders; skrebe-web keeps its /api wiring).
+  const editorController = useSkrebeController({
+    bundle: bundle ?? EMPTY_BUNDLE,
+    onBundleChange: setBundle,
+    variant: variantToPreference(variant),
     glossary: linterGlossary,
-    dialect: variantToPreference(variant),
-    userWords: allUserWords, // User words + corrections suppress false positives
-    alupecEnabled: settings.alupecEnabled,
-    glossaryEnabled: settings.glossaryEnabled,
-    strictSpec: settings.strictSpec,
+    tmService: TranslationMemoryService,
+    linterOptions: {
+      userWords: allUserWords, // user words + corrections suppress false positives
+      alupecEnabled: settings.alupecEnabled,
+      glossaryEnabled: settings.glossaryEnabled,
+      strictSpec: settings.strictSpec,
+    },
   });
+
+  // Aliases — preserve the binding names the rest of this component already
+  // uses so every downstream reference is unchanged.
+  const { annotations, checkSummary, isChecking, runChecks } = editorController;
+  const segments = editorController.segments;
+  const approveSegment = editorController.actions.approveSegment;
+  const unapproveSegment = editorController.actions.unapproveSegment;
+  const approvedCount = editorController.approvedSegmentCount;
+  const totalCount = editorController.totalSegmentCount;
+  const getSegmentAtPosition = editorController.getSegmentAtPosition;
+  const isTMAligned = editorController.isTMAligned;
+  // The controller's onReviewEvent stamps the event into reviewLog AND runs TM
+  // ingestion on approved / edited-from-approved — identical to the old
+  // handleReviewEvent. Keep the name so existing call sites are unchanged.
+  const handleReviewEvent = editorController.actions.onReviewEvent;
+  const {
+    versions,
+    selectedVersionId,
+    targetDiff,
+    sourceDiff,
+    createSnapshot,
+    renameVersion,
+    restoreVersion,
+    deleteVersion,
+    selectVersion,
+  } = editorController.versionHistory;
+  const reviewLogEvents = editorController.reviewLog.events;
+  const reviewLogFilter = editorController.reviewLog.filter;
+  const setReviewLogFilter = editorController.reviewLog.setFilter;
+  const reviewLogStats = editorController.reviewLog.stats;
 
   // Convert glossary and user words to lightweight prompt context types.
   // Suggestion candidates and AI prompt scaffolding share the linter's view of
@@ -807,27 +854,6 @@ export default function EditorPage() {
     glossary: glossaryContext,
     userWords: userWordContext,
   });
-
-  // Version history
-  const {
-    versions,
-    selectedVersionId,
-    targetDiff,
-    sourceDiff,
-    createSnapshot,
-    renameVersion,
-    restoreVersion,
-    deleteVersion,
-    selectVersion,
-  } = useVersionHistory({ bundle, onBundleChange: setBundle });
-
-  // Review log
-  const {
-    events: reviewLogEvents,
-    filter: reviewLogFilter,
-    setFilter: setReviewLogFilter,
-    stats: reviewLogStats,
-  } = useReviewLog({ reviewLog: bundle?.reviewLog ?? [] });
 
   // Handlers
   // W7 §10b — mode must be chosen explicitly at creation time via the
@@ -1097,56 +1123,11 @@ export default function EditorPage() {
     });
   }, []);
 
-  // Translation Memory ingestion on segment approval/unapproval
-  const {
-    handleApproval: handleTMApproval,
-    handleUnapproval: handleTMUnapproval,
-    isAligned: isTMAligned,
-  } = useTMIngestion(bundle);
-
-  const handleReviewEvent = useCallback(
-    (event: Omit<ReviewEvent, "id" | "timestamp">) => {
-      setBundle((prev) => {
-        if (!prev) return prev;
-        return addReviewEvent(prev, event);
-      });
-      // TM ingestion: store approved segment as translation pair
-      if (event.type === "approved" && event.segmentId) {
-        handleTMApproval(event.segmentId);
-      }
-      // TM cleanup: remove entry when reconciler demotes approved → edited
-      if (
-        event.type === "edited" &&
-        event.segmentId &&
-        (event.data as Record<string, unknown>)?.from === "approved"
-      ) {
-        handleTMUnapproval(event.segmentId);
-      }
-    },
-    [handleTMApproval, handleTMUnapproval]
-  );
-
-  // Functional bundle updater for useSegments (filters null)
-  const handleBundleUpdate = useCallback(
-    (updater: (prev: DocumentBundle) => DocumentBundle) => {
-      setBundle((prev) => (prev ? updater(prev) : prev));
-    },
-    []
-  );
-
-  // Segments (paragraph-level approval tracking)
-  const {
-    segments,
-    approveSegment,
-    unapproveSegment,
-    approvedCount,
-    totalCount,
-    getSegmentAtPosition,
-  } = useSegments({
-    bundle,
-    onBundleChange: handleBundleUpdate,
-    onReviewEvent: handleReviewEvent,
-  });
+  // Segment + TM ingestion + review-event state now live in `editorController`
+  // (spec 051, T-17). `segments`, `approveSegment`, `unapproveSegment`,
+  // `approvedCount`, `totalCount`, `getSegmentAtPosition`, `isTMAligned`, and
+  // `handleReviewEvent` are aliased from it above. The controller's
+  // `unapproveSegment` performs the TM cleanup the old keyboard path did.
 
   // Compute segment decoration data for the editor
   const segmentData = useMemo<SegmentDecoration[]>(
@@ -2355,8 +2336,8 @@ export default function EditorPage() {
           const seg = getSegmentAtPosition(view.state.selection.main.head);
           if (seg) {
             if (seg.status === "approved") {
+              // controller's unapproveSegment also drops the TM pair
               unapproveSegment(seg.id);
-              handleTMUnapproval(seg.id);
             } else {
               approveSegment(seg.id);
             }
@@ -2412,7 +2393,6 @@ export default function EditorPage() {
     approveSegment,
     unapproveSegment,
     getSegmentAtPosition,
-    handleTMUnapproval,
   ]);
 
   // Loading state

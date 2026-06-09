@@ -17,6 +17,7 @@ The two are independent. Umbrella tag versions and per-package versions don't ha
 | `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` |
 | `cspell-kea` | **Sunset** ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)) — npm `2.0.2` frozen; source stays as `vscode-papia` build input | None |
 | `skrebe-web` | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`) | None — `git rev-parse HEAD` is what's running |
+| `skrebe-editor` | **npm publish deferred** (spec 051 / ADR-0024) — consumed in-workspace by `skrebe-web` today. CHANGELOG is staged at `0.1.0`; the standalone npm track is blocked on its `@papia/text-core` + `@papia/llm-core` deps being private, and is parked until the bundle-vs-publish-deps strategy is chosen. | Per-package — `skrebe-editor-vX.Y.Z` (not yet cut) |
 | `text-core` | Internal workspace package (`private: true`) | None |
 | `llm-core` | Internal workspace package (`private: true`) | None |
 | `inference` (Python) | Internal — runs locally | None |

@@ -1,61 +1,99 @@
-# `useSkrebeController` — Design Blueprint
+# `useSkrebeController` — Design Blueprint (rev. 2)
 
-**Companion to:** `skrebe-editor-embeddable-spec.md` (Wave 3, tasks W3-1 / W3-2)
-**Purpose:** Lift the `app/editor/[id]/page.tsx` state machine into a single mode-aware hook that the presentational tree consumes uniformly.
+**Companion to:** `spec.md` (Wave 3, tasks W3-1 / W3-2)
+**Spec:** 051-skrebe-editor-embeddable
+**Revised:** 2026-06-05 — reconciled with the Phase 0 reuse matrix.
+
+> **What changed in rev. 2** (three decisions from the reuse-matrix pass):
+>
+> 1. **FS-mode stays in the host.** The controller is re-scoped to **open-document state only**; the workspace/filesystem orchestration the matrix found in `page.tsx` does **not** move into the package.
+> 2. **Glossary (Q3) corrected.** The live `useEffectiveGlossary` hook stays in skrebe-web (it's Dexie-bound). The package exports the **pure merge functions** only. The controller receives a resolved `glossary` — it does **not** call the hook. (My rev. 1 "add an `override` param" plan was wrong: a `useLiveQuery`-bound hook can't decouple via a param.)
+> 3. **Controlled mode ships first (v0.1).** Self-contained mode + `BundleStore` + adapters move to v0.2. The controller is built controlled-only, with the normalization seam pre-cut so v0.2 drops in without restructuring.
 
 ---
 
-## The one principle
+## The boundary: editor owns the open document, host owns the workspace
 
-The controlled/self-contained branch lives **only at the top of the hook**, where it produces a single normalized pair:
+This is the load-bearing decision. The reuse matrix showed `page.tsx` (~2961 lines) is two things tangled together: an **open-document editor** and a **workspace shell**. Only the first moves.
+
+| Stays in the **host** (skrebe-web chrome)                                                                              | Moves into the **package** (controller + tree)                      |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `useStorageAdapter` / `StorageModeProvider` (IDB vs FS)                                                                | open `bundle` + all mutations to it                                 |
+| FS-mode: `useProjectConfig`, `useExternalEditDetection`, `useAutosaveOnSwitch`, `activeFilePath`, `adapter.loadByPath` | `variant`, annotations, segments, review log, version history       |
+| file tree, `ProjectPanel`, section classification, `?file=` routing                                                    | the editor extensions, panels, and editor sub-hooks                 |
+| **the autosave loop** (host persists via its `StorageAdapter`)                                                         | view state, exposed to the host via an imperative ref               |
+| **the live `useEffectiveGlossary` hook** (Dexie-bound)                                                                 | the **pure** `mergeGlossaries` / `orderPresets` (exported for v0.2) |
+
+**skrebe-web runs on controlled mode for both IDB and FS.** Because FS orchestration never moves, every filesystem feature stays intact — the host loads a file into a bundle, feeds it to `<SkrebeEditor bundle onBundleChange>`, and writes the result back through its `FilesystemStorageAdapter`. The editor never knows it's editing a file on disk. This is what collapses the "extract 2961 lines" risk into "lift the open-document state."
+
+The one seam FS-mode needs from the package is an imperative ref so the host's `useAutosaveOnSwitch` can capture/restore per-tab cursor + scroll:
+
+```ts
+interface SkrebeEditorHandle {
+  getViewState(): EditorViewState; // { source, target: {cursor, scroll} }
+  setViewState(state: EditorViewState): void;
+}
+```
+
+You already have the ref pattern (`sourceEditorRef`, `proofreadBridgeHandlersRef`), so this is an addition, not a migration.
+
+---
+
+## The one principle (unchanged)
+
+The controlled/self-contained branch lives **only** where the controller produces:
 
 ```
 { bundle, updateBundle }
 ```
 
-Everything below that line — every sub-hook, every panel, the editor itself — consumes that pair and is **mode-agnostic**. This is what keeps the branch from metastasizing through the component tree. If a sub-hook ever needs to know which mode it's in, the abstraction has leaked and should be fixed at the top, not patched downstream.
+Everything below — sub-hooks, panels, the editor — consumes that pair and is mode-blind. In **v0.1 only the controlled branch is implemented**; the seam is pre-cut so v0.2's self-contained branch slots in without touching anything downstream.
 
 ---
 
-## State ownership
+## State ownership (v0.1 — controlled)
 
-| State                             | Controlled mode                                                | Self-contained mode                                    |
-| --------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| `bundle`                          | from `props.bundle`                                            | internal `useState`, loaded via `store.load(bundleId)` |
-| bundle mutations                  | `onBundleChange(next)` → host persists                         | `setInternalBundle` → autosave → `store.save`          |
-| `variant`                         | `props.variant` (+ `onVariantChange`)                          | `props.variant` or internal fallback                   |
-| `glossary`                        | `props.glossary` (host-resolved)                               | `useEffectiveGlossary` over the store                  |
-| persistence                       | **host's job** — controller never saves                        | controller's job, via the store adapter                |
-| review events / version snapshots | bundle mutations → flow through `updateBundle` (mode-agnostic) | same                                                   |
+| State                             | Source                                         | Notes                                                 |
+| --------------------------------- | ---------------------------------------------- | ----------------------------------------------------- |
+| `bundle`                          | `props.bundle`                                 | host is the source of truth                           |
+| bundle mutations                  | `onBundleChange(next)`                         | host persists (incl. FS write-back)                   |
+| `variant`                         | `props.variant` (+ optional `onVariantChange`) | uncontrolled fallback allowed                         |
+| `glossary`                        | `props.glossary` (host-resolved array)         | host runs `useEffectiveGlossary`, passes result       |
+| `saveStatus`                      | `props.saveStatus`                             | **input** — host owns the autosave loop, reports down |
+| view state                        | imperative ref                                 | host captures/restores on file switch                 |
+| review events / version snapshots | bundle mutations via `updateBundle`            | mode-agnostic                                         |
 
-Key consequence: **autosave-to-store runs in self-contained mode only.** In controlled mode the controller never persists; review events and version snapshots are just bundle mutations that flow out through `onBundleChange`, and the host decides what to do with them.
+> **v0.2 (self-contained)** will add: internal `bundle` state loaded via `BundleStore.load(bundleId)`; an internal `useAutosave` → `store.save` that _computes_ `saveStatus`; and an optional glossary **resolver** injection that calls the exported pure merge. None of these exist in v0.1.
 
 ---
 
-## Signature & return shape
+## Signature & return (v0.1)
 
 ```ts
-type Mode = "controlled" | "self-contained";
-type Status = "loading" | "ready" | "not-found" | "error";
+type DialectPreference = "Sotavento" | "Barlavento";
+type SaveStatus = "host-managed" | "idle" | "saving" | "saved" | "error";
 
 interface ControllerInput {
-  // controlled
-  bundle?: DocumentBundle;
-  onBundleChange?: (next: DocumentBundle) => void;
-  // self-contained
-  store?: BundleStore;
-  bundleId?: string;
-  // common
+  // controlled (v0.1)
+  bundle: DocumentBundle;
+  onBundleChange: (next: DocumentBundle) => void;
+
   variant: DialectPreference;
   onVariantChange?: (v: DialectPreference) => void;
-  glossary?: GlossaryEntry[];
+
+  glossary?: EffectiveGlossaryEntry[]; // host-resolved; default []
+  saveStatus?: SaveStatus; // host-reported; default "host-managed"
+
   adapters?: { translate?: TranslateAdapter; suggest?: SuggestAdapter };
   features?: FeatureFlags;
+
+  // v0.2 — present in the type, ignored/guarded in v0.1:
+  // store?: BundleStore; bundleId?: string;
+  // resolveGlossary?: () => Promise<GlossaryLayers>;
 }
 
 interface ControllerResult {
-  status: Status;
-  bundle: DocumentBundle | null;
+  bundle: DocumentBundle;
   updateBundle: (updater: (prev: DocumentBundle) => DocumentBundle) => void;
 
   variant: DialectPreference;
@@ -65,9 +103,9 @@ interface ControllerResult {
   segments: SegmentWithPosition[];
   reviewLog: ReturnType<typeof useReviewLog>;
   versionHistory: ReturnType<typeof useVersionHistory>;
-  glossary: GlossaryEntry[];
+  glossary: EffectiveGlossaryEntry[];
 
-  saveStatus: "host-managed" | "idle" | "saving" | "saved" | "error";
+  saveStatus: SaveStatus; // passthrough in v0.1
   features: Required<FeatureFlags>;
   ai: {
     translate?: TranslateAdapter;
@@ -85,106 +123,46 @@ interface ControllerResult {
 }
 ```
 
+**Type corrections from the matrix:** AI suggestions return `SuggestionCandidate[]` (the real `text-core` export), not `SuggestionResult`. `BundleListItem` / `list?()` are **dropped from v0.1** — browsing/listing stays in the host, so the package needs neither until v0.2.
+
 ---
 
-## Implementation sketch
+## Implementation sketch (v0.1 — controlled-only)
 
 ```ts
 export function useSkrebeController(input: ControllerInput): ControllerResult {
   const {
-    bundle: bundleProp,
+    bundle,
     onBundleChange,
-    store,
-    bundleId,
     variant: variantProp,
     onVariantChange,
-    glossary: glossaryProp,
+    glossary = EMPTY_GLOSSARY,
+    saveStatus = "host-managed",
     adapters,
     features: featuresInput,
   } = input;
 
-  // ── 1. Resolve mode once, fail loudly on ambiguity ──────────────
-  const mode = useMemo<Mode>(() => {
-    const controlled = bundleProp !== undefined && onBundleChange !== undefined;
-    const selfContained = store !== undefined && bundleId !== undefined;
-    if (controlled && selfContained)
-      throw new Error(
-        "SkrebeEditor: pass either (bundle + onBundleChange) OR (store + bundleId), not both."
-      );
-    if (!controlled && !selfContained)
-      throw new Error(
-        "SkrebeEditor: requires (bundle + onBundleChange) OR (store + bundleId)."
-      );
-    return controlled ? "controlled" : "self-contained";
-  }, [bundleProp, onBundleChange, store, bundleId]);
-
-  // ── 2. Self-contained: own the bundle, load it ──────────────────
-  const [internalBundle, setInternalBundle] = useState<DocumentBundle | null>(
-    null
-  );
-  const [status, setStatus] = useState<Status>(
-    mode === "controlled" ? "ready" : "loading"
-  );
-
-  useEffect(() => {
-    if (mode !== "self-contained" || !store || !bundleId) return;
-    let cancelled = false;
-    setStatus("loading");
-    store
-      .load(bundleId)
-      .then((b) => {
-        if (!cancelled) {
-          setInternalBundle(b);
-          setStatus(b ? "ready" : "not-found");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("error");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [mode, store, bundleId]);
-
-  // ── 3. The normalized pair — the ONLY place mode matters ────────
-  const bundle = mode === "controlled" ? (bundleProp ?? null) : internalBundle;
-
-  // ref-to-latest so rapid functional updates in one tick don't stale
-  const latestRef = useRef(bundle);
+  // ── The normalized pair — the ONLY place mode will ever matter ──
+  //     v0.1: controlled only. v0.2 self-contained plugs in HERE.
+  const latestRef = useRef(bundle); // latest-wins across multi-mutation ticks
   latestRef.current = bundle;
 
   const updateBundle = useCallback(
     (updater: (prev: DocumentBundle) => DocumentBundle) => {
-      const prev = latestRef.current;
-      if (!prev) return;
-      const next = updater(prev);
+      const next = updater(latestRef.current);
       latestRef.current = next;
-      if (mode === "controlled") onBundleChange!(next);
-      else setInternalBundle(next);
+      onBundleChange(next); // host persists (IDB or FS)
+      // v0.2 self-contained: else setInternalBundle(next)
     },
-    [mode, onBundleChange]
+    [onBundleChange]
   );
 
-  // ── 4. Autosave: self-contained ONLY ────────────────────────────
-  const saveStatus = useAutosave(
-    mode === "self-contained" ? internalBundle : null,
-    mode === "self-contained" && store ? store.save : undefined
-  ); // returns "host-managed" when disabled
-
-  // ── 5. Variant: controlled/uncontrolled, same shape ─────────────
+  // ── Variant: controlled/uncontrolled, lightweight ──────────────
   const [internalVariant, setInternalVariant] = useState(variantProp);
   const variant = onVariantChange ? variantProp : internalVariant;
   const setVariant = onVariantChange ?? setInternalVariant;
 
-  // ── 6. Glossary: always call the hook (no conditional hooks),
-  //       prop overrides store-resolved value (resolves spec Q3) ───
-  const effectiveGlossary = useEffectiveGlossary({
-    store: mode === "self-contained" ? store : undefined,
-    override: glossaryProp, // when present, returned as-is
-    bundleGlossary: bundle?.glossary,
-  });
-
-  // ── 7. Review events are just a specialized bundle mutation ─────
+  // ── Review events are just a specialized bundle mutation ────────
   const onReviewEvent = useCallback(
     (event: ReviewEventInput) =>
       updateBundle((prev) => ({
@@ -194,18 +172,15 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
     [updateBundle]
   );
 
-  // ── 8. Sub-hooks consume the normalized pair, mode-blind ────────
+  // ── Sub-hooks consume the normalized pair, mode-blind ───────────
+  //     glossary is host-resolved input — NO useEffectiveGlossary here.
   const features = normalizeFeatures(featuresInput, adapters);
-  const annotations = useAnnotations(bundle, {
-    glossary: effectiveGlossary,
-    features,
-  });
+  const annotations = useAnnotations(bundle, { glossary, features });
   const segments = useSegments(bundle, updateBundle, onReviewEvent);
-  const reviewLog = useReviewLog(bundle?.reviewLog);
+  const reviewLog = useReviewLog(bundle.reviewLog);
   const versionHistory = useVersionHistory(bundle, updateBundle);
 
   return {
-    status,
     bundle,
     updateBundle,
     variant,
@@ -214,8 +189,8 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
     segments,
     reviewLog,
     versionHistory,
-    glossary: effectiveGlossary,
-    saveStatus,
+    glossary,
+    saveStatus, // passthrough; host owns the loop in v0.1
     features,
     ai: { ...adapters, available: features.ai && !!adapters?.translate },
     actions: {
@@ -225,25 +200,35 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
 }
 ```
 
----
-
-## Three correctness points worth defending in review
-
-1. **`latestRef` for functional updates.** In controlled mode the "previous" bundle is whatever the host last passed, but several mutations can fire in one tick (e.g. an AI translate that also writes a review event). Reading `latestRef.current` rather than the render-time `bundle` prevents the second mutation from clobbering the first. This is the one place controlled mode is subtly harder than self-contained.
-
-2. **No conditional hooks for glossary.** `useEffectiveGlossary` is always called; the `override` parameter makes it return the prop verbatim in controlled mode and merge over the store in self-contained mode. This keeps hook order stable (React's rule) while still honoring host-resolved glossaries. This is the concrete resolution of spec **Q3**.
-
-3. **Autosave gated by mode, not by a flag inside the loop.** Passing `null`/`undefined` into `useAutosave` when controlled means the debounce timer never arms — cleaner than an `if (controlled) return` sprinkled through the save path, and it lets `saveStatus` report `"host-managed"` so the `SaveIndicator` can show the right thing (or nothing) without special-casing.
+Note how much _thinner_ this is than rev. 1: no load effect, no internal bundle state, no autosave timer, no glossary hook. In v0.1 the controller is almost pure derivation over a host-owned bundle. That is the point — it's why controlled-first is the low-risk path.
 
 ---
 
-## What this leaves to the component (`SkrebeEditor.tsx`)
+## Correctness points worth defending in review
 
-The controller is headless. `SkrebeEditor.tsx` calls it, then:
+1. **`latestRef` still earns its place.** Even in controlled mode, one user action can fire several mutations in a tick (an AI translate that also writes a review event). Reading `latestRef.current` rather than the render-time `bundle` stops the second mutation clobbering the first. Worth a unit test that fires overlapping `updateBundle` calls and asserts both land. (This is the one spot controlled mode is subtler than self-contained.)
 
-- renders `status` states (loading / not-found / error) before the editor,
-- wires keyboard shortcuts (`Cmd+Shift+A` approve, `Cmd+Shift+R` review log, `Cmd+Shift+K` add-to-glossary) to `controller.actions`, since those need DOM focus,
-- gates panels on `controller.features`,
-- threads `controller.bundle`, `annotations`, `segments`, `glossary` into `EditorView` / `SplitView` exactly as `page.tsx` does today.
+2. **Glossary is input, not computation.** The controller never imports Dexie. The host runs `useEffectiveGlossary` and passes the resolved array. The package separately exports the **pure** `mergeGlossaries` + `orderPresets` + `EffectiveGlossaryEntry`/`EntryOrigin` types, so v0.2 self-contained mode can resolve glossary layers through an injected resolver and call the same pure merge. This is the concrete resolution of spec **Q3** — pure functions travel, the live hook stays.
 
-That last point is the reassuring part: from `EditorView` downward, **nothing changes** — the props it receives are identical to the current orchestrator's. The extraction is contained entirely in moving the state-owning half of `page.tsx` into this hook.
+3. **Autosave is host-owned in v0.1.** The controller receives `saveStatus` and passes it through; `SaveIndicator` (which the matrix moves into the package) is driven by that prop. The autosave loop — and its coupling to the `StorageAdapter` — stays in skrebe-web. v0.2 self-contained mode is the only place the controller will own a `useAutosave` → `store.save` loop.
+
+---
+
+## What `SkrebeEditor.tsx` adds around the headless controller
+
+- renders before the editor when the host signals a non-ready state (the host owns load, so this is a simple `if (!bundle)` guard in v0.1, not the `status` machine rev. 1 had);
+- forwards the imperative `ref` (`getViewState`/`setViewState`) for the host's autosave-on-switch;
+- wires keyboard shortcuts (`Cmd+Shift+A` approve, `Cmd+Shift+R` review log, `Cmd+Shift+K` add-to-glossary) to `controller.actions` (they need DOM focus);
+- gates panels on `controller.features`;
+- threads `controller.bundle` / `annotations` / `segments` / `glossary` into `EditorView` → `SplitView` exactly as `page.tsx` does today.
+
+From `EditorView` downward, **nothing changes** — the props are identical to the current orchestrator's. The extraction is contained to lifting the open-document state-owning slice of `page.tsx` into this hook, while the workspace/FS slice stays put.
+
+---
+
+## Phasing recap
+
+- **v0.1 — controlled only.** This hook (as above) + feature flags + imperative ref + styles + tsup packaging. Integration target: skrebe-web on controlled mode for **both** IDB and FS. Proves the extraction against the hardest real consumer; FS features untouched.
+- **v0.2 — self-contained + adapters.** Implement the second `updateBundle` branch, the `BundleStore` load/autosave path, `/dexie` + `/rest` subpaths, and the glossary resolver. Serves external npm consumers.
+
+**Build:** tsup (matching `text-cli`), `jsx: react-jsx` + d.ts; `react`/`react-dom`/`@codemirror/*`/`@uiw/react-codemirror` as peerDeps; `@papia/text-core` as dep; `@papia/llm-core` as dep of the `/ai` subpath only.

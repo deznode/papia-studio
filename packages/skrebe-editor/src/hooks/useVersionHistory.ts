@@ -1,5 +1,13 @@
 "use client";
 
+/**
+ * useVersionHistory — snapshot/restore/diff over `bundle.versions` (spec 051,
+ * T-15). The only skrebe-web coupling was `@/lib/storage/versions`, whose
+ * helpers are pure (text-core + nanoid, no Dexie). T-15 relocated them to
+ * `../lib/versions`, so this hook now resolves entirely inside the package.
+ * `DiffSegment` was co-moved to `../lib/types` in W2 (T-10).
+ */
+
 import { useState, useMemo, useCallback } from "react";
 import type { DocumentBundle, Version } from "@papia/text-core";
 import diff from "fast-diff";
@@ -9,17 +17,24 @@ import {
   restoreVersion as restoreVersionHelper,
   deleteVersion as deleteVersionHelper,
   hasContentChanged,
-} from "@/lib/storage/versions";
+} from "../lib/versions";
+import type { DiffSegment } from "../lib/types";
 
-/** Diff segment: [type, text] where -1=delete, 0=equal, 1=insert */
-export type DiffSegment = [type: -1 | 0 | 1, text: string];
+export type { DiffSegment };
 
-interface UseVersionHistoryOptions {
+export interface UseVersionHistoryOptions {
   bundle: DocumentBundle | null;
-  onBundleChange: (bundle: DocumentBundle) => void;
+  /**
+   * Functional-updater sink (spec 051, T-15 — diverges from the host's
+   * direct-value `(bundle) => void`). The controller threads its `latestRef`
+   * accumulator through here, so version mutations must compose on `prev`
+   * rather than the render-time closure — otherwise a version action fired in
+   * the same tick as another mutation would clobber it (FR-002).
+   */
+  onBundleChange: (updater: (prev: DocumentBundle) => DocumentBundle) => void;
 }
 
-interface UseVersionHistoryResult {
+export interface UseVersionHistoryResult {
   /** Versions in reverse chronological order */
   versions: Version[];
   /** Currently selected version ID */
@@ -84,8 +99,11 @@ export function useVersionHistory({
   const createSnapshot = useCallback(
     (message?: string) => {
       if (!bundle) return;
-      if (!hasContentChanged(bundle)) return;
-      onBundleChange(createVersion(bundle, message));
+      // The content-changed guard runs against `prev` inside the updater so it
+      // reflects any same-tick mutations, not the stale render-time bundle.
+      onBundleChange((prev) =>
+        hasContentChanged(prev) ? createVersion(prev, message) : prev
+      );
     },
     [bundle, onBundleChange]
   );
@@ -93,7 +111,7 @@ export function useVersionHistory({
   const renameVersion = useCallback(
     (versionId: string, message: string) => {
       if (!bundle) return;
-      onBundleChange(renameVersionHelper(bundle, versionId, message));
+      onBundleChange((prev) => renameVersionHelper(prev, versionId, message));
     },
     [bundle, onBundleChange]
   );
@@ -101,11 +119,14 @@ export function useVersionHistory({
   const restoreVersion = useCallback(
     (versionId: string) => {
       if (!bundle) return;
-      const restored = restoreVersionHelper(bundle, versionId);
-      if (restored) {
-        onBundleChange(restored);
-        setSelectedVersionId(null);
-      }
+      let didRestore = false;
+      onBundleChange((prev) => {
+        const restored = restoreVersionHelper(prev, versionId);
+        if (!restored) return prev;
+        didRestore = true;
+        return restored;
+      });
+      if (didRestore) setSelectedVersionId(null);
     },
     [bundle, onBundleChange]
   );
@@ -116,7 +137,7 @@ export function useVersionHistory({
       if (selectedVersionId === versionId) {
         setSelectedVersionId(null);
       }
-      onBundleChange(deleteVersionHelper(bundle, versionId));
+      onBundleChange((prev) => deleteVersionHelper(prev, versionId));
     },
     [bundle, selectedVersionId, onBundleChange]
   );

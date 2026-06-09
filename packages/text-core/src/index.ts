@@ -33,6 +33,13 @@ export { deriveSegments, reconcileSegments } from "./bundle/index.js";
 export type { BundleMode } from "./bundle/index.js";
 export { getBundleMode, isMonolingualBundle } from "./bundle/index.js";
 
+// Persisted proofread review state (spec 050 follow-up — see DocumentBundle.proofread)
+export type {
+  PersistedProofread,
+  PersistedProofreadProposal,
+  PersistedProofreadCategory,
+} from "./bundle/index.js";
+
 // Sidecar schema (ADR-0012 P1 / spec 035) — companion `<id>.papia.json` for filesystem mode
 export type { Sidecar } from "./bundle/index.js";
 export {

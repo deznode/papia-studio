@@ -8,6 +8,7 @@ import type {
   Annotation,
   BundleMode,
   GlossaryEntry,
+  PersistedProofread,
   ReviewEvent,
   SuggestionCandidate,
 } from "@papia/text-core";
@@ -74,6 +75,11 @@ import {
   setActiveFile,
 } from "@/lib/project/active-file";
 import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallback-toast";
+import {
+  AUTO_REOPEN_TOAST_ID,
+  tryAutoReopenOnDeepLink,
+} from "@/lib/project/auto-reopen-on-deep-link";
+import { saveDirHandle } from "@/lib/storage/dir-handle-store";
 import { useAnnotations } from "@/hooks/useAnnotations";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import { useVersionHistory } from "@/hooks/useVersionHistory";
@@ -101,7 +107,15 @@ import { ProposalRail } from "@/components/proofread/ProposalRail";
 import { ProposalSheet } from "@/components/proofread/mobile/ProposalSheet";
 import { useProofread } from "@/hooks/useProofread";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
-import { applyProposalInEditor } from "@/lib/editor/proofread-apply";
+import {
+  applyProposalInEditor,
+  StaleProposalError,
+} from "@/lib/editor/proofread-apply";
+import { findLiveParagraphByHashPrefix } from "@/lib/proofread/locate-paragraph";
+import {
+  proofreadSnapshotsEqual,
+  serializeForPersistence,
+} from "@/lib/proofread/types";
 import {
   acceptAllHunks,
   buildHunks,
@@ -133,7 +147,7 @@ export default function EditorPage() {
   const { settings } = useSettings();
   const isMobile = useIsMobile();
   const adapter = useStorageAdapter();
-  const { mode: storageMode } = useStorageMode();
+  const { mode: storageMode, setMode, registerFsAdapter } = useStorageMode();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -275,6 +289,13 @@ export default function EditorPage() {
   // to the persisted value when a rename fails (collision, empty slug, etc.).
   // Updated on bundle load and on successful rename.
   const lastCommittedTitleRef = useRef<string>("");
+  // Spec 050 follow-up — late-bound hydrate callback used by the load effect.
+  // `useProofread()` is declared further down (its other state plumbing must
+  // run first) so the load effect can't reach `proofread.hydrate` directly;
+  // it reads through this ref, which the late mirror effect keeps current.
+  const proofreadHydrateRef = useRef<
+    ((snapshot: PersistedProofread) => void) | null
+  >(null);
   // Bumped after rename succeeds so the FS-mode `<FileTree/>` re-fetches
   // `listFiles()` and shows the new filename without waiting for the
   // window-focus listener.
@@ -359,6 +380,13 @@ export default function EditorPage() {
                 : "Sotavento"
             );
           }
+          // Spec 050 follow-up — restore the proofread review state so the
+          // "last run X ago" chip and the pending proposal queue survive a
+          // refresh / document re-open. No-op when the bundle was never
+          // proofread.
+          if (pruned.proofread) {
+            proofreadHydrateRef.current?.(pruned.proofread);
+          }
         }
       } catch (err) {
         console.error("Failed to load bundle:", err);
@@ -427,17 +455,57 @@ export default function EditorPage() {
   // with a `?file=` deep-link — the FS-only path can't be honored, but the
   // bundle still loads by id so we want to explain the fallback rather
   // than silently dropping the parameter.
+  //
+  // Deep-link auto-reopen: if the user has previously authorized a folder
+  // (saved handle in IDB), `tryAutoReopenOnDeepLink` either silently flips
+  // to FS mode (permission still granted) or surfaces a sticky actionable
+  // toast offering one-click reopen. Only when there's no saved handle to
+  // act on do we fall back to the original explain-and-drop behavior. The
+  // mode flip re-runs this effect on the FS branch, which derives
+  // activeFilePath from the still-intact `?file=` URL param.
   useEffect(() => {
-    if (storageMode !== "fs") {
-      if (getActiveFile()) showIdbDeepLinkFallbackToast();
-      setActiveFilePath(null);
-      clearActiveFile();
+    if (storageMode === "fs") {
+      // Dismiss any leftover auto-reopen prompt: the user activated FS via
+      // a different surface (e.g. home-page Reopen) while the toast was open.
+      toast.dismiss(AUTO_REOPEN_TOAST_ID);
+      const fromUrl = getActiveFile();
+      setActiveFilePath(fromUrl ?? null);
       return;
     }
-    const fromUrl = getActiveFile();
-    // Deep-link wins; otherwise defer to the reconcile effect (null = inert).
-    setActiveFilePath(fromUrl ?? null);
-  }, [storageMode, bundleId]);
+    if (!getActiveFile()) {
+      setActiveFilePath(null);
+      return;
+    }
+    let cancelled = false;
+    void tryAutoReopenOnDeepLink({
+      // No cancelled gate here: the toast click is a user-intent signal
+      // we honor even if this effect already tore down (e.g. nav-away then
+      // back to a `?file=`-less route). `registerFsAdapter` / `setMode`
+      // come from a provider above this route, so calling them post-unmount
+      // is safe — they update the global storage context, not editor-local
+      // state.
+      activateFsMode: ({ fsAdapter, handle }) => {
+        registerFsAdapter(fsAdapter);
+        void saveDirHandle(handle);
+        setMode("fs");
+      },
+      onPermissionDenied: () => {
+        if (cancelled) return;
+        clearActiveFile();
+        setActiveFilePath(null);
+      },
+    }).then((outcome) => {
+      if (cancelled) return;
+      if (outcome === "no-saved-handle") {
+        showIdbDeepLinkFallbackToast();
+        clearActiveFile();
+        setActiveFilePath(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [storageMode, bundleId, registerFsAdapter, setMode]);
 
   // Capture mtime snapshot when a bundle finishes loading in FS mode. This
   // arms external-edit detection for the next flush. Failures are non-fatal
@@ -673,6 +741,28 @@ export default function EditorPage() {
     useState<ProofreadRegister>("neutral");
   const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
   const proofread = useProofread();
+  // Spec 050 follow-up — keep the load-time ref pointing at the live
+  // `hydrate` callback so the bundle-load effect (declared further up) can
+  // restore the persisted snapshot once the async load resolves.
+  useEffect(() => {
+    proofreadHydrateRef.current = proofread.hydrate;
+  }, [proofread.hydrate]);
+
+  // Spec 050 follow-up — mirror the proofread reducer into the bundle so the
+  // IDB autosave path naturally writes `DocumentBundle.proofread` on every
+  // reducer transition (accept / ignore / new run). `proofreadSnapshotsEqual`
+  // breaks the `setBundle → bundle changes → effect re-runs` cycle by
+  // short-circuiting when the snapshot already matches what's on the bundle.
+  // FS mode: the dedicated `useAutosaveOnSwitch` path writes content only,
+  // not the sidecar, so persistence in FS mode requires a separate save
+  // trigger (tracked as a follow-up — primary user flow is IDB).
+  useEffect(() => {
+    if (!bundle) return;
+    const snapshot = serializeForPersistence(proofread.state);
+    if (proofreadSnapshotsEqual(bundle.proofread, snapshot)) return;
+    setBundle({ ...bundle, proofread: snapshot });
+  }, [proofread.state, bundle]);
+
   // Activity-bar / mobile-tab badge: count only ACTIONABLE proposals.
   // The reducer keeps applied/ignored/outdated entries in `state.proposals`
   // for audit history, so the dict size never shrinks on accept/reject —
@@ -1723,16 +1813,21 @@ export default function EditorPage() {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
-      const colon = paragraphId.lastIndexOf(":");
-      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        const liveSlice = view.state.doc.sliceString(
-          offset,
-          Math.min(offset + proposal.before.length, view.state.doc.length)
+        // Re-locate the paragraph by hash prefix. After a prior accept that
+        // changed the document length, the `startOffset` encoded in
+        // `paragraphId` no longer points at the right slice — but the hash
+        // prefix is still a structural identifier for the paragraph's
+        // content (which this accept hasn't touched yet).
+        const match = await findLiveParagraphByHashPrefix(
+          view.state.doc.toString(),
+          paragraphId
         );
-        const expectedParagraphHash = await paragraphHash(liveSlice);
-        applyProposalInEditor(view, proposal, offset, {
-          expectedParagraphHash,
+        if (!match) {
+          throw new StaleProposalError(paragraphId, "before-mismatch");
+        }
+        applyProposalInEditor(view, proposal, match.startOffset, {
+          expectedParagraphHash: match.hash,
         });
         proofread.acceptCard(paragraphId);
       } catch (err) {
@@ -1752,16 +1847,16 @@ export default function EditorPage() {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
-      const colon = paragraphId.lastIndexOf(":");
-      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        const liveSlice = view.state.doc.sliceString(
-          offset,
-          Math.min(offset + proposal.before.length, view.state.doc.length)
+        const match = await findLiveParagraphByHashPrefix(
+          view.state.doc.toString(),
+          paragraphId
         );
-        const expectedParagraphHash = await paragraphHash(liveSlice);
-        applyProposalInEditor(view, { ...proposal, after }, offset, {
-          expectedParagraphHash,
+        if (!match) {
+          throw new StaleProposalError(paragraphId, "before-mismatch");
+        }
+        applyProposalInEditor(view, { ...proposal, after }, match.startOffset, {
+          expectedParagraphHash: match.hash,
         });
         proofread.editAndAccept(paragraphId, after);
       } catch {

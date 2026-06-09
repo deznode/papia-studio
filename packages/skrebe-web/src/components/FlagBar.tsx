@@ -14,7 +14,10 @@ import { useTheme } from "@/context/ThemeContext";
 export function FlagBar({ className }: { className?: string }): ReactNode {
   return (
     <div className={cn("flex h-1", className)} aria-hidden="true">
-      <div className="flex-[4] bg-primary" />
+      <div
+        className="flex-[4]"
+        style={{ background: "var(--flag-blue, #2B4ACB)" }}
+      />
       <div className="flex-1" style={{ background: "var(--accent)" }} />
       <div className="flex-1" style={{ background: "oklch(0.55 0.2 25)" }} />
     </div>

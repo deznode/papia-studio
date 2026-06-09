@@ -48,7 +48,6 @@ export function SettingsPage(): ReactNode {
   return (
     <div className="min-h-screen bg-background">
       <AppHeader
-        title="Settings"
         actions={
           <div
             className={`flex items-center gap-1.5 text-sm text-success transition-opacity duration-200 ${

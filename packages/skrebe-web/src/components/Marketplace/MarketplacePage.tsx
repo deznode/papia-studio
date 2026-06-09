@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Store, AlertTriangle, Link as LinkIcon } from "lucide-react";
+import { AlertTriangle, Link as LinkIcon } from "lucide-react";
 import { DEFAULT_CATALOG_URL, type IndexEntry } from "@papia/text-core";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/Button";
@@ -196,8 +196,6 @@ export function MarketplacePage(): React.ReactNode {
   return (
     <div className="min-h-screen bg-background">
       <AppHeader
-        title="Marketplace"
-        icon={<Store className="h-5 w-5" />}
         actions={
           <div className="flex items-center gap-2">
             {isCustomCatalog && (

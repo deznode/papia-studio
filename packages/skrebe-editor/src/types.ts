@@ -17,6 +17,7 @@
 
 import type {
   DocumentBundle,
+  BundleMode,
   DialectPreference,
   GlossaryEntry,
   SuggestionCandidate,
@@ -123,6 +124,17 @@ export interface SkrebeEditorProps {
 
   variant: DialectPreference;
   onVariantChange?: (v: DialectPreference) => void;
+
+  /**
+   * Force the editor surface into a single mode, overriding the mode that
+   * would otherwise be derived from the bundle (`getBundleMode`). Use
+   * `"monolingual"` for a proofread-only surface: the English source pane is
+   * **hidden, not dropped** — if the bundle carries a `source`, it is preserved
+   * in the data (and re-appears if this prop is cleared or set to
+   * `"bilingual"`), so `onBundleChange` never loses it. Omit to let the bundle
+   * decide (the default: bilingual when a non-empty `source` is present).
+   */
+  mode?: BundleMode;
 
   /** Host-resolved effective glossary (the host runs `useEffectiveGlossary`). */
   glossary?: EffectiveGlossaryEntry[];

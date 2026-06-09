@@ -93,6 +93,7 @@ export const SkrebeEditor = forwardRef<SkrebeEditorHandle, Props>(
       adapters,
       features: featuresProp,
       className,
+      mode: modeProp,
       tmService,
       linterOptions,
       // `readOnly` (FR-002) and the v0.2 guarded props (`store`/`bundleId`)
@@ -117,6 +118,24 @@ export const SkrebeEditor = forwardRef<SkrebeEditorHandle, Props>(
     });
 
     const { features, ai } = controller;
+
+    // ── Mode override (FR — proofread-only surface) ──
+    // `modeProp` wins over the bundle-derived mode. When it forces monolingual
+    // on a source-bearing bundle, the source is hidden from the rendered view
+    // (the controller keeps the real bundle, so `onBundleChange` preserves it).
+    const effectiveMode = modeProp ?? getBundleMode(controller.bundle);
+    const viewBundle = useMemo(
+      () =>
+        effectiveMode === "monolingual" &&
+        controller.bundle.source !== undefined
+          ? {
+              ...controller.bundle,
+              source: undefined,
+              mode: "monolingual" as const,
+            }
+          : controller.bundle,
+      [controller.bundle, effectiveMode]
+    );
 
     // ── Editor refs + imperative handle (T-14 / FR-003) ──
     const sourceEditorRef = useRef<EditorHandle | null>(null);
@@ -265,9 +284,9 @@ export const SkrebeEditor = forwardRef<SkrebeEditorHandle, Props>(
 
     return (
       <div className={`skrebe-editor flex h-full w-full ${className ?? ""}`}>
-        <div className="min-w-0 flex-1">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <EditorView
-            bundle={controller.bundle}
+            bundle={viewBundle}
             onSourceChange={onSourceChange}
             onTargetChange={onTargetChange}
             variant={preferenceToVariant(controller.variant)}
@@ -280,7 +299,7 @@ export const SkrebeEditor = forwardRef<SkrebeEditorHandle, Props>(
             glossaryEntries={
               features.glossary ? controller.bundle.glossary : undefined
             }
-            mode={getBundleMode(controller.bundle)}
+            mode={effectiveMode}
           />
         </div>
 

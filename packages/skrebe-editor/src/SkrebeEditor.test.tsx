@@ -103,6 +103,61 @@ describe("SkrebeEditor — imperative handle (FR-003 / T-14)", () => {
   });
 });
 
+describe("SkrebeEditor — mode override (proofread-only surface)", () => {
+  it("a source-bearing bundle renders the bilingual split by default", () => {
+    render(
+      <SkrebeEditor
+        bundle={makeBundle()}
+        onBundleChange={() => {}}
+        variant="sotavento"
+        features={{ lint: true }}
+      />
+    );
+    // The bilingual split renders a read-only source pane header.
+    expect(screen.getByText("Source Content")).toBeTruthy();
+  });
+
+  it('mode="monolingual" hides the source pane even when the bundle has a source', () => {
+    render(
+      <SkrebeEditor
+        bundle={makeBundle()}
+        onBundleChange={() => {}}
+        variant="sotavento"
+        features={{ lint: true }}
+        mode="monolingual"
+      />
+    );
+    // Source pane (and its header) must not render — proofread-only surface.
+    expect(screen.queryByText("Source Content")).toBeNull();
+  });
+
+  it("the override is display-only and reversible — the source survives in the controlled bundle", () => {
+    const bundle = makeBundle();
+    const { rerender } = render(
+      <SkrebeEditor
+        bundle={bundle}
+        onBundleChange={() => {}}
+        variant="sotavento"
+        features={{ lint: true }}
+        mode="monolingual"
+      />
+    );
+    expect(screen.queryByText("Source Content")).toBeNull();
+
+    // Same controlled bundle, override cleared → the hidden source re-appears,
+    // proving it was never dropped from the data.
+    rerender(
+      <SkrebeEditor
+        bundle={bundle}
+        onBundleChange={() => {}}
+        variant="sotavento"
+        features={{ lint: true }}
+      />
+    );
+    expect(screen.getByText("Source Content")).toBeTruthy();
+  });
+});
+
 describe("SkrebeEditor — controlled editing (FR-002)", () => {
   it("a target edit flows through onBundleChange", () => {
     const onBundleChange = vi.fn();

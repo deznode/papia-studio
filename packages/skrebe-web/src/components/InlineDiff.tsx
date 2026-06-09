@@ -1,6 +1,6 @@
 "use client";
 
-import type { DiffSegment } from "@/hooks/useVersionHistory";
+import type { DiffSegment } from "@papia/skrebe-editor";
 
 interface InlineDiffProps {
   /** Diff segments from fast-diff */

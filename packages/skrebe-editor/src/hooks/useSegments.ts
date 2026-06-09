@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * useSegments — derives paragraph segments + approval state from the bundle
+ * (spec 051, T-15). Relocated verbatim from skrebe-web; already decoupled
+ * (`@papia/text-core` only). Mutations flow through the injected
+ * `onBundleChange` updater, so it is controlled-mode correct as-is.
+ */
+
 import { useRef, useMemo, useCallback, useEffect } from "react";
 import type { DocumentBundle, Segment, ReviewEvent } from "@papia/text-core";
 import { deriveSegments, reconcileSegments } from "@papia/text-core";
@@ -11,14 +18,14 @@ export interface SegmentWithPosition extends Segment {
   end: number;
 }
 
-interface UseSegmentsOptions {
+export interface UseSegmentsOptions {
   bundle: DocumentBundle | null;
   onBundleChange: (updater: (prev: DocumentBundle) => DocumentBundle) => void;
   onReviewEvent: (event: Omit<ReviewEvent, "id" | "timestamp">) => void;
   debounceMs?: number;
 }
 
-interface UseSegmentsResult {
+export interface UseSegmentsResult {
   /** Segments with paragraph position data */
   segments: SegmentWithPosition[];
   /** Approve a segment by ID */

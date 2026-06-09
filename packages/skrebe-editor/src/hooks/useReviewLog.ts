@@ -1,20 +1,23 @@
 "use client";
 
+/**
+ * useReviewLog — filters + counts the bundle's review-event log (spec 051,
+ * T-15). Relocated from skrebe-web; already decoupled. The `FilterValue` /
+ * `ReviewLogStats` types were co-moved to `../lib/types` in W2 (T-10) so the
+ * panels and this hook share one home — imported (not re-declared) here.
+ */
+
 import { useState, useMemo } from "react";
 import type { ReviewEvent, ReviewEventType } from "@papia/text-core";
+import type { FilterValue, ReviewLogStats } from "../lib/types";
 
-export type FilterValue = "all" | ReviewEventType;
+export type { FilterValue, ReviewLogStats };
 
-interface UseReviewLogOptions {
+export interface UseReviewLogOptions {
   reviewLog: ReviewEvent[];
 }
 
-export interface ReviewLogStats {
-  total: number;
-  byType: Record<ReviewEventType, number>;
-}
-
-interface UseReviewLogResult {
+export interface UseReviewLogResult {
   /** Filtered events sorted newest-first */
   events: ReviewEvent[];
   /** Current filter value */

@@ -1,9 +1,41 @@
 "use client";
 
+/**
+ * useTMIngestion — writes translation-memory entries when a segment is approved
+ * (spec 051, T-15).
+ *
+ * ENHANCE: the host version imported `TranslationMemoryService` from
+ * `@/lib/storage/translation-memory` (a Dexie wrapper) directly. That coupling
+ * is cut here — the service is **injected** as `TMServiceLike`. When absent (no
+ * host TM), ingestion is a no-op, which is correct for lint-only / TM-less
+ * consumers (presence-driven, mirrors the FR-006 adapter posture).
+ */
+
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { DocumentBundle } from "@papia/text-core";
 import { deriveSegments, normalizeTMKey, LANGUAGE } from "@papia/text-core";
-import { TranslationMemoryService } from "@/lib/storage/translation-memory";
+
+/** One TM entry written on approval. Structural — no Dexie types leak in. */
+export interface TMUpsertEntry {
+  sourceText: string;
+  targetText: string;
+  sourceNormalized: string;
+  confidence: number;
+  approved: boolean;
+  bundleId: string;
+  segmentId: string;
+  sourceLanguage: string;
+  targetLanguage: string;
+}
+
+/**
+ * Injected translation-memory sink. The host wires this to its Dexie-backed
+ * `TranslationMemoryService` (or any store); the package never imports it.
+ */
+export interface TMServiceLike {
+  upsert(entry: TMUpsertEntry): Promise<unknown>;
+  deleteBySegment(bundleId: string, segmentId: string): Promise<unknown>;
+}
 
 export interface UseTMIngestionResult {
   /** Call from handleReviewEvent when type === 'approved' */
@@ -17,14 +49,18 @@ export interface UseTMIngestionResult {
 /**
  * Hook for TM ingestion on segment approval/unapproval.
  *
- * Event-driven: the editor page calls handleApproval/handleUnapproval
- * directly from the review event handler, not via useEffect diffing.
+ * Event-driven: the controller calls handleApproval/handleUnapproval directly
+ * from the review event handler, not via useEffect diffing.
  *
- * Uses a ref for bundle to keep callbacks stable (avoids cascading
- * re-renders through handleReviewEvent → useSegments → EditorView).
+ * Uses a ref for bundle to keep callbacks stable (avoids cascading re-renders
+ * through onReviewEvent → useSegments → EditorView).
+ *
+ * @param bundle  the open document (or null)
+ * @param tmService  injected TM sink; when omitted, ingestion is a no-op.
  */
 export function useTMIngestion(
-  bundle: DocumentBundle | null
+  bundle: DocumentBundle | null,
+  tmService?: TMServiceLike
 ): UseTMIngestionResult {
   // Ref keeps callbacks stable — bundle changes don't recreate them
   const bundleRef = useRef(bundle);
@@ -32,8 +68,13 @@ export function useTMIngestion(
     bundleRef.current = bundle;
   });
 
-  // Derive paragraphs once; reused by both isAligned and handleApproval
+  // Ref so the injected service is read at call time without re-binding callbacks
+  const tmServiceRef = useRef(tmService);
+  useEffect(() => {
+    tmServiceRef.current = tmService;
+  });
 
+  // Derive paragraphs once; reused by both isAligned and handleApproval
   const { sourceParas, targetParas } = useMemo(() => {
     if (!bundle) return { sourceParas: [], targetParas: [] };
     return {
@@ -54,6 +95,8 @@ export function useTMIngestion(
     (segmentId: string) => {
       const b = bundleRef.current;
       if (!b) return;
+      const tm = tmServiceRef.current;
+      if (!tm) return;
 
       const { sourceParas: sp, targetParas: tp } = parasRef.current;
 
@@ -78,7 +121,7 @@ export function useTMIngestion(
         return;
       }
 
-      TranslationMemoryService.upsert({
+      tm.upsert({
         sourceText: sourcePara.text,
         targetText: targetPara.text,
         sourceNormalized: normalizeTMKey(sourcePara.text),
@@ -92,21 +135,21 @@ export function useTMIngestion(
         console.error("[TM] Failed to store entry:", err);
       });
     },
-    [] // stable — reads from bundleRef and parasRef
+    [] // stable — reads from bundleRef, parasRef, tmServiceRef
   );
 
   const handleUnapproval = useCallback(
     (segmentId: string) => {
       const b = bundleRef.current;
       if (!b) return;
+      const tm = tmServiceRef.current;
+      if (!tm) return;
 
-      TranslationMemoryService.deleteBySegment(b.meta.id, segmentId).catch(
-        (err) => {
-          console.error("[TM] Failed to delete entry:", err);
-        }
-      );
+      tm.deleteBySegment(b.meta.id, segmentId).catch((err) => {
+        console.error("[TM] Failed to delete entry:", err);
+      });
     },
-    [] // stable — reads from bundleRef
+    [] // stable — reads from bundleRef, tmServiceRef
   );
 
   return { handleApproval, handleUnapproval, isAligned };

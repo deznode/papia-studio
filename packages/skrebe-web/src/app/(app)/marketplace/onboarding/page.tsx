@@ -32,7 +32,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Store, Sparkles, AlertTriangle, Check } from "lucide-react";
+import { Sparkles, AlertTriangle, Check } from "lucide-react";
 import { DEFAULT_CATALOG_URL, type IndexEntry } from "@papia/text-core";
 import { AppHeader } from "@/components/AppHeader";
 import { Button } from "@/components/ui/Button";
@@ -172,7 +172,7 @@ export default function MarketplaceOnboardingPage(): ReactNode {
 
   return (
     <div className="min-h-screen bg-background">
-      <AppHeader title="Marketplace" icon={<Store className="h-5 w-5" />} />
+      <AppHeader />
 
       <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
         {isLoading && !catalog && (

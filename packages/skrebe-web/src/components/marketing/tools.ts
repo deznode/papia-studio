@@ -36,10 +36,10 @@ export const TOOLS: readonly Tool[] = [
   },
   {
     id: "papia-asr",
-    name: "Papia ASR",
+    name: "Papia",
     description: "Offline speech recognition for Cape Verdean Kriolu.",
     audiences: ["Researchers", "CV Community"],
-    cta: { label: "Try Papia ASR", href: "/papia" },
+    cta: { label: "Try Papia", href: "/papia" },
     Mark: SonuMark,
   },
   {
@@ -53,7 +53,7 @@ export const TOOLS: readonly Tool[] = [
   },
   {
     id: "papia-cli",
-    name: "papia CLI",
+    name: "Papia CLI",
     description: "Lint and validate ALUPEC orthography from the terminal.",
     audiences: ["Developers"],
     cta: {

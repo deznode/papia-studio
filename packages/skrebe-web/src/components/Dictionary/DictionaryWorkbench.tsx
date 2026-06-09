@@ -16,7 +16,6 @@ import {
 } from "@/lib/dictionary/dictionary-io";
 import { formatPresetBundle } from "@/lib/preset/preset-bundle-io";
 import { AppHeader } from "@/components/AppHeader";
-import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
 import { useCrossRefIndex } from "@/hooks/useCrossRefIndex";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useDictionaryEntries } from "@/hooks/useDictionaryEntries";
@@ -862,10 +861,7 @@ export function DictionaryWorkbench() {
     return (
       <>
         <div className="flex min-h-screen flex-col bg-background">
-          <AppHeader
-            title="Dictionary"
-            icon={<DictionaryIcon className="h-5 w-5" />}
-          />
+          <AppHeader />
           <MobileDictionary
             entries={entries}
             totalCount={totalCount}
@@ -901,10 +897,7 @@ export function DictionaryWorkbench() {
 
   return (
     <div className="flex h-screen flex-col bg-background">
-      <AppHeader
-        title="Dictionary"
-        icon={<DictionaryIcon className="h-5 w-5" />}
-      />
+      <AppHeader />
       <div className="flex-1 overflow-hidden">
         <WorkbenchShell
           toolbar={

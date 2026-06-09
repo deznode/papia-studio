@@ -78,6 +78,12 @@ import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallba
 // autosave loop, useEffectiveGlossary, useSuggestions, useProofread, chrome).
 import { useSkrebeController } from "@papia/skrebe-editor";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
+// Deep-link auto-reopen (from main): saved-handle reopen + FS-mode flip.
+import {
+  AUTO_REOPEN_TOAST_ID,
+  tryAutoReopenOnDeepLink,
+} from "@/lib/project/auto-reopen-on-deep-link";
+import { saveDirHandle } from "@/lib/storage/dir-handle-store";
 import { useSuggestions } from "@/hooks/useSuggestions";
 import { useEffectiveGlossary } from "@/hooks/useEffectiveGlossary";
 import { useDictionaryContext } from "@/hooks/useDictionaryContext";
@@ -144,7 +150,7 @@ export default function EditorPage() {
   const { settings } = useSettings();
   const isMobile = useIsMobile();
   const adapter = useStorageAdapter();
-  const { mode: storageMode } = useStorageMode();
+  const { mode: storageMode, setMode, registerFsAdapter } = useStorageMode();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -438,17 +444,57 @@ export default function EditorPage() {
   // with a `?file=` deep-link — the FS-only path can't be honored, but the
   // bundle still loads by id so we want to explain the fallback rather
   // than silently dropping the parameter.
+  //
+  // Deep-link auto-reopen: if the user has previously authorized a folder
+  // (saved handle in IDB), `tryAutoReopenOnDeepLink` either silently flips
+  // to FS mode (permission still granted) or surfaces a sticky actionable
+  // toast offering one-click reopen. Only when there's no saved handle to
+  // act on do we fall back to the original explain-and-drop behavior. The
+  // mode flip re-runs this effect on the FS branch, which derives
+  // activeFilePath from the still-intact `?file=` URL param.
   useEffect(() => {
-    if (storageMode !== "fs") {
-      if (getActiveFile()) showIdbDeepLinkFallbackToast();
-      setActiveFilePath(null);
-      clearActiveFile();
+    if (storageMode === "fs") {
+      // Dismiss any leftover auto-reopen prompt: the user activated FS via
+      // a different surface (e.g. home-page Reopen) while the toast was open.
+      toast.dismiss(AUTO_REOPEN_TOAST_ID);
+      const fromUrl = getActiveFile();
+      setActiveFilePath(fromUrl ?? null);
       return;
     }
-    const fromUrl = getActiveFile();
-    // Deep-link wins; otherwise defer to the reconcile effect (null = inert).
-    setActiveFilePath(fromUrl ?? null);
-  }, [storageMode, bundleId]);
+    if (!getActiveFile()) {
+      setActiveFilePath(null);
+      return;
+    }
+    let cancelled = false;
+    void tryAutoReopenOnDeepLink({
+      // No cancelled gate here: the toast click is a user-intent signal
+      // we honor even if this effect already tore down (e.g. nav-away then
+      // back to a `?file=`-less route). `registerFsAdapter` / `setMode`
+      // come from a provider above this route, so calling them post-unmount
+      // is safe — they update the global storage context, not editor-local
+      // state.
+      activateFsMode: ({ fsAdapter, handle }) => {
+        registerFsAdapter(fsAdapter);
+        void saveDirHandle(handle);
+        setMode("fs");
+      },
+      onPermissionDenied: () => {
+        if (cancelled) return;
+        clearActiveFile();
+        setActiveFilePath(null);
+      },
+    }).then((outcome) => {
+      if (cancelled) return;
+      if (outcome === "no-saved-handle") {
+        showIdbDeepLinkFallbackToast();
+        clearActiveFile();
+        setActiveFilePath(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [storageMode, bundleId, registerFsAdapter, setMode]);
 
   // Capture mtime snapshot when a bundle finishes loading in FS mode. This
   // arms external-edit detection for the next flush. Failures are non-fatal

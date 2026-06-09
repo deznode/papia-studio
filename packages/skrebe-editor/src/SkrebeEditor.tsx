@@ -121,18 +121,16 @@ export const SkrebeEditor = forwardRef<SkrebeEditorHandle, Props>(
 
     // ── Mode override (FR — proofread-only surface) ──
     // `modeProp` wins over the bundle-derived mode. When it forces monolingual
-    // on a source-bearing bundle, the source is hidden from the rendered view
-    // (the controller keeps the real bundle, so `onBundleChange` preserves it).
+    // on a source-bearing bundle, the source is hidden from the rendered view by
+    // dropping it from the view-only bundle — the source pane is gated on
+    // `bundle.source`, and `effectiveMode` is passed to the view separately. The
+    // controller keeps the real bundle, so `onBundleChange` preserves the source.
     const effectiveMode = modeProp ?? getBundleMode(controller.bundle);
     const viewBundle = useMemo(
       () =>
         effectiveMode === "monolingual" &&
         controller.bundle.source !== undefined
-          ? {
-              ...controller.bundle,
-              source: undefined,
-              mode: "monolingual" as const,
-            }
+          ? { ...controller.bundle, source: undefined }
           : controller.bundle,
       [controller.bundle, effectiveMode]
     );

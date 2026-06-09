@@ -6,8 +6,15 @@
  * "ignored" / "outdated") plus the cap / rate-limit / network / validation
  * error envelope the UI surfaces.
  *
- * Persistence: none. All state lives in the `useProofread` reducer.
+ * Persistence: spec 050 follow-up — `serializeForPersistence` projects the
+ * reducer down to a JSON-safe `PersistedProofread` snapshot (from
+ * `@papia/text-core`) that rides on `DocumentBundle.proofread`. Only the
+ * pending proposals + `lastRunAt` + `ignored` are persisted: `applied` is
+ * already durable as the saved target text, and `outdated` is re-derived as
+ * soon as the stale-detector runs on the next CM6 update.
  */
+
+import type { PersistedProofread } from "@papia/text-core";
 
 import type { ProofreadProposal } from "@/lib/prompts";
 
@@ -124,7 +131,15 @@ export type ProofreadAction =
   | { type: "APPLYING_FINISHED" }
   | { type: "CLEAR_ALL" }
   | { type: "CLEAR_PARAGRAPH"; id: ParagraphId }
-  | { type: "SET_OVERLAY"; id: ParagraphId | null };
+  | { type: "SET_OVERLAY"; id: ParagraphId | null }
+  /**
+   * Spec 050 follow-up — restore a persisted snapshot loaded from
+   * `DocumentBundle.proofread`. Replaces `lastRunAt`, `proposals`, and
+   * `ignored`; resets `applied` / `outdated` / `errors` / phase to their
+   * initial values (applied state is already durable as bundle text;
+   * outdated will be re-derived on the next CM6 update).
+   */
+  | { type: "HYDRATE"; snapshot: PersistedProofread };
 
 /** Derive the view-state for a single paragraph ID. */
 export function getProposalStatus(
@@ -158,6 +173,69 @@ export function getProposalIdsInDocumentOrder(
   return Object.keys(state.proposals).sort(
     (a, b) => parseOffsetFromParagraphId(a) - parseOffsetFromParagraphId(b)
   );
+}
+
+/**
+ * Project the reducer state down to the persisted snapshot that rides on
+ * `DocumentBundle.proofread`. Returns `undefined` when no run has happened
+ * yet (`lastRunAt === null`) so untouched bundles stay byte-identical.
+ *
+ * `applied` proposals are filtered out — the accepted text edit is already
+ * durable in `bundle.target.text`; storing the pre-accept `before/after`
+ * shape here would be lossy duplication and confuse the rail on reopen.
+ * `outdated` is also filtered — it's a runtime-only signal from the stale
+ * detector and is re-derived on the next CM6 update.
+ */
+export function serializeForPersistence(
+  state: ProofreadState
+): PersistedProofread | undefined {
+  if (state.lastRunAt === null) return undefined;
+  const proposals: ProofreadProposal[] = [];
+  for (const id of Object.keys(state.proposals)) {
+    if (state.applied.has(id)) continue;
+    if (state.outdated.has(id)) continue;
+    // Ignored proposals stay in the queue: they're useful as historical
+    // context (the user dismissed this) and the `ignored` set below
+    // restores their dismissal status on hydrate.
+    const proposal = state.proposals[id];
+    if (proposal) proposals.push(proposal);
+  }
+  return {
+    lastRunAt: state.lastRunAt,
+    proposals,
+    ignored: Array.from(state.ignored),
+  };
+}
+
+/**
+ * Structural equality on persisted proofread snapshots. Used by the
+ * `page.tsx` mirror effect to break the `proofread.state → setBundle →
+ * bundle → effect` cycle: if the freshly-serialized snapshot matches what's
+ * already on the bundle, the effect skips the setBundle and the cycle
+ * terminates. Proposal arrays are small (typically <20 entries) so this is
+ * cheap enough to run on every reducer transition.
+ */
+export function proofreadSnapshotsEqual(
+  a: PersistedProofread | undefined,
+  b: PersistedProofread | undefined
+): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  if (a.lastRunAt !== b.lastRunAt) return false;
+  if (a.proposals.length !== b.proposals.length) return false;
+  if (a.ignored.length !== b.ignored.length) return false;
+  for (let i = 0; i < a.proposals.length; i++) {
+    const pa = a.proposals[i]!;
+    const pb = b.proposals[i]!;
+    if (pa.paragraphId !== pb.paragraphId) return false;
+    if (pa.before !== pb.before) return false;
+    if (pa.after !== pb.after) return false;
+    if (pa.rationale !== pb.rationale) return false;
+  }
+  for (let i = 0; i < a.ignored.length; i++) {
+    if (a.ignored[i] !== b.ignored[i]) return false;
+  }
+  return true;
 }
 
 /** Bulk-accept eligibility report — used by `acceptAll`. */

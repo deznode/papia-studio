@@ -8,6 +8,7 @@ import type {
   Annotation,
   BundleMode,
   GlossaryEntry,
+  PersistedProofread,
   ReviewEvent,
   SuggestionCandidate,
 } from "@papia/text-core";
@@ -101,7 +102,15 @@ import { ProposalRail } from "@/components/proofread/ProposalRail";
 import { ProposalSheet } from "@/components/proofread/mobile/ProposalSheet";
 import { useProofread } from "@/hooks/useProofread";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
-import { applyProposalInEditor } from "@/lib/editor/proofread-apply";
+import {
+  applyProposalInEditor,
+  StaleProposalError,
+} from "@/lib/editor/proofread-apply";
+import { findLiveParagraphByHashPrefix } from "@/lib/proofread/locate-paragraph";
+import {
+  proofreadSnapshotsEqual,
+  serializeForPersistence,
+} from "@/lib/proofread/types";
 import {
   acceptAllHunks,
   buildHunks,
@@ -275,6 +284,13 @@ export default function EditorPage() {
   // to the persisted value when a rename fails (collision, empty slug, etc.).
   // Updated on bundle load and on successful rename.
   const lastCommittedTitleRef = useRef<string>("");
+  // Spec 050 follow-up — late-bound hydrate callback used by the load effect.
+  // `useProofread()` is declared further down (its other state plumbing must
+  // run first) so the load effect can't reach `proofread.hydrate` directly;
+  // it reads through this ref, which the late mirror effect keeps current.
+  const proofreadHydrateRef = useRef<
+    ((snapshot: PersistedProofread) => void) | null
+  >(null);
   // Bumped after rename succeeds so the FS-mode `<FileTree/>` re-fetches
   // `listFiles()` and shows the new filename without waiting for the
   // window-focus listener.
@@ -358,6 +374,13 @@ export default function EditorPage() {
                 ? "Barlavento"
                 : "Sotavento"
             );
+          }
+          // Spec 050 follow-up — restore the proofread review state so the
+          // "last run X ago" chip and the pending proposal queue survive a
+          // refresh / document re-open. No-op when the bundle was never
+          // proofread.
+          if (pruned.proofread) {
+            proofreadHydrateRef.current?.(pruned.proofread);
           }
         }
       } catch (err) {
@@ -673,6 +696,28 @@ export default function EditorPage() {
     useState<ProofreadRegister>("neutral");
   const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
   const proofread = useProofread();
+  // Spec 050 follow-up — keep the load-time ref pointing at the live
+  // `hydrate` callback so the bundle-load effect (declared further up) can
+  // restore the persisted snapshot once the async load resolves.
+  useEffect(() => {
+    proofreadHydrateRef.current = proofread.hydrate;
+  }, [proofread.hydrate]);
+
+  // Spec 050 follow-up — mirror the proofread reducer into the bundle so the
+  // IDB autosave path naturally writes `DocumentBundle.proofread` on every
+  // reducer transition (accept / ignore / new run). `proofreadSnapshotsEqual`
+  // breaks the `setBundle → bundle changes → effect re-runs` cycle by
+  // short-circuiting when the snapshot already matches what's on the bundle.
+  // FS mode: the dedicated `useAutosaveOnSwitch` path writes content only,
+  // not the sidecar, so persistence in FS mode requires a separate save
+  // trigger (tracked as a follow-up — primary user flow is IDB).
+  useEffect(() => {
+    if (!bundle) return;
+    const snapshot = serializeForPersistence(proofread.state);
+    if (proofreadSnapshotsEqual(bundle.proofread, snapshot)) return;
+    setBundle({ ...bundle, proofread: snapshot });
+  }, [proofread.state, bundle]);
+
   // Activity-bar / mobile-tab badge: count only ACTIONABLE proposals.
   // The reducer keeps applied/ignored/outdated entries in `state.proposals`
   // for audit history, so the dict size never shrinks on accept/reject —
@@ -1723,16 +1768,21 @@ export default function EditorPage() {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
-      const colon = paragraphId.lastIndexOf(":");
-      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        const liveSlice = view.state.doc.sliceString(
-          offset,
-          Math.min(offset + proposal.before.length, view.state.doc.length)
+        // Re-locate the paragraph by hash prefix. After a prior accept that
+        // changed the document length, the `startOffset` encoded in
+        // `paragraphId` no longer points at the right slice — but the hash
+        // prefix is still a structural identifier for the paragraph's
+        // content (which this accept hasn't touched yet).
+        const match = await findLiveParagraphByHashPrefix(
+          view.state.doc.toString(),
+          paragraphId
         );
-        const expectedParagraphHash = await paragraphHash(liveSlice);
-        applyProposalInEditor(view, proposal, offset, {
-          expectedParagraphHash,
+        if (!match) {
+          throw new StaleProposalError(paragraphId, "before-mismatch");
+        }
+        applyProposalInEditor(view, proposal, match.startOffset, {
+          expectedParagraphHash: match.hash,
         });
         proofread.acceptCard(paragraphId);
       } catch (err) {
@@ -1752,16 +1802,16 @@ export default function EditorPage() {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
-      const colon = paragraphId.lastIndexOf(":");
-      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        const liveSlice = view.state.doc.sliceString(
-          offset,
-          Math.min(offset + proposal.before.length, view.state.doc.length)
+        const match = await findLiveParagraphByHashPrefix(
+          view.state.doc.toString(),
+          paragraphId
         );
-        const expectedParagraphHash = await paragraphHash(liveSlice);
-        applyProposalInEditor(view, { ...proposal, after }, offset, {
-          expectedParagraphHash,
+        if (!match) {
+          throw new StaleProposalError(paragraphId, "before-mismatch");
+        }
+        applyProposalInEditor(view, { ...proposal, after }, match.startOffset, {
+          expectedParagraphHash: match.hash,
         });
         proofread.editAndAccept(paragraphId, after);
       } catch {

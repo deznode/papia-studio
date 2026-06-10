@@ -51,7 +51,7 @@ export function AppearanceSection({
       <SettingsRow
         icon={Palette}
         label="Color theme"
-        description="Switch visual identity for evaluation"
+        description="Choose the interface color palette"
         stackOnMobile
         control={
           <ResponsiveSelect

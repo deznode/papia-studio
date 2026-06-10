@@ -6,6 +6,7 @@ import {
   type DialectPreference,
   type GlossaryEntry,
   type LintPolicy,
+  type UserWordEntry,
 } from "@papia/text-core";
 import {
   extractLintableRegions,
@@ -41,6 +42,13 @@ export interface LintTextOptions {
   source?: string;
   /** Opt-in lint policy flags (e.g. `strictSpec`). Defaults to `DEFAULT_LINT_POLICY`. */
   policy?: LintPolicy;
+  /**
+   * Project word allowlist loaded from `papia.vocabulary.txt` (ADR-0025).
+   * Suppresses ALUPEC diagnostics whose full word matches an entry
+   * (case-insensitive). Passed verbatim into `linter.lint({ userWords })` on
+   * both the document-scope and per-region passes so suppression is uniform.
+   */
+  userWords?: UserWordEntry[];
 }
 
 /**
@@ -76,6 +84,9 @@ export function lintText(
     const docAnnotations = linter.lint(text, {
       dialect: options.dialect,
       scope: "document",
+      ...(options.userWords !== undefined && {
+        userWords: options.userWords,
+      }),
     });
     if (docAnnotations.length > 0) {
       const inIncludedRegion = (start: number, end: number): boolean =>
@@ -102,6 +113,9 @@ export function lintText(
       ...(options.glossary !== undefined && options.source !== undefined
         ? { glossary: options.glossary, source: options.source }
         : {}),
+      ...(options.userWords !== undefined && {
+        userWords: options.userWords,
+      }),
     });
     if (annotations.length === 0) continue;
     all.push(

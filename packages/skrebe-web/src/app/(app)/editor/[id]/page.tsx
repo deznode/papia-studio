@@ -236,10 +236,24 @@ export default function EditorPage() {
     [wordCorrections]
   );
 
-  // Merge user words + correction words for linter
+  // Project-root config (spec 036 W3 + ADR-0025). In FS mode, surfaces
+  // papia.glossary.json / papia.tm.json / papia.vocabulary.txt from the open
+  // folder. Reloads on window focus, plus an explicit `reload()` after
+  // lazy-create writes. IDB mode has no project root → all three are null.
+  const { glossary: projectGlossary, userWords: projectVocabulary } =
+    useProjectConfig(adapter);
+
+  // Merge three userWords sources: per-document IDB userWords (curator-added
+  // via the UserWordForm), correction-overlay derivations (WordCorrections),
+  // and the project-level `papia.vocabulary.txt` (ADR-0025) when present.
+  // Dedup is left to the linter's chokepoint (case-insensitive full-word).
   const allUserWords = useMemo(
-    () => [...userWords, ...correctionAsUserWords],
-    [userWords, correctionAsUserWords]
+    () => [
+      ...userWords,
+      ...correctionAsUserWords,
+      ...(projectVocabulary ?? []),
+    ],
+    [userWords, correctionAsUserWords, projectVocabulary]
   );
 
   // Effective glossary: merges global (device-local) + per-bundle entries.
@@ -251,11 +265,6 @@ export default function EditorPage() {
   // Note: bundle?.glossary reference is stable across text changes (spread copies by reference)
   // — only changes on glossary CRUD operations, which is the desired behavior.
   const effectiveGlossary = useEffectiveGlossary(bundle?.glossary);
-
-  // Project-root config (spec 036 W3). In FS mode, surfaces
-  // papia.glossary.json / papia.tm.json from the open folder. Reloads on
-  // window focus, plus an explicit `reload()` after lazy-create writes.
-  const { glossary: projectGlossary } = useProjectConfig(adapter);
 
   // Linter-facing glossary. In FS mode with a project file, the file is
   // canonical (ADR-0012 P1); otherwise we fall back to the IDB-merged list.

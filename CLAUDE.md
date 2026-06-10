@@ -130,7 +130,15 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 
 ## Project Conventions
 
-- **Project vocabulary vs glossary:** `papia.glossary.json` is *normative* (translation policy: must/should/avoid). `papia.vocabulary.txt` is *descriptive* (recognized Kriolu words for cSpell). Don't conflate them. See [ADR-0014](docs/adr/0014-papia-vocabulary-architecture.md).
+- **Three project files, three roles** (per ADR-0025, superseding ADR-0014):
+
+  | File | Role | Schema |
+  |---|---|---|
+  | `papia.config.json` | **Settings** — AI provider, dialect, strict-spec | JSON, Zod, locked v1 |
+  | `papia.glossary.json` | **Normative vocabulary** — translation policy (must/should/avoid) | JSON, Zod, locked v1.0 |
+  | `papia.vocabulary.txt` | **Descriptive vocabulary** — words this project uses (suppresses both ALUPEC orthography rules and cSpell unknown-word findings) | plain text, sorted, `#` comments, cSpell-native |
+
+  Don't conflate them. `papia.dictionary.json` (introduced in PR #112) is deprecated as of 0.4.0 — migrate entries into `papia.vocabulary.txt`. See [ADR-0025](docs/adr/0025-consolidate-vocabulary-files.md).
 
 ## Code Style
 

@@ -12,15 +12,20 @@ import {
   parsePapiaConfig,
   parsePapiaGlossary,
   parsePapiaTM,
+  parseVocabulary,
+  vocabularyToUserWordEntries,
+  VOCABULARY_FILENAME,
   type PapiaConfig,
   type ProjectGlossary,
   type ProjectTM,
+  type UserWordEntry,
 } from "@papia/text-core";
 import type { StorageAdapter } from "./adapter";
 
 export const PROJECT_CONFIG_FILENAME = "papia.config.json";
 export const PROJECT_GLOSSARY_FILENAME = "papia.glossary.json";
 export const PROJECT_TM_FILENAME = "papia.tm.json";
+export const PROJECT_VOCABULARY_FILENAME = VOCABULARY_FILENAME;
 
 export interface ProjectConfigBundle {
   /** `papia.config.json` parsed shape, or `null` if the file is absent. */
@@ -29,6 +34,13 @@ export interface ProjectConfigBundle {
   glossary: ProjectGlossary | null;
   /** `papia.tm.json` parsed shape, or `null` if the file is absent. */
   tm: ProjectTM | null;
+  /**
+   * `papia.vocabulary.txt` parsed into `UserWordEntry[]`, or `null` if the
+   * file is absent. Per ADR-0025, this is the canonical project word allowlist
+   * — the editor merges these with per-document IndexedDB userWords so the
+   * combined list suppresses ALUPEC orthography false positives.
+   */
+  userWords: UserWordEntry[] | null;
 }
 
 /**
@@ -98,10 +110,11 @@ function parseJSONOrThrow(filename: string, text: string): unknown {
 export async function loadProjectConfig(
   adapter: StorageAdapter
 ): Promise<ProjectConfigBundle> {
-  const [configText, glossaryText, tmText] = await Promise.all([
+  const [configText, glossaryText, tmText, vocabularyText] = await Promise.all([
     readOptional(adapter, PROJECT_CONFIG_FILENAME),
     readOptional(adapter, PROJECT_GLOSSARY_FILENAME),
     readOptional(adapter, PROJECT_TM_FILENAME),
+    readOptional(adapter, PROJECT_VOCABULARY_FILENAME),
   ]);
 
   let config: PapiaConfig | null = null;
@@ -144,7 +157,16 @@ export async function loadProjectConfig(
     tm = parsed.value;
   }
 
-  return { config, glossary, tm };
+  // Vocabulary file has no schema version — plain text parses to a Set, then
+  // maps to UserWordEntry[]. Read failures throw above (NotFound is handled);
+  // an empty/header-only file resolves to an empty array.
+  let userWords: UserWordEntry[] | null = null;
+  if (vocabularyText !== null) {
+    const parsed = parseVocabulary(vocabularyText);
+    userWords = vocabularyToUserWordEntries(parsed);
+  }
+
+  return { config, glossary, tm, userWords };
 }
 
 export { ProjectConfigParseError };

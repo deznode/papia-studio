@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { findConfigUp } from "./walk-up.js";
+import { findConfigUp, findVocabularyUp } from "./walk-up.js";
 
 let root: string;
 let nestedDir: string;
@@ -14,6 +14,11 @@ beforeAll(async () => {
   await writeFile(
     join(root, "papia.config.json"),
     JSON.stringify({ version: 1, aiProvider: "google" }),
+    "utf8"
+  );
+  await writeFile(
+    join(root, "papia.vocabulary.txt"),
+    "# header\nMicroPython\n",
     "utf8"
   );
 });
@@ -62,6 +67,32 @@ describe("findConfigUp", () => {
       }
     } finally {
       await rm(isolated, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("findVocabularyUp", () => {
+  it("returns the vocabulary path when present in the start directory", () => {
+    expect(findVocabularyUp(root)).toBe(join(root, "papia.vocabulary.txt"));
+  });
+
+  it("walks up to find the vocabulary file", () => {
+    expect(findVocabularyUp(nestedDir)).toBe(
+      join(root, "papia.vocabulary.txt")
+    );
+  });
+
+  it("discovery is independent of config discovery", async () => {
+    // A subdir with only vocab.txt (no config). findVocabularyUp finds local;
+    // findConfigUp walks up to root.
+    const subdir = await mkdtemp(join(tmpdir(), "papia-text-core-vocab-only-"));
+    try {
+      await writeFile(join(subdir, "papia.vocabulary.txt"), "VSCode\n", "utf8");
+      expect(findVocabularyUp(subdir)).toBe(
+        join(subdir, "papia.vocabulary.txt")
+      );
+    } finally {
+      await rm(subdir, { recursive: true, force: true });
     }
   });
 });

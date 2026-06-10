@@ -1,7 +1,7 @@
 # ADR-0014: Papia Project Vocabulary — Separate File over Glossary Schema Extension
 
 **Date:** 2026-05-13
-**Status:** Proposed
+**Status:** Superseded by ADR-0025 (2026-06-09)
 **Deciders:** Joaquim Costa
 **Related spec:** [arkhe/specs/039-vscode-papia-cspell-vocab/](../../arkhe/specs/039-vscode-papia-cspell-vocab/)
 **Related ADRs:** ADR-0012 (IDE-first platform architecture); Spec 036 W5 (papia.glossary.json watcher, shipped 2026-05-12)
@@ -14,15 +14,15 @@ A real-world example surfaced when reviewing skola-research content: a Python-in
 
 Two natural homes exist:
 
-- **`papia.glossary.json`** — existed since Spec 036 (locked v1.0 on 2026-05-12, one day before this ADR). Schema: `{ id, source: English, targets: [Kriolu], policy: "must" | "should" | "avoid" }`. Already read by vscode-papia, written by Skrebe's `<ProjectPanel>`, on the roadmap for `@papia/text-cli` to consume. **Purpose: enforce *translation policy***.
+- **`papia.glossary.json`** — existed since Spec 036 (locked v1.0 on 2026-05-12, one day before this ADR). Schema: `{ id, source: English, targets: [Kriolu], policy: "must" | "should" | "avoid" }`. Already read by vscode-papia, written by Skrebe's `<ProjectPanel>`, on the roadmap for `@papia/text-cli` to consume. **Purpose: enforce _translation policy_**.
 
-- **A new project vocabulary file** — would list Kriolu words recognized in this project, monolingually, with no translation policy attached. **Purpose: provide *descriptive* recognition for spell-checking and future tooling**.
+- **A new project vocabulary file** — would list Kriolu words recognized in this project, monolingually, with no translation policy attached. **Purpose: provide _descriptive_ recognition for spell-checking and future tooling**.
 
-The conflation question — *is a project vocabulary just a degenerate glossary entry?* — was deliberated via `/core:think` (see [conversation thread, 2026-05-13](../../arkhe/specs/039-vscode-papia-cspell-vocab/spec.md#decision-rationale)).
+The conflation question — _is a project vocabulary just a degenerate glossary entry?_ — was deliberated via `/core:think` (see [conversation thread, 2026-05-13](../../arkhe/specs/039-vscode-papia-cspell-vocab/spec.md#decision-rationale)).
 
 ## Decision
 
-Introduce a **new file format `papia.vocabulary.txt`** at workspace root, alongside (not inside) `papia.glossary.json`. Two-axis model: glossary is *normative*, vocabulary is *descriptive*.
+Introduce a **new file format `papia.vocabulary.txt`** at workspace root, alongside (not inside) `papia.glossary.json`. Two-axis model: glossary is _normative_, vocabulary is _descriptive_.
 
 ### File format
 
@@ -45,7 +45,11 @@ vscode-papia auto-manages two `.cspell.json` entries (idempotent, preserves user
 {
   "import": ["@papia/cspell-kea/cspell-ext.json"],
   "dictionaryDefinitions": [
-    { "name": "papia-project", "path": "./papia.vocabulary.txt", "addWords": true }
+    {
+      "name": "papia-project",
+      "path": "./papia.vocabulary.txt",
+      "addWords": true
+    }
   ],
   "dictionaries": ["papia-project"]
 }
@@ -55,15 +59,15 @@ cSpell reads `papia.vocabulary.txt` directly via its standard `dictionaryDefinit
 
 ### Two-axis semantics (must be documented in README + CLAUDE.md)
 
-| Axis | Glossary | Vocabulary |
-|------|----------|------------|
-| **Purpose** | Translation policy enforcement | Monolingual recognition |
-| **File** | `papia.glossary.json` | `papia.vocabulary.txt` |
-| **Schema** | Structured (Spec 036 v1.0) | Plain text, one word/line |
-| **Required fields** | `source` (English), `targets` (Kriolu), `policy` | Just the Kriolu word |
-| **Consumers** | vscode-papia linter, Skrebe `<GlossaryCheck>`, text-cli (roadmap) | cSpell (via `.cspell.json`), Skrebe vocab-recognition (roadmap) |
-| **Mode** | *Normative* — `must/should/avoid` translations | *Descriptive* — these words exist in this project's Kriolu |
-| **Created via** | Skrebe `<ProjectPanel>` "Add glossary"; manual edits | vscode-papia CodeAction "Add to project vocabulary"; manual edits |
+| Axis                | Glossary                                                          | Vocabulary                                                        |
+| ------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Purpose**         | Translation policy enforcement                                    | Monolingual recognition                                           |
+| **File**            | `papia.glossary.json`                                             | `papia.vocabulary.txt`                                            |
+| **Schema**          | Structured (Spec 036 v1.0)                                        | Plain text, one word/line                                         |
+| **Required fields** | `source` (English), `targets` (Kriolu), `policy`                  | Just the Kriolu word                                              |
+| **Consumers**       | vscode-papia linter, Skrebe `<GlossaryCheck>`, text-cli (roadmap) | cSpell (via `.cspell.json`), Skrebe vocab-recognition (roadmap)   |
+| **Mode**            | _Normative_ — `must/should/avoid` translations                    | _Descriptive_ — these words exist in this project's Kriolu        |
+| **Created via**     | Skrebe `<ProjectPanel>` "Add glossary"; manual edits              | vscode-papia CodeAction "Add to project vocabulary"; manual edits |
 
 ### Rationale
 
@@ -71,7 +75,7 @@ Six dimensions favored this path (see `/core:think` deliberation):
 
 1. **Reversibility asymmetry (load-bearing).** Path 2 is purely additive — zero changes to any locked schema or existing consumer. Extending `papia.glossary.json` would break the v1.0 contract locked 2026-05-12 (one day before this decision); any TypeScript consumer doing `entry.source.toLowerCase()` would crash on the new shape. If we ever conclude in 12 months that a unified file is the right answer, mechanical migration is trivial.
 
-2. **Schema purity.** `policy: "vocabulary"` would be a category error — vocabulary isn't a *policy*, it's a *record type*. The discriminator-with-silent-skip pattern (Skrebe's `<GlossaryCheck>` would have to silently skip vocabulary entries because they lack `source`) is a known smell.
+2. **Schema purity.** `policy: "vocabulary"` would be a category error — vocabulary isn't a _policy_, it's a _record type_. The discriminator-with-silent-skip pattern (Skrebe's `<GlossaryCheck>` would have to silently skip vocabulary entries because they lack `source`) is a known smell.
 
 3. **Consumer separation.** `papia text-cli glossary check` (roadmap) operates only on translation entries forever. Vocabulary, if it ever needs CLI tooling, is a separate command wrapping cSpell. Cross-cutting invariants reduced.
 

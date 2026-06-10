@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import type { DictEntry, DictMeta, PartOfSpeech } from "@papia/text-core";
-import type { WordCorrection } from "@/lib/storage/db";
+import type { CorrectionFlag, WordCorrection } from "@/lib/storage/db";
 import { db, DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
 import { nanoid } from "nanoid";
 import { WordCorrectionService } from "@/lib/storage/word-corrections";
@@ -14,6 +14,7 @@ import type {
 } from "@/hooks/useDictionaryEntries";
 import { MobileList } from "./MobileList";
 import { MobileDetail } from "./MobileDetail";
+import { MobileFlagSheet } from "./MobileFlagSheet";
 import { MobileFiltersSheet } from "./MobileFiltersSheet";
 import { WordEntryModal, type WordEntrySubmission } from "../WordEntryModal";
 
@@ -91,6 +92,7 @@ export function MobileDictionary(props: MobileDictionaryProps) {
   const [route, setRoute] = useState<Route>("list");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [fixState, setFixState] = useState<FixState>(null);
+  const [flagSheetOpen, setFlagSheetOpen] = useState(false);
 
   const handleSelectEntry = useCallback(
     (uid: string) => {
@@ -124,6 +126,46 @@ export function MobileDictionary(props: MobileDictionaryProps) {
   const handleCloseFix = useCallback(() => {
     setFixState(null);
   }, []);
+
+  const handleOpenFlag = useCallback(() => {
+    if (!selectedEntry) return;
+    setFlagSheetOpen(true);
+  }, [selectedEntry]);
+
+  const handleCloseFlag = useCallback(() => {
+    setFlagSheetOpen(false);
+  }, []);
+
+  const handleToggleFlag = useCallback(
+    async (flag: CorrectionFlag) => {
+      if (!selectedEntry) return;
+      // Mirror DictionaryWorkbench.handleSave's flag path: the WordCorrection
+      // row is keyed by the pre-correction `originalWord`, so a renamed entry
+      // resolves to the same row instead of creating a duplicate.
+      const correction = getCorrectionForWord(selectedEntry.headword);
+      const originalWord = correction?.originalWord ?? selectedEntry.headword;
+      const current = new Set<CorrectionFlag>(correction?.flags ?? []);
+      if (current.has(flag)) current.delete(flag);
+      else current.add(flag);
+      const flags = Array.from(current);
+
+      const existing = await WordCorrectionService.getByWord(
+        activeProvider,
+        originalWord
+      );
+      if (existing) {
+        await WordCorrectionService.update(existing.id, { flags });
+      } else {
+        await WordCorrectionService.create({
+          sourceId: activeProvider,
+          originalWord,
+          corrections: {},
+          flags,
+        });
+      }
+    },
+    [activeProvider, selectedEntry, getCorrectionForWord]
+  );
 
   const handleSubmitFix = useCallback(
     async (submission: WordEntrySubmission) => {
@@ -224,6 +266,7 @@ export function MobileDictionary(props: MobileDictionaryProps) {
           activeProvider={props.activeProvider}
           onBack={handleBackToList}
           onSuggestFix={handleOpenFixFromDetail}
+          onFlag={handleOpenFlag}
         />
       )}
 
@@ -244,6 +287,14 @@ export function MobileDictionary(props: MobileDictionaryProps) {
         onImportCollection={props.onImportCollection}
         enabledTranslationContextIds={props.enabledTranslationContextIds}
         onToggleTranslationContext={props.onToggleTranslationContext}
+      />
+
+      <MobileFlagSheet
+        open={flagSheetOpen}
+        onClose={handleCloseFlag}
+        headword={selectedEntry?.headword ?? ""}
+        selectedFlags={selectedCorrection?.flags ?? []}
+        onToggle={handleToggleFlag}
       />
 
       <WordEntryModal

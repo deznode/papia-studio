@@ -878,3 +878,27 @@
 .cm-gutters .cm-tm-low-fuzzy {
   background-color: oklch(from var(--warning) l c h / 0.55);
 }
+
+/* ============================================
+   iOS Safari input auto-zoom guard
+   ============================================
+   Mobile Safari zooms the whole page in when a text control with a
+   font-size below 16px receives focus, and never zooms back out on
+   blur/close — leaving the layout viewport stuck wide until the device
+   is rotated/resized. Floor every text-entry control at 16px on phones
+   so focus never triggers the zoom. Pinch-to-zoom stays available
+   (WCAG 1.4.4) because the viewport meta sets no maximumScale.
+
+   This rule is intentionally UNLAYERED so it outranks Tailwind's
+   utility-layer `text-[13px]`/`text-sm` classes in the cascade without
+   `!important`, and auto-covers any future input. Desktop keeps the
+   design system's smaller control type (this is mobile-only). */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="color"]
+    ),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

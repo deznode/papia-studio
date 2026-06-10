@@ -6,6 +6,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-06-09
+
+ALUPEC pipeline now consumes `papia.vocabulary.txt` for `userWords` suppression (ADR-0025) — parity with `@papia/text-cli` 0.4.0.
+
 ### Added
 
 - **ALUPEC pipeline now reads `papia.vocabulary.txt` for `userWords` suppression** (ADR-0025). Brand / technical / foreign tokens listed in the workspace's `papia.vocabulary.txt` no longer trip ALUPEC orthography rules (`C_HARD`, `C_SOFT`, `Q`, digraphs, …) when edited in VS Code — mirroring CLI behavior for parity. The existing CodeAction that _writes_ to `papia.vocabulary.txt` (spec 039) needs no changes; a single insert now silences both cSpell and ALUPEC for that token.

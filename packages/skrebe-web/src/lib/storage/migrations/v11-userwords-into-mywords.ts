@@ -37,7 +37,12 @@ export async function migrateUserWordsIntoMyWords(
   try {
     allUserWords = await userWords.toArray();
   } catch {
-    // userWords store has already been dropped (fresh-install path). No-op.
+    // userWords store has already been dropped (fresh-install path, or a
+    // prior v11 run completed and the caller's `.stores({ userWords: null })`
+    // already removed the table). This catch is the real re-run guard — not
+    // the `migratedFromUserWords` sentinel, which is intentionally already
+    // `true` here on v10→v11 transitions (set by spec-048's v10 migration)
+    // and must NOT short-circuit the straggler copy below.
     return;
   }
 

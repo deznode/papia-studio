@@ -36,6 +36,14 @@ interface UseResponsiveModalShellResult {
  *
  * SSR-safe — composes on top of `useIsMobile` which defaults to `false`
  * (desktop) on the server via `useSyncExternalStore`.
+ *
+ * Form-state invariant: declare every `useState` for form fields in the
+ * **parent modal component** (the one that calls this hook), *not* inside
+ * `<Shell>`'s children. On breakpoint crossing the `Shell` reference flips
+ * and React unmounts the wrapper subtree — any `useState` hook scoped under
+ * `Shell` loses its value. Parent-scoped state survives and re-flows into
+ * controlled inputs after the swap. WordEntryModal and GlossaryEntryModal
+ * follow this shape; new consumers must too.
  */
 export function useResponsiveModalShell({
   mobileBreakpoint = 768,

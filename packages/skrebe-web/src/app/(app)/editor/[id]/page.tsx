@@ -1378,10 +1378,7 @@ export default function EditorPage() {
     async (submission: WordEntrySubmission) => {
       if (submission.mode === "suggest-fix") return;
       const base: UserWord = {
-        id:
-          submission.mode === "edit"
-            ? submission.entryId
-            : (userWordFormEntry?.id ?? nanoid()),
+        id: submission.mode === "edit" ? submission.entryId : nanoid(),
         word: submission.word,
         english: submission.english || undefined,
         pos: submission.pos || undefined,

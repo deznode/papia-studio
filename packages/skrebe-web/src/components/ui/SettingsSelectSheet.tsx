@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useId, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,7 @@ export function SettingsSelectSheet({
   onSelect,
   onClose,
 }: SettingsSelectSheetProps): ReactNode {
+  const titleId = useId();
   useBodyScrollLock(open);
 
   useEffect(() => {
@@ -59,13 +60,16 @@ export function SettingsSelectSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={title}
+        aria-labelledby={titleId}
         className="absolute right-0 bottom-0 left-0 flex max-h-[78%] flex-col rounded-t-[22px] bg-background shadow-[0_-8px_30px_oklch(0_0_0/0.18)]"
       >
         <div className="flex justify-center py-3">
           <div className="h-[5px] w-10 rounded-full bg-foreground-faint/40" />
         </div>
-        <p className="px-5 pb-2 text-[11px] font-bold tracking-[0.2em] text-foreground-faint uppercase">
+        <p
+          id={titleId}
+          className="px-5 pb-2 text-[11px] font-bold tracking-[0.2em] text-foreground-faint uppercase"
+        >
           {title}
         </p>
         <ul role="listbox" className="flex-1 overflow-y-auto px-2 pb-2">

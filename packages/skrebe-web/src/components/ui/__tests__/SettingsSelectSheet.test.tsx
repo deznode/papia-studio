@@ -50,6 +50,22 @@ describe("SettingsSelectSheet", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("calls onClose when Escape is pressed", () => {
+    const onClose = vi.fn();
+    render(
+      <SettingsSelectSheet
+        open
+        title="Pick"
+        options={OPTIONS}
+        value="y"
+        onSelect={() => {}}
+        onClose={onClose}
+      />
+    );
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("renders nothing when closed", () => {
     const { container } = render(
       <SettingsSelectSheet

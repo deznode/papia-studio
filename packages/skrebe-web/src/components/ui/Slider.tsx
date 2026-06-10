@@ -45,7 +45,7 @@ export function Slider({
         value={value}
         onChange={handleChange}
         aria-label={ariaLabel}
-        className="h-1.5 w-28 cursor-pointer appearance-none rounded-full bg-background-tertiary accent-primary"
+        className="h-1.5 w-28 cursor-pointer appearance-none rounded-full bg-background-tertiary accent-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       />
       <span className="min-w-[3ch] text-right text-sm text-foreground-muted tabular-nums">
         {value}

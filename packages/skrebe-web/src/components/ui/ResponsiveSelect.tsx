@@ -34,7 +34,10 @@ export function ResponsiveSelect({
   disabled = false,
   id,
 }: ResponsiveSelectProps): ReactNode {
-  const isMobile = useIsMobile(768);
+  // Match the settings shell's mobile breakpoint (SettingsPage uses 960) so the
+  // drill-in shell always pairs with the bottom-sheet picker, never the desktop
+  // native <select>, in the 768–959px band.
+  const isMobile = useIsMobile(960);
   const [sheetOpen, setSheetOpen] = useState(false);
   const current = options.find((o) => o.value === value);
 
@@ -72,7 +75,7 @@ export function ResponsiveSelect({
         aria-label={ariaLabel}
         onClick={() => setSheetOpen(true)}
         className={cn(
-          "flex w-full items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-sm",
+          "flex w-full items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
           disabled && "cursor-not-allowed text-foreground-faint opacity-60"
         )}
       >

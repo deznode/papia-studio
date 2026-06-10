@@ -48,6 +48,7 @@ export function SettingsDesktop({
                 }
                 className={cn(
                   "flex w-full items-center gap-[11px] rounded-lg px-3 py-[9px] text-sm transition-colors duration-150",
+                  "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
                   isActive
                     ? "font-semibold text-primary"
                     : "font-medium text-foreground-muted hover:text-foreground"

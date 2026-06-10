@@ -32,7 +32,7 @@ export function SettingsMobile({
         <button
           type="button"
           onClick={() => setScreen("home")}
-          className="-ml-1 flex items-center gap-0.5 py-3 text-base font-medium text-primary"
+          className="-ml-1 flex items-center gap-0.5 rounded-md py-3 text-base font-medium text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <ChevronLeft className="h-[22px] w-[22px]" />
           Settings
@@ -71,7 +71,7 @@ export function SettingsMobile({
                   key={c.id}
                   type="button"
                   onClick={() => setScreen(c.id)}
-                  className="flex min-h-[60px] w-full items-center gap-[14px] border-b border-border px-4 py-[15px] text-left last:border-b-0"
+                  className="flex min-h-[60px] w-full items-center gap-[14px] border-b border-border px-4 py-[15px] text-left last:border-b-0 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
                 >
                   <span
                     className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px]"

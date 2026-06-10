@@ -83,7 +83,7 @@ export const SETTINGS_CATEGORIES: readonly SettingsCategory[] = [
     icon: Sparkles,
     tileTint: {
       background: "oklch(from var(--warning) l c h / 0.16)",
-      color: "oklch(0.5 0.13 68)",
+      color: "oklch(from var(--warning) calc(l - 0.18) c h)",
     },
     badge: "Demo",
     groups: [
@@ -113,7 +113,9 @@ export function renderCategoryGroups(
 ): ReactNode {
   return category.groups.map((Group, i) => {
     const Comp = Group as ComponentType<GroupProps>;
-    return <Comp key={i} onSettingChange={onSettingChange} />;
+    return (
+      <Comp key={`${category.id}-${i}`} onSettingChange={onSettingChange} />
+    );
   });
 }
 

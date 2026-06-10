@@ -6,7 +6,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-06-09
+## [0.5.0] — 2026-06-09
 
 ALUPEC pipeline now consumes `papia.vocabulary.txt` for `userWords` suppression (ADR-0025) — parity with `@papia/text-cli` 0.4.0.
 

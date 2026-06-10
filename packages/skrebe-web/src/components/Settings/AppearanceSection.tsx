@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, type ChangeEvent, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { Moon, Palette, Sun } from "lucide-react";
 
 import { useTheme } from "@/context/ThemeContext";
 import { BRAND_OPTIONS, type BrandTheme } from "@/lib/settings/types";
 import { Switch } from "@/components/ui/Switch";
+import { ResponsiveSelect } from "@/components/ui/ResponsiveSelect";
 import { SettingsCard, SettingsRow } from "./SettingsCard";
 
 interface AppearanceSectionProps {
@@ -26,44 +27,45 @@ export function AppearanceSection({
   );
 
   const handleBrandChange = useCallback(
-    (e: ChangeEvent<HTMLSelectElement>) => {
-      setBrandTheme(e.target.value as BrandTheme);
+    (value: string) => {
+      setBrandTheme(value as BrandTheme);
       onSettingChange();
     },
     [setBrandTheme, onSettingChange]
   );
 
   return (
-    <SettingsCard title="Appearance">
+    <SettingsCard title="Theme">
       <SettingsRow
         icon={theme === "dark" ? Moon : Sun}
-        label="Dark Mode"
+        label="Dark mode"
         description="Use dark color theme for the interface"
-      >
-        <Switch
-          checked={theme === "dark"}
-          onChange={handleThemeToggle}
-          aria-label="Toggle dark mode"
-        />
-      </SettingsRow>
+        control={
+          <Switch
+            checked={theme === "dark"}
+            onChange={handleThemeToggle}
+            aria-label="Toggle dark mode"
+          />
+        }
+      />
       <SettingsRow
         icon={Palette}
-        label="Brand Theme"
+        label="Color theme"
         description="Switch visual identity for evaluation"
-      >
-        <select
-          value={brandTheme}
-          onChange={handleBrandChange}
-          className="rounded-md border border-border bg-background px-2 py-1 text-sm"
-          aria-label="Select brand theme"
-        >
-          {BRAND_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </SettingsRow>
+        stackOnMobile
+        control={
+          <ResponsiveSelect
+            value={brandTheme}
+            options={BRAND_OPTIONS.map((o) => ({
+              value: o.value,
+              label: o.label,
+            }))}
+            onChange={handleBrandChange}
+            ariaLabel="Select color theme"
+            sheetTitle="Color theme"
+          />
+        }
+      />
     </SettingsCard>
   );
 }

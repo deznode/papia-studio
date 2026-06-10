@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useCallback, type ReactNode, type ChangeEvent } from "react";
+import { useState, useCallback, type ReactNode } from "react";
 import { Key, Eye, EyeOff, Cpu } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { ResponsiveSelect } from "@/components/ui/ResponsiveSelect";
 import { SettingsCard, SettingsRow } from "./SettingsCard";
 import { useSettings } from "@/context/SettingsContext";
 import type { AIProvider } from "@/lib/ai-providers";
@@ -61,22 +62,6 @@ export function AIProviderSection({
   const saved = savedKey !== null;
   const isDirty = saved ? key !== savedKey : key.length > 0;
 
-  const handleProviderChange = useCallback(
-    (e: ChangeEvent<HTMLSelectElement>) => {
-      setAIProvider(e.target.value as AIProvider);
-      onSettingChange();
-    },
-    [setAIProvider, onSettingChange]
-  );
-
-  const handleModelChange = useCallback(
-    (e: ChangeEvent<HTMLSelectElement>) => {
-      setAIModel(e.target.value);
-      onSettingChange();
-    },
-    [setAIModel, onSettingChange]
-  );
-
   const handleSave = useCallback(() => {
     const trimmed = key.trim();
     if (!trimmed) return;
@@ -105,19 +90,20 @@ export function AIProviderSection({
         icon={Cpu}
         label="Provider"
         description="Choose your AI provider for translations"
-      >
-        <select
-          value={settings.aiProvider}
-          onChange={handleProviderChange}
-          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:ring-2 focus:ring-ring focus:outline-none"
-        >
-          {PROVIDERS.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </SettingsRow>
+        stackOnMobile
+        control={
+          <ResponsiveSelect
+            value={settings.aiProvider}
+            options={PROVIDERS.map((p) => ({ value: p.value, label: p.label }))}
+            onChange={(v) => {
+              setAIProvider(v as AIProvider);
+              onSettingChange();
+            }}
+            ariaLabel="AI provider"
+            sheetTitle="Provider"
+          />
+        }
+      />
 
       <SettingsRow
         label="Model"
@@ -126,92 +112,96 @@ export function AIProviderSection({
             ? "Add your own API key to change models"
             : "AI model used for translations"
         }
-      >
-        <select
-          value={settings.aiModel}
-          onChange={handleModelChange}
-          disabled={config.hasServerKey && !saved}
-          className="h-8 rounded-md border border-border bg-background px-2.5 text-sm focus:ring-2 focus:ring-ring focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {config.models.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.label}
-            </option>
-          ))}
-        </select>
-      </SettingsRow>
+        stackOnMobile
+        control={
+          <ResponsiveSelect
+            value={settings.aiModel}
+            options={config.models.map((m) => ({
+              value: m.id,
+              label: m.label,
+            }))}
+            onChange={(v) => {
+              setAIModel(v);
+              onSettingChange();
+            }}
+            ariaLabel="AI model"
+            sheetTitle="Model"
+            disabled={config.hasServerKey && !saved}
+          />
+        }
+      />
 
       <SettingsRow
         icon={Key}
-        label="API Key"
+        label="API key"
         description={
           config.hasServerKey
             ? "Use your own key for unlimited translations"
             : "API key required for this provider"
         }
-      >
-        {getStatusBadge(settings.aiProvider, savedKey !== null)}
-      </SettingsRow>
+        control={getStatusBadge(settings.aiProvider, savedKey !== null)}
+        extra={
+          <>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Input
+                  type={showKey ? "text" : "password"}
+                  value={key}
+                  onChange={(e) => {
+                    setKey(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder={config.keyPlaceholder}
+                  className="pr-9 font-mono text-xs"
+                  autoComplete="off"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowKey(!showKey)}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 text-foreground-faint transition-colors hover:text-foreground-muted"
+                  aria-label={showKey ? "Hide API key" : "Show API key"}
+                >
+                  {showKey ? (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
 
-      <div className="border-b border-border px-4 py-3 last:border-b-0">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Input
-              type={showKey ? "text" : "password"}
-              value={key}
-              onChange={(e) => {
-                setKey(e.target.value);
-                setError(null);
-              }}
-              placeholder={config.keyPlaceholder}
-              className="pr-9 font-mono text-xs"
-              autoComplete="off"
-            />
-            <button
-              type="button"
-              onClick={() => setShowKey(!showKey)}
-              className="absolute top-1/2 right-2 -translate-y-1/2 text-foreground-faint transition-colors hover:text-foreground-muted"
-              aria-label={showKey ? "Hide API key" : "Show API key"}
-            >
-              {showKey ? (
-                <EyeOff className="h-3.5 w-3.5" />
-              ) : (
-                <Eye className="h-3.5 w-3.5" />
+              {isDirty && (
+                <Button size="sm" onClick={handleSave}>
+                  Save
+                </Button>
               )}
-            </button>
-          </div>
+              {saved && !isDirty && (
+                <Button size="sm" variant="ghost" onClick={handleRemove}>
+                  Remove
+                </Button>
+              )}
+            </div>
 
-          {isDirty && (
-            <Button size="sm" onClick={handleSave}>
-              Save
-            </Button>
-          )}
-          {saved && !isDirty && (
-            <Button size="sm" variant="ghost" onClick={handleRemove}>
-              Remove
-            </Button>
-          )}
-        </div>
+            {error && (
+              <p className="mt-1.5 text-[11px] font-medium text-destructive">
+                {error}
+              </p>
+            )}
 
-        {error && (
-          <p className="mt-1.5 text-[11px] font-medium text-destructive">
-            {error}
-          </p>
-        )}
-
-        <p className="mt-2 text-[11px] leading-relaxed text-foreground-faint">
-          Your key is stored locally in this browser and used by the server to
-          authenticate with {config.name}. Only use on trusted devices.{" "}
-          <a
-            href={config.keyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-primary hover:underline"
-          >
-            Get a key
-          </a>
-        </p>
-      </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-foreground-faint">
+              Your key is stored locally in this browser and used by the server
+              to authenticate with {config.name}. Only use on trusted devices.{" "}
+              <a
+                href={config.keyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary hover:underline"
+              >
+                Get a key
+              </a>
+            </p>
+          </>
+        }
+      />
     </SettingsCard>
   );
 }

@@ -14,6 +14,7 @@ import {
   Trash2,
   SlidersHorizontal,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { useSettings } from "@/context/SettingsContext";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
@@ -58,9 +59,9 @@ export function TranslationMemorySection({
       try {
         const count = await importTMX(file);
         await refreshCount();
-        alert(`Imported ${count} translation memory entries.`);
+        toast.success(`Imported ${count} translation memory entries.`);
       } catch {
-        alert("Failed to import TMX file. Please check the file format.");
+        toast.error("Failed to import TMX file. Please check the file format.");
       } finally {
         setIsImporting(false);
         if (fileInputRef.current) fileInputRef.current.value = "";

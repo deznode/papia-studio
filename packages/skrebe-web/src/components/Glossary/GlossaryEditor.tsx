@@ -227,7 +227,7 @@ export function GlossaryEditor() {
                 ? "Add a policy first"
                 : "Export glossary as JSON"
             }
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-background px-2.5 py-1 text-[12.5px] font-medium text-foreground-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-background px-3 py-1.5 text-[12.5px] font-medium text-foreground-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg
               className="h-3 w-3"
@@ -246,7 +246,7 @@ export function GlossaryEditor() {
           <button
             type="button"
             onClick={handleOpenNewPolicy}
-            className="inline-flex items-center gap-1.5 rounded-[5px] bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-transparent bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             <svg
               className="h-3 w-3"

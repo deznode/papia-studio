@@ -105,7 +105,9 @@ describe("BundleDatabase v9 → v10 migration", () => {
 
     const collections = await dbV10.collections.toArray();
     const entries = await dbV10.collectionEntries.toArray();
-    const userWordsAfter = await dbV10.userWords.toArray();
+    // Spec 052 W3/T-15: `userWords` is dropped in v11. The migration chain
+    // here is v9 → v10 → v11, so the legacy store is gone by the time the
+    // test reads back. The migrated data lives in `collectionEntries`.
 
     // Default collection seeded
     expect(collections).toHaveLength(1);
@@ -146,10 +148,6 @@ describe("BundleDatabase v9 → v10 migration", () => {
     const kumeEntry = entries.find((e) => e.word === "kume");
     expect(kumeEntry?.flags).toEqual(["needs-review", "ocr-artifact"]);
 
-    // userWords preserved untouched for rollback safety
-    expect(userWordsAfter).toHaveLength(3);
-    expect(userWordsAfter.map((u) => u.id).sort()).toEqual(["u1", "u2", "u3"]);
-
     dbV10.close();
   });
 
@@ -188,9 +186,8 @@ describe("BundleDatabase v9 → v10 migration", () => {
     await db2.open();
     expect(await db2.collectionEntries.count()).toBe(2);
     expect(await db2.collections.count()).toBe(1);
-
-    // userWords still intact
-    expect(await db2.userWords.count()).toBe(2);
+    // Spec 052 W3/T-15: `userWords` is dropped in v11. Idempotency at the
+    // collectionEntries layer is what matters here.
 
     db2.close();
   });

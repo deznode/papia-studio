@@ -1,8 +1,9 @@
 # Entry Modal Consolidation Specification
 
 **Spec ID:** 052-entry-modal-consolidation
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-06-09
+**Completed:** 2026-06-09
 **Source audit:** `docs/skrebe/30-research/modal-consolidation-audit.md` (decisions locked in §5, open question resolved in §6.1)
 
 ---

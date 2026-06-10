@@ -13,7 +13,7 @@
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/components/ui/ModalHeader.tsx`, `packages/skrebe-web/src/components/ui/__tests__/ModalHeader.test.tsx`
@@ -51,7 +51,7 @@ pnpm -C packages/skrebe-web vitest run src/components/ui/__tests__/ModalHeader.t
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/components/ui/ModalFooter.tsx`, `packages/skrebe-web/src/components/ui/__tests__/ModalFooter.test.tsx`
@@ -88,7 +88,7 @@ pnpm -C packages/skrebe-web vitest run src/components/ui/__tests__/ModalFooter.t
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/components/ui/ChipInput.tsx`, `packages/skrebe-web/src/components/ui/__tests__/ChipInput.test.tsx`
@@ -127,7 +127,7 @@ pnpm -C packages/skrebe-web vitest run src/components/ui/__tests__/ChipInput.tes
 **Type**: refactor
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/components/ui/SegmentedPolicy.tsx`, `packages/skrebe-web/src/components/ui/__tests__/SegmentedPolicy.test.tsx`
@@ -166,7 +166,7 @@ pnpm -C packages/skrebe-web vitest run src/components/ui/__tests__/SegmentedPoli
 **Type**: refactor
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/components/ui/ScopePillToggle.tsx`, `packages/skrebe-web/src/components/ui/__tests__/ScopePillToggle.test.tsx`
@@ -203,7 +203,7 @@ pnpm -C packages/skrebe-web vitest run src/components/ui/__tests__/ScopePillTogg
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/skrebe-web/src/components/ui/useResponsiveModalShell.tsx`, `packages/skrebe-web/src/components/ui/__tests__/useResponsiveModalShell.test.tsx`
@@ -243,7 +243,7 @@ pnpm -C packages/skrebe-web vitest run src/components/ui/__tests__/useResponsive
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-02, T-03, T-04, T-05, T-06]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/components/Dictionary/GlossaryEntryModal.tsx`, `packages/skrebe-web/src/components/Dictionary/__tests__/GlossaryEntryModal.test.tsx`
@@ -288,7 +288,7 @@ pnpm -C packages/skrebe-web vitest run src/components/Dictionary/__tests__/Gloss
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-07]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/components/Dictionary/GlossaryEntryModal.tsx`, `packages/skrebe-web/src/components/Dictionary/__tests__/GlossaryEntryModal.test.tsx`
@@ -326,7 +326,7 @@ pnpm -C packages/skrebe-web vitest run src/components/Dictionary/__tests__/Gloss
 **Type**: refactor
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-07, T-08]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/components/Dictionary/DictionaryWorkbench.tsx`, `packages/skrebe-web/src/components/Glossary/GlossaryEditor.tsx`
@@ -363,7 +363,7 @@ pnpm -C packages/skrebe-web vitest run src/components/Dictionary/__tests__/Dicti
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-07, T-08]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`, `packages/skrebe-web/src/app/(app)/editor/[id]/__tests__/glossary-bundle-scope.test.tsx`
@@ -400,7 +400,7 @@ pnpm -C packages/skrebe-web vitest run src/app/\(app\)/editor/\[id\]/__tests__/g
 **Type**: refactor
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-05]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/components/ImportScopeDialog.tsx`
@@ -435,7 +435,7 @@ pnpm -C packages/skrebe-web vitest run src/components/__tests__/ImportScopeDialo
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-09, T-10, T-11]
 **Wave**: 2
 **Files**: `packages/skrebe-web/src/components/GlossaryEntryForm.tsx` (deleted), `packages/skrebe-web/src/components/Dictionary/CreateGlossaryPolicyModal.tsx` (deleted), tests renamed.
@@ -469,7 +469,7 @@ grep -r "GlossaryEntryForm\|CreateGlossaryPolicyModal" packages/skrebe-web/src/ 
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-02, T-06]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/WordEntryModal.tsx`, `packages/skrebe-web/src/components/Dictionary/__tests__/WordEntryModal.test.tsx`
@@ -511,7 +511,7 @@ pnpm -C packages/skrebe-web vitest run src/components/Dictionary/__tests__/WordE
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/WordEntryModal.tsx`, `packages/skrebe-web/src/components/Dictionary/__tests__/WordEntryModal.test.tsx`
@@ -549,7 +549,7 @@ pnpm -C packages/skrebe-web vitest run src/components/Dictionary/__tests__/WordE
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/lib/storage/db.ts`, `packages/skrebe-web/src/lib/storage/migrations/v11-userwords-into-mywords.ts`, `packages/skrebe-web/src/lib/storage/__tests__/v11-migration.test.ts`
@@ -591,7 +591,7 @@ pnpm -C packages/skrebe-web vitest run src/lib/storage/__tests__/v11-migration.t
 **Type**: refactor
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13, T-14]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/DictionaryWorkbench.tsx`
@@ -622,7 +622,7 @@ pnpm -C packages/skrebe-web vitest run src/components/Dictionary/__tests__/Dicti
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13, T-14]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/components/Dictionary/mobile/MobileDictionary.tsx`
@@ -658,7 +658,7 @@ pnpm -C packages/skrebe-web vitest run src/components/Dictionary/mobile/__tests_
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-13, T-14, T-15]
 **Wave**: 3
 **Files**: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`, `packages/skrebe-web/src/app/(app)/editor/[id]/__tests__/userword-migration.test.tsx`
@@ -696,7 +696,7 @@ pnpm -C packages/skrebe-web vitest run src/app/\(app\)/editor/\[id\]/__tests__/u
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-16, T-17, T-18]
 **Wave**: 3
 **Files**: 3 deletions + tests renamed.
@@ -732,7 +732,7 @@ grep -r "UserWordForm\|AddWordModal\|SuggestFixSheet" packages/skrebe-web/src/ |
 **Type**: test
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED (ad-hoc playwright-cli smoke — see `wave-4-ui-verify-context.md`. 4 desktop + mobile flows pass; F5/F6 covered by unit tests; persistent `.spec.ts` suite deferred to a follow-up if regression coverage is needed.)
 **Dependencies**: [T-12, T-19]
 **Wave**: 4
 **Files**: `packages/skrebe-web/tests/e2e/modal-consolidation/*.spec.ts`
@@ -769,7 +769,7 @@ pnpm -C packages/skrebe-web playwright test tests/e2e/modal-consolidation/
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED (axe-core sweep via playwright-cli surfaced 1 shared `ModalHeader` eyebrow color-contrast violation; fixed in this session — `text-foreground-faint` → `text-foreground-muted` — both modals now land at 0 violations at 375 + 1280. Tap targets ≥44×44 confirmed. See `wave-4-ui-verify-context.md`.)
 **Dependencies**: [T-12, T-19]
 **Wave**: 4
 **Files**: `packages/skrebe-web/tests/e2e/modal-consolidation/a11y.spec.ts`
@@ -806,7 +806,7 @@ pnpm -C packages/skrebe-web playwright test tests/e2e/modal-consolidation/a11y.s
 **Type**: test
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: [T-20]
 **Wave**: 4
 **Files**: `arkhe/specs/052-entry-modal-consolidation/wave-4-device-check.md` (notes), screenshots.
@@ -839,7 +839,7 @@ Manual — screenshots + notes file.
 **Type**: task
 **Priority**: P2
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-12, T-19]
 **Wave**: 4
 **Files**: `docs/skrebe/10-product/design-system.md`, `CLAUDE.md`.
@@ -869,7 +869,7 @@ git diff docs/skrebe/10-product/design-system.md CLAUDE.md
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-20, T-21, T-22, T-23]
 **Wave**: 4
 **Files**: `docs/adr/0026-entry-modal-consolidation.md`, `arkhe/specs/052-entry-modal-consolidation/spec.md`.

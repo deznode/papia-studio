@@ -38,10 +38,10 @@ import { DictionarySidebar } from "./DictionarySidebar";
 import { DictionaryList } from "./DictionaryList";
 import { EntryDetail, type EntryDetailSavePayload } from "./EntryDetail";
 import {
-  AddWordModal,
-  type AddWordModalHandle,
-  type AddWordSubmission,
-} from "./AddWordModal";
+  WordEntryModal,
+  type WordEntryModalHandle,
+  type WordEntrySubmission,
+} from "./WordEntryModal";
 import type { EntryDetailHandle } from "./EntryDetail";
 import { MobileDictionary } from "./mobile/MobileDictionary";
 import {
@@ -53,7 +53,7 @@ import {
   ImportCollectionDialog,
   type ImportTarget,
 } from "./ImportCollectionDialog";
-import { CreateGlossaryPolicyModal } from "./CreateGlossaryPolicyModal";
+import { GlossaryEntryModal } from "./GlossaryEntryModal";
 import { ImportBundlePreviewModal } from "./ImportBundlePreviewModal";
 import { commitPresetBundle } from "@/lib/preset/preset-bundle-import";
 import type { PapiaPresetBundle } from "@/lib/preset/preset-bundle-io";
@@ -72,7 +72,7 @@ export function DictionaryWorkbench() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const addWordModalRef = useRef<AddWordModalHandle | null>(null);
+  const addWordModalRef = useRef<WordEntryModalHandle | null>(null);
   const entryDetailRef = useRef<EntryDetailHandle | null>(null);
   const addWordModalOpen = pathname === "/dictionary/new";
   const addWordPrefill = searchParams?.get("prefill") ?? "";
@@ -336,7 +336,10 @@ export function DictionaryWorkbench() {
   );
 
   const handleAddWordSubmit = useCallback(
-    async (submission: AddWordSubmission) => {
+    async (submission: WordEntrySubmission) => {
+      // Workbench only opens this modal in `mode='add'` — narrow on the
+      // discriminant so the destinationCollectionId field is available.
+      if (submission.mode !== "add") return;
       // Writes land in the picked destination collection (T-23). The
       // payload guarantees `destinationCollectionId` is set because the
       // modal seeds it from `addWordDefaultCollectionId` on open. Reject
@@ -1025,8 +1028,10 @@ export function DictionaryWorkbench() {
           onCancel={() => setConfirmDelete(false)}
         />
       ) : null}
-      <AddWordModal
+      <WordEntryModal
         ref={addWordModalRef}
+        mode="add"
+        context="workbench"
         open={addWordModalOpen}
         onClose={closeAddWordModal}
         collections={addWordCollections}
@@ -1049,10 +1054,12 @@ export function DictionaryWorkbench() {
         const composerPrefillContext =
           composerEntry.definitions[0]?.examples?.[0] ?? "";
         return (
-          <CreateGlossaryPolicyModal
+          <GlossaryEntryModal
             open={composerEntry !== null}
             onClose={() => setComposerEntry(null)}
-            entry={composerEntry}
+            mode="from-dictionary"
+            context="dictionary"
+            sourceEntry={composerEntry}
             effectiveEnglish={composerEffectiveEnglish}
             effectiveHeadword={composerEffectiveHeadword}
             prefillContext={composerPrefillContext}

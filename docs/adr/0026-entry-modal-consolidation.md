@@ -1,7 +1,7 @@
 # ADR-0026: Entry Modal Consolidation
 
 **Date:** 2026-06-09
-**Status:** Proposed
+**Status:** Accepted
 **Deciders:** Joaquim Costa
 
 ## Context

@@ -6,7 +6,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import type { GlossaryEntry } from "@papia/text-core";
 
 import { AppHeader } from "@/components/AppHeader";
-import { CreateGlossaryPolicyModal } from "@/components/Dictionary/CreateGlossaryPolicyModal";
+import { GlossaryEntryModal } from "@/components/Dictionary/GlossaryEntryModal";
 import { GlossaryListRow } from "./GlossaryListRow";
 import { GlossaryDetail } from "./GlossaryDetail";
 
@@ -330,12 +330,11 @@ export function GlossaryEditor() {
         </section>
       </div>
 
-      <CreateGlossaryPolicyModal
+      <GlossaryEntryModal
         open={newPolicyOpen}
         onClose={handleCloseNewPolicy}
-        entry={null}
-        effectiveEnglish=""
-        effectiveHeadword=""
+        mode="add"
+        context="glossary"
         existingGlossary={entries}
         onCreated={(created) => {
           // Focus the freshly created row so the user lands on it.

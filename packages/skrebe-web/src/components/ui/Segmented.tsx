@@ -21,8 +21,8 @@ interface SegmentedProps<T extends string> {
 /**
  * Generic segmented control (handoff "Segmented" spec). Track is
  * `--background-tertiary`; the selected segment is a `--primary` pill with
- * `--primary-foreground` text and a soft shadow. Replaces the bespoke
- * `DialectToggle` previously inlined in EditorSection.
+ * `--primary-foreground` text and a soft shadow. Intended to replace the
+ * bespoke `DialectToggle` currently inlined in EditorSection.
  */
 export function Segmented<T extends string>({
   options,
@@ -53,6 +53,7 @@ export function Segmented<T extends string>({
             onClick={() => onChange(opt.value)}
             className={cn(
               "rounded-[7px] px-3 py-1.5 text-[13px] font-semibold transition-colors duration-150",
+              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
               fullWidth && "flex-1",
               selected
                 ? "bg-primary text-primary-foreground shadow-sm"

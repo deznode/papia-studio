@@ -45,4 +45,19 @@ describe("Segmented", () => {
     fireEvent.click(getByRole("radio", { name: "Beta" }));
     expect(onChange).toHaveBeenCalledWith("b");
   });
+
+  it("stretches to full width when fullWidth is set", () => {
+    const { getByRole } = render(
+      <Segmented
+        options={OPTIONS}
+        value="a"
+        onChange={() => {}}
+        ariaLabel="Test"
+        fullWidth
+      />
+    );
+    expect(getByRole("radiogroup", { name: "Test" }).className).toContain(
+      "w-full"
+    );
+  });
 });

@@ -68,7 +68,10 @@ export function GlossaryListRow({
         }
       }}
       className={cn(
-        "relative grid cursor-pointer grid-cols-[1fr_110px_1.2fr_90px] items-center gap-0 border-b border-border px-6 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        // Mobile: stack the cells (source → policy → targets → links) so a
+        // 375px viewport never forces the desktop 4-column grid to overflow.
+        // md:+ restores the artboard grid.
+        "relative flex cursor-pointer flex-col gap-2 border-b border-border px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:grid md:grid-cols-[1fr_110px_1.2fr_90px] md:items-center md:gap-0 md:px-6",
         selected
           ? "bg-primary-muted"
           : "bg-background hover:bg-background-secondary"
@@ -105,7 +108,7 @@ export function GlossaryListRow({
         ))}
       </div>
 
-      <div className="flex items-center justify-end gap-1.5">
+      <div className="flex items-center justify-start gap-1.5 md:justify-end">
         {showBadge ? (
           <button
             type="button"

@@ -35,21 +35,29 @@ import { ReviewLogPanel } from "@/components/ReviewLogPanel";
 import { VersionHistoryPanel } from "@/components/VersionHistoryPanel";
 import { GlossaryPanel } from "@/components/GlossaryPanel";
 import {
-  GlossaryEntryForm,
+  GlossaryEntryModal,
   type GlossaryScope,
-} from "@/components/GlossaryEntryForm";
+} from "@/components/Dictionary/GlossaryEntryModal";
 import { ImportScopeDialog } from "@/components/ImportScopeDialog";
 import { WordListPanel } from "@/components/WordListPanel";
 import { PanelIconStrip } from "@/components/PanelIconStrip";
-import { UserWordForm } from "@/components/UserWordForm";
+import {
+  WordEntryModal,
+  type WordEntrySubmission,
+} from "@/components/Dictionary/WordEntryModal";
 import { Spinner } from "@/components/ui/Spinner";
 import { Drawer } from "@/components/ui/Drawer";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLiveQuery } from "dexie-react-hooks";
+import { nanoid } from "nanoid";
 import type { UserWord } from "@/lib/storage/db";
-import { db } from "@/lib/storage/db";
+import {
+  db,
+  DEFAULT_COLLECTION_ID,
+  DEFAULT_COLLECTION_NAME,
+} from "@/lib/storage/db";
 import { UserWordService } from "@/lib/storage/user-words";
 import type { EditorHandle } from "@/components/Editor";
 import { pruneVersions } from "@/lib/storage/versions";
@@ -1357,6 +1365,33 @@ export default function EditorPage() {
       setUserWordInitialText(undefined);
     },
     [userWords, refreshUserWords]
+  );
+
+  /**
+   * Spec 052 W3/T-18 adapter: translate the unified `WordEntryModal`
+   * payload into the legacy `UserWord` shape so `handleUserWordSave`
+   * keeps owning the write path. `UserWordService` now thunks to
+   * `db.collectionEntries` under the hood (see `lib/storage/user-words.ts`),
+   * so writes land in the canonical "My words" collection per FR-004.
+   */
+  const handleAddWord = useCallback(
+    async (submission: WordEntrySubmission) => {
+      if (submission.mode === "suggest-fix") return;
+      const base: UserWord = {
+        id: submission.mode === "edit" ? submission.entryId : nanoid(),
+        word: submission.word,
+        english: submission.english || undefined,
+        pos: submission.pos || undefined,
+        dialect: submission.dialect,
+        example: submission.example,
+        source: userWordFormEntry?.source ?? "user",
+        createdAt: userWordFormEntry?.createdAt ?? new Date().toISOString(),
+        notes: userWordFormEntry?.notes,
+        flags: userWordFormEntry?.flags,
+      };
+      await handleUserWordSave(base);
+    },
+    [handleUserWordSave, userWordFormEntry]
   );
 
   const handleUserWordDelete = useCallback(
@@ -2953,10 +2988,17 @@ export default function EditorPage() {
 
         {/* Glossary entry form dialog */}
         {isGlossaryFormOpen && (
-          <GlossaryEntryForm
-            entry={glossaryFormEntry}
-            initialSource={glossaryFormInitialSource}
-            initialTarget={glossaryFormInitialTarget}
+          <GlossaryEntryModal
+            open={isGlossaryFormOpen}
+            onClose={() => {
+              setIsGlossaryFormOpen(false);
+              setGlossaryFormEntry(undefined);
+              setGlossaryFormInitialSource(undefined);
+              setGlossaryFormInitialTarget(undefined);
+            }}
+            mode={glossaryFormEntry ? "edit" : "add"}
+            context="editor"
+            showScopeToggle
             initialScope={
               glossaryFormEntry &&
               effectiveGlossary.find(
@@ -2970,29 +3012,36 @@ export default function EditorPage() {
                   ? "bundle"
                   : "global"
             }
-            onSave={handleScopedGlossarySave}
-            onCancel={() => {
-              setIsGlossaryFormOpen(false);
-              setGlossaryFormEntry(undefined);
-              setGlossaryFormInitialSource(undefined);
-              setGlossaryFormInitialTarget(undefined);
-            }}
+            initialSource={glossaryFormInitialSource}
+            initialTargets={
+              glossaryFormInitialTarget
+                ? [glossaryFormInitialTarget]
+                : undefined
+            }
+            editingEntry={glossaryFormEntry}
+            existingGlossary={effectiveGlossary}
+            onSubmit={handleScopedGlossarySave}
           />
         )}
 
-        {/* User word form dialog */}
-        {isUserWordFormOpen && (
-          <UserWordForm
-            word={userWordFormEntry}
-            initialWord={userWordInitialText}
-            onSave={handleUserWordSave}
-            onCancel={() => {
-              setIsUserWordFormOpen(false);
-              setUserWordFormEntry(undefined);
-              setUserWordInitialText(undefined);
-            }}
-          />
-        )}
+        {/* User word entry modal (Spec 052 W3/T-18 — replaces UserWordForm). */}
+        <WordEntryModal
+          open={isUserWordFormOpen}
+          context="editor"
+          mode={userWordFormEntry ? "edit" : "add"}
+          entry={userWordFormEntry ?? null}
+          initialWord={userWordInitialText}
+          collections={[
+            { id: DEFAULT_COLLECTION_ID, name: DEFAULT_COLLECTION_NAME },
+          ]}
+          defaultCollectionId={DEFAULT_COLLECTION_ID}
+          onClose={() => {
+            setIsUserWordFormOpen(false);
+            setUserWordFormEntry(undefined);
+            setUserWordInitialText(undefined);
+          }}
+          onSubmit={handleAddWord}
+        />
 
         {/* Pane removal confirmation (only when the pane has content) */}
         {pendingPaneRemoval && (

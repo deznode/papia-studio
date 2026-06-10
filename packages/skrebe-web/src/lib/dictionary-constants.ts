@@ -61,6 +61,7 @@ export const FLAG_DOT_TOKEN: Record<CorrectionFlag, string> = {
   "needs-review": "warning",
   "ocr-artifact": "destructive",
   "non-alupec": "accent",
+  "migrated-from-userwords": "muted",
 };
 
 /**

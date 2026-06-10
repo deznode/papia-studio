@@ -5,4 +5,4 @@
 // refuse to chunk `node:*` externals, so leaking these into the main
 // barrel breaks `next dev` for skrebe-web (see ADR-pending / spec 044).
 
-export { findConfigUp } from "./config/walk-up.js";
+export { findConfigUp, findVocabularyUp } from "./config/walk-up.js";

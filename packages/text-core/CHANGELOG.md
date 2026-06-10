@@ -6,6 +6,24 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-06-09
+
+Vocabulary helpers promoted from `vscode-papia` per ADR-0025; superseding ADR-0014's two-file split.
+
+### Added
+
+- **`papia.vocabulary.txt` helpers in the main barrel.** `parseVocabulary`, `serializeVocabulary`, `sortedInsert`, `sortWords`, `vocabularyToUserWordEntries`, plus the `VOCABULARY_FILENAME` / `VOCABULARY_HEADER` constants and `ParsedVocabulary` type. Pure functions, safe for browser bundles. Promoted from `packages/vscode-papia/src/alupec/vocabulary-file.ts` so text-cli, vscode-papia, and skrebe-web all consume the canonical parser instead of forking it.
+- **`findVocabularyUp(start)` in `@papia/text-core/node`.** Companion to `findConfigUp`; walks up from `start` toward the filesystem root for the first `papia.vocabulary.txt` match. Same trust-boundary caveat as `findConfigUp` — callers gate workspace trust before honoring the result.
+- **`vocabularyToUserWordEntries(parsed): UserWordEntry[]`** maps a parsed vocabulary into the runtime shape the linter's `userWords` suppression path consumes. `source: "imported"`; synthetic `id` (`nanoid`) and `createdAt` per entry.
+
+### Changed
+
+- `src/config/walk-up.ts` internal `walkUp(start, filename)` helper added; `findConfigUp` and `findVocabularyUp` both delegate to it. ADR-0014's "parameterizing is YAGNI" reasoning was time-bound — with two callers the duplication was getting tedious. Public API unchanged.
+
+### Notes
+
+- `papia.dictionary.json` parser and `toUserWordEntries` are kept (deprecated by ADR-0025). The export surface is unchanged; only the canonical recommendation moves. text-cli emits the deprecation warning at load time.
+
 ## [0.2.0] — 2026-05-20
 
 Walk-up config discovery promoted from `@papia/text-cli` + NAU skip-mask fix.

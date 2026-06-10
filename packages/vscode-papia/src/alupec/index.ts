@@ -5,6 +5,7 @@ import type {
   DialectPreference,
   LintPolicy,
   ProjectGlossary,
+  UserWordEntry,
 } from "@papia/text-core";
 import { suggest as llmSuggest } from "@papia/llm-core";
 import { registerLintActive } from "./commands/lint-active.js";
@@ -36,7 +37,9 @@ import {
 import type { ResolvedConfig } from "../shared/config/loader.js";
 import {
   createWorkspaceGlossaryWatcher,
+  createWorkspaceVocabularyWatcher,
   loadWorkspaceGlossary,
+  loadWorkspaceVocabulary,
 } from "../shared/workspace-config.js";
 import {
   isKrioluTextDocument,
@@ -109,6 +112,16 @@ export async function registerAlupec(
     `Glossary: ${workspaceGlossary ? `${workspaceGlossary.entries.length} entries` : "<none>"}`
   );
 
+  // ADR-0025: papia.vocabulary.txt is the canonical project word allowlist —
+  // suppresses ALUPEC orthography false positives on brand / technical /
+  // foreign tokens (e.g. `VS Code`, `macOS`, `MicroPython`). Loaded once at
+  // activation, watched for changes, threaded into linter.lint({ userWords }).
+  let workspaceVocabulary: UserWordEntry[] | null =
+    await loadWorkspaceVocabulary(folder, glossaryDeps);
+  output.appendLine(
+    `Vocabulary: ${workspaceVocabulary ? `${workspaceVocabulary.length} entries` : "<none>"}`
+  );
+
   const debounceMs = vscode.workspace
     .getConfiguration(SETTINGS_SECTION)
     .get<number>("alupec.debounceMs", 300);
@@ -120,6 +133,7 @@ export async function registerAlupec(
       policy: readLintPolicy(resolved),
       glossary: workspaceGlossary?.entries,
       source: doc.getText(),
+      userWords: workspaceVocabulary ?? undefined,
     }),
     resolveDetectionMode: () => readDetectionMode(),
   });
@@ -137,6 +151,19 @@ export async function registerAlupec(
     glossaryDeps
   );
   context.subscriptions.push(glossaryWatcher);
+
+  const vocabularyWatcher = createWorkspaceVocabularyWatcher(
+    folder,
+    (next) => {
+      workspaceVocabulary = next;
+      output.appendLine(
+        `Vocabulary reloaded: ${next ? `${next.length} entries` : "<none>"}`
+      );
+      lintActive.relintAll();
+    },
+    glossaryDeps
+  );
+  context.subscriptions.push(vocabularyWatcher);
 
   context.subscriptions.push(
     vscode.workspace.onDidGrantWorkspaceTrust(async () => {
@@ -206,7 +233,12 @@ export async function registerAlupec(
       const policy = readLintPolicy(resolved);
       void import("./commands/lint-active.js").then(({ lintText }) => {
         const isMdx = doc.languageId === "mdx";
-        const issues = lintText(doc.getText(), { isMdx, ...opts, policy });
+        const issues = lintText(doc.getText(), {
+          isMdx,
+          ...opts,
+          policy,
+          userWords: workspaceVocabulary ?? undefined,
+        });
         diagnostics.set(doc.uri, issues);
       });
     })
@@ -333,6 +365,9 @@ export async function registerAlupec(
         policy: readLintPolicy(resolved),
         ...(workspaceGlossary !== null && {
           glossary: workspaceGlossary.entries,
+        }),
+        ...(workspaceVocabulary !== null && {
+          userWords: workspaceVocabulary,
         }),
         resolveDetectionMode: () => readDetectionMode(),
         findFiles: (include, exclude) =>

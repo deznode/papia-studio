@@ -39,7 +39,7 @@ export function ModalFooter({
 }: ModalFooterProps) {
   const isDisabled = disabled || submitting;
   return (
-    <footer className="flex items-center justify-between gap-3 border-t border-border bg-background-secondary px-[22px] py-3.5">
+    <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-background-secondary px-[22px] py-3.5">
       <span className="hidden text-[11.5px] text-foreground-faint md:inline-flex">
         <kbd className="rounded border border-border bg-background-tertiary px-1 py-px font-mono text-[10px] text-foreground-muted">
           {kbdHint}

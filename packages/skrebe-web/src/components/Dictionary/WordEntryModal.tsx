@@ -414,7 +414,11 @@ export const WordEntryModal = forwardRef<
       labelledBy={titleId}
       className="w-[560px] max-w-[92vw] overflow-hidden rounded-[10px] border border-border bg-card shadow-[0_20px_50px_oklch(0_0_0/0.25)]"
     >
-      <form onSubmit={handleSubmit} onKeyDown={handleFormKeyDown}>
+      <form
+        onSubmit={handleSubmit}
+        onKeyDown={handleFormKeyDown}
+        className="flex flex-col"
+      >
         <ModalHeader
           eyebrow={eyebrowLabel}
           title={titleLabel}
@@ -437,7 +441,7 @@ export const WordEntryModal = forwardRef<
           }
         />
 
-        <div className="space-y-4 px-[22px] py-5">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-[22px] py-5">
           {showDestinationPicker ? (
             <Field label="Add to" required htmlFor={collectionSelectId}>
               <select

@@ -28,7 +28,7 @@ export function ModalHeader({
   titleId,
 }: ModalHeaderProps) {
   return (
-    <header className="flex items-start justify-between gap-3 border-b border-border px-[22px] py-[18px]">
+    <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-[22px] py-[18px]">
       <div className="flex items-center gap-2.5">
         {icon ? (
           <span

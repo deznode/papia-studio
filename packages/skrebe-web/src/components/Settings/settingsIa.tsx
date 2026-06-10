@@ -8,6 +8,10 @@ import {
   SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
+import { useSettings } from "@/context/SettingsContext";
+import { useTheme } from "@/context/ThemeContext";
+import { BRAND_OPTIONS } from "@/lib/settings/types";
+import { PROVIDER_CONFIGS } from "@/lib/ai-providers";
 
 import { AppearanceSection } from "./AppearanceSection";
 import { AppearanceDisplaySection } from "./AppearanceDisplaySection";
@@ -128,4 +132,23 @@ export function categoryById(id: SettingsCategoryId): SettingsCategory {
   const found = SETTINGS_CATEGORIES.find((c) => c.id === id);
   if (!found) throw new Error(`Unknown settings category: ${id}`);
   return found;
+}
+
+/** Live "current value" subtitles for the mobile Home category rows. */
+export function useCategorySubtitles(): Record<SettingsCategoryId, string> {
+  const { settings } = useSettings();
+  const { theme, brandTheme } = useTheme();
+
+  const brandLabel =
+    BRAND_OPTIONS.find((o) => o.value === brandTheme)?.label ?? "Classic";
+  const dialectLabel =
+    settings.defaultDialect === "barlavento" ? "Barlavento" : "Sotavento";
+  const providerName = PROVIDER_CONFIGS[settings.aiProvider]?.name ?? "—";
+
+  return {
+    appearance: `${theme === "dark" ? "Dark" : "Light"} · ${brandLabel}`,
+    editor: `${dialectLabel} · ALUPEC ${settings.alupecEnabled ? "on" : "off"}`,
+    translation: providerName,
+    advanced: `Spec-strict ${settings.strictSpec ? "on" : "off"}`,
+  };
 }

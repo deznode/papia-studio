@@ -1,6 +1,13 @@
 import * as path from "node:path";
 import * as vscode from "vscode";
-import { parsePapiaGlossary, type ProjectGlossary } from "@papia/text-core";
+import {
+  VOCABULARY_FILENAME,
+  parsePapiaGlossary,
+  parseVocabulary,
+  vocabularyToUserWordEntries,
+  type ProjectGlossary,
+  type UserWordEntry,
+} from "@papia/text-core";
 
 const GLOSSARY_FILENAME = "papia.glossary.json";
 const decoder = new TextDecoder("utf-8");
@@ -134,4 +141,93 @@ export function createWorkspaceGlossaryWatcher(
 function describe(err: unknown): string {
   if (err instanceof Error) return err.message;
   return String(err);
+}
+
+/**
+ * Load `papia.vocabulary.txt` from the first workspace folder, if present.
+ * Mirrors `loadWorkspaceGlossary()` — same posture on failure (silent null +
+ * log line). Returns the parsed userWords ready to thread into
+ * `linter.lint({ userWords })`.
+ *
+ * Canonical per ADR-0025 — this is the file every ALUPEC consumer reads to
+ * suppress orthography false positives on brand / technical / foreign tokens.
+ */
+export async function loadWorkspaceVocabulary(
+  folder: vscode.WorkspaceFolder | undefined,
+  deps: WorkspaceConfigDeps
+): Promise<UserWordEntry[] | null> {
+  if (!folder) return null;
+
+  const fsPath = path.join(folder.uri.fsPath, VOCABULARY_FILENAME);
+  const uri = vscode.Uri.file(fsPath);
+
+  let bytes: Uint8Array;
+  try {
+    bytes = await deps.readFile(uri);
+  } catch {
+    // Missing file is the common case — silent no-op.
+    return null;
+  }
+
+  let raw: string;
+  try {
+    raw = decoder.decode(bytes);
+  } catch (err) {
+    deps.log?.(
+      `papia.vocabulary.txt: failed to decode bytes (${describe(err)}).`
+    );
+    return null;
+  }
+
+  const parsed = parseVocabulary(raw);
+  return vocabularyToUserWordEntries(parsed);
+}
+
+export interface VocabularyWatcherHandle extends vscode.Disposable {
+  /** Force a re-read; useful from tests and external invalidation. */
+  reload(): Promise<void>;
+}
+
+/**
+ * Watch `papia.vocabulary.txt` in the first workspace folder and call
+ * `onChange` with the freshly-parsed userWords (or `null` after a delete or
+ * read failure) on every create / change / delete event.
+ *
+ * Returns a disposable handle that detaches the underlying watcher.
+ */
+export function createWorkspaceVocabularyWatcher(
+  folder: vscode.WorkspaceFolder | undefined,
+  onChange: (userWords: UserWordEntry[] | null) => void,
+  deps: GlossaryWatcherDeps
+): VocabularyWatcherHandle {
+  if (!folder) {
+    return {
+      dispose: () => {},
+      reload: async () => {
+        onChange(null);
+      },
+    };
+  }
+
+  const pattern = new vscode.RelativePattern(folder, VOCABULARY_FILENAME);
+  const watcher = deps.createFileSystemWatcher(pattern);
+
+  const reload = async (): Promise<void> => {
+    const next = await loadWorkspaceVocabulary(folder, deps);
+    onChange(next);
+  };
+
+  const subscriptions: vscode.Disposable[] = [
+    watcher,
+    watcher.onDidCreate(() => void reload()),
+    watcher.onDidChange(() => void reload()),
+    watcher.onDidDelete(() => onChange(null)),
+  ];
+
+  return {
+    dispose: () => {
+      for (const sub of subscriptions) sub.dispose();
+    },
+    reload,
+  };
 }

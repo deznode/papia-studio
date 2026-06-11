@@ -33,6 +33,13 @@ export { deriveSegments, reconcileSegments } from "./bundle/index.js";
 export type { BundleMode } from "./bundle/index.js";
 export { getBundleMode, isMonolingualBundle } from "./bundle/index.js";
 
+// Persisted proofread review state (spec 050 follow-up — see DocumentBundle.proofread)
+export type {
+  PersistedProofread,
+  PersistedProofreadProposal,
+  PersistedProofreadCategory,
+} from "./bundle/index.js";
+
 // Sidecar schema (ADR-0012 P1 / spec 035) — companion `<id>.papia.json` for filesystem mode
 export type { Sidecar } from "./bundle/index.js";
 export {
@@ -52,6 +59,7 @@ export type {
   SuggestionCandidate,
   SuggestionSource,
 } from "./annotations.js";
+export { dictionaryWord } from "./annotations.js";
 
 // Glossary types
 export type {
@@ -265,6 +273,11 @@ export {
 
 // Project-root word allowlist schema (papia.dictionary.json) — feeds the
 // linter's userWords suppression path.
+//
+// **Deprecated by ADR-0025** in favor of `papia.vocabulary.txt` (see below).
+// Kept for two releases so existing users (PR #112 timeframe) can migrate
+// without breakage. Loaders that consume both files should prefer vocabulary
+// and emit a deprecation hint when dictionary is found.
 export type {
   DictionaryWord,
   PapiaDictionary,
@@ -278,6 +291,20 @@ export {
   papiaDictionarySchema,
   parsePapiaDictionary,
   toUserWordEntries,
+} from "./config/index.js";
+
+// Project-root descriptive vocabulary (papia.vocabulary.txt) — canonical per
+// ADR-0025. cSpell-compatible plain text; feeds ALUPEC `userWords` suppression
+// in every consumer (text-cli, vscode-papia, skrebe-web FS-mode).
+export type { ParsedVocabulary } from "./config/index.js";
+export {
+  VOCABULARY_FILENAME,
+  VOCABULARY_HEADER,
+  parseVocabulary,
+  sortedInsert,
+  sortWords,
+  serializeVocabulary,
+  vocabularyToUserWordEntries,
 } from "./config/index.js";
 
 // Project-root translation memory schema (papia.tm.json) — per ADR-0012 P2/P4

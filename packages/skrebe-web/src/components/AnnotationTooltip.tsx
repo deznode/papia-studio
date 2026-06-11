@@ -7,6 +7,7 @@
  * Used by CodeMirror hoverTooltip extension (see lint-decorations.ts).
  */
 
+import { dictionaryWord } from "@papia/text-core";
 import type { Annotation, SuggestionCandidate } from "@papia/text-core";
 import { suggestionBridge } from "@/lib/editor/lint-decorations";
 import { SOURCE_LABELS } from "@/lib/suggestion-source";
@@ -47,6 +48,9 @@ export function AnnotationTooltip({
   const suggestion = data?.expected ?? data?.suggestion;
   const hasFix = !!suggestion && !!onApplyFix;
 
+  // The word to offer for "Add to dictionary": full word, fragment fallback.
+  const dictWord = dictionaryWord(data);
+
   return (
     <div
       className={`cm-lint-tooltip-content cm-lint-tooltip-${severity}`}
@@ -83,13 +87,13 @@ export function AnnotationTooltip({
         </div>
       )}
 
-      {/* Add to dictionary button for ALUPEC annotations */}
-      {annotation.type === "alupec" && data?.found && (
+      {/* Add to dictionary button for ALUPEC annotations. */}
+      {annotation.type === "alupec" && dictWord && (
         <div className="cm-lint-tooltip-actions">
           <button
             type="button"
             className="cm-lint-tooltip-dict-btn"
-            onClick={() => suggestionBridge.addToWordList(data.found as string)}
+            onClick={() => suggestionBridge.addToWordList(dictWord)}
           >
             Add to dictionary
           </button>
@@ -176,9 +180,9 @@ export function createTooltipDOM(
     container.appendChild(actionsEl);
   }
 
-  // Add to dictionary button for ALUPEC annotations
-  if (annotation.type === "alupec" && data?.found) {
-    const foundWord = data.found as string;
+  // Add to dictionary button for ALUPEC annotations.
+  const dictWord = dictionaryWord(data);
+  if (annotation.type === "alupec" && dictWord) {
     const dictActionsEl = document.createElement("div");
     dictActionsEl.className = "cm-lint-tooltip-actions";
 
@@ -189,7 +193,7 @@ export function createTooltipDOM(
     dictBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      suggestionBridge.addToWordList(foundWord);
+      suggestionBridge.addToWordList(dictWord);
     });
 
     dictActionsEl.appendChild(dictBtn);

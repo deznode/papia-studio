@@ -1,13 +1,8 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type {
-  Dialect,
-  DictEntry,
-  DictMeta,
-  PartOfSpeech,
-} from "@papia/text-core";
-import type { WordCorrection } from "@/lib/storage/db";
+import type { DictEntry, DictMeta, PartOfSpeech } from "@papia/text-core";
+import type { CorrectionFlag, WordCorrection } from "@/lib/storage/db";
 import { db, DEFAULT_COLLECTION_ID } from "@/lib/storage/db";
 import { nanoid } from "nanoid";
 import { WordCorrectionService } from "@/lib/storage/word-corrections";
@@ -19,8 +14,9 @@ import type {
 } from "@/hooks/useDictionaryEntries";
 import { MobileList } from "./MobileList";
 import { MobileDetail } from "./MobileDetail";
+import { MobileFlagSheet } from "./MobileFlagSheet";
 import { MobileFiltersSheet } from "./MobileFiltersSheet";
-import { SuggestFixSheet } from "./SuggestFixSheet";
+import { WordEntryModal, type WordEntrySubmission } from "../WordEntryModal";
 
 /**
  * Mobile companion route stack.
@@ -73,6 +69,11 @@ export interface MobileDictionaryProps {
   onToggleTranslationContext?: (collectionId: string) => void;
 }
 
+/**
+ * @deprecated Replaced by `WordEntrySubmission` from `WordEntryModal`.
+ * Spec 052 W3/T-17 keeps the export symbol so the test suite's existing
+ * imports compile; new call sites should consume `WordEntrySubmission`.
+ */
 export interface SuggestFixPayload {
   word: string;
   english: string;
@@ -91,6 +92,7 @@ export function MobileDictionary(props: MobileDictionaryProps) {
   const [route, setRoute] = useState<Route>("list");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [fixState, setFixState] = useState<FixState>(null);
+  const [flagSheetOpen, setFlagSheetOpen] = useState(false);
 
   const handleSelectEntry = useCallback(
     (uid: string) => {
@@ -125,28 +127,70 @@ export function MobileDictionary(props: MobileDictionaryProps) {
     setFixState(null);
   }, []);
 
+  const handleOpenFlag = useCallback(() => {
+    if (!selectedEntry) return;
+    setFlagSheetOpen(true);
+  }, [selectedEntry]);
+
+  const handleCloseFlag = useCallback(() => {
+    setFlagSheetOpen(false);
+  }, []);
+
+  const handleToggleFlag = useCallback(
+    async (flag: CorrectionFlag) => {
+      if (!selectedEntry) return;
+      // Mirror DictionaryWorkbench.handleSave's flag path: the WordCorrection
+      // row is keyed by the pre-correction `originalWord`, so a renamed entry
+      // resolves to the same row instead of creating a duplicate.
+      const correction = getCorrectionForWord(selectedEntry.headword);
+      const originalWord = correction?.originalWord ?? selectedEntry.headword;
+      const current = new Set<CorrectionFlag>(correction?.flags ?? []);
+      if (current.has(flag)) current.delete(flag);
+      else current.add(flag);
+      const flags = Array.from(current);
+
+      const existing = await WordCorrectionService.getByWord(
+        activeProvider,
+        originalWord
+      );
+      if (existing) {
+        await WordCorrectionService.update(existing.id, { flags });
+      } else {
+        await WordCorrectionService.create({
+          sourceId: activeProvider,
+          originalWord,
+          corrections: {},
+          flags,
+        });
+      }
+    },
+    [activeProvider, selectedEntry, getCorrectionForWord]
+  );
+
   const handleSubmitFix = useCallback(
-    async (payload: SuggestFixPayload) => {
+    async (submission: WordEntrySubmission) => {
+      if (submission.mode !== "suggest-fix") return;
       if (fixState?.mode === "edit") {
-        // Existing entry → write WordCorrection.
+        // Detail-CTA: existing entry → write WordCorrection.
         const entry = fixState.entry;
         const existing = await WordCorrectionService.getByWord(
           activeProvider,
           entry.headword
         );
         const noteParts: string[] = [];
-        if (payload.reason) noteParts.push(`reason:${payload.reason}`);
-        if (payload.note) noteParts.push(payload.note);
+        if (submission.reason) noteParts.push(`reason:${submission.reason}`);
+        if (submission.note) noteParts.push(submission.note);
         const noteText = noteParts.join(" — ");
         const corrections = {
-          ...(payload.word && payload.word !== entry.headword
-            ? { word: payload.word }
+          ...(submission.word && submission.word !== entry.headword
+            ? { word: submission.word }
             : {}),
-          ...(payload.english && payload.english !== entry.definitions[0]?.gloss
-            ? { english: payload.english }
+          ...(submission.english &&
+          submission.english !== entry.definitions[0]?.gloss
+            ? { english: submission.english }
             : {}),
-          ...(payload.pos && payload.pos !== entry.pos
-            ? { pos: payload.pos as PartOfSpeech }
+          ...(submission.pos && submission.pos !== entry.pos
+            ? { pos: submission.pos as PartOfSpeech }
             : {}),
         };
         if (existing) {
@@ -167,15 +211,17 @@ export function MobileDictionary(props: MobileDictionaryProps) {
           });
         }
       } else {
-        // FAB → write to the default user collection with needs-review.
-        // Spec 048 transition: T-23 (W5) will swap in the picker.
+        // FAB blank-form path — preserves the legacy SuggestFixSheet `mode='empty'`
+        // behavior: write a new collection entry to the default user collection
+        // with `needs-review`. Reason and note are not persisted today (no
+        // schema slot); Spec 053 can route this to a moderation queue.
         await db.collectionEntries.add({
           id: nanoid(),
           collectionId: DEFAULT_COLLECTION_ID,
-          word: payload.word,
-          english: payload.english,
-          pos: (payload.pos || undefined) as PartOfSpeech | undefined,
-          dialect: "common" as Dialect,
+          word: submission.word,
+          english: submission.english,
+          pos: (submission.pos || undefined) as PartOfSpeech | undefined,
+          dialect: "common",
           createdAt: Date.now(),
           flags: ["needs-review"],
         });
@@ -220,6 +266,7 @@ export function MobileDictionary(props: MobileDictionaryProps) {
           activeProvider={props.activeProvider}
           onBack={handleBackToList}
           onSuggestFix={handleOpenFixFromDetail}
+          onFlag={handleOpenFlag}
         />
       )}
 
@@ -242,9 +289,21 @@ export function MobileDictionary(props: MobileDictionaryProps) {
         onToggleTranslationContext={props.onToggleTranslationContext}
       />
 
-      <SuggestFixSheet
+      <MobileFlagSheet
+        open={flagSheetOpen}
+        onClose={handleCloseFlag}
+        headword={selectedEntry?.headword ?? ""}
+        selectedFlags={selectedCorrection?.flags ?? []}
+        onToggle={handleToggleFlag}
+      />
+
+      <WordEntryModal
         open={fixState !== null}
-        mode={fixState?.mode ?? "empty"}
+        context="mobile-dictionary"
+        // Both detail-CTA (`fixMode === 'edit'`) and FAB (`fixMode === 'empty'`)
+        // routes share the suggest-fix shape (reason picker + note). The
+        // pre-fill comes from `entry` when present; FAB opens blank.
+        mode="suggest-fix"
         entry={fixState?.mode === "edit" ? fixState.entry : null}
         onClose={handleCloseFix}
         onSubmit={handleSubmitFix}

@@ -28,6 +28,7 @@ const EMPTY_BUNDLE: ProjectConfigBundle = {
   config: null,
   glossary: null,
   tm: null,
+  userWords: null,
 };
 
 export function useProjectConfig(
@@ -75,6 +76,7 @@ export function useProjectConfig(
     config: bundle.config,
     glossary: bundle.glossary,
     tm: bundle.tm,
+    userWords: bundle.userWords,
     loading,
     error,
     reload: load,

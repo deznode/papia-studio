@@ -65,3 +65,17 @@ export type {
   ParsePapiaTMSuccess,
   ParsePapiaTMResult,
 } from "./papia-tm-schema.js";
+
+// Vocabulary helpers — canonical per ADR-0025. Pure functions, safe for any
+// bundle. `findVocabularyUp` (file discovery) lives in the Node-only subpath
+// (`@papia/text-core/node`) since it touches `node:fs`.
+export {
+  VOCABULARY_FILENAME,
+  VOCABULARY_HEADER,
+  parseVocabulary,
+  sortedInsert,
+  sortWords,
+  serializeVocabulary,
+  vocabularyToUserWordEntries,
+} from "./papia-vocabulary.js";
+export type { ParsedVocabulary } from "./papia-vocabulary.js";

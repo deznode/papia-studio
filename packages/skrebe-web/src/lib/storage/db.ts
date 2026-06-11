@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import { nanoid } from "nanoid";
+import { migrateUserWordsIntoMyWords } from "./migrations/v11-userwords-into-mywords";
 import type {
   DocumentBundle,
   PartOfSpeech,
@@ -36,7 +37,11 @@ export type BundleRecord = DocumentBundle & { archived?: boolean };
 /**
  * Flag categories for dictionary corrections.
  */
-export type CorrectionFlag = "ocr-artifact" | "non-alupec" | "needs-review";
+export type CorrectionFlag =
+  | "ocr-artifact"
+  | "non-alupec"
+  | "needs-review"
+  | "migrated-from-userwords";
 
 /**
  * Corrected field values for a dictionary entry.
@@ -406,6 +411,33 @@ export class BundleDatabase extends Dexie {
             })
           )
         );
+      });
+
+    // v11: Drop the legacy `userWords` store. The Spec 048 v10 upgrade
+    // already copied the table into the default "My words" collection;
+    // the v11 callback finalizes the migration by copying any post-v10
+    // stragglers (rows written after the v10 upgrade but before Spec
+    // 052 W3/T-18 stops the editor from writing to `userWords`).
+    // CRITICAL: re-declare ALL existing tables except `userWords` — the
+    // `userWords: null` entry drops the store.
+    this.version(11)
+      .stores({
+        bundles: "meta.id, meta.updatedAt, archived",
+        userWords: null,
+        globalGlossary: "id, source, policy",
+        wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
+        translationMemory:
+          "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
+        dirHandles: "id",
+        installedPresets: "id, manifest.domain, installedAt",
+        catalogCache: "url, fetchedAt",
+        userPreferences: "key",
+        collections: "id, createdAt, updatedAt",
+        collectionEntries:
+          "id, collectionId, word, pos, dialect, createdAt, [collectionId+word]",
+      })
+      .upgrade(async (tx) => {
+        await migrateUserWordsIntoMyWords(tx);
       });
   }
 }

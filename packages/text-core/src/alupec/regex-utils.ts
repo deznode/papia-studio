@@ -21,11 +21,26 @@
  *   new RegExp(unicodeWord("ka"), "giu")
  */
 
+/**
+ * The Unicode word-character class: letters, numbers, combining marks
+ * (diacritics), and underscore. The single source of truth for what counts as
+ * a word character across ALUPEC rules — the lookarounds and the standalone
+ * test regex below are all built from it.
+ */
+const WORD_CHAR_CLASS = "\\p{L}\\p{N}\\p{M}_";
+
 /** Lookbehind asserting the position is NOT preceded by a Unicode word char. */
-export const UNICODE_WORD_BEFORE = "(?<![\\p{L}\\p{N}\\p{M}_])";
+export const UNICODE_WORD_BEFORE = `(?<![${WORD_CHAR_CLASS}])`;
 
 /** Lookahead asserting the position is NOT followed by a Unicode word char. */
-export const UNICODE_WORD_AFTER = "(?![\\p{L}\\p{N}\\p{M}_])";
+export const UNICODE_WORD_AFTER = `(?![${WORD_CHAR_CLASS}])`;
+
+/**
+ * Matches a single Unicode word character. Use for boundary-expansion loops
+ * (e.g. `getFullWord`) where ASCII `\w` would wrongly split a Kriolu word at
+ * its diacritics. Stateless (no `g`/`y` flag) — safe to share via `.test()`.
+ */
+export const UNICODE_WORD_CHAR = new RegExp(`[${WORD_CHAR_CLASS}]`, "u");
 
 /**
  * Wrap an escaped regex source fragment in Unicode-aware word boundaries on

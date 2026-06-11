@@ -1,19 +1,26 @@
 import * as path from "node:path";
 import * as vscode from "vscode";
+import {
+  VOCABULARY_FILENAME,
+  VOCABULARY_HEADER,
+  parseVocabulary,
+  serializeVocabulary,
+  sortedInsert,
+} from "@papia/text-core";
 
-export const VOCABULARY_FILENAME = "papia.vocabulary.txt";
+// Pure parser/serializer/sortedInsert moved to `@papia/text-core` per ADR-0025
+// so text-cli, vscode-papia, and skrebe-web all consume one implementation.
+// This file now re-exports the canonical helpers (back-compat for any consumer
+// importing them from this path) and keeps the VS Code–specific edit applier.
 
-export const VOCABULARY_HEADER =
-  "# Papia project vocabulary — Kriolu words recognized in this project.\n" +
-  "# Generated and managed by vscode-papia. Manual edits preserved.\n" +
-  "# See ADR-0014.\n";
-
-export interface ParsedVocabulary {
-  /** Leading `#`-prefixed comment block, lines preserved verbatim (no trailing newline). */
-  header: string[];
-  /** Remaining non-empty word lines, case preserved. */
-  words: Set<string>;
-}
+export {
+  VOCABULARY_FILENAME,
+  VOCABULARY_HEADER,
+  parseVocabulary,
+  serializeVocabulary,
+  sortedInsert,
+};
+export type { ParsedVocabulary } from "@papia/text-core";
 
 export interface VocabularyEditDeps {
   /** Read the vocabulary file. Throws (e.g., ENOENT) when missing — caller treats as fresh-file. */
@@ -30,64 +37,6 @@ export interface VocabularyEditResult {
 }
 
 const decoder = new TextDecoder("utf-8");
-const collator = new Intl.Collator("pt", {
-  sensitivity: "base",
-  usage: "sort",
-});
-
-export function parseVocabulary(text: string): ParsedVocabulary {
-  const header: string[] = [];
-  const words = new Set<string>();
-  const lines = text.split("\n");
-
-  let headerDone = false;
-  for (const rawLine of lines) {
-    const line = rawLine.replace(/\s+$/, "");
-    if (!headerDone) {
-      if (line.startsWith("#")) {
-        header.push(line);
-        continue;
-      }
-      if (line === "") continue;
-      headerDone = true;
-    }
-    if (line === "" || line.startsWith("#")) continue;
-    words.add(line.trim());
-  }
-
-  return { header, words };
-}
-
-/**
- * Insert `word` into the sorted vocabulary list. Case-insensitive dedup using a
- * locale-aware (pt) collator. Idempotent — returns `{ changed: false }` when
- * the word (or any case variant) is already present.
- */
-export function sortedInsert(
-  word: string,
-  words: Set<string>
-): { changed: boolean; sorted: string[] } {
-  const trimmed = word.trim();
-  for (const existing of words) {
-    if (collator.compare(existing, trimmed) === 0) {
-      return { changed: false, sorted: sortWords([...words]) };
-    }
-  }
-  const next = [...words, trimmed];
-  return { changed: true, sorted: sortWords(next) };
-}
-
-function sortWords(words: string[]): string[] {
-  return [...words].sort((a, b) => collator.compare(a, b));
-}
-
-export function serializeVocabulary(header: string[], words: string[]): string {
-  const parts: string[] = [];
-  for (const line of header) parts.push(line);
-  for (const word of words) parts.push(word);
-  // Always end with exactly one trailing newline.
-  return parts.length > 0 ? `${parts.join("\n")}\n` : "";
-}
 
 /**
  * Atomic insert-and-write of `word` into the workspace's `papia.vocabulary.txt`.

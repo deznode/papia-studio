@@ -66,7 +66,7 @@ export function getSidebarNavItems(
     },
     {
       id: "papia-asr",
-      label: "Papia ASR",
+      label: "Papia",
       icon: (
         <svg
           className="h-4 w-4"
@@ -84,27 +84,6 @@ export function getSidebarNavItems(
       ),
       type: "link",
       href: "/papia",
-    },
-    {
-      id: "marketplace",
-      label: "Marketplace",
-      icon: (
-        <svg
-          className="h-4 w-4"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.75}
-            d="M4 7l1.5-3h13L20 7M4 7h16M4 7v12a1 1 0 001 1h14a1 1 0 001-1V7M9 11h6"
-          />
-        </svg>
-      ),
-      type: "link",
-      href: "/marketplace",
     },
     {
       id: "dictionary",
@@ -126,6 +105,27 @@ export function getSidebarNavItems(
       ),
       type: "link",
       href: "/dictionary",
+    },
+    {
+      id: "marketplace",
+      label: "Marketplace",
+      icon: (
+        <svg
+          className="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={1.75}
+            d="M4 7l1.5-3h13L20 7M4 7h16M4 7v12a1 1 0 001 1h14a1 1 0 001-1V7M9 11h6"
+          />
+        </svg>
+      ),
+      type: "link",
+      href: "/marketplace",
     },
   ];
 }

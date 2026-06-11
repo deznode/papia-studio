@@ -6,6 +6,20 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-06-09
+
+ALUPEC pipeline now consumes `papia.vocabulary.txt` for `userWords` suppression (ADR-0025) — parity with `@papia/text-cli` 0.4.0.
+
+### Added
+
+- **ALUPEC pipeline now reads `papia.vocabulary.txt` for `userWords` suppression** (ADR-0025). Brand / technical / foreign tokens listed in the workspace's `papia.vocabulary.txt` no longer trip ALUPEC orthography rules (`C_HARD`, `C_SOFT`, `Q`, digraphs, …) when edited in VS Code — mirroring CLI behavior for parity. The existing CodeAction that _writes_ to `papia.vocabulary.txt` (spec 039) needs no changes; a single insert now silences both cSpell and ALUPEC for that token.
+- **`createWorkspaceVocabularyWatcher` + `loadWorkspaceVocabulary`** in `shared/workspace-config.ts`. Mirrors the glossary watcher pattern: load once at activation, watch for create / change / delete, debounce-relint on update.
+- `LintTextOptions.userWords?: UserWordEntry[]` threaded through `lintText()`, `runLintWorkspace()`, and the manual `papia.lint` command.
+
+### Changed
+
+- `src/alupec/vocabulary-file.ts` now re-exports `parseVocabulary` / `serializeVocabulary` / `sortedInsert` / `sortWords` / `VOCABULARY_FILENAME` / `VOCABULARY_HEADER` from `@papia/text-core` instead of carrying its own copy. The VS Code–specific `applyVocabularyEdit` writer stays here. Public surface unchanged for any consumer that imports these symbols by name.
+
 ## [0.4.0] — 2026-05-21
 
 **Papia Studio rebrand.** The extension is now branded as **Papia Studio** — the home for upcoming sibling features (Translation Memory, glossary tooling, ASR integration) alongside ALUPEC orthography linting. This is a clean-break prerelease minor: every `alupec.*` command ID and setting key was renamed in one shot, with no migration shim. The semantic diagnostic source label (`source: "alupec"`) is intentionally preserved — that's the rule system, not the product name.

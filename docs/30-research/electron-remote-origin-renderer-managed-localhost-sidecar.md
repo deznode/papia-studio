@@ -317,7 +317,7 @@ IWAs do not solve the global hotkey or system tray gap for consumer desktop apps
 
 7. **`text-server` vs FastAPI scope ambiguity.** The Author's Notes flag this: "does the managed sidecar also host `text-server`?" This should be resolved before Phase 2 spec is written. Running two separate sidecar processes adds port management complexity; running them as one combined sidecar requires understanding whether `text-server` is Node.js or Python.
 
-## ADR-0024 Verdict and Specific Tightenings
+## ADR-0027 Verdict and Specific Tightenings
 
 ### What the ADR has right
 

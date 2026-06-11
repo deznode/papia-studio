@@ -193,6 +193,10 @@ export class ALUPECLinter {
           data: {
             ...(match.data ?? {}),
             found: match.found,
+            // Full word containing the matched span (computed above). Rules match
+            // narrow fragments (e.g. "qu" in "Joaquim"); UI "Add to dictionary"
+            // saves this whole word, not the fragment.
+            word: fullWord,
             expected: match.expected,
           },
           createdAt: new Date().toISOString(),

@@ -44,6 +44,7 @@ const FLAG_LABEL: Record<CorrectionFlag, string> = {
   "ocr-artifact": "OCR artifact",
   "non-alupec": "Non-ALUPEC",
   "needs-review": "Needs review",
+  "migrated-from-userwords": "Migrated",
 };
 
 export interface EntryDetailSavePayload {

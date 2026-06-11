@@ -6,6 +6,46 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-06-11
+
+Patch release: rebuilds against `@papia/text-core` ALUPEC refinements that flow through `papia lint` / `fix` / `suggest`. No `packages/text-cli/` source changes — the bundled rule engine updated.
+
+### Changed
+
+- **`ALUPEC_NEGATION_NPI` scoped to negative arguments** (spec `053-alupec-npi-concord-carveouts`, shipped in `@papia/text-core`). The rule no longer treats all four NPIs identically:
+  - `ningen` / `nada` / `ninhun` remain negative arguments requiring strict `ka` concord (preverbal subjects unchanged).
+  - **`nunka` recategorized from strict-concord argument to negative adverb.** Bare `nunka` in imperatives and elliptical contrasts (`Nunka skexi …`, `senpri X, nunka Y`) is now exempt; preverbal `nunka` + finite clause without `ka` downgrades `error` → `warning`.
+  - A `sen` / `sem` ("without") token now licenses a following NPI in the same clause (`Sen instala nada` → clean), scoped so a code-call boundary (`sem list(), nada …`) still flags the real preverbal-subject error.
+  - An NPI inside a parenthetical gloss list (`(vazi, zeru, nada)`) is no longer flagged.
+  - Closes the 14 false-positive residual set from the Skola `intro-python` corpus.
+- **`getFullWord` is now Unicode-aware.** Word-boundary expansion (used for `userWords` / proper-noun allowlist matching) uses the Unicode word-char class instead of ASCII `\w`, so a Kriolu word is no longer split at its diacritics (e.g. `nhambú`, `ságu`) when checked against the allowlist.
+
+### Added
+
+- **Diagnostics carry `data.word`** — the full word containing the matched span (rules match narrow fragments like `qu` inside `Joaquim`). Additive: JSON consumers gain the field; existing `start` / `end` ranges and `data.found` are unchanged.
+
+## [0.4.0] — 2026-06-09
+
+Consolidate descriptive vocabulary into `papia.vocabulary.txt` per ADR-0025; deprecate `papia.dictionary.json`.
+
+### Added
+
+- **`papia.vocabulary.txt` is now the canonical project word allowlist.** Loaded by `lint`, `fix`, and `suggest` for ALUPEC `userWords` suppression. Plain-text format (cSpell-compatible) — one Kriolu / brand / technical / foreign token per line, sorted case-insensitive, `#`-prefixed comments allowed. Discovery via independent walk-up, like `papia.glossary.json`. Companion `loadProjectVocabulary()` in `src/config/load-vocabulary.ts` mirrors `loadProjectDictionary()`.
+- **`suggest` now passes `userWords` through to the linter.** Previously, `suggest` flagged tokens already in the project allowlist before the LLM round-trip — wasted calls. Now those diagnostics are suppressed up-front, same as `lint`/`fix`.
+- **`LoadConfigResult` gains `vocabularySource: string | null`** alongside the existing `dictionarySource`. Consumers can attribute suppressions back to either file when needed.
+- **`LoadConfigResult.deprecationWarnings: string[]`** — single-line human-readable hints accumulated during load. `lint`, `fix`, and `suggest` surface them to stderr as `papia <cmd>: <hint>`.
+
+### Changed
+
+- **`LoadConfigResult.userWords` is now the merged set of `papia.vocabulary.txt` + `papia.dictionary.json` entries.** Case-insensitive dedup; vocabulary entries win on collision. Existing code that destructures `cfg.userWords` continues to work without changes.
+- **`papia.dictionary.json` is deprecated.** It still loads (back-compat) but emits one stderr deprecation line per invocation pointing at the migration to `papia.vocabulary.txt`. Removal planned for `0.6.x`. See [ADR-0025](../../docs/adr/0025-consolidate-vocabulary-files.md) for the consolidation rationale and the migration mapping.
+
+### Migration
+
+- For each entry in `papia.dictionary.json` `words`, add the bare string (or `word` field) to `papia.vocabulary.txt`, one per line. Sort case-insensitive; `#`-prefixed comments are allowed.
+- Multi-word entries split into separate tokens — the JSON shape was already matching only the constituents (the linter's `getFullWord()` stops at non-word characters), so `"VS Code"` was always behaving as `["VS", "Code"]`. The `.txt` format makes this explicit.
+- Optional `english` / `notes` metadata migrates to a trailing `# comment` on the word line.
+
 ## [0.3.0] — 2026-05-25
 
 ### Added

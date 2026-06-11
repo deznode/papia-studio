@@ -1,0 +1,123 @@
+/* Guide PAGE chrome. The editor itself is styled by @papia/skrebe-editor/styles.css. */
+.guide-root {
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  color: #1a1a1a;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 96px;
+}
+.guide-root h1 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+.guide-root h2 {
+  font-size: 18px;
+  margin: 32px 0 8px;
+}
+.guide-root h3 {
+  font-size: 15px;
+  margin: 20px 0 6px;
+}
+.guide-lede {
+  color: #555;
+  margin: 0 0 16px;
+}
+
+.guide-nav {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.guide-nav a {
+  color: #2b4acb;
+  text-decoration: none;
+}
+
+.guide-controls {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+.guide-controls label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.guide-flags {
+  display: inline-flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.guide-flags legend {
+  font-size: 12px;
+  color: #777;
+}
+
+.guide-readouts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.guide-readouts pre,
+.guide-codeblock pre {
+  background: #f6f6f6;
+  padding: 8px;
+  border-radius: 6px;
+  margin: 0;
+  overflow: auto;
+}
+.guide-ref-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.guide-codeblock {
+  position: relative;
+  margin: 8px 0;
+}
+.guide-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.guide-section {
+  border-top: 1px solid #eee;
+  padding-top: 8px;
+}
+.guide-props {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.guide-props th,
+.guide-props td {
+  border: 1px solid #e5e5e5;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.guide-props th {
+  background: #f6f6f6;
+}

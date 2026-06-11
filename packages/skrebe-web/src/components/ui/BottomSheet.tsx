@@ -144,9 +144,17 @@ export function BottomSheet({
           </div>
         )}
 
-        {/* Content */}
+        {/* Content
+         *
+         * `min-h-0` lets this flex child shrink below its content height so an
+         * inner scroll region can take over. The `[&>form]:*` rules force a
+         * direct `<form>` child (the shape `useResponsiveModalShell` consumers
+         * like WordEntryModal / GlossaryEntryModal pass) into a fill-height
+         * flex column — so its body can scroll and its `ModalFooter` stays
+         * pinned in view instead of overflowing past the sheet's bottom edge.
+         * Non-form children (MobileFiltersSheet, ProposalSheet) are untouched. */}
         <div
-          className="flex flex-1 flex-col overflow-hidden"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden [&>form]:flex [&>form]:min-h-0 [&>form]:flex-1 [&>form]:flex-col"
           style={{ touchAction: "pan-y" }}
         >
           {children}

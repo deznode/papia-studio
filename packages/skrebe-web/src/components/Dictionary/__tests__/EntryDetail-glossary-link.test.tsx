@@ -68,6 +68,16 @@ function makeDictEntry(overrides: Partial<DictEntry> = {}): DictEntry {
 }
 
 beforeEach(async () => {
+  // GlossaryEditor now mounts GlossaryEntryModal → useResponsiveModalShell →
+  // useIsMobile, which calls window.matchMedia. JSDOM has no native impl.
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+  );
   document.body.replaceChildren();
   replaceMock.mockClear();
   pushMock.mockClear();
@@ -78,6 +88,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   cleanup();
 });
 

@@ -7,11 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-06-11
+
 ### Added
 
 #### @papia/skrebe-web
 
-- **Entry modal consolidation** (spec [052-entry-modal-consolidation](arkhe/specs/052-entry-modal-consolidation/), [#135](../../pull/135), [ADR-0026](docs/adr/0026-entry-modal-consolidation.md)): every dictionary/glossary entry-composer surface is now one of two modals — `WordEntryModal` (add / edit / suggest-fix) and `GlossaryEntryModal` (add / edit / from-dictionary) — built from six shared `components/ui/` primitives (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`, `useResponsiveModalShell`) that auto-swap `<Modal>` ↔ `<BottomSheet>` at 768px.
+- **Entry modal consolidation** (spec [052-entry-modal-consolidation](arkhe/specs/052-entry-modal-consolidation/), [#135](../../pull/135), [ADR-0026](docs/adr/0026-entry-modal-consolidation.md)): every dictionary/glossary entry-composer surface is now one of two modals — `WordEntryModal` (add / edit / suggest-fix) and `GlossaryEntryModal` (add / edit / from-dictionary).
+  - **Shared primitives**: both compose six `components/ui/` building blocks (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`, `useResponsiveModalShell`) that auto-swap `<Modal>` ↔ `<BottomSheet>` at 768px.
   - **Mobile flag-picker** ([#137](../../pull/137)): dictionary entries get a bottom-sheet flag picker on mobile.
   - **Dexie v11**: the legacy `userWords` table is dropped; `UserWordService` now thunks all CRUD to `collectionEntries` (the default "My words" collection).
 - **Settings page redesign** ([#138](../../pull/138)): two-pane desktop layout + mobile drill-in navigation.
@@ -22,7 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### @papia/text-core
 
-- **ALUPEC NPI concord carve-outs** (spec [053-alupec-npi-concord-carveouts](arkhe/specs/053-alupec-npi-concord-carveouts/), [#136](../../pull/136)): negative-polarity-item concord is split by syntactic category (strict-argument NPIs vs adverbial NPIs) rather than per-case exceptions; clause-initial `nunka` is exempt, and the `sen`/`sem` licenser is clause-scoped via `CLAUSE_BOUNDARY_PATTERN`.
+- **ALUPEC NPI concord carve-outs** (spec [053-alupec-npi-concord-carveouts](arkhe/specs/053-alupec-npi-concord-carveouts/), [#136](../../pull/136)): negative-polarity-item concord is now split by syntactic category rather than per-case exceptions.
+  - Strict-argument NPIs vs adverbial NPIs are handled as distinct categories.
+  - Clause-initial `nunka` is exempt.
+  - The `sen` / `sem` licenser is clause-scoped via `CLAUSE_BOUNDARY_PATTERN`.
 
 ### Changed
 
@@ -37,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Add-to-dictionary saves the full word**, not just the matched fragment.
 
 ### Deprecated
+
+#### Project-wide
 
 - **`papia.dictionary.json`** (introduced in PR #112) as of 0.4.0 — migrate entries into `papia.vocabulary.txt` ([ADR-0025](docs/adr/0025-consolidate-vocabulary-files.md)).
 
@@ -519,7 +527,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phase 1-2 ecosystem research
 - Initial research documentation
 
-[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/deznode/papia-studio/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/deznode/papia-studio/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/deznode/papia-studio/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/deznode/papia-studio/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/deznode/papia-studio/compare/v0.10.0...v0.11.0

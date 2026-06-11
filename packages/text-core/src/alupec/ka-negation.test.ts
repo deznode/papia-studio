@@ -32,10 +32,13 @@ describe("NPI_CONCORD Rule", () => {
       expect(anns[0]!.data?.found).toBe("nada");
     });
 
-    it("should flag nunka without ka", () => {
+    it("flags nunka without ka as a soft adverbial warning", () => {
+      // Spec 053 FR-003: nunka is a negative adverb. Mid-clause preverbal
+      // nunka (subject `El`) downgrades to `warning`, not `error`.
       const anns = npiAnns("El nunka faze es.");
       expect(anns).toHaveLength(1);
       expect(anns[0]!.data?.found).toBe("nunka");
+      expect(anns[0]!.severity).toBe("warning");
     });
 
     it("should flag ninhun without ka", () => {
@@ -184,16 +187,19 @@ describe("FR-008 — NPI per-match severity downgrade for emphatic uppercase", (
     expect(anns[0]!.data?.found).toBe("NUNKA");
   });
 
-  it("keeps error severity when NPI is lowercase (nunka)", () => {
-    const anns = npiAnns("el nunka ta muda.");
+  it("keeps error severity when a strict NPI is lowercase (nada)", () => {
+    // Spec 053: nunka moved to the adverb set (soft warning), so the
+    // lowercase-not-emphatic boundary is now exercised with a strict NPI.
+    const anns = npiAnns("el nada ta muda.");
     expect(anns).toHaveLength(1);
     expect(anns[0]!.severity).toBe("error");
     expect(anns[0]!.data?.emphatic_uppercase).toBeUndefined();
   });
 
-  it("keeps error severity when NPI is title-case (Nunka)", () => {
-    // Single uppercase letter is not emphatic per FR-008.
-    const anns = npiAnns("Nunka ten omi.");
+  it("keeps error severity when a strict NPI is title-case (Nada)", () => {
+    // Single uppercase letter is not emphatic per FR-008. Strict NPI used
+    // because title-case clause-initial `Nunka` is now exempt (spec 053).
+    const anns = npiAnns("Nada ten omi.");
     expect(anns).toHaveLength(1);
     expect(anns[0]!.severity).toBe("error");
   });
@@ -203,6 +209,153 @@ describe("FR-008 — NPI per-match severity downgrade for emphatic uppercase", (
     expect(anns).toHaveLength(1);
     expect(anns[0]!.severity).toBe("warning");
     expect(anns[0]!.data?.emphatic_uppercase).toBe(true);
+  });
+});
+
+describe("FR-001 — sen/sem negative-licenser carve-out (Class A)", () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.register(NPI_CONCORD_RULE);
+  });
+
+  const npiAnns = (text: string) =>
+    linter.lint(text).filter((a) => a.rule_id === "ALUPEC_NEGATION_NPI");
+
+  it("licenses nada after sentence-initial Sen", () => {
+    expect(npiAnns("Sen instala nada, bu pode kore Python")).toHaveLength(0);
+  });
+
+  it("licenses nada after sem (presiza importa)", () => {
+    expect(npiAnns("sem presiza importa nada")).toHaveLength(0);
+  });
+
+  it("licenses nada after sem (faze)", () => {
+    expect(npiAnns("sem faze nada estraordinária")).toHaveLength(0);
+  });
+
+  it("licenses nada after sem mid-sentence", () => {
+    expect(npiAnns("Bo kumesa sem sabe nada di programasun")).toHaveLength(0);
+  });
+
+  it("does NOT license when sem/sen follows the NPI", () => {
+    // Licenser must precede the NPI; a trailing sem does not license.
+    const anns = npiAnns("N faze nada sen stres");
+    expect(anns).toHaveLength(1);
+    expect(anns[0]!.data?.found).toBe("nada");
+  });
+
+  it("still flags real concord gap with no licenser and no ka", () => {
+    expect(npiAnns("N faze nada")).toHaveLength(1);
+  });
+
+  it("does NOT license across a colon clause boundary", () => {
+    // OQ-1 completeness: the licenser must share the NPI's clause. A `sem` in
+    // a prior clause (separated by `:`) does not license `nada`.
+    expect(npiAnns("usa sem erru: nada ta ajuda")).toHaveLength(1);
+  });
+
+  it("does NOT license across an em-dash clause boundary", () => {
+    expect(npiAnns("traba sem erru — nada ta muda")).toHaveLength(1);
+  });
+
+  it("leaves genuine ka concord untouched", () => {
+    expect(npiAnns("N ka faze nada")).toHaveLength(0);
+  });
+});
+
+describe("FR-002 — parenthetical-apposition carve-out (Class C)", () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.register(NPI_CONCORD_RULE);
+  });
+
+  const npiAnns = (text: string) =>
+    linter.lint(text).filter((a) => a.rule_id === "ALUPEC_NEGATION_NPI");
+
+  it("skips an NPI enclosed in a parenthetical gloss list", () => {
+    expect(
+      npiAnns('di "falsy" (vazi, zeru, nada), i valores son verdaderu')
+    ).toHaveLength(0);
+  });
+
+  it("REGRESSION GUARD: still flags nada after a closed code-call + comma", () => {
+    // `nada` follows `list()` + comma (NOT enclosed) and is a preverbal
+    // subject — a real concord error. Enclosure must not suppress it, and
+    // the preceding `sem list()` must not license it (OQ-1).
+    const anns = npiAnns(
+      "Si bo skrebe map(...) sem list(), nada ta akontese ainda"
+    );
+    expect(anns).toHaveLength(1);
+    expect(anns[0]!.data?.found).toBe("nada");
+    expect(anns[0]!.severity).toBe("error");
+  });
+});
+
+describe("FR-003 — nunka recategorized as a negative adverb (Classes B + D)", () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.register(NPI_CONCORD_RULE);
+  });
+
+  const npiAnns = (text: string) =>
+    linter.lint(text).filter((a) => a.rule_id === "ALUPEC_NEGATION_NPI");
+
+  // Class B — imperative / elliptical → exempt (0 diagnostics)
+  it.each([
+    ["imperative head", "Nunka skexi dois-pontus"],
+    ["elliptical contrast (==/=)", "Sénpri uza ==, nunka ="],
+    [
+      "elliptical contrast (lista)",
+      "senpri atribui un lista, nunka un string diretu",
+    ],
+    ["elliptical brace", "nunka {} pa set vazio"],
+    ["imperative bang", "nunka inverte!"],
+    ["imperative heading", "## .gitignore: Nunka Manda .venv pa Git!"],
+    ["imperative head 2", "Nunka inventa bo propriu dunder nomis"],
+  ])("exempts bare nunka — %s", (_label, text) => {
+    expect(npiAnns(text)).toHaveLength(0);
+  });
+
+  // Class D — preverbal nunka + finite clause → warning (OQ-2 ruling)
+  it("warns on preverbal nunka after a conjunction (ma nunka txiga)", () => {
+    const anns = npiAnns("ma nunka txiga na 5");
+    expect(anns).toHaveLength(1);
+    expect(anns[0]!.data?.found).toBe("nunka");
+    expect(anns[0]!.severity).toBe("warning");
+  });
+
+  it("warns on preverbal nunka after a subject (bo nunka más ta skrebe)", () => {
+    const anns = npiAnns("bo nunka más ta skrebe for i in range");
+    expect(anns).toHaveLength(1);
+    expect(anns[0]!.severity).toBe("warning");
+  });
+});
+
+describe("FR-004 — argument concord invariant (must still error)", () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.register(NPI_CONCORD_RULE);
+  });
+
+  const npiAnns = (text: string) =>
+    linter.lint(text).filter((a) => a.rule_id === "ALUPEC_NEGATION_NPI");
+
+  it.each([
+    ["nada ta akontese", "nada ta akontese"],
+    ["nada ta impidi bo", "nada ta impidi bo"],
+    ["ningen ben", "ningen ben"],
+  ])("still flags preverbal %s as error", (_label, text) => {
+    const anns = npiAnns(text);
+    expect(anns).toHaveLength(1);
+    expect(anns[0]!.severity).toBe("error");
   });
 });
 

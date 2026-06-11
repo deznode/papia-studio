@@ -6,6 +6,11 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- **`ALUPEC_NEGATION_NPI` (`validateNpiConcord`) scoped to negative arguments** (spec `053-alupec-npi-concord-carveouts`). The rule no longer treats all four NPIs identically. `ningen`/`nada`/`ninhun` remain negative _arguments_ requiring strict `ka` concord (incl. preverbal subjects — unchanged). Two always-on bugfixes: a `sen`/`sem` ("without") token now licenses a following NPI in the same clause (`Sen instala nada` → clean, FR-001), and an NPI enclosed in a parenthetical gloss list (`(vazi, zeru, nada)`) is no longer flagged (FR-002). The `sen`/`sem` licenser is scoped so a code-call boundary (`sem list(), nada …`) still flags the real preverbal-subject error.
+- **`nunka` recategorized from a strict-concord argument to a negative adverb** (FR-003 — **behavior change**). Bare `nunka` in imperatives and elliptical contrasts (`Nunka skexi …`, `senpri X, nunka Y`) is now exempt (no diagnostic). Preverbal `nunka` + finite clause without `ka` (`ma nunka txiga`, `bo nunka más ta skrebe`) downgrades from `error` → `warning` via the single `ADVERB_NPI_SEVERITY` constant (OQ-2 ruling; flip to `error` to restore strict concord). Closes the full 14-FP residual set found in the Skola `intro-python` corpus (evidence commit `9d2b5fa7`).
+
 ## [0.3.0] — 2026-06-09
 
 Vocabulary helpers promoted from `vscode-papia` per ADR-0025; superseding ADR-0014's two-file split.

@@ -18,12 +18,135 @@ const KA_PATTERN = new RegExp(unicodeWord("ka"), "giu");
 /** TMA markers that can follow ka */
 const TMA_MARKERS = new Set(["ta", "sta", "sa", "ba", "al", "a", "dja"]);
 
-/** Negative polarity items that require ka (strict negative concord) */
-const NPI_WORDS = ["ningen", "nada", "nunka", "ninhun"] as const;
+/**
+ * Negative polarity items split by syntactic category (spec 053).
+ *
+ * `STRICT_NPI` are negative *indefinite arguments* — they require strict
+ * negative concord with preverbal `ka` (incl. preverbal subjects:
+ * `Nada ka ta kontise`). This requirement is preserved (FR-004 invariant).
+ *
+ * `ADVERB_NPI` (`nunka`, "never") is a negative *adverb*. Concord with `ka`
+ * is dialectally variable and frequently absent in imperatives, elliptical
+ * contrasts, and the literary preverbal norm, so it gets softer handling
+ * (FR-003 / Classes B + D).
+ */
+const STRICT_NPI = ["ningen", "nada", "ninhun"] as const;
+const ADVERB_NPI = ["nunka"] as const;
 
-const NPI_PATTERNS: readonly RegExp[] = NPI_WORDS.map(
-  (w) => new RegExp(unicodeWord(w), "giu")
+/**
+ * Severity for preverbal `nunka` + finite clause without `ka` (Class D / OQ-2).
+ * Resolved to `warning` at spec-approval time (soft surface over silence, per
+ * FR-008 precedent). This single constant is the OQ-2 reversibility knob — flip
+ * it to `error` to restore strict adverb concord without touching the logic.
+ */
+const ADVERB_NPI_SEVERITY = "warning" as const;
+
+type NpiCategory = "strict" | "adverb";
+
+interface NpiEntry {
+  pattern: RegExp;
+  category: NpiCategory;
+}
+
+const NPI_ENTRIES: readonly NpiEntry[] = [
+  ...STRICT_NPI.map((w) => ({
+    pattern: new RegExp(unicodeWord(w), "giu"),
+    category: "strict" as const,
+  })),
+  ...ADVERB_NPI.map((w) => ({
+    pattern: new RegExp(unicodeWord(w), "giu"),
+    category: "adverb" as const,
+  })),
+];
+
+/** Matches a `sen`/`sem` negative licenser token (FR-001, Class A). */
+const SEN_SEM_PATTERN = new RegExp(
+  `${unicodeWord("sen")}|${unicodeWord("sem")}`,
+  "giu"
 );
+
+/**
+ * Clause boundaries within a sentence (splitSentences only breaks on .!?).
+ * Single source for every "same clause" check below: `classifyNunka` scans it
+ * directly, and the licenser-gap test derives `LICENSER_GAP_PATTERN` from it so
+ * the two boundary notions can never drift.
+ */
+const CLAUSE_BOUNDARY_SOURCE = "[,;:—–]|--";
+const CLAUSE_BOUNDARY_PATTERN = new RegExp(CLAUSE_BOUNDARY_SOURCE, "g");
+
+/**
+ * FR-001/OQ-1 licenser gap: a clause boundary OR a closed code-call `)`. The
+ * `)` keeps `…sem list(), nada …` flagging (the `sem` binds `list()`, not the
+ * NPI); the rest is `CLAUSE_BOUNDARY_SOURCE` verbatim. Non-global → stateless
+ * `.test()`.
+ */
+const LICENSER_GAP_PATTERN = new RegExp(`[)]|${CLAUSE_BOUNDARY_SOURCE}`);
+
+/**
+ * FR-002 (Class C): true iff the offset sits inside a parenthetical group
+ * `( … )` — i.e. an unclosed `(` precedes it and a `)` closes after it. This
+ * catches apposition/gloss lists like `(vazi, zeru, nada)` WITHOUT suppressing
+ * `…list(), nada …` (where the nearest preceding paren is a `)` that closes
+ * before the NPI). Deliberately NOT the FR-006 bare `(`/`,` lookback.
+ */
+function isParentheticallyEnclosed(text: string, idx: number): boolean {
+  for (let i = idx - 1; i >= 0; i--) {
+    const c = text[i];
+    if (c === ")") return false; // a group closed before the NPI → not enclosed
+    if (c === "(") {
+      // An open group precedes; confirm it also closes after the NPI.
+      for (let j = idx; j < text.length; j++) {
+        if (text[j] === ")") return true;
+        if (text[j] === "(") break; // a new group opens first → ambiguous
+      }
+      return false;
+    }
+  }
+  return false;
+}
+
+/**
+ * FR-001 (Class A, OQ-1): true iff a `sen`/`sem` licenser precedes the NPI in
+ * the same clause. OQ-1 refinement: a licenser separated from the NPI by a
+ * closed code-call `)` or a clause boundary `,` does NOT license it — this is
+ * what keeps `…sem list(), nada …` flagging (the `sem` binds `list()`, not
+ * `nada`). Validated against all 4 Class-A corpus lines + the FR-002 guard.
+ */
+function hasSenSemLicenserBefore(sentence: string, npiIdx: number): boolean {
+  const before = sentence.slice(0, npiIdx);
+  let lastEnd = -1;
+  for (const m of before.matchAll(SEN_SEM_PATTERN)) {
+    if (m.index !== undefined) lastEnd = m.index + m[0].length;
+  }
+  if (lastEnd < 0) return false;
+  const gap = sentence.slice(lastEnd, npiIdx);
+  // Disqualify a licenser separated from the NPI by a clause boundary or a
+  // closed code-call `)` — `LICENSER_GAP_PATTERN` is derived from
+  // `CLAUSE_BOUNDARY_SOURCE`, so a `sem` can't license an NPI across `:`/`;`/
+  // `—`/`–`/`--`/`,`.
+  return !LICENSER_GAP_PATTERN.test(gap);
+}
+
+/**
+ * FR-003 (Classes B + D): categorize a `nunka` occurrence.
+ * - `exempt` — clause-initial `nunka` (imperative head `Nunka skexi`, or a
+ *   post-boundary elliptical contrast `senpri X, nunka Y`): no finite clause
+ *   for concord to attach to.
+ * - `soft` — mid-clause preverbal `nunka` with a subject/conjunction before it
+ *   (`bo nunka …`, `ma nunka txiga`): the Class-D surface, severity
+ *   `ADVERB_NPI_SEVERITY`.
+ */
+function classifyNunka(sentence: string, idx: number): "exempt" | "soft" {
+  const before = sentence.slice(0, idx);
+  let segStart = 0;
+  let bm: RegExpExecArray | null;
+  CLAUSE_BOUNDARY_PATTERN.lastIndex = 0;
+  while ((bm = CLAUSE_BOUNDARY_PATTERN.exec(before)) !== null) {
+    segStart = bm.index + bm[0].length;
+  }
+  const lead = sentence.slice(segStart, idx).trim();
+  return lead === "" ? "exempt" : "soft";
+}
 
 /** Split text into sentence segments with absolute start offsets. */
 function splitSentences(text: string): Array<{ text: string; start: number }> {
@@ -57,9 +180,12 @@ function validateNpiConcord(text: string, ctx: RuleContext): RuleMatch[] {
   const matches: RuleMatch[] = [];
 
   for (const sentence of splitSentences(text)) {
-    if (KA_TEST_PATTERN.test(sentence.text)) continue;
+    const hasKa = KA_TEST_PATTERN.test(sentence.text);
+    // FR-002 enclosure can only matter when the sentence has a `(`; skip the
+    // per-NPI char-walk entirely in the common paren-free case.
+    const hasParen = sentence.text.includes("(");
 
-    for (const pattern of NPI_PATTERNS) {
+    for (const { pattern, category } of NPI_ENTRIES) {
       for (const m of sentence.text.matchAll(pattern)) {
         if (m.index === undefined) continue;
         const absStart = sentence.start + m.index;
@@ -70,13 +196,42 @@ function validateNpiConcord(text: string, ctx: RuleContext): RuleMatch[] {
         if (ctx.skipMask[absStart]) continue;
         const found = m[0];
 
-        // FR-008: emphatic uppercase style (≥ 2 chars, fully uppercase) is
-        // an intentional style choice rather than a missed concord. Downgrade
-        // the per-match severity to `warning` and surface the hint via data.
+        // FR-002 (Class C): an NPI enclosed in a parenthetical apposition list
+        // is a noun gloss, not a verbal NPI — never flag it.
+        if (hasParen && isParentheticallyEnclosed(sentence.text, m.index))
+          continue;
+
+        // FR-008: emphatic uppercase style (≥ 2 chars, fully uppercase) is an
+        // intentional style choice rather than a missed concord. Surfaced as a
+        // `warning` with a `data` hint; orthogonal to the category branches
+        // below (uppercase `NUNKA` keeps the emphatic hint while also being a
+        // soft adverbial warning).
         const emphatic =
           found.length >= 2 &&
           found === found.toUpperCase() &&
           /[A-ZÀ-ÖØ-Þ]/.test(found);
+
+        if (category === "adverb") {
+          // FR-003 (Classes B + D): nunka is a negative adverb.
+          const verdict = classifyNunka(sentence.text, m.index);
+          if (verdict === "exempt") continue;
+          // verdict === "soft": preverbal nunka + finite clause. `ka` still
+          // satisfies concord; otherwise surface at ADVERB_NPI_SEVERITY.
+          if (hasKa) continue;
+          matches.push({
+            start: absStart,
+            end: absStart + found.length,
+            found,
+            severity: ADVERB_NPI_SEVERITY,
+            ...(emphatic ? { data: { emphatic_uppercase: true } } : {}),
+          });
+          continue;
+        }
+
+        // STRICT_NPI: negative argument — concord with `ka` required.
+        if (hasKa) continue;
+        // FR-001 (Class A): a preceding `sen`/`sem` licenses the NPI.
+        if (hasSenSemLicenserBefore(sentence.text, m.index)) continue;
 
         matches.push({
           start: absStart,

@@ -1,7 +1,7 @@
 ---
 name: ALUPEC NPI Concord Carve-outs
 spec_id: 053-alupec-npi-concord-carveouts
-status: Draft
+status: Complete
 created: 2026-06-10
 type: spec
 ---
@@ -10,7 +10,7 @@ type: spec
 
 **ID:** 053-alupec-npi-concord-carveouts
 **Created:** 2026-06-10
-**Status:** Draft
+**Status:** Complete
 
 ---
 
@@ -42,12 +42,12 @@ The rule already carries carve-out precedent: **FR-008** (emphatic-uppercase per
 
 **Acceptance Criteria:**
 
-- [ ] `Sen instala nada, bu pode kore Python` → 0 diagnostics
-- [ ] `sem presiza importa nada` → 0
-- [ ] `sem faze nada estraordinária` → 0
-- [ ] `Bo kumesa sem sabe nada di programasun` → 0
-- [ ] Licenser must precede the NPI in the sentence (a `sen`/`sem` appearing _after_ the NPI does not license it)
-- [ ] `N ka faze nada` (real concord) still 0; `N faze nada` (no licenser, no ka) still flagged
+- [x] `Sen instala nada, bu pode kore Python` → 0 diagnostics
+- [x] `sem presiza importa nada` → 0
+- [x] `sem faze nada estraordinária` → 0
+- [x] `Bo kumesa sem sabe nada di programasun` → 0
+- [x] Licenser must precede the NPI in the sentence (a `sen`/`sem` appearing _after_ the NPI does not license it)
+- [x] `N ka faze nada` (real concord) still 0; `N faze nada` (no licenser, no ka) still flagged
 
 ### FR-002: Parenthetical-apposition carve-out (Class C)
 
@@ -55,9 +55,9 @@ The rule already carries carve-out precedent: **FR-008** (emphatic-uppercase per
 
 **Acceptance Criteria:**
 
-- [ ] `di "falsy" (vazi, zeru, nada), i valores…` → 0 diagnostics
-- [ ] Detection uses **parenthesis enclosure** (NPI sits between an unclosed `(` and the next `)`), NOT a bare comma-lookback.
-- [ ] **Regression guard:** `Si bo skrebe map(...) sem list(), nada ta akontese ainda` MUST still flag — here `nada` follows a closed `()` + comma and is a preverbal subject (a real error). A comma-lookback would wrongly suppress it; enclosure must not. _(Note: this exact line also contains `sem`, so FR-001 ordering matters — `sem` here is part of `sem list()` preceding `nada`; see Open Question OQ-1.)_
+- [x] `di "falsy" (vazi, zeru, nada), i valores…` → 0 diagnostics
+- [x] Detection uses **parenthesis enclosure** (NPI sits between an unclosed `(` and the next `)`), NOT a bare comma-lookback.
+- [x] **Regression guard:** `Si bo skrebe map(...) sem list(), nada ta akontese ainda` MUST still flag — here `nada` follows a closed `()` + comma and is a preverbal subject (a real error). A comma-lookback would wrongly suppress it; enclosure must not. _(Note: this exact line also contains `sem`, so FR-001 ordering matters — `sem` here is part of `sem list()` preceding `nada`; see Open Question OQ-1.)_
 
 ### FR-003: Recategorize `nunka` as a negative adverb (Classes B + D)
 
@@ -65,18 +65,18 @@ The rule already carries carve-out precedent: **FR-008** (emphatic-uppercase per
 
 **Acceptance Criteria (imperative / elliptical — exempt):**
 
-- [ ] `Nunka skexi dois-pontus` → 0
-- [ ] `Sénpri uza ==, nunka =` → 0
-- [ ] `senpri atribui un lista, nunka un string diretu` → 0
-- [ ] `nunka {} pa set vazio` → 0
-- [ ] `nunka inverte!` → 0
-- [ ] `## .gitignore: Nunka Manda .venv pa Git!` → 0
-- [ ] `Nunka inventa bo propriu dunder nomis` → 0
+- [x] `Nunka skexi dois-pontus` → 0
+- [x] `Sénpri uza ==, nunka =` → 0
+- [x] `senpri atribui un lista, nunka un string diretu` → 0
+- [x] `nunka {} pa set vazio` → 0
+- [x] `nunka inverte!` → 0
+- [x] `## .gitignore: Nunka Manda .venv pa Git!` → 0
+- [x] `Nunka inventa bo propriu dunder nomis` → 0
 
 **Acceptance Criteria (preverbal + finite clause — OQ-2 gated):**
 
-- [ ] `ma nunka txiga na 5` and `bo nunka más ta skrebe …` resolve per the OQ-2 ruling (exempt | warning | keep error). Default pending ruling: **warning**.
-- [ ] Existing test `El nunka faze es.` updated to match the chosen `nunka` policy (currently asserts `error`).
+- [x] `ma nunka txiga na 5` and `bo nunka más ta skrebe …` resolve per the OQ-2 ruling (exempt | warning | keep error). Default pending ruling: **warning**.
+- [x] Existing test `El nunka faze es.` updated to match the chosen `nunka` policy (currently asserts `error`).
 
 ### FR-004 (invariant): Preserve argument concord
 
@@ -84,16 +84,16 @@ The rule already carries carve-out precedent: **FR-008** (emphatic-uppercase per
 
 **Acceptance Criteria:**
 
-- [ ] `nada ta akontese` (no ka, no licenser, not in parens) → still flagged `error`
-- [ ] `nada ta impidi bo` → still flagged
-- [ ] `ningen ben` (no ka) → still flagged
+- [x] `nada ta akontese` (no ka, no licenser, not in parens) → still flagged `error`
+- [x] `nada ta impidi bo` → still flagged
+- [x] `ningen ben` (no ka) → still flagged
 
 ---
 
 ## Open Questions
 
 - **OQ-1 (FR-001 vs FR-002 interaction):** The regression-guard line in FR-002 contains `sem list()` before `nada`. Under FR-001's "licenser before NPI" rule, `sem` would license `nada` and suppress the (real) error. Resolution: FR-001's licenser scan must skip `sem`/`sen` that is immediately bound to a parenthesized code token (`sem list()`), OR scope the licenser to a verbal complement. **Recommend:** require the licenser and NPI to be in the same clause with no intervening sentence-final/code boundary; validate against the corpus. This is the subtlest part of the implementation.
-- **OQ-2 (`nunka` + finite clause severity):** exempt, downgrade-to-`warning`, or keep `error`? Needs native-speaker ruling (Sotavento/Badiu). Default to `warning` until ruled.
+- **OQ-2 (`nunka` + finite clause severity):** ~~exempt, downgrade-to-`warning`, or keep `error`?~~ **RESOLVED 2026-06-10 → `warning`.** Preverbal `nunka` + finite clause without `ka` downgrades to `warning` (`ADVERB_NPI_SEVERITY = "warning"`) — soft surface over silence (FR-008 precedent), reversible via the single constant. Existing test `El nunka faze es.` updates from `error` → `warning`.
 - **OQ-3 (severity surface):** Should imperative `nunka` be fully exempt (no diagnostic) or `info`? FR-008 precedent favors a soft surface over silence; recommend exempt for elliptical (no verb) and `warning` for finite forms.
 
 ---

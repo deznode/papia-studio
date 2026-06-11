@@ -59,6 +59,7 @@ export type {
   SuggestionCandidate,
   SuggestionSource,
 } from "./annotations.js";
+export { dictionaryWord } from "./annotations.js";
 
 // Glossary types
 export type {

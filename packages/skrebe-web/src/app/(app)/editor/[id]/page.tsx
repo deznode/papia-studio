@@ -19,6 +19,7 @@ import {
   segmentParagraphs,
   paragraphHash,
   paragraphId as buildParagraphId,
+  dictionaryWord,
 } from "@papia/text-core";
 import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
@@ -1329,7 +1330,7 @@ export default function EditorPage() {
   // Inline "Add to dictionary" handler for ALUPEC annotations
   const handleAddToWordList = useCallback(
     async (annotation: Annotation) => {
-      const word = annotation.data?.found;
+      const word = dictionaryWord(annotation.data);
       if (!word) return;
       await UserWordService.create({ word });
       await refreshUserWords();

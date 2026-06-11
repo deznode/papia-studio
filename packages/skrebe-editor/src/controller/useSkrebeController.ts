@@ -43,7 +43,11 @@ import {
   useVersionHistory,
   type UseVersionHistoryResult,
 } from "../hooks/useVersionHistory";
-import { useTMIngestion, type TMServiceLike } from "../hooks/useTMIngestion";
+import {
+  useTMIngestion,
+  type TMServiceLike,
+  type TMIngestionSkip,
+} from "../hooks/useTMIngestion";
 
 /** A review event before the controller stamps `id` + `timestamp`. */
 export type ReviewEventInput = Omit<ReviewEvent, "id" | "timestamp">;
@@ -80,6 +84,12 @@ export interface ControllerInput {
 
   /** Injected TM sink for segment-approval ingestion (presence-driven). */
   tmService?: TMServiceLike;
+  /**
+   * Notified when an approval did NOT produce a TM entry (e.g. paragraph
+   * counts differ). The host wires this to a toast so approvals never fail
+   * silently. Only fires when a `tmService` is present.
+   */
+  onTMIngestionSkipped?: (skip: TMIngestionSkip) => void;
   /** Linter settings passthrough (host settings / user words). */
   linterOptions?: ControllerLinterOptions;
 
@@ -177,6 +187,7 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
     adapters,
     features: featuresInput,
     tmService,
+    onTMIngestionSkipped,
     linterOptions,
     store,
     bundleId,
@@ -241,7 +252,8 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
   // ── TM ingestion (injected sink; no-op when absent). ──
   const { handleApproval, handleUnapproval, isAligned } = useTMIngestion(
     bundle,
-    tmService
+    tmService,
+    onTMIngestionSkipped
   );
 
   // ── Review events are a specialized bundle mutation + TM side effects. ──

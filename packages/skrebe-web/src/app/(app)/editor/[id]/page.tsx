@@ -86,7 +86,10 @@ import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallba
 // log, version history, TM ingestion) is now owned by `useSkrebeController` from
 // `@papia/skrebe-editor`. The host keeps everything else (FS orchestration,
 // autosave loop, useEffectiveGlossary, useSuggestions, useProofread, chrome).
-import { useSkrebeController } from "@papia/skrebe-editor";
+import {
+  useSkrebeController,
+  tmIngestionSkipMessage,
+} from "@papia/skrebe-editor";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 // Deep-link auto-reopen (from main): saved-handle reopen + FS-mode flip.
 import {
@@ -694,6 +697,14 @@ export default function EditorPage() {
     variant: variantToPreference(variant),
     glossary: linterGlossary,
     tmService: TranslationMemoryService,
+    // Surface a silent TM-ingestion skip at the moment of approval, so the
+    // user knows their approval was NOT saved to memory (the passive "TM
+    // paused" status chip is easy to miss). Stable id de-dupes repeat skips.
+    onTMIngestionSkipped: (skip) => {
+      toast.warning(tmIngestionSkipMessage(skip), {
+        id: "tm-ingestion-skipped",
+      });
+    },
     linterOptions: {
       userWords: allUserWords, // user words + corrections suppress false positives
       alupecEnabled: settings.alupecEnabled,

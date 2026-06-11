@@ -67,11 +67,13 @@ export type {
   UseVersionHistoryResult,
   DiffSegment,
 } from "./hooks/useVersionHistory";
-export { useTMIngestion } from "./hooks/useTMIngestion";
+export { useTMIngestion, tmIngestionSkipMessage } from "./hooks/useTMIngestion";
 export type {
   TMServiceLike,
   TMUpsertEntry,
   UseTMIngestionResult,
+  TMIngestionSkip,
+  TMIngestionSkipReason,
 } from "./hooks/useTMIngestion";
 export {
   useSuggestions,

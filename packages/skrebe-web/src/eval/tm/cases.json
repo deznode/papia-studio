@@ -1,0 +1,125 @@
+{
+  "_comment": "TM eval corpus (Phase 0). The matcher compares the English SOURCE only; Kriolu targets are irrelevant here, so they are omitted. `queries` probe single-unit robustness (each `expect` is a corpus id, or null for a distractor that must NOT match). `segmentation` cases drive the paragraph-vs-sentence reuse comparison.",
+  "corpus": [
+    { "id": "c1", "source": "The meeting starts at three in the afternoon." },
+    { "id": "c2", "source": "Please send me the report by Friday." },
+    { "id": "c3", "source": "The children are playing in the yard." },
+    { "id": "c4", "source": "We need to buy rice and beans at the market." },
+    { "id": "c5", "source": "The bus to the city leaves every hour." },
+    { "id": "c6", "source": "She is learning to read and write in Kriolu." },
+    { "id": "c7", "source": "Turn off the lights before you leave the room." },
+    { "id": "c8", "source": "The doctor will see you now." },
+    { "id": "c9", "source": "It rained heavily all night long." },
+    { "id": "c10", "source": "Our team won the football match yesterday." },
+    { "id": "c11", "source": "The bank is closed on public holidays." },
+    { "id": "c12", "source": "Grandmother cooks dinner for the whole family." }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "kind": "exact",
+      "query": "The meeting starts at three in the afternoon.",
+      "expect": "c1"
+    },
+    {
+      "id": "q2",
+      "kind": "exact",
+      "query": "The doctor will see you now.",
+      "expect": "c8"
+    },
+    {
+      "id": "q3",
+      "kind": "typo",
+      "query": "Please send me the report by Firday.",
+      "expect": "c2"
+    },
+    {
+      "id": "q4",
+      "kind": "typo",
+      "query": "The bus to the city leaves evry hour.",
+      "expect": "c5"
+    },
+    {
+      "id": "q5",
+      "kind": "reorder",
+      "query": "We need to buy beans and rice at the market.",
+      "expect": "c4"
+    },
+    {
+      "id": "q6",
+      "kind": "synonym",
+      "query": "Switch off the lights before you leave the room.",
+      "expect": "c7"
+    },
+    {
+      "id": "q7",
+      "kind": "synonym",
+      "query": "The meeting begins at three in the afternoon.",
+      "expect": "c1"
+    },
+    {
+      "id": "q8",
+      "kind": "inflection",
+      "query": "The children were playing in the yard.",
+      "expect": "c3"
+    },
+    {
+      "id": "q9",
+      "kind": "padding",
+      "query": "We really need to buy rice and beans at the market.",
+      "expect": "c4"
+    },
+    {
+      "id": "q10",
+      "kind": "padding",
+      "query": "Grandmother always cooks dinner for the whole family.",
+      "expect": "c12"
+    },
+    {
+      "id": "q11",
+      "kind": "distractor",
+      "query": "Astronauts repaired the satellite in orbit.",
+      "expect": null
+    },
+    {
+      "id": "q12",
+      "kind": "distractor",
+      "query": "The volcano erupted near the coastal village.",
+      "expect": null
+    },
+    {
+      "id": "q13",
+      "kind": "distractor",
+      "query": "Quantum computers factor large prime numbers.",
+      "expect": null
+    },
+    {
+      "id": "q14",
+      "kind": "distractor",
+      "query": "The meeting room is on the second floor.",
+      "expect": null
+    }
+  ],
+  "segmentation": [
+    {
+      "id": "seg1",
+      "entrySource": "The clinic opens at eight. Bring your ID card. Payment is cash only.",
+      "querySource": "The clinic opens at eight. Bring your passport. Payment is cash only."
+    },
+    {
+      "id": "seg2",
+      "entrySource": "Welcome to the workshop. Please sign the attendance sheet. The first session covers basic grammar.",
+      "querySource": "Welcome to the workshop. Find your assigned seat now. We will begin with pronunciation drills today."
+    },
+    {
+      "id": "seg3",
+      "entrySource": "The library is open until nine. Members can borrow five books. Returns go in the blue bin. Quiet study rooms are upstairs.",
+      "querySource": "The library is open until nine. Visitors must register at the desk. Late fees apply after a week. Quiet study rooms are upstairs."
+    },
+    {
+      "id": "seg4",
+      "entrySource": "The festival begins on Saturday. Tickets are available at the gate.",
+      "querySource": "The festival begins on Saturday. Food stalls will line the main avenue."
+    }
+  ]
+}

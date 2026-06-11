@@ -115,21 +115,49 @@ describe("translateWithTM", () => {
     expect(mockTranslate).not.toHaveBeenCalled();
   });
 
-  it("handles LLM returning fewer paragraphs than sent (defensive padding)", async () => {
-    // Send 2 unmatched paragraphs but LLM returns only 1
-    mockTranslate.mockResolvedValue({
-      translation: "Ola",
-      provider: "google",
+  it("recovers correct alignment via per-paragraph fallback when the batch response merges paragraphs", async () => {
+    // The batched call returns ONE paragraph for the TWO sent (the model
+    // merged them). A positional remap would silently scramble the document,
+    // so the service must fall back to translating each paragraph on its own.
+    mockTranslate.mockImplementation(async (text: string) => {
+      if (text === "Hello\n\nGoodbye") {
+        return { translation: "OlaAdeus", provider: "google" }; // merged → 1 para
+      }
+      if (text === "Hello") return { translation: "Ola", provider: "google" };
+      if (text === "Goodbye")
+        return { translation: "Adeus", provider: "google" };
+      return { translation: "", provider: "google" };
     });
 
     const result = await translateWithTM(
       "Hello\n\nGoodbye",
       "Sotavento",
-      [] // no TM matches
+      [] // no TM matches → both paragraphs go to the LLM
     );
 
-    // Second paragraph should be padded with empty string
-    expect(result.translation).toBe("Ola\n\n");
+    // Each paragraph lands in its correct slot — no off-by-one corruption.
+    expect(result.translation).toBe("Ola\n\nAdeus");
+    // 1 batch attempt + 2 per-paragraph recovery calls.
+    expect(mockTranslate).toHaveBeenCalledTimes(3);
+    expect(mockTranslate).toHaveBeenCalledWith("Hello", "Sotavento", undefined);
+    expect(mockTranslate).toHaveBeenCalledWith(
+      "Goodbye",
+      "Sotavento",
+      undefined
+    );
+  });
+
+  it("uses the fast positional path (single call) when the batch count matches", async () => {
+    // 2 sent, 2 returned → counts match → no per-paragraph fallback.
+    mockTranslate.mockResolvedValue({
+      translation: "Ola\n\nAdeus",
+      provider: "google",
+    });
+
+    const result = await translateWithTM("Hello\n\nGoodbye", "Sotavento", []);
+
+    expect(result.translation).toBe("Ola\n\nAdeus");
+    expect(mockTranslate).toHaveBeenCalledTimes(1);
   });
 
   it("populates segmentBands parallel to source paragraphs (mixed match)", async () => {

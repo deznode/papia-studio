@@ -499,6 +499,35 @@ describe("DJ Digraph Rule", () => {
   });
 });
 
+describe("data.word (full word for Add-to-dictionary)", () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.registerAll(ALL_ALUPEC_RULES);
+  });
+
+  it("carries the full word while found stays the matched fragment (Q rule)", () => {
+    const annotations = linter.lint("Olá, meu nome é Joaquim.");
+    const q = annotations.find((a) => a.rule_id === "ALUPEC_ORTHO_Q");
+
+    expect(q).toBeDefined();
+    // The rule matches the narrow "qu" cluster...
+    expect(q?.data?.found).toBe("qu");
+    // ...but the dictionary-add value is the whole word.
+    expect(q?.data?.word).toBe("Joaquim");
+  });
+
+  it("carries the full word for a fragment-matching digraph rule", () => {
+    const djantaEntry = getEntry("djanta");
+    if (djantaEntry && djantaEntry.confidence >= 0.5) {
+      const annotations = linter.lint("N kume janta na kasa.");
+      const dj = annotations.find((a) => a.rule_id === "ALUPEC_DIGRAPH_DJ");
+      expect(dj?.data?.word).toBe("janta");
+    }
+  });
+});
+
 describe("Autofix machinery", () => {
   let linter: ALUPECLinter;
 

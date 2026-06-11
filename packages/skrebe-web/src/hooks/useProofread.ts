@@ -24,6 +24,8 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 
+import type { PersistedProofread } from "@papia/text-core";
+
 import type { ProofreadProposal } from "@/lib/prompts";
 import {
   proofreadService,
@@ -316,6 +318,26 @@ export function proofreadReducer(
       if (state.activeOverlayParagraphId === action.id) return state;
       return { ...state, activeOverlayParagraphId: action.id };
 
+    case "HYDRATE": {
+      // Restore from a `DocumentBundle.proofread` snapshot. Start from a
+      // fresh initial state so we don't carry transient runtime fields
+      // (phase, errors, overlay) across a reload, then layer in the
+      // persisted bits. `applied` stays empty — the accepted text edit
+      // already lives in `bundle.target.text`. `outdated` stays empty —
+      // the stale-detector will re-derive it on the next CM6 update.
+      const base = createInitialProofreadState();
+      const nextProposals: Record<ParagraphId, ProofreadProposal> = {};
+      for (const proposal of action.snapshot.proposals) {
+        nextProposals[proposal.paragraphId] = proposal;
+      }
+      return {
+        ...base,
+        proposals: nextProposals,
+        ignored: new Set(action.snapshot.ignored),
+        lastRunAt: action.snapshot.lastRunAt,
+      };
+    }
+
     case "CLEAR_ALL":
       return createInitialProofreadState();
 
@@ -454,6 +476,14 @@ export interface UseProofread {
    * single active inline surface. Idempotent on no-change.
    */
   setActiveOverlay(id: ParagraphId | null): void;
+  /**
+   * Spec 050 follow-up — restore the reducer from a persisted snapshot
+   * loaded off `DocumentBundle.proofread`. Called once per document load
+   * after the bundle hydrates; subsequent calls within the same doc
+   * (e.g. mode flip) are also safe — the reducer wipes runtime fields
+   * and re-applies the snapshot.
+   */
+  hydrate(snapshot: PersistedProofread): void;
 
   // Derived selectors (memoized).
   orderedIds: ParagraphId[];
@@ -606,6 +636,10 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     []
   );
 
+  const hydrate = useCallback<UseProofread["hydrate"]>((snapshot) => {
+    dispatch({ type: "HYDRATE", snapshot });
+  }, []);
+
   // Bulk-accept policy (T-11 acceptance: "skips cards with status ===
   // 'outdated' | 'ignored' | 'applied' and emits a count of skipped-outdated").
   // Reads the *current* state from the ref so the count is honest even
@@ -687,6 +721,7 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     rejectAll,
     focus,
     setActiveOverlay,
+    hydrate,
     orderedIds,
     pendingIds,
     getStatus,

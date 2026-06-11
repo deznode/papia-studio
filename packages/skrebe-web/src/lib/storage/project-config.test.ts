@@ -177,9 +177,50 @@ describe("loadProjectConfig", () => {
     const adapter = makeAdapter({});
     await loadProjectConfig(adapter as unknown as StorageAdapter);
 
-    expect(adapter.readFile).toHaveBeenCalledTimes(3);
+    // 4 reads: config + glossary + tm + vocabulary (ADR-0025).
+    expect(adapter.readFile).toHaveBeenCalledTimes(4);
     expect(adapter.readFile).toHaveBeenCalledWith("papia.config.json");
     expect(adapter.readFile).toHaveBeenCalledWith("papia.glossary.json");
     expect(adapter.readFile).toHaveBeenCalledWith("papia.tm.json");
+    expect(adapter.readFile).toHaveBeenCalledWith("papia.vocabulary.txt");
+  });
+
+  it("parses papia.vocabulary.txt into UserWordEntry[] when present", async () => {
+    const adapter = makeAdapter({
+      "papia.vocabulary.txt": "# header\nMicroPython\nVSCode\n",
+    });
+
+    const result = await loadProjectConfig(
+      adapter as unknown as StorageAdapter
+    );
+
+    expect(result.userWords).not.toBeNull();
+    expect(result.userWords?.map((e) => e.word)).toEqual([
+      "MicroPython",
+      "VSCode",
+    ]);
+    expect(result.userWords?.every((e) => e.source === "imported")).toBe(true);
+  });
+
+  it("returns userWords: null when the vocabulary file is absent", async () => {
+    const adapter = makeAdapter({});
+    const result = await loadProjectConfig(
+      adapter as unknown as StorageAdapter
+    );
+    expect(result.userWords).toBeNull();
+  });
+
+  it("strips inline trailing # comments from vocabulary word lines", async () => {
+    const adapter = makeAdapter({
+      "papia.vocabulary.txt":
+        "MicroPython  # Python on microcontrollers\nVSCode\n",
+    });
+    const result = await loadProjectConfig(
+      adapter as unknown as StorageAdapter
+    );
+    expect(result.userWords?.map((e) => e.word)).toEqual([
+      "MicroPython",
+      "VSCode",
+    ]);
   });
 });

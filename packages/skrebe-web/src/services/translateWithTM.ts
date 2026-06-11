@@ -99,20 +99,41 @@ export async function translateWithTM(
   // Phase 2: Send only unmatched paragraphs to LLM
   let llmResult: TranslationResult | undefined;
   if (llmHits > 0) {
-    const textToTranslate = unmatchedIndices
-      .map((i) => sourceParagraphs[i]?.text ?? "")
-      .join("\n\n");
+    const unmatchedTexts = unmatchedIndices.map(
+      (i) => sourceParagraphs[i]?.text ?? ""
+    );
+    const textToTranslate = unmatchedTexts.join("\n\n");
 
     llmResult = await translateToKriolu(textToTranslate, variant, options);
 
-    // Split LLM response back into paragraphs
+    // Split LLM response back into paragraphs.
     const llmParagraphs = deriveSegments(llmResult.translation);
 
-    // Map LLM paragraphs back to their original indices
-    for (let j = 0; j < unmatchedIndices.length; j++) {
-      const targetIdx = unmatchedIndices[j];
-      if (targetIdx === undefined) continue;
-      results[targetIdx] = llmParagraphs[j]?.text ?? "";
+    if (llmParagraphs.length === unmatchedIndices.length) {
+      // Fast path: the model preserved the paragraph count, so positional
+      // remap is safe — each response paragraph maps to its source index.
+      unmatchedIndices.forEach((targetIdx, j) => {
+        results[targetIdx] = llmParagraphs[j]?.text ?? "";
+      });
+    } else {
+      // The model merged, split, or dropped paragraphs. A positional remap
+      // would silently scramble every paragraph after the drift point, so
+      // recover by translating each unmatched paragraph on its own — where
+      // the source↔target mapping is unambiguous. Sequential to stay gentle
+      // on the translate route's rate limit; this path is rare.
+      console.warn(
+        `[TM] LLM returned ${llmParagraphs.length} paragraphs for ${unmatchedIndices.length} sent; falling back to per-paragraph translation to preserve alignment.`
+      );
+      const perParagraph: TranslationResult[] = [];
+      for (const text of unmatchedTexts) {
+        perParagraph.push(await translateToKriolu(text, variant, options));
+      }
+      unmatchedIndices.forEach((targetIdx, j) => {
+        // Each call translated exactly one source paragraph; take it whole.
+        results[targetIdx] = perParagraph[j]?.translation ?? "";
+      });
+      // Surface the freshest provider/model/rate-limit metadata.
+      llmResult = perParagraph[perParagraph.length - 1] ?? llmResult;
     }
   }
 

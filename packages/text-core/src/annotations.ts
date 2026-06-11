@@ -8,19 +8,19 @@
 /**
  * Severity levels for quality annotations
  */
-export type Severity = 'error' | 'warning' | 'info';
+export type Severity = "error" | "warning" | "info";
 
 /**
  * Types of quality checks that produce annotations
  */
 export type AnnotationType =
-  | 'alupec' // ALUPEC orthography violation
-  | 'glossary' // Glossary policy violation
-  | 'preservation' // Missing preserved content
-  | 'comment' // User comment (existing)
-  | 'correction' // Suggested correction (existing)
-  | 'highlight' // Manual highlight (existing)
-  | 'link'; // External link (existing)
+  | "alupec" // ALUPEC orthography violation
+  | "glossary" // Glossary policy violation
+  | "preservation" // Missing preserved content
+  | "comment" // User comment (existing)
+  | "correction" // Suggested correction (existing)
+  | "highlight" // Manual highlight (existing)
+  | "link"; // External link (existing)
 
 /**
  * Extended annotation data for autofix support
@@ -38,8 +38,11 @@ export interface AnnotationData {
   /** The expected/correct value (for autofix) */
   expected?: string;
 
-  /** The found/incorrect value */
+  /** The found/incorrect value (the narrow span the rule matched) */
   found?: string;
+
+  /** The full word containing the matched span (for "Add to dictionary") */
+  word?: string;
 
   /** Alternative suggestions (beyond primary autofix) */
   candidates?: string[];
@@ -49,11 +52,23 @@ export interface AnnotationData {
 }
 
 /**
+ * The word to offer for "Add to dictionary": the full word containing the
+ * matched span (`word`), falling back to the matched fragment (`found`) for
+ * annotations created before `word` existed. Returns `undefined` when neither
+ * is present.
+ */
+export function dictionaryWord(
+  data: AnnotationData | undefined
+): string | undefined {
+  return data?.word ?? data?.found;
+}
+
+/**
  * Range specification for annotation position
  */
 export interface AnnotationRange {
   /** Which text pane the annotation applies to */
-  side: 'source' | 'target';
+  side: "source" | "target";
 
   /** Start character offset (0-indexed) */
   start: number;
@@ -97,7 +112,7 @@ export interface Annotation {
 /**
  * Source provenance for a suggestion candidate
  */
-export type SuggestionSource = 'alupec' | 'glossary' | 'ai' | 'tm';
+export type SuggestionSource = "alupec" | "glossary" | "ai" | "tm";
 
 /**
  * A suggestion candidate for an annotation fix

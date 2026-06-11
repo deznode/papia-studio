@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { ReviewEvent } from "@papia/text-core";
-import type { FilterValue, ReviewLogStats } from "@/hooks/useReviewLog";
+import type { FilterValue, ReviewLogStats } from "@papia/skrebe-editor";
 import { ReviewEventRow } from "./ReviewEventRow";
 
 interface ReviewLogPanelProps {

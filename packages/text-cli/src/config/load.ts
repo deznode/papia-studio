@@ -10,6 +10,7 @@ import {
 import { findConfigUp } from "@papia/text-core/node";
 import { loadProjectGlossary } from "./load-glossary.js";
 import { loadProjectDictionary } from "./load-dictionary.js";
+import { loadProjectVocabulary } from "./load-vocabulary.js";
 
 export interface LoadConfigOptions {
   /** Absolute path provided via `--config <path>`; overrides walk-up. */
@@ -20,8 +21,13 @@ export interface LoadConfigOptions {
   getEnv?: (name: string) => string | undefined;
   /** Absolute path to papia.glossary.json; bypasses glossary walk-up. */
   explicitGlossary?: string;
-  /** Absolute path to papia.dictionary.json; bypasses dictionary walk-up. */
+  /**
+   * Absolute path to papia.dictionary.json; bypasses dictionary walk-up.
+   * Deprecated — prefer `papia.vocabulary.txt` and `explicitVocabulary`.
+   */
   explicitDictionary?: string;
+  /** Absolute path to papia.vocabulary.txt; bypasses vocabulary walk-up. */
+  explicitVocabulary?: string;
 }
 
 export interface LoadConfigResult {
@@ -37,13 +43,57 @@ export interface LoadConfigResult {
   /** Absolute path of the glossary file, or `null` when none was found. */
   glossarySource: string | null;
   /**
-   * Project word allowlist loaded from `papia.dictionary.json`. `null` when no
-   * dictionary file is reachable from `cwd`. Discovered by an independent
-   * walk-up, like the glossary. Feeds the linter's `userWords` suppression.
+   * Merged userWords from `papia.vocabulary.txt` (canonical, ADR-0025) plus the
+   * deprecated `papia.dictionary.json`. On case-insensitive collision the
+   * vocabulary entry wins (it's the canonical going-forward source). `null`
+   * when neither file is reachable from `cwd`. Feeds the linter's `userWords`
+   * suppression path.
    */
   userWords: UserWordEntry[] | null;
-  /** Absolute path of the dictionary file, or `null` when none was found. */
+  /**
+   * Absolute path of `papia.dictionary.json` (deprecated), or `null` when none
+   * was found. When set, the caller should surface the deprecation warning
+   * exposed via `deprecationWarnings`.
+   */
   dictionarySource: string | null;
+  /** Absolute path of `papia.vocabulary.txt`, or `null` when none was found. */
+  vocabularySource: string | null;
+  /**
+   * Human-readable deprecation hints accumulated during load. Empty when no
+   * deprecated files were touched. Callers decide where to surface (stderr
+   * for the CLI; OutputChannel for vscode-papia; UI toast for skrebe-web).
+   * Each entry is a single line, no trailing newline.
+   */
+  deprecationWarnings: string[];
+}
+
+/**
+ * Merge two userWord arrays, deduplicating by case-insensitive `word`. The
+ * first argument wins on collision — callers pass vocabulary first so it
+ * supersedes the deprecated dictionary per ADR-0025.
+ */
+function mergeUserWords(
+  primary: UserWordEntry[] | null,
+  secondary: UserWordEntry[] | null
+): UserWordEntry[] | null {
+  if (!primary && !secondary) return null;
+  if (!primary) return secondary;
+  if (!secondary) return primary;
+  const seen = new Set<string>();
+  const merged: UserWordEntry[] = [];
+  for (const entry of primary) {
+    const key = entry.word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(entry);
+  }
+  for (const entry of secondary) {
+    const key = entry.word.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(entry);
+  }
+  return merged;
 }
 
 /**
@@ -58,6 +108,13 @@ export interface LoadConfigResult {
  * The returned `apiKey` follows `resolveApiKey()` precedence; `undefined`
  * means no strategy yielded a key, which is OK for `lint`/`fix` but a fatal
  * error for `suggest`.
+ *
+ * Vocabulary + dictionary loading happens independently and in parallel with
+ * config/glossary — surfacing both files lets consumers honor whichever (or
+ * both) are present without re-walking. Per ADR-0025, vocabulary supersedes
+ * dictionary on case-insensitive collision; when only the deprecated
+ * dictionary is found, a deprecation warning is appended to
+ * `deprecationWarnings`.
  */
 export async function loadConfig(
   opts: LoadConfigOptions = {}
@@ -65,8 +122,6 @@ export async function loadConfig(
   const cwd = opts.cwd ?? process.cwd();
   const getEnv = opts.getEnv ?? ((name: string) => process.env[name]);
 
-  // Glossary discovery is independent of config discovery — surface both in
-  // every loadConfig() call so consumers (lint, fix, suggest) can opt in.
   const glossaryResult = await loadProjectGlossary({
     cwd,
     ...(opts.explicitGlossary !== undefined && {
@@ -74,13 +129,35 @@ export async function loadConfig(
     }),
   });
 
-  // Dictionary discovery is likewise independent of config/glossary discovery.
+  const vocabularyResult = await loadProjectVocabulary({
+    cwd,
+    ...(opts.explicitVocabulary !== undefined && {
+      explicit: opts.explicitVocabulary,
+    }),
+  });
+
   const dictionaryResult = await loadProjectDictionary({
     cwd,
     ...(opts.explicitDictionary !== undefined && {
       explicit: opts.explicitDictionary,
     }),
   });
+
+  const userWords = mergeUserWords(
+    vocabularyResult.userWords,
+    dictionaryResult.userWords
+  );
+
+  const deprecationWarnings: string[] = [];
+  if (dictionaryResult.source !== null) {
+    const migrationHint =
+      vocabularyResult.source !== null
+        ? ` (vocabulary.txt at ${vocabularyResult.source} is canonical; vocabulary entries take precedence)`
+        : ` (migrate to papia.vocabulary.txt — one Kriolu word per line, sorted)`;
+    deprecationWarnings.push(
+      `papia.dictionary.json at ${dictionaryResult.source} is deprecated by ADR-0025 and will be removed in a future release${migrationHint}.`
+    );
+  }
 
   const source = opts.explicit ?? findConfigUp(cwd);
   if (!source) {
@@ -99,8 +176,10 @@ export async function loadConfig(
       source: null,
       glossary: glossaryResult.glossary,
       glossarySource: glossaryResult.source,
-      userWords: dictionaryResult.userWords,
+      userWords,
       dictionarySource: dictionaryResult.source,
+      vocabularySource: vocabularyResult.source,
+      deprecationWarnings,
     };
   }
 
@@ -141,7 +220,9 @@ export async function loadConfig(
     source,
     glossary: glossaryResult.glossary,
     glossarySource: glossaryResult.source,
-    userWords: dictionaryResult.userWords,
+    userWords,
     dictionarySource: dictionaryResult.source,
+    vocabularySource: vocabularyResult.source,
+    deprecationWarnings,
   };
 }

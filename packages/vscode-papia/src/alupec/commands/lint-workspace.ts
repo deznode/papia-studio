@@ -4,6 +4,7 @@ import {
   type DialectPreference,
   type GlossaryEntry,
   type LintPolicy,
+  type UserWordEntry,
 } from "@papia/text-core";
 import { lintText, type LintTextOptions } from "./lint-active.js";
 import { runQueue } from "../../shared/utils/concurrency.js";
@@ -33,6 +34,12 @@ export interface LintWorkspaceDeps {
    * text as `source` (vscode-papia has no notion of paired source/target).
    */
   glossary?: GlossaryEntry[];
+  /**
+   * Project word allowlist from `papia.vocabulary.txt` (ADR-0025). Optional —
+   * when present, every file in the sweep suppresses ALUPEC diagnostics on
+   * listed brand / technical / foreign tokens.
+   */
+  userWords?: UserWordEntry[];
   /** Resolves the Kriolu detection mode. Files that are not Kriolu in `auto` mode are counted as `skipped`. */
   resolveDetectionMode: () => DetectionMode;
   /** File discovery — production wires `vscode.workspace.findFiles`. */
@@ -154,6 +161,9 @@ export async function runLintWorkspace(
               ...(deps.glossary !== undefined && {
                 glossary: deps.glossary,
                 source: text,
+              }),
+              ...(deps.userWords !== undefined && {
+                userWords: deps.userWords,
               }),
             };
             const diagnostics = lintText(text, options);

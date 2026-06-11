@@ -60,9 +60,13 @@ export function fixCommand(io: ResolvedIO) {
       try {
         const cfg = await loadConfig();
         glossaryEntries = cfg.glossary?.entries;
-        // Project word allowlist (papia.dictionary.json): keep listed tokens
-        // out of both the fix pass and the residual re-lint count.
+        // Project word allowlist (papia.vocabulary.txt — canonical per
+        // ADR-0025 — plus the deprecated papia.dictionary.json): keep listed
+        // tokens out of both the fix pass and the residual re-lint count.
         userWords = cfg.userWords ?? undefined;
+        for (const hint of cfg.deprecationWarnings) {
+          io.stderr.write(`papia fix: ${hint}\n`);
+        }
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         io.stderr.write(`papia fix: ${message}\n`);

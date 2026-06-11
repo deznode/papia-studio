@@ -6,14 +6,13 @@ import { useLiveQuery } from "dexie-react-hooks";
 import type { GlossaryEntry } from "@papia/text-core";
 
 import { AppHeader } from "@/components/AppHeader";
-import { DictionaryIcon } from "@/components/icons/DictionaryIcon";
-import { CreateGlossaryPolicyModal } from "@/components/Dictionary/CreateGlossaryPolicyModal";
+import { GlossaryEntryModal } from "@/components/Dictionary/GlossaryEntryModal";
 import { GlossaryListRow } from "./GlossaryListRow";
 import { GlossaryDetail } from "./GlossaryDetail";
 
 import { db } from "@/lib/storage/db";
 import { exportGlossaryJSON } from "@/lib/storage/glossary-io";
-import { downloadBlob } from "@/lib/utils";
+import { cn, downloadBlob } from "@/lib/utils";
 import {
   dictHitsForTargets,
   type CollectionHit,
@@ -87,6 +86,15 @@ export function GlossaryEditor() {
   // Fallback when neither URL nor override matches a live entry: first row
   // (artboard behavior — pane is never empty as long as ≥1 entry exists).
   const [override, setOverride] = useState<string | null>(null);
+
+  // Mobile single-pane navigation. Below `md:` the list and detail panes
+  // never co-exist (the desktop two-pane grid would overflow a phone), so
+  // we show one at a time: list → tap a row → detail (with a back bar) →
+  // back → list. Selecting a row flips this true; the back bar flips it
+  // false. At `md:` and up the `max-md:hidden` toggles are inert, so this
+  // flag has no effect on the desktop two-pane layout.
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
+  const handleMobileBack = useCallback(() => setMobileShowDetail(false), []);
   const effectiveSelectedId = useMemo<string | null>(() => {
     const candidate = override ?? urlSelectedId;
     if (candidate && sortedEntries.some((e) => e.id === candidate)) {
@@ -106,6 +114,7 @@ export function GlossaryEditor() {
   const handleSelect = useCallback(
     (id: string) => {
       setOverride(id);
+      setMobileShowDetail(true);
       // Don't push history entries on selection — the URL stays in sync
       // for sharing but the back button doesn't get polluted with every
       // list click. `replace` matches the dictionary route's pattern.
@@ -174,10 +183,7 @@ export function GlossaryEditor() {
 
   return (
     <div className="flex h-screen flex-col bg-background">
-      <AppHeader
-        title="Glossary"
-        icon={<DictionaryIcon className="h-5 w-5" />}
-      />
+      <AppHeader />
 
       {/* Toolbar — matches gx-glossary artboard:
           left: "Global glossary" pill (book icon + mono count) + caption
@@ -206,7 +212,7 @@ export function GlossaryEditor() {
               {entries.length}
             </span>
           </span>
-          <span className="text-[12px] text-foreground-faint">
+          <span className="hidden text-[12px] text-foreground-faint md:inline">
             Normative rules · shared across all documents
           </span>
         </div>
@@ -221,7 +227,7 @@ export function GlossaryEditor() {
                 ? "Add a policy first"
                 : "Export glossary as JSON"
             }
-            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-background px-2.5 py-1 text-[12.5px] font-medium text-foreground-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-border bg-background px-3 py-1.5 text-[12.5px] font-medium text-foreground-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg
               className="h-3 w-3"
@@ -240,7 +246,7 @@ export function GlossaryEditor() {
           <button
             type="button"
             onClick={handleOpenNewPolicy}
-            className="inline-flex items-center gap-1.5 rounded-[5px] bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+            className="inline-flex items-center gap-1.5 rounded-[5px] border border-transparent bg-primary px-3 py-1.5 text-[12.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             <svg
               className="h-3 w-3"
@@ -258,12 +264,15 @@ export function GlossaryEditor() {
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[1fr_420px]">
+      <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[1fr_420px]">
         <section
           aria-label="Glossary entries"
-          className="overflow-auto border-r border-border"
+          className={cn(
+            "min-h-0 flex-1 overflow-auto border-border md:border-r",
+            mobileShowDetail && "max-md:hidden"
+          )}
         >
-          <div className="sticky top-0 z-[1] grid grid-cols-[1fr_110px_1.2fr_90px] gap-0 border-b border-border bg-background px-6 py-2.5">
+          <div className="sticky top-0 z-[1] hidden grid-cols-[1fr_110px_1.2fr_90px] gap-0 border-b border-border bg-background px-6 py-2.5 md:grid">
             {(
               ["English source", "Policy", "Kriolu targets", "Links"] as const
             ).map((header, idx) => (
@@ -310,8 +319,34 @@ export function GlossaryEditor() {
 
         <section
           aria-label="Selected glossary policy"
-          className="overflow-auto"
+          className={cn(
+            "min-h-0 flex-1 overflow-auto",
+            !mobileShowDetail && "max-md:hidden"
+          )}
         >
+          {/* Mobile-only back bar — returns to the list (single-pane nav).
+              Hidden at md:+ where both panes are always visible. */}
+          <div className="sticky top-0 z-[1] flex items-center border-b border-border bg-background px-3 py-2 md:hidden">
+            <button
+              type="button"
+              onClick={handleMobileBack}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-foreground-muted hover:text-foreground"
+            >
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+              All policies
+            </button>
+          </div>
           {selectedEntry ? (
             <GlossaryDetail
               entry={selectedEntry}
@@ -334,12 +369,11 @@ export function GlossaryEditor() {
         </section>
       </div>
 
-      <CreateGlossaryPolicyModal
+      <GlossaryEntryModal
         open={newPolicyOpen}
         onClose={handleCloseNewPolicy}
-        entry={null}
-        effectiveEnglish=""
-        effectiveHeadword=""
+        mode="add"
+        context="glossary"
         existingGlossary={entries}
         onCreated={(created) => {
           // Focus the freshly created row so the user lands on it.

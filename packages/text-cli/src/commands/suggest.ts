@@ -7,7 +7,11 @@ import {
 } from "@papia/text-core";
 import { suggest } from "@papia/llm-core";
 import { loadConfig } from "../config/load.js";
-import { computeSummary, fromLinterMatch, type Diagnostic } from "../core/diagnostic.js";
+import {
+  computeSummary,
+  fromLinterMatch,
+  type Diagnostic,
+} from "../core/diagnostic.js";
 import { loadInput } from "../core/load-input.js";
 import { EXIT } from "../exit.js";
 import type { ResolvedIO } from "../io.js";
@@ -37,11 +41,15 @@ export function suggestCommand(io: ResolvedIO) {
       },
     },
     async run({ args }) {
-      const reporterName: ReporterName = args.reporter === "json" ? "json" : "pretty";
+      const reporterName: ReporterName =
+        args.reporter === "json" ? "json" : "pretty";
 
       let configResult;
       try {
         configResult = await loadConfig({ explicit: args.config });
+        for (const hint of configResult.deprecationWarnings) {
+          io.stderr.write(`papia suggest: ${hint}\n`);
+        }
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         io.stderr.write(`papia suggest: ${message}\n`);
@@ -57,7 +65,7 @@ export function suggestCommand(io: ResolvedIO) {
             ? configResult.config.apiKey.envVar
             : defaultEnvVar;
         io.stderr.write(
-          `papia suggest: API key not resolved. Set the ${named} environment variable or configure apiKey in papia.config.json.\n`,
+          `papia suggest: API key not resolved. Set the ${named} environment variable or configure apiKey in papia.config.json.\n`
         );
         process.exitCode = EXIT.ERROR;
         return;
@@ -75,18 +83,30 @@ export function suggestCommand(io: ResolvedIO) {
 
       const linter = createLinter();
       linter.registerAll(ALL_ALUPEC_RULES);
-      const annotations = linter.lint(source.text);
+      // Project word allowlist (papia.vocabulary.txt — canonical per ADR-0025
+      // — plus deprecated papia.dictionary.json for back-compat): suppress
+      // ALUPEC diagnostics on listed brand/technical tokens before the LLM
+      // round-trip so we don't waste suggest calls on intentional foreign
+      // tokens.
+      const userWords = configResult.userWords ?? undefined;
+      const annotations = linter.lint(source.text, {
+        ...(userWords !== undefined && { userWords }),
+      });
 
       const diagnostics: Diagnostic[] = [];
       for (const annotation of annotations) {
-        const diagnostic = fromLinterMatch(annotation, source.filePath, source.text);
+        const diagnostic = fromLinterMatch(
+          annotation,
+          source.filePath,
+          source.text
+        );
         try {
           const aiSuggestion = await requestSuggestion(
             annotation,
             diagnostic,
             source.text,
             configResult.apiKey,
-            configResult.config?.aiModel,
+            configResult.config?.aiModel
           );
           if (aiSuggestion) diagnostic.aiSuggestion = aiSuggestion;
         } catch (err) {
@@ -114,7 +134,7 @@ async function requestSuggestion(
   diagnostic: Diagnostic,
   sourceText: string,
   apiKey: string,
-  model: string | undefined,
+  model: string | undefined
 ): Promise<string | undefined> {
   const violatingText =
     typeof annotation.data?.found === "string"

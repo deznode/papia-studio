@@ -1,0 +1,693 @@
+/*
+ * @papia/skrebe-editor — self-contained styles (spec 051, W2/T-12).
+ *
+ * Compiled by `@tailwindcss/cli` (see package.json `build:css` / tsup onSuccess)
+ * into `dist/styles.css`. A bare consumer imports `@papia/skrebe-editor/styles.css`
+ * and wraps the editor in a `.skrebe-editor` root — no host Tailwind config
+ * required (FR-009).
+ *
+ * Encapsulation model (Q4):
+ *   - Design tokens are scoped to `.skrebe-editor` (NOT `:root`), so the package
+ *     never clobbers a host's tokens and the host can override any token by
+ *     setting it on `.skrebe-editor { --primary: ... }`.
+ *   - Tailwind *preflight is intentionally omitted* — an embedded widget must not
+ *     reset the host document. Only the theme + utilities layers are imported.
+ *   - Utilities are global class names (`flex`, `bg-background`); their resolved
+ *     VALUES come from the `.skrebe-editor`-scoped tokens via `@theme inline`,
+ *     so visual output is encapsulated even though the class names are not
+ *     selector-prefixed (impractical with bare classNames in Tailwind v4).
+ *   - Dark mode: the host puts `.dark` on an ancestor (`.dark .skrebe-editor`)
+ *     or directly on the root (`.skrebe-editor.dark`).
+ *
+ * The `.cm-proofread-*` inline-diff overlay styles are NOT here — they ship with
+ * the JS via `EditorView.baseTheme` in `editor/proofread-overlay.ts`.
+ */
+
+/* Tailwind v4 — theme + utilities only (no preflight reset for the host DOM). */
+@layer theme, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Scan the moved component + editor sources for utilities to generate. */
+@source "./components/**/*.{ts,tsx}";
+@source "./editor/**/*.{ts,tsx}";
+@source "./hooks/**/*.{ts,tsx}";
+
+/* Dark-mode variant (matches host `.dark` ancestor). */
+@custom-variant dark (&:is(.dark *));
+
+/* Hidden-scrollbar utility used by the review-log panel. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ===== Design tokens — light (scoped, host-overridable) ===== */
+
+.skrebe-editor {
+  /* Backgrounds */
+  --background: oklch(1 0 0);
+  --background-secondary: oklch(0.985 0 0);
+  --background-tertiary: oklch(0.97 0 0);
+
+  /* Foregrounds */
+  --foreground: oklch(0.145 0 0);
+  --foreground-muted: oklch(0.45 0 0);
+  --foreground-faint: oklch(0.6 0 0);
+
+  /* Primary (Blue) */
+  --primary: oklch(0.546 0.245 264);
+  --primary-hover: oklch(0.488 0.243 264);
+  --primary-foreground: oklch(0.985 0 0);
+  --primary-muted: oklch(0.932 0.032 264);
+
+  /* Secondary */
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+
+  /* Muted */
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+
+  /* Semantic */
+  --success: oklch(0.627 0.194 145);
+  --success-foreground: oklch(0.985 0 0);
+  --warning: oklch(0.679 0.181 68);
+  --warning-foreground: oklch(0.145 0 0);
+  --destructive: oklch(0.577 0.245 27);
+  --destructive-foreground: oklch(0.985 0 0);
+
+  /* Borders & Inputs */
+  --border: oklch(0.922 0 0);
+  --border-muted: oklch(0.87 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.546 0.245 264);
+
+  /* Cards & Popovers */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+
+  /* Accent (brand themes override these) */
+  --accent: oklch(0.679 0.181 68);
+  --accent-foreground: oklch(0.145 0 0);
+
+  /* CV flag colors — reserved for FlagBar / WordmarkWithFlag, never functional UI.
+     Brand-invariant: same values across light/dark and all brand themes. */
+  --flag-blue: #2b4acb;
+  --flag-gold: #e5c24b;
+  --flag-red: #c0392b;
+
+  /* Panu di Terra (invisible by default) */
+  --panu-stroke: transparent;
+  --panu-dot: transparent;
+
+  /* Radius */
+  --radius: 0.375rem;
+}
+
+/* ===== Design tokens — dark ===== */
+
+.dark .skrebe-editor,
+.skrebe-editor.dark {
+  --background: oklch(0.145 0 0);
+  --background-secondary: oklch(0.205 0 0);
+  --background-tertiary: oklch(0.269 0 0);
+
+  --foreground: oklch(0.985 0 0);
+  --foreground-muted: oklch(0.708 0 0);
+  --foreground-faint: oklch(0.556 0 0);
+
+  --primary: oklch(0.623 0.214 264);
+  --primary-hover: oklch(0.696 0.17 264);
+  --primary-foreground: oklch(0.145 0 0);
+  --primary-muted: oklch(0.269 0.05 264);
+
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+
+  --success: oklch(0.696 0.17 162);
+  --warning: oklch(0.769 0.188 70);
+  --destructive: oklch(0.637 0.237 25);
+
+  --border: oklch(0.269 0 0);
+  --border-muted: oklch(0.35 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.623 0.214 264);
+
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --accent: oklch(0.769 0.188 70);
+  --accent-foreground: oklch(0.985 0 0);
+
+  --panu-stroke: transparent;
+  --panu-dot: transparent;
+}
+
+/* ===== Tailwind theme mapping (tokens → utility colors) ===== */
+
+@theme inline {
+  /* Colors */
+  --color-background: var(--background);
+  --color-background-secondary: var(--background-secondary);
+  --color-background-tertiary: var(--background-tertiary);
+
+  --color-foreground: var(--foreground);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-foreground-faint: var(--foreground-faint);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-muted: var(--primary-muted);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-border-muted: var(--border-muted);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Radius */
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 6px);
+}
+
+/* ===== CodeMirror component styles (lint / glossary / segment / TM gutter) ===== */
+
+/* ============================================
+   LINT DECORATION STYLES
+   For Trust Guards quality annotations
+   ============================================ */
+
+/* Error: ALUPEC violations, glossary "must" policy violations */
+.cm-lint-error {
+  text-decoration: underline wavy var(--destructive);
+  text-decoration-skip-ink: none;
+  background: oklch(0.577 0.245 27 / 0.05);
+}
+
+/* Warning: Preferred term suggestions, "should" policy */
+.cm-lint-warning {
+  text-decoration: underline wavy var(--warning);
+  text-decoration-skip-ink: none;
+  background: oklch(0.679 0.181 68 / 0.05);
+}
+
+/* Info: Missing preserved content (numbers, URLs, emails) */
+.cm-lint-info {
+  border-bottom: 2px dotted var(--primary);
+}
+
+/* Dark mode adjustments */
+.dark .cm-lint-error {
+  background: oklch(0.577 0.245 27 / 0.1);
+}
+
+.dark .cm-lint-warning {
+  background: oklch(0.679 0.181 68 / 0.1);
+}
+
+/* ============================================
+   GLOSSARY TERM HIGHLIGHT STYLES
+   Source editor: glossary term underlines
+   ============================================ */
+
+/* Default glossary term: blue dotted underline (must/should policies) */
+.cm-glossary-term {
+  text-decoration: underline dotted var(--primary);
+  text-decoration-skip-ink: none;
+  background: oklch(from var(--primary) l c h / 0.04);
+}
+
+/* Avoid policy: red/warning dotted underline */
+.cm-glossary-term-avoid {
+  text-decoration: underline dotted var(--destructive);
+  background: oklch(from var(--destructive) l c h / 0.04);
+}
+
+/* Dark mode adjustments */
+.dark .cm-glossary-term {
+  background: oklch(from var(--primary) l c h / 0.08);
+}
+
+.dark .cm-glossary-term-avoid {
+  background: oklch(from var(--destructive) l c h / 0.08);
+}
+
+/* Missing translation: yellow dotted underline (must/should with gap) */
+.cm-glossary-term--missing {
+  text-decoration: underline dotted var(--warning);
+  text-decoration-skip-ink: none;
+  background: oklch(from var(--warning) l c h / 0.06);
+}
+
+.dark .cm-glossary-term--missing {
+  background: oklch(from var(--warning) l c h / 0.1);
+}
+
+/* ============================================
+   GLOSSARY TOOLTIP STYLES
+   Hover tooltips for glossary terms
+   ============================================ */
+
+/* Base tooltip container */
+.cm-tooltip.cm-glossary-tooltip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.08);
+  padding: 8px 10px;
+  max-width: 320px;
+  font-size: 13px;
+}
+
+.cm-glossary-tooltip-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+/* Policy badge */
+.cm-glossary-tooltip-policy {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.cm-glossary-tooltip-policy-must {
+  background: oklch(from var(--primary) l c h / 0.12);
+  color: var(--primary);
+}
+
+.cm-glossary-tooltip-policy-should {
+  background: oklch(from var(--warning) l c h / 0.12);
+  color: var(--warning);
+}
+
+.cm-glossary-tooltip-policy-avoid {
+  background: oklch(from var(--destructive) l c h / 0.12);
+  color: var(--destructive);
+}
+
+/* Target terms */
+.cm-glossary-tooltip-targets {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+/* Notes */
+.cm-glossary-tooltip-notes {
+  font-size: 11px;
+  color: var(--foreground-muted);
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+}
+
+/* Missing in target indicator */
+.cm-glossary-tooltip-missing {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warning);
+  padding-top: 2px;
+}
+
+/* Dark mode adjustments for glossary tooltip */
+.dark .cm-tooltip.cm-glossary-tooltip {
+  box-shadow: 0 4px 12px oklch(0 0 0 / 0.3);
+}
+
+/* ============================================
+   LINT TOOLTIP STYLES
+   Hover tooltips for Trust Guards annotations
+   ============================================ */
+
+/* Base tooltip container */
+.cm-tooltip.cm-lint-tooltip {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px oklch(0 0 0 / 0.1);
+  max-width: 320px;
+  padding: 0;
+  overflow: hidden;
+  animation: tooltip-fade-in 150ms ease-out;
+}
+
+@keyframes tooltip-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tooltip content wrapper */
+.cm-lint-tooltip-content {
+  padding: 10px 12px;
+}
+
+/* Severity border indicator (left accent) */
+.cm-lint-tooltip-error {
+  border-left: 3px solid var(--destructive);
+}
+
+.cm-lint-tooltip-warning {
+  border-left: 3px solid var(--warning);
+}
+
+.cm-lint-tooltip-info {
+  border-left: 3px solid var(--primary);
+}
+
+/* Header: severity icon + rule name */
+.cm-lint-tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+/* Severity dot indicator */
+.cm-lint-tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cm-lint-tooltip-dot-error {
+  background: var(--destructive);
+}
+
+.cm-lint-tooltip-dot-warning {
+  background: var(--warning);
+}
+
+.cm-lint-tooltip-dot-info {
+  background: var(--primary);
+}
+
+/* Rule name */
+.cm-lint-tooltip-rule {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  color: var(--foreground-muted);
+}
+
+/* Message text */
+.cm-lint-tooltip-message {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--foreground);
+}
+
+/* Suggestion block */
+.cm-lint-tooltip-suggestion {
+  margin-top: 8px;
+  padding: 6px 8px;
+  background: var(--background-secondary);
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 12px;
+  color: var(--foreground-muted);
+}
+
+.cm-lint-tooltip-suggestion code {
+  font-family:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  background: var(--background-tertiary);
+  padding: 1px 4px;
+  border-radius: 3px;
+  color: var(--foreground);
+}
+
+/* Apply fix button (prep for Phase 5) */
+.cm-lint-tooltip-actions {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.cm-lint-tooltip-fix-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--primary);
+  background: transparent;
+  border: 1px solid var(--primary);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.cm-lint-tooltip-fix-btn:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* Add to dictionary button (secondary style) */
+.cm-lint-tooltip-dict-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--foreground-muted);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.cm-lint-tooltip-dict-btn:hover {
+  background: var(--background-secondary);
+  color: var(--foreground);
+  border-color: var(--foreground-faint);
+}
+
+/* Candidates section (suggestion alternatives) */
+.cm-lint-tooltip-candidates {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.cm-lint-tooltip-candidates-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--foreground-faint);
+  margin-bottom: 6px;
+}
+
+.cm-lint-tooltip-candidate-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.cm-lint-tooltip-candidate-badge {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.cm-lint-tooltip-candidate-badge-alupec {
+  background: oklch(from var(--destructive) l c h / 0.12);
+  color: var(--destructive);
+}
+
+.cm-lint-tooltip-candidate-badge-glossary {
+  background: oklch(from var(--warning) l c h / 0.12);
+  color: var(--warning);
+}
+
+.cm-lint-tooltip-candidate-badge-ai {
+  background: oklch(from var(--primary) l c h / 0.12);
+  color: var(--primary);
+}
+
+.cm-lint-tooltip-candidate-text {
+  font-family:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--foreground);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cm-lint-tooltip-candidate-apply {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  transition: background 150ms ease;
+}
+
+.cm-lint-tooltip-candidate-apply:hover {
+  background: oklch(from var(--primary) l c h / 0.1);
+}
+
+.cm-lint-tooltip-ai-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--foreground-muted);
+  background: var(--background-secondary);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 2px);
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.cm-lint-tooltip-ai-btn:hover {
+  background: var(--background-tertiary);
+  color: var(--foreground);
+}
+
+.cm-lint-tooltip-ai-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Dark mode adjustments for tooltip */
+.dark .cm-tooltip.cm-lint-tooltip {
+  box-shadow: 0 4px 12px oklch(0 0 0 / 0.3);
+}
+
+.dark .cm-lint-tooltip-candidate-badge-alupec {
+  background: oklch(from var(--destructive) l c h / 0.2);
+}
+
+.dark .cm-lint-tooltip-candidate-badge-glossary {
+  background: oklch(from var(--warning) l c h / 0.2);
+}
+
+.dark .cm-lint-tooltip-candidate-badge-ai {
+  background: oklch(from var(--primary) l c h / 0.2);
+}
+
+/* ============================================
+   GLOSSARY AUTOCOMPLETE STYLES
+   Completion dropdown icon for glossary entries
+   ============================================ */
+
+.cm-completionIcon-glossary::after {
+  content: "\uD83D\uDCD6";
+  font-size: 12px;
+}
+
+/* ============================================
+   CODEMIRROR SEGMENT DECORATIONS
+   Left-border indicators for paragraph approval status
+   ============================================ */
+
+.cm-segment-approved {
+  border-left: 2px solid var(--success);
+}
+
+.cm-segment-edited {
+  border-left: 2px solid var(--warning);
+}
+
+/* ── TM Gutter Markers (spec 026) ──
+   Per-paragraph TM match indicators in the target editor's gutter.
+   Visual weight is intentionally lower than `cm-segment-*` (gutter < inline).
+   Tokens drive light/dark mode parity automatically. */
+.cm-gutters .cm-tm-marker {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin: auto 4px;
+  vertical-align: middle;
+  opacity: 0.85;
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+}
+
+.cm-gutters .cm-tm-marker:hover {
+  opacity: 1;
+  transform: scale(1.15);
+}
+
+.cm-gutters .cm-tm-exact {
+  background-color: var(--success);
+}
+
+.cm-gutters .cm-tm-high-fuzzy {
+  background-color: var(--warning);
+}
+
+.cm-gutters .cm-tm-low-fuzzy {
+  background-color: oklch(from var(--warning) l c h / 0.55);
+}

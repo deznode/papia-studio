@@ -151,9 +151,14 @@ export function lintCommand(io: ResolvedIO) {
       try {
         const cfg = await loadConfig();
         glossaryEntries = cfg.glossary?.entries;
-        // Project word allowlist (papia.dictionary.json): suppresses ALUPEC
-        // diagnostics on listed brand/technical tokens. See load-dictionary.ts.
+        // Project word allowlist (papia.vocabulary.txt — canonical per
+        // ADR-0025 — plus the deprecated papia.dictionary.json for back-compat):
+        // suppresses ALUPEC diagnostics on listed brand/technical tokens.
+        // Vocabulary entries win on case-insensitive collision.
         userWords = cfg.userWords ?? undefined;
+        for (const hint of cfg.deprecationWarnings) {
+          io.stderr.write(`papia lint: ${hint}\n`);
+        }
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         io.stderr.write(`papia lint: ${message}\n`);

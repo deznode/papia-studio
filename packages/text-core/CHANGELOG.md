@@ -6,6 +6,29 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- **`ALUPEC_NEGATION_NPI` (`validateNpiConcord`) scoped to negative arguments** (spec `053-alupec-npi-concord-carveouts`). The rule no longer treats all four NPIs identically. `ningen`/`nada`/`ninhun` remain negative _arguments_ requiring strict `ka` concord (incl. preverbal subjects — unchanged). Two always-on bugfixes: a `sen`/`sem` ("without") token now licenses a following NPI in the same clause (`Sen instala nada` → clean, FR-001), and an NPI enclosed in a parenthetical gloss list (`(vazi, zeru, nada)`) is no longer flagged (FR-002). The `sen`/`sem` licenser is scoped so a code-call boundary (`sem list(), nada …`) still flags the real preverbal-subject error.
+- **`nunka` recategorized from a strict-concord argument to a negative adverb** (FR-003 — **behavior change**). Bare `nunka` in imperatives and elliptical contrasts (`Nunka skexi …`, `senpri X, nunka Y`) is now exempt (no diagnostic). Preverbal `nunka` + finite clause without `ka` (`ma nunka txiga`, `bo nunka más ta skrebe`) downgrades from `error` → `warning` via the single `ADVERB_NPI_SEVERITY` constant (OQ-2 ruling; flip to `error` to restore strict concord). Closes the full 14-FP residual set found in the Skola `intro-python` corpus (evidence commit `9d2b5fa7`).
+
+## [0.3.0] — 2026-06-09
+
+Vocabulary helpers promoted from `vscode-papia` per ADR-0025; superseding ADR-0014's two-file split.
+
+### Added
+
+- **`papia.vocabulary.txt` helpers in the main barrel.** `parseVocabulary`, `serializeVocabulary`, `sortedInsert`, `sortWords`, `vocabularyToUserWordEntries`, plus the `VOCABULARY_FILENAME` / `VOCABULARY_HEADER` constants and `ParsedVocabulary` type. Pure functions, safe for browser bundles. Promoted from `packages/vscode-papia/src/alupec/vocabulary-file.ts` so text-cli, vscode-papia, and skrebe-web all consume the canonical parser instead of forking it.
+- **`findVocabularyUp(start)` in `@papia/text-core/node`.** Companion to `findConfigUp`; walks up from `start` toward the filesystem root for the first `papia.vocabulary.txt` match. Same trust-boundary caveat as `findConfigUp` — callers gate workspace trust before honoring the result.
+- **`vocabularyToUserWordEntries(parsed): UserWordEntry[]`** maps a parsed vocabulary into the runtime shape the linter's `userWords` suppression path consumes. `source: "imported"`; synthetic `id` (`nanoid`) and `createdAt` per entry.
+
+### Changed
+
+- `src/config/walk-up.ts` internal `walkUp(start, filename)` helper added; `findConfigUp` and `findVocabularyUp` both delegate to it. ADR-0014's "parameterizing is YAGNI" reasoning was time-bound — with two callers the duplication was getting tedious. Public API unchanged.
+
+### Notes
+
+- `papia.dictionary.json` parser and `toUserWordEntries` are kept (deprecated by ADR-0025). The export surface is unchanged; only the canonical recommendation moves. text-cli emits the deprecation warning at load time.
+
 ## [0.2.0] — 2026-05-20
 
 Walk-up config discovery promoted from `@papia/text-cli` + NAU skip-mask fix.

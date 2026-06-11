@@ -8,6 +8,7 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY packages/text-core/package.json ./packages/text-core/
 COPY packages/llm-core/package.json ./packages/llm-core/
+COPY packages/skrebe-editor/package.json ./packages/skrebe-editor/
 COPY packages/skrebe-web/package.json ./packages/skrebe-web/
 
 # Skip postinstall (builds text-core + llm-core) — sources aren't available yet
@@ -22,6 +23,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/packages/text-core/node_modules ./packages/text-core/node_modules
 COPY --from=deps /app/packages/llm-core/node_modules ./packages/llm-core/node_modules
+COPY --from=deps /app/packages/skrebe-editor/node_modules ./packages/skrebe-editor/node_modules
 COPY --from=deps /app/packages/skrebe-web/node_modules ./packages/skrebe-web/node_modules
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 
@@ -38,6 +40,10 @@ RUN pnpm --filter @papia/text-core build
 # Build llm-core (depends on @papia/text-core)
 COPY packages/llm-core/ ./packages/llm-core/
 RUN pnpm --filter @papia/llm-core build
+
+# Build skrebe-editor (depends on @papia/text-core + @papia/llm-core; skrebe-web imports its dist/)
+COPY packages/skrebe-editor/ ./packages/skrebe-editor/
+RUN pnpm --filter @papia/skrebe-editor build
 
 # Build skrebe-web
 COPY packages/skrebe-web/ ./packages/skrebe-web/

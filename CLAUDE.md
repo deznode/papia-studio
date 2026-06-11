@@ -95,7 +95,8 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
    - Uses CodeMirror 6 for editing
    - Local-first with IndexedDB (Dexie) storage
    - Document format: `.papia.json` bundles containing source, target, segments, annotations, glossary
-   - Dictionary storage: `db.collections` + `db.collectionEntries` (Dexie v10, spec 048). Bundled datasets (Peace Corps) and user-owned collections share the same `DictionaryProvider` interface; user collections are the curator's add/import/export surface.
+   - Dictionary storage: `db.collections` + `db.collectionEntries` (Dexie v10/v11, spec 048 + spec 052). Bundled datasets (Peace Corps) and user-owned collections share the same `DictionaryProvider` interface; user collections are the curator's add/import/export surface. The legacy `db.userWords` table was dropped in v11 (spec 052 ADR-0026); `UserWordService` now thunks every CRUD operation to `db.collectionEntries` filtered to the default "My words" collection.
+   - Composer modals: `<WordEntryModal>` (add/edit/suggest-fix) and `<GlossaryEntryModal>` (add/edit/from-dictionary) are the only entry-composer surfaces (spec 052, ADR-0026). Both compose six shared primitives in `components/ui/` (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`, `useResponsiveModalShell`); the shell auto-swaps `<Modal>` ↔ `<BottomSheet>` at 768px. See `docs/skrebe/10-product/design-system.md` §6 (Modal pattern) for the composition recipe.
    - Translation-context opt-in: `db.userPreferences["translationContextCollections"]: string[]` lists writable collection IDs the user has toggled "Use for translation" (spec 049 FR-005). Default empty array (all off); reconciled on collection delete inside the same handler.
    - Joint preset bundle: `.papia-preset.json` envelope (`PapiaPresetBundle` v1) bundles one collection + the entire device-local global glossary for curator hand-off (spec 049 FR-007/008). Export from the per-collection kebab; import via the My Collections eyebrow with a preview-before-commit modal + atomic three-table Dexie transaction + skip-on-`source` glossary merge.
    - Depends on `@papia/text-core` shared package
@@ -130,7 +131,15 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 
 ## Project Conventions
 
-- **Project vocabulary vs glossary:** `papia.glossary.json` is *normative* (translation policy: must/should/avoid). `papia.vocabulary.txt` is *descriptive* (recognized Kriolu words for cSpell). Don't conflate them. See [ADR-0014](docs/adr/0014-papia-vocabulary-architecture.md).
+- **Three project files, three roles** (per ADR-0025, superseding ADR-0014):
+
+  | File | Role | Schema |
+  |---|---|---|
+  | `papia.config.json` | **Settings** — AI provider, dialect, strict-spec | JSON, Zod, locked v1 |
+  | `papia.glossary.json` | **Normative vocabulary** — translation policy (must/should/avoid) | JSON, Zod, locked v1.0 |
+  | `papia.vocabulary.txt` | **Descriptive vocabulary** — words this project uses (suppresses both ALUPEC orthography rules and cSpell unknown-word findings) | plain text, sorted, `#` comments, cSpell-native |
+
+  Don't conflate them. `papia.dictionary.json` (introduced in PR #112) is deprecated as of 0.4.0 — migrate entries into `papia.vocabulary.txt`. See [ADR-0025](docs/adr/0025-consolidate-vocabulary-files.md).
 
 ## Code Style
 

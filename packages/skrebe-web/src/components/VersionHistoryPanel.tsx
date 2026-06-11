@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import type { Version } from "@papia/text-core";
-import type { DiffSegment } from "@/hooks/useVersionHistory";
+import type { DiffSegment } from "@papia/skrebe-editor";
 import { VersionRow } from "./VersionRow";
 import { InlineDiff } from "./InlineDiff";
 import { RestoreDialog } from "./RestoreDialog";

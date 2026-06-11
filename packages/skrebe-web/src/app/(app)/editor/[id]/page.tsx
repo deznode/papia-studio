@@ -8,7 +8,7 @@ import type {
   Annotation,
   BundleMode,
   GlossaryEntry,
-  ReviewEvent,
+  PersistedProofread,
   SuggestionCandidate,
 } from "@papia/text-core";
 import {
@@ -19,6 +19,7 @@ import {
   segmentParagraphs,
   paragraphHash,
   paragraphId as buildParagraphId,
+  dictionaryWord,
 } from "@papia/text-core";
 import { toGlossaryContext, toUserWordContext } from "@/lib/prompts";
 import { EditorSelection } from "@codemirror/state";
@@ -35,24 +36,31 @@ import { ReviewLogPanel } from "@/components/ReviewLogPanel";
 import { VersionHistoryPanel } from "@/components/VersionHistoryPanel";
 import { GlossaryPanel } from "@/components/GlossaryPanel";
 import {
-  GlossaryEntryForm,
+  GlossaryEntryModal,
   type GlossaryScope,
-} from "@/components/GlossaryEntryForm";
+} from "@/components/Dictionary/GlossaryEntryModal";
 import { ImportScopeDialog } from "@/components/ImportScopeDialog";
 import { WordListPanel } from "@/components/WordListPanel";
 import { PanelIconStrip } from "@/components/PanelIconStrip";
-import { UserWordForm } from "@/components/UserWordForm";
+import {
+  WordEntryModal,
+  type WordEntrySubmission,
+} from "@/components/Dictionary/WordEntryModal";
 import { Spinner } from "@/components/ui/Spinner";
 import { Drawer } from "@/components/ui/Drawer";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { MobileTabBar } from "@/components/MobileTabBar";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLiveQuery } from "dexie-react-hooks";
+import { nanoid } from "nanoid";
 import type { UserWord } from "@/lib/storage/db";
-import { db } from "@/lib/storage/db";
+import {
+  db,
+  DEFAULT_COLLECTION_ID,
+  DEFAULT_COLLECTION_NAME,
+} from "@/lib/storage/db";
 import { UserWordService } from "@/lib/storage/user-words";
 import type { EditorHandle } from "@/components/Editor";
-import { addReviewEvent } from "@/lib/storage/bundles";
 import { pruneVersions } from "@/lib/storage/versions";
 import { exportMarkdown } from "@/lib/storage/export";
 import {
@@ -74,16 +82,26 @@ import {
   setActiveFile,
 } from "@/lib/project/active-file";
 import { showIdbDeepLinkFallbackToast } from "@/lib/project/idb-deep-link-fallback-toast";
-import { useAnnotations } from "@/hooks/useAnnotations";
+// spec 051 (T-17): the open-document state slice (annotations, segments, review
+// log, version history, TM ingestion) is now owned by `useSkrebeController` from
+// `@papia/skrebe-editor`. The host keeps everything else (FS orchestration,
+// autosave loop, useEffectiveGlossary, useSuggestions, useProofread, chrome).
+import {
+  useSkrebeController,
+  tmIngestionSkipMessage,
+} from "@papia/skrebe-editor";
+import { TranslationMemoryService } from "@/lib/storage/translation-memory";
+// Deep-link auto-reopen (from main): saved-handle reopen + FS-mode flip.
+import {
+  AUTO_REOPEN_TOAST_ID,
+  tryAutoReopenOnDeepLink,
+} from "@/lib/project/auto-reopen-on-deep-link";
+import { saveDirHandle } from "@/lib/storage/dir-handle-store";
 import { useSuggestions } from "@/hooks/useSuggestions";
-import { useVersionHistory } from "@/hooks/useVersionHistory";
-import { useReviewLog } from "@/hooks/useReviewLog";
-import { useSegments } from "@/hooks/useSegments";
 import { useEffectiveGlossary } from "@/hooks/useEffectiveGlossary";
 import { useDictionaryContext } from "@/hooks/useDictionaryContext";
 import { useProjectConfig } from "@/hooks/useProjectConfig";
 import { resolveEffectiveGlossary } from "@/lib/glossary/project-glossary-source";
-import { useTMIngestion } from "@/hooks/useTMIngestion";
 import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
 import {
@@ -101,7 +119,15 @@ import { ProposalRail } from "@/components/proofread/ProposalRail";
 import { ProposalSheet } from "@/components/proofread/mobile/ProposalSheet";
 import { useProofread } from "@/hooks/useProofread";
 import { useWorkbenchShortcuts } from "@/hooks/useWorkbenchShortcuts";
-import { applyProposalInEditor } from "@/lib/editor/proofread-apply";
+import {
+  applyProposalInEditor,
+  StaleProposalError,
+} from "@/lib/editor/proofread-apply";
+import { findLiveParagraphByHashPrefix } from "@/lib/proofread/locate-paragraph";
+import {
+  proofreadSnapshotsEqual,
+  serializeForPersistence,
+} from "@/lib/proofread/types";
 import {
   acceptAllHunks,
   buildHunks,
@@ -124,6 +150,18 @@ import {
 } from "@/lib/proofread/stale-detector";
 import type { ProofreadParagraphRequest } from "@/services/proofreadService";
 
+// Stable placeholder fed to `useSkrebeController` while `bundle` is still
+// loading (null). It carries NO source/target, so the controller's
+// open-document hooks behave exactly as the host's old `useAnnotations(null)` /
+// `useSegments(bundle:null)` did (empty annotations, no segment reconcile on
+// first paint). The host still gates the editor JSX on its own `bundle`.
+const EMPTY_BUNDLE: DocumentBundle = {
+  version: "0.3",
+  meta: { id: "", title: "", createdAt: "", updatedAt: "" },
+  reviewLog: [],
+  versions: [],
+};
+
 export default function EditorPage() {
   const params = useParams();
   const router = useRouter();
@@ -133,7 +171,7 @@ export default function EditorPage() {
   const { settings } = useSettings();
   const isMobile = useIsMobile();
   const adapter = useStorageAdapter();
-  const { mode: storageMode } = useStorageMode();
+  const { mode: storageMode, setMode, registerFsAdapter } = useStorageMode();
 
   // State
   const [bundles, setBundles] = useState<BundleListItem[]>([]);
@@ -210,10 +248,24 @@ export default function EditorPage() {
     [wordCorrections]
   );
 
-  // Merge user words + correction words for linter
+  // Project-root config (spec 036 W3 + ADR-0025). In FS mode, surfaces
+  // papia.glossary.json / papia.tm.json / papia.vocabulary.txt from the open
+  // folder. Reloads on window focus, plus an explicit `reload()` after
+  // lazy-create writes. IDB mode has no project root → all three are null.
+  const { glossary: projectGlossary, userWords: projectVocabulary } =
+    useProjectConfig(adapter);
+
+  // Merge three userWords sources: per-document IDB userWords (curator-added
+  // via the UserWordForm), correction-overlay derivations (WordCorrections),
+  // and the project-level `papia.vocabulary.txt` (ADR-0025) when present.
+  // Dedup is left to the linter's chokepoint (case-insensitive full-word).
   const allUserWords = useMemo(
-    () => [...userWords, ...correctionAsUserWords],
-    [userWords, correctionAsUserWords]
+    () => [
+      ...userWords,
+      ...correctionAsUserWords,
+      ...(projectVocabulary ?? []),
+    ],
+    [userWords, correctionAsUserWords, projectVocabulary]
   );
 
   // Effective glossary: merges global (device-local) + per-bundle entries.
@@ -225,11 +277,6 @@ export default function EditorPage() {
   // Note: bundle?.glossary reference is stable across text changes (spread copies by reference)
   // — only changes on glossary CRUD operations, which is the desired behavior.
   const effectiveGlossary = useEffectiveGlossary(bundle?.glossary);
-
-  // Project-root config (spec 036 W3). In FS mode, surfaces
-  // papia.glossary.json / papia.tm.json from the open folder. Reloads on
-  // window focus, plus an explicit `reload()` after lazy-create writes.
-  const { glossary: projectGlossary } = useProjectConfig(adapter);
 
   // Linter-facing glossary. In FS mode with a project file, the file is
   // canonical (ADR-0012 P1); otherwise we fall back to the IDB-merged list.
@@ -275,6 +322,13 @@ export default function EditorPage() {
   // to the persisted value when a rename fails (collision, empty slug, etc.).
   // Updated on bundle load and on successful rename.
   const lastCommittedTitleRef = useRef<string>("");
+  // Spec 050 follow-up — late-bound hydrate callback used by the load effect.
+  // `useProofread()` is declared further down (its other state plumbing must
+  // run first) so the load effect can't reach `proofread.hydrate` directly;
+  // it reads through this ref, which the late mirror effect keeps current.
+  const proofreadHydrateRef = useRef<
+    ((snapshot: PersistedProofread) => void) | null
+  >(null);
   // Bumped after rename succeeds so the FS-mode `<FileTree/>` re-fetches
   // `listFiles()` and shows the new filename without waiting for the
   // window-focus listener.
@@ -359,6 +413,13 @@ export default function EditorPage() {
                 : "Sotavento"
             );
           }
+          // Spec 050 follow-up — restore the proofread review state so the
+          // "last run X ago" chip and the pending proposal queue survive a
+          // refresh / document re-open. No-op when the bundle was never
+          // proofread.
+          if (pruned.proofread) {
+            proofreadHydrateRef.current?.(pruned.proofread);
+          }
         }
       } catch (err) {
         console.error("Failed to load bundle:", err);
@@ -427,17 +488,57 @@ export default function EditorPage() {
   // with a `?file=` deep-link — the FS-only path can't be honored, but the
   // bundle still loads by id so we want to explain the fallback rather
   // than silently dropping the parameter.
+  //
+  // Deep-link auto-reopen: if the user has previously authorized a folder
+  // (saved handle in IDB), `tryAutoReopenOnDeepLink` either silently flips
+  // to FS mode (permission still granted) or surfaces a sticky actionable
+  // toast offering one-click reopen. Only when there's no saved handle to
+  // act on do we fall back to the original explain-and-drop behavior. The
+  // mode flip re-runs this effect on the FS branch, which derives
+  // activeFilePath from the still-intact `?file=` URL param.
   useEffect(() => {
-    if (storageMode !== "fs") {
-      if (getActiveFile()) showIdbDeepLinkFallbackToast();
-      setActiveFilePath(null);
-      clearActiveFile();
+    if (storageMode === "fs") {
+      // Dismiss any leftover auto-reopen prompt: the user activated FS via
+      // a different surface (e.g. home-page Reopen) while the toast was open.
+      toast.dismiss(AUTO_REOPEN_TOAST_ID);
+      const fromUrl = getActiveFile();
+      setActiveFilePath(fromUrl ?? null);
       return;
     }
-    const fromUrl = getActiveFile();
-    // Deep-link wins; otherwise defer to the reconcile effect (null = inert).
-    setActiveFilePath(fromUrl ?? null);
-  }, [storageMode, bundleId]);
+    if (!getActiveFile()) {
+      setActiveFilePath(null);
+      return;
+    }
+    let cancelled = false;
+    void tryAutoReopenOnDeepLink({
+      // No cancelled gate here: the toast click is a user-intent signal
+      // we honor even if this effect already tore down (e.g. nav-away then
+      // back to a `?file=`-less route). `registerFsAdapter` / `setMode`
+      // come from a provider above this route, so calling them post-unmount
+      // is safe — they update the global storage context, not editor-local
+      // state.
+      activateFsMode: ({ fsAdapter, handle }) => {
+        registerFsAdapter(fsAdapter);
+        void saveDirHandle(handle);
+        setMode("fs");
+      },
+      onPermissionDenied: () => {
+        if (cancelled) return;
+        clearActiveFile();
+        setActiveFilePath(null);
+      },
+    }).then((outcome) => {
+      if (cancelled) return;
+      if (outcome === "no-saved-handle") {
+        showIdbDeepLinkFallbackToast();
+        clearActiveFile();
+        setActiveFilePath(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [storageMode, bundleId, registerFsAdapter, setMode]);
 
   // Capture mtime snapshot when a bundle finishes loading in FS mode. This
   // arms external-edit detection for the next flush. Failures are non-fatal
@@ -583,21 +684,64 @@ export default function EditorPage() {
     delay: settings.autosaveInterval,
   });
 
-  // Quality checks (ALUPEC linting + preservation + glossary enforcement)
-  // Respects user settings for enabling/disabling checks
-  const {
-    annotations,
-    summary: checkSummary,
-    isChecking,
-    runChecks,
-  } = useAnnotations(bundle?.source?.text ?? "", bundle?.target?.text ?? "", {
+  // ── Open-document state (spec 051, T-17) ─────────────────────────────────
+  // One controller call replaces the host's useAnnotations / useSegments /
+  // useReviewLog / useVersionHistory / useTMIngestion + the review-event /
+  // functional-updater plumbing. The host keeps its own AI wiring
+  // (useSuggestions + translateOptions), autosave loop, FS orchestration, and
+  // useEffectiveGlossary — so NO `adapters` are passed (the controller's adapter
+  // seam serves external embedders; skrebe-web keeps its /api wiring).
+  const editorController = useSkrebeController({
+    bundle: bundle ?? EMPTY_BUNDLE,
+    onBundleChange: setBundle,
+    variant: variantToPreference(variant),
     glossary: linterGlossary,
-    dialect: variantToPreference(variant),
-    userWords: allUserWords, // User words + corrections suppress false positives
-    alupecEnabled: settings.alupecEnabled,
-    glossaryEnabled: settings.glossaryEnabled,
-    strictSpec: settings.strictSpec,
+    tmService: TranslationMemoryService,
+    // Surface a silent TM-ingestion skip at the moment of approval, so the
+    // user knows their approval was NOT saved to memory (the passive "TM
+    // paused" status chip is easy to miss). Stable id de-dupes repeat skips.
+    onTMIngestionSkipped: (skip) => {
+      toast.warning(tmIngestionSkipMessage(skip), {
+        id: "tm-ingestion-skipped",
+      });
+    },
+    linterOptions: {
+      userWords: allUserWords, // user words + corrections suppress false positives
+      alupecEnabled: settings.alupecEnabled,
+      glossaryEnabled: settings.glossaryEnabled,
+      strictSpec: settings.strictSpec,
+    },
   });
+
+  // Aliases — preserve the binding names the rest of this component already
+  // uses so every downstream reference is unchanged.
+  const { annotations, checkSummary, isChecking, runChecks } = editorController;
+  const segments = editorController.segments;
+  const approveSegment = editorController.actions.approveSegment;
+  const unapproveSegment = editorController.actions.unapproveSegment;
+  const approvedCount = editorController.approvedSegmentCount;
+  const totalCount = editorController.totalSegmentCount;
+  const getSegmentAtPosition = editorController.getSegmentAtPosition;
+  const isTMAligned = editorController.isTMAligned;
+  // The controller's onReviewEvent stamps the event into reviewLog AND runs TM
+  // ingestion on approved / edited-from-approved — identical to the old
+  // handleReviewEvent. Keep the name so existing call sites are unchanged.
+  const handleReviewEvent = editorController.actions.onReviewEvent;
+  const {
+    versions,
+    selectedVersionId,
+    targetDiff,
+    sourceDiff,
+    createSnapshot,
+    renameVersion,
+    restoreVersion,
+    deleteVersion,
+    selectVersion,
+  } = editorController.versionHistory;
+  const reviewLogEvents = editorController.reviewLog.events;
+  const reviewLogFilter = editorController.reviewLog.filter;
+  const setReviewLogFilter = editorController.reviewLog.setFilter;
+  const reviewLogStats = editorController.reviewLog.stats;
 
   // Convert glossary and user words to lightweight prompt context types.
   // Suggestion candidates and AI prompt scaffolding share the linter's view of
@@ -673,6 +817,28 @@ export default function EditorPage() {
     useState<ProofreadRegister>("neutral");
   const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
   const proofread = useProofread();
+  // Spec 050 follow-up — keep the load-time ref pointing at the live
+  // `hydrate` callback so the bundle-load effect (declared further up) can
+  // restore the persisted snapshot once the async load resolves.
+  useEffect(() => {
+    proofreadHydrateRef.current = proofread.hydrate;
+  }, [proofread.hydrate]);
+
+  // Spec 050 follow-up — mirror the proofread reducer into the bundle so the
+  // IDB autosave path naturally writes `DocumentBundle.proofread` on every
+  // reducer transition (accept / ignore / new run). `proofreadSnapshotsEqual`
+  // breaks the `setBundle → bundle changes → effect re-runs` cycle by
+  // short-circuiting when the snapshot already matches what's on the bundle.
+  // FS mode: the dedicated `useAutosaveOnSwitch` path writes content only,
+  // not the sidecar, so persistence in FS mode requires a separate save
+  // trigger (tracked as a follow-up — primary user flow is IDB).
+  useEffect(() => {
+    if (!bundle) return;
+    const snapshot = serializeForPersistence(proofread.state);
+    if (proofreadSnapshotsEqual(bundle.proofread, snapshot)) return;
+    setBundle({ ...bundle, proofread: snapshot });
+  }, [proofread.state, bundle]);
+
   // Activity-bar / mobile-tab badge: count only ACTIONABLE proposals.
   // The reducer keeps applied/ignored/outdated entries in `state.proposals`
   // for audit history, so the dict size never shrinks on accept/reject —
@@ -717,27 +883,6 @@ export default function EditorPage() {
     glossary: glossaryContext,
     userWords: userWordContext,
   });
-
-  // Version history
-  const {
-    versions,
-    selectedVersionId,
-    targetDiff,
-    sourceDiff,
-    createSnapshot,
-    renameVersion,
-    restoreVersion,
-    deleteVersion,
-    selectVersion,
-  } = useVersionHistory({ bundle, onBundleChange: setBundle });
-
-  // Review log
-  const {
-    events: reviewLogEvents,
-    filter: reviewLogFilter,
-    setFilter: setReviewLogFilter,
-    stats: reviewLogStats,
-  } = useReviewLog({ reviewLog: bundle?.reviewLog ?? [] });
 
   // Handlers
   // W7 §10b — mode must be chosen explicitly at creation time via the
@@ -1007,56 +1152,11 @@ export default function EditorPage() {
     });
   }, []);
 
-  // Translation Memory ingestion on segment approval/unapproval
-  const {
-    handleApproval: handleTMApproval,
-    handleUnapproval: handleTMUnapproval,
-    isAligned: isTMAligned,
-  } = useTMIngestion(bundle);
-
-  const handleReviewEvent = useCallback(
-    (event: Omit<ReviewEvent, "id" | "timestamp">) => {
-      setBundle((prev) => {
-        if (!prev) return prev;
-        return addReviewEvent(prev, event);
-      });
-      // TM ingestion: store approved segment as translation pair
-      if (event.type === "approved" && event.segmentId) {
-        handleTMApproval(event.segmentId);
-      }
-      // TM cleanup: remove entry when reconciler demotes approved → edited
-      if (
-        event.type === "edited" &&
-        event.segmentId &&
-        (event.data as Record<string, unknown>)?.from === "approved"
-      ) {
-        handleTMUnapproval(event.segmentId);
-      }
-    },
-    [handleTMApproval, handleTMUnapproval]
-  );
-
-  // Functional bundle updater for useSegments (filters null)
-  const handleBundleUpdate = useCallback(
-    (updater: (prev: DocumentBundle) => DocumentBundle) => {
-      setBundle((prev) => (prev ? updater(prev) : prev));
-    },
-    []
-  );
-
-  // Segments (paragraph-level approval tracking)
-  const {
-    segments,
-    approveSegment,
-    unapproveSegment,
-    approvedCount,
-    totalCount,
-    getSegmentAtPosition,
-  } = useSegments({
-    bundle,
-    onBundleChange: handleBundleUpdate,
-    onReviewEvent: handleReviewEvent,
-  });
+  // Segment + TM ingestion + review-event state now live in `editorController`
+  // (spec 051, T-17). `segments`, `approveSegment`, `unapproveSegment`,
+  // `approvedCount`, `totalCount`, `getSegmentAtPosition`, `isTMAligned`, and
+  // `handleReviewEvent` are aliased from it above. The controller's
+  // `unapproveSegment` performs the TM cleanup the old keyboard path did.
 
   // Compute segment decoration data for the editor
   const segmentData = useMemo<SegmentDecoration[]>(
@@ -1241,7 +1341,7 @@ export default function EditorPage() {
   // Inline "Add to dictionary" handler for ALUPEC annotations
   const handleAddToWordList = useCallback(
     async (annotation: Annotation) => {
-      const word = annotation.data?.found;
+      const word = dictionaryWord(annotation.data);
       if (!word) return;
       await UserWordService.create({ word });
       await refreshUserWords();
@@ -1277,6 +1377,33 @@ export default function EditorPage() {
       setUserWordInitialText(undefined);
     },
     [userWords, refreshUserWords]
+  );
+
+  /**
+   * Spec 052 W3/T-18 adapter: translate the unified `WordEntryModal`
+   * payload into the legacy `UserWord` shape so `handleUserWordSave`
+   * keeps owning the write path. `UserWordService` now thunks to
+   * `db.collectionEntries` under the hood (see `lib/storage/user-words.ts`),
+   * so writes land in the canonical "My words" collection per FR-004.
+   */
+  const handleAddWord = useCallback(
+    async (submission: WordEntrySubmission) => {
+      if (submission.mode === "suggest-fix") return;
+      const base: UserWord = {
+        id: submission.mode === "edit" ? submission.entryId : nanoid(),
+        word: submission.word,
+        english: submission.english || undefined,
+        pos: submission.pos || undefined,
+        dialect: submission.dialect,
+        example: submission.example,
+        source: userWordFormEntry?.source ?? "user",
+        createdAt: userWordFormEntry?.createdAt ?? new Date().toISOString(),
+        notes: userWordFormEntry?.notes,
+        flags: userWordFormEntry?.flags,
+      };
+      await handleUserWordSave(base);
+    },
+    [handleUserWordSave, userWordFormEntry]
   );
 
   const handleUserWordDelete = useCallback(
@@ -1723,16 +1850,21 @@ export default function EditorPage() {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
-      const colon = paragraphId.lastIndexOf(":");
-      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        const liveSlice = view.state.doc.sliceString(
-          offset,
-          Math.min(offset + proposal.before.length, view.state.doc.length)
+        // Re-locate the paragraph by hash prefix. After a prior accept that
+        // changed the document length, the `startOffset` encoded in
+        // `paragraphId` no longer points at the right slice — but the hash
+        // prefix is still a structural identifier for the paragraph's
+        // content (which this accept hasn't touched yet).
+        const match = await findLiveParagraphByHashPrefix(
+          view.state.doc.toString(),
+          paragraphId
         );
-        const expectedParagraphHash = await paragraphHash(liveSlice);
-        applyProposalInEditor(view, proposal, offset, {
-          expectedParagraphHash,
+        if (!match) {
+          throw new StaleProposalError(paragraphId, "before-mismatch");
+        }
+        applyProposalInEditor(view, proposal, match.startOffset, {
+          expectedParagraphHash: match.hash,
         });
         proofread.acceptCard(paragraphId);
       } catch (err) {
@@ -1752,16 +1884,16 @@ export default function EditorPage() {
       const view = targetEditorRef.current?.getView();
       const proposal = proofread.state.proposals[paragraphId];
       if (!view || !proposal) return;
-      const colon = paragraphId.lastIndexOf(":");
-      const offset = colon !== -1 ? Number(paragraphId.slice(colon + 1)) : 0;
       try {
-        const liveSlice = view.state.doc.sliceString(
-          offset,
-          Math.min(offset + proposal.before.length, view.state.doc.length)
+        const match = await findLiveParagraphByHashPrefix(
+          view.state.doc.toString(),
+          paragraphId
         );
-        const expectedParagraphHash = await paragraphHash(liveSlice);
-        applyProposalInEditor(view, { ...proposal, after }, offset, {
-          expectedParagraphHash,
+        if (!match) {
+          throw new StaleProposalError(paragraphId, "before-mismatch");
+        }
+        applyProposalInEditor(view, { ...proposal, after }, match.startOffset, {
+          expectedParagraphHash: match.hash,
         });
         proofread.editAndAccept(paragraphId, after);
       } catch {
@@ -2260,8 +2392,8 @@ export default function EditorPage() {
           const seg = getSegmentAtPosition(view.state.selection.main.head);
           if (seg) {
             if (seg.status === "approved") {
+              // controller's unapproveSegment also drops the TM pair
               unapproveSegment(seg.id);
-              handleTMUnapproval(seg.id);
             } else {
               approveSegment(seg.id);
             }
@@ -2317,7 +2449,6 @@ export default function EditorPage() {
     approveSegment,
     unapproveSegment,
     getSegmentAtPosition,
-    handleTMUnapproval,
   ]);
 
   // Loading state
@@ -2869,10 +3000,17 @@ export default function EditorPage() {
 
         {/* Glossary entry form dialog */}
         {isGlossaryFormOpen && (
-          <GlossaryEntryForm
-            entry={glossaryFormEntry}
-            initialSource={glossaryFormInitialSource}
-            initialTarget={glossaryFormInitialTarget}
+          <GlossaryEntryModal
+            open={isGlossaryFormOpen}
+            onClose={() => {
+              setIsGlossaryFormOpen(false);
+              setGlossaryFormEntry(undefined);
+              setGlossaryFormInitialSource(undefined);
+              setGlossaryFormInitialTarget(undefined);
+            }}
+            mode={glossaryFormEntry ? "edit" : "add"}
+            context="editor"
+            showScopeToggle
             initialScope={
               glossaryFormEntry &&
               effectiveGlossary.find(
@@ -2886,29 +3024,36 @@ export default function EditorPage() {
                   ? "bundle"
                   : "global"
             }
-            onSave={handleScopedGlossarySave}
-            onCancel={() => {
-              setIsGlossaryFormOpen(false);
-              setGlossaryFormEntry(undefined);
-              setGlossaryFormInitialSource(undefined);
-              setGlossaryFormInitialTarget(undefined);
-            }}
+            initialSource={glossaryFormInitialSource}
+            initialTargets={
+              glossaryFormInitialTarget
+                ? [glossaryFormInitialTarget]
+                : undefined
+            }
+            editingEntry={glossaryFormEntry}
+            existingGlossary={effectiveGlossary}
+            onSubmit={handleScopedGlossarySave}
           />
         )}
 
-        {/* User word form dialog */}
-        {isUserWordFormOpen && (
-          <UserWordForm
-            word={userWordFormEntry}
-            initialWord={userWordInitialText}
-            onSave={handleUserWordSave}
-            onCancel={() => {
-              setIsUserWordFormOpen(false);
-              setUserWordFormEntry(undefined);
-              setUserWordInitialText(undefined);
-            }}
-          />
-        )}
+        {/* User word entry modal (Spec 052 W3/T-18 — replaces UserWordForm). */}
+        <WordEntryModal
+          open={isUserWordFormOpen}
+          context="editor"
+          mode={userWordFormEntry ? "edit" : "add"}
+          entry={userWordFormEntry ?? null}
+          initialWord={userWordInitialText}
+          collections={[
+            { id: DEFAULT_COLLECTION_ID, name: DEFAULT_COLLECTION_NAME },
+          ]}
+          defaultCollectionId={DEFAULT_COLLECTION_ID}
+          onClose={() => {
+            setIsUserWordFormOpen(false);
+            setUserWordFormEntry(undefined);
+            setUserWordInitialText(undefined);
+          }}
+          onSubmit={handleAddWord}
+        />
 
         {/* Pane removal confirmation (only when the pane has content) */}
         {pendingPaneRemoval && (

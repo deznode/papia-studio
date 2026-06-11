@@ -11,6 +11,7 @@ export interface MobileDetailProps {
   activeProvider: string;
   onBack: () => void;
   onSuggestFix: () => void;
+  onFlag: () => void;
 }
 
 const DATASET_LABEL: Record<string, string> = {
@@ -28,8 +29,15 @@ function padEntryNumber(value: string): string {
 }
 
 export function MobileDetail(props: MobileDetailProps) {
-  const { entry, correction, providers, activeProvider, onBack, onSuggestFix } =
-    props;
+  const {
+    entry,
+    correction,
+    providers,
+    activeProvider,
+    onBack,
+    onSuggestFix,
+    onFlag,
+  } = props;
 
   const datasetLabel = useMemo(() => {
     const meta = providers.find((p) => p.id === activeProvider);
@@ -258,8 +266,14 @@ export function MobileDetail(props: MobileDetailProps) {
           </button>
           <button
             type="button"
+            onClick={onFlag}
             aria-label="Flag entry"
-            className="inline-flex h-12 w-12 items-center justify-center rounded-[12px] border border-[#E5E5EA] bg-white text-[#1C1C1E]"
+            aria-pressed={flags.length > 0}
+            className={`inline-flex h-12 w-12 items-center justify-center rounded-[12px] border ${
+              flags.length > 0
+                ? "border-[var(--warning)] bg-[oklch(0.82_0.16_85_/_0.14)] text-[var(--warning)]"
+                : "border-[#E5E5EA] bg-white text-[#1C1C1E]"
+            }`}
           >
             <svg
               className="h-5 w-5"

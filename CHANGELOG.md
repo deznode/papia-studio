@@ -7,6 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+#### @papia/skrebe-web
+
+- **Entry modal consolidation** (spec [052-entry-modal-consolidation](arkhe/specs/052-entry-modal-consolidation/), [#135](../../pull/135), [ADR-0026](docs/adr/0026-entry-modal-consolidation.md)): every dictionary/glossary entry-composer surface is now one of two modals — `WordEntryModal` (add / edit / suggest-fix) and `GlossaryEntryModal` (add / edit / from-dictionary) — built from six shared `components/ui/` primitives (`ModalHeader`, `ModalFooter`, `ChipInput`, `SegmentedPolicy`, `ScopePillToggle`, `useResponsiveModalShell`) that auto-swap `<Modal>` ↔ `<BottomSheet>` at 768px.
+  - **Mobile flag-picker** ([#137](../../pull/137)): dictionary entries get a bottom-sheet flag picker on mobile.
+  - **Dexie v11**: the legacy `userWords` table is dropped; `UserWordService` now thunks all CRUD to `collectionEntries` (the default "My words" collection).
+- **Settings page redesign** ([#138](../../pull/138)): two-pane desktop layout + mobile drill-in navigation.
+
+#### @papia/skrebe-editor
+
+- **Embeddable `@papia/skrebe-editor` package** (spec [051-skrebe-editor-embeddable](arkhe/specs/051-skrebe-editor-embeddable/), [#127](../../pull/127), [ADR-0024](docs/adr/0024-skrebe-editor-as-embeddable-package.md)): Skrebe's open-document editing surface is extracted into a controlled-mode React package (the host owns the bundle, persistence, autosave loop, and FS orchestration). npm publish is deferred while `@papia/text-core` / `@papia/llm-core` remain private.
+
+#### @papia/text-core
+
+- **ALUPEC NPI concord carve-outs** (spec [053-alupec-npi-concord-carveouts](arkhe/specs/053-alupec-npi-concord-carveouts/), [#136](../../pull/136)): negative-polarity-item concord is split by syntactic category (strict-argument NPIs vs adverbial NPIs) rather than per-case exceptions; clause-initial `nunka` is exempt, and the `sen`/`sem` licenser is clause-scoped via `CLAUSE_BOUNDARY_PATTERN`.
+
+### Changed
+
+#### Project-wide
+
+- **Descriptive vocabulary consolidated into `papia.vocabulary.txt`** ([#134](../../pull/134), [ADR-0025](docs/adr/0025-consolidate-vocabulary-files.md)): a single plain-text, sorted, cSpell-native `papia.vocabulary.txt` now suppresses both ALUPEC orthography rules and cSpell unknown-word findings. Establishes the "three project files, three roles" convention (`papia.config.json` settings / `papia.glossary.json` normative vocabulary / `papia.vocabulary.txt` descriptive vocabulary), superseding [ADR-0014](docs/adr/0014-papia-vocabulary-architecture.md).
+  - **`@papia/vscode-papia@0.5.0`**: bumped for `papia.vocabulary.txt` parity.
+- **Deploy + packaging**: new GitHub Actions workflow deploys `skrebe-web` on `skrebe-web-v*` tags; the Dockerfile now stages `@papia/skrebe-editor` (spec 051 follow-up).
+
+#### @papia/text-core
+
+- **Add-to-dictionary saves the full word**, not just the matched fragment.
+
+### Deprecated
+
+- **`papia.dictionary.json`** (introduced in PR #112) as of 0.4.0 — migrate entries into `papia.vocabulary.txt` ([ADR-0025](docs/adr/0025-consolidate-vocabulary-files.md)).
+
 ## [0.13.0] - 2026-06-04
 
 ### Added

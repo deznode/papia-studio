@@ -6,6 +6,24 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.4.1] — 2026-06-11
+
+Patch release: rebuilds against `@papia/text-core` ALUPEC refinements that flow through `papia lint` / `fix` / `suggest`. No `packages/text-cli/` source changes — the bundled rule engine updated.
+
+### Changed
+
+- **`ALUPEC_NEGATION_NPI` scoped to negative arguments** (spec `053-alupec-npi-concord-carveouts`, shipped in `@papia/text-core`). The rule no longer treats all four NPIs identically:
+  - `ningen` / `nada` / `ninhun` remain negative arguments requiring strict `ka` concord (preverbal subjects unchanged).
+  - **`nunka` recategorized from strict-concord argument to negative adverb.** Bare `nunka` in imperatives and elliptical contrasts (`Nunka skexi …`, `senpri X, nunka Y`) is now exempt; preverbal `nunka` + finite clause without `ka` downgrades `error` → `warning`.
+  - A `sen` / `sem` ("without") token now licenses a following NPI in the same clause (`Sen instala nada` → clean), scoped so a code-call boundary (`sem list(), nada …`) still flags the real preverbal-subject error.
+  - An NPI inside a parenthetical gloss list (`(vazi, zeru, nada)`) is no longer flagged.
+  - Closes the 14 false-positive residual set from the Skola `intro-python` corpus.
+- **`getFullWord` is now Unicode-aware.** Word-boundary expansion (used for `userWords` / proper-noun allowlist matching) uses the Unicode word-char class instead of ASCII `\w`, so a Kriolu word is no longer split at its diacritics (e.g. `nhambú`, `ságu`) when checked against the allowlist.
+
+### Added
+
+- **Diagnostics carry `data.word`** — the full word containing the matched span (rules match narrow fragments like `qu` inside `Joaquim`). Additive: JSON consumers gain the field; existing `start` / `end` ranges and `data.found` are unchanged.
+
 ## [0.4.0] — 2026-06-09
 
 Consolidate descriptive vocabulary into `papia.vocabulary.txt` per ADR-0025; deprecate `papia.dictionary.json`.

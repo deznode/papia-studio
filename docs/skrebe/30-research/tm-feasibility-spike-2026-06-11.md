@@ -92,11 +92,11 @@ The single highest-leverage next move is **G1 (the eval corpus)**, because it is
 
 **Verdict carried forward:** segmentation (G2) has the largest measured payoff; the silent-failure fixes (G3/G4) are correctness, not measurement, and should land before any reuse-rate is trusted in the wild.
 
-### Phase 1 — Harden silent failures (correctness) `~1 session`
+### Phase 1 — Harden silent failures (correctness) ✅ DONE 2026-06-11
 
-- G3: surface misaligned-ingestion as a real UI signal (toast/banner) instead of `console.warn`; consider falling back to positional approval.
-- G4: replace index-positional LLM remap with a robust mapping (sentinel-delimited paragraphs or per-paragraph LLM calls).
-- Regression tests for both.
+- **G3 fixed**: `useTMIngestion` reports a typed skip (`not-aligned` / `segment-not-found` / `paragraph-missing`) via an `onSkip` callback, threaded through `useSkrebeController` as `onTMIngestionSkipped`; the editor host toasts at the moment of approval (complements the passive "TM paused" chip). Hook test added (4 cases).
+- **G4 fixed**: `translateWithTM` keeps the batched fast path only when the LLM's returned paragraph count matches; on drift it recovers by translating each unmatched paragraph individually (unambiguous mapping) instead of the silent index-positional remap. Fallback + fast-path tests added.
+- Commit `d4e4657`. Full suites green (skrebe-editor 70, skrebe-web 1517).
 
 ### Phase 2 — Surface + control (UX) `~1–2 sessions`
 

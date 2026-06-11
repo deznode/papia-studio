@@ -13,6 +13,11 @@ on:
   # Escape hatch for on-demand redeploys / rollbacks without cutting a new tag.
   # Remove this block if you want strictly tag-gated deploys.
   workflow_dispatch:
+    inputs:
+      rollback_image:
+        description: "Rollback: redeploy a prior image label (e.g. skrebe-web-v0.1.0). Leave empty to build fresh from source."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -50,8 +55,13 @@ jobs:
             exit 1
           fi
 
+      # The action installs the binary as `flyctl` (NOT `fly`) and adds it to PATH —
+      # so every step below must call `flyctl`, not the laptop-only `fly` alias.
+      # Pin the CLI version for reproducible CI; bump via Renovate.
       - name: Setup flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
+        with:
+          version: 0.4.59 # renovate: datasource=github-releases depName=flyctl packageName=superfly/flyctl
 
       # Deploy from repo root: the monorepo Dockerfile builds the workspace
       # dependency chain (text-core -> llm-core -> skrebe-editor -> skrebe-web).
@@ -65,18 +75,36 @@ jobs:
       #     UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN already live in Fly
       #     secrets (set once per environment via `fly secrets set`). CI never
       #     touches them — fly deploy injects them at runtime.
+      # Two paths:
+      #   - rollback_image set (manual dispatch): redeploy that exact image label with
+      #     no rebuild (--strategy immediate). Fly has no `apps rollback`; redeploying a
+      #     prior image is the supported rollback mechanism.
+      #   - otherwise: build fresh and tag the image with the git ref (--image-label) so
+      #     a future rollback can target `registry.fly.io/skrebe:skrebe-web-v<x>` by name
+      #     instead of decoding opaque auto-generated deployment labels.
       - name: Deploy to Fly
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
           CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+          ROLLBACK_IMAGE: ${{ inputs.rollback_image }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          fly deploy . \
-            --config packages/skrebe-web/fly.toml \
-            --dockerfile packages/skrebe-web/Dockerfile \
-            --remote-only \
-            --build-arg "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY}"
+          if [ -n "$ROLLBACK_IMAGE" ]; then
+            echo "::notice::Rolling back to registry.fly.io/skrebe:${ROLLBACK_IMAGE}"
+            flyctl deploy . \
+              --config packages/skrebe-web/fly.toml \
+              --image "registry.fly.io/skrebe:${ROLLBACK_IMAGE}" \
+              --strategy immediate
+          else
+            flyctl deploy . \
+              --config packages/skrebe-web/fly.toml \
+              --dockerfile packages/skrebe-web/Dockerfile \
+              --remote-only \
+              --image-label "${REF_NAME}" \
+              --build-arg "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=${CLERK_PUBLISHABLE_KEY}"
+          fi
 
-      # `fly deploy` blocks until health checks (/api/health) pass and exits
+      # `flyctl deploy` blocks until health checks (/api/health) pass and exits
       # non-zero on failure, so no extra polling step is needed.
       - name: Deploy summary
         if: success()
@@ -84,6 +112,11 @@ jobs:
           VERSION: ${{ steps.pkg.outputs.version }}
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
+          ROLLBACK_IMAGE: ${{ inputs.rollback_image }}
         run: |
-          echo "✅ Deployed skrebe-web v${VERSION} to Fly app 'skrebe' (iad)."
-          echo "Trigger: ${EVENT_NAME} (${REF_NAME})"
+          if [ -n "$ROLLBACK_IMAGE" ]; then
+            echo "↩️ Rolled back skrebe-web to image '${ROLLBACK_IMAGE}' on Fly app 'skrebe' (iad)."
+          else
+            echo "✅ Deployed skrebe-web v${VERSION} to Fly app 'skrebe' (iad)."
+            echo "Trigger: ${EVENT_NAME} (${REF_NAME})"
+          fi

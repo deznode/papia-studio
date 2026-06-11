@@ -70,7 +70,6 @@ export interface TMQueryOutcome {
 /** Aggregate metrics for one threshold over the query set. */
 export interface TMThresholdMetrics {
   threshold: number;
-  total: number;
   positives: number; // queries that expect a match
   negatives: number; // distractors (expect null)
   truePositives: number;

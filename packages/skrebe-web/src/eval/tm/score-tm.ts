@@ -135,7 +135,6 @@ export function summarizeThreshold(
 
   return {
     threshold,
-    total: outcomes.length,
     positives,
     negatives,
     truePositives,
@@ -149,12 +148,18 @@ export function summarizeThreshold(
   };
 }
 
-/** Run the whole query set at one threshold and summarize. */
+/**
+ * Run the whole query set at one threshold and summarize.
+ *
+ * `entries` is derived purely from `cases.corpus` and is identical across a
+ * threshold sweep, so a caller running multiple thresholds can build it once
+ * and pass it in to avoid rebuilding it per threshold.
+ */
 export function runThreshold(
   cases: TMEvalCases,
-  threshold: number
+  threshold: number,
+  entries: TMEntry[] = cases.corpus.map(toEntry)
 ): { metrics: TMThresholdMetrics; outcomes: TMQueryOutcome[] } {
-  const entries = cases.corpus.map(toEntry);
   const outcomes = cases.queries.map((q) =>
     scoreTMQuery(q, entries, threshold)
   );

@@ -17,11 +17,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { resolveRepoPath, timestampForFilename } from "../snapshot";
-import {
-  compareSegmentation,
-  runThreshold,
-  summarizeThreshold,
-} from "./score-tm";
+import { compareSegmentation, runThreshold, toEntry } from "./score-tm";
 import type {
   TMEvalCases,
   TMQueryOutcome,
@@ -51,15 +47,14 @@ function pct(n: number): string {
 /** Per-perturbation-kind correctness at a fixed threshold. */
 function byKind(
   outcomes: TMQueryOutcome[]
-): Map<string, { correct: number; total: number }> {
-  const map = new Map<string, { correct: number; total: number }>();
+): Record<string, { correct: number; total: number }> {
+  const byKindCounts: Record<string, { correct: number; total: number }> = {};
   for (const o of outcomes) {
-    const row = map.get(o.kind) ?? { correct: 0, total: 0 };
+    const row = (byKindCounts[o.kind] ??= { correct: 0, total: 0 });
     row.total++;
     if (o.correct) row.correct++;
-    map.set(o.kind, row);
   }
-  return map;
+  return byKindCounts;
 }
 
 function renderReport(
@@ -102,7 +97,7 @@ function renderReport(
     lines.push("");
     lines.push("| Kind | Correct / Total |");
     lines.push("|---|---|");
-    for (const [kind, row] of byKind(defaultRun.outcomes)) {
+    for (const [kind, row] of Object.entries(byKind(defaultRun.outcomes))) {
       lines.push(`| ${kind} | ${row.correct} / ${row.total} |`);
     }
     lines.push("");
@@ -145,7 +140,9 @@ async function main(): Promise<void> {
   const cases = await loadCases();
   const generatedAt = new Date().toISOString();
 
-  const sweep = THRESHOLDS.map((t) => runThreshold(cases, t));
+  // Entries are identical across the sweep — build once, reuse per threshold.
+  const entries = cases.corpus.map(toEntry);
+  const sweep = THRESHOLDS.map((t) => runThreshold(cases, t, entries));
   const seg = compareSegmentation(cases.segmentation, SEGMENTATION_THRESHOLD);
 
   const report = renderReport(cases, sweep, seg, generatedAt);
@@ -176,5 +173,3 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   });
 }
-
-export { byKind, loadCases, renderReport, summarizeThreshold };

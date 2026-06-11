@@ -54,6 +54,22 @@ export interface TMIngestionSkip {
   reason: TMIngestionSkipReason;
 }
 
+/**
+ * Map a skip to a user-facing message. Lives next to the reason type so the
+ * `switch` is exhaustive — adding a `TMIngestionSkipReason` is a compile error
+ * here until it has a message, instead of silently collapsing into a generic
+ * one at each host. Hosts pass this straight to their toast.
+ */
+export function tmIngestionSkipMessage(skip: TMIngestionSkip): string {
+  switch (skip.reason) {
+    case "not-aligned":
+      return "Approved, but not saved to translation memory — the source and translation have different paragraph counts.";
+    case "segment-not-found":
+    case "paragraph-missing":
+      return "Approved, but not saved to translation memory.";
+  }
+}
+
 export interface UseTMIngestionResult {
   /** Call from handleReviewEvent when type === 'approved' */
   handleApproval: (segmentId: string) => void;

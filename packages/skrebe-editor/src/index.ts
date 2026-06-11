@@ -72,6 +72,8 @@ export type {
   TMServiceLike,
   TMUpsertEntry,
   UseTMIngestionResult,
+  TMIngestionSkip,
+  TMIngestionSkipReason,
 } from "./hooks/useTMIngestion";
 export {
   useSuggestions,

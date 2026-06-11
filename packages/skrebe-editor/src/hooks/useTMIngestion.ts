@@ -37,6 +37,23 @@ export interface TMServiceLike {
   deleteBySegment(bundleId: string, segmentId: string): Promise<unknown>;
 }
 
+/**
+ * Why an approval did not produce a TM entry. Surfaced to the host so it can
+ * tell the user their approval was NOT remembered (instead of failing silently).
+ * - `not-aligned`: source/target paragraph counts differ (the common case).
+ * - `segment-not-found`: the approved segment id isn't in the bundle.
+ * - `paragraph-missing`: no source/target paragraph at the segment's index.
+ */
+export type TMIngestionSkipReason =
+  | "not-aligned"
+  | "segment-not-found"
+  | "paragraph-missing";
+
+export interface TMIngestionSkip {
+  segmentId: string;
+  reason: TMIngestionSkipReason;
+}
+
 export interface UseTMIngestionResult {
   /** Call from handleReviewEvent when type === 'approved' */
   handleApproval: (segmentId: string) => void;
@@ -57,10 +74,14 @@ export interface UseTMIngestionResult {
  *
  * @param bundle  the open document (or null)
  * @param tmService  injected TM sink; when omitted, ingestion is a no-op.
+ * @param onSkip  notified when an approval did NOT produce a TM entry (only
+ *   when a `tmService` is present — a TM-less host has nothing to skip). The
+ *   host wires this to a toast so the user knows their approval wasn't saved.
  */
 export function useTMIngestion(
   bundle: DocumentBundle | null,
-  tmService?: TMServiceLike
+  tmService?: TMServiceLike,
+  onSkip?: (skip: TMIngestionSkip) => void
 ): UseTMIngestionResult {
   // Ref keeps callbacks stable — bundle changes don't recreate them
   const bundleRef = useRef(bundle);
@@ -72,6 +93,12 @@ export function useTMIngestion(
   const tmServiceRef = useRef(tmService);
   useEffect(() => {
     tmServiceRef.current = tmService;
+  });
+
+  // Ref so the skip callback is read at call time without re-binding callbacks
+  const onSkipRef = useRef(onSkip);
+  useEffect(() => {
+    onSkipRef.current = onSkip;
   });
 
   // Derive paragraphs once; reused by both isAligned and handleApproval
@@ -100,10 +127,14 @@ export function useTMIngestion(
 
       const { sourceParas: sp, targetParas: tp } = parasRef.current;
 
+      const skip = (reason: TMIngestionSkipReason) =>
+        onSkipRef.current?.({ segmentId, reason });
+
       if (sp.length !== tp.length) {
         console.warn(
           `[TM] Skipping ingestion: source has ${sp.length} paragraphs, target has ${tp.length}. Counts must match.`
         );
+        skip("not-aligned");
         return;
       }
 
@@ -111,6 +142,7 @@ export function useTMIngestion(
       const segmentIndex = storedSegments.findIndex((s) => s.id === segmentId);
       if (segmentIndex === -1) {
         console.warn(`[TM] Segment ${segmentId} not found in bundle`);
+        skip("segment-not-found");
         return;
       }
 
@@ -118,6 +150,7 @@ export function useTMIngestion(
       const targetPara = tp[segmentIndex];
       if (!sourcePara || !targetPara) {
         console.warn(`[TM] Paragraph at index ${segmentIndex} not found`);
+        skip("paragraph-missing");
         return;
       }
 

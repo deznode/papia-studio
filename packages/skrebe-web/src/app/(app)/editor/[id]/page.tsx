@@ -694,6 +694,16 @@ export default function EditorPage() {
     variant: variantToPreference(variant),
     glossary: linterGlossary,
     tmService: TranslationMemoryService,
+    // Surface a silent TM-ingestion skip at the moment of approval, so the
+    // user knows their approval was NOT saved to memory (the passive "TM
+    // paused" status chip is easy to miss). Stable id de-dupes repeat skips.
+    onTMIngestionSkipped: (skip) => {
+      const message =
+        skip.reason === "not-aligned"
+          ? "Approved, but not saved to translation memory — the source and translation have different paragraph counts."
+          : "Approved, but not saved to translation memory.";
+      toast.warning(message, { id: "tm-ingestion-skipped" });
+    },
     linterOptions: {
       userWords: allUserWords, // user words + corrections suppress false positives
       alupecEnabled: settings.alupecEnabled,

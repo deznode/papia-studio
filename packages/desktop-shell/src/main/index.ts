@@ -6,9 +6,14 @@
  * layer: tray, global hotkey, `papia://` deep links + single-instance lock, and
  * window-state persistence.
  */
-import { app, BrowserWindow } from "electron";
-import { electronApp, optimizer } from "@electron-toolkit/utils";
-import { createWindow, getMainWindow, showMainWindow } from "./window";
+import { app, BaseWindow } from "electron";
+import { electronApp } from "@electron-toolkit/utils";
+import {
+  createWindow,
+  getMainWindow,
+  getContentWebContents,
+  showMainWindow,
+} from "./window";
 import { registerLoopbackTokenHandler } from "./token";
 import { createTray, destroyTray } from "./tray";
 import { registerShortcuts, unregisterShortcuts } from "./shortcuts";
@@ -42,14 +47,10 @@ if (!acquireSingleInstanceLock()) {
   app.quit();
 } else {
   registerProtocolClient();
-  setupDeepLinkRouting(getMainWindow);
+  setupDeepLinkRouting(getContentWebContents, getMainWindow);
 
   app.whenReady().then(async () => {
     electronApp.setAppUserModelId("studio.papia.desktop");
-
-    app.on("browser-window-created", (_, window) => {
-      optimizer.watchWindowShortcuts(window);
-    });
 
     await fixMacOSPath();
     registerLoopbackTokenHandler();
@@ -57,11 +58,11 @@ if (!acquireSingleInstanceLock()) {
     const window = createWindow();
     createTray();
     registerShortcuts();
-    flushPendingDeepLink(window);
+    flushPendingDeepLink(getContentWebContents(), window);
 
     app.on("activate", () => {
       // macOS: re-show (or re-create) the window when the dock icon is clicked.
-      if (BrowserWindow.getAllWindows().length === 0) {
+      if (BaseWindow.getAllWindows().length === 0) {
         createWindow();
       } else {
         showMainWindow();

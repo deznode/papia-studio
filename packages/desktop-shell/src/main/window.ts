@@ -1,17 +1,29 @@
 /**
  * Main window (ADR-0027 Phase 1, FR-001 / FR-002 / FR-006 / FR-009).
  *
- * A hardened, chromeless `BrowserWindow` that loads the hosted web app. The
- * `webPreferences` here are load-bearing security (ADR §3 threat model): the
- * renderer is sandboxed and gets ONLY the `getLoopbackToken` preload bridge — no
- * filesystem / process / credential surface. Do not widen them.
+ * A chromeless macOS window that hosts the hosted web app inside a child
+ * `WebContentsView`, inset below a native title-bar strip. The window itself is a
+ * `BaseWindow` with NO renderer of its own — so the top `TITLEBAR_INSET` band is
+ * genuine native title-bar surface (draggable for free under `hiddenInset`, no
+ * injected `-webkit-app-region` overlay) and the web content's viewport starts at
+ * `y = TITLEBAR_INSET`. That inset makes `100vh` / `h-screen` resolve to the
+ * available height (no spurious scroll on full-viewport app pages) and keeps
+ * `position: sticky; top: 0` headers clear of the macOS traffic lights — without
+ * any change to the hosted web app (see docs/research synthesis, ADR §3).
  *
- * Wave 3 adds: close-to-tray (hide instead of destroy unless really quitting) and
- * best-effort window size/position persistence.
+ * The `webPreferences` on the VIEW are load-bearing security (ADR §3 threat
+ * model): the renderer is sandboxed and gets ONLY the `getLoopbackToken` preload
+ * bridge — no filesystem / process / credential surface. Do not widen them.
  */
 import { join } from "node:path";
 import { readFileSync, writeFileSync } from "node:fs";
-import { app, BrowserWindow, screen } from "electron";
+import {
+  app,
+  BaseWindow,
+  WebContentsView,
+  screen,
+  type WebContents,
+} from "electron";
 import { getTargetUrl } from "./config";
 import { isQuitting } from "./lifecycle";
 
@@ -26,7 +38,23 @@ const DEFAULT_STATE: WindowState = { width: 1200, height: 800 };
 const MIN_WIDTH = 640;
 const MIN_HEIGHT = 480;
 
-let mainWindow: BrowserWindow | null = null;
+/**
+ * Height (px) of the native title-bar strip reserved above the web content. The
+ * web app's viewport starts below this, so the macOS traffic lights never overlap
+ * page chrome and `100vh` excludes the strip. Kept compact to honour FR-009
+ * (minimal chrome).
+ */
+const TITLEBAR_INSET = 36;
+
+/**
+ * Background painted on both the window strip and the view until first paint.
+ * Matches the app's default (Obsidian Light) surface to avoid a flash. NOTE:
+ * dark-mode users see a light strip — theme-aware tinting is a follow-up.
+ */
+const STRIP_BACKGROUND = "#ffffff";
+
+let mainWindow: BaseWindow | null = null;
+let contentView: WebContentsView | null = null;
 
 /** Path to the persisted window-state JSON under the per-user data dir. */
 function stateFilePath(): string {
@@ -78,7 +106,7 @@ function clampOnScreen(state: WindowState): WindowState {
 }
 
 /** Persist the window's current bounds (best-effort; never throws). */
-function saveWindowState(win: BrowserWindow): void {
+function saveWindowState(win: BaseWindow): void {
   try {
     const { width, height, x, y } = win.getBounds();
     writeFileSync(stateFilePath(), JSON.stringify({ width, height, x, y }));
@@ -87,11 +115,28 @@ function saveWindowState(win: BrowserWindow): void {
   }
 }
 
+/**
+ * Size the content view to fill the window below the title-bar strip. There is no
+ * `setAutoResize` on `WebContentsView`, so this is wired to the window `resize`
+ * event. Uses `getContentBounds()` (inner size) — `getBounds()` would include OS
+ * chrome and over-size the view.
+ */
+function layoutContentView(): void {
+  if (!mainWindow || !contentView) return;
+  const { width, height } = mainWindow.getContentBounds();
+  contentView.setBounds({
+    x: 0,
+    y: TITLEBAR_INSET,
+    width,
+    height: Math.max(0, height - TITLEBAR_INSET),
+  });
+}
+
 /** Create (or recreate) the shell window and load the target URL. */
-export function createWindow(): BrowserWindow {
+export function createWindow(): BaseWindow {
   const state = loadWindowState();
 
-  mainWindow = new BrowserWindow({
+  mainWindow = new BaseWindow({
     width: state.width,
     height: state.height,
     x: state.x,
@@ -101,6 +146,14 @@ export function createWindow(): BrowserWindow {
     show: false,
     // FR-009: minimal chrome — native traffic lights retained, no full title bar.
     titleBarStyle: "hiddenInset",
+    // Vertically centre the traffic lights within the inset strip (constructor-
+    // time option only; the runtime setWindowButtonPosition API miscalculates on
+    // recent macOS — see research gotchas).
+    trafficLightPosition: { x: 12, y: Math.round(TITLEBAR_INSET / 2 - 8) },
+    backgroundColor: STRIP_BACKGROUND,
+  });
+
+  contentView = new WebContentsView({
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       contextIsolation: true,
@@ -108,29 +161,21 @@ export function createWindow(): BrowserWindow {
       sandbox: true,
     },
   });
+  // WebContentsView defaults to a white background; match the strip so neither the
+  // band nor a pre-paint view flashes.
+  contentView.setBackgroundColor(STRIP_BACKGROUND);
+  mainWindow.contentView.addChildView(contentView);
+  layoutContentView();
 
-  mainWindow.on("ready-to-show", () => mainWindow?.show());
+  // BaseWindow has no `webContents`, so `ready-to-show` never fires. Reveal on the
+  // view's first paint instead — and on a failed load, so a network error still
+  // shows the window rather than leaving it invisible.
+  contentView.webContents.once("did-finish-load", () => mainWindow?.show());
+  contentView.webContents.once("did-fail-load", () => mainWindow?.show());
+
+  mainWindow.on("resize", layoutContentView);
   mainWindow.on("resized", () => mainWindow && saveWindowState(mainWindow));
   mainWindow.on("moved", () => mainWindow && saveWindowState(mainWindow));
-
-  // FR-009: the chromeless (hiddenInset) window has no title bar, and the hosted
-  // web app provides no `-webkit-app-region: drag` region — so the window can't be
-  // moved. Inject a thin draggable strip across the top from the shell side (no
-  // web-app change, no preload surface). Buttons in the page stay clickable: the
-  // strip is only 30px tall and the macOS traffic lights are OS-drawn above it.
-  // Re-injected on every load (deep-link navigations reload the page).
-  mainWindow.webContents.on("did-finish-load", () => {
-    void mainWindow?.webContents.insertCSS(
-      `.__papia-shell-drag{position:fixed;top:0;left:0;right:0;height:30px;` +
-        `-webkit-app-region:drag;z-index:2147483647;pointer-events:auto}` +
-        `.__papia-shell-drag>*{-webkit-app-region:no-drag}`
-    );
-    void mainWindow?.webContents.executeJavaScript(
-      `(()=>{if(!document.querySelector('.__papia-shell-drag')){` +
-        `const d=document.createElement('div');d.className='__papia-shell-drag';` +
-        `document.body.appendChild(d);}})()`
-    );
-  });
 
   // FR-006: close hides to the tray (macOS convention) unless the user truly quits.
   mainWindow.on("close", (event) => {
@@ -142,15 +187,24 @@ export function createWindow(): BrowserWindow {
   });
   mainWindow.on("closed", () => {
     mainWindow = null;
+    contentView = null;
   });
 
-  void mainWindow.loadURL(getTargetUrl());
+  void contentView.webContents.loadURL(getTargetUrl());
   return mainWindow;
 }
 
 /** The current shell window, or `null` when none is open. */
-export function getMainWindow(): BrowserWindow | null {
+export function getMainWindow(): BaseWindow | null {
   return mainWindow;
+}
+
+/**
+ * The hosted web app's `WebContents` — the navigation target for `papia://` deep
+ * links. `null` when no window is open. Lives on the child view, not the window.
+ */
+export function getContentWebContents(): WebContents | null {
+  return contentView?.webContents ?? null;
 }
 
 /** Show + focus the window (recreating it if it was destroyed). */

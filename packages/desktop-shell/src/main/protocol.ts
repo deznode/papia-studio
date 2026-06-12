@@ -4,13 +4,14 @@
  * Deep-link contract (documented in README): the path after the scheme maps to a
  * SAME-ORIGIN route on the loaded web app. `papia://editor/123` navigates the
  * shell to `<target-origin>/editor/123`. Routing is done via in-place navigation
- * (`loadURL`) so the preload surface stays exactly `getLoopbackToken` — no extra
- * IPC channel is exposed to the renderer.
+ * (`webContents.loadURL`) so the preload surface stays exactly `getLoopbackToken`
+ * — no extra IPC channel is exposed to the renderer. The navigation target is the
+ * hosted web app's `WebContents` (the child `WebContentsView`, not the window).
  *
  * A single-instance lock ensures a second launch (or an OS deep-link dispatch)
  * focuses the existing window instead of spawning another shell.
  */
-import { app, type BrowserWindow } from "electron";
+import { app, type BaseWindow, type WebContents } from "electron";
 import { getTargetUrl } from "./config";
 
 const PROTOCOL = "papia";
@@ -34,11 +35,16 @@ export function acquireSingleInstanceLock(): boolean {
 }
 
 /**
- * Translate a `papia://…` URL into a same-origin route and navigate the window.
- * Buffers the link if the window does not exist yet (cold start).
+ * Translate a `papia://…` URL into a same-origin route and navigate the web app.
+ * Buffers the link if the content view does not exist yet (cold start). `contents`
+ * is the navigation target; `win` is shown/focused so the link surfaces the app.
  */
-export function routeDeepLink(rawUrl: string, win: BrowserWindow | null): void {
-  if (!win) {
+export function routeDeepLink(
+  rawUrl: string,
+  contents: WebContents | null,
+  win: BaseWindow | null
+): void {
+  if (!contents) {
     pendingDeepLink = rawUrl;
     return;
   }
@@ -67,18 +73,23 @@ export function routeDeepLink(rawUrl: string, win: BrowserWindow | null): void {
     console.error("[Main] Refusing cross-origin deep link:", rawUrl);
     return;
   }
-  void win.loadURL(target.toString());
-  if (win.isMinimized()) win.restore();
-  win.show();
-  win.focus();
+  void contents.loadURL(target.toString());
+  if (win) {
+    if (win.isMinimized()) win.restore();
+    win.show();
+    win.focus();
+  }
 }
 
-/** Flush a deep link captured before the window was created. */
-export function flushPendingDeepLink(win: BrowserWindow): void {
+/** Flush a deep link captured before the content view was created. */
+export function flushPendingDeepLink(
+  contents: WebContents | null,
+  win: BaseWindow | null
+): void {
   if (pendingDeepLink) {
     const url = pendingDeepLink;
     pendingDeepLink = null;
-    routeDeepLink(url, win);
+    routeDeepLink(url, contents, win);
   }
 }
 
@@ -89,11 +100,12 @@ export function flushPendingDeepLink(win: BrowserWindow): void {
  * Both focus the existing window and route the link.
  */
 export function setupDeepLinkRouting(
-  getWindow: () => BrowserWindow | null
+  getContents: () => WebContents | null,
+  getWindow: () => BaseWindow | null
 ): void {
   app.on("open-url", (event, url) => {
     event.preventDefault();
-    routeDeepLink(url, getWindow());
+    routeDeepLink(url, getContents(), getWindow());
   });
 
   app.on("second-instance", (_event, argv) => {
@@ -104,6 +116,6 @@ export function setupDeepLinkRouting(
       win.focus();
     }
     const deepLink = argv.find((arg) => arg.startsWith(`${PROTOCOL}://`));
-    if (deepLink) routeDeepLink(deepLink, win);
+    if (deepLink) routeDeepLink(deepLink, getContents(), win);
   });
 }

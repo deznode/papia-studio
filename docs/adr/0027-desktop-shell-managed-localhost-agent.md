@@ -2,12 +2,12 @@
 
 ## Status
 
-Proposed (2026-06-05)
+Accepted (Phase 1 implemented in spec 054) — 2026-06-11. Originally Proposed 2026-06-05.
 
 Builds on [ADR-0007](./0007-asr-web-first-hybrid.md) (Web-First Hybrid ASR) and [ADR-0012](./0012-ide-first-platform-architecture.md) (IDE-First Platform Architecture).
 Does **not** revive [ADR-0003](./0003-zeromq-ipc.md) — sidecar IPC stays HTTP-over-localhost per ADR-0007.
 Related: [ADR-0004](./0004-local-first-indexeddb.md) (Local-First with IndexedDB).
-Implementation: TBD (`arkhe/specs/NNN-adr0027-desktop-shell/`).
+Implementation: **Phase 1** in [`arkhe/specs/054-adr0027-desktop-shell/`](../../arkhe/specs/054-adr0027-desktop-shell/) — new workspace-excluded `packages/desktop-shell` (web + sidecar coordination, Electron shell skeleton, native capability layer, unsigned macOS build). Phases 2–3 TBD.
 
 ## Context
 
@@ -102,13 +102,15 @@ ASR cloud mode (Modal) remains the default so the base installer stays small. Th
 
 ## Open Questions
 
-1. **Package identity** — revive `packages/desktop` or scaffold a clean `packages/desktop-shell`? (Lean: clean package; the old scaffold carries ZeroMQ-era assumptions.)
+1. ~~**Package identity** — revive `packages/desktop` or scaffold a clean `packages/desktop-shell`?~~ **Resolved (spec 054):** scaffolded a clean, workspace-excluded `packages/desktop-shell` with no `zeromq` and no renderer bundle; the old ZeroMQ-era `packages/desktop` scaffold stays deprecated.
 2. **Sidecar distribution** — finalize the split between bundled and downloaded. Current lean (per the research doc, see References): **runtime bundled** (`python-build-standalone` via Astral, `install_only_stripped` variant, ~15–25 MB compressed per platform in `extraResources`), **weights download-on-first-use** with checksum verification. Precedent: Datasette.app, AutoApply. Decide before Phase 2 cuts code.
 3. **Auto-update channel** — GitHub Releases + electron-updater, or a hosted update server? (Defer to Phase 3.)
 4. **Loopback hardening** — beyond the per-launch token in Decision §3, should the sidecar additionally enforce an origin / Sec-Fetch-Site posture similar to Figma's "accept only from the app origin"? Decide alongside Phase 2.
 5. **Token scope and rotation** — does the per-launch loopback token live for the lifetime of the shell process, or rotate on idle / sleep / sidecar restart? (Defer to Phase 2 implementation; document in the spec.)
 
 (Resolved in this ADR: hosted vs. packaged web app — Phase 1 loads `papia.studio` directly, per Decision §4.)
+
+**Resolved in Phase 1 (spec 054):** Open Question 1 (clean `packages/desktop-shell`). Phase-1 scope locked to **macOS-only (Apple Silicon)** with an **ad-hoc/unsigned** build (Developer ID notarization → Phase 3). The loopback token is plumbed end-to-end but **sent-not-validated** (no shell-spawned sidecar in Phase 1); CSP `connect-src http://127.0.0.1:8000` and the `127.0.0.1` sidecar bind shipped with it. Open Questions 2–5 remain Phase-2/3.
 
 ## Author's Notes
 

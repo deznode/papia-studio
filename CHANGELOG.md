@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+#### @papia/desktop-shell
+
+- **Desktop shell — Phase 1** (spec [054-adr0027-desktop-shell](arkhe/specs/054-adr0027-desktop-shell/), [ADR-0027](docs/adr/0027-desktop-shell-managed-localhost-agent.md)): a new workspace-excluded `packages/desktop-shell` — a thin Electron shell that loads the **hosted** Skrebe/Papia web app via `loadURL()` (no renderer fork). macOS-only (Apple Silicon), unsigned dev build.
+  - **Native layer**: system tray (hide-to-tray + Show/Hide/Quit), global summon hotkey (`Cmd/Ctrl+Shift+P`), `papia://` deep links with a single-instance lock (same-origin navigation contract), chromeless `hiddenInset` window, and window size/position persistence.
+  - **Loopback-token bridge**: the main process generates a per-launch 256-bit token and exposes it to the renderer via `contextBridge` as `window.electronAPI.getLoopbackToken()` under hardened `webPreferences` (`contextIsolation`/`sandbox` on, `nodeIntegration` off) — the only exposed surface. `skrebe-web` feature-detects the shell and attaches `Authorization: Bearer <token>` to ASR sidecar requests (sent-not-validated in Phase 1; validation is ADR Phase 2).
+
+### Changed
+
+#### @papia/inference
+
+- **Sidecar binds `127.0.0.1` (was `0.0.0.0`)** ([ADR-0027](docs/adr/0027-desktop-shell-managed-localhost-agent.md) Phase 1): the FastAPI ASR server is **no longer reachable from the LAN** — a deliberate security fix. Local-dev ASR (`localhost`/`127.0.0.1` → `:8000`) is unaffected. CORS now allowlists `https://papia.studio` (never `*`); `skrebe-web` CSP `connect-src` permits `http://127.0.0.1:8000`.
+
 ## [0.14.0] - 2026-06-11
 
 ### Added

@@ -64,7 +64,7 @@ Browser (/papia) ─┬─[local]─> FastAPI localhost:8000
                               └── faster-whisper (GPU)
 ```
 
-The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioritized.
+Two Electron packages exist (both workspace-excluded): the legacy `packages/desktop` (ZeroMQ-era scaffolding, deprioritized per ADR-0007) and the active `packages/desktop-shell` (ADR-0027 Phase 1 thin shell over the hosted web app).
 
 ### Key Packages
 
@@ -73,6 +73,13 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
    - `src/preload/index.ts`: IPC bridge exposing `window.api`
    - `src/renderer/`: React app with Vite + Tailwind CSS 4
    - Uses `electron-vite` for build tooling
+
+1b. **packages/desktop-shell** - Electron thin shell *(ADR-0027 Phase 1, spec 054; workspace-excluded, self-managed install via `pnpm install --ignore-workspace`)*
+   - Loads the **hosted** Skrebe/Papia web app via `loadURL()` — no renderer bundle, no fork
+   - `src/main/`: lifecycle, `config.ts` (target-URL resolution), `token.ts` (per-launch 256-bit loopback token), hardened chromeless `window.ts`, `tray.ts`, `shortcuts.ts` (global hotkey), `protocol.ts` (`papia://` deep links + single-instance)
+   - `src/preload/index.ts`: contextBridge exposing **only** `window.electronAPI.getLoopbackToken` (renderer contract in `skrebe-web/src/lib/desktop/shell.ts`)
+   - Hardened webPreferences (`contextIsolation`/`sandbox` on, `nodeIntegration` off); no `zeromq`
+   - macOS-only, unsigned dev build (`pnpm dist`); the managed sidecar + token validation are ADR Phase 2
 
 2. **packages/inference** - Python ASR server
    - `src/http_server.py`: FastAPI server for web-first ASR (port 8000)

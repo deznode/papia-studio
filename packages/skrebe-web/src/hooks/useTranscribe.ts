@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 
 import {
   checkBackendHealth,
+  getLoopbackHeaders,
   getTranscribeUrl,
   type ASRErrorType,
   type TranscribeResponse,
@@ -68,10 +69,15 @@ export function useTranscribe(): UseTranscribeResult {
         const formData = new FormData();
         formData.append("audio", audioBlob, "recording.webm");
 
+        // In the desktop shell, carry the loopback bearer token; `{}` in a browser
+        // tab (ADR-0027). Do NOT set Content-Type — let fetch keep the multipart boundary.
+        const authHeaders = await getLoopbackHeaders();
+
         // Send to backend
         const response = await fetch(getTranscribeUrl(), {
           method: "POST",
           body: formData,
+          headers: authHeaders,
         });
 
         if (!response.ok) {

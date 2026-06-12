@@ -1,0 +1,39 @@
+# electron-builder — ADR-0027 Phase 1 (spec 054).
+# macOS-only, Apple Silicon, ad-hoc/unsigned. Developer ID signing + notarization
+# are deferred to ADR Phase 3 (see README "Unsigned build").
+appId: studio.papia.desktop
+productName: Papia Studio
+
+directories:
+  output: dist
+  # NOT "build": electron-builder auto-excludes the buildResources dir from the
+  # packaged app, and we need build/tray-Template.png IN the asar (loaded at runtime
+  # by tray.ts via __dirname/../../build). Keep them in separate dirs.
+  buildResources: build-resources
+
+files:
+  - out/**
+  - package.json
+  # Runtime asset — packed to app.asar/build/tray-Template.png.
+  - build/tray-Template.png
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  # Ad-hoc / unsigned: no Developer ID, no notarization (ADR Phase 3). First launch
+  # needs right-click → Open to clear Gatekeeper (documented in README).
+  identity: null
+
+# --- Phase 2 stub (ADR-0027 §3) -------------------------------------------------
+# Phase 2 bundles the python-build-standalone ASR sidecar runtime (~15–25 MB) here
+# so the shell can spawn + supervise it. Left commented intentionally — no runtime
+# is bundled in Phase 1 (ASR runs via cloud mode or a user-run local server).
+#
+# extraResources:
+#   - from: ../inference/dist
+#     to: inference
+#     filter:
+#       - "**/*"

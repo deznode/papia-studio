@@ -47,9 +47,7 @@ class ErrorResponse(BaseModel):
 
 # Determine device and model based on platform
 IS_APPLE_SILICON = platform.system() == "Darwin" and platform.machine() == "arm64"
-DEFAULT_MODEL = (
-    "mlx-community/whisper-large-v3-mlx" if IS_APPLE_SILICON else "large-v3"
-)
+DEFAULT_MODEL = "mlx-community/whisper-large-v3-mlx" if IS_APPLE_SILICON else "large-v3"
 DEVICE = "mps" if IS_APPLE_SILICON else "cpu"
 
 # Create FastAPI app
@@ -59,7 +57,7 @@ app = FastAPI(
     version=VERSION,
 )
 
-# Configure CORS for local development
+# Configure CORS for local development + the hosted web app (desktop shell)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -67,10 +65,13 @@ app.add_middleware(
         "http://localhost:3000",  # Alternative port
         "http://127.0.0.1:3001",
         "http://127.0.0.1:3000",
+        "https://papia.studio",  # Hosted web app inside the desktop shell (ADR-0027 §3)
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    # Narrow surface (ADR-0027 §3): only the loopback bearer token + the
+    # multipart content type. Phase 2 adds server-side token validation.
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 
@@ -150,9 +151,11 @@ def main() -> None:
     """Run the server."""
     import uvicorn
 
+    # Bind to loopback only: the sidecar must not be reachable from the LAN.
+    # The desktop shell (ADR-0027) and local dev both reach it via 127.0.0.1.
     uvicorn.run(
         "src.http_server:app",
-        host="0.0.0.0",
+        host="127.0.0.1",
         port=8000,
         reload=True,
     )

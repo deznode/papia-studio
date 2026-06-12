@@ -1,0 +1,35 @@
+{
+  "name": "@papia/desktop-shell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Papia Studio desktop shell — thin Electron wrapper over the hosted Skrebe/Papia web app (ADR-0027 Phase 1)",
+  "author": "Joaquim Costa",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "dist": "electron-vite build && electron-builder",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@electron-toolkit/utils": "^3.0.0",
+    "fix-path": "^5.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@types/node": "^25.6.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^3.0.0",
+    "eslint": "^9.16.0",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.54.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron",
+      "esbuild"
+    ]
+  }
+}

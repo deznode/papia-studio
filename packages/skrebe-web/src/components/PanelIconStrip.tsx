@@ -11,11 +11,6 @@ import {
   BookOpen,
 } from "lucide-react";
 import type { RightPanel } from "@/types";
-import {
-  BADGE_SEVERITY_STYLES,
-  BADGE_DEFAULT_STYLE,
-  type BadgeSeverity,
-} from "@/lib/badge-styles";
 
 interface PanelIconStripProps {
   activePanel: RightPanel;
@@ -30,7 +25,6 @@ interface PanelIconStripProps {
 
 interface BadgeInfo {
   count: number;
-  severity?: BadgeSeverity;
 }
 
 interface PanelItem {
@@ -97,15 +91,11 @@ export function PanelIconStrip({
     switch (panelId) {
       case "issues": {
         const count = issuesSummary?.total ?? 0;
-        if (count === 0) return null;
-        let severity: BadgeSeverity = "info";
-        if (issuesSummary!.errors > 0) severity = "error";
-        else if (issuesSummary!.warnings > 0) severity = "warning";
-        return { count, severity };
+        return count > 0 ? { count } : null;
       }
       case "proofread":
         return proofreadProposalCount > 0
-          ? { count: proofreadProposalCount, severity: "info" }
+          ? { count: proofreadProposalCount }
           : null;
       case "history":
         return versionCount > 0 ? { count: versionCount } : null;
@@ -127,21 +117,15 @@ export function PanelIconStrip({
         onClick={() => onTogglePanel(item.id)}
         aria-label={item.ariaLabel ?? `Toggle ${item.label}`}
         aria-pressed={isActive}
-        className={`group/icon relative flex h-10 w-10 cursor-pointer items-center justify-center border-l-2 transition-colors ${
+        className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[9px] transition-colors ${
           isActive
-            ? "border-primary text-primary"
-            : "border-transparent text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
+            ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary shadow-[inset_2px_0_0_var(--primary)]"
+            : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
         }`}
       >
         {item.icon}
         {badge && (
-          <span
-            className={`absolute -top-0.5 -right-0.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-0.5 text-[8px] font-bold ${
-              badge.severity
-                ? BADGE_SEVERITY_STYLES[badge.severity]
-                : BADGE_DEFAULT_STYLE
-            }`}
-          >
+          <span className="absolute -top-0.5 -right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[oklch(from_var(--accent)_l_c_h_/_0.9)] px-1 text-[9px] font-bold text-accent-foreground">
             {badge.count > 99 ? "99+" : badge.count}
           </span>
         )}

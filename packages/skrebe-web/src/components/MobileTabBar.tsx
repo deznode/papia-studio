@@ -16,17 +16,17 @@ import type { RightPanel } from "@/types";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
-import {
-  BADGE_SEVERITY_STYLES,
-  BADGE_DEFAULT_STYLE,
-  type BadgeSeverity,
-} from "@/lib/badge-styles";
+
+// Single gold count pill, shared with the desktop activity strip
+// (PanelIconStrip.tsx). Counts no longer carry severity colour — desktop and
+// mobile both show one accent pill (spec: "gold count badges").
+const COUNT_PILL =
+  "bg-[oklch(from_var(--accent)_l_c_h_/_0.9)] text-accent-foreground";
 
 interface MobileTabBarProps {
   activePanel: RightPanel;
   onTogglePanel: (panel: Exclude<RightPanel, "none">) => void;
   issueCount: number;
-  issuesSeverity?: BadgeSeverity;
   proofreadProposalCount: number;
   glossaryCount: number;
   wordListCount: number;
@@ -91,19 +91,11 @@ const PRIMARY_TABS: TabItem[] = [
 
 const OVERFLOW_TABS: TabItem[] = [HISTORY_TAB, REVIEWLOG_TAB];
 
-function TabBadge({
-  count,
-  severity,
-}: {
-  count: number;
-  severity?: BadgeSeverity;
-}) {
+function TabBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
     <span
-      className={`absolute -top-1.5 -right-1.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold ${
-        severity ? BADGE_SEVERITY_STYLES[severity] : BADGE_DEFAULT_STYLE
-      }`}
+      className={`absolute -top-1.5 -right-1.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold ${COUNT_PILL}`}
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -114,7 +106,6 @@ export function MobileTabBar({
   activePanel,
   onTogglePanel,
   issueCount,
-  issuesSeverity,
   proofreadProposalCount,
   glossaryCount,
   wordListCount,
@@ -153,12 +144,6 @@ export function MobileTabBar({
     }
   }
 
-  function getBadgeSeverity(panelId: TabItem["id"]): BadgeSeverity | undefined {
-    if (panelId === "issues" && issueCount > 0) return issuesSeverity;
-    if (panelId === "proofread" && proofreadProposalCount > 0) return "info";
-    return undefined;
-  }
-
   const isOverflowActive = OVERFLOW_TABS.some((t) => activePanel === t.id);
 
   return (
@@ -183,10 +168,7 @@ export function MobileTabBar({
             >
               <span className="relative">
                 {tab.icon}
-                <TabBadge
-                  count={getBadgeCount(tab.id)}
-                  severity={getBadgeSeverity(tab.id)}
-                />
+                <TabBadge count={getBadgeCount(tab.id)} />
               </span>
               <span className="text-[10px] leading-tight font-medium">
                 {tab.label}
@@ -236,7 +218,7 @@ export function MobileTabBar({
                     <span className="flex-1 text-left">{tab.label}</span>
                     {count > 0 && (
                       <span
-                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${BADGE_DEFAULT_STYLE}`}
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${COUNT_PILL}`}
                       >
                         {count > 99 ? "99+" : count}
                       </span>
@@ -255,7 +237,7 @@ export function MobileTabBar({
                 {marketplaceUpdateCount > 0 && (
                   <span
                     aria-label={`${marketplaceUpdateCount} preset updates available`}
-                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${BADGE_DEFAULT_STYLE}`}
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${COUNT_PILL}`}
                   >
                     {marketplaceUpdateCount > 99
                       ? "99+"

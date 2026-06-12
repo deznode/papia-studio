@@ -129,9 +129,9 @@ export function IssuesPanel({
       className={
         embedded
           ? "flex flex-1 flex-col overflow-hidden bg-background"
-          : `flex shrink-0 flex-col border-l border-border bg-background transition-all duration-200 ${
-              isExpanded ? "w-80" : "w-0 border-l-0"
-            } overflow-hidden`
+          : `flex shrink-0 flex-col overflow-hidden border-l border-border bg-background ${
+              isExpanded ? "w-full flex-1" : "hidden"
+            }`
       }
     >
       {/* Header — hidden when embedded (BottomSheet provides title) */}

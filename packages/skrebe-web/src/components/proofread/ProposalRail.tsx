@@ -69,10 +69,10 @@ export interface ProposalRailProps {
 
   /**
    * PR #123 follow-up #15 — only meaningful when `docked` is true. Drives the
-   * width-collapse animation so the rail behaves like its siblings (Issues,
-   * Glossary, Dictionary): always mounted in monolingual mode, animates
-   * `w-80 ↔ w-0` on toggle. Ignored for the floating variant which is
-   * mounted/unmounted by the caller.
+   * width-collapse behaviour so the rail behaves like its siblings (Issues,
+   * Glossary, Dictionary): always mounted in monolingual mode, fills the
+   * PanelDock (`w-full ↔ hidden`) on toggle. Ignored for the floating
+   * variant which is mounted/unmounted by the caller.
    */
   isExpanded?: boolean;
 
@@ -161,13 +161,13 @@ export function ProposalRail({
         docked
           ? // PR #123 follow-up #15 — conform to the shared docked-panel
             // chrome (IssuesPanel, GlossaryPanel, WordListPanel,
-            // VersionHistoryPanel): always-mounted, animates `w-80 ↔ w-0`
-            // on toggle, `bg-background` (not `-secondary`), no shadow,
-            // border-l drops with the width so a collapsed rail leaves no
-            // hairline behind.
-            `flex shrink-0 flex-col overflow-hidden bg-background transition-all duration-200 ${
-              isExpanded ? "w-80 border-l border-border" : "w-0"
-            }`
+            // VersionHistoryPanel): always-mounted, fills the PanelDock
+            // (`w-full ↔ hidden`) on toggle, `bg-background` (not
+            // `-secondary`), no shadow; the PanelDock owns the width and
+            // its collapse animation.
+            isExpanded
+            ? "flex w-full flex-1 shrink-0 flex-col overflow-hidden border-l border-border bg-background"
+            : "hidden"
           : // Legacy floating card — kept for callers that still mount the
             // rail outside the docked slot.
             "sticky top-12 flex w-[380px] flex-col self-start overflow-hidden rounded-xl border border-border bg-background-secondary shadow-sm"
@@ -175,7 +175,6 @@ export function ProposalRail({
       style={docked ? undefined : { maxHeight: "calc(100vh - 96px)" }}
       role="complementary"
       aria-label="Proofread proposals"
-      aria-hidden={docked && !isExpanded ? true : undefined}
       data-proofread-rail
       data-proofread-rail-docked={docked || undefined}
     >

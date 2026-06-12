@@ -52,6 +52,10 @@ export function PanelDock({
     );
   }, []);
 
+  // If the dock unmounts mid-drag (e.g. the editor navigates away while the
+  // handle is held), tear down the window listeners so they don't leak.
+  useEffect(() => () => endDragRef.current?.(), []);
+
   const onPointerDown = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
       e.preventDefault();

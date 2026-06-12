@@ -563,7 +563,7 @@ export function SplitView({
     if (hasTarget && isMonolingual && !sourceView) {
       return (
         <div className="flex flex-1 overflow-hidden bg-background-secondary px-7 pt-8 pb-8">
-          <div className="mx-auto flex w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="mx-auto flex w-full max-w-[clamp(46rem,70ch,52rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
             {/* targetEditor's outer `relative flex-1 overflow-hidden` fills the
              * card; CM6's monolingualTheme provides the manuscript padding
              * (36px / 40px on `.cm-content`). */}

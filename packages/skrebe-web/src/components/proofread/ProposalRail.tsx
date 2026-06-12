@@ -165,9 +165,9 @@ export function ProposalRail({
             // on toggle, `bg-background` (not `-secondary`), no shadow,
             // border-l drops with the width so a collapsed rail leaves no
             // hairline behind.
-            `flex shrink-0 flex-col overflow-hidden bg-background transition-all duration-200 ${
-              isExpanded ? "w-80 border-l border-border" : "w-0"
-            }`
+            isExpanded
+            ? "flex w-full flex-1 shrink-0 flex-col overflow-hidden border-l border-border bg-background"
+            : "hidden"
           : // Legacy floating card — kept for callers that still mount the
             // rail outside the docked slot.
             "sticky top-12 flex w-[380px] flex-col self-start overflow-hidden rounded-xl border border-border bg-background-secondary shadow-sm"

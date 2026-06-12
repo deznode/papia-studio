@@ -234,9 +234,10 @@ describe("ProposalRail", () => {
   });
 
   // PR #123 follow-up #15: docked variant conforms to the shared activity-bar
-  // panel chrome — w-80 + bg-background + transition-all width collapse —
-  // matching IssuesPanel / GlossaryPanel / WordListPanel siblings.
-  it("docked variant collapses to w-0 when isExpanded=false (matches sibling panels)", () => {
+  // panel chrome — w-full/hidden collapse — matching IssuesPanel / GlossaryPanel
+  // / WordListPanel siblings. Width is now owned by PanelDock; panels use
+  // `hidden` (display:none) when collapsed so transient UI state is preserved.
+  it("docked variant is hidden when isExpanded=false (matches sibling panels)", () => {
     const { container } = render(
       <ProposalRail
         docked
@@ -251,13 +252,14 @@ describe("ProposalRail", () => {
     );
     const aside = container.querySelector("[data-proofread-rail-docked]");
     expect(aside).not.toBeNull();
-    // Collapsed width + ARIA hidden so AT skips the offscreen content.
-    expect(aside?.className ?? "").toMatch(/w-0/);
+    // `hidden` (display:none) keeps the panel mounted but invisible; PanelDock
+    // owns the column width so AT skips the offscreen content via aria-hidden.
+    expect(aside?.className ?? "").toMatch(/hidden/);
     expect(aside?.className ?? "").not.toMatch(/w-80\b/);
     expect(aside?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("docked variant renders w-80 + border-l when isExpanded=true", () => {
+  it("docked variant renders w-full + border-l when isExpanded=true", () => {
     const { container } = render(
       <ProposalRail
         docked
@@ -272,7 +274,7 @@ describe("ProposalRail", () => {
     );
     const aside = container.querySelector("[data-proofread-rail-docked]");
     expect(aside).not.toBeNull();
-    expect(aside?.className ?? "").toMatch(/w-80\b/);
+    expect(aside?.className ?? "").toMatch(/w-full\b/);
     expect(aside?.className ?? "").toMatch(/border-l\b/);
     expect(aside?.getAttribute("aria-hidden")).toBeNull();
   });

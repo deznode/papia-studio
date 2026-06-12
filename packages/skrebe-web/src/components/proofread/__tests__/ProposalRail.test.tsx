@@ -252,11 +252,12 @@ describe("ProposalRail", () => {
     );
     const aside = container.querySelector("[data-proofread-rail-docked]");
     expect(aside).not.toBeNull();
-    // `hidden` (display:none) keeps the panel mounted but invisible; PanelDock
-    // owns the column width so AT skips the offscreen content via aria-hidden.
+    // `hidden` (display:none) keeps the panel mounted but invisible and removes
+    // it from the AT tree natively — matching the 5 sibling panels, no
+    // aria-hidden needed (PanelDock owns the column width).
     expect(aside?.className ?? "").toMatch(/hidden/);
     expect(aside?.className ?? "").not.toMatch(/w-80\b/);
-    expect(aside?.getAttribute("aria-hidden")).toBe("true");
+    expect(aside?.getAttribute("aria-hidden")).toBeNull();
   });
 
   it("docked variant renders w-full + border-l when isExpanded=true", () => {

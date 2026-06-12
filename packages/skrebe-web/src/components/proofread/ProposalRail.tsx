@@ -175,7 +175,6 @@ export function ProposalRail({
       style={docked ? undefined : { maxHeight: "calc(100vh - 96px)" }}
       role="complementary"
       aria-label="Proofread proposals"
-      aria-hidden={docked && !isExpanded ? true : undefined}
       data-proofread-rail
       data-proofread-rail-docked={docked || undefined}
     >

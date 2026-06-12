@@ -2984,13 +2984,6 @@ export default function EditorPage() {
             activePanel={activeRightPanel}
             onTogglePanel={togglePanel}
             issueCount={checkSummary?.total ?? 0}
-            issuesSeverity={
-              checkSummary?.errors
-                ? "error"
-                : checkSummary?.warnings
-                  ? "warning"
-                  : "info"
-            }
             proofreadProposalCount={proofreadProposalCount}
             glossaryCount={effectiveGlossary.length}
             wordListCount={userWords.length}

@@ -42,17 +42,29 @@ export function routeDeepLink(rawUrl: string, win: BrowserWindow | null): void {
     pendingDeepLink = rawUrl;
     return;
   }
-  // Strip `papia://` (and any leading slashes) → relative path; `new URL(path, base)`
-  // forces the result onto the target ORIGIN, so a deep link can never navigate
-  // the shell to an arbitrary external site.
-  const rest = rawUrl.replace(/^papia:\/+/i, "");
+  // Strip `papia://` (and any leading slashes) → relative path resolved against the
+  // target origin. Deep links are attacker-triggerable (any web page can open a
+  // `papia://` URL) and the privileged shell window carries the preload bridge on
+  // EVERY origin, so origin confinement is a security boundary, not a nicety.
+  //
+  // `new URL(path, base)` alone is NOT sufficient: for special schemes the WHATWG
+  // parser folds backslashes into slashes, so `papia://\evil.com` → `/\evil.com`
+  // → `//evil.com` → a protocol-relative authority pointing at `evil.com`. We
+  // therefore (1) normalize backslashes before resolution and (2) hard-reject any
+  // result that does not land on the configured target origin.
+  const baseUrl = getTargetUrl();
+  const rest = rawUrl.replace(/^papia:\/+/i, "").replace(/\\/g, "/");
   let target: URL;
   try {
     // `new URL` throws on structurally invalid input (e.g. a hand-crafted argv
     // entry on Win/Linux with a null byte). A bad deep link must not crash main.
-    target = new URL("/" + rest, getTargetUrl());
+    target = new URL("/" + rest, baseUrl);
   } catch (error) {
     console.error("[Main] Ignoring malformed deep link:", rawUrl, error);
+    return;
+  }
+  if (target.origin !== new URL(baseUrl).origin) {
+    console.error("[Main] Refusing cross-origin deep link:", rawUrl);
     return;
   }
   void win.loadURL(target.toString());

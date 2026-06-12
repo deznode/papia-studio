@@ -2,6 +2,9 @@
 packages:
   - "packages/*"
   - "!packages/desktop"
+  # ADR-0027 Phase 1 (spec 054): thin Electron shell, self-managed install so
+  # Electron stays out of the root install graph (web CI / Vercel untouched).
+  - "!packages/desktop-shell"
   # spec 051: standalone consumer harness that exercises the *built*
   # @papia/skrebe-editor exactly like an external embedder (dist + styles.css + peerDeps).
   - "packages/skrebe-editor/examples/harness"

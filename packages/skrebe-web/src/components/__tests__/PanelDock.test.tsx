@@ -27,7 +27,25 @@ describe("PanelDock", () => {
     expect(screen.getByRole("separator")).not.toBeNull();
   });
 
-  it("emits a wider width when the handle is dragged left", () => {
+  it("commits a wider width on release when the handle is dragged left", () => {
+    const onWidthChange = vi.fn();
+    render(
+      <PanelDock isOpen width={420} onWidthChange={onWidthChange}>
+        <div>panel body</div>
+      </PanelDock>
+    );
+    // Pointer capture routes move/up back to the handle — no window listeners.
+    const handle = screen.getByRole("separator");
+    handle.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(handle, { clientX: 1000, pointerId: 1 });
+    fireEvent.pointerMove(handle, { clientX: 940 }); // 60px left -> 480
+    expect(onWidthChange).not.toHaveBeenCalled(); // deferred until release
+    fireEvent.pointerUp(handle, { clientX: 940 });
+    expect(onWidthChange).toHaveBeenCalledTimes(1);
+    expect(onWidthChange).toHaveBeenCalledWith(480);
+  });
+
+  it("reverts to the start width on pointercancel (aborted gesture)", () => {
     const onWidthChange = vi.fn();
     render(
       <PanelDock isOpen width={420} onWidthChange={onWidthChange}>
@@ -37,9 +55,11 @@ describe("PanelDock", () => {
     const handle = screen.getByRole("separator");
     handle.setPointerCapture = vi.fn();
     fireEvent.pointerDown(handle, { clientX: 1000, pointerId: 1 });
-    fireEvent.pointerMove(window, { clientX: 940 }); // 60px left -> 480
-    fireEvent.pointerUp(window, { clientX: 940 });
-    expect(onWidthChange).toHaveBeenCalledWith(480);
+    fireEvent.pointerMove(handle, { clientX: 940 });
+    // A cancel with clientX=0 must NOT persist clamp(420 + 1000) = 480.
+    fireEvent.pointerCancel(handle, { clientX: 0 });
+    expect(onWidthChange).toHaveBeenCalledTimes(1);
+    expect(onWidthChange).toHaveBeenCalledWith(420);
   });
 
   it("exposes accessible orientation/label on the handle", () => {

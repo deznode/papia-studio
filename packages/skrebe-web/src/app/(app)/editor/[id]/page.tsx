@@ -42,6 +42,8 @@ import {
 import { ImportScopeDialog } from "@/components/ImportScopeDialog";
 import { WordListPanel } from "@/components/WordListPanel";
 import { PanelIconStrip } from "@/components/PanelIconStrip";
+import { PanelDock } from "@/components/PanelDock";
+import { usePanelWidth } from "@/hooks/usePanelWidth";
 import {
   WordEntryModal,
   type WordEntrySubmission,
@@ -184,6 +186,7 @@ export default function EditorPage() {
 
   // Right panel state (mutual exclusivity)
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>("none");
+  const { width: panelWidth, setWidth: setPanelWidth } = usePanelWidth();
   const isIssuesPanelExpanded = activeRightPanel === "issues";
   // Spec 050 refactor / W5 — docked Proofread panel; mutually exclusive with
   // the other right-strip panels. Mounted alongside IssuesPanel etc. below.
@@ -2633,95 +2636,101 @@ export default function EditorPage() {
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (
               <>
-                <IssuesPanel
-                  annotations={annotations}
-                  summary={checkSummary}
-                  isExpanded={isIssuesPanelExpanded}
-                  onToggleExpanded={toggleIssuesPanel}
-                  onNavigateToIssue={handleNavigateToIssue}
-                  activeAnnotationId={activeAnnotationId}
-                  targetText={bundle.target?.text ?? ""}
-                  getCandidates={getCandidates}
-                  isLoadingAI={isSuggestionLoading}
-                  hasFetchedAI={hasFetchedAI}
-                  onRequestAISuggestions={requestAISuggestions}
-                  onApplyCandidate={handleApplyCandidate}
-                  onDismissAnnotation={handleDismissAnnotation}
-                  onAddToWordList={handleAddToWordList}
-                  onProofreadParagraph={handleProofreadByAnnotation}
-                />
-                {/* Spec 050 refactor / W5 — docked Proofread panel. Shares
-                    the activity strip with Issues in both modes (design
-                    intent override 2026-06-03) and is mutually exclusive
-                    with the other docked panels. In bilingual mode the
-                    rail still drives the Kriolu/target editor only. */}
-                <ProposalRail
-                  docked
-                  isExpanded={isProofreadPanelExpanded}
-                  proposals={orderedProposals}
-                  anchors={proofreadAnchors}
-                  getStatus={proofread.getStatus}
-                  focusedId={proofread.state.activeId}
-                  selectedId={proofread.state.activeId}
-                  onClose={toggleProofreadPanel}
-                  onAcceptAll={handleProofreadAcceptAll}
-                  onRejectAll={() => {
-                    proofread.rejectAll();
-                    setActiveRightPanel("none");
-                  }}
-                  onAccept={handleProofreadAccept}
-                  onIgnore={proofread.ignoreCard}
-                  onEditAndAccept={handleProofreadEditAndAccept}
-                  onRerun={handleProofreadRerun}
-                  onSelect={proofread.focus}
-                  hasRun={proofreadHasRun}
-                  isBusy={proofreadIsBusy}
-                  onRunWholeDocument={handleProofreadWholeDoc}
-                />
-                <VersionHistoryPanel
-                  versions={versions}
-                  selectedVersionId={selectedVersionId}
-                  targetDiff={targetDiff}
-                  sourceDiff={sourceDiff}
-                  isExpanded={isVersionHistoryExpanded}
-                  onToggleExpanded={toggleHistoryPanel}
-                  onSelectVersion={selectVersion}
-                  onCreateSnapshot={() => createSnapshot()}
-                  onRenameVersion={renameVersion}
-                  onRestoreVersion={restoreVersion}
-                  onDeleteVersion={deleteVersion}
-                />
-                <ReviewLogPanel
-                  events={reviewLogEvents}
-                  filter={reviewLogFilter}
-                  onFilterChange={setReviewLogFilter}
-                  stats={reviewLogStats}
-                  isExpanded={isReviewLogExpanded}
-                  onToggleExpanded={toggleReviewLogPanel}
-                />
-                <GlossaryPanel
-                  glossary={effectiveGlossary}
-                  isExpanded={isGlossaryExpanded}
-                  onToggleExpanded={toggleGlossaryPanel}
-                  onAdd={() => handleGlossaryAdd()}
-                  onEdit={handleGlossaryEdit}
-                  onDelete={handleGlossaryDelete}
-                  onImport={handleGlossaryImport}
-                  onExport={handleGlossaryExport}
-                  isImporting={isImportingGlossary}
-                />
-                <WordListPanel
-                  words={userWords}
-                  corrections={wordCorrections}
-                  isExpanded={isWordListExpanded}
-                  onToggleExpanded={toggleWordListPanel}
-                  onAdd={() => handleUserWordAdd()}
-                  onEdit={handleUserWordEdit}
-                  onDelete={handleUserWordDelete}
-                  onImport={handleUserWordImport}
-                  onExport={handleUserWordExport}
-                  isImporting={isImportingWordList}
-                />
+                <PanelDock
+                  isOpen={activeRightPanel !== "none"}
+                  width={panelWidth}
+                  onWidthChange={setPanelWidth}
+                >
+                  <IssuesPanel
+                    annotations={annotations}
+                    summary={checkSummary}
+                    isExpanded={isIssuesPanelExpanded}
+                    onToggleExpanded={toggleIssuesPanel}
+                    onNavigateToIssue={handleNavigateToIssue}
+                    activeAnnotationId={activeAnnotationId}
+                    targetText={bundle.target?.text ?? ""}
+                    getCandidates={getCandidates}
+                    isLoadingAI={isSuggestionLoading}
+                    hasFetchedAI={hasFetchedAI}
+                    onRequestAISuggestions={requestAISuggestions}
+                    onApplyCandidate={handleApplyCandidate}
+                    onDismissAnnotation={handleDismissAnnotation}
+                    onAddToWordList={handleAddToWordList}
+                    onProofreadParagraph={handleProofreadByAnnotation}
+                  />
+                  {/* Spec 050 refactor / W5 — docked Proofread panel. Shares
+                      the activity strip with Issues in both modes (design
+                      intent override 2026-06-03) and is mutually exclusive
+                      with the other docked panels. In bilingual mode the
+                      rail still drives the Kriolu/target editor only. */}
+                  <ProposalRail
+                    docked
+                    isExpanded={isProofreadPanelExpanded}
+                    proposals={orderedProposals}
+                    anchors={proofreadAnchors}
+                    getStatus={proofread.getStatus}
+                    focusedId={proofread.state.activeId}
+                    selectedId={proofread.state.activeId}
+                    onClose={toggleProofreadPanel}
+                    onAcceptAll={handleProofreadAcceptAll}
+                    onRejectAll={() => {
+                      proofread.rejectAll();
+                      setActiveRightPanel("none");
+                    }}
+                    onAccept={handleProofreadAccept}
+                    onIgnore={proofread.ignoreCard}
+                    onEditAndAccept={handleProofreadEditAndAccept}
+                    onRerun={handleProofreadRerun}
+                    onSelect={proofread.focus}
+                    hasRun={proofreadHasRun}
+                    isBusy={proofreadIsBusy}
+                    onRunWholeDocument={handleProofreadWholeDoc}
+                  />
+                  <VersionHistoryPanel
+                    versions={versions}
+                    selectedVersionId={selectedVersionId}
+                    targetDiff={targetDiff}
+                    sourceDiff={sourceDiff}
+                    isExpanded={isVersionHistoryExpanded}
+                    onToggleExpanded={toggleHistoryPanel}
+                    onSelectVersion={selectVersion}
+                    onCreateSnapshot={() => createSnapshot()}
+                    onRenameVersion={renameVersion}
+                    onRestoreVersion={restoreVersion}
+                    onDeleteVersion={deleteVersion}
+                  />
+                  <ReviewLogPanel
+                    events={reviewLogEvents}
+                    filter={reviewLogFilter}
+                    onFilterChange={setReviewLogFilter}
+                    stats={reviewLogStats}
+                    isExpanded={isReviewLogExpanded}
+                    onToggleExpanded={toggleReviewLogPanel}
+                  />
+                  <GlossaryPanel
+                    glossary={effectiveGlossary}
+                    isExpanded={isGlossaryExpanded}
+                    onToggleExpanded={toggleGlossaryPanel}
+                    onAdd={() => handleGlossaryAdd()}
+                    onEdit={handleGlossaryEdit}
+                    onDelete={handleGlossaryDelete}
+                    onImport={handleGlossaryImport}
+                    onExport={handleGlossaryExport}
+                    isImporting={isImportingGlossary}
+                  />
+                  <WordListPanel
+                    words={userWords}
+                    corrections={wordCorrections}
+                    isExpanded={isWordListExpanded}
+                    onToggleExpanded={toggleWordListPanel}
+                    onAdd={() => handleUserWordAdd()}
+                    onEdit={handleUserWordEdit}
+                    onDelete={handleUserWordDelete}
+                    onImport={handleUserWordImport}
+                    onExport={handleUserWordExport}
+                    isImporting={isImportingWordList}
+                  />
+                </PanelDock>
                 <PanelIconStrip
                   activePanel={activeRightPanel}
                   onTogglePanel={togglePanel}

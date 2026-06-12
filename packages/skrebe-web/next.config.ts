@@ -9,7 +9,11 @@ const cspDirectives = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: https://lh3.googleusercontent.com https://img.clerk.com",
   "font-src 'self'",
-  `connect-src 'self' https://clerk.papia.studio https://*.clerk.accounts.dev https://*.clerk.com https://*.modal.run https://raw.githubusercontent.com${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
+  // `http://127.0.0.1:8000` is the managed localhost ASR sidecar reached from the
+  // desktop shell (ADR-0027 §3). Unconditional: the shell loads the production build,
+  // so the loopback origin must be allowed in prod output too. `localhost` ≠ `127.0.0.1`
+  // as CSP origins, so this is additive to the dev-only `http://localhost:*` below.
+  `connect-src 'self' https://clerk.papia.studio https://*.clerk.accounts.dev https://*.clerk.com https://*.modal.run https://raw.githubusercontent.com http://127.0.0.1:8000${isDev ? " ws://localhost:* http://localhost:*" : ""}`,
   "worker-src 'self' blob:",
   "frame-src https://challenges.cloudflare.com https://clerk.papia.studio https://*.clerk.accounts.dev https://*.clerk.com",
   "object-src 'none'",

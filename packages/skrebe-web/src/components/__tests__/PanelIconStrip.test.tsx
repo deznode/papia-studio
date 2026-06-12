@@ -64,7 +64,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     expect(sepIdx).toBeLessThan(issuesIdx);
   });
 
-  it("shows an Issues badge when checkSummary.total > 0", () => {
+  it("shows an Issues badge (gold pill) when checkSummary.total > 0", () => {
     const { container } = render(
       <PanelIconStrip
         {...defaultProps}
@@ -77,16 +77,16 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
         }}
       />
     );
-    const badge = container.querySelector(".text-destructive");
+    const badge = container.querySelector(".text-accent-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("7");
   });
 
-  it("shows a primary-coloured Proofread badge with proofreadProposalCount", () => {
+  it("shows a gold-pill Proofread badge with proofreadProposalCount", () => {
     const { container } = render(
       <PanelIconStrip {...defaultProps} proofreadProposalCount={4} />
     );
-    const badge = container.querySelector(".text-primary");
+    const badge = container.querySelector(".text-accent-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("4");
   });
@@ -115,14 +115,14 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     expect(onToggle).toHaveBeenCalledWith("issues");
   });
 
-  it("highlights the active panel (border-l-2 + text-primary)", () => {
+  it("highlights the active panel (inset bar + primary wash + text-primary)", () => {
     const { getByLabelText } = render(
       <PanelIconStrip {...defaultProps} activePanel="proofread" />
     );
     const btn = getByLabelText("Toggle Proofread panel");
     expect(btn.getAttribute("aria-pressed")).toBe("true");
-    expect(btn.className).toContain("border-primary");
     expect(btn.className).toContain("text-primary");
+    expect(btn.className).toContain("shadow-[inset_2px_0_0_var(--primary)]");
   });
 
   it("renders lucide stroke-only icons (fill='none') across the strip", () => {

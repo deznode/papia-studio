@@ -22,6 +22,7 @@ import {
   BaseWindow,
   WebContentsView,
   screen,
+  shell,
   type WebContents,
 } from "electron";
 import { getTargetUrl } from "./config";
@@ -132,6 +133,41 @@ function layoutContentView(): void {
   });
 }
 
+/** Open http(s)/mailto links in the system browser; ignore any other scheme. */
+function openExternalSafely(url: string): void {
+  try {
+    const { protocol } = new URL(url);
+    if (
+      protocol === "http:" ||
+      protocol === "https:" ||
+      protocol === "mailto:"
+    ) {
+      void shell.openExternal(url);
+    }
+  } catch {
+    // Malformed URL — ignore rather than crash main.
+  }
+}
+
+/**
+ * Route `target="_blank"` / `window.open` to the system browser instead of
+ * letting Electron spawn a bare in-app `BrowserWindow` (wrong UX, and an extra
+ * surface). External links — npm, GitHub, the Clerk dashboard — belong in the
+ * user's real browser.
+ *
+ * NOTE: we deliberately do NOT add a `will-navigate` cross-origin block here.
+ * Top-frame redirects to a different origin are how OAuth / hosted sign-in flows
+ * work; cancelling them would break auth. The preload bridge riding on every
+ * origin is acceptable in Phase 1 (the loopback token is inert — no sidecar
+ * validates it yet); revisit origin confinement alongside the Phase 2 sidecar.
+ */
+function hardenViewNavigation(contents: WebContents): void {
+  contents.setWindowOpenHandler(({ url }) => {
+    openExternalSafely(url);
+    return { action: "deny" };
+  });
+}
+
 /** Create (or recreate) the shell window and load the target URL. */
 export function createWindow(): BaseWindow {
   const state = loadWindowState();
@@ -164,6 +200,7 @@ export function createWindow(): BaseWindow {
   // WebContentsView defaults to a white background; match the strip so neither the
   // band nor a pre-paint view flashes.
   contentView.setBackgroundColor(STRIP_BACKGROUND);
+  hardenViewNavigation(contentView.webContents);
   mainWindow.contentView.addChildView(contentView);
   layoutContentView();
 

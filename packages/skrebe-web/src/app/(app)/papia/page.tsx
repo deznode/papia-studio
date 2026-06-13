@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { RecordingInterface } from "@/components/papia/RecordingInterface";
+import { SidecarStatusBanner } from "@/components/papia/SidecarStatusBanner";
 import { WordmarkWithFlag } from "@/components/icons/WordmarkWithFlag";
 import { AppHeader } from "@/components/AppHeader";
 
@@ -24,6 +25,8 @@ export default function PapiaPage(): ReactNode {
 
       <main className="flex flex-col items-center">
         <div className="mx-auto w-full max-w-[600px]">
+          {/* Managed-sidecar status (ADR-0027 Phase 2). Byte-inert in a browser tab. */}
+          <SidecarStatusBanner />
           <RecordingInterface />
         </div>
       </main>

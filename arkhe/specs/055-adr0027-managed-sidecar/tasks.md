@@ -268,7 +268,7 @@ pnpm -C packages/desktop-shell test 2>/dev/null || (cd packages/desktop-shell &&
 
 ### T-13: Sidecar status IPC channels + main registration
 
-**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-05 · **Wave**: 3 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-05 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/sidecar-ipc.ts` (new), `packages/desktop-shell/src/main/index.ts`
 
 ### Description
@@ -285,7 +285,7 @@ pnpm -C packages/desktop-shell test 2>/dev/null || (cd packages/desktop-shell &&
 
 ### T-14: Preload surface — getSidecarStatus / onSidecarStatus
 
-**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-13 · **Wave**: 3 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-13 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/preload/index.ts`
 
 ### Acceptance Criteria
@@ -298,7 +298,7 @@ pnpm -C packages/desktop-shell test 2>/dev/null || (cd packages/desktop-shell &&
 
 ### T-15: Renderer contract — shell.ts wrappers + types
 
-**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-14 · **Wave**: 3 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-14 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `packages/skrebe-web/src/lib/desktop/shell.ts`, `shell.test.ts`
 
 ### Acceptance Criteria
@@ -319,7 +319,7 @@ pnpm -C packages/skrebe-web test -- shell.test
 
 ### T-16: SidecarStatusBanner + ASR token-send verification
 
-**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-15 · **Wave**: 3 · **Status**: SELECTED
+**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-15 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `packages/skrebe-web/src/app/papia/**` (banner + ASR fetch call site)
 
 ### Description
@@ -335,7 +335,7 @@ Client banner on `/papia` subscribing to status: nothing when `healthy`/no-shell
 
 ### T-17: Renderer status tests
 
-**Type**: test · **Priority**: P2 · **Effort**: S · **Dependencies**: T-15, T-16 · **Wave**: 3 · **Status**: SELECTED
+**Type**: test · **Priority**: P2 · **Effort**: S · **Dependencies**: T-15, T-16 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `packages/skrebe-web/src/app/papia/*.test.tsx`
 
 ### Acceptance Criteria

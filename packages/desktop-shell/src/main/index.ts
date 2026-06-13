@@ -25,6 +25,7 @@ import {
 } from "./protocol";
 import { markQuitting } from "./lifecycle";
 import { startManagedSidecar, stopManagedSidecar } from "./sidecar/manager";
+import { registerSidecarStatusIpc } from "./sidecar-ipc";
 
 /**
  * Fix PATH on macOS when the app is launched from Finder/Dock (those contexts do
@@ -64,6 +65,12 @@ if (!acquireSingleInstanceLock()) {
     });
 
     const window = createWindow();
+
+    // Push lifecycle-status transitions to the renderer; the renderer also pulls
+    // the current status on mount, so transitions that fire before it subscribes
+    // are not missed.
+    registerSidecarStatusIpc(getContentWebContents);
+
     createTray();
     registerShortcuts();
     flushPendingDeepLink(getContentWebContents(), window);

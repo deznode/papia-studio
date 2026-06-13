@@ -97,10 +97,7 @@ def cmd_state_dir(args: argparse.Namespace) -> int:
     canonical resolver (env → nearest `.kriolu/` → git-root → fallback) so the
     discovery never drifts from where the ledger/snapshots live.
     """
-    if getattr(args, "state_dir", None):
-        state_dir = Path(args.state_dir).expanduser().resolve()
-    else:
-        state_dir = resolve_state_dir(Path(args.start).resolve())
+    state_dir = _state_dir(args, Path(args.start).resolve())
     prepass = state_dir / "prepass"
     print(
         json.dumps(

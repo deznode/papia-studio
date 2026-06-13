@@ -127,7 +127,8 @@ async function restart(deps: SupervisorDeps, interval: number): Promise<void> {
     await deps.respawn();
     if (!running) return;
     deps.setStatus("healthy");
-    consecutiveFailures = 0;
+    // `consecutiveFailures` was already reset to 0 in `tick` before this restart
+    // was scheduled, and nothing runs between — no reset needed here.
   } catch {
     if (!running) return;
     deps.setStatus("unavailable");

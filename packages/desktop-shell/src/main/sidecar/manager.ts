@@ -25,7 +25,6 @@ import {
  * status is `unavailable` and no supervisor starts).
  */
 export async function startManagedSidecar(): Promise<void> {
-  const token = getLoopbackToken();
   const port = await probePort();
 
   if (port === "foreign") {
@@ -38,7 +37,7 @@ export async function startManagedSidecar(): Promise<void> {
     // Adopt an already-running sidecar; classify it as ours vs unmanaged.
     setAdopted(true);
     setOwnedPid(null);
-    const auth = await authedHealth(token);
+    const auth = await authedHealth(getLoopbackToken());
     setStatus(auth === "managed" ? "healthy" : "unmanaged");
   } else {
     // Free port — spawn our own.
@@ -57,7 +56,7 @@ export async function startManagedSidecar(): Promise<void> {
   }
 
   startSupervisor({
-    probe: () => httpHealth(),
+    probe: httpHealth,
     respawn: async () => {
       await spawnSidecar();
       setAdopted(false);

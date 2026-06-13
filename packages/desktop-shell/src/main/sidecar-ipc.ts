@@ -6,15 +6,16 @@
  *  - `papia:sidecarStatusChanged` — main→renderer push on every state transition.
  *
  * The payload is the **status string only** — never a token, PID, or path
- * (narrow surface: status is a signal, not a capability). Keep the channel
- * literals in sync with `preload/index.ts` and the renderer contract in
- * `skrebe-web/src/lib/desktop/shell.ts`.
+ * (narrow surface: status is a signal, not a capability). Channel literals come
+ * from `shared/channels.ts` (the single source of truth); the renderer contract
+ * lives in `skrebe-web/src/lib/desktop/shell.ts`.
  */
 import { ipcMain, type WebContents } from "electron";
+import {
+  SIDECAR_STATUS_CHANGED_CHANNEL,
+  SIDECAR_STATUS_GET_CHANNEL,
+} from "../shared/channels";
 import { getStatus, onStatusChange } from "./sidecar/state";
-
-export const SIDECAR_STATUS_GET_CHANNEL = "papia:getSidecarStatus";
-export const SIDECAR_STATUS_CHANGED_CHANNEL = "papia:sidecarStatusChanged";
 
 let unsubscribe: (() => void) | null = null;
 

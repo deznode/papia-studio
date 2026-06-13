@@ -99,7 +99,7 @@ app.add_middleware(
 
 
 @app.get("/api/health")
-async def health(detail: int = 0) -> dict[str, str]:
+async def health(detail: bool = False) -> dict[str, str]:
     """Health check (ADR-0027 §3.5, D1).
 
     - ``GET /api/health`` (no query) -> open, contentless ``{"status":"ok"}``.

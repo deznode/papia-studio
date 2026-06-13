@@ -10,17 +10,17 @@
  * entire XSS-on-papia.studio blast-radius mitigation (ADR §3). The status
  * payload is a plain string — no token/PID/path crosses the bridge.
  *
- * Channel literals are duplicated from `main/token.ts` + `main/sidecar-ipc.ts`
- * rather than imported: importing a main module would pull `ipcMain` (main-process
- * only) into the preload bundle. Keep all three in sync with
- * `skrebe-web/src/lib/desktop/shell.ts`.
+ * Channel literals come from `shared/channels.ts` (no Electron imports, so it is
+ * safe for the preload bundle). Keep the renderer contract in
+ * `skrebe-web/src/lib/desktop/shell.ts` in sync.
  */
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
+import {
+  LOOPBACK_TOKEN_CHANNEL,
+  SIDECAR_STATUS_CHANGED_CHANNEL,
+  SIDECAR_STATUS_GET_CHANNEL,
+} from "../shared/channels";
 import type { SidecarStatus } from "../main/sidecar/state";
-
-const LOOPBACK_TOKEN_CHANNEL = "papia:getLoopbackToken";
-const SIDECAR_STATUS_GET_CHANNEL = "papia:getSidecarStatus";
-const SIDECAR_STATUS_CHANGED_CHANNEL = "papia:sidecarStatusChanged";
 
 const electronAPI = {
   /** Fetch the per-launch loopback token from the main process. */

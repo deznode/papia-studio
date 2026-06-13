@@ -90,6 +90,30 @@ def _state_dir(args: argparse.Namespace, repo_root: Path) -> Path:
     return resolve_state_dir(repo_root)
 
 
+def cmd_state_dir(args: argparse.Namespace) -> int:
+    """Resolve the `.kriolu` state dir and report the optional pre-pass hook.
+
+    Used by WORKFLOW §2.7 to locate a repo-local `prepass` hook. Reuses the
+    canonical resolver (env → nearest `.kriolu/` → git-root → fallback) so the
+    discovery never drifts from where the ledger/snapshots live.
+    """
+    if getattr(args, "state_dir", None):
+        state_dir = Path(args.state_dir).expanduser().resolve()
+    else:
+        state_dir = resolve_state_dir(Path(args.start).resolve())
+    prepass = state_dir / "prepass"
+    print(
+        json.dumps(
+            {
+                "state_dir": str(state_dir),
+                "prepass_path": str(prepass),
+                "prepass_executable": prepass.is_file() and os.access(prepass, os.X_OK),
+            }
+        )
+    )
+    return 0
+
+
 def cmd_detect_overrides(args: argparse.Namespace) -> int:
     """Read snapshot (if any) for `--file`, detect overrides, emit ledger rows."""
     repo_root = Path(args.repo_root).resolve()
@@ -284,6 +308,21 @@ def main(argv: list[str] | None = None) -> int:
         description="Override detection + snapshot management for kriolu-proofread (spec 040).",
     )
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    state = sub.add_parser(
+        "state-dir",
+        help="Resolve the .kriolu state dir and report the optional prepass hook.",
+    )
+    state.add_argument(
+        "--start",
+        required=True,
+        help="Path to resolve from (repo root or a target file); walked up per the resolver.",
+    )
+    state.add_argument(
+        "--state-dir",
+        help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR / nearest / <git-root>/.kriolu).",
+    )
+    state.set_defaults(func=cmd_state_dir)
 
     detect = sub.add_parser(
         "detect-overrides",

@@ -14,7 +14,7 @@ high-value test targets and are tested alongside the code they cover.
 
 ### T-01: Auth middleware — Origin + Host + token, fail-closed boot
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: none · **Wave**: 1 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: none · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/inference/src/auth.py` (new), `packages/inference/src/http_server.py`
 
 ### Description
@@ -46,7 +46,7 @@ cd packages/inference && uv run pytest tests/test_auth.py -q
 
 ### T-02: Health endpoint split (open liveness / authed detail, D1)
 
-**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-01 · **Wave**: 1 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-01 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/inference/src/http_server.py`
 
 ### Description
@@ -63,7 +63,7 @@ Split `/api/health` into a contentless open liveness response and a token-gated 
 
 ### T-03: `/api/transcribe` hardening (§4 P0)
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/inference/src/http_server.py`
 
 ### Description
@@ -89,7 +89,7 @@ cd packages/inference && uv run pytest tests/test_transcribe.py -q
 
 ### T-04: Python auth + hardening tests
 
-**Type**: test · **Priority**: P1 · **Effort**: M · **Dependencies**: T-01, T-02, T-03 · **Wave**: 1 · **Status**: SELECTED
+**Type**: test · **Priority**: P1 · **Effort**: M · **Dependencies**: T-01, T-02, T-03 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/inference/tests/test_auth.py` (new), `packages/inference/tests/test_transcribe.py`, `packages/inference/tests/conftest.py`
 
 ### Description

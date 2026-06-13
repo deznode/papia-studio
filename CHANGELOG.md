@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Native layer**: system tray (hide-to-tray + Show/Hide/Quit), global summon hotkey (`Cmd/Ctrl+Shift+P`), `papia://` deep links with a single-instance lock (same-origin navigation contract), chromeless `hiddenInset` window, and window size/position persistence.
   - **Loopback-token bridge**: the main process generates a per-launch 256-bit token and exposes it to the renderer via `contextBridge` as `window.electronAPI.getLoopbackToken()` under hardened `webPreferences` (`contextIsolation`/`sandbox` on, `nodeIntegration` off) — the only exposed surface. `skrebe-web` feature-detects the shell and attaches `Authorization: Bearer <token>` to ASR sidecar requests (sent-not-validated in Phase 1; validation is ADR Phase 2).
 
+#### @papia/skrebe-web
+
+- **Resizable editor panel dock + fluid canvas** ([#142](https://github.com/deznode/papia-studio/pull/142)): the editor's right rail is now a drag-to-resize dock (`PanelDock` + `usePanelWidth` hook + `lib/editor/panel-width.ts` clamp helper) with persisted width, and the editor canvas flexes fluidly to fill the remaining space.
+
 ### Changed
 
 #### @papia/inference

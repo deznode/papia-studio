@@ -1,7 +1,7 @@
 ---
 title: "ADR-0027 Phase 2 — Managed Agent Design: Sidecar API-Surface Inventory, Threat Model & Hardening"
 version: "1.0.0"
-status: Draft
+status: Adopted
 created: 2026-06-13
 last_updated: 2026-06-13
 slug: adr0027-phase2-managed-agent-design
@@ -20,12 +20,13 @@ tags:
 
 # ADR-0027 Phase 2 — Managed Agent Design
 
-> **Status: Draft design artifact.** This is the design groundwork ADR-0027's Author's
-> Notes require **before** Phase 2 cuts code (the "narrow sidecar API surface inventory"
-> shortcut). It resolves Open Questions 4 (origin hardening) and the threat-model half of
-> Open Question 5 (token scope), and specifies the sidecar's auth + hardening contract.
-> It is **not** a spec — the implementing spec (a future `arkhe/specs/0XX`) will turn
-> §3–§4 into tasks.
+> **Status: Adopted — implemented in spec 055.** This is the design groundwork ADR-0027's
+> Author's Notes required **before** Phase 2 cut code (the "narrow sidecar API surface
+> inventory" shortcut). It resolves Open Questions 4 (origin hardening) and the threat-model
+> half of Open Question 5 (token scope), and specifies the sidecar's auth + hardening
+> contract. §3 (auth rule) + §4 P0 (hardening) were lifted verbatim into
+> [`arkhe/specs/055-adr0027-managed-sidecar`](../../arkhe/specs/055-adr0027-managed-sidecar/);
+> the §4 P1/P2 robustness items remain follow-ups.
 
 **Source ADR:** [ADR-0027](../adr/0027-desktop-shell-managed-localhost-agent.md) §3.
 **Companion research (sourced):** [Securing a Managed Localhost Sidecar](electron-localhost-sidecar-hardening.md) ·

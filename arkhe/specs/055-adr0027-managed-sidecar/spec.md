@@ -1,8 +1,9 @@
 # ADR-0027 Phase 2 — Managed Sidecar Specification
 
 **Spec ID:** 055-adr0027-managed-sidecar
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-06-12
+**Completed:** 2026-06-13
 **Source:** [ADR-0027](../../../docs/adr/0027-desktop-shell-managed-localhost-agent.md) §3, Phase 2 row
 **Design groundwork (lift verbatim):** [`docs/30-research/adr0027-phase2-managed-agent-design.md`](../../../docs/30-research/adr0027-phase2-managed-agent-design.md) §1–§4
 

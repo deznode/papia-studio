@@ -348,7 +348,7 @@ Client banner on `/papia` subscribing to status: nothing when `healthy`/no-shell
 
 ### T-18: End-to-end verification
 
-**Type**: task · **Priority**: P0 · **Effort**: M · **Dependencies**: T-11, T-16 · **Wave**: 4 · **Status**: SELECTED
+**Type**: task · **Priority**: P0 · **Effort**: M · **Dependencies**: T-11, T-16 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: — (manual + scripted checks)
 
 ### Description
@@ -374,7 +374,7 @@ ps aux | grep -E "http_server|uvicorn" | grep -v grep   # after quit: expect emp
 
 ### T-19: Docs — CLAUDE.md, ADR-0027 OQ4/OQ5, design-doc status
 
-**Type**: task · **Priority**: P1 · **Effort**: S · **Dependencies**: T-18 · **Wave**: 4 · **Status**: SELECTED
+**Type**: task · **Priority**: P1 · **Effort**: S · **Dependencies**: T-18 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: `CLAUDE.md`, `docs/adr/0027-desktop-shell-managed-localhost-agent.md`, `docs/30-research/adr0027-phase2-managed-agent-design.md`
 
 ### Acceptance Criteria
@@ -387,7 +387,7 @@ ps aux | grep -E "http_server|uvicorn" | grep -v grep   # after quit: expect emp
 
 ### T-20: Finalize — spec status, CHANGELOG, wave context
 
-**Type**: task · **Priority**: P1 · **Effort**: S · **Dependencies**: T-19 · **Wave**: 4 · **Status**: SELECTED
+**Type**: task · **Priority**: P1 · **Effort**: S · **Dependencies**: T-19 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: `arkhe/specs/055-adr0027-managed-sidecar/spec.md`, `CHANGELOG.md`
 
 ### Acceptance Criteria

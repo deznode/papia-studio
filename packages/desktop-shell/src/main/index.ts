@@ -24,6 +24,7 @@ import {
   flushPendingDeepLink,
 } from "./protocol";
 import { markQuitting } from "./lifecycle";
+import { startManagedSidecar, stopManagedSidecar } from "./sidecar/manager";
 
 /**
  * Fix PATH on macOS when the app is launched from Finder/Dock (those contexts do
@@ -55,6 +56,13 @@ if (!acquireSingleInstanceLock()) {
     await fixMacOSPath();
     registerLoopbackTokenHandler();
 
+    // Probe → adopt-if-healthy or spawn → supervise. Fire-and-forget so the
+    // window paints immediately; status is pushed to the renderer over IPC
+    // (Wave 3). A spawn failure surfaces as an `unavailable` status, not a hang.
+    void startManagedSidecar().catch((err) => {
+      console.error("[Main] Managed sidecar startup failed:", err);
+    });
+
     const window = createWindow();
     createTray();
     registerShortcuts();
@@ -83,6 +91,10 @@ if (!acquireSingleInstanceLock()) {
     markQuitting();
   });
   app.on("will-quit", () => {
+    // Genuine quit only (close-to-tray hides the window, it does not quit). Stop
+    // supervising and terminate the owned sidecar (SIGTERM→3s→SIGKILL); adopted
+    // sidecars are left running. The in-sidecar watchdog backstops a shell crash.
+    stopManagedSidecar();
     unregisterShortcuts();
     destroyTray();
   });

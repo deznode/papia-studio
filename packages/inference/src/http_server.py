@@ -23,6 +23,7 @@ from pydantic import BaseModel
 
 from .auth import ALLOWED_ORIGINS, add_sidecar_auth
 from .transcriber import transcribe_bytes
+from .watchdog import start_orphan_watchdog
 
 logger = logging.getLogger(__name__)
 
@@ -247,6 +248,13 @@ def main() -> None:
     # are needless footgun surface and the reloader subprocess confuses the
     # parent-PID watchdog. Opt back in for local dev via PAPIA_SIDECAR_RELOAD=1.
     reload = os.environ.get("PAPIA_SIDECAR_RELOAD") == "1"
+
+    # Orphan guard (FR-003): self-terminate if the spawning shell dies. No-op for
+    # an unmanaged dev launch (no PAPIA_SIDECAR_TOKEN). Started before the
+    # blocking uvicorn.run; skipped under reload (the reloader subprocess owns
+    # the lifecycle and would confuse the ppid check).
+    if not reload:
+        start_orphan_watchdog()
 
     # Bind to loopback only: the sidecar must not be reachable from the LAN.
     # The desktop shell (ADR-0027) and local dev both reach it via 127.0.0.1.

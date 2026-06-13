@@ -117,7 +117,7 @@ cd packages/inference && uv run pytest -q && uv run ruff check src tests
 
 ### T-05: `sidecar/state.ts` — lifecycle state machine + emitter
 
-**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: none · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: none · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/sidecar/state.ts` (new)
 
 ### Description
@@ -134,7 +134,7 @@ Single source of truth: `SidecarStatus` union + an EventEmitter; getter + setter
 
 ### T-06: `sidecar/probe.ts` — liveness + authed health probes
 
-**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: none · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: none · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/sidecar/probe.ts` (new)
 
 ### Description
@@ -151,7 +151,7 @@ Single source of truth: `SidecarStatus` union + an EventEmitter; getter + setter
 
 ### T-07: `sidecar/spawn.ts` — spawn + token env + await-ready + log redaction
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-05, T-06 · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-05, T-06 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/sidecar/spawn.ts` (new)
 
 ### Description
@@ -169,7 +169,7 @@ Single source of truth: `SidecarStatus` union + an EventEmitter; getter + setter
 
 ### T-08: `sidecar/supervisor.ts` — poll loop + restart with backoff
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-05, T-06, T-07 · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-05, T-06, T-07 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/sidecar/supervisor.ts` (new)
 
 ### Description
@@ -187,7 +187,7 @@ Recursive `setTimeout` poll of open liveness (no overlap). On N consecutive fail
 
 ### T-09: `sidecar/shutdown.ts` — SIGTERM → 3s → SIGKILL (owned only)
 
-**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-05, T-07 · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: S · **Dependencies**: T-05, T-07 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/sidecar/shutdown.ts` (new)
 
 ### Description
@@ -204,7 +204,7 @@ Terminate the owned PID with grace escalation; no-op for adopted.
 
 ### T-10: `watchdog.py` — POSIX parent-PID orphan guard
 
-**Type**: feature · **Priority**: P1 · **Effort**: S · **Dependencies**: none · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P1 · **Effort**: S · **Dependencies**: none · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/inference/src/watchdog.py` (new), `packages/inference/src/http_server.py`
 
 ### Description
@@ -221,7 +221,7 @@ A daemon thread polling `os.getppid()`; if it becomes `1` (shell died → repare
 
 ### T-11: Main wiring — probe → adopt/spawn → supervise → teardown
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-07, T-08, T-09 · **Wave**: 2 · **Status**: SELECTED
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-07, T-08, T-09 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/index.ts`
 
 ### Description
@@ -240,7 +240,7 @@ After `registerLoopbackTokenHandler()`: probe; adopt-if-healthy (managed→`heal
 
 ### T-12: Shell lifecycle tests
 
-**Type**: test · **Priority**: P1 · **Effort**: M · **Dependencies**: T-05, T-06, T-08, T-09 · **Wave**: 2 · **Status**: SELECTED
+**Type**: test · **Priority**: P1 · **Effort**: M · **Dependencies**: T-05, T-06, T-08, T-09 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/desktop-shell/src/main/sidecar/*.test.ts`
 
 ### Description

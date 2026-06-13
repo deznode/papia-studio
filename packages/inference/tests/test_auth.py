@@ -116,3 +116,18 @@ class TestBootGuard:
         client = make_client()
         # Liveness is exempt regardless of the boot guard.
         assert client.get("/api/health").status_code == 200
+
+
+class TestCorsWrapsAuth:
+    """CORS is registered before the auth middleware, so it is the outermost
+    layer and decorates even 401/403 rejections with CORS headers. Without this
+    ordering the renderer sees an opaque network/CORS TypeError instead of a
+    readable 401 it can act on."""
+
+    def test_401_rejection_carries_cors_header(self):
+        client = make_client(
+            headers={"Origin": VALID_ORIGIN, "Authorization": "Bearer wrong-token"}
+        )
+        resp = client.get("/api/health?detail=1")
+        assert resp.status_code == 401
+        assert resp.headers.get("access-control-allow-origin") == VALID_ORIGIN

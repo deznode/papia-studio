@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   __resetLoopbackTokenCache,
   getLoopbackToken,
+  getSidecarStatus,
   isDesktopShell,
+  onSidecarStatus,
+  type PapiaElectronAPI,
 } from "./shell";
 
 function setShell(getLoopbackTokenImpl: (() => Promise<string>) | null): void {
@@ -13,6 +16,13 @@ function setShell(getLoopbackTokenImpl: (() => Promise<string>) | null): void {
   } else {
     delete (window as Window).electronAPI;
   }
+}
+
+function setFullShell(api: Partial<PapiaElectronAPI>): void {
+  (window as Window).electronAPI = {
+    getLoopbackToken: () => Promise.resolve("tok"),
+    ...api,
+  };
 }
 
 afterEach(() => {
@@ -69,5 +79,42 @@ describe("getLoopbackToken", () => {
     await expect(getLoopbackToken()).resolves.toBeNull();
     await expect(getLoopbackToken()).resolves.toBe("recovered");
     expect(spy).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("getSidecarStatus", () => {
+  it("resolves null outside the shell", async () => {
+    setShell(null);
+    await expect(getSidecarStatus()).resolves.toBeNull();
+  });
+
+  it("resolves null on a Phase-1 shell without the method", async () => {
+    setShell(() => Promise.resolve("tok")); // token only, no getSidecarStatus
+    await expect(getSidecarStatus()).resolves.toBeNull();
+  });
+
+  it("resolves the status inside a Phase-2 shell", async () => {
+    setFullShell({ getSidecarStatus: () => Promise.resolve("unmanaged") });
+    await expect(getSidecarStatus()).resolves.toBe("unmanaged");
+  });
+});
+
+describe("onSidecarStatus", () => {
+  it("returns a no-op unsubscribe outside the shell", () => {
+    setShell(null);
+    const off = onSidecarStatus(() => {});
+    expect(typeof off).toBe("function");
+    expect(() => off()).not.toThrow();
+  });
+
+  it("subscribes and forwards pushes inside a Phase-2 shell", () => {
+    const unsub = vi.fn();
+    const onSidecar = vi.fn(() => unsub);
+    setFullShell({ onSidecarStatus: onSidecar });
+    const cb = vi.fn();
+    const off = onSidecarStatus(cb);
+    expect(onSidecar).toHaveBeenCalledWith(cb);
+    off();
+    expect(unsub).toHaveBeenCalled();
   });
 });

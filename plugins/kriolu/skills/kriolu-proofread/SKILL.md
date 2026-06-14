@@ -41,6 +41,7 @@ No file mutation.
 The full sequencing (9 steps; override detection bookends the fix proper):
 
 0. **Override detection (pre-flight)** — for each target file with a prior snapshot, detect human reverts/modifications to tokens the previous run wrote, emit `human_override` ledger rows. See WORKFLOW.md §0 and [spec 040](../../docs/specs/040-kriolu-human-override-detection/spec.md) for the data path.
+   0.5. **Deterministic pre-pass (optional)** — if the repo provides a `.kriolu/prepass` hook, run it to apply repo-local deterministic normalization that papia does not cover (e.g. ALUPEC orthography). Skipped silently when absent — portable projects behave exactly as before. Runs AFTER override detection (so human reverts are measured against the real file) and BEFORE papia lint #1 (so papia lints the normalized text). See WORKFLOW.md §2.7 and "Deterministic pre-pass" below.
 1. **Papia lint #1** — `papia lint --reporter json --editor=skrebe,vscode,finder <file>` per target file. Snapshot diagnostics.
 2. **Papia fix** — `papia fix <file> --write` per file. Mutates file in place; auto-fixable corrections only.
 3. **Papia lint #2** — re-lint each post-fix file. Residual diagnostics are papia's non-autofixable warnings — these are the LLM's appeals docket.
@@ -50,11 +51,26 @@ The full sequencing (9 steps; override detection bookends the fix proper):
 7. **Emit** `kriolu-report.md` (final state) + sidecar `kriolu-fix-summary.md` (audit trail of what papia auto-applied in step 2 and what the LLM Edited in step 4).
 8. **Snapshot refresh (post-flight)** — write a fresh snapshot per file with `touched_tokens` reflecting every (line, col, before, after) papia or the LLM modified in steps 2 + 4. The snapshot becomes the next run's override-detection baseline. See WORKFLOW.md §11.
 
-Step 0 MUST run before step 1; step 8 MUST run after step 7. The emit-before-refresh ordering in step 8 is load-bearing: refreshing first would mean a mid-step crash loses contradiction evidence forever (RFC § Detection mechanism step 5).
+Step 0 MUST run before step 0.5 MUST run before step 1; step 8 MUST run after step 7. The emit-before-refresh ordering in step 8 is load-bearing: refreshing first would mean a mid-step crash loses contradiction evidence forever (RFC § Detection mechanism step 5).
 
 ### Dialect option (`--dialect sotavento|barlavento`)
 
 Tightens the LLM rule-space pass for dialect-specific markers. Default is permissive (accepts both dialects). Papia receives no `--dialect` flag — as of v0.2.0 papia does not accept a `--dialect` CLI flag, and its `ALUPEC_NEGATION_NAU_CROSSOVER` rule assumes Sotavento (Barlavento crossover detected on `nau + TMA-marker`).
+
+## Deterministic pre-pass (optional, repo-local)
+
+papia owns the deterministic ALUPEC rules it ships, but a project may codify _additional_ deterministic normalization papia does not cover — for the Skola corpus that is the ALUPEC orthography layer (`fazi`→`faze`, `-soens`→`-sons`, Cyrillic-homoglyph repair, circumflex removal; see `skola-research/scripts/normalize.py` and its `KRIOLU-STYLE.md`). Rather than couple this skill to one repo's scripts, the skill discovers an **optional, repo-local pre-pass hook** and runs it in fix mode before papia.
+
+**Contract:**
+
+- **Discovery** — resolve the `.kriolu` state dir for the target (same resolver as the ledger/snapshots — `$KRIOLU_STATE_DIR`, else nearest `.kriolu/`, else `<git-root>/.kriolu`). If an **executable** file `prepass` exists in that dir, it is the hook. If absent or not executable → skip silently. This is the portability seam: Skrebe, nosilha, cabo-verde-pos ship no `prepass`, so they get papia + LLM exactly as before.
+- **Invocation** — `<.kriolu/prepass> <target-file…>` once for all targets, cwd = the state dir's parent (repo root). The hook applies deterministic, **idempotent**, in-place normalization the project owns.
+- **Territory** — the hook MUST stay out of papia's rule space (it normalizes only what papia does not). Enforcing that disjointness is the _project's_ responsibility (e.g. a before/after papia-token-equality test on the hook's own corpus), not this skill's. The skill trusts the hook and lets papia lint the result.
+- **Fix mode only** — the hook mutates files, so it never runs in review mode (review is read-only). A project wanting a review-mode preview should expose that through its own tooling.
+- **Failure is non-blocking** — non-zero exit → record `NEEDS_CONTEXT` in the confession and continue with papia on the (un-prepassed) files. A broken hook must never stop proofreading.
+- **Audit trail** — capture the hook's stdout summary and a before/after diff for the `## Pre-pass normalization` section of `kriolu-fix-summary.md` (WORKFLOW.md §9).
+
+The hook is the concrete realization of the layering in `KRIOLU-STYLE.md`: deterministic-repo-local (pre-pass) → deterministic-papia → contextual-LLM. It lets a single `--fix` invocation do the whole chain instead of the author hand-sequencing a normalizer, then papia, then this skill.
 
 ## Report shape
 
@@ -124,6 +140,10 @@ If invoked outside a topic, write the report to `<file-parent>/.meta/<file>.krio
 # Kriolu Fix Summary
 
 **Generated:** <ISO timestamp>
+
+## Pre-pass normalization (§2.7)
+
+- `<relPath>` — <repo-local prepass hook summary> (only when a `.kriolu/prepass` hook ran)
 
 ## Papia auto-fixes (step 2)
 

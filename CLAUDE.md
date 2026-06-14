@@ -74,12 +74,14 @@ Two Electron packages exist (both workspace-excluded): the legacy `packages/desk
    - `src/renderer/`: React app with Vite + Tailwind CSS 4
    - Uses `electron-vite` for build tooling
 
-1b. **packages/desktop-shell** - Electron thin shell *(ADR-0027 Phase 1, spec 054; workspace-excluded, self-managed install via `pnpm install --ignore-workspace`)*
+1b. **packages/desktop-shell** - Electron thin shell *(ADR-0027 Phase 1 spec 054 + Phase 2 spec 055; workspace-excluded, self-managed install via `pnpm install --ignore-workspace`)*
    - Loads the **hosted** Skrebe/Papia web app via `loadURL()` — no renderer bundle, no fork
-   - `src/main/`: lifecycle, `config.ts` (target-URL resolution), `token.ts` (per-launch 256-bit loopback token), hardened chromeless `window.ts`, `tray.ts`, `shortcuts.ts` (global hotkey), `protocol.ts` (`papia://` deep links + single-instance)
-   - `src/preload/index.ts`: contextBridge exposing **only** `window.electronAPI.getLoopbackToken` (renderer contract in `skrebe-web/src/lib/desktop/shell.ts`)
+   - `src/main/`: lifecycle, `config.ts` (target-URL resolution), `token.ts` (per-launch 256-bit loopback token), hardened chromeless `window.ts`, `tray.ts`, `shortcuts.ts` (global hotkey), `protocol.ts` (`papia://` deep links + single-instance), `sidecar-ipc.ts` (status channels)
+   - **Managed sidecar (spec 055):** `src/main/sidecar/` spawns / supervises / shuts down the FastAPI sidecar. `spawn.ts` launches `uv run python -m src.http_server` in `packages/inference`, injecting the loopback token as `PAPIA_SIDECAR_TOKEN` (env, never argv/logs); `probe.ts` (liveness + authed health), `supervisor.ts` (poll + bounded restart/backoff; adopted sidecars monitored, never restarted), `shutdown.ts` (SIGTERM → 3s → SIGKILL, owned only), `state.ts` (status machine), `manager.ts` (probe → adopt-if-healthy / spawn → supervise). Orphan guard: `inference/src/watchdog.py` POSIX parent-PID self-exit. **Scope: macOS + system Python (`uv run`)** — bundled runtime, Windows Job Objects, and token rotation are deferred follow-ups.
+   - `src/preload/index.ts`: contextBridge exposes `getLoopbackToken`, `getSidecarStatus()`, and `onSidecarStatus(cb)` (status-string payload only — no token/PID/path). Renderer contract in `skrebe-web/src/lib/desktop/shell.ts`; the `/papia` `SidecarStatusBanner` consumes it.
+   - **Sidecar auth (spec 055, enforced):** the token is now **validated** server-side — every authed endpoint requires Origin + Host + Bearer token, fail-closed at boot (`inference/src/auth.py`, ADR-0027 §3). `GET /api/health` (no query) stays open + contentless; `?detail=1` and `/api/transcribe` are authed. A plain browser tab (no token) is rejected 401.
    - Hardened webPreferences (`contextIsolation`/`sandbox` on, `nodeIntegration` off); no `zeromq`
-   - macOS-only, unsigned dev build (`pnpm dist`); the managed sidecar + token validation are ADR Phase 2
+   - macOS-only, unsigned dev build (`pnpm dist`). Tests: `pnpm -C packages/desktop-shell test` (vitest, self-managed install)
 
 2. **packages/inference** - Python ASR server
    - `src/http_server.py`: FastAPI server for web-first ASR (port 8000)

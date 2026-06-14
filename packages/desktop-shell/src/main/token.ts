@@ -8,12 +8,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { ipcMain } from "electron";
-
-/**
- * IPC channel the renderer uses to fetch the loopback token. Must stay in sync
- * with `preload/index.ts` and `skrebe-web/src/lib/desktop/shell.ts`.
- */
-export const LOOPBACK_TOKEN_CHANNEL = "papia:getLoopbackToken";
+import { LOOPBACK_TOKEN_CHANNEL } from "../shared/channels";
 
 /**
  * Generate a 256-bit loopback token as a 43-char base64url string. Pure (no

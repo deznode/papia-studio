@@ -14,10 +14,28 @@
  * Mirrors the feature-detect pattern in `lib/storage/feature-detect.ts`.
  */
 
+/**
+ * Managed-sidecar lifecycle status (ADR-0027 Phase 2, spec 055). Mirrors the
+ * `SidecarStatus` union in the shell's `main/sidecar/state.ts`; duplicated here
+ * because skrebe-web cannot import from the workspace-excluded desktop-shell pkg.
+ */
+export type SidecarStatus =
+  | "starting"
+  | "healthy"
+  | "unmanaged"
+  | "unhealthy"
+  | "restarting"
+  | "unavailable"
+  | "stopped";
+
 /** The narrow renderer surface the shell exposes (see ADR-0027 §3 threat model). */
 export interface PapiaElectronAPI {
   /** Returns the per-launch 256-bit loopback token (base64url). */
   getLoopbackToken: () => Promise<string>;
+  /** Pull the current managed-sidecar status (Phase 2; absent on a Phase-1 shell). */
+  getSidecarStatus?: () => Promise<SidecarStatus>;
+  /** Subscribe to status-change pushes; returns an unsubscribe (Phase 2). */
+  onSidecarStatus?: (callback: (status: SidecarStatus) => void) => () => void;
 }
 
 declare global {
@@ -65,4 +83,35 @@ export function getLoopbackToken(): Promise<string | null> {
 /** Test-only: reset the memoized token promise between cases. */
 export function __resetLoopbackTokenCache(): void {
   tokenPromise = null;
+}
+
+/**
+ * Pull the current managed-sidecar status, or `null` outside the shell / on a
+ * Phase-1 shell that does not expose the method. SSR-safe.
+ */
+export function getSidecarStatus(): Promise<SidecarStatus | null> {
+  if (
+    !isDesktopShell() ||
+    typeof window.electronAPI?.getSidecarStatus !== "function"
+  ) {
+    return Promise.resolve(null);
+  }
+  return window.electronAPI.getSidecarStatus();
+}
+
+/**
+ * Subscribe to sidecar status-change pushes. Returns an unsubscribe function.
+ * Outside the shell (or on a Phase-1 shell) this is a no-op that returns a no-op
+ * unsubscribe, so callers can wire it unconditionally. SSR-safe.
+ */
+export function onSidecarStatus(
+  callback: (status: SidecarStatus) => void
+): () => void {
+  if (
+    !isDesktopShell() ||
+    typeof window.electronAPI?.onSidecarStatus !== "function"
+  ) {
+    return () => {};
+  }
+  return window.electronAPI.onSidecarStatus(callback);
 }

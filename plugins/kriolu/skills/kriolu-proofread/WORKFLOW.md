@@ -113,6 +113,47 @@ Outputs a single-line JSON summary to stdout:
 
 If the command itself errors (non-zero exit + stderr trace), treat as `NEEDS_CONTEXT` and continue with fix mode — override-detection failure must NEVER block the actual proofreading work.
 
+## 2.7. Deterministic pre-pass (fix mode only)
+
+**MUST run AFTER §2.5 (override detection) and BEFORE §3 (papia lint #1).** The ordering is load-bearing: override detection compares the current file against the previous snapshot, so it must see the human's edits _before_ the pre-pass re-normalizes them; papia must lint the _post_-normalization text.
+
+Optional and repo-local — skipped silently when the repo provides no hook, which is the common case (Skrebe, nosilha, cabo-verde-pos). See [SKILL.md § Deterministic pre-pass](SKILL.md#deterministic-pre-pass-optional-repo-local) for the contract.
+
+1. **Resolve the hook.** Ask the CLI to resolve the `.kriolu` state dir (same resolver as override detection / snapshots) and report the hook:
+
+   ```bash
+   python3 ${CLAUDE_PLUGIN_ROOT}/skills/kriolu-proofread/scripts/cli.py state-dir \
+     --start <repo-root-or-target-abspath>
+   ```
+
+   Prints a single-line JSON summary:
+
+   ```json
+   {
+     "state_dir": "/abs/.kriolu",
+     "prepass_path": "/abs/.kriolu/prepass",
+     "prepass_executable": true
+   }
+   ```
+
+   If `prepass_executable` is `false` → **skip this step entirely.** No note, no status change. (This is the common, portable case.)
+
+2. **Run the hook** (`prepass_path` from step 1) once for all targets, cwd = the state dir's parent (repo root). **Pass ABSOLUTE target paths** — the hook may `cd` internally, so repo- or topic-root-relative paths can silently resolve to nothing:
+
+   ```bash
+   <prepass_path> <absolute-target-file…>
+   ```
+
+   The hook applies the project's deterministic, idempotent, in-place normalization (the layer papia does not own). Capture stdout (a summary line) and, for each target, the before/after content so §9 can report what the pre-pass changed.
+
+3. **Handle the exit code:**
+   - `0` → success (files may or may not have changed). Continue to §3; papia now lints the normalized text.
+   - non-zero → the hook failed. Record `NEEDS_CONTEXT` in the confession with reason `prepass hook exited <code>`, and continue to §3 with the files as they are. **A broken pre-pass must NEVER block proofreading.**
+
+**Skip in review mode** entirely — the hook mutates files, and review mode is read-only.
+
+**Skip in single-file mode without a `.kriolu`/git context** — if the resolver falls through to the loose `<start>/.kriolu` fallback and no `prepass` exists there, that is just the normal "absent hook → skip" path.
+
 ## 3. Papia lint #1 (per file)
 
 For each target file, spawn:
@@ -290,6 +331,10 @@ Sidecar in the same `.meta/` dir as the report — `<topic-root>/drafts/.meta/kr
 # Kriolu Fix Summary
 
 **Generated:** <iso>
+
+## Pre-pass normalization (§2.7)
+
+- `<relPath>` — <one-line hook stdout summary; or the before/after diff stat> (only when a `.kriolu/prepass` hook ran and changed the file)
 
 ## Papia auto-fixes (step 2)
 

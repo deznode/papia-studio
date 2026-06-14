@@ -317,7 +317,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     state.add_argument(
         "--state-dir",
-        help="Override the .kriolu state dir (else $KRIOLU_STATE_DIR / nearest / <git-root>/.kriolu).",
+        help=(
+            "Override the .kriolu state dir "
+            "(else $KRIOLU_STATE_DIR / nearest / <git-root>/.kriolu)."
+        ),
     )
     state.set_defaults(func=cmd_state_dir)
 

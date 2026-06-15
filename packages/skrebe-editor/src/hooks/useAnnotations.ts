@@ -127,9 +127,30 @@ export function useAnnotations(
           glossary: glossaryEnabled ? glossary : undefined,
         });
 
-        const alupecAnnotations = alupecEnabled
+        const rawAlupecAnnotations = alupecEnabled
           ? linter.lint(target, { dialect, userWords })
           : [];
+
+        // FR-006 (spec 056 / ADR-0028): the editor runs the glossary pipeline and
+        // the ALUPEC linter separately, so the linter-side suppression cannot see
+        // glossary `prefer` findings. Mirror it here — a `prefer` entry on a token
+        // is an explicit user decision that outranks the frequency-driven ALUPEC
+        // consistency rules, so drop any ALUPEC annotation covered by a
+        // GLOSSARY_PREFER_* span.
+        const preferSpans = pipelineResult.annotations.filter((a) =>
+          a.rule_id?.startsWith("GLOSSARY_PREFER_")
+        );
+        const alupecAnnotations =
+          preferSpans.length === 0
+            ? rawAlupecAnnotations
+            : rawAlupecAnnotations.filter(
+                (a) =>
+                  !preferSpans.some(
+                    (p) =>
+                      a.range.start >= p.range.start &&
+                      a.range.end <= p.range.end
+                  )
+              );
 
         const allAnnotations = [
           ...pipelineResult.annotations,

@@ -9,7 +9,15 @@ import { z } from "zod";
 
 export const PAPIA_GLOSSARY_VERSION = "1.0" as const;
 
-export const glossaryPolicySchema = z.enum(["must", "should", "avoid"]);
+// `prefer` (spec 056 / ADR-0028) is an additive enum value — the `version` literal stays
+// "1.0" because the entry *shape* is unchanged (Fork 1 = Option B). Older readers reject
+// `prefer` as an unknown policy and degrade gracefully.
+export const glossaryPolicySchema = z.enum([
+  "must",
+  "should",
+  "avoid",
+  "prefer",
+]);
 export type GlossaryPolicyValue = z.infer<typeof glossaryPolicySchema>;
 
 export const projectGlossaryEntrySchema = z

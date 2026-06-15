@@ -15,9 +15,15 @@ export const POLICY_VAR: Record<GlossaryPolicy, string> = {
   must: "--success",
   should: "--warning",
   avoid: "--destructive",
+  prefer: "--primary",
 };
 
-const DEFAULT_POLICIES: GlossaryPolicy[] = ["must", "should", "avoid"];
+const DEFAULT_POLICIES: GlossaryPolicy[] = [
+  "must",
+  "should",
+  "avoid",
+  "prefer",
+];
 
 interface SegmentedPolicyProps {
   value: GlossaryPolicy;

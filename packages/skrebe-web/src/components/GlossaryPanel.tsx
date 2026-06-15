@@ -52,6 +52,7 @@ const POLICY_STYLES: Record<
     text: "text-foreground-muted",
     label: "Avoid",
   },
+  prefer: { bg: "bg-primary/10", text: "text-primary", label: "Prefer" },
 };
 
 export function GlossaryPanel({

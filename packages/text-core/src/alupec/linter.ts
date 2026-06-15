@@ -233,6 +233,26 @@ export class ALUPECLinter {
         seen.add(key);
         annotations.push(ann);
       }
+
+      // FR-006 (spec 056 / ADR-0028): a `prefer` glossary entry on a token is an
+      // explicit user decision that outranks the frequency-driven ALUPEC consistency
+      // rules (AND_CONSISTENCY / AND_NP_NUDGE — spec-046 RULE_OWNED_TOKENS principle).
+      // Suppress any ALUPEC annotation whose span is covered by a GLOSSARY_PREFER_*
+      // annotation. The generic dedup above cannot catch this — prefer is type
+      // "glossary" while the consistency finding is type "alupec".
+      const preferSpans = annotations.filter((a) =>
+        a.rule_id?.startsWith("GLOSSARY_PREFER_")
+      );
+      if (preferSpans.length > 0) {
+        return annotations.filter(
+          (a) =>
+            a.type !== "alupec" ||
+            !preferSpans.some(
+              (p) =>
+                a.range.start >= p.range.start && a.range.end <= p.range.end
+            )
+        );
+      }
     }
 
     return annotations;

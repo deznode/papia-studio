@@ -79,6 +79,30 @@ describe("formatGlossary", () => {
     const result = formatGlossary(entries);
     expect(result).not.toContain("SHOULD");
     expect(result).not.toContain("AVOID");
+    // spec 056: empty `prefer` set must not emit a PREFER section (invariance).
+    expect(result).not.toContain("PREFER");
+  });
+
+  it("formats a prefer entry under a PREFER section (spec 056)", () => {
+    const entries: GlossaryContext[] = [
+      { source: "y", targets: ["ku"], policy: "prefer" },
+    ];
+    const result = formatGlossary(entries);
+    expect(result).toContain("PREFER");
+    // Renders disfavored → preferred.
+    expect(result).toContain('"y" → ku');
+  });
+
+  it("byte-identical output when no prefer entries are present (invariance)", () => {
+    const base: GlossaryContext[] = [
+      { source: "hello", targets: ["ola"], policy: "must" },
+      { source: "bad", targets: ["mau"], policy: "avoid" },
+    ];
+    // Same input run through the post-spec-056 formatter must not gain a PREFER
+    // section just because the policy enum widened.
+    expect(formatGlossary(base)).toBe(
+      'MUST use:\n- "hello" → ola\n\nAVOID:\n- "bad" → mau'
+    );
   });
 });
 

@@ -75,7 +75,12 @@ const VALID_POS: readonly PartOfSpeech[] = [
   "unknown",
 ];
 const VALID_DIALECT: readonly Dialect[] = ["badiu", "sanpajudu", "common"];
-const VALID_POLICIES: readonly GlossaryPolicy[] = ["must", "should", "avoid"];
+const VALID_POLICIES: readonly GlossaryPolicy[] = [
+  "must",
+  "should",
+  "avoid",
+  "prefer",
+];
 
 /**
  * Serialize a collection + glossary pair to the bundle envelope. Field-

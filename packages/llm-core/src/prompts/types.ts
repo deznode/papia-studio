@@ -7,7 +7,7 @@ import type { GlossaryEntry, PartOfSpeech } from "@papia/text-core";
 export interface GlossaryContext {
   source: string;
   targets: string[];
-  policy: "must" | "should" | "avoid";
+  policy: "must" | "should" | "avoid" | "prefer";
   context?: string;
 }
 

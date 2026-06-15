@@ -21,6 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PanelSplitButton } from "../PanelSplitButton";
 import { ProofreadRunCta } from "./ProofreadRunCta";
 import { ProposalCard, type ProposalCardProps } from "./ProposalCard";
 import type {
@@ -92,6 +93,13 @@ export interface ProposalRailProps {
    * triggers, so the mobile/desktop entry points stay consistent.
    */
   onRunWholeDocument?: () => void;
+
+  /** Option C: show the split affordance in the header (left of close). */
+  canSplit?: boolean;
+  /** Option C: a secondary (panel or chooser) is currently open → active state. */
+  isSplitOpen?: boolean;
+  /** Option C: toggle the secondary slot (open chooser / close secondary). */
+  onToggleSplit?: () => void;
 }
 
 export function ProposalRail({
@@ -114,6 +122,9 @@ export function ProposalRail({
   hasRun = false,
   isBusy = false,
   onRunWholeDocument,
+  canSplit,
+  isSplitOpen,
+  onToggleSplit,
 }: ProposalRailProps): React.ReactElement | null {
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
   // NFR-002 / W6 T-38: transient SR-only announcement for the most recent
@@ -215,15 +226,23 @@ export function ProposalRail({
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-          aria-label="Close proofread rail (Esc)"
-          title="Close (Esc)"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-1">
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+            aria-label="Close proofread rail (Esc)"
+            title="Close (Esc)"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       {visibleCount > 0 && (

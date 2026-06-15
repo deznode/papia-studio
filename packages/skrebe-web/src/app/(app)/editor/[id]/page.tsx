@@ -43,7 +43,18 @@ import { ImportScopeDialog } from "@/components/ImportScopeDialog";
 import { WordListPanel } from "@/components/WordListPanel";
 import { PanelIconStrip } from "@/components/PanelIconStrip";
 import { PanelDock } from "@/components/PanelDock";
+import { SecondaryPanelDock } from "@/components/SecondaryPanelDock";
+import { OpenBesideChooser } from "@/components/OpenBesideChooser";
 import { usePanelWidth } from "@/hooks/usePanelWidth";
+import { useViewportAtLeast } from "@/hooks/useViewportAtLeast";
+import { companionsOf, type PanelKey } from "@/lib/editor/panel-companions";
+import {
+  reconcileSecondary,
+  promoteOnPrimaryClose,
+  toggleSplit,
+  isPanelKey,
+  type SecondaryState,
+} from "@/lib/editor/dual-pane";
 import {
   WordEntryModal,
   type WordEntrySubmission,
@@ -186,6 +197,13 @@ export default function EditorPage() {
 
   // Right panel state (mutual exclusivity)
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>("none");
+  const [secondaryPanel, setSecondaryPanel] = useState<SecondaryState>(null);
+  const isWide = useViewportAtLeast(1440);
+  // Split affordance shows only on wide viewports with a pairable primary.
+  const canSplit =
+    isWide &&
+    activeRightPanel !== "none" &&
+    companionsOf(activeRightPanel as PanelKey).length > 0;
   const { width: panelWidth, setWidth: setPanelWidth } = usePanelWidth();
   const isIssuesPanelExpanded = activeRightPanel === "issues";
   // Spec 050 refactor / W5 — docked Proofread panel; mutually exclusive with
@@ -1553,12 +1571,39 @@ export default function EditorPage() {
     });
   }, []);
 
+  // Dual-pane is ≥1440px only — drop the secondary if the window narrows.
+  useEffect(() => {
+    if (!isWide && secondaryPanel !== null) setSecondaryPanel(null);
+  }, [isWide, secondaryPanel]);
+
   // Panel toggle factory — each panel toggles itself or collapses if already open
   const togglePanel = useCallback(
     (panel: Exclude<RightPanel, "none">) =>
-      setActiveRightPanel((prev) => (prev === panel ? "none" : panel)),
-    []
+      setActiveRightPanel((prev) => {
+        if (prev === panel) {
+          // Closing the active primary → promote a real secondary, else close.
+          const promoted = promoteOnPrimaryClose(secondaryPanel);
+          setSecondaryPanel(promoted.secondary);
+          return promoted.primary;
+        }
+        // Switching primary → keep the secondary only if still a valid pair.
+        setSecondaryPanel((sec) => reconcileSecondary(panel, sec));
+        return panel;
+      }),
+    [secondaryPanel]
   );
+
+  const handleToggleSplit = useCallback(() => {
+    setSecondaryPanel((sec) => toggleSplit(sec));
+  }, []);
+
+  const handlePickCompanion = useCallback((companion: PanelKey) => {
+    setSecondaryPanel(companion);
+  }, []);
+
+  const handleCloseSecondary = useCallback(() => {
+    setSecondaryPanel(null);
+  }, []);
   const toggleIssuesPanel = useCallback(
     () => togglePanel("issues"),
     [togglePanel]
@@ -2483,6 +2528,102 @@ export default function EditorPage() {
     );
   }
 
+  // Option C: render the chosen secondary panel as a second instance in the
+  // fixed 320px slot. Same props as the primary dock; only the expand/collapse
+  // wiring is overridden to point at the secondary-close handler.
+  function renderSecondaryPanel(key: PanelKey) {
+    switch (key) {
+      case "glossary":
+        return (
+          <GlossaryPanel
+            glossary={effectiveGlossary}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+            onAdd={() => handleGlossaryAdd()}
+            onEdit={handleGlossaryEdit}
+            onDelete={handleGlossaryDelete}
+            onImport={handleGlossaryImport}
+            onExport={handleGlossaryExport}
+            isImporting={isImportingGlossary}
+          />
+        );
+      case "wordlist":
+        return (
+          <WordListPanel
+            words={userWords}
+            corrections={wordCorrections}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+            onAdd={() => handleUserWordAdd()}
+            onEdit={handleUserWordEdit}
+            onDelete={handleUserWordDelete}
+            onImport={handleUserWordImport}
+            onExport={handleUserWordExport}
+            isImporting={isImportingWordList}
+          />
+        );
+      case "issues":
+        return (
+          <IssuesPanel
+            annotations={annotations}
+            summary={checkSummary}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+            onNavigateToIssue={handleNavigateToIssue}
+            activeAnnotationId={activeAnnotationId}
+            targetText={bundle?.target?.text ?? ""}
+            getCandidates={getCandidates}
+            isLoadingAI={isSuggestionLoading}
+            hasFetchedAI={hasFetchedAI}
+            onRequestAISuggestions={requestAISuggestions}
+            onApplyCandidate={handleApplyCandidate}
+            onDismissAnnotation={handleDismissAnnotation}
+            onAddToWordList={handleAddToWordList}
+            onProofreadParagraph={handleProofreadByAnnotation}
+          />
+        );
+      case "reviewlog":
+        return (
+          <ReviewLogPanel
+            events={reviewLogEvents}
+            filter={reviewLogFilter}
+            onFilterChange={setReviewLogFilter}
+            stats={reviewLogStats}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+          />
+        );
+      case "proofread":
+        return (
+          <ProposalRail
+            docked
+            isExpanded
+            proposals={orderedProposals}
+            anchors={proofreadAnchors}
+            getStatus={proofread.getStatus}
+            focusedId={proofread.state.activeId}
+            selectedId={proofread.state.activeId}
+            onClose={handleCloseSecondary}
+            onAcceptAll={handleProofreadAcceptAll}
+            onRejectAll={() => {
+              proofread.rejectAll();
+              handleCloseSecondary();
+            }}
+            onAccept={handleProofreadAccept}
+            onIgnore={proofread.ignoreCard}
+            onEditAndAccept={handleProofreadEditAndAccept}
+            onRerun={handleProofreadRerun}
+            onSelect={proofread.focus}
+            hasRun={proofreadHasRun}
+            isBusy={proofreadIsBusy}
+            onRunWholeDocument={handleProofreadWholeDoc}
+          />
+        );
+      default:
+        return null;
+    }
+  }
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background">
       <div className="flex min-h-0 flex-1">
@@ -2646,6 +2787,9 @@ export default function EditorPage() {
                     summary={checkSummary}
                     isExpanded={isIssuesPanelExpanded}
                     onToggleExpanded={toggleIssuesPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                     onNavigateToIssue={handleNavigateToIssue}
                     activeAnnotationId={activeAnnotationId}
                     targetText={bundle.target?.text ?? ""}
@@ -2666,6 +2810,9 @@ export default function EditorPage() {
                   <ProposalRail
                     docked
                     isExpanded={isProofreadPanelExpanded}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                     proposals={orderedProposals}
                     anchors={proofreadAnchors}
                     getStatus={proofread.getStatus}
@@ -2706,6 +2853,9 @@ export default function EditorPage() {
                     stats={reviewLogStats}
                     isExpanded={isReviewLogExpanded}
                     onToggleExpanded={toggleReviewLogPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                   />
                   <GlossaryPanel
                     glossary={effectiveGlossary}
@@ -2717,6 +2867,9 @@ export default function EditorPage() {
                     onImport={handleGlossaryImport}
                     onExport={handleGlossaryExport}
                     isImporting={isImportingGlossary}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                   />
                   <WordListPanel
                     words={userWords}
@@ -2729,10 +2882,29 @@ export default function EditorPage() {
                     onImport={handleUserWordImport}
                     onExport={handleUserWordExport}
                     isImporting={isImportingWordList}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                   />
                 </PanelDock>
+                {secondaryPanel !== null && (
+                  <SecondaryPanelDock>
+                    {secondaryPanel === "__choose" ? (
+                      <OpenBesideChooser
+                        primary={activeRightPanel as PanelKey}
+                        onPick={handlePickCompanion}
+                        onClose={handleCloseSecondary}
+                      />
+                    ) : (
+                      renderSecondaryPanel(secondaryPanel)
+                    )}
+                  </SecondaryPanelDock>
+                )}
                 <PanelIconStrip
                   activePanel={activeRightPanel}
+                  secondaryPanel={
+                    isPanelKey(secondaryPanel) ? secondaryPanel : null
+                  }
                   onTogglePanel={togglePanel}
                   issuesSummary={checkSummary}
                   proofreadProposalCount={proofreadProposalCount}

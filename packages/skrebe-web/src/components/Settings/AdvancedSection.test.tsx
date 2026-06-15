@@ -92,6 +92,14 @@ describe("<AdvancedSection />", () => {
 
     await waitFor(() => {
       const input = getByLabelText("Catalog URL") as HTMLInputElement;
+      // Wait for the mount-load effect to settle. The input is `disabled` until
+      // `loaded` flips true, so this is a real sync point. Asserting on
+      // input.value alone is NOT: `draft` initializes to DEFAULT_CATALOG_URL, so
+      // the value matches on the first render — before load completes. On slow
+      // CI the late load then runs setDraft(stored) and clobbers any typed
+      // draft, so the Save button (gated on `isDirty`) never appears and the
+      // subsequent findByText("Save") times out (the original flake).
+      expect(input.disabled).toBe(false);
       expect(input.value).toBe(DEFAULT_CATALOG_URL);
     });
 
@@ -126,6 +134,14 @@ describe("<AdvancedSection />", () => {
 
     await waitFor(() => {
       const input = getByLabelText("Catalog URL") as HTMLInputElement;
+      // Wait for the mount-load effect to settle. The input is `disabled` until
+      // `loaded` flips true, so this is a real sync point. Asserting on
+      // input.value alone is NOT: `draft` initializes to DEFAULT_CATALOG_URL, so
+      // the value matches on the first render — before load completes. On slow
+      // CI the late load then runs setDraft(stored) and clobbers any typed
+      // draft, so the Save button (gated on `isDirty`) never appears and the
+      // subsequent findByText("Save") times out (the original flake).
+      expect(input.disabled).toBe(false);
       expect(input.value).toBe(DEFAULT_CATALOG_URL);
     });
 
@@ -148,6 +164,14 @@ describe("<AdvancedSection />", () => {
 
     await waitFor(() => {
       const input = getByLabelText("Catalog URL") as HTMLInputElement;
+      // Wait for the mount-load effect to settle. The input is `disabled` until
+      // `loaded` flips true, so this is a real sync point. Asserting on
+      // input.value alone is NOT: `draft` initializes to DEFAULT_CATALOG_URL, so
+      // the value matches on the first render — before load completes. On slow
+      // CI the late load then runs setDraft(stored) and clobbers any typed
+      // draft, so the Save button (gated on `isDirty`) never appears and the
+      // subsequent findByText("Save") times out (the original flake).
+      expect(input.disabled).toBe(false);
       expect(input.value).toBe(DEFAULT_CATALOG_URL);
     });
 
@@ -178,6 +202,14 @@ describe("<AdvancedSection />", () => {
 
     await waitFor(() => {
       const input = getByLabelText("Catalog URL") as HTMLInputElement;
+      // Wait for the mount-load effect to settle. The input is `disabled` until
+      // `loaded` flips true, so this is a real sync point. Asserting on
+      // input.value alone is NOT: `draft` initializes to DEFAULT_CATALOG_URL, so
+      // the value matches on the first render — before load completes. On slow
+      // CI the late load then runs setDraft(stored) and clobbers any typed
+      // draft, so the Save button (gated on `isDirty`) never appears and the
+      // subsequent findByText("Save") times out (the original flake).
+      expect(input.disabled).toBe(false);
       expect(input.value).toBe(DEFAULT_CATALOG_URL);
     });
 

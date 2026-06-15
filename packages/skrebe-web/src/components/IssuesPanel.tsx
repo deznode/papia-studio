@@ -8,6 +8,7 @@ import type {
 } from "@papia/text-core";
 import { IssuesBadge } from "./IssuesBadge";
 import { IssueRow } from "./IssueRow";
+import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 type SeverityFilter = "all" | "error" | "warning" | "info";
 type BadgeSeverity = "success" | "error" | "warning" | "info";
@@ -61,6 +62,12 @@ interface IssuesPanelProps {
   onProofreadParagraph?: (annotation: Annotation) => void;
   /** When true, hides panel chrome (header, kbd hints) for use inside a BottomSheet */
   embedded?: boolean;
+  /** Option C: show the split affordance in the header (left of close). */
+  canSplit?: boolean;
+  /** Option C: a secondary (panel or chooser) is currently open → active state. */
+  isSplitOpen?: boolean;
+  /** Option C: toggle the secondary slot (open chooser / close secondary). */
+  onToggleSplit?: () => void;
 }
 
 /**
@@ -100,6 +107,9 @@ export function IssuesPanel({
   onAddToWordList,
   onProofreadParagraph,
   embedded = false,
+  canSplit,
+  isSplitOpen,
+  onToggleSplit,
 }: IssuesPanelProps) {
   const [filter, setFilter] = useState<SeverityFilter>("all");
 
@@ -145,26 +155,34 @@ export function IssuesPanel({
               <IssuesBadge count={summary.total} severity={badgeSeverity} />
             )}
           </div>
-          <button
-            onClick={onToggleExpanded}
-            className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-            title="Collapse panel"
-            aria-label="Collapse panel"
-          >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
+          <div className="flex items-center gap-1">
+            {canSplit && onToggleSplit && (
+              <PanelSplitButton
+                isActive={!!isSplitOpen}
+                onClick={onToggleSplit}
               />
-            </svg>
-          </button>
+            )}
+            <button
+              onClick={onToggleExpanded}
+              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+              title="Collapse panel"
+              aria-label="Collapse panel"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
       )}
 

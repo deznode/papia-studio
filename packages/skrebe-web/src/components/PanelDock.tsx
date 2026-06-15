@@ -119,7 +119,7 @@ export function PanelDock({
           aria-pressed={isSplitOpen}
           aria-label="Open a panel beside this one"
           title="Open a panel beside this one"
-          className={`absolute top-0 right-9 z-[7] my-1.5 flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+          className={`absolute top-0 right-9 z-[7] my-1.5 flex h-6 w-6 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${
             isSplitOpen
               ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary"
               : "text-foreground-muted hover:bg-background-secondary hover:text-foreground"

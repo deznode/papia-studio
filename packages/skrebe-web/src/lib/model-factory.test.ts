@@ -46,17 +46,17 @@ describe("getModel", () => {
     it("returns Google server-key model when no headers", () => {
       const result = getModel(makeRequest());
       expect(result.provider).toBe("google");
-      expect(result.modelId).toBe("gemini-2.5-flash");
+      expect(result.modelId).toBe("gemini-3.1-flash-lite");
       expect(result.byok).toBe(false);
-      expect(google).toHaveBeenCalledWith("gemini-2.5-flash");
+      expect(google).toHaveBeenCalledWith("gemini-3.1-flash-lite");
     });
 
     it("ignores x-ai-model header when using system key", () => {
       const result = getModel(
-        makeRequest({ "x-ai-model": "gemini-2.5-pro-preview-06-05" })
+        makeRequest({ "x-ai-model": "gemini-3.1-pro-preview" })
       );
-      expect(result.modelId).toBe("gemini-2.5-flash");
-      expect(google).toHaveBeenCalledWith("gemini-2.5-flash");
+      expect(result.modelId).toBe("gemini-3.1-flash-lite");
+      expect(google).toHaveBeenCalledWith("gemini-3.1-flash-lite");
     });
 
     it("uses custom model when BYOK + x-ai-model header set", () => {
@@ -64,10 +64,10 @@ describe("getModel", () => {
         makeRequest({
           "x-ai-provider": "google",
           "x-user-api-key": "AIzaTestKey123",
-          "x-ai-model": "gemini-2.5-pro-preview-06-05",
+          "x-ai-model": "gemini-3.1-pro-preview",
         })
       );
-      expect(result.modelId).toBe("gemini-2.5-pro-preview-06-05");
+      expect(result.modelId).toBe("gemini-3.1-pro-preview");
       expect(result.byok).toBe(true);
     });
 
@@ -129,7 +129,7 @@ describe("getModel", () => {
         })
       );
       expect(result.provider).toBe("openai");
-      expect(result.modelId).toBe("gpt-4.1-mini");
+      expect(result.modelId).toBe("gpt-4.1");
       expect(result.byok).toBe(true);
       expect(createOpenAI).toHaveBeenCalledWith({ apiKey: "sk-test-key" });
     });

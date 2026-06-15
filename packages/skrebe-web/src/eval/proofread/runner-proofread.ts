@@ -52,7 +52,7 @@ import type {
 } from "./types";
 
 const API_URL = "http://localhost:3001/api/proofread";
-const DEFAULT_MODEL = "gemini-2.5-flash";
+const DEFAULT_MODEL = process.env.EVAL_MODEL ?? "gemini-3.1-flash-lite";
 const INTER_CALL_DELAY_MS = 200;
 const ALUPEC_REGRESSION_DELTA = 5;
 const SCHEMA_VERSION = "1" as const;

@@ -46,7 +46,9 @@ import { loadGoldenPairsRaw, writeSnapshot } from "./snapshot";
 import type { EvalSummary, GoldenPair, PairResult } from "./types";
 
 const API_URL = "http://localhost:3001/api/translate";
-const DEFAULT_MODEL = "gemini-2.5-flash";
+// Standalone-mode model. Override with EVAL_MODEL=<id> to A/B candidate models
+// (e.g. when picking the server-funded default). Falls back to the shipped default.
+const DEFAULT_MODEL = process.env.EVAL_MODEL ?? "gemini-3.1-flash-lite";
 const STANDALONE_VARIANT = "Sotavento";
 const INTER_CALL_DELAY_MS = 200;
 const SCHEMA_VERSION = "1" as const;

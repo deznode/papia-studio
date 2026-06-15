@@ -10,14 +10,22 @@ export interface ProviderConfig {
   hasServerKey: boolean;
 }
 
+// Model catalog last refreshed: 2026-06-15 (validated against live provider APIs).
+// REVIEW BY 2026-09-15 — Gemini 2.5 family shuts down 2026-10-16; re-run this
+// audit before then and whenever a provider ships a new generation. See
+// docs/research/ai-model-catalog-june-2026.md.
 export const PROVIDER_CONFIGS: Record<AIProvider, ProviderConfig> = {
   google: {
     name: "Google Gemini",
-    defaultModel: "gemini-2.5-flash",
+    // Server-funded default — every non-BYOK request is forced onto this model
+    // in model-factory.ts. Picked via the eval harness (2026-06-15): flash-lite
+    // tied gemini-3.5-flash on ALUPEC quality (99.3, 19/20) while being ~4×
+    // faster and ~6× cheaper ($0.25/$1.50 vs $1.50/$9.00 per 1M tokens).
+    defaultModel: "gemini-3.1-flash-lite",
     models: [
-      { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
-      { id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash Lite" },
-      { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro" },
+      { id: "gemini-3.1-flash-lite", label: "Gemini 3.1 Flash Lite" },
+      { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
+      // gemini-3.1-pro is preview-only as of 2026-06; add when GA.
     ],
     keyPattern: /^AIza[\w-]{35}$/,
     keyPlaceholder: "AIza...",
@@ -28,6 +36,7 @@ export const PROVIDER_CONFIGS: Record<AIProvider, ProviderConfig> = {
     name: "Anthropic Claude",
     defaultModel: "claude-sonnet-4-6",
     models: [
+      { id: "claude-opus-4-8", label: "Claude Opus 4.8" },
       { id: "claude-sonnet-4-6", label: "Claude Sonnet 4.6" },
       { id: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5" },
     ],
@@ -38,11 +47,13 @@ export const PROVIDER_CONFIGS: Record<AIProvider, ProviderConfig> = {
   },
   openai: {
     name: "OpenAI GPT",
-    defaultModel: "gpt-4.1-mini",
+    // gpt-4.1 over gpt-5.x: no reasoning latency, cheaper output, strong
+    // instruction-following — a better fit for short translation/proofread calls.
+    defaultModel: "gpt-4.1",
     models: [
-      { id: "gpt-4.1-mini", label: "GPT-4.1 Mini" },
+      { id: "gpt-5.5", label: "GPT-5.5" },
       { id: "gpt-4.1", label: "GPT-4.1" },
-      { id: "gpt-4.1-nano", label: "GPT-4.1 Nano" },
+      { id: "gpt-4.1-mini", label: "GPT-4.1 Mini" },
     ],
     keyPattern: /^sk-(?!ant-)[A-Za-z0-9_-]{20,}$/,
     keyPlaceholder: "sk-...",

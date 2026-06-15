@@ -9,6 +9,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   strictSpec: false,
   lineNumbers: false,
   aiProvider: "google",
-  aiModel: "gemini-2.5-flash",
+  aiModel: "gemini-3.1-flash-lite",
   tmFuzzyThreshold: 75,
 };

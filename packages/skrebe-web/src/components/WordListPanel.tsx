@@ -6,6 +6,7 @@ import type { UserWord, WordCorrection } from "@/lib/storage/db";
 import type { Dialect, DictEntry } from "@papia/text-core";
 import { createDefaultRegistry } from "@papia/text-core";
 import { POS_LABELS } from "@/lib/dictionary-constants";
+import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 type PanelTab = "my-words" | "browse";
 
@@ -22,6 +23,12 @@ interface WordListPanelProps {
   isImporting?: boolean;
   /** When true, hides panel chrome (header) for use inside a BottomSheet */
   embedded?: boolean;
+  /** Option C: show the split affordance in the header (left of Add/close). */
+  canSplit?: boolean;
+  /** Option C: a secondary (panel or chooser) is currently open → active state. */
+  isSplitOpen?: boolean;
+  /** Option C: toggle the secondary slot (open chooser / close secondary). */
+  onToggleSplit?: () => void;
 }
 
 const DIALECT_STYLES: Record<
@@ -51,6 +58,9 @@ export function WordListPanel({
   onExport,
   isImporting = false,
   embedded = false,
+  canSplit,
+  isSplitOpen,
+  onToggleSplit,
 }: WordListPanelProps) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<PanelTab>("my-words");
@@ -110,6 +120,12 @@ export function WordListPanel({
             )}
           </div>
           <div className="flex items-center gap-1">
+            {canSplit && onToggleSplit && (
+              <PanelSplitButton
+                isActive={!!isSplitOpen}
+                onClick={onToggleSplit}
+              />
+            )}
             <button
               onClick={onAdd}
               className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"

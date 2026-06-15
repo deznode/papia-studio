@@ -2780,15 +2780,15 @@ export default function EditorPage() {
                   isOpen={activeRightPanel !== "none"}
                   width={panelWidth}
                   onWidthChange={setPanelWidth}
-                  canSplit={canSplit}
-                  isSplitOpen={secondaryPanel !== null}
-                  onToggleSplit={handleToggleSplit}
                 >
                   <IssuesPanel
                     annotations={annotations}
                     summary={checkSummary}
                     isExpanded={isIssuesPanelExpanded}
                     onToggleExpanded={toggleIssuesPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                     onNavigateToIssue={handleNavigateToIssue}
                     activeAnnotationId={activeAnnotationId}
                     targetText={bundle.target?.text ?? ""}
@@ -2809,6 +2809,9 @@ export default function EditorPage() {
                   <ProposalRail
                     docked
                     isExpanded={isProofreadPanelExpanded}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                     proposals={orderedProposals}
                     anchors={proofreadAnchors}
                     getStatus={proofread.getStatus}
@@ -2849,6 +2852,9 @@ export default function EditorPage() {
                     stats={reviewLogStats}
                     isExpanded={isReviewLogExpanded}
                     onToggleExpanded={toggleReviewLogPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                   />
                   <GlossaryPanel
                     glossary={effectiveGlossary}
@@ -2860,6 +2866,9 @@ export default function EditorPage() {
                     onImport={handleGlossaryImport}
                     onExport={handleGlossaryExport}
                     isImporting={isImportingGlossary}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                   />
                   <WordListPanel
                     words={userWords}
@@ -2872,6 +2881,9 @@ export default function EditorPage() {
                     onImport={handleUserWordImport}
                     onExport={handleUserWordExport}
                     isImporting={isImportingWordList}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
                   />
                 </PanelDock>
                 {secondaryPanel !== null && (

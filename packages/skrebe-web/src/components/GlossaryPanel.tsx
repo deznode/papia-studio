@@ -7,6 +7,7 @@ import type {
   EntryOrigin,
 } from "@/hooks/useEffectiveGlossary";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 interface GlossaryPanelProps {
   glossary: (GlossaryEntry | EffectiveGlossaryEntry)[];
@@ -20,6 +21,12 @@ interface GlossaryPanelProps {
   isImporting?: boolean;
   /** When true, hides panel chrome (header) for use inside a BottomSheet */
   embedded?: boolean;
+  /** Option C: show the split affordance in the header (left of Add/close). */
+  canSplit?: boolean;
+  /** Option C: a secondary (panel or chooser) is currently open → active state. */
+  isSplitOpen?: boolean;
+  /** Option C: toggle the secondary slot (open chooser / close secondary). */
+  onToggleSplit?: () => void;
 }
 
 function formatInstalledAt(ms: number): string {
@@ -58,6 +65,9 @@ export function GlossaryPanel({
   onExport,
   isImporting = false,
   embedded = false,
+  canSplit,
+  isSplitOpen,
+  onToggleSplit,
 }: GlossaryPanelProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [presetOverridePrompt, setPresetOverridePrompt] = useState<{
@@ -113,6 +123,12 @@ export function GlossaryPanel({
             )}
           </div>
           <div className="flex items-center gap-1">
+            {canSplit && onToggleSplit && (
+              <PanelSplitButton
+                isActive={!!isSplitOpen}
+                onClick={onToggleSplit}
+              />
+            )}
             <button
               onClick={onAdd}
               className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"

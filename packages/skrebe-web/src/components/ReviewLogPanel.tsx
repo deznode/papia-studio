@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { ReviewEvent } from "@papia/text-core";
 import type { FilterValue, ReviewLogStats } from "@papia/skrebe-editor";
 import { ReviewEventRow } from "./ReviewEventRow";
+import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 interface ReviewLogPanelProps {
   events: ReviewEvent[];
@@ -14,6 +15,12 @@ interface ReviewLogPanelProps {
   onToggleExpanded: () => void;
   /** When true, hides panel chrome (header, kbd hints) for use inside a BottomSheet */
   embedded?: boolean;
+  /** Option C: show the split affordance in the header (left of close). */
+  canSplit?: boolean;
+  /** Option C: a secondary (panel or chooser) is currently open → active state. */
+  isSplitOpen?: boolean;
+  /** Option C: toggle the secondary slot (open chooser / close secondary). */
+  onToggleSplit?: () => void;
 }
 
 const FILTER_OPTIONS: { value: FilterValue; label: string }[] = [
@@ -39,6 +46,9 @@ export function ReviewLogPanel({
   isExpanded,
   onToggleExpanded,
   embedded = false,
+  canSplit,
+  isSplitOpen,
+  onToggleSplit,
 }: ReviewLogPanelProps) {
   const filterOptionsWithCounts = useMemo(
     () =>
@@ -75,26 +85,34 @@ export function ReviewLogPanel({
               </span>
             )}
           </div>
-          <button
-            onClick={onToggleExpanded}
-            className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-            title="Collapse panel"
-            aria-label="Collapse panel"
-          >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
+          <div className="flex items-center gap-1">
+            {canSplit && onToggleSplit && (
+              <PanelSplitButton
+                isActive={!!isSplitOpen}
+                onClick={onToggleSplit}
               />
-            </svg>
-          </button>
+            )}
+            <button
+              onClick={onToggleExpanded}
+              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+              title="Collapse panel"
+              aria-label="Collapse panel"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
       )}
 

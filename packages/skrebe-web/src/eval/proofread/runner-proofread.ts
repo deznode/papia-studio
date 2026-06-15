@@ -41,6 +41,7 @@ import { fileURLToPath } from "node:url";
 
 import { paragraphHash, paragraphId } from "@papia/text-core";
 
+import { DEFAULT_GOOGLE_MODEL } from "../../lib/ai-providers";
 import { resolveRepoPath, timestampForFilename } from "../snapshot";
 import { scoreProofreadPair } from "./score-proofread";
 import type {
@@ -52,7 +53,9 @@ import type {
 } from "./types";
 
 const API_URL = "http://localhost:3001/api/proofread";
-const DEFAULT_MODEL = process.env.EVAL_MODEL ?? "gemini-3.1-flash-lite";
+// Override with EVAL_MODEL=<id> to A/B candidate models; otherwise tracks the
+// shipped default (matches runner.ts).
+const DEFAULT_MODEL = process.env.EVAL_MODEL ?? DEFAULT_GOOGLE_MODEL;
 const INTER_CALL_DELAY_MS = 200;
 const ALUPEC_REGRESSION_DELTA = 5;
 const SCHEMA_VERSION = "1" as const;

@@ -34,6 +34,7 @@ import {
   buildTranslateUserPrompt,
   createGeminiProvider,
 } from "@papia/llm-core";
+import { DEFAULT_GOOGLE_MODEL } from "../lib/ai-providers";
 import {
   baselinePath,
   compareToBaseline,
@@ -47,8 +48,8 @@ import type { EvalSummary, GoldenPair, PairResult } from "./types";
 
 const API_URL = "http://localhost:3001/api/translate";
 // Standalone-mode model. Override with EVAL_MODEL=<id> to A/B candidate models
-// (e.g. when picking the server-funded default). Falls back to the shipped default.
-const DEFAULT_MODEL = process.env.EVAL_MODEL ?? "gemini-3.1-flash-lite";
+// (e.g. when picking the server-funded default); otherwise tracks the shipped default.
+const DEFAULT_MODEL = process.env.EVAL_MODEL ?? DEFAULT_GOOGLE_MODEL;
 const STANDALONE_VARIANT = "Sotavento";
 const INTER_CALL_DELAY_MS = 200;
 const SCHEMA_VERSION = "1" as const;

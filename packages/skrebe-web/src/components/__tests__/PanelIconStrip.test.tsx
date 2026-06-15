@@ -13,7 +13,7 @@
  * paths) and the Glossary↔Dictionary metaphor swap.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, fireEvent, cleanup } from "@testing-library/react";
+import { render, fireEvent, cleanup, screen } from "@testing-library/react";
 
 import { PanelIconStrip } from "../PanelIconStrip";
 
@@ -136,5 +136,51 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     for (const svg of Array.from(svgs)) {
       expect(svg.getAttribute("fill")).toBe("none");
     }
+  });
+});
+
+describe("PanelIconStrip dual active", () => {
+  const base = {
+    onTogglePanel: vi.fn(),
+    issuesSummary: null,
+    proofreadProposalCount: 0,
+    versionCount: 0,
+    reviewLogCount: 0,
+    glossaryCount: 0,
+    wordListCount: 0,
+  };
+
+  it("marks both primary and secondary icons pressed", () => {
+    render(
+      <PanelIconStrip
+        {...base}
+        activePanel="issues"
+        secondaryPanel="glossary"
+      />
+    );
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle Issues/ })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle Glossary/ })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle History/ })
+        .getAttribute("aria-pressed")
+    ).toBe("false");
+  });
+
+  it("defaults to single-active when no secondary is passed", () => {
+    render(<PanelIconStrip {...base} activePanel="issues" />);
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle Glossary/ })
+        .getAttribute("aria-pressed")
+    ).toBe("false");
   });
 });

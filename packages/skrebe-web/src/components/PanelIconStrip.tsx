@@ -14,6 +14,8 @@ import type { RightPanel } from "@/types";
 
 interface PanelIconStripProps {
   activePanel: RightPanel;
+  /** Option C: the secondary pane's panel (also shown active). */
+  secondaryPanel?: Exclude<RightPanel, "none"> | null;
   onTogglePanel: (panel: Exclude<RightPanel, "none">) => void;
   issuesSummary: CheckSummary | null;
   proofreadProposalCount: number;
@@ -79,6 +81,7 @@ const COMMON_ITEMS: PanelItem[] = [
 
 export function PanelIconStrip({
   activePanel,
+  secondaryPanel = null,
   onTogglePanel,
   issuesSummary,
   proofreadProposalCount,
@@ -109,7 +112,7 @@ export function PanelIconStrip({
   }
 
   function renderItem(item: PanelItem) {
-    const isActive = activePanel === item.id;
+    const isActive = activePanel === item.id || secondaryPanel === item.id;
     const badge = getBadge(item.id);
     return (
       <button

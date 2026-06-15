@@ -33,7 +33,7 @@ describe("panel-companions", () => {
     expect(isValidPair("issues", "issues")).toBe(false); // same panel
   });
 
-  it("canBeSecondary returns the companions check against a primary", () => {
+  it("canBeSecondary is directional — reviewlog is not a valid secondary beside issues", () => {
     expect(canBeSecondary("issues", "glossary")).toBe(true);
     expect(canBeSecondary("issues", "reviewlog")).toBe(false);
   });

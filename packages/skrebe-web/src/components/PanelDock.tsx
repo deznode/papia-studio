@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { Columns2 } from "lucide-react";
 import { nextWidthFromDrag } from "@/lib/editor/panel-width";
 
 interface PanelDockProps {
@@ -11,6 +12,12 @@ interface PanelDockProps {
   /** Called once, on drag end, with the final (clamped) width to persist. */
   onWidthChange: (next: number) => void;
   children: ReactNode;
+  /** Option C: show the split affordance (≥1440px and a pairable primary). */
+  canSplit?: boolean;
+  /** Option C: a secondary (panel or chooser) is currently open → active state. */
+  isSplitOpen?: boolean;
+  /** Option C: toggle the secondary slot (open chooser / close secondary). */
+  onToggleSplit?: () => void;
 }
 
 /**
@@ -28,6 +35,9 @@ export function PanelDock({
   width,
   onWidthChange,
   children,
+  canSplit = false,
+  isSplitOpen = false,
+  onToggleSplit,
 }: PanelDockProps) {
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const [dragWidth, setDragWidth] = useState<number | null>(null);
@@ -101,6 +111,22 @@ export function PanelDock({
         >
           <span className="h-full w-[2px] bg-[oklch(from_var(--primary)_l_c_h_/_0.32)]" />
         </div>
+      )}
+      {isOpen && canSplit && onToggleSplit && (
+        <button
+          type="button"
+          onClick={onToggleSplit}
+          aria-pressed={isSplitOpen}
+          aria-label="Open a panel beside this one"
+          title="Open a panel beside this one"
+          className={`absolute top-0 right-9 z-[7] my-1.5 flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+            isSplitOpen
+              ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary"
+              : "text-foreground-muted hover:bg-background-secondary hover:text-foreground"
+          }`}
+        >
+          <Columns2 className="h-[15px] w-[15px]" aria-hidden="true" />
+        </button>
       )}
       {children}
     </div>

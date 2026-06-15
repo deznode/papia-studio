@@ -21,15 +21,11 @@ const SECONDARY_ACTION_PANELS = ["issues", "proofread"] as const;
 type ActionPanel = (typeof ACTION_PANELS)[number];
 type ReferencePanel = (typeof REFERENCE_PANELS)[number];
 
-// Fast-path Sets backing the type guards below.
-const ACTION_SET = new Set<PanelKey>(ACTION_PANELS);
-const REFERENCE_SET = new Set<PanelKey>(REFERENCE_PANELS);
-
 function isAction(panel: PanelKey): panel is ActionPanel {
-  return ACTION_SET.has(panel);
+  return (ACTION_PANELS as readonly PanelKey[]).includes(panel);
 }
 function isReference(panel: PanelKey): panel is ReferencePanel {
-  return REFERENCE_SET.has(panel);
+  return (REFERENCE_PANELS as readonly PanelKey[]).includes(panel);
 }
 
 /** Panels that may sit beside `primary`. Empty for solo (`history`) panels. */
@@ -37,19 +33,6 @@ export function companionsOf(primary: PanelKey): PanelKey[] {
   if (isAction(primary)) return [...REFERENCE_PANELS];
   if (isReference(primary)) return [...SECONDARY_ACTION_PANELS];
   return []; // history
-}
-
-/**
- * Symmetric, role-agnostic pairing check: true when {a, b} could form a legal
- * Action+Reference dual-pane in EITHER primary/secondary arrangement (a !== b).
- * For a DIRECTIONAL "can X open as the secondary beside primary Y" check, use
- * `canBeSecondary` instead — e.g. `reviewlog` may pair with `wordlist` (as the
- * primary) but is never offered as a secondary, so the two helpers intentionally
- * differ for that case.
- */
-export function isValidPair(a: PanelKey, b: PanelKey): boolean {
-  if (a === b) return false;
-  return (isAction(a) && isReference(b)) || (isReference(a) && isAction(b));
 }
 
 /** Directional: whether `candidate` may open as the secondary beside `primary`. */

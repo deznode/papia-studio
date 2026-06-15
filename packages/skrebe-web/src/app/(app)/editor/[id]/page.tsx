@@ -52,6 +52,7 @@ import {
   reconcileSecondary,
   promoteOnPrimaryClose,
   toggleSplit,
+  isPanelKey,
   type SecondaryState,
 } from "@/lib/editor/dual-pane";
 import {
@@ -2902,9 +2903,7 @@ export default function EditorPage() {
                 <PanelIconStrip
                   activePanel={activeRightPanel}
                   secondaryPanel={
-                    secondaryPanel === "__choose" || secondaryPanel === null
-                      ? null
-                      : secondaryPanel
+                    isPanelKey(secondaryPanel) ? secondaryPanel : null
                   }
                   onTogglePanel={togglePanel}
                   issuesSummary={checkSummary}

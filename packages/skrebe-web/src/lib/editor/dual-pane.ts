@@ -8,7 +8,8 @@ import {
 /** Secondary slot: a panel, the chooser placeholder, or nothing. */
 export type SecondaryState = PanelKey | "__choose" | null;
 
-function isPanelKey(value: SecondaryState): value is PanelKey {
+/** True when the secondary slot holds a real panel (not the chooser / empty). */
+export function isPanelKey(value: SecondaryState): value is PanelKey {
   return value !== null && value !== "__choose";
 }
 

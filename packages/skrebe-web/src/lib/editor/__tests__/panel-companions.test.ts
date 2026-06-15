@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   companionsOf,
-  isValidPair,
   canBeSecondary,
   PANEL_LABELS,
   COMPANION_REASONS,
@@ -21,16 +20,6 @@ describe("panel-companions", () => {
 
   it("treats history as solo", () => {
     expect(companionsOf("history")).toEqual([]);
-    expect(isValidPair("history", "glossary")).toBe(false);
-    expect(isValidPair("glossary", "history")).toBe(false);
-  });
-
-  it("validates action+reference pairs in either role", () => {
-    expect(isValidPair("issues", "glossary")).toBe(true);
-    expect(isValidPair("glossary", "issues")).toBe(true);
-    expect(isValidPair("issues", "proofread")).toBe(false); // action+action
-    expect(isValidPair("glossary", "wordlist")).toBe(false); // reference+reference
-    expect(isValidPair("issues", "issues")).toBe(false); // same panel
   });
 
   it("canBeSecondary is directional — reviewlog is not a valid secondary beside issues", () => {

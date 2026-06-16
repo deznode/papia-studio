@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "nanoid": "^5.1.11",
-    "semver": "^7.8.1",
+    "semver": "^7.8.4",
     "zod": "^4.4.3"
   },
   "devDependencies": {

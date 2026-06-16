@@ -136,7 +136,7 @@ Two Electron packages exist (both workspace-excluded): the legacy `packages/desk
 - **macOS PATH**: The Electron main process uses `fix-path` to fix PATH when launched from Finder/Dock
 - **uv path**: Development assumes Homebrew location `/opt/homebrew/bin/uv` on Apple Silicon
 - **Python backend toggle**: Set `ENABLE_PYTHON_BACKEND = true` in `packages/desktop/src/main/index.ts` to enable the Python sidecar
-- **WATCHPACK_POLLING**: Must be set at the process level (`WATCHPACK_POLLING=true` in the npm script), NOT in `.env.local`. Prevents `EMFILE: too many open files` on macOS.
+- **Dev server uses Turbopack** (`next dev --turbopack`): native Rust file watching + incremental compilation. This replaced the old webpack dev + `WATCHPACK_POLLING=true` script, which had two problems on this monorepo: it was added to work around `EMFILE: too many open files`, but polling drove constant HMR recompiles whose retained webpack module graphs leaked the dev process to a ~17 GB heap OOM after ~1h. Turbopack fixes both — do **not** reintroduce `WATCHPACK_POLLING`. (Note: `next.config.ts` has no custom webpack config, so the migration is config-free.)
 
 ## Project Conventions
 

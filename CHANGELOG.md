@@ -20,9 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### @papia/skrebe-web
 
+- **Kriolu→Kriolu glossary `prefer` policy** (spec [056-prefer-glossary-policy](arkhe/specs/056-prefer-glossary-policy/), [ADR-0028](docs/adr/0028-glossary-prefer-policy.md), [#146](https://github.com/deznode/papia-studio/pull/146)): the glossary now supports a `prefer` policy that steers between two valid Kriolu spellings — a disfavored form is flagged in the Kriolu text and **one-click autofixed** to the preferred form. The policy is woven into both AI translate and proofread prompts so generated drafts use the preferred form too, and it quiets the "be consistent" nudge on words it already governs. Add it from the glossary entry editor like any other policy.
 - **Resizable editor panel dock + fluid canvas** ([#142](https://github.com/deznode/papia-studio/pull/142)): the editor's right rail is now a drag-to-resize dock (`PanelDock` + `usePanelWidth` hook + `lib/editor/panel-width.ts` clamp helper) with persisted width, and the editor canvas flexes fluidly to fill the remaining space.
 
 ### Changed
+
+#### @papia/skrebe-web
+
+- **Refreshed the AI model catalog (June 2026)**: the server-funded Google default moves from `gemini-2.5-flash` to **`gemini-3.1-flash-lite`** — eval-picked for matching ALUPEC translation quality while running ~4× faster and ~6× cheaper. The provider lists were re-validated against live APIs: the Gemini 2.5 family is retired (it **shuts down 2026-10-16**) in favor of Gemini 3.1 Flash Lite / 3.5 Flash, Claude Opus 4.8 is added, and OpenAI defaults to GPT-4.1 (GPT-5.5 available). If you previously pinned a model in Settings, your choice is unchanged.
 
 #### @papia/inference
 

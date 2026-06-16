@@ -1,7 +1,7 @@
 # ADR-0028: Add a Kriolu→Kriolu `prefer` glossary policy
 
 **Date:** 2026-06-15
-**Status:** Proposed (2026-06-15 — drives spec 056 `prefer` policy PR)
+**Status:** Accepted (2026-06-15 — spec 056 `prefer` policy merged to `main` via PR [#146](https://github.com/deznode/papia-studio/pull/146), `3d41a5c`)
 **Deciders:** Joaquim Costa
 **Amends/Extends:** ADR-0025 (consolidate vocabulary files — establishes `papia.glossary.json` as the normative-vocabulary file)
 **Related ADRs:** ADR-0021 (glossary/dictionary integration contracts; prompt-cache invariance), ADR-0022 (monolingual proofread mode), ADR-0025, ADR-0026 (entry-modal consolidation)

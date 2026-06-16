@@ -1,7 +1,7 @@
 # Prefer Glossary Policy Specification
 
 **Spec ID:** 056-prefer-glossary-policy
-**Status:** Implemented (2026-06-15) — pending PR review/merge; ADR-0028 flips Accepted on merge
+**Status:** Complete (2026-06-15) — merged to `main` via PR [#146](https://github.com/deznode/papia-studio/pull/146) (`3d41a5c`); ADR-0028 Accepted
 **Created:** 2026-06-15
 
 ---

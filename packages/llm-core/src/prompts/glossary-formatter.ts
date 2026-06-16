@@ -13,6 +13,12 @@ const POLICY_LABELS: { key: string; label: string }[] = [
   { key: "must", label: "MUST use" },
   { key: "should", label: "SHOULD use" },
   { key: "avoid", label: "AVOID" },
+  // spec 056 / ADR-0028: Kriolu→Kriolu preference. `formatEntry` renders
+  // `- "y" → ku` (disfavored → preferred), which reads as "PREFER ... over ...".
+  {
+    key: "prefer",
+    label: "PREFER (replace the disfavored form with the first listed)",
+  },
 ];
 
 /**
@@ -27,6 +33,7 @@ export function formatGlossary(entries: GlossaryContext[]): string {
     must: [],
     should: [],
     avoid: [],
+    prefer: [],
   };
 
   for (const entry of entries) {

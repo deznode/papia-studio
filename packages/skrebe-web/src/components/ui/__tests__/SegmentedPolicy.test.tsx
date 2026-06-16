@@ -8,16 +8,18 @@ describe("SegmentedPolicy", () => {
     document.body.replaceChildren();
   });
 
-  it("renders the default three-policy group with the active aria-pressed pill", () => {
+  it("renders the default four-policy group with the active aria-pressed pill", () => {
     const { getByRole } = render(
       <SegmentedPolicy value="should" onChange={() => {}} />
     );
     const group = getByRole("group", { name: "Policy" });
     const buttons = Array.from(group.querySelectorAll("button"));
+    // spec 056: `prefer` joins the default control (must · should · avoid · prefer).
     expect(buttons.map((b) => b.textContent?.trim())).toEqual([
       "must",
       "should",
       "avoid",
+      "prefer",
     ]);
     expect(buttons[1]?.getAttribute("aria-pressed")).toBe("true");
     expect(buttons[0]?.getAttribute("aria-pressed")).toBe("false");
@@ -64,8 +66,8 @@ describe("SegmentedPolicy", () => {
       <SegmentedPolicy value="must" onChange={() => {}} />
     );
     const group = getByRole("group", { name: "Policy" });
-    // Mobile grid layout
-    expect(group.className).toContain("grid-cols-3");
+    // Mobile grid layout (default is now 4 policies — spec 056).
+    expect(group.className).toContain("grid-cols-4");
     expect(group.className).toContain("w-full");
     // Desktop swap
     expect(group.className).toContain("md:inline-flex");

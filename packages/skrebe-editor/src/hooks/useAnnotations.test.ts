@@ -61,3 +61,39 @@ describe("useAnnotations — strictSpec policy threading", () => {
     );
   });
 });
+
+describe("useAnnotations — prefer glossary collision suppression (spec 056)", () => {
+  // i ×4, e ×2 → AND_CONSISTENCY flags the minority `e`.
+  const TARGET = "pai i mae i fidju i tudu i amor. pai e mae. fidju e amor.";
+
+  const hasConsistency = (annotations: { rule_id: string }[]) =>
+    annotations.some((a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY");
+  const hasPrefer = (annotations: { rule_id: string }[]) =>
+    annotations.some((a) => a.rule_id?.startsWith("GLOSSARY_PREFER_"));
+
+  it("control: AND_CONSISTENCY fires without a prefer entry", async () => {
+    const { result } = renderHook(() =>
+      useAnnotations("", TARGET, { debounceMs: 0 })
+    );
+    await waitFor(
+      () => expect(hasConsistency(result.current.annotations)).toBe(true),
+      { timeout: 1000 }
+    );
+  });
+
+  it("suppresses AND_CONSISTENCY on a token owned by a prefer entry", async () => {
+    const { result } = renderHook(() =>
+      useAnnotations("", TARGET, {
+        debounceMs: 0,
+        glossary: [
+          { id: "e-to-i", source: "e", targets: ["i"], policy: "prefer" },
+        ],
+      })
+    );
+    await waitFor(() => expect(result.current.summary).not.toBeNull(), {
+      timeout: 1000,
+    });
+    expect(hasPrefer(result.current.annotations)).toBe(true);
+    expect(hasConsistency(result.current.annotations)).toBe(false);
+  });
+});

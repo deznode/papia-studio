@@ -28,6 +28,58 @@ export type GlossaryScope = "global" | "bundle";
 export type GlossaryEntryModalMode = "add" | "edit" | "from-dictionary";
 export type GlossaryEntryModalContext = "editor" | "dictionary" | "glossary";
 
+/**
+ * Per-policy field presentation (spec 056 / ADR-0028). Drives the source/targets
+ * labels, required-state, asides, mono-font, helper line, and info-banner copy
+ * from `policy` alone — no scattered `policy === …` ternaries through the JSX.
+ * `prefer` is Kriolu→Kriolu, so both fields are Kriolu (mono) and required.
+ */
+interface PolicyFieldLabels {
+  source: string;
+  sourceRequired: boolean;
+  sourceAside?: string;
+  sourceMono: boolean;
+  targets: string;
+  targetsAside?: string;
+  helper?: string;
+  bannerPrefer: boolean;
+}
+
+const FIELD_LABELS: Record<GlossaryPolicy, PolicyFieldLabels> = {
+  must: {
+    source: "English source",
+    sourceRequired: true,
+    sourceMono: false,
+    targets: "Kriolu targets",
+    bannerPrefer: false,
+  },
+  should: {
+    source: "English source",
+    sourceRequired: true,
+    sourceMono: false,
+    targets: "Kriolu targets",
+    bannerPrefer: false,
+  },
+  avoid: {
+    source: "English source",
+    sourceRequired: false,
+    sourceMono: false,
+    targets: "Kriolu targets",
+    bannerPrefer: false,
+  },
+  prefer: {
+    source: "Disfavored form",
+    sourceRequired: true,
+    sourceAside: "Kriolu",
+    sourceMono: true,
+    targets: "Preferred form",
+    targetsAside: "Kriolu · first wins",
+    helper:
+      "Both fields are Kriolu. The disfavored form is flagged; the preferred form is suggested / auto-fixed.",
+    bannerPrefer: true,
+  },
+};
+
 interface GlossaryEntryModalProps {
   open: boolean;
   onClose: () => void;
@@ -178,6 +230,7 @@ export function GlossaryEntryModal({
   ]);
 
   const trimmedSource = source.trim();
+  const fieldLabels = FIELD_LABELS[policy];
 
   // Case-insensitive duplicate guard. Memoize so the banner doesn't blink
   // while typing into unrelated fields.
@@ -192,9 +245,11 @@ export function GlossaryEntryModal({
     );
   }, [trimmedSource, existingGlossary, editingEntry?.id]);
 
-  // Avoid-policy validator: when policy === 'avoid', source is optional
-  // (port from GlossaryEntryForm:79). For other policies, source is required.
-  const sourceValid = policy === "avoid" ? true : trimmedSource.length > 0;
+  // Source is required for every policy except `avoid` (spec 056: `prefer`
+  // requires the disfavored form). Driven by the per-policy FIELD_LABELS table.
+  const sourceValid = !fieldLabels.sourceRequired
+    ? true
+    : trimmedSource.length > 0;
   const isValid = sourceValid && targets.length > 0 && Boolean(policy);
   const submitEnabled = isValid && !submitting;
 
@@ -363,13 +418,18 @@ export function GlossaryEntryModal({
             htmlFor={sourceInputId}
             className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase"
           >
-            English source
-            {policy === "avoid" ? (
+            {fieldLabels.source}
+            {fieldLabels.sourceAside ? (
+              <span className="ml-1 text-foreground-faint normal-case">
+                ({fieldLabels.sourceAside})
+              </span>
+            ) : null}
+            {fieldLabels.sourceRequired ? (
+              <span className="text-destructive"> *</span>
+            ) : (
               <span className="ml-1 text-foreground-faint normal-case">
                 (optional for avoid)
               </span>
-            ) : (
-              <span className="text-destructive"> *</span>
             )}
           </label>
           <input
@@ -377,9 +437,11 @@ export function GlossaryEntryModal({
             type="text"
             value={source}
             onChange={(e) => setSource(e.target.value)}
-            aria-required={policy !== "avoid"}
+            aria-required={fieldLabels.sourceRequired}
             autoFocus
-            className="w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
+            className={`w-full rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none${
+              fieldLabels.sourceMono ? "font-mono" : ""
+            }`}
           />
           {duplicate ? (
             <div
@@ -429,7 +491,12 @@ export function GlossaryEntryModal({
               htmlFor={targetsInputId}
               className="mb-1.5 block text-[10.5px] font-semibold tracking-[0.05em] text-foreground-muted uppercase"
             >
-              Kriolu targets <span className="text-destructive">*</span>
+              {fieldLabels.targets} <span className="text-destructive">*</span>
+              {fieldLabels.targetsAside ? (
+                <span className="ml-1 text-foreground-faint normal-case">
+                  ({fieldLabels.targetsAside})
+                </span>
+              ) : null}
             </label>
             <ChipInput
               value={targets}
@@ -439,7 +506,11 @@ export function GlossaryEntryModal({
               inputId={targetsInputId}
               ariaRequired
             />
-            {mode === "from-dictionary" ? (
+            {fieldLabels.helper ? (
+              <p className="mt-1.5 text-[11px] text-foreground-faint">
+                {fieldLabels.helper}
+              </p>
+            ) : mode === "from-dictionary" ? (
               <p className="mt-1.5 text-[11px] text-foreground-faint">
                 Pre-filled from the dictionary headword. ALUPEC-exact.
               </p>
@@ -497,8 +568,11 @@ export function GlossaryEntryModal({
               <strong className="font-semibold text-foreground">
                 global glossary
               </strong>{" "}
-              — the editor and linter pick it up immediately. The dictionary
-              entry is unchanged.
+              — the editor and linter pick it up immediately
+              {fieldLabels.bannerPrefer
+                ? ", and the disfavored form becomes auto-fixable"
+                : ""}
+              . The dictionary entry is unchanged.
             </p>
           ) : null}
 

@@ -31,8 +31,8 @@
     "build:cspell-dict": "node scripts/build-cspell-dict.mjs"
   },
   "dependencies": {
-    "nanoid": "^5.1.11",
-    "semver": "^7.8.1",
+    "nanoid": "^5.1.15",
+    "semver": "^7.8.5",
     "zod": "^4.4.3"
   },
   "devDependencies": {

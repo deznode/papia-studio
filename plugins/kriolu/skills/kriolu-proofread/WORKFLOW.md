@@ -190,15 +190,19 @@ Record what changed for the sidecar:
 
 papia ≥ 0.2.0 ships FR-004 (capitalization preservation), FR-007 (English-gloss parenthetical allowlist), and the `proper-nouns` brand allowlist used by `CH_TO_TX_RULE`. This step is the **belt-and-suspenders** check for any pattern the linter still slips through.
 
-For each file modified by `papia fix --write`, compare pre-fix to post-fix and **flag** (do not auto-rollback) any edit that matches:
+For each file modified by `papia fix --write`, compare pre-fix to post-fix and **flag** any edit that matches:
 
 1. **Inside a fenced code block (`…`) or inline code span (`…`)** — papia should ignore these; if a fix-mode edit lands inside one, it is a papia bug.
 2. **Inside a Markdown link target or autolink** — `[text](url)` and `<url>` are content papia should not touch.
-3. **Token matches a brand pattern** — capitalized + mixed-case (e.g. `ChatGPT`, `MicroPython`, `PyTorch`, `IoT`), or matches an entry from `references/learned-corrections.md` § Preserved foreign terms.
+3. **Token matches a brand or loanword pattern** — a capitalized + mixed-case brand (e.g. `ChatGPT`, `MicroPython`, `PyTorch`, `IoT`), a `references/learned-corrections.md` § Preserved foreign terms entry, **or a recognizable loanword/foreign common noun** that papia rewrote (see pattern 7 for the `ch`→`tx` case specifically).
 4. **Capitalization regression** — first character of a sentence, heading, list item, or string literal lost its uppercase.
 5. **`sta na <noun>` collapsed to `ta <noun>`** — the FR-001/002 regression class A. Confirmed safe in 0.2.0; this is a defensive guard against future regressions.
+6. **Comparative `mas` collapsed to `ma`** — papia (through at least 0.4.1) has no POS tagging and blindly autofixes **every** `mas`→`ma`, including the comparative "more" (`mas` + adjective/adverb, e.g. `mas faxi` "easier", `mas grandi` "bigger"). The conjunction "but" → `ma` is correct; the comparative is an **overcorrection toward Portuguese** and the single most-cited example in `references/common-errors.md`. For each `mas`→`ma` autofix papia applied, judge the following word: if it reads as an adjective/adverb (comparative), flag it. This is the one place the deterministic layer reaches into a carveout the skill reserves for LLM reasoning — see [SKILL.md § Critical guards](SKILL.md#why-fix-mode-has-an-independent-critic).
+7. **`ch`→`tx` applied to a loanword** — papia's `CH_TO_TX_RULE` rewrites every `ch` to `tx` except a small in-linter brand allowlist (`ChatGPT`, `Chrome`, `Cherokee`, `Chia`, `Chicago`, `Chechen`). That allowlist does not cover ordinary loanwords, so papia turns `chocolate`→`txocolate`, `sanduíche`→`sanduítxe`, etc. The fix is correct **only when the `tx`-form is a real Kriolu word** (e.g. `cheu`→`txeu` "much", `chuva`→`txuva` "rain" — genuine misspellings of native words). When the original is a loanword/foreign term whose `tx`-form is **not** a Kriolu word, the rewrite is an overcorrection — flag it. For each `ch`→`tx` autofix papia applied, judge: is the result a real Kriolu word (keep) or a mangled loanword (flag)?
 
-When any of the above matches, surface the line in the sidecar under `## Safety-net warnings` with rule classification, the diff snippet, and a `**Review:**` recommendation. Do **not** revert silently — the editor sees the warning alongside what changed and can roll the file back via `git checkout` if needed. Confession should include `NEEDS_CONTEXT` so the user knows to inspect before merging.
+Both pattern 6 and pattern 7 rest on the same **LLM-reasoned** judgment, which is exactly why they can succeed where papia's regex cannot: "is `faxi` an adjective?" and "is `txocolate` a real Kriolu word, or is `chocolate` a loanword to preserve?" are questions the model answers reliably, so the carveout lives where the capability is. papia's blind rule is right most of the time; the safety-net only flags the judgment-call minority for the critic.
+
+Flagged edits become the critic's **second input class**: collect them as a `papia_autofix_flags` list (each with `file`, `line`, `col`, `before`, `after`, `rule_id`, the matched pattern 1–6, and a one-line reason) and carry them into §6b alongside the Actor's proposed edits. Unlike the Actor's proposals, these autofixes are **already on disk**, so a critic `REJECT` means _roll back_ (restore `before`), handled in §6c. Also surface every flag in the sidecar under `## Safety-net warnings` with its classification and the diff snippet; if any flag is left unreviewed (critic unavailable), the confession includes `NEEDS_CONTEXT` so the user inspects before merging.
 
 ## 5. Papia lint #2 — residual (fix mode only)
 
@@ -211,29 +215,89 @@ These warnings exist because papia can't disambiguate the context. Common cases:
 
 These are the LLM's appeals docket for step 6.
 
-## 6. LLM disambiguation pass (fix mode only)
+## 6. LLM disambiguation pass (fix mode only) — Actor → Critic → Verifier
+
+This is the only place in fix mode where the LLM applies judgment-based edits, and it is therefore where the cardinal risk lives: **overcorrecting valid Kriolu toward Portuguese.** A papia diagnostic is a rule violation; a disambiguation edit is a judgment call, and judgment calls need an independent check before they touch disk.
+
+So this pass is split into three roles. The Actor _proposes_ edits but writes nothing. An independent critic subagent _reviews_ the proposals against the overcorrection / dialect / minimality guards. Only then does the Verifier _apply_ the survivors and run the regression gate. The Actor sees the text and is biased toward its own reading; the critic inherits none of that context, which is the entire point — see [SKILL.md § Critical guards](SKILL.md#critical-guards) for why self-review is structurally unreliable here.
+
+### 6a. Actor — propose edits (apply nothing)
 
 For each residual papia warning from step 5:
 
 1. Read 3 lines of context around the diagnostic line (or the full sentence if it spans).
 2. Check `references/learned-corrections.md` first — entries there are human-approved canonical forms / preserved foreign terms / context overrides and take precedence over the defaults. Then fall through to `references/common-errors.md` and `TROUBLESHOOTING.md` for the standard disambiguation guidance.
-3. Decide:
-   - **High-confidence fix** (e.g., "mas" between clauses → conjunction → `ma`; or a `learned-corrections.md` canonical-form match) — apply with the Edit tool. Record in the sidecar as an LLM disambiguation edit. When the fix came from `learned-corrections.md`, set the sidecar reason to `learned-correction:<entry-key>` so the ledger captures the provenance.
-   - **Ambiguous** — leave alone. The diagnostic stays in the final report.
-4. Never paraphrase or restructure. Change only what the diagnostic targets.
+3. Classify, but **do not call Edit yet**:
+   - **Proposed fix** (e.g., "mas" between clauses → conjunction → `ma`; or a `learned-corrections.md` canonical-form match) — add a row to the proposed-edit list.
+   - **Ambiguous** — leave it off the list. The diagnostic stays in the final report as a warning.
+4. Never paraphrase or restructure. A proposed edit changes only what the diagnostic targets.
 
-After all decisions, run **papia lint #3 (verify)** per file:
+Build the **proposed-edit list** — one row per proposed fix:
+
+```json
+{
+  "file": "drafts/lessons/01-intro/v1-m1-01-hello.mdx",
+  "line": 40,
+  "col": 11,
+  "before": "mas",
+  "after": "ma",
+  "rule_id": "CALQUE_MAS",
+  "source": "common-errors", // learned-corrections | common-errors | other
+  "rationale": "between clauses after comma → conjunction 'but', not comparative",
+  "confidence": 88
+}
+```
+
+Alongside it, write a short **Actor confession** — the assumptions and uncertainties behind the proposals (e.g. "assumed line 40 `mas` is the conjunction; the following word could be read as an adjective"). The critic reads this as its list of leads, so be honest about the shaky ones. This is the same Confession Pattern the run already reports at the end (§10) — here it is scoped to the proposed edits.
+
+### 6b. Critic — independent review (only when there is something to review)
+
+The critic reviews **two input classes**:
+
+- **Proposed edits** — the Actor's list from §6a (not yet on disk).
+- **`papia_autofix_flags`** — papia autofixes the §4 safety-net flagged as suspicious (already on disk).
+
+**If both are empty, skip straight to step 7.** No critic dispatch, no cost — the common "papia handled everything cleanly and the Actor proposed nothing" case stays fast.
+
+Otherwise dispatch the **`kriolu-overcorrection-critic`** subagent (Task tool / Agent). It runs in its own context so it cannot inherit the Actor's bias. Paste into its prompt:
+
+- the full proposed-edit list (verbatim JSON), labelled **proposed (not yet applied)**;
+- the `papia_autofix_flags` list (verbatim JSON), labelled **papia autofix (already applied — REJECT means roll back)**;
+- the Actor confession;
+- the dialect setting (`sotavento` / `barlavento` / unset);
+- absolute paths to `references/common-errors.md`, `references/learned-corrections.md`, and `references/alupec-rules.md` (the critic reads them itself — do not assume it shares your loaded context);
+- a one-line pointer to the target file(s) so it can read the real lines.
+
+The critic returns a **per-edit verdict**: `APPROVE`, `REJECT`, or `DOWNGRADE`, each with evidence, for every item across both classes. See [agents/kriolu-overcorrection-critic.md](../../agents/kriolu-overcorrection-critic.md) for the contract. If the critic dispatch fails outright (tool error, no response), do **not** silently apply the proposed edits: fall back to applying only `learned-corrections`-sourced proposals (already human-vetted), leave papia's autofixes as they are (papia is still the deterministic default when no critic can second-guess it), and record `NEEDS_CONTEXT` with reason `critic unavailable; applied vetted edits only, papia autofix flags left for human review`. A missing critic degrades toward caution, never toward unchecked new edits.
+
+### 6c. Verifier — apply / roll back per verdict, then regression-gate
+
+The verifier's action depends on the input class, because one set is proposed and the other is already on disk:
+
+**Proposed edits (from §6a):**
+
+1. **`APPROVE`** — apply with the Edit tool. Record in the sidecar as an LLM disambiguation edit; when the fix came from `learned-corrections.md`, set the reason to `learned-correction:<entry-key>` so the ledger captures the provenance.
+2. **`REJECT`** — do not apply. The underlying papia diagnostic stays in the report as a warning. Note the rejection (and the critic's reason) in the sidecar's "Skipped" section so the audit ledger can learn from it.
+3. **`DOWNGRADE`** — do not apply; record in the LLM contextual review (step 7) as a Suggestion.
+
+**papia autofixes (from §4 `papia_autofix_flags`, already on disk):**
+
+4. **`APPROVE`** — keep it (no-op). papia's fix was correct; the flag was a false alarm.
+5. **`REJECT`** — **roll back**: use Edit to restore `before` at that span (e.g. `ma faxi` → `mas faxi`). This re-introduces the original token, which papia will re-flag as a warning on the next lint — that is the intended end state (the comparative stays, advisory-only, for a human). Record under the sidecar's "Critic verdicts" section with the rollback reason.
+6. **`DOWNGRADE`** — keep the autofix but note the critic's reservation in the sidecar.
+
+After applying approvals and rolling back rejections, run **papia lint #3 (verify)** per file:
 
 ```bash
 papia lint --reporter json --editor=skrebe,vscode,finder <rel-path>
 ```
 
-Compare totals against step 5:
+Compare totals against step 5, **accounting for intentional rollbacks**:
 
-- Step-3 totals are LLM Edits worked: total errors+warnings should be ≤ step-5 totals.
-- If any file's step-3 total exceeds step-5 total, the LLM Edits introduced regressions. Roll back the Edits (you can re-read the post-papia-fix content and reapply, or use git checkout if available), re-run papia lint to confirm rollback, and surface status `BLOCKED` with reason `LLM disambiguation introduced regressions; rolled back`.
+- A critic-authorized rollback (case 5) deliberately restores a warning, so it _raises_ the warning count by design. Compute the expected delta = (number of rolled-back papia autofixes) and treat the verify total as regression-free if it does not exceed `step-5 total + rollback_count`. Rolling back a comparative `mas` is the skill working as intended, not a regression.
+- Any _other_ increase — i.e. the post-Edit total exceeds `step-5 total + rollback_count` — means an applied edit introduced a real regression. Roll back the Edits (re-read the post-papia-fix content and reapply, or use git checkout if available), re-run papia lint to confirm, and surface status `BLOCKED` with reason `LLM disambiguation introduced regressions; rolled back`.
 
-Otherwise use the step-3 (post-Edit) diagnostics as the final state.
+Otherwise use the post-Edit diagnostics as the final state. `APPROVE`-and-applied proposed edits feed the snapshot's `touched_tokens` in §9.5 (verdict `llm_fixed`); a rolled-back papia autofix nets to no change, so it contributes no token to the snapshot.
 
 ## 7. LLM rule-space pass
 
@@ -245,6 +309,7 @@ Read the (final) file fresh. Scan for:
 2. **Ka-negation positioning** — verify `ka` is preverbal. Check NPI concord (`ka...nada`, `ka...nunka`).
 3. **Dialect consistency** — if `--dialect <variant>` is set, flag forms from the other dialect as Warnings. If unset, only flag mixing within the same paragraph.
 4. **Naturalness / register** — Portuguese syntax calques (word order, unnecessary articles), register shifts mid-text, awkward phrasing. Emit as Suggestions only.
+5. **papia false-positive advisories (review mode especially)** — papia has no POS tagging, so it flags every `mas` as `ALUPEC_CALQUE_MAS` even when it is the valid comparative "more" (`mas` + adjective/adverb, e.g. `mas faxi`). In **fix mode** the §6 critic already handles this (it rolls back the autofix), so don't repeat it. In **review mode** there is no disambiguation pass and nothing is mutated — so the comparative `mas` would otherwise reach the reader as an unqualified papia warning. When you judge a papia `CALQUE_MAS` warning to be the comparative, add a `### Suggestions (papia false-positive)` line noting it reads as the valid comparative and is likely a false positive — advisory only, never a rule ID, never a mutation. This is the read-only echo of the comparative carveout, and it makes the report honest about which papia warnings a human can safely ignore.
 
 Output format (appended to `kriolu-report.md` after the per-file sections):
 
@@ -262,7 +327,13 @@ Output format (appended to `kriolu-report.md` after the per-file sections):
 ### Suggestions (papia rule-gap)
 
 - Line N: <thing papia missed in its rule space; flag for upstream report>
+
+### Suggestions (papia false-positive)
+
+- Line N: papia flagged `<token>` as `ALUPEC_CALQUE_MAS`, but here it reads as the comparative "more" (`<token> <adjective>`) — valid Kriolu, likely a false positive. (review mode only)
 ```
+
+Both `### Suggestions (papia rule-gap)` and `### Suggestions (papia false-positive)` are optional and emitted only when non-empty.
 
 Reserved LLM-side rule IDs (use these to keep the report parseable):
 
@@ -336,25 +407,29 @@ Sidecar in the same `.meta/` dir as the report — `<topic-root>/drafts/.meta/kr
 
 - `<relPath>` — <one-line hook stdout summary; or the before/after diff stat> (only when a `.kriolu/prepass` hook ran and changed the file)
 
-## Papia auto-fixes (step 2)
+## Papia auto-fixes (§4)
 
 - `<relPath>` — <N> fix(es): `<ruleId>` (x<count>), `<ruleId>` (x<count>)
 
-## LLM disambiguation edits (step 4)
+## LLM disambiguation edits (§6c — critic-approved)
 
-- `<relPath>` line <N> — applied `<ruleId>`: <one-line reason>
+- `<relPath>` line <N> — applied `<ruleId>`: <one-line reason> (critic: APPROVE)
 
-## Rollbacks (step 5)
+## Critic verdicts (§6b)
+
+- `<relPath>` line <N> — `<ruleId>` `<before>`→`<after>`: **REJECT** (check <A–E>) — <critic's one-line reason> (only if the critic rejected or downgraded any proposed edit; omit the whole section if every proposal was approved)
+
+## Rollbacks (§6c verify)
 
 - `<relPath>` — <reason> (only if any)
 
-## Safety-net warnings (step 2)
+## Safety-net warnings (§4)
 
 - `<relPath>` line <N> — <classification>: `<pre-fix>` → `<post-fix>` — **Review:** <one-line> (only if any; emit when defense-in-depth diff matched one of the patterns in §4)
 
 ## Skipped (need human review)
 
-- `<relPath>` line <N> — `<ruleId>`: <reason>
+- `<relPath>` line <N> — `<ruleId>`: <reason> (Actor left ambiguous, or critic REJECT/DOWNGRADE — the papia warning stays in the report)
 ```
 
 ## 9.5. Snapshot refresh (fix mode only — post-flight)
@@ -404,12 +479,12 @@ If snapshot-write fails (non-zero exit), surface `NEEDS_CONTEXT` in the confessi
 
 Report to the user via the response (and the pipeline state, if applicable):
 
-| Status               | Condition                                                                                                                                                                                                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `DONE`               | 0 errors in final state and ≤ 2 warnings (across papia + LLM combined)                                                                                                                                                                                                   |
-| `DONE_WITH_CONCERNS` | Some warnings remain but no errors                                                                                                                                                                                                                                       |
-| `NEEDS_CONTEXT`      | Step 5 rollback fired, or step 3 spawn/parse failure with partial results, or papia version `< 0.2.0` and npx fallback was used (so user should upgrade), or step 2.5 / 9.5 override-detection CLI errored (override capture lost for this file but proofread proceeded) |
-| `BLOCKED`            | Papia binary cannot be resolved at all, or errors still present after fix mode                                                                                                                                                                                           |
+| Status               | Condition                                                                                                                                                                                                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DONE`               | 0 errors in final state and ≤ 2 warnings (across papia + LLM combined)                                                                                                                                                                                                                                                                               |
+| `DONE_WITH_CONCERNS` | Some warnings remain but no errors                                                                                                                                                                                                                                                                                                                   |
+| `NEEDS_CONTEXT`      | §6c verify rollback fired, or the critic was unavailable and only vetted edits were applied (§6b), or step 3 spawn/parse failure with partial results, or papia version `< 0.2.0` and npx fallback was used (so user should upgrade), or step 2.5 / 9.5 override-detection CLI errored (override capture lost for this file but proofread proceeded) |
+| `BLOCKED`            | Papia binary cannot be resolved at all, or errors still present after fix mode                                                                                                                                                                                                                                                                       |
 
 ## Reference checklist
 

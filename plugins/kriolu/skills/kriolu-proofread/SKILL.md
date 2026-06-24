@@ -8,7 +8,7 @@ allowed-tools: Read, Write, Edit, Grep, Glob, Bash
 
 Two-layer Kriolu proofreading: the `papia` CLI handles deterministic ALUPEC rules; LLM reasoning handles the contextual layer (TMA marker consistency, dialect mixing, ka-negation positioning, naturalness, register).
 
-The layers operate in **disjoint rule territories**, so overlap is structurally impossible. The skill never re-flags what papia already caught, and papia is always the deterministic source of truth.
+The layers operate in **disjoint rule territories**, so overlap is structurally impossible. The skill never re-flags what papia already caught, and papia is the deterministic source of truth — with one narrow, audited exception in fix mode: when papia's lack of POS tagging makes it _autofix_ a token in a way that reaches into a judgment call (the comparative `mas`), the safety-net diff flags that autofix and the overcorrection critic may roll it back. This is scoped to safety-net-flagged autofixes only, never to papia's lint diagnostics. See [§ Why fix mode has an independent critic](#why-fix-mode-has-an-independent-critic).
 
 ## Rule-space partition
 
@@ -38,20 +38,22 @@ No file mutation.
 
 ### Fix mode (`--fix`)
 
-The full sequencing (9 steps; override detection bookends the fix proper):
+The full sequencing (override detection bookends the fix proper; step 4 splits into Actor → Critic → Verifier):
 
 0. **Override detection (pre-flight)** — for each target file with a prior snapshot, detect human reverts/modifications to tokens the previous run wrote, emit `human_override` ledger rows. See WORKFLOW.md §0 and [spec 040](../../docs/specs/040-kriolu-human-override-detection/spec.md) for the data path.
    0.5. **Deterministic pre-pass (optional)** — if the repo provides a `.kriolu/prepass` hook, run it to apply repo-local deterministic normalization that papia does not cover (e.g. ALUPEC orthography). Skipped silently when absent — portable projects behave exactly as before. Runs AFTER override detection (so human reverts are measured against the real file) and BEFORE papia lint #1 (so papia lints the normalized text). See WORKFLOW.md §2.7 and "Deterministic pre-pass" below.
 1. **Papia lint #1** — `papia lint --reporter json --editor=skrebe,vscode,finder <file>` per target file. Snapshot diagnostics.
-2. **Papia fix** — `papia fix <file> --write` per file. Mutates file in place; auto-fixable corrections only.
+2. **Papia fix** — `papia fix <file> --write` per file. Mutates file in place; auto-fixable corrections only. A **safety-net diff** (WORKFLOW §4) compares pre/post and flags suspicious autofixes — papia edits inside code/links, brand-token rewrites, the comparative-`mas` overreach (papia blindly fixes every `mas`→`ma`, including the valid comparative "more"), and `ch`→`tx` applied to loanwords (`chocolate`→`txocolate`). Flags become the critic's second input class in 4b.
 3. **Papia lint #2** — re-lint each post-fix file. Residual diagnostics are papia's non-autofixable warnings — these are the LLM's appeals docket.
-4. **LLM disambiguation pass** — for each residual papia warning, read line context. Apply the references/common-errors.md disambiguation rules (e.g., "mas as comparative vs conjunction"). If high-confidence, use Edit to apply the fix. If ambiguous, leave the diagnostic untouched (it stays in the report as a Warning).
-5. **Papia lint #3 (verify)** — confirm LLM Edits introduced no regressions. If post-Edit totals exceed step-2 totals, roll back the Edits and surface `BLOCKED` status with the reason.
-6. **LLM rule-space pass** — fresh read of the final file. Scan only for TMA/dialect/style issues. Never auto-fix; emit as Warnings/Suggestions only.
-7. **Emit** `kriolu-report.md` (final state) + sidecar `kriolu-fix-summary.md` (audit trail of what papia auto-applied in step 2 and what the LLM Edited in step 4).
-8. **Snapshot refresh (post-flight)** — write a fresh snapshot per file with `touched_tokens` reflecting every (line, col, before, after) papia or the LLM modified in steps 2 + 4. The snapshot becomes the next run's override-detection baseline. See WORKFLOW.md §11.
+4. **LLM disambiguation pass (Actor → Critic → Verifier)** — the only judgment-based edits in fix mode, and therefore the one place overcorrection toward Portuguese can sneak in. Split into three roles so the edits get an independent check before they touch disk:
+   - **4a. Actor** — for each residual papia warning, read line context and apply the references/common-errors.md + learned-corrections.md disambiguation rules (e.g., "mas as comparative vs conjunction"). Build a **proposed-edit list** with a per-edit confidence and a short confession of assumptions. **Applies nothing.** Ambiguous cases are left off the list (the diagnostic stays as a Warning).
+   - **4b. Critic** — if there is anything to review (≥1 proposed edit **or** ≥1 safety-net-flagged papia autofix), dispatch the `kriolu-overcorrection-critic` subagent (isolated context, so it can't inherit the Actor's bias). It returns `APPROVE`/`REJECT`/`DOWNGRADE` per item across both classes, hunting Portuguese overcorrection, dialect drift, and non-minimal edits. **Nothing proposed and nothing flagged → skip the dispatch entirely (fast no-op).**
+   - **4c. Verifier** — for _proposed_ edits: apply only `APPROVE` (REJECT dropped → papia warning stays; DOWNGRADE → Suggestion). For _papia autofixes already on disk_: `REJECT` → **roll back** to restore the original token (e.g. comparative `ma faxi` → `mas faxi`); `APPROVE` → keep. Then **papia lint #3 (verify)**, allowing for intentional rollbacks (a restored comparative re-adds a warning by design); any _other_ excess over step-3 totals → roll back and surface `BLOCKED`.
+5. **LLM rule-space pass** — fresh read of the final file. Scan only for TMA/dialect/style issues. Never auto-fix; emit as Warnings/Suggestions only.
+6. **Emit** `kriolu-report.md` (final state) + sidecar `kriolu-fix-summary.md` (audit trail of what papia auto-applied in step 2, which proposed edits the critic approved/rejected in step 4, and what the Verifier Edited).
+7. **Snapshot refresh (post-flight)** — write a fresh snapshot per file with `touched_tokens` reflecting every (line, col, before, after) papia or the Verifier modified in steps 2 + 4c. The snapshot becomes the next run's override-detection baseline. See WORKFLOW.md §9.5.
 
-Step 0 MUST run before step 0.5 MUST run before step 1; step 8 MUST run after step 7. The emit-before-refresh ordering in step 8 is load-bearing: refreshing first would mean a mid-step crash loses contradiction evidence forever (RFC § Detection mechanism step 5).
+Step 0 MUST run before step 0.5 MUST run before step 1; step 7 MUST run after step 6. Within step 4, the Critic (4b) MUST run before the Verifier (4c) applies anything — the whole point is that no judgment-based edit reaches disk without the independent pass. The emit-before-refresh ordering in step 7 is load-bearing: refreshing first would mean a mid-step crash loses contradiction evidence forever (RFC § Detection mechanism step 5).
 
 ### Dialect option (`--dialect sotavento|barlavento`)
 
@@ -128,7 +130,13 @@ LLM rule-space findings live in an appended section after the per-file diagnosti
 ### Suggestions (papia rule-gap)
 
 - Line 8: possible `dj`-form miss — papia didn't flag, may be a rule gap.
+
+### Suggestions (papia false-positive)
+
+- Line 6: papia flagged `mas` as `ALUPEC_CALQUE_MAS`, but `mas faxi` reads as the comparative "more" — valid Kriolu, likely a false positive. (review mode; fix mode rolls it back instead)
 ```
+
+The `## Suggestions (papia rule-gap)` and `## Suggestions (papia false-positive)` subsections are both optional and additive — re-parsers of the canonical shape must tolerate trailing sections (see § Report shape).
 
 If invoked outside a topic, write the report to `<file-parent>/.meta/<file>.kriolu-report.md` and skip pipeline-state propagation.
 
@@ -178,13 +186,33 @@ State (ledger + snapshots) is written to the resolved `.kriolu` dir — `$KRIOLU
 - **Preserve the author's dialect.** If text is consistently Sotavento or Barlavento, don't "correct" toward the other unless the user explicitly requested it.
 - **Minimal edits in step 4.** Change only what the residual papia warning targets. No paraphrasing, no restructuring.
 
+### Why fix mode has an independent critic
+
+The guards above are easy to _state_ and easy to _rationalize away_ in the moment a fix looks obvious — and an overcorrection is often invisible until a native speaker reads it. So in fix mode the LLM that _proposes_ disambiguation edits (the Actor, step 4a) never writes them: an independent `kriolu-overcorrection-critic` subagent (step 4b) reviews each proposed edit in isolated context first. Self-review doesn't work here because the Actor that decided "this `mas` is the conjunction" is the same mind being asked "are you sure?" — it will agree with itself. The critic inherits none of that reasoning, which is what gives its REJECT teeth.
+
+The critic also reviews a second input class: **papia's own autofixes that the safety-net diff flagged as overreach** (step 2). papia has no POS tagging, so it blindly rewrites every `mas`→`ma` — including the valid comparative "more" (`mas faxi` = "easier"), the most-cited overcorrection in `references/common-errors.md`. Because that's a _judgment_ call papia's regex can't make, the comparative carveout belongs in the LLM layer: the safety-net flags the autofix, the critic judges it, and a `REJECT` rolls it back. This is the one sanctioned exception to "papia is the deterministic source of truth" — narrowly, only for safety-net-flagged autofixes, never for papia's core territory.
+
+The Actor reasons against this table before proposing any edit; the critic uses it as its rejection checklist. The reality column is _why_ each guard exists — the failure it prevents — not a rule to obey by rote:
+
+| Tempting move                                                                      | Why it's wrong (the failure it causes)                                                                                                                                                                            |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "`pamodi`/`txeu`/`nton` look like misspelled Portuguese — I'll fix them"           | They're **correct Kriolu**. The Portuguese-looking neighbor (`porque`/`cheu`/`então`) is the _wrong_ direction. This is the cardinal sin, reversed.                                                               |
+| "`mas` is Portuguese 'but', so `mas`→`ma`"                                         | Only when it's the conjunction _between clauses_. `mas` + adjective is the comparative "more" — **valid Kriolu, leave it**. Fixing it changes meaning.                                                            |
+| "ALUPEC uses `tx` not `ch`, so `chocolate`→`txocolate`"                            | `ch`→`tx` is right only when the result is a **real Kriolu word** (`cheu`→`txeu`). `chocolate` is a **loanword**; `txocolate` is not a word. Blindly applying the digraph rule mangles loanwords — preserve them. |
+| "The text mixes `i` and `ku` for 'and', I'll normalize to `e`"                     | `e` is the **copula "is"**, never "and". `lé i skrebe` ("read and write") → `lé e skrebe` ("read _is_ write"). Recommend a dominant `i`/`y`/`ku`; never write `e`.                                                |
+| "This sentence reads `N`/`sa ta` but `M`/`ti ta` is more standard — I'll align it" | That's **imposing Barlavento on a Sotavento author** (or vice-versa). Consistent dialect is correct; preserve it.                                                                                                 |
+| "While I'm here I'll smooth the phrasing"                                          | A disambiguation fix is **one token**. Paraphrasing is out of scope and erases the author's voice — downgrade to a Suggestion at most.                                                                            |
+| "I'm confident, the critic dispatch is overhead"                                   | Confidence is exactly the state in which overcorrection ships. The asymmetry is the point: an unfixed warning is recoverable, a wrong rewrite often isn't.                                                        |
+
+See [agents/kriolu-overcorrection-critic.md](../../agents/kriolu-overcorrection-critic.md) for the critic's full contract.
+
 ## Pipeline integration
 
 When invoked inside a topic (upward walk finds `content.json`):
 
 - Read `content.json#language` — only proceed if `kea`.
 - Write `kriolu-report.md` to `drafts/.meta/` under the topic root.
-- Report status using the Confession Pattern: `DONE` (no errors, ≤2 warnings), `DONE_WITH_CONCERNS` (residual warnings after fix mode), `NEEDS_CONTEXT` (rollback fired in step 5, or papia couldn't be resolved), `BLOCKED` (papia binary missing and user has no install path).
+- Report status using the Confession Pattern: `DONE` (no errors, ≤2 warnings), `DONE_WITH_CONCERNS` (residual warnings after fix mode), `NEEDS_CONTEXT` (step 4c verify rollback fired, critic was unavailable, or papia couldn't be resolved), `BLOCKED` (papia binary missing and user has no install path).
 
 ## Override detection (spec 040)
 
@@ -237,4 +265,5 @@ Scripts (invoked via `Bash` by the workflow):
 - [references/alupec-rules.md](references/alupec-rules.md) — Reference for the LLM rule-space pass (dialect TMA markers, ka-negation, naturalness)
 - [references/common-errors.md](references/common-errors.md) — Disambiguation guidance for step 4 (e.g., `mas` comparative vs conjunction)
 - [references/learned-corrections.md](references/learned-corrections.md) — Human-approved canonical forms, preserved foreign terms, and context overrides distilled from the audit ledger. Loaded by step 4; takes precedence over `common-errors.md`. Populated by `/kriolu-audit` review.
+- [agents/kriolu-overcorrection-critic.md](../../agents/kriolu-overcorrection-critic.md) — Adversarial critic dispatched in fix-mode step 4b. Reviews the Actor's proposed disambiguation edits in isolated context, returning APPROVE/REJECT/DOWNGRADE per edit. The plugin's first agent.
 - [scripts/](scripts/) — Python modules: `snapshot.py`, `override_detect.py`, `write_ledger_row.py`, `cli.py`

@@ -8,10 +8,16 @@ and inside the Skola content pipeline.
 
 ## Skills
 
-| Skill              | Invoke                          | What it does                                                                                                                                                                                                                                              |
-| ------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kriolu-proofread` | `/kriolu-proofread <file\|dir>` | Two-layer proofread: `papia` handles deterministic ALUPEC rules, the LLM handles the contextual layer (TMA consistency, dialect mixing, naturalness). `--fix` applies auto-fixes + minimal LLM disambiguation and records an override-detection snapshot. |
-| `kriolu-audit`     | `/kriolu-audit`                 | Aggregates the correction ledger across runs/topics and **proposes** human-reviewable diffs to the proofreader's reference files. Never edits them directly.                                                                                              |
+| Skill              | Invoke                          | What it does                                                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kriolu-proofread` | `/kriolu-proofread <file\|dir>` | Two-layer proofread: `papia` handles deterministic ALUPEC rules, the LLM handles the contextual layer (TMA consistency, dialect mixing, naturalness). `--fix` applies auto-fixes + minimal LLM disambiguation (gated by an independent overcorrection critic) and records an override-detection snapshot. |
+| `kriolu-audit`     | `/kriolu-audit`                 | Aggregates the correction ledger across runs/topics and **proposes** human-reviewable diffs to the proofreader's reference files. Never edits them directly.                                                                                                                                              |
+
+## Agents
+
+| Agent                          | Used by                  | What it does                                                                                                                                                                                                                                                                            |
+| ------------------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kriolu-overcorrection-critic` | `kriolu-proofread --fix` | Adversarial reviewer dispatched after the LLM _proposes_ disambiguation edits and before any is written. Runs in isolated context to escape builder bias, returning APPROVE/REJECT/DOWNGRADE per edit — hunting overcorrection toward Portuguese, dialect drift, and non-minimal edits. |
 
 ## The learning loop
 
@@ -94,6 +100,7 @@ Add `.kriolu/` to the consuming project's `.gitignore`.
 ```
 plugins/kriolu/
 ├── .claude-plugin/plugin.json
+├── agents/kriolu-overcorrection-critic.md   # fix-mode edit critic (dispatched by kriolu-proofread)
 ├── hooks/{hooks.json, scripts/append_ledger.py}
 ├── lib/kriolu_state.py            # shared state-dir resolver
 ├── skills/kriolu-proofread/       # proofreader + override detection

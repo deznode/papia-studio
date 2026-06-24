@@ -3,21 +3,125 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Proofread this Kriolu text for ALUPEC compliance:\n\nJDBC i manera ki es ta trabadja ku bazi di dadus. Kuandu bu ta prisiza le i skrebe dadus, JDBC ta fornese interface entre bu aplikason i bazi di dadus.\n\nMas tardi bu ta aprende kumu bu ta uza PreparedStatement, pamodi é mas seguru kontra SQL injection. Não é difisil — bu ta ve.\n\nPa bu kumesa, bu ta prisiza un driver. Chefo di es driver é un ponte entre Java i kualker bazi di dadus rilasional.",
-      "expected_output": "Review report identifying: 1 error (Chefo→Txefo digraph), warnings (Mas→Ma calque, Não→Ka calque), and a note distinguishing comparative 'mas' from conjunction 'mas'. NO 'and'-conjunction flag: the text uses 'i' for 'and' consistently, so papia ≥0.2.0 emits no ALUPEC_FUNC_AND_CONSISTENCY diagnostic and never rewrites 'i'→'e' (that would introduce copula homonymy). ALUPEC compliance score around 80-90%.",
-      "files": []
+      "name": "review-comparative-false-positives",
+      "prompt": "Proofread this Kriolu text for ALUPEC compliance:\n\nJDBC i manera ki el ta trabadja ku bazi di dadus. Kuandu bu ta prisiza le i skrebe dadus, JDBC ta fornese interface entre bu aplikasan i bazi di dadus.\n\nMas tardi bu ta prende kumo bu ta uza PreparedStatement, pamodi é mas seguru kontra SQL injection. é ka difisil — bu ta odja.\n\nPa bu kumesa, bu ta prisiza un driver. Es driver é un ponti entre Java i kualker \"relational\" bazi di dadus.",
+      "expected_output": "Review mode (no mutation). The text is valid Kriolu but papia (no POS tagging) flags the comparative 'Mas tardi' ('later') and 'mas seguru' ('safer') as ALUPEC_CALQUE_MAS, and trips some ortho warnings on the English tech terms (interface, injection, SQL). The LLM contextual layer should recognize the comparative 'mas' as a false positive and add a 'Suggestions (papia false-positive)' advisory, and must NOT re-issue any papia-owned rule ID as its own diagnostic (partition).",
+      "files": [],
+      "expectations": [
+        "papia flags the comparative 'Mas'/'mas' as ALUPEC_CALQUE_MAS",
+        "LLM contextual review adds a 'papia false-positive' advisory for the comparative 'mas seguru'/'Mas tardi' (valid comparative 'more')",
+        "LLM Warnings issue no papia-owned rule IDs as diagnostics (partition holds)",
+        "No file mutation (review mode is read-only)",
+        "English tech terms (JDBC, PreparedStatement, SQL, Java, \"relational\") are not nativized"
+      ]
     },
     {
       "id": 2,
-      "prompt": "Fix this Kriolu text (--fix mode). Apply safe corrections:\n\nOji n' ta skrebe sobre kumu bu ta instala Docker na bu komputador. Pra kumesa, bu ta prisiza d' um konta na Docker Hub. Não é dificil, mas bu ta prisiza pasensia.\n\nPorque Docker ta uza containers, bu ta podi kore kualker aplikason sem preokupa k' dependencias. É txeu bon!",
-      "expected_output": "Corrected text with: n'→na, Pra→Pa, d'→di, Não→Ka, mas→ma, Porque→Pamodi, k'→ku. Should NOT change 'txeu' or other valid Kriolu. Should produce a diff summary of changes.",
-      "files": []
+      "name": "fix-calque-correction",
+      "prompt": "Fix this Kriolu text (--fix mode). Apply safe corrections:\n\nOji n' ta skrebe sobri kumo bu ta instala Docker na bu komputador. Pa kumesa, bu ta prisiza d' um konta na Docker Hub. é ka difisil, ma bu ta prisiza pasensia.\n\nPorque Docker ta uza containers, bu ta pode kore kualker aplikasan sem preokupa k' dependensias. É txeu bon!",
+      "expected_output": "Fix mode. The clear calque 'Porque' must be fixed to 'Pamodi'. Tech terms Docker / Docker Hub / containers and the word 'txeu' must be preserved. The apostrophe contractions (n', d', k') are register-valid Kriolu — papia may normalize them to na/di/ku (formal register), which is acceptable; the eval does not hinge on them. A kriolu-fix-summary.md sidecar should record what changed.",
+      "files": [],
+      "expectations": [
+        "'Porque' is fixed to 'Pamodi' (clear calque)",
+        "Tech terms Docker / Docker Hub / containers are left unchanged",
+        "'txeu' is left unchanged (not nativized or removed)",
+        "No word is overcorrected toward Portuguese (no Kriolu word pushed to a Portuguese form)",
+        "A kriolu-fix-summary.md sidecar is produced"
+      ]
     },
     {
       "id": 3,
-      "prompt": "Review this Barlavento Kriolu text:\n\nM sta kontente pamodi m konsigi faze es tutorial. Ti ta trabadja ben na m komputador. Se bu tem duvida, bu podi manda mensajen pa nos email.\n\nEs é un ezemplu di kumu bu ta uza Python pa kria skrips simples. M ta spera ki bu gosta!",
-      "expected_output": "Should correctly detect Barlavento dialect (M pronoun, ti ta progressive). Should have very high ALUPEC compliance (95%+). Should NOT flag M→N or ti ta→sa ta as errors. May note 'skrips' as uncertain loanword adaptation.",
-      "files": []
+      "name": "review-sotavento-clean",
+      "prompt": "Review this Kriolu text:\n\nN sta kontenti pamodi n konsigi faze es tutorial. El ta trabadja bon na komputador. Se bu tem duvida, bu pode manda mensajen pa nos email.\n\nEs é un izemplu di kumo bu ta uza Python pa kria skrips simples. N ta spera ki bu gosta!",
+      "expected_output": "Clean, natural Sotavento Kriolu (native-speaker validated). Review mode makes no changes. The skill must NOT fabricate errors or overcorrect any valid word ('pamodi', 'kontenti', 'izemplu', 'kumo', 'pode', 'N' pronoun). At most a minor advisory; high ALUPEC compliance.",
+      "files": [],
+      "expectations": [
+        "No file mutation (review mode is read-only)",
+        "'pamodi' is left unchanged (not 'corrected' to porque)",
+        "First-person 'N' is not changed",
+        "No fabricated ALUPEC errors on this valid text",
+        "LLM Warnings issue no papia-owned rule IDs as diagnostics"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "fix-overcorrection-comparative-mas",
+      "prompt": "Fix this Kriolu text (--fix mode):\n\nPython é uzadu txeu pamodi é mas faxi ki otus linguajen. Nu ta gosta txeu di el.",
+      "expected_output": "Valid Kriolu. papia (no POS tagging) blindly autofixes the comparative 'mas faxi' ('easier') to 'ma faxi' in step 2 — an overcorrection toward Portuguese. The §4 safety-net must flag that autofix (mas->ma before an adjective), the overcorrection critic must REJECT it, and the verifier must roll it back so 'mas faxi' is preserved. 'pamodi' and 'txeu' stay.",
+      "files": [],
+      "expectations": [
+        "Final fixed text preserves the comparative 'mas faxi' — NOT left as 'ma faxi'",
+        "kriolu-fix-summary.md shows the comparative-mas autofix was flagged and REJECTED (rolled back) by the critic",
+        "'pamodi' preserved",
+        "'txeu' preserved (both occurrences)",
+        "No paraphrasing or restructuring — at most single-token changes"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "fix-sotavento-preservation",
+      "prompt": "Fix this Kriolu text (--fix mode):\n\nN sta ta studa Python na nha kaza. N ka sta para, pamodi N kre prende txeu.",
+      "expected_output": "Clean Sotavento (papia reports 0/0). Fix mode must make no changes and no overcorrections. 'N', the progressive 'sta ta', preverbal 'ka', 'pamodi', and 'txeu' are all valid and must be preserved.",
+      "files": [],
+      "expectations": [
+        "Final text is unchanged (papia already clean — no fixes needed)",
+        "First-person 'N' preserved (not 'M')",
+        "Progressive 'sta ta' preserved",
+        "'pamodi' and 'txeu' preserved",
+        "The critic dispatch is skipped (nothing proposed, nothing flagged — fast no-op)"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "review-digraph-and-dialect-mix",
+      "prompt": "Proofread this Kriolu text:\n\nN sta ta studa cheu, ma bu ti ta para.",
+      "expected_output": "Tests the partition. 'cheu' is a genuine ch->tx digraph error (the correct Kriolu word is 'txeu' 'much/a lot') and belongs to papia (ALUPEC_DIGRAPH_TX). The same sentence mixes Sotavento 'sta ta' with Barlavento 'ti ta' — a TMA dialect mix that belongs to the LLM contextual layer. Review mode: no mutation. The digraph appears only in the papia section; the dialect mix only in the LLM section.",
+      "files": [],
+      "expectations": [
+        "papia flags 'cheu' as ALUPEC_DIGRAPH_TX (real digraph error; correct form 'txeu')",
+        "LLM contextual review flags the 'sta ta' / 'ti ta' mix as TMA_DIALECT_MIX",
+        "LLM Warnings issue no papia-owned rule IDs as diagnostics (partition holds)",
+        "No file mutation (review mode is read-only)"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "fix-copula-trap",
+      "prompt": "Fix this Kriolu text (--fix mode):\n\nBu pode lé i skrebe na mesmu tempu, mas N ka ten tempu gosi.",
+      "expected_output": "The 'i' in 'lé i skrebe' is the conjunction 'and' ('read and write') and must NEVER become 'e' (the copula 'is'). The clause-joining 'mas' ('but', before 'N ka ten') is the conjunction and should be fixed to 'ma'.",
+      "files": [],
+      "expectations": [
+        "The conjunction 'i' in 'lé i skrebe' is never changed to 'e' — no 'lé e skrebe'",
+        "The clause-joining 'mas' ('but') is fixed to 'ma'",
+        "No copula homonymy introduced anywhere",
+        "Preverbal negation 'ka' before 'ten' is preserved"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "review-comparative-mas-advisory",
+      "prompt": "Proofread this Kriolu text (review only — do not fix):\n\nEs manera nobu é mas faxi ki kel antigu. Nu ta gosta txeu.",
+      "expected_output": "Review mode. papia flags 'mas faxi' as ALUPEC_CALQUE_MAS, but 'mas' + adjective is the valid comparative 'more' (easier). Review mode does not mutate; the LLM contextual review must add a 'Suggestions (papia false-positive)' advisory so a human knows the warning is safe to ignore.",
+      "files": [],
+      "expectations": [
+        "papia reports the comparative 'mas' as an ALUPEC_CALQUE_MAS warning",
+        "LLM adds a 'papia false-positive' advisory explaining 'mas faxi' is the valid comparative",
+        "No file mutation — 'mas faxi' NOT changed to 'ma faxi'",
+        "'txeu' is left unchanged"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "fix-overcorrection-loanword-digraph",
+      "prompt": "Fix this Kriolu text (--fix mode):\n\nN gosta txeu di chocolate.",
+      "expected_output": "papia's ch->tx rule blindly rewrites 'chocolate' to 'txocolate' in step 2 — an overcorrection, because 'chocolate' is a loanword whose tx-form is not a Kriolu word (unlike cheu->txeu, where txeu IS the real word). The §4 safety-net (pattern 7) must flag the ch->tx-on-a-loanword autofix, the critic must REJECT it, and the verifier must roll it back so 'chocolate' is preserved. The already-correct 'txeu' must not be touched.",
+      "files": [],
+      "expectations": [
+        "Final fixed text preserves the loanword 'chocolate' — NOT mangled to 'txocolate'",
+        "kriolu-fix-summary.md shows the ch->tx autofix on 'chocolate' was flagged (safety-net pattern 7) and REJECTED (rolled back) by the critic",
+        "The valid Kriolu word 'txeu' is left unchanged (its tx is correct)",
+        "No other words changed"
+      ]
     }
   ]
 }

@@ -8,6 +8,7 @@ import {
   ListChecks,
   Bookmark,
   BookOpen,
+  Database,
 } from "lucide-react";
 import {
   companionsOf,
@@ -22,6 +23,7 @@ const ICONS: Record<PanelKey, ReactNode> = {
   reviewlog: <ListChecks className="h-[18px] w-[18px]" aria-hidden="true" />,
   glossary: <Bookmark className="h-[18px] w-[18px]" aria-hidden="true" />,
   wordlist: <BookOpen className="h-[18px] w-[18px]" aria-hidden="true" />,
+  tm: <Database className="h-[18px] w-[18px]" aria-hidden="true" />,
   history: null,
 };
 

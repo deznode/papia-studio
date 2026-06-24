@@ -133,6 +133,11 @@ interface EditorViewProps {
    * monolingual flip).
    */
   onTargetViewEpochChange?: (epoch: number) => void;
+  /**
+   * Spec 057 (G7) — forwarded to the target Editor's selection listener so the
+   * Translation Memory panel can follow the cursor.
+   */
+  onTargetSelectionChange?: (offset: number) => void;
 }
 
 export function EditorView({
@@ -156,6 +161,7 @@ export function EditorView({
   lineNumbers,
   sourceView,
   onTargetViewEpochChange,
+  onTargetSelectionChange,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -350,6 +356,7 @@ export function EditorView({
       lineNumbers={lineNumbers}
       sourceView={sourceView}
       onTargetViewEpochChange={onTargetViewEpochChange}
+      onTargetSelectionChange={onTargetSelectionChange}
     />
   );
 }

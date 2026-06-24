@@ -68,6 +68,7 @@ const defaultProps = {
   wordListCount: 0,
   versionCount: 0,
   reviewLogCount: 0,
+  translationMemoryCount: 0,
 };
 
 describe("MobileTabBar — mode-invariant chrome", () => {

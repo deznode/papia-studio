@@ -9,6 +9,7 @@ import {
   ListChecks,
   Bookmark,
   BookOpen,
+  Database,
 } from "lucide-react";
 import type { RightPanel } from "@/types";
 
@@ -23,6 +24,7 @@ interface PanelIconStripProps {
   reviewLogCount: number;
   glossaryCount: number;
   wordListCount: number;
+  translationMemoryCount: number;
 }
 
 interface BadgeInfo {
@@ -77,6 +79,12 @@ const COMMON_ITEMS: PanelItem[] = [
     shortcut: "⌘K",
     icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
   },
+  {
+    id: "tm",
+    label: "Translation Memory",
+    shortcut: "⌘⇧T",
+    icon: <Database className="h-5 w-5" aria-hidden="true" />,
+  },
 ];
 
 export function PanelIconStrip({
@@ -89,6 +97,7 @@ export function PanelIconStrip({
   reviewLogCount,
   glossaryCount,
   wordListCount,
+  translationMemoryCount,
 }: PanelIconStripProps) {
   function getBadge(panelId: PanelItem["id"]): BadgeInfo | null {
     switch (panelId) {
@@ -108,6 +117,10 @@ export function PanelIconStrip({
         return glossaryCount > 0 ? { count: glossaryCount } : null;
       case "wordlist":
         return wordListCount > 0 ? { count: wordListCount } : null;
+      case "tm":
+        return translationMemoryCount > 0
+          ? { count: translationMemoryCount }
+          : null;
     }
   }
 

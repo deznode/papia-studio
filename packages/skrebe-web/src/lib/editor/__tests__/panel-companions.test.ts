@@ -8,9 +8,16 @@ import {
 
 describe("panel-companions", () => {
   it("offers references for action panels", () => {
-    expect(companionsOf("issues")).toEqual(["wordlist", "glossary"]);
-    expect(companionsOf("proofread")).toEqual(["wordlist", "glossary"]);
-    expect(companionsOf("reviewlog")).toEqual(["wordlist", "glossary"]);
+    expect(companionsOf("issues")).toEqual(["wordlist", "glossary", "tm"]);
+    expect(companionsOf("proofread")).toEqual(["wordlist", "glossary", "tm"]);
+    expect(companionsOf("reviewlog")).toEqual(["wordlist", "glossary", "tm"]);
+  });
+
+  it("treats translation memory as a reference companion", () => {
+    expect(companionsOf("tm")).toEqual(["issues", "proofread"]);
+    expect(canBeSecondary("issues", "tm")).toBe(true);
+    expect(PANEL_LABELS.tm).toBe("Translation Memory");
+    expect(COMPANION_REASONS.tm).toBe("Reuse a past translation");
   });
 
   it("offers actions for reference panels", () => {

@@ -9,6 +9,7 @@ import {
   BookOpen,
   Clock,
   ListChecks,
+  Database,
   MoreHorizontal,
   Store,
 } from "lucide-react";
@@ -32,6 +33,7 @@ interface MobileTabBarProps {
   wordListCount: number;
   versionCount: number;
   reviewLogCount: number;
+  translationMemoryCount: number;
 }
 
 interface TabItem {
@@ -76,6 +78,12 @@ const REVIEWLOG_TAB: TabItem = {
   icon: <ListChecks className="h-5 w-5" aria-hidden="true" />,
 };
 
+const TM_TAB: TabItem = {
+  id: "tm",
+  label: "Translation Memory",
+  icon: <Database className="h-5 w-5" aria-hidden="true" />,
+};
+
 // Spec 050 refactor (revised 2026-06-03 PM) — mobile bar is **mode-invariant**
 // and mirrors the desktop activity strip's design intent (both Proofread and
 // Issues stay visible in both modes; see PanelIconStrip.tsx). 5-slot layout at
@@ -89,7 +97,7 @@ const PRIMARY_TABS: TabItem[] = [
   DICTIONARY_TAB,
 ];
 
-const OVERFLOW_TABS: TabItem[] = [HISTORY_TAB, REVIEWLOG_TAB];
+const OVERFLOW_TABS: TabItem[] = [TM_TAB, HISTORY_TAB, REVIEWLOG_TAB];
 
 function TabBadge({ count }: { count: number }) {
   if (count === 0) return null;
@@ -111,6 +119,7 @@ export function MobileTabBar({
   wordListCount,
   versionCount,
   reviewLogCount,
+  translationMemoryCount,
 }: MobileTabBarProps) {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -139,6 +148,8 @@ export function MobileTabBar({
         return versionCount;
       case "reviewlog":
         return reviewLogCount;
+      case "tm":
+        return translationMemoryCount;
       default:
         return 0;
     }

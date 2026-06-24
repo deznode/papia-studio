@@ -13,7 +13,7 @@ export type PanelKey = Exclude<RightPanel, "none">;
  * surface that is always the focus panel, never the supporting one.
  */
 export const ACTION_PANELS = ["issues", "proofread", "reviewlog"] as const;
-export const REFERENCE_PANELS = ["wordlist", "glossary"] as const;
+export const REFERENCE_PANELS = ["wordlist", "glossary", "tm"] as const;
 
 /** Actions that may open as a secondary beside a reference panel. */
 const SECONDARY_ACTION_PANELS = ["issues", "proofread"] as const;
@@ -51,6 +51,7 @@ export const PANEL_LABELS: Record<PanelKey, string> = {
   glossary: "Glossary",
   wordlist: "Dictionary",
   reviewlog: "Review Log",
+  tm: "Translation Memory",
 };
 
 /** One-line "why pair this" reasons shown in the chooser (handoff step 3). */
@@ -60,5 +61,6 @@ export const COMPANION_REASONS: Record<PanelKey, string> = {
   issues: "See what to fix",
   proofread: "Apply spelling fixes",
   reviewlog: "Track accepted changes",
+  tm: "Reuse a past translation",
   history: "", // solo panel — never offered, no reason shown
 };

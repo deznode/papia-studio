@@ -1672,6 +1672,14 @@ export default function EditorPage() {
    * uses), and looks the normalized source up in the store. `null` source →
    * panel hides Region 1.
    */
+  // Parse the source into paragraphs once per source change — `tmMatchContext`
+  // re-runs on every cursor move, so re-deriving here would re-parse the whole
+  // source document on each keystroke.
+  const tmSourceParas = useMemo(
+    () => deriveSegments(bundle?.source?.text ?? ""),
+    [bundle?.source?.text]
+  );
+
   const tmMatchContext = useMemo(() => {
     if (bundleMode !== "bilingual") {
       return {
@@ -1690,8 +1698,7 @@ export default function EditorPage() {
         hasText: false,
       };
     }
-    const sourceParas = deriveSegments(bundle?.source?.text ?? "");
-    const sourceContext = sourceParas[seg.paragraphIndex]?.text ?? null;
+    const sourceContext = tmSourceParas[seg.paragraphIndex]?.text ?? null;
     const matches = sourceContext
       ? tmLookup(normalizeTMKey(sourceContext), tmEntries, { maxResults: 4 })
       : [];
@@ -1701,13 +1708,7 @@ export default function EditorPage() {
       matches,
       hasText: (seg.text ?? "").trim().length > 0,
     };
-  }, [
-    bundleMode,
-    tmCursor,
-    getSegmentAtPosition,
-    bundle?.source?.text,
-    tmEntries,
-  ]);
+  }, [bundleMode, tmCursor, getSegmentAtPosition, tmSourceParas, tmEntries]);
 
   /**
    * Insert a stored target into the active target paragraph (FR-006). Replaces

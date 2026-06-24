@@ -17,7 +17,7 @@
  * (`lookupBandToDisplayBand`). See `lib/editor/tm-insert.ts`.
  */
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type KeyboardEvent } from "react";
 import {
   Check,
   Database,
@@ -39,6 +39,17 @@ import {
 } from "@/lib/editor/tm-insert";
 
 type Scope = "global" | "bundle";
+
+/** `N entry` / `N entries`. */
+const pluralEntries = (n: number) => `${n} entr${n === 1 ? "y" : "ies"}`;
+
+/** Enter / Space activate a `role="button"` row, mirroring native click. */
+function activateOnKey(e: KeyboardEvent, action: () => void) {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    action();
+  }
+}
 
 interface TranslationMemoryPanelProps {
   /** All stored entries, most-recently-updated first (from `useTranslationMemory`). */
@@ -210,7 +221,7 @@ export function TranslationMemoryPanel({
               All memory
             </span>
             <span className="text-[10px] font-medium text-foreground-faint">
-              {filtered.length} entr{filtered.length !== 1 ? "ies" : "y"}
+              {pluralEntries(filtered.length)}
             </span>
           </div>
 
@@ -244,7 +255,7 @@ export function TranslationMemoryPanel({
       {!embedded && count > 0 && (
         <div className="flex shrink-0 items-center justify-between border-t border-border px-3.5 py-2.5">
           <span className="text-[10px] font-medium text-foreground-faint">
-            {count} entr{count !== 1 ? "ies" : "y"}
+            {pluralEntries(count)}
           </span>
           <button
             onClick={() => setConfirmClear(true)}
@@ -359,12 +370,7 @@ function MatchRow({
       role="button"
       tabIndex={0}
       onClick={onInsert}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onInsert();
-        }
-      }}
+      onKeyDown={(e) => activateOnKey(e, onInsert)}
       className="group flex cursor-pointer overflow-hidden rounded-[9px] border border-border bg-card transition-shadow hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
       <BandBar band={band} />
@@ -425,12 +431,7 @@ function AllMemoryRow({
       role="button"
       tabIndex={0}
       onClick={onInsert}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onInsert();
-        }
-      }}
+      onKeyDown={(e) => activateOnKey(e, onInsert)}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={`flex cursor-pointer overflow-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none ${

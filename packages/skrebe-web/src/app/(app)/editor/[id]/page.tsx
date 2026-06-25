@@ -10,6 +10,7 @@ import type {
   GlossaryEntry,
   PersistedProofread,
   SuggestionCandidate,
+  TMEntry,
 } from "@papia/text-core";
 import {
   LANGUAGE,
@@ -17,6 +18,9 @@ import {
   buildSkrebeEditorPath,
   getBundleMode,
   segmentParagraphs,
+  deriveSegments,
+  normalizeTMKey,
+  tmLookup,
   paragraphHash,
   paragraphId as buildParagraphId,
   dictionaryWord,
@@ -41,6 +45,9 @@ import {
 } from "@/components/Dictionary/GlossaryEntryModal";
 import { ImportScopeDialog } from "@/components/ImportScopeDialog";
 import { WordListPanel } from "@/components/WordListPanel";
+import { TranslationMemoryPanel } from "@/components/TranslationMemoryPanel";
+import { useTranslationMemory } from "@/hooks/useTranslationMemory";
+import { replaceParagraphAtOffset } from "@/lib/editor/tm-insert";
 import { PanelIconStrip } from "@/components/PanelIconStrip";
 import { PanelDock } from "@/components/PanelDock";
 import { SecondaryPanelDock } from "@/components/SecondaryPanelDock";
@@ -213,6 +220,18 @@ export default function EditorPage() {
   const isGlossaryExpanded = activeRightPanel === "glossary";
   const isWordListExpanded = activeRightPanel === "wordlist";
   const isReviewLogExpanded = activeRightPanel === "reviewlog";
+  const isTMExpanded = activeRightPanel === "tm";
+  // Spec 057 (G7) — Translation Memory panel. Live store + the target cursor
+  // offset that drives the "Matches for this paragraph" region. The cursor is
+  // only tracked while the panel is visible (see `onTargetSelectionChange`).
+  const {
+    entries: tmEntries,
+    count: tmCount,
+    deleteEntry: tmDeleteEntry,
+    clearAll: tmClearAll,
+  } = useTranslationMemory();
+  const [tmCursor, setTMCursor] = useState(0);
+  const isTMVisibleAsSecondary = secondaryPanel === "tm";
   const [activeAnnotationId, setActiveAnnotationId] = useState<
     string | undefined
   >();
@@ -1631,6 +1650,100 @@ export default function EditorPage() {
     () => togglePanel("reviewlog"),
     [togglePanel]
   );
+  const toggleTMPanel = useCallback(() => togglePanel("tm"), [togglePanel]);
+
+  // The TM panel follows the target cursor only while it is visible (docked,
+  // beside, or in the mobile sheet) — keeps caret movement from re-rendering
+  // the editor host when TM is closed.
+  const isTMVisible = isTMExpanded || isTMVisibleAsSecondary;
+
+  // Seed the cursor when the panel opens so Region 1 has context before the
+  // first caret move.
+  useEffect(() => {
+    if (!isTMVisible) return;
+    const view = targetEditorRef.current?.getView();
+    if (view) setTMCursor(view.state.selection.main.head);
+  }, [isTMVisible]);
+
+  /**
+   * "Matches for this paragraph" context (bilingual only). Resolves the target
+   * paragraph at the cursor via the controller's segment model, maps 1:1 to the
+   * parallel source paragraph (`deriveSegments` — the same split TM ingestion
+   * uses), and looks the normalized source up in the store. `null` source →
+   * panel hides Region 1.
+   */
+  // Parse the source into paragraphs once per source change — `tmMatchContext`
+  // re-runs on every cursor move, so re-deriving here would re-parse the whole
+  // source document on each keystroke.
+  const tmSourceParas = useMemo(
+    () => deriveSegments(bundle?.source?.text ?? ""),
+    [bundle?.source?.text]
+  );
+
+  const tmMatchContext = useMemo(() => {
+    if (bundleMode !== "bilingual") {
+      return {
+        paragraphIndex: null,
+        sourceContext: null,
+        matches: [],
+        hasText: false,
+      };
+    }
+    const seg = getSegmentAtPosition(tmCursor);
+    if (!seg) {
+      return {
+        paragraphIndex: null,
+        sourceContext: null,
+        matches: [],
+        hasText: false,
+      };
+    }
+    const sourceContext = tmSourceParas[seg.paragraphIndex]?.text ?? null;
+    const matches = sourceContext
+      ? tmLookup(normalizeTMKey(sourceContext), tmEntries, { maxResults: 4 })
+      : [];
+    return {
+      paragraphIndex: seg.paragraphIndex + 1,
+      sourceContext,
+      matches,
+      hasText: (seg.text ?? "").trim().length > 0,
+    };
+  }, [bundleMode, tmCursor, getSegmentAtPosition, tmSourceParas, tmEntries]);
+
+  /**
+   * Insert a stored target into the active target paragraph (FR-006). Replaces
+   * the `deriveSegments` paragraph at the cursor; for a blank target line (no
+   * paragraph) falls back to replacing the cursor's line. The panel guards the
+   * non-empty case with its confirm-replace dialog via `activeTargetHasText`.
+   */
+  const handleInsertFromMemory = useCallback(
+    (entry: TMEntry) => {
+      const view = targetEditorRef.current?.getView();
+      if (!view) return;
+      // Target the offset the panel rendered against (`tmCursor`) — kept in
+      // sync with the live caret by the selection listener while TM is visible
+      // — so the insert lands in the same paragraph whose matches + confirm
+      // guard were shown, even if the caret moved between render and click.
+      const cursor = Math.min(tmCursor, view.state.doc.length);
+      const replaced = replaceParagraphAtOffset(
+        view,
+        cursor,
+        entry.targetText,
+        {
+          userEvent: "tm.insert",
+        }
+      );
+      if (!replaced) {
+        const line = view.state.doc.lineAt(cursor);
+        view.dispatch({
+          changes: { from: line.from, to: line.to, insert: entry.targetText },
+          userEvent: "tm.insert",
+        });
+      }
+      view.focus();
+    },
+    [tmCursor]
+  );
 
   // Dismiss an annotation and log a 'rejected' review event
   const handleDismissAnnotation = useCallback(
@@ -2619,6 +2732,24 @@ export default function EditorPage() {
             onRunWholeDocument={handleProofreadWholeDoc}
           />
         );
+      case "tm":
+        return (
+          <TranslationMemoryPanel
+            entries={tmEntries}
+            count={tmCount}
+            bundleId={bundleId}
+            mode={bundleMode}
+            paragraphIndex={tmMatchContext.paragraphIndex}
+            sourceContext={tmMatchContext.sourceContext}
+            paragraphMatches={tmMatchContext.matches}
+            activeTargetHasText={tmMatchContext.hasText}
+            onInsert={handleInsertFromMemory}
+            onDeleteEntry={tmDeleteEntry}
+            onClearAll={tmClearAll}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+          />
+        );
       default:
         return null;
     }
@@ -2736,6 +2867,7 @@ export default function EditorPage() {
               lineNumbers={settings.lineNumbers}
               sourceView={sourceView}
               onTargetViewEpochChange={setTargetViewEpoch}
+              onTargetSelectionChange={isTMVisible ? setTMCursor : undefined}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
             <ProofreadPopover
@@ -2886,6 +3018,24 @@ export default function EditorPage() {
                     isSplitOpen={secondaryPanel !== null}
                     onToggleSplit={handleToggleSplit}
                   />
+                  <TranslationMemoryPanel
+                    entries={tmEntries}
+                    count={tmCount}
+                    bundleId={bundleId}
+                    mode={bundleMode}
+                    paragraphIndex={tmMatchContext.paragraphIndex}
+                    sourceContext={tmMatchContext.sourceContext}
+                    paragraphMatches={tmMatchContext.matches}
+                    activeTargetHasText={tmMatchContext.hasText}
+                    onInsert={handleInsertFromMemory}
+                    onDeleteEntry={tmDeleteEntry}
+                    onClearAll={tmClearAll}
+                    isExpanded={isTMExpanded}
+                    onToggleExpanded={toggleTMPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
+                  />
                 </PanelDock>
                 {secondaryPanel !== null && (
                   <SecondaryPanelDock>
@@ -2912,6 +3062,7 @@ export default function EditorPage() {
                   reviewLogCount={reviewLogStats.total}
                   glossaryCount={effectiveGlossary.length}
                   wordListCount={userWords.length}
+                  translationMemoryCount={tmCount}
                 />
               </>
             )}
@@ -3147,6 +3298,28 @@ export default function EditorPage() {
                 embedded
               />
             </BottomSheet>
+            <BottomSheet
+              open={isTMExpanded}
+              onClose={toggleTMPanel}
+              title={`Translation Memory${tmCount > 0 ? ` · ${tmCount}` : ""}`}
+            >
+              <TranslationMemoryPanel
+                entries={tmEntries}
+                count={tmCount}
+                bundleId={bundleId}
+                mode={bundleMode}
+                paragraphIndex={tmMatchContext.paragraphIndex}
+                sourceContext={tmMatchContext.sourceContext}
+                paragraphMatches={tmMatchContext.matches}
+                activeTargetHasText={tmMatchContext.hasText}
+                onInsert={handleInsertFromMemory}
+                onDeleteEntry={tmDeleteEntry}
+                onClearAll={tmClearAll}
+                isExpanded={true}
+                onToggleExpanded={toggleTMPanel}
+                embedded
+              />
+            </BottomSheet>
           </>
         )}
 
@@ -3161,6 +3334,7 @@ export default function EditorPage() {
             wordListCount={userWords.length}
             versionCount={versions.length}
             reviewLogCount={reviewLogStats.total}
+            translationMemoryCount={tmCount}
           />
         )}
 

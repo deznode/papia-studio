@@ -74,6 +74,11 @@ interface SplitViewProps {
    * effects.
    */
   onTargetViewEpochChange?: (epoch: number) => void;
+  /**
+   * Spec 057 (G7) — forwarded to the **target** Editor's selection listener so
+   * the Translation Memory panel can follow the cursor.
+   */
+  onTargetSelectionChange?: (offset: number) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -194,6 +199,7 @@ export function SplitView({
   lineNumbers = false,
   sourceView = false,
   onTargetViewEpochChange,
+  onTargetSelectionChange,
 }: SplitViewProps) {
   const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
@@ -374,6 +380,7 @@ export function SplitView({
         lineNumbers={lineNumbers}
         sourceView={sourceView}
         onViewEpochChange={onTargetViewEpochChange}
+        onSelectionChange={onTargetSelectionChange}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -536,6 +543,7 @@ export function SplitView({
                 proofreadOverlay={proofreadOverlay}
                 onProofreadStale={onProofreadStale}
                 onViewEpochChange={onTargetViewEpochChange}
+                onSelectionChange={onTargetSelectionChange}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -676,6 +684,7 @@ export function SplitView({
             proofreadOverlay={proofreadOverlay}
             onProofreadStale={onProofreadStale}
             onViewEpochChange={onTargetViewEpochChange}
+            onSelectionChange={onTargetSelectionChange}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">

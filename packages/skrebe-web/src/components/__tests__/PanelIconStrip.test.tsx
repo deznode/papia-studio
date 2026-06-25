@@ -28,10 +28,11 @@ const defaultProps = {
   reviewLogCount: 0,
   glossaryCount: 0,
   wordListCount: 0,
+  translationMemoryCount: 0,
 };
 
 describe("PanelIconStrip — mode-invariant chrome", () => {
-  it("renders 6 buttons in fixed order: Proofread, Issues, History, Review Log, Glossary, Dictionary", () => {
+  it("renders 7 buttons in fixed order: Proofread, Issues, History, Review Log, Glossary, Dictionary, Translation Memory", () => {
     const { container } = render(<PanelIconStrip {...defaultProps} />);
     const labels = Array.from(container.querySelectorAll("button"))
       .map((b) => b.getAttribute("aria-label") ?? "")
@@ -43,6 +44,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
       "Toggle Review Log",
       "Toggle Glossary",
       "Toggle Dictionary",
+      "Toggle Translation Memory",
     ]);
   });
 
@@ -132,7 +134,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     // hand-rolled paths.
     const { container } = render(<PanelIconStrip {...defaultProps} />);
     const svgs = container.querySelectorAll("button svg");
-    expect(svgs.length).toBe(6);
+    expect(svgs.length).toBe(7);
     for (const svg of Array.from(svgs)) {
       expect(svg.getAttribute("fill")).toBe("none");
     }
@@ -148,6 +150,7 @@ describe("PanelIconStrip dual active", () => {
     reviewLogCount: 0,
     glossaryCount: 0,
     wordListCount: 0,
+    translationMemoryCount: 0,
   };
 
   it("marks both primary and secondary icons pressed", () => {

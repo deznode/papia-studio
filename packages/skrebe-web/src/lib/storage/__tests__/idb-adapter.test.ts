@@ -74,17 +74,18 @@ describe("IndexedDBStorageAdapter — parity with direct Dexie", () => {
   });
 
   it("load() applies migrateBundle and write-backs to Dexie", async () => {
-    // Insert a v0.2-shaped record; migrateBundle should upgrade to v0.3
+    // Insert a v0.2-shaped record; migrateBundle chains 0.2 → 0.3 → 0.4
+    // (spec 058 schema bump).
     await db.bundles.put({
       ...makeBundle(),
       version: "0.2",
     } as DocumentBundle);
 
     const loaded = await adapter.load("b-fixture");
-    expect(loaded?.version).toBe("0.3");
+    expect(loaded?.version).toBe("0.4");
 
     const onDisk = await db.bundles.get("b-fixture");
-    expect(onDisk?.version).toBe("0.3");
+    expect(onDisk?.version).toBe("0.4");
   });
 
   it("delete() removes the bundle and is idempotent", async () => {

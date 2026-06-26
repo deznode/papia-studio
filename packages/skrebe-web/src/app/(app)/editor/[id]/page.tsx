@@ -8,7 +8,8 @@ import type {
   Annotation,
   BundleMode,
   GlossaryEntry,
-  PersistedProofread,
+  Proposal,
+  ReviewRecord,
   SuggestionCandidate,
   TMEntry,
 } from "@papia/text-core";
@@ -147,6 +148,7 @@ import { findLiveParagraphByHashPrefix } from "@/lib/proofread/locate-paragraph"
 import {
   proofreadSnapshotsEqual,
   serializeForPersistence,
+  type ProofreadProposal,
 } from "@/lib/proofread/types";
 import {
   acceptAllHunks,
@@ -366,9 +368,9 @@ export default function EditorPage() {
   // `useProofread()` is declared further down (its other state plumbing must
   // run first) so the load effect can't reach `proofread.hydrate` directly;
   // it reads through this ref, which the late mirror effect keeps current.
-  const proofreadHydrateRef = useRef<
-    ((snapshot: PersistedProofread) => void) | null
-  >(null);
+  const proofreadHydrateRef = useRef<((review: ReviewRecord) => void) | null>(
+    null
+  );
   // Bumped after rename succeeds so the FS-mode `<FileTree/>` re-fetches
   // `listFiles()` and shows the new filename without waiting for the
   // window-focus listener.
@@ -453,12 +455,12 @@ export default function EditorPage() {
                 : "Sotavento"
             );
           }
-          // Spec 050 follow-up — restore the proofread review state so the
-          // "last run X ago" chip and the pending proposal queue survive a
-          // refresh / document re-open. No-op when the bundle was never
-          // proofread.
-          if (pruned.proofread) {
-            proofreadHydrateRef.current?.(pruned.proofread);
+          // Spec 058 — restore the proofread review state from the unified
+          // `review` record so the "last run X ago" chip and the pending
+          // proposal queue survive a refresh / document re-open. No-op when the
+          // bundle was never reviewed.
+          if (pruned.review) {
+            proofreadHydrateRef.current?.(pruned.review);
           }
         }
       } catch (err) {
@@ -864,19 +866,20 @@ export default function EditorPage() {
     proofreadHydrateRef.current = proofread.hydrate;
   }, [proofread.hydrate]);
 
-  // Spec 050 follow-up — mirror the proofread reducer into the bundle so the
-  // IDB autosave path naturally writes `DocumentBundle.proofread` on every
-  // reducer transition (accept / ignore / new run). `proofreadSnapshotsEqual`
-  // breaks the `setBundle → bundle changes → effect re-runs` cycle by
-  // short-circuiting when the snapshot already matches what's on the bundle.
-  // FS mode: the dedicated `useAutosaveOnSwitch` path writes content only,
-  // not the sidecar, so persistence in FS mode requires a separate save
-  // trigger (tracked as a follow-up — primary user flow is IDB).
+  // Spec 058 — mirror the proofread reducer into the bundle's unified `review`
+  // record so the IDB autosave path naturally writes `DocumentBundle.review` on
+  // every reducer transition (accept / ignore / new run). `serializeForPersistence`
+  // is fed the current `bundle.review` so non-proofread units (bilingual
+  // `reviewed`, T-09) are preserved; `proofreadSnapshotsEqual` breaks the
+  // `setBundle → bundle changes → effect re-runs` cycle by short-circuiting when
+  // the record already matches. FS mode: the dedicated `useAutosaveOnSwitch`
+  // path writes content only, not the sidecar, so review persistence stays
+  // IDB-only (spec Non-Goals — FS-mode review persistence is a follow-up).
   useEffect(() => {
     if (!bundle) return;
-    const snapshot = serializeForPersistence(proofread.state);
-    if (proofreadSnapshotsEqual(bundle.proofread, snapshot)) return;
-    setBundle({ ...bundle, proofread: snapshot });
+    const snapshot = serializeForPersistence(proofread.state, bundle.review);
+    if (proofreadSnapshotsEqual(bundle.review, snapshot)) return;
+    setBundle({ ...bundle, review: snapshot });
   }, [proofread.state, bundle]);
 
   // Activity-bar / mobile-tab badge: count only ACTIONABLE proposals.
@@ -1838,8 +1841,9 @@ export default function EditorPage() {
   > => {
     const text = bundle?.target?.text ?? "";
     if (!text.trim()) return [];
+    const units = bundle?.review?.units ?? {};
     const paragraphs = segmentParagraphs(text);
-    return Promise.all(
+    const requests = await Promise.all(
       paragraphs.map(async (p) => {
         const hash = await paragraphHash(p.text);
         return {
@@ -1850,7 +1854,11 @@ export default function EditorPage() {
         };
       })
     );
-  }, [bundle?.target?.text]);
+    // Spec 058 T-09 (FR-009) — a whole-document run skips paragraphs already
+    // marked `reviewed`; editing a paragraph downgrades it to `edited`
+    // (useSegments reconcile), so it re-enters the next run automatically.
+    return requests.filter((r) => units[r.id]?.status !== "reviewed");
+  }, [bundle?.target?.text, bundle?.review?.units]);
 
   /** Find the paragraph containing the given doc offset, or null. */
   const paragraphAtOffset = useCallback(
@@ -1908,6 +1916,52 @@ export default function EditorPage() {
       setActiveRightPanel("proofread");
     }
   }, [buildProofreadParagraphRequests, proofread, proofreadOptions]);
+
+  /**
+   * Spec 058 T-07/T-08 — feed `TranslateSource`-produced proposals (bilingual
+   * "AI Draft") into the SAME review reducer/rail/overlay the proofread mode
+   * uses. This is the unified pipeline's second source: translate becomes a
+   * `ProposalSource`, not a wholesale `onTargetChange` write.
+   *
+   * The proposals arrive already diffed per-paragraph (current target `before`
+   * vs AI Kriolu `after`) from `EditorView`, keyed by the live target
+   * paragraphId (`hash:offset`) so the existing overlay/anchor/stale effects
+   * locate them unchanged. We drop the text-core-only `hunks`/`provenance`
+   * fields the reducer doesn't store (it recomputes hunks via `buildHunks`)
+   * and dispatch `RUN_SUCCEEDED` — the same action the proofread service path
+   * uses — so the rail, j/k nav, accept-all, and per-hunk overlay all work
+   * without a fork. Accepting a hunk applies text and (T-09) marks the
+   * paragraph `edited`; it does NOT auto-approve.
+   */
+  const handleAiDraftProposals = useCallback(
+    (proposals: Proposal[]) => {
+      if (proposals.length === 0) return;
+      proofread.dispatch({
+        type: "RUN_SUCCEEDED",
+        requestedIds: proposals.map((p) => p.paragraphId),
+        proposals: proposals.map(
+          (p): ProofreadProposal => ({
+            paragraphId: p.paragraphId,
+            before: p.before,
+            after: p.after,
+            rationale: p.rationale,
+            // text-core's `ProposalCategory` is a superset of the proofread
+            // category enum (adds "translation"); the reducer stores it
+            // verbatim and `chipsFromProposal` title-cases any uncurated
+            // category, so the wider union is safe here.
+            categories: p.categories as ProofreadProposal["categories"],
+            ruleIds: p.ruleIds,
+          })
+        ),
+        at: new Date().toISOString(),
+      });
+      // Whole-doc bilingual draft → surface the docked rail (mirrors the
+      // proofread whole-doc auto-open). On mobile the ProposalSheet is the
+      // surface; opening the panel state drives both.
+      setActiveRightPanel("proofread");
+    },
+    [proofread]
+  );
 
   const handleProofreadSelection = useCallback(async () => {
     const view = targetEditorRef.current?.getView();
@@ -2541,7 +2595,13 @@ export default function EditorPage() {
         return;
       }
 
-      // Cmd/Ctrl+Shift+A: Toggle approval of paragraph at cursor
+      // Cmd/Ctrl+Shift+A: Toggle the durable `reviewed` status of the
+      // paragraph at the cursor (spec 058 T-09 — one approval gesture, both
+      // modes). `getSegmentAtPosition` resolves the paragraph from the target
+      // text regardless of mode; `approve/unapproveSegment` write
+      // `review.units[paragraphId]` and fire the mode's sink (bilingual → TM
+      // auto-write via the controller's aligned-approval path; monolingual →
+      // an `approved` review-log event, TM safely skipped when unaligned).
       if (
         (e.metaKey || e.ctrlKey) &&
         e.shiftKey &&
@@ -2552,7 +2612,7 @@ export default function EditorPage() {
         if (view) {
           const seg = getSegmentAtPosition(view.state.selection.main.head);
           if (seg) {
-            if (seg.status === "approved") {
+            if (seg.status === "reviewed") {
               // controller's unapproveSegment also drops the TM pair
               unapproveSegment(seg.id);
             } else {
@@ -2844,6 +2904,7 @@ export default function EditorPage() {
               bundle={bundle}
               onSourceChange={handleSourceChange}
               onTargetChange={handleTargetChange}
+              onAiDraftProposals={handleAiDraftProposals}
               variant={variant}
               annotations={annotations}
               sourceEditorRef={sourceEditorRef}

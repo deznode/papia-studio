@@ -1,6 +1,6 @@
 import { StateField, StateEffect } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
-import type { SegmentStatus } from "@papia/text-core";
+import type { ReviewStatus } from "@papia/text-core";
 
 /** Segment decoration data passed from React */
 export interface SegmentDecoration {
@@ -8,8 +8,11 @@ export interface SegmentDecoration {
   start: number;
   /** End character offset in the document (exclusive) */
   end: number;
-  /** Segment approval status */
-  status: SegmentStatus;
+  /**
+   * Durable review status (spec 058 — sourced from `review.units`, both modes).
+   * `reviewed` renders the blessed-line class; `edited` the in-progress class.
+   */
+  status: ReviewStatus;
 }
 
 /** StateEffect to update segment decorations */
@@ -40,7 +43,7 @@ function buildSegmentDecorations(
 
   for (const seg of segments) {
     let deco: Decoration | null = null;
-    if (seg.status === "approved") deco = approvedLine;
+    if (seg.status === "reviewed") deco = approvedLine;
     else if (seg.status === "edited") deco = editedLine;
 
     if (!deco) continue;

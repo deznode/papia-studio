@@ -126,3 +126,24 @@ export type {
   ProofreadError,
   ParagraphId,
 } from "./proofread/types";
+
+// ── Unified review seams (spec 058 — ADR-0029) ──────────────────────
+//    `ProposalSource` (generator) + `ApprovalSink` (side-effect); both modes
+//    are configurations of these. Services are host-injected (NFR-1).
+export { ProofreadSource, TranslateSource } from "./review/source";
+export type {
+  ProposalSource,
+  ReviewUnitInput,
+  ProposalContext,
+  TranslateServiceLike,
+  TranslateUnitRequest,
+  TranslateUnitResult,
+} from "./review/source";
+export { BilingualSink, MonolingualSink } from "./review/sink";
+export type {
+  ApprovalSink,
+  ReviewedUnit,
+  ReviewEventDraft,
+  ReviewEventEmitter,
+  ReviewCorrectionPayload,
+} from "./review/sink";

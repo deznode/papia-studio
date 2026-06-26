@@ -24,10 +24,19 @@ export {
 } from "./bundle/index.js";
 export type {
   ParagraphInfo,
+  ReviewUnit,
+  ReviewUnitState,
+  ReviewTransition,
+  ReconcileReviewResult,
   SegmentTransition,
   ReconcileResult,
 } from "./bundle/index.js";
-export { deriveSegments, reconcileSegments } from "./bundle/index.js";
+export {
+  deriveSegments,
+  deriveReviewUnits,
+  reconcileReview,
+  reconcileSegments,
+} from "./bundle/index.js";
 
 // Editor mode (spec 050 — proofread mode)
 export type { BundleMode } from "./bundle/index.js";
@@ -38,6 +47,15 @@ export type {
   PersistedProofread,
   PersistedProofreadProposal,
   PersistedProofreadCategory,
+} from "./bundle/index.js";
+
+// Unified review model (spec 058 — ADR-0029)
+export type {
+  ReviewStatus,
+  ProposalCategory,
+  ProposalHunk,
+  Proposal,
+  ReviewRecord,
 } from "./bundle/index.js";
 
 // Sidecar schema (ADR-0012 P1 / spec 035) — companion `<id>.papia.json` for filesystem mode

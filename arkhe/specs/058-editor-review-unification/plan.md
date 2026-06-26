@@ -1,7 +1,7 @@
 # Editor Review Unification — Implementation Plan
 
 **Spec:** 058-editor-review-unification
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-06-25
 **ADR:** [ADR-0029](../../../docs/adr/0029-unified-review-model.md)
 

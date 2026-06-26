@@ -2,7 +2,7 @@
 
 **ID:** 058-editor-review-unification
 **Created:** 2026-06-25
-**Status:** Draft
+**Status:** Complete
 **Requires ADR:** Yes — a new ADR for the unified review model + bundle schema **v0.3 → v0.4** (amends [ADR-0022](../../../docs/adr/0022-monolingual-proofread-mode.md) and supersedes the bilingual-only `Segment.status` review model). Origin: [`docs/skrebe/30-research/editor-unification-exploration-2026-06-15.md`](../../../docs/skrebe/30-research/editor-unification-exploration-2026-06-15.md) (backlog **S12**).
 
 ---

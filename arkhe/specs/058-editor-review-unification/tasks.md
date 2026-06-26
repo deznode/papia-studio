@@ -63,7 +63,7 @@ graph LR
 
 ## T-01: Unified Proposal + ReviewStatus domain types
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: none · **Wave**: 1
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: none · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `packages/text-core/src/bundle/types.ts`, `packages/text-core/src/bundle/index.ts`, `packages/text-core/src/index.ts`
 
 ### Description
@@ -75,10 +75,10 @@ Export from both index barrels. Do NOT yet remove `proofread`/`Segment.status` (
 
 ### Acceptance Criteria
 
-- [ ] `Proposal`/`ProposalHunk`/`ProposalCategory`/`ReviewStatus`/`ReviewRecord` exported from text-core root.
-- [ ] `provenance` required on `Proposal`.
-- [ ] `ProposalCategory` superset of `PersistedProofreadCategory` + `"translation"`.
-- [ ] text-core builds; no consumer breakage yet.
+- [x] `Proposal`/`ProposalHunk`/`ProposalCategory`/`ReviewStatus`/`ReviewRecord` exported from text-core root.
+- [x] `provenance` required on `Proposal`.
+- [x] `ProposalCategory` superset of `PersistedProofreadCategory` + `"translation"`.
+- [x] text-core builds; no consumer breakage yet.
 
 ### Verification
 
@@ -92,7 +92,7 @@ pnpm build:core && pnpm test:core
 
 ## T-02: Bundle schema v0.4 + migration + validation
 
-**Type**: feature · **Priority**: P0 · **Effort**: L · **Dependencies**: T-01 · **Wave**: 1
+**Type**: feature · **Priority**: P0 · **Effort**: L · **Dependencies**: T-01 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `bundle/constants.ts`, `bundle/migrate.ts`, `bundle/migrate.test.ts`, `bundle/validate.ts`, `bundle/validate.test.ts`, `bundle/types.ts`
 
 ### Description
@@ -104,10 +104,10 @@ Add `migrateV03toV04` folding `target.segments[].status`→`review.units` (`appr
 
 ### Acceptance Criteria
 
-- [ ] `migrateV03toV04` is lossless for both a bilingual-with-approvals and a monolingual-with-proofread v0.3 fixture (inline factories, mirror `v02Bundle()`).
-- [ ] `approved`→`reviewed`, `ignored` set, and `lastRunAt` all preserved.
-- [ ] `validateBundle` accepts v0.4 (optional `review`) and still reads v0.3 via migration.
-- [ ] **Lead-risk test:** `paragraphId` hash stability — whitespace-only edit keeps id; content edit changes it (status must be re-derivable).
+- [x] `migrateV03toV04` is lossless for both a bilingual-with-approvals and a monolingual-with-proofread v0.3 fixture (inline factories, mirror `v02Bundle()`).
+- [x] `approved`→`reviewed`, `ignored` set, and `lastRunAt` all preserved.
+- [x] `validateBundle` accepts v0.4 (optional `review`) and still reads v0.3 via migration.
+- [x] **Lead-risk test:** `paragraphId` hash stability — whitespace-only edit keeps id; content edit changes it (status must be re-derivable).
 
 ### Verification
 
@@ -121,7 +121,7 @@ pnpm test:core -- bundle/migrate bundle/validate
 
 ## T-03: Re-key segment reconciliation to review.units
 
-**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1
+**Type**: refactor · **Priority**: P0 · **Effort**: M · **Dependencies**: T-01 · **Wave**: 1 · **Status**: COMPLETED
 **Files**: `bundle/segments.ts`, `bundle/segments.test.ts`
 
 ### Description
@@ -132,9 +132,9 @@ keeps `start/end/confidence` for ASR.
 
 ### Acceptance Criteria
 
-- [ ] New paragraph → `draft`; exact match retains status; positional/content change → `edited`; downgrades `reviewed`→`edited` on edit.
-- [ ] No `Segment.status` write remains in `segments.ts`.
-- [ ] `segments.test.ts` updated to assert `review.units` transitions.
+- [x] New paragraph → `draft`; exact match retains status; positional/content change → `edited`; downgrades `reviewed`→`edited` on edit.
+- [x] No `Segment.status` write remains in `segments.ts`.
+- [x] `segments.test.ts` updated to assert `review.units` transitions.
 
 ### Verification
 
@@ -148,7 +148,7 @@ pnpm test:core -- bundle/segments
 
 ## T-04: ProposalSource interface + TranslateSource + ProofreadSource
 
-**Type**: feature · **Priority**: P0 · **Effort**: L · **Dependencies**: T-02, T-03 · **Wave**: 2
+**Type**: feature · **Priority**: P0 · **Effort**: L · **Dependencies**: T-02, T-03 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/review/source.ts` (+ impls + tests)
 
 ### Description
@@ -160,9 +160,9 @@ pnpm test:core -- bundle/segments
 
 ### Acceptance Criteria
 
-- [ ] `ProofreadSource` proposal shape parity with pre-058 proofread proposals.
-- [ ] `TranslateSource`: empty target → 1 insert hunk; non-empty → multi-hunk diff via `buildHunks`.
-- [ ] Both pure `(units, ctx) → Proposal[]`; unit-tested.
+- [x] `ProofreadSource` proposal shape parity with pre-058 proofread proposals.
+- [x] `TranslateSource`: empty target → 1 insert hunk; non-empty → multi-hunk diff via `buildHunks`.
+- [x] Both pure `(units, ctx) → Proposal[]`; unit-tested.
 
 ### Verification
 
@@ -176,7 +176,7 @@ pnpm -C packages/skrebe-editor test -- review/source
 
 ## T-05: ApprovalSink interface + BilingualSink + MonolingualSink
 
-**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-02 · **Wave**: 2
+**Type**: feature · **Priority**: P0 · **Effort**: M · **Dependencies**: T-02 · **Wave**: 2 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/review/sink.ts` (+ impls + tests)
 
 ### Description
@@ -187,9 +187,9 @@ appends `{paragraphId, before, after}` to a `ReviewEvent.data` entry (no glossar
 
 ### Acceptance Criteria
 
-- [ ] `BilingualSink` reproduces today's TM auto-write incl. alignment guard + unapprove delete-by-key.
-- [ ] `MonolingualSink` writes a structured `ReviewEvent.data` payload; zero prompt/API effect.
-- [ ] Unit-tested.
+- [x] `BilingualSink` reproduces today's TM auto-write incl. alignment guard + unapprove delete-by-key.
+- [x] `MonolingualSink` writes a structured `ReviewEvent.data` payload; zero prompt/API effect.
+- [x] Unit-tested.
 
 ### Verification
 
@@ -203,7 +203,7 @@ pnpm -C packages/skrebe-editor test -- review/sink
 
 ## T-06: Re-point proofread onto the unified pipeline (parity)
 
-**Type**: refactor · **Priority**: P0 · **Effort**: L · **Dependencies**: T-04, T-05 · **Wave**: 3
+**Type**: refactor · **Priority**: P0 · **Effort**: L · **Dependencies**: T-04, T-05 · **Wave**: 3 · **Status**: COMPLETED
 **Files**: `skrebe-web/src/lib/proofread/types.ts`, `hooks/useProofread.ts`, `app/(app)/editor/[id]/page.tsx`, `lib/proofread/__tests__/persistence.test.ts`
 
 ### Description
@@ -214,9 +214,9 @@ bridge (`serializeForPersistence`/`proofreadSnapshotsEqual`/HYDRATE + `page.tsx`
 
 ### Acceptance Criteria
 
-- [ ] Whole-doc + ✦ single-paragraph proofread byte-identical to pre-058 (UX + proposals).
-- [ ] `eval:proofread` regression unchanged.
-- [ ] Persistence test re-pointed to `review.pendingProposals`; `bundle.proofread` no longer referenced.
+- [x] Whole-doc + ✦ single-paragraph proofread byte-identical to pre-058 (UX + proposals).
+- [x] `eval:proofread` regression unchanged.
+- [x] Persistence test re-pointed to `review.pendingProposals`; `bundle.proofread` no longer referenced.
 
 ### Verification
 
@@ -230,7 +230,7 @@ pnpm -C packages/skrebe-web test && pnpm -C packages/skrebe-web eval:proofread
 
 ## T-08: Mount review overlay in bilingual + mode-select source/sink
 
-**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06 · **Wave**: 4
+**Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-06 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: `packages/skrebe-editor/src/editor/extensions.ts`, `skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
 ### Description
@@ -241,9 +241,9 @@ reducer/overlay/rail shared.
 
 ### Acceptance Criteria
 
-- [ ] Overlay + rail render in bilingual (no monolingual-only gating left except presentation).
-- [ ] Source/sink chosen by `bundle.mode`.
-- [ ] Monolingual unchanged (parity preserved from T-06).
+- [x] Overlay + rail render in bilingual (no monolingual-only gating left except presentation).
+- [x] Source/sink chosen by `bundle.mode`.
+- [x] Monolingual unchanged (parity preserved from T-06).
 
 ### Verification
 
@@ -257,7 +257,7 @@ pnpm build:web && pnpm -C packages/skrebe-web test
 
 ## T-07: Route bilingual "AI Draft" through TranslateSource (inline diff)
 
-**Type**: feature · **Priority**: P1 · **Effort**: L · **Dependencies**: T-08 · **Wave**: 4
+**Type**: feature · **Priority**: P1 · **Effort**: L · **Dependencies**: T-08 · **Wave**: 4 · **Status**: COMPLETED
 **Files**: `packages/skrebe-web/src/components/EditorView.tsx`
 
 ### Description
@@ -269,9 +269,9 @@ insert hunk; whole-doc populates the rail. Accepting hunks applies text + sets `
 
 ### Acceptance Criteria
 
-- [ ] Non-empty target → reviewable hunked diff; empty → fast single-insert.
-- [ ] Whole-doc run → one proposal per changed paragraph in the rail.
-- [ ] TM gutter bands still render; no auto-approve on hunk accept.
+- [x] Non-empty target → reviewable hunked diff; empty → fast single-insert.
+- [x] Whole-doc run → one proposal per changed paragraph in the rail.
+- [x] TM gutter bands still render; no auto-approve on hunk accept.
 
 ### Verification
 
@@ -285,8 +285,8 @@ pnpm build:web && pnpm -C packages/skrebe-web test
 
 ## T-09: Durable reviewed-status — approval + decorations, both modes
 
-**Type**: feature · **Priority**: P1 · **Effort**: L · **Dependencies**: T-07 · **Wave**: 5
-**Files**: `app/(app)/editor/[id]/page.tsx` (keymap), `packages/skrebe-editor/src/editor/segment-decorations.ts`, `packages/skrebe-web/src/lib/editor/segment-decorations.ts`
+**Type**: feature · **Priority**: P1 · **Effort**: L · **Dependencies**: T-07 · **Wave**: 5 · **Status**: COMPLETED
+**Files**: `app/(app)/editor/[id]/page.tsx` (keymap), `packages/skrebe-editor/src/hooks/useSegments.ts`, `packages/skrebe-editor/src/editor/segment-decorations.ts`, `packages/skrebe-web/src/lib/editor/segment-decorations.ts`
 
 ### Description
 
@@ -296,9 +296,9 @@ Both `segment-decorations.ts` copies drive line classes from `review.units`.
 
 ### Acceptance Criteria
 
-- [ ] Approval sets `reviewed` + fires `BilingualSink`/`MonolingualSink` by mode.
-- [ ] Monolingual re-run skips `reviewed` paragraphs unless edited.
-- [ ] Reviewed marker renders in both modes from `review.units` (both decoration copies in sync).
+- [x] Approval sets `reviewed` + fires `BilingualSink`/`MonolingualSink` by mode.
+- [x] Monolingual re-run skips `reviewed` paragraphs unless edited.
+- [x] Reviewed marker renders in both modes from `review.units` (both decoration copies in sync).
 
 ### Verification
 
@@ -312,7 +312,7 @@ pnpm -C packages/skrebe-web test && pnpm -C packages/skrebe-editor test
 
 ## T-10: Mobile parity + accessibility (both modes)
 
-**Type**: feature · **Priority**: P2 · **Effort**: M · **Dependencies**: T-09 · **Wave**: 5
+**Type**: feature · **Priority**: P2 · **Effort**: M · **Dependencies**: T-09 · **Wave**: 5 · **Status**: COMPLETED
 **Files**: `skrebe-web` rail/BottomSheet wiring, editor a11y
 
 ### Description
@@ -322,9 +322,9 @@ accept/reject + approval; axe-core clean in each mode.
 
 ### Acceptance Criteria
 
-- [ ] Rail in mobile BottomSheet (both modes), tap targets ≥44px.
-- [ ] Keyboard-navigable hunk + approval actions, visible focus.
-- [ ] axe-core scan: no new violations in either mode.
+- [x] Rail in mobile BottomSheet (both modes), tap targets ≥44px.
+- [x] Keyboard-navigable hunk + approval actions, visible focus.
+- [x] axe-core scan: no new violations in either mode.
 
 ### Verification
 

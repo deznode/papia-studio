@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-06-28
+
 ### Added
 
 #### @papia/desktop-shell
@@ -20,8 +22,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### @papia/skrebe-web
 
+- **Unified review model — translate inline diff + durable reviewed-marker** (spec [058-editor-review-unification](arkhe/specs/058-editor-review-unification/), [ADR-0029](docs/adr/0029-unified-review-model.md)): the two "AI proposes, you decide" surfaces — bilingual translate and monolingual proofread — now share one review pipeline.
+  - **Bilingual AI Draft** shows changes as a **per-hunk inline diff** in the rail, so you accept or reject each edit individually instead of swallowing a whole-paragraph rewrite.
+  - **Monolingual proofread** gains a **durable "reviewed" marker** per paragraph — once you've cleared a paragraph it stops being re-checked, even across sessions.
+  - **Document format v0.3 → v0.4**: existing documents migrate automatically and losslessly on open (`migrateV03toV04`; the old `approved` status maps to `reviewed`). No action needed.
+- **Translation Memory panel** (spec [057-tm-panel](arkhe/specs/057-tm-panel/), [#149](https://github.com/deznode/papia-studio/pull/149)): a right-rail panel that remembers your past sentence translations and offers them back while you work. Browse all memory or scope to the current document, search and filter, and insert a remembered translation into the current paragraph (CAT-tool style, bilingual documents). Delete single entries or clear all.
 - **Kriolu→Kriolu glossary `prefer` policy** (spec [056-prefer-glossary-policy](arkhe/specs/056-prefer-glossary-policy/), [ADR-0028](docs/adr/0028-glossary-prefer-policy.md), [#146](https://github.com/deznode/papia-studio/pull/146)): the glossary now supports a `prefer` policy that steers between two valid Kriolu spellings — a disfavored form is flagged in the Kriolu text and **one-click autofixed** to the preferred form. The policy is woven into both AI translate and proofread prompts so generated drafts use the preferred form too, and it quiets the "be consistent" nudge on words it already governs. Add it from the glossary entry editor like any other policy.
+- **Open two editor panels side by side** ([#145](https://github.com/deznode/papia-studio/pull/145)): on wide viewports (≥1440px) the docked panel header gets a split button and an "Open beside" chooser — pin one Action panel (Issues / Proofread / Review Log) next to one Reference panel (Glossary / Dictionary). Opt-in, session-only.
 - **Resizable editor panel dock + fluid canvas** ([#142](https://github.com/deznode/papia-studio/pull/142)): the editor's right rail is now a drag-to-resize dock (`PanelDock` + `usePanelWidth` hook + `lib/editor/panel-width.ts` clamp helper) with persisted width, and the editor canvas flexes fluidly to fill the remaining space.
+
+#### Project-wide
+
+- **kriolu-proofread overcorrection critic** ([#150](https://github.com/deznode/papia-studio/pull/150)): the `plugins/kriolu/` Claude Code plugin gains a fix-mode critic that catches over-aggressive proofread rewrites before they land. Developer tooling only — no change to the shipped Skrebe app.
 
 ### Changed
 

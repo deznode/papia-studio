@@ -284,7 +284,7 @@ export function EditorView({
         const msg =
           tmResult.llmHits > 0
             ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
-            : `Translated: ${tmResult.tmHits} paragraphs from memory`;
+            : `Translated: ${tmResult.tmHits} sentences from memory`;
         toast.success(msg);
       }
 

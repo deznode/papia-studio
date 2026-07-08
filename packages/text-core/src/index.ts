@@ -241,6 +241,8 @@ export {
 // Translation Memory types and lookup
 export type { TMBand, TMEntry, TMLookupResult } from "./tm/index.js";
 export { tmLookupExact, tmLookup, tmLookupFuzzy } from "./tm/index.js";
+export { alignSentencePairs } from "./tm/index.js";
+export type { SentencePair } from "./tm/index.js";
 
 // Eval module
 export type { ALUPECComplianceResult } from "./eval/index.js";

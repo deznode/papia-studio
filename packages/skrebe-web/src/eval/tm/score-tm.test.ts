@@ -209,4 +209,11 @@ describe("segmentation comparison — Tokenizer ROI direction", () => {
     expect(cmp.totalSentences).toBeGreaterThan(0);
     expect(cmp.sentenceReuseRate).toBeGreaterThan(cmp.paragraphReuseRate);
   });
+
+  it("sentence-level reuse beats paragraph-level by a meaningful margin", () => {
+    const cmp = compareSegmentation(cases.segmentation, 0.75);
+    expect(
+      cmp.sentenceReuseRate - cmp.paragraphReuseRate
+    ).toBeGreaterThanOrEqual(0.15);
+  });
 });

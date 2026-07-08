@@ -8,7 +8,7 @@
  * The matcher compares against `entry.sourceNormalized` (English), so the
  * Kriolu `targetText` is inert here — we fill it with a synthetic marker.
  */
-import { normalizeTMKey, tmLookup } from "@papia/text-core";
+import { normalizeTMKey, segmentSentences, tmLookup } from "@papia/text-core";
 import type { TMEntry } from "@papia/text-core";
 import type {
   TMCorpusItem,
@@ -41,18 +41,12 @@ export function toEntry(item: TMCorpusItem): TMEntry {
 }
 
 /**
- * Split a paragraph into sentences with a simple boundary heuristic.
- *
- * Deliberately naive — it stands in for the future Kriolu sentence tokenizer
- * (Theme 10). The whole point of the segmentation comparison is to measure how
- * much reuse a real sentence segmenter would unlock over today's paragraph-only
- * unit, so a placeholder splitter is appropriate.
+ * Split a paragraph into sentence texts using the real text-core segmenter
+ * (`segmentSentences`) — the same splitter G2 ships in the product — so the
+ * segmentation-ROI comparison measures the real thing, not a placeholder.
  */
 export function splitSentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
+  return segmentSentences(text).map((s) => s.text);
 }
 
 /**

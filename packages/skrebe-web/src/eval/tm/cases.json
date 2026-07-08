@@ -120,6 +120,21 @@
       "id": "seg4",
       "entrySource": "The festival begins on Saturday. Tickets are available at the gate.",
       "querySource": "The festival begins on Saturday. Food stalls will line the main avenue."
+    },
+    {
+      "id": "seg5-partial",
+      "entrySource": "The office is closed today. Come back tomorrow morning. Bring two photos.",
+      "querySource": "The office is closed today. Please call ahead first. Bring two photos."
+    },
+    {
+      "id": "seg6-countmatch",
+      "entrySource": "Water the plants daily. Keep them in the shade.",
+      "querySource": "Water the plants daily. Keep them out of the sun."
+    },
+    {
+      "id": "seg7-mismatch",
+      "entrySource": "Take the second left. You will see the school on your right after the bridge.",
+      "querySource": "Take the second left, then you will see the school on your right, just after the bridge."
     }
   ]
 }

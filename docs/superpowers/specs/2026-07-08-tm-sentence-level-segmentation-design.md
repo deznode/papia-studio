@@ -34,13 +34,15 @@ No length-ratio aligner, no bilingual DP alignment — a mis-pairing would silen
 
 **The document-level `isAligned` paragraph-parity guard (`useTMIngestion.ts:129,149`) is unchanged.** It still gates whether approval writes anything at all and still fires the `not-aligned` skip toast (G3). The new sentence-count check is _intra-paragraph_, happens only after that guard passes, and **never blocks approval or toasts** — a per-paragraph count mismatch just means that one paragraph stores coarser (paragraph-level), which is strictly no worse than today.
 
-### D2: Storage — additive `sentenceIndex`, lazy upgrade, no data rewrite
+### D2: Storage — additive `sentenceIndex`, content dedup unchanged, **no Dexie bump**
 
-- Add optional `sentenceIndex?: number` to `TMEntry` (`packages/text-core/src/tm/types.ts`) and to `TMUpsertEntry` (`useTMIngestion.ts`). Absent ⇒ paragraph-level entry (the legacy shape).
-- **Dexie v11 → v12**, additive only. New index tuple `[bundleId+segmentId+sentenceIndex]` for direct dedup lookup; the existing `[bundleId+segmentId]` index is retained. **No `.upgrade()` function** — existing rows are not touched. (Dexie compound indexes skip records whose keypaths are undefined, so legacy paragraph rows simply don't appear in the new compound index; they remain reachable via `[bundleId+segmentId]`, which is defined for both shapes.)
-- **Dedup on upsert** keys `[bundleId + segmentId + sentenceIndex]` (was `[bundleId + segmentId]`), so N sentences under one paragraph don't collide.
-- **`deleteBySegment(bundleId, segmentId)` is unchanged in contract** — it ranges on `[bundleId+segmentId]` and therefore clears **all** sentence rows for that paragraph. Unapproval still fully reverts.
-- **Lazy upgrade:** a legacy paragraph entry is not migrated; it still matches (coarser) and is _replaced_ by sentence-level entries the next time its paragraph is re-approved. No destructive migration, old and new coexist indefinitely.
+_(Corrected 2026-07-08 after reading `translation-memory.ts`: the live upsert dedup key is `sourceNormalized + bundleId`, not `[bundleId+segmentId]` as an earlier draft assumed. That changes this decision — it's simpler than first written and needs no schema migration.)_
+
+- Add optional `sentenceIndex?: number` to `TMEntry` (`packages/text-core/src/tm/types.ts`), `UpsertTMInput` (`translation-memory.ts`), and `TMUpsertEntry` (`useTMIngestion.ts`). Stored as **provenance metadata only** (which sentence of the paragraph, `0..N-1`). Absent ⇒ paragraph-level entry (the legacy shape).
+- **No Dexie schema/version change.** `sentenceIndex` is unindexed, and Dexie persists non-indexed object properties without a migration. The existing indexes (`sourceNormalized`, `[bundleId+segmentId]`, …) already cover every access path.
+- **Upsert dedup is unchanged** — it keys on `sourceNormalized + bundleId` (`translation-memory.ts:34-38`), which is exactly right for sentence granularity: each sentence's normalized English source dedups within the bundle, and identical sentences collapse to one entry (correct for a TM, since `tmLookup` also keys on `sourceNormalized`).
+- **`deleteBySegment(bundleId, segmentId)` must delete ALL matching entries** (today it deletes only `.first()` — `translation-memory.ts:107-115`). A paragraph now maps to **N** sentence entries sharing its `segmentId`; unapproval must clear all of them. **This is the one required storage-layer change.**
+- **Lazy upgrade:** a legacy paragraph entry is not migrated; it keeps matching (coarser) and is superseded by sentence-level entries the next time its paragraph is re-approved. No destructive migration; old and new coexist indefinitely.
 
 ### D3: Lookup / pre-translate — splice (only unmatched sentences reach the LLM)
 
@@ -79,16 +81,15 @@ Merge gate, asserted by `score-tm.test.ts` (which runs in `test:web`):
 
 ## Architecture / units touched
 
-| Package         | File                                                      | Change                                                                                                                              |
-| --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `text-core`     | `tm/types.ts`                                             | add `sentenceIndex?: number` to `TMEntry`                                                                                           |
-| `text-core`     | (new) `tm/align.ts` or inline in ingestion                | small `alignSentencePairs(src, tgt)` helper: equal counts → paired sentences; else → single paragraph pair. Pure, unit-tested.      |
-| `skrebe-editor` | `hooks/useTMIngestion.ts` (+ test)                        | D1 — per-paragraph sentence split + count-match write; `TMUpsertEntry` gains `sentenceIndex`; intra-paragraph mismatch never toasts |
-| `skrebe-web`    | `lib/storage/db.ts`                                       | D2 — Dexie **v12** additive index `[bundleId+segmentId+sentenceIndex]`                                                              |
-| `skrebe-web`    | `lib/storage/translation-memory.ts`                       | D2 — dedup key includes `sentenceIndex`; `deleteBySegment` contract preserved                                                       |
-| `skrebe-web`    | `services/translateWithTM.ts`                             | D3 — sentence-grained lookup + splice + sentence-level G4 fallback                                                                  |
-| `skrebe-web`    | `lib/editor/tm-gutter.ts`                                 | D4 — paragraph aggregate band + partial state + per-sentence hover                                                                  |
-| `skrebe-web`    | `src/eval/tm/{cases.json, score-tm.ts, score-tm.test.ts}` | D5 — multi-sentence fixtures + gate assertions                                                                                      |
+| Package         | File                                                      | Change                                                                                                                                                             |
+| --------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `text-core`     | `tm/types.ts`                                             | add `sentenceIndex?: number` to `TMEntry`                                                                                                                          |
+| `text-core`     | (new) `tm/align.ts` or inline in ingestion                | small `alignSentencePairs(src, tgt)` helper: equal counts → paired sentences; else → single paragraph pair. Pure, unit-tested.                                     |
+| `skrebe-editor` | `hooks/useTMIngestion.ts` (+ test)                        | D1 — per-paragraph sentence split + count-match write; `TMUpsertEntry` gains `sentenceIndex`; intra-paragraph mismatch never toasts                                |
+| `skrebe-web`    | `lib/storage/translation-memory.ts` (+ test)              | D2 — `UpsertTMInput` gains `sentenceIndex` (passed through); `deleteBySegment` deletes **all** `[bundleId+segmentId]` matches (was `.first()`). No `db.ts` change. |
+| `skrebe-web`    | `services/translateWithTM.ts`                             | D3 — sentence-grained lookup + splice + sentence-level G4 fallback                                                                                                 |
+| `skrebe-web`    | `lib/editor/tm-gutter.ts`                                 | D4 — paragraph aggregate band + partial state + per-sentence hover                                                                                                 |
+| `skrebe-web`    | `src/eval/tm/{cases.json, score-tm.ts, score-tm.test.ts}` | D5 — multi-sentence fixtures + gate assertions                                                                                                                     |
 
 **No API-route change, no prompt change, no bundle-schema change.** TMX export (`tmx-export.ts`) and the spec-057 TM panel consume entries generically, so sentence-level entries flow through them unchanged (finer-grained rows only).
 
@@ -104,7 +105,7 @@ Merge gate, asserted by `score-tm.test.ts` (which runs in `test:web`):
 ## Rollout / waves (indicative — finalized by writing-plans)
 
 1. `text-core` — `sentenceIndex` on `TMEntry` + `alignSentencePairs` helper (+ tests).
-2. `skrebe-web` storage — Dexie v12 additive index + dedup key (+ tests).
+2. `skrebe-web` storage — `sentenceIndex` passthrough + `deleteBySegment` deletes all matches (+ tests). No Dexie bump.
 3. `skrebe-editor` — sentence-level ingestion with count-match fallback (+ hook test).
 4. `skrebe-web` — sentence-grained `translateWithTM` splice + G4-at-sentence fallback (+ tests).
 5. `skrebe-web` — gutter aggregate surface + eval corpus expansion + gate assertions.

@@ -154,4 +154,39 @@ describe("tm-gutter", () => {
     ]);
     expect(view.dom.querySelectorAll(".cm-tm-exact").length).toBe(1);
   });
+
+  it("renders cm-tm-partial and appends (partial) to the tooltip when partial is true", () => {
+    const view = createView("Hello\n\nWorld");
+    updateTMGutterDecorations(view, [
+      {
+        start: 0,
+        end: 5,
+        band: "100%",
+        matchedSource: "Hello.",
+        matchedTarget: "Ola.",
+        partial: true,
+      },
+    ]);
+    const marker = view.dom.querySelector(".cm-tm-exact");
+    expect(view.dom.querySelectorAll(".cm-tm-partial").length).toBe(1);
+    expect(marker?.classList.contains("cm-tm-partial")).toBe(true);
+    expect(marker?.getAttribute("title")).toContain("(partial)");
+  });
+
+  it("omits cm-tm-partial and does not append (partial) when partial is false or absent", () => {
+    const view = createView("Hello\n\nWorld");
+    updateTMGutterDecorations(view, [
+      {
+        start: 0,
+        end: 5,
+        band: "100%",
+        matchedSource: "Hello.",
+        matchedTarget: "Ola.",
+        partial: false,
+      },
+    ]);
+    const marker = view.dom.querySelector(".cm-tm-exact");
+    expect(view.dom.querySelectorAll(".cm-tm-partial").length).toBe(0);
+    expect(marker?.getAttribute("title")).not.toContain("(partial)");
+  });
 });

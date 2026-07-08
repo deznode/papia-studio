@@ -22,6 +22,14 @@ export interface TMGutterDecoration {
   band: TMBand;
   matchedSource?: string;
   matchedTarget?: string;
+  /**
+   * True iff the source paragraph this decoration anchors on had at least
+   * one TM-matched sentence AND at least one unmatched (LLM-translated)
+   * sentence (Wave 4 `TMTranslationResult.segmentPartial`). Fully-TM and
+   * fully-LLM paragraphs are both `false` — the latter never reaches the
+   * gutter at all since its `band` is `null` upstream.
+   */
+  partial?: boolean;
 }
 
 /** StateEffect to update TM gutter decorations. */
@@ -44,11 +52,18 @@ function bandToClass(band: TMBand): string {
   }
 }
 
-function buildTooltip(d: TMGutterDecoration): string | undefined {
-  if (!d.matchedSource && !d.matchedTarget) return undefined;
+/**
+ * Build the gutter marker's hover tooltip, appending `(partial)` when the
+ * decoration covers a paragraph with mixed TM/LLM sentence coverage.
+ */
+export function partialAwareTooltip(d: TMGutterDecoration): string | undefined {
+  if (!d.matchedSource && !d.matchedTarget) {
+    return d.partial ? "(partial)" : undefined;
+  }
   const src = truncate(d.matchedSource ?? "");
   const tgt = truncate(d.matchedTarget ?? "");
-  return `[${d.band}] "${src}" → "${tgt}"`;
+  const base = `[${d.band}] "${src}" → "${tgt}"`;
+  return d.partial ? `${base} (partial)` : base;
 }
 
 function truncate(s: string, max = 80): string {
@@ -58,7 +73,8 @@ function truncate(s: string, max = 80): string {
 class TMBandMarker extends GutterMarker {
   constructor(
     readonly band: TMBand,
-    readonly tooltip: string | undefined
+    readonly tooltip: string | undefined,
+    readonly partial: boolean = false
   ) {
     super();
   }
@@ -67,13 +83,15 @@ class TMBandMarker extends GutterMarker {
     return (
       other instanceof TMBandMarker &&
       other.band === this.band &&
-      other.tooltip === this.tooltip
+      other.tooltip === this.tooltip &&
+      other.partial === this.partial
     );
   }
 
   override toDOM(): Node {
     const el = document.createElement("span");
-    el.className = bandToClass(this.band);
+    el.className =
+      bandToClass(this.band) + (this.partial ? " cm-tm-partial" : "");
     if (this.tooltip) el.title = this.tooltip;
     return el;
   }
@@ -98,7 +116,11 @@ function buildMarkers(
     const line = doc.lineAt(d.start);
     positions.push({
       pos: line.from,
-      marker: new TMBandMarker(d.band, buildTooltip(d)),
+      marker: new TMBandMarker(
+        d.band,
+        partialAwareTooltip(d),
+        d.partial ?? false
+      ),
     });
   }
 

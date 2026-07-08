@@ -879,6 +879,28 @@
   background-color: oklch(from var(--warning) l c h / 0.55);
 }
 
+/* Partial-coverage variant (spec G2 wave 5): the paragraph has at least
+   one TM-matched sentence AND at least one LLM-translated sentence.
+   Rendered as a hollow/dashed ring over the band color rather than a
+   second solid dot, so it reads as "mixed" without adding a new hue. */
+.cm-gutters .cm-tm-partial {
+  background-color: transparent;
+  border: 1.5px dashed currentColor;
+  box-sizing: border-box;
+}
+
+.cm-gutters .cm-tm-exact.cm-tm-partial {
+  color: var(--success);
+}
+
+.cm-gutters .cm-tm-high-fuzzy.cm-tm-partial {
+  color: var(--warning);
+}
+
+.cm-gutters .cm-tm-low-fuzzy.cm-tm-partial {
+  color: oklch(from var(--warning) l c h / 0.55);
+}
+
 /* ============================================
    iOS Safari input auto-zoom guard
    ============================================

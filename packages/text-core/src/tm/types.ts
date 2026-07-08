@@ -18,6 +18,12 @@ export interface TMEntry {
   bundleId: string;
   /** Origin segment ID (for unapproval lookup) */
   segmentId?: string;
+  /**
+   * 0-based index of this sentence within its source paragraph, when the entry
+   * is sentence-grained (G2). Absent ⇒ a whole-paragraph entry (legacy shape).
+   * Provenance/debug only — not an index or dedup key.
+   */
+  sentenceIndex?: number;
   /** ISO 8601 creation timestamp */
   createdAt: string;
   /** ISO 8601 last update timestamp */

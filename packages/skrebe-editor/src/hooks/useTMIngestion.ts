@@ -13,7 +13,12 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { DocumentBundle } from "@papia/text-core";
-import { deriveSegments, normalizeTMKey, LANGUAGE } from "@papia/text-core";
+import {
+  deriveSegments,
+  normalizeTMKey,
+  alignSentencePairs,
+  LANGUAGE,
+} from "@papia/text-core";
 
 /** One TM entry written on approval. Structural — no Dexie types leak in. */
 export interface TMUpsertEntry {
@@ -24,6 +29,7 @@ export interface TMUpsertEntry {
   approved: boolean;
   bundleId: string;
   segmentId: string;
+  sentenceIndex?: number;
   sourceLanguage: string;
   targetLanguage: string;
 }
@@ -170,19 +176,23 @@ export function useTMIngestion(
         return;
       }
 
-      tm.upsert({
-        sourceText: sourcePara.text,
-        targetText: targetPara.text,
-        sourceNormalized: normalizeTMKey(sourcePara.text),
-        confidence: 1.0,
-        approved: true,
-        bundleId: b.meta.id,
-        segmentId,
-        sourceLanguage: LANGUAGE.ENGLISH,
-        targetLanguage: LANGUAGE.KRIOLU,
-      }).catch((err) => {
-        console.error("[TM] Failed to store entry:", err);
-      });
+      const pairs = alignSentencePairs(sourcePara.text, targetPara.text);
+      for (const pair of pairs) {
+        tm.upsert({
+          sourceText: pair.source,
+          targetText: pair.target,
+          sourceNormalized: normalizeTMKey(pair.source),
+          confidence: 1.0,
+          approved: true,
+          bundleId: b.meta.id,
+          segmentId,
+          sentenceIndex: pair.sentenceIndex,
+          sourceLanguage: LANGUAGE.ENGLISH,
+          targetLanguage: LANGUAGE.KRIOLU,
+        }).catch((err) => {
+          console.error("[TM] Failed to store entry:", err);
+        });
+      }
     },
     [] // stable — reads from bundleRef, parasRef, tmServiceRef
   );

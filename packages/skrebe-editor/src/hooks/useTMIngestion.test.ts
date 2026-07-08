@@ -92,4 +92,43 @@ describe("useTMIngestion — approval ingestion", () => {
     // Presence-driven: with no sink, ingestion is a no-op end to end.
     expect(onSkip).not.toHaveBeenCalled();
   });
+
+  it("writes one TM entry per sentence when source/target sentence counts match", () => {
+    const tm = makeTMService();
+    const bundle = makeBundle("Sent one. Sent two.", "Frazi un. Frazi dos.");
+
+    const { result } = renderHook(() => useTMIngestion(bundle, tm));
+
+    result.current.handleApproval("seg-1");
+
+    const calls = (tm.upsert as any).mock.calls;
+    expect(calls).toHaveLength(2);
+    expect(calls[0][0]).toMatchObject({
+      sourceText: "Sent one.",
+      targetText: "Frazi un.",
+      sentenceIndex: 0,
+    });
+    expect(calls[1][0]).toMatchObject({
+      sourceText: "Sent two.",
+      targetText: "Frazi dos.",
+      sentenceIndex: 1,
+    });
+  });
+
+  it("writes one paragraph entry (no sentenceIndex) when sentence counts differ", () => {
+    const tm = makeTMService();
+    const bundle = makeBundle("Sent one. Sent two.", "Frazi un sô.");
+
+    const { result } = renderHook(() => useTMIngestion(bundle, tm));
+
+    result.current.handleApproval("seg-1");
+
+    const calls = (tm.upsert as any).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0]).toMatchObject({
+      sourceText: "Sent one. Sent two.",
+      targetText: "Frazi un sô.",
+    });
+    expect(calls[0][0].sentenceIndex).toBeUndefined();
+  });
 });

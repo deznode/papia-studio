@@ -177,22 +177,37 @@ export function useTMIngestion(
       }
 
       const pairs = alignSentencePairs(sourcePara.text, targetPara.text);
-      for (const pair of pairs) {
-        tm.upsert({
-          sourceText: pair.source,
-          targetText: pair.target,
-          sourceNormalized: normalizeTMKey(pair.source),
-          confidence: 1.0,
-          approved: true,
-          bundleId: b.meta.id,
-          segmentId,
-          sentenceIndex: pair.sentenceIndex,
-          sourceLanguage: LANGUAGE.ENGLISH,
-          targetLanguage: LANGUAGE.KRIOLU,
-        }).catch((err) => {
-          console.error("[TM] Failed to store entry:", err);
-        });
-      }
+
+      // Serialized, and de-duplicated by TM key. `upsert` dedups on
+      // sourceNormalized+bundleId with a non-atomic read-then-write, and the
+      // `sourceNormalized` index is not unique — so firing these concurrently
+      // lets two sentences that normalize identically ("Thank you." twice)
+      // both observe "no existing" and both insert. Sentence grain makes such
+      // repeats ordinary where paragraph grain made them rare.
+      void (async () => {
+        const seen = new Set<string>();
+        for (const pair of pairs) {
+          const sourceNormalized = normalizeTMKey(pair.source);
+          if (seen.has(sourceNormalized)) continue;
+          seen.add(sourceNormalized);
+          try {
+            await tm.upsert({
+              sourceText: pair.source,
+              targetText: pair.target,
+              sourceNormalized,
+              confidence: 1.0,
+              approved: true,
+              bundleId: b.meta.id,
+              segmentId,
+              sentenceIndex: pair.sentenceIndex,
+              sourceLanguage: LANGUAGE.ENGLISH,
+              targetLanguage: LANGUAGE.KRIOLU,
+            });
+          } catch (err) {
+            console.error("[TM] Failed to store entry:", err);
+          }
+        }
+      })();
     },
     [] // stable — reads from bundleRef, parasRef, tmServiceRef
   );

@@ -93,7 +93,7 @@ describe("useTMIngestion — approval ingestion", () => {
     expect(onSkip).not.toHaveBeenCalled();
   });
 
-  it("writes one TM entry per sentence when source/target sentence counts match", () => {
+  it("writes one TM entry per sentence when source/target sentence counts match", async () => {
     const tm = makeTMService();
     const bundle = makeBundle("Sent one. Sent two.", "Frazi un. Frazi dos.");
 
@@ -101,8 +101,11 @@ describe("useTMIngestion — approval ingestion", () => {
 
     result.current.handleApproval("seg-1");
 
+    // Ingestion is serialized, so the writes land across microtasks.
+    await vi.waitFor(() => expect(tm.upsert).toHaveBeenCalledTimes(2), {
+      timeout: 500,
+    });
     const calls = (tm.upsert as any).mock.calls;
-    expect(calls).toHaveLength(2);
     expect(calls[0][0]).toMatchObject({
       sourceText: "Sent one.",
       targetText: "Frazi un.",
@@ -113,6 +116,28 @@ describe("useTMIngestion — approval ingestion", () => {
       targetText: "Frazi dos.",
       sentenceIndex: 1,
     });
+  });
+
+  it("writes each distinct TM key once when a paragraph repeats a sentence", async () => {
+    const tm = makeTMService();
+    // "Obrigadu." twice — same normalized key. Concurrent upserts would both
+    // miss the dedup read and insert; serialized + de-duplicated writes once.
+    const bundle = makeBundle(
+      "Thank you. Come in. Thank you.",
+      "Obrigadu. Entra. Obrigadu."
+    );
+
+    const { result } = renderHook(() => useTMIngestion(bundle, tm));
+
+    result.current.handleApproval("seg-1");
+
+    await vi.waitFor(() => expect(tm.upsert).toHaveBeenCalledTimes(2), {
+      timeout: 500,
+    });
+    const sources = (tm.upsert as any).mock.calls.map(
+      (c: unknown[]) => (c[0] as { sourceText: string }).sourceText
+    );
+    expect(sources).toEqual(["Thank you.", "Come in."]);
   });
 
   it("writes one paragraph entry (no sentenceIndex) when sentence counts differ", () => {

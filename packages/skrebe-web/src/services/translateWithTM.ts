@@ -47,6 +47,8 @@ const BAND_RANK: Record<TMBand, number> = {
  *
  * For each source paragraph, split into sentences:
  * - If TM has an exact or fuzzy match for a sentence → reuse stored translation
+ * - If NO sentence matched, retry the whole-paragraph key → reuse it as one unit
+ *   (this is how `alignSentencePairs`' count-mismatch entries are reached)
  * - Otherwise → batch with other unmatched sentences and send to the LLM
  *
  * Stitches sentence targets back into paragraphs, then paragraphs back into
@@ -92,13 +94,18 @@ export async function translateWithTM(
   let tmHits = 0;
 
   for (let p = 0; p < totalParagraphs; p++) {
-    const sentences = segmentSentenceTexts(sourceParagraphs[p]!.text);
+    const paragraphText = sourceParagraphs[p]!.text;
+    const sentences = segmentSentenceTexts(paragraphText);
     const state: ParaState = {
       sentenceTargets: new Array(sentences.length).fill(null),
       bestBand: null,
       bestMatch: null,
       anyMissed: false,
     };
+    // Misses are held locally until the paragraph-key fallback below has had
+    // its say — a paragraph that resolves whole must not also queue sentences.
+    const localMisses: { sIdx: number; text: string }[] = [];
+
     for (let s = 0; s < sentences.length; s++) {
       const sentence = sentences[s]!;
       const top = tmLookup(
@@ -121,8 +128,42 @@ export async function translateWithTM(
         }
       } else {
         state.anyMissed = true;
-        unmatched.push({ pIdx: p, sIdx: s, text: sentence });
+        localMisses.push({ sIdx: s, text: sentence });
       }
+    }
+
+    // Paragraph-key fallback. `alignSentencePairs` stores a whole-paragraph
+    // entry whenever source and target sentence counts differ, so for such a
+    // paragraph no per-sentence key can ever match. Probe the coarse key when
+    // nothing matched at sentence grain, otherwise those rows are dead on write
+    // and reuse regresses below the pre-G2 paragraph-grained behavior.
+    // Sentence-grained matches always win: this only runs on an all-miss
+    // paragraph, and only for multi-sentence ones (a single-sentence paragraph
+    // already queried this exact key above).
+    if (state.bestBand === null && sentences.length >= 2) {
+      const top = tmLookup(
+        normalizeTMKey(paragraphText),
+        tmEntries,
+        fuzzyOptions
+      )[0];
+      if (top) {
+        // The paragraph resolves as one unit; collapse to a single target.
+        state.sentenceTargets = [top.entry.targetText];
+        state.bestBand = top.band;
+        state.bestMatch = {
+          source: top.entry.sourceText,
+          target: top.entry.targetText,
+        };
+        state.anyMissed = false;
+        // The entry covers every sentence in the paragraph, and `tmHits` is
+        // sentence-grained.
+        tmHits += sentences.length;
+        localMisses.length = 0;
+      }
+    }
+
+    for (const m of localMisses) {
+      unmatched.push({ pIdx: p, sIdx: m.sIdx, text: m.text });
     }
     paras.push(state);
   }

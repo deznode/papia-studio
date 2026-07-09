@@ -8,7 +8,11 @@
  * The matcher compares against `entry.sourceNormalized` (English), so the
  * Kriolu `targetText` is inert here — we fill it with a synthetic marker.
  */
-import { normalizeTMKey, segmentSentences, tmLookup } from "@papia/text-core";
+import {
+  normalizeTMKey,
+  segmentSentenceTexts,
+  tmLookup,
+} from "@papia/text-core";
 import type { TMEntry } from "@papia/text-core";
 import type {
   TMCorpusItem,
@@ -38,15 +42,6 @@ export function toEntry(item: TMCorpusItem): TMEntry {
     sourceLanguage: "en",
     targetLanguage: "kea",
   };
-}
-
-/**
- * Split a paragraph into sentence texts using the real text-core segmenter
- * (`segmentSentences`) — the same splitter G2 ships in the product — so the
- * segmentation-ROI comparison measures the real thing, not a placeholder.
- */
-export function splitSentences(text: string): string[] {
-  return segmentSentences(text).map((s) => s.text);
 }
 
 /**
@@ -183,7 +178,7 @@ export function compareSegmentation(
   // Sentence-level corpus: every sentence from every entry paragraph.
   const sentenceEntries: TMEntry[] = [];
   for (const c of segCases) {
-    splitSentences(c.entrySource).forEach((sentence, i) => {
+    segmentSentenceTexts(c.entrySource).forEach((sentence, i) => {
       sentenceEntries.push(toEntry({ id: `${c.id}#${i}`, source: sentence }));
     });
   }
@@ -194,7 +189,7 @@ export function compareSegmentation(
   );
 
   for (const c of segCases) {
-    const querySentences = splitSentences(c.querySource);
+    const querySentences = segmentSentenceTexts(c.querySource);
     totalSentences += querySentences.length;
 
     // Paragraph-level: one all-or-nothing lookup for the whole query paragraph.

@@ -4,7 +4,6 @@ import {
   compareSegmentation,
   runThreshold,
   scoreTMQuery,
-  splitSentences,
   summarizeThreshold,
   toEntry,
 } from "./score-tm";
@@ -33,20 +32,6 @@ describe("toEntry", () => {
 
   it("fills an inert synthetic target when none provided", () => {
     expect(toEntry({ id: "x", source: "hi" }).targetText).toBe("tm:x");
-  });
-});
-
-describe("splitSentences", () => {
-  it("splits on sentence-final punctuation", () => {
-    expect(splitSentences("One thing. Two things! Three?")).toEqual([
-      "One thing.",
-      "Two things!",
-      "Three?",
-    ]);
-  });
-
-  it("drops empty fragments", () => {
-    expect(splitSentences("   ")).toEqual([]);
   });
 });
 

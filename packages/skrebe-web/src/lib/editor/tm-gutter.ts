@@ -56,7 +56,7 @@ function bandToClass(band: TMBand): string {
  * Build the gutter marker's hover tooltip, appending `(partial)` when the
  * decoration covers a paragraph with mixed TM/LLM sentence coverage.
  */
-export function partialAwareTooltip(d: TMGutterDecoration): string | undefined {
+function buildTooltip(d: TMGutterDecoration): string | undefined {
   if (!d.matchedSource && !d.matchedTarget) {
     return d.partial ? "(partial)" : undefined;
   }
@@ -116,11 +116,7 @@ function buildMarkers(
     const line = doc.lineAt(d.start);
     positions.push({
       pos: line.from,
-      marker: new TMBandMarker(
-        d.band,
-        partialAwareTooltip(d),
-        d.partial ?? false
-      ),
+      marker: new TMBandMarker(d.band, buildTooltip(d), d.partial ?? false),
     });
   }
 

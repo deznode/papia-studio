@@ -1,10 +1,10 @@
-import type { SentenceInfo } from './types.js';
+import type { SentenceInfo } from "./types.js";
 
 /**
  * Known abbreviations that should NOT be treated as sentence boundaries
  * when followed by a period. Checked case-insensitively.
  */
-const ABBREVIATIONS = new Set(['sr', 'sra', 'dr', 'etc', 'ex', 'p', 'fig']);
+const ABBREVIATIONS = new Set(["sr", "sra", "dr", "etc", "ex", "p", "fig"]);
 
 /**
  * Extracts the word immediately preceding a given position in the text.
@@ -15,7 +15,7 @@ function precedingWord(text: string, dotIndex: number): string {
   // Walk backwards over any non-alpha, non-digit chars that might be right before the dot
   // Actually, the dot is at dotIndex; we want the word right before dotIndex.
   let i = dotIndex - 1;
-  while (i >= 0 && text[i] === ' ') {
+  while (i >= 0 && text[i] === " ") {
     i--;
   }
   end = i + 1;
@@ -23,7 +23,7 @@ function precedingWord(text: string, dotIndex: number): string {
     i--;
   }
   const start = i + 1;
-  if (start >= end) return '';
+  if (start >= end) return "";
   return text.slice(start, end).toLowerCase();
 }
 
@@ -61,12 +61,12 @@ export function segmentSentences(text: string): SentenceInfo[] {
   while (i < len) {
     const ch = text[i];
 
-    if (ch === '.') {
+    if (ch === ".") {
       // Check for ellipsis (3+ dots)
-      if (i + 1 < len && text[i + 1] === '.') {
+      if (i + 1 < len && text[i + 1] === ".") {
         // Consume all consecutive dots
         let dotsEnd = i;
-        while (dotsEnd < len && text[dotsEnd] === '.') {
+        while (dotsEnd < len && text[dotsEnd] === ".") {
           dotsEnd++;
         }
         const dotCount = dotsEnd - i;
@@ -107,7 +107,12 @@ export function segmentSentences(text: string): SentenceInfo[] {
       }
 
       // Check for decimal: digit.digit
-      if (i > 0 && i + 1 < len && /\d/.test(text[i - 1]!) && /\d/.test(text[i + 1]!)) {
+      if (
+        i > 0 &&
+        i + 1 < len &&
+        /\d/.test(text[i - 1]!) &&
+        /\d/.test(text[i + 1]!)
+      ) {
         i++;
         continue;
       }
@@ -148,10 +153,13 @@ export function segmentSentences(text: string): SentenceInfo[] {
       continue;
     }
 
-    if (ch === '!' || ch === '?') {
+    if (ch === "!" || ch === "?") {
       // Consume consecutive end punctuation (!, ?, or mixed)
       let punctEnd = i;
-      while (punctEnd < len && (text[punctEnd] === '!' || text[punctEnd] === '?')) {
+      while (
+        punctEnd < len &&
+        (text[punctEnd] === "!" || text[punctEnd] === "?")
+      ) {
         punctEnd++;
       }
 
@@ -208,4 +216,15 @@ export function segmentSentences(text: string): SentenceInfo[] {
   }
 
   return sentences;
+}
+
+/**
+ * Segment `text` into sentences and project to their raw texts.
+ *
+ * The `SentenceInfo[]` → `string[]` projection every TM caller needs; lives
+ * here so ingestion, retrieval, and the eval harness can't drift apart.
+ * Whitespace-only input yields `[]`, matching `segmentSentences`.
+ */
+export function segmentSentenceTexts(text: string): string[] {
+  return segmentSentences(text).map((s) => s.text);
 }

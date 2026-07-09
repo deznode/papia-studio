@@ -2,7 +2,7 @@ import {
   deriveSegments,
   normalizeTMKey,
   tmLookup,
-  segmentSentences,
+  segmentSentenceTexts,
 } from "@papia/text-core";
 import type { TMBand, TMEntry } from "@papia/text-core";
 import {
@@ -40,13 +40,6 @@ const BAND_RANK: Record<TMBand, number> = {
   "85-94%": 1,
   "75-84%": 0,
 };
-
-/** Split a paragraph into sentence texts; a non-empty paragraph with no
- * detected boundary is its own single sentence. */
-function paragraphSentences(text: string): string[] {
-  const s = segmentSentences(text).map((x) => x.text);
-  return s.length > 0 ? s : [text];
-}
 
 /**
  * Translate source text with TM pre-translate (exact + fuzzy matching),
@@ -86,26 +79,25 @@ export async function translateWithTM(
     fuzzyThreshold != null ? { threshold: fuzzyThreshold } : undefined;
 
   // Per paragraph: the resolved target of each sentence (null until filled),
-  // plus the best band/match seen and whether any sentence missed.
+  // plus the best band/match seen and whether any sentence missed. `bestBand`
+  // doubles as "at least one sentence matched" — it is set on exactly that branch.
   type ParaState = {
     sentenceTargets: (string | null)[];
     bestBand: TMBand | null;
     bestMatch: TMSegmentMatch | null;
-    matched: number;
-    missed: number;
+    anyMissed: boolean;
   };
   const paras: ParaState[] = [];
   const unmatched: { pIdx: number; sIdx: number; text: string }[] = [];
   let tmHits = 0;
 
   for (let p = 0; p < totalParagraphs; p++) {
-    const sentences = paragraphSentences(sourceParagraphs[p]?.text ?? "");
+    const sentences = segmentSentenceTexts(sourceParagraphs[p]!.text);
     const state: ParaState = {
       sentenceTargets: new Array(sentences.length).fill(null),
       bestBand: null,
       bestMatch: null,
-      matched: 0,
-      missed: 0,
+      anyMissed: false,
     };
     for (let s = 0; s < sentences.length; s++) {
       const sentence = sentences[s]!;
@@ -116,7 +108,6 @@ export async function translateWithTM(
       )[0];
       if (top) {
         state.sentenceTargets[s] = top.entry.targetText;
-        state.matched++;
         tmHits++;
         if (
           state.bestBand === null ||
@@ -129,7 +120,7 @@ export async function translateWithTM(
           };
         }
       } else {
-        state.missed++;
+        state.anyMissed = true;
         unmatched.push({ pIdx: p, sIdx: s, text: sentence });
       }
     }
@@ -180,7 +171,7 @@ export async function translateWithTM(
   const paragraphTexts = paras.map((state) => {
     segmentBands.push(state.bestBand);
     segmentMatches.push(state.bestMatch);
-    segmentPartial.push(state.matched > 0 && state.missed > 0);
+    segmentPartial.push(state.bestBand !== null && state.anyMissed);
     return state.sentenceTargets.map((t) => t ?? "").join(" ");
   });
   const translation = paragraphTexts.join("\n\n");

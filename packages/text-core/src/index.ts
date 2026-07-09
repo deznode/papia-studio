@@ -224,6 +224,7 @@ export type {
 export { normalizeText, normalizeTMKey } from "./tokenizer/index.js";
 export {
   segmentSentences,
+  segmentSentenceTexts,
   tokenizeWords,
   detectPhrases,
   MWE_LIST,

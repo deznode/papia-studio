@@ -27,17 +27,44 @@ export interface UpsertTMInput {
 export const TranslationMemoryService = {
   /**
    * Create or update a TM entry.
-   * Dedup key: sourceNormalized + bundleId (same source in different bundles = separate entries).
+   *
+   * Dedup key: sourceNormalized + bundleId + segmentId. The owning paragraph is
+   * part of the key because `deleteBySegment` deletes by (bundleId, segmentId):
+   * without it, one sentence occurring in two paragraphs of a bundle collapses
+   * into a single last-writer-owned row, and unapproving either paragraph
+   * deletes the memory out from under the other, still-approved one. At
+   * sentence grain (G2) a repeated "Thank you." makes that ordinary.
+   *
+   * Row growth is the price, and it is small — only sentences repeated ACROSS
+   * paragraphs duplicate. Reuse is unaffected: `tmLookup` reads the whole table
+   * (`getAll()`) and keys on sourceNormalized alone, and `tmLookupExact` sorts
+   * by updatedAt descending, so a duplicated sentence still resolves to the
+   * most recent translation — exactly what the single collapsed row held.
+   *
+   * Entries with no segmentId (TMX import, `tmx-export.ts`) fall back to the
+   * coarse sourceNormalized + bundleId key. They are never adopted by an
+   * approving paragraph, so unapproval cannot delete imported memory.
    */
   async upsert(input: UpsertTMInput): Promise<TMEntry> {
     const now = new Date().toISOString();
 
-    // Check for existing entry with same sourceNormalized + bundleId
-    const existing = await db.translationMemory
-      .where("sourceNormalized")
-      .equals(input.sourceNormalized)
-      .and((entry) => entry.bundleId === input.bundleId)
-      .first();
+    const existing =
+      input.segmentId != null
+        ? // Index-selective: candidates are one paragraph's sentences.
+          await db.translationMemory
+            .where("[bundleId+segmentId]")
+            .equals([input.bundleId, input.segmentId])
+            .and((entry) => entry.sourceNormalized === input.sourceNormalized)
+            .first()
+        : // Segmentless rows are absent from the compound index above.
+          await db.translationMemory
+            .where("sourceNormalized")
+            .equals(input.sourceNormalized)
+            .and(
+              (entry) =>
+                entry.bundleId === input.bundleId && entry.segmentId == null
+            )
+            .first();
 
     if (existing) {
       const updates: Partial<TMEntry> = {
@@ -72,20 +99,6 @@ export const TranslationMemoryService = {
       .equals(sourceNormalized)
       .toArray();
     return entries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  },
-
-  /**
-   * Find a single entry by bundleId + segmentId compound key.
-   * Used for unapproval lookup.
-   */
-  async findBySegment(
-    bundleId: string,
-    segmentId: string
-  ): Promise<TMEntry | undefined> {
-    return db.translationMemory
-      .where("[bundleId+segmentId]")
-      .equals([bundleId, segmentId])
-      .first();
   },
 
   /** Get all entries for a specific bundle (for export snapshot). */

@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+#### @papia/skrebe-web
+
+- **Translation memory now remembers sentences, not just whole paragraphs** ([#155](https://github.com/deznode/papia-studio/pull/155)): previously a remembered translation was only reused when an entire paragraph matched one you'd already approved, so a paragraph that changed by a single sentence was re-translated from scratch. Skrebe now matches sentence by sentence — the sentences it recognizes are reused verbatim and only the new ones go to the AI. In measurement this roughly doubles how much of your past work comes back (25% → 50% reuse), and it means less waiting and fewer AI calls on edits to text you've already reviewed.
+  - **Partial-coverage marker**: a paragraph that mixes remembered and newly-translated sentences now shows a distinct dot in the editor gutter, with a `(partial)` note in the hover tooltip — so you can see at a glance which paragraphs are only half from memory.
+  - **No migration**: existing translation memory keeps working as-is. Nothing to convert, no action needed.
+
+### Changed
+
+#### @papia/skrebe-web
+
+- The translation toast now counts **sentences** reused from memory rather than paragraphs, matching what the gutter shows.
+
+### Fixed
+
+#### @papia/skrebe-web
+
+- **Paragraphs that split differently in English and Kriolu are reusable again** ([#155](https://github.com/deznode/papia-studio/pull/155)): when a paragraph's source and translation broke into different numbers of sentences, its memory entry was stored but never found again — approved, saved, and silently dead. Lookup now falls back to the whole-paragraph match, as ingestion always intended.
+- **Repeated sentences no longer create duplicate memory entries** ([#155](https://github.com/deznode/papia-studio/pull/155)): approving a paragraph containing the same sentence twice (e.g. "Thank you.") could write two competing rows. Writes are now serialized and de-duplicated per approval.
+
 ## [0.15.0] - 2026-06-28
 
 ### Added

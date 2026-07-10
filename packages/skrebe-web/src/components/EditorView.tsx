@@ -46,12 +46,15 @@ import type { Variant } from "@/types";
  * invariant breaks (manual target edits, defensive fallback), we drop the
  * data rather than render misaligned dots. `segmentMatches` (when present)
  * carries the matched TM entry's source + target text and powers the
- * marker hover tooltip via `matchedSource` / `matchedTarget`.
+ * marker hover tooltip via `matchedSource` / `matchedTarget`. `partials`
+ * (when present, parallel to `bands`) flags paragraphs with mixed TM/LLM
+ * sentence coverage so the marker can render the `cm-tm-partial` variant.
  */
 function buildGutterDecorations(
   bands: (TMBand | null)[] | undefined,
   matches: (TMSegmentMatch | null)[] | undefined,
-  targetText: string
+  targetText: string,
+  partials?: boolean[]
 ): TMGutterDecoration[] {
   if (!bands || bands.length === 0) return [];
   const targetParas = deriveSegments(targetText);
@@ -75,6 +78,7 @@ function buildGutterDecorations(
       band,
       matchedSource: match?.source,
       matchedTarget: match?.target,
+      partial: partials?.[i] ?? false,
     });
   }
   return decorations;
@@ -280,7 +284,7 @@ export function EditorView({
         const msg =
           tmResult.llmHits > 0
             ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
-            : `Translated: ${tmResult.tmHits} paragraphs from memory`;
+            : `Translated: ${tmResult.tmHits} sentences from memory`;
         toast.success(msg);
       }
 
@@ -305,7 +309,8 @@ export function EditorView({
           buildGutterDecorations(
             tmResult.segmentBands,
             tmResult.segmentMatches,
-            gutterText
+            gutterText,
+            tmResult.segmentPartial
           )
         );
       }

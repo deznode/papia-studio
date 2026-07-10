@@ -18,6 +18,8 @@ export interface UpsertTMInput {
   approved: boolean;
   bundleId: string;
   segmentId?: string;
+  /** 0-based sentence index within the source paragraph (G2); omit for paragraph-level. */
+  sentenceIndex?: number;
   sourceLanguage: string;
   targetLanguage: string;
 }
@@ -43,6 +45,7 @@ export const TranslationMemoryService = {
         confidence: input.confidence,
         approved: input.approved,
         segmentId: input.segmentId,
+        sentenceIndex: input.sentenceIndex,
         updatedAt: now,
       };
       await db.translationMemory.update(existing.id, updates);
@@ -103,15 +106,15 @@ export const TranslationMemoryService = {
     return true;
   },
 
-  /** Delete TM entry by bundleId + segmentId (for unapproval). */
+  /** Delete ALL TM rows for a paragraph (bundleId + segmentId) — used for unapproval.
+   * A paragraph maps to N sentence entries sharing its segmentId (G2), so this
+   * clears every one. Returns true if anything was deleted. */
   async deleteBySegment(bundleId: string, segmentId: string): Promise<boolean> {
-    const entry = await db.translationMemory
+    const deleted = await db.translationMemory
       .where("[bundleId+segmentId]")
       .equals([bundleId, segmentId])
-      .first();
-    if (!entry) return false;
-    await db.translationMemory.delete(entry.id);
-    return true;
+      .delete();
+    return deleted > 0;
   },
 
   /** Import TM entries in bulk (for bundle import merge). */

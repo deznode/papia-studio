@@ -2,7 +2,8 @@
   "browser": {
     "browserName": "chromium",
     "launchOptions": {
-      "headless": false
+      "headless": false,
+      "chromiumSandbox": false
     }
   },
   "outputDir": ".playwright-cli"

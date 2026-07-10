@@ -8,7 +8,11 @@
  * The matcher compares against `entry.sourceNormalized` (English), so the
  * Kriolu `targetText` is inert here — we fill it with a synthetic marker.
  */
-import { normalizeTMKey, tmLookup } from "@papia/text-core";
+import {
+  normalizeTMKey,
+  segmentSentenceTexts,
+  tmLookup,
+} from "@papia/text-core";
 import type { TMEntry } from "@papia/text-core";
 import type {
   TMCorpusItem,
@@ -38,21 +42,6 @@ export function toEntry(item: TMCorpusItem): TMEntry {
     sourceLanguage: "en",
     targetLanguage: "kea",
   };
-}
-
-/**
- * Split a paragraph into sentences with a simple boundary heuristic.
- *
- * Deliberately naive — it stands in for the future Kriolu sentence tokenizer
- * (Theme 10). The whole point of the segmentation comparison is to measure how
- * much reuse a real sentence segmenter would unlock over today's paragraph-only
- * unit, so a placeholder splitter is appropriate.
- */
-export function splitSentences(text: string): string[] {
-  return text
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
 }
 
 /**
@@ -189,7 +178,7 @@ export function compareSegmentation(
   // Sentence-level corpus: every sentence from every entry paragraph.
   const sentenceEntries: TMEntry[] = [];
   for (const c of segCases) {
-    splitSentences(c.entrySource).forEach((sentence, i) => {
+    segmentSentenceTexts(c.entrySource).forEach((sentence, i) => {
       sentenceEntries.push(toEntry({ id: `${c.id}#${i}`, source: sentence }));
     });
   }
@@ -200,7 +189,7 @@ export function compareSegmentation(
   );
 
   for (const c of segCases) {
-    const querySentences = splitSentences(c.querySource);
+    const querySentences = segmentSentenceTexts(c.querySource);
     totalSentences += querySentences.length;
 
     // Paragraph-level: one all-or-nothing lookup for the whole query paragraph.

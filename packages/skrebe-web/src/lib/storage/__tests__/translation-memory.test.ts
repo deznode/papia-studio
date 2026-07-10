@@ -160,6 +160,61 @@ describe("TranslationMemoryService", () => {
     });
   });
 
+  describe("sentence-level (G2)", () => {
+    it("persists sentenceIndex on upsert", async () => {
+      const e = await TranslationMemoryService.upsert({
+        ...baseTMEntry,
+        sourceText: "One.",
+        targetText: "Un.",
+        sourceNormalized: "one.",
+        segmentId: "s1",
+        sentenceIndex: 0,
+      });
+      const stored = await db.translationMemory.get(e.id);
+      expect(stored?.sentenceIndex).toBe(0);
+    });
+
+    it("deleteBySegment removes ALL sentence rows for a paragraph", async () => {
+      for (const [i, src] of ["One.", "Two.", "Three."].entries()) {
+        await TranslationMemoryService.upsert({
+          ...baseTMEntry,
+          sourceText: src,
+          targetText: `t${i}`,
+          sourceNormalized: src.toLowerCase(),
+          segmentId: "seg-A",
+          sentenceIndex: i,
+        });
+      }
+      // A different paragraph's entry must survive.
+      await TranslationMemoryService.upsert({
+        ...baseTMEntry,
+        sourceText: "Other.",
+        targetText: "o",
+        sourceNormalized: "other.",
+        segmentId: "seg-B",
+        sentenceIndex: 0,
+      });
+
+      const removed = await TranslationMemoryService.deleteBySegment(
+        "bundle-1",
+        "seg-A"
+      );
+      expect(removed).toBe(true);
+      expect(
+        await db.translationMemory
+          .where("[bundleId+segmentId]")
+          .equals(["bundle-1", "seg-A"])
+          .count()
+      ).toBe(0);
+      expect(
+        await db.translationMemory
+          .where("[bundleId+segmentId]")
+          .equals(["bundle-1", "seg-B"])
+          .count()
+      ).toBe(1);
+    });
+  });
+
   describe("delete()", () => {
     it("deletes entry by id", async () => {
       const entry = await TranslationMemoryService.upsert(baseTMEntry);

@@ -17,7 +17,7 @@ export type {
 export { normalizeText, normalizeTMKey } from "./normalize.js";
 
 // Sentence segmentation (Phase 5A)
-export { segmentSentences } from "./segment-sentences.js";
+export { segmentSentences, segmentSentenceTexts } from "./segment-sentences.js";
 
 // Paragraph segmentation + hashing (spec 050 — proofread mode)
 export { segmentParagraphs } from "./segment-paragraphs.js";

@@ -114,6 +114,10 @@ export {
   DEFAULT_LINT_POLICY,
   ALL_ALUPEC_RULES,
 } from "./alupec/index.js";
+
+// Knowledge Graph (Phase 1) — word-node graph over the ALUPEC wordlist.
+export * from "./kg/index.js";
+
 export {
   FORBIDDEN_CHAR_RULES,
   DIGRAPH_RULES,

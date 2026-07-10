@@ -153,8 +153,12 @@ Dialect variants are valid alternates (KG-002, deferred); synonyms are distinct 
 - **Category** `"orthography"`, **severity** `warning`, **autofixable**
   (`RuleMatch.expected = canonical`, same posture as `forbidden-chars` and the `prefer`
   policy).
-- **`validate` callback**, **`region` scope** (respects the shared skip mask — no fire
-  inside fenced/inline code, HTML/JSX, JSX expressions, or YAML frontmatter).
+- **`validate` callback**, **`document` scope**. `validate` rules get **no** automatic
+  skip-mask filtering (`runRule` returns their matches verbatim), so the rule reads
+  `ctx.skipMask` itself and drops masked matches — no fire inside fenced/inline code,
+  HTML/JSX, JSX expressions, or YAML frontmatter. This matches the existing validate-based
+  `AND_COPULA_RULE`/`AND_CONSISTENCY_RULE` (`rules/function-words.ts`), which are also
+  `scope: "document"`.
 - **Matching:** scans for known **orthographic** variant strings using
   **longest-match-first**, **`unicodeWord`-anchored** boundaries (repo convention — not
   `\b`). Longest-first handles multi-word variants (`ben vindo` is two tokens → one

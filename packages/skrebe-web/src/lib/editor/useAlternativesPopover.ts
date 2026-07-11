@@ -35,20 +35,19 @@ export function useAlternativesPopover(): AlternativesPopoverState | null {
 
   const onClose = useCallback(() => setRequest(null), []);
 
-  const onInsert = useCallback((alt: WordAlternative) => {
-    setRequest((req) => {
-      if (req) insertAlternative(req.view, req.from, req.to, alt.word);
-      return null;
-    });
-  }, []);
-
   if (!request) return null;
 
   return {
     word: request.word,
     alternatives: request.alternatives,
     anchor: request.coords,
-    onInsert,
+    // The side effect (insertAlternative) must run OUTSIDE any setState updater:
+    // React StrictMode double-invokes updaters in dev, which would dispatch the
+    // replace twice — the second time against a now-stale range and crash CM6.
+    onInsert: (alt: WordAlternative) => {
+      insertAlternative(request.view, request.from, request.to, alt.word);
+      setRequest(null);
+    },
     onClose,
   };
 }

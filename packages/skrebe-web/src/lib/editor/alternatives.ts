@@ -70,6 +70,9 @@ export function insertAlternative(
     selection: { anchor: from + insert.length },
     userEvent: "input.replace",
   });
+  // Return DOM focus to the editor: the popover took focus on open, so once it
+  // closes the user can keep typing where the inserted word now sits.
+  view.focus();
 }
 
 export interface AlternativesRequest {

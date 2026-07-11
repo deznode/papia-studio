@@ -1,7 +1,7 @@
 # ADR-0029: Unify translate + proofread into one review model (Proposal × ReviewStatus), bundle schema v0.4
 
 **Date:** 2026-06-25
-**Status:** Proposed (2026-06-25 — spec [058-editor-review-unification](../../arkhe/specs/058-editor-review-unification/))
+**Status:** Accepted (2026-06-25 proposed; accepted 2026-07-11 — spec [058-editor-review-unification](../../arkhe/specs/058-editor-review-unification/) shipped to `main` 2026-06-27)
 **Deciders:** Joaquim Costa
 **Amends/Extends:** ADR-0022 (monolingual proofread mode — supersedes its mode-specific proposal storage), the bilingual `Segment.status` review model (introduced pre-ADR)
 **Related ADRs:** ADR-0021 (prompt-cache invariance), ADR-0023 (FS-mode is monolingual-only), ADR-0024 (embeddable skrebe-editor), ADR-0028 (Kriolu→Kriolu `prefer` policy — shipped Thread 2 of the same exploration)

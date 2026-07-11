@@ -186,6 +186,8 @@ interface EditorViewProps {
    * `setOverlayBridgeEffect` via `targetEditorRef`.
    */
   proofreadOverlay?: boolean;
+  /** KG Alternatives popover keymap — forwarded to the target Editor only. */
+  alternatives?: boolean;
   /**
    * Spec 050: callback invoked by the stale-detector ViewPlugin when an
    * active proposal's paragraph is edited under the hood. The page wires
@@ -240,6 +242,7 @@ export function EditorView({
   onTogglePane,
   onAddToGlossary,
   proofreadOverlay,
+  alternatives,
   onProofreadStale,
   mode,
   lineNumbers,
@@ -467,6 +470,7 @@ export function EditorView({
       onTogglePane={onTogglePane}
       onAddToGlossary={onAddToGlossary}
       proofreadOverlay={proofreadOverlay}
+      alternatives={alternatives}
       onProofreadStale={onProofreadStale}
       mode={mode}
       lineNumbers={lineNumbers}

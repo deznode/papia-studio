@@ -134,6 +134,8 @@ import type { Variant, BundleListItem, RightPanel } from "@/types";
 
 // spec 050 — proofread mode (W3 + W4).
 import { ProofreadPopover } from "@/components/proofread/ProofreadPopover";
+import { AlternativesPopover } from "@/components/AlternativesPopover";
+import { useAlternativesPopover } from "@/lib/editor/useAlternativesPopover";
 import { ProofreadToolbar } from "@/components/proofread/ProofreadToolbar";
 import type { ProofreadRegister } from "@/components/proofread/ProofreadToolbar";
 import { ProposalRail } from "@/components/proofread/ProposalRail";
@@ -859,6 +861,8 @@ export default function EditorPage() {
     useState<ProofreadRegister>("neutral");
   const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
   const proofread = useProofread();
+  // KG Alternatives popover — CM6 keymap hands off to React via the bridge.
+  const alternatives = useAlternativesPopover();
   // Spec 050 follow-up — keep the load-time ref pointing at the live
   // `hydrate` callback so the bundle-load effect (declared further up) can
   // restore the persisted snapshot once the async load resolves.
@@ -2923,6 +2927,7 @@ export default function EditorPage() {
               onTogglePane={handleTogglePane}
               onAddToGlossary={handleAddToGlossary}
               proofreadOverlay={true}
+              alternatives={true}
               onProofreadStale={proofread.markOutdated}
               mode={bundleMode}
               lineNumbers={settings.lineNumbers}
@@ -2937,6 +2942,16 @@ export default function EditorPage() {
               onAcceptAll={handlePopoverAcceptAll}
               onReject={handlePopoverReject}
             />
+            {/* KG Alternatives popover — caret in a Kriolu word + Mod-. */}
+            {alternatives && (
+              <AlternativesPopover
+                word={alternatives.word}
+                alternatives={alternatives.alternatives}
+                anchor={alternatives.anchor}
+                onInsert={alternatives.onInsert}
+                onClose={alternatives.onClose}
+              />
+            )}
             {/* spec 050 W5 T-26 / PR #123 fix #6: mobile proposal sheet —
                 same proposal content as the desktop rail, served via
                 BottomSheet (50/90 snap) with a tap-only header. Closing

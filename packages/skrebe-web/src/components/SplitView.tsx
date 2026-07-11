@@ -45,6 +45,8 @@ interface SplitViewProps {
   onAddToGlossary?: (side: "source" | "target", selection: string) => void;
   /** Spec 050: forwarded to the **target** Editor instance only. */
   proofreadOverlay?: boolean;
+  /** KG Alternatives popover keymap — forwarded to the **target** Editor only. */
+  alternatives?: boolean;
   /** Spec 050: forwarded to the target Editor's stale-detector ViewPlugin. */
   onProofreadStale?: (paragraphId: string) => void;
   /**
@@ -194,6 +196,7 @@ export function SplitView({
   onTogglePane,
   onAddToGlossary,
   proofreadOverlay,
+  alternatives,
   onProofreadStale,
   mode,
   lineNumbers = false,
@@ -375,6 +378,7 @@ export function SplitView({
         tmGutterData={tmGutterData}
         onAddToGlossary={onTargetAddToGlossary}
         proofreadOverlay={proofreadOverlay}
+        alternatives={alternatives}
         onProofreadStale={onProofreadStale}
         monolingual={isMonolingual}
         lineNumbers={lineNumbers}
@@ -541,6 +545,7 @@ export function SplitView({
                 tmGutterData={tmGutterData}
                 onAddToGlossary={onTargetAddToGlossary}
                 proofreadOverlay={proofreadOverlay}
+                alternatives={alternatives}
                 onProofreadStale={onProofreadStale}
                 onViewEpochChange={onTargetViewEpochChange}
                 onSelectionChange={onTargetSelectionChange}
@@ -682,6 +687,7 @@ export function SplitView({
             tmGutterData={tmGutterData}
             onAddToGlossary={onTargetAddToGlossary}
             proofreadOverlay={proofreadOverlay}
+            alternatives={alternatives}
             onProofreadStale={onProofreadStale}
             onViewEpochChange={onTargetViewEpochChange}
             onSelectionChange={onTargetSelectionChange}

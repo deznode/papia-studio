@@ -36,6 +36,15 @@ export { buildSkipMask } from "./skip-mask.js";
 // Proper-noun / brand allowlist (composable by downstream tools)
 export { PROPER_NOUNS, isProperNoun } from "./proper-nouns.js";
 
+// Unicode word-boundary helpers (single source of truth for word chars)
+export {
+  UNICODE_WORD_CHAR,
+  UNICODE_WORD_BEFORE,
+  UNICODE_WORD_AFTER,
+  unicodeWord,
+  escapeRegExp,
+} from "./regex-utils.js";
+
 // Rules
 export {
   FORBIDDEN_CHAR_RULES,

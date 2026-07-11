@@ -116,7 +116,14 @@ export {
 } from "./alupec/index.js";
 
 // Knowledge Graph (Phase 1) — word-node graph over the ALUPEC wordlist.
-export * from "./kg/index.js";
+export type { Relation, CanonicalMatch, WordVariants } from "./kg/index.js";
+export {
+  buildReverseIndex,
+  rankCanonicalMatches,
+  getCanonical,
+  getVariants,
+  getOrthographicVariantStrings,
+} from "./kg/index.js";
 
 export {
   FORBIDDEN_CHAR_RULES,

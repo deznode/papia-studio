@@ -11,14 +11,7 @@ import { nanoid } from "nanoid";
 import type { Check, CheckContext } from "./types.js";
 import type { Annotation } from "../annotations.js";
 import type { GlossaryEntry } from "../glossary.js";
-import { unicodeWord } from "../alupec/regex-utils.js";
-
-/**
- * Escape special regex characters in a string
- */
-function escapeRegex(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+import { unicodeWord, escapeRegExp } from "../alupec/regex-utils.js";
 
 /**
  * GlossaryCheck implementation
@@ -84,7 +77,7 @@ export class GlossaryCheck implements Check {
     const annotations: Annotation[] = [];
 
     for (const avoidedTerm of entry.targets) {
-      const avoidRegex = new RegExp(`\\b${escapeRegex(avoidedTerm)}\\b`, "gi");
+      const avoidRegex = new RegExp(`\\b${escapeRegExp(avoidedTerm)}\\b`, "gi");
       let match;
 
       while ((match = avoidRegex.exec(target)) !== null) {
@@ -143,7 +136,7 @@ export class GlossaryCheck implements Check {
 
     const preferred = entry.targets[0];
     const preferRegex = new RegExp(
-      unicodeWord(escapeRegex(entry.source)),
+      unicodeWord(escapeRegExp(entry.source)),
       "giu"
     );
     let match;
@@ -190,7 +183,7 @@ export class GlossaryCheck implements Check {
     const annotations: Annotation[] = [];
 
     // Check if source term is present in source text
-    const sourceRegex = new RegExp(`\\b${escapeRegex(entry.source)}\\b`, "gi");
+    const sourceRegex = new RegExp(`\\b${escapeRegExp(entry.source)}\\b`, "gi");
 
     if (!sourceRegex.test(source)) {
       // Source term not present, no need to check
@@ -199,14 +192,14 @@ export class GlossaryCheck implements Check {
 
     // Check if any target term is present
     const hasAnyTarget = entry.targets.some((t) => {
-      const targetRegex = new RegExp(`\\b${escapeRegex(t)}\\b`, "i");
+      const targetRegex = new RegExp(`\\b${escapeRegExp(t)}\\b`, "i");
       return targetRegex.test(target);
     });
 
     // Check if preferred (first) target is present
     const preferredTarget = entry.targets[0];
     const hasPreferred = preferredTarget
-      ? new RegExp(`\\b${escapeRegex(preferredTarget)}\\b`, "i").test(target)
+      ? new RegExp(`\\b${escapeRegExp(preferredTarget)}\\b`, "i").test(target)
       : false;
 
     if (entry.policy === "must" && !hasAnyTarget) {
@@ -232,7 +225,7 @@ export class GlossaryCheck implements Check {
     } else if (entry.policy === "should" && hasAnyTarget && !hasPreferred) {
       // Warning: locate the non-preferred term in the target text
       for (const altTarget of entry.targets.slice(1)) {
-        const altRegex = new RegExp(`\\b${escapeRegex(altTarget)}\\b`, "gi");
+        const altRegex = new RegExp(`\\b${escapeRegExp(altTarget)}\\b`, "gi");
         let match;
 
         while ((match = altRegex.exec(target)) !== null) {

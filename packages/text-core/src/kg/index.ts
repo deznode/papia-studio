@@ -1,4 +1,4 @@
-export type { Relation, WordNode, CanonicalMatch } from "./types.js";
+export type { Relation, CanonicalMatch } from "./types.js";
 export type { WordVariants } from "./graph.js";
 export {
   buildReverseIndex,

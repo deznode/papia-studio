@@ -11,7 +11,7 @@
  */
 
 import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
-import { unicodeWord } from "../regex-utils.js";
+import { unicodeWord, escapeRegExp } from "../regex-utils.js";
 import { hasWord, MIN_SUGGESTION_CONFIDENCE } from "../wordlist.js";
 import {
   getCanonical,
@@ -19,8 +19,17 @@ import {
   type CanonicalMatch,
 } from "../../kg/index.js";
 
-function escapeRegExp(source: string): string {
-  return source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// A variant's whole-word regex is a pure function of its (static) string, so
+// compile each once and reuse across lints — mirrors how pattern rules reuse
+// their module-level regexes (matchAll clones, so there is no shared lastIndex).
+const variantRegexCache = new Map<string, RegExp>();
+function variantRegex(variant: string): RegExp {
+  let re = variantRegexCache.get(variant);
+  if (!re) {
+    re = new RegExp(unicodeWord(escapeRegExp(variant)), "giu");
+    variantRegexCache.set(variant, re);
+  }
+  return re;
 }
 
 export interface VariantScanDeps {
@@ -50,7 +59,7 @@ export function scanVariantCorrections(
   // variantStrings are longest-first so a longer variant claims its span before
   // a shorter one nested inside it can match.
   for (const variant of deps.variantStrings) {
-    const re = new RegExp(unicodeWord(escapeRegExp(variant)), "giu");
+    const re = variantRegex(variant);
     for (const m of text.matchAll(re)) {
       const start = m.index;
       if (start === undefined) continue;

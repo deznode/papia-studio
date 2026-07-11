@@ -5,7 +5,13 @@
  * No IndexedDB, no data duplication: pure functions over `wordlist.ts`.
  */
 
-import { getEntries, getEntry, type WordEntry } from "../alupec/wordlist.js";
+import {
+  getEntries,
+  getOrthographicVariants,
+  getDialectVariants,
+  getSynonyms,
+  type WordEntry,
+} from "../alupec/wordlist.js";
 import type { CanonicalMatch } from "./types.js";
 
 /** Build the variant → canonical reverse index from wordlist entries. Pure. */
@@ -71,15 +77,12 @@ export interface WordVariants {
 
 /** Forward edges for a headword. Empty arrays if unknown. */
 export function getVariants(word: string): WordVariants {
-  const entry = getEntry(word);
-  if (!entry) return { orthographic: [], dialect: [], synonym: [] };
+  // Reuse the wordlist's existing forward accessors (each returns [] if unknown)
+  // rather than re-deriving the edges from the raw entry shape.
   return {
-    orthographic: [...entry.orthographic_variants],
-    dialect: [
-      ...entry.dialect_variants.badiu,
-      ...entry.dialect_variants.sanpajudu,
-    ],
-    synonym: [...entry.synonyms],
+    orthographic: getOrthographicVariants(word),
+    dialect: getDialectVariants(word),
+    synonym: getSynonyms(word),
   };
 }
 

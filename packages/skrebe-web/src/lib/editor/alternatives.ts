@@ -1,5 +1,5 @@
 import { type Extension, type EditorState } from "@codemirror/state";
-import { keymap, EditorView } from "@codemirror/view";
+import { keymap, EditorView, ViewPlugin } from "@codemirror/view";
 import {
   UNICODE_WORD_CHAR,
   getAlternatives,
@@ -149,6 +149,18 @@ const closeOnScroll = EditorView.domEventHandlers({
   },
 });
 
+// Clear the React-side popover when the target view is torn down and rebuilt
+// (sourceView / lineNumbers / monolingual toggles, editor unmount). Mirrors the
+// proofread overlay's `popoverAnchorPub.destroy()`. Without this, a
+// reconstruction not preceded by an outside mousedown would leave the popover
+// anchored (fixed coords) to a destroyed view, and inserting an alternative
+// would dispatch into the dead view — silently dropping the edit.
+const closeOnDestroy = ViewPlugin.define(() => ({
+  destroy() {
+    alternativesBridge.close();
+  },
+}));
+
 export function alternativesExtension(): Extension {
-  return [alternativesKeymap, closeOnEdit, closeOnScroll];
+  return [alternativesKeymap, closeOnEdit, closeOnScroll, closeOnDestroy];
 }

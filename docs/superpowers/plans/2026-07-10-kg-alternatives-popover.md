@@ -14,6 +14,7 @@
 - **Exclude orthographic variants** from the insert list — the linter already corrects those the other way.
 - **No dialect-preference ranking** — label dialect variants by bucket (`badiu` / `sanpajudu`) only. Ordering is `canonical → synonym → dialect`, alphabetical within group.
 - **Keyboard-only trigger** — no mobile/touch affordance in v1.
+- **Visual + interaction source of truth = the design handoff** at `.claude-design/design_handoff_alternatives_popover/README.md` (chosen layout: **flat list**). Task 4 below implements that handoff, not the earlier bare-listbox sketch. Handoff deltas baked into Task 4: (a) a **header** row (lightbulb + `ALTERNATIVES` eyebrow + query-word mono chip); (b) pill-style **kind labels** with per-kind colors (canonical=primary, synonym=muted, dialect=dim-gold from `--accent`, dialect label = bucket name); (c) a **REQUIRED footer** keyboard hint (`↑↓ move · ↵ insert · esc close`) with a case-preservation micro-preview; (d) fixed **288px** width, `rounded-lg` (8px) + `shadow-lg`; (e) empty state gains a subline. Where the handoff and this plan's Task-4 sketch disagreed, the handoff wins.
 - **Unicode word boundaries** — use `UNICODE_WORD_CHAR` from `@papia/text-core` `alupec/regex-utils`, never ASCII `\b`.
 - **Case preservation** — inserting into a leading-capital word yields a leading-capital replacement (`Tcheu` → `Muintu`).
 - **Prompt-cache / byte-identity is not relevant here** (no server prompt changes).
@@ -715,10 +716,24 @@ const closeOnEdit = EditorView.updateListener.of((update) => {
   if (update.docChanged || update.selectionSet) alternativesBridge.close();
 });
 
+// Dismiss when the editor scrolls — the anchor coords would otherwise drift
+// (handoff: "close on blur / outside click / editor scroll").
+const closeOnScroll = EditorView.domEventHandlers({
+  scroll() {
+    alternativesBridge.close();
+  },
+});
+
 export function alternativesExtension(): Extension {
-  return [alternativesKeymap, closeOnEdit];
+  return [alternativesKeymap, closeOnEdit, closeOnScroll];
 }
 ```
+
+> **Do NOT close on editor blur.** The popover takes DOM focus on open
+> (`ref.current?.focus()` in Task 4), which necessarily blurs the CM6 editor —
+> a blur-to-close handler would dismiss the popover the instant it opens. The
+> handoff's "close on blur" intent is satisfied by the component's
+> outside-pointer-down handler (Task 4) plus `closeOnScroll`/`closeOnEdit`/`Esc`.
 
 - [ ] **Step 4: Register the extension in `extensions.ts`**
 
@@ -800,7 +815,7 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
   ): JSX.Element | null;
   ```
 
-  Roving `↓/↑` selection, `Enter` inserts the highlighted item, `Escape` / outside-click closes, click inserts. Empty `alternatives` renders a muted "No alternatives" row.
+  **Layout = the handoff's flat list** (`.claude-design/design_handoff_alternatives_popover/`): a 288px `--popover` card with (1) a **header** (lightbulb + `ALTERNATIVES` eyebrow + query-word mono chip), (2) the ordered rows — mono word left, right-aligned **kind pill** (canonical=primary, synonym=muted, dialect=dim-gold, dialect label = bucket name), selected row = solid `--primary`, and (3) a **required footer** keyboard hint (`↑↓ move · ↵ insert · esc close`) that in the capitalized-query case adds a right-aligned `keeps X→Y` micro-preview. Roving `↓/↑` selection (clamped, no wrap), `Enter`/click inserts, `Escape`/outside-click closes. Empty `alternatives` renders the centered "No alternatives" + subline state with a collapsed `esc close` footer. Presentational only — casing on insert is applied downstream by `insertAlternative`, so `onInsert` receives the raw (lowercase) alternative; the component only _previews_ the capitalized form.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -808,7 +823,7 @@ Create `packages/skrebe-web/src/components/__tests__/AlternativesPopover.test.ts
 
 ```tsx
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { AlternativesPopover } from "../AlternativesPopover";
@@ -817,16 +832,19 @@ import type { WordAlternative } from "@papia/text-core";
 afterEach(cleanup);
 
 const anchor = { top: 100, left: 40 };
+// Handoff populated fixture — query "dzê" is distinct from every row word, so
+// the header chip / row words / preview never collide in text queries.
 const family: WordAlternative[] = [
-  { word: "txeu", kind: "canonical" },
-  { word: "muintu", kind: "synonym" },
-  { word: "tcheu", kind: "dialect", dialect: "badiu" },
+  { word: "fla", kind: "canonical" },
+  { word: "konta", kind: "synonym" },
+  { word: "papia", kind: "synonym" },
+  { word: "dizê", kind: "dialect", dialect: "badiu" },
 ];
 
 it("renders nothing when anchor is null", () => {
   const { container } = render(
     <AlternativesPopover
-      word="tcheu"
+      word="dzê"
       alternatives={family}
       anchor={null}
       onInsert={() => {}}
@@ -836,27 +854,57 @@ it("renders nothing when anchor is null", () => {
   expect(container.firstChild).toBeNull();
 });
 
-it("lists each alternative with its kind/dialect label", () => {
+it("renders the header (eyebrow + query chip) and a flat list of rows", () => {
   render(
     <AlternativesPopover
-      word="tcheu"
+      word="dzê"
       alternatives={family}
       anchor={anchor}
       onInsert={() => {}}
       onClose={() => {}}
     />
   );
-  expect(screen.getByText("txeu")).toBeTruthy();
-  expect(screen.getByText("muintu")).toBeTruthy();
-  expect(screen.getByText("tcheu")).toBeTruthy();
-  expect(screen.getByText(/badiu/i)).toBeTruthy();
+  expect(screen.getByText(/^alternatives$/i)).toBeTruthy(); // eyebrow
+  expect(screen.getByText("dzê")).toBeTruthy(); // query chip
+  expect(screen.getByText("fla")).toBeTruthy();
+  expect(screen.getByText("konta")).toBeTruthy();
+  expect(screen.getByText("dizê")).toBeTruthy();
+});
+
+it("labels each row's kind — dialect uses the bucket name, not the word 'dialect'", () => {
+  render(
+    <AlternativesPopover
+      word="dzê"
+      alternatives={family}
+      anchor={anchor}
+      onInsert={() => {}}
+      onClose={() => {}}
+    />
+  );
+  expect(screen.getByText("canonical")).toBeTruthy();
+  expect(screen.getAllByText("synonym")).toHaveLength(2);
+  expect(screen.getByText("badiu")).toBeTruthy();
+  expect(screen.queryByText("dialect")).toBeNull();
+});
+
+it("renders the required footer keyboard hint", () => {
+  render(
+    <AlternativesPopover
+      word="dzê"
+      alternatives={family}
+      anchor={anchor}
+      onInsert={() => {}}
+      onClose={() => {}}
+    />
+  );
+  expect(screen.getByText(/move.*insert.*close/i)).toBeTruthy();
 });
 
 it("inserts the first item on Enter and the arrow-selected item after ArrowDown", () => {
   const onInsert = vi.fn();
   render(
     <AlternativesPopover
-      word="tcheu"
+      word="dzê"
       alternatives={family}
       anchor={anchor}
       onInsert={onInsert}
@@ -875,14 +923,14 @@ it("inserts on click", () => {
   const onInsert = vi.fn();
   render(
     <AlternativesPopover
-      word="tcheu"
+      word="dzê"
       alternatives={family}
       anchor={anchor}
       onInsert={onInsert}
       onClose={() => {}}
     />
   );
-  fireEvent.click(screen.getByText("muintu"));
+  fireEvent.click(screen.getByText("konta"));
   expect(onInsert).toHaveBeenCalledWith(family[1]);
 });
 
@@ -890,7 +938,7 @@ it("closes on Escape", () => {
   const onClose = vi.fn();
   render(
     <AlternativesPopover
-      word="tcheu"
+      word="dzê"
       alternatives={family}
       anchor={anchor}
       onInsert={() => {}}
@@ -901,10 +949,36 @@ it("closes on Escape", () => {
   expect(onClose).toHaveBeenCalled();
 });
 
-it("shows an empty state when there are no alternatives", () => {
+it("previews case-preservation and displays rows capitalized when the query is capitalized", () => {
+  const onInsert = vi.fn();
+  const capFamily: WordAlternative[] = [
+    { word: "txeu", kind: "canonical" },
+    { word: "muintu", kind: "synonym" },
+  ];
   render(
     <AlternativesPopover
-      word="zzz"
+      word="Tcheu"
+      alternatives={capFamily}
+      anchor={anchor}
+      onInsert={onInsert}
+      onClose={() => {}}
+    />
+  );
+  // Rows preview the leading-capital form the insert will produce…
+  expect(screen.getByText("Txeu")).toBeTruthy();
+  expect(screen.getAllByText("Muintu").length).toBeGreaterThan(0);
+  // …and the footer shows the "keeps Tcheu→Muintu" micro-preview.
+  expect(screen.getByText(/keeps/i)).toBeTruthy();
+  // onInsert still receives the raw (lowercase) alternative — casing is applied
+  // downstream by insertAlternative, not by the presentational component.
+  fireEvent.keyDown(screen.getByRole("listbox"), { key: "Enter" });
+  expect(onInsert).toHaveBeenCalledWith(capFamily[0]);
+});
+
+it("shows the empty state (title + subline) with a collapsed footer", () => {
+  render(
+    <AlternativesPopover
+      word="kumida"
       alternatives={[]}
       anchor={anchor}
       onInsert={() => {}}
@@ -912,6 +986,8 @@ it("shows an empty state when there are no alternatives", () => {
     />
   );
   expect(screen.getByText(/no alternatives/i)).toBeTruthy();
+  expect(screen.getByText(/no synonyms or dialect variants/i)).toBeTruthy();
+  expect(screen.queryByText(/insert/i)).toBeNull(); // footer collapses to "esc  close"
 });
 ```
 
@@ -928,9 +1004,12 @@ Create `packages/skrebe-web/src/components/AlternativesPopover.tsx`:
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Lightbulb } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { WordAlternative } from "@papia/text-core";
 
 export interface AlternativesPopoverProps {
+  /** The queried caret word, in its original casing (drives header chip + case preview). */
   word: string;
   alternatives: WordAlternative[];
   anchor: { top: number; left: number } | null;
@@ -938,10 +1017,48 @@ export interface AlternativesPopoverProps {
   onClose: () => void;
 }
 
-function kindLabel(alt: WordAlternative): string {
-  if (alt.kind === "dialect") return alt.dialect ?? "dialect";
-  if (alt.kind === "synonym") return "synonym";
-  return "canonical";
+const PF = "var(--primary-foreground)";
+
+/** Right-aligned pill text: dialect rows show the bucket name, not "dialect". */
+function pillText(alt: WordAlternative): string {
+  return alt.kind === "dialect" ? (alt.dialect ?? "dialect") : alt.kind;
+}
+
+/** Per-kind pill colors (handoff §"Kind pill colors"); selected → translucent-white on primary. */
+function pillStyle(alt: WordAlternative, selected: boolean): CSSProperties {
+  const base: CSSProperties = {
+    marginLeft: "auto",
+    fontSize: 10,
+    fontWeight: 700,
+    letterSpacing: "0.02em",
+    textTransform: "lowercase",
+    borderRadius: 999,
+    padding: "2px 8px",
+  };
+  if (selected)
+    return { ...base, color: PF, background: "oklch(1 0 0 / 0.22)" };
+  if (alt.kind === "canonical")
+    return {
+      ...base,
+      color: "var(--primary)",
+      background: "var(--primary-muted)",
+    };
+  if (alt.kind === "synonym")
+    return {
+      ...base,
+      color: "var(--foreground-muted)",
+      background: "var(--background-tertiary)",
+    };
+  // dialect — dim gold derived from --accent
+  return {
+    ...base,
+    color: "oklch(0.45 0.13 68)",
+    background: "oklch(from var(--accent) l c h / 0.18)",
+  };
+}
+
+function capitalizeLead(w: string): string {
+  return w.length ? w[0].toUpperCase() + w.slice(1) : w;
 }
 
 export function AlternativesPopover({
@@ -952,30 +1069,33 @@ export function AlternativesPopover({
   onClose,
 }: AlternativesPopoverProps) {
   const [selected, setSelected] = useState(0);
-  const listRef = useRef<HTMLUListElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const empty = alternatives.length === 0;
+  const wasCapitalized =
+    word.length > 0 &&
+    word[0] === word[0].toUpperCase() &&
+    word[0] !== word[0].toLowerCase();
 
   // Reset the highlight whenever the queried word changes.
   useEffect(() => setSelected(0), [word]);
 
-  // Focus the list so it receives key events immediately on open.
+  // Focus the container so it receives key events immediately on open.
   useEffect(() => {
-    if (anchor) listRef.current?.focus();
+    if (anchor) ref.current?.focus();
   }, [anchor]);
 
-  // Close on outside click.
+  // Close on outside pointer-down (the handoff's "close on blur / outside click").
   useEffect(() => {
     if (!anchor) return;
     const onDown = (e: MouseEvent) => {
-      if (listRef.current && !listRef.current.contains(e.target as Node))
-        onClose();
+      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
   }, [anchor, onClose]);
 
   if (!anchor) return null;
-
-  const empty = alternatives.length === 0;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
@@ -993,42 +1113,175 @@ export function AlternativesPopover({
     }
   };
 
+  const footHint = empty ? "esc  close" : "↑↓ move · ↵ insert · esc close";
+  const preview =
+    wasCapitalized && !empty
+      ? { from: word, to: capitalizeLead(alternatives[selected].word) }
+      : null;
+
   return (
-    <ul
-      ref={listRef}
+    // Container owns focus + keydown (handoff §Container). Tokens: --popover / --border
+    // exist at :root; rounded-lg (=8px) and font-mono/font-sans come from Tailwind theme.
+    <div
+      ref={ref}
       role="listbox"
       aria-label={`Alternatives for ${word}`}
-      tabIndex={-1}
+      tabIndex={0}
       onKeyDown={onKeyDown}
-      className="fixed z-50 min-w-40 max-w-72 overflow-hidden rounded-md border border-border bg-card p-1 text-sm shadow-md focus:outline-none"
-      style={{ top: anchor.top + 4, left: anchor.left }}
+      className="fixed z-50 rounded-lg font-sans outline-none"
+      style={{
+        top: anchor.top + 6,
+        left: anchor.left,
+        width: 288,
+        background: "var(--popover)",
+        border: "1px solid var(--border)",
+        boxShadow: "0 10px 15px oklch(0 0 0 / 0.1)",
+        color: "var(--foreground)",
+      }}
     >
+      {/* Header — lightbulb + ALTERNATIVES eyebrow + query-word mono chip */}
+      <div
+        className="flex items-center gap-2"
+        style={{
+          padding: "9px 12px 8px",
+          borderBottom: "1px solid var(--border)",
+        }}
+      >
+        <Lightbulb
+          size={14}
+          strokeWidth={1.9}
+          aria-hidden
+          style={{ color: "var(--primary)", flexShrink: 0 }}
+        />
+        <span
+          style={{
+            fontSize: 10,
+            fontWeight: 700,
+            letterSpacing: "0.16em",
+            textTransform: "uppercase",
+            color: "var(--foreground-faint)",
+          }}
+        >
+          Alternatives
+        </span>
+        <span
+          className="font-mono"
+          style={{
+            marginLeft: "auto",
+            fontSize: 12.5,
+            fontWeight: 600,
+            color: "var(--foreground)",
+            background: "var(--background-tertiary)",
+            borderRadius: 5,
+            padding: "1px 7px",
+          }}
+        >
+          {word}
+        </span>
+      </div>
+
+      {/* Body */}
       {empty ? (
-        <li className="px-2 py-1.5 text-foreground-muted">No alternatives</li>
-      ) : (
-        alternatives.map((alt, i) => (
-          <li
-            key={`${alt.kind}:${alt.word}`}
-            role="option"
-            aria-selected={i === selected}
-            onMouseEnter={() => setSelected(i)}
-            onClick={() => onInsert(alt)}
-            className={`flex cursor-pointer items-center justify-between gap-3 rounded px-2 py-1.5 ${
-              i === selected
-                ? "bg-primary text-primary-foreground"
-                : "hover:bg-background-secondary"
-            }`}
+        <div style={{ padding: "20px 16px 22px", textAlign: "center" }}>
+          <div
+            style={{
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: "var(--foreground-muted)",
+            }}
           >
-            <span className="font-medium">{alt.word}</span>
-            <span
-              className={`text-xs ${i === selected ? "text-primary-foreground/80" : "text-foreground-faint"}`}
-            >
-              {kindLabel(alt)}
-            </span>
-          </li>
-        ))
+            No alternatives
+          </div>
+          <div
+            style={{
+              fontSize: 12,
+              lineHeight: 1.5,
+              marginTop: 5,
+              color: "var(--foreground-faint)",
+            }}
+          >
+            No synonyms or dialect variants for this word.
+          </div>
+        </div>
+      ) : (
+        <div style={{ padding: "5px 0" }}>
+          {alternatives.map((alt, i) => {
+            const isSel = i === selected;
+            return (
+              <div
+                key={`${alt.kind}:${alt.word}`}
+                role="option"
+                aria-selected={isSel}
+                onMouseEnter={() => setSelected(i)}
+                onClick={() => onInsert(alt)}
+                className="flex items-center"
+                style={{
+                  gap: 8,
+                  padding: "8px 12px",
+                  margin: "0 6px",
+                  borderRadius: 7,
+                  minHeight: 20,
+                  cursor: "pointer",
+                  background: isSel ? "var(--primary)" : undefined,
+                }}
+              >
+                <span
+                  className="font-mono"
+                  style={{
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    letterSpacing: "-0.01em",
+                    color: isSel ? PF : "var(--foreground)",
+                  }}
+                >
+                  {wasCapitalized ? capitalizeLead(alt.word) : alt.word}
+                </span>
+                <span style={pillStyle(alt, isSel)}>{pillText(alt)}</span>
+              </div>
+            );
+          })}
+        </div>
       )}
-    </ul>
+
+      {/* Footer — REQUIRED keyboard hint (+ case-preservation micro-preview) */}
+      <div
+        className="flex items-center"
+        style={{
+          gap: 10,
+          padding: "7px 12px",
+          borderTop: "1px solid var(--border)",
+          background: "var(--background-secondary)",
+        }}
+      >
+        <span
+          className="font-mono"
+          style={{ fontSize: 10.5, color: "var(--foreground-faint)" }}
+        >
+          {footHint}
+        </span>
+        {preview && (
+          <span
+            style={{
+              marginLeft: "auto",
+              fontSize: 10.5,
+              color: "var(--foreground-faint)",
+            }}
+          >
+            keeps{" "}
+            <span
+              className="font-mono"
+              style={{ color: "var(--foreground-muted)" }}
+            >
+              {preview.from}
+            </span>
+            →
+            <span className="font-mono" style={{ color: "var(--primary)" }}>
+              {preview.to}
+            </span>
+          </span>
+        )}
+      </div>
+    </div>
   );
 }
 ```
@@ -1386,7 +1639,11 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 | Empty-family "No alternatives" feedback                                                              | Task 3 (request) + Task 4 (render)                                                |
 | Close-on-edit staleness dismissal                                                                    | Task 3                                                                            |
 | Target-editor-only gating                                                                            | Task 3 (opt-in) + Task 6 (only target `<Editor>`)                                 |
-| Floating popover mirroring ProofreadPopover; keyboard nav                                            | Task 4                                                                            |
+| Floating popover (handoff flat layout: header + pill rows + footer); keyboard nav                    | Task 4                                                                            |
+| Required footer keyboard hint + case-preservation micro-preview (handoff delta)                      | Task 4                                                                            |
+| Pill kind labels w/ per-kind colors; dialect label = bucket name (handoff)                           | Task 4                                                                            |
+| Empty state = "No alternatives" + subline, collapsed footer (handoff)                                | Task 4                                                                            |
+| Close on editor scroll (handoff dismissal); no blur-close (popover steals focus)                     | Task 3                                                                            |
 | CM6→React bridge (mirrors `suggestionBridge`)                                                        | Task 5                                                                            |
 | Page wiring + `coordsAtPos` anchoring                                                                | Task 3 (`coordsAtPos`) + Task 6                                                   |
 | Source-pane exclusion / mobile deferral                                                              | Task 6 (source untouched); mobile = no touch trigger (Non-Goal, nothing to build) |

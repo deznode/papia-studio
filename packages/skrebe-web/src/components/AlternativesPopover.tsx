@@ -50,10 +50,11 @@ function pillStyle(alt: WordAlternative, selected: boolean): CSSProperties {
       color: "var(--foreground-muted)",
       background: "var(--background-tertiary)",
     };
-  // dialect — dim gold derived from --accent
+  // dialect — gold derived from --accent (both color + tint flip per theme,
+  // mirroring the canonical pill's own `var(--primary)` on `--primary-muted`).
   return {
     ...base,
-    color: "oklch(0.45 0.13 68)",
+    color: "var(--accent)",
     background: "oklch(from var(--accent) l c h / 0.18)",
   };
 }

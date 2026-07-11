@@ -13,6 +13,7 @@ import { FUNCTION_WORD_RULES } from "./rules/function-words.js";
 import { TMA_RULES } from "./rules/tma-consistency.js";
 import { NEGATION_RULES } from "./rules/ka-negation.js";
 import { PHONOLOGY_RULES } from "./rules/phonology.js";
+import { VARIANT_CORRECTION_RULES } from "./rules/variant-correction.js";
 
 // Types
 export type {
@@ -91,6 +92,11 @@ export {
 
 export { PHONOLOGY_RULES, PHONOLOGY_RULE } from "./rules/phonology.js";
 
+export {
+  VARIANT_CORRECTION_RULE,
+  VARIANT_CORRECTION_RULES,
+} from "./rules/variant-correction.js";
+
 // Word list utilities
 export {
   getWordList,
@@ -153,4 +159,5 @@ export const ALL_ALUPEC_RULES: ALUPECRule[] = [
   ...TMA_RULES,
   ...NEGATION_RULES,
   ...PHONOLOGY_RULES,
+  ...VARIANT_CORRECTION_RULES,
 ];

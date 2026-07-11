@@ -89,6 +89,7 @@ describe("insertAlternative", () => {
 // ---------------------------------------------------------------------------
 import {
   alternativesBridge,
+  alternativesExtension,
   runAlternatives,
   type AlternativesRequest,
 } from "../alternatives";
@@ -137,5 +138,36 @@ describe("runAlternatives", () => {
     const handled = runAlternatives(view);
     expect(handled).toBe(false);
     expect(opened).toHaveLength(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Teardown guard: when the target EditorView is destroyed (sourceView /
+// lineNumbers / monolingual toggles rebuild it, or the editor unmounts) the
+// extension must clear the React-side popover — otherwise a later insert would
+// dispatch into a dead view and silently drop the edit.
+// ---------------------------------------------------------------------------
+describe("alternativesExtension teardown", () => {
+  const origClose = alternativesBridge.close;
+  afterEach(() => {
+    alternativesBridge.close = origClose;
+  });
+
+  it("closes the bridge when the view is destroyed", () => {
+    let closes = 0;
+    alternativesBridge.close = () => {
+      closes++;
+    };
+    const view = new EditorView({
+      state: EditorState.create({
+        doc: "tcheu",
+        extensions: [alternativesExtension()],
+      }),
+      parent: document.body,
+    });
+
+    expect(closes).toBe(0);
+    view.destroy();
+    expect(closes).toBe(1);
   });
 });

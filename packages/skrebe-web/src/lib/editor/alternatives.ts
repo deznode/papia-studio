@@ -1,6 +1,10 @@
-import type { EditorState } from "@codemirror/state";
-import type { EditorView } from "@codemirror/view";
-import { UNICODE_WORD_CHAR } from "@papia/text-core";
+import { type Extension, type EditorState } from "@codemirror/state";
+import { keymap, EditorView } from "@codemirror/view";
+import {
+  UNICODE_WORD_CHAR,
+  getAlternatives,
+  type WordAlternative,
+} from "@papia/text-core";
 
 export interface CaretWord {
   from: number;
@@ -24,7 +28,8 @@ export function caretWordSpan(state: EditorState): CaretWord | null {
   let start = pos - line.from;
   let end = start;
 
-  const isWordChar = (ch: string): boolean => UNICODE_WORD_CHAR.test(ch);
+  const isWordChar = (ch: string | undefined): boolean =>
+    ch !== undefined && UNICODE_WORD_CHAR.test(ch);
 
   // Expand left, then right, over word characters.
   while (start > 0 && isWordChar(text[start - 1])) start--;
@@ -50,13 +55,14 @@ export function insertAlternative(
   replacement: string
 ): void {
   const original = view.state.sliceDoc(from, to);
+  const first = original.charAt(0); // "" when the span is empty
   const leadingCapital =
-    original.length > 0 &&
-    original[0] === original[0].toUpperCase() &&
-    original[0] !== original[0].toLowerCase();
+    first !== "" &&
+    first === first.toUpperCase() &&
+    first !== first.toLowerCase();
   const insert =
     leadingCapital && replacement.length > 0
-      ? replacement[0].toUpperCase() + replacement.slice(1)
+      ? replacement.charAt(0).toUpperCase() + replacement.slice(1)
       : replacement;
 
   view.dispatch({
@@ -64,4 +70,72 @@ export function insertAlternative(
     selection: { anchor: from + insert.length },
     userEvent: "input.replace",
   });
+}
+
+export interface AlternativesRequest {
+  word: string;
+  from: number;
+  to: number;
+  alternatives: WordAlternative[];
+  coords: { top: number; left: number } | null;
+  view: EditorView;
+}
+
+/**
+ * Mutable seam between the CM6 command and React. The `useAlternativesPopover`
+ * hook overwrites `open`/`close` on mount (mirrors `suggestionBridge`); until
+ * then they are inert no-ops.
+ */
+export const alternativesBridge: {
+  open: (req: AlternativesRequest) => void;
+  close: () => void;
+} = {
+  open: () => {},
+  close: () => {},
+};
+
+/**
+ * Resolve the caret word's family and open the popover. Returns false (so the
+ * `Mod-.` chord falls through to defaults) only when the caret is not on a
+ * word — a known word with no alternatives still opens an empty-state popover.
+ */
+export function runAlternatives(view: EditorView): boolean {
+  const span = caretWordSpan(view.state);
+  if (!span) return false;
+
+  const { alternatives } = getAlternatives(span.word);
+  const rect = view.coordsAtPos(span.from);
+  const coords = rect ? { top: rect.bottom, left: rect.left } : null;
+
+  alternativesBridge.open({
+    word: span.word,
+    from: span.from,
+    to: span.to,
+    alternatives,
+    coords,
+    view,
+  });
+  return true;
+}
+
+// `Mod-.` at default precedence — below the lint "Quick Fix" keymap (Prec.high),
+// which returns false when there is no fix at the caret, so this handler then
+// takes over.
+const alternativesKeymap = keymap.of([{ key: "Mod-.", run: runAlternatives }]);
+
+// Dismiss a stale popover when the doc or selection changes out from under it.
+const closeOnEdit = EditorView.updateListener.of((update) => {
+  if (update.docChanged || update.selectionSet) alternativesBridge.close();
+});
+
+// Dismiss when the editor scrolls — the anchor coords would otherwise drift
+// (handoff: "close on blur / outside click / editor scroll").
+const closeOnScroll = EditorView.domEventHandlers({
+  scroll() {
+    alternativesBridge.close();
+  },
+});
+
+export function alternativesExtension(): Extension {
+  return [alternativesKeymap, closeOnEdit, closeOnScroll];
 }

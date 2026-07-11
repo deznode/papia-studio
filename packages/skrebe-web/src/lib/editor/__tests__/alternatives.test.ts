@@ -81,3 +81,61 @@ describe("insertAlternative", () => {
     expect(view.state.selection.main.head).toBe(6);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Task 3: runAlternatives command (uses real wordlist relations — "fraz" is the
+// sanpajudu variant of "frazi"; "tcheu"/"muintu" from the plan sketch are not
+// in the wordlist).
+// ---------------------------------------------------------------------------
+import {
+  alternativesBridge,
+  runAlternatives,
+  type AlternativesRequest,
+} from "../alternatives";
+
+describe("runAlternatives", () => {
+  let opened: AlternativesRequest[] = [];
+  const origOpen = alternativesBridge.open;
+  const origClose = alternativesBridge.close;
+
+  afterEach(() => {
+    alternativesBridge.open = origOpen;
+    alternativesBridge.close = origClose;
+    opened = [];
+  });
+
+  function withCaretOn(doc: string, head: number): EditorView {
+    const state = EditorState.create({ doc, selection: { anchor: head } });
+    const view = new EditorView({ state, parent: document.body });
+    views.push(view);
+    alternativesBridge.open = (req) => opened.push(req);
+    return view;
+  }
+
+  it("opens the bridge with the word's family when the caret is on a known word", () => {
+    // "di fraz": "fraz" spans indices 3..6; caret at 5 sits inside it.
+    const view = withCaretOn("di fraz", 5);
+    const handled = runAlternatives(view);
+    expect(handled).toBe(true);
+    expect(opened).toHaveLength(1);
+    const req = opened[0]!;
+    expect(req.word).toBe("fraz");
+    expect(req.from).toBe(3);
+    expect(req.to).toBe(7);
+    expect(req.alternatives.some((a) => a.word === "frazi")).toBe(true);
+  });
+
+  it("opens an empty-state request for a word with no family", () => {
+    const view = withCaretOn("zzzznotathing", 4);
+    const handled = runAlternatives(view);
+    expect(handled).toBe(true);
+    expect(opened[0]!.alternatives).toEqual([]);
+  });
+
+  it("returns false (falls through) when the caret is not on a word", () => {
+    const view = withCaretOn("a  b", 2);
+    const handled = runAlternatives(view);
+    expect(handled).toBe(false);
+    expect(opened).toHaveLength(0);
+  });
+});

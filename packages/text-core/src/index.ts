@@ -116,14 +116,30 @@ export {
 } from "./alupec/index.js";
 
 // Knowledge Graph (Phase 1) — word-node graph over the ALUPEC wordlist.
-export type { Relation, CanonicalMatch, WordVariants } from "./kg/index.js";
+export type {
+  Relation,
+  CanonicalMatch,
+  WordVariants,
+  WordAlternative,
+  WordAlternatives,
+} from "./kg/index.js";
 export {
   buildReverseIndex,
   rankCanonicalMatches,
   getCanonical,
   getVariants,
+  getAlternatives,
   getOrthographicVariantStrings,
 } from "./kg/index.js";
+
+// Unicode word-boundary helpers (single source of truth for word chars)
+export {
+  UNICODE_WORD_CHAR,
+  UNICODE_WORD_BEFORE,
+  UNICODE_WORD_AFTER,
+  unicodeWord,
+  escapeRegExp,
+} from "./alupec/index.js";
 
 export {
   FORBIDDEN_CHAR_RULES,

@@ -10,6 +10,7 @@ import {
   getOrthographicVariants,
   getDialectVariants,
   getSynonyms,
+  type Dialect,
   type WordEntry,
 } from "../alupec/wordlist.js";
 import type { CanonicalMatch } from "./types.js";
@@ -99,4 +100,67 @@ const orthographicVariantStrings: readonly string[] = (() => {
 /** Distinct orthographic variant strings, longest-first. */
 export function getOrthographicVariantStrings(): readonly string[] {
   return orthographicVariantStrings;
+}
+
+/** One insertable alternative for a queried word, with provenance for grouping. */
+export interface WordAlternative {
+  word: string;
+  kind: "canonical" | "synonym" | "dialect";
+  dialect?: Dialect;
+}
+
+/** A queried word's alternatives: synonyms + dialect variants (+ canonical). */
+export interface WordAlternatives {
+  word: string;
+  alternatives: WordAlternative[];
+}
+
+const ALT_KIND_RANK: Record<WordAlternative["kind"], number> = {
+  canonical: 0,
+  synonym: 1,
+  dialect: 2,
+};
+
+/**
+ * Assemble the insertable "word family" for a caret word: its synonyms and
+ * dialect variants, plus the canonical headword when the query is itself a
+ * variant. Orthographic variants are omitted (the linter corrects those the
+ * other way) and the query word never appears in its own family.
+ *
+ * This is the first consumer of the graph's non-correction edges. Pure.
+ */
+export function getAlternatives(word: string): WordAlternatives {
+  const key = word.toLowerCase();
+  const seen = new Map<string, WordAlternative>();
+
+  const add = (alt: WordAlternative): void => {
+    const k = alt.word.toLowerCase();
+    if (k === key || seen.has(k)) return;
+    seen.set(k, alt);
+  };
+
+  const addFamilyOf = (headword: string, includeCanonical: boolean): void => {
+    const hw = headword.toLowerCase();
+    if (includeCanonical) add({ word: headword, kind: "canonical" });
+    for (const s of getSynonyms(hw)) add({ word: s, kind: "synonym" });
+    for (const dialect of ["badiu", "sanpajudu"] as const)
+      for (const d of getDialectVariants(hw, dialect))
+        add({ word: d, kind: "dialect", dialect });
+  };
+
+  // Query as headword: its own synonyms + dialect variants.
+  addFamilyOf(key, false);
+
+  // Query as variant: resolve to canonical(s) and pull their families in.
+  for (const match of getCanonical(key)) {
+    if (match.relation === "orthographicVariantOf") continue;
+    addFamilyOf(match.word, true);
+  }
+
+  const alternatives = [...seen.values()].sort(
+    (a, b) =>
+      ALT_KIND_RANK[a.kind] - ALT_KIND_RANK[b.kind] ||
+      a.word.localeCompare(b.word)
+  );
+  return { word: key, alternatives };
 }

@@ -64,6 +64,8 @@ interface EditorProps {
    * monolingual mode.
    */
   proofreadOverlay?: boolean;
+  /** Enable the KG Alternatives popover keymap (target editor only). */
+  alternatives?: boolean;
   /**
    * Stale callback for the proofread paragraph-hash detector. Reads the
    * latest React-side `proofread.markOutdated` via a ref so toggling the
@@ -135,6 +137,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     tmGutterData,
     onAddToGlossary,
     proofreadOverlay = false,
+    alternatives = false,
     onProofreadStale,
     monolingual = false,
     lineNumbers = false,
@@ -216,6 +219,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         tmGutter,
         onAddToGlossary: stableOnAddToGlossary,
         proofreadOverlay,
+        alternatives,
         onProofreadStale: stableOnProofreadStale,
         monolingual,
         lineNumbers,
@@ -271,6 +275,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     tmGutter,
     stableOnAddToGlossary,
     proofreadOverlay,
+    alternatives,
     stableOnProofreadStale,
     // Structural extension swaps — flipping any of these re-creates the view
     // so the new theme + (optional) lineNumbers gutter + (W7 §9) source-view

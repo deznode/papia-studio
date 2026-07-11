@@ -31,6 +31,7 @@ import {
 } from "./glossary-decorations";
 import { proofreadOverlay } from "./proofread-overlay";
 import { createProofreadStaleDetector } from "../proofread/stale-detector";
+import { alternativesExtension } from "./alternatives";
 
 interface EditorExtensionOptions {
   /** Make editor read-only */
@@ -59,6 +60,11 @@ interface EditorExtensionOptions {
    * wire React callbacks.
    */
   proofreadOverlay?: boolean;
+  /**
+   * Enable the KG "Alternatives" popover keymap (Mod-.) on this editor.
+   * Target/Kriolu editor only. Fires below the lint Quick-Fix keymap.
+   */
+  alternatives?: boolean;
   /**
    * Stale callback for the proofread paragraph-hash detector. Wired only
    * when `proofreadOverlay` is true. Use a ref-closure on the caller side
@@ -242,6 +248,12 @@ export function createEditorExtensions(options: EditorExtensionOptions = {}) {
     extensions.push(lintTooltip);
     // Keyboard shortcut (Cmd/Ctrl+.) to apply fix at cursor (Phase 5: T029)
     extensions.push(lintKeymap);
+  }
+
+  // KG Alternatives popover (Mod-.), registered AFTER lintKeymap so the lint
+  // "Quick Fix" wins when a fix exists and this falls through otherwise.
+  if (options.alternatives) {
+    extensions.push(alternativesExtension());
   }
 
   if (options.segments) {

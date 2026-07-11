@@ -44,6 +44,21 @@ export function caretWordSpan(state: EditorState): CaretWord | null {
   };
 }
 
+/** True when the word's first character is an upper-case letter. */
+export function hasLeadingCapital(word: string): boolean {
+  const first = word.charAt(0); // "" when the word is empty
+  return (
+    first !== "" &&
+    first === first.toUpperCase() &&
+    first !== first.toLowerCase()
+  );
+}
+
+/** Upper-case the first character, leaving the rest untouched. */
+export function capitalizeLead(word: string): string {
+  return word.length ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
+
 /**
  * Replace [from, to) with `replacement`, preserving a leading capital from the
  * original span, in one undoable transaction, with the caret at the end.
@@ -55,14 +70,9 @@ export function insertAlternative(
   replacement: string
 ): void {
   const original = view.state.sliceDoc(from, to);
-  const first = original.charAt(0); // "" when the span is empty
-  const leadingCapital =
-    first !== "" &&
-    first === first.toUpperCase() &&
-    first !== first.toLowerCase();
   const insert =
-    leadingCapital && replacement.length > 0
-      ? replacement.charAt(0).toUpperCase() + replacement.slice(1)
+    hasLeadingCapital(original) && replacement.length > 0
+      ? capitalizeLead(replacement)
       : replacement;
 
   view.dispatch({

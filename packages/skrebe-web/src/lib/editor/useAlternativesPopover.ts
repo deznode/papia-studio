@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { WordAlternative } from "@papia/text-core";
 import {
   alternativesBridge,
@@ -33,8 +33,6 @@ export function useAlternativesPopover(): AlternativesPopoverState | null {
     };
   }, []);
 
-  const onClose = useCallback(() => setRequest(null), []);
-
   if (!request) return null;
 
   return {
@@ -48,6 +46,6 @@ export function useAlternativesPopover(): AlternativesPopoverState | null {
       insertAlternative(request.view, request.from, request.to, alt.word);
       setRequest(null);
     },
-    onClose,
+    onClose: () => setRequest(null),
   };
 }

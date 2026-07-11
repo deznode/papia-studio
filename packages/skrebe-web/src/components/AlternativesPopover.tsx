@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Lightbulb } from "lucide-react";
 import type { CSSProperties } from "react";
 import type { WordAlternative } from "@papia/text-core";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { capitalizeLead, hasLeadingCapital } from "@/lib/editor/alternatives";
 
 export interface AlternativesPopoverProps {
   /** The queried caret word, in its original casing (drives header chip + case preview). */
@@ -21,17 +23,19 @@ function pillText(alt: WordAlternative): string {
   return alt.kind === "dialect" ? (alt.dialect ?? "dialect") : alt.kind;
 }
 
+const BASE_PILL: CSSProperties = {
+  marginLeft: "auto",
+  fontSize: 10,
+  fontWeight: 700,
+  letterSpacing: "0.02em",
+  textTransform: "lowercase",
+  borderRadius: 999,
+  padding: "2px 8px",
+};
+
 /** Per-kind pill colors (handoff); selected → translucent-white on primary. */
 function pillStyle(alt: WordAlternative, selected: boolean): CSSProperties {
-  const base: CSSProperties = {
-    marginLeft: "auto",
-    fontSize: 10,
-    fontWeight: 700,
-    letterSpacing: "0.02em",
-    textTransform: "lowercase",
-    borderRadius: 999,
-    padding: "2px 8px",
-  };
+  const base = BASE_PILL;
   if (selected)
     return { ...base, color: PF, background: "oklch(1 0 0 / 0.22)" };
   if (alt.kind === "canonical")
@@ -54,10 +58,6 @@ function pillStyle(alt: WordAlternative, selected: boolean): CSSProperties {
   };
 }
 
-function capitalizeLead(w: string): string {
-  return w.length ? w.charAt(0).toUpperCase() + w.slice(1) : w;
-}
-
 export function AlternativesPopover({
   word,
   alternatives,
@@ -76,11 +76,7 @@ export function AlternativesPopover({
   const ref = useRef<HTMLDivElement>(null);
 
   const empty = alternatives.length === 0;
-  const first = word.charAt(0);
-  const wasCapitalized =
-    first !== "" &&
-    first === first.toUpperCase() &&
-    first !== first.toLowerCase();
+  const wasCapitalized = hasLeadingCapital(word);
 
   // Focus the container so it receives key events immediately on open.
   useEffect(() => {
@@ -88,14 +84,7 @@ export function AlternativesPopover({
   }, [anchor]);
 
   // Close on outside pointer-down (the handoff's "close on blur / outside click").
-  useEffect(() => {
-    if (!anchor) return;
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [anchor, onClose]);
+  useOnClickOutside(ref, onClose, anchor !== null);
 
   if (!anchor) return null;
 

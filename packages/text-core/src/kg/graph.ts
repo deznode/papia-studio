@@ -143,10 +143,9 @@ export function getAlternatives(word: string): WordAlternatives {
     const hw = headword.toLowerCase();
     if (includeCanonical) add({ word: headword, kind: "canonical" });
     for (const s of getSynonyms(hw)) add({ word: s, kind: "synonym" });
-    for (const d of getDialectVariants(hw, "badiu"))
-      add({ word: d, kind: "dialect", dialect: "badiu" });
-    for (const d of getDialectVariants(hw, "sanpajudu"))
-      add({ word: d, kind: "dialect", dialect: "sanpajudu" });
+    for (const dialect of ["badiu", "sanpajudu"] as const)
+      for (const d of getDialectVariants(hw, dialect))
+        add({ word: d, kind: "dialect", dialect });
   };
 
   // Query as headword: its own synonyms + dialect variants.

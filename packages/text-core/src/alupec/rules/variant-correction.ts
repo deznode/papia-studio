@@ -12,15 +12,12 @@
 
 import type { ALUPECRule, RuleContext, RuleMatch } from "../types.js";
 import { unicodeWord } from "../regex-utils.js";
-import { hasWord } from "../wordlist.js";
+import { hasWord, MIN_SUGGESTION_CONFIDENCE } from "../wordlist.js";
 import {
   getCanonical,
   getOrthographicVariantStrings,
   type CanonicalMatch,
 } from "../../kg/index.js";
-
-/** Mirrors the un-exported MIN_SUGGESTION_CONFIDENCE in wordlist.ts. */
-const MIN_SUGGESTION_CONFIDENCE = 0.5;
 
 function escapeRegExp(source: string): string {
   return source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

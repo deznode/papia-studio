@@ -8,28 +8,28 @@
  * dialect_variants (per-dialect), orthographic_variants, and synonyms.
  */
 
-import wordlistData from './alupec-wordlist.json' with { type: 'json' };
+import wordlistData from "./alupec-wordlist.json" with { type: "json" };
 
 /**
  * Part of speech categories
  */
 export type PartOfSpeech =
-  | 'noun'
-  | 'verb'
-  | 'adj'
-  | 'adv'
-  | 'prep'
-  | 'conj'
-  | 'pron'
-  | 'intj'
-  | 'art'
-  | 'other'
-  | 'unknown';
+  | "noun"
+  | "verb"
+  | "adj"
+  | "adv"
+  | "prep"
+  | "conj"
+  | "pron"
+  | "intj"
+  | "art"
+  | "other"
+  | "unknown";
 
 /**
  * Dialect variants
  */
-export type Dialect = 'badiu' | 'sanpajudu' | 'common';
+export type Dialect = "badiu" | "sanpajudu" | "common";
 
 /**
  * Per-dialect variant buckets. Always present on every WordEntry (may be empty).
@@ -92,7 +92,9 @@ export interface WordList {
 const wordlist = wordlistData as WordList;
 
 // Pre-compute lookup sets for O(1) access
-const wordSet = new Set<string>(wordlist.entries.map((e) => e.word.toLowerCase()));
+const wordSet = new Set<string>(
+  wordlist.entries.map((e) => e.word.toLowerCase())
+);
 const wordToEntry = new Map<string, WordEntry>();
 
 /**
@@ -108,7 +110,10 @@ const orthographicToWord = new Map<string, string>();
  * NOTE: Synonyms intentionally have no reverse map (per ADR-0011 §Decision —
  * synonyms are discoverable only via parent entry).
  */
-const dialectVariantToWord = new Map<string, { word: string; dialect: Dialect }>();
+const dialectVariantToWord = new Map<
+  string,
+  { word: string; dialect: Dialect }
+>();
 
 // Build word-to-entry, orthographic, and dialect variant lookup maps.
 for (const entry of wordlist.entries) {
@@ -120,16 +125,22 @@ for (const entry of wordlist.entries) {
   }
 
   for (const variant of entry.dialect_variants.badiu) {
-    dialectVariantToWord.set(variant.toLowerCase(), { word: lowerWord, dialect: 'badiu' });
+    dialectVariantToWord.set(variant.toLowerCase(), {
+      word: lowerWord,
+      dialect: "badiu",
+    });
   }
   for (const variant of entry.dialect_variants.sanpajudu) {
-    dialectVariantToWord.set(variant.toLowerCase(), { word: lowerWord, dialect: 'sanpajudu' });
+    dialectVariantToWord.set(variant.toLowerCase(), {
+      word: lowerWord,
+      dialect: "sanpajudu",
+    });
   }
 }
 
 // Build digraph-specific sets for fast lookup
-type Digraph = 'dj' | 'lh' | 'nh' | 'tx';
-const DIGRAPHS: Digraph[] = ['dj', 'lh', 'nh', 'tx'];
+type Digraph = "dj" | "lh" | "nh" | "tx";
+const DIGRAPHS: Digraph[] = ["dj", "lh", "nh", "tx"];
 const digraphSets = new Map<Digraph, Set<string>>(
   DIGRAPHS.map((d) => [d, new Set<string>()])
 );
@@ -196,7 +207,7 @@ export function getOrthographicCorrection(variant: string): string | undefined {
  * if not a known dialect variant.
  */
 export function isDialectVariant(
-  text: string,
+  text: string
 ): { word: string; dialect: Dialect } | undefined {
   return dialectVariantToWord.get(text.toLowerCase());
 }
@@ -209,9 +220,9 @@ export function isDialectVariant(
 export function getDialectVariants(word: string, dialect?: Dialect): string[] {
   const entry = getEntry(word);
   if (!entry) return [];
-  if (dialect === 'badiu') return [...entry.dialect_variants.badiu];
-  if (dialect === 'sanpajudu') return [...entry.dialect_variants.sanpajudu];
-  if (dialect === 'common') return [];
+  if (dialect === "badiu") return [...entry.dialect_variants.badiu];
+  if (dialect === "sanpajudu") return [...entry.dialect_variants.sanpajudu];
+  if (dialect === "common") return [];
   return [...entry.dialect_variants.badiu, ...entry.dialect_variants.sanpajudu];
 }
 
@@ -254,7 +265,7 @@ export function getWordsWithDigraph(digraph: Digraph): string[] {
  */
 export function isVerb(word: string): boolean {
   const entry = getEntry(word);
-  return entry?.pos === 'verb';
+  return entry?.pos === "verb";
 }
 
 /**
@@ -262,7 +273,7 @@ export function isVerb(word: string): boolean {
  */
 export function isNoun(word: string): boolean {
   const entry = getEntry(word);
-  return entry?.pos === 'noun';
+  return entry?.pos === "noun";
 }
 
 /**
@@ -283,10 +294,10 @@ export function searchByPrefix(prefix: string): WordEntry[] {
 }
 
 /** Minimum confidence to use an entry as a suggestion */
-const MIN_SUGGESTION_CONFIDENCE = 0.5;
+export const MIN_SUGGESTION_CONFIDENCE = 0.5;
 
 /** Known false positives for digraph suggestions */
-const DJ_EXCEPTIONS = new Set(['ja', 'ju', 'je']);
+const DJ_EXCEPTIONS = new Set(["ja", "ju", "je"]);
 const LH_EXCEPTIONS = new Set<string>();
 const NH_EXCEPTIONS = new Set<string>();
 
@@ -311,8 +322,8 @@ export function findDjForm(word: string): string | undefined {
   if (DJ_EXCEPTIONS.has(lowerWord)) return undefined;
 
   // If word starts with 'j', try replacing with 'dj'
-  if (lowerWord.startsWith('j')) {
-    const djForm = 'dj' + lowerWord.slice(1);
+  if (lowerWord.startsWith("j")) {
+    const djForm = "dj" + lowerWord.slice(1);
     if (hasWord(djForm) && meetsConfidence(djForm)) {
       return djForm;
     }
@@ -320,7 +331,7 @@ export function findDjForm(word: string): string | undefined {
 
   // Check if the word itself is a known orthographic variant pointing to a dj-word
   const correct = getOrthographicCorrection(lowerWord);
-  if (correct && correct.includes('dj') && meetsConfidence(correct)) {
+  if (correct && correct.includes("dj") && meetsConfidence(correct)) {
     return correct;
   }
 
@@ -339,18 +350,20 @@ export function findLhForm(word: string): string | undefined {
   if (LH_EXCEPTIONS.has(lowerWord)) return undefined;
 
   // Try replacing 'li' with 'lh' at various positions
-  const liIndex = lowerWord.indexOf('li');
+  const liIndex = lowerWord.indexOf("li");
   if (liIndex !== -1) {
-    const lhForm = lowerWord.slice(0, liIndex) + 'lh' + lowerWord.slice(liIndex + 2);
+    const lhForm =
+      lowerWord.slice(0, liIndex) + "lh" + lowerWord.slice(liIndex + 2);
     if (hasWord(lhForm) && meetsConfidence(lhForm)) {
       return lhForm;
     }
   }
 
   // Try replacing 'ly' with 'lh'
-  const lyIndex = lowerWord.indexOf('ly');
+  const lyIndex = lowerWord.indexOf("ly");
   if (lyIndex !== -1) {
-    const lhForm = lowerWord.slice(0, lyIndex) + 'lh' + lowerWord.slice(lyIndex + 2);
+    const lhForm =
+      lowerWord.slice(0, lyIndex) + "lh" + lowerWord.slice(lyIndex + 2);
     if (hasWord(lhForm) && meetsConfidence(lhForm)) {
       return lhForm;
     }
@@ -371,18 +384,20 @@ export function findNhForm(word: string): string | undefined {
   if (NH_EXCEPTIONS.has(lowerWord)) return undefined;
 
   // Try replacing 'ni' with 'nh' at various positions
-  const niIndex = lowerWord.indexOf('ni');
+  const niIndex = lowerWord.indexOf("ni");
   if (niIndex !== -1) {
-    const nhForm = lowerWord.slice(0, niIndex) + 'nh' + lowerWord.slice(niIndex + 2);
+    const nhForm =
+      lowerWord.slice(0, niIndex) + "nh" + lowerWord.slice(niIndex + 2);
     if (hasWord(nhForm) && meetsConfidence(nhForm)) {
       return nhForm;
     }
   }
 
   // Try replacing 'ny' with 'nh'
-  const nyIndex = lowerWord.indexOf('ny');
+  const nyIndex = lowerWord.indexOf("ny");
   if (nyIndex !== -1) {
-    const nhForm = lowerWord.slice(0, nyIndex) + 'nh' + lowerWord.slice(nyIndex + 2);
+    const nhForm =
+      lowerWord.slice(0, nyIndex) + "nh" + lowerWord.slice(nyIndex + 2);
     if (hasWord(nhForm) && meetsConfidence(nhForm)) {
       return nhForm;
     }
@@ -399,7 +414,7 @@ export function getVerbSet(): Set<string> {
   if (!_verbSet) {
     _verbSet = new Set<string>();
     for (const entry of wordlist.entries) {
-      if (entry.pos === 'verb') {
+      if (entry.pos === "verb") {
         _verbSet.add(entry.word.toLowerCase());
       }
     }
@@ -412,7 +427,7 @@ export function getNonVerbSet(): Set<string> {
   if (!_nonVerbSet) {
     _nonVerbSet = new Set<string>();
     for (const entry of wordlist.entries) {
-      if (entry.pos && entry.pos !== 'verb' && entry.pos !== 'unknown') {
+      if (entry.pos && entry.pos !== "verb" && entry.pos !== "unknown") {
         _nonVerbSet.add(entry.word.toLowerCase());
       }
     }

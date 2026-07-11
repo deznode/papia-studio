@@ -60,6 +60,21 @@ describe("scanVariantCorrections (synthetic)", () => {
     expect(m[0].expected).toBe("benvindu");
   });
 
+  it("longest-first span claiming: a longer variant suppresses a shorter, nested overlapping variant", () => {
+    const text = "E ben vindo li.";
+    const m = scanVariantCorrections(
+      text,
+      ctx(text.length),
+      depsFor({
+        "ben vindo": { word: "benvindu", confidence: 1 },
+        vindo: { word: "vindu", confidence: 1 },
+      })
+    );
+    expect(m).toHaveLength(1);
+    expect(m[0].found).toBe("ben vindo");
+    expect(m[0].expected).toBe("benvindu");
+  });
+
   it("preserves original case in found (for autofix)", () => {
     const text = "Tchobe txeu.";
     const m = scanVariantCorrections(

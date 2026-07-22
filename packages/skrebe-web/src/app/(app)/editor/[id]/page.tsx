@@ -2046,6 +2046,36 @@ export default function EditorPage() {
     [buildProofreadParagraphRequests, proofread, proofreadOptions]
   );
 
+  // Spec 059 (S12 Step 3, FR-001/FR-002) — shared emitter for the 4
+  // accept/reject call sites below. `segmentId` is deliberately omitted on
+  // approve: `useSkrebeController.onReviewEvent` treats `type: "approved"` +
+  // a truthy `segmentId` as a TM-ingestion trigger, keyed on `Segment.id` (a
+  // nanoid) — an unrelated ID space from this paragraph's `hash:offset`
+  // identity. Passing it would spuriously fire a "not saved to TM" toast on
+  // every proofread accept. Reject events pass `segmentId = paragraphId`
+  // (safe — the TM trigger never fires on `"rejected"`), so the Review Log
+  // panel can address the pending proposal directly.
+  const emitCorrectionEvent = useCallback(
+    (
+      type: "approved" | "rejected",
+      paragraphId: string,
+      proposal: { before: string; after: string },
+      segmentId?: string
+    ) => {
+      handleReviewEvent({
+        type,
+        ...(segmentId ? { segmentId } : {}),
+        data: {
+          kind: "review-correction",
+          paragraphId,
+          before: proposal.before,
+          after: proposal.after,
+        },
+      });
+    },
+    [handleReviewEvent]
+  );
+
   const handleProofreadAcceptAll = useCallback(async () => {
     const view = targetEditorRef.current?.getView();
     if (!view) return;
@@ -2075,22 +2105,7 @@ export default function EditorPage() {
         });
         // Spec 059 (S12 Step 3, FR-002) — log the correction so a later
         // recurrence-based reducer can mine it. Additive; no UX effect.
-        // Deliberately omits `segmentId`: `useSkrebeController.onReviewEvent`
-        // treats `type: "approved"` + a truthy `segmentId` as a TM-ingestion
-        // trigger (`handleApproval`), keyed on `Segment.id` (a nanoid) — an
-        // unrelated ID space from this paragraph's `hash:offset` identity.
-        // Passing it would spuriously fire a "not saved to TM" toast on
-        // every proofread accept. `paragraphId` already rides inside `data`,
-        // which is all `computeCorrectionStats` reads.
-        handleReviewEvent({
-          type: "approved",
-          data: {
-            kind: "review-correction",
-            paragraphId: proposal.paragraphId,
-            before: proposal.before,
-            after: proposal.after,
-          },
-        });
+        emitCorrectionEvent("approved", proposal.paragraphId, proposal);
       },
       acceptCard: proofread.acceptCard,
       markOutdated: proofread.markOutdated,
@@ -2100,7 +2115,7 @@ export default function EditorPage() {
       if (formatted.kind === "warning") toast.warning(formatted.message);
       else toast.success(formatted.message);
     }
-  }, [proofread, handleReviewEvent]);
+  }, [proofread, emitCorrectionEvent]);
 
   const handleProofreadAccept = useCallback(
     async (paragraphId: string) => {
@@ -2126,17 +2141,7 @@ export default function EditorPage() {
         proofread.acceptCard(paragraphId);
         // Spec 059 (S12 Step 3, FR-002) — log the correction so a later
         // recurrence-based reducer can mine it. Additive; no UX effect.
-        // Deliberately omits `segmentId` — see the matching comment in
-        // `handleProofreadAcceptAll` above (TM-ingestion side effect).
-        handleReviewEvent({
-          type: "approved",
-          data: {
-            kind: "review-correction",
-            paragraphId,
-            before: proposal.before,
-            after: proposal.after,
-          },
-        });
+        emitCorrectionEvent("approved", paragraphId, proposal);
       } catch (err) {
         // Any apply failure (stale or otherwise) flips the card outdated so
         // the user sees the Re-run path instead of a silent no-op.
@@ -2146,7 +2151,7 @@ export default function EditorPage() {
         }
       }
     },
-    [proofread, handleReviewEvent]
+    [proofread, emitCorrectionEvent]
   );
 
   /**
@@ -2159,20 +2164,11 @@ export default function EditorPage() {
     (paragraphId: string) => {
       const proposal = proofread.state.proposals[paragraphId];
       if (proposal) {
-        handleReviewEvent({
-          type: "rejected",
-          segmentId: paragraphId,
-          data: {
-            kind: "review-correction",
-            paragraphId,
-            before: proposal.before,
-            after: proposal.after,
-          },
-        });
+        emitCorrectionEvent("rejected", paragraphId, proposal, paragraphId);
       }
       proofread.ignoreCard(paragraphId);
     },
-    [proofread, handleReviewEvent]
+    [proofread, emitCorrectionEvent]
   );
 
   /**
@@ -2185,19 +2181,10 @@ export default function EditorPage() {
     for (const id of proofread.pendingIds) {
       const proposal = proofread.state.proposals[id];
       if (!proposal) continue;
-      handleReviewEvent({
-        type: "rejected",
-        segmentId: id,
-        data: {
-          kind: "review-correction",
-          paragraphId: id,
-          before: proposal.before,
-          after: proposal.after,
-        },
-      });
+      emitCorrectionEvent("rejected", id, proposal, id);
     }
     proofread.rejectAll();
-  }, [proofread, handleReviewEvent]);
+  }, [proofread, emitCorrectionEvent]);
 
   const handleProofreadEditAndAccept = useCallback(
     async (paragraphId: string, after: string) => {

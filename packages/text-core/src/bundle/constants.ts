@@ -3,10 +3,10 @@
  */
 
 /** Current bundle format version */
-export const BUNDLE_VERSION = '0.3';
+export const BUNDLE_VERSION = "0.4";
 
 /** Language codes */
 export const LANGUAGE = {
-  ENGLISH: 'en',
-  KRIOLU: 'kea',
+  ENGLISH: "en",
+  KRIOLU: "kea",
 } as const;

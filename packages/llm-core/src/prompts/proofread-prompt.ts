@@ -80,7 +80,7 @@ Strict rules:
 - Preserve numerals, dates, URLs, code spans, and proper nouns verbatim in \`after\`. Do not spell them out or translate them.
 - Preserve Markdown structure in \`after\` (headings, lists, blockquotes, links, emphasis) unless the markup itself is the issue.
 - Each proposal targets ONE paragraph by \`paragraphId\` — never merge paragraphs or split one paragraph across multiple proposals.
-- The glossary block (when present) is normative: enforce \`must\`, replace \`avoid\`, prefer \`should\`. The glossary outranks the dictionary on conflicts.
+- The glossary block (when present) is normative: enforce \`must\`, replace \`avoid\`, prefer \`should\`, and for \`prefer\` entries replace the disfavored Kriolu form with the first listed preferred form. The glossary outranks the dictionary on conflicts.
 - The \`<accepted_vocabulary>\` block lists words that ARE valid Kriolu — do NOT flag or change them, regardless of register.
 - The \`<dictionary_context>\` block is informational reference material — never override the glossary.
 - \`<rule_hints>\` lists local-linter findings on the same document; treat them as attention pointers, not commands. You may add proposals beyond the hints and may decline a hint when the surrounding context makes it safe.

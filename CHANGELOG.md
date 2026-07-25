@@ -11,7 +11,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 #### @papia/skrebe-web
 
-- **Public user docs at `/docs`** (spec [055-skrebe-docs-content](arkhe/specs/055-skrebe-docs-content/), [ADR-0028](docs/adr/0028-mdx-pipeline-for-skrebe-user-docs.md)): the P0 Skrebe user-facing docs corpus is now live — 10 MDX articles (4 tutorials, 3 how-tos, 2 references, 1 explanation) covering the bilingual editor, monolingual proofread mode, BYOK setup, the proofread queue, and free-tier rate limits. Served at `/docs/{quadrant}/{slug}` via the `next-mdx-remote` pipeline with `shiki` syntax highlighting and a frontmatter linter (`pnpm lint:docs`) wired into CI. Audit punch-list flips 10 cells 🔴 → ✅ in [docs-audit.md](docs/skrebe/10-product/docs-audit.md).
+- **Public user docs at `/docs`** (spec [061-skrebe-docs-content](arkhe/specs/061-skrebe-docs-content/), [ADR-0030](docs/adr/0030-mdx-pipeline-for-skrebe-user-docs.md)): the P0 Skrebe user-facing docs corpus is now live — 10 MDX articles (4 tutorials, 3 how-tos, 2 references, 1 explanation) covering the bilingual editor, monolingual proofread mode, BYOK setup, the proofread queue, and free-tier rate limits. Served at `/docs/{quadrant}/{slug}` via the `next-mdx-remote` pipeline with `shiki` syntax highlighting and a frontmatter linter (`pnpm lint:docs`) wired into CI. Audit punch-list flips 10 cells 🔴 → ✅ in [docs-audit.md](docs/skrebe/10-product/docs-audit.md).
+
+## [0.15.0] - 2026-06-28
+
+### Added
+
+#### @papia/desktop-shell
+
+- **Desktop shell — Phase 2: managed sidecar** (spec [055-adr0027-managed-sidecar](arkhe/specs/055-adr0027-managed-sidecar/), [ADR-0027](docs/adr/0027-desktop-shell-managed-localhost-agent.md)): the shell now **starts the speech server for you** — no more "run the server in a terminal" step. On launch it spawns, supervises, and (on quit) shuts down the FastAPI ASR sidecar, injecting the per-launch loopback token so transcription "just works" inside the app. macOS + system Python (`uv`) scope.
+  - **Lifecycle**: adopt-if-healthy (reuses an already-running sidecar instead of starting a duplicate), health-supervision with bounded restart + backoff, graceful shutdown (SIGTERM → 3s grace → SIGKILL) for the spawned sidecar only, and a parent-PID watchdog inside the sidecar so no orphaned Python process survives a shell crash.
+  - **Status banner**: the `/papia` page shows a live banner when the speech server is unmanaged, restarting, or unavailable (silent when healthy / in a normal browser tab).
+- **Desktop shell — Phase 1** (spec [054-adr0027-desktop-shell](arkhe/specs/054-adr0027-desktop-shell/), [ADR-0027](docs/adr/0027-desktop-shell-managed-localhost-agent.md)): a new workspace-excluded `packages/desktop-shell` — a thin Electron shell that loads the **hosted** Skrebe/Papia web app via `loadURL()` (no renderer fork). macOS-only (Apple Silicon), unsigned dev build.
+  - **Native layer**: system tray (hide-to-tray + Show/Hide/Quit), global summon hotkey (`Cmd/Ctrl+Shift+P`), `papia://` deep links with a single-instance lock (same-origin navigation contract), chromeless `hiddenInset` window, and window size/position persistence.
+  - **Loopback-token bridge**: the main process generates a per-launch 256-bit token and exposes it to the renderer via `contextBridge` as `window.electronAPI.getLoopbackToken()` under hardened `webPreferences` (`contextIsolation`/`sandbox` on, `nodeIntegration` off) — the only exposed surface. `skrebe-web` feature-detects the shell and attaches `Authorization: Bearer <token>` to ASR sidecar requests (sent-not-validated in Phase 1; validation is ADR Phase 2).
+
+#### @papia/skrebe-web
+
+- **Unified review model — translate inline diff + durable reviewed-marker** (spec [058-editor-review-unification](arkhe/specs/058-editor-review-unification/), [ADR-0029](docs/adr/0029-unified-review-model.md)): the two "AI proposes, you decide" surfaces — bilingual translate and monolingual proofread — now share one review pipeline.
+  - **Bilingual AI Draft** shows changes as a **per-hunk inline diff** in the rail, so you accept or reject each edit individually instead of swallowing a whole-paragraph rewrite.
+  - **Monolingual proofread** gains a **durable "reviewed" marker** per paragraph — once you've cleared a paragraph it stops being re-checked, even across sessions.
+  - **Document format v0.3 → v0.4**: existing documents migrate automatically and losslessly on open (`migrateV03toV04`; the old `approved` status maps to `reviewed`). No action needed.
+- **Translation Memory panel** (spec [057-tm-panel](arkhe/specs/057-tm-panel/), [#149](https://github.com/deznode/papia-studio/pull/149)): a right-rail panel that remembers your past sentence translations and offers them back while you work. Browse all memory or scope to the current document, search and filter, and insert a remembered translation into the current paragraph (CAT-tool style, bilingual documents). Delete single entries or clear all.
+- **Kriolu→Kriolu glossary `prefer` policy** (spec [056-prefer-glossary-policy](arkhe/specs/056-prefer-glossary-policy/), [ADR-0028](docs/adr/0028-glossary-prefer-policy.md), [#146](https://github.com/deznode/papia-studio/pull/146)): the glossary now supports a `prefer` policy that steers between two valid Kriolu spellings — a disfavored form is flagged in the Kriolu text and **one-click autofixed** to the preferred form. The policy is woven into both AI translate and proofread prompts so generated drafts use the preferred form too, and it quiets the "be consistent" nudge on words it already governs. Add it from the glossary entry editor like any other policy.
+- **Open two editor panels side by side** ([#145](https://github.com/deznode/papia-studio/pull/145)): on wide viewports (≥1440px) the docked panel header gets a split button and an "Open beside" chooser — pin one Action panel (Issues / Proofread / Review Log) next to one Reference panel (Glossary / Dictionary). Opt-in, session-only.
+- **Resizable editor panel dock + fluid canvas** ([#142](https://github.com/deznode/papia-studio/pull/142)): the editor's right rail is now a drag-to-resize dock (`PanelDock` + `usePanelWidth` hook + `lib/editor/panel-width.ts` clamp helper) with persisted width, and the editor canvas flexes fluidly to fill the remaining space.
+
+#### Project-wide
+
+- **kriolu-proofread overcorrection critic** ([#150](https://github.com/deznode/papia-studio/pull/150)): the `plugins/kriolu/` Claude Code plugin gains a fix-mode critic that catches over-aggressive proofread rewrites before they land. Developer tooling only — no change to the shipped Skrebe app.
+
+### Changed
+
+#### @papia/skrebe-web
+
+- **Refreshed the AI model catalog (June 2026)**: the server-funded Google default moves from `gemini-2.5-flash` to **`gemini-3.1-flash-lite`** — eval-picked for matching ALUPEC translation quality while running ~4× faster and ~6× cheaper. The provider lists were re-validated against live APIs: the Gemini 2.5 family is retired (it **shuts down 2026-10-16**) in favor of Gemini 3.1 Flash Lite / 3.5 Flash, Claude Opus 4.8 is added, and OpenAI defaults to GPT-4.1 (GPT-5.5 available). If you previously pinned a model in Settings, your choice is unchanged.
+
+#### @papia/inference
+
+- **Sidecar auth is now enforced** (spec [055-adr0027-managed-sidecar](arkhe/specs/055-adr0027-managed-sidecar/), [ADR-0027](docs/adr/0027-desktop-shell-managed-localhost-agent.md) §3): the loopback token flips from _sent-not-validated_ (Phase 1) to **validated**. Every authed endpoint now requires `Origin` + `Host` + `Authorization: Bearer <token>`, checked cheap→expensive, and the server **fails closed at boot** if `PAPIA_SIDECAR_TOKEN` is unset. `GET /api/health` stays open + contentless (liveness); model/device/version detail moves behind `?detail=1` (authed). A plain browser tab (no token) is intentionally rejected `401`. `/api/transcribe` adds §4 P0 hardening: single-flight (`429` when busy), a dual upload-size cap (`413`), and a generic `500` body that no longer leaks the exception. Host validation is exact-match (never suffix) to close the `evil.localhost` class of bug (CVE-2024-28224). Plain `pnpm dev:inference` (no token) is unaffected — it serves open liveness and fails authed endpoints closed.
+- **Sidecar binds `127.0.0.1` (was `0.0.0.0`)** ([ADR-0027](docs/adr/0027-desktop-shell-managed-localhost-agent.md) Phase 1): the FastAPI ASR server is **no longer reachable from the LAN** — a deliberate security fix. Local-dev ASR (`localhost`/`127.0.0.1` → `:8000`) is unaffected. CORS now allowlists `https://papia.studio` (never `*`); `skrebe-web` CSP `connect-src` permits `http://127.0.0.1:8000`.
 
 ## [0.14.0] - 2026-06-11
 

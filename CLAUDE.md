@@ -64,7 +64,7 @@ Browser (/papia) ─┬─[local]─> FastAPI localhost:8000
                               └── faster-whisper (GPU)
 ```
 
-The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioritized.
+Two Electron packages exist (both workspace-excluded): the legacy `packages/desktop` (ZeroMQ-era scaffolding, deprioritized per ADR-0007) and the active `packages/desktop-shell` (ADR-0027 Phase 1 thin shell over the hosted web app).
 
 ### Key Packages
 
@@ -73,6 +73,15 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
    - `src/preload/index.ts`: IPC bridge exposing `window.api`
    - `src/renderer/`: React app with Vite + Tailwind CSS 4
    - Uses `electron-vite` for build tooling
+
+1b. **packages/desktop-shell** - Electron thin shell *(ADR-0027 Phase 1 spec 054 + Phase 2 spec 055; workspace-excluded, self-managed install via `pnpm install --ignore-workspace`)*
+   - Loads the **hosted** Skrebe/Papia web app via `loadURL()` — no renderer bundle, no fork
+   - `src/main/`: lifecycle, `config.ts` (target-URL resolution), `token.ts` (per-launch 256-bit loopback token), hardened chromeless `window.ts`, `tray.ts`, `shortcuts.ts` (global hotkey), `protocol.ts` (`papia://` deep links + single-instance), `sidecar-ipc.ts` (status channels)
+   - **Managed sidecar (spec 055):** `src/main/sidecar/` spawns / supervises / shuts down the FastAPI sidecar. `spawn.ts` launches `uv run python -m src.http_server` in `packages/inference`, injecting the loopback token as `PAPIA_SIDECAR_TOKEN` (env, never argv/logs); `probe.ts` (liveness + authed health), `supervisor.ts` (poll + bounded restart/backoff; adopted sidecars monitored, never restarted), `shutdown.ts` (SIGTERM → 3s → SIGKILL, owned only), `state.ts` (status machine), `manager.ts` (probe → adopt-if-healthy / spawn → supervise). Orphan guard: `inference/src/watchdog.py` POSIX parent-PID self-exit. **Scope: macOS + system Python (`uv run`)** — bundled runtime, Windows Job Objects, and token rotation are deferred follow-ups.
+   - `src/preload/index.ts`: contextBridge exposes `getLoopbackToken`, `getSidecarStatus()`, and `onSidecarStatus(cb)` (status-string payload only — no token/PID/path). Renderer contract in `skrebe-web/src/lib/desktop/shell.ts`; the `/papia` `SidecarStatusBanner` consumes it.
+   - **Sidecar auth (spec 055, enforced):** the token is now **validated** server-side — every authed endpoint requires Origin + Host + Bearer token, fail-closed at boot (`inference/src/auth.py`, ADR-0027 §3). `GET /api/health` (no query) stays open + contentless; `?detail=1` and `/api/transcribe` are authed. A plain browser tab (no token) is rejected 401.
+   - Hardened webPreferences (`contextIsolation`/`sandbox` on, `nodeIntegration` off); no `zeromq`
+   - macOS-only, unsigned dev build (`pnpm dist`). Tests: `pnpm -C packages/desktop-shell test` (vitest, self-managed install)
 
 2. **packages/inference** - Python ASR server
    - `src/http_server.py`: FastAPI server for web-first ASR (port 8000)
@@ -83,11 +92,11 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 
 3. **packages/skrebe-web** - Next.js web app (Skrebe + Papia ASR)
    - Markdown translation editor for English → Kriolu (main route)
-   - `/editor/[id]` route: Document editor — renders split-view for bilingual bundles (`DocumentBundle.source` non-empty) and a single-pane **monolingual proofread mode** when `mode: "monolingual"` or `source` is empty/absent (spec 050, ADR-0022). Monolingual mode adds `[Proofread ▾]` + `[Register ▾]` toolbar affordances, a per-paragraph ✦ gutter button for inline-diff "Quick Polish", and a right-rail proposal queue for whole-document review. Mobile collapses the rail to a `BottomSheet` (50/90 snap).
+   - `/editor/[id]` route: Document editor — renders split-view for bilingual bundles (`DocumentBundle.source` non-empty) and a single-pane **monolingual proofread mode** when `mode: "monolingual"` or `source` is empty/absent (spec 050, ADR-0022). Monolingual mode adds `[Proofread ▾]` + `[Register ▾]` toolbar affordances, a per-paragraph ✦ gutter button for inline-diff "Quick Polish", and a right-rail proposal queue for whole-document review. Mobile collapses the rail to a `BottomSheet` (50/90 snap). On viewports ≥1440px the docked panel header shows a split (`Columns2`) button that opens an "Open beside" chooser, letting the user pin one Action panel (Issues/Proofread/Review Log) beside one Reference panel (Glossary/Dictionary) — opt-in dual-pane per the panel-system design handoff Feature C (always opens single-pane; the choice is session-only).
    - **Mode constraint:** FS-mode (folder storage) is monolingual-only per ADR-0023 — `FsAdapter.create()` rejects bilingual creation at the adapter boundary, and the StartChooser disables the Bilingual ChoiceCard in FS mode. In IDB mode, the document header's mode chip is a clickable dropdown that lets the user convert between mono and bilingual (the destructive bilingual→mono direction shows a confirm modal because `bundle.source` is dropped).
    - `/papia` route: ASR interface for speech-to-text (per ADR-0007)
    - `/dictionary` route: Dictionary workbench (bundled datasets + user "My Collections", per ADR-0020)
-   - `/glossary` route: Global glossary editor (normative `must`/`should`/`avoid` policies, per ADR-0021). Two-pane list+detail with D-badge cross-refs back into dictionary collections. Deep-link contract: `?selectedId={GlossaryEntry.id}`.
+   - `/glossary` route: Global glossary editor (normative `must`/`should`/`avoid`/`prefer` policies, per ADR-0021 + ADR-0028). Two-pane list+detail with D-badge cross-refs back into dictionary collections. Deep-link contract: `?selectedId={GlossaryEntry.id}`. The `prefer` policy (spec 056) is Kriolu→Kriolu: `source` = disfavored Kriolu form (flagged in the target/Kriolu text via `qc/glossary.ts` `checkPreferPolicy`, `unicodeWord` boundaries — not `\b`), `targets[0]` = preferred replacement (suggested + **autofixable** via the `data.expected` pipeline); serialized into translate **and** proofread prompts as a "PREFER" section (empty → byte-identical, ADR-0021). A `prefer` entry on a token suppresses the frequency-driven `AND_CONSISTENCY`/`AND_NP_NUDGE` finding on that token (post-filter at annotation aggregation — `linter.ts` + `useAnnotations.ts`). Schema stays glossary v1.0 (additive enum; older readers degrade gracefully).
    - `/settings` route: User preferences (theme, language model)
    - `api/translate` route: Server-side translation via Vercel AI SDK + Google Gemini. Accepts optional `dictionary?: DictionaryContext[]` field (capped 200 entries server-side); emits `<dictionary_context>` between `<accepted_vocabulary>` and `<source_text>` when non-empty (ADR-0021 prompt-cache invariance: empty → byte-identical to pre-spec-049).
    - `api/proofread` route: Server-side proofread via Vercel AI SDK `generateObject()` + Google Gemini (spec 050, ADR-0022). Mirrors translate's BYOK / rate-limit / `x-eval-run` posture; FR-007 caps (20,000 chars, 200 paragraphs, 200 rule hints) return HTTP 413 with explicit cap codes. Same XML-envelope prompt-cache invariance contract as translate.
@@ -127,7 +136,7 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
 - **macOS PATH**: The Electron main process uses `fix-path` to fix PATH when launched from Finder/Dock
 - **uv path**: Development assumes Homebrew location `/opt/homebrew/bin/uv` on Apple Silicon
 - **Python backend toggle**: Set `ENABLE_PYTHON_BACKEND = true` in `packages/desktop/src/main/index.ts` to enable the Python sidecar
-- **WATCHPACK_POLLING**: Must be set at the process level (`WATCHPACK_POLLING=true` in the npm script), NOT in `.env.local`. Prevents `EMFILE: too many open files` on macOS.
+- **Dev server uses Turbopack** (`next dev --turbopack`): native Rust file watching + incremental compilation. This replaced the old webpack dev + `WATCHPACK_POLLING=true` script, which had two problems on this monorepo: it was added to work around `EMFILE: too many open files`, but polling drove constant HMR recompiles whose retained webpack module graphs leaked the dev process to a ~17 GB heap OOM after ~1h. Turbopack fixes both — do **not** reintroduce `WATCHPACK_POLLING`. (Note: `next.config.ts` has no custom webpack config, so the migration is config-free.)
 
 ## Project Conventions
 
@@ -136,7 +145,7 @@ The Electron desktop app (`packages/desktop`) is scaffolding-only and deprioriti
   | File | Role | Schema |
   |---|---|---|
   | `papia.config.json` | **Settings** — AI provider, dialect, strict-spec | JSON, Zod, locked v1 |
-  | `papia.glossary.json` | **Normative vocabulary** — translation policy (must/should/avoid) | JSON, Zod, locked v1.0 |
+  | `papia.glossary.json` | **Normative vocabulary** — translation policy (must/should/avoid) + Kriolu→Kriolu `prefer` (ADR-0028) | JSON, Zod, v1.0 |
   | `papia.vocabulary.txt` | **Descriptive vocabulary** — words this project uses (suppresses both ALUPEC orthography rules and cSpell unknown-word findings) | plain text, sorted, `#` comments, cSpell-native |
 
   Don't conflate them. `papia.dictionary.json` (introduced in PR #112) is deprecated as of 0.4.0 — migrate entries into `papia.vocabulary.txt`. See [ADR-0025](docs/adr/0025-consolidate-vocabulary-files.md).

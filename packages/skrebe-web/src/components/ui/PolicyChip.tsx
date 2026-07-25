@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type Policy = "must" | "should" | "avoid";
+export type Policy = "must" | "should" | "avoid" | "prefer";
 export type PolicyChipSize = "sm" | "lg";
 
 export interface PolicyChipProps {
@@ -16,12 +16,14 @@ const POLICY_TOKEN: Record<Policy, string> = {
   must: "--success",
   should: "--warning",
   avoid: "--destructive",
+  prefer: "--primary",
 };
 
 const POLICY_LABEL: Record<Policy, string> = {
   must: "MUST",
   should: "SHOULD",
   avoid: "AVOID",
+  prefer: "PREFER",
 };
 
 const SIZE_CLASSES: Record<PolicyChipSize, string> = {

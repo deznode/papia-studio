@@ -1,8 +1,8 @@
 # Skrebe User-Docs Audit
 
-**Spec:** [054-skrebe-docs-audit](../../../arkhe/specs/054-skrebe-docs-audit/spec.md)
+**Spec:** [060-skrebe-docs-audit](../../../arkhe/specs/060-skrebe-docs-audit/spec.md)
 **Source-of-truth date:** 2026-06-04 (post spec-050 mode refactor + ADR-0023)
-**Author guidance:** [plan.md](../../../arkhe/specs/054-skrebe-docs-audit/plan.md)
+**Author guidance:** [plan.md](../../../arkhe/specs/060-skrebe-docs-audit/plan.md)
 
 This document is a **catalog**, not a docs deliverable. Every cell points to either an existing artifact or a gap. Downstream tickets in the punch list at the bottom drive the actual writing of user-facing docs.
 
@@ -440,7 +440,7 @@ The largest user surface. Sub-features listed below each get their own matrix.
 | Tutorial    | —          | —                                                                                 | —                                                                                                                     | —                                                                                                                         |
 | How-to      | —          | —                                                                                 | —                                                                                                                     | —                                                                                                                         |
 | Reference   | 🔴 missing | "Global cheatsheet: Cmd+K palette, j/k/y/n proofread, navigation, mode switches." | `packages/skrebe-web/src/hooks/useWorkbenchShortcuts.ts`, [spec 050](../../../arkhe/specs/050-proofread-mode/spec.md) | **drawer-shaped** (printable cheatsheet on `?` icon) + **public-shaped** mirror. **both**. P1 (very high value per word). |
-| Explanation | 🔴 missing | "Why no global `?` hotkey (editor-typing collision)."                             | [discuss output for spec 054](../../../arkhe/specs/054-skrebe-docs-audit/spec.md)                                     | Internal decision. **drawer-shaped** mini-note inline on the cheatsheet.                                                  |
+| Explanation | 🔴 missing | "Why no global `?` hotkey (editor-typing collision)."                             | [discuss output for spec 060](../../../arkhe/specs/060-skrebe-docs-audit/spec.md)                                     | Internal decision. **drawer-shaped** mini-note inline on the cheatsheet.                                                  |
 
 ---
 

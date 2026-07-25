@@ -6,11 +6,15 @@ import type { PresetDialect } from "./dialect/mapping.js";
 
 /**
  * Glossary enforcement policy
- * - must: Source term MUST be translated with one of the target terms (error if not)
+ * - must: Source term (English) MUST be translated with one of the target terms (error if not)
  * - should: Preferred translation, but alternatives allowed (warning if non-preferred)
- * - avoid: Term should NOT be used in target (error if found)
+ * - avoid: Target term (Kriolu) should NOT be used in target text (error if found)
+ * - prefer: Kriolu→Kriolu normative preference (spec 056 / ADR-0028). `source` is a
+ *   disfavored Kriolu form matched against the **target/Kriolu** text; `targets[0]` is the
+ *   preferred Kriolu replacement (suggested + auto-fixable). Unlike must/should, prefer is
+ *   keyed on Kriolu, so it works in monolingual mode where there is no source text.
  */
-export type GlossaryPolicy = "must" | "should" | "avoid";
+export type GlossaryPolicy = "must" | "should" | "avoid" | "prefer";
 
 /**
  * Register classification for a target term, per the catalog's

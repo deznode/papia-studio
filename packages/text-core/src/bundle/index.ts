@@ -17,6 +17,12 @@ export type {
   PersistedProofread,
   PersistedProofreadProposal,
   PersistedProofreadCategory,
+  // Unified review model (spec 058)
+  ReviewStatus,
+  ProposalCategory,
+  ProposalHunk,
+  Proposal,
+  ReviewRecord,
 } from "./types.js";
 
 // Constants
@@ -28,13 +34,24 @@ export { validateBundle } from "./validate.js";
 // Migration
 export { migrateBundle } from "./migrate.js";
 
-// Segment utilities
+// Segment / review-unit utilities (spec 058 — review axis keyed by paragraphId)
 export type {
   ParagraphInfo,
+  ReviewUnit,
+  ReviewUnitState,
+  ReviewTransition,
+  ReconcileReviewResult,
+  // Legacy `Segment.status` axis — removed when `useSegments` migrates to
+  // `review.units` (spec 058 T-09).
   SegmentTransition,
   ReconcileResult,
 } from "./segments.js";
-export { deriveSegments, reconcileSegments } from "./segments.js";
+export {
+  deriveSegments,
+  deriveReviewUnits,
+  reconcileReview,
+  reconcileSegments,
+} from "./segments.js";
 
 // Editor mode (spec 050 — proofread mode)
 export type { BundleMode } from "./mode.js";

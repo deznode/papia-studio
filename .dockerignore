@@ -3,12 +3,15 @@
 .gitignore
 
 # Dependencies (rebuilt in Docker)
-node_modules/
+# NOTE: patterns must be **/-prefixed to match nested package dirs. A bare
+# `node_modules/` is root-anchored and would let stale per-package
+# node_modules leak into the build context, clobbering the deps-stage layer.
+**/node_modules
 .pnpm-store/
 
 # Build artifacts
-.next/
-dist/
+**/.next
+**/dist
 *.tsbuildinfo
 
 # Environment files

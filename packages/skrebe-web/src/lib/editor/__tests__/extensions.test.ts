@@ -140,3 +140,14 @@ describe("createEditorExtensions — W7 §9 source view switch", () => {
     expect(state.doc.lines).toBe(3);
   });
 });
+
+describe("alternatives option", () => {
+  it("adds extensions only when enabled", () => {
+    const off = createEditorExtensions({ linting: true }).length;
+    const on = createEditorExtensions({
+      linting: true,
+      alternatives: true,
+    }).length;
+    expect(on).toBeGreaterThan(off);
+  });
+});

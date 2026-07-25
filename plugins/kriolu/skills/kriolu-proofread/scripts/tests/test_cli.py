@@ -61,3 +61,35 @@ def test_cli_imports_append_ledger_without_pythonpath() -> None:
     )
     assert "ModuleNotFoundError" not in result.stderr
     assert "--last-run-id" in result.stdout
+
+
+def test_cli_state_dir_reports_prepass(tmp_path) -> None:
+    """`cli.py state-dir` resolves the .kriolu dir and reports the prepass hook.
+
+    Used by WORKFLOW §2.7 to discover the optional deterministic pre-pass.
+    Absent/non-executable hook → `prepass_executable: false` (the portable
+    default); an executable `.kriolu/prepass` → `true`.
+    """
+    import json
+    import stat
+
+    repo = tmp_path / "repo"
+    (repo / ".kriolu").mkdir(parents=True)
+
+    # No hook yet → false.
+    res = _run_cli(["state-dir", "--start", str(repo)])
+    assert res.returncode == 0, res.stderr
+    out = json.loads(res.stdout)
+    assert out["state_dir"] == str((repo / ".kriolu").resolve())
+    assert out["prepass_executable"] is False
+
+    # Non-executable file → still false.
+    hook = repo / ".kriolu" / "prepass"
+    hook.write_text("#!/usr/bin/env bash\ntrue\n")
+    res = _run_cli(["state-dir", "--start", str(repo)])
+    assert json.loads(res.stdout)["prepass_executable"] is False
+
+    # Executable → true.
+    hook.chmod(hook.stat().st_mode | stat.S_IXUSR)
+    res = _run_cli(["state-dir", "--start", str(repo)])
+    assert json.loads(res.stdout)["prepass_executable"] is True

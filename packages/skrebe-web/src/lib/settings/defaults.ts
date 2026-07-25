@@ -1,3 +1,4 @@
+import { DEFAULT_GOOGLE_MODEL } from "../ai-providers";
 import type { AppSettings } from "./types";
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -9,6 +10,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   strictSpec: false,
   lineNumbers: false,
   aiProvider: "google",
-  aiModel: "gemini-2.5-flash",
+  aiModel: DEFAULT_GOOGLE_MODEL,
   tmFuzzyThreshold: 75,
 };

@@ -9,7 +9,8 @@ export type RightPanel =
   | "history"
   | "glossary"
   | "wordlist"
-  | "reviewlog";
+  | "reviewlog"
+  | "tm";
 
 // Lightweight metadata for list views (sidebar, home)
 export interface BundleListItem {

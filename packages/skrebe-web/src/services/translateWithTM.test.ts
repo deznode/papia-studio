@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { alignSentencePairs, normalizeTMKey } from "@papia/text-core";
 import type { TMEntry } from "@papia/text-core";
 
 // Mock translateToKriolu to avoid actual API calls
@@ -224,5 +225,183 @@ describe("translateWithTM", () => {
     });
     // Paragraph that fell through to the LLM has no TM entry.
     expect(result.segmentMatches?.[1]).toBeNull();
+  });
+
+  describe("sentence-grained splice (G2 Wave 4)", () => {
+    it("reuses matched sentences verbatim and only sends unmatched sentences to the LLM (splice)", async () => {
+      // TM knows sentence 1 of a two-sentence paragraph.
+      const tmEntries = [
+        makeTMEntry(
+          "The clinic opens at eight.",
+          "Klinika ta abri oitu ora.",
+          "the clinic opens at eight."
+        ),
+      ];
+
+      mockTranslate.mockResolvedValueOnce({
+        translation: "KR(Payment is cash only.)",
+        provider: "google",
+      });
+
+      const result = await translateWithTM(
+        "The clinic opens at eight. Payment is cash only.",
+        "Sotavento",
+        tmEntries
+      );
+
+      // Only the unmatched sentence hit the LLM.
+      expect(mockTranslate).toHaveBeenCalledTimes(1);
+      expect(mockTranslate).toHaveBeenCalledWith(
+        "Payment is cash only.",
+        "Sotavento",
+        undefined
+      );
+      // Stitched: reused TM target + LLM target joined by a space.
+      expect(result.translation).toBe(
+        "Klinika ta abri oitu ora. KR(Payment is cash only.)"
+      );
+      expect(result.tmHits).toBe(1);
+      expect(result.llmHits).toBe(1);
+      expect(result.totalParagraphs).toBe(1);
+      expect(result.segmentPartial?.[0]).toBe(true);
+      expect(result.segmentBands?.[0]).toBe("100%");
+    });
+
+    it("falls back to per-sentence translation when the LLM returns a different sentence count (G4)", async () => {
+      const tmEntries: TMEntry[] = [];
+      // First call (batched) returns ONE block for TWO sentences → drift → per-sentence.
+      mockTranslate
+        .mockResolvedValueOnce({
+          translation: "merged both sentences into one",
+          provider: "google",
+        })
+        .mockResolvedValueOnce({ translation: "KR one", provider: "google" })
+        .mockResolvedValueOnce({ translation: "KR two", provider: "google" });
+
+      const result = await translateWithTM(
+        "First sentence. Second sentence.",
+        "Sotavento",
+        tmEntries
+      );
+
+      // 1 batched attempt + 2 per-sentence = 3 calls.
+      expect(mockTranslate).toHaveBeenCalledTimes(3);
+      expect(result.translation).toBe("KR one KR two");
+      expect(result.tmHits).toBe(0);
+      expect(result.llmHits).toBe(2);
+    });
+
+    it("marks a fully-matched paragraph non-partial", async () => {
+      const tmEntries = [
+        makeTMEntry("One.", "Un.", "one."),
+        makeTMEntry("Two.", "Dos.", "two."),
+      ];
+
+      const result = await translateWithTM("One. Two.", "Sotavento", tmEntries);
+
+      expect(mockTranslate).not.toHaveBeenCalled();
+      expect(result.translation).toBe("Un. Dos.");
+      expect(result.tmHits).toBe(2);
+      expect(result.llmHits).toBe(0);
+      expect(result.segmentPartial?.[0]).toBe(false);
+      expect(result.segmentBands?.[0]).toBe("100%");
+    });
+
+    it("counts tmHits/llmHits at sentence grain across multiple paragraphs", async () => {
+      const tmEntries = [
+        makeTMEntry("Known one.", "Konxedu un.", "known one."),
+      ];
+
+      mockTranslate.mockResolvedValueOnce({
+        translation: "KR(Unknown one.)\n\nKR(Unknown two.)",
+        provider: "google",
+      });
+
+      const result = await translateWithTM(
+        "Known one. Unknown one.\n\nUnknown two.",
+        "Sotavento",
+        tmEntries
+      );
+
+      // 3 sentences total: 1 TM hit, 2 LLM hits (batched into a single call).
+      expect(result.tmHits).toBe(1);
+      expect(result.llmHits).toBe(2);
+      expect(mockTranslate).toHaveBeenCalledTimes(1);
+      expect(result.totalParagraphs).toBe(2);
+      expect(result.segmentPartial).toEqual([true, false]);
+    });
+  });
+
+  describe("count-mismatch paragraph entries round-trip (ingest → lookup)", () => {
+    /**
+     * Builds the TM entry the way ingestion really does — through
+     * `alignSentencePairs` — instead of hand-writing a sentence key. On a
+     * source/target sentence-count mismatch that yields ONE whole-paragraph
+     * entry, which per-sentence lookup alone can never reach.
+     */
+    function ingest(sourcePara: string, targetPara: string): TMEntry[] {
+      return alignSentencePairs(sourcePara, targetPara).map((pair) =>
+        makeTMEntry(pair.source, pair.target, normalizeTMKey(pair.source))
+      );
+    }
+
+    it("reuses a whole-paragraph entry stored on sentence-count mismatch", async () => {
+      // 3 source sentences vs 1 target sentence → one whole-paragraph entry.
+      const src = "It rained. We stayed home. The road flooded.";
+      const tmEntries = ingest(src, "Txobe txeu i nu fika na kasa.");
+      expect(tmEntries).toHaveLength(1);
+      expect(tmEntries[0]!.sentenceIndex).toBeUndefined();
+
+      const result = await translateWithTM(src, "Sotavento", tmEntries);
+
+      // Must resolve entirely from TM — no LLM call, no dead row.
+      expect(mockTranslate).not.toHaveBeenCalled();
+      expect(result.translation).toBe("Txobe txeu i nu fika na kasa.");
+      expect(result.provider).toBe("tm");
+      expect(result.llmHits).toBe(0);
+      // The entry covers all three sentences; tmHits is sentence-grained.
+      expect(result.tmHits).toBe(3);
+      expect(result.segmentBands?.[0]).toBe("100%");
+      expect(result.segmentPartial?.[0]).toBe(false);
+    });
+
+    it("prefers sentence-grained matches over the paragraph fallback", async () => {
+      // Count-match ingestion → two sentence entries...
+      const sentenceEntries = ingest("One. Two.", "Un. Dos.");
+      expect(sentenceEntries).toHaveLength(2);
+      // ...plus a stale whole-paragraph entry for the same text.
+      const paragraphEntry = makeTMEntry(
+        "One. Two.",
+        "STALE PARAGRAPH TARGET",
+        normalizeTMKey("One. Two.")
+      );
+
+      const result = await translateWithTM("One. Two.", "Sotavento", [
+        ...sentenceEntries,
+        paragraphEntry,
+      ]);
+
+      // Sentence matches win; the fallback never fires.
+      expect(result.translation).toBe("Un. Dos.");
+      expect(result.tmHits).toBe(2);
+    });
+
+    it("still sends a genuinely unknown paragraph to the LLM", async () => {
+      mockTranslate.mockResolvedValueOnce({
+        translation: "KR(A.)\n\nKR(B.)",
+        provider: "google",
+      });
+
+      const result = await translateWithTM(
+        "Wholly unknown one. Wholly unknown two.",
+        "Sotavento",
+        ingest("It rained. We stayed home.", "Txobe. Nu fika na kasa.")
+      );
+
+      expect(mockTranslate).toHaveBeenCalledTimes(1);
+      expect(result.tmHits).toBe(0);
+      expect(result.llmHits).toBe(2);
+      expect(result.segmentBands?.[0]).toBeNull();
+    });
   });
 });

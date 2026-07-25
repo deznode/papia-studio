@@ -64,6 +64,8 @@ interface EditorProps {
    * monolingual mode.
    */
   proofreadOverlay?: boolean;
+  /** Enable the KG Alternatives popover keymap (target editor only). */
+  alternatives?: boolean;
   /**
    * Stale callback for the proofread paragraph-hash detector. Reads the
    * latest React-side `proofread.markOutdated` via a ref so toggling the
@@ -100,6 +102,13 @@ interface EditorProps {
    * with no bridge wired and the proofread loop silently dies.
    */
   onViewEpochChange?: (epoch: number) => void;
+  /**
+   * Spec 057 (G7) — fires with the primary selection head offset whenever the
+   * selection changes (and on doc edits). Used by the Translation Memory panel
+   * to follow the cursor; wired only while that panel is visible so caret
+   * movement doesn't re-render the editor host otherwise.
+   */
+  onSelectionChange?: (offset: number) => void;
 }
 
 /**
@@ -128,11 +137,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     tmGutterData,
     onAddToGlossary,
     proofreadOverlay = false,
+    alternatives = false,
     onProofreadStale,
     monolingual = false,
     lineNumbers = false,
     sourceView = false,
     onViewEpochChange,
+    onSelectionChange,
   },
   ref
 ) {
@@ -143,6 +154,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   const onAddToGlossaryRef = useRef(onAddToGlossary);
   const onProofreadStaleRef = useRef(onProofreadStale);
   const onViewEpochChangeRef = useRef(onViewEpochChange);
+  const onSelectionChangeRef = useRef(onSelectionChange);
   const prevCoverageRef = useRef<Set<string>>(new Set());
 
   const glossaryTermsRef = useRef<GlossaryEntry[]>(glossaryEntries ?? []);
@@ -155,6 +167,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onAddToGlossaryRef.current = onAddToGlossary;
     onProofreadStaleRef.current = onProofreadStale;
     onViewEpochChangeRef.current = onViewEpochChange;
+    onSelectionChangeRef.current = onSelectionChange;
     glossaryTermsRef.current = glossaryEntries ?? [];
   });
   const glossarySource = useMemo(
@@ -206,6 +219,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
         tmGutter,
         onAddToGlossary: stableOnAddToGlossary,
         proofreadOverlay,
+        alternatives,
         onProofreadStale: stableOnProofreadStale,
         monolingual,
         lineNumbers,
@@ -214,6 +228,12 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
       EditorView.updateListener.of((update) => {
         if (update.docChanged && onChangeRef.current) {
           onChangeRef.current(update.state.doc.toString());
+        }
+        if (
+          (update.selectionSet || update.docChanged) &&
+          onSelectionChangeRef.current
+        ) {
+          onSelectionChangeRef.current(update.state.selection.main.head);
         }
       }),
     ];
@@ -255,6 +275,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     tmGutter,
     stableOnAddToGlossary,
     proofreadOverlay,
+    alternatives,
     stableOnProofreadStale,
     // Structural extension swaps — flipping any of these re-creates the view
     // so the new theme + (optional) lineNumbers gutter + (W7 §9) source-view

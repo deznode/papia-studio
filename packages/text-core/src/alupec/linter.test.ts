@@ -1439,3 +1439,54 @@ describe("DIGRAPH rules — skip mask", () => {
     ).toHaveLength(0);
   });
 });
+
+describe("prefer glossary collision suppression (spec 056 / ADR-0028)", () => {
+  let linter: ALUPECLinter;
+
+  beforeEach(() => {
+    linter = createLinter();
+    linter.register(AND_CONSISTENCY_RULE);
+  });
+
+  // i ×4, e ×2 → AND_CONSISTENCY flags the minority `e` (proven elsewhere).
+  const text = "pai i mae i fidju i tudu i amor. pai e mae. fidju e amor.";
+
+  it("control: AND_CONSISTENCY fires on the minority `e` without a prefer entry", () => {
+    const annotations = linter.lint(text);
+    expect(
+      annotations.filter((a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY")
+    ).toHaveLength(1);
+  });
+
+  it("a prefer entry on the same token suppresses the frequency-driven AND_CONSISTENCY finding", () => {
+    const annotations = linter.lint(text, {
+      glossary: [
+        { id: "e-to-i", source: "e", targets: ["i"], policy: "prefer" },
+      ],
+      // CLI always passes source; prefer matches against the target text only.
+      source: text,
+    });
+    // The explicit prefer decision wins: no frequency-rule duplicate on the `e` span.
+    expect(
+      annotations.filter((a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY")
+    ).toHaveLength(0);
+    // The prefer finding(s) remain.
+    expect(
+      annotations.filter((a) => a.rule_id?.startsWith("GLOSSARY_PREFER_"))
+        .length
+    ).toBeGreaterThan(0);
+  });
+
+  it("does not suppress ALUPEC findings on tokens with no matching prefer entry", () => {
+    const annotations = linter.lint(text, {
+      glossary: [
+        { id: "z-rule", source: "zzz", targets: ["qqq"], policy: "prefer" },
+      ],
+      source: text,
+    });
+    // No `zzz` in the text → prefer matches nothing → AND_CONSISTENCY still fires.
+    expect(
+      annotations.filter((a) => a.rule_id === "ALUPEC_FUNC_AND_CONSISTENCY")
+    ).toHaveLength(1);
+  });
+});

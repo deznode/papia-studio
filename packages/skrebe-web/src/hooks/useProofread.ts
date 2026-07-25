@@ -24,7 +24,7 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 
-import type { PersistedProofread } from "@papia/text-core";
+import type { ReviewRecord } from "@papia/text-core";
 
 import type { ProofreadProposal } from "@/lib/prompts";
 import {
@@ -319,22 +319,35 @@ export function proofreadReducer(
       return { ...state, activeOverlayParagraphId: action.id };
 
     case "HYDRATE": {
-      // Restore from a `DocumentBundle.proofread` snapshot. Start from a
-      // fresh initial state so we don't carry transient runtime fields
-      // (phase, errors, overlay) across a reload, then layer in the
-      // persisted bits. `applied` stays empty — the accepted text edit
-      // already lives in `bundle.target.text`. `outdated` stays empty —
-      // the stale-detector will re-derive it on the next CM6 update.
+      // Restore from the unified `DocumentBundle.review` record (spec 058).
+      // Start from a fresh initial state so we don't carry transient runtime
+      // fields (phase, errors, overlay) across a reload, then layer in the
+      // persisted bits. Only proofread-provenance proposals rehydrate the
+      // proofread cache; `applied` stays empty (the accepted text edit already
+      // lives in `bundle.target.text`); `outdated` stays empty (re-derived on
+      // the next CM6 update).
       const base = createInitialProofreadState();
       const nextProposals: Record<ParagraphId, ProofreadProposal> = {};
-      for (const proposal of action.snapshot.proposals) {
-        nextProposals[proposal.paragraphId] = proposal;
+      for (const p of action.review.pendingProposals) {
+        if (p.provenance !== "proofread") continue;
+        nextProposals[p.paragraphId] = {
+          paragraphId: p.paragraphId,
+          before: p.before,
+          after: p.after,
+          rationale: p.rationale,
+          categories: p.categories as ProofreadProposal["categories"],
+          ruleIds: p.ruleIds,
+        };
+      }
+      const ignored = new Set<ParagraphId>();
+      for (const [pid, unit] of Object.entries(action.review.units)) {
+        if (unit.ignored) ignored.add(pid);
       }
       return {
         ...base,
         proposals: nextProposals,
-        ignored: new Set(action.snapshot.ignored),
-        lastRunAt: action.snapshot.lastRunAt,
+        ignored,
+        lastRunAt: action.review.lastRunAt ?? null,
       };
     }
 
@@ -477,13 +490,12 @@ export interface UseProofread {
    */
   setActiveOverlay(id: ParagraphId | null): void;
   /**
-   * Spec 050 follow-up — restore the reducer from a persisted snapshot
-   * loaded off `DocumentBundle.proofread`. Called once per document load
-   * after the bundle hydrates; subsequent calls within the same doc
-   * (e.g. mode flip) are also safe — the reducer wipes runtime fields
-   * and re-applies the snapshot.
+   * Spec 058 (was spec 050 follow-up) — restore the reducer from the unified
+   * `DocumentBundle.review` record. Called once per document load after the
+   * bundle hydrates; subsequent calls within the same doc (e.g. mode flip) are
+   * also safe — the reducer wipes runtime fields and re-applies the record.
    */
-  hydrate(snapshot: PersistedProofread): void;
+  hydrate(review: ReviewRecord): void;
 
   // Derived selectors (memoized).
   orderedIds: ParagraphId[];
@@ -636,8 +648,8 @@ export function useProofread(options: UseProofreadOptions = {}): UseProofread {
     []
   );
 
-  const hydrate = useCallback<UseProofread["hydrate"]>((snapshot) => {
-    dispatch({ type: "HYDRATE", snapshot });
+  const hydrate = useCallback<UseProofread["hydrate"]>((review) => {
+    dispatch({ type: "HYDRATE", review });
   }, []);
 
   // Bulk-accept policy (T-11 acceptance: "skips cards with status ===

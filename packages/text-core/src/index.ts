@@ -24,10 +24,19 @@ export {
 } from "./bundle/index.js";
 export type {
   ParagraphInfo,
+  ReviewUnit,
+  ReviewUnitState,
+  ReviewTransition,
+  ReconcileReviewResult,
   SegmentTransition,
   ReconcileResult,
 } from "./bundle/index.js";
-export { deriveSegments, reconcileSegments } from "./bundle/index.js";
+export {
+  deriveSegments,
+  deriveReviewUnits,
+  reconcileReview,
+  reconcileSegments,
+} from "./bundle/index.js";
 
 // Editor mode (spec 050 — proofread mode)
 export type { BundleMode } from "./bundle/index.js";
@@ -38,6 +47,15 @@ export type {
   PersistedProofread,
   PersistedProofreadProposal,
   PersistedProofreadCategory,
+} from "./bundle/index.js";
+
+// Unified review model (spec 058 — ADR-0029)
+export type {
+  ReviewStatus,
+  ProposalCategory,
+  ProposalHunk,
+  Proposal,
+  ReviewRecord,
 } from "./bundle/index.js";
 
 // Sidecar schema (ADR-0012 P1 / spec 035) — companion `<id>.papia.json` for filesystem mode
@@ -96,6 +114,33 @@ export {
   DEFAULT_LINT_POLICY,
   ALL_ALUPEC_RULES,
 } from "./alupec/index.js";
+
+// Knowledge Graph (Phase 1) — word-node graph over the ALUPEC wordlist.
+export type {
+  Relation,
+  CanonicalMatch,
+  WordVariants,
+  WordAlternative,
+  WordAlternatives,
+} from "./kg/index.js";
+export {
+  buildReverseIndex,
+  rankCanonicalMatches,
+  getCanonical,
+  getVariants,
+  getAlternatives,
+  getOrthographicVariantStrings,
+} from "./kg/index.js";
+
+// Unicode word-boundary helpers (single source of truth for word chars)
+export {
+  UNICODE_WORD_CHAR,
+  UNICODE_WORD_BEFORE,
+  UNICODE_WORD_AFTER,
+  unicodeWord,
+  escapeRegExp,
+} from "./alupec/index.js";
+
 export {
   FORBIDDEN_CHAR_RULES,
   DIGRAPH_RULES,
@@ -206,6 +251,7 @@ export type {
 export { normalizeText, normalizeTMKey } from "./tokenizer/index.js";
 export {
   segmentSentences,
+  segmentSentenceTexts,
   tokenizeWords,
   detectPhrases,
   MWE_LIST,
@@ -223,6 +269,8 @@ export {
 // Translation Memory types and lookup
 export type { TMBand, TMEntry, TMLookupResult } from "./tm/index.js";
 export { tmLookupExact, tmLookup, tmLookupFuzzy } from "./tm/index.js";
+export { alignSentencePairs } from "./tm/index.js";
+export type { SentencePair } from "./tm/index.js";
 
 // Eval module
 export type { ALUPECComplianceResult } from "./eval/index.js";

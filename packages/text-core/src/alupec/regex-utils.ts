@@ -49,3 +49,11 @@ export const UNICODE_WORD_CHAR = new RegExp(`[${WORD_CHAR_CLASS}]`, "u");
 export function unicodeWord(escapedSource: string): string {
   return `${UNICODE_WORD_BEFORE}${escapedSource}${UNICODE_WORD_AFTER}`;
 }
+
+/**
+ * Escape regex metacharacters so a literal string can be embedded in a pattern.
+ * Pair with `unicodeWord` to match a literal token on Unicode word boundaries.
+ */
+export function escapeRegExp(source: string): string {
+  return source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}

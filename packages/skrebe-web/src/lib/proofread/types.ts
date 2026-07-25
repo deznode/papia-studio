@@ -14,7 +14,11 @@
  * soon as the stale-detector runs on the next CM6 update.
  */
 
-import type { PersistedProofread } from "@papia/text-core";
+import type {
+  Proposal,
+  ProposalCategory,
+  ReviewRecord,
+} from "@papia/text-core";
 
 import type { ProofreadProposal } from "@/lib/prompts";
 
@@ -133,13 +137,14 @@ export type ProofreadAction =
   | { type: "CLEAR_PARAGRAPH"; id: ParagraphId }
   | { type: "SET_OVERLAY"; id: ParagraphId | null }
   /**
-   * Spec 050 follow-up — restore a persisted snapshot loaded from
-   * `DocumentBundle.proofread`. Replaces `lastRunAt`, `proposals`, and
-   * `ignored`; resets `applied` / `outdated` / `errors` / phase to their
-   * initial values (applied state is already durable as bundle text;
-   * outdated will be re-derived on the next CM6 update).
+   * Spec 058 (was spec 050 follow-up) — restore the proofread reducer from the
+   * unified `DocumentBundle.review` record. The proofread-provenance
+   * `pendingProposals` rehydrate the proposal cache; `units[pid].ignored` flags
+   * rehydrate the `ignored` set; `lastRunAt` carries over. Resets `applied` /
+   * `outdated` / `errors` / phase to their initial values (applied state is
+   * already durable as bundle text; outdated re-derives on the next CM6 update).
    */
-  | { type: "HYDRATE"; snapshot: PersistedProofread };
+  | { type: "HYDRATE"; review: ReviewRecord };
 
 /** Derive the view-state for a single paragraph ID. */
 export function getProposalStatus(
@@ -176,64 +181,94 @@ export function getProposalIdsInDocumentOrder(
 }
 
 /**
- * Project the reducer state down to the persisted snapshot that rides on
- * `DocumentBundle.proofread`. Returns `undefined` when no run has happened
- * yet (`lastRunAt === null`) so untouched bundles stay byte-identical.
+ * Project the reducer state into the unified `DocumentBundle.review` record
+ * (spec 058). Returns `prevReview` unchanged when no run has happened yet
+ * (`lastRunAt === null`) so untouched bundles stay byte-identical AND any
+ * non-proofread review state already on the bundle (e.g. bilingual `reviewed`
+ * units from T-09) survives a monolingual reopen.
+ *
+ * Proofread proposals are lifted to `Proposal` with `provenance:"proofread"`.
+ * `hunks` is left empty — it is recomputed on demand from `before`/`after` by
+ * the overlay/reducer (`buildHunks`) and is never read back from persistence;
+ * this matches the migration's own output (`migrate.ts` v0.3→v0.4).
  *
  * `applied` proposals are filtered out — the accepted text edit is already
- * durable in `bundle.target.text`; storing the pre-accept `before/after`
- * shape here would be lossy duplication and confuse the rail on reopen.
- * `outdated` is also filtered — it's a runtime-only signal from the stale
- * detector and is re-derived on the next CM6 update.
+ * durable in `bundle.target.text`. `outdated` is filtered — it is a runtime-only
+ * stale signal, re-derived on the next CM6 update. `ignored` proposals stay in
+ * `pendingProposals` (historical context) and their dismissal rides on
+ * `units[pid].ignored`.
  */
 export function serializeForPersistence(
-  state: ProofreadState
-): PersistedProofread | undefined {
-  if (state.lastRunAt === null) return undefined;
-  const proposals: ProofreadProposal[] = [];
+  state: ProofreadState,
+  prevReview?: ReviewRecord
+): ReviewRecord | undefined {
+  if (state.lastRunAt === null) return prevReview;
+
+  const pendingProposals: Proposal[] = [];
   for (const id of Object.keys(state.proposals)) {
     if (state.applied.has(id)) continue;
     if (state.outdated.has(id)) continue;
-    // Ignored proposals stay in the queue: they're useful as historical
-    // context (the user dismissed this) and the `ignored` set below
-    // restores their dismissal status on hydrate.
-    const proposal = state.proposals[id];
-    if (proposal) proposals.push(proposal);
+    const p = state.proposals[id];
+    if (!p) continue;
+    pendingProposals.push({
+      paragraphId: p.paragraphId,
+      before: p.before,
+      after: p.after,
+      hunks: [],
+      rationale: p.rationale,
+      categories: p.categories as ProposalCategory[],
+      ruleIds: p.ruleIds,
+      provenance: "proofread",
+    });
   }
-  return {
-    lastRunAt: state.lastRunAt,
-    proposals,
-    ignored: Array.from(state.ignored),
-  };
+
+  // Preserve durable non-proofread unit statuses (bilingual `reviewed`/`edited`
+  // from T-09); refresh the proofread `ignored` flags from the live reducer.
+  const units: ReviewRecord["units"] = {};
+  for (const [pid, u] of Object.entries(prevReview?.units ?? {})) {
+    if (u.status !== "draft") units[pid] = { status: u.status };
+  }
+  for (const pid of state.ignored) {
+    const existing = prevReview?.units?.[pid];
+    units[pid] = { status: existing?.status ?? "draft", ignored: true };
+  }
+
+  const review: ReviewRecord = { units, pendingProposals };
+  if (state.lastRunAt) review.lastRunAt = state.lastRunAt;
+  return review;
 }
 
 /**
- * Structural equality on persisted proofread snapshots. Used by the
- * `page.tsx` mirror effect to break the `proofread.state → setBundle →
- * bundle → effect` cycle: if the freshly-serialized snapshot matches what's
- * already on the bundle, the effect skips the setBundle and the cycle
- * terminates. Proposal arrays are small (typically <20 entries) so this is
- * cheap enough to run on every reducer transition.
+ * Structural equality on `review` records, scoped to the fields the proofread
+ * mirror effect controls (lastRunAt, pending proposal identity/text, and unit
+ * status + ignored flags). Used by `page.tsx` to break the `proofread.state →
+ * setBundle → bundle → effect` cycle. `hunks` is intentionally not compared —
+ * it is derived and never authoritative.
  */
 export function proofreadSnapshotsEqual(
-  a: PersistedProofread | undefined,
-  b: PersistedProofread | undefined
+  a: ReviewRecord | undefined,
+  b: ReviewRecord | undefined
 ): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
-  if (a.lastRunAt !== b.lastRunAt) return false;
-  if (a.proposals.length !== b.proposals.length) return false;
-  if (a.ignored.length !== b.ignored.length) return false;
-  for (let i = 0; i < a.proposals.length; i++) {
-    const pa = a.proposals[i]!;
-    const pb = b.proposals[i]!;
+  if ((a.lastRunAt ?? null) !== (b.lastRunAt ?? null)) return false;
+  if (a.pendingProposals.length !== b.pendingProposals.length) return false;
+  for (let i = 0; i < a.pendingProposals.length; i++) {
+    const pa = a.pendingProposals[i]!;
+    const pb = b.pendingProposals[i]!;
     if (pa.paragraphId !== pb.paragraphId) return false;
     if (pa.before !== pb.before) return false;
     if (pa.after !== pb.after) return false;
     if (pa.rationale !== pb.rationale) return false;
   }
-  for (let i = 0; i < a.ignored.length; i++) {
-    if (a.ignored[i] !== b.ignored[i]) return false;
+  const aKeys = Object.keys(a.units);
+  if (aKeys.length !== Object.keys(b.units).length) return false;
+  for (const k of aKeys) {
+    const ua = a.units[k]!;
+    const ub = b.units[k];
+    if (!ub) return false;
+    if (ua.status !== ub.status) return false;
+    if (Boolean(ua.ignored) !== Boolean(ub.ignored)) return false;
   }
   return true;
 }

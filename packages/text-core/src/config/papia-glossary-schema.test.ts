@@ -54,6 +54,27 @@ describe("parsePapiaGlossary", () => {
     }
   });
 
+  it("accepts a prefer entry (Kriolu→Kriolu, spec 056) under version 1.0", () => {
+    const result = parsePapiaGlossary({
+      version: PAPIA_GLOSSARY_VERSION,
+      entries: [
+        {
+          id: "and-conj",
+          source: "y",
+          targets: ["ku"],
+          policy: "prefer",
+          notes: "Prefer ku over y for NP-coordination",
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.version).toBe(PAPIA_GLOSSARY_VERSION);
+      expect(result.value.entries[0]?.policy).toBe("prefer");
+    }
+  });
+
   it("accepts the optional $schema field", () => {
     const result = parsePapiaGlossary({
       $schema: "https://papia-studio.dev/schemas/glossary-v1.json",

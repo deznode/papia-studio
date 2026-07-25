@@ -45,6 +45,8 @@ interface SplitViewProps {
   onAddToGlossary?: (side: "source" | "target", selection: string) => void;
   /** Spec 050: forwarded to the **target** Editor instance only. */
   proofreadOverlay?: boolean;
+  /** KG Alternatives popover keymap — forwarded to the **target** Editor only. */
+  alternatives?: boolean;
   /** Spec 050: forwarded to the target Editor's stale-detector ViewPlugin. */
   onProofreadStale?: (paragraphId: string) => void;
   /**
@@ -74,6 +76,11 @@ interface SplitViewProps {
    * effects.
    */
   onTargetViewEpochChange?: (epoch: number) => void;
+  /**
+   * Spec 057 (G7) — forwarded to the **target** Editor's selection listener so
+   * the Translation Memory panel can follow the cursor.
+   */
+  onTargetSelectionChange?: (offset: number) => void;
 }
 
 const MIN_PANE_PCT = 20;
@@ -189,11 +196,13 @@ export function SplitView({
   onTogglePane,
   onAddToGlossary,
   proofreadOverlay,
+  alternatives,
   onProofreadStale,
   mode,
   lineNumbers = false,
   sourceView = false,
   onTargetViewEpochChange,
+  onTargetSelectionChange,
 }: SplitViewProps) {
   const isMonolingual = mode === "monolingual";
   const [dividerPosition, setDividerPosition] = useState(50);
@@ -369,11 +378,13 @@ export function SplitView({
         tmGutterData={tmGutterData}
         onAddToGlossary={onTargetAddToGlossary}
         proofreadOverlay={proofreadOverlay}
+        alternatives={alternatives}
         onProofreadStale={onProofreadStale}
         monolingual={isMonolingual}
         lineNumbers={lineNumbers}
         sourceView={sourceView}
         onViewEpochChange={onTargetViewEpochChange}
+        onSelectionChange={onTargetSelectionChange}
       />
       {!hasTargetText && targetEmptyAction && (
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -534,8 +545,10 @@ export function SplitView({
                 tmGutterData={tmGutterData}
                 onAddToGlossary={onTargetAddToGlossary}
                 proofreadOverlay={proofreadOverlay}
+                alternatives={alternatives}
                 onProofreadStale={onProofreadStale}
                 onViewEpochChange={onTargetViewEpochChange}
+                onSelectionChange={onTargetSelectionChange}
               />
               {!hasTargetText && targetEmptyAction && (
                 <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">
@@ -563,7 +576,7 @@ export function SplitView({
     if (hasTarget && isMonolingual && !sourceView) {
       return (
         <div className="flex flex-1 overflow-hidden bg-background-secondary px-7 pt-8 pb-8">
-          <div className="mx-auto flex w-full max-w-[760px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="mx-auto flex w-full max-w-[clamp(46rem,70ch,52rem)] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
             {/* targetEditor's outer `relative flex-1 overflow-hidden` fills the
              * card; CM6's monolingualTheme provides the manuscript padding
              * (36px / 40px on `.cm-content`). */}
@@ -674,8 +687,10 @@ export function SplitView({
             tmGutterData={tmGutterData}
             onAddToGlossary={onTargetAddToGlossary}
             proofreadOverlay={proofreadOverlay}
+            alternatives={alternatives}
             onProofreadStale={onProofreadStale}
             onViewEpochChange={onTargetViewEpochChange}
+            onSelectionChange={onTargetSelectionChange}
           />
           {!hasTargetText && targetEmptyAction && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6">

@@ -68,6 +68,7 @@ const defaultProps = {
   wordListCount: 0,
   versionCount: 0,
   reviewLogCount: 0,
+  translationMemoryCount: 0,
 };
 
 describe("MobileTabBar — mode-invariant chrome", () => {
@@ -144,20 +145,20 @@ describe("MobileTabBar — mode-invariant chrome", () => {
     expect(onToggle).toHaveBeenCalledWith("proofread");
   });
 
-  it("shows issue badge with count and severity", () => {
+  it("shows an issue badge (gold pill) with count", () => {
     const { container } = render(
-      <MobileTabBar {...defaultProps} issueCount={5} issuesSeverity="error" />
+      <MobileTabBar {...defaultProps} issueCount={5} />
     );
-    const badge = container.querySelector(".text-destructive");
+    const badge = container.querySelector(".text-accent-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("5");
   });
 
-  it("shows a primary-coloured proofread badge with proofreadProposalCount", () => {
+  it("shows a gold-pill proofread badge with proofreadProposalCount", () => {
     const { container } = render(
       <MobileTabBar {...defaultProps} proofreadProposalCount={3} />
     );
-    const badge = container.querySelector(".text-primary");
+    const badge = container.querySelector(".text-accent-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("3");
   });

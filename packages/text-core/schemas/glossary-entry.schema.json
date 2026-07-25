@@ -77,8 +77,8 @@
         },
         "policy": {
           "type": "string",
-          "enum": ["must", "should", "avoid"],
-          "description": "Enforcement level. 'must' = always use one of the targets. 'should' = preferred but not mandatory. 'avoid' = never use any of the targets (forbidden-terms list)."
+          "enum": ["must", "should", "avoid", "prefer"],
+          "description": "Enforcement level. 'must' = always use one of the targets. 'should' = preferred but not mandatory. 'avoid' = never use any of the targets (forbidden-terms list). 'prefer' = Kriolu→Kriolu preference: 'source' is a disfavored Kriolu form (flagged in the target text), 'targets[0]' is the preferred Kriolu replacement (suggested + auto-fixable)."
         },
         "notes": {
           "type": "string",

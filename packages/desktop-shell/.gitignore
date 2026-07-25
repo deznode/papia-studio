@@ -1,0 +1,8 @@
+node_modules/
+out/
+dist/
+
+# Re-include the tray icon build resources: the root .gitignore `build/` rule
+# otherwise excludes this package's runtime assets (packed into app.asar).
+!build/
+!build/**

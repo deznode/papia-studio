@@ -52,13 +52,16 @@ export interface DocumentBundle {
   mode?: "monolingual" | "bilingual";
 
   /**
-   * Persisted proofread review state (spec 050 follow-up). Lets the editor
-   * surface "last run X ago" on reopen and resume an in-flight review without
-   * re-spending tokens on the LLM call. `applied` proposals are NOT persisted
-   * here — the accepted text edit is already durable in `target.text`.
-   * Additive field; absent on every bundle that hasn't been proofread yet.
+   * Unified, mode-agnostic review state (spec 058 — ADR-0029, bundle v0.4).
+   * Reconciles the bilingual `Segment.status` axis and the monolingual
+   * `proofread` store into one paragraph-keyed record. v0.3 bundles upgrade
+   * to populate this field via `migrateBundle()` on read; the serializer
+   * emits v0.4. Absent on bundles that have never been reviewed.
+   *
+   * Replaces the removed `proofread?: PersistedProofread` field — proofread
+   * state now lives in `review.units` (status/ignored) + `review.pendingProposals`.
    */
-  proofread?: PersistedProofread;
+  review?: ReviewRecord;
 }
 
 /**
@@ -88,6 +91,89 @@ export interface PersistedProofread {
   proposals: PersistedProofreadProposal[];
   /** Paragraph IDs the user explicitly dismissed in the rail. */
   ignored: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Unified review model (spec 058 — ADR-0029)
+//
+// `Proposal`/`ReviewStatus`/`ReviewRecord` are the mode-agnostic generalizations
+// of the proofread-only `PersistedProofread*` shapes (above) and the
+// bilingual-only `Segment.status` review axis (below). Both translate and
+// proofread feed one pipeline producing `Proposal[]`; review state is a durable
+// paragraph-keyed `ReviewRecord` on the bundle. See `Proposal`/`ReviewRecord`.
+// ---------------------------------------------------------------------------
+
+/**
+ * Durable review state of a single paragraph, keyed by `paragraphId`.
+ * Generalizes `SegmentStatus`: `reviewed` replaces `approved` so one word fits
+ * both "TM-blessed" (bilingual) and "stop re-checking" (monolingual).
+ */
+export type ReviewStatus = "draft" | "edited" | "reviewed";
+
+/**
+ * Category of a proposed change. Superset of `PersistedProofreadCategory`
+ * (`orthography | glossary | style | register`) plus `"translation"` for
+ * translate-sourced proposals.
+ */
+export type ProposalCategory =
+  | "orthography"
+  | "glossary"
+  | "style"
+  | "register"
+  | "translation";
+
+/**
+ * A single coalesced del+ins accept unit within a proposal, paragraph-relative.
+ * Generalizes the `ProofreadHunk` shape from `@papia/skrebe-editor`
+ * (`proofread-overlay.ts`) so `buildHunks`/decoration anchoring operate on
+ * `Proposal` unchanged.
+ */
+export interface ProposalHunk {
+  /** Offset within `before` (paragraph-relative). */
+  beforeStart: number;
+  /** Exclusive offset within `before`. `beforeStart === beforeEnd` → pure insert. */
+  beforeEnd: number;
+  /** Text to insert after deleting `[beforeStart, beforeEnd)`. */
+  insText: string;
+}
+
+/**
+ * An ephemeral proposed change to one paragraph — "here's a suggested edit to
+ * this span" (accept/reject/edit per hunk, then discarded). Generalizes
+ * `PersistedProofreadProposal` + the in-flight `ActiveProposal`/`ProofreadHunk`.
+ * `provenance` is the only field that knows what seeded the proposal.
+ */
+export interface Proposal {
+  /** Content-hash identity of the target paragraph (`hash:offset`). */
+  paragraphId: string;
+  /** Current paragraph text the proposal was computed against. */
+  before: string;
+  /** Suggested replacement text. */
+  after: string;
+  /** Coalesced del+ins atomic accept units, in document order. */
+  hunks: ProposalHunk[];
+  /** Human-readable explanation shown in the popover/rail. */
+  rationale: string;
+  /** Change categories (orthography | glossary | style | register | translation). */
+  categories: ProposalCategory[];
+  /** Linter/glossary rule IDs that motivated the change. */
+  ruleIds: string[];
+  /** What seeded the proposal. */
+  provenance: "translate" | "proofread";
+}
+
+/**
+ * Durable, mode-agnostic review state for a bundle, keyed by `paragraphId`.
+ * Reconciles the two split stores (`Segment.status` ÷ `PersistedProofread`)
+ * into one record. See `DocumentBundle.review`.
+ */
+export interface ReviewRecord {
+  /** ISO 8601 timestamp of the most recent review run (any source). */
+  lastRunAt?: string;
+  /** Per-paragraph durable review status + dismissal flag. */
+  units: Record<string, { status: ReviewStatus; ignored?: boolean }>;
+  /** Proposals still pending review (resumable across reopen). */
+  pendingProposals: Proposal[];
 }
 
 export interface BundleMeta {

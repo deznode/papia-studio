@@ -5,13 +5,22 @@ import { toast } from "sonner";
 import { Languages } from "lucide-react";
 import {
   deriveSegments,
+  segmentParagraphs,
+  paragraphHash,
+  paragraphId as buildParagraphId,
   type DocumentBundle,
   type Annotation,
   type ReviewEvent,
   type GlossaryEntry,
+  type Proposal,
   type TMBand,
   type BundleMode,
 } from "@papia/text-core";
+import {
+  TranslateSource,
+  type TranslateServiceLike,
+  type ReviewUnitInput,
+} from "@papia/skrebe-editor";
 import { SplitView, type PaneToggleAction } from "./SplitView";
 import type { EditorHandle } from "./Editor";
 import {
@@ -37,12 +46,15 @@ import type { Variant } from "@/types";
  * invariant breaks (manual target edits, defensive fallback), we drop the
  * data rather than render misaligned dots. `segmentMatches` (when present)
  * carries the matched TM entry's source + target text and powers the
- * marker hover tooltip via `matchedSource` / `matchedTarget`.
+ * marker hover tooltip via `matchedSource` / `matchedTarget`. `partials`
+ * (when present, parallel to `bands`) flags paragraphs with mixed TM/LLM
+ * sentence coverage so the marker can render the `cm-tm-partial` variant.
  */
 function buildGutterDecorations(
   bands: (TMBand | null)[] | undefined,
   matches: (TMSegmentMatch | null)[] | undefined,
-  targetText: string
+  targetText: string,
+  partials?: boolean[]
 ): TMGutterDecoration[] {
   if (!bands || bands.length === 0) return [];
   const targetParas = deriveSegments(targetText);
@@ -66,15 +78,86 @@ function buildGutterDecorations(
       band,
       matchedSource: match?.source,
       matchedTarget: match?.target,
+      partial: partials?.[i] ?? false,
     });
   }
   return decorations;
+}
+
+/**
+ * Spec 058 T-07 (FR-008) — diff a freshly generated whole-document draft into
+ * per-paragraph `Proposal[]` via `TranslateSource`, so bilingual "AI Draft"
+ * feeds the shared review rail instead of replacing the target wholesale.
+ *
+ * Returns `null` (→ caller falls back to the wholesale insert) when:
+ *  - the target is empty (a first draft has nothing to diff against), or
+ *  - source/target/draft paragraph counts disagree (the bilingual split-view's
+ *    1:1 source⇄target assumption — and the translator's 1:1 stitching — don't
+ *    hold, so per-paragraph alignment isn't safe).
+ *
+ * Otherwise returns the proposals (possibly empty when the draft is identical
+ * to the current target). Proposals are keyed by the live target paragraphId
+ * (`hash:offset`) so the existing overlay/anchor/accept machinery locates them
+ * unchanged. `TranslateSource` itself drops no-op paragraphs (after === before).
+ */
+async function buildTranslateProposals(
+  bundle: DocumentBundle,
+  translation: string
+): Promise<Proposal[] | null> {
+  const sourceText = bundle.source?.text ?? "";
+  const targetText = bundle.target?.text ?? "";
+  if (!targetText.trim()) return null;
+
+  const sourceParas = segmentParagraphs(sourceText);
+  const targetParas = segmentParagraphs(targetText);
+  const draftParas = segmentParagraphs(translation);
+  if (
+    sourceParas.length === 0 ||
+    sourceParas.length !== targetParas.length ||
+    sourceParas.length !== draftParas.length
+  ) {
+    return null;
+  }
+
+  const afterById = new Map<string, string>();
+  const units: ReviewUnitInput[] = [];
+  for (let i = 0; i < targetParas.length; i++) {
+    const tp = targetParas[i]!;
+    const hash = await paragraphHash(tp.text);
+    const id = buildParagraphId({ hash, startOffset: tp.startOffset });
+    afterById.set(id, draftParas[i]!.text);
+    units.push({
+      paragraphId: id,
+      hash,
+      startOffset: tp.startOffset,
+      text: tp.text,
+      sourceText: sourceParas[i]!.text,
+    });
+  }
+
+  const service: TranslateServiceLike = {
+    translate: async ({ units: seeds }) =>
+      seeds.map((u) => ({
+        paragraphId: u.paragraphId,
+        after: afterById.get(u.paragraphId) ?? "",
+      })),
+  };
+  return new TranslateSource(service).generate(units, { mode: "whole-doc" });
 }
 
 interface EditorViewProps {
   bundle: DocumentBundle;
   onSourceChange: (text: string) => void;
   onTargetChange: (text: string) => void;
+  /**
+   * Spec 058 (T-07/FR-008) — bilingual "AI Draft" routes through
+   * `TranslateSource` instead of a wholesale `onTargetChange`. When the target
+   * already has text, the generated draft is diffed per paragraph into
+   * `Proposal[]` and handed up here; the page feeds them into the shared
+   * review rail/overlay. The wholesale path is kept only for the empty-target
+   * first draft (nothing to diff against → fast single insert).
+   */
+  onAiDraftProposals?: (proposals: Proposal[]) => void;
   variant: Variant;
   /** Annotations to display on target editor */
   annotations?: Annotation[];
@@ -103,6 +186,8 @@ interface EditorViewProps {
    * `setOverlayBridgeEffect` via `targetEditorRef`.
    */
   proofreadOverlay?: boolean;
+  /** KG Alternatives popover keymap — forwarded to the target Editor only. */
+  alternatives?: boolean;
   /**
    * Spec 050: callback invoked by the stale-detector ViewPlugin when an
    * active proposal's paragraph is edited under the hood. The page wires
@@ -133,12 +218,18 @@ interface EditorViewProps {
    * monolingual flip).
    */
   onTargetViewEpochChange?: (epoch: number) => void;
+  /**
+   * Spec 057 (G7) — forwarded to the target Editor's selection listener so the
+   * Translation Memory panel can follow the cursor.
+   */
+  onTargetSelectionChange?: (offset: number) => void;
 }
 
 export function EditorView({
   bundle,
   onSourceChange,
   onTargetChange,
+  onAiDraftProposals,
   variant,
   annotations,
   sourceEditorRef,
@@ -151,11 +242,13 @@ export function EditorView({
   onTogglePane,
   onAddToGlossary,
   proofreadOverlay,
+  alternatives,
   onProofreadStale,
   mode,
   lineNumbers,
   sourceView,
   onTargetViewEpochChange,
+  onTargetSelectionChange,
 }: EditorViewProps) {
   const [isTranslating, setIsTranslating] = useState(false);
   const [tmGutterData, setTmGutterData] = useState<TMGutterDecoration[]>([]);
@@ -186,28 +279,60 @@ export function EditorView({
             )
           : await translateToKriolu(sourceText, variant, translateOptions);
 
-      // Show TM/AI breakdown when TM contributed
-      if ("tmHits" in result) {
-        const tmResult = result as TMTranslationResult;
-        if (tmResult.tmHits > 0) {
-          const msg =
-            tmResult.llmHits > 0
-              ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
-              : `Translated: ${tmResult.tmHits} paragraphs from memory`;
-          toast.success(msg);
-        }
+      if (result.rateLimit) setQuota(result.rateLimit);
+
+      const tmResult =
+        "tmHits" in result ? (result as TMTranslationResult) : null;
+      if (tmResult && tmResult.tmHits > 0) {
+        const msg =
+          tmResult.llmHits > 0
+            ? `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
+            : `Translated: ${tmResult.tmHits} sentences from memory`;
+        toast.success(msg);
+      }
+
+      // Spec 058 T-07 (FR-008) — bilingual "AI Draft" as a ProposalSource.
+      // With existing target text we diff the draft per paragraph into
+      // reviewable `Proposal[]` and hand them up to the shared review rail;
+      // `result.translation` is NOT written wholesale. `buildTranslateProposals`
+      // returns `null` when there is nothing to diff against (empty target) or
+      // the paragraph structure can't be aligned — both fall back to the
+      // pre-058 wholesale insert.
+      const proposals = onAiDraftProposals
+        ? await buildTranslateProposals(bundle, result.translation)
+        : null;
+
+      // TM gutter bands anchor on the text the editor still displays: the
+      // CURRENT target (1:1 with source) for the reviewable diff path, the
+      // freshly-written translation for the wholesale path.
+      if (tmResult) {
+        const gutterText =
+          proposals !== null ? (bundle.target?.text ?? "") : result.translation;
         setTmGutterData(
           buildGutterDecorations(
             tmResult.segmentBands,
             tmResult.segmentMatches,
-            result.translation
+            gutterText,
+            tmResult.segmentPartial
           )
         );
       }
 
-      if (result.rateLimit) setQuota(result.rateLimit);
-      skipNextTargetChangeRef.current = true;
-      onTargetChange(result.translation);
+      if (proposals !== null) {
+        // Reviewable diff path — hand the per-paragraph diff to the review rail.
+        if (proposals.length > 0) {
+          onAiDraftProposals?.(proposals);
+        } else {
+          toast.info("AI draft matches the current translation — no changes.");
+        }
+      } else {
+        // Wholesale path — empty-target first draft, or paragraph structure
+        // changed so per-paragraph alignment isn't safe. Preserves pre-058
+        // behavior (write the whole translation, bands on the new text).
+        skipNextTargetChangeRef.current = true;
+        onTargetChange(result.translation);
+      }
+
       onReviewEvent?.({
         type: "generated",
         data: {
@@ -345,11 +470,13 @@ export function EditorView({
       onTogglePane={onTogglePane}
       onAddToGlossary={onAddToGlossary}
       proofreadOverlay={proofreadOverlay}
+      alternatives={alternatives}
       onProofreadStale={onProofreadStale}
       mode={mode}
       lineNumbers={lineNumbers}
       sourceView={sourceView}
       onTargetViewEpochChange={onTargetViewEpochChange}
+      onTargetSelectionChange={onTargetSelectionChange}
     />
   );
 }

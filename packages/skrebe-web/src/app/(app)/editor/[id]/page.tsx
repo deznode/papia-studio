@@ -8,8 +8,10 @@ import type {
   Annotation,
   BundleMode,
   GlossaryEntry,
-  PersistedProofread,
+  Proposal,
+  ReviewRecord,
   SuggestionCandidate,
+  TMEntry,
 } from "@papia/text-core";
 import {
   LANGUAGE,
@@ -17,6 +19,9 @@ import {
   buildSkrebeEditorPath,
   getBundleMode,
   segmentParagraphs,
+  deriveSegments,
+  normalizeTMKey,
+  tmLookup,
   paragraphHash,
   paragraphId as buildParagraphId,
   dictionaryWord,
@@ -41,7 +46,23 @@ import {
 } from "@/components/Dictionary/GlossaryEntryModal";
 import { ImportScopeDialog } from "@/components/ImportScopeDialog";
 import { WordListPanel } from "@/components/WordListPanel";
+import { TranslationMemoryPanel } from "@/components/TranslationMemoryPanel";
+import { useTranslationMemory } from "@/hooks/useTranslationMemory";
+import { replaceParagraphAtOffset } from "@/lib/editor/tm-insert";
 import { PanelIconStrip } from "@/components/PanelIconStrip";
+import { PanelDock } from "@/components/PanelDock";
+import { SecondaryPanelDock } from "@/components/SecondaryPanelDock";
+import { OpenBesideChooser } from "@/components/OpenBesideChooser";
+import { usePanelWidth } from "@/hooks/usePanelWidth";
+import { useViewportAtLeast } from "@/hooks/useViewportAtLeast";
+import { companionsOf, type PanelKey } from "@/lib/editor/panel-companions";
+import {
+  reconcileSecondary,
+  promoteOnPrimaryClose,
+  toggleSplit,
+  isPanelKey,
+  type SecondaryState,
+} from "@/lib/editor/dual-pane";
 import {
   WordEntryModal,
   type WordEntrySubmission,
@@ -113,6 +134,8 @@ import type { Variant, BundleListItem, RightPanel } from "@/types";
 
 // spec 050 — proofread mode (W3 + W4).
 import { ProofreadPopover } from "@/components/proofread/ProofreadPopover";
+import { AlternativesPopover } from "@/components/AlternativesPopover";
+import { useAlternativesPopover } from "@/lib/editor/useAlternativesPopover";
 import { ProofreadToolbar } from "@/components/proofread/ProofreadToolbar";
 import type { ProofreadRegister } from "@/components/proofread/ProofreadToolbar";
 import { ProposalRail } from "@/components/proofread/ProposalRail";
@@ -127,6 +150,7 @@ import { findLiveParagraphByHashPrefix } from "@/lib/proofread/locate-paragraph"
 import {
   proofreadSnapshotsEqual,
   serializeForPersistence,
+  type ProofreadProposal,
 } from "@/lib/proofread/types";
 import {
   acceptAllHunks,
@@ -143,6 +167,7 @@ import {
   type SpanRect,
 } from "@/lib/editor/proofread-overlay";
 import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
+import { computeCorrectionStats } from "@/lib/proofread/correction-stats";
 import { chipsFromProposal } from "@/lib/proofread/rule-labels";
 import {
   setActiveProposalsEffect,
@@ -184,6 +209,14 @@ export default function EditorPage() {
 
   // Right panel state (mutual exclusivity)
   const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>("none");
+  const [secondaryPanel, setSecondaryPanel] = useState<SecondaryState>(null);
+  const isWide = useViewportAtLeast(1440);
+  // Split affordance shows only on wide viewports with a pairable primary.
+  const canSplit =
+    isWide &&
+    activeRightPanel !== "none" &&
+    companionsOf(activeRightPanel as PanelKey).length > 0;
+  const { width: panelWidth, setWidth: setPanelWidth } = usePanelWidth();
   const isIssuesPanelExpanded = activeRightPanel === "issues";
   // Spec 050 refactor / W5 — docked Proofread panel; mutually exclusive with
   // the other right-strip panels. Mounted alongside IssuesPanel etc. below.
@@ -192,6 +225,18 @@ export default function EditorPage() {
   const isGlossaryExpanded = activeRightPanel === "glossary";
   const isWordListExpanded = activeRightPanel === "wordlist";
   const isReviewLogExpanded = activeRightPanel === "reviewlog";
+  const isTMExpanded = activeRightPanel === "tm";
+  // Spec 057 (G7) — Translation Memory panel. Live store + the target cursor
+  // offset that drives the "Matches for this paragraph" region. The cursor is
+  // only tracked while the panel is visible (see `onTargetSelectionChange`).
+  const {
+    entries: tmEntries,
+    count: tmCount,
+    deleteEntry: tmDeleteEntry,
+    clearAll: tmClearAll,
+  } = useTranslationMemory();
+  const [tmCursor, setTMCursor] = useState(0);
+  const isTMVisibleAsSecondary = secondaryPanel === "tm";
   const [activeAnnotationId, setActiveAnnotationId] = useState<
     string | undefined
   >();
@@ -326,9 +371,9 @@ export default function EditorPage() {
   // `useProofread()` is declared further down (its other state plumbing must
   // run first) so the load effect can't reach `proofread.hydrate` directly;
   // it reads through this ref, which the late mirror effect keeps current.
-  const proofreadHydrateRef = useRef<
-    ((snapshot: PersistedProofread) => void) | null
-  >(null);
+  const proofreadHydrateRef = useRef<((review: ReviewRecord) => void) | null>(
+    null
+  );
   // Bumped after rename succeeds so the FS-mode `<FileTree/>` re-fetches
   // `listFiles()` and shows the new filename without waiting for the
   // window-focus listener.
@@ -413,12 +458,12 @@ export default function EditorPage() {
                 : "Sotavento"
             );
           }
-          // Spec 050 follow-up — restore the proofread review state so the
-          // "last run X ago" chip and the pending proposal queue survive a
-          // refresh / document re-open. No-op when the bundle was never
-          // proofread.
-          if (pruned.proofread) {
-            proofreadHydrateRef.current?.(pruned.proofread);
+          // Spec 058 — restore the proofread review state from the unified
+          // `review` record so the "last run X ago" chip and the pending
+          // proposal queue survive a refresh / document re-open. No-op when the
+          // bundle was never reviewed.
+          if (pruned.review) {
+            proofreadHydrateRef.current?.(pruned.review);
           }
         }
       } catch (err) {
@@ -743,6 +788,25 @@ export default function EditorPage() {
   const setReviewLogFilter = editorController.reviewLog.setFilter;
   const reviewLogStats = editorController.reviewLog.stats;
 
+  // Spec 059 (S12 Step 3, FR-010) - Phase 1 dev-debug readout only. Validates
+  // whether real corrections produce recurring single-token swaps at a
+  // useful rate before any Phase 2 UI is scoped. No end-user surface, no
+  // persistence - deliberately re-computed on demand each time the log grows.
+  // Reads `bundle.reviewLog` directly (the raw, unfiltered log), NOT
+  // `reviewLogEvents` above - that's `useReviewLog`'s type-filtered,
+  // newest-first view for the panel UI, and would silently under-report
+  // (e.g. hide all `rejected` events, breaking permanent-suppression
+  // visibility) whenever the Review Log filter isn't set to "all".
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const stats = computeCorrectionStats(bundle?.reviewLog ?? [], {
+      docId: bundle?.meta?.id,
+    });
+    if (stats.length > 0) {
+      console.table(stats);
+    }
+  }, [bundle?.reviewLog, bundle?.meta?.id]);
+
   // Convert glossary and user words to lightweight prompt context types.
   // Suggestion candidates and AI prompt scaffolding share the linter's view of
   // the canonical glossary (project file when present in FS mode, IDB
@@ -817,6 +881,8 @@ export default function EditorPage() {
     useState<ProofreadRegister>("neutral");
   const [proofreadSkipStyle, setProofreadSkipStyle] = useState(false);
   const proofread = useProofread();
+  // KG Alternatives popover — CM6 keymap hands off to React via the bridge.
+  const alternatives = useAlternativesPopover();
   // Spec 050 follow-up — keep the load-time ref pointing at the live
   // `hydrate` callback so the bundle-load effect (declared further up) can
   // restore the persisted snapshot once the async load resolves.
@@ -824,19 +890,20 @@ export default function EditorPage() {
     proofreadHydrateRef.current = proofread.hydrate;
   }, [proofread.hydrate]);
 
-  // Spec 050 follow-up — mirror the proofread reducer into the bundle so the
-  // IDB autosave path naturally writes `DocumentBundle.proofread` on every
-  // reducer transition (accept / ignore / new run). `proofreadSnapshotsEqual`
-  // breaks the `setBundle → bundle changes → effect re-runs` cycle by
-  // short-circuiting when the snapshot already matches what's on the bundle.
-  // FS mode: the dedicated `useAutosaveOnSwitch` path writes content only,
-  // not the sidecar, so persistence in FS mode requires a separate save
-  // trigger (tracked as a follow-up — primary user flow is IDB).
+  // Spec 058 — mirror the proofread reducer into the bundle's unified `review`
+  // record so the IDB autosave path naturally writes `DocumentBundle.review` on
+  // every reducer transition (accept / ignore / new run). `serializeForPersistence`
+  // is fed the current `bundle.review` so non-proofread units (bilingual
+  // `reviewed`, T-09) are preserved; `proofreadSnapshotsEqual` breaks the
+  // `setBundle → bundle changes → effect re-runs` cycle by short-circuiting when
+  // the record already matches. FS mode: the dedicated `useAutosaveOnSwitch`
+  // path writes content only, not the sidecar, so review persistence stays
+  // IDB-only (spec Non-Goals — FS-mode review persistence is a follow-up).
   useEffect(() => {
     if (!bundle) return;
-    const snapshot = serializeForPersistence(proofread.state);
-    if (proofreadSnapshotsEqual(bundle.proofread, snapshot)) return;
-    setBundle({ ...bundle, proofread: snapshot });
+    const snapshot = serializeForPersistence(proofread.state, bundle.review);
+    if (proofreadSnapshotsEqual(bundle.review, snapshot)) return;
+    setBundle({ ...bundle, review: snapshot });
   }, [proofread.state, bundle]);
 
   // Activity-bar / mobile-tab badge: count only ACTIONABLE proposals.
@@ -1550,12 +1617,39 @@ export default function EditorPage() {
     });
   }, []);
 
+  // Dual-pane is ≥1440px only — drop the secondary if the window narrows.
+  useEffect(() => {
+    if (!isWide && secondaryPanel !== null) setSecondaryPanel(null);
+  }, [isWide, secondaryPanel]);
+
   // Panel toggle factory — each panel toggles itself or collapses if already open
   const togglePanel = useCallback(
     (panel: Exclude<RightPanel, "none">) =>
-      setActiveRightPanel((prev) => (prev === panel ? "none" : panel)),
-    []
+      setActiveRightPanel((prev) => {
+        if (prev === panel) {
+          // Closing the active primary → promote a real secondary, else close.
+          const promoted = promoteOnPrimaryClose(secondaryPanel);
+          setSecondaryPanel(promoted.secondary);
+          return promoted.primary;
+        }
+        // Switching primary → keep the secondary only if still a valid pair.
+        setSecondaryPanel((sec) => reconcileSecondary(panel, sec));
+        return panel;
+      }),
+    [secondaryPanel]
   );
+
+  const handleToggleSplit = useCallback(() => {
+    setSecondaryPanel((sec) => toggleSplit(sec));
+  }, []);
+
+  const handlePickCompanion = useCallback((companion: PanelKey) => {
+    setSecondaryPanel(companion);
+  }, []);
+
+  const handleCloseSecondary = useCallback(() => {
+    setSecondaryPanel(null);
+  }, []);
   const toggleIssuesPanel = useCallback(
     () => togglePanel("issues"),
     [togglePanel]
@@ -1582,6 +1676,100 @@ export default function EditorPage() {
   const toggleReviewLogPanel = useCallback(
     () => togglePanel("reviewlog"),
     [togglePanel]
+  );
+  const toggleTMPanel = useCallback(() => togglePanel("tm"), [togglePanel]);
+
+  // The TM panel follows the target cursor only while it is visible (docked,
+  // beside, or in the mobile sheet) — keeps caret movement from re-rendering
+  // the editor host when TM is closed.
+  const isTMVisible = isTMExpanded || isTMVisibleAsSecondary;
+
+  // Seed the cursor when the panel opens so Region 1 has context before the
+  // first caret move.
+  useEffect(() => {
+    if (!isTMVisible) return;
+    const view = targetEditorRef.current?.getView();
+    if (view) setTMCursor(view.state.selection.main.head);
+  }, [isTMVisible]);
+
+  /**
+   * "Matches for this paragraph" context (bilingual only). Resolves the target
+   * paragraph at the cursor via the controller's segment model, maps 1:1 to the
+   * parallel source paragraph (`deriveSegments` — the same split TM ingestion
+   * uses), and looks the normalized source up in the store. `null` source →
+   * panel hides Region 1.
+   */
+  // Parse the source into paragraphs once per source change — `tmMatchContext`
+  // re-runs on every cursor move, so re-deriving here would re-parse the whole
+  // source document on each keystroke.
+  const tmSourceParas = useMemo(
+    () => deriveSegments(bundle?.source?.text ?? ""),
+    [bundle?.source?.text]
+  );
+
+  const tmMatchContext = useMemo(() => {
+    if (bundleMode !== "bilingual") {
+      return {
+        paragraphIndex: null,
+        sourceContext: null,
+        matches: [],
+        hasText: false,
+      };
+    }
+    const seg = getSegmentAtPosition(tmCursor);
+    if (!seg) {
+      return {
+        paragraphIndex: null,
+        sourceContext: null,
+        matches: [],
+        hasText: false,
+      };
+    }
+    const sourceContext = tmSourceParas[seg.paragraphIndex]?.text ?? null;
+    const matches = sourceContext
+      ? tmLookup(normalizeTMKey(sourceContext), tmEntries, { maxResults: 4 })
+      : [];
+    return {
+      paragraphIndex: seg.paragraphIndex + 1,
+      sourceContext,
+      matches,
+      hasText: (seg.text ?? "").trim().length > 0,
+    };
+  }, [bundleMode, tmCursor, getSegmentAtPosition, tmSourceParas, tmEntries]);
+
+  /**
+   * Insert a stored target into the active target paragraph (FR-006). Replaces
+   * the `deriveSegments` paragraph at the cursor; for a blank target line (no
+   * paragraph) falls back to replacing the cursor's line. The panel guards the
+   * non-empty case with its confirm-replace dialog via `activeTargetHasText`.
+   */
+  const handleInsertFromMemory = useCallback(
+    (entry: TMEntry) => {
+      const view = targetEditorRef.current?.getView();
+      if (!view) return;
+      // Target the offset the panel rendered against (`tmCursor`) — kept in
+      // sync with the live caret by the selection listener while TM is visible
+      // — so the insert lands in the same paragraph whose matches + confirm
+      // guard were shown, even if the caret moved between render and click.
+      const cursor = Math.min(tmCursor, view.state.doc.length);
+      const replaced = replaceParagraphAtOffset(
+        view,
+        cursor,
+        entry.targetText,
+        {
+          userEvent: "tm.insert",
+        }
+      );
+      if (!replaced) {
+        const line = view.state.doc.lineAt(cursor);
+        view.dispatch({
+          changes: { from: line.from, to: line.to, insert: entry.targetText },
+          userEvent: "tm.insert",
+        });
+      }
+      view.focus();
+    },
+    [tmCursor]
   );
 
   // Dismiss an annotation and log a 'rejected' review event
@@ -1677,8 +1865,9 @@ export default function EditorPage() {
   > => {
     const text = bundle?.target?.text ?? "";
     if (!text.trim()) return [];
+    const units = bundle?.review?.units ?? {};
     const paragraphs = segmentParagraphs(text);
-    return Promise.all(
+    const requests = await Promise.all(
       paragraphs.map(async (p) => {
         const hash = await paragraphHash(p.text);
         return {
@@ -1689,7 +1878,11 @@ export default function EditorPage() {
         };
       })
     );
-  }, [bundle?.target?.text]);
+    // Spec 058 T-09 (FR-009) — a whole-document run skips paragraphs already
+    // marked `reviewed`; editing a paragraph downgrades it to `edited`
+    // (useSegments reconcile), so it re-enters the next run automatically.
+    return requests.filter((r) => units[r.id]?.status !== "reviewed");
+  }, [bundle?.target?.text, bundle?.review?.units]);
 
   /** Find the paragraph containing the given doc offset, or null. */
   const paragraphAtOffset = useCallback(
@@ -1747,6 +1940,52 @@ export default function EditorPage() {
       setActiveRightPanel("proofread");
     }
   }, [buildProofreadParagraphRequests, proofread, proofreadOptions]);
+
+  /**
+   * Spec 058 T-07/T-08 — feed `TranslateSource`-produced proposals (bilingual
+   * "AI Draft") into the SAME review reducer/rail/overlay the proofread mode
+   * uses. This is the unified pipeline's second source: translate becomes a
+   * `ProposalSource`, not a wholesale `onTargetChange` write.
+   *
+   * The proposals arrive already diffed per-paragraph (current target `before`
+   * vs AI Kriolu `after`) from `EditorView`, keyed by the live target
+   * paragraphId (`hash:offset`) so the existing overlay/anchor/stale effects
+   * locate them unchanged. We drop the text-core-only `hunks`/`provenance`
+   * fields the reducer doesn't store (it recomputes hunks via `buildHunks`)
+   * and dispatch `RUN_SUCCEEDED` — the same action the proofread service path
+   * uses — so the rail, j/k nav, accept-all, and per-hunk overlay all work
+   * without a fork. Accepting a hunk applies text and (T-09) marks the
+   * paragraph `edited`; it does NOT auto-approve.
+   */
+  const handleAiDraftProposals = useCallback(
+    (proposals: Proposal[]) => {
+      if (proposals.length === 0) return;
+      proofread.dispatch({
+        type: "RUN_SUCCEEDED",
+        requestedIds: proposals.map((p) => p.paragraphId),
+        proposals: proposals.map(
+          (p): ProofreadProposal => ({
+            paragraphId: p.paragraphId,
+            before: p.before,
+            after: p.after,
+            rationale: p.rationale,
+            // text-core's `ProposalCategory` is a superset of the proofread
+            // category enum (adds "translation"); the reducer stores it
+            // verbatim and `chipsFromProposal` title-cases any uncurated
+            // category, so the wider union is safe here.
+            categories: p.categories as ProofreadProposal["categories"],
+            ruleIds: p.ruleIds,
+          })
+        ),
+        at: new Date().toISOString(),
+      });
+      // Whole-doc bilingual draft → surface the docked rail (mirrors the
+      // proofread whole-doc auto-open). On mobile the ProposalSheet is the
+      // surface; opening the panel state drives both.
+      setActiveRightPanel("proofread");
+    },
+    [proofread]
+  );
 
   const handleProofreadSelection = useCallback(async () => {
     const view = targetEditorRef.current?.getView();
@@ -1807,6 +2046,36 @@ export default function EditorPage() {
     [buildProofreadParagraphRequests, proofread, proofreadOptions]
   );
 
+  // Spec 059 (S12 Step 3, FR-001/FR-002) — shared emitter for the 4
+  // accept/reject call sites below. `segmentId` is deliberately omitted on
+  // approve: `useSkrebeController.onReviewEvent` treats `type: "approved"` +
+  // a truthy `segmentId` as a TM-ingestion trigger, keyed on `Segment.id` (a
+  // nanoid) — an unrelated ID space from this paragraph's `hash:offset`
+  // identity. Passing it would spuriously fire a "not saved to TM" toast on
+  // every proofread accept. Reject events pass `segmentId = paragraphId`
+  // (safe — the TM trigger never fires on `"rejected"`), so the Review Log
+  // panel can address the pending proposal directly.
+  const emitCorrectionEvent = useCallback(
+    (
+      type: "approved" | "rejected",
+      paragraphId: string,
+      proposal: { before: string; after: string },
+      segmentId?: string
+    ) => {
+      handleReviewEvent({
+        type,
+        ...(segmentId ? { segmentId } : {}),
+        data: {
+          kind: "review-correction",
+          paragraphId,
+          before: proposal.before,
+          after: proposal.after,
+        },
+      });
+    },
+    [handleReviewEvent]
+  );
+
   const handleProofreadAcceptAll = useCallback(async () => {
     const view = targetEditorRef.current?.getView();
     if (!view) return;
@@ -1834,6 +2103,9 @@ export default function EditorPage() {
         applyProposalInEditor(view, proposal, offset, {
           expectedParagraphHash,
         });
+        // Spec 059 (S12 Step 3, FR-002) — log the correction so a later
+        // recurrence-based reducer can mine it. Additive; no UX effect.
+        emitCorrectionEvent("approved", proposal.paragraphId, proposal);
       },
       acceptCard: proofread.acceptCard,
       markOutdated: proofread.markOutdated,
@@ -1843,7 +2115,7 @@ export default function EditorPage() {
       if (formatted.kind === "warning") toast.warning(formatted.message);
       else toast.success(formatted.message);
     }
-  }, [proofread]);
+  }, [proofread, emitCorrectionEvent]);
 
   const handleProofreadAccept = useCallback(
     async (paragraphId: string) => {
@@ -1867,6 +2139,9 @@ export default function EditorPage() {
           expectedParagraphHash: match.hash,
         });
         proofread.acceptCard(paragraphId);
+        // Spec 059 (S12 Step 3, FR-002) — log the correction so a later
+        // recurrence-based reducer can mine it. Additive; no UX effect.
+        emitCorrectionEvent("approved", paragraphId, proposal);
       } catch (err) {
         // Any apply failure (stale or otherwise) flips the card outdated so
         // the user sees the Re-run path instead of a silent no-op.
@@ -1876,8 +2151,40 @@ export default function EditorPage() {
         }
       }
     },
-    [proofread]
+    [proofread, emitCorrectionEvent]
   );
+
+  /**
+   * Spec 059 (S12 Step 3, FR-001) — the reject-path counterpart to accept.
+   * No reject-path `ReviewEvent` emission existed anywhere in the app before
+   * this spec; this wrapper is the sole new capture point for single-card
+   * ignore across all 4 call sites (rail, sheet, docked rail, keyboard).
+   */
+  const handleProofreadIgnore = useCallback(
+    (paragraphId: string) => {
+      const proposal = proofread.state.proposals[paragraphId];
+      if (proposal) {
+        emitCorrectionEvent("rejected", paragraphId, proposal, paragraphId);
+      }
+      proofread.ignoreCard(paragraphId);
+    },
+    [proofread, emitCorrectionEvent]
+  );
+
+  /**
+   * Spec 059 (S12 Step 3, FR-001) — bulk-reject counterpart. `rejectAll`
+   * dispatches `CLEAR_ALL`, wiping every pending proposal at once, so the
+   * per-item emission must happen first while `state.proposals` still holds
+   * the before/after text.
+   */
+  const handleProofreadRejectAll = useCallback(() => {
+    for (const id of proofread.pendingIds) {
+      const proposal = proofread.state.proposals[id];
+      if (!proposal) continue;
+      emitCorrectionEvent("rejected", id, proposal, id);
+    }
+    proofread.rejectAll();
+  }, [proofread, emitCorrectionEvent]);
 
   const handleProofreadEditAndAccept = useCallback(
     async (paragraphId: string, after: string) => {
@@ -2306,10 +2613,10 @@ export default function EditorPage() {
     },
     onRejectProposal: () => {
       const id = proofread.state.activeId;
-      if (id) proofread.ignoreCard(id);
+      if (id) handleProofreadIgnore(id);
     },
     onEscape: () => {
-      if (proofreadHasProposals) proofread.rejectAll();
+      if (proofreadHasProposals) handleProofreadRejectAll();
     },
   });
 
@@ -2380,7 +2687,13 @@ export default function EditorPage() {
         return;
       }
 
-      // Cmd/Ctrl+Shift+A: Toggle approval of paragraph at cursor
+      // Cmd/Ctrl+Shift+A: Toggle the durable `reviewed` status of the
+      // paragraph at the cursor (spec 058 T-09 — one approval gesture, both
+      // modes). `getSegmentAtPosition` resolves the paragraph from the target
+      // text regardless of mode; `approve/unapproveSegment` write
+      // `review.units[paragraphId]` and fire the mode's sink (bilingual → TM
+      // auto-write via the controller's aligned-approval path; monolingual →
+      // an `approved` review-log event, TM safely skipped when unaligned).
       if (
         (e.metaKey || e.ctrlKey) &&
         e.shiftKey &&
@@ -2391,7 +2704,7 @@ export default function EditorPage() {
         if (view) {
           const seg = getSegmentAtPosition(view.state.selection.main.head);
           if (seg) {
-            if (seg.status === "approved") {
+            if (seg.status === "reviewed") {
               // controller's unapproveSegment also drops the TM pair
               unapproveSegment(seg.id);
             } else {
@@ -2478,6 +2791,120 @@ export default function EditorPage() {
         </button>
       </div>
     );
+  }
+
+  // Option C: render the chosen secondary panel as a second instance in the
+  // fixed 320px slot. Same props as the primary dock; only the expand/collapse
+  // wiring is overridden to point at the secondary-close handler.
+  function renderSecondaryPanel(key: PanelKey) {
+    switch (key) {
+      case "glossary":
+        return (
+          <GlossaryPanel
+            glossary={effectiveGlossary}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+            onAdd={() => handleGlossaryAdd()}
+            onEdit={handleGlossaryEdit}
+            onDelete={handleGlossaryDelete}
+            onImport={handleGlossaryImport}
+            onExport={handleGlossaryExport}
+            isImporting={isImportingGlossary}
+          />
+        );
+      case "wordlist":
+        return (
+          <WordListPanel
+            words={userWords}
+            corrections={wordCorrections}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+            onAdd={() => handleUserWordAdd()}
+            onEdit={handleUserWordEdit}
+            onDelete={handleUserWordDelete}
+            onImport={handleUserWordImport}
+            onExport={handleUserWordExport}
+            isImporting={isImportingWordList}
+          />
+        );
+      case "issues":
+        return (
+          <IssuesPanel
+            annotations={annotations}
+            summary={checkSummary}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+            onNavigateToIssue={handleNavigateToIssue}
+            activeAnnotationId={activeAnnotationId}
+            targetText={bundle?.target?.text ?? ""}
+            getCandidates={getCandidates}
+            isLoadingAI={isSuggestionLoading}
+            hasFetchedAI={hasFetchedAI}
+            onRequestAISuggestions={requestAISuggestions}
+            onApplyCandidate={handleApplyCandidate}
+            onDismissAnnotation={handleDismissAnnotation}
+            onAddToWordList={handleAddToWordList}
+            onProofreadParagraph={handleProofreadByAnnotation}
+          />
+        );
+      case "reviewlog":
+        return (
+          <ReviewLogPanel
+            events={reviewLogEvents}
+            filter={reviewLogFilter}
+            onFilterChange={setReviewLogFilter}
+            stats={reviewLogStats}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+          />
+        );
+      case "proofread":
+        return (
+          <ProposalRail
+            docked
+            isExpanded
+            proposals={orderedProposals}
+            anchors={proofreadAnchors}
+            getStatus={proofread.getStatus}
+            focusedId={proofread.state.activeId}
+            selectedId={proofread.state.activeId}
+            onClose={handleCloseSecondary}
+            onAcceptAll={handleProofreadAcceptAll}
+            onRejectAll={() => {
+              handleProofreadRejectAll();
+              handleCloseSecondary();
+            }}
+            onAccept={handleProofreadAccept}
+            onIgnore={handleProofreadIgnore}
+            onEditAndAccept={handleProofreadEditAndAccept}
+            onRerun={handleProofreadRerun}
+            onSelect={proofread.focus}
+            hasRun={proofreadHasRun}
+            isBusy={proofreadIsBusy}
+            onRunWholeDocument={handleProofreadWholeDoc}
+          />
+        );
+      case "tm":
+        return (
+          <TranslationMemoryPanel
+            entries={tmEntries}
+            count={tmCount}
+            bundleId={bundleId}
+            mode={bundleMode}
+            paragraphIndex={tmMatchContext.paragraphIndex}
+            sourceContext={tmMatchContext.sourceContext}
+            paragraphMatches={tmMatchContext.matches}
+            activeTargetHasText={tmMatchContext.hasText}
+            onInsert={handleInsertFromMemory}
+            onDeleteEntry={tmDeleteEntry}
+            onClearAll={tmClearAll}
+            isExpanded
+            onToggleExpanded={handleCloseSecondary}
+          />
+        );
+      default:
+        return null;
+    }
   }
 
   return (
@@ -2569,6 +2996,7 @@ export default function EditorPage() {
               bundle={bundle}
               onSourceChange={handleSourceChange}
               onTargetChange={handleTargetChange}
+              onAiDraftProposals={handleAiDraftProposals}
               variant={variant}
               annotations={annotations}
               sourceEditorRef={sourceEditorRef}
@@ -2587,11 +3015,13 @@ export default function EditorPage() {
               onTogglePane={handleTogglePane}
               onAddToGlossary={handleAddToGlossary}
               proofreadOverlay={true}
+              alternatives={true}
               onProofreadStale={proofread.markOutdated}
               mode={bundleMode}
               lineNumbers={settings.lineNumbers}
               sourceView={sourceView}
               onTargetViewEpochChange={setTargetViewEpoch}
+              onTargetSelectionChange={isTMVisible ? setTMCursor : undefined}
             />
             {/* spec 050 T-20: floating popover anchored below the inline diff. */}
             <ProofreadPopover
@@ -2600,6 +3030,16 @@ export default function EditorPage() {
               onAcceptAll={handlePopoverAcceptAll}
               onReject={handlePopoverReject}
             />
+            {/* KG Alternatives popover — caret in a Kriolu word + Mod-. */}
+            {alternatives && (
+              <AlternativesPopover
+                word={alternatives.word}
+                alternatives={alternatives.alternatives}
+                anchor={alternatives.anchor}
+                onInsert={alternatives.onInsert}
+                onClose={alternatives.onClose}
+              />
+            )}
             {/* spec 050 W5 T-26 / PR #123 fix #6: mobile proposal sheet —
                 same proposal content as the desktop rail, served via
                 BottomSheet (50/90 snap) with a tap-only header. Closing
@@ -2619,9 +3059,9 @@ export default function EditorPage() {
                 focusedId={proofread.state.activeId}
                 selectedId={proofread.state.activeId}
                 onAcceptAll={handleProofreadAcceptAll}
-                onRejectAll={() => proofread.rejectAll()}
+                onRejectAll={() => handleProofreadRejectAll()}
                 onAccept={handleProofreadAccept}
-                onIgnore={proofread.ignoreCard}
+                onIgnore={handleProofreadIgnore}
                 onEditAndAccept={handleProofreadEditAndAccept}
                 onRerun={handleProofreadRerun}
                 onSelect={proofread.focus}
@@ -2633,97 +3073,152 @@ export default function EditorPage() {
             {/* Desktop: inline panels + icon strip */}
             {!isMobile && (
               <>
-                <IssuesPanel
-                  annotations={annotations}
-                  summary={checkSummary}
-                  isExpanded={isIssuesPanelExpanded}
-                  onToggleExpanded={toggleIssuesPanel}
-                  onNavigateToIssue={handleNavigateToIssue}
-                  activeAnnotationId={activeAnnotationId}
-                  targetText={bundle.target?.text ?? ""}
-                  getCandidates={getCandidates}
-                  isLoadingAI={isSuggestionLoading}
-                  hasFetchedAI={hasFetchedAI}
-                  onRequestAISuggestions={requestAISuggestions}
-                  onApplyCandidate={handleApplyCandidate}
-                  onDismissAnnotation={handleDismissAnnotation}
-                  onAddToWordList={handleAddToWordList}
-                  onProofreadParagraph={handleProofreadByAnnotation}
-                />
-                {/* Spec 050 refactor / W5 — docked Proofread panel. Shares
-                    the activity strip with Issues in both modes (design
-                    intent override 2026-06-03) and is mutually exclusive
-                    with the other docked panels. In bilingual mode the
-                    rail still drives the Kriolu/target editor only. */}
-                <ProposalRail
-                  docked
-                  isExpanded={isProofreadPanelExpanded}
-                  proposals={orderedProposals}
-                  anchors={proofreadAnchors}
-                  getStatus={proofread.getStatus}
-                  focusedId={proofread.state.activeId}
-                  selectedId={proofread.state.activeId}
-                  onClose={toggleProofreadPanel}
-                  onAcceptAll={handleProofreadAcceptAll}
-                  onRejectAll={() => {
-                    proofread.rejectAll();
-                    setActiveRightPanel("none");
-                  }}
-                  onAccept={handleProofreadAccept}
-                  onIgnore={proofread.ignoreCard}
-                  onEditAndAccept={handleProofreadEditAndAccept}
-                  onRerun={handleProofreadRerun}
-                  onSelect={proofread.focus}
-                  hasRun={proofreadHasRun}
-                  isBusy={proofreadIsBusy}
-                  onRunWholeDocument={handleProofreadWholeDoc}
-                />
-                <VersionHistoryPanel
-                  versions={versions}
-                  selectedVersionId={selectedVersionId}
-                  targetDiff={targetDiff}
-                  sourceDiff={sourceDiff}
-                  isExpanded={isVersionHistoryExpanded}
-                  onToggleExpanded={toggleHistoryPanel}
-                  onSelectVersion={selectVersion}
-                  onCreateSnapshot={() => createSnapshot()}
-                  onRenameVersion={renameVersion}
-                  onRestoreVersion={restoreVersion}
-                  onDeleteVersion={deleteVersion}
-                />
-                <ReviewLogPanel
-                  events={reviewLogEvents}
-                  filter={reviewLogFilter}
-                  onFilterChange={setReviewLogFilter}
-                  stats={reviewLogStats}
-                  isExpanded={isReviewLogExpanded}
-                  onToggleExpanded={toggleReviewLogPanel}
-                />
-                <GlossaryPanel
-                  glossary={effectiveGlossary}
-                  isExpanded={isGlossaryExpanded}
-                  onToggleExpanded={toggleGlossaryPanel}
-                  onAdd={() => handleGlossaryAdd()}
-                  onEdit={handleGlossaryEdit}
-                  onDelete={handleGlossaryDelete}
-                  onImport={handleGlossaryImport}
-                  onExport={handleGlossaryExport}
-                  isImporting={isImportingGlossary}
-                />
-                <WordListPanel
-                  words={userWords}
-                  corrections={wordCorrections}
-                  isExpanded={isWordListExpanded}
-                  onToggleExpanded={toggleWordListPanel}
-                  onAdd={() => handleUserWordAdd()}
-                  onEdit={handleUserWordEdit}
-                  onDelete={handleUserWordDelete}
-                  onImport={handleUserWordImport}
-                  onExport={handleUserWordExport}
-                  isImporting={isImportingWordList}
-                />
+                <PanelDock
+                  isOpen={activeRightPanel !== "none"}
+                  width={panelWidth}
+                  onWidthChange={setPanelWidth}
+                >
+                  <IssuesPanel
+                    annotations={annotations}
+                    summary={checkSummary}
+                    isExpanded={isIssuesPanelExpanded}
+                    onToggleExpanded={toggleIssuesPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
+                    onNavigateToIssue={handleNavigateToIssue}
+                    activeAnnotationId={activeAnnotationId}
+                    targetText={bundle.target?.text ?? ""}
+                    getCandidates={getCandidates}
+                    isLoadingAI={isSuggestionLoading}
+                    hasFetchedAI={hasFetchedAI}
+                    onRequestAISuggestions={requestAISuggestions}
+                    onApplyCandidate={handleApplyCandidate}
+                    onDismissAnnotation={handleDismissAnnotation}
+                    onAddToWordList={handleAddToWordList}
+                    onProofreadParagraph={handleProofreadByAnnotation}
+                  />
+                  {/* Spec 050 refactor / W5 — docked Proofread panel. Shares
+                      the activity strip with Issues in both modes (design
+                      intent override 2026-06-03) and is mutually exclusive
+                      with the other docked panels. In bilingual mode the
+                      rail still drives the Kriolu/target editor only. */}
+                  <ProposalRail
+                    docked
+                    isExpanded={isProofreadPanelExpanded}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
+                    proposals={orderedProposals}
+                    anchors={proofreadAnchors}
+                    getStatus={proofread.getStatus}
+                    focusedId={proofread.state.activeId}
+                    selectedId={proofread.state.activeId}
+                    onClose={toggleProofreadPanel}
+                    onAcceptAll={handleProofreadAcceptAll}
+                    onRejectAll={() => {
+                      handleProofreadRejectAll();
+                      setActiveRightPanel("none");
+                    }}
+                    onAccept={handleProofreadAccept}
+                    onIgnore={handleProofreadIgnore}
+                    onEditAndAccept={handleProofreadEditAndAccept}
+                    onRerun={handleProofreadRerun}
+                    onSelect={proofread.focus}
+                    hasRun={proofreadHasRun}
+                    isBusy={proofreadIsBusy}
+                    onRunWholeDocument={handleProofreadWholeDoc}
+                  />
+                  <VersionHistoryPanel
+                    versions={versions}
+                    selectedVersionId={selectedVersionId}
+                    targetDiff={targetDiff}
+                    sourceDiff={sourceDiff}
+                    isExpanded={isVersionHistoryExpanded}
+                    onToggleExpanded={toggleHistoryPanel}
+                    onSelectVersion={selectVersion}
+                    onCreateSnapshot={() => createSnapshot()}
+                    onRenameVersion={renameVersion}
+                    onRestoreVersion={restoreVersion}
+                    onDeleteVersion={deleteVersion}
+                  />
+                  <ReviewLogPanel
+                    events={reviewLogEvents}
+                    filter={reviewLogFilter}
+                    onFilterChange={setReviewLogFilter}
+                    stats={reviewLogStats}
+                    isExpanded={isReviewLogExpanded}
+                    onToggleExpanded={toggleReviewLogPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
+                  />
+                  <GlossaryPanel
+                    glossary={effectiveGlossary}
+                    isExpanded={isGlossaryExpanded}
+                    onToggleExpanded={toggleGlossaryPanel}
+                    onAdd={() => handleGlossaryAdd()}
+                    onEdit={handleGlossaryEdit}
+                    onDelete={handleGlossaryDelete}
+                    onImport={handleGlossaryImport}
+                    onExport={handleGlossaryExport}
+                    isImporting={isImportingGlossary}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
+                  />
+                  <WordListPanel
+                    words={userWords}
+                    corrections={wordCorrections}
+                    isExpanded={isWordListExpanded}
+                    onToggleExpanded={toggleWordListPanel}
+                    onAdd={() => handleUserWordAdd()}
+                    onEdit={handleUserWordEdit}
+                    onDelete={handleUserWordDelete}
+                    onImport={handleUserWordImport}
+                    onExport={handleUserWordExport}
+                    isImporting={isImportingWordList}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
+                  />
+                  <TranslationMemoryPanel
+                    entries={tmEntries}
+                    count={tmCount}
+                    bundleId={bundleId}
+                    mode={bundleMode}
+                    paragraphIndex={tmMatchContext.paragraphIndex}
+                    sourceContext={tmMatchContext.sourceContext}
+                    paragraphMatches={tmMatchContext.matches}
+                    activeTargetHasText={tmMatchContext.hasText}
+                    onInsert={handleInsertFromMemory}
+                    onDeleteEntry={tmDeleteEntry}
+                    onClearAll={tmClearAll}
+                    isExpanded={isTMExpanded}
+                    onToggleExpanded={toggleTMPanel}
+                    canSplit={canSplit}
+                    isSplitOpen={secondaryPanel !== null}
+                    onToggleSplit={handleToggleSplit}
+                  />
+                </PanelDock>
+                {secondaryPanel !== null && (
+                  <SecondaryPanelDock>
+                    {secondaryPanel === "__choose" ? (
+                      <OpenBesideChooser
+                        primary={activeRightPanel as PanelKey}
+                        onPick={handlePickCompanion}
+                        onClose={handleCloseSecondary}
+                      />
+                    ) : (
+                      renderSecondaryPanel(secondaryPanel)
+                    )}
+                  </SecondaryPanelDock>
+                )}
                 <PanelIconStrip
                   activePanel={activeRightPanel}
+                  secondaryPanel={
+                    isPanelKey(secondaryPanel) ? secondaryPanel : null
+                  }
                   onTogglePanel={togglePanel}
                   issuesSummary={checkSummary}
                   proofreadProposalCount={proofreadProposalCount}
@@ -2731,6 +3226,7 @@ export default function EditorPage() {
                   reviewLogCount={reviewLogStats.total}
                   glossaryCount={effectiveGlossary.length}
                   wordListCount={userWords.length}
+                  translationMemoryCount={tmCount}
                 />
               </>
             )}
@@ -2966,6 +3462,28 @@ export default function EditorPage() {
                 embedded
               />
             </BottomSheet>
+            <BottomSheet
+              open={isTMExpanded}
+              onClose={toggleTMPanel}
+              title={`Translation Memory${tmCount > 0 ? ` · ${tmCount}` : ""}`}
+            >
+              <TranslationMemoryPanel
+                entries={tmEntries}
+                count={tmCount}
+                bundleId={bundleId}
+                mode={bundleMode}
+                paragraphIndex={tmMatchContext.paragraphIndex}
+                sourceContext={tmMatchContext.sourceContext}
+                paragraphMatches={tmMatchContext.matches}
+                activeTargetHasText={tmMatchContext.hasText}
+                onInsert={handleInsertFromMemory}
+                onDeleteEntry={tmDeleteEntry}
+                onClearAll={tmClearAll}
+                isExpanded={true}
+                onToggleExpanded={toggleTMPanel}
+                embedded
+              />
+            </BottomSheet>
           </>
         )}
 
@@ -2975,18 +3493,12 @@ export default function EditorPage() {
             activePanel={activeRightPanel}
             onTogglePanel={togglePanel}
             issueCount={checkSummary?.total ?? 0}
-            issuesSeverity={
-              checkSummary?.errors
-                ? "error"
-                : checkSummary?.warnings
-                  ? "warning"
-                  : "info"
-            }
             proofreadProposalCount={proofreadProposalCount}
             glossaryCount={effectiveGlossary.length}
             wordListCount={userWords.length}
             versionCount={versions.length}
             reviewLogCount={reviewLogStats.total}
+            translationMemoryCount={tmCount}
           />
         )}
 

@@ -13,7 +13,7 @@
  * paths) and the Glossary↔Dictionary metaphor swap.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, fireEvent, cleanup } from "@testing-library/react";
+import { render, fireEvent, cleanup, screen } from "@testing-library/react";
 
 import { PanelIconStrip } from "../PanelIconStrip";
 
@@ -28,10 +28,11 @@ const defaultProps = {
   reviewLogCount: 0,
   glossaryCount: 0,
   wordListCount: 0,
+  translationMemoryCount: 0,
 };
 
 describe("PanelIconStrip — mode-invariant chrome", () => {
-  it("renders 6 buttons in fixed order: Proofread, Issues, History, Review Log, Glossary, Dictionary", () => {
+  it("renders 7 buttons in fixed order: Proofread, Issues, History, Review Log, Glossary, Dictionary, Translation Memory", () => {
     const { container } = render(<PanelIconStrip {...defaultProps} />);
     const labels = Array.from(container.querySelectorAll("button"))
       .map((b) => b.getAttribute("aria-label") ?? "")
@@ -43,6 +44,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
       "Toggle Review Log",
       "Toggle Glossary",
       "Toggle Dictionary",
+      "Toggle Translation Memory",
     ]);
   });
 
@@ -64,7 +66,7 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     expect(sepIdx).toBeLessThan(issuesIdx);
   });
 
-  it("shows an Issues badge when checkSummary.total > 0", () => {
+  it("shows an Issues badge (gold pill) when checkSummary.total > 0", () => {
     const { container } = render(
       <PanelIconStrip
         {...defaultProps}
@@ -77,16 +79,16 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
         }}
       />
     );
-    const badge = container.querySelector(".text-destructive");
+    const badge = container.querySelector(".text-accent-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("7");
   });
 
-  it("shows a primary-coloured Proofread badge with proofreadProposalCount", () => {
+  it("shows a gold-pill Proofread badge with proofreadProposalCount", () => {
     const { container } = render(
       <PanelIconStrip {...defaultProps} proofreadProposalCount={4} />
     );
-    const badge = container.querySelector(".text-primary");
+    const badge = container.querySelector(".text-accent-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("4");
   });
@@ -115,14 +117,14 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     expect(onToggle).toHaveBeenCalledWith("issues");
   });
 
-  it("highlights the active panel (border-l-2 + text-primary)", () => {
+  it("highlights the active panel (inset bar + primary wash + text-primary)", () => {
     const { getByLabelText } = render(
       <PanelIconStrip {...defaultProps} activePanel="proofread" />
     );
     const btn = getByLabelText("Toggle Proofread panel");
     expect(btn.getAttribute("aria-pressed")).toBe("true");
-    expect(btn.className).toContain("border-primary");
     expect(btn.className).toContain("text-primary");
+    expect(btn.className).toContain("shadow-[inset_2px_0_0_var(--primary)]");
   });
 
   it("renders lucide stroke-only icons (fill='none') across the strip", () => {
@@ -132,9 +134,56 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     // hand-rolled paths.
     const { container } = render(<PanelIconStrip {...defaultProps} />);
     const svgs = container.querySelectorAll("button svg");
-    expect(svgs.length).toBe(6);
+    expect(svgs.length).toBe(7);
     for (const svg of Array.from(svgs)) {
       expect(svg.getAttribute("fill")).toBe("none");
     }
+  });
+});
+
+describe("PanelIconStrip dual active", () => {
+  const base = {
+    onTogglePanel: vi.fn(),
+    issuesSummary: null,
+    proofreadProposalCount: 0,
+    versionCount: 0,
+    reviewLogCount: 0,
+    glossaryCount: 0,
+    wordListCount: 0,
+    translationMemoryCount: 0,
+  };
+
+  it("marks both primary and secondary icons pressed", () => {
+    render(
+      <PanelIconStrip
+        {...base}
+        activePanel="issues"
+        secondaryPanel="glossary"
+      />
+    );
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle Issues/ })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle Glossary/ })
+        .getAttribute("aria-pressed")
+    ).toBe("true");
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle History/ })
+        .getAttribute("aria-pressed")
+    ).toBe("false");
+  });
+
+  it("defaults to single-active when no secondary is passed", () => {
+    render(<PanelIconStrip {...base} activePanel="issues" />);
+    expect(
+      screen
+        .getByRole("button", { name: /Toggle Glossary/ })
+        .getAttribute("aria-pressed")
+    ).toBe("false");
   });
 });

@@ -1,0 +1,412 @@
+{
+  "schemaVersion": "1",
+  "generatedAt": "2026-06-15T13:32:31.171Z",
+  "commit": "f088524",
+  "branch": "feat/refresh-ai-model-catalog",
+  "model": "gemini-3.1-flash-lite",
+  "totalPairs": 20,
+  "passCount": 19,
+  "failCount": 1,
+  "pairs": [
+    {
+      "id": "gp-001",
+      "description": "Simple greeting",
+      "sourceText": "Good morning, how are you?",
+      "translation": "Bon dia, modi ki bu sta?",
+      "keywordHits": {
+        "found": ["bon", "dia"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-002",
+      "description": "Sentence with number preservation",
+      "sourceText": "There are 25 students in the class.",
+      "translation": "Ten 25 studanti na aula.",
+      "keywordHits": {
+        "found": ["25"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-003",
+      "description": "Sentence with glossary term (thank you)",
+      "sourceText": "Thank you for helping me today.",
+      "translation": "Obrigadu pa bu djuda-m oji.",
+      "keywordHits": {
+        "found": ["obrigadu"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-004",
+      "description": "ALUPEC word for small (pikenu not txu)",
+      "sourceText": "The dog is small.",
+      "translation": "Kachorru é pikinoti.",
+      "keywordHits": {
+        "found": [],
+        "missing": ["pikenu"]
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": false
+    },
+    {
+      "id": "gp-005",
+      "description": "Markdown heading preserved",
+      "sourceText": "## Introduction\n\nThis is the first chapter.",
+      "translation": "## Introduxon\n\nEs é primeru kapítulu.",
+      "keywordHits": {
+        "found": ["##"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-006",
+      "description": "Plural nouns",
+      "sourceText": "The children are playing in the streets.",
+      "translation": "Es mininu sa ta djuga na ruas.",
+      "keywordHits": {
+        "found": ["mininu"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-007",
+      "description": "TMA progressive marker (ta)",
+      "sourceText": "She is eating rice right now.",
+      "translation": "El sa ta kume arroz agora mesmu.",
+      "keywordHits": {
+        "found": ["ta"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-008",
+      "description": "Negation with ka",
+      "sourceText": "I do not want to go to the market.",
+      "translation": "N ka kre ba na merkadu.",
+      "keywordHits": {
+        "found": ["ka"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-009",
+      "description": "Multi-sentence paragraph",
+      "sourceText": "The sun is shining. The birds are singing. It is a beautiful day.",
+      "translation": "Sol sa ta brilha. Pássarus sa ta kanta. É un dia bunitu.",
+      "keywordHits": {
+        "found": ["sol", "dia"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-010",
+      "description": "Possessive construction",
+      "sourceText": "My mother's house is near the sea.",
+      "translation": "Kaza di nha mai sa pertu di mar.",
+      "keywordHits": {
+        "found": ["kasa", "mar"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-011",
+      "description": "Question formation",
+      "sourceText": "Where is the school?",
+      "translation": "Undi ki skola sa ta fika?",
+      "keywordHits": {
+        "found": ["skola"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-012",
+      "description": "Past tense (completive aspect)",
+      "sourceText": "Yesterday I went to the beach.",
+      "translation": "Onti N bai pa praia.",
+      "keywordHits": {
+        "found": ["onti"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-013",
+      "description": "Glossary enforcement (water = agu)",
+      "sourceText": "Please bring me a glass of water.",
+      "translation": "Pur favor, traze-m un kopu di agu.",
+      "keywordHits": {
+        "found": ["agu"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-014",
+      "description": "Idiomatic expression",
+      "sourceText": "He works very hard every day.",
+      "translation": "El ta trabadja mtu duru tudu dia.",
+      "keywordHits": {
+        "found": ["trabadja"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-015",
+      "description": "Conditional sentence with si",
+      "sourceText": "If it rains, I will stay home.",
+      "translation": "Si txobe, N ta fika na kaza.",
+      "keywordHits": {
+        "found": ["si", "txobe", "kasa"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-016",
+      "description": "Comparative with mas...ki",
+      "sourceText": "This house is bigger than that one.",
+      "translation": "Es kaza é mas grandi ki kel.",
+      "keywordHits": {
+        "found": ["mas", "grandi"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 86,
+      "alupecViolations": 1,
+      "pass": true
+    },
+    {
+      "id": "gp-017",
+      "description": "Subordinate clause with ki",
+      "sourceText": "The woman who lives here is my mother.",
+      "translation": "Kel mudjer ki ta mora li é nha mai.",
+      "keywordHits": {
+        "found": ["mudjer", "mora"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-018",
+      "description": "Reported speech with fram",
+      "sourceText": "He told me that he is leaving tomorrow.",
+      "translation": "El fla-m ma el sa ta bai manhan.",
+      "keywordHits": {
+        "found": ["fram", "manha"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-019",
+      "description": "NP coordination — 'and' between two proper nouns should use 'ku' (ADR-0013)",
+      "sourceText": "Pandas and NumPy are popular libraries for data science.",
+      "translation": "Pandas ku NumPy é biblioteka popular pa siensia di dadus.",
+      "keywordHits": {
+        "found": ["ku"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": null
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    },
+    {
+      "id": "gp-020",
+      "description": "Clausal coordination — 'and' between two verb phrases accepts 'i' or 'y' (ADR-0013)",
+      "sourceText": "She listens and learns quickly.",
+      "translation": "El ta obi i ta prende faxi.",
+      "keywordHits": {
+        "found": ["ta"],
+        "missing": []
+      },
+      "acceptableHits": {
+        "matched": true,
+        "firstMatch": " i "
+      },
+      "forbiddenHits": {
+        "found": []
+      },
+      "alupecScore": 100,
+      "alupecViolations": 0,
+      "pass": true
+    }
+  ]
+}

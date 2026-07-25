@@ -105,7 +105,7 @@ describe("useTMIngestion — approval ingestion", () => {
     await vi.waitFor(() => expect(tm.upsert).toHaveBeenCalledTimes(2), {
       timeout: 500,
     });
-    const calls = (tm.upsert as any).mock.calls;
+    const calls = vi.mocked(tm.upsert).mock.calls;
     expect(calls[0][0]).toMatchObject({
       sourceText: "Sent one.",
       targetText: "Frazi un.",
@@ -134,9 +134,7 @@ describe("useTMIngestion — approval ingestion", () => {
     await vi.waitFor(() => expect(tm.upsert).toHaveBeenCalledTimes(2), {
       timeout: 500,
     });
-    const sources = (tm.upsert as any).mock.calls.map(
-      (c: unknown[]) => (c[0] as { sourceText: string }).sourceText
-    );
+    const sources = vi.mocked(tm.upsert).mock.calls.map((c) => c[0].sourceText);
     expect(sources).toEqual(["Thank you.", "Come in."]);
   });
 
@@ -148,7 +146,7 @@ describe("useTMIngestion — approval ingestion", () => {
 
     result.current.handleApproval("seg-1");
 
-    const calls = (tm.upsert as any).mock.calls;
+    const calls = vi.mocked(tm.upsert).mock.calls;
     expect(calls).toHaveLength(1);
     expect(calls[0][0]).toMatchObject({
       sourceText: "Sent one. Sent two.",

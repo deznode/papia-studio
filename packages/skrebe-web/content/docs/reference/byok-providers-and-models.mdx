@@ -3,7 +3,7 @@ quadrant: reference
 title: "Supported BYOK providers and models"
 description: "The AI providers Skrebe supports, the models you can pick per provider, and how your key is stored."
 order: 10
-updated: 2026-06-04
+updated: 2026-07-25
 route: /settings
 ---
 
@@ -17,21 +17,21 @@ Your API key never leaves the browser. Skrebe stores it in the browser's local s
 
 | Provider          | Models                                                            | Where to get a key                                           |
 | ----------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
-| Google Gemini     | Gemini 2.5 Flash · Gemini 2.5 Flash Lite · Gemini 2.5 Pro         | [aistudio.google.com](https://aistudio.google.com/apikey)    |
-| Anthropic Claude  | Claude Sonnet 4.6 · Claude Haiku 4.5                              | [console.anthropic.com](https://console.anthropic.com/)      |
-| OpenAI GPT        | GPT-4.1 · GPT-4.1 Mini · GPT-4.1 Nano                             | [platform.openai.com](https://platform.openai.com/api-keys)  |
+| Google Gemini     | Gemini 3.1 Flash Lite · Gemini 3.5 Flash                          | [aistudio.google.com](https://aistudio.google.com/apikey)    |
+| Anthropic Claude  | Claude Opus 4.8 · Claude Sonnet 4.6 · Claude Haiku 4.5            | [console.anthropic.com](https://console.anthropic.com/)      |
+| OpenAI GPT        | GPT-5.5 · GPT-4.1 · GPT-4.1 Mini                                  | [platform.openai.com](https://platform.openai.com/api-keys)  |
 
-Skrebe defaults to Google Gemini 2.5 Flash because it's the fastest of the three for short paragraph-sized rewrites, which is what Skrebe asks the model to do most of the time.
+Skrebe defaults to Google Gemini 3.1 Flash Lite because it's roughly 4× faster and 6× cheaper than Gemini 3.5 Flash for short paragraph-sized rewrites, which is what Skrebe asks the model to do most of the time — and it holds up just as well on quality.
 
 ## Picking a model
 
-A few rules of thumb:
+A few rules of thumb — Gemini keeps it simple with two tiers instead of three:
 
-- **Pro / Sonnet / GPT-4.1** for long documents, tricky idioms, or when you've reviewed the output and want a second pass with more nuance.
-- **Flash / Haiku / Mini** for routine drafting and quick paragraph polishing. They're the cheapest and almost always good enough for Kriolu (ALUPEC) drafting.
-- **Flash Lite / Nano** if you're cost-sensitive and short on time, and you'll review every line anyway.
+- **Opus / Sonnet / GPT-5.5** for long documents, tricky idioms, or when you've reviewed the output and want a second pass with more nuance.
+- **Flash / Haiku / GPT-4.1** for routine drafting and quick paragraph polishing. Solid all-rounders for Kriolu (ALUPEC) drafting.
+- **Flash Lite / GPT-4.1 Mini** — the cheapest, fastest tier. Gemini's Flash Lite holds up well here — it's Skrebe's own default. On GPT-4.1 Mini, give nuanced passages a quick read-through before you ship.
 
-You can switch model at any time from `/settings` without re-entering your key.
+Each provider ships with its own default when you first pick it: Gemini defaults to Flash Lite, Claude defaults to Sonnet 4.6, GPT defaults to GPT-4.1 — so "the default" isn't the same tier across providers. You can switch model at any time from `/settings` without re-entering your key.
 
 ## Storage details
 

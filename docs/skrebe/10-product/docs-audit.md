@@ -18,7 +18,7 @@ Inventory the Skrebe documentation landscape so we can plan and prioritize user-
 
 **In scope:** Skrebe web surface — Home, `/skrebe`, `/editor/[id]`, `/dictionary`, `/glossary`, `/marketplace`, `/settings`, cross-cutting concerns, release notes.
 
-**Out of scope:** `/papia` ASR, `@papia/text-cli`, `@papia/vscode-papia`, ALUPEC rule end-user catalog.
+**Out of scope:** `/papia` ASR, `@papia/text-cli`, `@papia/vscode-papia`, ALUPEC rule end-user catalog, `packages/desktop-shell` (Electron shell loads the hosted web app via `loadURL()` — no new web route, so it carries no new docs surface here).
 
 ---
 
@@ -200,12 +200,12 @@ The largest user surface. Sub-features listed below each get their own matrix.
 
 **User goal:** View/apply glossary policies for the current document without leaving the editor.
 
-| Diátaxis    | Status     | Doc artifact (one-line goal)                                        | Source links                                                                                                                                                               | Gap                                  |
-| ----------- | ---------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| Tutorial    | —          | —                                                                   | —                                                                                                                                                                          | —                                    |
-| How-to      | 🔴 missing | "Open glossary panel"; "Jump from term to /glossary policy editor." | `packages/skrebe-web/src/components/GlossaryPanel.tsx`, [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md)                                            | **drawer-shaped**.                   |
-| Reference   | 🟡 partial | "Policy chip taxonomy: must / should / avoid."                      | [docs/skrebe/10-product/glossary-dictionary-integration.md](./glossary-dictionary-integration.md), [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md) | Team-internal explainer. **both**.   |
-| Explanation | 🟡 partial | "Normative glossary vs descriptive vocabulary."                     | [ADR-0014](../../adr/0014-papia-vocabulary-architecture.md)                                                                                                                | ADR is canonical. **public-shaped**. |
+| Diátaxis    | Status     | Doc artifact (one-line goal)                                        | Source links                                                                                                                                                                                                                                    | Gap                                                                                                    |
+| ----------- | ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Tutorial    | —          | —                                                                   | —                                                                                                                                                                                                                                               | —                                                                                                      |
+| How-to      | 🔴 missing | "Open glossary panel"; "Jump from term to /glossary policy editor." | `packages/skrebe-web/src/components/GlossaryPanel.tsx`, [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md)                                                                                                                 | **drawer-shaped**.                                                                                     |
+| Reference   | 🟡 partial | "Policy chip taxonomy: must / should / avoid / prefer."             | [docs/skrebe/10-product/glossary-dictionary-integration.md](./glossary-dictionary-integration.md), [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md), [spec 056](../../../arkhe/specs/056-prefer-glossary-policy/spec.md) | Team-internal explainer; `prefer` (spec 056) added post-audit, not yet reflected downstream. **both**. |
+| Explanation | 🟡 partial | "Normative glossary vs descriptive vocabulary."                     | [ADR-0014](../../adr/0014-papia-vocabulary-architecture.md)                                                                                                                                                                                     | ADR is canonical. **public-shaped**.                                                                   |
 
 ---
 
@@ -274,18 +274,18 @@ The largest user surface. Sub-features listed below each get their own matrix.
 #### /glossary
 
 **Code:** `packages/skrebe-web/src/app/(app)/glossary/page.tsx`, `packages/skrebe-web/src/components/Glossary/*`
-**User goal:** Author and maintain normative translation policies (must / should / avoid) that drive AI Draft.
+**User goal:** Author and maintain normative translation policies (must / should / avoid / prefer) that drive AI Draft and proofread.
 
 ---
 
 ##### Policy editor
 
-| Diátaxis    | Status     | Doc artifact (one-line goal)                                                   | Source links                                                                                                                                                               | Gap                                                     |
-| ----------- | ---------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Tutorial    | 🔴 missing | "Author your first glossary policy from a flagged term."                       | [spec 049](../../../arkhe/specs/049-glossary-dict-integration/spec.md)                                                                                                     | **drawer-shaped** with **public-shaped** companion. P1. |
-| How-to      | 🔴 missing | "Add a must/should/avoid policy"; "Edit / delete a policy"; "Export glossary." | [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md), [spec 049 W4](../../../arkhe/specs/049-glossary-dict-integration/spec.md)                         | **drawer-shaped**. P1.                                  |
-| Reference   | 🟡 partial | "`papia.glossary.json` schema; policy chip semantics."                         | [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md), [docs/skrebe/10-product/glossary-dictionary-integration.md](./glossary-dictionary-integration.md) | ADR + team-explainer. **public-shaped**.                |
-| Explanation | 🟡 partial | "Normative vs descriptive (glossary vs vocabulary)."                           | [ADR-0014](../../adr/0014-papia-vocabulary-architecture.md)                                                                                                                | ADR carries the why. **public-shaped**.                 |
+| Diátaxis    | Status     | Doc artifact (one-line goal)                                                                                        | Source links                                                                                                                                                                                                                     | Gap                                                       |
+| ----------- | ---------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Tutorial    | 🔴 missing | "Author your first glossary policy from a flagged term."                                                            | [spec 049](../../../arkhe/specs/049-glossary-dict-integration/spec.md)                                                                                                                                                           | **drawer-shaped** with **public-shaped** companion. P1.   |
+| How-to      | 🔴 missing | "Add a must/should/avoid policy"; "Add a Kriolu→Kriolu prefer policy"; "Edit / delete a policy"; "Export glossary." | [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md), [spec 049 W4](../../../arkhe/specs/049-glossary-dict-integration/spec.md), [spec 056](../../../arkhe/specs/056-prefer-glossary-policy/spec.md)          | **drawer-shaped**. P1.                                    |
+| Reference   | 🟡 partial | "`papia.glossary.json` schema (v1.0, includes `prefer`); policy chip semantics."                                    | [ADR-0021](../../adr/0021-glossary-dictionary-integration-contracts.md), [ADR-0028](../../adr/0028-glossary-prefer-policy.md), [docs/skrebe/10-product/glossary-dictionary-integration.md](./glossary-dictionary-integration.md) | ADR + team-explainer predate `prefer`. **public-shaped**. |
+| Explanation | 🟡 partial | "Normative vs descriptive (glossary vs vocabulary); why prefer is Kriolu→Kriolu, not translation."                  | [ADR-0014](../../adr/0014-papia-vocabulary-architecture.md), [ADR-0028](../../adr/0028-glossary-prefer-policy.md)                                                                                                                | ADR carries the why. **public-shaped**.                   |
 
 ---
 

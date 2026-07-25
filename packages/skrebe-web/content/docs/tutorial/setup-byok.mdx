@@ -3,7 +3,7 @@ quadrant: tutorial
 title: "Set up your own API key (BYOK)"
 description: "Add your own provider API key to Skrebe so you stop sharing demo-mode rate limits. Walks through Google, Anthropic, and OpenAI."
 order: 40
-updated: 2026-06-04
+updated: 2026-07-25
 route: /settings
 ---
 
@@ -83,13 +83,13 @@ If validation fails, Skrebe shows a short inline error. Common causes:
 
 ## Step 4 — Pick a model
 
-The Model dropdown unlocks once your key is valid. Choices vary by provider, but the rule of thumb is the same:
+The Model dropdown unlocks once your key is valid. Choices vary by provider — Gemini keeps it simple with two tiers instead of three — but the rule of thumb is the same:
 
-- **Pro / Sonnet / GPT-4.1** — long documents, tricky idioms, second-pass nuance.
-- **Flash / Haiku / Mini** — routine drafting and per-paragraph polish. Cheapest and almost always good enough.
-- **Flash Lite / Nano** — cost-sensitive, you'll review every line anyway.
+- **Opus / Sonnet / GPT-5.5** — long documents, tricky idioms, second-pass nuance.
+- **Flash / Haiku / GPT-4.1** — routine drafting and per-paragraph polish. Solid all-rounders.
+- **Flash Lite / GPT-4.1 Mini** — cheapest and fastest. Gemini's Flash Lite holds up well here — it's Skrebe's own default. On GPT-4.1 Mini, give nuanced passages a quick read-through before you ship.
 
-For day-to-day Skrebe work, the **Flash / Haiku / Mini** tier is the right default. You can switch model at any time without re-entering the key.
+Each provider picks its own default when you select it — Gemini defaults to Flash Lite, Claude to Sonnet 4.6, GPT to GPT-4.1 — so there's no single "default tier" across providers. You can switch model at any time without re-entering the key.
 
 See [Supported BYOK providers and models](/docs/reference/byok-providers-and-models) for the full per-provider list and pricing posture.
 

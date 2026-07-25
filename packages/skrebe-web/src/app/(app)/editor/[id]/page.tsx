@@ -167,6 +167,7 @@ import {
   type SpanRect,
 } from "@/lib/editor/proofread-overlay";
 import { formatAcceptAllToast, runAcceptAll } from "@/lib/proofread/accept-all";
+import { computeCorrectionStats } from "@/lib/proofread/correction-stats";
 import { chipsFromProposal } from "@/lib/proofread/rule-labels";
 import {
   setActiveProposalsEffect,
@@ -786,6 +787,25 @@ export default function EditorPage() {
   const reviewLogFilter = editorController.reviewLog.filter;
   const setReviewLogFilter = editorController.reviewLog.setFilter;
   const reviewLogStats = editorController.reviewLog.stats;
+
+  // Spec 059 (S12 Step 3, FR-010) - Phase 1 dev-debug readout only. Validates
+  // whether real corrections produce recurring single-token swaps at a
+  // useful rate before any Phase 2 UI is scoped. No end-user surface, no
+  // persistence - deliberately re-computed on demand each time the log grows.
+  // Reads `bundle.reviewLog` directly (the raw, unfiltered log), NOT
+  // `reviewLogEvents` above - that's `useReviewLog`'s type-filtered,
+  // newest-first view for the panel UI, and would silently under-report
+  // (e.g. hide all `rejected` events, breaking permanent-suppression
+  // visibility) whenever the Review Log filter isn't set to "all".
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const stats = computeCorrectionStats(bundle?.reviewLog ?? [], {
+      docId: bundle?.meta?.id,
+    });
+    if (stats.length > 0) {
+      console.table(stats);
+    }
+  }, [bundle?.reviewLog, bundle?.meta?.id]);
 
   // Convert glossary and user words to lightweight prompt context types.
   // Suggestion candidates and AI prompt scaffolding share the linter's view of
@@ -2026,6 +2046,36 @@ export default function EditorPage() {
     [buildProofreadParagraphRequests, proofread, proofreadOptions]
   );
 
+  // Spec 059 (S12 Step 3, FR-001/FR-002) — shared emitter for the 4
+  // accept/reject call sites below. `segmentId` is deliberately omitted on
+  // approve: `useSkrebeController.onReviewEvent` treats `type: "approved"` +
+  // a truthy `segmentId` as a TM-ingestion trigger, keyed on `Segment.id` (a
+  // nanoid) — an unrelated ID space from this paragraph's `hash:offset`
+  // identity. Passing it would spuriously fire a "not saved to TM" toast on
+  // every proofread accept. Reject events pass `segmentId = paragraphId`
+  // (safe — the TM trigger never fires on `"rejected"`), so the Review Log
+  // panel can address the pending proposal directly.
+  const emitCorrectionEvent = useCallback(
+    (
+      type: "approved" | "rejected",
+      paragraphId: string,
+      proposal: { before: string; after: string },
+      segmentId?: string
+    ) => {
+      handleReviewEvent({
+        type,
+        ...(segmentId ? { segmentId } : {}),
+        data: {
+          kind: "review-correction",
+          paragraphId,
+          before: proposal.before,
+          after: proposal.after,
+        },
+      });
+    },
+    [handleReviewEvent]
+  );
+
   const handleProofreadAcceptAll = useCallback(async () => {
     const view = targetEditorRef.current?.getView();
     if (!view) return;
@@ -2053,6 +2103,9 @@ export default function EditorPage() {
         applyProposalInEditor(view, proposal, offset, {
           expectedParagraphHash,
         });
+        // Spec 059 (S12 Step 3, FR-002) — log the correction so a later
+        // recurrence-based reducer can mine it. Additive; no UX effect.
+        emitCorrectionEvent("approved", proposal.paragraphId, proposal);
       },
       acceptCard: proofread.acceptCard,
       markOutdated: proofread.markOutdated,
@@ -2062,7 +2115,7 @@ export default function EditorPage() {
       if (formatted.kind === "warning") toast.warning(formatted.message);
       else toast.success(formatted.message);
     }
-  }, [proofread]);
+  }, [proofread, emitCorrectionEvent]);
 
   const handleProofreadAccept = useCallback(
     async (paragraphId: string) => {
@@ -2086,6 +2139,9 @@ export default function EditorPage() {
           expectedParagraphHash: match.hash,
         });
         proofread.acceptCard(paragraphId);
+        // Spec 059 (S12 Step 3, FR-002) — log the correction so a later
+        // recurrence-based reducer can mine it. Additive; no UX effect.
+        emitCorrectionEvent("approved", paragraphId, proposal);
       } catch (err) {
         // Any apply failure (stale or otherwise) flips the card outdated so
         // the user sees the Re-run path instead of a silent no-op.
@@ -2095,8 +2151,40 @@ export default function EditorPage() {
         }
       }
     },
-    [proofread]
+    [proofread, emitCorrectionEvent]
   );
+
+  /**
+   * Spec 059 (S12 Step 3, FR-001) — the reject-path counterpart to accept.
+   * No reject-path `ReviewEvent` emission existed anywhere in the app before
+   * this spec; this wrapper is the sole new capture point for single-card
+   * ignore across all 4 call sites (rail, sheet, docked rail, keyboard).
+   */
+  const handleProofreadIgnore = useCallback(
+    (paragraphId: string) => {
+      const proposal = proofread.state.proposals[paragraphId];
+      if (proposal) {
+        emitCorrectionEvent("rejected", paragraphId, proposal, paragraphId);
+      }
+      proofread.ignoreCard(paragraphId);
+    },
+    [proofread, emitCorrectionEvent]
+  );
+
+  /**
+   * Spec 059 (S12 Step 3, FR-001) — bulk-reject counterpart. `rejectAll`
+   * dispatches `CLEAR_ALL`, wiping every pending proposal at once, so the
+   * per-item emission must happen first while `state.proposals` still holds
+   * the before/after text.
+   */
+  const handleProofreadRejectAll = useCallback(() => {
+    for (const id of proofread.pendingIds) {
+      const proposal = proofread.state.proposals[id];
+      if (!proposal) continue;
+      emitCorrectionEvent("rejected", id, proposal, id);
+    }
+    proofread.rejectAll();
+  }, [proofread, emitCorrectionEvent]);
 
   const handleProofreadEditAndAccept = useCallback(
     async (paragraphId: string, after: string) => {
@@ -2525,10 +2613,10 @@ export default function EditorPage() {
     },
     onRejectProposal: () => {
       const id = proofread.state.activeId;
-      if (id) proofread.ignoreCard(id);
+      if (id) handleProofreadIgnore(id);
     },
     onEscape: () => {
-      if (proofreadHasProposals) proofread.rejectAll();
+      if (proofreadHasProposals) handleProofreadRejectAll();
     },
   });
 
@@ -2783,11 +2871,11 @@ export default function EditorPage() {
             onClose={handleCloseSecondary}
             onAcceptAll={handleProofreadAcceptAll}
             onRejectAll={() => {
-              proofread.rejectAll();
+              handleProofreadRejectAll();
               handleCloseSecondary();
             }}
             onAccept={handleProofreadAccept}
-            onIgnore={proofread.ignoreCard}
+            onIgnore={handleProofreadIgnore}
             onEditAndAccept={handleProofreadEditAndAccept}
             onRerun={handleProofreadRerun}
             onSelect={proofread.focus}
@@ -2971,9 +3059,9 @@ export default function EditorPage() {
                 focusedId={proofread.state.activeId}
                 selectedId={proofread.state.activeId}
                 onAcceptAll={handleProofreadAcceptAll}
-                onRejectAll={() => proofread.rejectAll()}
+                onRejectAll={() => handleProofreadRejectAll()}
                 onAccept={handleProofreadAccept}
-                onIgnore={proofread.ignoreCard}
+                onIgnore={handleProofreadIgnore}
                 onEditAndAccept={handleProofreadEditAndAccept}
                 onRerun={handleProofreadRerun}
                 onSelect={proofread.focus}
@@ -3029,11 +3117,11 @@ export default function EditorPage() {
                     onClose={toggleProofreadPanel}
                     onAcceptAll={handleProofreadAcceptAll}
                     onRejectAll={() => {
-                      proofread.rejectAll();
+                      handleProofreadRejectAll();
                       setActiveRightPanel("none");
                     }}
                     onAccept={handleProofreadAccept}
-                    onIgnore={proofread.ignoreCard}
+                    onIgnore={handleProofreadIgnore}
                     onEditAndAccept={handleProofreadEditAndAccept}
                     onRerun={handleProofreadRerun}
                     onSelect={proofread.focus}

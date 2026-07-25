@@ -6,6 +6,22 @@ interface ReviewEventRowProps {
   event: ReviewEvent;
 }
 
+/**
+ * Spec 059 — proofread accept/ignore emit `ReviewEvent`s with this payload
+ * shape (see `lib/proofread/correction-stats.ts`). `event.segmentId` on
+ * these is a `paragraphId` (`hash:offset`), not a real `Segment.id`, so it
+ * must not render through the generic "segment" label/pill below.
+ */
+function isReviewCorrectionData(
+  data: Record<string, unknown>
+): data is { kind: "review-correction"; before: string; after: string } {
+  return (
+    data.kind === "review-correction" &&
+    typeof data.before === "string" &&
+    typeof data.after === "string"
+  );
+}
+
 /** Time thresholds for relative formatting (in seconds) */
 const TIME_UNITS = [
   { threshold: 3600, divisor: 60, suffix: "m ago" },
@@ -62,6 +78,11 @@ const TYPE_LABELS: Record<ReviewEvent["type"], string> = {
 /** Primary one-line description */
 function getPrimaryDescription(event: ReviewEvent): string {
   const data = event.data ?? {};
+  if (isReviewCorrectionData(data)) {
+    return event.type === "approved"
+      ? "Correction accepted"
+      : "Correction rejected";
+  }
   switch (event.type) {
     case "created":
       return "Document created";
@@ -83,6 +104,9 @@ function getPrimaryDescription(event: ReviewEvent): string {
 /** Secondary detail line — returns null when nothing extra to show */
 function getSecondaryDetail(event: ReviewEvent): string | null {
   const data = event.data ?? {};
+  if (isReviewCorrectionData(data)) {
+    return `${data.before} → ${data.after}`;
+  }
   if (event.type === "accepted" && data.original && data.replacement) {
     return `${data.original} → ${data.replacement}`;
   }
@@ -91,6 +115,10 @@ function getSecondaryDetail(event: ReviewEvent): string | null {
 
 export function ReviewEventRow({ event }: ReviewEventRowProps) {
   const secondaryDetail = getSecondaryDetail(event);
+  // `segmentId` on a review-correction event is a `paragraphId`, not a real
+  // `Segment.id` — never render it through the segment pill/copy affordance.
+  const showSegmentPill =
+    Boolean(event.segmentId) && !isReviewCorrectionData(event.data ?? {});
 
   return (
     <div
@@ -125,16 +153,16 @@ export function ReviewEventRow({ event }: ReviewEventRowProps) {
           <span className="text-[10px] text-foreground-faint">
             {formatRelativeTime(event.timestamp)}
           </span>
-          {event.segmentId && (
+          {showSegmentPill && (
             <span className="rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] leading-none text-foreground-muted">
-              #{event.segmentId.slice(0, 6)}
+              #{event.segmentId!.slice(0, 6)}
             </span>
           )}
         </div>
       </div>
 
       {/* Hover-revealed copy action */}
-      {event.segmentId && (
+      {showSegmentPill && (
         <button
           type="button"
           onClick={() => navigator.clipboard.writeText(event.segmentId!)}

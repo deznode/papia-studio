@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
+import { DocsReader } from "@/components/marketing/docs/DocsReader";
+import { mdxComponents } from "@/lib/docs/mdx-components";
+import { getDocBySlug, getNeighbors, listDocs } from "@/lib/docs";
+import { isQuadrant, type Quadrant } from "@/lib/docs/types";
+
+interface ArticlePageProps {
+  params: Promise<{ quadrant: string; slug: string }>;
+}
+
+export async function generateStaticParams() {
+  const entries = await listDocs();
+  return entries.map((entry) => ({
+    quadrant: entry.quadrant,
+    slug: entry.slug,
+  }));
+}
+
+export async function generateMetadata({
+  params,
+}: ArticlePageProps): Promise<Metadata> {
+  const { quadrant, slug } = await params;
+  if (!isQuadrant(quadrant)) return { title: "Skrebe Docs" };
+  const doc = await getDocBySlug(quadrant as Quadrant, slug);
+  if (!doc) return { title: "Not found — Skrebe Docs" };
+  return {
+    title: `${doc.frontmatter.title} — Skrebe Docs`,
+    description: doc.frontmatter.description,
+  };
+}
+
+export default async function DocArticlePage({ params }: ArticlePageProps) {
+  const { quadrant, slug } = await params;
+  if (!isQuadrant(quadrant)) notFound();
+  const doc = await getDocBySlug(quadrant as Quadrant, slug);
+  if (!doc) notFound();
+  const all = await listDocs();
+  const { prev, next } = getNeighbors(all, {
+    quadrant: quadrant as Quadrant,
+    slug,
+  });
+
+  return (
+    <DocsReader
+      quadrant={doc.quadrant}
+      slug={doc.slug}
+      frontmatter={doc.frontmatter}
+      prev={prev}
+      next={next}
+    >
+      <MDXRemote
+        source={doc.content}
+        components={mdxComponents}
+        options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+      />
+    </DocsReader>
+  );
+}

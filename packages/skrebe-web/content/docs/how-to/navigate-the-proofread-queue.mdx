@@ -1,0 +1,69 @@
+---
+quadrant: how-to
+title: "Navigate the proofread queue"
+description: "Walk the proofread rail with the keyboard — move, accept, dismiss, and clear the whole queue without leaving the home row."
+order: 20
+updated: 2026-07-25
+route: /editor/[id]
+---
+
+When you run **Proofread ▾ → Whole document**, Skrebe opens a proposal rail on the right with one card per change. The rail is keyboard-driven. This page is the reference.
+
+## Open the rail
+
+Click **Proofread ▾** in the editor header, then pick **Whole document**. The rail slides in. The first proposal is focused automatically — you can start acting on it without clicking anything.
+
+## Keyboard reference
+
+The rail's bindings only fire while the rail is open and focused. If you're typing in the editor, normal text input takes precedence — the rail shortcuts wake up the moment your cursor leaves the writing surface.
+
+| Key | Action |
+| --- | ------ |
+| <Kbd>j</Kbd> or <Kbd>↓</Kbd> | Move to the next proposal |
+| <Kbd>k</Kbd> or <Kbd>↑</Kbd> | Move to the previous proposal |
+| <Kbd>y</Kbd> | Accept the focused proposal |
+| <Kbd>n</Kbd> | Dismiss the focused proposal |
+| <Kbd>Esc</Kbd> | Close the rail (proposals stay queued for re-open) |
+
+A typical walk: <Kbd>j</Kbd> until you find a card you disagree with, <Kbd>n</Kbd>, <Kbd>j</Kbd>, <Kbd>y</Kbd>, <Kbd>j</Kbd>, <Kbd>y</Kbd> … until the rail is empty.
+
+## Bulk actions
+
+For two buttons in the rail header:
+
+- **Accept all** — applies every remaining proposal, in document order (bottom-up under the hood, so earlier line numbers stay stable). Use this when you trust the run and just want it done.
+- **Reject all** — clears every remaining proposal without touching the text. Confirms first.
+
+There's no keyboard shortcut for Accept all on purpose — it's destructive enough that a click is the right gesture.
+
+## When a proposal looks wrong
+
+You have three ways to act below the all-or-nothing level:
+
+- **<Kbd>n</Kbd> (dismiss)** — fully reject this card; the original text stays as-is.
+- **Per-span ✓ / ✕ in the editor** — once a proposal is accepted in part (one span at a time), the card's status updates accordingly. Open the paragraph in the editor and use the inline mini buttons to cherry-pick.
+- **Edit and accept** — open the card's editor (the pencil icon), tweak the proposed text, then accept. Useful when the model's wording is 90% right.
+
+## Re-running on a single paragraph
+
+If you edit a paragraph after Skrebe generated a proposal for it, the card flips to **Outdated**. You can:
+
+- Dismiss the outdated card and run **Quick Polish** (✦ in the gutter) on the paragraph you just changed.
+- Or run **Proofread ▾ → Whole document** again to refresh every card.
+
+<Callout type="note" title="The rail is per-run">
+Closing the rail with <Kbd>Esc</Kbd> doesn't lose the queue — re-opening the right panel shows the same pending cards. Running Proofread again replaces the queue with the new run's proposals.
+</Callout>
+
+## Pin the rail beside a reference panel
+
+On a wide enough window (roughly a 13" laptop screen or bigger), the panel header shows a small split-columns icon — hover it and it reads "Open a panel beside this one." Click it to pin the proofread rail next to a reference panel — Glossary, Dictionary, or Translation Memory — so you can check a term without losing your place in the queue. Pick one panel from each side; it's a session-only choice, so it resets the next time you open the document.
+
+## Review what you've already decided
+
+Every accept or dismiss is recorded in the **Review Log** — open it from its icon further down the activity strip (past Issues and History), or press <Kbd>⌘⇧R</Kbd> / <Kbd>Ctrl+Shift+R</Kbd>, to see a history of past decisions on this document.
+
+## What's next
+
+- **[Run Quick Polish vs whole-document proofread](/docs/how-to/run-quick-polish)** — pick the right scope for the moment.
+- **[Polish a Kriolu draft in 5 minutes](/docs/tutorial/polish-a-draft-in-5-minutes)** — full walkthrough with screenshots.

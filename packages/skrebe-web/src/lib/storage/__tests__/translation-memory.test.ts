@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
 import { describe, it, expect, beforeEach } from "vitest";
+import { alignSentencePairs, normalizeTMKey } from "@papia/text-core";
 import { db } from "../db";
 import { TranslationMemoryService } from "../translation-memory";
 
@@ -32,7 +33,7 @@ describe("TranslationMemoryService", () => {
       expect(result.updatedAt).toBeDefined();
     });
 
-    it("updates existing entry when sourceNormalized + bundleId match", async () => {
+    it("updates existing entry when sourceNormalized + bundleId + segmentId match", async () => {
       const first = await TranslationMemoryService.upsert(baseTMEntry);
       const second = await TranslationMemoryService.upsert({
         ...baseTMEntry,
@@ -56,6 +57,63 @@ describe("TranslationMemoryService", () => {
 
       const count = await TranslationMemoryService.count();
       expect(count).toBe(2);
+    });
+
+    it("creates separate entries for the same sentence in different paragraphs", async () => {
+      // "Thank you." in two paragraphs of ONE bundle. Before the dedup key
+      // included segmentId these collapsed into a single last-writer-owned row.
+      await TranslationMemoryService.upsert({
+        ...baseTMEntry,
+        sourceText: "Thank you.",
+        targetText: "Obrigadu.",
+        sourceNormalized: "thank you.",
+        segmentId: "seg-A",
+        sentenceIndex: 1,
+      });
+      await TranslationMemoryService.upsert({
+        ...baseTMEntry,
+        sourceText: "Thank you.",
+        targetText: "Obrigadu.",
+        sourceNormalized: "thank you.",
+        segmentId: "seg-B",
+        sentenceIndex: 0,
+      });
+
+      expect(await TranslationMemoryService.count()).toBe(2);
+    });
+
+    it("still dedups on sourceNormalized + bundleId when segmentId is absent", async () => {
+      // TMX import (`tmx-export.ts`) writes rows with no segmentId; they are
+      // excluded from the [bundleId+segmentId] index, so the coarse key stands.
+      const { segmentId: _drop, ...noSegment } = baseTMEntry;
+      const first = await TranslationMemoryService.upsert(noSegment);
+      const second = await TranslationMemoryService.upsert({
+        ...noSegment,
+        targetText: "Ola mundu updated",
+      });
+
+      expect(second.id).toBe(first.id);
+      expect(await TranslationMemoryService.count()).toBe(1);
+    });
+
+    it("does not adopt a segmentId-less row when a paragraph is approved", async () => {
+      // A TMX-imported row must not be captured by an approving paragraph —
+      // otherwise unapproving that paragraph deletes the user's imported memory.
+      const { segmentId: _drop, ...imported } = baseTMEntry;
+      const tmxRow = await TranslationMemoryService.upsert(imported);
+
+      await TranslationMemoryService.upsert({
+        ...baseTMEntry,
+        segmentId: "seg-A",
+        targetText: "Ola mundu (approved)",
+      });
+
+      const stored = await db.translationMemory.get(tmxRow.id);
+      expect(stored?.segmentId).toBeUndefined();
+      expect(await TranslationMemoryService.count()).toBe(2);
+
+      await TranslationMemoryService.deleteBySegment("bundle-1", "seg-A");
+      expect(await db.translationMemory.get(tmxRow.id)).toBeDefined();
     });
   });
 
@@ -84,26 +142,30 @@ describe("TranslationMemoryService", () => {
       const results = await TranslationMemoryService.findExact("nonexistent");
       expect(results).toEqual([]);
     });
-  });
 
-  describe("findBySegment()", () => {
-    it("finds entry by bundleId + segmentId compound key", async () => {
-      await TranslationMemoryService.upsert(baseTMEntry);
+    it("resolves a duplicated sentence to the most recent translation", async () => {
+      // Splitting the row per paragraph must not change WHICH translation is
+      // reused. `tmLookupExact` sorts by updatedAt desc, so the last approval
+      // still wins — exactly what the old single collapsed row held.
+      await TranslationMemoryService.upsert({
+        ...baseTMEntry,
+        sourceText: "Thank you.",
+        targetText: "Obrigadu.",
+        sourceNormalized: "thank you.",
+        segmentId: "seg-A",
+      });
+      await new Promise((r) => setTimeout(r, 10));
+      await TranslationMemoryService.upsert({
+        ...baseTMEntry,
+        sourceText: "Thank you.",
+        targetText: "Grasa.",
+        sourceNormalized: "thank you.",
+        segmentId: "seg-B",
+      });
 
-      const result = await TranslationMemoryService.findBySegment(
-        "bundle-1",
-        "seg-1"
-      );
-      expect(result).toBeDefined();
-      expect(result!.sourceText).toBe("Hello world");
-    });
-
-    it("returns undefined for non-existent segment", async () => {
-      const result = await TranslationMemoryService.findBySegment(
-        "bundle-1",
-        "nonexistent"
-      );
-      expect(result).toBeUndefined();
+      const results = await TranslationMemoryService.findExact("thank you.");
+      expect(results).toHaveLength(2);
+      expect(results[0]!.targetText).toBe("Grasa.");
     });
   });
 
@@ -212,6 +274,82 @@ describe("TranslationMemoryService", () => {
           .equals(["bundle-1", "seg-B"])
           .count()
       ).toBe(1);
+    });
+
+    it("unapproving one paragraph keeps a sentence shared with another", async () => {
+      // The G2 data-loss case. Paragraph A and paragraph B of the same bundle
+      // both contain "Thank you."; B is approved last. Unapproving B must not
+      // delete the memory that still-approved A depends on.
+      for (const [i, src] of ["Hello.", "Thank you."].entries()) {
+        await TranslationMemoryService.upsert({
+          ...baseTMEntry,
+          sourceText: src,
+          targetText: `a${i}`,
+          sourceNormalized: src.toLowerCase(),
+          segmentId: "seg-A",
+          sentenceIndex: i,
+        });
+      }
+      for (const [i, src] of ["Thank you.", "Goodbye."].entries()) {
+        await TranslationMemoryService.upsert({
+          ...baseTMEntry,
+          sourceText: src,
+          targetText: `b${i}`,
+          sourceNormalized: src.toLowerCase(),
+          segmentId: "seg-B",
+          sentenceIndex: i,
+        });
+      }
+
+      await TranslationMemoryService.deleteBySegment("bundle-1", "seg-B");
+
+      // A's two sentences survive intact...
+      const survivors = await TranslationMemoryService.getByBundle("bundle-1");
+      expect(survivors).toHaveLength(2);
+      expect(survivors.every((e) => e.segmentId === "seg-A")).toBe(true);
+
+      // ...and the shared sentence is still reusable.
+      const found = await TranslationMemoryService.findExact("thank you.");
+      expect(found).toHaveLength(1);
+      expect(found[0]!.segmentId).toBe("seg-A");
+    });
+
+    it("survives unapproval when ingested through the real alignSentencePairs", async () => {
+      // Mirrors useTMIngestion: align a paragraph, then upsert each sentence
+      // under the paragraph's segmentId. Driving the real aligner rather than
+      // hand-written keys is what the eval harness never did — it builds its
+      // corpus from segmentSentenceTexts and so could not observe this bug.
+      const ingest = async (
+        segmentId: string,
+        source: string,
+        target: string
+      ) => {
+        for (const pair of alignSentencePairs(source, target)) {
+          await TranslationMemoryService.upsert({
+            ...baseTMEntry,
+            sourceText: pair.source,
+            targetText: pair.target,
+            sourceNormalized: normalizeTMKey(pair.source),
+            segmentId,
+            sentenceIndex: pair.sentenceIndex,
+          });
+        }
+      };
+
+      await ingest("seg-A", "Hello. Thank you.", "Ola. Obrigadu.");
+      await ingest("seg-B", "Thank you. Goodbye.", "Obrigadu. Txau.");
+      expect(await TranslationMemoryService.count()).toBe(4);
+
+      await TranslationMemoryService.deleteBySegment("bundle-1", "seg-B");
+
+      const survivors = await TranslationMemoryService.getByBundle("bundle-1");
+      expect(survivors).toHaveLength(2);
+
+      const shared = await TranslationMemoryService.findExact(
+        normalizeTMKey("Thank you.")
+      );
+      expect(shared).toHaveLength(1);
+      expect(shared[0]!.targetText).toBe("Obrigadu.");
     });
   });
 

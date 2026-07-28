@@ -512,7 +512,7 @@ def extract_from_docling(pdf_path: Path) -> list[WordEntry]:
 SUPPLEMENTAL_WORDS: list[WordEntry] = [
     # Critical — required by downstream text-core tests
     WordEntry(word="abandona", english="Abandon", pos="verb", confidence=0.9),
-    WordEntry(word="kasa", english="House", pos="noun", confidence=0.9),
+    WordEntry(word="kaza", english="House", pos="noun", confidence=0.9),
     WordEntry(word="familha", english="Family", pos="noun", confidence=0.9),
     # Remaining legitimate losses from old extraction
     WordEntry(word="abensua", english="Bless", pos="verb", confidence=0.9),

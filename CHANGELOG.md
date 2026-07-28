@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Public user docs at `/docs`** (spec [061-skrebe-docs-content](arkhe/specs/061-skrebe-docs-content/), [ADR-0030](docs/adr/0030-mdx-pipeline-for-skrebe-user-docs.md)): the P0 Skrebe user-facing docs corpus is now live — 10 MDX articles (4 tutorials, 3 how-tos, 2 references, 1 explanation) covering the bilingual editor, monolingual proofread mode, BYOK setup, the proofread queue, and free-tier rate limits. Served at `/docs/{quadrant}/{slug}` via the `next-mdx-remote` pipeline with `shiki` syntax highlighting and a frontmatter linter (`pnpm lint:docs`) wired into CI. Audit punch-list flips 10 cells 🔴 → ✅ in [docs-audit.md](docs/skrebe/10-product/docs-audit.md).
 
+### Fixed
+
+#### @papia/text-core
+
+- **`kaza` is now canonical for "house"; `kasa` is the variant.** The pair shipped inverted, so the KG variant-correction rule was telling writers to replace the correct ALUPEC spelling `kaza` with the Portuguese-influenced `kasa` — and offering it as an autofix. ALUPEC is phonemic (`z` spells /z/) and the lexeme is /ˈkaza/, which the rest of the wordlist already reflects (`kazadu`, `kazamentu`). The direction was invisible while `orthographic_variants` had only one consumer (the eval scorer, which matches bidirectionally) and became user-visible when the rule started reading it directionally. Fixed at the source too — `SUPPLEMENTAL_WORDS`, the curator additions file, and a new drop row for the homonymous `káza`/`kaza` ("to marry") classifier row that would otherwise merge the wrong lexeme on regeneration.
+- **The `mas` calque no longer autofixes** (defuse-first per spec 042). `mas` is a PT/Kr false friend — Portuguese `mas` = "but", but Kriolu `mas` = "more" and Kriolu `ma` = "but". `ALUPEC_CALQUE_MAS` is a bare word-boundary match with no context check, so it fired on correct comparatives (`mas grandi` = bigger) and `papia fix` silently rewrote them into `ma`, changing meaning under cover of a one-character diff. The warning still fires; only the automatic rewrite is withheld. A context-aware rule needs clause-boundary detection and is tracked separately.
+
 ## [0.15.0] - 2026-06-28
 
 ### Added

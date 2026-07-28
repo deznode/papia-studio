@@ -78,9 +78,9 @@ describe("Word Lookup", () => {
 
   it("should return entry with the v2 typed shape", () => {
     // Guarding on `if (entry)` would make this vacuous the moment the key
-    // changes — assert the entry resolves, then assert the shape.
+    // changes — throw if the entry is missing, then assert the shape.
     const entry = getEntry("kaza");
-    expect(entry).toBeDefined();
+    if (!entry) throw new Error("fixture: 'kaza' missing from the wordlist");
     expect(entry).toHaveProperty("word");
     expect(entry).toHaveProperty("english");
     expect(entry).toHaveProperty("dialect");
@@ -88,16 +88,18 @@ describe("Word Lookup", () => {
     expect(entry).toHaveProperty("orthographic_variants");
     expect(entry).toHaveProperty("synonyms");
     expect(entry).not.toHaveProperty("variants");
-    expect(entry!.dialect_variants).toHaveProperty("badiu");
-    expect(entry!.dialect_variants).toHaveProperty("sanpajudu");
+    expect(entry.dialect_variants).toHaveProperty("badiu");
+    expect(entry.dialect_variants).toHaveProperty("sanpajudu");
   });
 
   it("treats 'kaza' as canonical for house and 'kasa' as the variant", () => {
     // Regression guard: this pair shipped inverted until 2026-07-28. ALUPEC is
     // phonemic — /ˈkaza/ takes 'z' — and the KG variant-correction rule reads
-    // this field directionally, so the direction is load-bearing.
-    expect(getEntry("kaza")?.orthographic_variants).toContain("kasa");
-    expect(getEntry("kasa")).toBeUndefined();
+    // this field directionally, so the direction is load-bearing. Assert via
+    // the resolution API rather than the raw field: that is the read
+    // `rules/variant-correction.ts` actually performs.
+    expect(getOrthographicCorrection("kasa")).toBe("kaza");
+    expect(getOrthographicVariants("kaza")).toContain("kasa");
   });
 });
 
@@ -237,6 +239,23 @@ describe("Data Quality Gates", () => {
     const wordlist = getWordList();
     const withN = wordlist.entries.filter((e) => /ñ/i.test(e.word));
     expect(withN.length).toBeGreaterThan(0);
+  });
+
+  it("should have no orthographic variant that is also a headword", () => {
+    // Generalizes the kaza/kasa regression: an orthographic_variant is by
+    // definition the *non*-canonical spelling, so it must not also head its
+    // own entry. The inverted pair, a self-listed variant, and a
+    // canonical==variant row from the classifier all land in this bucket.
+    const wordlist = getWordList();
+    const headwords = new Set(
+      wordlist.entries.map((e) => e.word.toLowerCase())
+    );
+    const offenders = wordlist.entries.flatMap((e) =>
+      e.orthographic_variants
+        .filter((v) => headwords.has(v.toLowerCase()))
+        .map((v) => `${e.word} → ${v}`)
+    );
+    expect(offenders).toEqual([]);
   });
 });
 

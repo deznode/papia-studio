@@ -12,17 +12,30 @@ import type { ALUPECRule } from "../types.js";
 import { unicodeWord } from "../regex-utils.js";
 
 /**
- * Rule: mas → ma
+ * Rule: mas → ma (detect-only)
  *
  * Portuguese "mas" (but) should be Kriolu "ma".
+ *
+ * INTENTIONAL no-autofix: there is deliberately NO `computeExpected` case for
+ * this rule, so `applyFix` is a no-op. This is a decision, NOT an oversight —
+ * `mas` is a PT/Kr false friend (Kriolu `mas` = "more", `ma` = "but"), and this
+ * bare word-boundary pattern has no context check, so it also fires on correct
+ * comparatives ("mas grandi" = bigger), which are the common case. Autofixing
+ * would rewrite meaning under the guise of a typo fix.
+ *
+ * Defuse-first per spec 042, matching `C_HARD_RULE` (c-elimination.ts) and
+ * `TILDE_A_RULE` (forbidden-chars.ts). A context-aware rule needs clause-boundary
+ * detection (`CLAUSE_BOUNDARY_PATTERN`, ka-negation.ts) and is tracked separately.
  */
 export const MAS_RULE: ALUPECRule = {
   id: "ALUPEC_CALQUE_MAS",
   name: "Prefer ma over mas",
   category: "calque",
   severity: "warning",
-  message: "Use 'ma' instead of 'mas' for 'but' in Kriolu",
+  message:
+    "If this 'mas' means 'but', use 'ma' — 'mas' is also the comparative 'more'; verify meaning",
   pattern: new RegExp(unicodeWord("mas"), "giu"),
+  // No autofix - contextual
 };
 
 /**

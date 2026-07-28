@@ -70,27 +70,8 @@ function computeExpected(
     case "ALUPEC_CHAR_TILDE_N":
       return matchedWord.replace(/ñ/gi, "nh");
 
-    // ALUPEC_CALQUE_MAS is deliberately absent — see the defuse note below.
-    //
-    // `mas` is a PT/Kr false friend: Portuguese `mas` = "but", but Kriolu
-    // `mas` = "more" (from PT `mais`) and Kriolu `ma` = "but". MAS_RULE is a
-    // bare `\bmas\b` pattern with no context check, so it cannot tell the two
-    // apart and fires on every `mas` — including correct comparatives, which
-    // are the common case ("mas grandi" = bigger, "mas kafé" = more coffee).
-    //
-    // Returning an `expected` here would make that autofixable, and applyFix()
-    // would silently rewrite "N krê mas kafé" (I want more coffee) into
-    // "N krê ma kafé" (I want but coffee) — a meaning change disguised as a
-    // one-character typo fix. Withholding `expected` keeps the warning (writers
-    // who did mean "but" are still told) while disarming the rewrite.
-    //
-    // Defuse-first per spec 042: strip `expected` now, fix the rule logic
-    // separately. A real fix needs clause-boundary context (`ma` joins clauses;
-    // `mas` modifies an adjective/quantity, often with `ki`) — reuse
-    // CLAUSE_BOUNDARY_PATTERN from the NPI concord work (spec 053) rather than
-    // ad-hoc punctuation checks.
-
     // Calques - whole word replacement with case preservation
+    // ALUPEC_CALQUE_MAS has no case — detect-only, see MAS_RULE in calques.ts.
     case "ALUPEC_CALQUE_PORQUE":
       return preserveCase(matchedWord, "pamodi");
     case "ALUPEC_CALQUE_NAO":

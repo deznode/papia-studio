@@ -894,8 +894,8 @@ describe("Safe Autofix - Position-Based Replacement", () => {
 
   describe("Calque Rules - Case Preservation", () => {
     // Case preservation is exercised via PORQUE rather than MAS: MAS is
-    // deliberately non-autofixable (see the defuse block in computeExpected),
-    // so it carries no `expected` to preserve case on.
+    // deliberately non-autofixable (see MAS_RULE in rules/calques.ts), so it
+    // carries no `expected` to preserve case on.
     it("should preserve lowercase: porque → pamodi", () => {
       const annotation = linter
         .lint("porque")
@@ -934,24 +934,11 @@ describe("Safe Autofix - Position-Based Replacement", () => {
     it("leaves a correct comparative untouched under applyFix", () => {
       // Kriolu `mas` = "more". Rewriting to `ma` ("but") would change meaning.
       const text = "Es kaza é mas grandi ki kel otu.";
-      const fixed = linter
+      const annotation = linter
         .lint(text)
-        .filter((a) => a.rule_id === "ALUPEC_CALQUE_MAS")
-        .reduce((acc, a) => linter.applyFix(acc, a), text);
+        .find((a) => a.rule_id === "ALUPEC_CALQUE_MAS")!;
 
-      expect(fixed).toBe(text);
-    });
-
-    it("should handle porque → pamodi with case preservation", () => {
-      const text = "Porque";
-      const annotations = linter.lint(text);
-      const porqueAnnotation = annotations.find(
-        (a) => a.rule_id === "ALUPEC_CALQUE_PORQUE"
-      );
-
-      if (porqueAnnotation) {
-        expect(porqueAnnotation.data?.expected).toBe("Pamodi");
-      }
+      expect(linter.applyFix(text, annotation)).toBe(text);
     });
   });
 

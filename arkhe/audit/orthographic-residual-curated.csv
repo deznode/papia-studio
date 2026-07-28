@@ -1,6 +1,7 @@
 parent,variant,english,decision,notes
 kalmú,kalm,[GLOSS LEAKAGE] Calm,drop,parent malformed; kalma is canonical Kriolu for calm
 konxi,konki,[GLOSS LEAKAGE] Kitchen,drop,ADR-0011 flagship leakage block; not a real spelling pair
+káza,kaza,Marry,drop,different lexeme (verb 'to marry') homonymous with the noun 'kaza' (house); canonical resolves to 'kaza' so this would self-append onto the house entry
 pruveitu,pruveitá,Profit,drop,noun vs verb infinitive (different POS)
 sirbi,sirvi,[GLOSS LEAKAGE] Serve,keep,real b/v ortho alternation within badiu; flag-gloss
 viva,vive,Alive,drop,viva (adj) vs vive (verb 3sg) - different lexemes

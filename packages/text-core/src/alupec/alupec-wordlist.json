@@ -19272,24 +19272,6 @@
       "synonyms": []
     },
     {
-      "word": "kasa",
-      "english": "House",
-      "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
-      "confidence": 0.9,
-      "sense": null,
-      "origin": null,
-      "dialect_variants": {
-        "badiu": [],
-        "sanpajudu": []
-      },
-      "orthographic_variants": [
-        "kaza"
-      ],
-      "synonyms": []
-    },
-    {
       "word": "kasadera",
       "english": "Rifle",
       "pos": "noun",
@@ -19814,6 +19796,24 @@
         "sanpajudu": []
       },
       "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "kaza",
+      "english": "House",
+      "pos": "noun",
+      "dialect": "badiu",
+      "alupec_verified": false,
+      "confidence": 0.9,
+      "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [
+        "kasa"
+      ],
       "synonyms": []
     },
     {

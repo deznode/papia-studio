@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Public user docs at `/docs`** (spec [061-skrebe-docs-content](arkhe/specs/061-skrebe-docs-content/), [ADR-0030](docs/adr/0030-mdx-pipeline-for-skrebe-user-docs.md)): the P0 Skrebe user-facing docs corpus is now live — 10 MDX articles (4 tutorials, 3 how-tos, 2 references, 1 explanation) covering the bilingual editor, monolingual proofread mode, BYOK setup, the proofread queue, and free-tier rate limits. Served at `/docs/{quadrant}/{slug}` via the `next-mdx-remote` pipeline with `shiki` syntax highlighting and a frontmatter linter (`pnpm lint:docs`) wired into CI. Audit punch-list flips 10 cells 🔴 → ✅ in [docs-audit.md](docs/skrebe/10-product/docs-audit.md).
 
+### Fixed
+
+#### @papia/text-core
+
+- **`kaza` is now canonical for "house"; `kasa` is the variant.** The pair shipped inverted, so the KG variant-correction rule was telling writers to replace the correct ALUPEC spelling `kaza` with the Portuguese-influenced `kasa` — and offering it as an autofix. ALUPEC is phonemic (`z` spells /z/) and the lexeme is /ˈkaza/, which the rest of the wordlist already reflects (`kazadu`, `kazamentu`). The direction went unnoticed while the eval scorer (which matches bidirectionally) was the only checker reading the field, though the `/dictionary` workbench had been rendering `kasa` as the headword with `kaza` as a variant chip via `bundled-provider.ts` the whole time; it became a correctness problem when the KG rule started reading it directionally. Fixed at the source too — `SUPPLEMENTAL_WORDS`, the curator additions file, a drop row for the homonymous `káza`/`kaza` ("to marry") classifier row that would otherwise merge the wrong lexeme on regeneration, and a structural `variant == canonical` guard in `apply_typed_variants_from_csv` that disarms the other 10 rows in the same shape (`pickCanonical()` strips accents onto the variant string, so any accent-only row whose unaccented form is also a headword self-appends). A whole-corpus invariant — no `orthographic_variant` is also a headword — now guards the shipped artifact.
+- **The `mas` calque no longer autofixes** (defuse-first per spec 042). `mas` is a PT/Kr false friend — Portuguese `mas` = "but", but Kriolu `mas` = "more" and Kriolu `ma` = "but". `ALUPEC_CALQUE_MAS` is a bare word-boundary match with no context check, so it fired on correct comparatives (`mas grandi` = bigger) and `papia fix` silently rewrote them into `ma`, changing meaning under cover of a one-character diff. The warning still fires; only the automatic rewrite is withheld. A context-aware rule needs clause-boundary detection and is tracked separately.
+
 ## [0.15.0] - 2026-06-28
 
 ### Added
@@ -118,7 +125,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Glossary marketplace** (spec [043-glossary-marketplace](arkhe/specs/043-glossary-marketplace/), [#97](../../pull/97)): new `/marketplace` route lets users browse and install curated glossary presets (domain-specific Kriolu vocabularies) into their workspace `papia.glossary.json`. A `MarketplaceIcon` card on the home tools grid surfaces it alongside Skrebe, Papia ASR, and the dictionary.
 
-- **Dictionary workbench — multi-source datasets + user-owned collections** (specs [047-dictionary-workbench-refresh](arkhe/specs/047-dictionary-workbench-refresh/) [#116](../../pull/116), [048-dictionary-collections](arkhe/specs/048-dictionary-collections/) [#117](../../pull/117), [ADR-0020](docs/adr/0020-dictionary-collections-data-model.md)): the `/dictionary` route is now a real workbench with bundled datasets *and* user-owned collections under one roof.
+- **Dictionary workbench — multi-source datasets + user-owned collections** (specs [047-dictionary-workbench-refresh](arkhe/specs/047-dictionary-workbench-refresh/) [#116](../../pull/116), [048-dictionary-collections](arkhe/specs/048-dictionary-collections/) [#117](../../pull/117), [ADR-0020](docs/adr/0020-dictionary-collections-data-model.md)): the `/dictionary` route is now a real workbench with bundled datasets _and_ user-owned collections under one roof.
   - **Bulk editing**: row checkboxes, bulk-mode toolbar, mass Mark-resolved across `needs-review` entries (ADR-0011 virtual flags), per-entry edit/restore.
   - **My Collections**: a curator surface for user-owned dictionaries — sidebar group with kebab CRUD (rename / delete / set default), New Collection modal, collection-first Add Word.
   - **Mobile parity**: full mobile workbench (list / detail / sticky CTA / filters sheet / suggest-fix sheet) — feature-equivalent to desktop.
@@ -418,6 +425,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.6.0] - 2026-03-14
 
 ### Added
+
 - ALUPEC phonology rule for impossible digraph combinations ([#31](../../pull/31))
 - Glossary management architecture and user stories
 - Research-derived user stories for TM, linting, tokenizer, and knowledge graph
@@ -430,16 +438,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Prettier configuration for skrebe-web
 
 ### Changed
+
 - Enhanced editor extensions with glossary support
 - Updated ALUPEC wordlist and text-core exports
 - Improved annotation tooltip, glossary panel, and issues panel
 - Refined settings quality section and sidebar navigation
 
 ### Fixed
+
 - Empty public directory for Docker build
 - vitest.config.ts type check in next build
 
 ### Documentation
+
 - Synthesized research docs on linting, TM, knowledge graph, and tokenization
 - Glossary management specs (022–025): spec, plan, tasks, reuse matrix, and verification
 - Glossary UX polish spec (023) and gap detection spec (024)
@@ -559,16 +570,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 #### Core Infrastructure
+
 - Electron + Python monorepo scaffold with pnpm + uv hybrid workspace
 - Desktop Electron + React app with Tailwind CSS 4
 - Python inference sidecar with ZeroMQ communication
 - Platform-aware transcription (mlx-whisper on Apple Silicon)
 
 #### Design
+
 - Google Stitch wireframes for UI cleanup
 - CLAUDE.md and design-intent project structure
 
 #### Documentation
+
 - Phase 1-2 ecosystem research
 - Initial research documentation
 

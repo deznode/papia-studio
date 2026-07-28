@@ -1202,7 +1202,7 @@ Fazi konta (math); Djunta (put together)
 
         words = {e.word for e in entries}
         assert "abandona" in words
-        assert "kasa" in words
+        assert "kaza" in words
         assert "familha" in words
         assert "bandona" in words  # from extraction
 
@@ -1234,7 +1234,7 @@ GOLDEN_STATS = {
         "fidju",
         "pai",
         "abandona",
-        "kasa",
+        "kaza",
         "familha",
         "djanta",
         "dja",

@@ -399,17 +399,19 @@ Calques are borrowed words or phrases that have native Kriolu equivalents. These
 
 ### 4.1 ALUPEC_CALQUE_MAS
 
-| Property     | Value                                           |
-| ------------ | ----------------------------------------------- |
-| **ID**       | `ALUPEC_CALQUE_MAS`                             |
-| **Category** | `calque`                                        |
-| **Severity** | `warning`                                       |
-| **Pattern**  | `/\bmas\b/gi`                                   |
-| **Message**  | "Use 'ma' instead of 'mas' for 'but' in Kriolu" |
-| **Autofix**  | `mas` → `ma`                                    |
+| Property     | Value                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| **ID**       | `ALUPEC_CALQUE_MAS`                                                                          |
+| **Category** | `calque`                                                                                     |
+| **Severity** | `warning`                                                                                    |
+| **Pattern**  | `/\bmas\b/gi`                                                                                |
+| **Message**  | "If this 'mas' means 'but', use 'ma' — 'mas' is also the comparative 'more'; verify meaning" |
+| **Autofix**  | None (detect-only — requires contextual review)                                              |
 
 **Linguistic Context:**
-Portuguese "mas" (but) is commonly borrowed into Kriolu speech, but the standard Kriolu form is "ma". This calque is very frequent in texts influenced by Portuguese.
+Portuguese "mas" (but) is commonly borrowed into Kriolu speech, where the standard form is "ma". But `mas` is a PT/Kr false friend: Kriolu `mas` is itself the comparative "more" (from PT `mais`), so a bare word-boundary match cannot tell the two apart — and the comparative is the common case.
+
+**Detect-only (spec 042 defuse):** this rule deliberately has no `computeExpected` case, so `applyFix` is a no-op. Autofixing would rewrite "N krê mas kafé" (I want more coffee) into "N krê ma kafé" (I want but coffee) — a meaning change under cover of a one-character diff. A context-aware rule needs clause-boundary detection and is tracked separately.
 
 **Code:**
 
@@ -419,16 +421,14 @@ export const MAS_RULE: ALUPECRule = {
   name: "Prefer ma over mas",
   category: "calque",
   severity: "warning",
-  message: "Use 'ma' instead of 'mas' for 'but' in Kriolu",
+  message:
+    "If this 'mas' means 'but', use 'ma' — 'mas' is also the comparative 'more'; verify meaning",
   pattern: /\bmas\b/gi,
-  autofix: {
-    search: /mas/gi,
-    replace: "ma",
-  },
+  // No autofix - contextual
 };
 ```
 
-**Examples from Test Article:**
+**Examples from Test Article:** every one of these is the comparative "more", i.e. a false positive that the rule flags for review and must not rewrite.
 
 | Line | Context                                          |
 | ---- | ------------------------------------------------ |
@@ -783,13 +783,7 @@ Line 187: "é mas lejivel i ta sobrevive"
              ^^^
 ```
 
-**Corrected:**
-
-```
-Line 28:  "mesmu si ma tardi bu uza framework"
-Line 29:  "framework di nivel ma altu"
-Line 187: "é ma lejivel e ta sobrevive"
-```
+**Not corrected** — all three are the comparative "more", not the conjunction "but", so the rule flags them for review and offers no autofix. Rewriting them to `ma` would change the meaning ("more legible" → "but legible"). This is why the rule is detect-only; see §4.1.
 
 #### Warning: Function Word i → e
 
@@ -960,24 +954,24 @@ Kriolu has two main dialect groups:
 
 ## Appendix A: Rule Summary Table
 
-| ID                            | Category       | Severity | Pattern                         | Autofix         |
-| ----------------------------- | -------------- | -------- | ------------------------------- | --------------- |
-| ALUPEC_CHAR_CEDILLA           | forbidden-char | error    | `/ç/gi`                         | ✅ ç→s          |
-| ALUPEC_CHAR_TILDE_O           | forbidden-char | error    | `/õ/gi`                         | ✅ õ→on         |
-| ALUPEC_CHAR_TILDE_A           | forbidden-char | warning  | `/ã/gi`                         | ❌              |
-| ALUPEC_DIGRAPH_TX             | digraph        | error    | `/\bch(?=[aeiou])/gi`           | ✅ ch→tx        |
-| ALUPEC_DIGRAPH_DJ             | digraph        | error    | `/\bj[aeiou]\w*/gi`             | 🔍 Word list    |
-| ALUPEC_DIGRAPH_LH             | digraph        | warning  | `/\b\w*l[iy][aeiou]\w*/gi`      | 🔍 Word list    |
-| ALUPEC_DIGRAPH_NH             | digraph        | warning  | `/\b\w*n[iy][aeiou]\w*/gi`      | 🔍 Word list    |
-| ALUPEC_CALQUE_MAS             | calque         | warning  | `/\bmas\b/gi`                   | ✅ mas→ma       |
-| ALUPEC_CALQUE_PORQUE          | calque         | warning  | `/\b(porque\|porkê)\b/gi`       | ✅ →pamodi      |
-| ALUPEC_CALQUE_NAO             | calque         | warning  | `/\b(não\|nao)\b/gi`            | ✅ →ka          |
-| ALUPEC_FUNC_PRA               | function-word  | warning  | `/(?<=\s)(pra\|p')(?=\s)/gi`    | ✅ →pa          |
-| ALUPEC_FUNC_N_APOSTROPHE      | function-word  | warning  | `/(?<=\s)n'(?=\s)/gi`           | ✅ n'→na        |
-| ALUPEC_FUNC_K_APOSTROPHE      | function-word  | warning  | `/(?<=\s)(k'\|co)(?=\s)/gi`     | ✅ →ku          |
-| ALUPEC_FUNC_D_APOSTROPHE      | function-word  | warning  | `/(?<=\s)d'(?=\s)/gi`           | ✅ d'→di        |
-| ALUPEC_FUNC_AND_CONSISTENCY   | function-word  | warning  | `validate(text)` document-level | ❌ (no autofix) |
-| ALUPEC_FUNC_AND_SPEC (opt-in) | function-word  | info     | `validate(text)` document-level | ❌ (no autofix) |
+| ID                            | Category       | Severity | Pattern                         | Autofix          |
+| ----------------------------- | -------------- | -------- | ------------------------------- | ---------------- |
+| ALUPEC_CHAR_CEDILLA           | forbidden-char | error    | `/ç/gi`                         | ✅ ç→s           |
+| ALUPEC_CHAR_TILDE_O           | forbidden-char | error    | `/õ/gi`                         | ✅ õ→on          |
+| ALUPEC_CHAR_TILDE_A           | forbidden-char | warning  | `/ã/gi`                         | ❌               |
+| ALUPEC_DIGRAPH_TX             | digraph        | error    | `/\bch(?=[aeiou])/gi`           | ✅ ch→tx         |
+| ALUPEC_DIGRAPH_DJ             | digraph        | error    | `/\bj[aeiou]\w*/gi`             | 🔍 Word list     |
+| ALUPEC_DIGRAPH_LH             | digraph        | warning  | `/\b\w*l[iy][aeiou]\w*/gi`      | 🔍 Word list     |
+| ALUPEC_DIGRAPH_NH             | digraph        | warning  | `/\b\w*n[iy][aeiou]\w*/gi`      | 🔍 Word list     |
+| ALUPEC_CALQUE_MAS             | calque         | warning  | `/\bmas\b/gi`                   | ❌ (detect-only) |
+| ALUPEC_CALQUE_PORQUE          | calque         | warning  | `/\b(porque\|porkê)\b/gi`       | ✅ →pamodi       |
+| ALUPEC_CALQUE_NAO             | calque         | warning  | `/\b(não\|nao)\b/gi`            | ✅ →ka           |
+| ALUPEC_FUNC_PRA               | function-word  | warning  | `/(?<=\s)(pra\|p')(?=\s)/gi`    | ✅ →pa           |
+| ALUPEC_FUNC_N_APOSTROPHE      | function-word  | warning  | `/(?<=\s)n'(?=\s)/gi`           | ✅ n'→na         |
+| ALUPEC_FUNC_K_APOSTROPHE      | function-word  | warning  | `/(?<=\s)(k'\|co)(?=\s)/gi`     | ✅ →ku           |
+| ALUPEC_FUNC_D_APOSTROPHE      | function-word  | warning  | `/(?<=\s)d'(?=\s)/gi`           | ✅ d'→di         |
+| ALUPEC_FUNC_AND_CONSISTENCY   | function-word  | warning  | `validate(text)` document-level | ❌ (no autofix)  |
+| ALUPEC_FUNC_AND_SPEC (opt-in) | function-word  | info     | `validate(text)` document-level | ❌ (no autofix)  |
 
 ---
 

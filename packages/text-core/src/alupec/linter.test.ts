@@ -893,52 +893,52 @@ describe("Safe Autofix - Position-Based Replacement", () => {
   });
 
   describe("Calque Rules - Case Preservation", () => {
-    it("should preserve lowercase: mas → ma", () => {
-      const text = "mas";
-      const annotations = linter.lint(text);
-      const masAnnotation = annotations.find(
-        (a) => a.rule_id === "ALUPEC_CALQUE_MAS"
-      );
+    // Case preservation is exercised via PORQUE rather than MAS: MAS is
+    // deliberately non-autofixable (see MAS_RULE in rules/calques.ts), so it
+    // carries no `expected` to preserve case on.
+    it("should preserve lowercase: porque → pamodi", () => {
+      const annotation = linter
+        .lint("porque")
+        .find((a) => a.rule_id === "ALUPEC_CALQUE_PORQUE");
 
-      if (masAnnotation) {
-        expect(masAnnotation.data?.expected).toBe("ma");
-      }
+      expect(annotation?.data?.expected).toBe("pamodi");
     });
 
-    it("should preserve title case: Mas → Ma", () => {
-      const text = "Mas";
-      const annotations = linter.lint(text);
-      const masAnnotation = annotations.find(
-        (a) => a.rule_id === "ALUPEC_CALQUE_MAS"
-      );
+    it("should preserve title case: Porque → Pamodi", () => {
+      const annotation = linter
+        .lint("Porque")
+        .find((a) => a.rule_id === "ALUPEC_CALQUE_PORQUE");
 
-      if (masAnnotation) {
-        expect(masAnnotation.data?.expected).toBe("Ma");
-      }
+      expect(annotation?.data?.expected).toBe("Pamodi");
     });
 
-    it("should preserve uppercase: MAS → MA", () => {
-      const text = "MAS";
-      const annotations = linter.lint(text);
-      const masAnnotation = annotations.find(
-        (a) => a.rule_id === "ALUPEC_CALQUE_MAS"
-      );
+    it("should preserve uppercase: PORQUE → PAMODI", () => {
+      const annotation = linter
+        .lint("PORQUE")
+        .find((a) => a.rule_id === "ALUPEC_CALQUE_PORQUE");
 
-      if (masAnnotation) {
-        expect(masAnnotation.data?.expected).toBe("MA");
-      }
+      expect(annotation?.data?.expected).toBe("PAMODI");
+    });
+  });
+
+  describe("Calque Rules - MAS is detect-only (spec 042 defuse)", () => {
+    it("still flags `mas` but offers no autofix", () => {
+      const annotation = linter
+        .lint("N krê mas kafé.")
+        .find((a) => a.rule_id === "ALUPEC_CALQUE_MAS");
+
+      expect(annotation).toBeDefined();
+      expect(annotation?.data?.expected).toBeUndefined();
     });
 
-    it("should handle porque → pamodi with case preservation", () => {
-      const text = "Porque";
-      const annotations = linter.lint(text);
-      const porqueAnnotation = annotations.find(
-        (a) => a.rule_id === "ALUPEC_CALQUE_PORQUE"
-      );
+    it("leaves a correct comparative untouched under applyFix", () => {
+      // Kriolu `mas` = "more". Rewriting to `ma` ("but") would change meaning.
+      const text = "Es kaza é mas grandi ki kel otu.";
+      const annotation = linter
+        .lint(text)
+        .find((a) => a.rule_id === "ALUPEC_CALQUE_MAS")!;
 
-      if (porqueAnnotation) {
-        expect(porqueAnnotation.data?.expected).toBe("Pamodi");
-      }
+      expect(linter.applyFix(text, annotation)).toBe(text);
     });
   });
 

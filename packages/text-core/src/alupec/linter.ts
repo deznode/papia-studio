@@ -71,8 +71,7 @@ function computeExpected(
       return matchedWord.replace(/ñ/gi, "nh");
 
     // Calques - whole word replacement with case preservation
-    case "ALUPEC_CALQUE_MAS":
-      return preserveCase(matchedWord, "ma");
+    // ALUPEC_CALQUE_MAS has no case — detect-only, see MAS_RULE in calques.ts.
     case "ALUPEC_CALQUE_PORQUE":
       return preserveCase(matchedWord, "pamodi");
     case "ALUPEC_CALQUE_NAO":

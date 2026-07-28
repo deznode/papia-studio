@@ -512,7 +512,7 @@ def extract_from_docling(pdf_path: Path) -> list[WordEntry]:
 SUPPLEMENTAL_WORDS: list[WordEntry] = [
     # Critical — required by downstream text-core tests
     WordEntry(word="abandona", english="Abandon", pos="verb", confidence=0.9),
-    WordEntry(word="kasa", english="House", pos="noun", confidence=0.9),
+    WordEntry(word="kaza", english="House", pos="noun", confidence=0.9),
     WordEntry(word="familha", english="Family", pos="noun", confidence=0.9),
     # Remaining legitimate losses from old extraction
     WordEntry(word="abensua", english="Bless", pos="verb", confidence=0.9),
@@ -818,6 +818,7 @@ def apply_typed_variants_from_csv(
     skipped_unknown_canonical = 0
     skipped_filter = 0
     skipped_curation = 0
+    skipped_self_variant = 0
 
     with open(csv_path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
@@ -836,6 +837,18 @@ def apply_typed_variants_from_csv(
             canonical = row["canonical"]
             parent = row.get("parent", canonical)
             variant = row["variant"]
+
+            # Structural invariant: an entry is never its own variant.
+            # pickCanonical() strips accents onto the variant string, so
+            # accent-only rows (e.g. parent=`káza`, variant=`kaza`) come back
+            # with canonical == variant. If that unaccented form is also a
+            # headword, the row appends the entry's own word to its
+            # orthographic_variants — which is what inverted the kaza/kasa
+            # pair. 11 rows in the current classifier CSV are in this shape;
+            # they are structurally wrong, not curator judgements.
+            if variant.lower() == canonical.lower():
+                skipped_self_variant += 1
+                continue
 
             # Curation drop sets: human-curated exclusions take precedence
             # over classifier confidence. Pairs flagged drop in the curation
@@ -878,6 +891,7 @@ def apply_typed_variants_from_csv(
         f"Typed variants applied: {applied} "
         f"(filtered: {skipped_filter}, "
         f"curation-dropped: {skipped_curation}, "
+        f"self-variant: {skipped_self_variant}, "
         f"unknown canonical: {skipped_unknown_canonical})"
     )
     return entries

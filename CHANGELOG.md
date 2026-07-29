@@ -12,8 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 #### @papia/skrebe-web
 
 - **Public user docs at `/docs`** (spec [061-skrebe-docs-content](arkhe/specs/061-skrebe-docs-content/), [ADR-0030](docs/adr/0030-mdx-pipeline-for-skrebe-user-docs.md)): the P0 Skrebe user-facing docs corpus is now live — 10 MDX articles (4 tutorials, 3 how-tos, 2 references, 1 explanation) covering the bilingual editor, monolingual proofread mode, BYOK setup, the proofread queue, and free-tier rate limits. Served at `/docs/{quadrant}/{slug}` via the `next-mdx-remote` pipeline with `shiki` syntax highlighting and a frontmatter linter (`pnpm lint:docs`) wired into CI. Audit punch-list flips 10 cells 🔴 → ✅ in [docs-audit.md](docs/skrebe/10-product/docs-audit.md).
+- **Review event capture for correction mining** (spec [059-suggest-to-save-feedback-loop](arkhe/specs/059-suggest-to-save-feedback-loop/), [#166](https://github.com/deznode/papia-studio/pull/166)): proofread accept, ignore, and reject-all actions now emit `ReviewEvents` carrying before/after paragraph text for correction mining; added dev-only `computeCorrectionStats` readout helper.
 
 ### Fixed
+
+#### @papia/skrebe-web
+
+- **Widen TM storage dedup key with `segmentId`** ([#170](https://github.com/deznode/papia-studio/pull/170)): includes `segmentId` in the translation memory storage dedup key to prevent paragraph collision and unapproval overwrites.
 
 #### @papia/text-core
 

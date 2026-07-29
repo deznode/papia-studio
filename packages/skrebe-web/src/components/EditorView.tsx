@@ -386,7 +386,7 @@ export function EditorView({
       ) : (
         <>
           <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden lg:inline">AI Draft</span>
+          <span>AI Draft</span>
         </>
       )}
     </button>

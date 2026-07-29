@@ -72,7 +72,7 @@ function UserAvatar({
   );
 }
 
-function QuotaBadge({
+export function QuotaBadge({
   isAuthenticated,
 }: {
   isAuthenticated: boolean;
@@ -308,80 +308,85 @@ export function UserMenu({ isCollapsed, onImport }: UserMenuProps): ReactNode {
           )}
 
         {/* ── Desktop: avatar button + dropdown ── */}
-        <div className="relative hidden md:block" ref={dropdownRef}>
-          <button
-            onClick={() => setPopoverOpen((prev) => !prev)}
-            className="flex h-[38px] w-[38px] items-center justify-center rounded-md border border-border text-foreground-muted transition-all hover:bg-background-secondary hover:text-foreground"
-            aria-expanded={popoverOpen}
-            aria-haspopup="true"
-            aria-label="Account menu"
-          >
-            {isSignedIn && displayName ? (
-              <UserAvatar name={displayName} avatarUrl={avatarUrl} />
-            ) : (
-              <User className="h-[18px] w-[18px]" />
-            )}
-          </button>
-
-          {popoverOpen && (
-            <div className="absolute top-full right-0 z-50 mt-1 w-56 rounded-lg border border-border bg-background py-1 shadow-xl">
-              {/* Account info */}
+        <div className="hidden items-center gap-4 md:flex">
+          <div className="mt-0.5 hidden lg:block">
+            <QuotaBadge isAuthenticated={isSignedIn} />
+          </div>
+          <div className="relative" ref={dropdownRef}>
+            <button
+              onClick={() => setPopoverOpen((prev) => !prev)}
+              className="flex h-[38px] w-[38px] items-center justify-center rounded-md border border-border text-foreground-muted transition-all hover:bg-background-secondary hover:text-foreground"
+              aria-expanded={popoverOpen}
+              aria-haspopup="true"
+              aria-label="Account menu"
+            >
               {isSignedIn && displayName ? (
-                <>
-                  <div className="flex items-center gap-3 px-3 py-2.5">
-                    <UserAvatar name={displayName} avatarUrl={avatarUrl} />
-                    <div className="flex-1 overflow-hidden">
-                      <p className="truncate text-sm font-bold text-foreground">
-                        {displayName}
-                      </p>
-                      <QuotaBadge isAuthenticated={true} />
+                <UserAvatar name={displayName} avatarUrl={avatarUrl} />
+              ) : (
+                <User className="h-[18px] w-[18px]" />
+              )}
+            </button>
+
+            {popoverOpen && (
+              <div className="absolute top-full right-0 z-50 mt-1 w-56 rounded-lg border border-border bg-background py-1 shadow-xl">
+                {/* Account info */}
+                {isSignedIn && displayName ? (
+                  <>
+                    <div className="flex items-center gap-3 px-3 py-2.5">
+                      <UserAvatar name={displayName} avatarUrl={avatarUrl} />
+                      <div className="flex-1 overflow-hidden">
+                        <p className="truncate text-sm font-bold text-foreground">
+                          {displayName}
+                        </p>
+                        <QuotaBadge isAuthenticated={true} />
+                      </div>
                     </div>
-                  </div>
-                  <hr className="my-1 border-border" />
-                </>
-              ) : (
-                <>
-                  <div className="px-3 py-2">
-                    <QuotaBadge isAuthenticated={false} />
-                  </div>
-                  <hr className="my-1 border-border" />
-                </>
-              )}
-
-              {/* Settings & Theme */}
-              <Link
-                href="/settings"
-                onClick={closePopover}
-                className={navLinkClass("/settings")}
-              >
-                <Settings className="h-4 w-4" />
-                Settings
-              </Link>
-              <button onClick={toggleTheme} className={actionButtonClass}>
-                {theme === "dark" ? (
-                  <Sun className="h-4 w-4" />
+                    <hr className="my-1 border-border" />
+                  </>
                 ) : (
-                  <Moon className="h-4 w-4" />
+                  <>
+                    <div className="px-3 py-2">
+                      <QuotaBadge isAuthenticated={false} />
+                    </div>
+                    <hr className="my-1 border-border" />
+                  </>
                 )}
-                Theme
-              </button>
 
-              <hr className="my-1 border-border" />
+                {/* Settings & Theme */}
+                <Link
+                  href="/settings"
+                  onClick={closePopover}
+                  className={navLinkClass("/settings")}
+                >
+                  <Settings className="h-4 w-4" />
+                  Settings
+                </Link>
+                <button onClick={toggleTheme} className={actionButtonClass}>
+                  {theme === "dark" ? (
+                    <Sun className="h-4 w-4" />
+                  ) : (
+                    <Moon className="h-4 w-4" />
+                  )}
+                  Theme
+                </button>
 
-              {/* Auth action */}
-              {isSignedIn ? (
-                <button onClick={handleSignOut} className={actionButtonClass}>
-                  <LogOut className="h-4 w-4" />
-                  Sign out
-                </button>
-              ) : (
-                <button onClick={handleSignIn} className={actionButtonClass}>
-                  <LogIn className="h-4 w-4" />
-                  Sign in
-                </button>
-              )}
-            </div>
-          )}
+                <hr className="my-1 border-border" />
+
+                {/* Auth action */}
+                {isSignedIn ? (
+                  <button onClick={handleSignOut} className={actionButtonClass}>
+                    <LogOut className="h-4 w-4" />
+                    Sign out
+                  </button>
+                ) : (
+                  <button onClick={handleSignIn} className={actionButtonClass}>
+                    <LogIn className="h-4 w-4" />
+                    Sign in
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </>
     );

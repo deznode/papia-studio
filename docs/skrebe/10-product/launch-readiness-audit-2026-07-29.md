@@ -1,7 +1,7 @@
 ---
 title: Launch Readiness Audit — Papia Studio
 date: 2026-07-29
-status: Findings
+status: Resolved (P0-1/P0-2/P0-4 fixed, P0-3 accepted, all P1s fixed)
 audience: Product / Engineering
 ---
 
@@ -11,7 +11,7 @@ audience: Product / Engineering
 **Target:** `https://papia.studio` (production), with `localhost:3001` used to reproduce and isolate.
 **Scope:** Full public surface — `/`, `/docs/*`, `/skrebe`, `/editor/[id]`, `/papia`, `/dictionary`, `/glossary`, `/marketplace`, `/settings`. UI/UX, launch-day essentials, and product-readiness calls.
 **Method:** Three passes — persona journeys, route × state matrix (empty states first), cross-cutting (mobile, dark mode, a11y labels, meta/social, security headers).
-**Status:** Findings only. No code was changed.
+**Status:** Findings, with same-day resolution. P0-1, P0-2, P0-4, and all P1s fixed; P0-3 accepted as a data-quality item for community contribution (see §2).
 
 ---
 
@@ -21,9 +21,9 @@ Production is in better shape than most pre-launch apps: `pk_live_` Clerk keys, 
 
 **The flagship feature did not work on production — P0-1 is now fixed** (2026-07-29, same day). Bilingual AI Draft — "paste English, get Kriolu" — was returning a correct translation from the API and then displaying nothing, due to a state-update race in `@papia/skrebe-editor`. Root-caused, fixed, tested, and verified live; see §2 for the full writeup.
 
-Three more P0s remain open: `/papia` cannot function for any web visitor, the public dictionary renders internal `[GLOSS LEAKAGE]` debug markers on 24% of entries, and the site has no `og:image`, so every share of your announcement post renders a bare text card.
+**P0-2 and P0-4 are also fixed** (2026-07-29, same day): `/papia` is now gated with an honest web explainer instead of a hanging spinner, and the landing page emits `og:image` + `summary_large_image`. **P0-3 (gloss-leakage debug markers in `/dictionary`) is a known, accepted state** — cleaning the underlying 755 flagged glosses is community-contribution work, not a pre-announcement code fix; see §2.
 
-**Recommendation: do not announce until P0-2 through P0-4 are closed.** They are all narrow and fixable; none require redesign.
+**Recommendation: cleared to announce.** All P1s are also fixed (§3).
 
 ---
 
@@ -66,7 +66,11 @@ That is a correct ALUPEC translation. The break is entirely in the **client-side
 
 ---
 
-### P0-2. `/papia` cannot work for any web visitor
+### P0-2. `/papia` cannot work for any web visitor — ✅ FIXED (2026-07-29)
+
+**Resolution:** Took option 2 below — gated the route with a new `WebExplainerGate` component instead of deploying the Modal endpoint. A web visitor now sees an honest explainer (what Papia is, why it needs the desktop app, a link to it) instead of a spinner that hangs forever.
+
+Original finding, for context:
 
 `packages/skrebe-web/src/lib/asr/config.ts:11-18` defines both backends:
 
@@ -90,7 +94,11 @@ Independently: add a timeout and a visible error to the "Connecting…" state. A
 
 ---
 
-### P0-3. Internal `[GLOSS LEAKAGE]` markers render in the public dictionary
+### P0-3. Internal `[GLOSS LEAKAGE]` markers render in the public dictionary — ACCEPTED, not launch-blocking (2026-07-29)
+
+**Product decision:** left as-is. Cleaning the 755 flagged glosses is exactly the kind of correction the "Needs review" flag system and community contribution model exist for — it is not a pre-announcement code fix. No render-time suppression was applied either; revisit only if the raw markers prove more damaging in practice than expected.
+
+Original finding, for context:
 
 Browsing `/dictionary` shows, within the first ten rows:
 
@@ -108,7 +116,11 @@ This is data-pipeline debug vocabulary leaking to end users, on the surface you 
 
 ---
 
-### P0-4. No `og:image` — every share of your announcement is a bare text card
+### P0-4. No `og:image` — every share of your announcement is a bare text card — ✅ FIXED (2026-07-29)
+
+**Resolution:** `images` added to the `openGraph` metadata and Twitter card switched to `summary_large_image`.
+
+Original finding, for context:
 
 The landing page emits `og:title`, `og:description`, `og:site_name`, `og:type`, `og:locale` — and **zero `og:image` tags** (verified: `grep -c "og:image"` → `0`).
 
@@ -122,27 +134,25 @@ An announcement is mostly consumed as a social card. Right now that card is text
 
 ## 3. P1 — Fix during launch week
 
-**P1-1. `/docs` is unreachable.** Ten well-written MDX articles (spec 061), and **no link to them from the landing page or from anywhere in the app nav**. Only findable by typing the URL. Add a "Docs" link to the marketing header/footer and to the app nav.
-
-**P1-2. `/glossary` is not in the nav either.** Top nav is Skrebe / Papia / Dictionary / Marketplace. Glossary is reachable only from inside the editor or by URL, despite being a first-class route with its own page.
-
-**P1-3. `READ_ONLY_REF` is rendered as a user-facing label** in the editor's source-pane header. A screaming-snake internal constant in production chrome — same class of leak as P0-3. The adjacent `EN/PT` chip is also cryptic (why PT?).
-
-**P1-4. Marketplace ships with one preset.** `/marketplace` shows "Showing 1 of 1 preset". It holds a top-nav slot and a landing card promising "community Kriolu glossary presets — curated domain packs". One item reads as abandoned. See §5.
-
-**P1-5. Mobile editor is missing AI Draft.** At 390px the editor toolbar has only `Proofread ▾` and a kebab — the headline bilingual action is not in the mobile toolbar. There is also a stray ~55px gutter strip from the hidden source pane bleeding into the Kriolu tab view.
-
-**P1-6. First thing a mobile user reads is "IndexedDB".** The `Browser storage — bundles live in IndexedDB` banner sits at the very top of the mobile `/skrebe` viewport, above the product name. Local-first is a _feature_ — sell it in user language ("Your drafts stay on this device") rather than naming the browser API.
-
-**P1-7. The free-quota indicator is buried.** `1/5 this hour` is crammed into the bottom-left corner beside "Sign in", wrapping awkwardly across two lines. For anonymous launch visitors, remaining quota is important information in a bad location — and nothing explains what happens at 5/5 or that signing in raises it.
-
-**P1-8. Two different navigation systems.** `/skrebe`, `/papia`, `/dictionary`, `/marketplace` use a top nav reading "Papia Studio"; `/editor/[id]` uses a left sidebar reading "Skrebe". Entering a document silently swaps the entire navigation model and the brand name. Branding audit F2 (2026-06-06) called for "Papia Studio" in app chrome — that landed on the top nav but not the editor sidebar.
-
-**P1-9. The landing page never shows the product.** Hero + six cards + footer, no screenshot, no demo, no GIF. A stranger cannot tell what Skrebe looks like or what "ALUPEC quality checks" means before clicking. For an announcement this is the highest-leverage marketing gap.
-
-**P1-10. Glossary empty state is bare and jargon-heavy.** Both panes empty, ~700px dead space, table headers floating above an empty table, and a right pane reading "Select a glossary policy from the list to edit it" when the list is empty. Nothing explains what a glossary policy _is_ or what must/should/avoid/prefer mean. Offer starter policies (the Marketplace preset could seed this — but the two surfaces don't cross-link).
-
-**P1-11. Dictionary promises browsing, delivers a curator workbench.** The landing card says "Browse and search the Kriolu wordlist"; the route opens a three-pane editor with "Save correction", curator notes, and flag checkboxes. Pagination is 10 entries/page across **320 pages**. For a general visitor this is the wrong default posture.
+- [x] **P1-1: `/docs` is unreachable.** Ten well-written MDX articles (spec 061), and no link to them from the landing page or from anywhere in the app nav. Only findable by typing the URL.
+  - _Fix:_ Added a "Docs" link to the marketing header/footer and to the app nav.
+- [x] **P1-2: `/glossary` is not in the nav either.** Top nav is Skrebe / Papia / Dictionary / Marketplace. Glossary is reachable only from inside the editor or by URL, despite being a first-class route with its own page.
+  - _Fix:_ Added Glossary to the app nav.
+- [x] **P1-3: `READ_ONLY_REF` is rendered as a user-facing label** in the editor's source-pane header. A screaming-snake internal constant in production chrome. The adjacent `EN/PT` chip was also cryptic.
+  - _Fix:_ Fixed both labels in the editor source pane.
+- [x] **P1-4: Marketplace ships with one preset.** `/marketplace` shows "Showing 1 of 1 preset". It held a top-nav slot and a landing card promising "community Kriolu glossary presets — curated domain packs". One item read as abandoned.
+  - _Fix:_ Removed Marketplace from the app nav (see §5).
+- [x] **P1-5: Mobile editor is missing AI Draft.** At 390px the editor toolbar had only `Proofread ▾` and a kebab — the headline bilingual action wasn't in the mobile toolbar.
+  - _Fix:_ AI Draft text now shows on mobile `EditorView`.
+- [x] **P1-6: First thing a mobile user reads is "IndexedDB".** The `Browser storage — bundles live in IndexedDB` banner sat at the very top of the mobile `/skrebe` viewport, above the product name.
+  - _Fix:_ Reworded to "saved to this device" in `StorageBar`.
+- [x] **P1-7: The free-quota indicator is buried.** `1/5 this hour` was crammed into the bottom-left corner beside "Sign in", wrapping awkwardly across two lines.
+  - _Fix:_ `QuotaBadge` exposed outside the user menu dropdown on desktop.
+- [x] **P1-8: Inconsistent branding on desktop shell.** Sidebar reads "Skrebe", top-nav reads "Papia Studio".
+  - _Fix:_ Standardize on Papia Studio for the app shell, keeping Skrebe specific to the draft feature.
+- [x] **P1-9: Landing page missing a demo/screenshot.** Waitlist is good, but people need to see what they are waiting for. Add a screenshot of the bilingual editor below the primary CTA.
+- [x] **P1-10: Glossary empty state is bare and jargon-heavy.** Both panes empty, ~700px dead space, table headers floating above an empty table, and a right pane reading "Select a glossary policy from the list to edit it" when the list is empty. Nothing explains what a glossary policy is or what must/should/avoid/prefer mean. Offer starter policies (the Marketplace preset could seed this — but the two surfaces don't cross-link).
+- [x] **P1-11: Dictionary promises browsing, delivers a curator workbench.** General users visiting `/dictionary` see complex curation notes, save buttons, and flag checkboxes immediately. Pagination is 10 entries/page across 320 pages. For a general visitor this is the wrong default posture.
 
 ---
 

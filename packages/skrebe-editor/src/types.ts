@@ -120,7 +120,15 @@ export interface EditorAdapters {
 export interface SkrebeEditorProps {
   // ── Controlled (v0.1) — host owns the bundle, persistence, and autosave ──
   bundle: DocumentBundle;
-  onBundleChange: (next: DocumentBundle) => void;
+  /**
+   * Accepts a plain bundle OR a `(prev) => next` updater — mirrors React's
+   * `Dispatch<SetStateAction<T>>`. Pass a `useState` setter directly (or
+   * anything else that composes an updater against its own true latest
+   * state) so same-tick controller mutations never clobber each other.
+   */
+  onBundleChange: (
+    next: DocumentBundle | ((prev: DocumentBundle) => DocumentBundle)
+  ) => void;
 
   variant: DialectPreference;
   onVariantChange?: (v: DialectPreference) => void;

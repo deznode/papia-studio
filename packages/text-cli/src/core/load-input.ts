@@ -8,7 +8,7 @@ export interface LoadedInput {
 
 export async function loadInput(
   file: string | undefined,
-  stdin: NodeJS.ReadableStream | Readable,
+  stdin: NodeJS.ReadableStream | Readable
 ): Promise<LoadedInput> {
   if (file !== undefined) {
     const text = await readFile(file, "utf8");
@@ -19,11 +19,13 @@ export async function loadInput(
 }
 
 async function drainStream(
-  stream: NodeJS.ReadableStream | Readable,
+  stream: NodeJS.ReadableStream | Readable
 ): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of stream) {
-    chunks.push(typeof chunk === "string" ? Buffer.from(chunk) : (chunk as Buffer));
+    chunks.push(
+      typeof chunk === "string" ? Buffer.from(chunk) : (chunk as Buffer)
+    );
   }
   return Buffer.concat(chunks).toString("utf8");
 }

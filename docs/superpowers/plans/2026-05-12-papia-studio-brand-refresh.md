@@ -47,6 +47,7 @@ Total: 8 modified, 7 new. The sanity ceiling from the spec is 12 modified / ~400
 ## Task 1: Rewrite `SkrebeIcon` to pencil-tip K geometry
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/icons/SkrebeIcon.tsx`
 - Modify: `packages/skrebe-web/src/app/icon.svg`
 
@@ -74,12 +75,7 @@ export function SkrebeIcon({ className }: SkrebeIconProps) {
     >
       <rect width="32" height="32" rx="7" fill="#2B4ACB" />
       {/* K vertical bar — solid */}
-      <path
-        d="M10 6V26"
-        stroke="white"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+      <path d="M10 6V26" stroke="white" strokeWidth="3" strokeLinecap="round" />
       {/* K upper arm */}
       <path
         d="M11 16L22 7"
@@ -132,6 +128,7 @@ git commit -m "feat(brand): rewrite SkrebeIcon to pencil-tip K geometry"
 ## Task 2: Rewrite `PapiaIcon` to waveform / archipelago silhouette
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/icons/PapiaIcon.tsx`
 
 The new mark is 8 vertical strokes forming a wave/archipelago profile with a single gold "voice" dot at the tallest peak — matching the skill's locked `assets/papia-icon.svg`.
@@ -188,6 +185,7 @@ git commit -m "feat(brand): rewrite PapiaIcon to waveform silhouette"
 ## Task 3: Create `DictionaryIcon` — open book + gold ribbon
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/components/icons/DictionaryIcon.tsx`
 
 Source: `.claude/skills/papia-studio-design/ui_kits/marketing/Landing.jsx` `kind === 'dictionary'` block (decision D3 in the spec).
@@ -224,10 +222,42 @@ export function DictionaryIcon({ className }: DictionaryIconProps) {
         opacity="0.9"
       />
       {/* Wordlist rules on each page */}
-      <line x1="10" y1="11" x2="13" y2="11" stroke="#2B4ACB" strokeWidth="1" strokeLinecap="round" />
-      <line x1="10" y1="14" x2="13" y2="14" stroke="#2B4ACB" strokeWidth="1" strokeLinecap="round" />
-      <line x1="19" y1="11" x2="22" y2="11" stroke="#2B4ACB" strokeWidth="1" strokeLinecap="round" />
-      <line x1="19" y1="14" x2="22" y2="14" stroke="#2B4ACB" strokeWidth="1" strokeLinecap="round" />
+      <line
+        x1="10"
+        y1="11"
+        x2="13"
+        y2="11"
+        stroke="#2B4ACB"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <line
+        x1="10"
+        y1="14"
+        x2="13"
+        y2="14"
+        stroke="#2B4ACB"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <line
+        x1="19"
+        y1="11"
+        x2="22"
+        y2="11"
+        stroke="#2B4ACB"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <line
+        x1="19"
+        y1="14"
+        x2="22"
+        y2="14"
+        stroke="#2B4ACB"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
       {/* Gold ribbon down the gutter */}
       <path d="M16 7 v18 l-1.5-2 h3 L16 25" fill="#E5A83B" />
     </svg>
@@ -252,6 +282,7 @@ git commit -m "feat(brand): add DictionaryIcon (open book + gold ribbon)"
 ## Task 4: Create `CliIcon` — terminal prompt `›_` + gold caret
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/components/icons/CliIcon.tsx`
 
 Source: Landing.jsx `kind === 'cli'` block (decision D4).
@@ -308,6 +339,7 @@ git commit -m "feat(brand): add CliIcon (prompt chevron + gold caret)"
 ## Task 5: Create `VsCodeIcon` — brackets + gold quick-fix bolt
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/components/icons/VsCodeIcon.tsx`
 
 Source: `.superpowers/brainstorm/1988-1778628486/content/product-marks.html`, `vsc-bolt` option (decision D5 — the user picked option C, "Quick-fix bolt", over Landing.jsx's locked sketch).
@@ -380,6 +412,7 @@ git commit -m "feat(brand): add VsCodeIcon (brackets + gold quick-fix bolt)"
 ## Task 6: Create `CspellIcon` — "Abc" + gold checkmark
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/components/icons/CspellIcon.tsx`
 
 Source: `.superpowers/brainstorm/1988-1778628486/content/product-marks.html`, `csp-abc` option (decision D6 — user picked option B over Landing.jsx's locked sketch).
@@ -443,6 +476,7 @@ git commit -m "feat(brand): add CspellIcon (Abc + gold checkmark)"
 ## Task 7: Extend `tools.ts` with `Mark` field and wire each tool
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/marketing/tools.ts`
 
 The `Tool` interface gains a `Mark` field typed as a React component accepting `className`. Each entry is wired to the matching icon. This is a pure data change — `ToolCard` and `ToolGrid` updates follow in Tasks 8–9.
@@ -563,6 +597,7 @@ Don't commit yet — `ToolCard` and `ToolGrid` need updates first (Tasks 8 and 9
 ## Task 8: Render `Mark` inside `ToolCard`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/marketing/ToolCard.tsx`
 
 Add a `Mark` prop typed as `ComponentType<{ className?: string }>` and render it immediately before the `<h3>` heading inside a flex row. The mark sits at 28×28 (`h-7 w-7`) with a subtle shadow per the design skill.
@@ -635,6 +670,7 @@ Expected: may still fail until Task 9 wires `ToolGrid` to pass `Mark`. Don't com
 ## Task 9: Fix scatter animation in `ToolGrid` and pass `Mark` through
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/marketing/ToolGrid.tsx`
 - Create: `packages/skrebe-web/src/components/marketing/__tests__/ToolGrid.test.tsx`
 
@@ -660,13 +696,14 @@ afterEach(cleanup);
 describe("ToolGrid", () => {
   it("emits a non-empty inline transform on every card so scatter renders", () => {
     const { container } = render(<ToolGrid />);
-    const cards = container.querySelectorAll<HTMLDivElement>(
-      "[data-tool-card]",
-    );
+    const cards =
+      container.querySelectorAll<HTMLDivElement>("[data-tool-card]");
     expect(cards).toHaveLength(TOOLS.length);
     for (const card of cards) {
       expect(card.style.transform).not.toBe("");
-      expect(card.style.transform).toMatch(/translate.*rotate|rotate.*translate/);
+      expect(card.style.transform).toMatch(
+        /translate.*rotate|rotate.*translate/
+      );
     }
   });
 });
@@ -724,6 +761,7 @@ export function ToolGrid() {
 ```
 
 A few notes on the className list:
+
 - `group-hover:[transform:none]!` and `group-focus-within:[transform:none]!` — Tailwind 4 arbitrary-value utility with the important suffix; the `!` makes it override inline `style`.
 - `motion-reduce:[transform:none]!` — respects `prefers-reduced-motion`.
 - `max-md:[transform:none]!` — on mobile the cards align (no scatter under 768px), per the original behaviour.
@@ -763,6 +801,7 @@ git commit -m "feat(landing): wire product marks into ToolCard, fix scatter via 
 ## Task 10: Add Skrebe-K tile to `MarketingHeader`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/marketing/MarketingHeader.tsx`
 
 Per decision D8, the marketing header gains a 28×28 Skrebe-K tile to the left of the "Papia Studio" wordmark. The GitHub icon link and "Open Skrebe" CTA stay untouched.
@@ -824,6 +863,7 @@ git commit -m "feat(landing): add Skrebe-K tile to marketing header"
 ## Task 11: Wire `DictionaryIcon` into the `/dictionary` AppHeader
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/app/(app)/dictionary/page.tsx`
 
 Bring `/dictionary` to parity with `/papia` — both routes now render their product mark in the `AppHeader`. `/dictionary` currently has no header at all, so we add an `AppHeader` matching `/papia`'s pattern. Per the spec, the `AppHeader` shape itself is not changed; only the `icon` prop value is wired here.
@@ -863,7 +903,10 @@ export const metadata: Metadata = {
 export default function Dictionary(): ReactNode {
   return (
     <div className="min-h-dvh bg-background-secondary">
-      <AppHeader title="Dictionary" icon={<DictionaryIcon className="h-5 w-5" />} />
+      <AppHeader
+        title="Dictionary"
+        icon={<DictionaryIcon className="h-5 w-5" />}
+      />
       <main className="flex flex-col items-center">
         <div className="mx-auto w-full max-w-5xl">
           <Suspense>
@@ -886,9 +929,11 @@ Expected: PASS.
 - [ ] **Step 4: Verify the route renders**
 
 Start the dev server in the background:
+
 ```bash
 pnpm -C packages/skrebe-web dev
 ```
+
 Wait for the "Ready in" line, then visit `http://localhost:3001/dictionary` in a browser (or via the `playwright:playwright-cli` skill). Confirm the new pencil-tip Skrebe icon appears in the sidebar tile and the new DictionaryIcon appears in the header. Stop the dev server.
 
 - [ ] **Step 5: Commit**
@@ -904,6 +949,7 @@ git commit -m "feat(dictionary): render DictionaryIcon in AppHeader"
 ## Task 12: Apple-touch-icon (180×180 PNG)
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/app/apple-touch-icon.png`
 
 Next.js 16's Metadata API picks up `apple-touch-icon.png` placed in the app directory and serves it at `/apple-touch-icon.png`. iOS uses it for home-screen icons.
@@ -933,9 +979,11 @@ node -e "import('sharp').then(({default:s})=>s('packages/skrebe-web/src/app/icon
 - [ ] **Step 2: Verify the file exists and is a valid 180×180 PNG**
 
 Run:
+
 ```bash
 file packages/skrebe-web/src/app/apple-touch-icon.png
 ```
+
 Expected: `PNG image data, 180 x 180, ...`
 
 - [ ] **Step 3: Commit**
@@ -950,6 +998,7 @@ git commit -m "feat(brand): add apple-touch-icon (180x180 pencil-tip K)"
 ## Task 13: Web manifest
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/app/manifest.webmanifest`
 
 Next.js 16's Metadata API serves `manifest.webmanifest` from the app directory and injects the `<link rel="manifest">` tag automatically.
@@ -1003,6 +1052,7 @@ git commit -m "feat(brand): add web manifest (theme color, icons)"
 ## Task 14: Open-Graph image
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/app/opengraph-image.tsx`
 
 Next.js 16 builds an OG image from any `opengraph-image.tsx` placed in the app directory using the `ImageResponse` API. The component renders to 1200×630. Per the spec's open question, default to the "Skrebe tile + Papia Studio wordmark + tagline" lockup; fall back to tile-only if it doesn't fit cleanly.
@@ -1021,74 +1071,71 @@ export const contentType = "image/png";
 
 export default function OpengraphImage() {
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 32,
+        background: "#ffffff",
+        fontFamily: "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+      }}
+    >
       <div
         style={{
-          width: "100%",
-          height: "100%",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
-          justifyContent: "center",
-          gap: 32,
-          background: "#ffffff",
-          fontFamily:
-            "Inter, system-ui, -apple-system, Segoe UI, sans-serif",
+          gap: 28,
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 28,
-          }}
-        >
-          {/* Skrebe pencil-tip K tile, 128×128 */}
-          <svg width={128} height={128} viewBox="0 0 32 32" fill="none">
-            <rect width="32" height="32" rx="7" fill="#2B4ACB" />
-            <path
-              d="M10 6V26"
-              stroke="white"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <path
-              d="M11 16L22 7"
-              stroke="white"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <path
-              d="M11 16L20 25"
-              stroke="white"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-            <path d="M22 7L25 4L26 7L23 8Z" fill="#E5A83B" />
-          </svg>
-          <span
-            style={{
-              fontSize: 96,
-              fontWeight: 700,
-              letterSpacing: "-0.035em",
-              color: "#0d0f12",
-            }}
-          >
-            Papia Studio
-          </span>
-        </div>
+        {/* Skrebe pencil-tip K tile, 128×128 */}
+        <svg width={128} height={128} viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="7" fill="#2B4ACB" />
+          <path
+            d="M10 6V26"
+            stroke="white"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M11 16L22 7"
+            stroke="white"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M11 16L20 25"
+            stroke="white"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path d="M22 7L25 4L26 7L23 8Z" fill="#E5A83B" />
+        </svg>
         <span
           style={{
-            fontSize: 36,
-            color: "#6c6c70",
-            letterSpacing: "-0.01em",
+            fontSize: 96,
+            fontWeight: 700,
+            letterSpacing: "-0.035em",
+            color: "#0d0f12",
           }}
         >
-          Bu ta papia. Nu ta skrebe.
+          Papia Studio
         </span>
       </div>
-    ),
-    size,
+      <span
+        style={{
+          fontSize: 36,
+          color: "#6c6c70",
+          letterSpacing: "-0.01em",
+        }}
+      >
+        Bu ta papia. Nu ta skrebe.
+      </span>
+    </div>,
+    size
   );
 }
 ```
@@ -1167,6 +1214,7 @@ playwright-cli screenshot http://localhost:3001/ \
 ```
 
 Expected on the desktop screenshots:
+
 - Marketing header shows a Skrebe pencil-tip K tile + "Papia Studio" wordmark.
 - Hero copy unchanged.
 - Tool grid: cards visibly scattered at rest (±12px translate, ±3° rotation). All 6 cards show their product mark to the left of the heading.
@@ -1208,6 +1256,7 @@ playwright-cli screenshot http://localhost:3001/papia \
 ```
 
 Expected:
+
 - Sidebar shows the new pencil-tip K tile on all three routes.
 - `/papia` AppHeader still shows the new waveform PapiaIcon (geometry changed in Task 2).
 - `/dictionary` AppHeader shows the new DictionaryIcon — previously had no icon.
@@ -1218,6 +1267,7 @@ Expected:
 In a headed browser, open `http://localhost:3001/` and look at the tab strip. The favicon must be the pencil-tip K (not the old junction K).
 
 If using `playwright-cli` headed mode:
+
 ```bash
 playwright-cli screenshot http://localhost:3001/ \
   --headed \
@@ -1297,19 +1347,20 @@ If any screenshots were saved into `.playwright-cli/` and you want them archived
 
 ## Risks recap
 
-| Risk | Mitigation in plan |
-|---|---|
+| Risk                                                            | Mitigation in plan                                                                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `group-hover:[transform:none]!` doesn't override inline `style` | Tailwind 4 important-suffix emits `transform: none !important` which wins over inline style. Task 15 Step 7 verifies visually. |
-| `apple-touch-icon.png` looks fuzzy | Task 12 renders at 360×360 and downsamples to 180×180 via `sharp` with `density: 600` for SVG raster fidelity. |
-| OG image renders blank on first hit | Task 15 Step 10 captures two screenshots and acknowledges the second is authoritative. Documented in the spec. |
-| `tools.ts` `Mark` field breaks consumers I missed | `grep -rn "TOOLS\b" packages/skrebe-web/src/` after Task 7 to confirm only `ToolGrid` reads it. |
-| `DictionaryPage` already renders its own header | Task 11 Step 1 greps before modifying — wraps logic is conditional on what's already there. |
+| `apple-touch-icon.png` looks fuzzy                              | Task 12 renders at 360×360 and downsamples to 180×180 via `sharp` with `density: 600` for SVG raster fidelity.                 |
+| OG image renders blank on first hit                             | Task 15 Step 10 captures two screenshots and acknowledges the second is authoritative. Documented in the spec.                 |
+| `tools.ts` `Mark` field breaks consumers I missed               | `grep -rn "TOOLS\b" packages/skrebe-web/src/` after Task 7 to confirm only `ToolGrid` reads it.                                |
+| `DictionaryPage` already renders its own header                 | Task 11 Step 1 greps before modifying — wraps logic is conditional on what's already there.                                    |
 
 ---
 
 ## Out of scope (do not touch)
 
 Per the spec's "Non-goals" and "Out of scope, intentionally":
+
 - No copy edits anywhere (taglines, descriptions, button labels, audience chips).
 - No edits to `globals.css` or design tokens.
 - No new pages or routes.

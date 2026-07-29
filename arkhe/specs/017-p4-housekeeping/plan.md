@@ -37,12 +37,12 @@ Separate commit — requires `pnpm install` verification.
 
 ## Critical Files
 
-| File | Action |
-|------|--------|
-| `README.md` | ENHANCE — add status table, polish Quick Start, add ADR links |
-| `packages/desktop/DEPRECATED.md` | CREATE — deprecation notice |
-| `pnpm-workspace.yaml` | ENHANCE — add `!packages/desktop` |
-| `package.json` | ENHANCE — remove desktop scripts + onlyBuiltDependencies cleanup |
+| File                             | Action                                                           |
+| -------------------------------- | ---------------------------------------------------------------- |
+| `README.md`                      | ENHANCE — add status table, polish Quick Start, add ADR links    |
+| `packages/desktop/DEPRECATED.md` | CREATE — deprecation notice                                      |
+| `pnpm-workspace.yaml`            | ENHANCE — add `!packages/desktop`                                |
+| `package.json`                   | ENHANCE — remove desktop scripts + onlyBuiltDependencies cleanup |
 
 ## Verification
 

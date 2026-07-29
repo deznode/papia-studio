@@ -21,6 +21,7 @@ Add visual gap detection to the source editor: when a glossary term's approved t
 **Description:** Source terms with missing target translations show a yellow/warning underline instead of the blue baseline.
 
 **Acceptance Criteria:**
+
 - [ ] `must` policy: yellow underline when NO target term (any of `targets[]`) appears in target text
 - [ ] `should` policy: yellow underline when preferred term (`targets[0]`) is missing from target text
 - [ ] `avoid` policy: unaffected (no gap concept — stays red)
@@ -35,6 +36,7 @@ Add visual gap detection to the source editor: when a glossary term's approved t
 **Description:** Hovering a yellow-highlighted source term shows a gap indicator in the tooltip.
 
 **Acceptance Criteria:**
+
 - [ ] Gap entries: tooltip shows "Missing in target" line in amber text below targets
 - [ ] Non-gap entries: standard tooltip (policy badge + targets, no gap indicator)
 - [ ] Both light and dark mode supported
@@ -44,6 +46,7 @@ Add visual gap detection to the source editor: when a glossary term's approved t
 **Description:** Source highlights update automatically when target text changes.
 
 **Acceptance Criteria:**
+
 - [ ] User types approved term in target → source term reverts blue (after debounce)
 - [ ] User deletes approved term from target → source term upgrades to yellow (after debounce)
 - [ ] Bulk translation (AI fills target) → all covered terms revert to blue
@@ -59,8 +62,8 @@ Add visual gap detection to the source editor: when a glossary term's approved t
 
 ## Color System (MateCat-inspired)
 
-| Source Editor | Meaning | CSS Class |
-|---------------|---------|-----------|
-| Blue dotted underline | Glossary term — translation present | `.cm-glossary-term` |
-| Yellow dotted underline | Gap — translation missing | `.cm-glossary-term-gap` |
-| Red dotted underline | Avoid term (existing) | `.cm-glossary-term-avoid` |
+| Source Editor           | Meaning                             | CSS Class                 |
+| ----------------------- | ----------------------------------- | ------------------------- |
+| Blue dotted underline   | Glossary term — translation present | `.cm-glossary-term`       |
+| Yellow dotted underline | Gap — translation missing           | `.cm-glossary-term-gap`   |
+| Red dotted underline    | Avoid term (existing)               | `.cm-glossary-term-avoid` |

@@ -12,17 +12,17 @@
 
 The backlog (Theme 3) described glossary as "hardcoded `SAMPLE_GLOSSARY`" — this is **outdated**. Significant glossary infrastructure is already built:
 
-| Capability | Status |
-|-----------|--------|
-| `GlossaryEntry` type with `must/should/avoid` policies | Built |
-| `GlossaryCheck` in quality pipeline | Built |
-| Per-bundle glossary storage in IndexedDB | Built |
-| GlossaryPanel sidebar with add/edit/delete | Built |
-| CSV + JSON import/export | Built |
-| Glossary toggle via `Cmd+Shift+G` | Built |
-| Glossary context fed to LLM prompts | Built |
-| Glossary violations in annotation panel | Built |
-| Mobile support (embedded in BottomSheet) | Built |
+| Capability                                             | Status |
+| ------------------------------------------------------ | ------ |
+| `GlossaryEntry` type with `must/should/avoid` policies | Built  |
+| `GlossaryCheck` in quality pipeline                    | Built  |
+| Per-bundle glossary storage in IndexedDB               | Built  |
+| GlossaryPanel sidebar with add/edit/delete             | Built  |
+| CSV + JSON import/export                               | Built  |
+| Glossary toggle via `Cmd+Shift+G`                      | Built  |
+| Glossary context fed to LLM prompts                    | Built  |
+| Glossary violations in annotation panel                | Built  |
+| Mobile support (embedded in BottomSheet)               | Built  |
 
 The remaining work is **UX enhancement**, not foundational.
 
@@ -51,6 +51,7 @@ The remaining work is **UX enhancement**, not foundational.
 - **Then** highlighting updates within the existing 300ms debounce cycle (no additional lag)
 
 **Implementation Notes:**
+
 - Same CodeMirror `Decoration` pattern used by ALUPEC linter
 - Source editor currently has no decorations — this would be the first
 - Match by case-insensitive whole-word boundary
@@ -78,6 +79,7 @@ The remaining work is **UX enhancement**, not foundational.
 - **Then** the form opens empty (same as current "Add" button behavior)
 
 **Implementation Notes:**
+
 - The `GlossaryFormDialog` already exists and accepts initial values
 - Need to read current selection from CodeMirror `EditorView.state.selection`
 - `Cmd+K` is already wired for glossary panel toggle — may need `Cmd+Shift+K` instead, or repurpose if panel toggle has `Cmd+Shift+G`
@@ -111,6 +113,7 @@ The remaining work is **UX enhancement**, not foundational.
 - **Then** glossary suggestions appear first, visually distinguished (e.g., book icon)
 
 **Implementation Notes:**
+
 - CodeMirror 6 has `@codemirror/autocomplete` extension with `autocompletion()` function
 - Glossary terms become a `CompletionSource`
 - Must not conflict with existing editor behavior
@@ -142,6 +145,7 @@ The remaining work is **UX enhancement**, not foundational.
 - **Then** entries are available across all bundles immediately
 
 **Implementation Notes:**
+
 - New Dexie table: `globalGlossary` (same `GlossaryEntry` shape)
 - Merge logic in `useAnnotations`: `[...globalEntries, ...bundleEntries]` with dedup by source term
 - Settings page or GlossaryPanel tab to manage global vs. per-bundle
@@ -168,6 +172,7 @@ The remaining work is **UX enhancement**, not foundational.
 - **Then** only `en` → `kea` (or `pt` as fallback) language pairs are extracted; others are skipped with a toast notification
 
 **Implementation Notes:**
+
 - Parse XML with `DOMParser` (browser-native)
 - Map TBX `termType` (preferred/forbidden) → `GlossaryPolicy` (must/avoid)
 - Start with TBX-Basic only; skip TBX-Core V3 complexity
@@ -191,6 +196,7 @@ The remaining work is **UX enhancement**, not foundational.
 - **Then** it's shown as a "possible match" (info severity, not error)
 
 **Implementation Notes:**
+
 - Simple approach: strip trailing `s`/`es` for English source matching
 - For Kriolu targets: Kriolu has less morphological complexity, so exact match covers most cases
 - Levenshtein distance for general fuzzy matching (optional, could be expensive on large glossaries)
@@ -199,14 +205,14 @@ The remaining work is **UX enhancement**, not foundational.
 
 ## Priority Summary
 
-| Story | Priority | Value | Effort | Dependencies |
-|-------|----------|-------|--------|-------------|
-| GLO-002 | **P1** | High | Low | None |
-| GLO-001 | **P2** | High | Medium | CodeMirror source decorations |
-| GLO-003 | **P3** | Medium | Medium | `@codemirror/autocomplete` |
-| GLO-004 | **P4** | Medium | High | New Dexie table, merge logic |
-| GLO-005 | **P5** | Low | Medium | XML parsing |
-| GLO-006 | **P6** | Low | Medium | Fuzzy matching algorithm |
+| Story   | Priority | Value  | Effort | Dependencies                  |
+| ------- | -------- | ------ | ------ | ----------------------------- |
+| GLO-002 | **P1**   | High   | Low    | None                          |
+| GLO-001 | **P2**   | High   | Medium | CodeMirror source decorations |
+| GLO-003 | **P3**   | Medium | Medium | `@codemirror/autocomplete`    |
+| GLO-004 | **P4**   | Medium | High   | New Dexie table, merge logic  |
+| GLO-005 | **P5**   | Low    | Medium | XML parsing                   |
+| GLO-006 | **P6**   | Low    | Medium | Fuzzy matching algorithm      |
 
 **Recommended path:** GLO-002 → GLO-001 (single PR) → GLO-003 → GLO-004 (deferred)
 

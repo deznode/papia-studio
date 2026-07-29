@@ -1,4 +1,5 @@
 # User Stories: Priority 1 — Close ASR Integration Gap
+
 _Author: product-manager agent | Date: 2026-02-22_
 
 ---
@@ -158,15 +159,15 @@ P1-004 is blocked on P1-003 completing (test scaffolding must exist).
 
 The following assumptions are marked `[NEEDS VALIDATION]` in the stories above and must be confirmed before or during P1-001:
 
-| # | Assumption | Where to validate |
-|---|-----------|------------------|
-| 1 | Whisper model is pre-downloaded on the dev machine | Run `pnpm dev:inference`; check for model download on startup |
-| 2 | `audio/webm;codecs=opus` MIME type causes wrong file extension lookup | Print `content_type` in `transcribe_bytes` during live test |
-| 3 | Health check latency is acceptable (<1s) | Browser DevTools → Network tab, timing for `/api/health` |
-| 4 | Cloud error state messaging is sensible when Modal endpoint is absent | Switch to "Cloud" in BackendToggle, attempt a recording |
-| 5 | `import mlx_whisper` at module level crashes non-Apple-Silicon machines | Run `python -c "from src.http_server import app"` on Linux |
-| 6 | A suitable audio fixture exists for P1-004 | Check `packages/inference/tests/fixtures/` or create programmatically |
-| 7 | faster-whisper response shape matches expected `language` key | Check faster-whisper docs or test on Linux/Windows |
+| #   | Assumption                                                              | Where to validate                                                     |
+| --- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 1   | Whisper model is pre-downloaded on the dev machine                      | Run `pnpm dev:inference`; check for model download on startup         |
+| 2   | `audio/webm;codecs=opus` MIME type causes wrong file extension lookup   | Print `content_type` in `transcribe_bytes` during live test           |
+| 3   | Health check latency is acceptable (<1s)                                | Browser DevTools → Network tab, timing for `/api/health`              |
+| 4   | Cloud error state messaging is sensible when Modal endpoint is absent   | Switch to "Cloud" in BackendToggle, attempt a recording               |
+| 5   | `import mlx_whisper` at module level crashes non-Apple-Silicon machines | Run `python -c "from src.http_server import app"` on Linux            |
+| 6   | A suitable audio fixture exists for P1-004                              | Check `packages/inference/tests/fixtures/` or create programmatically |
+| 7   | faster-whisper response shape matches expected `language` key           | Check faster-whisper docs or test on Linux/Windows                    |
 
 ---
 

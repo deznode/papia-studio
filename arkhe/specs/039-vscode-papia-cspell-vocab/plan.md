@@ -130,22 +130,23 @@ alupec.ignoreCspellHere handler:
 
 ### Key Files
 
-| File | Type | Purpose |
-|------|------|---------|
-| `packages/vscode-papia/src/extension.ts` | ENHANCE | Activate hook registers new provider + commands + setup prompt |
-| `packages/vscode-papia/src/cspell-setup-prompt.ts` | CREATE | Notification flow + workspace inspection orchestration |
-| `packages/vscode-papia/src/cspell-config-patcher.ts` | CREATE | Idempotent JSONC patcher; preserves user keys |
-| `packages/vscode-papia/src/package-manager.ts` | CREATE | Detect pnpm/yarn/npm from lockfile; build install argv |
-| `packages/vscode-papia/src/vocabulary-file.ts` | CREATE | Sorted-insert (pt collator), parse, atomic write |
-| `packages/vscode-papia/src/upstream-issue-url.ts` | CREATE | Build URL-encoded GitHub Issue URL with prefilled body |
-| `packages/vscode-papia/src/adapters/cspell-code-action-provider.ts` | CREATE | Mirrors AlupecCodeActionProvider; filters source==='cSpell' |
-| `packages/vscode-papia/package.json` | ENHANCE | Version 0.2.0→0.3.0, new setting `alupec.suggestCspellIntegration`, 4 new command contributions |
-| `packages/vscode-papia/CHANGELOG.md` | ENHANCE | Promote [Unreleased] → [0.3.0] with full entry set |
-| `packages/vscode-papia/README.md` | ENHANCE | Document new features + two-axis distinction |
-| `docs/adr/0014-papia-vocabulary-architecture.md` | CREATE | Architecture decision record for Path 2 |
-| `CLAUDE.md` (root) | ENHANCE | One-line note on glossary vs vocabulary |
+| File                                                                | Type    | Purpose                                                                                         |
+| ------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `packages/vscode-papia/src/extension.ts`                            | ENHANCE | Activate hook registers new provider + commands + setup prompt                                  |
+| `packages/vscode-papia/src/cspell-setup-prompt.ts`                  | CREATE  | Notification flow + workspace inspection orchestration                                          |
+| `packages/vscode-papia/src/cspell-config-patcher.ts`                | CREATE  | Idempotent JSONC patcher; preserves user keys                                                   |
+| `packages/vscode-papia/src/package-manager.ts`                      | CREATE  | Detect pnpm/yarn/npm from lockfile; build install argv                                          |
+| `packages/vscode-papia/src/vocabulary-file.ts`                      | CREATE  | Sorted-insert (pt collator), parse, atomic write                                                |
+| `packages/vscode-papia/src/upstream-issue-url.ts`                   | CREATE  | Build URL-encoded GitHub Issue URL with prefilled body                                          |
+| `packages/vscode-papia/src/adapters/cspell-code-action-provider.ts` | CREATE  | Mirrors AlupecCodeActionProvider; filters source==='cSpell'                                     |
+| `packages/vscode-papia/package.json`                                | ENHANCE | Version 0.2.0→0.3.0, new setting `alupec.suggestCspellIntegration`, 4 new command contributions |
+| `packages/vscode-papia/CHANGELOG.md`                                | ENHANCE | Promote [Unreleased] → [0.3.0] with full entry set                                              |
+| `packages/vscode-papia/README.md`                                   | ENHANCE | Document new features + two-axis distinction                                                    |
+| `docs/adr/0014-papia-vocabulary-architecture.md`                    | CREATE  | Architecture decision record for Path 2                                                         |
+| `CLAUDE.md` (root)                                                  | ENHANCE | One-line note on glossary vs vocabulary                                                         |
 
 **Test files** (one per new module, plus integration tests for command handlers):
+
 - `cspell-setup-prompt.test.ts`
 - `cspell-config-patcher.test.ts`
 - `package-manager.test.ts`
@@ -209,15 +210,15 @@ T-10..T-13 parallelize. T-14 sequential before T-15. T-15 is the release gate.
 
 ### Risks
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| cSpell command name changes (`cSpell.addWordToWorkspaceDictionary` etc.) | Low | Medium | Wrap each `executeCommand` call in a try/catch; if `getCommands()` doesn't list the expected command, fall back to direct settings-update or graceful no-op with toast |
-| User's `.cspell.json` is YAML/JS (not JSON) | Low | Low | Bail with informational message; user keeps manual setup. JSONC tolerance for the common case. |
-| Workspace-untrusted blocks install in setup-prompt | Medium | Low | Existing capability pattern handles this; the file-edit half of "Set up" proceeds; install half shows trust-required toast |
-| Multi-root workspaces | Low | Low | Use `workspaceFolders[0]` only (consistent with glossary watcher); explicit non-goal documented in spec |
-| Cursor/VS Code fork divergence | Low | Low | SMOKE Run C covers Cursor; provider registration uses standard API |
-| `cSpell.addWordToWorkspaceDictionary` writes to `.vscode/settings.json` not our vocabulary.txt | High | Low | Acceptable — we ALSO write to `papia.vocabulary.txt` (durable, project-shared); cSpell's settings-write is the live-clear mechanism. Two writes is intentional |
-| Diff churn on `papia.vocabulary.txt` causes merge conflicts | Low | Low | Sorted-insert with pt collator; consistent line endings; deterministic output |
+| Risk                                                                                           | Likelihood | Impact | Mitigation                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------- | ---------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cSpell command name changes (`cSpell.addWordToWorkspaceDictionary` etc.)                       | Low        | Medium | Wrap each `executeCommand` call in a try/catch; if `getCommands()` doesn't list the expected command, fall back to direct settings-update or graceful no-op with toast |
+| User's `.cspell.json` is YAML/JS (not JSON)                                                    | Low        | Low    | Bail with informational message; user keeps manual setup. JSONC tolerance for the common case.                                                                         |
+| Workspace-untrusted blocks install in setup-prompt                                             | Medium     | Low    | Existing capability pattern handles this; the file-edit half of "Set up" proceeds; install half shows trust-required toast                                             |
+| Multi-root workspaces                                                                          | Low        | Low    | Use `workspaceFolders[0]` only (consistent with glossary watcher); explicit non-goal documented in spec                                                                |
+| Cursor/VS Code fork divergence                                                                 | Low        | Low    | SMOKE Run C covers Cursor; provider registration uses standard API                                                                                                     |
+| `cSpell.addWordToWorkspaceDictionary` writes to `.vscode/settings.json` not our vocabulary.txt | High       | Low    | Acceptable — we ALSO write to `papia.vocabulary.txt` (durable, project-shared); cSpell's settings-write is the live-clear mechanism. Two writes is intentional         |
+| Diff churn on `papia.vocabulary.txt` causes merge conflicts                                    | Low        | Low    | Sorted-insert with pt collator; consistent line endings; deterministic output                                                                                          |
 
 ---
 
@@ -227,7 +228,7 @@ T-10..T-13 parallelize. T-14 sequential before T-15. T-15 is the release gate.
 
 **Alternatives Considered:**
 
-1. **Path 1 (extend `papia.glossary.json`)** — Rejected. Would require breaking the Spec 036 v1.0 schema locked 2026-05-12 (one day before this plan). Coordinated rollout across vscode-papia, Skrebe, and future text-cli. Also a category error: `policy: "vocabulary"` lies about its name since vocabulary isn't a *policy* but a *record type*. Schema discriminator with silent-skip semantics in `<GlossaryCheck>` is a known smell.
+1. **Path 1 (extend `papia.glossary.json`)** — Rejected. Would require breaking the Spec 036 v1.0 schema locked 2026-05-12 (one day before this plan). Coordinated rollout across vscode-papia, Skrebe, and future text-cli. Also a category error: `policy: "vocabulary"` lies about its name since vocabulary isn't a _policy_ but a _record type_. Schema discriminator with silent-skip semantics in `<GlossaryCheck>` is a known smell.
 
 2. **Path 1b (top-level `vocabulary: string[]` in glossary.json)** — Rejected. Dominates Path 1 but still requires v1.0→v1.1 spec amendment one day after lock. Worse: cSpell's `dictionaryDefinitions` cannot natively read a JSON array — would require either a derive-on-build cache file, a custom cSpell dictionary plugin, or duplicating the list into `.cspell.json`'s `words` array. All three add drift risk or operational friction.
 
@@ -236,7 +237,7 @@ T-10..T-13 parallelize. T-14 sequential before T-15. T-15 is the release gate.
 **Key Factors:**
 
 - **Reversibility asymmetry**: Path 2 is purely additive — zero changes to any locked schema or existing consumer. If we ever conclude Path 1 is the right answer in 12 months, migrating one .txt file into glossary entries is mechanical. Reverse migration from a schema extension is sticky.
-- **Separation of consumers**: Glossary = *normative* (must/should/avoid translation policy); vocabulary = *descriptive* (recognized terms). Different semantics, different consumers, clean boundaries.
+- **Separation of consumers**: Glossary = _normative_ (must/should/avoid translation policy); vocabulary = _descriptive_ (recognized terms). Different semantics, different consumers, clean boundaries.
 - **cSpell integration directness**: Path 2's `.cspell.json` → `papia.vocabulary.txt` is a one-hop reference; no derive step or cache invalidation.
 - **Schema purity**: Both `papia.glossary.json` schema integrity AND Zod validation remain strict.
 - **Discoverability tradeoff accepted**: Two files instead of one. Mitigated by docs (two-axis model in CLAUDE.md + README), CodeAction success messages, and a future "Promote to translation entry" lifecycle CodeAction (spec'd in ADR-0014, deferred to v0.4+).
@@ -255,6 +256,7 @@ T-10..T-13 parallelize. T-14 sequential before T-15. T-15 is the release gate.
 **Topic:** N/A — research skipped (architecture locked via `/core:think` deliberation; cSpell mechanism findings already gathered from prior Explore agents).
 **Cache:** N/A
 **Key Findings (from prior explorations):**
+
 - `cSpell.addWordToWorkspaceDictionary` writes to VS Code workspace settings → live re-lint via `onDidChangeConfiguration` (no reload needed). Source: streetsidesoftware vscode-spell-checker docs.
 - Spec 036 v1.0 papia.glossary.json schema locked 2026-05-12; existing consumers (vscode-papia workspace-config.ts, Skrebe ProjectPanel, future text-cli glossary check) depend on it.
 - VS Code untrusted-workspace API: `capabilities.untrustedWorkspaces.restrictedConfigurations` already in use for `alupec.configPath`.

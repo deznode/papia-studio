@@ -12,6 +12,7 @@ These contain characters not used in ALUPEC orthography:
 - `Avião` → should be `Avion` (ã → a)
 
 **Test sentence:**
+
 > Kel informação e importante pa koração.
 
 Expected: 2 errors (informação, koração)
@@ -25,6 +26,7 @@ Wrong digraph usage (ch should be tx before vowels):
 - `chefo` → should be `xefe`
 
 **Test sentence:**
+
 > E chiga sedo pa txoma karu.
 
 Expected: 1 error (chiga)
@@ -40,6 +42,7 @@ Portuguese/English calques that should use Kriolu alternatives:
 - `nao` → should be `ka`
 
 **Test sentence:**
+
 > N sta kontenti mas n ka sabi porque.
 
 Expected: 2 warnings (mas, porque)
@@ -56,6 +59,7 @@ Incorrect function word forms:
 - `d'` → should be `di`
 
 **Test sentence:**
+
 > E bai pra kasa n' kel dia.
 
 Expected: 2 warnings (pra, n')
@@ -65,9 +69,11 @@ Expected: 2 warnings (pra, n')
 Source text with elements that should be preserved in translation:
 
 **Source:**
+
 > The meeting is at 10:30 AM. Contact john@example.com or visit https://example.com for details. Reference ID: ABC-123.
 
 **Target (missing elements):**
+
 > Reunião e na manha.
 
 Expected: 4 info annotations (missing 10:30, email, URL, ID)
@@ -89,6 +95,7 @@ N sta kontenti mas n ka sabi porque kel informação chiga tardi pra mi.
 ---
 
 Expected results:
+
 - 2 errors: informação (ç), chiga (ch→tx)
 - 2 warnings: mas (→ma), porque (→pamodi), pra (→pa)
 - 2 info: missing 10:30, missing email

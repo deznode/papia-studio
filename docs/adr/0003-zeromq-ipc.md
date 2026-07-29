@@ -9,6 +9,7 @@ Accepted
 The Papia ASR desktop app has an Electron frontend that needs to communicate with a Python inference server for speech recognition. The Python server runs Whisper models and must handle audio data efficiently.
 
 Options considered:
+
 1. **HTTP/REST** (Python Flask/FastAPI server)
 2. **gRPC** (protobuf-based RPC)
 3. **ZeroMQ** (lightweight message queue)
@@ -20,6 +21,7 @@ Options considered:
 Use **ZeroMQ** with a request-reply (REQ-REP) pattern over TCP port 5555.
 
 Architecture:
+
 ```
 Electron Main Process
     │
@@ -31,6 +33,7 @@ Electron Main Process
 ## Consequences
 
 ### Positive
+
 - Language-agnostic: works well with both TypeScript (zeromq.js) and Python (pyzmq)
 - Low latency for local communication
 - Simple request-reply pattern fits transcription workflow
@@ -38,10 +41,12 @@ Electron Main Process
 - Handles binary audio data efficiently
 
 ### Negative
+
 - Another dependency in both ecosystems
 - ZeroMQ has a learning curve for message patterns
 - Debugging requires ZeroMQ-aware tools
 
 ### Neutral
+
 - Uses TCP (localhost:5555) rather than Unix sockets for cross-platform compatibility
 - Electron main process owns the ZeroMQ client; renderer uses Electron IPC

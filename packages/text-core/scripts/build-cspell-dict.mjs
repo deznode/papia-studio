@@ -12,9 +12,9 @@
  *        (or via `pnpm -C packages/text-core build:cspell-dict`)
  */
 
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const FORBIDDEN_CHARS = /[çãõñÇÃÕÑ]/;
 
@@ -26,16 +26,19 @@ const FORBIDDEN_CHARS = /[çãõñÇÃÕÑ]/;
  * @returns {string}
  */
 export function buildDictionary(wordlist) {
-  const version = wordlist.version ?? 'unknown';
+  const version = wordlist.version ?? "unknown";
   const entries = Array.isArray(wordlist.entries) ? wordlist.entries : [];
-  const collator = new Intl.Collator('pt', { sensitivity: 'base', usage: 'sort' });
+  const collator = new Intl.Collator("pt", {
+    sensitivity: "base",
+    usage: "sort",
+  });
   const set = new Set();
 
   for (const entry of entries) {
-    if (!entry || typeof entry !== 'object') continue;
+    if (!entry || typeof entry !== "object") continue;
     addWord(set, entry.word);
     const dialectVariants = entry.dialect_variants;
-    if (dialectVariants && typeof dialectVariants === 'object') {
+    if (dialectVariants && typeof dialectVariants === "object") {
       for (const variantList of Object.values(dialectVariants)) {
         if (!Array.isArray(variantList)) continue;
         for (const variant of variantList) addWord(set, variant);
@@ -52,13 +55,13 @@ export function buildDictionary(wordlist) {
     `# Generated from @papia/text-core wordlist v${version} — do not edit by hand.`,
     `# Source: packages/text-core/src/alupec/alupec-wordlist.json`,
     `# Entries: ${sorted.length}`,
-    '',
-  ].join('\n');
-  return `${header}${sorted.join('\n')}\n`;
+    "",
+  ].join("\n");
+  return `${header}${sorted.join("\n")}\n`;
 }
 
 function addWord(set, value) {
-  if (typeof value !== 'string') return;
+  if (typeof value !== "string") return;
   const trimmed = value.trim();
   if (!trimmed) return;
   if (FORBIDDEN_CHARS.test(trimmed)) return;
@@ -67,17 +70,25 @@ function addWord(set, value) {
 
 function main() {
   const here = dirname(fileURLToPath(import.meta.url));
-  const wordlistPath = resolve(here, '..', 'src', 'alupec', 'alupec-wordlist.json');
-  const outPath = resolve(here, '..', '..', 'cspell-kea', 'kea.txt');
+  const wordlistPath = resolve(
+    here,
+    "..",
+    "src",
+    "alupec",
+    "alupec-wordlist.json"
+  );
+  const outPath = resolve(here, "..", "..", "cspell-kea", "kea.txt");
 
-  const raw = readFileSync(wordlistPath, 'utf-8');
+  const raw = readFileSync(wordlistPath, "utf-8");
   const wordlist = JSON.parse(raw);
   const body = buildDictionary(wordlist);
 
   mkdirSync(dirname(outPath), { recursive: true });
-  writeFileSync(outPath, body, 'utf-8');
+  writeFileSync(outPath, body, "utf-8");
 
-  const lines = body.split('\n').filter((line) => line && !line.startsWith('#'));
+  const lines = body
+    .split("\n")
+    .filter((line) => line && !line.startsWith("#"));
   console.log(`Wrote ${lines.length} entries to ${outPath}`);
 }
 

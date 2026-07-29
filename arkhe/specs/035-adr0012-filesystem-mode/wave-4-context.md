@@ -31,13 +31,13 @@ Wire the filesystem-mode UX onto the storage seam (W1) + sidecar primitives (W2)
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-14 | `isFilesystemModeAvailable` helper + tests | 0.25h | COMPLETED |
-| T-15 | "Open Folder" button + flow on `app/page.tsx` | 1h | COMPLETED |
-| T-16 | `MigrationPrompt` component + tests | 1h | COMPLETED |
-| T-17 | Dexie v5 → v6 `archived` field + adapter integration | 1h | COMPLETED |
-| T-18 | Mode indicator + browser-support banner + 30-day dismiss | 0.75h | COMPLETED |
+| Task | Title                                                    | Effort | Status    |
+| ---- | -------------------------------------------------------- | ------ | --------- |
+| T-14 | `isFilesystemModeAvailable` helper + tests               | 0.25h  | COMPLETED |
+| T-15 | "Open Folder" button + flow on `app/page.tsx`            | 1h     | COMPLETED |
+| T-16 | `MigrationPrompt` component + tests                      | 1h     | COMPLETED |
+| T-17 | Dexie v5 → v6 `archived` field + adapter integration     | 1h     | COMPLETED |
+| T-18 | Mode indicator + browser-support banner + 30-day dismiss | 0.75h  | COMPLETED |
 
 ### Files Changed
 
@@ -104,29 +104,29 @@ $ grep -nE "TODO|FIXME|NotImplementedError|XXX" \
 
 ### Acceptance criteria — file:line evidence
 
-| Criterion | Where |
-|----|----|
-| AC-6.1 — prompt with bundle count when IDB has ≥1 bundle | `app/page.tsx:108-114` (gate) + `components/storage/MigrationPrompt.tsx:215-220` (copy) |
-| AC-6.2 — Yes triggers per-bundle write; idempotent skip | `MigrationPrompt.tsx:108-121` (loop) + `MigrationPrompt.tsx:78-87` (existing-IDs set) |
-| AC-6.3 — migrated records flip `archived: true`, hidden by default | `MigrationPrompt.tsx:118` (`setArchived(id, true)`) + `idb-adapter.ts:29-32` (`isVisible` filter) + `db.ts:131-141` (v6 schema) |
-| AC-6.4 — No leaves IDB untouched, sets 30-day dismiss flag | `MigrationPrompt.tsx:150-152` (handleNo) + `app/page.tsx:131-145` (dismiss flag write) + `app/page.tsx:208-220` (read with TTL) |
-| AC-6.5 — non-destructive on partial failure | `MigrationPrompt.tsx:122-127` (catch leaves IDB intact) + `MigrationPrompt.tsx:141-148` (Retry failed CTA) |
-| AC-7.1 — `'showDirectoryPicker' in window` detection | `lib/storage/feature-detect.ts:11` |
-| AC-7.2 — Chromium: Open Folder visible | `app/page.tsx:168-171` (header gating) |
-| AC-7.3 — Non-Chromium: button hidden, banner shown | `app/page.tsx:168-171` (button gate) + `StorageBar.tsx:79-89` (banner) |
-| AC-7.4 — every FS code path checks the flag | `app/page.tsx:90` (`handleOpenFolder` early-return) + UI gates above |
-| AC-8.1 — mode indicator in chrome | `StorageBar.tsx:90-114` |
-| AC-8.2 — Open Folder click switches mode + persists localStorage | `app/page.tsx:118-119` (`activateFsMode`) + `StorageModeProvider.tsx:53-55` (localStorage write) |
-| AC-8.3 — "Switch to Browser Storage" only in FS mode | `StorageBar.tsx:115-122` |
-| AC-8.4 — mode change reloads list; in-flight editor preserved | `app/page.tsx:46-56` (refresh useEffect on `adapter`/`showArchived`); editor route is a separate Next.js page so unmount/remount is route-controlled |
+| Criterion                                                          | Where                                                                                                                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-6.1 — prompt with bundle count when IDB has ≥1 bundle           | `app/page.tsx:108-114` (gate) + `components/storage/MigrationPrompt.tsx:215-220` (copy)                                                              |
+| AC-6.2 — Yes triggers per-bundle write; idempotent skip            | `MigrationPrompt.tsx:108-121` (loop) + `MigrationPrompt.tsx:78-87` (existing-IDs set)                                                                |
+| AC-6.3 — migrated records flip `archived: true`, hidden by default | `MigrationPrompt.tsx:118` (`setArchived(id, true)`) + `idb-adapter.ts:29-32` (`isVisible` filter) + `db.ts:131-141` (v6 schema)                      |
+| AC-6.4 — No leaves IDB untouched, sets 30-day dismiss flag         | `MigrationPrompt.tsx:150-152` (handleNo) + `app/page.tsx:131-145` (dismiss flag write) + `app/page.tsx:208-220` (read with TTL)                      |
+| AC-6.5 — non-destructive on partial failure                        | `MigrationPrompt.tsx:122-127` (catch leaves IDB intact) + `MigrationPrompt.tsx:141-148` (Retry failed CTA)                                           |
+| AC-7.1 — `'showDirectoryPicker' in window` detection               | `lib/storage/feature-detect.ts:11`                                                                                                                   |
+| AC-7.2 — Chromium: Open Folder visible                             | `app/page.tsx:168-171` (header gating)                                                                                                               |
+| AC-7.3 — Non-Chromium: button hidden, banner shown                 | `app/page.tsx:168-171` (button gate) + `StorageBar.tsx:79-89` (banner)                                                                               |
+| AC-7.4 — every FS code path checks the flag                        | `app/page.tsx:90` (`handleOpenFolder` early-return) + UI gates above                                                                                 |
+| AC-8.1 — mode indicator in chrome                                  | `StorageBar.tsx:90-114`                                                                                                                              |
+| AC-8.2 — Open Folder click switches mode + persists localStorage   | `app/page.tsx:118-119` (`activateFsMode`) + `StorageModeProvider.tsx:53-55` (localStorage write)                                                     |
+| AC-8.3 — "Switch to Browser Storage" only in FS mode               | `StorageBar.tsx:115-122`                                                                                                                             |
+| AC-8.4 — mode change reloads list; in-flight editor preserved      | `app/page.tsx:46-56` (refresh useEffect on `adapter`/`showArchived`); editor route is a separate Next.js page so unmount/remount is route-controlled |
 
 ### Test coverage map
 
-| Test file | Tests | Covers |
-|-----------|-------|--------|
-| `feature-detect.test.ts` | 2 | AC-7.1 (presence + absence under happy-dom) |
-| `idb-adapter.test.ts` (archived block) | 10 | AC-6.3, AC-6.5 (setArchived, visibility filter, save preservation, v5 backward-compat) |
-| `MigrationPrompt.test.tsx` | 8 | AC-6.1..6.5 (prompt, Yes flow, idempotent skip, retry, partial failure, abort, dismiss flag) |
+| Test file                              | Tests | Covers                                                                                       |
+| -------------------------------------- | ----- | -------------------------------------------------------------------------------------------- |
+| `feature-detect.test.ts`               | 2     | AC-7.1 (presence + absence under happy-dom)                                                  |
+| `idb-adapter.test.ts` (archived block) | 10    | AC-6.3, AC-6.5 (setArchived, visibility filter, save preservation, v5 backward-compat)       |
+| `MigrationPrompt.test.tsx`             | 8     | AC-6.1..6.5 (prompt, Yes flow, idempotent skip, retry, partial failure, abort, dismiss flag) |
 
 ### Commits
 
@@ -140,29 +140,31 @@ None this wave — uncommitted; per user scope choice ("W4 only, defer W3 commit
 - **`includeArchived` on `StorageAdapter.list()` / `listWithPreview()` instead of an IDB-only side door.** Keeps the call-site uniform across both adapters, and the FS adapter simply ignores the option (it has no archive concept). The "Show archived" toggle in IDB mode pipes the flag through `useEffect` deps so the list refreshes naturally.
 - **`setArchived` is IDB-only (not on the `StorageAdapter` interface).** The migration flow is intrinsically IDB-anchored; an `archive()` method on FS would be ill-defined and the toggle is invisible in FS mode anyway. Concrete-class prop in `MigrationPrompt` (`IndexedDBStorageAdapter`) is cleaner than putting it on the abstraction.
 - **30-day dismissal stored as ISO timestamp, not a boolean.** Reading the timestamp lets us compute "expired" with simple `Date.now()` math; a boolean would require a parallel cron-like sweep. Failure to parse falls back to `false` (re-show the prompt) — safer default for a one-time UX.
-- **`papia.migrationDismissed` is *not* set on Yes-flow completion.** Reasoning: if migration produced partial failures, the user may want to retry on a future session, so re-prompting is the right default. The dismiss flag exists for users who explicitly say "No, leave my IDB alone."
-- **`window.showDirectoryPicker` typing lives in `src/types/fs-access.d.ts` instead of inline `// @ts-expect-error`.** The single ambient declaration has the right scope and explains *why* the augmentation exists for future readers.
+- **`papia.migrationDismissed` is _not_ set on Yes-flow completion.** Reasoning: if migration produced partial failures, the user may want to retry on a future session, so re-prompting is the right default. The dismiss flag exists for users who explicitly say "No, leave my IDB alone."
+- **`window.showDirectoryPicker` typing lives in `src/types/fs-access.d.ts` instead of inline `// @ts-expect-error`.** The single ambient declaration has the right scope and explains _why_ the augmentation exists for future readers.
 - **Mode switch reloads the list via `useEffect([adapter])` not an explicit refresh call.** `useStorageMode().adapter` is a memo whose identity changes when mode flips — that's exactly the dependency we want.
 
 ### Notes
 
 - Migration UX deliberately doesn't offer a "delete archived bundles from IDB" action. The user can do that via a future settings panel or by deleting site data; for P1 the IDB record is the safety net (FR-6.5 — non-destructive). If the user later switches back to IDB mode, "Show archived" exposes the originals.
 - `editor/[id]/page.tsx` calls `adapter.listWithPreview()` without an `includeArchived` flag — defaults to hidden, which is correct for the sidebar. Archived bundles in IDB are still loadable directly by ID via `adapter.load(id)` (no archive filter on `load`), so deep links keep working — by design.
-- The non-Chromium banner does *not* include a "Use a different browser" link or browser-detection chrome. Keeping the message factual (`Filesystem mode requires a Chromium browser. Your bundles are safe in browser storage.`) avoids steering users between vendors.
+- The non-Chromium banner does _not_ include a "Use a different browser" link or browser-detection chrome. Keeping the message factual (`Filesystem mode requires a Chromium browser. Your bundles are safe in browser storage.`) avoids steering users between vendors.
 - `MigrationPrompt` Yes button label hard-codes the bundle count ("Yes, migrate N") instead of a generic "Confirm" — matches the existing dialog patterns in `RestoreDialog` / `ConfirmDialog` while making the consequence concrete.
-- Test isolation: the migration-prompt tests use `afterEach(cleanup)` because RTL auto-cleanup is *not* configured in `vitest.config.ts`. Without it, cross-test residue causes "multiple elements found" failures on `screen.getByText`.
+- Test isolation: the migration-prompt tests use `afterEach(cleanup)` because RTL auto-cleanup is _not_ configured in `vitest.config.ts`. Without it, cross-test residue causes "multiple elements found" failures on `screen.getByText`.
 
 ---
 
 ## Confessions — Wave 4
 
 ### T-14: `isFilesystemModeAvailable` helper
+
 - **Shortcuts**: None.
 - **Assumptions**: `'showDirectoryPicker' in window` is the canonical capability signal across all Chromium versions that ship the API. WICG spec confirms; this is the same check the MDN docs recommend.
 - **Uncertainties**: None.
 - **Deviations**: None.
 
 ### T-15: Open Folder button + flow
+
 - **Shortcuts**: `showDirectoryPicker({ mode: "readwrite" })` is requested unconditionally — we don't probe `dirHandle.queryPermission()` first. The `mode: "readwrite"` request grants the permission we need on first pick, and Chromium handles re-prompts on permission loss; we surface those as a generic "Could not open folder" toast. Probing first would be redundant for the happy path.
 - **Assumptions**:
   - `defaultIndexedDBAdapter.list()` returning a non-empty array means the user has bundles worth migrating. We don't open IDB transactions ourselves — the adapter does. This is the same path the home grid uses, so behavior is consistent.
@@ -173,11 +175,12 @@ None this wave — uncommitted; per user scope choice ("W4 only, defer W3 commit
 - **Deviations**: None. Implementation matches plan T-15 step-for-step.
 
 ### T-16: MigrationPrompt component
+
 - **Shortcuts**:
   - The progress bar updates after each bundle resolves — not within a bundle's write. For sub-100ms saves (NFR-6) this is invisible to users; for unusually slow disks the bar will appear "chunky." Not worth a streaming progress callback for P1.
   - `idb-adapter` mock in the unit tests uses a `Map` rather than `fake-indexeddb`. Pure structural double; matches the same pattern as `bundles` mock in W3 tests.
 - **Assumptions**:
-  - `fsAdapter.list()` is the source of truth for "what's already on disk." The W3 adapter filters to `.md` / `.mdx`; this means a sidecar-only file (e.g., user accidentally shipped a `<id>.papia.json` without a `.md`) is *not* counted as "existing" and we'd write a fresh `.md` over it. Acceptable — the on-disk markdown is canonical per ADR-0012.
+  - `fsAdapter.list()` is the source of truth for "what's already on disk." The W3 adapter filters to `.md` / `.mdx`; this means a sidecar-only file (e.g., user accidentally shipped a `<id>.papia.json` without a `.md`) is _not_ counted as "existing" and we'd write a fresh `.md` over it. Acceptable — the on-disk markdown is canonical per ADR-0012.
   - "Retry failed" only retries by ID. If a bundle was archived in the prior pass before failing on a downstream step, the retry would re-load it via `idb-adapter.load(id)` (which doesn't filter by archived). The bundle data is still recoverable — confirmed via the load() coverage in idb-adapter tests.
 - **Uncertainties**:
   - The `existingIds` set is computed once at the start of the migration. If the user has a second tab writing to the same directory mid-migration, our skip set is stale. For P1 the trust model is single-tab/single-user; FS watcher is explicitly deferred (Out-of-Scope).
@@ -187,31 +190,34 @@ None this wave — uncommitted; per user scope choice ("W4 only, defer W3 commit
   - Initial test file had multi-render leakage because `vitest.config.ts` does not enable RTL auto-cleanup. Added `afterEach(cleanup)` (matches `MobileTabBar.test.tsx` precedent in this repo) — green on rerun.
 
 ### T-17: Dexie v5 → v6 archived field
+
 - **Shortcuts**:
   - `BundleRecord = DocumentBundle & { archived?: boolean }` widens the IDB-only type without forking the bundle schema. The bundle layer still emits/loads pure `DocumentBundle`; `archived` is preserved in `save()` by reading the existing record first.
   - `setArchived` is a load-modify-put (no Dexie atomic update) — we only call it from the migration flow, single-threaded, no contention. Zero new tests verify atomicity because there's no race possible.
 - **Assumptions**:
   - Existing v5-shaped records (no `archived` field) are read with `archived === undefined`, which the visibility filter (`record.archived !== true`) treats as not-archived. Verified via `v5-shaped records (no archived field) are treated as not-archived` test.
-  - The W3 confession noted "Verify `archived` field defaults to `false` on existing v5 records" — *technically* `archived` is `undefined`, not `false`, but the predicate handles both identically. Documented in `BundleRecord` JSDoc.
+  - The W3 confession noted "Verify `archived` field defaults to `false` on existing v5 records" — _technically_ `archived` is `undefined`, not `false`, but the predicate handles both identically. Documented in `BundleRecord` JSDoc.
 - **Uncertainties**:
   - Dexie schema upgrades are additive only and the v6 block has no `upgrade()` callback (per plan). On a real user's machine with v5 data, Dexie should fold v6 in transparently. We don't have a Dexie integration test for the upgrade itself (the IDB adapter tests use `db.bundles.clear()` between cases), but the additive-only contract makes a non-destructive outcome the default.
 - **Deviations**: None. Behavior matches AC-6.3 + R5 mitigation (`Dexie v5 → v6 upgrade is additive-only; add field with default false`).
 
 ### T-18: Mode indicator + browser-support banner
+
 - **Shortcuts**: Banner copy is hand-coded English only — no i18n hook. Skrebe-web has no i18n today; copy will be localized when the project gains a translation layer (out of scope per existing repo posture).
 - **Assumptions**:
   - 30-day window is "30 calendar days" via simple ms math. Daylight savings doesn't matter at this granularity.
   - `localStorage` writes can fail on quota / private mode; both `getItem` and `setItem` are wrapped in try/catch that defaults to "not dismissed" / "silently swallow" — the worst case is the prompt re-appears, not a UI hang.
 - **Uncertainties**:
-  - The banner sits *above* the search bar in the page body, not inside `AppHeader`. Spec says "Mode indicator + 'Switch to Browser Storage' button in chrome" — "chrome" is somewhat ambiguous here. The placement is consistent with how Home renders its hero/title above the grid; a sticky banner would compete with `AppHeader` for vertical space. Reviewable.
+  - The banner sits _above_ the search bar in the page body, not inside `AppHeader`. Spec says "Mode indicator + 'Switch to Browser Storage' button in chrome" — "chrome" is somewhat ambiguous here. The placement is consistent with how Home renders its hero/title above the grid; a sticky banner would compete with `AppHeader` for vertical space. Reviewable.
 - **Deviations**:
-  - The "Open Folder" button is exposed in the *header actions row* (T-15 prescribed `app/page.tsx` action row), not inside the empty-state CTA. Spec emphasized "action row" — `AppHeader.actions` is the canonical action row, and reduces visual duplication with the existing Import / New buttons.
+  - The "Open Folder" button is exposed in the _header actions row_ (T-15 prescribed `app/page.tsx` action row), not inside the empty-state CTA. Spec emphasized "action row" — `AppHeader.actions` is the canonical action row, and reduces visual duplication with the existing Import / New buttons.
 
 ---
 
 ## Wave Review Result
 
 **Stage 1 (Spec Compliance)**: PASS (self-review).
+
 - All FR-6 / FR-7 / FR-8 acceptance criteria have file:line evidence (see table above).
 - AC-6.5 (non-destructive partial failure) verified by `on per-bundle error, leaves IDB intact and offers retry` test.
 - AC-7.1 (feature-detection) covered by both presence + absence happy-dom tests.
@@ -219,6 +225,7 @@ None this wave — uncommitted; per user scope choice ("W4 only, defer W3 commit
 - 30-day dismissal flag honors the AC-6.4 reset semantics.
 
 **Stage 2 (Code Quality)**: PASS (self-review).
+
 - Storage chrome lives in a focused `StorageBar.tsx` (one component per UX surface, three placements).
 - `MigrationPrompt` state machine is small (4 phases) and each phase has a dedicated render helper.
 - All concrete-class adapter coupling (`IndexedDBStorageAdapter` for `setArchived`) is intentional and documented in JSDoc.
@@ -238,12 +245,12 @@ None this wave — uncommitted; per user scope choice ("W4 only, defer W3 commit
 
 ### Tasks (DEFERRED to next session per user scope)
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-19 | Fresh gate sweep on a clean `pnpm install` + verification-report.md | 0.5h | Yes |
-| T-20 | Chromium browser smoke (Open Folder → roundtrip → annotation triggers sidecar) | 0.5h | Yes |
-| T-21 | Firefox / WebKit fallback smoke (banner visible, IDB-mode functional) | 0.5h | Yes |
-| T-22 | Docs sweep (CHANGELOG, PROJECT-STATUS, PROJECT-PLAN, next-actions, ADR-0012 amendment) + W5 two-stage agent review | 0.5h | Yes |
+| Task | Title                                                                                                              | Effort | Dependencies Met? |
+| ---- | ------------------------------------------------------------------------------------------------------------------ | ------ | ----------------- |
+| T-19 | Fresh gate sweep on a clean `pnpm install` + verification-report.md                                                | 0.5h   | Yes               |
+| T-20 | Chromium browser smoke (Open Folder → roundtrip → annotation triggers sidecar)                                     | 0.5h   | Yes               |
+| T-21 | Firefox / WebKit fallback smoke (banner visible, IDB-mode functional)                                              | 0.5h   | Yes               |
+| T-22 | Docs sweep (CHANGELOG, PROJECT-STATUS, PROJECT-PLAN, next-actions, ADR-0012 amendment) + W5 two-stage agent review | 0.5h   | Yes               |
 
 ### Files to Create / Modify (next session)
 
@@ -290,6 +297,7 @@ Modify:
 ```
 
 **New (untracked) files:**
+
 ```
 arkhe/specs/035-adr0012-filesystem-mode/wave-3-context.md
 arkhe/specs/035-adr0012-filesystem-mode/wave-4-context.md     (this file)

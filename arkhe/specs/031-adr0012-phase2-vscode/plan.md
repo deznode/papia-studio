@@ -3,16 +3,17 @@
 **Spec:** 031-adr0012-phase2-vscode  
 **Status:** In Progress  
 **Created:** 2026-05-01  
-**Architecture Approved:** 2026-05-02 — Option A (Modular Adapters)  
+**Architecture Approved:** 2026-05-02 — Option A (Modular Adapters)
 
 ---
 
 ## Budget
 
 **Headline (ADR):** 10–15h (engine fixes only)  
-**Realistic (with LLM-backed suggest + workspace lint):** 23–32h  
+**Realistic (with LLM-backed suggest + workspace lint):** 23–32h
 
 Breakdown:
+
 - 2h: Extension scaffold (`packages/vscode-papia` manifest, esbuild config, activation)
 - 4–6h: ALUPECLinter → DiagnosticCollection adapter + code actions (engine fixes)
 - 6–8h: `@papia/llm-core` extraction from skrebe-web `api/translate` + provider adapter
@@ -70,20 +71,20 @@ packages/vscode-papia/
 
 ### Module Responsibilities
 
-| Module | Responsibility | Key Dependencies |
-|--------|----------------|------------------|
-| `extension.ts` | Lifecycle: activate, register all commands/providers, dispose | All adapters/commands |
-| `diagnostic-adapter.ts` | Convert `Annotation[]` (text-core) to `vscode.Diagnostic[]`; map char offsets to line/col | text-core annotations |
-| `code-action-provider.ts` | Provide quick-fix actions per diagnostic; route to engine fix or LLM suggest | adapters, commands/suggest |
-| `markdown-parser.ts` | Extract lintable regions; preserve code blocks, frontmatter; map char offset ↔ line/col | micromark |
-| `commands/lint-active.ts` | Lint current editor with debounce; populate DiagnosticCollection | adapters, utils/debounce |
-| `commands/lint-workspace.ts` | Find all .md/.mdx in workspace; parallel lint with progress + cancel | adapters, utils/concurrency |
-| `commands/fix-all.ts` | Iterate diagnostics, apply engine fixes via WorkspaceEdit | adapters |
-| `commands/suggest.ts` | Call llm-core suggest; surface as code actions | llm-core |
-| `commands/select-dialect.ts` | Show quickPick; persist to workspace state | config |
-| `commands/open-config.ts` | Open existing papia.config.json or scaffold default | config |
-| `ui/status-bar.ts` | StatusBarItem: "{count} alerts · {dialect} · {config-source}" | text-core annotations |
-| `config/loader.ts` | Discover papia.config.json (workspace root → setting → defaults) | text-core/config |
+| Module                       | Responsibility                                                                            | Key Dependencies            |
+| ---------------------------- | ----------------------------------------------------------------------------------------- | --------------------------- |
+| `extension.ts`               | Lifecycle: activate, register all commands/providers, dispose                             | All adapters/commands       |
+| `diagnostic-adapter.ts`      | Convert `Annotation[]` (text-core) to `vscode.Diagnostic[]`; map char offsets to line/col | text-core annotations       |
+| `code-action-provider.ts`    | Provide quick-fix actions per diagnostic; route to engine fix or LLM suggest              | adapters, commands/suggest  |
+| `markdown-parser.ts`         | Extract lintable regions; preserve code blocks, frontmatter; map char offset ↔ line/col   | micromark                   |
+| `commands/lint-active.ts`    | Lint current editor with debounce; populate DiagnosticCollection                          | adapters, utils/debounce    |
+| `commands/lint-workspace.ts` | Find all .md/.mdx in workspace; parallel lint with progress + cancel                      | adapters, utils/concurrency |
+| `commands/fix-all.ts`        | Iterate diagnostics, apply engine fixes via WorkspaceEdit                                 | adapters                    |
+| `commands/suggest.ts`        | Call llm-core suggest; surface as code actions                                            | llm-core                    |
+| `commands/select-dialect.ts` | Show quickPick; persist to workspace state                                                | config                      |
+| `commands/open-config.ts`    | Open existing papia.config.json or scaffold default                                       | config                      |
+| `ui/status-bar.ts`           | StatusBarItem: "{count} alerts · {dialect} · {config-source}"                             | text-core annotations       |
+| `config/loader.ts`           | Discover papia.config.json (workspace root → setting → defaults)                          | text-core/config            |
 
 ### Data Flow: Diagnostic Pipeline (FR-1)
 
@@ -213,11 +214,11 @@ export async function suggest(opts: SuggestOptions): Promise<SuggestionResult[]>
   //   apiKey: string            — resolved upstream
   //   model?: string            — default "gemini-2.5-flash"
   //   signal?: AbortSignal      — cancellation
-  
+
   const provider = createGeminiProvider(opts.apiKey);
   const system = buildSuggestSystemPrompt(opts.variant);
   const user = buildSuggestUserPrompt({ ... });
-  
+
   const result = await provider.generate(system, user, opts.signal);
   return parseSuggestions(result);
 }
@@ -226,11 +227,13 @@ export async function suggest(opts: SuggestOptions): Promise<SuggestionResult[]>
 ### Skrebe-web Migration
 
 **Skrebe-web `api/translate/route.ts` and `api/suggest/route.ts` will:**
+
 - Import builders from `@papia/llm-core` instead of inline `lib/prompts/`
 - Continue using Vercel AI SDK (`generateText`) for streaming + provider abstraction
 - Keep all current behavior (BYOK, Clerk gate, rate limit, local-mode bypass)
 
 **Files to delete from skrebe-web after migration:**
+
 - `packages/skrebe-web/src/lib/prompts/translate-prompt.ts`
 - `packages/skrebe-web/src/lib/prompts/suggest-prompt.ts`
 - `packages/skrebe-web/src/lib/prompts/glossary-formatter.ts`
@@ -238,6 +241,7 @@ export async function suggest(opts: SuggestOptions): Promise<SuggestionResult[]>
 - `packages/skrebe-web/src/lib/prompts/types.ts`
 
 **Files to create:**
+
 - `packages/skrebe-web/src/lib/prompts/index.ts` (re-exports from `@papia/llm-core`)
 
 This ensures skrebe-web tests continue to pass without API churn.
@@ -257,9 +261,9 @@ await esbuild.build({
   outfile: "dist/extension.js",
   bundle: true,
   platform: "node",
-  target: "node18",         // VS Code 1.85 ships Node 18.15; bump to node20 only when engines.vscode is bumped to ^1.89.0
-  format: "cjs",                 // VS Code requires CommonJS
-  external: ["vscode"],          // Provided by host
+  target: "node18", // VS Code 1.85 ships Node 18.15; bump to node20 only when engines.vscode is bumped to ^1.89.0
+  format: "cjs", // VS Code requires CommonJS
+  external: ["vscode"], // Provided by host
   minify: process.env.NODE_ENV === "production",
   sourcemap: process.env.NODE_ENV !== "production",
 });
@@ -283,7 +287,10 @@ await esbuild.build({
       { "command": "alupec.fix", "title": "ALUPEC: Fix All in Active File" },
       { "command": "alupec.suggest", "title": "ALUPEC: Suggest Replacement" },
       { "command": "alupec.selectDialect", "title": "ALUPEC: Select Dialect" },
-      { "command": "alupec.openConfig", "title": "ALUPEC: Open papia.config.json" }
+      {
+        "command": "alupec.openConfig",
+        "title": "ALUPEC: Open papia.config.json"
+      }
     ],
     "configuration": {
       "title": "ALUPEC",
@@ -292,11 +299,25 @@ await esbuild.build({
           "type": "string",
           "description": "Custom path to papia.config.json (overrides workspace root auto-discover)"
         },
-        "alupec.debounceMs": { "type": "number", "default": 300, "minimum": 100 },
+        "alupec.debounceMs": {
+          "type": "number",
+          "default": 300,
+          "minimum": 100
+        },
         "alupec.treatWarningsAsErrors": { "type": "boolean", "default": false },
         "alupec.enableLLMSuggest": { "type": "boolean", "default": true },
-        "alupec.dialect": { "type": "string", "default": "general", "enum": ["general", "sotavento", "barlavento"], "description": "Fallback dialect (matches DialectPreference in @papia/text-core)" },
-        "alupec.lintWorkspaceConcurrency": { "type": "number", "default": 4, "minimum": 1, "maximum": 16 }
+        "alupec.dialect": {
+          "type": "string",
+          "default": "general",
+          "enum": ["general", "sotavento", "barlavento"],
+          "description": "Fallback dialect (matches DialectPreference in @papia/text-core)"
+        },
+        "alupec.lintWorkspaceConcurrency": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 16
+        }
       }
     }
   },
@@ -356,6 +377,7 @@ jobs:
 Each adapter and command module has a test file. VS Code API is mocked via a thin `vscode.mock.ts` (mock objects for `Diagnostic`, `Range`, `WorkspaceEdit`, `DiagnosticCollection`).
 
 **Test coverage targets:**
+
 - `diagnostic-adapter.ts`: 100% — pure transform
 - `markdown-parser.ts`: ≥90% — region extraction across .md, .mdx, frontmatter, code blocks
 - `lint-workspace.ts`: ≥80% — concurrency + cancellation paths
@@ -365,6 +387,7 @@ Each adapter and command module has a test file. VS Code API is mocked via a thi
 ### Manual Smoke (Extension Development Host)
 
 Process:
+
 1. `pnpm -C packages/vscode-papia build`
 2. `code --extensionDevelopmentPath=$PWD/packages/vscode-papia` (or F5 from VS Code)
 3. Open `packages/vscode-papia/src/__tests__/fixtures/sample.md`
@@ -378,13 +401,13 @@ Process:
 
 ## Phased Delivery (Waves)
 
-| Wave | Focus | Deliverables | Duration |
-|------|-------|--------------|----------|
-| Wave 1 | Foundation | `@papia/llm-core` package extracted; skrebe-web migrated to consume it; tests passing | 6–8h |
-| Wave 2 | Extension scaffold + linting | `vscode-papia` package; activation; diagnostic-adapter; markdown-parser; lint-active | 6–8h |
-| Wave 3 | Code actions + commands | code-action-provider (engine + LLM); fix-all; suggest; select-dialect; open-config | 5–7h |
-| Wave 4 | Workspace lint + UI | lint-workspace (concurrency, progress, cancel); status-bar; commands wiring | 4–6h |
-| Wave 5 | Distribution + smoke | esbuild build; .vsix package; GitHub Release workflow; manual smoke; README | 2–3h |
+| Wave   | Focus                        | Deliverables                                                                          | Duration |
+| ------ | ---------------------------- | ------------------------------------------------------------------------------------- | -------- |
+| Wave 1 | Foundation                   | `@papia/llm-core` package extracted; skrebe-web migrated to consume it; tests passing | 6–8h     |
+| Wave 2 | Extension scaffold + linting | `vscode-papia` package; activation; diagnostic-adapter; markdown-parser; lint-active  | 6–8h     |
+| Wave 3 | Code actions + commands      | code-action-provider (engine + LLM); fix-all; suggest; select-dialect; open-config    | 5–7h     |
+| Wave 4 | Workspace lint + UI          | lint-workspace (concurrency, progress, cancel); status-bar; commands wiring           | 4–6h     |
+| Wave 5 | Distribution + smoke         | esbuild build; .vsix package; GitHub Release workflow; manual smoke; README           | 2–3h     |
 
 **Wave checkpoints:** After each wave, run Vitest + manual smoke before merging the next wave's changes.
 
@@ -392,16 +415,16 @@ Process:
 
 ## Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| `@papia/llm-core` extraction breaks skrebe-web tests | High | Keep prompt builders behavior-identical; add re-export shim in skrebe-web `lib/prompts/index.ts`; run `pnpm test:web` after extraction |
-| micromark API changes between v3 and v4 | Medium | Pin to `micromark@^4.0.0`; if v4 too new, fall back to `marked` |
-| Markdown position mapping bugs (line/col vs char offset) | Medium | Snapshot tests with realistic fixtures; explicit fixture coverage for: frontmatter, fenced code blocks, inline code, MDX components |
-| LLM API key resolution fails silently | Medium | Loud OutputChannel logging; status bar shows "(no API key)" indicator; first-suggest call shows error toast with config instructions |
-| VS Code API surface changes (1.85 → newer) | Low | Pin engines `>=1.85`; document tested versions in README |
-| Cursor compatibility issues | Low | Cursor uses VS Code internals — should be transparent; manually verify in Cursor before release |
-| esbuild bundling pulls in too much weight | Low | `external: ["vscode"]`; tree-shake via ESM imports where possible |
-| Cancellation token leaks | Medium | All async paths must check token; dispose pattern via context.subscriptions |
+| Risk                                                     | Impact | Mitigation                                                                                                                             |
+| -------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `@papia/llm-core` extraction breaks skrebe-web tests     | High   | Keep prompt builders behavior-identical; add re-export shim in skrebe-web `lib/prompts/index.ts`; run `pnpm test:web` after extraction |
+| micromark API changes between v3 and v4                  | Medium | Pin to `micromark@^4.0.0`; if v4 too new, fall back to `marked`                                                                        |
+| Markdown position mapping bugs (line/col vs char offset) | Medium | Snapshot tests with realistic fixtures; explicit fixture coverage for: frontmatter, fenced code blocks, inline code, MDX components    |
+| LLM API key resolution fails silently                    | Medium | Loud OutputChannel logging; status bar shows "(no API key)" indicator; first-suggest call shows error toast with config instructions   |
+| VS Code API surface changes (1.85 → newer)               | Low    | Pin engines `>=1.85`; document tested versions in README                                                                               |
+| Cursor compatibility issues                              | Low    | Cursor uses VS Code internals — should be transparent; manually verify in Cursor before release                                        |
+| esbuild bundling pulls in too much weight                | Low    | `external: ["vscode"]`; tree-shake via ESM imports where possible                                                                      |
+| Cancellation token leaks                                 | Medium | All async paths must check token; dispose pattern via context.subscriptions                                                            |
 
 ---
 

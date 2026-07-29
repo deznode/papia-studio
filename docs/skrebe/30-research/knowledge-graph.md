@@ -8,12 +8,12 @@ Research synthesis: A structured knowledge graph that connects Skrebe's language
 
 Skrebe's language resources are currently siloed:
 
-| Resource | Location | Used By |
-|----------|----------|---------|
-| ALUPEC wordlist (3653 entries) | `text-core/alupec/wordlist.ts` | Linter rules |
-| Glossary entries | Per-document in `.papia.json` | Glossary check |
-| Translation memory | Not yet built | — |
-| Review log | Not yet built | — |
+| Resource                       | Location                       | Used By        |
+| ------------------------------ | ------------------------------ | -------------- |
+| ALUPEC wordlist (3653 entries) | `text-core/alupec/wordlist.ts` | Linter rules   |
+| Glossary entries               | Per-document in `.papia.json`  | Glossary check |
+| Translation memory             | Not yet built                  | —              |
+| Review log                     | Not yet built                  | —              |
 
 Each resource is accessed through its own API with its own data model. There's no way to ask cross-cutting questions like: "What's the canonical ALUPEC spelling of this word, what dialect is it from, and how has it been translated before?"
 
@@ -47,6 +47,7 @@ A Linguistic Knowledge Graph (LKG) stores language information as **nodes and re
 ## Node Types
 
 ### Word
+
 The atomic unit. Represents a single Kriolu word with its linguistic metadata.
 
 - Text (ALUPEC canonical form)
@@ -55,12 +56,14 @@ The atomic unit. Represents a single Kriolu word with its linguistic metadata.
 - Known variants (non-ALUPEC spellings)
 
 ### Concept
+
 A meaning that one or more words express. Bridges Kriolu and English.
 
 - English meaning
 - Semantic category (greeting, kinship, food, etc.)
 
 ### Phrase
+
 A multi-word expression or sentence, in either language.
 
 - Text
@@ -68,6 +71,7 @@ A multi-word expression or sentence, in either language.
 - Dialect affinity
 
 ### Example
+
 A paired sentence showing a word or phrase in context.
 
 - Kriolu sentence
@@ -89,6 +93,7 @@ These relationships enable queries that no single resource can answer alone.
 ## How Skrebe Would Use the Graph
 
 ### Smarter linting
+
 ```
 User types: "Ben vindo"
  │
@@ -102,6 +107,7 @@ Suggestion: "Benvindu"
 The linter gains access to variant mappings, dialect information, and usage patterns — all from the same query.
 
 ### Translation suggestions with context
+
 ```
 User translates: "Thank you very much"
  │
@@ -116,6 +122,7 @@ Constructed suggestion: "Muintu obrigadu"
 Sub-phrase matching within longer sentences, informed by known relationships.
 
 ### Dialect-aware recommendations
+
 ```
 Graph knows:
   txeu   → dialect: sotavento, means: many/much
@@ -168,6 +175,7 @@ The data structure can evolve. Starting simple (flat JSON) allows iteration with
 ## Long-Term Value
 
 ### Self-improving system
+
 ```
 User text → Tokenizer → Knowledge Graph → Linter → TM → LLM
      ▲                                                    │
@@ -180,24 +188,27 @@ User text → Tokenizer → Knowledge Graph → Linter → TM → LLM
 Every user interaction potentially adds knowledge: new word confirmations, translation approvals, dialect preferences. The graph grows organically.
 
 ### Dataset creation
+
 Over time the graph becomes a **structured Kriolu linguistic dataset** useful for:
+
 - Training translation and language models
 - ASR post-processing (matching transcribed audio to known words)
 - Linguistic research on Cape Verdean Kriolu
 - Educational tools and dictionaries
 
 ### Low-resource language advantage
+
 For major languages, massive datasets already exist. For Kriolu, data must be curated. A knowledge graph lets Papia Studio **grow its own linguistic infrastructure** — each user contributing to a shared resource.
 
 ## Phasing
 
-| Phase | Scope | Depends On |
-|-------|-------|------------|
-| 1 | Word nodes from existing wordlist + variant mappings | Nothing (data exists) |
-| 2 | Concept nodes bridging Kriolu ↔ English | Glossary maturity |
-| 3 | Phrase nodes from Translation Memory | TM implementation |
-| 4 | Usage frequency from Review Log | Review log implementation |
-| 5 | Dialect relationship enrichment | Community feedback |
+| Phase | Scope                                                | Depends On                |
+| ----- | ---------------------------------------------------- | ------------------------- |
+| 1     | Word nodes from existing wordlist + variant mappings | Nothing (data exists)     |
+| 2     | Concept nodes bridging Kriolu ↔ English              | Glossary maturity         |
+| 3     | Phrase nodes from Translation Memory                 | TM implementation         |
+| 4     | Usage frequency from Review Log                      | Review log implementation |
+| 5     | Dialect relationship enrichment                      | Community feedback        |
 
 Phase 1 could start immediately — the 3653-entry wordlist already contains word, POS, dialect, and variant data.
 

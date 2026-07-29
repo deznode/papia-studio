@@ -25,12 +25,12 @@ Bridge Pattern: `useSuggestions` hook manages candidate cache and loading state,
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Add SuggestionCandidate types to text-core | S | COMPLETED |
-| T-02 | Create /api/suggest route | M | COMPLETED |
-| T-03 | Create suggestService client wrapper | S | COMPLETED |
-| T-04 | Add suggestionBridge and applyCandidateInEditor | S | COMPLETED |
+| Task | Title                                           | Effort | Status    |
+| ---- | ----------------------------------------------- | ------ | --------- |
+| T-01 | Add SuggestionCandidate types to text-core      | S      | COMPLETED |
+| T-02 | Create /api/suggest route                       | M      | COMPLETED |
+| T-03 | Create suggestService client wrapper            | S      | COMPLETED |
+| T-04 | Add suggestionBridge and applyCandidateInEditor | S      | COMPLETED |
 
 ### Files Changed
 
@@ -71,11 +71,11 @@ Not yet committed (awaiting wave checkpoint approval)
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-05 | Create useSuggestions hook | L | Yes (T-01, T-03, T-04) |
-| T-06 | Extend createTooltipDOM with candidates section | L | Yes (T-01, T-04) |
-| T-07 | Add candidate list CSS | S | Yes (no deps) |
+| Task | Title                                           | Effort | Dependencies Met?      |
+| ---- | ----------------------------------------------- | ------ | ---------------------- |
+| T-05 | Create useSuggestions hook                      | L      | Yes (T-01, T-03, T-04) |
+| T-06 | Extend createTooltipDOM with candidates section | L      | Yes (T-01, T-04)       |
+| T-07 | Add candidate list CSS                          | S      | Yes (no deps)          |
 
 ### Files to Modify
 

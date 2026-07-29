@@ -14,6 +14,7 @@ Before building new features (Phase 4 eval harness, TM gutter), the project need
 **Goal:** Fix known data quality issues in `alupec-wordlist.json`
 
 **What was done (commit TBD):**
+
 - 29 OCR artifacts flagged — `english` prefixed with `[OCR ARTIFACT]`, confidence set to 0.1
 - 1 Portuguese calque removed — `não` entry deleted
 - 7 word accents normalized (`ô`→`o`, `ê`→`e`, `ò`→`o`, `ì`→`i`): `diskôntradu`, `kôba`, `npêdra`, `pitròlio`, `raìs`, `rôka`, `rôtxa`
@@ -23,12 +24,14 @@ Before building new features (Phase 4 eval harness, TM gutter), the project need
 - 5 regression tests added to `wordlist.test.ts` (OCR=0, calques=0, word accents=0, variant accents=0, ñ preserved)
 
 **Files modified:**
+
 - `packages/text-core/src/alupec/alupec-wordlist.json`
 - `packages/text-core/src/alupec/wordlist.test.ts`
 
 ### Phase 2: Golden Pairs Review — DONE
 
 **What was done:**
+
 - Fixed gp-004 keyword: `txu` → `pikenu` (correct ALUPEC for "small")
 - Fixed gp-012 keyword: `onfo` → `onti` (correct ALUPEC for "yesterday")
 - Confirmed gp-014 `trabadja` is correct — no change
@@ -37,6 +40,7 @@ Before building new features (Phase 4 eval harness, TM gutter), the project need
 - Total golden pairs: 18 (was 14)
 
 **Files modified:**
+
 - `packages/skrebe-web/e2e/llm-regression/golden-pairs.json`
 - `packages/skrebe-web/e2e/llm-regression.spec.ts`
 
@@ -51,6 +55,7 @@ Replaced by [ADR-0011 Typed Variant Fields](../adr/0011-typed-variant-fields.md)
 - **Phase 2 — eval verification + ADR flip** (PR2, branch `feat/030-adr0011-pr2-eval-docs`, 2026-05-02): wired `matchesKeyword` ortho-equivalence into `score.ts`, hand-curated 6 watched-pair entries via `wordlist-additions.json` + `apply_wordlist_additions()`, regenerated baseline. **Eval result: 16/18 pass (was 14/18); all three watched pairs (gp-014, gp-015, gp-018) locked to 3/3 stable.** Per-pair attribution in `arkhe/specs/030-adr0011-close/eval-delta.md`. ADR-0011 flipped Proposed → Accepted with implementation-outcome addendum.
 
 **Validation gate evidence:**
+
 - `dialect_variant @ 0.95` precision: 100% on the 25-row stratum (truth set held).
 - `orthographic_variant` precision: hybrid path — heuristic + `arkhe/audit/orthographic-residual-curated.csv` hand-curation; every shipped row reviewed.
 - Eval delta: 4 unlocked passes (gp-010 bonus + gp-014, gp-015, gp-018), 0 regressions on prior-passing pairs. Two pre-existing fails (gp-001 Portuguese leak, gp-004 lexeme substitution) sit outside the schema's design promise — documented honestly rather than rigged closed.
@@ -61,19 +66,21 @@ Spec: [`arkhe/specs/030-adr0011-close/`](../../arkhe/specs/030-adr0011-close/).
 
 Shipped via spec 028 (PR #43, commit `4debc83`) plus the spec-028 follow-up commits that landed programmatic equivalents of the manual `019d377` Phase 1 cleanup directly in `packages/data-pipeline/src/extract_dictionary.py`.
 
-| Sub-item | Shipped? | Evidence (extract_dictionary.py) |
-|---|---|---|
-| 1. OCR artifact detection in `verify_entries()` — pattern matching for `"Da kumida Feel"`, `"Ruga Create"`, severe confidence penalty | Done | `_OCR_ARTIFACT_ENGLISH_STRINGS` frozenset (lines 103–108), `_OCR_ARTIFACT_PREFIX = "[OCR ARTIFACT] "` and `_OCR_ARTIFACT_CONFIDENCE = 0.1` (lines 109–110), applied in `clean_entries` (lines 559–562). Plus `verify_entries` adds high-frequency-cluster detection at `_HIGH_FREQ_THRESHOLD = 10` (lines 590, 602–603). |
-| 2. Accent normalization in `clean_entries()` — strip circumflex/grave from `word` field | Done | `_NON_ALUPEC_ACCENT_TRANS = str.maketrans("ôêòì", "oeoi")` (line 91), applied to word + variants in `clean_entries` (lines 511–512). |
-| 3. Portuguese calque filter | Done (alternate approach) | Implemented as `_FORBIDDEN_ALUPEC_CHARS = re.compile(r"[çãõ]")` (line 96): a whitelist-by-orthography filter rather than the originally-planned `KNOWN_PORTUGUESE` denylist. More general — Portuguese loanwords with `ç`/`ã`/`õ` (e.g., `não`) are dropped at the entry level (lines 515–518), and `ñ` is intentionally preserved (it IS in the ALUPEC alphabet). |
+| Sub-item                                                                                                                              | Shipped?                  | Evidence (extract_dictionary.py)                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. OCR artifact detection in `verify_entries()` — pattern matching for `"Da kumida Feel"`, `"Ruga Create"`, severe confidence penalty | Done                      | `_OCR_ARTIFACT_ENGLISH_STRINGS` frozenset (lines 103–108), `_OCR_ARTIFACT_PREFIX = "[OCR ARTIFACT] "` and `_OCR_ARTIFACT_CONFIDENCE = 0.1` (lines 109–110), applied in `clean_entries` (lines 559–562). Plus `verify_entries` adds high-frequency-cluster detection at `_HIGH_FREQ_THRESHOLD = 10` (lines 590, 602–603).                                           |
+| 2. Accent normalization in `clean_entries()` — strip circumflex/grave from `word` field                                               | Done                      | `_NON_ALUPEC_ACCENT_TRANS = str.maketrans("ôêòì", "oeoi")` (line 91), applied to word + variants in `clean_entries` (lines 511–512).                                                                                                                                                                                                                               |
+| 3. Portuguese calque filter                                                                                                           | Done (alternate approach) | Implemented as `_FORBIDDEN_ALUPEC_CHARS = re.compile(r"[çãõ]")` (line 96): a whitelist-by-orthography filter rather than the originally-planned `KNOWN_PORTUGUESE` denylist. More general — Portuguese loanwords with `ç`/`ã`/`õ` (e.g., `não`) are dropped at the entry level (lines 515–518), and `ñ` is intentionally preserved (it IS in the ALUPEC alphabet). |
 
 **Both Docling 2.69.1 and 2.92.0** now produce wordlists that pass `pnpm test:core` 420/420 and `pytest` 119/119 (after Phase 0 cleanup).
 
 **Carry-overs from spec 028 — closed:**
+
 - **`multi_word` flags** (20 from 2-page sample): leave compound headwords inline. Phrases collection is a future feature, out of scope for v1.
 - **`_ORIGIN_TAGS` only handles `"P"`** (Portuguese): scope-down for v1. Other origin annotations can be added if and when they surface in regen.
 
 **Files modified:**
+
 - `packages/data-pipeline/src/extract_dictionary.py` (constants, `clean_entries`, `verify_entries`, `blank_leaked_glosses`)
 - `packages/data-pipeline/tests/test_extract_dictionary.py`
 

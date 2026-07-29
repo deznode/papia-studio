@@ -13,12 +13,12 @@ Pointed all internal links and `router.push()` calls that previously resolved to
 
 ## Tasks
 
-| ID | Title | Effort | Status |
-|----|-------|--------|--------|
-| T-12 | Update `nav-items.ts` (`/` → `/skrebe`) | S | COMPLETED |
-| T-13 | Fix `NavLinks.tsx` active matcher | S | COMPLETED |
-| T-14 | Fix editor `router.push("/")` → `"/skrebe"` | S | COMPLETED |
-| T-15 | Add per-page metadata + link audit | S | COMPLETED |
+| ID   | Title                                       | Effort | Status    |
+| ---- | ------------------------------------------- | ------ | --------- |
+| T-12 | Update `nav-items.ts` (`/` → `/skrebe`)     | S      | COMPLETED |
+| T-13 | Fix `NavLinks.tsx` active matcher           | S      | COMPLETED |
+| T-14 | Fix editor `router.push("/")` → `"/skrebe"` | S      | COMPLETED |
+| T-15 | Add per-page metadata + link audit          | S      | COMPLETED |
 
 ## Files Changed (Wave 3)
 
@@ -45,16 +45,20 @@ packages/skrebe-web/src/components/marketing/MarketingHeader.tsx (T-15 follow-up
 ## Acceptance Criteria → Code
 
 ### T-12 (nav-items.ts)
+
 - Old `{ href: "/", label: "Home" }` removed; new `{ href: "/skrebe", label: "Skrebe", icon: Home }`: `nav-items.ts:11`
 
 ### T-13 (NavLinks.tsx)
+
 - Removed `href === "/"` special-case; uniform `pathname.startsWith(href)`: `NavLinks.tsx:17`
 - Verified by `grep -v '//' NavLinks.tsx | grep -c '=== "/"'` → 0
 
 ### T-14 (editor router.push)
+
 - `router.push("/skrebe")` at `(app)/editor/[id]/page.tsx:580`
 
 ### T-15 (per-page metadata + link audit)
+
 - **`(app)/skrebe/page.tsx`** (NEW server component): exports `metadata` with `title: "Skrebe"` and Skrebe-specific `openGraph` + `twitter` block (preserved from old root layout). Renders `<SkrebeApp />`.
 - **`(app)/skrebe/SkrebeApp.tsx`** (RENAMED from old `page.tsx`): default export renamed `App → SkrebeApp`. Client logic untouched.
 - **`(app)/papia/page.tsx`**: dropped `"use client"`, added `metadata: { title: "Papia ASR" }`. Body unchanged (renders client children: AppHeader + RecordingInterface).
@@ -65,24 +69,28 @@ packages/skrebe-web/src/components/marketing/MarketingHeader.tsx (T-15 follow-up
 ## Confessions — Wave 3
 
 ### T-12: nav-items.ts
+
 - **Shortcuts**: None.
 - **Assumptions**: Kept `Home` icon despite the label change to "Skrebe". Verified the icon is what the spec intended ("…or semantically appropriate icon" per acceptance criterion).
 - **Uncertainties**: None.
 - **Deviations**: None.
 
 ### T-13: NavLinks active matcher
+
 - **Shortcuts**: None.
 - **Assumptions**: With `/` removed from `NAV_ITEMS`, the `pathname.startsWith(href)` logic is safe — there's no remaining href that would pathologically match every path.
 - **Uncertainties**: None.
 - **Deviations**: None.
 
 ### T-14: editor router.push
+
 - **Shortcuts**: None.
 - **Assumptions**: Single-line surgical edit on line 580.
 - **Uncertainties**: None.
 - **Deviations**: None.
 
 ### T-15: per-page metadata + audit
+
 - **Shortcuts**: None.
 - **Assumptions**:
   - Next.js does not allow exporting `metadata` from `"use client"` components, so the client-only logic in `skrebe/page.tsx` was extracted into `SkrebeApp.tsx` and a new server `page.tsx` was added with metadata. This is a structural deviation from the literal task description ("`(app)/skrebe/page.tsx` exports metadata") but is the only valid Next.js pattern.
@@ -95,6 +103,7 @@ packages/skrebe-web/src/components/marketing/MarketingHeader.tsx (T-15 follow-up
 ## Wave Review Result
 
 **Stage 1 (Spec Compliance):** PASS
+
 - FR-006: link audit grep returns zero hits. ✓
 - FR-007:
   - Root `title.template = "%s — Papia Studio"` → set in Wave 1.
@@ -104,6 +113,7 @@ packages/skrebe-web/src/components/marketing/MarketingHeader.tsx (T-15 follow-up
 - FR-002 partial: NavLinks active state on `/skrebe`, `/editor/*`, `/papia`, `/dictionary`, `/settings` — verified by code (uniform startsWith) but not yet by browser (T-18 deferred).
 
 **Stage 2 (Code Quality):** PASS
+
 - Lint clean (0 errors). 18 pre-existing warnings unchanged.
 - No new dependencies.
 - Server/client boundary respected: skrebe/page.tsx (server) wraps SkrebeApp (client); papia/page.tsx (server) renders client children.

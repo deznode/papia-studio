@@ -18,14 +18,14 @@
 
 ### Files changed
 
-| File | Change |
-|------|--------|
-| `src/components/AnnotationTooltip.tsx` | "Add to dictionary" button in hover tooltip |
-| `src/components/IssueRow.tsx` | Book icon button for `onAddToWordList` |
-| `src/components/IssuesPanel.tsx` | Thread `onAddToWordList` to IssueRow |
-| `src/components/GlossaryEntryForm.tsx` | Scope toggle + `onSave(entry, scope)` signature |
-| `src/app/editor/[id]/page.tsx` | `handleScopedGlossarySave` routing + dictionary wiring |
-| `src/app/globals.css` | `.cm-lint-tooltip-dict-btn` styles |
+| File                                   | Change                                                 |
+| -------------------------------------- | ------------------------------------------------------ |
+| `src/components/AnnotationTooltip.tsx` | "Add to dictionary" button in hover tooltip            |
+| `src/components/IssueRow.tsx`          | Book icon button for `onAddToWordList`                 |
+| `src/components/IssuesPanel.tsx`       | Thread `onAddToWordList` to IssueRow                   |
+| `src/components/GlossaryEntryForm.tsx` | Scope toggle + `onSave(entry, scope)` signature        |
+| `src/app/editor/[id]/page.tsx`         | `handleScopedGlossarySave` routing + dictionary wiring |
+| `src/app/globals.css`                  | `.cm-lint-tooltip-dict-btn` styles                     |
 
 ---
 
@@ -43,20 +43,20 @@
 
 ### Files created
 
-| File | Purpose |
-|------|---------|
-| `src/lib/editor/glossary-gaps.ts` | `computeCoveredSources()` + `setsEqual()` utilities |
-| `src/lib/editor/__tests__/glossary-gaps.test.ts` | 18 tests for coverage computation |
+| File                                             | Purpose                                             |
+| ------------------------------------------------ | --------------------------------------------------- |
+| `src/lib/editor/glossary-gaps.ts`                | `computeCoveredSources()` + `setsEqual()` utilities |
+| `src/lib/editor/__tests__/glossary-gaps.test.ts` | 18 tests for coverage computation                   |
 
 ### Files changed
 
-| File | Change |
-|------|--------|
-| `src/lib/editor/glossary-decorations.ts` | `setTargetCoverage` effect, `glossaryRenderField` (replaces `glossaryDataField`), `glossaryMissingMark`, `markForRange()`, coverage-aware tooltip, `updateTargetCoverage()` helper |
-| `src/lib/editor/__tests__/glossary-decorations.test.ts` | `isCovered` field in assertions + 4 new coverage-aware tests |
-| `src/components/Editor.tsx` | `targetText` prop, `useEffect` for coverage dispatch with `setsEqual` guard |
-| `src/components/SplitView.tsx` | Pass `targetText={bundle.target.text}` to source Editor |
-| `src/app/globals.css` | `.cm-glossary-term--missing` + `.cm-glossary-tooltip-missing` styles |
+| File                                                    | Change                                                                                                                                                                             |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/editor/glossary-decorations.ts`                | `setTargetCoverage` effect, `glossaryRenderField` (replaces `glossaryDataField`), `glossaryMissingMark`, `markForRange()`, coverage-aware tooltip, `updateTargetCoverage()` helper |
+| `src/lib/editor/__tests__/glossary-decorations.test.ts` | `isCovered` field in assertions + 4 new coverage-aware tests                                                                                                                       |
+| `src/components/Editor.tsx`                             | `targetText` prop, `useEffect` for coverage dispatch with `setsEqual` guard                                                                                                        |
+| `src/components/SplitView.tsx`                          | Pass `targetText={bundle.target.text}` to source Editor                                                                                                                            |
+| `src/app/globals.css`                                   | `.cm-glossary-term--missing` + `.cm-glossary-tooltip-missing` styles                                                                                                               |
 
 ### Architecture note
 
@@ -77,16 +77,16 @@ Gap detection is a **source editor visual layer only**. It does not modify `Glos
 
 ### Files created
 
-| File | Purpose |
-|------|---------|
+| File                                   | Purpose                                               |
+| -------------------------------------- | ----------------------------------------------------- |
 | `src/components/ImportScopeDialog.tsx` | Scope picker dialog (follows `ConfirmDialog` pattern) |
 
 ### Files changed
 
-| File | Change |
-|------|--------|
-| `src/lib/storage/global-glossary.ts` | `bulkCreate(entries)` method using `bulkPut` |
-| `src/app/editor/[id]/page.tsx` | `handleGlossaryImport` opens dialog; new `handleImportWithScope` routes by scope |
+| File                                 | Change                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
+| `src/lib/storage/global-glossary.ts` | `bulkCreate(entries)` method using `bulkPut`                                     |
+| `src/app/editor/[id]/page.tsx`       | `handleGlossaryImport` opens dialog; new `handleImportWithScope` routes by scope |
 
 ---
 
@@ -101,16 +101,16 @@ Gap detection is a **source editor visual layer only**. It does not modify `Glos
 
 ## Cumulative Status
 
-| Story | Original Spec | Amendment | Status |
-|-------|---------------|-----------|--------|
-| GLO-001 | 022 (FR-002) | — | Done |
-| GLO-002 | 022 (FR-001) | — | Done |
-| GLO-003 | 022 (FR-003) | — | Done |
-| GLO-004 | 022 (FR-004) | — | Done |
-| GLO-007a/b/c | — | Amend 2 (Spec 024) | Done |
-| GLO-007d | — | — | Deferred |
-| GLO-008 | — | Amend 3 | Done |
-| GLO-005 | 022 (Out of Scope) | — | Backlog |
-| GLO-006 | 022 (Out of Scope) | — | Backlog |
-| BUG 5 | — | Amend 4 | Resolved (false positive) |
-| UX polish | — | Amend 1 (Spec 023) | Done |
+| Story        | Original Spec      | Amendment          | Status                    |
+| ------------ | ------------------ | ------------------ | ------------------------- |
+| GLO-001      | 022 (FR-002)       | —                  | Done                      |
+| GLO-002      | 022 (FR-001)       | —                  | Done                      |
+| GLO-003      | 022 (FR-003)       | —                  | Done                      |
+| GLO-004      | 022 (FR-004)       | —                  | Done                      |
+| GLO-007a/b/c | —                  | Amend 2 (Spec 024) | Done                      |
+| GLO-007d     | —                  | —                  | Deferred                  |
+| GLO-008      | —                  | Amend 3            | Done                      |
+| GLO-005      | 022 (Out of Scope) | —                  | Backlog                   |
+| GLO-006      | 022 (Out of Scope) | —                  | Backlog                   |
+| BUG 5        | —                  | Amend 4            | Resolved (false positive) |
+| UX polish    | —                  | Amend 1 (Spec 023) | Done                      |

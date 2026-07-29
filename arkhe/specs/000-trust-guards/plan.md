@@ -21,18 +21,18 @@ Add quality enforcement to Skrebe through lint-driven inline highlights and anno
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-| Principle | Status | Notes |
-|-----------|--------|-------|
-| I. Prototype-First | PASS | MVP focuses on working implementation, tests deferred |
-| II. Monorepo Discipline | PASS | QC code in text-core, UI in skrebe-web |
-| III. Technology Stack Lock | PASS | Uses locked stack (CodeMirror 6, Next.js, Tailwind 4) |
-| IV. Local-First & Privacy | PASS | All checks run locally, no network calls |
-| V. Simplicity & Pragmatism | PASS | Minimal abstractions, pattern-based rules |
-| VI. UI/UX Design Philosophy | PASS | Obsidian Light + Linear aesthetic, keyboard accessible |
-| VII. Community-First Voice | PASS | "Check my Kriolu" button per constitution example |
-| VIII. Translation Quality Standards | PASS | Core implementation of this principle |
+| Principle                           | Status | Notes                                                  |
+| ----------------------------------- | ------ | ------------------------------------------------------ |
+| I. Prototype-First                  | PASS   | MVP focuses on working implementation, tests deferred  |
+| II. Monorepo Discipline             | PASS   | QC code in text-core, UI in skrebe-web                 |
+| III. Technology Stack Lock          | PASS   | Uses locked stack (CodeMirror 6, Next.js, Tailwind 4)  |
+| IV. Local-First & Privacy           | PASS   | All checks run locally, no network calls               |
+| V. Simplicity & Pragmatism          | PASS   | Minimal abstractions, pattern-based rules              |
+| VI. UI/UX Design Philosophy         | PASS   | Obsidian Light + Linear aesthetic, keyboard accessible |
+| VII. Community-First Voice          | PASS   | "Check my Kriolu" button per constitution example      |
+| VIII. Translation Quality Standards | PASS   | Core implementation of this principle                  |
 
 ## Project Structure
 
@@ -98,6 +98,7 @@ packages/skrebe-web/src/
    - Add `data.expected?: string` and `data.found?: string` for autofixes
 
 2. **Create Check interface** in `qc/types.ts`:
+
    ```typescript
    interface Check {
      id: string;
@@ -125,11 +126,12 @@ packages/skrebe-web/src/
 ### Phase 2: ALUPEC Linter (text-core)
 
 1. **Define Rule interface** in `alupec/types.ts`:
+
    ```typescript
    interface Rule {
      id: string;
      name: string;
-     severity: 'error' | 'warning' | 'info';
+     severity: "error" | "warning" | "info";
      check(text: string): RuleResult[];
      autofix?(text: string, result: RuleResult): string;
    }
@@ -148,13 +150,15 @@ packages/skrebe-web/src/
 ### Phase 3: CodeMirror Integration (skrebe-web)
 
 1. **Create decoration extension** in `lint-decorations.ts`:
+
    ```typescript
-   const errorMark = Decoration.mark({ class: 'cm-lint-error' });
-   const warningMark = Decoration.mark({ class: 'cm-lint-warning' });
-   const infoMark = Decoration.mark({ class: 'cm-lint-info' });
+   const errorMark = Decoration.mark({ class: "cm-lint-error" });
+   const warningMark = Decoration.mark({ class: "cm-lint-warning" });
+   const infoMark = Decoration.mark({ class: "cm-lint-info" });
    ```
 
 2. **Add CSS classes** to `globals.css`:
+
    ```css
    .cm-lint-error {
      text-decoration: underline wavy var(--destructive);
@@ -199,14 +203,14 @@ packages/skrebe-web/src/
 
 UI components reference wireframes in `design-intent/google-stitch/skrebe-trust-guards/`:
 
-| Component | Wireframe |
-|-----------|-----------|
+| Component                       | Wireframe                                     |
+| ------------------------------- | --------------------------------------------- |
 | Editor with Issues Panel Layout | `wireframes/editor_with_issues_panel_layout/` |
-| Editor with Inline Highlights | `wireframes/editor_with_inline_highlights/` |
-| Annotation Tooltip | `wireframes/annotation_tooltip_component/` |
-| Issues Panel Sidebar | `wireframes/issues_panel_sidebar_component/` |
-| Issue Row | `wireframes/issue_row_component/` |
-| Issues Count Badge | `wireframes/issues_count_badge_component/` |
+| Editor with Inline Highlights   | `wireframes/editor_with_inline_highlights/`   |
+| Annotation Tooltip              | `wireframes/annotation_tooltip_component/`    |
+| Issues Panel Sidebar            | `wireframes/issues_panel_sidebar_component/`  |
+| Issue Row                       | `wireframes/issue_row_component/`             |
+| Issues Count Badge              | `wireframes/issues_count_badge_component/`    |
 
 ## Verification
 
@@ -223,6 +227,7 @@ UI components reference wireframes in `design-intent/google-stitch/skrebe-trust-
 ## Files to Create/Modify
 
 **Create:**
+
 - `packages/text-core/src/qc/index.ts`
 - `packages/text-core/src/qc/types.ts`
 - `packages/text-core/src/qc/pipeline.ts`
@@ -244,6 +249,7 @@ UI components reference wireframes in `design-intent/google-stitch/skrebe-trust-
 - `packages/skrebe-web/src/hooks/useAnnotations.ts`
 
 **Modify:**
+
 - `packages/text-core/src/annotations.ts` (extend types)
 - `packages/text-core/src/index.ts` (add exports)
 - `packages/skrebe-web/src/globals.css` (add lint decoration styles)

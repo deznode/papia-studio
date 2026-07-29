@@ -49,19 +49,19 @@ After this spec ships:
 
 Each was made interactively in the brainstorming session and is load-bearing for this spec.
 
-| ID | Decision | Choice | Alternatives considered |
-|---|---|---|---|
-| **D1** | Skrebe K geometry | Pencil-tip K (skill's locked asset) — solid vertical bar, diamond at upper-arm tip | Junction K (current code) — split bar, diamond at the elbow |
-| **D2** | Papia ASR mark | Waveform / archipelago silhouette (skill's locked asset) — 8 vertical strokes, gold dot at tallest peak | Batuko ring (current code) — 10 dots + center voice + sound arcs |
-| **D3** | Dictionary mark | Open book + gold ribbon | "A" letter + gold rule · 3-line wordlist + gold dot |
-| **D4** | papia CLI mark | `›_` prompt + gold caret | `$` + checkmark · terminal window with prompt inside |
-| **D5** | VS Code mark | Brackets + gold quick-fix bolt | Brackets bracketing a gold dot · code lines + gold squiggle |
-| **D6** | cspell-kea mark | "Abc" + gold checkmark | Checkmark + gold squiggle · word + gold squiggle |
-| **D7** | Landing layout | Scatter-fixed — cards rest with ±12px translate / ±3° rotation; settle to aligned on hover | Calm grid (today's broken-scatter view) |
-| **D8** | Marketing header | Tile + wordmark — Skrebe pencil-tip K tile (28×28) left of "Papia Studio" wordmark | Text only (today) · Custom Studio mark stacking K+waveform |
-| **D9** | Scatter fix approach | Replace JS-array Tailwind classes with `style={{ transform }}` inline so transforms emit | Move classes into a CSS-in-JS layer · use Tailwind arbitrary-value classes like `[transform:translate(-12px,-8px)_rotate(-3deg)]` |
-| **D10** | Studio umbrella mark | None — Skrebe K does double duty per skill pattern | New K-over-waveform stacked mark (rejected, see Non-goals) |
-| **D11** | Motion budget | Status quo (no new entrances/loops); only the scatter→settle bug is fixed | Mid-ambition (word-by-word hero, stagger, breathing waveform) — rejected as out of scope |
+| ID      | Decision             | Choice                                                                                                  | Alternatives considered                                                                                                           |
+| ------- | -------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **D1**  | Skrebe K geometry    | Pencil-tip K (skill's locked asset) — solid vertical bar, diamond at upper-arm tip                      | Junction K (current code) — split bar, diamond at the elbow                                                                       |
+| **D2**  | Papia ASR mark       | Waveform / archipelago silhouette (skill's locked asset) — 8 vertical strokes, gold dot at tallest peak | Batuko ring (current code) — 10 dots + center voice + sound arcs                                                                  |
+| **D3**  | Dictionary mark      | Open book + gold ribbon                                                                                 | "A" letter + gold rule · 3-line wordlist + gold dot                                                                               |
+| **D4**  | papia CLI mark       | `›_` prompt + gold caret                                                                                | `$` + checkmark · terminal window with prompt inside                                                                              |
+| **D5**  | VS Code mark         | Brackets + gold quick-fix bolt                                                                          | Brackets bracketing a gold dot · code lines + gold squiggle                                                                       |
+| **D6**  | cspell-kea mark      | "Abc" + gold checkmark                                                                                  | Checkmark + gold squiggle · word + gold squiggle                                                                                  |
+| **D7**  | Landing layout       | Scatter-fixed — cards rest with ±12px translate / ±3° rotation; settle to aligned on hover              | Calm grid (today's broken-scatter view)                                                                                           |
+| **D8**  | Marketing header     | Tile + wordmark — Skrebe pencil-tip K tile (28×28) left of "Papia Studio" wordmark                      | Text only (today) · Custom Studio mark stacking K+waveform                                                                        |
+| **D9**  | Scatter fix approach | Replace JS-array Tailwind classes with `style={{ transform }}` inline so transforms emit                | Move classes into a CSS-in-JS layer · use Tailwind arbitrary-value classes like `[transform:translate(-12px,-8px)_rotate(-3deg)]` |
+| **D10** | Studio umbrella mark | None — Skrebe K does double duty per skill pattern                                                      | New K-over-waveform stacked mark (rejected, see Non-goals)                                                                        |
+| **D11** | Motion budget        | Status quo (no new entrances/loops); only the scatter→settle bug is fixed                               | Mid-ambition (word-by-word hero, stagger, breathing waveform) — rejected as out of scope                                          |
 
 D9 deserves a note: Tailwind 4's JIT scanner reads classes only from literal JSX/HTML text, not from JS array entries. Three fixes work; inline `style={{ transform }}` is the smallest patch and survives any future Tailwind upgrade because it doesn't depend on JIT detection at all. The `motion-reduce:translate-none motion-reduce:rotate-none max-md:translate-none max-md:rotate-none` overrides currently in `className` will continue to work — they're directly in JSX. The hover-to-settle reset stays in className land via `group-hover:!transform-none` (the `!` makes it win over inline style).
 
@@ -69,20 +69,22 @@ D9 deserves a note: Tailwind 4's JIT scanner reads classes only from literal JSX
 
 ## Asset family
 
-| Mark | Component | Status | File |
-|---|---|---|---|
-| Skrebe (and Studio) | `SkrebeIcon` | **rewrite** | `src/components/icons/SkrebeIcon.tsx` |
-| Papia ASR | `PapiaIcon` | **rewrite** | `src/components/icons/PapiaIcon.tsx` |
-| Dictionary | `DictionaryIcon` | **new** | `src/components/icons/DictionaryIcon.tsx` |
-| papia CLI | `CliIcon` | **new** | `src/components/icons/CliIcon.tsx` |
-| VS Code extension | `VsCodeIcon` | **new** | `src/components/icons/VsCodeIcon.tsx` |
-| cspell-kea | `CspellIcon` | **new** | `src/components/icons/CspellIcon.tsx` |
+| Mark                | Component        | Status      | File                                      |
+| ------------------- | ---------------- | ----------- | ----------------------------------------- |
+| Skrebe (and Studio) | `SkrebeIcon`     | **rewrite** | `src/components/icons/SkrebeIcon.tsx`     |
+| Papia ASR           | `PapiaIcon`      | **rewrite** | `src/components/icons/PapiaIcon.tsx`      |
+| Dictionary          | `DictionaryIcon` | **new**     | `src/components/icons/DictionaryIcon.tsx` |
+| papia CLI           | `CliIcon`        | **new**     | `src/components/icons/CliIcon.tsx`        |
+| VS Code extension   | `VsCodeIcon`     | **new**     | `src/components/icons/VsCodeIcon.tsx`     |
+| cspell-kea          | `CspellIcon`     | **new**     | `src/components/icons/CspellIcon.tsx`     |
 
 All six follow the same signature:
 
 ```ts
-interface IconProps { className?: string }
-export function XxxIcon({ className }: IconProps): JSX.Element
+interface IconProps {
+  className?: string;
+}
+export function XxxIcon({ className }: IconProps): JSX.Element;
 ```
 
 All include `aria-hidden="true"` on the root `<svg>`. Stroke widths and palette match the locked SVGs verbatim. Sources, in order of authority:
@@ -96,12 +98,12 @@ All include `aria-hidden="true"` on the root `<svg>`. Stroke widths and palette 
 
 **Favicon chrome (under `src/app/`):**
 
-| File | Status | Purpose |
-|---|---|---|
-| `icon.svg` | **rewrite** | Next.js Metadata API auto-builds `favicon.ico` from this; must match new SkrebeIcon geometry |
-| `apple-touch-icon.png` (180×180) | **new** | iOS home-screen; rendered from a PNG export of `icon.svg` |
-| `manifest.webmanifest` | **new** | PWA / Android home-screen; declares maskable icon + `theme_color: "#2B4ACB"` |
-| `opengraph-image.tsx` | **new** | Next.js OG-image component, 1200×630, renders Skrebe-tile + "Papia Studio" + tagline |
+| File                             | Status      | Purpose                                                                                      |
+| -------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `icon.svg`                       | **rewrite** | Next.js Metadata API auto-builds `favicon.ico` from this; must match new SkrebeIcon geometry |
+| `apple-touch-icon.png` (180×180) | **new**     | iOS home-screen; rendered from a PNG export of `icon.svg`                                    |
+| `manifest.webmanifest`           | **new**     | PWA / Android home-screen; declares maskable icon + `theme_color: "#2B4ACB"`                 |
+| `opengraph-image.tsx`            | **new**     | Next.js OG-image component, 1200×630, renders Skrebe-tile + "Papia Studio" + tagline         |
 
 Next.js 16's Metadata API picks up `icon.svg`, `apple-touch-icon.png`, `manifest.webmanifest`, and `opengraph-image.tsx` automatically when placed in the app directory. No `<head>` edits required. The existing `theme-color: "#2B4ACB"` in `app/layout.tsx`'s `metadata.other` stays as-is.
 
@@ -111,23 +113,23 @@ Next.js 16's Metadata API picks up `icon.svg`, `apple-touch-icon.png`, `manifest
 
 **Marketing layer (`src/components/marketing/`):**
 
-| File | Change |
-|---|---|
-| `tools.ts` | Extend `Tool` interface with `Mark: React.ComponentType<{ className?: string }>`. Wire each tool to its icon: `Skrebe → SkrebeIcon`, `Papia ASR → PapiaIcon`, `Dictionary → DictionaryIcon`, `papia CLI → CliIcon`, `VS Code → VsCodeIcon`, `cspell-kea → CspellIcon`. |
-| `MarketingHeader.tsx` | Add Skrebe-K tile (28×28) before the "Papia Studio" text. Keep GitHub icon and "Open Skrebe" button unchanged. |
-| `Hero.tsx` | No structural change. (Listed for traceability — confirms the section was reviewed and intentionally not touched.) |
-| `ToolCard.tsx` | Add `Mark` prop (`React.ComponentType<{ className?: string }>`). Render `<Mark className="h-7 w-7 shrink-0 shadow-sm" />` immediately to the left of the `<h3>` heading, inside a flex row. |
-| `ToolGrid.tsx` | Replace `SCATTERED` (string Tailwind classes) with `SCATTERED` (CSS transform strings). Apply via `style={{ transform }}`. Keep `group-hover:[transform:none]!`, `motion-reduce:!transform-none`, and `max-md:!transform-none` in className for theme/a11y/responsive overrides. Pass `Mark={tool.Mark}` to each `<ToolCard>`. |
+| File                  | Change                                                                                                                                                                                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tools.ts`            | Extend `Tool` interface with `Mark: React.ComponentType<{ className?: string }>`. Wire each tool to its icon: `Skrebe → SkrebeIcon`, `Papia ASR → PapiaIcon`, `Dictionary → DictionaryIcon`, `papia CLI → CliIcon`, `VS Code → VsCodeIcon`, `cspell-kea → CspellIcon`.                                                         |
+| `MarketingHeader.tsx` | Add Skrebe-K tile (28×28) before the "Papia Studio" text. Keep GitHub icon and "Open Skrebe" button unchanged.                                                                                                                                                                                                                 |
+| `Hero.tsx`            | No structural change. (Listed for traceability — confirms the section was reviewed and intentionally not touched.)                                                                                                                                                                                                             |
+| `ToolCard.tsx`        | Add `Mark` prop (`React.ComponentType<{ className?: string }>`). Render `<Mark className="h-7 w-7 shrink-0 shadow-sm" />` immediately to the left of the `<h3>` heading, inside a flex row.                                                                                                                                    |
+| `ToolGrid.tsx`        | Replace `SCATTERED` (string Tailwind classes) with `SCATTERED` (CSS transform strings). Apply via `style={{ transform }}`. Keep `group-hover:[transform:none]!`, `motion-reduce:!transform-none`, and `max-md:!transform-none` in className for theme/a11y/responsive overrides. Pass `Mark={tool.Mark}` to each `<ToolCard>`. |
 
 **App layer (`src/app/`):**
 
-| File | Change |
-|---|---|
-| `app/(app)/dictionary/page.tsx` | Import `DictionaryIcon` and pass `icon={<DictionaryIcon className="h-5 w-5" />}` to `<AppHeader>`. Matches the existing `/papia` pattern. |
-| `app/icon.svg` | Replace contents with new SkrebeIcon geometry. |
-| `app/apple-touch-icon.png` | New PNG export, 180×180, white background, pencil-tip K centered. |
-| `app/manifest.webmanifest` | New file. Declares `name`, `short_name`, `icons` (192, 512, maskable), `theme_color: "#2B4ACB"`, `background_color: "#ffffff"`, `display: "standalone"`. |
-| `app/opengraph-image.tsx` | New Next.js OG image component. Inter font, 1200×630, Skrebe tile (96×96) + "Papia Studio" + tagline "Bu ta papia. Nu ta skrebe." centered on white. |
+| File                            | Change                                                                                                                                                   |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/(app)/dictionary/page.tsx` | Import `DictionaryIcon` and pass `icon={<DictionaryIcon className="h-5 w-5" />}` to `<AppHeader>`. Matches the existing `/papia` pattern.                |
+| `app/icon.svg`                  | Replace contents with new SkrebeIcon geometry.                                                                                                           |
+| `app/apple-touch-icon.png`      | New PNG export, 180×180, white background, pencil-tip K centered.                                                                                        |
+| `app/manifest.webmanifest`      | New file. Declares `name`, `short_name`, `icons` (192, 512, maskable), `theme_color: "#2B4ACB"`, `background_color: "#ffffff"`, `display: "standalone"`. |
+| `app/opengraph-image.tsx`       | New Next.js OG image component. Inter font, 1200×630, Skrebe tile (96×96) + "Papia Studio" + tagline "Bu ta papia. Nu ta skrebe." centered on white.     |
 
 **Components explicitly NOT touched:** `AppHeader.tsx`, `NavLinks.tsx`, `Sidebar.tsx`, `Footer.tsx`, `PanuDiTerra.tsx`, `FlagBar.tsx`, `Card.tsx`, `Button.tsx`, `Badge.tsx`, `GithubIcon.tsx`, all of `app/(app)/skrebe/*`, all of `app/(app)/papia/*` except as listed above, all of `app/(app)/settings/*`, `app/(marketing)/page.tsx`, `app/(marketing)/layout.tsx`, `app/layout.tsx`.
 
@@ -161,12 +163,12 @@ Total: 8 modified, 7 new. Sanity ceiling for the spec is 12 modified / ~400 line
 
 **Automated checks** (must all pass before merge):
 
-| Check | Command |
-|---|---|
+| Check      | Command                                 |
+| ---------- | --------------------------------------- |
 | Type check | `pnpm -C packages/skrebe-web typecheck` |
-| Lint | `pnpm lint` |
-| Unit tests | `pnpm test:web` |
-| Build | `pnpm build:web` |
+| Lint       | `pnpm lint`                             |
+| Unit tests | `pnpm test:web`                         |
+| Build      | `pnpm build:web`                        |
 
 **Visual verification** (Playwright via the `playwright:playwright-cli` skill, screenshots captured into `.playwright-cli/`):
 
@@ -187,12 +189,12 @@ Total: 8 modified, 7 new. Sanity ceiling for the spec is 12 modified / ~400 line
 
 ## Risks & open questions
 
-| Risk | Mitigation |
-|---|---|
-| Hover-to-settle override doesn't win against inline `style` | Use `!` important variant (`!transform-none`) — Tailwind 4 supports this; alternative is to wrap transforms in a CSS variable and have hover override the variable. Decision deferred to implementation; both work. |
-| PNG export of `apple-touch-icon` looks fuzzy at 180px because the SVG strokes are thin | Render the PNG from a 360×360 SVG and downsample; or export via `sharp` in a one-off script committed alongside the PNG. Implementation chooses; the PNG itself is the source of truth in git. |
-| `manifest.webmanifest` `start_url` confusion in local dev | Use `start_url: "/"` (relative). Next.js handles base path. |
-| OG image renders blank in `next dev` first hit | Known cold-start issue; verification rule is "second visit renders correctly." Document in PR. |
+| Risk                                                                                   | Mitigation                                                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hover-to-settle override doesn't win against inline `style`                            | Use `!` important variant (`!transform-none`) — Tailwind 4 supports this; alternative is to wrap transforms in a CSS variable and have hover override the variable. Decision deferred to implementation; both work. |
+| PNG export of `apple-touch-icon` looks fuzzy at 180px because the SVG strokes are thin | Render the PNG from a 360×360 SVG and downsample; or export via `sharp` in a one-off script committed alongside the PNG. Implementation chooses; the PNG itself is the source of truth in git.                      |
+| `manifest.webmanifest` `start_url` confusion in local dev                              | Use `start_url: "/"` (relative). Next.js handles base path.                                                                                                                                                         |
+| OG image renders blank in `next dev` first hit                                         | Known cold-start issue; verification rule is "second visit renders correctly." Document in PR.                                                                                                                      |
 
 **Open question:** Should the OG image use the Skrebe tile (current plan) or the marketing header lockup (Skrebe tile + wordmark, more recognizable in social previews)? Default to the lockup in implementation if it fits the 1200×630 canvas cleanly; fall back to tile only if it doesn't. Either is fine; implementer decides at the OG-image step and reports the choice in the plan summary.
 

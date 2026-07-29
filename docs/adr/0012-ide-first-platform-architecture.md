@@ -21,15 +21,15 @@ The investigation done while planning skola-pipeline integration ([companion str
 
 The cost is concrete:
 
-| Consumer | Today's option | Why it fails |
-|----------|---------------|--------------|
-| VS Code / Cursor (developer IDE) | None | No extension; no LSP |
-| skola pipeline-app | Library import of `text-core` | Works for linting; editor handoff requires a fragile bundle round-trip with manual file picker / download steps on the user's side |
-| CI / lefthook hooks | None | No CLI |
-| Translator working in their IDE | Open skrebe-web separately, file-pick a bundle | Disconnected from their editor; no inline diagnostics |
-| Multi-file project (course with many lessons) | None | Bundle is one source/target pair |
+| Consumer                                      | Today's option                                 | Why it fails                                                                                                                       |
+| --------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| VS Code / Cursor (developer IDE)              | None                                           | No extension; no LSP                                                                                                               |
+| skola pipeline-app                            | Library import of `text-core`                  | Works for linting; editor handoff requires a fragile bundle round-trip with manual file picker / download steps on the user's side |
+| CI / lefthook hooks                           | None                                           | No CLI                                                                                                                             |
+| Translator working in their IDE               | Open skrebe-web separately, file-pick a bundle | Disconnected from their editor; no inline diagnostics                                                                              |
+| Multi-file project (course with many lessons) | None                                           | Bundle is one source/target pair                                                                                                   |
 
-Adding features to skrebe-web won't fix this. The fix is to expose the engine through more interfaces and let skrebe-web become *one* consumer of the platform among several.
+Adding features to skrebe-web won't fix this. The fix is to expose the engine through more interfaces and let skrebe-web become _one_ consumer of the platform among several.
 
 ## Decision
 
@@ -39,7 +39,7 @@ Adopt three architectural principles, layered architecture that flows from them,
 
 #### 1. File is canonical; bundle is metadata
 
-The on-disk `.md` (or `.mdx`) file is the document. A `.papia.json` next to it is an *optional* sidecar holding annotations, glossary refs, TM pointers — anything that doesn't fit in markdown frontmatter.
+The on-disk `.md` (or `.mdx`) file is the document. A `.papia.json` next to it is an _optional_ sidecar holding annotations, glossary refs, TM pointers — anything that doesn't fit in markdown frontmatter.
 
 **Why:** the IDE understands files; pipelines produce files; `git diff` works on files. Bundles can be reconstructed from files, but files cannot be reconstructed from bundles (they were synthesized on import).
 
@@ -84,29 +84,29 @@ Today, only the **engine** and **skrebe-web on IndexedDB** exist. The platform-i
 
 Listed in priority order. Each component stands on its own and earns its complexity independently.
 
-| ID | Component | What it does | Effort |
-|----|-----------|--------------|--------|
-| **P0** | **VS Code extension (`vscode-papia`)** | Imports `@papia/text-core` directly. Inline ALUPEC squiggles in `.md`/`.mdx`. Quick-fix code actions. Status bar. Command palette. Works in Cursor (VS Code internals). | 10–15h |
-| **P0.5** | **Drop source+target requirement** | Allow target-only documents. Single-pane editor mode. Make `target` optional in `bundle/types.ts:23` (and re-audit `source` semantics for greenfield mode), relax the `bundle/validate.ts:26–49` checks, bump bundle schema (v0.2 → v0.3), and audit ~15 files in `skrebe-web/src` that destructure or write `DocumentBundle.source`/`target`. | 8–12h |
-| **P1** | **Filesystem mode in skrebe-web** | "Open Folder" via File System Access API. Edit files in place; bundle becomes optional sidecar. IndexedDB mode kept as fallback. | 10h |
-| **P1.5** | **`@papia/text-cli`** | `skrebe lint`, `fix`, `suggest`, `glossary`. Wraps `text-core` + LLM. For CI, lefthook, scripts, power users. | 8h |
-| **P2** | **Multi-file project model** | Folder = project. File-tree sidebar. Switching files preserves session state. Maps to skola's `topics/{slug}/drafts/` convention. | 10–15h |
-| **P2.5** | **Local `text-server`** | Stand-alone HTTP+WS server bound to 127.0.0.1; no auth in local mode. File watcher; broadcast events. Enables live cross-client sync. | 15h |
-| **P3** | **LSP server (`papia-lsp`)** | Stand-alone Language Server. Diagnostics, code actions, completions for any LSP-capable editor (Neovim, Zed, JetBrains). | 12h |
-| **P4** | **Project-level glossary and TM** | `papia.glossary.json` and `papia.tm.json` at project root. Shared across all surfaces. | 5h |
+| ID       | Component                              | What it does                                                                                                                                                                                                                                                                                                                                   | Effort |
+| -------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| **P0**   | **VS Code extension (`vscode-papia`)** | Imports `@papia/text-core` directly. Inline ALUPEC squiggles in `.md`/`.mdx`. Quick-fix code actions. Status bar. Command palette. Works in Cursor (VS Code internals).                                                                                                                                                                        | 10–15h |
+| **P0.5** | **Drop source+target requirement**     | Allow target-only documents. Single-pane editor mode. Make `target` optional in `bundle/types.ts:23` (and re-audit `source` semantics for greenfield mode), relax the `bundle/validate.ts:26–49` checks, bump bundle schema (v0.2 → v0.3), and audit ~15 files in `skrebe-web/src` that destructure or write `DocumentBundle.source`/`target`. | 8–12h  |
+| **P1**   | **Filesystem mode in skrebe-web**      | "Open Folder" via File System Access API. Edit files in place; bundle becomes optional sidecar. IndexedDB mode kept as fallback.                                                                                                                                                                                                               | 10h    |
+| **P1.5** | **`@papia/text-cli`**                  | `skrebe lint`, `fix`, `suggest`, `glossary`. Wraps `text-core` + LLM. For CI, lefthook, scripts, power users.                                                                                                                                                                                                                                  | 8h     |
+| **P2**   | **Multi-file project model**           | Folder = project. File-tree sidebar. Switching files preserves session state. Maps to skola's `topics/{slug}/drafts/` convention.                                                                                                                                                                                                              | 10–15h |
+| **P2.5** | **Local `text-server`**                | Stand-alone HTTP+WS server bound to 127.0.0.1; no auth in local mode. File watcher; broadcast events. Enables live cross-client sync.                                                                                                                                                                                                          | 15h    |
+| **P3**   | **LSP server (`papia-lsp`)**           | Stand-alone Language Server. Diagnostics, code actions, completions for any LSP-capable editor (Neovim, Zed, JetBrains).                                                                                                                                                                                                                       | 12h    |
+| **P4**   | **Project-level glossary and TM**      | `papia.glossary.json` and `papia.tm.json` at project root. Shared across all surfaces.                                                                                                                                                                                                                                                         | 5h     |
 
 ### Phased Build-Out
 
 Each phase is an independent ship. Stop at whichever phase stops earning its complexity. **Recommended commit: Phases 1–3 as a coherent v1 (~32–43h).** Effort estimates are uncalibrated — see Author's Notes.
 
-| Phase | Components | Effort | Cumulative | Ships |
-|-------|------------|--------|-----------|-------|
-| 1 | P0.5 | 8–12h | 8–12h | Kriolu-only editing in skrebe-web |
-| 2 | P0 | 10–15h | 18–27h | IDE-first ALUPEC linting in VS Code/Cursor |
-| 3 | P1 + StorageAdapter pre-work | 14–16h | 32–43h | Filesystem-backed editing (Chromium browsers); pipeline-app handoff collapses to one button |
-| 4 | P1.5 | 8h | 40–51h | CLI for CI, lefthook, scripts |
-| 5 | P2 + P4 | 15–20h | 55–71h | Real translator-grade UX (multi-file projects, project glossary) |
-| 6+ | P2.5, P3 | 12–15h each | as needed | Live cross-client sync; non-VS-Code IDE support |
+| Phase | Components                   | Effort      | Cumulative | Ships                                                                                       |
+| ----- | ---------------------------- | ----------- | ---------- | ------------------------------------------------------------------------------------------- |
+| 1     | P0.5                         | 8–12h       | 8–12h      | Kriolu-only editing in skrebe-web                                                           |
+| 2     | P0                           | 10–15h      | 18–27h     | IDE-first ALUPEC linting in VS Code/Cursor                                                  |
+| 3     | P1 + StorageAdapter pre-work | 14–16h      | 32–43h     | Filesystem-backed editing (Chromium browsers); pipeline-app handoff collapses to one button |
+| 4     | P1.5                         | 8h          | 40–51h     | CLI for CI, lefthook, scripts                                                               |
+| 5     | P2 + P4                      | 15–20h      | 55–71h     | Real translator-grade UX (multi-file projects, project glossary)                            |
+| 6+    | P2.5, P3                     | 12–15h each | as needed  | Live cross-client sync; non-VS-Code IDE support                                             |
 
 ## Consequences
 
@@ -114,7 +114,7 @@ Each phase is an independent ship. Stop at whichever phase stops earning its com
 
 - **IDE integration becomes a first-class capability.** Developers using Cursor or VS Code get inline ALUPEC diagnostics and quick-fix actions without leaving their editor (P0).
 - **Skrebe-web becomes a real editor of files on disk** instead of a sealed bundle container (P1). Markdown content edited in skrebe is git-trackable, IDE-visible, and lives where the rest of the toolchain expects it.
-- **Pipeline integration simplifies (Track 2 editor handoff).** Per the [companion strategy doc](https://github.com/joaquimscosta/skola-claude-plugins/blob/main/docs/papia-studio-integration-strategy.md), pipeline-app's *automated* Kriolu linting (Track 1) is a library import of `@papia/text-core` — already possible today, no work in this ADR is required. The benefit lands on **Track 2** (human editor handoff for unfixable warnings): with filesystem mode (P1), skrebe-web can open a folder directly instead of needing the strategy doc's drag-and-drop bundle import (Stage 2.0) or a `/api/bundles/import` endpoint (Stage 2.1). Round-trip writeback (Stage 2.2) and async HITL gate (Stage 2.3) are still separate work items on the pipeline-app side. P1 collapses Stages 2.0 and 2.1 *for Chromium users only* — Firefox/Safari fall back to the IndexedDB bundle round-trip. Acceptable because Track 2 is for power-user reviewers, not end users.
+- **Pipeline integration simplifies (Track 2 editor handoff).** Per the [companion strategy doc](https://github.com/joaquimscosta/skola-claude-plugins/blob/main/docs/papia-studio-integration-strategy.md), pipeline-app's _automated_ Kriolu linting (Track 1) is a library import of `@papia/text-core` — already possible today, no work in this ADR is required. The benefit lands on **Track 2** (human editor handoff for unfixable warnings): with filesystem mode (P1), skrebe-web can open a folder directly instead of needing the strategy doc's drag-and-drop bundle import (Stage 2.0) or a `/api/bundles/import` endpoint (Stage 2.1). Round-trip writeback (Stage 2.2) and async HITL gate (Stage 2.3) are still separate work items on the pipeline-app side. P1 collapses Stages 2.0 and 2.1 _for Chromium users only_ — Firefox/Safari fall back to the IndexedDB bundle round-trip. Acceptable because Track 2 is for power-user reviewers, not end users.
 - **Platform reusability.** CLI, LSP, and local server all become possible. A future user who wants ALUPEC in Neovim or in CI doesn't need a custom integration; they consume an existing interface.
 - **Glossary and TM accumulate value across files** when project-scoped (P4), instead of being trapped per-bundle.
 - **Auth strategy becomes coherent.** Localhost dev = no auth (no threat model); deployed cloud = Clerk (real boundary). Today's "Clerk on localhost" is friction without protection; this ADR ends it.
@@ -139,7 +139,7 @@ Each phase is an independent ship. Stop at whichever phase stops earning its com
 - **Shortcut**: The original "Pipeline integration collapses to one deep-link button" framing was wrong and has been corrected. The companion strategy doc (`skola.dev/skola-claude-plugins/docs/papia-studio-integration-strategy.md`) splits pipeline integration into two tracks: Track 1 (automated lint via library import of `@papia/text-core`) is already possible without any work in this ADR; Track 2 (human editor handoff) is the place where filesystem mode helps. P1 collapses the strategy doc's Stages 2.0–2.1 but Stages 2.2 (writeback callback) and 2.3 (async HITL gate) remain separate work on the pipeline-app side. ADR text now reflects that.
 - **Assumption**: Effort estimates are gut-feel, not bottom-up. P0 (VS Code extension at 10–15h) assumes only inline diagnostics and quick-fix actions — no LSP, no project-wide commands, no settings UI. First marketplace publish overhead (signing, manifest, README, screenshots) is not in the number. Real number could be 1.5–2× higher on first ship.
 - **Assumption**: P1 originally estimated at 10h assumed the existing IndexedDB persistence layer cleanly factors behind a `StorageAdapter` interface. It does not — `packages/skrebe-web/src/lib/storage/` (11 files: `bundles.ts`, `db.ts`, `export.ts`, `versions.ts`, `translation-memory.ts`, …) has no such seam. Phase 3 has been re-budgeted to 14–16h to absorb 4–6h of pre-work.
-- **Uncertainty**: BYOK already bypasses Clerk in `packages/skrebe-web/src/app/api/translate/route.ts:42` (`byok ? null : await checkAuthAndRateLimit(request)`), so the local-mode question is narrower than first stated: a non-browser caller (CLI, VS Code extension) needs a way to *supply* a key without driving the BYOK header through a UI. Open Question 4 (`papia.config.json` schema with key sourcing) covers this; Open Question 8 (Clerk bypass predicate) is needed only for non-BYOK requests on localhost.
+- **Uncertainty**: BYOK already bypasses Clerk in `packages/skrebe-web/src/app/api/translate/route.ts:42` (`byok ? null : await checkAuthAndRateLimit(request)`), so the local-mode question is narrower than first stated: a non-browser caller (CLI, VS Code extension) needs a way to _supply_ a key without driving the BYOK header through a UI. Open Question 4 (`papia.config.json` schema with key sourcing) covers this; Open Question 8 (Clerk bypass predicate) is needed only for non-BYOK requests on localhost.
 - **Uncertainty**: The CLI (P1.5) and LSP (P3) both need the LLM-backed `suggest` and `glossary` features, which currently live in skrebe-web's API routes (Vercel AI SDK). Extracting them into `text-core` or a sibling `@papia/llm-core` package is implied but not scoped here. Could be a hidden 8–10h on either of those phases.
 
 ## Open Questions

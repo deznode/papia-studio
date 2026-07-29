@@ -2,27 +2,27 @@
 
 This monorepo uses **two parallel release schemes**. Pick the one that matches what you're shipping.
 
-| Scheme | Tag pattern | Workflow | Artifact | Notes source |
-|---|---|---|---|---|
-| **Umbrella narrative** | `vX.Y.Z` | `release.yml` (manual) | none | root `CHANGELOG.md` |
+| Scheme                   | Tag pattern        | Workflow                              | Artifact        | Notes source               |
+| ------------------------ | ------------------ | ------------------------------------- | --------------- | -------------------------- |
+| **Umbrella narrative**   | `vX.Y.Z`           | `release.yml` (manual)                | none            | root `CHANGELOG.md`        |
 | **Per-package artifact** | `<package>-vX.Y.Z` | `release-<package>.yml` (push-on-tag) | shippable build | per-package `CHANGELOG.md` |
 
 The two are independent. Umbrella tag versions and per-package versions don't have to agree — they describe different things.
 
 ## What ships, what doesn't
 
-| Package | Distribution | Release scheme |
-|---|---|---|
-| `vscode-papia` | Public sideload `.vsix` via GitHub Releases | Per-package — `vscode-papia-vX.Y.Z` |
-| `text-cli` | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli) | Per-package — `text-cli-vX.Y.Z` |
-| `cspell-kea` | **Sunset** ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)) — npm `2.0.2` frozen; source stays as `vscode-papia` build input | None |
-| `skrebe-web` | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`) | None — `git rev-parse HEAD` is what's running |
-| `skrebe-editor` | **npm publish deferred** (spec 051 / ADR-0024) — consumed in-workspace by `skrebe-web` today. CHANGELOG is staged at `0.1.0`; the standalone npm track is blocked on its `@papia/text-core` + `@papia/llm-core` deps being private, and is parked until the bundle-vs-publish-deps strategy is chosen. | Per-package — `skrebe-editor-vX.Y.Z` (not yet cut) |
-| `text-core` | Internal workspace package (`private: true`) | None |
-| `llm-core` | Internal workspace package (`private: true`) | None |
-| `inference` (Python) | Internal — runs locally | None |
-| `data-pipeline` (Python) | Internal scripts | None |
-| `desktop` | Deprioritized (ADR-0007), excluded from workspace | None |
+| Package                  | Distribution                                                                                                                                                                                                                                                                                           | Release scheme                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| `vscode-papia`           | Public sideload `.vsix` via GitHub Releases                                                                                                                                                                                                                                                            | Per-package — `vscode-papia-vX.Y.Z`                |
+| `text-cli`               | Public npm — [`@papia/text-cli`](https://www.npmjs.com/package/@papia/text-cli)                                                                                                                                                                                                                        | Per-package — `text-cli-vX.Y.Z`                    |
+| `cspell-kea`             | **Sunset** ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)) — npm `2.0.2` frozen; source stays as `vscode-papia` build input                                                                                                                                                           | None                                               |
+| `skrebe-web`             | Continuous deploy to Fly.io (`scripts/deploy-skrebe.sh`)                                                                                                                                                                                                                                               | None — `git rev-parse HEAD` is what's running      |
+| `skrebe-editor`          | **npm publish deferred** (spec 051 / ADR-0024) — consumed in-workspace by `skrebe-web` today. CHANGELOG is staged at `0.1.0`; the standalone npm track is blocked on its `@papia/text-core` + `@papia/llm-core` deps being private, and is parked until the bundle-vs-publish-deps strategy is chosen. | Per-package — `skrebe-editor-vX.Y.Z` (not yet cut) |
+| `text-core`              | Internal workspace package (`private: true`)                                                                                                                                                                                                                                                           | None                                               |
+| `llm-core`               | Internal workspace package (`private: true`)                                                                                                                                                                                                                                                           | None                                               |
+| `inference` (Python)     | Internal — runs locally                                                                                                                                                                                                                                                                                | None                                               |
+| `data-pipeline` (Python) | Internal scripts                                                                                                                                                                                                                                                                                       | None                                               |
+| `desktop`                | Deprioritized (ADR-0007), excluded from workspace                                                                                                                                                                                                                                                      | None                                               |
 
 The umbrella `vX.Y.Z` tag is a **project state snapshot** that aggregates work across packages — useful for narrative milestones, retrospectives, and changelog roll-ups.
 
@@ -40,6 +40,7 @@ The umbrella `vX.Y.Z` tag is a **project state snapshot** that aggregates work a
 **Conventions:** Group entries inside each `### Added / Fixed / Changed` block by subdomain — `#### @papia/<package>` for per-package work, `#### Project-wide` for cross-cutting concerns (license, CI, brand), `#### Documentation` for doc-only blocks. The `release-umbrella` skill (`.claude/skills/release-umbrella/SKILL.md`) is the authoritative source. See v0.12.0 in the root CHANGELOG for a worked example.
 
 Helper scripts live at `.github/workflows/scripts/`:
+
 - `validate-changelog.sh` — fails if `## [X.Y.Z]` doesn't exist
 - `extract-release-notes.sh` — pulls the section between `## [X.Y.Z]` and the next `## [`
 - `create-github-release.sh` — runs `gh release create`
@@ -202,11 +203,11 @@ The `Eval` workflow (`.github/workflows/eval.yml`) runs the existing `pnpm eval`
 
 ### Triggers
 
-| Trigger | Why |
-|---|---|
-| `schedule: '0 9 * * 1'` (Mon 09:00 UTC) | Drift detection — catches model-side or wordlist-side regressions between PR-triggered runs. |
-| `workflow_dispatch` | On-demand pre-release sanity check from the Actions UI. |
-| `pull_request` (path-filtered) | Active-change detection — runs when prompts, wordlist, runner, baseline, or `gemini.ts` change. Path list lives in `eval.yml` and should be reviewed during quarterly housekeeping. |
+| Trigger                                 | Why                                                                                                                                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schedule: '0 9 * * 1'` (Mon 09:00 UTC) | Drift detection — catches model-side or wordlist-side regressions between PR-triggered runs.                                                                                        |
+| `workflow_dispatch`                     | On-demand pre-release sanity check from the Actions UI.                                                                                                                             |
+| `pull_request` (path-filtered)          | Active-change detection — runs when prompts, wordlist, runner, baseline, or `gemini.ts` change. Path list lives in `eval.yml` and should be reviewed during quarterly housekeeping. |
 
 The job runs in **standalone mode** (`EVAL_STANDALONE=1`) — `runner.ts` calls Gemini directly via `@papia/llm-core` rather than booting a Next.js dev server. Locally, omit `EVAL_STANDALONE` to use the HTTP path against `localhost:3001` (`pnpm dev:web`); set `EVAL_STANDALONE=1 PAPIA_API_KEY=…` to reproduce the CI path.
 

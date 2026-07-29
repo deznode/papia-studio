@@ -22,7 +22,9 @@ Skrebe runs in your browser. Everything you write lives in your browser until yo
 The 60-second tour uses Skrebe's **demo mode**: you can run a small number of translations against a shared free-tier model without entering an API key. It's rate-limited but works on first visit.
 
 <Callout type="tip" title="Want unlimited use?">
-Demo mode is meant for trying Skrebe. For real work, plan on bringing your own API key — see [Set up your own API key (BYOK)](/docs/tutorial/setup-byok). It still runs in-browser, but you stop sharing a rate-limited pool.
+  Demo mode is meant for trying Skrebe. For real work, plan on bringing your own
+  API key — see [Set up your own API key (BYOK)](/docs/tutorial/setup-byok). It
+  still runs in-browser, but you stop sharing a rate-limited pool.
 </Callout>
 
 ## The 60-second tour
@@ -44,6 +46,7 @@ Demo mode is meant for trying Skrebe. For real work, plan on bringing your own A
 **Pick a starting point.** A *Start a document* chooser appears with two equal options. For the demo, pick **English → Kriolu translation**. This gives you a side-by-side editor: English on the left, Kriolu on the right.
 
 You can also pick **Kriolu draft** if you want to write directly in Kriolu and have Skrebe proofread it — that's a different tour, covered in [Polish a Kriolu draft in 5 minutes](/docs/tutorial/polish-a-draft-in-5-minutes).
+
 </div>
 
 <div>
@@ -52,22 +55,28 @@ You can also pick **Kriolu draft** if you want to write directly in Kriolu and h
 ```text
 The boat leaves the port of Mindelo at six in the morning. Travelers should arrive at least thirty minutes early.
 ```
+
 </div>
 
 <div>
 **Press AI Draft.** Look at the toolbar above the right pane. Click **AI Draft** (or press <Kbd>Cmd</Kbd> + <Kbd>Enter</Kbd> on macOS, <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> on Windows / Linux). Skrebe sends the English text to the model and streams a Kriolu draft into the right pane.
 
 For a two-sentence paragraph this usually finishes in under five seconds.
+
 </div>
 
 <div>
 **Read the right pane.** You should now see Kriolu prose. ALUPEC orthography — `txuba`, not `chuva`. `bus` is `barku`, `morning` is `mañan` (with the `n`, not Portuguese `ã`).
 
 If anything looks off — a missed word, an over-Portuguese phrasing — click into the right pane and edit. Skrebe runs an inline ALUPEC linter that underlines forbidden characters (`ç`, `ã`, `ñ`) and common Portuguese-interfered spellings as you type.
+
 </div>
 
 <div>
-**Check the result.** Click **Check** in the toolbar (or press <Kbd>Cmd</Kbd> + <Kbd>Shift</Kbd> + <Kbd>K</Kbd>). The Issues panel on the right shows ALUPEC and glossary findings, grouped by severity. Zero issues means your draft passes Skrebe's baseline checks — you're done.
+  **Check the result.** Click **Check** in the toolbar (or press <Kbd>Cmd</Kbd>{" "}
+  + <Kbd>Shift</Kbd> + <Kbd>K</Kbd>). The Issues panel on the right shows ALUPEC
+  and glossary findings, grouped by severity. Zero issues means your draft
+  passes Skrebe's baseline checks — you're done.
 </div>
 
 </Steps>
@@ -93,11 +102,16 @@ You've seen the shortest path. The full workflows live in their own tutorials:
 ## Troubleshooting the 60-second tour
 
 <Callout type="note" title="If AI Draft is rate-limited">
-Demo mode shares a small pool. If you see a rate-limit message, wait a minute and try again, or switch to your own key via [Set up your own API key](/docs/tutorial/setup-byok).
+  Demo mode shares a small pool. If you see a rate-limit message, wait a minute
+  and try again, or switch to your own key via [Set up your own API
+  key](/docs/tutorial/setup-byok).
 </Callout>
 
 <Callout type="warning" title="If the right pane stays empty">
-The most common cause is a blocked network request. Check that your browser allows requests to Skrebe — corporate proxies sometimes strip the streaming response. Refresh and retry; if it still fails, switch to a personal network briefly to confirm.
+  The most common cause is a blocked network request. Check that your browser
+  allows requests to Skrebe — corporate proxies sometimes strip the streaming
+  response. Refresh and retry; if it still fails, switch to a personal network
+  briefly to confirm.
 </Callout>
 
 If something else went wrong, you can always start over: refresh the page, open the chooser again, paste a shorter sentence (one line is fine) and press AI Draft. Demo mode is forgiving.

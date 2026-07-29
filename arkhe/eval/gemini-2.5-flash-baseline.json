@@ -14,10 +14,7 @@
       "sourceText": "Good morning, how are you?",
       "translation": "Bon dia, kuma bu sta?",
       "keywordHits": {
-        "found": [
-          "bon",
-          "dia"
-        ],
+        "found": ["bon", "dia"],
         "missing": []
       },
       "acceptableHits": {
@@ -39,9 +36,7 @@
       "sourceText": "There are 25 students in the class.",
       "translation": "Ten 25 studanti na aula.",
       "keywordHits": {
-        "found": [
-          "25"
-        ],
+        "found": ["25"],
         "missing": []
       },
       "acceptableHits": {
@@ -63,9 +58,7 @@
       "sourceText": "Thank you for helping me today.",
       "translation": "Obrigadu pa djuda-m oji.",
       "keywordHits": {
-        "found": [
-          "obrigadu"
-        ],
+        "found": ["obrigadu"],
         "missing": []
       },
       "acceptableHits": {
@@ -80,9 +73,7 @@
       "pass": true,
       "attempts": 3,
       "passAttempts": 3,
-      "alternateTranslations": [
-        "Obrigadu pa bu djuda-m oji."
-      ]
+      "alternateTranslations": ["Obrigadu pa bu djuda-m oji."]
     },
     {
       "id": "gp-004",
@@ -91,9 +82,7 @@
       "translation": "Kan é pikinoti.",
       "keywordHits": {
         "found": [],
-        "missing": [
-          "pikenu"
-        ]
+        "missing": ["pikenu"]
       },
       "acceptableHits": {
         "matched": true,
@@ -114,9 +103,7 @@
       "sourceText": "## Introduction\n\nThis is the first chapter.",
       "translation": "## Introduson\n\nEs é kel primeru kapítulu.",
       "keywordHits": {
-        "found": [
-          "##"
-        ],
+        "found": ["##"],
         "missing": []
       },
       "acceptableHits": {
@@ -138,9 +125,7 @@
       "sourceText": "The children are playing in the streets.",
       "translation": "Es mininu sa ta djuga na rua.",
       "keywordHits": {
-        "found": [
-          "mininu"
-        ],
+        "found": ["mininu"],
         "missing": []
       },
       "acceptableHits": {
@@ -162,9 +147,7 @@
       "sourceText": "She is eating rice right now.",
       "translation": "El sa ta kume aroz agorinha.",
       "keywordHits": {
-        "found": [
-          "ta"
-        ],
+        "found": ["ta"],
         "missing": []
       },
       "acceptableHits": {
@@ -186,9 +169,7 @@
       "sourceText": "I do not want to go to the market.",
       "translation": "N ka kre ba pa merkadu.",
       "keywordHits": {
-        "found": [
-          "ka"
-        ],
+        "found": ["ka"],
         "missing": []
       },
       "acceptableHits": {
@@ -210,10 +191,7 @@
       "sourceText": "The sun is shining. The birds are singing. It is a beautiful day.",
       "translation": "Sol sa ta brilha. Es passarinho sa ta kanta. É un dia bunitu.",
       "keywordHits": {
-        "found": [
-          "sol",
-          "dia"
-        ],
+        "found": ["sol", "dia"],
         "missing": []
       },
       "acceptableHits": {
@@ -235,10 +213,7 @@
       "sourceText": "My mother's house is near the sea.",
       "translation": "Kaza di nha mai é pertu di mar.",
       "keywordHits": {
-        "found": [
-          "kasa",
-          "mar"
-        ],
+        "found": ["kasa", "mar"],
         "missing": []
       },
       "acceptableHits": {
@@ -260,9 +235,7 @@
       "sourceText": "Where is the school?",
       "translation": "Undi ki sta skola?",
       "keywordHits": {
-        "found": [
-          "skola"
-        ],
+        "found": ["skola"],
         "missing": []
       },
       "acceptableHits": {
@@ -277,9 +250,7 @@
       "pass": true,
       "attempts": 3,
       "passAttempts": 3,
-      "alternateTranslations": [
-        "Undi sta skola?"
-      ]
+      "alternateTranslations": ["Undi sta skola?"]
     },
     {
       "id": "gp-012",
@@ -287,9 +258,7 @@
       "sourceText": "Yesterday I went to the beach.",
       "translation": "Onti N ba na praia.",
       "keywordHits": {
-        "found": [
-          "onti"
-        ],
+        "found": ["onti"],
         "missing": []
       },
       "acceptableHits": {
@@ -311,9 +280,7 @@
       "sourceText": "Please bring me a glass of water.",
       "translation": "Pur favor, traze-m' un kopu di agu.",
       "keywordHits": {
-        "found": [
-          "agu"
-        ],
+        "found": ["agu"],
         "missing": []
       },
       "acceptableHits": {
@@ -328,9 +295,7 @@
       "pass": true,
       "attempts": 3,
       "passAttempts": 3,
-      "alternateTranslations": [
-        "Pur favor, traze-na un kopu di agu."
-      ]
+      "alternateTranslations": ["Pur favor, traze-na un kopu di agu."]
     },
     {
       "id": "gp-014",
@@ -338,9 +303,7 @@
       "sourceText": "He works very hard every day.",
       "translation": "El ta trabadja mtu duru tudu dia.",
       "keywordHits": {
-        "found": [
-          "trabadja"
-        ],
+        "found": ["trabadja"],
         "missing": []
       },
       "acceptableHits": {
@@ -362,11 +325,7 @@
       "sourceText": "If it rains, I will stay home.",
       "translation": "Si txobe, N al fika na kasa.",
       "keywordHits": {
-        "found": [
-          "si",
-          "txobe",
-          "kasa"
-        ],
+        "found": ["si", "txobe", "kasa"],
         "missing": []
       },
       "acceptableHits": {
@@ -381,9 +340,7 @@
       "pass": true,
       "attempts": 3,
       "passAttempts": 3,
-      "alternateTranslations": [
-        "Si txobe, N al fika na kaza."
-      ]
+      "alternateTranslations": ["Si txobe, N al fika na kaza."]
     },
     {
       "id": "gp-016",
@@ -391,10 +348,7 @@
       "sourceText": "This house is bigger than that one.",
       "translation": "Es kaza é mas grandi ki kel.",
       "keywordHits": {
-        "found": [
-          "mas",
-          "grandi"
-        ],
+        "found": ["mas", "grandi"],
         "missing": []
       },
       "acceptableHits": {
@@ -416,10 +370,7 @@
       "sourceText": "The woman who lives here is my mother.",
       "translation": "Kel mudjer ki ta mora li é nhas mai.",
       "keywordHits": {
-        "found": [
-          "mudjer",
-          "mora"
-        ],
+        "found": ["mudjer", "mora"],
         "missing": []
       },
       "acceptableHits": {
@@ -441,10 +392,7 @@
       "sourceText": "He told me that he is leaving tomorrow.",
       "translation": "El fla-m ma el sa ta ba manha.",
       "keywordHits": {
-        "found": [
-          "fram",
-          "manha"
-        ],
+        "found": ["fram", "manha"],
         "missing": []
       },
       "acceptableHits": {
@@ -459,9 +407,7 @@
       "pass": true,
       "attempts": 3,
       "passAttempts": 3,
-      "alternateTranslations": [
-        "El fla-m ma el ta ba manha."
-      ]
+      "alternateTranslations": ["El fla-m ma el ta ba manha."]
     },
     {
       "id": "gp-019",
@@ -469,9 +415,7 @@
       "sourceText": "Pandas and NumPy are popular libraries for data science.",
       "translation": "Pandas ku NumPy é bibliotekas popular pa siensia di dadus.",
       "keywordHits": {
-        "found": [
-          "ku"
-        ],
+        "found": ["ku"],
         "missing": []
       },
       "acceptableHits": {
@@ -493,9 +437,7 @@
       "sourceText": "She listens and learns quickly.",
       "translation": "El ta obi i ta aprende rapidamenti.",
       "keywordHits": {
-        "found": [
-          "ta"
-        ],
+        "found": ["ta"],
         "missing": []
       },
       "acceptableHits": {
@@ -510,9 +452,7 @@
       "pass": true,
       "attempts": 3,
       "passAttempts": 3,
-      "alternateTranslations": [
-        "El ta skuta i ta aprende depresa."
-      ]
+      "alternateTranslations": ["El ta skuta i ta aprende depresa."]
     }
   ]
 }

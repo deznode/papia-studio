@@ -108,10 +108,10 @@ Full glossary management system shipped across specs 022–025 (PRs #32, #33).
 
 ### Remaining (Deferred)
 
-| Feature | Priority | Notes |
-|---------|----------|-------|
-| TBX Import (GLO-005) | P5 | Professional CAT tool interop — not needed until professional translator users |
-| Fuzzy Term Matching (GLO-006) | P6 | Plural/conjugation variations — benefits from Tokenizer (Theme 10) |
+| Feature                       | Priority | Notes                                                                          |
+| ----------------------------- | -------- | ------------------------------------------------------------------------------ |
+| TBX Import (GLO-005)          | P5       | Professional CAT tool interop — not needed until professional translator users |
+| Fuzzy Term Matching (GLO-006) | P6       | Plural/conjugation variations — benefits from Tokenizer (Theme 10)             |
 
 ### Source Documents
 
@@ -208,27 +208,32 @@ Feature ideation from the design phase — ideas for making the editor more powe
 ### What
 
 **Quality overlays:**
+
 - Heatmap highlighting: color intensity for "review needed" spans (risk signals: rare words, reorderings, named entities)
 - Dialect variance warnings (soft): "this looks more Santiago-ish" with alternatives
 
 **Suggestions & alternatives:**
+
 - Multi-candidate generation: generate 3 drafts (literal / idiomatic / formal) per segment
 - "Rewrite with constraints" command: select text → "make more Brava-leaning," "simplify," "keep meaning exactly"
 
 **Review workflow:**
+
 - Error tagging taxonomy: calque, orthography, terminology, register, ambiguity, punctuation, consistency
 - Comments + assignments: "@reviewer please check this phrase"
 - QA checklist pane: numbers preserved, links preserved, glossary compliance %, unresolved highlights
 
 **Smart UX:**
+
 - Terminology sidebar: key terms detected in doc + their chosen translations
 - Named entity guardrails: lock names/IDs, warn if changed
 - Readability toggle: highlight long sentences, heavy Portuguese calques
 - Export modes: clean Markdown, HTML, PDF, "translation package" with audit trail
 
 **Big swings:**
+
 - Explain mode: click "Why this?" to see linguistic/orthography references
-- LLM-as-pair-programmer for writing: not just translate — help authors *write* Kriolu with autocomplete
+- LLM-as-pair-programmer for writing: not just translate — help authors _write_ Kriolu with autocomplete
 
 ### What's Already Built
 
@@ -419,13 +424,13 @@ Connects Skrebe's siloed language resources (wordlist, glossary, TM, review log)
 
 The [priority framework](./priority-framework.md) established during ideation still applies:
 
-| Priority | Focus | Status |
-|----------|-------|--------|
-| **0** | Unblock the workflow (paste → translate → edit → export) | Done |
-| **1** | Prevent costly errors (markdown safety, preservation) | Done |
-| **2** | Consistency (ALUPEC + terminology) | Done |
-| **3** | Make review faster (segments, diffs, alternatives) | Done |
-| **4** | Measurement + learning loop | **Themes 1, 2** |
+| Priority | Focus                                                    | Status          |
+| -------- | -------------------------------------------------------- | --------------- |
+| **0**    | Unblock the workflow (paste → translate → edit → export) | Done            |
+| **1**    | Prevent costly errors (markdown safety, preservation)    | Done            |
+| **2**    | Consistency (ALUPEC + terminology)                       | Done            |
+| **3**    | Make review faster (segments, diffs, alternatives)       | Done            |
+| **4**    | Measurement + learning loop                              | **Themes 1, 2** |
 
 ### Pivot Tracks (from priority-framework.md)
 
@@ -439,12 +444,12 @@ The [priority framework](./priority-framework.md) established during ideation st
 
 Stories already written in detail — can be picked up as-is:
 
-| Story Group | Theme | Document |
-|-------------|-------|----------|
-| P1-001 to P1-004 | ASR Integration (Theme 7) | [`asr-integration.md`](../../stories/asr-integration.md) |
-| P2-001 to P2-007 | Test Coverage (cross-cutting) | [`skrebe-test-coverage.md`](../../stories/skrebe-test-coverage.md) |
-| P3-001 to P3-003 | ASR Cloud (Theme 7) | [`asr-cloud.md`](../../stories/asr-cloud.md) |
-| P4-001 to P4-005 | Housekeeping (Theme 9) | [`housekeeping.md`](../../stories/housekeeping.md) |
+| Story Group      | Theme                                              | Document                                                                                      |
+| ---------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| P1-001 to P1-004 | ASR Integration (Theme 7)                          | [`asr-integration.md`](../../stories/asr-integration.md)                                      |
+| P2-001 to P2-007 | Test Coverage (cross-cutting)                      | [`skrebe-test-coverage.md`](../../stories/skrebe-test-coverage.md)                            |
+| P3-001 to P3-003 | ASR Cloud (Theme 7)                                | [`asr-cloud.md`](../../stories/asr-cloud.md)                                                  |
+| P4-001 to P4-005 | Housekeeping (Theme 9)                             | [`housekeeping.md`](../../stories/housekeeping.md)                                            |
 | TM-001 to TM-004 | TM (Theme 1), Tokenizer (10), Linting (4), KG (11) | [`research-derived-stories.md`](../../arkhe/roadmap/requirements/research-derived-stories.md) |
 
 ---
@@ -453,22 +458,22 @@ Stories already written in detail — can be picked up as-is:
 
 Active research that supports multiple themes:
 
-| Document | Supports Themes |
-|----------|----------------|
-| [`kriolu-resources.md`](../30-research/kriolu-resources.md) | 1, 4, 5 |
-| [`kriolu-orthography-sources.md`](../30-research/kriolu-orthography-sources.md) | 4, 5 |
-| [`kriolu-alupec-orthography-dialects.md`](../30-research/kriolu-alupec-orthography-dialects.md) | 4 |
-| [`safe-autofix-patterns.md`](../30-research/safe-autofix-patterns.md) | 4, 6 |
-| [`cat-tool-glossary-management.md`](../30-research/cat-tool-glossary-management.md) | 3 |
-| [`extraction-quality-audit.md`](../30-research/extraction-quality-audit.md) | 5 |
-| [`dictionary-extraction-strategy.md`](../30-research/dictionary-extraction-strategy.md) | 5 |
-| [`alternative-strategies.md`](../30-research/alternative-strategies.md) | 1, 2 |
-| [`alupec-linting-architecture.md`](../30-research/alupec-linting-architecture.md) | 4, 5, 10 |
-| [`translation-memory.md`](../30-research/translation-memory.md) | 1 |
-| [`tokenizer-segmenter.md`](../30-research/tokenizer-segmenter.md) | 1, 4, 10, 11 |
-| [`knowledge-graph.md`](../30-research/knowledge-graph.md) | 1, 3, 4, 11 |
-| [`translation-memory-storage.md`](../30-research/translation-memory-storage.md) | 1 |
-| [`segment-alignment.md`](../30-research/segment-alignment.md) | 1 |
+| Document                                                                                        | Supports Themes |
+| ----------------------------------------------------------------------------------------------- | --------------- |
+| [`kriolu-resources.md`](../30-research/kriolu-resources.md)                                     | 1, 4, 5         |
+| [`kriolu-orthography-sources.md`](../30-research/kriolu-orthography-sources.md)                 | 4, 5            |
+| [`kriolu-alupec-orthography-dialects.md`](../30-research/kriolu-alupec-orthography-dialects.md) | 4               |
+| [`safe-autofix-patterns.md`](../30-research/safe-autofix-patterns.md)                           | 4, 6            |
+| [`cat-tool-glossary-management.md`](../30-research/cat-tool-glossary-management.md)             | 3               |
+| [`extraction-quality-audit.md`](../30-research/extraction-quality-audit.md)                     | 5               |
+| [`dictionary-extraction-strategy.md`](../30-research/dictionary-extraction-strategy.md)         | 5               |
+| [`alternative-strategies.md`](../30-research/alternative-strategies.md)                         | 1, 2            |
+| [`alupec-linting-architecture.md`](../30-research/alupec-linting-architecture.md)               | 4, 5, 10        |
+| [`translation-memory.md`](../30-research/translation-memory.md)                                 | 1               |
+| [`tokenizer-segmenter.md`](../30-research/tokenizer-segmenter.md)                               | 1, 4, 10, 11    |
+| [`knowledge-graph.md`](../30-research/knowledge-graph.md)                                       | 1, 3, 4, 11     |
+| [`translation-memory-storage.md`](../30-research/translation-memory-storage.md)                 | 1               |
+| [`segment-alignment.md`](../30-research/segment-alignment.md)                                   | 1               |
 
 ---
 
@@ -476,12 +481,12 @@ Active research that supports multiple themes:
 
 Active architecture docs that inform implementation:
 
-| Document | Supports Themes |
-|----------|----------------|
-| [`integration-strategy.md`](../20-architecture/integration-strategy.md) | 1, 2, 3 (Four Primitives) |
-| [`quality-checks.md`](../20-architecture/quality-checks.md) | 3, 4, 5 |
-| [`agents.md`](../20-architecture/agents.md) | 2 |
-| [`agent-framework-choice.md`](../20-architecture/agent-framework-choice.md) | 2 |
-| [`flyio-deployment.md`](../20-architecture/flyio-deployment.md) | 7, 9 |
-| [`project-structure.md`](../20-architecture/project-structure.md) | All |
-| [`tech-stack.md`](../20-architecture/tech-stack.md) | All |
+| Document                                                                    | Supports Themes           |
+| --------------------------------------------------------------------------- | ------------------------- |
+| [`integration-strategy.md`](../20-architecture/integration-strategy.md)     | 1, 2, 3 (Four Primitives) |
+| [`quality-checks.md`](../20-architecture/quality-checks.md)                 | 3, 4, 5                   |
+| [`agents.md`](../20-architecture/agents.md)                                 | 2                         |
+| [`agent-framework-choice.md`](../20-architecture/agent-framework-choice.md) | 2                         |
+| [`flyio-deployment.md`](../20-architecture/flyio-deployment.md)             | 7, 9                      |
+| [`project-structure.md`](../20-architecture/project-structure.md)           | All                       |
+| [`tech-stack.md`](../20-architecture/tech-stack.md)                         | All                       |

@@ -1,9 +1,9 @@
-You’ve got *two* projects that are surprisingly complementary:
+You’ve got _two_ projects that are surprisingly complementary:
 
-* **Markdown Translation Editor** = the “truth surface” for *editable, publishable Kriolu text* (ALUPEC, glossary, QA, approvals).
-* **Papia ASR** = the “capture surface” for *spoken Kriolu → text* with **offline, local inference** and a Brava-first beachhead. 
+- **Markdown Translation Editor** = the “truth surface” for _editable, publishable Kriolu text_ (ALUPEC, glossary, QA, approvals).
+- **Papia ASR** = the “capture surface” for _spoken Kriolu → text_ with **offline, local inference** and a Brava-first beachhead.
 
-The question “one project or separate?” comes down to *go-to-market and coupling*, not tech.
+The question “one project or separate?” comes down to _go-to-market and coupling_, not tech.
 
 ---
 
@@ -12,18 +12,15 @@ The question “one project or separate?” comes down to *go-to-market and coup
 ### Shared artifacts (this is the real glue)
 
 1. **ALUPEC normalization + style transfer**
-
-   * Your ASR strategy explicitly calls out ALUPEC vs etymological spellings and suggests an app-layer post-processor. That same normalizer/linter is *exactly* what the Markdown Editor needs. 
+   - Your ASR strategy explicitly calls out ALUPEC vs etymological spellings and suggests an app-layer post-processor. That same normalizer/linter is _exactly_ what the Markdown Editor needs.
      ✅ This should be a **shared library**.
 
 2. **“Correct & Submit” / review loop**
-
-   * Your ASR roadmap already anticipates collecting human corrections to improve the model. That’s the same loop as the translation editor approvals → TM/training data. 
+   - Your ASR roadmap already anticipates collecting human corrections to improve the model. That’s the same loop as the translation editor approvals → TM/training data.
      ✅ Shared **annotation schema** + **review UI patterns**.
 
 3. **Electron + React UI**
-
-   * Papia ASR already has Electron + React + TS + Tailwind. 
+   - Papia ASR already has Electron + React + TS + Tailwind.
      ✅ The Markdown Editor can be built as a **module inside the same Electron shell** if you choose “one app,” or reused as a package if separate.
 
 ---
@@ -32,8 +29,8 @@ The question “one project or separate?” comes down to *go-to-market and coup
 
 ### Different “center of gravity”
 
-* **ASR** is ML-heavy, offline-first, device-performance sensitive, audio pipeline complexity, model fine-tuning. 
-* **Markdown Translation Editor** is UX-heavy, collaboration/versioning, glossary/QA, and likely benefits from **cloud** (accounts, shared glossaries, team review).
+- **ASR** is ML-heavy, offline-first, device-performance sensitive, audio pipeline complexity, model fine-tuning.
+- **Markdown Translation Editor** is UX-heavy, collaboration/versioning, glossary/QA, and likely benefits from **cloud** (accounts, shared glossaries, team review).
 
 If you bundle them too early, you risk shipping neither because the complexity multiplies.
 
@@ -45,14 +42,14 @@ If you bundle them too early, you risk shipping neither because the complexity m
 
 Ship them as two experiences, but architect them like one company:
 
-* **Project A:** Papia ASR (desktop/offline)
-* **Project B:** Markdown Translation Editor (web-first *or* desktop module)
-* **Shared Core:** “Papia Language Core” packages + shared data formats
+- **Project A:** Papia ASR (desktop/offline)
+- **Project B:** Markdown Translation Editor (web-first _or_ desktop module)
+- **Shared Core:** “Papia Language Core” packages + shared data formats
 
 This lets you validate:
 
-* ASR with Brava community/offline users
-* Editor with translators/reviewers and content teams
+- ASR with Brava community/offline users
+- Editor with translators/reviewers and content teams
 
 …and still converge later if it’s obvious they belong together.
 
@@ -64,18 +61,17 @@ This lets you validate:
 
 Make these **reusable across both**:
 
-* `@papia/alupec` (TS) and/or `papia_alupec` (Python)
+- `@papia/alupec` (TS) and/or `papia_alupec` (Python)
+  - normalize, lint, auto-fix, style-transfer (ALUPEC ↔ etymological)
 
-  * normalize, lint, auto-fix, style-transfer (ALUPEC ↔ etymological)
-* `@papia/text-qc`
+- `@papia/text-qc`
+  - checks: numbers preserved, links preserved, named entity lock, glossary compliance
 
-  * checks: numbers preserved, links preserved, named entity lock, glossary compliance
-* `@papia/segments`
+- `@papia/segments`
+  - segmentation rules + stable IDs (so ASR transcript segments and translation segments can align)
 
-  * segmentation rules + stable IDs (so ASR transcript segments and translation segments can align)
-* `@papia/annotation-schema`
-
-  * JSON schema for: highlights, suggestions, reviewer edits, approvals, error tags
+- `@papia/annotation-schema`
+  - JSON schema for: highlights, suggestions, reviewer edits, approvals, error tags
 
 This is the foundation that makes pivoting cheap.
 
@@ -83,28 +79,28 @@ This is the foundation that makes pivoting cheap.
 
 Define one canonical “document bundle” format used everywhere:
 
-* Source text (English)
-* Kriolu text (Markdown)
-* Segment map
-* Annotations (highlights/suggestions)
-* Review history (diffs, approvals)
+- Source text (English)
+- Kriolu text (Markdown)
+- Segment map
+- Annotations (highlights/suggestions)
+- Review history (diffs, approvals)
 
 Then:
 
-* Papia ASR outputs transcripts into this bundle.
-* The Markdown Editor loads/saves this bundle.
-* Future training pipelines consume this bundle.
+- Papia ASR outputs transcripts into this bundle.
+- The Markdown Editor loads/saves this bundle.
+- Future training pipelines consume this bundle.
 
 ### 3) Defer the “unification decision”
 
 You can keep:
 
-* separate apps,
-* shared core,
-* shared data formats,
+- separate apps,
+- shared core,
+- shared data formats,
   …and decide later whether to ship as:
-* **One app (“Papia Studio”)** with modules, or
-* **Two apps** with seamless import/export.
+- **One app (“Papia Studio”)** with modules, or
+- **Two apps** with seamless import/export.
 
 ---
 
@@ -112,57 +108,57 @@ You can keep:
 
 ### Option 1: “Papia Studio” (desktop-first)
 
-Since Papia ASR already uses Electron + Python backend + local inference. 
+Since Papia ASR already uses Electron + Python backend + local inference.
 Add a new module: **Markdown Editor** (CodeMirror/Monaco), and you get:
 
 **Audio → Transcript (ALUPEC) → Edit Markdown → Translate → Export**
 
 This is especially coherent if your users are:
 
-* community researchers
-* diaspora orgs
-* educators
-* anyone who cares about offline/privacy
+- community researchers
+- diaspora orgs
+- educators
+- anyone who cares about offline/privacy
 
 ### Option 2: “Web Editor + Desktop ASR Companion” (most common SaaS route)
 
-* Web app = collaboration, shared glossary, review workflows
-* Desktop app = offline transcription
-* Bridge = “import transcript bundle” and “sync corrections”
+- Web app = collaboration, shared glossary, review workflows
+- Desktop app = offline transcription
+- Bridge = “import transcript bundle” and “sync corrections”
 
 This is cleaner if your users are:
 
-* teams / orgs
-* editors who want browser workflows
-* people who don’t want an Electron app unless needed
+- teams / orgs
+- editors who want browser workflows
+- people who don’t want an Electron app unless needed
 
 ---
 
-## What should be the priority *right now*
+## What should be the priority _right now_
 
 If your primary goal remains “grounded Kriolu translation” + editor:
 
 1. **Markdown Editor MVP loop**
+   - translate → edit markdown → export
 
-   * translate → edit markdown → export
 2. **ALUPEC linter + auto-fix**
+   - shared with Papia ASR immediately (huge leverage)
 
-   * shared with Papia ASR immediately (huge leverage)
 3. **Glossary + terminology highlights**
 4. **Save review edits + approvals (translation memory)**
 5. Only then: fancy suggestion scoring, RAG, model fine-tuning
 
 Meanwhile on ASR:
 
-* Keep moving on the audio → transcript loop, but design its output to drop straight into the editor bundle format. 
+- Keep moving on the audio → transcript loop, but design its output to drop straight into the editor bundle format.
 
 ---
 
 ## How one benefits the other (practical flywheel)
 
-* **ASR produces Kriolu text at scale** → gives you monolingual Kriolu corpora + common phrasing patterns for the editor’s suggestions.
-* **Editor produces high-quality corrected Kriolu** → becomes gold data for ASR language modeling/normalization and later MT fine-tuning.
-* **Same QA layer** (ALUPEC + glossary + consistency) improves both outputs.
+- **ASR produces Kriolu text at scale** → gives you monolingual Kriolu corpora + common phrasing patterns for the editor’s suggestions.
+- **Editor produces high-quality corrected Kriolu** → becomes gold data for ASR language modeling/normalization and later MT fine-tuning.
+- **Same QA layer** (ALUPEC + glossary + consistency) improves both outputs.
 
 ---
 
@@ -170,8 +166,8 @@ Meanwhile on ASR:
 
 Unify into one product only if:
 
-* the same user, in the same session, routinely needs **both** “transcribe” and “translate/edit markdown,” **and**
-* you can ship a coherent “Studio” workflow without doubling scope.
+- the same user, in the same session, routinely needs **both** “transcribe” and “translate/edit markdown,” **and**
+- you can ship a coherent “Studio” workflow without doubling scope.
 
 If not, ship separately with shared core and shared file formats.
 

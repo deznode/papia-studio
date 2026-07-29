@@ -14,18 +14,18 @@
 
 ## File Structure
 
-| File | Type | Responsibility |
-|---|---|---|
-| `packages/skrebe-web/src/lib/papia/transcript-to-bundle.ts` | new | Pure helper: transcript → `CreateBundleInput`. |
-| `packages/skrebe-web/src/lib/papia/__tests__/transcript-to-bundle.test.ts` | new | Unit tests for the helper. |
-| `packages/skrebe-web/src/lib/storage/adapter.ts` | edit | Add `provenance?: "asr"` to `CreateBundleInput`. |
-| `packages/skrebe-web/src/lib/storage/idb-adapter.ts` | edit | Pass `input.provenance` into `meta.source` in `create()`. |
-| `packages/skrebe-web/src/lib/storage/fs-adapter.ts` | edit | Same pass-through in `create()`. |
-| `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts` | edit | One new case: provenance round-trip. |
-| `packages/skrebe-web/src/components/papia/TranscriptPanel.tsx` | edit | Add `onOpenInEditor` prop + primary button at row start. |
-| `packages/skrebe-web/src/components/papia/__tests__/TranscriptPanel.test.tsx` | new | Component tests for the new button. |
-| `packages/skrebe-web/src/components/papia/RecordingInterface.tsx` | edit | Wire handler, navigation, error toast, double-click guard. |
-| `packages/skrebe-web/src/components/papia/index.ts` | (no change needed) | TranscriptPanel already exported. |
+| File                                                                          | Type               | Responsibility                                             |
+| ----------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------- |
+| `packages/skrebe-web/src/lib/papia/transcript-to-bundle.ts`                   | new                | Pure helper: transcript → `CreateBundleInput`.             |
+| `packages/skrebe-web/src/lib/papia/__tests__/transcript-to-bundle.test.ts`    | new                | Unit tests for the helper.                                 |
+| `packages/skrebe-web/src/lib/storage/adapter.ts`                              | edit               | Add `provenance?: "asr"` to `CreateBundleInput`.           |
+| `packages/skrebe-web/src/lib/storage/idb-adapter.ts`                          | edit               | Pass `input.provenance` into `meta.source` in `create()`.  |
+| `packages/skrebe-web/src/lib/storage/fs-adapter.ts`                           | edit               | Same pass-through in `create()`.                           |
+| `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts`           | edit               | One new case: provenance round-trip.                       |
+| `packages/skrebe-web/src/components/papia/TranscriptPanel.tsx`                | edit               | Add `onOpenInEditor` prop + primary button at row start.   |
+| `packages/skrebe-web/src/components/papia/__tests__/TranscriptPanel.test.tsx` | new                | Component tests for the new button.                        |
+| `packages/skrebe-web/src/components/papia/RecordingInterface.tsx`             | edit               | Wire handler, navigation, error toast, double-click guard. |
+| `packages/skrebe-web/src/components/papia/index.ts`                           | (no change needed) | TranscriptPanel already exported.                          |
 
 ---
 
@@ -50,6 +50,7 @@
 ## Task 1: Pure helper `buildTranscriptBundleInput`
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/lib/papia/transcript-to-bundle.ts`
 - Test: `packages/skrebe-web/src/lib/papia/__tests__/transcript-to-bundle.test.ts`
 
@@ -65,12 +66,17 @@ describe("buildTranscriptBundleInput", () => {
   const NOW = new Date("2026-05-06T10:32:00");
 
   it("returns target equal to trimmed transcript", () => {
-    const result = buildTranscriptBundleInput("  Mi sta papia di Brava.  ", NOW);
+    const result = buildTranscriptBundleInput(
+      "  Mi sta papia di Brava.  ",
+      NOW
+    );
     expect(result.target).toBe("Mi sta papia di Brava.");
   });
 
   it("always sets provenance to asr", () => {
-    expect(buildTranscriptBundleInput("anything at all here", NOW).provenance).toBe("asr");
+    expect(
+      buildTranscriptBundleInput("anything at all here", NOW).provenance
+    ).toBe("asr");
   });
 
   it("uses first ~60 chars of transcript as title for normal-length input", () => {
@@ -93,12 +99,18 @@ describe("buildTranscriptBundleInput", () => {
   });
 
   it("zero-pads single-digit hours and minutes in fallback", () => {
-    const result = buildTranscriptBundleInput("hi", new Date("2026-05-06T03:07:00"));
+    const result = buildTranscriptBundleInput(
+      "hi",
+      new Date("2026-05-06T03:07:00")
+    );
     expect(result.title).toBe("Transcript 03:07");
   });
 
   it("does not set source field on the input (target-only bundle)", () => {
-    const result = buildTranscriptBundleInput("normal length transcript here", NOW);
+    const result = buildTranscriptBundleInput(
+      "normal length transcript here",
+      NOW
+    );
     expect(result.source).toBeUndefined();
   });
 });
@@ -132,7 +144,7 @@ const MIN_TRANSCRIPT_FOR_TITLE = 10;
  */
 export function buildTranscriptBundleInput(
   transcript: string,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): CreateBundleInput {
   const trimmed = transcript.trim();
   const title =
@@ -174,6 +186,7 @@ git commit -m "feat(asr): add buildTranscriptBundleInput helper for handoff"
 ## Task 2: Extend `CreateBundleInput` with `provenance` field
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/adapter.ts:64-68`
 
 - [ ] **Step 1: Add the field**
@@ -215,6 +228,7 @@ git commit -m "feat(storage): add optional provenance to CreateBundleInput"
 ## Task 3: Pass `provenance` through in `IndexedDBStorageAdapter.create()`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/idb-adapter.ts:171-181`
 - Modify: `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts` (add one test)
 
@@ -288,6 +302,7 @@ git commit -m "feat(storage): wire provenance into idb-adapter.create()"
 ## Task 4: Pass `provenance` through in `FilesystemStorageAdapter.create()`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/fs-adapter.ts:438-449`
 
 The fs-adapter has a near-identical `create()` shape to the idb-adapter. Mirror the same one-line change. Sidecar round-trip already covers `meta.source` because the sidecar schema serializes the full `BundleMeta`.
@@ -333,6 +348,7 @@ git commit -m "feat(storage): wire provenance into fs-adapter.create()"
 ## Task 5: Add `onOpenInEditor` prop + button to TranscriptPanel
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/papia/TranscriptPanel.tsx`
 - Create: `packages/skrebe-web/src/components/papia/__tests__/TranscriptPanel.test.tsx`
 
@@ -505,6 +521,7 @@ git commit -m "feat(asr): add Open in Editor button to TranscriptPanel"
 ## Task 6: Wire the handler in `RecordingInterface`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/papia/RecordingInterface.tsx`
 
 This task has no test (the orchestrator has zero tests today — adding scaffolding is out of scope). Manual browser smoke in Task 8 covers it.
@@ -526,9 +543,9 @@ import { buildTranscriptBundleInput } from "@/lib/papia/transcript-to-bundle";
 After the existing `useState` calls (around line 65-66), add:
 
 ```typescript
-  const router = useRouter();
-  const adapter = useStorageAdapter();
-  const [isOpening, setIsOpening] = React.useState(false);
+const router = useRouter();
+const adapter = useStorageAdapter();
+const [isOpening, setIsOpening] = React.useState(false);
 ```
 
 - [ ] **Step 3: Add the handler**
@@ -536,21 +553,21 @@ After the existing `useState` calls (around line 65-66), add:
 After the existing `resetState` callback (around line 76), add:
 
 ```typescript
-  /** Create a target-only bundle from the transcript and navigate to the editor. */
-  const handleOpenInEditor = React.useCallback(async () => {
-    if (!transcript?.text || isOpening) return;
-    setIsOpening(true);
-    try {
-      const input = buildTranscriptBundleInput(transcript.text);
-      const bundle = await adapter.create(input);
-      router.push(`/editor/${bundle.meta.id}`);
-      // Don't reset isOpening — the route is changing, component will unmount.
-    } catch (err) {
-      console.error("Open in Editor failed:", err);
-      toast.error("Couldn't create bundle. Try again.");
-      setIsOpening(false);
-    }
-  }, [adapter, router, transcript?.text, isOpening]);
+/** Create a target-only bundle from the transcript and navigate to the editor. */
+const handleOpenInEditor = React.useCallback(async () => {
+  if (!transcript?.text || isOpening) return;
+  setIsOpening(true);
+  try {
+    const input = buildTranscriptBundleInput(transcript.text);
+    const bundle = await adapter.create(input);
+    router.push(`/editor/${bundle.meta.id}`);
+    // Don't reset isOpening — the route is changing, component will unmount.
+  } catch (err) {
+    console.error("Open in Editor failed:", err);
+    toast.error("Couldn't create bundle. Try again.");
+    setIsOpening(false);
+  }
+}, [adapter, router, transcript?.text, isOpening]);
 ```
 
 - [ ] **Step 4: Pass the handler to TranscriptPanel**
@@ -558,16 +575,20 @@ After the existing `resetState` callback (around line 76), add:
 Update the TranscriptPanel JSX (around lines 250-257):
 
 ```tsx
-      {/* Transcript panel */}
-      {!showError && (
-        <TranscriptPanel
-          transcript={transcript?.text ?? null}
-          audioBlob={audioBlob}
-          onTryAgain={handleButtonClick}
-          onOpenInEditor={handleOpenInEditor}
-          isEmpty={recordingState === "initial"}
-        />
-      )}
+{
+  /* Transcript panel */
+}
+{
+  !showError && (
+    <TranscriptPanel
+      transcript={transcript?.text ?? null}
+      audioBlob={audioBlob}
+      onTryAgain={handleButtonClick}
+      onOpenInEditor={handleOpenInEditor}
+      isEmpty={recordingState === "initial"}
+    />
+  );
+}
 ```
 
 - [ ] **Step 5: Run typecheck + lint + tests to confirm no regression**
@@ -683,25 +704,25 @@ git commit -m "docs(changelog): note ASR Open-in-Editor handoff (Theme 6)"
 
 Before declaring the plan done, verify against the spec:
 
-| Spec section | Plan task |
-|---|---|
-| Architecture diagram | Task 1 (helper), Task 5 (button), Task 6 (handler + nav) |
-| Component 1: helper | Task 1 |
-| Component 2: adapter contract | Task 2 |
-| Component 3: idb-adapter pass-through | Task 3 |
-| Component 4: fs-adapter pass-through | Task 4 |
-| Component 5: TranscriptPanel button | Task 5 |
-| Component 6: RecordingInterface handler | Task 6 |
-| Component 7: audio handling (discard) | Task 6 (handler does not read `audioBlob`) |
-| Data flow | Tasks 5+6 covered end-to-end + Task 8 smoke |
-| Error handling: empty/whitespace | Task 1 (helper trims), Task 5 (render guard), Task 6 (handler bail) |
-| Error handling: adapter rejection | Task 6 (try/catch + toast) |
-| Error handling: double-click | Task 6 (`isOpening` flag) |
-| Testing: unit (pure fn) | Task 1 |
-| Testing: unit (adapter) | Task 3 |
-| Testing: component | Task 5 |
-| Testing: browser smoke | Task 8 |
-| Out of scope | Documented in spec; not addressed here. |
+| Spec section                            | Plan task                                                           |
+| --------------------------------------- | ------------------------------------------------------------------- |
+| Architecture diagram                    | Task 1 (helper), Task 5 (button), Task 6 (handler + nav)            |
+| Component 1: helper                     | Task 1                                                              |
+| Component 2: adapter contract           | Task 2                                                              |
+| Component 3: idb-adapter pass-through   | Task 3                                                              |
+| Component 4: fs-adapter pass-through    | Task 4                                                              |
+| Component 5: TranscriptPanel button     | Task 5                                                              |
+| Component 6: RecordingInterface handler | Task 6                                                              |
+| Component 7: audio handling (discard)   | Task 6 (handler does not read `audioBlob`)                          |
+| Data flow                               | Tasks 5+6 covered end-to-end + Task 8 smoke                         |
+| Error handling: empty/whitespace        | Task 1 (helper trims), Task 5 (render guard), Task 6 (handler bail) |
+| Error handling: adapter rejection       | Task 6 (try/catch + toast)                                          |
+| Error handling: double-click            | Task 6 (`isOpening` flag)                                           |
+| Testing: unit (pure fn)                 | Task 1                                                              |
+| Testing: unit (adapter)                 | Task 3                                                              |
+| Testing: component                      | Task 5                                                              |
+| Testing: browser smoke                  | Task 8                                                              |
+| Out of scope                            | Documented in spec; not addressed here.                             |
 
 No placeholders. No "TBD". Every task has exact paths, complete code, and an expected test outcome. Type names (`CreateBundleInput`, `buildTranscriptBundleInput`, `handleOpenInEditor`, `provenance`, `meta.source`) are consistent across tasks.
 

@@ -25,11 +25,11 @@ Three layers in dependency order: text-core schema (Wave 1-2), skrebe-web storag
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Bump `BUNDLE_VERSION` to `0.3` | S | COMPLETED |
-| T-02 | Make `source`/`target`/`*Language` fields optional in `types.ts` | S | COMPLETED |
-| T-03 | Create `migrate.ts` + `migrate.test.ts` | M | COMPLETED |
+| Task | Title                                                            | Effort | Status    |
+| ---- | ---------------------------------------------------------------- | ------ | --------- |
+| T-01 | Bump `BUNDLE_VERSION` to `0.3`                                   | S      | COMPLETED |
+| T-02 | Make `source`/`target`/`*Language` fields optional in `types.ts` | S      | COMPLETED |
+| T-03 | Create `migrate.ts` + `migrate.test.ts`                          | M      | COMPLETED |
 
 ### Files Changed
 
@@ -70,20 +70,23 @@ A  packages/text-core/src/bundle/migrate.test.ts (NEW — 9 cases)
 ## Confessions — Wave 1
 
 ### T-01: Bump `BUNDLE_VERSION` to `0.3`
+
 - **Shortcuts**: None.
 - **Assumptions**: None — single-line change, mechanically verifiable.
 - **Uncertainties**: None.
 - **Deviations**: None.
 
 ### T-02: Make `source`/`target`/`*Language` fields optional in `types.ts`
+
 - **Shortcuts**: None.
-- **Assumptions**: `meta.sourceLanguage?` and `meta.targetLanguage?` were *already* declared optional in `types.ts` (lines 58, 61 pre-edit). Acceptance criteria for those fields is satisfied at the type layer without a code change here; the runtime acceptance (validate.ts loosening) is intentionally Wave 2 (T-04). If the spec author expected explicit edits here, the criterion is still met by the existing declaration.
+- **Assumptions**: `meta.sourceLanguage?` and `meta.targetLanguage?` were _already_ declared optional in `types.ts` (lines 58, 61 pre-edit). Acceptance criteria for those fields is satisfied at the type layer without a code change here; the runtime acceptance (validate.ts loosening) is intentionally Wave 2 (T-04). If the spec author expected explicit edits here, the criterion is still met by the existing declaration.
 - **Uncertainties**: None — `pnpm test:core` confirms no consumers depended on `source` / `target` being non-optional in a way TypeScript would catch yet, because validate.ts still narrows at runtime. Wave 2 is when call-site null-coalesce starts to matter.
 - **Deviations**: None vs. plan.md. Plan said to bump v0.2 → v0.3 in the file-header comment — done. Plan said `Version.snapshot.{source,target}` stay required strings — confirmed unchanged.
 
 ### T-03: Create `migrate.ts` + `migrate.test.ts`
+
 - **Shortcuts**: None.
-- **Assumptions**: v0.2 bundles always carried both source and target (true per the live `validateBundle` rule), so v0.2 → v0.3 needs no field synthesis — only a version-string rewrite. If a malformed "v0.2" bundle ever existed in user storage *without* both sides, migrate would produce a malformed v0.3 that the new (Wave 2) validate would still reject. That's the desired behavior.
+- **Assumptions**: v0.2 bundles always carried both source and target (true per the live `validateBundle` rule), so v0.2 → v0.3 needs no field synthesis — only a version-string rewrite. If a malformed "v0.2" bundle ever existed in user storage _without_ both sides, migrate would produce a malformed v0.3 that the new (Wave 2) validate would still reject. That's the desired behavior.
 - **Uncertainties**: None of consequence. The shape `Record<string, unknown>` is loose by design — migrate is unknown-in / unknown-out, validate is the type narrowing point.
 - **Deviations**: Added two tests beyond plan.md's enumerated cases:
   - `'returns object without version field unchanged'` — guards against a future bump where `data.version === '0.X'` would fail through and accidentally migrate to '0.3'. Defensive but cheap.
@@ -103,14 +106,14 @@ A  packages/text-core/src/bundle/migrate.test.ts (NEW — 9 cases)
 
 **Reviewer:** orchestrator (inline; wave is mechanical and small)
 
-| FR | Acceptance criterion | Evidence | Verdict |
-|----|----------------------|----------|---------|
-| FR-001 | `types.ts` declares `source?`, `target?`, `meta.sourceLanguage?`, `meta.targetLanguage?` | `types.ts:24` (`source?: DocumentContent`), `:27` (`target?: DocumentContent`); `meta.sourceLanguage?` at `types.ts:62`, `meta.targetLanguage?` at `:65` (already optional pre-Wave 1, retained) | PASS |
-| FR-002 | `constants.ts` exports `BUNDLE_VERSION = '0.3'` | `constants.ts:6` | PASS |
-| FR-003 | `migrate.ts` exports `migrateBundle(raw: unknown): unknown` | `migrate.ts:9` | PASS |
-| FR-003 | v0.2 input → v0.3 output | `migrate.test.ts:25-28`, `:31-49` | PASS |
-| FR-003 | v0.3 input → unchanged | `migrate.test.ts:51-55` | PASS |
-| FR-003 | `migrate.test.ts` covers all three cases above | All 9 cases pass | PASS |
+| FR     | Acceptance criterion                                                                     | Evidence                                                                                                                                                                                         | Verdict |
+| ------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| FR-001 | `types.ts` declares `source?`, `target?`, `meta.sourceLanguage?`, `meta.targetLanguage?` | `types.ts:24` (`source?: DocumentContent`), `:27` (`target?: DocumentContent`); `meta.sourceLanguage?` at `types.ts:62`, `meta.targetLanguage?` at `:65` (already optional pre-Wave 1, retained) | PASS    |
+| FR-002 | `constants.ts` exports `BUNDLE_VERSION = '0.3'`                                          | `constants.ts:6`                                                                                                                                                                                 | PASS    |
+| FR-003 | `migrate.ts` exports `migrateBundle(raw: unknown): unknown`                              | `migrate.ts:9`                                                                                                                                                                                   | PASS    |
+| FR-003 | v0.2 input → v0.3 output                                                                 | `migrate.test.ts:25-28`, `:31-49`                                                                                                                                                                | PASS    |
+| FR-003 | v0.3 input → unchanged                                                                   | `migrate.test.ts:51-55`                                                                                                                                                                          | PASS    |
+| FR-003 | `migrate.test.ts` covers all three cases above                                           | All 9 cases pass                                                                                                                                                                                 | PASS    |
 
 **Note:** FR-003 also requires "validateBundle calls migrateBundle before validation" — this is **deferred to T-04 (Wave 2)** by design. Plan.md splits the migrate file (Wave 1, T-03) from the validate integration (Wave 2, T-04). Acceptance criterion is wave-bounded correctly.
 
@@ -120,15 +123,15 @@ A  packages/text-core/src/bundle/migrate.test.ts (NEW — 9 cases)
 
 **Reviewer:** orchestrator (inline)
 
-| Check | Finding | Verdict |
-|-------|---------|---------|
-| Confessed shortcuts | None confessed. | PASS |
-| Confessed assumptions | T-03 assumes v0.2 always had both sides — true per existing `validateBundle` rule. T-02 assumes pre-existing optionality of `meta.*Language` is intentional — type already declared `?`. | PASS |
-| Tests are meaningful | Each test exercises a distinct branch: (a) v0.2 upgrade, (b) field preservation, (c) v0.3 passthrough, (d-g) non-object guards, (h) missing-version guard, (i) immutability. | PASS |
-| File responsibility | migrate.ts is 18 LOC, single-purpose. types.ts and constants.ts are mechanically minimal edits. Barrel files (`bundle/index.ts`, `src/index.ts`) re-export `migrateBundle` — symmetry with `validateBundle`. | PASS |
-| Cross-task interactions | T-01 changes the constant; T-02 makes types optional; T-03 adds the migrate seam. None of the three blocks the others. validate.ts is unchanged → existing 414 tests still green. | PASS |
-| Type safety | `migrateBundle(raw: unknown): unknown` is intentionally loose. The narrowing point is `validateBundle` (Wave 2). | PASS |
-| No dead code | All new exports are reachable from `@papia/text-core` root. | PASS |
+| Check                   | Finding                                                                                                                                                                                                      | Verdict |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Confessed shortcuts     | None confessed.                                                                                                                                                                                              | PASS    |
+| Confessed assumptions   | T-03 assumes v0.2 always had both sides — true per existing `validateBundle` rule. T-02 assumes pre-existing optionality of `meta.*Language` is intentional — type already declared `?`.                     | PASS    |
+| Tests are meaningful    | Each test exercises a distinct branch: (a) v0.2 upgrade, (b) field preservation, (c) v0.3 passthrough, (d-g) non-object guards, (h) missing-version guard, (i) immutability.                                 | PASS    |
+| File responsibility     | migrate.ts is 18 LOC, single-purpose. types.ts and constants.ts are mechanically minimal edits. Barrel files (`bundle/index.ts`, `src/index.ts`) re-export `migrateBundle` — symmetry with `validateBundle`. | PASS    |
+| Cross-task interactions | T-01 changes the constant; T-02 makes types optional; T-03 adds the migrate seam. None of the three blocks the others. validate.ts is unchanged → existing 414 tests still green.                            | PASS    |
+| Type safety             | `migrateBundle(raw: unknown): unknown` is intentionally loose. The narrowing point is `validateBundle` (Wave 2).                                                                                             | PASS    |
+| No dead code            | All new exports are reachable from `@papia/text-core` root.                                                                                                                                                  | PASS    |
 
 **Verdict:** Wave 1 is a clean PASS on both stages. No fix cycle required.
 
@@ -138,9 +141,9 @@ A  packages/text-core/src/bundle/migrate.test.ts (NEW — 9 cases)
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-04 | Update `validate.ts` + extend `validate.test.ts` | M | Yes — Wave 1 (T-01, T-02, T-03) complete |
+| Task | Title                                            | Effort | Dependencies Met?                        |
+| ---- | ------------------------------------------------ | ------ | ---------------------------------------- |
+| T-04 | Update `validate.ts` + extend `validate.test.ts` | M      | Yes — Wave 1 (T-01, T-02, T-03) complete |
 
 ### Files to Modify
 

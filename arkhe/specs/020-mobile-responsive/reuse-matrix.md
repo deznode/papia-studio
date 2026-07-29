@@ -7,11 +7,11 @@
 
 ## Summary
 
-| Decision | Count | Components |
-|----------|-------|------------|
-| REUSE | 3 | Home page grid, Home header stack, ConfirmDialog |
-| ENHANCE | 8 | globals.css, MobileNotice, Home action buttons, Header toolbar, EditorView, Right panels (5), PanelIconStrip, CodeMirror extensions |
-| CREATE | 4 | Viewport meta, Sidebar drawer, SplitView tabs, Drawer/Sheet primitive, useBreakpoint hook |
+| Decision | Count | Components                                                                                                                          |
+| -------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| REUSE    | 3     | Home page grid, Home header stack, ConfirmDialog                                                                                    |
+| ENHANCE  | 8     | globals.css, MobileNotice, Home action buttons, Header toolbar, EditorView, Right panels (5), PanelIconStrip, CodeMirror extensions |
+| CREATE   | 4     | Viewport meta, Sidebar drawer, SplitView tabs, Drawer/Sheet primitive, useBreakpoint hook                                           |
 
 ---
 
@@ -127,11 +127,11 @@
 
 ## Integration Points
 
-| Existing Component | Integration Type | Notes |
-|-------------------|------------------|-------|
-| `editor/[id]/page.tsx` | Orchestrator | Manages sidebar state, panel state, keyboard shortcuts — central to all mobile changes |
-| `SplitView.tsx` | Extends | Must conditionally render tabs vs split based on breakpoint |
-| `Sidebar.tsx` | Extends | Must conditionally render drawer vs inline based on breakpoint |
-| `Header.tsx` | Extends | Must conditionally render compact vs full toolbar based on breakpoint |
-| `PanelIconStrip.tsx` | Extends | Hidden on mobile; panel triggers move to Header overflow |
-| `globals.css` | Base | Touch utilities affect all interactive elements |
+| Existing Component     | Integration Type | Notes                                                                                  |
+| ---------------------- | ---------------- | -------------------------------------------------------------------------------------- |
+| `editor/[id]/page.tsx` | Orchestrator     | Manages sidebar state, panel state, keyboard shortcuts — central to all mobile changes |
+| `SplitView.tsx`        | Extends          | Must conditionally render tabs vs split based on breakpoint                            |
+| `Sidebar.tsx`          | Extends          | Must conditionally render drawer vs inline based on breakpoint                         |
+| `Header.tsx`           | Extends          | Must conditionally render compact vs full toolbar based on breakpoint                  |
+| `PanelIconStrip.tsx`   | Extends          | Hidden on mobile; panel triggers move to Header overflow                               |
+| `globals.css`          | Base             | Touch utilities affect all interactive elements                                        |

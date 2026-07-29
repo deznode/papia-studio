@@ -8,22 +8,22 @@ name: Eval
 on:
   schedule:
     # Weekly drumbeat — Mondays 09:00 UTC. Catches drift between PR-triggered runs.
-    - cron: '0 9 * * 1'
+    - cron: "0 9 * * 1"
   workflow_dispatch: {}
   pull_request:
     paths:
-      - 'packages/text-core/src/alupec/**'
-      - 'packages/skrebe-web/src/services/translate*'
-      - 'packages/skrebe-web/src/services/translationService.ts'
-      - 'packages/skrebe-web/src/app/api/translate/**'
-      - 'packages/skrebe-web/src/lib/translate-prompt.ts'
-      - 'packages/skrebe-web/src/eval/**'
-      - 'packages/skrebe-web/eval/**'
-      - 'packages/skrebe-web/e2e/llm-regression/**'
-      - 'packages/llm-core/src/prompts/translate-prompt.ts'
-      - 'packages/llm-core/src/providers/gemini.ts'
-      - 'arkhe/eval/**'
-      - '.github/workflows/eval.yml'
+      - "packages/text-core/src/alupec/**"
+      - "packages/skrebe-web/src/services/translate*"
+      - "packages/skrebe-web/src/services/translationService.ts"
+      - "packages/skrebe-web/src/app/api/translate/**"
+      - "packages/skrebe-web/src/lib/translate-prompt.ts"
+      - "packages/skrebe-web/src/eval/**"
+      - "packages/skrebe-web/eval/**"
+      - "packages/skrebe-web/e2e/llm-regression/**"
+      - "packages/llm-core/src/prompts/translate-prompt.ts"
+      - "packages/llm-core/src/providers/gemini.ts"
+      - "arkhe/eval/**"
+      - ".github/workflows/eval.yml"
 
 concurrency:
   group: eval-${{ github.ref }}
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      EVAL_STANDALONE: '1'
+      EVAL_STANDALONE: "1"
       PAPIA_API_KEY: ${{ secrets.PAPIA_API_KEY }}
     steps:
       - uses: actions/checkout@v6

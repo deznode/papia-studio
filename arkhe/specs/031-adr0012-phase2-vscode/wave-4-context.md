@@ -31,16 +31,17 @@ Option A (Modular Adapters), 5 waves, 23–32h total. Wave 4 lands the last user
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-20 | Concurrency utility (p-limit-style queue) | S | COMPLETED |
-| T-21 | `lint-workspace` command (FR-7) | M | COMPLETED |
-| T-22 | Status bar UI | S | COMPLETED |
-| T-23 | Wire all commands + manifest contributes | S | COMPLETED |
+| Task | Title                                     | Effort | Status    |
+| ---- | ----------------------------------------- | ------ | --------- |
+| T-20 | Concurrency utility (p-limit-style queue) | S      | COMPLETED |
+| T-21 | `lint-workspace` command (FR-7)           | M      | COMPLETED |
+| T-22 | Status bar UI                             | S      | COMPLETED |
+| T-23 | Wire all commands + manifest contributes  | S      | COMPLETED |
 
 ### Files Changed
 
 **New (Wave 4 only):**
+
 ```
 packages/vscode-papia/src/utils/concurrency.ts                       (116 lines)
 packages/vscode-papia/src/utils/__tests__/concurrency.test.ts        (180 lines)
@@ -51,6 +52,7 @@ packages/vscode-papia/src/ui/__tests__/status-bar.test.ts            (197 lines)
 ```
 
 **Modified (Wave 4):**
+
 ```
 packages/vscode-papia/src/__tests__/vscode.mock.ts   (added: StatusBarAlignment, window.createStatusBarItem, window.onDidChangeActiveTextEditor, languages.onDidChangeDiagnostics — additive only)
 packages/vscode-papia/src/extension.ts               (added: alupec.lintWorkspace command, attachStatusBar wiring, configPath re-resolve in onDidChangeConfiguration)
@@ -120,8 +122,9 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints
 ## Confessions — Wave 4
 
 ### T-20: Concurrency utility
+
 - **Shortcuts**:
-  - `runQueue` does not implement `unref`/disposal of the abort listener if the queue completes before signal fires (the `finally` block does call `signal.removeEventListener`, but the per-task `AbortController`s are GC'd when the surrounding function returns). Acceptable for the v0 use case (workspace lint runs to completion or is explicitly cancelled). If a future caller passes a long-lived signal that fires *after* the queue completes, the listener is already removed and the per-task controllers are unreachable, so no leak.
+  - `runQueue` does not implement `unref`/disposal of the abort listener if the queue completes before signal fires (the `finally` block does call `signal.removeEventListener`, but the per-task `AbortController`s are GC'd when the surrounding function returns). Acceptable for the v0 use case (workspace lint runs to completion or is explicitly cancelled). If a future caller passes a long-lived signal that fires _after_ the queue completes, the listener is already removed and the per-task controllers are unreachable, so no leak.
 - **Assumptions**:
   - `Promise.all(runners)` resolves only when every worker promise resolves. With per-task error swallowing inside `runOne`, no rejection escapes; this means the outer `await Promise.all` never throws.
   - `AbortSignal.aborted` is reliably set synchronously by `controller.abort()`. Standard Web API behavior; relied on for the immediate-skip-on-already-aborted path.
@@ -129,6 +132,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints
 - **Deviations**: None.
 
 ### T-21: lint-workspace command
+
 - **Shortcuts**:
   - Cancellation test does NOT directly assert that an in-flight worker received the AbortSignal and threw `AbortError`. The test asserts the queue-level outcome: `summary.cancelled === true` and `linted + failed < total` (some items were skipped). This is testable with the public DI surface; the per-worker signal-handling path is exercised more directly by the `runQueue` "honors cancellation" test in `concurrency.test.ts`. The `currentSignal()` helper in the test file is a no-op stub (the test asserts the queue boundary, not the signal forwarding into `readFile`). A future-improved test could pass `(uri, signal)` through deps and assert AbortError, but doing so would require widening the public dep type just for tests.
   - The cancellation test relies on `waitFor` polling — slightly flaky under heavy CI load. Polling timeout is 100ms with 5ms granularity. If this becomes a flake, switch to a deterministic gate (deferred Promise resolved when `findFiles` returns).
@@ -143,6 +147,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints
   - The plan/T-21 Description specifies `runQueue(uris, concurrency=alupec.lintWorkspaceConcurrency, async (uri, signal) => { … })`. The actual implementation passes `concurrency` as an explicit dep to `runLintWorkspace`, which then forwards it to `runQueue`. This is a strict-DI deviation that makes the runner trivially unit-testable — no behavioral difference vs. reading `vscode.workspace.getConfiguration` inside the runner. The production wiring in `extension.ts:140-141` reads the setting and passes it in, preserving the spec's runtime semantics.
 
 ### T-22: Status bar UI
+
 - **Shortcuts**:
   - **`attachStatusBar` wiring is not unit-tested.** The pure helpers (`renderStatusBar`, `countAlupecDiagnostics`, `refreshStatusBar` with DI'd item + getters) are 100% covered. The wiring itself (subscribing to `onDidChangeActiveTextEditor`, `onDidChangeDiagnostics`, the uri-filter, and the disposable composition) reports as 64.91% line coverage on `status-bar.ts` because lines 154-190 (`attachStatusBar`) are not exercised. T-22 has no explicit coverage target in `tasks.md` and the wiring's behavior is verified by the Wave 5 manual smoke (T-28 step 12: "Status bar shows `ALUPEC: N errors · {dialect} · {source}`"). A future test could spy on `vscode.window.onDidChangeActiveTextEditor` via `vi.spyOn(vscode.window, …)` to assert listener registration.
   - The `_shown` accessor in the test fixture is a getter over a closure-tracked boolean (sidesteps a problem where `vi.fn(function (this) { … })` lost its `this` binding when assigned to the object literal). Documented in the test for future maintainers.
@@ -156,13 +161,14 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints
   - **Status-bar text format slightly enriched.** Plan said: `"{count} alerts · {dialect} · {config-source}"`. Implementation: `"{icon} ALUPEC: N errors, M warnings · {dialect} · {source-label}"` where `source-label` is `papia.config.json` / `custom path` / `default settings`. The richer format better satisfies FR-3 ("Lint count: '3 errors, 1 warning'", "Active dialect", "Config source: 'from papia.config.json' or '(default)'"). Plan was a sketch; FR-3 is the binding requirement.
 
 ### T-23: Wire commands + manifest update
+
 - **Shortcuts**:
   - `extension.ts` does NOT have its own unit test. The activate/deactivate path is verified by:
     1. Type-check + build (`tsc` clean).
     2. Manifest `.contributes.commands | length == 6` jq assertion.
     3. Per-command unit tests covering each runner.
     4. Wave 5 (T-28) manual smoke in the Extension Development Host.
-  Adding an `extension.test.ts` would require mocking the entire `ExtensionContext`, `subscriptions` array, and every event source. Cost > value at this stage; deferred (consistent with the existing `vitest.config.ts` exclusion of `extension.ts` from coverage, set in Wave 2).
+       Adding an `extension.test.ts` would require mocking the entire `ExtensionContext`, `subscriptions` array, and every event source. Cost > value at this stage; deferred (consistent with the existing `vitest.config.ts` exclusion of `extension.ts` from coverage, set in Wave 2).
 - **Assumptions**:
   - Every disposable pushed to `context.subscriptions` is properly disposed by VS Code on extension deactivation. Documented contract; the existing Wave 2/3 wiring follows the same pattern.
   - `vscode.window.findFiles` is correctly named — actually `vscode.workspace.findFiles`. Verified by the `tsc` build (compile-time type check).
@@ -177,24 +183,26 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints
 
 **Stage 1 (Spec Compliance)**: PASS — All 4 task acceptance criteria sets verified with file:line evidence.
 
-| FR | Wave 4 implementation evidence |
-|----|-------------------------------|
-| FR-3 (Status bar — count + dialect + config source) | `ui/status-bar.ts:32-44` (renderStatusBar), `ui/status-bar.ts:107-130` (refreshStatusBar), `extension.ts:179-189` (attachStatusBar wiring) |
-| FR-3 (Click → Problems panel) | `ui/status-bar.ts:142` (`item.command = 'workbench.actions.view.problems'`) |
-| FR-3 (Update on file change) | `ui/status-bar.ts:155-167` (onDidChangeActiveTextEditor + onDidChangeDiagnostics with uri filter) |
-| FR-4 (Command palette — `alupec.lintWorkspace`) | `extension.ts:170-189`, `package.json:24` (manifest entry), title `"ALUPEC: Lint Workspace"` |
-| FR-7 (Workspace lint — discovery) | `commands/lint-workspace.ts:9-10` (LINT_WORKSPACE_INCLUDE/EXCLUDE), `commands/lint-workspace.ts:71` (findFiles call) |
-| FR-7 (Workspace lint — concurrency) | `commands/lint-workspace.ts:91`, `utils/concurrency.ts:46-117` |
-| FR-7 (Workspace lint — progress + cancellation) | `commands/lint-workspace.ts:79-128` (withProgress + AbortController bridge) |
-| FR-7 (Workspace lint — exclude paths) | `commands/lint-workspace.ts:10` (`**/{node_modules,.git,dist,build,.next}/**`) |
-| FR-7 (Workspace lint — diagnostics aggregate + persist) | `commands/lint-workspace.ts:108` (setDiagnostics, no auto-clear), test "persists diagnostics on the shared collection" |
+| FR                                                      | Wave 4 implementation evidence                                                                                                             |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| FR-3 (Status bar — count + dialect + config source)     | `ui/status-bar.ts:32-44` (renderStatusBar), `ui/status-bar.ts:107-130` (refreshStatusBar), `extension.ts:179-189` (attachStatusBar wiring) |
+| FR-3 (Click → Problems panel)                           | `ui/status-bar.ts:142` (`item.command = 'workbench.actions.view.problems'`)                                                                |
+| FR-3 (Update on file change)                            | `ui/status-bar.ts:155-167` (onDidChangeActiveTextEditor + onDidChangeDiagnostics with uri filter)                                          |
+| FR-4 (Command palette — `alupec.lintWorkspace`)         | `extension.ts:170-189`, `package.json:24` (manifest entry), title `"ALUPEC: Lint Workspace"`                                               |
+| FR-7 (Workspace lint — discovery)                       | `commands/lint-workspace.ts:9-10` (LINT_WORKSPACE_INCLUDE/EXCLUDE), `commands/lint-workspace.ts:71` (findFiles call)                       |
+| FR-7 (Workspace lint — concurrency)                     | `commands/lint-workspace.ts:91`, `utils/concurrency.ts:46-117`                                                                             |
+| FR-7 (Workspace lint — progress + cancellation)         | `commands/lint-workspace.ts:79-128` (withProgress + AbortController bridge)                                                                |
+| FR-7 (Workspace lint — exclude paths)                   | `commands/lint-workspace.ts:10` (`**/{node_modules,.git,dist,build,.next}/**`)                                                             |
+| FR-7 (Workspace lint — diagnostics aggregate + persist) | `commands/lint-workspace.ts:108` (setDiagnostics, no auto-clear), test "persists diagnostics on the shared collection"                     |
 
 T-20 acceptance:
+
 - "Never exceeds N in-flight workers" → test "respects concurrency cap (never exceeds N in-flight)" passes with `peak === 4` for concurrency=4, `peak === 1` for concurrency=1
 - "AbortSignal causes pending workers to short-circuit" → test "outer cancellation skips pending items and aborts in-flight workers"
 - "Vitest covers: 1-worker, N-worker, cancellation mid-queue, error in worker (queue continues)" → 9 tests covering all four cases
 
 T-21 acceptance:
+
 - "50-file workspace lints in <10s (default concurrency=4)" → covered by Wave 5 manual smoke (timing acceptance)
 - "Cancellation stops mid-run; in-flight files allowed to finish, no orphan listeners" → test "honors cancellation: in-flight worker aborts and pending items are skipped"; explicit `cancelSub.dispose()` in `finally` block (lint-workspace.ts:127)
 - "Excluded paths skipped" → test "uses the FR-7 include + exclude globs when discovering files"
@@ -202,12 +210,14 @@ T-21 acceptance:
 - "Per-file diagnostics persist after command completes" → test "persists diagnostics on the shared collection (does not clear after run)"
 
 T-22 acceptance:
+
 - "Updates within one frame on diagnostic change" → `attachStatusBar` subscribes to `onDidChangeDiagnostics`; refresh is synchronous
 - "Hidden for non-md/mdx editors" → tests "hides the item when no editor is active" + "hides the item when the active editor is not markdown/mdx"
 - "Click opens Problems panel" → `status-bar.ts:142` sets `item.command = 'workbench.actions.view.problems'`
 - "No update fires on docs from other extensions" → `status-bar.ts:158-167` (uri filter) + `status-bar.ts:91-98` (source filter in countAlupecDiagnostics)
 
 T-23 acceptance:
+
 - "All six commands appear in command palette" → `jq -e '.contributes.commands | length == 6' packages/vscode-papia/package.json` returns true (verified)
 - "All settings appear in VS Code Settings UI under 'ALUPEC'" → `package.json` `contributes.configuration` has 6 properties (configPath, debounceMs, treatWarningsAsErrors, enableLLMSuggest, dialect, lintWorkspaceConcurrency)
 - "`pnpm -C packages/vscode-papia build` produces a single `dist/extension.js`" → `tsc` clean; `dist/extension.js` exists
@@ -220,8 +230,9 @@ Confessed soft items: cancellation test asserts queue-level outcome rather than 
 **Verdict**: PASS — recorded as wave-4 self-review (no separate reviewer agent dispatched per orchestrator-mode default).
 
 **Notes — items to monitor in Wave 5**:
+
 1. **T-24 esbuild config** — verify the bundled output stays <500KB and that `external: ["vscode"]` keeps the API host-provided. Watch for tree-shaking issues with `@google/generative-ai` in the bundle (llm-core's only heavy dep).
-2. **T-25 vsce package** — `--no-dependencies` flag is mandatory; otherwise vsce tries to install workspace:* deps from the registry and fails.
+2. **T-25 vsce package** — `--no-dependencies` flag is mandatory; otherwise vsce tries to install workspace:\* deps from the registry and fails.
 3. **T-28 manual smoke** must specifically verify:
    - Workspace lint on a 50-file folder completes in <10s (default concurrency=4).
    - Cancel mid-run during workspace lint stops cleanly (no error toast, partial Problems panel correct).
@@ -244,13 +255,13 @@ Wave 5 tasks T-24..T-28 remain `Status: DEFERRED` from initial plan. To activate
 
 …and at the resume gate select Wave 5. Tasks ready to start:
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-24 | esbuild bundler config | S | Yes (T-23 done) |
-| T-25 | `.vsix` package script | S | Yes (T-24 will be done) |
-| T-26 | GitHub Releases workflow | S | Yes (T-25 will be done) |
-| T-27 | README with sideload instructions | S | Yes (T-25 will be done) |
-| T-28 | Manual smoke in Extension Development Host | M | Yes (T-23 done; T-24, T-25 will be done) |
+| Task | Title                                      | Effort | Dependencies Met?                        |
+| ---- | ------------------------------------------ | ------ | ---------------------------------------- |
+| T-24 | esbuild bundler config                     | S      | Yes (T-23 done)                          |
+| T-25 | `.vsix` package script                     | S      | Yes (T-24 will be done)                  |
+| T-26 | GitHub Releases workflow                   | S      | Yes (T-25 will be done)                  |
+| T-27 | README with sideload instructions          | S      | Yes (T-25 will be done)                  |
+| T-28 | Manual smoke in Extension Development Host | M      | Yes (T-23 done; T-24, T-25 will be done) |
 
 T-28 is the dedicated manual-smoke pass — it cannot be fully automated and must be performed in the Extension Development Host with the bundled `.vsix` and a fresh VS Code profile.
 

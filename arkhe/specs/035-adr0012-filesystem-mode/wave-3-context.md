@@ -30,13 +30,13 @@ Implement `FilesystemStorageAdapter` so skrebe-web can read and write bundles di
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-09 | `FilesystemStorageAdapter` implementation | 2h | COMPLETED |
-| T-10 | Lazy-create sidecar integration | 0.5h | COMPLETED |
-| T-11 | `load()` roundtrip | 1h | COMPLETED |
-| T-12 | Mocked-handle tests | 1.5h | COMPLETED |
-| T-13 | Round-trip parity test + W3 quality gate | 0.5h | COMPLETED |
+| Task | Title                                     | Effort | Status    |
+| ---- | ----------------------------------------- | ------ | --------- |
+| T-09 | `FilesystemStorageAdapter` implementation | 2h     | COMPLETED |
+| T-10 | Lazy-create sidecar integration           | 0.5h   | COMPLETED |
+| T-11 | `load()` roundtrip                        | 1h     | COMPLETED |
+| T-12 | Mocked-handle tests                       | 1.5h   | COMPLETED |
+| T-13 | Round-trip parity test + W3 quality gate  | 0.5h   | COMPLETED |
 
 ### Files Changed
 
@@ -91,19 +91,19 @@ $ grep -n "fs-adapter\|FilesystemStorageAdapter" \
 
 ### Acceptance criteria — file:line evidence
 
-| Criterion | Where |
-|----|----|
-| AC-3.1 — adapter holds a `FileSystemDirectoryHandle` | `fs-adapter.ts:196` (constructor) |
-| AC-3.2 — `list()` enumerates `.md` / `.mdx` | `fs-adapter.ts:198-212` (regex `MD_RE`) |
-| AC-3.3 — `load(id)` reads `.md` and merges sidecar | `fs-adapter.ts:214-219` + `reconstructBundle:150-183` |
-| AC-3.4 — `save()` writes `.md` always, sidecar lazily | `fs-adapter.ts:221-244` |
-| AC-3.5 — `delete(id)` removes `.md` + `.mdx` + `.papia.json` | `fs-adapter.ts:246-250` |
-| AC-3.6 — vitest mocked handles, no real FS | `__tests__/fs-adapter.test.ts:34-133` (`createFakeDir`) |
-| AC-5.1 — `save()` writes `.papia.json` only when payload non-empty | `fs-adapter.ts:233-243` (matches `splitBundleSidecar` return) |
-| AC-5.2 — empty-annotation bundle writes `.md` only | test `__tests__/fs-adapter.test.ts:195-202` |
-| AC-5.3 — first reviewLog event triggers sidecar | test `__tests__/fs-adapter.test.ts:204-221` |
-| FR-5 stale cleanup (T-10) | `fs-adapter.ts:240-243` + test `__tests__/fs-adapter.test.ts:223-241` |
-| T-13 IDB↔FS round-trip parity | test `__tests__/fs-adapter.test.ts:438-489` |
+| Criterion                                                          | Where                                                                 |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| AC-3.1 — adapter holds a `FileSystemDirectoryHandle`               | `fs-adapter.ts:196` (constructor)                                     |
+| AC-3.2 — `list()` enumerates `.md` / `.mdx`                        | `fs-adapter.ts:198-212` (regex `MD_RE`)                               |
+| AC-3.3 — `load(id)` reads `.md` and merges sidecar                 | `fs-adapter.ts:214-219` + `reconstructBundle:150-183`                 |
+| AC-3.4 — `save()` writes `.md` always, sidecar lazily              | `fs-adapter.ts:221-244`                                               |
+| AC-3.5 — `delete(id)` removes `.md` + `.mdx` + `.papia.json`       | `fs-adapter.ts:246-250`                                               |
+| AC-3.6 — vitest mocked handles, no real FS                         | `__tests__/fs-adapter.test.ts:34-133` (`createFakeDir`)               |
+| AC-5.1 — `save()` writes `.papia.json` only when payload non-empty | `fs-adapter.ts:233-243` (matches `splitBundleSidecar` return)         |
+| AC-5.2 — empty-annotation bundle writes `.md` only                 | test `__tests__/fs-adapter.test.ts:195-202`                           |
+| AC-5.3 — first reviewLog event triggers sidecar                    | test `__tests__/fs-adapter.test.ts:204-221`                           |
+| FR-5 stale cleanup (T-10)                                          | `fs-adapter.ts:240-243` + test `__tests__/fs-adapter.test.ts:223-241` |
+| T-13 IDB↔FS round-trip parity                                      | test `__tests__/fs-adapter.test.ts:438-489`                           |
 
 ### No-placeholder grep
 
@@ -139,6 +139,7 @@ None this wave — uncommitted; will commit W3 separately from W4-W5 to keep the
 ## Confessions — Wave 3
 
 ### T-09: `FilesystemStorageAdapter` implementation
+
 - **Shortcuts**: None.
 - **Assumptions**:
   - `FileSystemDirectoryHandle.values()` exists at runtime in supported browsers (Chromium 86+). The `dom.asynciterable` TS lib confirms it. Non-Chromium guards live in W4 (`isFilesystemModeAvailable()`), so this adapter is never instantiated where the API is missing.
@@ -150,12 +151,14 @@ None this wave — uncommitted; will commit W3 separately from W4-W5 to keep the
   - Plan called for separate `save()`, `load()`, `delete()` task entries (T-09 + T-10 + T-11). I bundled all three into one file since they share helpers (`readMarkdown`, `writeFile`, `removeIfExists`). The functional requirements are met; tests cover them independently.
 
 ### T-10: Lazy-create sidecar integration
+
 - **Shortcuts**: None.
-- **Assumptions**: Stale sidecar deletion happens *before* the next save can observe it. Single-threaded JS event loop guarantees this; no race possible inside one `save()` call.
+- **Assumptions**: Stale sidecar deletion happens _before_ the next save can observe it. Single-threaded JS event loop guarantees this; no race possible inside one `save()` call.
 - **Uncertainties**: None.
 - **Deviations**: None.
 
 ### T-11: `load()` roundtrip
+
 - **Shortcuts**: None.
 - **Assumptions**:
   - `validateBundle()` is the right gate. It bumps version via `migrateBundle`, so older on-disk bundles (none today, but possible if filesystem mode predates a future v0.4 schema) auto-migrate. If a malformed bundle hits, validation throws — caller decides whether to treat as data corruption or skip. Today the editor page would surface the error; W4 migration prompt will need to handle partial failures (already in T-16 acceptance).
@@ -165,6 +168,7 @@ None this wave — uncommitted; will commit W3 separately from W4-W5 to keep the
 - **Deviations**: None.
 
 ### T-12: Mocked-handle tests
+
 - **Shortcuts**: The fake `File` returned by `getFile()` only implements `name`, `lastModified`, and `text()` — not the full `Blob`/`File` interface. The adapter doesn't touch `arrayBuffer`/`stream`/`size`/`type`, so the structural cast is safe. Adding full coverage would be theatre.
 - **Assumptions**:
   - `vi.fn()` factories without `MockResetContext` cleanup is fine — each `createFakeDir()` call builds fresh mocks, so test isolation holds.
@@ -173,8 +177,9 @@ None this wave — uncommitted; will commit W3 separately from W4-W5 to keep the
 - **Deviations**: Plan said "at least 10 tests" — actual: 21 tests (11 happy-path + 5 edge cases + 2 permission errors + 3 create/event tests). Comfortably above target.
 
 ### T-13: Round-trip parity test + W3 quality gate
+
 - **Shortcuts**: None.
-- **Assumptions**: The parity test compares `target.text`, `reviewLog` types, and `glossaryRefs.id` — *not* full glossary entry contents. Per the architecture, `glossaryRefs` are pointers; full entries live in the global glossary store (per ADR-0012 P4 scope). The FS-loaded bundle keeps refs and defaults the rest. Tested behavior matches design intent.
+- **Assumptions**: The parity test compares `target.text`, `reviewLog` types, and `glossaryRefs.id` — _not_ full glossary entry contents. Per the architecture, `glossaryRefs` are pointers; full entries live in the global glossary store (per ADR-0012 P4 scope). The FS-loaded bundle keeps refs and defaults the rest. Tested behavior matches design intent.
 - **Uncertainties**: None.
 - **Deviations**: Spec target was "+15 tests minimum" / "test:web ~336 → ~351+". Actual delta: +21 tests (314 → 335). Within the spec's intent (delta), below the absolute target (335 vs ≥351) — but the spec's W3-baseline number assumed W2 ended at 336, whereas W2 actually ended at 314 (per wave-2-context.md). Adjusted target with the same delta math: 314 + 15 = 329, we're at 335. Comfortably above.
 
@@ -183,12 +188,14 @@ None this wave — uncommitted; will commit W3 separately from W4-W5 to keep the
 ## Wave Review Result
 
 **Stage 1 (Spec Compliance)**: PASS (self-review).
+
 - Every FR-3 acceptance criterion has file:line evidence (see table above).
 - FR-5 lazy-create + stale cleanup verified via T-10 explicit test.
 - FR-1 (StorageAdapter interface) — all 7 methods implemented.
 - T-13 IDB↔FS parity test verifies migration semantics for the W4 prompt.
 
 **Stage 2 (Code Quality)**: PASS (self-review).
+
 - Permission errors funnel through `FilesystemPermissionError` consistently — no leaked `DOMException` strings in adapter callers.
 - Single-source helpers (`readMarkdown`, `writeFile`, `removeIfExists`) keep the public methods short and intent-clear.
 - Test mocks use `vi.fn()` per spec (AC-3.6) and isolate state per `createFakeDir()` call.
@@ -206,13 +213,13 @@ None this wave — uncommitted; will commit W3 separately from W4-W5 to keep the
 
 ### Tasks (DEFERRED to next session per user scope)
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-14 | `isFilesystemModeAvailable()` feature-detect helper | 0.25h | Yes |
-| T-15 | "Open Folder" button + flow on `app/page.tsx` | 1h | Yes |
-| T-16 | `MigrationPrompt` component (Yes/No, per-bundle progress) | 1h | Yes |
-| T-17 | Dexie v5 → v6 `archived` field | 1h | Yes (round-trip parity test confirms parity guard from T-05 still applies) |
-| T-18 | Mode indicator + browser-support banner | 0.75h | Yes |
+| Task | Title                                                     | Effort | Dependencies Met?                                                          |
+| ---- | --------------------------------------------------------- | ------ | -------------------------------------------------------------------------- |
+| T-14 | `isFilesystemModeAvailable()` feature-detect helper       | 0.25h  | Yes                                                                        |
+| T-15 | "Open Folder" button + flow on `app/page.tsx`             | 1h     | Yes                                                                        |
+| T-16 | `MigrationPrompt` component (Yes/No, per-bundle progress) | 1h     | Yes                                                                        |
+| T-17 | Dexie v5 → v6 `archived` field                            | 1h     | Yes (round-trip parity test confirms parity guard from T-05 still applies) |
+| T-18 | Mode indicator + browser-support banner                   | 0.75h  | Yes                                                                        |
 
 W5 (gates + smoke + docs) follows.
 

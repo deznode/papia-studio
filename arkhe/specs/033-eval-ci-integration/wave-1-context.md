@@ -32,10 +32,10 @@ Two surgical code changes + one workflow file:
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Add `topK` option to `GeminiProviderOptions` | S | COMPLETED |
-| T-02 | Unit test — `topK` reaches `generationConfig` | S | COMPLETED |
+| Task | Title                                         | Effort | Status    |
+| ---- | --------------------------------------------- | ------ | --------- |
+| T-01 | Add `topK` option to `GeminiProviderOptions`  | S      | COMPLETED |
+| T-02 | Unit test — `topK` reaches `generationConfig` | S      | COMPLETED |
 
 ### Files Changed
 
@@ -54,14 +54,14 @@ A  arkhe/specs/033-eval-ci-integration/wave-1-context.md      (this file)
 
 ### Quality Gate Evidence
 
-| # | Gate | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Task completion | PASS | tasks.md: T-01, T-02 → COMPLETED |
-| 2 | File evidence | PASS | `git diff --stat` → `gemini.ts` +3, `gemini.test.ts` new |
-| 3 | Tests green | PASS | `pnpm -C packages/llm-core test` → 53/53; `pnpm test:web` → 301/301 |
-| 4 | No placeholders | PASS | `grep -E 'TODO\|FIXME\|NotImplementedError'` on changed files → 0 matches |
-| 5 | Acceptance criteria | PASS | T-01 AC mapped to gemini.ts:7-13 (interface), gemini.ts:48 (spread); T-02 AC mapped to gemini.test.ts:38-44 (present), 46-51 (absent), 53-67 (temperature back-compat) |
-| 6 | Confessions recorded | PASS | This file's `## Confessions` section |
+| #   | Gate                 | Status | Evidence                                                                                                                                                               |
+| --- | -------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Task completion      | PASS   | tasks.md: T-01, T-02 → COMPLETED                                                                                                                                       |
+| 2   | File evidence        | PASS   | `git diff --stat` → `gemini.ts` +3, `gemini.test.ts` new                                                                                                               |
+| 3   | Tests green          | PASS   | `pnpm -C packages/llm-core test` → 53/53; `pnpm test:web` → 301/301                                                                                                    |
+| 4   | No placeholders      | PASS   | `grep -E 'TODO\|FIXME\|NotImplementedError'` on changed files → 0 matches                                                                                              |
+| 5   | Acceptance criteria  | PASS   | T-01 AC mapped to gemini.ts:7-13 (interface), gemini.ts:48 (spread); T-02 AC mapped to gemini.test.ts:38-44 (present), 46-51 (absent), 53-67 (temperature back-compat) |
+| 6   | Confessions recorded | PASS   | This file's `## Confessions` section                                                                                                                                   |
 
 ### Build Status
 
@@ -92,12 +92,14 @@ A  arkhe/specs/033-eval-ci-integration/wave-1-context.md      (this file)
 ## Confessions — Wave 1
 
 ### T-01: Add `topK` option to `GeminiProviderOptions`
+
 - **Shortcuts**: None — single conditional spread, mirrors the existing `maxOutputTokens` pattern.
 - **Assumptions**: `@google/generative-ai` SDK v0.24.x accepts `topK` in `generationConfig` (per Google's published API; runtime confirmation deferred to Wave 2 parity test T-04 and Wave 4 smoke run).
 - **Uncertainties**: None — both branches (present + absent) are tested.
 - **Deviations**: None.
 
 ### T-02: Unit test — `topK` reaches `generationConfig`
+
 - **Shortcuts**: Used class-form mock for `GoogleGenerativeAI` after a one-shot iteration — initial arrow-function form failed because arrow functions are not constructable. The class form is unambiguous and short.
 - **Assumptions**: Vitest 4.1.5 hoists `vi.mock` correctly with a class declaration that closes over a module-scope `vi.fn()`. Verified empirically: 53/53 tests pass.
 - **Uncertainties**: None — 5 assertions, all deterministic.
@@ -111,11 +113,12 @@ A  arkhe/specs/033-eval-ci-integration/wave-1-context.md      (this file)
 **Stage 2 (Code Quality)**: PASS
 **Verdict**: PASS
 **Notes**: Clean pass. All three confessed weak spots resolved by reviewer:
+
 1. Class-form mock for `GoogleGenerativeAI` is sound — `vi.mock` hoisting + `beforeEach` resets correctly isolate tests.
 2. `@google/generative-ai` SDK has supported `topK` in `generationConfig` since v0.1; runtime confirmation deferred to T-04/T-09 is acceptable.
 3. Test placement at `src/__tests__/gemini.test.ts` matches established convention (`suggest.test.ts`, `prompts.test.ts`).
-Stage 2 also noted strengths: `not.toHaveProperty` is the stricter (correct) assertion vs checking for `undefined`, and the `temperature: 0 + topK: 1` combo test directly mirrors the eval use-case.
-**Fix cycles**: 0
+   Stage 2 also noted strengths: `not.toHaveProperty` is the stricter (correct) assertion vs checking for `undefined`, and the `temperature: 0 + topK: 1` combo test directly mirrors the eval use-case.
+   **Fix cycles**: 0
 
 ---
 
@@ -123,10 +126,10 @@ Stage 2 also noted strengths: `not.toHaveProperty` is the stricter (correct) ass
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-03 | `runner.ts` `callStandalone` branch + `EVAL_STANDALONE` gating | M | Yes (T-01 ✓) |
-| T-04 | Standalone vs HTTP parity test (3 golden pairs) | M | Yes (T-01 ✓, T-02 ✓, T-03 → in-wave) |
+| Task | Title                                                          | Effort | Dependencies Met?                    |
+| ---- | -------------------------------------------------------------- | ------ | ------------------------------------ |
+| T-03 | `runner.ts` `callStandalone` branch + `EVAL_STANDALONE` gating | M      | Yes (T-01 ✓)                         |
+| T-04 | Standalone vs HTTP parity test (3 golden pairs)                | M      | Yes (T-01 ✓, T-02 ✓, T-03 → in-wave) |
 
 ### Files to Modify
 

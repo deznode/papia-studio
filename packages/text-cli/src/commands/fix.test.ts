@@ -1,4 +1,12 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,13 +46,17 @@ function captureIo() {
   const stderrChunks: string[] = [];
   const stdout = new Writable({
     write(chunk, _enc, cb) {
-      stdoutChunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      stdoutChunks.push(
+        Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk)
+      );
       cb();
     },
   });
   const stderr = new Writable({
     write(chunk, _enc, cb) {
-      stderrChunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      stderrChunks.push(
+        Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk)
+      );
       cb();
     },
   });

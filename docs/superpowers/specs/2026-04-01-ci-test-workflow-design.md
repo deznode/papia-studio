@@ -28,15 +28,15 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - '**/*.md'
-      - '**/README*'
-      - 'docs/**'
+      - "**/*.md"
+      - "**/README*"
+      - "docs/**"
   pull_request:
     branches: [main]
     paths-ignore:
-      - '**/*.md'
-      - '**/README*'
-      - 'docs/**'
+      - "**/*.md"
+      - "**/README*"
+      - "docs/**"
 ```
 
 Concurrency control cancels in-progress runs on the same branch:
@@ -57,6 +57,7 @@ Reusable action following the pattern from the nosilha project:
 4. `pnpm install --frozen-lockfile`
 
 Inputs:
+
 - `node-version` (default: reads `.nvmrc`)
 - `install-dependencies` (default: `true`)
 
@@ -64,6 +65,7 @@ Inputs:
 
 **Needs:** Node + pnpm + Python + uv
 **Steps:**
+
 1. Checkout
 2. Setup Node + pnpm (composite action)
 3. Setup uv (`astral-sh/setup-uv@v8`, `enable-cache: true`, `python-version: "3.11"`)
@@ -82,6 +84,7 @@ Inputs:
 
 **Needs:** Node + pnpm only
 **Steps:**
+
 1. Checkout
 2. Setup Node + pnpm (composite action) — `postinstall` runs `pnpm build:core`
 3. Run tests sequentially:
@@ -96,6 +99,7 @@ Sequential because `test:web` imports from `@papia/text-core` which must be buil
 
 **Needs:** Python + uv only (no Node)
 **Steps:**
+
 1. Checkout
 2. Setup uv (`astral-sh/setup-uv@v8`, `enable-cache: true`, `python-version: "3.11"`)
 3. Install and test:
@@ -124,18 +128,18 @@ This is the single source of truth for pnpm version, used by both `pnpm/action-s
 
 ## Caching Strategy
 
-| Cache | Key | Action |
-|-------|-----|--------|
-| pnpm store | `runner.os + hashFiles('pnpm-lock.yaml')` | `actions/cache@v4` in composite action |
-| uv packages | Automatic via `astral-sh/setup-uv` | `enable-cache: true` |
+| Cache       | Key                                       | Action                                 |
+| ----------- | ----------------------------------------- | -------------------------------------- |
+| pnpm store  | `runner.os + hashFiles('pnpm-lock.yaml')` | `actions/cache@v4` in composite action |
+| uv packages | Automatic via `astral-sh/setup-uv`        | `enable-cache: true`                   |
 
 ## Files to Create/Modify
 
-| File | Action |
-|------|--------|
-| `.github/workflows/ci.yml` | Create — main CI workflow |
-| `.github/actions/setup-node-pnpm/action.yml` | Create — composite action |
-| `package.json` | Modify — add `packageManager` field |
+| File                                         | Action                              |
+| -------------------------------------------- | ----------------------------------- |
+| `.github/workflows/ci.yml`                   | Create — main CI workflow           |
+| `.github/actions/setup-node-pnpm/action.yml` | Create — composite action           |
+| `package.json`                               | Modify — add `packageManager` field |
 
 ## Success Criteria
 

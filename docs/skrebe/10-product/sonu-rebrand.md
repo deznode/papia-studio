@@ -20,11 +20,11 @@ The `examples/` folder contains TypeScript component sketches that follow the co
 
 ## What changes · three things
 
-| # | Change | Where | Why |
-|---|---|---|---|
-| **01** | Introduce **Sonu** as the umbrella mark | `packages/skrebe-web/src/app/icon.svg` (the favicon), the Papia Studio landing header, OG cards, the parent footer | Today the Skrebe `K` is doing umbrella duty even though it's a sub-product. Sonu means "speech-becomes-text" — exactly what Papia Studio does. |
-| **02** | **Replace the Papia ASR mic surface** with a live Sonu | `packages/skrebe-web/src/components/RecordingInterface.tsx` (or equivalent) — replace the waveform-row indicator AND the blue mic button with one animated `<SonuLive>` | One element doing three jobs (mark, indicator, button) instead of two competing affordances. |
-| **03** | **Extend the `Skrebe` + flag-bar wordmark** to a system | New `<WordmarkWithFlag>` component, used on Papia ASR product page + a Papia Studio brand page | The bold wordmark with the 4:1:1 blue/gold/red rule on the Skrebe drafts home is the strongest brand asset in the live app — extending it locks the family together. |
+| #      | Change                                                  | Where                                                                                                                                                                   | Why                                                                                                                                                                  |
+| ------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **01** | Introduce **Sonu** as the umbrella mark                 | `packages/skrebe-web/src/app/icon.svg` (the favicon), the Papia Studio landing header, OG cards, the parent footer                                                      | Today the Skrebe `K` is doing umbrella duty even though it's a sub-product. Sonu means "speech-becomes-text" — exactly what Papia Studio does.                       |
+| **02** | **Replace the Papia ASR mic surface** with a live Sonu  | `packages/skrebe-web/src/components/RecordingInterface.tsx` (or equivalent) — replace the waveform-row indicator AND the blue mic button with one animated `<SonuLive>` | One element doing three jobs (mark, indicator, button) instead of two competing affordances.                                                                         |
+| **03** | **Extend the `Skrebe` + flag-bar wordmark** to a system | New `<WordmarkWithFlag>` component, used on Papia ASR product page + a Papia Studio brand page                                                                          | The bold wordmark with the 4:1:1 blue/gold/red rule on the Skrebe drafts home is the strongest brand asset in the live app — extending it locks the family together. |
 
 ## What does NOT change
 
@@ -40,18 +40,19 @@ The `examples/` folder contains TypeScript component sketches that follow the co
 
 Both variants are exported. **They are the same mark in two postures.**
 
-|  | **Sonu A — Outline** | **Sonu D — Solid chip** |
-|---|---|---|
-| File | `assets/sonu-mark-a.svg` | `assets/sonu-mark-d.svg` |
-| Variant prop | `variant="outline"` | `variant="solid"` (default) |
-| Fill | None — strokes use `currentColor` | Filled blue tile `#2B4ACB`, white internals |
-| Inherits theme color? | Yes — colour any way you want via CSS | No — locked to brand blue |
-| Best at scale | 64px+ (waveform reads clearly) | 16–48px (silhouette holds at favicon size) |
-| **Use for** | Hero illustrations, recording surface (live), splash, animated states, dark backgrounds where you want it in flag-gold | Top-left header chip, favicon, OG card mark, app-launcher tile, product cards |
+|                       | **Sonu A — Outline**                                                                                                   | **Sonu D — Solid chip**                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| File                  | `assets/sonu-mark-a.svg`                                                                                               | `assets/sonu-mark-d.svg`                                                      |
+| Variant prop          | `variant="outline"`                                                                                                    | `variant="solid"` (default)                                                   |
+| Fill                  | None — strokes use `currentColor`                                                                                      | Filled blue tile `#2B4ACB`, white internals                                   |
+| Inherits theme color? | Yes — colour any way you want via CSS                                                                                  | No — locked to brand blue                                                     |
+| Best at scale         | 64px+ (waveform reads clearly)                                                                                         | 16–48px (silhouette holds at favicon size)                                    |
+| **Use for**           | Hero illustrations, recording surface (live), splash, animated states, dark backgrounds where you want it in flag-gold | Top-left header chip, favicon, OG card mark, app-launcher tile, product cards |
 
 **Rule of thumb:** if you can see the bubble outline at the size you're rendering at, use A. If the mark needs to read as "a tile" alongside other product chips, use D.
 
 **Specifically in your app:**
+
 - `app/icon.svg` (favicon) → **D** (cleaner at 32×32, 16×16)
 - Top-left of papia.studio → **D** (matches the chip language of the product cards)
 - Papia ASR recording surface (the big one in the middle) → **A** (gets the live animation; outline reads at large scale)
@@ -62,11 +63,11 @@ Both variants are exported. **They are the same mark in two postures.**
 
 ## Files in `assets/`
 
-| File | What it is |
-|---|---|
-| `sonu-mark-a.svg` | Outline mark, 64×64 viewBox. Uses `currentColor` so it inherits theme. Gold cursor block uses `var(--accent, #E5A83B)`. |
-| `sonu-mark-d.svg` | Solid chip variant — hardcoded brand blue background, white internals. Same 64×64 viewBox. |
-| `sonu-live.svg` | Animated version of A with a `<style>` block (waveform bobs, gold cursor blinks at 1.1s). Respects `prefers-reduced-motion`. |
+| File              | What it is                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `sonu-mark-a.svg` | Outline mark, 64×64 viewBox. Uses `currentColor` so it inherits theme. Gold cursor block uses `var(--accent, #E5A83B)`.      |
+| `sonu-mark-d.svg` | Solid chip variant — hardcoded brand blue background, white internals. Same 64×64 viewBox.                                   |
+| `sonu-live.svg`   | Animated version of A with a `<style>` block (waveform bobs, gold cursor blinks at 1.1s). Respects `prefers-reduced-motion`. |
 
 All three SVGs are clean — no embedded raster, no inline styles outside the `<style>` block in `sonu-live.svg`, no third-party fonts.
 
@@ -85,20 +86,21 @@ TypeScript React components matching the codebase's existing icon component styl
 
 All values are already in `packages/skrebe-web/src/app/globals.css` — no new tokens required.
 
-| Purpose | Token | Hex (light) |
-|---|---|---|
-| Marks (outline mode), CTAs | `--primary` | `#2B4ACB` (oklch 0.546 0.245 264) |
-| Gold cursor block, accents | `--accent` | `#E5A83B` (oklch 0.679 0.181 68) |
-| FlagBar / WordmarkWithFlag · blue | `--flag-blue` | `#2B4ACB` |
-| FlagBar / WordmarkWithFlag · gold | `--flag-gold` | `#E5C24B` |
-| FlagBar / WordmarkWithFlag · red | `--flag-red` | `#C0392B` |
-| Body | `--foreground` | `#1F1F1F` |
-| Muted body | `--foreground-muted` | oklch(0.45 0 0) |
-| Card bg | `--card`, `--background` | `#FFFFFF` |
-| Card bg secondary | `--background-secondary` | oklch(0.985 0 0) |
-| Border | `--border` | oklch(0.922 0 0) |
+| Purpose                           | Token                    | Hex (light)                       |
+| --------------------------------- | ------------------------ | --------------------------------- |
+| Marks (outline mode), CTAs        | `--primary`              | `#2B4ACB` (oklch 0.546 0.245 264) |
+| Gold cursor block, accents        | `--accent`               | `#E5A83B` (oklch 0.679 0.181 68)  |
+| FlagBar / WordmarkWithFlag · blue | `--flag-blue`            | `#2B4ACB`                         |
+| FlagBar / WordmarkWithFlag · gold | `--flag-gold`            | `#E5C24B`                         |
+| FlagBar / WordmarkWithFlag · red  | `--flag-red`             | `#C0392B`                         |
+| Body                              | `--foreground`           | `#1F1F1F`                         |
+| Muted body                        | `--foreground-muted`     | oklch(0.45 0 0)                   |
+| Card bg                           | `--card`, `--background` | `#FFFFFF`                         |
+| Card bg secondary                 | `--background-secondary` | oklch(0.985 0 0)                  |
+| Border                            | `--border`               | oklch(0.922 0 0)                  |
 
 **Typography**
+
 - Sans (everything): `Inter` 400/500/600/700/800.
 - Mono (transcripts, code glyphs, kbd chips): `JetBrains Mono` 400/500/600.
 - Wordmark uses `800` weight + `-0.04em` letter-spacing.
@@ -173,10 +175,10 @@ Everything in `assets/` is new and original to this rebrand. The marks reference
 
 ## Reference files in this bundle
 
-| File | What it shows |
-|---|---|
-| `Papia Studio Sonu Applied.html` | **Primary reference.** Before/after for each surface, brand hierarchy diagram, wordmark+flag-bar system. Open this first. |
-| `Papia Studio Sonu Direction.html` | Deep dive on the Sonu mark itself — four micro-variants, color treatments, size ladder, animation. Open this when picking a variant. |
+| File                                   | What it shows                                                                                                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Papia Studio Sonu Applied.html`       | **Primary reference.** Before/after for each surface, brand hierarchy diagram, wordmark+flag-bar system. Open this first.             |
+| `Papia Studio Sonu Direction.html`     | Deep dive on the Sonu mark itself — four micro-variants, color treatments, size ladder, animation. Open this when picking a variant.  |
 | `Papia Studio Brand Explorations.html` | The original six-direction exploration (Sonu, Konversa, Diamanti, Tekla, Pena, Sirkulu) that led to the Sonu pick. Archive / context. |
 
 Open any of these in a browser — they're self-contained and pull fonts from Google Fonts. They reference `design-system/` and the marks/applications JSX files in the same folder, so keep the relative paths intact if you copy them elsewhere.

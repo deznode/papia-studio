@@ -58,13 +58,14 @@ Goal: from the narrowed Docling version, identify the specific transitive packag
 
 Goal: decide path (a), (b), or (c) per the spec's success bar, with rationale.
 
-| Path | When to choose | Cost |
-|---|---|---|
+| Path                           | When to choose                                                                                                                                                       | Cost                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | (a) Downstream code adjustment | If the parser change is a deliberate, documented behavior change that can be normalized in `extract_dictionary.py` (e.g., new tokenization rule we can post-process) | M–L (1–4h) — prototype in worktree, re-verify both gates, then merge |
-| (b) Accept + update gates | If the new behavior is genuinely correct and the existing `wordlist.test.ts` gates were over-fit to 2.69.x output | M (1–2h) — update the failing 4 assertions, document why |
-| (c) Stay on 2.69.x | If the transitive cannot be pinned and the new behavior cannot be cheaply normalized; defer until there's a forcing function (security patch, etc.) | XS (0h) — already at HEAD |
+| (b) Accept + update gates      | If the new behavior is genuinely correct and the existing `wordlist.test.ts` gates were over-fit to 2.69.x output                                                    | M (1–2h) — update the failing 4 assertions, document why             |
+| (c) Stay on 2.69.x             | If the transitive cannot be pinned and the new behavior cannot be cheaply normalized; defer until there's a forcing function (security patch, etc.)                  | XS (0h) — already at HEAD                                            |
 
 Document the decision in `result.md` with:
+
 - Bisection table from Phase 1
 - Transitive identification + behavioral description from Phase 2
 - Selected path + rationale
@@ -97,13 +98,13 @@ pytest alone is insufficient because it tests pipeline shape (entry count band, 
 
 ## Risk Register
 
-| Risk | Likelihood | Mitigation |
-|---|---|---|
-| Docling versions don't resolve cleanly when partial-pinning transitives | M | Phase 2 step explicitly tries this and exits early to path (b) or (c) if not feasible |
-| Bisection finds no clean introduction point (multiple changes contribute) | L | Document as "multi-source regression" and recommend (b) or (c) |
-| The behavior change is intentional and ALUPEC-correct (not a regression at all) | L | Characterize in Phase 2; if true, path (b) is the right call and `wordlist.test.ts` was over-fit |
-| Worktree lock-state pollutes main accidentally | L | Worktree isolation + explicit `git checkout --` between bisection steps |
-| Time budget exceeded with no answer | M | 4h hard limit; if hit, document partial findings and close as "investigated, deferred" |
+| Risk                                                                            | Likelihood | Mitigation                                                                                       |
+| ------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| Docling versions don't resolve cleanly when partial-pinning transitives         | M          | Phase 2 step explicitly tries this and exits early to path (b) or (c) if not feasible            |
+| Bisection finds no clean introduction point (multiple changes contribute)       | L          | Document as "multi-source regression" and recommend (b) or (c)                                   |
+| The behavior change is intentional and ALUPEC-correct (not a regression at all) | L          | Characterize in Phase 2; if true, path (b) is the right call and `wordlist.test.ts` was over-fit |
+| Worktree lock-state pollutes main accidentally                                  | L          | Worktree isolation + explicit `git checkout --` between bisection steps                          |
+| Time budget exceeded with no answer                                             | M          | 4h hard limit; if hit, document partial findings and close as "investigated, deferred"           |
 
 ## Acceptance Criteria
 

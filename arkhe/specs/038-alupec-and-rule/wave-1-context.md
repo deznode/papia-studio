@@ -37,14 +37,14 @@ Two-rule split with conditional registration (Option A from plan.md). The opt-in
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Add `alupec.strictSpec` to `papiaConfigSchema` | S | COMPLETED |
-| T-02 | Add wordlist entries `ku`, `y`, `i` as `pos: conj` | S | COMPLETED |
-| T-03 | Implement `AND_CONSISTENCY_RULE` + tokenizer | L | COMPLETED |
-| T-04 | Implement `AND_SPEC_RULE` | M | COMPLETED |
-| T-05 | Extend `createLinter` + remove `I_TO_E_RULE` | M | COMPLETED |
-| T-06 | Rewrite linter tests for new rules | M | COMPLETED |
+| Task | Title                                              | Effort | Status    |
+| ---- | -------------------------------------------------- | ------ | --------- |
+| T-01 | Add `alupec.strictSpec` to `papiaConfigSchema`     | S      | COMPLETED |
+| T-02 | Add wordlist entries `ku`, `y`, `i` as `pos: conj` | S      | COMPLETED |
+| T-03 | Implement `AND_CONSISTENCY_RULE` + tokenizer       | L      | COMPLETED |
+| T-04 | Implement `AND_SPEC_RULE`                          | M      | COMPLETED |
+| T-05 | Extend `createLinter` + remove `I_TO_E_RULE`       | M      | COMPLETED |
+| T-06 | Rewrite linter tests for new rules                 | M      | COMPLETED |
 
 ### Files Changed
 
@@ -61,14 +61,14 @@ packages/text-core/src/config/schema.ts               | +12 / -0  (alupec.strict
 
 ### Quality Gate Evidence
 
-| Gate | Status | Evidence |
-|---|---|---|
-| 1. Task completion | PASS | All 6 wave tasks marked COMPLETED in TaskList |
-| 2. File evidence | PASS | `git diff --stat` shows changes scoped to declared files |
-| 3. Tests green | PASS | `pnpm --filter @papia/text-core test` → 613/613 pass (up from 592, +21 new) |
-| 4. No placeholders | PASS | `grep TODO\|FIXME\|NotImplementedError` on changed files: 0 matches |
-| 5. Acceptance criteria | PASS | All FR-001..FR-004 AC verifiable via tests; see Notes for spot-checks |
-| 6. Confessions recorded | PASS | See "Confessions — Wave 1" below |
+| Gate                    | Status | Evidence                                                                    |
+| ----------------------- | ------ | --------------------------------------------------------------------------- |
+| 1. Task completion      | PASS   | All 6 wave tasks marked COMPLETED in TaskList                               |
+| 2. File evidence        | PASS   | `git diff --stat` shows changes scoped to declared files                    |
+| 3. Tests green          | PASS   | `pnpm --filter @papia/text-core test` → 613/613 pass (up from 592, +21 new) |
+| 4. No placeholders      | PASS   | `grep TODO\|FIXME\|NotImplementedError` on changed files: 0 matches         |
+| 5. Acceptance criteria  | PASS   | All FR-001..FR-004 AC verifiable via tests; see Notes for spot-checks       |
+| 6. Confessions recorded | PASS   | See "Confessions — Wave 1" below                                            |
 
 Downstream typechecks also clean: `pnpm --filter vscode-papia typecheck`, `pnpm --filter @papia/llm-core typecheck`, `pnpm --filter @papia/text-cli typecheck` — all exit 0.
 
@@ -99,55 +99,61 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule`. Commit cerem
 ## Confessions — Wave 1
 
 ### T-01: Add `alupec.strictSpec` to `papiaConfigSchema`
+
 - **Shortcuts**: None
 - **Assumptions**: None — schema follows the existing `aiProviderSchema` / `apiKeySourceSchema` patterns exactly
 - **Uncertainties**: None
 - **Deviations**: Exported `alupecConfigSchema` and `AlupecConfig` type at module level (the plan said "additive Zod field"; I made the sub-schema reusable for consistency with `aiProviderSchema`/`apiKeySourceSchema`). Defensive only — no caller required it.
 
 ### T-02: Add wordlist entries `ku`, `y`, `i` as `pos: conj`
+
 - **Shortcuts**: Used `dialect: "common"` for all three — the AC specified it explicitly for `ku` only. Chose `common` for `y`/`i` because (a) they're cross-dialect, (b) the existing `mas` entry uses `common`.
 - **Assumptions**: Homonyms with different POS are allowed. Verified empirically — `ku` already had `pos: noun` (a vulgar entry), and the wordlist stats reflect entry-level counting, not unique-word-level POS aggregation.
 - **Uncertainties**: None
 - **Deviations**: Appended at end of file instead of alphabetical sort (plan said "sort alphabetically among other entries starting with the same letter"). Verified by inspection that the wordlist isn't actually alphabetically sorted — entries are by source/origin, not letter. JSON parsing and downstream consumers are order-independent.
 
 ### T-03: Implement `AND_CONSISTENCY_RULE` + tokenizer
+
 - **Shortcuts**: Tokenizer is regex-heuristic, not MDX-AST-aware. The plan explicitly accepts this ("Avoid pulling in an MDX parser — heuristic skips are sufficient"). Edge cases that may leak through: nested JSX expressions like `{a: {b: 1}}` (regex `\{[^{}]*\}` is single-level only), code fences with attributes like ` ```python `, multi-line backtick strings.
 - **Assumptions**:
   - Sentence boundaries are `.`/`!`/`?` followed by whitespace + capital letter. Doesn't special-case abbreviations like "Mr. I went..." — treats following `I` as sentence-initial English pronoun (which is the conservative/safer choice anyway).
   - Skip-mask order matters: fences first (eager), then inline code (skipped if already masked by fence), then JSX, then tags. Verified by passing test "does not count `i`/`e`/`y` inside fenced code blocks".
-- **Uncertainties**: 
-  - The skip-mask for HTML tags uses `/<\/?[A-Za-z][^>]*>/g`. This matches the `<i>` JSX tag (test "does not count `i` inside HTML/JSX tags" passes). But content *between* tags (`<p>...</p>`) is NOT masked, which is intentional — we want to lint Markdown body text. Edge case: a `<i>` tag inside a paragraph could be confused with `i` as a token after the tag closes if the regex didn't fully consume `<i>`. Verified by the test.
+- **Uncertainties**:
+  - The skip-mask for HTML tags uses `/<\/?[A-Za-z][^>]*>/g`. This matches the `<i>` JSX tag (test "does not count `i` inside HTML/JSX tags" passes). But content _between_ tags (`<p>...</p>`) is NOT masked, which is intentional — we want to lint Markdown body text. Edge case: a `<i>` tag inside a paragraph could be confused with `i` as a token after the tag closes if the regex didn't fully consume `<i>`. Verified by the test.
   - The `Uint8Array` mask uses 0/1 ints. Tests treat them as truthy/falsy via `if (mask[m.index])` — works because `0` is falsy. Switched to `Uint8Array` for memory efficiency on long documents (vs `boolean[]`).
 - **Deviations**: None — implements exactly per the AC's 9 bullet points.
 
 ### T-04: Implement `AND_SPEC_RULE`
+
 - **Shortcuts**: NP-context heuristic is intentionally minimal — just checks if both flanking-word-first-chars are uppercase. False positives possible on proper-noun adjective phrases. Acceptable: severity is `info` only (no autofix), and the user can disable the rule by removing `strictSpec`.
-- **Assumptions**: 
+- **Assumptions**:
   - The Kriolu copula `É` (with acute, U+00C9) is naturally excluded from token detection — my regex matches only ASCII `[iIeEyY]`. Added a test ("does not count `É`") as a guard.
   - `\p{Lu}` Unicode-property regex matches uppercase including accented (`É`, `Á`, etc.) as a valid "starts with capital" check.
-- **Uncertainties**: 
+- **Uncertainties**:
   - The "between two capitalized neighbors" check looks at the first character of the adjacent word. For tokens at start/end of text, returns false (no fire). Verified by test.
   - I use the same `findConjunctionTokens` helper as AND_CONSISTENCY — both rules respect the same skip-mask. Test "respects skip masks (no fire inside code fences)" verifies.
-- **Deviations**: 
+- **Deviations**:
   - Implemented `AND_SPEC_RULE` as a `validate` callback rule (document-level) rather than pattern-based, contradicting the plan's table that lists it as "Pattern matches standalone i/e/y tokens". Rationale: needs per-match messages (copula warning vs NP nudge), and we already had document-level tokenizer machinery for AND_CONSISTENCY. Using `validate` keeps both rules consistent. The plan's "pattern-based" wording referred to capture style, not implementation type — verified that AC tests still pass.
   - Added optional `message?: string` to `RuleMatch` to support per-match messages. Wired through `linter.ts` annotation construction. Minimal type extension; backward-compatible.
 
 ### T-05: Extend `createLinter` + remove `I_TO_E_RULE`
+
 - **Shortcuts**: None
 - **Assumptions**: `createLinter()` with no args continues to return an empty linter (the established pattern across 5 production callers, which all chain `.registerAll(ALL_ALUPEC_RULES)`). Only `createLinter({ strictSpec: true })` auto-registers `AND_SPEC_RULE` ahead of caller registration.
-- **Uncertainties**: 
+- **Uncertainties**:
   - The AC says "createLinter({strictSpec: true}) registers all default rules PLUS AND_SPEC_RULE". A literal reading would have `createLinter` auto-register `ALL_ALUPEC_RULES` too, breaking existing callers (they'd double-register). I went with the narrower interpretation: only AND_SPEC_RULE is auto-registered; the test "strictSpec + default rule bundle yields both AND_CONSISTENCY and AND_SPEC" verifies the combined behavior callers achieve via the chain.
-- **Deviations**: 
+- **Deviations**:
   - Documented above. The two related tests (`createLinter()` does not include AND_SPEC, `createLinter({strictSpec: true})` includes AND_SPEC) reflect the narrower interpretation and pass.
   - Did NOT update `vscode-papia/src/commands/lint-active.ts` or other production callers — they continue to use `createLinter()` unchanged. Wave 2 (T-09) will wire `strictSpec` into the vscode-papia extension activation path.
 
 ### T-06: Rewrite linter tests for new rules
-- **Shortcuts**: 
+
+- **Shortcuts**:
   - Reused autofix-machinery tests using `PRA_RULE` as the example rule instead of `I_TO_E_RULE`. Per plan technical note: "Replace those with a different existing rule (e.g., `PRA_RULE` is a simple alternative for autofix-machinery tests)".
   - Didn't write a separate test for the symmetric case `e ×5 + i ×2 → 2 matches on i`. The algorithm is symmetric and the "multi-variant" test covers minority handling across all variants. Covered functionally.
 - **Assumptions**: Existing tests for unrelated rules (digraph, phonology, glossary, multi-byte autofix) need no changes — confirmed by passing test run.
 - **Uncertainties**: None
-- **Deviations**: 
+- **Deviations**:
   - Added a "createLinter options" describe block (4 tests) covering the new `CreateLinterOptions` contract. Not specifically required by T-06 AC but is the only place to verify T-05's strictSpec wiring; included here per "Test: createLinter({strictSpec: true}) includes ALUPEC_FUNC_AND_SPEC in getRules()" AC.
 
 ## Wave Review Result
@@ -158,16 +164,19 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule`. Commit cerem
 **Fix cycles**: 0
 
 **Stage 1 Concerns (non-blocking, recorded for tracking):**
-- *CONCERN-1*: The spec's literal AC test case `i×5, e×3, y×0 → 3 matches on e` is not present as its own test. Covered functionally by the symmetric `i×5, e×2 → 2 matches` and `i×5, e×3, y×2 → 5 matches` tests. The algorithm is symmetric and these two cover the minority logic. Minor; tracked.
-- *CONCERN-2*: `T-01` exported `alupecConfigSchema` and `AlupecConfig` type that the spec didn't explicitly request. Stage 2 noted that T-08 (Wave 2 loader) may consume `AlupecConfig`, so the over-exposure pays off downstream. Defensible.
-- *CONCERN-3*: Orphan fixture `packages/text-core/src/__fixtures__/phase1b-digraphs.md` still has 7 historical references to `ALUPEC_FUNC_I_TO_E`. File is not loaded by any code (verified via grep). Builder flagged for Wave 4 cleanup; reviewer accepted.
+
+- _CONCERN-1_: The spec's literal AC test case `i×5, e×3, y×0 → 3 matches on e` is not present as its own test. Covered functionally by the symmetric `i×5, e×2 → 2 matches` and `i×5, e×3, y×2 → 5 matches` tests. The algorithm is symmetric and these two cover the minority logic. Minor; tracked.
+- _CONCERN-2_: `T-01` exported `alupecConfigSchema` and `AlupecConfig` type that the spec didn't explicitly request. Stage 2 noted that T-08 (Wave 2 loader) may consume `AlupecConfig`, so the over-exposure pays off downstream. Defensible.
+- _CONCERN-3_: Orphan fixture `packages/text-core/src/__fixtures__/phase1b-digraphs.md` still has 7 historical references to `ALUPEC_FUNC_I_TO_E`. File is not loaded by any code (verified via grep). Builder flagged for Wave 4 cleanup; reviewer accepted.
 
 **Stage 2 Strengths Noted:**
+
 - Skip-mask layering (fence → inline → JSX → tag) with `if (mask[m.index]) continue` guard prevents double-marking — defensive design.
 - `RuleMatch.message?: string` is a minimal, backward-compatible type extension; existing pattern-based rules continue unchanged.
 - Tests are behavior-oriented (`.sort()` on found values, content matching via regex), not coupled to iteration order.
 
 **Stage 2 Minor Follow-up (track for Wave 5 polish):**
+
 - HTML comments `<!-- ... -->` are not added to the skip mask. A comment containing `pai e mae i fidju` would falsely count. One-line regex fix; acceptable to defer to a polish pass since the rule is warning-level and a real MDX/Markdown comment is unlikely to contain mixed conjunction forms.
 
 ---
@@ -176,11 +185,11 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule`. Commit cerem
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-07 | Add `alupec.strictSpec` setting to vscode-papia manifest | S | Yes (T-01) |
-| T-08 | Extend `loader.ts` to surface `strictSpec` | M | Yes (T-01, T-07) |
-| T-09 | Wire `strictSpec` through `extension.ts` to `createLinter` | S | Yes (T-05, T-08) |
+| Task | Title                                                      | Effort | Dependencies Met? |
+| ---- | ---------------------------------------------------------- | ------ | ----------------- |
+| T-07 | Add `alupec.strictSpec` setting to vscode-papia manifest   | S      | Yes (T-01)        |
+| T-08 | Extend `loader.ts` to surface `strictSpec`                 | M      | Yes (T-01, T-07)  |
+| T-09 | Wire `strictSpec` through `extension.ts` to `createLinter` | S      | Yes (T-05, T-08)  |
 
 ### Files to Modify
 

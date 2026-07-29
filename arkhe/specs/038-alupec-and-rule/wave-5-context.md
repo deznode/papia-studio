@@ -34,9 +34,9 @@ Add `gp-019` (NP coordination → `ku`) and `gp-020` (clausal coordination → `
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-13 | Add golden pairs gp-019/gp-020 + eval | M | COMPLETED (manual smoke deferred) |
+| Task | Title                                 | Effort | Status                            |
+| ---- | ------------------------------------- | ------ | --------------------------------- |
+| T-13 | Add golden pairs gp-019/gp-020 + eval | M      | COMPLETED (manual smoke deferred) |
 
 ### Files Changed (Wave 5 only)
 
@@ -47,14 +47,14 @@ arkhe/eval/runs/gemini-2.5-flash-2026-05-13T13-04-38.550Z.json | new   (eval run
 
 ### Quality Gate Evidence
 
-| Gate | Status | Evidence |
-|---|---|---|
-| 1. Task completion | PASS | T-13 marked COMPLETED in tasks.md + TaskList |
-| 2. File evidence | PASS | `git diff --stat packages/skrebe-web/e2e/llm-regression/`: 1 file, +17/-1; new eval run JSON in `arkhe/eval/runs/` |
-| 3. Tests green | PASS | Deterministic: `pnpm -C packages/skrebe-web test:eval` → 40/40 pass. Live LLM: 18/20 pass (gp-019 2/3, gp-020 3/3, both new pairs PASS; 2 baseline failures unrelated) |
-| 4. No placeholders | PASS | `grep TODO\|FIXME\|NotImplementedError` on changed file: 0 matches |
-| 5. Acceptance criteria | PASS (eval portion) / DEFERRED (manual smoke) | See Notes |
-| 6. Confessions recorded | PASS | See "Confessions — Wave 5" below |
+| Gate                    | Status                                        | Evidence                                                                                                                                                               |
+| ----------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Task completion      | PASS                                          | T-13 marked COMPLETED in tasks.md + TaskList                                                                                                                           |
+| 2. File evidence        | PASS                                          | `git diff --stat packages/skrebe-web/e2e/llm-regression/`: 1 file, +17/-1; new eval run JSON in `arkhe/eval/runs/`                                                     |
+| 3. Tests green          | PASS                                          | Deterministic: `pnpm -C packages/skrebe-web test:eval` → 40/40 pass. Live LLM: 18/20 pass (gp-019 2/3, gp-020 3/3, both new pairs PASS; 2 baseline failures unrelated) |
+| 4. No placeholders      | PASS                                          | `grep TODO\|FIXME\|NotImplementedError` on changed file: 0 matches                                                                                                     |
+| 5. Acceptance criteria  | PASS (eval portion) / DEFERRED (manual smoke) | See Notes                                                                                                                                                              |
+| 6. Confessions recorded | PASS                                          | See "Confessions — Wave 5" below                                                                                                                                       |
 
 ### Live Eval Output (excerpt)
 
@@ -105,12 +105,13 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ## Confessions — Wave 5
 
 ### T-13: Add golden pairs gp-019/gp-020 + eval + e2e
+
 - **Shortcuts**:
   - Used `expectedKeywords: ["ku"]` (short keyword) for gp-019 — accepted the false-positive risk (`ku` appears as substring in `kuma`, `mtuk`, etc.) because the loadbearing assertion is `forbiddenPatterns`. If the model writes `Pandas e NumPy ... pa kuma siénsia` it would pass keyword-wise but fail forbidden-wise; net-net, the pair is still validating the right thing.
   - Did not iterate on gp-020's `forbiddenPatterns` against more verb-pair variants (e.g., `skuta i aprendi` with `i` is the canonical-correct form, so no need to forbid it; `obi e prende` is another plausible Portuguese-influenced form not currently caught). Three patterns cover the most likely cases; extending the list is a follow-up if a future regression slips through.
 - **Assumptions**:
   - The model will reliably use `ta` as the TMA marker for present-continuous verbs. Verified by the actual eval: 3/3 attempts produced `ta` in the gp-020 output.
-  - Best-of-3 pass semantics is acceptable for the new pairs (industry-standard practice for stochastic LLM eval). gp-019 having 1 failing attempt out of 3 is *informative* — the model is occasionally regressing to the Portuguese form, which is exactly what the policy is designed to prevent. The presence of a forbidden-pattern catch on that alternate validates the safety net.
+  - Best-of-3 pass semantics is acceptable for the new pairs (industry-standard practice for stochastic LLM eval). gp-019 having 1 failing attempt out of 3 is _informative_ — the model is occasionally regressing to the Portuguese form, which is exactly what the policy is designed to prevent. The presence of a forbidden-pattern catch on that alternate validates the safety net.
   - The 2 baseline failures (gp-001, gp-004) are pre-existing and out of scope. Confirmed by the harness's `No regressions vs baseline (16/18 → 18/20)` output.
 - **Uncertainties**:
   - Whether `gp-019`'s 2/3 pass rate will degrade over time as Gemini gets updated. Recommend re-running eval after Gemini version bumps and tightening prompts/examples if the rate drops below 2/3.
@@ -122,6 +123,7 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ## Wave Review Result
 
 **Self-review (single-task wave, no parallel two-stage):** PASS (with one deferred AC)
+
 - Stage 1 (Spec Compliance): All in-session ACs verified. Both new pairs PASS in the live eval; the harness explicitly confirms "No regressions". The 3 manual brief.mdx smoke ACs are deferred to local verification by the operator — recorded as Phase 5 follow-up checklist items, not skipped silently.
 - Stage 2 (Code Quality): Edits are minimal (2 JSON entries with consistent shape; included `_note` documentation; chose forbidden patterns that catch realistic Portuguese-influence bugs without over-flagging legitimate copula usage). No code changes, no test code, no harness changes — purely test-data addition.
 
@@ -134,22 +136,22 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 
 ### Tasks Completed: 13 of 13
 
-| Wave | Tasks | Status |
-|------|-------|--------|
-| Wave 1 | T-01, T-02, T-03, T-04, T-05, T-06 | All COMPLETED |
-| Wave 2 | T-07, T-08, T-09 | All COMPLETED |
-| Wave 3 | T-10 | COMPLETED |
-| Wave 4 | T-11, T-12 | All COMPLETED |
-| Wave 5 | T-13 | COMPLETED (eval gates met, manual smoke deferred) |
+| Wave   | Tasks                              | Status                                            |
+| ------ | ---------------------------------- | ------------------------------------------------- |
+| Wave 1 | T-01, T-02, T-03, T-04, T-05, T-06 | All COMPLETED                                     |
+| Wave 2 | T-07, T-08, T-09                   | All COMPLETED                                     |
+| Wave 3 | T-10                               | COMPLETED                                         |
+| Wave 4 | T-11, T-12                         | All COMPLETED                                     |
+| Wave 5 | T-13                               | COMPLETED (eval gates met, manual smoke deferred) |
 
 ### Cumulative Test Status
 
-| Package | Result |
-|---------|--------|
-| `@papia/text-core` | 613/613 pass |
-| `vscode-papia` | 201/201 pass |
-| `@papia/llm-core` | 53/53 pass |
-| `@papia/skrebe-web` (eval scoring unit tests) | 40/40 pass |
+| Package                                           | Result                                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `@papia/text-core`                                | 613/613 pass                                                                    |
+| `vscode-papia`                                    | 201/201 pass                                                                    |
+| `@papia/llm-core`                                 | 53/53 pass                                                                      |
+| `@papia/skrebe-web` (eval scoring unit tests)     | 40/40 pass                                                                      |
 | LLM regression eval (live, 20 pairs × 3 attempts) | 18/20 pass (new pairs both PASS, 2 baseline failures unrelated, no regressions) |
 
 ### Cumulative Diff Stat (uncommitted)

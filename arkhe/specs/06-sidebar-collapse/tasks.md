@@ -33,13 +33,13 @@ graph TD
 
 ## Summary Table
 
-| Task | Title | Type | Priority | Effort | Wave | Dependencies |
-|------|-------|------|----------|--------|------|--------------|
-| T-01 | Remove back button from Header | refactor | P2 | S | 1 | none |
-| T-02 | Create sidebar-config.ts utility | feature | P1 | S | 1 | none |
-| T-03 | Implement Sidebar collapse UI | feature | P1 | M | 2 | T-02 |
-| T-04 | Wire up sidebar state in page.tsx | feature | P1 | M | 3 | T-03 |
-| T-05 | Add keyboard shortcut (Cmd+\) | feature | P2 | S | 3 | T-04 |
+| Task | Title                             | Type     | Priority | Effort | Wave | Dependencies |
+| ---- | --------------------------------- | -------- | -------- | ------ | ---- | ------------ |
+| T-01 | Remove back button from Header    | refactor | P2       | S      | 1    | none         |
+| T-02 | Create sidebar-config.ts utility  | feature  | P1       | S      | 1    | none         |
+| T-03 | Implement Sidebar collapse UI     | feature  | P1       | M      | 2    | T-02         |
+| T-04 | Wire up sidebar state in page.tsx | feature  | P1       | M      | 3    | T-03         |
+| T-05 | Add keyboard shortcut (Cmd+\)     | feature  | P2       | S      | 3    | T-04         |
 
 ---
 
@@ -53,9 +53,11 @@ graph TD
 **Files**: `packages/skrebe-web/src/components/Header.tsx`, `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 ### Description
+
 Remove the redundant back button from the Header component. Users can navigate to dashboard via logo click or Dashboard link in sidebar.
 
 ### Acceptance Criteria
+
 - [x] Back button JSX removed from Header.tsx (lines 65-74)
 - [x] Vertical divider after back button removed (line 75)
 - [x] `onBack` prop removed from HeaderProps interface
@@ -63,6 +65,7 @@ Remove the redundant back button from the Header component. Users can navigate t
 - [x] No TypeScript errors
 
 ### Technical Notes
+
 - Simple deletion task
 - Verify no other components use the onBack prop
 - Test navigation still works via logo and Dashboard link
@@ -79,9 +82,11 @@ Remove the redundant back button from the Header component. Users can navigate t
 **Files**: `packages/skrebe-web/src/lib/sidebar-config.ts`
 
 ### Description
+
 Create a utility module for sidebar state persistence following the pattern from `lib/asr/config.ts`.
 
 ### Acceptance Criteria
+
 - [x] New file created at `lib/sidebar-config.ts`
 - [x] `STORAGE_KEY` constant defined as `'skrebe-sidebar-collapsed'`
 - [x] `getSidebarCollapsed()` function returns boolean
@@ -89,17 +94,19 @@ Create a utility module for sidebar state persistence following the pattern from
 - [x] SSR-safe (checks for `typeof window !== 'undefined'`)
 
 ### Technical Notes
+
 Pattern to follow from `lib/asr/config.ts`:
+
 ```typescript
-const STORAGE_KEY = 'skrebe-sidebar-collapsed';
+const STORAGE_KEY = "skrebe-sidebar-collapsed";
 
 export function getSidebarCollapsed(): boolean {
-  if (typeof window === 'undefined') return false;
-  return localStorage.getItem(STORAGE_KEY) === 'true';
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(STORAGE_KEY) === "true";
 }
 
 export function setSidebarCollapsed(collapsed: boolean): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_KEY, String(collapsed));
 }
 ```
@@ -116,9 +123,11 @@ export function setSidebarCollapsed(collapsed: boolean): void {
 **Files**: `packages/skrebe-web/src/components/Sidebar.tsx`
 
 ### Description
+
 Add collapsible functionality to the Sidebar component with an icon-strip collapsed state.
 
 ### Acceptance Criteria
+
 - [x] `isCollapsed` and `onToggleCollapse` props added to SidebarProps
 - [x] Conditional width: `w-12` (48px) when collapsed, `w-64` (256px) when expanded
 - [x] `transition-all duration-200` for smooth animation
@@ -129,6 +138,7 @@ Add collapsible functionality to the Sidebar component with an icon-strip collap
 - [x] All collapsed icons have `title` tooltips
 
 ### Technical Notes
+
 - Follow pattern from IssuesPanel.tsx (lines 83-86) for transition
 - Toggle button icon: chevron pointing right when collapsed, left when expanded
 - Active document indicator dot should still be visible in collapsed state
@@ -146,9 +156,11 @@ Add collapsible functionality to the Sidebar component with an icon-strip collap
 **Files**: `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 ### Description
+
 Add sidebar collapsed state management to the editor page and pass props to Sidebar component.
 
 ### Acceptance Criteria
+
 - [x] Import `getSidebarCollapsed`, `setSidebarCollapsed` from sidebar-config
 - [x] Add `sidebarCollapsed` state with `useState`
 - [x] Initialize state from localStorage in `useEffect`
@@ -157,6 +169,7 @@ Add sidebar collapsed state management to the editor page and pass props to Side
 - [x] No hydration mismatch errors
 
 ### Technical Notes
+
 ```typescript
 const [sidebarCollapsed, setSidebarCollapsedState] = useState(false);
 
@@ -165,7 +178,7 @@ useEffect(() => {
 }, []);
 
 const toggleSidebar = useCallback(() => {
-  setSidebarCollapsedState(prev => {
+  setSidebarCollapsedState((prev) => {
     const newValue = !prev;
     setSidebarCollapsed(newValue);
     return newValue;
@@ -185,9 +198,11 @@ const toggleSidebar = useCallback(() => {
 **Files**: `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 ### Description
+
 Add keyboard shortcut `Cmd+\` (Mac) / `Ctrl+\` (Windows/Linux) to toggle sidebar.
 
 ### Acceptance Criteria
+
 - [x] Shortcut added to existing `handleKeyDown` function
 - [x] Works with both Cmd (Mac) and Ctrl (Windows/Linux)
 - [x] Shortcut uses backslash key (`\`)
@@ -195,10 +210,12 @@ Add keyboard shortcut `Cmd+\` (Mac) / `Ctrl+\` (Windows/Linux) to toggle sidebar
 - [x] Shortcut works when focus is anywhere in the editor
 
 ### Technical Notes
+
 Add to existing keyboard handler around line 412-479:
+
 ```typescript
 // Cmd/Ctrl+\ - Toggle sidebar
-if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
   e.preventDefault();
   toggleSidebar();
   return;

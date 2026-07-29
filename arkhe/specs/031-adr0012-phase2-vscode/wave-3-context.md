@@ -33,17 +33,18 @@ Option A (Modular Adapters), 5 waves, 23–32h total. Wave 3 lands the user-faci
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-15 | Code action provider (engine fixes + LLM suggest routing) | M | COMPLETED |
-| T-16 | `fix-all` command | S | COMPLETED |
-| T-17 | `suggest` command (calls llm-core) | M | COMPLETED |
-| T-18 | `select-dialect` command | S | COMPLETED |
-| T-19 | `open-config` command | S | COMPLETED |
+| Task | Title                                                     | Effort | Status    |
+| ---- | --------------------------------------------------------- | ------ | --------- |
+| T-15 | Code action provider (engine fixes + LLM suggest routing) | M      | COMPLETED |
+| T-16 | `fix-all` command                                         | S      | COMPLETED |
+| T-17 | `suggest` command (calls llm-core)                        | M      | COMPLETED |
+| T-18 | `select-dialect` command                                  | S      | COMPLETED |
+| T-19 | `open-config` command                                     | S      | COMPLETED |
 
 ### Files Changed
 
 **New (Wave 3 only):**
+
 ```
 packages/vscode-papia/src/adapters/code-action-provider.ts
 packages/vscode-papia/src/adapters/__tests__/code-action-provider.test.ts
@@ -58,6 +59,7 @@ packages/vscode-papia/src/commands/__tests__/open-config.test.ts
 ```
 
 **Modified (Wave 3):**
+
 ```
 packages/vscode-papia/src/__tests__/vscode.mock.ts        (added: CodeAction, CodeActionKind, WorkspaceEdit, commands.{registerCommand,executeCommand}, window.{showQuickPick,withProgress,showInformationMessage,showErrorMessage,showWarningMessage,showTextDocument,activeTextEditor}, ConfigurationTarget, ProgressLocation, CancellationTokenSource, workspace.{applyEdit,openTextDocument,fs.writeFile,fs.stat,getConfiguration.update})
 packages/vscode-papia/src/commands/lint-active.ts          (LintActiveHandle: added relintAll() method)
@@ -94,6 +96,7 @@ The `wave-2-context.md` file list (vscode-papia tree) is unchanged otherwise —
 ### Commits
 
 No commits yet for Wave 3 — combined with Wave 1 + Wave 2's still-staged changes; all three await user-driven commit at the wave checkpoint. Recommended commit boundary: one commit per wave, in order:
+
 1. `feat(llm-core): extract prompts + Gemini provider (Wave 1)`
 2. `feat(vscode-papia): scaffold + per-file diagnostics (Wave 2)`
 3. `feat(vscode-papia): code actions + commands (Wave 3)`
@@ -126,6 +129,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 ## Confessions — Wave 3
 
 ### T-15: Code action provider
+
 - **Shortcuts**:
   - Did NOT add a separate test for `CodeActionContext.only` filtering. VS Code calls `provideCodeActions` with `only = QuickFix` when the user opens the lightbulb in QuickFix-only mode — our provider always emits QuickFix-kind actions, so the filter is a no-op for us. Documented as a non-issue rather than tested.
 - **Assumptions**:
@@ -135,6 +139,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 - **Deviations**: None.
 
 ### T-16: fix-all command
+
 - **Shortcuts**:
   - The `fixAll` runner does not surface what was skipped (drift, non-fixable warnings) — it just shows a generic "No fixable diagnostics" message when the edit ends up empty. A future enhancement could log the skipped count to the OutputChannel; not in scope for v0.
 - **Assumptions**:
@@ -143,6 +148,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 - **Deviations**: None.
 
 ### T-17: suggest command
+
 - **Shortcuts**:
   - **`glossary` is hardcoded to `[]`.** `ResolvedSuggestConfig.glossary` is optional; `extension.ts:99-114` doesn't populate it because `papia.config.json` doesn't carry a glossary in the v0 schema (Wave 2 confession on `loader.ts`). The LLM still gets ALUPEC-aware prompts via `buildSuggestSystemPrompt`, just without per-project glossary grounding. Plumbing glossary in is a P1+ concern (likely needs a sidecar or a separate `glossary.json` file).
   - **`userWords` is undefined.** Same reason — schema doesn't carry it. Skrebe-web uses an in-memory IndexedDB store; vscode-papia doesn't have an analogous local store yet.
@@ -158,6 +164,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - `SuggestRunArgs` is duplicated between `code-action-provider.ts` (`SuggestCommandArgs`) and `suggest.ts` (`SuggestRunArgs`) — two structurally-equivalent interfaces. Plan didn't say "unify them"; consolidating now would require a new `types.ts` shared between adapters/ and commands/ and pulls a circular import risk. Left as-is; the structural match is verified in the code-action-provider test.
 
 ### T-18: select-dialect command
+
 - **Shortcuts**: None.
 - **Assumptions**:
   - `WorkspaceConfiguration.update(key, value, ConfigurationTarget.Global)` persists to user settings.json and survives a reload — standard VS Code API contract.
@@ -167,6 +174,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 - **Deviations**: None.
 
 ### T-19: open-config command
+
 - **Shortcuts**: None.
 - **Assumptions**:
   - `vscode.workspace.fs.stat` rejects with `FileNotFound` (or similar) when a file is missing. The `fileExists` wrapper catches and returns `false` — this is the documented and observed behavior across VS Code 1.85+.
@@ -181,40 +189,45 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 
 **Stage 1 (Spec Compliance)**: PASS — All 5 task acceptance criteria sets verified with file:line evidence (commands run; outputs captured below).
 
-| FR | Wave 3 implementation evidence |
-|----|-------------------------------|
-| FR-2 (Code Actions — engine) | `code-action-provider.ts:75-92` (engine fix builder), `fix-all.ts:25-46` (batch), `extension.ts:48-60` (provider registration) |
-| FR-2 (Code Actions — LLM suggest) | `code-action-provider.ts:94-117` (suggest action builder), `commands/suggest.ts:60-126` (runner), `extension.ts:73-118` (wiring) |
-| FR-4 (Command Palette — `alupec.fix`) | `extension.ts:73-83`, command title in `package.json:25` |
-| FR-4 (Command Palette — `alupec.suggest`) | `extension.ts:86-118`, title `package.json:26` |
-| FR-4 (Command Palette — `alupec.selectDialect`) | `extension.ts:121-138`, title `package.json:27`, `select-dialect.ts:42-83` |
-| FR-4 (Command Palette — `alupec.openConfig`) | `extension.ts:141-167`, title `package.json:28`, `open-config.ts:38-62` |
-| FR-5 (Configuration — `enableLLMSuggest` toggle) | `code-action-provider.ts:48` (per-call read), `extension.ts:62-67` (callback wiring) |
-| FR-5 (Configuration — apiKey via env-var fallback) | `open-config.ts:18` (default template), `loader.ts:117` (resolveApiKey) |
+| FR                                                 | Wave 3 implementation evidence                                                                                                   |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| FR-2 (Code Actions — engine)                       | `code-action-provider.ts:75-92` (engine fix builder), `fix-all.ts:25-46` (batch), `extension.ts:48-60` (provider registration)   |
+| FR-2 (Code Actions — LLM suggest)                  | `code-action-provider.ts:94-117` (suggest action builder), `commands/suggest.ts:60-126` (runner), `extension.ts:73-118` (wiring) |
+| FR-4 (Command Palette — `alupec.fix`)              | `extension.ts:73-83`, command title in `package.json:25`                                                                         |
+| FR-4 (Command Palette — `alupec.suggest`)          | `extension.ts:86-118`, title `package.json:26`                                                                                   |
+| FR-4 (Command Palette — `alupec.selectDialect`)    | `extension.ts:121-138`, title `package.json:27`, `select-dialect.ts:42-83`                                                       |
+| FR-4 (Command Palette — `alupec.openConfig`)       | `extension.ts:141-167`, title `package.json:28`, `open-config.ts:38-62`                                                          |
+| FR-5 (Configuration — `enableLLMSuggest` toggle)   | `code-action-provider.ts:48` (per-call read), `extension.ts:62-67` (callback wiring)                                             |
+| FR-5 (Configuration — apiKey via env-var fallback) | `open-config.ts:18` (default template), `loader.ts:117` (resolveApiKey)                                                          |
 
 T-15 acceptance:
+
 - "Engine fix produces WorkspaceEdit (no LLM call)" → `code-action-provider.ts:88-91` (WorkspaceEdit.replace, no async/LLM)
 - "Suggest action defers to alupec.suggest command" → `code-action-provider.ts:108-114` (action.command points at `alupec.suggest`)
 - "Hidden when alupec.enableLLMSuggest: false (engine fix still shown)" → `code-action-provider.test.ts` test "hides the Suggest action when LLM suggest is disabled (engine fix still shown)"
 - "Test coverage ≥80%" → 100% lines, 89.47% branches
 
 T-16 acceptance:
+
 - "Single undo step reverts all engine fixes" → `fix-all.ts:60-65` (one applyEdit call); test "applies a single WorkspaceEdit when fixes exist"
 - "Diagnostics that are not engine-fixable are not touched" → `fix-all.ts:36-43`; tests "skips warnings without data.expected" and "skips diagnostics without an alupecAnnotation stash"
 - "No-op if no fixable diagnostics exist (silent or non-fatal info message)" → `fix-all.ts:55-58` (showInfo)
 
 T-17 acceptance:
+
 - "User cancellation aborts the LLM call cleanly (AbortSignal)" → `suggest.ts:78-87` (AbortController + token sub); test "cancellation: aborts the in-flight call when the progress token is cancelled"
 - "Empty/invalid suggestions show 'No suggestions' toast" → `suggest.ts:101-104`; test "shows info toast when llm-core returns no suggestions"
 - "Mocked llm-core.suggest test covers happy path + cancel + no-key" → 9/9 tests
 - "No API key value ever appears in logs/error messages" → `suggest.ts:140-145` (scrubApiKey); test "never echoes the API key in any user-facing message or log"
 
 T-18 acceptance:
+
 - "Dialect persists across reload" → `select-dialect.ts:73-75` (updateConfig with explicit ConfigurationTarget); tests "persists the dialect to Workspace scope" / "persists to User scope"
 - "All open .md/.mdx editors re-lint on change" → `select-dialect.ts:79` + `extension.ts:135` + `lint-active.ts:120-124` (relintAll)
 - "Workspace scope skipped if no workspace folder is open" → `select-dialect.ts:55-61`; test "skips Workspace option when no workspace folder is open"
 
 T-19 acceptance:
+
 - "Existing file opens (no overwrite)" → `open-config.ts:46-58` (exists branch skips writeFile); test "opens existing papia.config.json without prompting or writing"
 - "Missing file: prompted 'Create papia.config.json?' → on yes, scaffold + open" → `open-config.ts:48-53`; tests "prompts for confirmation when no config exists" + "scaffolds and opens a fresh config when user confirms"
 - "No workspace folder: show error toast" → `open-config.ts:42-45`; test "shows error and bails when no workspace folder is open"
@@ -226,6 +239,7 @@ Confessed soft items: glossary/userWords plumbing deferred (no schema fields yet
 **Verdict**: PASS — recorded as wave-3 self-review (no separate reviewer agent dispatched per orchestrator-mode default).
 
 **Notes — items to monitor in subsequent waves**:
+
 1. **Wave 4 (T-21) `lint-workspace` reuses `lintText()`** — confirmed in lint-active.ts; no duplication needed.
 2. **Wave 4 (T-22) status bar should subscribe to `onDidChangeDiagnostics` filtered to `alupec`** — same shape as the lint pipeline's per-doc `collection.set` callbacks.
 3. **Wave 5 (T-23) `package.json` already lists all 6 commands** — only the test (`jq -e '.contributes.commands | length == 6'`) needs to run.
@@ -251,12 +265,12 @@ Wave 4 tasks T-20..T-23 remain `Status: SELECTED` from initial plan but have not
 
 …and at the resume gate select Wave 4 (T-20..T-23). Tasks ready to start:
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-20 | Concurrency utility (p-limit-style) | S | Yes (T-08 done) |
-| T-21 | `lint-workspace` command (FR-7) | M | Yes (T-10, T-11, T-13 done; needs T-20) |
-| T-22 | Status bar UI | S | Yes (T-13, T-14 done) |
-| T-23 | Wire all commands + manifest contributes | S | Mostly done already (manifest has all 6; T-23 final pass adds T-21 lint-workspace + T-22 status-bar wiring) |
+| Task | Title                                    | Effort | Dependencies Met?                                                                                           |
+| ---- | ---------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| T-20 | Concurrency utility (p-limit-style)      | S      | Yes (T-08 done)                                                                                             |
+| T-21 | `lint-workspace` command (FR-7)          | M      | Yes (T-10, T-11, T-13 done; needs T-20)                                                                     |
+| T-22 | Status bar UI                            | S      | Yes (T-13, T-14 done)                                                                                       |
+| T-23 | Wire all commands + manifest contributes | S      | Mostly done already (manifest has all 6; T-23 final pass adds T-21 lint-workspace + T-22 status-bar wiring) |
 
 ---
 

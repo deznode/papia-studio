@@ -18,9 +18,11 @@
 **Files:** `packages/skrebe-web/src/components/AnnotationTooltip.tsx`
 
 #### Description
+
 After the "Apply fix" button block (~line 168), add a conditional "Add to dictionary" button when `annotation.type === 'alupec' && data?.found`. On click: `suggestionBridge.addToWordList(data.found)`.
 
 #### Acceptance Criteria
+
 - [ ] Button appears below "Apply fix" for ALUPEC annotations with `data.found`
 - [ ] Button uses class `cm-lint-tooltip-dict-btn`
 - [ ] Clicking calls `suggestionBridge.addToWordList(data.found)`
@@ -38,9 +40,11 @@ After the "Apply fix" button block (~line 168), add a conditional "Add to dictio
 **Files:** `packages/skrebe-web/src/app/globals.css`
 
 #### Description
+
 Add `.cm-lint-tooltip-dict-btn` CSS class — secondary button style (transparent bg, border, muted text, hover highlight).
 
 #### Acceptance Criteria
+
 - [ ] `.cm-lint-tooltip-dict-btn` styled as secondary action (visually subordinate to "Apply fix")
 - [ ] Works in both light and dark mode
 
@@ -56,9 +60,11 @@ Add `.cm-lint-tooltip-dict-btn` CSS class — secondary button style (transparen
 **Files:** `packages/skrebe-web/src/components/IssueRow.tsx`
 
 #### Description
+
 Add `onAddToWordList?: () => void` prop. Render a hover-visible book icon button before the dismiss button, only when the prop is provided.
 
 #### Acceptance Criteria
+
 - [ ] `onAddToWordList` prop accepted
 - [ ] Book icon button appears on hover, before dismiss button
 - [ ] Button only renders when prop is provided
@@ -76,10 +82,12 @@ Add `onAddToWordList?: () => void` prop. Render a hover-visible book icon button
 **Files:** `packages/skrebe-web/src/components/IssuesPanel.tsx`, `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 #### Description
+
 - Add `onAddToWordList?: (annotation: Annotation) => void` prop to IssuesPanel. Pass to IssueRow only for ALUPEC annotations with `data?.found`.
 - In `page.tsx`: create `handleAddToWordList` callback (extract word from `annotation.data.found`, call `UserWordService.create()`, `refreshUserWords()`, `toast.success`). Wire `suggestionBridge.addToWordList` in the bridge useEffect. Pass `onAddToWordList` to both IssuesPanel instances.
 
 #### Acceptance Criteria
+
 - [ ] IssuesPanel accepts and forwards `onAddToWordList` to matching IssueRows
 - [ ] `handleAddToWordList` adds word via UserWordService, refreshes, shows toast
 - [ ] `suggestionBridge.addToWordList` is wired in the bridge useEffect
@@ -99,9 +107,11 @@ Add `onAddToWordList?: () => void` prop. Render a hover-visible book icon button
 **Files:** `packages/skrebe-web/src/components/GlossaryEntryForm.tsx`
 
 #### Description
+
 Add segmented control: "All documents" (globe icon, `scope: 'global'`) vs "This document only" (doc icon, `scope: 'bundle'`). Default to `'global'`. Accept `initialScope?: 'global' | 'bundle'` prop. Change `onSave` signature to `onSave(entry: GlossaryEntry, scope: 'global' | 'bundle')`.
 
 #### Acceptance Criteria
+
 - [ ] `initialScope` prop controls default selection (defaults to `'global'`)
 - [ ] Segmented control renders with two options and icons
 - [ ] `onSave` is called with `(entry, scope)` — scope as second argument
@@ -119,9 +129,11 @@ Add segmented control: "All documents" (globe icon, `scope: 'global'`) vs "This 
 **Files:** `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 #### Description
+
 Create `handleScopedGlossarySave(entry, scope)` that routes to `handleGlobalGlossarySave` or `handleGlossarySave` based on scope. Detect scope changes on edit and migrate (delete from old, save to new). Compute `initialScope` from `effectiveGlossary` entry's `_origin`. Replace `onSave={handleGlossarySave}` with the scoped handler.
 
 #### Acceptance Criteria
+
 - [ ] New entries save to correct location based on scope
 - [ ] Editing with changed scope migrates entry (delete old, create new)
 - [ ] `initialScope` computed from `_origin` field when editing

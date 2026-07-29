@@ -14,6 +14,7 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 ## Phase 1: Trust Guards (1-2 weeks) ✅ COMPLETE
 
 ### Phase 1a-b: Core Quality Checks — PR #3, #4
+
 - [x] Implement ALUPEC linter (basic orthography checks)
 - [x] Add glossary enforcement (term consistency) — GlossaryCheck in qc/glossary.ts
 - [x] Build basic preservation checks (numbers, links, formatting) — PreservationCheck in qc/preservation.ts
@@ -21,10 +22,12 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 - [x] Add conjunction rule (i → e)
 
 ### Phase 1c: Advanced Grammar Rules — PR #6
+
 - [x] Implement TMA marker consistency (`ALUPEC_TMA_INCONSISTENT`)
 - [x] Implement ka negation validation (`ALUPEC_NEGATION_KA`, `ALUPEC_NEGATION_NPI`)
 
 ### Phase 1d: Version History UI — commit 2fa521a
+
 - [x] Add version history panel with inline diff viewer
 - [x] Snapshot creation on explicit save (Cmd+S)
 - [x] Version naming and restoration
@@ -52,6 +55,7 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 > Segment approvals (originally Phase 3) were completed in Phase 2. Phase 3 pivots to hardening and deployment.
 
 ### Phase 3a: UX Polish — Spec 012, PRs #17–#18
+
 - [x] Replace `alert()` calls with toast/notification UI (sonner)
 - [x] Improve empty states (no documents, no source text)
 - [x] Ensure loading states for translate, save, and import
@@ -61,6 +65,7 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 - [x] Basic mobile responsiveness check (MobileNotice component)
 
 ### Phase 3b: Deploy to Fly.io — Spec 013, PRs #19
+
 - [x] Create Dockerfile with standalone Next.js output
 - [x] Configure `fly.toml` for Fly.io deployment
 - [x] Set `GOOGLE_GENERATIVE_AI_API_KEY` secret via `fly secrets set`
@@ -72,12 +77,12 @@ Actionable checklist for building the Skrebe MVP. Complete in order.
 
 ## Quick Reference
 
-| Task | Package | Key File |
-|------|---------|----------|
-| Bundle schema | `text-core` | `src/bundle/types.ts` |
-| IndexedDB | `skrebe-web` | `src/lib/storage/db.ts` |
-| Editor | `skrebe-web` | `src/components/Editor.tsx` |
-| ALUPEC lint | `text-core` | `src/alupec/` *(Phase 1)* |
+| Task          | Package      | Key File                    |
+| ------------- | ------------ | --------------------------- |
+| Bundle schema | `text-core`  | `src/bundle/types.ts`       |
+| IndexedDB     | `skrebe-web` | `src/lib/storage/db.ts`     |
+| Editor        | `skrebe-web` | `src/components/Editor.tsx` |
+| ALUPEC lint   | `text-core`  | `src/alupec/` _(Phase 1)_   |
 
 ## Related Documents
 

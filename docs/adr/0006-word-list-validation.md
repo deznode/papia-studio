@@ -33,6 +33,7 @@ Without word list validation, these rules would produce unacceptably high false 
 ### Available Data Source
 
 The Peace Corps English-Kriolu Dictionary provides:
+
 - Approximately 5,000+ dictionary entries
 - Structured format: English headword → Kriolu translation(s)
 - Both Sanpajudu and Badiu dialect variants
@@ -51,6 +52,7 @@ Implement **word list validation** for digraph rules using a structured dictiona
    - Output: `packages/text-core/src/alupec/alupec-wordlist.json`
 
 2. **Word List Structure**
+
    ```json
    {
      "version": "1.0.0",
@@ -89,6 +91,7 @@ Implement **word list validation** for digraph rules using a structured dictiona
 Selected Docling (IBM Research) for PDF extraction over alternatives:
 
 **Why Docling:**
+
 - Computer vision-based layout detection (handles 2-column dictionary format)
 - Preserves formatting (bold, italic, brackets)
 - Pydantic schema extraction (structured output)
@@ -103,6 +106,7 @@ Selected Docling (IBM Research) for PDF extraction over alternatives:
 **Approach:** Use regex patterns with context heuristics (word position, surrounding characters)
 
 **Rejected Because:**
+
 - High false positive rate (40-60% in testing)
 - Cannot distinguish valid from invalid without word knowledge
 - Would require complex, brittle heuristics that still fail edge cases
@@ -112,6 +116,7 @@ Selected Docling (IBM Research) for PDF extraction over alternatives:
 **Approach:** Query Claude Vision API with word + context when flagged by pattern
 
 **Rejected Because:**
+
 - API costs for every validation check
 - Network latency degrades user experience
 - Cannot work offline (violates local-first principle)
@@ -123,6 +128,7 @@ Selected Docling (IBM Research) for PDF extraction over alternatives:
 **Approach:** Hand-write lists of common words requiring correction
 
 **Rejected Because:**
+
 - Time-intensive (weeks of manual work)
 - Incomplete coverage (would miss rare but valid words)
 - Difficult to maintain and expand
@@ -133,13 +139,13 @@ Selected Docling (IBM Research) for PDF extraction over alternatives:
 
 Considered for extraction pipeline:
 
-| Tool | Pros | Cons | Decision |
-|------|------|------|----------|
-| **Docling** | CV layout detection, schema extraction, RAG-optimized | Larger dependency | **Selected** |
-| pdf-parse | Fast, simple | Loses formatting, manual regex required | Rejected |
-| PyMuPDF (fitz) | Good text extraction | No layout understanding | Rejected |
-| Tesseract OCR | Handles scanned PDFs | Slower, not needed for text PDFs | Rejected |
-| Adobe PDF Extract | High accuracy | Costly for bulk processing | Rejected |
+| Tool              | Pros                                                  | Cons                                    | Decision     |
+| ----------------- | ----------------------------------------------------- | --------------------------------------- | ------------ |
+| **Docling**       | CV layout detection, schema extraction, RAG-optimized | Larger dependency                       | **Selected** |
+| pdf-parse         | Fast, simple                                          | Loses formatting, manual regex required | Rejected     |
+| PyMuPDF (fitz)    | Good text extraction                                  | No layout understanding                 | Rejected     |
+| Tesseract OCR     | Handles scanned PDFs                                  | Slower, not needed for text PDFs        | Rejected     |
+| Adobe PDF Extract | High accuracy                                         | Costly for bulk processing              | Rejected     |
 
 ## Consequences
 
@@ -171,12 +177,14 @@ Considered for extraction pipeline:
 ### Trade-off Analysis
 
 **Accuracy vs. Coverage:**
+
 - Word list validation achieves high precision (low false positives) at cost of recall
 - Words not in dictionary won't be flagged even if incorrect
 - Acceptable trade-off: better to miss some errors than frustrate users with false positives
 - Can expand coverage incrementally by adding sources
 
 **Bundle Size vs. Offline Capability:**
+
 - 350KB word list is <1% of typical Next.js bundle
 - Enables instant validation without network calls
 - Aligns with local-first architecture (ADR-0004)

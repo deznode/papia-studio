@@ -1,8 +1,8 @@
-import type { TokenizeResult } from './types.js';
-import { normalizeText } from './normalize.js';
-import { segmentSentences } from './segment-sentences.js';
-import { tokenizeWords } from './tokenize-words.js';
-import { detectPhrases } from './phrases.js';
+import type { TokenizeResult } from "./types.js";
+import { normalizeText } from "./normalize.js";
+import { segmentSentences } from "./segment-sentences.js";
+import { tokenizeWords } from "./tokenize-words.js";
+import { detectPhrases } from "./phrases.js";
 
 /**
  * Full tokenization pipeline.

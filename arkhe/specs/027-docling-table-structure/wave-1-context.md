@@ -25,9 +25,9 @@ Upstream pipeline fix on `main`. Bundle Docling version bump (2.69.1 → ≥2.91
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Upgrade Docling to >=2.91 and verify version-only baseline | M | COMPLETED |
+| Task | Title                                                      | Effort | Status    |
+| ---- | ---------------------------------------------------------- | ------ | --------- |
+| T-01 | Upgrade Docling to >=2.91 and verify version-only baseline | M      | COMPLETED |
 
 ### Files Changed
 
@@ -56,6 +56,7 @@ No commits made in this wave. Working on `main` per spec; first commit will like
 ### Notes
 
 Notable transitive churn from the lock refresh:
+
 - **Removed:** `ocrmac` (Apple Vision OCR backend), 5× `pyobjc-*` (Vision/Cocoa/Quartz/CoreML)
 - **Added:** `defusedxml`, `docling-slim` (new sibling of `docling-core`)
 - **Updated:** `docling-core` 2.60.1 → 2.74.1, `docling-ibm-models` 3.10.3 → 3.13.2, `docling-parse` 4.7.3 → 5.10.1, `pydantic-settings` 2.12.0 → 2.14.0, `rapidocr` 3.5.0 → 3.8.1, `tree-sitter` 0.24.0 → 0.25.2
@@ -69,6 +70,7 @@ The OCR backend swap (ocrmac → rapidocr) is the most behaviorally significant 
 ## Confessions — Wave 1
 
 ### T-01: Upgrade Docling to >=2.91 and verify version-only baseline
+
 - **Shortcuts**: None. The lock refresh was scoped to `--upgrade-package docling` so no unrelated packages were touched.
 - **Assumptions**: Pytest at 11.01s passes the same set of golden-file assertions on upgraded Docling as on 2.69.1. Verified by running the suite end-to-end; no skipped/xfailed tests masked behind the green count.
 - **Uncertainties**: The Docling lock pulled `2.92.0`, not `2.91.x` literally — spec FR-001 reads "resolves docling at 2.91.x" but the constraint `>=2.91,<3` admits 2.92. Treating this as a constraint-band match, not a deviation, since 2.92 is the latest released at lock time. Flag if a stricter pin is required.
@@ -90,9 +92,9 @@ The OCR backend swap (ocrmac → rapidocr) is the most behaviorally significant 
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-02 | Enable Docling table_structure with ACCURATE mode | S | Yes (T-01 complete) |
+| Task | Title                                             | Effort | Dependencies Met?   |
+| ---- | ------------------------------------------------- | ------ | ------------------- |
+| T-02 | Enable Docling table_structure with ACCURATE mode | S      | Yes (T-01 complete) |
 
 ### Files to Modify
 

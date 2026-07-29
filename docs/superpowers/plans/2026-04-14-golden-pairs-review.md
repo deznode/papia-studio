@@ -13,6 +13,7 @@
 ### Task 1: Fix incorrect keywords in golden-pairs.json
 
 **Files:**
+
 - Modify: `packages/skrebe-web/e2e/llm-regression/golden-pairs.json:23-29` (gp-004)
 - Modify: `packages/skrebe-web/e2e/llm-regression/golden-pairs.json:79-85` (gp-012)
 
@@ -31,6 +32,7 @@ In `packages/skrebe-web/e2e/llm-regression/golden-pairs.json`, change gp-004 (li
 ```
 
 Changes from original:
+
 - `description`: `"ALUPEC-sensitive word (txu not tchu)"` → `"ALUPEC word for small (pikenu not txu)"`
 - `expectedKeywords`: `["txu"]` → `["pikenu"]`
 
@@ -49,11 +51,13 @@ In the same file, change gp-012 (lines 79-85):
 ```
 
 Changes from original:
+
 - `expectedKeywords`: `["onfo"]` → `["onti"]`
 
 - [ ] **Step 3: Verify JSON is valid**
 
 Run:
+
 ```bash
 cd /Users/jcosta/Projects/papia-studio && node -e "JSON.parse(require('fs').readFileSync('packages/skrebe-web/e2e/llm-regression/golden-pairs.json', 'utf8')); console.log('Valid JSON')"
 ```
@@ -72,6 +76,7 @@ git commit -m "fix: correct golden pair keywords — pikenu (gp-004), onti (gp-0
 ### Task 2: Add acceptableKeywords support to test spec
 
 **Files:**
+
 - Modify: `packages/skrebe-web/e2e/llm-regression.spec.ts:45-46`
 
 - [ ] **Step 1: Add acceptableKeywords validation logic**
@@ -79,16 +84,16 @@ git commit -m "fix: correct golden pair keywords — pikenu (gp-004), onti (gp-0
 In `packages/skrebe-web/e2e/llm-regression.spec.ts`, add the following block after the `expectedKeywords` loop (after line 45, before the forbidden patterns loop):
 
 ```typescript
-      // Assert at least one acceptable keyword present (if specified)
-      if (pair.acceptableKeywords?.length) {
-        const hasMatch = pair.acceptableKeywords.some(
-          (kw: string) => translation.toLowerCase().includes(kw.toLowerCase())
-        );
-        expect(
-          hasMatch,
-          `Expected at least one of [${pair.acceptableKeywords.join(", ")}] in translation: "${translation}"`
-        ).toBe(true);
-      }
+// Assert at least one acceptable keyword present (if specified)
+if (pair.acceptableKeywords?.length) {
+  const hasMatch = pair.acceptableKeywords.some((kw: string) =>
+    translation.toLowerCase().includes(kw.toLowerCase())
+  );
+  expect(
+    hasMatch,
+    `Expected at least one of [${pair.acceptableKeywords.join(", ")}] in translation: "${translation}"`
+  ).toBe(true);
+}
 ```
 
 The full validation section (lines 39-60) should now read:
@@ -137,6 +142,7 @@ To:
 - [ ] **Step 3: Verify TypeScript compiles**
 
 Run:
+
 ```bash
 cd /Users/jcosta/Projects/papia-studio && npx tsc --noEmit --project packages/skrebe-web/tsconfig.json 2>&1 | head -20
 ```
@@ -172,6 +178,7 @@ git commit -m "feat: add acceptableKeywords support to LLM regression tests"
 ### Task 3: Add 4 new golden pairs
 
 **Files:**
+
 - Modify: `packages/skrebe-web/e2e/llm-regression/golden-pairs.json:93-100`
 
 - [ ] **Step 1: Add new pairs to golden-pairs.json**
@@ -214,11 +221,13 @@ Make sure gp-014's closing `}` has a trailing comma added before gp-015.
 - [ ] **Step 2: Verify JSON is valid and pair count is correct**
 
 Run:
+
 ```bash
 cd /Users/jcosta/Projects/papia-studio && node -e "const pairs = JSON.parse(require('fs').readFileSync('packages/skrebe-web/e2e/llm-regression/golden-pairs.json', 'utf8')); console.log('Valid JSON,', pairs.length, 'pairs'); console.log('IDs:', pairs.map(p => p.id).join(', '))"
 ```
 
 Expected:
+
 ```
 Valid JSON, 18 pairs
 IDs: gp-001, gp-002, gp-003, gp-004, gp-005, gp-006, gp-007, gp-008, gp-009, gp-010, gp-011, gp-012, gp-013, gp-014, gp-015, gp-016, gp-017, gp-018
@@ -236,6 +245,7 @@ git commit -m "feat: add 4 golden pairs — conditional, comparative, subordinat
 ### Task 4: Update quality sprint plan
 
 **Files:**
+
 - Modify: `docs/skrebe/quality-sprint-plan.md:29-52`
 
 - [ ] **Step 1: Mark Phase 2 as done**
@@ -258,6 +268,7 @@ After the updated header, add a summary block (similar to Phase 1's format):
 
 ```markdown
 **What was done:**
+
 - Fixed gp-004 keyword: `txu` → `pikenu` (correct ALUPEC for "small")
 - Fixed gp-012 keyword: `onfo` → `onti` (correct ALUPEC for "yesterday")
 - Confirmed gp-014 `trabadja` is correct — no change
@@ -266,6 +277,7 @@ After the updated header, add a summary block (similar to Phase 1's format):
 - Total golden pairs: 18 (was 14)
 
 **Files modified:**
+
 - `packages/skrebe-web/e2e/llm-regression/golden-pairs.json`
 - `packages/skrebe-web/e2e/llm-regression.spec.ts`
 ```

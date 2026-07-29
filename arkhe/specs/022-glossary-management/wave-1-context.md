@@ -18,14 +18,14 @@ Pattern-matching approach — each feature replicates existing codebase patterns
 
 ## Completed Tasks
 
-| Task | Title | Status |
-|------|-------|--------|
-| T-01 | Expose sourceEditorRef in SplitView | COMPLETED |
-| T-02 | Create glossary-decorations.ts module | COMPLETED |
-| T-03 | Enhance GlossaryEntryForm with pre-fill props | COMPLETED |
+| Task | Title                                               | Status    |
+| ---- | --------------------------------------------------- | --------- |
+| T-01 | Expose sourceEditorRef in SplitView                 | COMPLETED |
+| T-02 | Create glossary-decorations.ts module               | COMPLETED |
+| T-03 | Enhance GlossaryEntryForm with pre-fill props       | COMPLETED |
 | T-04 | Wire glossary highlighting into Editor + extensions | COMPLETED |
-| T-05 | Add Cmd+Shift+K shortcut for add-from-selection | COMPLETED |
-| T-06 | Add glossary CSS styles | COMPLETED |
+| T-05 | Add Cmd+Shift+K shortcut for add-from-selection     | COMPLETED |
+| T-06 | Add glossary CSS styles                             | COMPLETED |
 
 ## Files Changed
 
@@ -49,10 +49,10 @@ Pattern-matching approach — each feature replicates existing codebase patterns
 
 **2 remaining tasks:**
 
-| Task | Title | Effort |
-|------|-------|--------|
-| T-07 | Create glossary-completion.ts and install @codemirror/autocomplete | L |
-| T-08 | Wire autocomplete into Editor and extensions | M |
+| Task | Title                                                              | Effort |
+| ---- | ------------------------------------------------------------------ | ------ |
+| T-07 | Create glossary-completion.ts and install @codemirror/autocomplete | L      |
+| T-08 | Wire autocomplete into Editor and extensions                       | M      |
 
 ## Resume
 

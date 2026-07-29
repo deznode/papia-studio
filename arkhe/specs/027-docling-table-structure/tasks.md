@@ -20,7 +20,7 @@
 
 #### Description
 
-Tighten the docling version pin in `packages/data-pipeline/pyproject.toml:15` from `"docling>=2.0"` to `"docling>=2.91,<3"`. Refresh `uv.lock` so the resolved docling version moves from 2.69.1 to 2.91.x. Then run the full pytest suite with the **existing** Docling config unchanged — this isolates the version-bump effect from the upcoming config-change effect. If the golden-file regression breaks at this step, the version bump itself shifts extraction output and we need to know that *before* attributing changes to the config flag.
+Tighten the docling version pin in `packages/data-pipeline/pyproject.toml:15` from `"docling>=2.0"` to `"docling>=2.91,<3"`. Refresh `uv.lock` so the resolved docling version moves from 2.69.1 to 2.91.x. Then run the full pytest suite with the **existing** Docling config unchanged — this isolates the version-bump effect from the upcoming config-change effect. If the golden-file regression breaks at this step, the version bump itself shifts extraction output and we need to know that _before_ attributing changes to the config flag.
 
 #### Acceptance Criteria
 
@@ -383,6 +383,7 @@ graph TD
 ```
 
 **Legend:**
+
 - Tasks in same subgraph can run in parallel
 - Arrows show blocking dependencies
 - Critical path: T-01 → T-02 → T-03 → (any Wave 4 task) → T-09
@@ -391,11 +392,11 @@ graph TD
 
 ## Summary
 
-| Wave | Tasks | Effort | Dependencies |
-|------|-------|--------|--------------|
-| 1 | T-01 | M | none |
-| 2 | T-02 | S | T-01 |
-| 3 | T-03 | M | T-02 |
-| 4 | T-04, T-05, T-06, T-07, T-08 | 5×S (parallel) | T-03 |
-| 5 | T-09 | M | all of Wave 4 |
-| **Total** | 9 | ~6–8 hours | |
+| Wave      | Tasks                        | Effort         | Dependencies  |
+| --------- | ---------------------------- | -------------- | ------------- |
+| 1         | T-01                         | M              | none          |
+| 2         | T-02                         | S              | T-01          |
+| 3         | T-03                         | M              | T-02          |
+| 4         | T-04, T-05, T-06, T-07, T-08 | 5×S (parallel) | T-03          |
+| 5         | T-09                         | M              | all of Wave 4 |
+| **Total** | 9                            | ~6–8 hours     |               |

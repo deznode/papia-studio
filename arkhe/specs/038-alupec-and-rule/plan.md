@@ -70,6 +70,7 @@ Wordlist gains three new conjunction entries (`ku`, `y`, `i`); `e` is deliberate
 ### Data Flow
 
 **Default (warning-level consistency):**
+
 ```
 brief.mdx text
   └─▶ ALUPECLinter.lint()
@@ -83,6 +84,7 @@ brief.mdx text
 ```
 
 **Opt-in (info-level spec nudges):**
+
 ```
 papia.config.json {alupec: {strictSpec: true}}
   └─▶ vscode-papia/loader.ts ResolvedConfig.strictSpec = true
@@ -93,6 +95,7 @@ papia.config.json {alupec: {strictSpec: true}}
 ```
 
 **LLM prompt (fixed policy, cacheable):**
+
 ```
 ALUPEC_RULES_SUMMARY (constant string)
   └─▶ Includes: "For 'and': prefer ku for NP; y/i for clause; never e"
@@ -101,30 +104,31 @@ ALUPEC_RULES_SUMMARY (constant string)
 
 ### Key Files
 
-| File | Purpose | Touchpoint |
-|---|---|---|
-| `packages/text-core/src/alupec/rules/function-words.ts` | Add 2 new rule objects; remove `I_TO_E_RULE` | Edit |
-| `packages/text-core/src/alupec/linter.ts` | Remove `I_TO_E` autofix case; extend `createLinter` signature | Edit |
-| `packages/text-core/src/alupec/index.ts` | Swap exports | Edit |
-| `packages/text-core/src/alupec/linter.test.ts` | Rewrite 6 test blocks; add 6+ new tests | Edit |
-| `packages/text-core/src/alupec/alupec-wordlist.json` | Add 3 entries (`ku`, `y`, `i`) | Edit |
-| `packages/text-core/src/config/schema.ts` | Add `alupec.strictSpec` optional Zod field | Edit |
-| `packages/llm-core/src/prompts/alupec-rules.ts` | Rewrite line 10 | Edit |
-| `packages/llm-core/src/prompts/examples.ts` | Add 2 `TranslationExample` entries | Edit |
-| `packages/vscode-papia/package.json` | Add `alupec.strictSpec` boolean setting | Edit |
-| `packages/vscode-papia/src/config/loader.ts` | Read & propagate `strictSpec` field | Edit |
-| `packages/vscode-papia/src/extension.ts` | Pass `strictSpec` to `createLinter()` | Edit |
-| `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | Add `gp-019`, `gp-020` | Edit |
-| `docs/adr/0013-alupec-and-conjunction-design.md` | New ADR | Create |
-| `docs/skrebe/alupec-linting-deep-dive.md` | Rewrite §5.5 | Edit |
-| `docs/glossary.md` | Add `i`, `e`, `y`, `ku` entries | Edit |
-| `.claude/skills/kriolu-prompt-expert/SKILL.md` | Fix line 48 | Edit |
+| File                                                       | Purpose                                                       | Touchpoint |
+| ---------------------------------------------------------- | ------------------------------------------------------------- | ---------- |
+| `packages/text-core/src/alupec/rules/function-words.ts`    | Add 2 new rule objects; remove `I_TO_E_RULE`                  | Edit       |
+| `packages/text-core/src/alupec/linter.ts`                  | Remove `I_TO_E` autofix case; extend `createLinter` signature | Edit       |
+| `packages/text-core/src/alupec/index.ts`                   | Swap exports                                                  | Edit       |
+| `packages/text-core/src/alupec/linter.test.ts`             | Rewrite 6 test blocks; add 6+ new tests                       | Edit       |
+| `packages/text-core/src/alupec/alupec-wordlist.json`       | Add 3 entries (`ku`, `y`, `i`)                                | Edit       |
+| `packages/text-core/src/config/schema.ts`                  | Add `alupec.strictSpec` optional Zod field                    | Edit       |
+| `packages/llm-core/src/prompts/alupec-rules.ts`            | Rewrite line 10                                               | Edit       |
+| `packages/llm-core/src/prompts/examples.ts`                | Add 2 `TranslationExample` entries                            | Edit       |
+| `packages/vscode-papia/package.json`                       | Add `alupec.strictSpec` boolean setting                       | Edit       |
+| `packages/vscode-papia/src/config/loader.ts`               | Read & propagate `strictSpec` field                           | Edit       |
+| `packages/vscode-papia/src/extension.ts`                   | Pass `strictSpec` to `createLinter()`                         | Edit       |
+| `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | Add `gp-019`, `gp-020`                                        | Edit       |
+| `docs/adr/0013-alupec-and-conjunction-design.md`           | New ADR                                                       | Create     |
+| `docs/skrebe/alupec-linting-deep-dive.md`                  | Rewrite §5.5                                                  | Edit       |
+| `docs/glossary.md`                                         | Add `i`, `e`, `y`, `ku` entries                               | Edit       |
+| `.claude/skills/kriolu-prompt-expert/SKILL.md`             | Fix line 48                                                   | Edit       |
 
 ---
 
 ## Implementation Phases (Wave-based — see tasks.md for ticket-level breakdown)
 
 ### Wave 1 — text-core foundation (BLOCKING for downstream waves)
+
 - Add `AND_CONSISTENCY_RULE` and `AND_SPEC_RULE` to `function-words.ts`
 - Implement consistency tokenizer helper (parser-aware skip list)
 - Extend `createLinter()` signature with `{ strictSpec?: boolean }`
@@ -135,6 +139,7 @@ ALUPEC_RULES_SUMMARY (constant string)
 - **Exit gate:** `pnpm --filter @papia/text-core test` green
 
 ### Wave 2 — vscode-papia integration
+
 - Add `alupec.strictSpec` to `package.json` contributes block
 - Extend `ResolvedConfig` and `loadConfig` to surface `strictSpec`
 - Wire `createLinter({ strictSpec })` through `extension.ts`
@@ -142,11 +147,13 @@ ALUPEC_RULES_SUMMARY (constant string)
 - **Exit gate:** `pnpm --filter vscode-papia test` green; manual smoke on `brief.mdx`
 
 ### Wave 3 — llm-core prompt alignment (parallel with Wave 2)
+
 - Rewrite `ALUPEC_RULES_SUMMARY` line 10
 - Add 2 `TranslationExample` few-shots
 - **Exit gate:** unit tests in `__tests__/` green; no `"e" not "i"` substring anywhere in `packages/llm-core/`
 
 ### Wave 4 — docs + skill + ADR (parallel with Waves 2-3)
+
 - Write `docs/adr/0013-alupec-and-conjunction-design.md`
 - Rewrite §5.5 of `alupec-linting-deep-dive.md`
 - Add 4 glossary entries
@@ -154,6 +161,7 @@ ALUPEC_RULES_SUMMARY (constant string)
 - **Exit gate:** grep across all `*.md` files finds zero residual `ALUPEC_FUNC_I_TO_E` or `"e" (and)` references
 
 ### Wave 5 — eval baseline + end-to-end
+
 - Add `gp-019` (NP→`ku`) and `gp-020` (clausal→`i`|`y`) to `golden-pairs.json`
 - Run live eval against dev server
 - E2E sweep: open `brief.mdx` with default config → 0 conjunction warnings; flip `strictSpec: true` → expected info-level nudges
@@ -164,20 +172,21 @@ ALUPEC_RULES_SUMMARY (constant string)
 ## Dependencies & Risks
 
 ### Dependencies
+
 - Wave 1 blocks Waves 2-5 (everything downstream consumes `@papia/text-core`)
 - Waves 2, 3, 4 are independent — can parallelize
 - Wave 5 depends on Waves 1-4
 
 ### Risks
 
-| Risk | Likelihood | Impact | Mitigation |
-|---|---|---|---|
-| Consistency tokenizer false-positives in MDX (e.g., counts `i` inside `<i>` JSX or alt-text) | Med | Med | Skip JSX expressions and HTML tags during tokenization; test against `brief.mdx` + a synthetic mixed-MDX fixture |
-| NP-vs-clause heuristic in `AND_SPEC_RULE` flags clausal `i`/`y` as NP cases | Med | Low | Heuristic is informational (info-level, no autofix). Test on `Fásil di lé i skrebi` to ensure clausal cases don't fire |
-| LLM regression: changing the prompt card breaks an unrelated golden pair | Low | Med | Run full eval suite (all 20 pairs) after prompt edit, not just new pairs |
-| `papia.config.json` consumers other than text-core break on additive `alupec` field | Low | Low | Field is `.optional()`; existing configs without `alupec` continue to parse |
-| VS Code setting/config-file precedence subtly wrong | Low | Med | Three explicit unit tests covering all 3 combinations (config-only, setting-only, neither) |
-| Wordlist addition triggers re-generation pipeline (LLM glossary, eval baselines) | Low | Low | Wordlist is data, not code — additions are additive; downstream re-generation is a separate concern handled in normal workflow |
+| Risk                                                                                         | Likelihood | Impact | Mitigation                                                                                                                     |
+| -------------------------------------------------------------------------------------------- | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Consistency tokenizer false-positives in MDX (e.g., counts `i` inside `<i>` JSX or alt-text) | Med        | Med    | Skip JSX expressions and HTML tags during tokenization; test against `brief.mdx` + a synthetic mixed-MDX fixture               |
+| NP-vs-clause heuristic in `AND_SPEC_RULE` flags clausal `i`/`y` as NP cases                  | Med        | Low    | Heuristic is informational (info-level, no autofix). Test on `Fásil di lé i skrebi` to ensure clausal cases don't fire         |
+| LLM regression: changing the prompt card breaks an unrelated golden pair                     | Low        | Med    | Run full eval suite (all 20 pairs) after prompt edit, not just new pairs                                                       |
+| `papia.config.json` consumers other than text-core break on additive `alupec` field          | Low        | Low    | Field is `.optional()`; existing configs without `alupec` continue to parse                                                    |
+| VS Code setting/config-file precedence subtly wrong                                          | Low        | Med    | Three explicit unit tests covering all 3 combinations (config-only, setting-only, neither)                                     |
+| Wordlist addition triggers re-generation pipeline (LLM glossary, eval baselines)             | Low        | Low    | Wordlist is data, not code — additions are additive; downstream re-generation is a separate concern handled in normal workflow |
 
 ---
 
@@ -194,9 +203,10 @@ ALUPEC_RULES_SUMMARY (constant string)
    - **Why not:** Overengineered for two rules. Loses TS type checking on rule shapes. The existing `ALUPECRule` interface with `register` API already gives us composable rule loading at TypeScript-level — no need for a runtime plugin system.
 
 3. **Option D — Remove the rule, ship nothing**
-   - **Why not:** Loses a legitimate signal (intra-document consistency). The current rule's bug is the *direction* of correction, not the existence of a "watch out for 'and' choice" check.
+   - **Why not:** Loses a legitimate signal (intra-document consistency). The current rule's bug is the _direction_ of correction, not the existence of a "watch out for 'and' choice" check.
 
 ### Key Factors
+
 - **Existing patterns:** `ALUPECRule.validate` callback already supports document-level rules — `AND_CONSISTENCY_RULE` uses it directly with no new abstractions.
 - **Test isolation:** Each rule has independent unit tests; failures point to the right rule immediately.
 - **Single source of truth:** `papia.config.json` `alupec.strictSpec` is read by exactly one consumer (`createLinter` in text-core). LLM prompts are policy-driven and don't branch.
@@ -210,6 +220,7 @@ ALUPEC_RULES_SUMMARY (constant string)
 **Topic:** Cape Verdean Creole (Kriolu/Kabuverdianu) orthography for the "and" conjunction
 **Cache:** Project memory `alupec_and_conjunction_design.md`
 **Key Findings:**
+
 - **APiCS Survey 31 (Brava)** — `ku` is the nominal conjunction for two-noun coordination; `y` is the clausal conjunction of coordination
 - **Wikipedia ALUPEC** — Decreto-Lei n.º 67/98 reserves `y` for the copulative conjunction, Spanish-style; Decreto-Lei n.º 8/2009 institutionalized ALUPEC but marked `Y`/`Ñ`/`LH` as "for further study"
 - **Funana.org & community usage** — `i` is the dominant real-world spelling; `e` is Portuguese-influenced and creates copula homonymy

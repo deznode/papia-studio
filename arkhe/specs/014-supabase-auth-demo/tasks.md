@@ -47,13 +47,13 @@ graph TD
 
 ## Summary
 
-| Wave | Tasks | Effort |
-|------|-------|--------|
-| 1 | T-01, T-02, T-03, T-04 | S+M+M+S = ~6h |
-| 2 | T-05, T-06, T-07, T-08 | S+S+M+M = ~6h |
-| 3 | T-09, T-10, T-11 | S+M+S = ~4h |
-| 4 | T-12, T-13, T-14 | S+S+M = ~4h |
-| **Total** | **14 tasks** | **~20h** |
+| Wave      | Tasks                  | Effort        |
+| --------- | ---------------------- | ------------- |
+| 1         | T-01, T-02, T-03, T-04 | S+M+M+S = ~6h |
+| 2         | T-05, T-06, T-07, T-08 | S+S+M+M = ~6h |
+| 3         | T-09, T-10, T-11       | S+M+S = ~4h   |
+| 4         | T-12, T-13, T-14       | S+S+M = ~4h   |
+| **Total** | **14 tasks**           | **~20h**      |
 
 ---
 
@@ -68,9 +68,11 @@ graph TD
 **Files**: `packages/skrebe-web/package.json`
 
 ### Description
+
 Add `@supabase/supabase-js` and `@supabase/ssr` to skrebe-web.
 
 ### Acceptance Criteria
+
 - [x] Both packages appear in package.json dependencies
 - [x] `pnpm install` succeeds without errors
 
@@ -87,18 +89,22 @@ Add `@supabase/supabase-js` and `@supabase/ssr` to skrebe-web.
 **Files**: `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, `src/lib/supabase/middleware.ts`
 
 ### Description
+
 Create three Supabase client files following `@supabase/ssr` best practices:
+
 - `client.ts` — Browser client using `createBrowserClient()`
 - `server.ts` — Server client using `createServerClient()` with `getAll`/`setAll` cookie API
 - `middleware.ts` — Session refresh logic for Next.js middleware
 
 ### Acceptance Criteria
+
 - [x] Browser client reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - [x] Server client uses `cookies()` from `next/headers` with `getAll`/`setAll` (NOT `get`/`set`/`remove`)
 - [x] Middleware helper sets cookies on both `request.cookies` AND `supabaseResponse.cookies`
 - [x] `getUser()` called in middleware to trigger token refresh
 
 ### Technical Notes
+
 - Follow exact pattern from Supabase SSR docs (2025-2026)
 - Server client `setAll` wraps in try/catch for Server Component safety
 
@@ -115,11 +121,14 @@ Create three Supabase client files following `@supabase/ssr` best practices:
 **Files**: `src/lib/rate-limit.ts`
 
 ### Description
+
 Create in-memory IP/user-based rate limiter with two tiers:
+
 - Anonymous: 5 requests / 1 hour (keyed by IP)
 - Authenticated: 50 requests / 24 hours (keyed by user ID)
 
 ### Acceptance Criteria
+
 - [x] `rateLimit(key, limit, windowMs)` returns `{ allowed, remaining, limit, resetAt, retryAfterSeconds }`
 - [x] `getClientIp(request)` extracts IP from `fly-client-ip` > rightmost non-private XFF > `'unknown'`
 - [x] `MAX_STORE_SIZE = 10_000` cap prevents memory exhaustion
@@ -127,6 +136,7 @@ Create in-memory IP/user-based rate limiter with two tiers:
 - [x] Size-based eviction when over MAX_STORE_SIZE
 
 ### Technical Notes
+
 - Use `fly-client-ip` as primary (set by Fly.io, not client-controllable)
 - For XFF, use rightmost non-private IP (leftmost is client-spoofable)
 - Private IP ranges: 10.x, 172.16-31.x, 192.168.x
@@ -144,9 +154,11 @@ Create in-memory IP/user-based rate limiter with two tiers:
 **Files**: `.env.example`, `Dockerfile`, `fly.toml`
 
 ### Description
+
 Add Supabase environment variables to .env.example, Dockerfile (build args), and fly.toml (build.args section).
 
 ### Acceptance Criteria
+
 - [x] `.env.example` documents `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - [x] Dockerfile has `ARG` + `ENV` for both variables in the builder stage
 - [x] `fly.toml` has `[build.args]` section with placeholder values
@@ -165,9 +177,11 @@ Add Supabase environment variables to .env.example, Dockerfile (build args), and
 **Files**: `src/middleware.ts`
 
 ### Description
+
 Create Next.js middleware that refreshes Supabase auth tokens on every navigation. Does NOT block any routes (demo mode).
 
 ### Acceptance Criteria
+
 - [x] Calls `updateSession()` from Supabase middleware util
 - [x] Matcher excludes `_next/static`, `_next/image`, favicon, images
 - [x] Does NOT redirect or block any routes
@@ -186,9 +200,11 @@ Create Next.js middleware that refreshes Supabase auth tokens on every navigatio
 **Files**: `src/app/auth/callback/route.ts`
 
 ### Description
+
 Create GET route handler at `/auth/callback` that exchanges OAuth authorization code for a session (PKCE flow).
 
 ### Acceptance Criteria
+
 - [x] Calls `supabase.auth.exchangeCodeForSession(code)` on valid code
 - [x] Redirects to `/` on success
 - [x] Redirects to `/` on error (graceful degradation)
@@ -207,9 +223,11 @@ Create GET route handler at `/auth/callback` that exchanges OAuth authorization 
 **Files**: `src/lib/api-auth.ts`
 
 ### Description
+
 Create shared `checkAuthAndRateLimit(request)` helper for API routes. Uses `getUser()` to check auth, applies appropriate rate limit tier.
 
 ### Acceptance Criteria
+
 - [x] Uses `supabase.auth.getUser()` (NOT `getSession()`)
 - [x] Authenticated users: rate limited at 50/day by user ID
 - [x] Anonymous users: rate limited at 5/hr by IP
@@ -230,9 +248,11 @@ Create shared `checkAuthAndRateLimit(request)` helper for API routes. Uses `getU
 **Files**: `src/context/AuthContext.tsx`
 
 ### Description
+
 Create React context for auth state following existing ThemeContext/SettingsContext pattern.
 
 ### Acceptance Criteria
+
 - [x] `'use client'` directive
 - [x] Provides `user`, `loading`, `signInWithGoogle()`, `signOut()`
 - [x] Listens to `onAuthStateChange` for session updates
@@ -240,6 +260,7 @@ Create React context for auth state following existing ThemeContext/SettingsCont
 - [x] `loading` state prevents flash (like `isHydrated` in SettingsContext)
 
 ### Technical Notes
+
 - Follow exact structural pattern from `ThemeContext.tsx`: createContext null, named provider, typed hook with guard
 - Use `useMemo` for stable context value
 
@@ -256,9 +277,11 @@ Create React context for auth state following existing ThemeContext/SettingsCont
 **Files**: `src/app/api/translate/route.ts`, `src/app/api/suggest/route.ts`
 
 ### Description
+
 Add auth/rate-limit guard to translate and suggest API routes. Add 5,000 character input cap to translate route.
 
 ### Acceptance Criteria
+
 - [x] Both routes call `checkAuthAndRateLimit(request)` at top of POST handler
 - [x] Return errorResponse immediately if rate-limited
 - [x] Translate route rejects text > 5,000 chars with 400 status
@@ -278,9 +301,11 @@ Add auth/rate-limit guard to translate and suggest API routes. Add 5,000 charact
 **Files**: `src/components/UserMenu.tsx`
 
 ### Description
+
 Create UserMenu component with two states: signed-out (sign-in button) and signed-in (avatar + sign-out).
 
 ### Acceptance Criteria
+
 - [x] Signed out: ghost-style "Sign in" button matching existing sidebar button styles
 - [x] Signed in: Google avatar (28px, rounded-lg) or initial fallback
 - [x] Signed in: user name displayed
@@ -289,6 +314,7 @@ Create UserMenu component with two states: signed-out (sign-in button) and signe
 - [x] Supports `isCollapsed` prop for sidebar collapsed state
 
 ### Technical Notes
+
 - Use `useAuth()` hook for state
 - Follow Skrebe design system: oklch colors, Inter font, minimal chrome
 - Avatar sizing: `w-7 h-7 rounded-lg` (matches existing "TU" block)
@@ -306,9 +332,11 @@ Create UserMenu component with two states: signed-out (sign-in button) and signe
 **Files**: `src/app/layout.tsx`
 
 ### Description
+
 Add `AuthProvider` to the root layout, wrapping inside `ThemeProvider`.
 
 ### Acceptance Criteria
+
 - [x] `AuthProvider` wraps `SettingsProvider` (inside `ThemeProvider`)
 - [x] Import added for `AuthContext`
 - [x] App renders without errors
@@ -327,9 +355,11 @@ Add `AuthProvider` to the root layout, wrapping inside `ThemeProvider`.
 **Files**: `src/components/Sidebar.tsx`
 
 ### Description
+
 Replace the hardcoded "TU" / "Kriolu Project" / "Pro Translator" mock avatar in SidebarFooter with the UserMenu component.
 
 ### Acceptance Criteria
+
 - [x] Mock "TU" avatar block removed (both expanded and collapsed states)
 - [x] `UserMenu` renders in its place
 - [x] Collapsed sidebar shows compact avatar/sign-in
@@ -348,9 +378,11 @@ Replace the hardcoded "TU" / "Kriolu Project" / "Pro Translator" mock avatar in 
 **Files**: `src/services/translationService.ts`, `src/services/suggestService.ts`
 
 ### Description
+
 Update client services to handle 429 (rate limit) and 400 (text too long) responses with descriptive error messages.
 
 ### Acceptance Criteria
+
 - [x] `translationService.ts`: 429 throws with server error message (contains tier-specific text)
 - [x] `translationService.ts`: 400 throws with "text too long" message
 - [x] `suggestService.ts`: 429 returns empty array (existing silent behavior)
@@ -369,9 +401,11 @@ Update client services to handle 429 (rate limit) and 400 (text too long) respon
 **Files**: `src/components/UserMenu.tsx`, `src/services/translationService.ts`
 
 ### Description
+
 Show remaining translation quota in the UI by reading rate limit headers from API responses.
 
 ### Acceptance Criteria
+
 - [x] Translation API responses include `X-RateLimit-Remaining` and `X-RateLimit-Limit` headers
 - [x] Client reads these headers after translation requests
 - [x] Quota displayed subtly (e.g., "3/50 today" or "2/5 this hour" in sidebar footer)

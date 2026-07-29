@@ -49,12 +49,13 @@ const MIN_TRANSCRIPT_FOR_TITLE = 10;
 
 export function buildTranscriptBundleInput(
   transcript: string,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): CreateBundleInput {
   const trimmed = transcript.trim();
-  const title = trimmed.length < MIN_TRANSCRIPT_FOR_TITLE
-    ? `Transcript ${formatHHMM(now)}`
-    : truncate(trimmed, TITLE_MAX);
+  const title =
+    trimmed.length < MIN_TRANSCRIPT_FOR_TITLE
+      ? `Transcript ${formatHHMM(now)}`
+      : truncate(trimmed, TITLE_MAX);
   return { target: trimmed, title, provenance: "asr" };
 }
 
@@ -128,16 +129,20 @@ Add an optional `onOpenInEditor` prop and render a primary-styled button at the 
 ```
 
 ```tsx
-{onOpenInEditor && transcript && (
-  <button
-    type="button"
-    onClick={onOpenInEditor}
-    className="bg-primary text-primary-foreground hover:bg-primary-hover px-4 py-2 rounded-md font-medium"
-  >
-    Open in Editor
-  </button>
-)}
-{/* existing Copy / Download Audio / Try Again unchanged */}
+{
+  onOpenInEditor && transcript && (
+    <button
+      type="button"
+      onClick={onOpenInEditor}
+      className="bg-primary text-primary-foreground hover:bg-primary-hover px-4 py-2 rounded-md font-medium"
+    >
+      Open in Editor
+    </button>
+  );
+}
+{
+  /* existing Copy / Download Audio / Try Again unchanged */
+}
 ```
 
 The prop is optional so the component remains usable in tests / future contexts without forcing a router and adapter into scope.
@@ -184,25 +189,25 @@ Pass `onOpenInEditor={handleOpenInEditor}` to `TranscriptPanel`. Disable the but
 
 ## Error handling
 
-| Scenario | Behavior |
-|---|---|
-| Transcript empty/whitespace-only | Button hidden via render guard (`onOpenInEditor && transcript`). The handler also bails on `!transcript?.text`, so a whitespace-only transcript (unlikely from `useTranscribe`) is a no-op even if the guard matches. |
-| `adapter.create()` rejects (IDB quota, FS permission revoked) | Toast: "Couldn't create bundle. Try again." User stays on `/papia` with transcript intact. Reuses the existing `sonner` `toast.error(...)` pattern (see `app/page.tsx:115`). |
-| Double-click | `isOpening` flag disables button after first click; only one bundle created. |
-| FS-mode without an open folder | Cannot occur — `useStorageAdapter()` returns the active-mode adapter, and unattached FS-mode forces the user back to the home page (existing spec 035 behavior). |
-| Project glossary present | No special handling. Editor resolves at render via spec 036 W5; new bundle ships with empty `glossary: []` and project file precedence wins automatically. |
-| Existing `last-active-file` for editor | `router.push` overrides; editor's session-state hook updates `last-active-file` to new bundle id on mount (spec 036 W4). |
+| Scenario                                                      | Behavior                                                                                                                                                                                                              |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transcript empty/whitespace-only                              | Button hidden via render guard (`onOpenInEditor && transcript`). The handler also bails on `!transcript?.text`, so a whitespace-only transcript (unlikely from `useTranscribe`) is a no-op even if the guard matches. |
+| `adapter.create()` rejects (IDB quota, FS permission revoked) | Toast: "Couldn't create bundle. Try again." User stays on `/papia` with transcript intact. Reuses the existing `sonner` `toast.error(...)` pattern (see `app/page.tsx:115`).                                          |
+| Double-click                                                  | `isOpening` flag disables button after first click; only one bundle created.                                                                                                                                          |
+| FS-mode without an open folder                                | Cannot occur — `useStorageAdapter()` returns the active-mode adapter, and unattached FS-mode forces the user back to the home page (existing spec 035 behavior).                                                      |
+| Project glossary present                                      | No special handling. Editor resolves at render via spec 036 W5; new bundle ships with empty `glossary: []` and project file precedence wins automatically.                                                            |
+| Existing `last-active-file` for editor                        | `router.push` overrides; editor's session-state hook updates `last-active-file` to new bundle id on mount (spec 036 W4).                                                                                              |
 
 ---
 
 ## Testing
 
-| Layer | File | Coverage |
-|---|---|---|
-| Unit (pure fn) | `packages/skrebe-web/src/lib/papia/__tests__/transcript-to-bundle.test.ts` *(new)* | Title truncation at 60 chars with ellipsis; `< 10` chars → `Transcript HH:MM` fallback; whitespace-trim before length check; `provenance: "asr"` always set; `target` equals trimmed transcript. |
-| Unit (adapter) | `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts` *(extend)* | One new case: `create({ target, title, provenance: "asr" })` produces bundle with `meta.source === "asr"` and `meta.targetLanguage === LANGUAGE.KRIOLU`. |
-| Component | `packages/skrebe-web/src/components/papia/__tests__/TranscriptPanel.test.tsx` *(new)* | Button absent when `onOpenInEditor` undefined or `transcript` null; present + clickable when both supplied; click fires callback exactly once. |
-| Browser smoke | Manual via `playwright:playwright-cli` skill | (1) Record/transcribe → click "Open in Editor" → land on `/editor/[id]` with target pre-populated. (2) New bundle in sidebar with truncated title. (3) FS-mode: read `*.meta.json` after save and confirm `meta.source === "asr"`. |
+| Layer          | File                                                                                  | Coverage                                                                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit (pure fn) | `packages/skrebe-web/src/lib/papia/__tests__/transcript-to-bundle.test.ts` _(new)_    | Title truncation at 60 chars with ellipsis; `< 10` chars → `Transcript HH:MM` fallback; whitespace-trim before length check; `provenance: "asr"` always set; `target` equals trimmed transcript.                                   |
+| Unit (adapter) | `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts` _(extend)_        | One new case: `create({ target, title, provenance: "asr" })` produces bundle with `meta.source === "asr"` and `meta.targetLanguage === LANGUAGE.KRIOLU`.                                                                           |
+| Component      | `packages/skrebe-web/src/components/papia/__tests__/TranscriptPanel.test.tsx` _(new)_ | Button absent when `onOpenInEditor` undefined or `transcript` null; present + clickable when both supplied; click fires callback exactly once.                                                                                     |
+| Browser smoke  | Manual via `playwright:playwright-cli` skill                                          | (1) Record/transcribe → click "Open in Editor" → land on `/editor/[id]` with target pre-populated. (2) New bundle in sidebar with truncated title. (3) FS-mode: read `*.meta.json` after save and confirm `meta.source === "asr"`. |
 
 No new E2E test in v1 — `RecordingInterface` has zero orchestration tests today; adding them is separate scope. Unit + component layers cover the new contract.
 
@@ -223,17 +228,17 @@ Captured to prevent scope drift:
 
 ## File changes summary
 
-| File | Type | Change |
-|---|---|---|
-| `packages/skrebe-web/src/lib/papia/transcript-to-bundle.ts` | new | Pure helper `buildTranscriptBundleInput()`. |
-| `packages/skrebe-web/src/lib/papia/__tests__/transcript-to-bundle.test.ts` | new | Unit tests for the helper. |
-| `packages/skrebe-web/src/lib/storage/adapter.ts` | edit | Add optional `provenance?: "asr"` to `CreateBundleInput`. |
-| `packages/skrebe-web/src/lib/storage/idb-adapter.ts` | edit | Pass `input.provenance` into `meta.source`. |
-| `packages/skrebe-web/src/lib/storage/fs-adapter.ts` | edit | Same pass-through. |
-| `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts` | edit | Add provenance round-trip test. |
-| `packages/skrebe-web/src/components/papia/TranscriptPanel.tsx` | edit | Add `onOpenInEditor` prop + primary button at row start. |
-| `packages/skrebe-web/src/components/papia/__tests__/TranscriptPanel.test.tsx` | new | Component tests. |
-| `packages/skrebe-web/src/components/papia/RecordingInterface.tsx` | edit | Wire handler, navigation, error toast, double-click guard. |
+| File                                                                          | Type | Change                                                     |
+| ----------------------------------------------------------------------------- | ---- | ---------------------------------------------------------- |
+| `packages/skrebe-web/src/lib/papia/transcript-to-bundle.ts`                   | new  | Pure helper `buildTranscriptBundleInput()`.                |
+| `packages/skrebe-web/src/lib/papia/__tests__/transcript-to-bundle.test.ts`    | new  | Unit tests for the helper.                                 |
+| `packages/skrebe-web/src/lib/storage/adapter.ts`                              | edit | Add optional `provenance?: "asr"` to `CreateBundleInput`.  |
+| `packages/skrebe-web/src/lib/storage/idb-adapter.ts`                          | edit | Pass `input.provenance` into `meta.source`.                |
+| `packages/skrebe-web/src/lib/storage/fs-adapter.ts`                           | edit | Same pass-through.                                         |
+| `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts`           | edit | Add provenance round-trip test.                            |
+| `packages/skrebe-web/src/components/papia/TranscriptPanel.tsx`                | edit | Add `onOpenInEditor` prop + primary button at row start.   |
+| `packages/skrebe-web/src/components/papia/__tests__/TranscriptPanel.test.tsx` | new  | Component tests.                                           |
+| `packages/skrebe-web/src/components/papia/RecordingInterface.tsx`             | edit | Wire handler, navigation, error toast, double-click guard. |
 
 Estimated effort: ~3–5h, matching the next-actions.md sizing.
 

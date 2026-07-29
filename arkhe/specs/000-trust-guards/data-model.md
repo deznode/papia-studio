@@ -32,19 +32,19 @@ Location: `packages/text-core/src/annotations.ts`
 /**
  * Severity levels for quality annotations
  */
-export type Severity = 'error' | 'warning' | 'info';
+export type Severity = "error" | "warning" | "info";
 
 /**
  * Types of quality checks that produce annotations
  */
 export type AnnotationType =
-  | 'alupec'       // ALUPEC orthography violation
-  | 'glossary'     // Glossary policy violation
-  | 'preservation' // Missing preserved content
-  | 'comment'      // User comment (existing)
-  | 'correction'   // Suggested correction (existing)
-  | 'highlight'    // Manual highlight (existing)
-  | 'link';        // External link (existing)
+  | "alupec" // ALUPEC orthography violation
+  | "glossary" // Glossary policy violation
+  | "preservation" // Missing preserved content
+  | "comment" // User comment (existing)
+  | "correction" // Suggested correction (existing)
+  | "highlight" // Manual highlight (existing)
+  | "link"; // External link (existing)
 
 /**
  * Extended annotation data for autofix support
@@ -67,7 +67,7 @@ export interface AnnotationData {
  */
 export interface AnnotationRange {
   /** Which text pane the annotation applies to */
-  side: 'source' | 'target';
+  side: "source" | "target";
   /** Start character offset (0-indexed) */
   start: number;
   /** End character offset (exclusive) */
@@ -105,8 +105,8 @@ export interface Annotation {
 Location: `packages/text-core/src/qc/types.ts`
 
 ```typescript
-import type { Annotation, Severity } from '../annotations';
-import type { GlossaryEntry } from '../glossary';
+import type { Annotation, Severity } from "../annotations";
+import type { GlossaryEntry } from "../glossary";
 
 /**
  * Context provided to quality checks
@@ -152,8 +152,8 @@ export interface CheckSummary {
 Location: `packages/text-core/src/qc/pipeline.ts`
 
 ```typescript
-import type { Check, CheckContext, CheckSummary } from './types';
-import type { Annotation, Severity } from '../annotations';
+import type { Check, CheckContext, CheckSummary } from "./types";
+import type { Annotation, Severity } from "../annotations";
 
 /**
  * Orchestrates multiple quality checks
@@ -190,9 +190,9 @@ export class CheckPipeline {
 
     return {
       total: resolved.length,
-      errors: resolved.filter(a => a.severity === 'error').length,
-      warnings: resolved.filter(a => a.severity === 'warning').length,
-      info: resolved.filter(a => a.severity === 'info').length,
+      errors: resolved.filter((a) => a.severity === "error").length,
+      warnings: resolved.filter((a) => a.severity === "warning").length,
+      info: resolved.filter((a) => a.severity === "info").length,
       annotations: resolved,
     };
   }
@@ -213,17 +213,17 @@ export class CheckPipeline {
 Location: `packages/text-core/src/alupec/types.ts`
 
 ```typescript
-import type { Severity } from '../annotations';
+import type { Severity } from "../annotations";
 
 /**
  * Categories of ALUPEC rules
  */
 export type RuleCategory =
-  | 'forbidden-char'  // Disallowed characters (ç, ã, õ)
-  | 'digraph'         // Digraph consistency (dj, nh, lh, tx)
-  | 'calque'          // Portuguese/English calques
-  | 'tma'             // Tense-mood-aspect markers
-  | 'negation';       // Negation patterns
+  | "forbidden-char" // Disallowed characters (ç, ã, õ)
+  | "digraph" // Digraph consistency (dj, nh, lh, tx)
+  | "calque" // Portuguese/English calques
+  | "tma" // Tense-mood-aspect markers
+  | "negation"; // Negation patterns
 
 /**
  * Result from checking a single rule
@@ -280,9 +280,9 @@ export interface RuleResult {
 Location: `packages/text-core/src/alupec/linter.ts`
 
 ```typescript
-import { nanoid } from 'nanoid';
-import type { ALUPECRule, RuleResult, RuleMatch } from './types';
-import type { Annotation } from '../annotations';
+import { nanoid } from "nanoid";
+import type { ALUPECRule, RuleResult, RuleMatch } from "./types";
+import type { Annotation } from "../annotations";
 
 /**
  * ALUPEC orthography linter
@@ -317,10 +317,10 @@ export class ALUPECLinter {
       for (const match of results.matches) {
         annotations.push({
           id: nanoid(),
-          type: 'alupec',
+          type: "alupec",
           severity: rule.severity,
           range: {
-            side: 'target',
+            side: "target",
             start: match.start,
             end: match.end,
           },
@@ -342,7 +342,7 @@ export class ALUPECLinter {
    * Apply autofix for a specific annotation
    */
   applyFix(text: string, annotation: Annotation): string {
-    const rule = this.rules.find(r => r.id === annotation.rule_id);
+    const rule = this.rules.find((r) => r.id === annotation.rule_id);
     if (!rule?.autofix || !annotation.data?.expected) {
       return text;
     }
@@ -402,7 +402,7 @@ export interface GlossaryEntry {
   /** Target translations (Kriolu), first is preferred */
   targets: string[];
   /** Enforcement policy */
-  policy: 'must' | 'should' | 'avoid';
+  policy: "must" | "should" | "avoid";
   /** Optional context (e.g., "legal", "medical") */
   context?: string;
   /** Notes for translators */

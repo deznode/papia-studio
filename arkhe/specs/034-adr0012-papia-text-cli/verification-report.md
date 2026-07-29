@@ -8,12 +8,13 @@
 
 ## Summary
 
-| Dimension | Score | Status |
-|-----------|-------|--------|
-| Implementation Completeness | 99% | PASS |
-| **Overall Confidence** | 99% | PASS |
+| Dimension                   | Score | Status |
+| --------------------------- | ----- | ------ |
+| Implementation Completeness | 99%   | PASS   |
+| **Overall Confidence**      | 99%   | PASS   |
 
 **Status Legend:**
+
 - **PASS** (≥85%): Verification complete, no action needed
 - **REVIEW** (65-84%): Items flagged for manual review
 - **FAIL** (<65%): Significant issues found
@@ -24,38 +25,38 @@
 
 ### Requirements Coverage
 
-| ID | Requirement | Code Evidence | Test Evidence | Status |
-|----|-------------|---------------|---------------|--------|
-| FR-001 | `papia lint` — flag ALUPEC violations | `packages/text-cli/src/commands/lint.ts:9-54` | `packages/text-cli/src/commands/lint.test.ts:48-122` (6 cases) | COVERED |
-| FR-002 | `papia fix` — apply auto-fixable suggestions | `packages/text-cli/src/commands/fix.ts:9-75` | `packages/text-cli/src/commands/fix.test.ts:54-120` (7 cases) | COVERED |
-| FR-003 | `papia suggest` — AI suggestions for unfixable violations | `packages/text-cli/src/commands/suggest.ts:16-144` | `packages/text-cli/src/commands/suggest.test.ts:76-167` (6 cases) | COVERED |
-| FR-004 | `papia.config.json` discovery + API-key resolution | `packages/text-cli/src/config/walk-up.ts:11-20`, `packages/text-cli/src/config/load.ts:37-78` | `packages/text-cli/src/config/load.test.ts:67-152` + `walk-up.test.ts:29-58` (12 cases) | COVERED |
-| FR-005 | Tooling integration — lefthook + CI | `lefthook.yml:26-27` (eslint glob), `lefthook.yml:69-71` (typecheck-text-cli) | Repo-root `pnpm lint` + `pnpm test` green; CI inherits via path-agnostic scripts | COVERED |
-| FR-006 | Build artifact + binary linking | `packages/text-cli/package.json:5-15` (`bin`, `files`), `packages/text-cli/bin/papia.js:1-2` (shebang shim) | Subprocess smoke test `src/__smoke__/cli.smoke.test.ts:19-26` + repo-root `pnpm exec papia --version` → `0.1.0` | COVERED |
-| FR-007 | README + usage examples | `packages/text-cli/README.md:1-110` | `--help` output mirrors README command list (verified live) | COVERED |
+| ID     | Requirement                                               | Code Evidence                                                                                               | Test Evidence                                                                                                   | Status  |
+| ------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------- |
+| FR-001 | `papia lint` — flag ALUPEC violations                     | `packages/text-cli/src/commands/lint.ts:9-54`                                                               | `packages/text-cli/src/commands/lint.test.ts:48-122` (6 cases)                                                  | COVERED |
+| FR-002 | `papia fix` — apply auto-fixable suggestions              | `packages/text-cli/src/commands/fix.ts:9-75`                                                                | `packages/text-cli/src/commands/fix.test.ts:54-120` (7 cases)                                                   | COVERED |
+| FR-003 | `papia suggest` — AI suggestions for unfixable violations | `packages/text-cli/src/commands/suggest.ts:16-144`                                                          | `packages/text-cli/src/commands/suggest.test.ts:76-167` (6 cases)                                               | COVERED |
+| FR-004 | `papia.config.json` discovery + API-key resolution        | `packages/text-cli/src/config/walk-up.ts:11-20`, `packages/text-cli/src/config/load.ts:37-78`               | `packages/text-cli/src/config/load.test.ts:67-152` + `walk-up.test.ts:29-58` (12 cases)                         | COVERED |
+| FR-005 | Tooling integration — lefthook + CI                       | `lefthook.yml:26-27` (eslint glob), `lefthook.yml:69-71` (typecheck-text-cli)                               | Repo-root `pnpm lint` + `pnpm test` green; CI inherits via path-agnostic scripts                                | COVERED |
+| FR-006 | Build artifact + binary linking                           | `packages/text-cli/package.json:5-15` (`bin`, `files`), `packages/text-cli/bin/papia.js:1-2` (shebang shim) | Subprocess smoke test `src/__smoke__/cli.smoke.test.ts:19-26` + repo-root `pnpm exec papia --version` → `0.1.0` | COVERED |
+| FR-007 | README + usage examples                                   | `packages/text-cli/README.md:1-110`                                                                         | `--help` output mirrors README command list (verified live)                                                     | COVERED |
 
 ### Acceptance Criteria
 
 All 14 tasks (T-01..T-14) have status COMPLETED in `tasks.md` with all per-task checkboxes ticked. Sample mapping below; full criteria → test mapping verified by reading `tasks.md` against `*.test.ts` files.
 
-| Task | Criterion | Test Evidence | Status |
-|------|-----------|---------------|--------|
-| T-07 | `cat foo.md \| papia lint` reads stdin | `commands/lint.test.ts:73` ("reads from stdin when no file argument is given") | MET |
-| T-07 | `--reporter json` emits parseable JSON | `commands/lint.test.ts:100` ("emits parseable JSON when --reporter json is passed") | MET |
-| T-07 | Missing file → exit 2 to stderr | `commands/lint.test.ts:86` ("exits 2 with a stderr message when the file is missing") | MET |
-| T-08 | `--write` rejected on stdin → exit 2 | `commands/fix.test.ts:91` ("exits 2 with a clear stderr message when --write is passed with stdin") | MET |
-| T-08 | Idempotent (byte-identical on second run) | `commands/fix.test.ts:114` ("is idempotent: running twice produces byte-identical output") | MET |
-| T-08 | `--write` rewrites file in place | `commands/fix.test.ts:79` ("rewrites the file in place with --write") | MET |
-| T-09 | Walk-up discovery from cwd to root | `config/walk-up.test.ts:35` ("walks up multiple parents to find the config") + `config/load.test.ts:68` | MET |
-| T-09 | Invalid JSON / schema-failed config throws | `config/load.test.ts:114, 120` (invalid JSON + Zod schema error cases) | MET |
-| T-09 | Explicit `--config` overrides walk-up | `config/load.test.ts:94` ("uses --config explicit path over walk-up") | MET |
-| T-10 | API key absent → exit 2 with clear stderr | `commands/suggest.test.ts:121` ("exits 2 with a clear stderr message when no API key can be resolved") | MET |
-| T-10 | LLM mocked — no real network calls | `commands/suggest.test.ts:76-167` (uses `vi.mock("@papia/llm-core")`) | MET |
-| T-10 | JSON output adds `aiSuggestion` field | `commands/suggest.test.ts:96` ("emits aiSuggestion in the JSON shape …") | MET |
-| T-13 | Subprocess `--version` → exit 0, contains `0.1.0` | `__smoke__/cli.smoke.test.ts:19` (PASS) | MET |
-| T-13 | Subprocess `lint` on cedilla input → exit 1, `ALUPEC_CHAR_CEDILLA` | `__smoke__/cli.smoke.test.ts:28` (PASS) | MET |
-| T-14 | Repo-root `pnpm exec papia --version` works | Live: `pnpm exec papia --version` → `0.1.0` (exit 0) | MET |
-| T-14 | Repo-root `pnpm exec papia lint <fixture>` works on real ALUPEC violation | Live: `echo "Esta tem ç." \| pnpm exec papia lint` → exit 1, `ALUPEC_CHAR_CEDILLA` diagnostic | MET |
+| Task | Criterion                                                                 | Test Evidence                                                                                           | Status |
+| ---- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------ |
+| T-07 | `cat foo.md \| papia lint` reads stdin                                    | `commands/lint.test.ts:73` ("reads from stdin when no file argument is given")                          | MET    |
+| T-07 | `--reporter json` emits parseable JSON                                    | `commands/lint.test.ts:100` ("emits parseable JSON when --reporter json is passed")                     | MET    |
+| T-07 | Missing file → exit 2 to stderr                                           | `commands/lint.test.ts:86` ("exits 2 with a stderr message when the file is missing")                   | MET    |
+| T-08 | `--write` rejected on stdin → exit 2                                      | `commands/fix.test.ts:91` ("exits 2 with a clear stderr message when --write is passed with stdin")     | MET    |
+| T-08 | Idempotent (byte-identical on second run)                                 | `commands/fix.test.ts:114` ("is idempotent: running twice produces byte-identical output")              | MET    |
+| T-08 | `--write` rewrites file in place                                          | `commands/fix.test.ts:79` ("rewrites the file in place with --write")                                   | MET    |
+| T-09 | Walk-up discovery from cwd to root                                        | `config/walk-up.test.ts:35` ("walks up multiple parents to find the config") + `config/load.test.ts:68` | MET    |
+| T-09 | Invalid JSON / schema-failed config throws                                | `config/load.test.ts:114, 120` (invalid JSON + Zod schema error cases)                                  | MET    |
+| T-09 | Explicit `--config` overrides walk-up                                     | `config/load.test.ts:94` ("uses --config explicit path over walk-up")                                   | MET    |
+| T-10 | API key absent → exit 2 with clear stderr                                 | `commands/suggest.test.ts:121` ("exits 2 with a clear stderr message when no API key can be resolved")  | MET    |
+| T-10 | LLM mocked — no real network calls                                        | `commands/suggest.test.ts:76-167` (uses `vi.mock("@papia/llm-core")`)                                   | MET    |
+| T-10 | JSON output adds `aiSuggestion` field                                     | `commands/suggest.test.ts:96` ("emits aiSuggestion in the JSON shape …")                                | MET    |
+| T-13 | Subprocess `--version` → exit 0, contains `0.1.0`                         | `__smoke__/cli.smoke.test.ts:19` (PASS)                                                                 | MET    |
+| T-13 | Subprocess `lint` on cedilla input → exit 1, `ALUPEC_CHAR_CEDILLA`        | `__smoke__/cli.smoke.test.ts:28` (PASS)                                                                 | MET    |
+| T-14 | Repo-root `pnpm exec papia --version` works                               | Live: `pnpm exec papia --version` → `0.1.0` (exit 0)                                                    | MET    |
+| T-14 | Repo-root `pnpm exec papia lint <fixture>` works on real ALUPEC violation | Live: `echo "Esta tem ç." \| pnpm exec papia lint` → exit 1, `ALUPEC_CHAR_CEDILLA` diagnostic           | MET    |
 
 ### Placeholder Code
 
@@ -65,11 +66,11 @@ Searched `packages/text-cli/src` and `packages/text-cli/bin` for: `TODO`, `FIXME
 
 ### Test Results
 
-| Test Suite | Total | Passed | Failed | Skipped |
-|------------|-------|--------|--------|---------|
-| `pnpm -C packages/text-cli test` (in-process) | 68 | 68 | 0 | 0 |
-| `pnpm -C packages/text-cli test:smoke` (subprocess via execa) | 2 | 2 | 0 | 0 |
-| **Combined** | **70** | **70** | **0** | **0** |
+| Test Suite                                                    | Total  | Passed | Failed | Skipped |
+| ------------------------------------------------------------- | ------ | ------ | ------ | ------- |
+| `pnpm -C packages/text-cli test` (in-process)                 | 68     | 68     | 0      | 0       |
+| `pnpm -C packages/text-cli test:smoke` (subprocess via execa) | 2      | 2      | 0      | 0       |
+| **Combined**                                                  | **70** | **70** | **0**  | **0**   |
 
 Test files: 10 in-process + 1 smoke = 11 files, all green. Run duration: 468ms (in-process) + 397ms (smoke).
 
@@ -87,6 +88,7 @@ Test files: 10 in-process + 1 smoke = 11 files, all green. Run duration: 468ms (
 All checks passed with high confidence. No manual review required.
 
 **Outstanding-but-explicit work** (not gaps — explicitly out-of-scope per `spec.md` and called out in `tasks.md` Resume Notes):
+
 - npm publish ceremony for `text-cli-v0.1.0` tag (Phase 5 follow-up, separate from this implementation)
 - PR open + merge for branch `feat/text-cli-spec-034`
 

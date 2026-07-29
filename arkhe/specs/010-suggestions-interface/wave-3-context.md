@@ -25,11 +25,11 @@ Bridge Pattern: `useSuggestions` hook manages candidate cache and loading state,
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-08 | Make IssueRow expandable with candidates | M | COMPLETED |
-| T-09 | Update IssuesPanel to pass suggestion props | S | COMPLETED |
-| T-10 | Wire everything in EditorPage | M | COMPLETED |
+| Task | Title                                       | Effort | Status    |
+| ---- | ------------------------------------------- | ------ | --------- |
+| T-08 | Make IssueRow expandable with candidates    | M      | COMPLETED |
+| T-09 | Update IssuesPanel to pass suggestion props | S      | COMPLETED |
+| T-10 | Wire everything in EditorPage               | M      | COMPLETED |
 
 ### Files Changed
 
@@ -67,10 +67,10 @@ Not yet committed (awaiting wave checkpoint approval)
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-11 | Unit tests for suggestion utilities and hook | M | Yes (T-05) |
-| T-12 | Unit tests for /api/suggest route and suggestService | M | Yes (T-02, T-03) |
+| Task | Title                                                | Effort | Dependencies Met? |
+| ---- | ---------------------------------------------------- | ------ | ----------------- |
+| T-11 | Unit tests for suggestion utilities and hook         | M      | Yes (T-05)        |
+| T-12 | Unit tests for /api/suggest route and suggestService | M      | Yes (T-02, T-03)  |
 
 ### Files to Create/Modify
 

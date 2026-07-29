@@ -28,17 +28,18 @@ Improve Skrebe's LLM system prompts for Kriolu translation and suggestion qualit
 ALUPEC uses 23 letters: a, b, d, e, f, g, h, i, j, k, l, m, n, o, p, r, s, t, u, v, x, z, plus 4 digraphs: **dj**, **lh**, **nh**, **tx**.
 
 **Forbidden characters** (Portuguese interference):
+
 - No ç (use s), no ã/õ (use nasal context), no ê/ô (use e/o)
 - No qu/gu (use k/g), no ch (use tx), no -ção (use -son or -san)
 
 ### Digraph Rules
 
-| Sound | ALUPEC | NOT | Example |
-|-------|--------|-----|---------|
-| /tʃ/ | tx | ch | txuba (rain), not chuba |
-| /dʒ/ | dj | j | djanta (dinner), not janta |
-| /ʎ/ | lh | li/ly | fidju/filhu (son) |
-| /ɲ/ | nh | ni/ny | nha (my), not nia |
+| Sound | ALUPEC | NOT   | Example                    |
+| ----- | ------ | ----- | -------------------------- |
+| /tʃ/  | tx     | ch    | txuba (rain), not chuba    |
+| /dʒ/  | dj     | j     | djanta (dinner), not janta |
+| /ʎ/   | lh     | li/ly | fidju/filhu (son)          |
+| /ɲ/   | nh     | ni/ny | nha (my), not nia          |
 
 ### Key Grammar for Prompts
 
@@ -50,39 +51,47 @@ ALUPEC uses 23 letters: a, b, d, e, f, g, h, i, j, k, l, m, n, o, p, r, s, t, u,
 
 ### Dialect Awareness
 
-| Feature | Sotavento (Santiago) | Barlavento (S. Vicente) |
-|---------|---------------------|------------------------|
-| Progressive | sa ta | ta ta |
-| "thing" | kuza | koza |
-| "child" | mininu | mninu |
-| Influence | More Portuguese | More English/French |
+| Feature     | Sotavento (Santiago) | Barlavento (S. Vicente) |
+| ----------- | -------------------- | ----------------------- |
+| Progressive | sa ta                | ta ta                   |
+| "thing"     | kuza                 | koza                    |
+| "child"     | mininu               | mninu                   |
+| Influence   | More Portuguese      | More English/French     |
 
 ## Prompt Engineering Guidelines (Gemini)
 
 ### Role Identity
+
 Give the model a strong identity: "You are Skrebe, an expert Kriolu translator trained on ALUPEC orthography."
 
 ### Structured Rubrics
+
 Use numbered evaluation criteria the model can self-check:
+
 1. ALUPEC spelling correctness (digraphs, forbidden chars)
 2. Natural Kriolu phrasing (not word-for-word Portuguese calque)
 3. Dialect consistency (don't mix Sotavento/Barlavento)
 4. Tone preservation (formal/informal match)
 
 ### Few-Shot Example Quality
+
 - Pair examples: source + correct Kriolu + common mistake
 - Include edge cases: Portuguese false friends, dialect variants
 - Show reasoning: why the correct form uses specific ALUPEC rules
 - Minimum 3-5 examples per translation direction
 
 ### Portuguese Interference Mitigation
+
 Explicitly instruct the model:
+
 - "Never use Portuguese orthography for Kriolu words"
 - "The word 'filho' in Kriolu is 'fidju' or 'filhu', never 'filho'"
 - List the top-10 Portuguese interference patterns as negative examples
 
 ### Suggestion Prompt Strategy
+
 When generating alternative suggestions:
+
 - Provide the original text + current draft as context
 - Ask for 2-3 alternatives ranked by naturalness
 - Request dialect tags on each suggestion (Sotavento/Barlavento/General)

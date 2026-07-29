@@ -10,12 +10,12 @@
  * Idempotent: normalizeText(normalizeText(x)) === normalizeText(x)
  */
 export function normalizeText(input: string): string {
-  if (!input) return '';
+  if (!input) return "";
 
   let text = input;
 
   // 1. Normalize line endings: \r\n → \n, standalone \r → \n
-  text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  text = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
   // 2. Smart quotes → straight quotes
   text = text.replace(/[\u201C\u201D]/g, '"');
@@ -23,15 +23,15 @@ export function normalizeText(input: string): string {
 
   // 3. Collapse horizontal whitespace + trim each line
   text = text
-    .split('\n')
-    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
-    .join('\n');
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n");
 
   // 4. Trim leading/trailing whitespace from the whole string
   text = text.trim();
 
   // 5. NFC Unicode normalization (consistent diacritics)
-  text = text.normalize('NFC');
+  text = text.normalize("NFC");
 
   return text;
 }

@@ -1,4 +1,5 @@
 # User Stories: Priority 2 — Strengthen Test Coverage
+
 _Author: product-manager agent | Date: 2026-02-22_
 _Updated: 2026-03-03 — refreshed against current codebase, resolved NEEDS VALIDATION items, consolidated E2E approach_
 
@@ -9,6 +10,7 @@ editing loop is complete: translate, lint with ALUPEC rules, review highlighted 
 or reject suggestions. Test coverage, however, does not yet reflect this maturity.
 
 **Current test state (as of 2026-03-03):**
+
 - `packages/text-core`: 8 test files (Vitest) — well covered
 - `packages/skrebe-web`: 13 unit test files + 2 E2E suites (`phase0-acceptance.spec.ts`, `enhanced-prompts.spec.ts`)
 - `packages/inference`: 2 pytest files (`test_health.py`, `test_transcribe.py`) — added via spec 018 (P1-003/P1-004)
@@ -20,6 +22,7 @@ translate flow (Steps 1+4), ALUPEC checks (Step 5), AI suggestions (Step 6), and
 spec with additional assertions and steps.
 
 The remaining stories cover two areas:
+
 1. E2E coverage gaps in `enhanced-prompts.spec.ts` (lint CSS class assertions, review log verification, dismiss flow)
 2. LLM regression detection (golden source→target pairs)
 
@@ -27,11 +30,11 @@ The remaining stories cover two areas:
 
 ## Personas
 
-| Persona | Description | Key Needs |
-|---------|-------------|-----------|
-| Translator | A Cape Verdean language practitioner translating English documents to Kriolu | Reliable tooling they can trust; clear feedback when translations drift in quality |
-| Developer | An engineer maintaining or extending the Papia Studio codebase | Fast feedback loops; confidence that changes don't silently break quality-sensitive features |
-| Linguist Reviewer | A Kriolu linguistics expert spot-checking orthography and phrasing | Assurance that ALUPEC rules fire correctly and suggestions are sensible |
+| Persona           | Description                                                                  | Key Needs                                                                                    |
+| ----------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Translator        | A Cape Verdean language practitioner translating English documents to Kriolu | Reliable tooling they can trust; clear feedback when translations drift in quality           |
+| Developer         | An engineer maintaining or extending the Papia Studio codebase               | Fast feedback loops; confidence that changes don't silently break quality-sensitive features |
+| Linguist Reviewer | A Kriolu linguistics expert spot-checking orthography and phrasing           | Assurance that ALUPEC rules fire correctly and suggestions are sensible                      |
 
 ---
 
@@ -72,6 +75,7 @@ This story is **fully satisfied** by `enhanced-prompts.spec.ts` Steps 1 and 4, i
 toast assertion added in the amendment pass (`await expect(page.locator('[data-sonner-toast][data-type="error"]')).toBeHidden()`).
 
 **Key selectors (validated 2026-03-03):**
+
 - New document button: `getByRole('button', { name: 'New Document' })`
 - Source editor: `page.locator('.cm-editor').first()`
 - Translate button: `getByRole('button', { name: /AI Translate/i })`
@@ -111,14 +115,18 @@ Linting is auto-run (`autoRun: true`, 300 ms debounce + `requestIdleCallback`) a
 manually via the "Check my Kriolu" button. Step 5 uses the manual trigger.
 
 **Lint decoration CSS classes (confirmed 2026-03-03):**
+
 - `cm-lint-error` — error severity
 - `cm-lint-warning` — warning severity
 - `cm-lint-info` — info severity
 
 These are project-specific classes defined in `lint-decorations.ts`, NOT the built-in CodeMirror
 `.cm-lintRange` classes. The assertion should be:
+
 ```ts
-await expect(targetEditor.locator('.cm-lint-warning, .cm-lint-error').first()).toBeVisible({ timeout: 5_000 });
+await expect(
+  targetEditor.locator(".cm-lint-warning, .cm-lint-error").first()
+).toBeVisible({ timeout: 5_000 });
 ```
 
 The E2E test does not need to validate which specific rule fired — only that the highlighting layer
@@ -206,6 +214,7 @@ the `/api/suggest` endpoint being live. This keeps the test deterministic.
 
 **Dismiss location (confirmed 2026-03-03):** There is **no dismiss/reject button in the hover tooltip**.
 Dismiss is only available in the `IssuesPanel` component via the `IssueRow` dismiss button:
+
 - `aria-label="Dismiss issue"` (X icon, visible on hover over the issue row)
 - Click triggers `onDismiss()` → `handleDismissAnnotation(annotation)` → `handleReviewEvent({ type: 'rejected', ... })`
 
@@ -334,15 +343,15 @@ P2-007  (transcribe_bytes pytest)       [DONE — covered by P1-004]
 
 ## Prioritization Summary
 
-| ID | Title | Status | Priority | Complexity | Depends On |
-|----|-------|--------|----------|------------|------------|
-| P2-001 | E2E translate flow | **Done** (Steps 1+4) | — | — | — |
-| P2-002 | E2E ALUPEC highlighting CSS assertion | **Done** | High | S | P2-001 |
-| P2-003 | E2E suggestion accept + review log | **Done** | High | S | P2-002 |
-| P2-005 | LLM regression golden pairs | **Done** | High | M | — |
-| P2-004 | E2E suggestion dismiss + review log | **Done** | Medium | S | P2-003 |
-| ~~P2-006~~ | ~~pytest inference health~~ | **Done** | — | — | — |
-| ~~P2-007~~ | ~~pytest transcribe_bytes~~ | **Done** | — | — | — |
+| ID         | Title                                 | Status               | Priority | Complexity | Depends On |
+| ---------- | ------------------------------------- | -------------------- | -------- | ---------- | ---------- |
+| P2-001     | E2E translate flow                    | **Done** (Steps 1+4) | —        | —          | —          |
+| P2-002     | E2E ALUPEC highlighting CSS assertion | **Done**             | High     | S          | P2-001     |
+| P2-003     | E2E suggestion accept + review log    | **Done**             | High     | S          | P2-002     |
+| P2-005     | LLM regression golden pairs           | **Done**             | High     | M          | —          |
+| P2-004     | E2E suggestion dismiss + review log   | **Done**             | Medium   | S          | P2-003     |
+| ~~P2-006~~ | ~~pytest inference health~~           | **Done**             | —        | —          | —          |
+| ~~P2-007~~ | ~~pytest transcribe_bytes~~           | **Done**             | —        | —          | —          |
 
 **Recommended build order:** P2-002 → P2-003 → P2-004 (sequential additions to `enhanced-prompts.spec.ts`), P2-005 in parallel.
 

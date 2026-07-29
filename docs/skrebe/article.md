@@ -11,6 +11,7 @@
 ## 1. Kuzé ki Bu Ta Kriâ
 
 Na fin di es tutorial, bu ta konsigi:
+
 - Konekta bu aplikasun Java ku un bazi di dadus PostgreSQL
 - Faze tudu operason CRUD (Create, Read, Update, Delete)
 - Skrebe query seguru ki ta preveni ataki di SQL injection
@@ -25,6 +26,7 @@ Na fin di es tutorial, bu ta konsigi:
 JDBC (Java Database Connectivity) é API padraun ki ta permiti aplikasun Java komunika ku bazi di dadus. Pensa nel komu un tradutor universal entre bu kodigo Java i kualker bazi di dadus SQL.
 
 **Porkê aprende JDBC?**
+
 - É fundason di tudu trabadju ku bazi di dadus na Java, mesmu si mas tardi bu uza framework komu Spring Data o Hibernate
 - Intende JDBC ta djuda-bu debug problema na framework di nivel mas altu
 - As vezes bu prizisa kontrolu di nivel baxu ki so JDBC ta da
@@ -33,11 +35,11 @@ JDBC (Java Database Connectivity) é API padraun ki ta permiti aplikasun Java ko
 
 JDBC ta trabadja ku trez komponenti prinsipal:
 
-| Komponenti | Analogia | Objetivu |
-| --- | --- | --- |
-| **Connection** | Xamada telefoniku | Abri linha pa bazi di dadus |
-| **Statement / PreparedStatement** | Mensajen | Leva bu query SQL |
-| **ResultSet** | Resposta | Konten dadus ki bazi di dadus ta devolve |
+| Komponenti                        | Analogia          | Objetivu                                 |
+| --------------------------------- | ----------------- | ---------------------------------------- |
+| **Connection**                    | Xamada telefoniku | Abri linha pa bazi di dadus              |
+| **Statement / PreparedStatement** | Mensajen          | Leva bu query SQL                        |
+| **ResultSet**                     | Resposta          | Konten dadus ki bazi di dadus ta devolve |
 
 ---
 
@@ -103,6 +105,7 @@ public class JdbcDemo {
 ```
 
 **Saída Esperadu:**
+
 ```
 Konektadu ku PostgreSQL!
 Versun di bazi: PostgreSQL 16.2 on x86_64-pc-linux-gnu...
@@ -129,6 +132,7 @@ jdbc:postgresql://localhost:5432/bu_bazi
 ```
 
 **Kodigo:**
+
 ```java
 // Bazi di dadus lokal
 String URL = "jdbc:postgresql://localhost:5432/nhaapp";
@@ -141,6 +145,7 @@ String URL = "jdbc:postgresql://localhost:5432/nhaapp?ssl=true";
 ```
 
 **Kuzé ki ta kontese:**
+
 - Java ta uza es URL pa atxa driver di PostgreSQL automatikamenti
 - Driver ta traduz bu xamada Java pa protokolu di rede di PostgreSQL
 - Si URL sta eradu, bu ta odja erru "No suitable driver found"
@@ -170,11 +175,13 @@ public static void criaTabela(Connection conn) throws SQLException {
 ```
 
 **Kuzé ki ta kontese:**
+
 - `CREATE TABLE IF NOT EXISTS` ta evita erru si tabela dja existe
 - `SERIAL` ta kria un ID ki ta inkrementa automatikamenti
 - `executeUpdate()` ta uzadu pa SQL ki ta modifika dadus (CREATE, INSERT, UPDATE, DELETE)
 
 **Testa-l:**
+
 ```java
 public static void main(String[] args) {
     try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
@@ -211,18 +218,21 @@ public static int inseriUzuariu(Connection conn, String nomiUzuariu, String emai
 ```
 
 **Kuzé ki ta kontese:**
+
 - Placeholder `?` ta numeradu kumesandu di 1
 - `setString(1, nomiUzuariu)` ta enxi primeiru `?` ku valur di nomiUzuariu
 - Bazi di dadus ta trata input di uzuariu estritamenti komu DADUS, nunka komu kodigo SQL
 - Es ta preveni ataki di SQL injection (mas sobri es mas tardi)
 
 **Testa-l:**
+
 ```java
 inseriUzuariu(conn, "maria_silva", "maria@ezemplu.com");
 inseriUzuariu(conn, "joao_santos", "joao@ezemplu.com");
 ```
 
 **Resultadu esperadu:**
+
 ```
 Inseridu 1 uzuariu(s).
 Inseridu 1 uzuariu(s).
@@ -255,6 +265,7 @@ public static void listaUzuariusTudu(Connection conn) throws SQLException {
 ```
 
 **Kuzé ki ta kontese:**
+
 - `executeQuery()` ta devolve un `ResultSet` (uza es pa statement SELECT)
 - `rs.next()` ta move pa prosima linha i ta devolve `false` kuandu kaba
 - `rs.getString("nomi_koluna")` ta estrai dadus pa nomi di koluna
@@ -263,6 +274,7 @@ public static void listaUzuariusTudu(Connection conn) throws SQLException {
 > 💡 **Dika:** Sempri uza nomi di koluna invés di pozisun - é mas lejivel i ta sobrevive reordenasun di koluna.
 
 **Resultadu esperadu:**
+
 ```
 --- Tudu Uzuarius ---
 ID: 1 | Uzuariu: maria_silva | Email: maria@ezemplu.com
@@ -298,12 +310,14 @@ public static void atxaUzuariuPorEmail(Connection conn, String email)
 ```
 
 **Testa-l:**
+
 ```java
 atxaUzuariuPorEmail(conn, "maria@ezemplu.com");
 atxaUzuariuPorEmail(conn, "naexiste@ezemplu.com");
 ```
 
 **Resultadu esperadu:**
+
 ```
 Atxadu: maria_silva (ID: 1)
 Uzuariu ka atxadu.
@@ -350,6 +364,7 @@ public static int atualizaEmailUzuariu(Connection conn, int uzuariuId, String no
 ```
 
 **Kuzé ki ta kontese:**
+
 - `executeUpdate()` ta devolve numeru di linhas afetadus
 - Si 0 linha foi atualizadu, uzuariu ku es ID ka existe
 - Sempri uza klauzula WHERE, o bu ta atualiza TUDU linhas!
@@ -377,6 +392,7 @@ public static int apagaUzuariu(Connection conn, int uzuariuId) throws SQLExcepti
 ```
 
 **Testa-l:**
+
 ```java
 apagaUzuariu(conn, 1);      // Apaga uzuariu ku ID 1
 listaUzuariusTudu(conn);    // Verifica ki el bai
@@ -407,11 +423,13 @@ Bazi di dadus atxa 10,000 linhas ki ta korresponde ku bu query
 ```
 
 **Implikasun importanti:**
+
 - `Connection` debe fika ABERTU enkuantu bu ta loop atraves di ResultSet
 - Bu so pode move pa frenti pa padraun (ka pode volta atras)
 - Si bu fecha Connection, ResultSet ta mori mesmu ora
 
 **Ezemplu di kuzé ki KA DEBE faze:**
+
 ```java
 // ERADU - Connection ta fecha antis di mos le resultadu!
 ResultSet pegaUzuarius() throws SQLException {
@@ -422,6 +440,7 @@ ResultSet pegaUzuarius() throws SQLException {
 ```
 
 **Abordajen koretu - prosesa dentru di koneksun:**
+
 ```java
 List<Uzuariu> pegaUzuarius() throws SQLException {
     List<Uzuariu> uzuarius = new ArrayList<>();
@@ -446,6 +465,7 @@ List<Uzuariu> pegaUzuarius() throws SQLException {
 **Tarefa:** Konstrui un livru di enderesus simples na linha di komandu ki ta permiti-bu djunta, lista, buska, i apaga kontatus.
 
 **Rekizitus:**
+
 1. Kriâ un tabela `kontatus` ku: `id`, `nomi`, `telefoni`, `email`
 2. Implementa es operasons:
    - Djunta un nobu kontatu
@@ -455,6 +475,7 @@ List<Uzuariu> pegaUzuarius() throws SQLException {
 3. Uza `PreparedStatement` pa tudu query
 
 **Dikas:**
+
 - Pa match parsial, uza: `WHERE nomi ILIKE ?` i seta parametru pa `"%termuBuska%"`
 - Uza un menu loop simples ku `Scanner` pa input di uzuariu
 
@@ -574,6 +595,7 @@ public class LivruEnderesus {
 ```
 
 **Saída:**
+
 ```
 1. Djunta  2. Lista  3. Buska  4. Apaga  5. Sai
 1
@@ -594,6 +616,7 @@ Kontatu djuntadu!
 **Kauza:** JAR di driver JDBC di PostgreSQL ka sta na bu classpath.
 
 **Soluson:**
+
 ```xml
 <!-- Djunta na pom.xml si ta uza Maven -->
 <dependency>
@@ -604,6 +627,7 @@ Kontatu djuntadu!
 ```
 
 O baxa JAR i djunta manualmenti:
+
 ```bash
 java -cp ".:postgresql-42.7.2.jar" JdbcDemo
 ```
@@ -615,7 +639,9 @@ java -cp ".:postgresql-42.7.2.jar" JdbcDemo
 **Kauza:** PostgreSQL ka ta kori, o host/porta eradu.
 
 **Soluson:**
+
 1. Verifica si PostgreSQL ta kori:
+
    ```bash
    # Linux/Mac
    pg_isready
@@ -625,6 +651,7 @@ java -cp ".:postgresql-42.7.2.jar" JdbcDemo
    ```
 
 2. Verifica porta (padraun é 5432):
+
    ```bash
    psql -h localhost -p 5432 -U bu_uzuariu
    ```
@@ -638,7 +665,9 @@ java -cp ".:postgresql-42.7.2.jar" JdbcDemo
 **Kauza:** Nomi di uzuariu o senha eradu.
 
 **Soluson:**
+
 1. Verifica ki kredensial ta funxona na psql:
+
    ```bash
    psql -U bu_uzuariu -d bu_bazi
    ```
@@ -653,6 +682,7 @@ java -cp ".:postgresql-42.7.2.jar" JdbcDemo
 **Problema:** Konkatenar input di uzuariu diretamenti na string SQL.
 
 **Porkê ta falha:**
+
 ```java
 // PERIGOZU - Nunka faze es!
 String sql = "SELECT * FROM uzuarius WHERE nomi_uzuariu = '" + inputUzuariu + "'";
@@ -662,6 +692,7 @@ String sql = "SELECT * FROM uzuarius WHERE nomi_uzuariu = '" + inputUzuariu + "'
 ```
 
 **Abordajen koretu:**
+
 ```java
 // SEGURU - Sempri uza PreparedStatement
 String sql = "SELECT * FROM uzuarius WHERE nomi_uzuariu = ?";
@@ -676,11 +707,13 @@ pstmt.setString(1, inputUzuariu);  // Input ta tratadu komu dadus, nunka komu ko
 **Problema:** Ka fecha objetu Connection, Statement, o ResultSet.
 
 **Porkê ta falha:**
+
 - Koneksun di bazi di dadus é karu i limitadu
 - Koneksun vazadu ta esgota pool di koneksun di bazi di dadus
 - Bu aplikasun eventualmenti ta krax ku "too many connections"
 
 **Abordajen koretu:**
+
 ```java
 // SEMPRI uza try-with-resources
 try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
@@ -733,6 +766,7 @@ int linhasAfetadus = pstmt.executeUpdate();
 4. **Konstrui:** Kriâ un REST API simples ki ta uza JDBC pa armazenamentu di dadus
 
 **Rekursus Rekumendadu:**
+
 - [Dokumentasun JDBC di PostgreSQL](https://jdbc.postgresql.org/documentation/) - Docs ofisial di driver
 - [Tutorial JDBC di Baeldung](https://www.baeldung.com/java-jdbc) - Mas ezemplus
 - [HikariCP](https://github.com/brettwooldridge/HikariCP) - Connection pooling pa produsun

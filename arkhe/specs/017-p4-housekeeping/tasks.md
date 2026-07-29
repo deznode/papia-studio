@@ -27,13 +27,13 @@ graph LR
 
 ## Summary
 
-| Task | Title | Wave | Effort | Status |
-|------|-------|------|--------|--------|
-| T-01 | README Quick Start polish | 1 | S | COMPLETED |
-| T-02 | README package status table | 1 | S | COMPLETED |
-| T-03 | README architecture + ADR links | 1 | S | COMPLETED |
-| T-04 | Desktop DEPRECATED.md | 1 | S | COMPLETED |
-| T-05 | Workspace exclusion | 2 | M | COMPLETED |
+| Task | Title                           | Wave | Effort | Status    |
+| ---- | ------------------------------- | ---- | ------ | --------- |
+| T-01 | README Quick Start polish       | 1    | S      | COMPLETED |
+| T-02 | README package status table     | 1    | S      | COMPLETED |
+| T-03 | README architecture + ADR links | 1    | S      | COMPLETED |
+| T-04 | Desktop DEPRECATED.md           | 1    | S      | COMPLETED |
+| T-05 | Workspace exclusion             | 2    | M      | COMPLETED |
 
 ---
 
@@ -47,9 +47,11 @@ graph LR
 **Files**: `README.md`
 
 ### Description
+
 Polish the existing Quick Start section: add `postinstall` note, production URL, mark uv as optional, remove/relabel Electron commands.
 
 ### Acceptance Criteria
+
 - [x] Notes that `pnpm install` auto-builds text-core
 - [x] `uv sync` marked optional
 - [x] Production URL (`papia.studio`) mentioned
@@ -57,6 +59,7 @@ Polish the existing Quick Start section: add `postinstall` note, production URL,
 - [x] No Electron commands in Quick Start
 
 ### Technical Notes
+
 Existing README already has Quick Start (lines 57-89). Enhance in-place.
 
 ---
@@ -71,14 +74,17 @@ Existing README already has Quick Start (lines 57-89). Enhance in-place.
 **Files**: `README.md`
 
 ### Description
+
 Replace the bare directory tree in Project Structure with a table that has Status labels.
 
 ### Acceptance Criteria
+
 - [x] Table with Package, Status, Description columns
 - [x] Active/Scaffold/Deprioritized labels
 - [x] `desktop` links to ADR-0007
 
 ### Technical Notes
+
 Existing tree (lines 93-107) has inline notes but no formal status. Replace with table, keep the directory tree as visual aid if helpful.
 
 ---
@@ -93,14 +99,17 @@ Existing tree (lines 93-107) has inline notes but no formal status. Replace with
 **Files**: `README.md`
 
 ### Description
+
 Add Skrebe communication flow and ADR links. Keep existing ASCII diagram.
 
 ### Acceptance Criteria
+
 - [x] Skrebe flow: Browser → Next.js API → Vercel AI SDK → Google Gemini
 - [x] ADR index linked or listed
 - [x] No Electron as current architecture path
 
 ### Technical Notes
+
 ASCII diagram (lines 29-48) is already accurate. Add text below it describing both flows, link to `docs/adr/`.
 
 ---
@@ -115,15 +124,18 @@ ASCII diagram (lines 29-48) is already accurate. Add text below it describing bo
 **Files**: `packages/desktop/DEPRECATED.md`
 
 ### Description
+
 Create a DEPRECATED.md file in the desktop package.
 
 ### Acceptance Criteria
+
 - [x] File exists at `packages/desktop/DEPRECATED.md`
 - [x] References ADR-0007
 - [x] Points to `packages/skrebe-web/`
 - [x] Notes potential future archival
 
 ### Technical Notes
+
 Lightweight marker file. No code changes.
 
 ---
@@ -138,9 +150,11 @@ Lightweight marker file. No code changes.
 **Files**: `pnpm-workspace.yaml`, `package.json`
 
 ### Description
+
 Remove `packages/desktop` from pnpm workspace participation. Clean up root scripts and onlyBuiltDependencies.
 
 ### Acceptance Criteria
+
 - [x] `pnpm-workspace.yaml` has `!packages/desktop` negation
 - [x] Root `package.json` removes `dev` and `build` scripts (desktop)
 - [x] `electron` and `zeromq` removed from `onlyBuiltDependencies`
@@ -149,6 +163,7 @@ Remove `packages/desktop` from pnpm workspace participation. Clean up root scrip
 - [x] `pnpm -r lint`, `pnpm test` still work
 
 ### Technical Notes
+
 - `zeromq` only used in `packages/desktop/package.json:17` — safe to remove
 - `pnpm-workspace.yaml` currently: `packages: ["packages/*"]`
 - Root `package.json` scripts `dev`/`build` point to desktop filter

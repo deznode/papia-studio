@@ -10,6 +10,7 @@
 ## ⏸ Resume Notes
 
 **Resume command:**
+
 ```
 /core:develop @arkhe/specs/035-adr0012-filesystem-mode/
 ```
@@ -77,6 +78,7 @@ graph LR
 **Goal:** Insert the seam without changing any user-visible behavior. Existing 335 `test:web` tests must remain green.
 
 **Wave-end gate:**
+
 - [ ] `pnpm lint` clean
 - [ ] `pnpm test:web` 335 → 336+ tests, all green (parity test added)
 - [ ] `pnpm test:core` 474 unchanged, all green
@@ -96,7 +98,7 @@ Define `StorageAdapter` interface in `packages/skrebe-web/src/lib/storage/adapte
 
 ```ts
 export interface StorageAdapter {
-  list(): Promise<string[]>;                                    // bundle IDs
+  list(): Promise<string[]>; // bundle IDs
   load(id: string): Promise<DocumentBundle>;
   save(bundle: DocumentBundle): Promise<void>;
   delete(id: string): Promise<void>;
@@ -180,6 +182,7 @@ Create `packages/skrebe-web/src/lib/storage/idb-adapter.test.ts`:
 **Goal:** Drop the sidecar Zod schema into `text-core` and the lazy-create helper, ahead of the FS adapter that consumes them.
 
 **Wave-end gate:**
+
 - [ ] `pnpm test:core` 474 → 484+ tests, all green
 - [ ] `pnpm build:core` clean (NodeNext + `.js` extensions preserved per PR #70)
 - [ ] `text-core` re-exports include `Sidecar`, `sidecarSchema`, `migrateSidecar`, `splitBundleSidecar`
@@ -196,16 +199,20 @@ Create `packages/skrebe-web/src/lib/storage/idb-adapter.test.ts`:
 Author `packages/text-core/src/bundle/sidecar.ts`. Mirror `packages/text-core/src/config/schema.ts` style:
 
 ```ts
-export const sidecarSchema = z.object({
-  sidecarVersion: z.literal('1.0'),
-  annotations: z.array(annotationSchema).default([]),
-  glossaryRefs: z.array(glossaryRefSchema).default([]),
-  tmPointers: z.array(tmPointerSchema).default([]),
-  reviewLog: z.array(reviewEventSchema).default([]),
-}).strict();
+export const sidecarSchema = z
+  .object({
+    sidecarVersion: z.literal("1.0"),
+    annotations: z.array(annotationSchema).default([]),
+    glossaryRefs: z.array(glossaryRefSchema).default([]),
+    tmPointers: z.array(tmPointerSchema).default([]),
+    reviewLog: z.array(reviewEventSchema).default([]),
+  })
+  .strict();
 
 export type Sidecar = z.infer<typeof sidecarSchema>;
-export function migrateSidecar(raw: unknown): Sidecar { /* v1.0 = passthrough */ }
+export function migrateSidecar(raw: unknown): Sidecar {
+  /* v1.0 = passthrough */
+}
 ```
 
 Reuse existing primitives from `packages/text-core/src/bundle/types.ts` for `annotationSchema`, `glossaryRefSchema`, etc. Re-export from `packages/text-core/src/bundle/index.ts`.
@@ -242,7 +249,7 @@ Add helper to `packages/text-core/src/bundle/sidecar.ts`:
 export function splitBundleSidecar(bundle: DocumentBundle): {
   markdown: string;
   sidecar?: Sidecar;
-}
+};
 ```
 
 Returns `{ markdown }` only when no sidecar payload exists (lazy-create path). Tests cover:
@@ -262,6 +269,7 @@ Returns `{ markdown }` only when no sidecar payload exists (lazy-create path). T
 **Goal:** Implement `FilesystemStorageAdapter` against File System Access API, using the W2 sidecar helpers. All tests use mocked handles — no real filesystem.
 
 **Wave-end gate:**
+
 - [ ] `pnpm test:web` ~336 → ~351+ tests, all green
 - [ ] `pnpm build:web` clean
 - [ ] `wave-3-context.md` confessions recorded
@@ -357,6 +365,7 @@ Add a parity test where:
 **Goal:** User-facing surface for filesystem mode + the migration prompt.
 
 **Wave-end gate:**
+
 - [ ] `pnpm test:web` adds component tests for `MigrationPrompt`, all green
 - [ ] `pnpm build:web` clean
 - [ ] Manual browser walkthrough on Chromium dev server: Open Folder → migrate prompt → verify files written
@@ -374,7 +383,7 @@ Create `packages/skrebe-web/src/lib/storage/feature-detect.ts`:
 
 ```ts
 export function isFilesystemModeAvailable(): boolean {
-  return typeof window !== 'undefined' && 'showDirectoryPicker' in window;
+  return typeof window !== "undefined" && "showDirectoryPicker" in window;
 }
 ```
 
@@ -464,6 +473,7 @@ In `packages/skrebe-web/src/app/page.tsx` chrome:
 **Goal:** Release-readiness. All gates fresh, browser smoke recorded, docs synced.
 
 **Wave-end gate / Spec acceptance:**
+
 - [ ] All FR-1..FR-8 acceptance criteria pass
 - [ ] All NFR-1..NFR-6 honored
 - [ ] `verification-report.md` written with command outputs
@@ -546,6 +556,7 @@ Update:
 - `docs/adr/0012-ide-first-platform-architecture.md` — annotate Q2 + Q6 as resolved with link to spec 035 (per ADR-0012 amendment convention)
 
 Two-stage wave review:
+
 1. **Stage 1 — Spec compliance:** verify every FR/NFR/AC traces to a passing test or browser smoke
 2. **Stage 2 — Code quality:** delegate to `code-reviewer` agent over the diff
 
@@ -555,12 +566,12 @@ Record `wave-5-context.md` with confessions.
 
 ## Out-of-Scope (DEFERRED)
 
-| Item | Reason | Target |
-|------|--------|--------|
-| Auto-save / debounced save | User decision: save-on-Cmd+S only | Future spec |
-| FS watcher / external-change detection | User decision: `next dev`-class trust model | Future spec |
-| Conflict resolution | Same as above | Future spec |
-| Multi-file project model | ADR-0012 P2 | Spec 036 (or later) |
-| Project-scoped glossary/TM | ADR-0012 P4 | Future spec |
-| LSP server | ADR-0012 P3 | Future spec |
-| Local `text-server` HTTP/WS | ADR-0012 P2.5 | Future spec |
+| Item                                   | Reason                                      | Target              |
+| -------------------------------------- | ------------------------------------------- | ------------------- |
+| Auto-save / debounced save             | User decision: save-on-Cmd+S only           | Future spec         |
+| FS watcher / external-change detection | User decision: `next dev`-class trust model | Future spec         |
+| Conflict resolution                    | Same as above                               | Future spec         |
+| Multi-file project model               | ADR-0012 P2                                 | Spec 036 (or later) |
+| Project-scoped glossary/TM             | ADR-0012 P4                                 | Future spec         |
+| LSP server                             | ADR-0012 P3                                 | Future spec         |
+| Local `text-server` HTTP/WS            | ADR-0012 P2.5                               | Future spec         |

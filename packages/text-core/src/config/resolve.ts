@@ -32,7 +32,7 @@ export interface ApiKeyResolverDeps {
 // Returns `undefined` when no strategy yields a key.
 export async function resolveApiKey(
   config: PapiaConfig,
-  deps: ApiKeyResolverDeps,
+  deps: ApiKeyResolverDeps
 ): Promise<string | undefined> {
   const { apiKey, aiProvider } = config;
 

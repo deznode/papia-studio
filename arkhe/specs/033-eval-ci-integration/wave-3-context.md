@@ -29,12 +29,12 @@ The README badge and RELEASING.md operator section make the workflow's existence
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-05 | Author `.github/workflows/eval.yml` | M | COMPLETED |
-| T-06 | Verify `PAPIA_API_KEY` repo secret | S | COMPLETED (operator installed 2026-05-04 21:01 UTC; **see Security Note**) |
-| T-07 | Add eval status badge to README | S | COMPLETED |
-| T-08 | Document eval CI in RELEASING.md | S | COMPLETED |
+| Task | Title                               | Effort | Status                                                                     |
+| ---- | ----------------------------------- | ------ | -------------------------------------------------------------------------- |
+| T-05 | Author `.github/workflows/eval.yml` | M      | COMPLETED                                                                  |
+| T-06 | Verify `PAPIA_API_KEY` repo secret  | S      | COMPLETED (operator installed 2026-05-04 21:01 UTC; **see Security Note**) |
+| T-07 | Add eval status badge to README     | S      | COMPLETED                                                                  |
+| T-08 | Document eval CI in RELEASING.md    | S      | COMPLETED                                                                  |
 
 ### Files Changed
 
@@ -60,18 +60,19 @@ A  arkhe/specs/033-eval-ci-integration/wave-3-context.md          (this file)
 
 ### Quality Gate Evidence
 
-| # | Gate | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Task completion | PASS | tasks.md from disk: T-05, T-06, T-07, T-08 → all COMPLETED (T-06 secret slot installed + verified post-W3 implementation) |
-| 2 | File evidence | PASS | `git status --short`: A `.github/workflows/eval.yml`, M README.md, M RELEASING.md — matches T-05/T-07/T-08 `Files` metadata |
-| 3 | Tests green | PASS | text-core 474/474, llm-core 53/53, skrebe-web 301/301; typecheck both packages exit 0 |
-| 4 | No placeholders | PASS | `grep -nE 'TODO\|FIXME\|NotImplementedError'` on eval.yml + README.md + RELEASING.md → 0 matches |
-| 5 | Acceptance criteria | PASS | See per-task line evidence below |
-| 6 | Confessions recorded | PASS | This file's `## Confessions` section |
+| #   | Gate                 | Status | Evidence                                                                                                                    |
+| --- | -------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Task completion      | PASS   | tasks.md from disk: T-05, T-06, T-07, T-08 → all COMPLETED (T-06 secret slot installed + verified post-W3 implementation)   |
+| 2   | File evidence        | PASS   | `git status --short`: A `.github/workflows/eval.yml`, M README.md, M RELEASING.md — matches T-05/T-07/T-08 `Files` metadata |
+| 3   | Tests green          | PASS   | text-core 474/474, llm-core 53/53, skrebe-web 301/301; typecheck both packages exit 0                                       |
+| 4   | No placeholders      | PASS   | `grep -nE 'TODO\|FIXME\|NotImplementedError'` on eval.yml + README.md + RELEASING.md → 0 matches                            |
+| 5   | Acceptance criteria  | PASS   | See per-task line evidence below                                                                                            |
+| 6   | Confessions recorded | PASS   | This file's `## Confessions` section                                                                                        |
 
 #### Acceptance Criteria — Line Evidence
 
 **T-05 (`.github/workflows/eval.yml`):**
+
 - Path: file present at `.github/workflows/eval.yml` (106 lines)
 - Triggers: `schedule '0 9 * * 1'` line 11; `workflow_dispatch: {}` line 12; `pull_request` paths lines 13–24
 - `concurrency.cancel-in-progress: true` line 28
@@ -90,9 +91,11 @@ A  arkhe/specs/033-eval-ci-integration/wave-3-context.md          (this file)
 - Lint: `actionlint` exit 0 (clean)
 
 **T-07 (`README.md`):**
+
 - Badge at line 5: `[![Eval](https://github.com/deznode/papia-studio/actions/workflows/eval.yml/badge.svg?branch=main)](https://github.com/deznode/papia-studio/actions/workflows/eval.yml)` — placed between title and `---` separator, consistent with project's minimalist top-of-file style (no other badges currently exist)
 
 **T-08 (`RELEASING.md`):**
+
 - New section `## Eval CI (LLM regression watch)` starting line 76
 - Triggers table + rationale lines 80–86
 - Standalone-mode + fork-PR explanation lines 88–90
@@ -102,6 +105,7 @@ A  arkhe/specs/033-eval-ci-integration/wave-3-context.md          (this file)
 - Cross-link to spec 033 line 78
 
 **T-06 verification:**
+
 - Initial `gh secret list --repo deznode/papia-studio` → exit 0, zero matches (secret was absent at start of W3).
 - After operator install: `gh secret list --repo deznode/papia-studio` → `PAPIA_API_KEY  2026-05-05T01:01:09Z` (one match, T-06 acceptance met).
 - **Security Note (out-of-band):** During the operator step, the API key value was inadvertently echoed into the chat transcript. The slot itself is correctly populated, but the key value must be rotated before any workflow run that would consume it. Rotation procedure: revoke the exposed key in Google AI Studio / Cloud console, generate a new key, re-run `gh secret set PAPIA_API_KEY --repo deznode/papia-studio` (paste at the prompt; do not echo into chat). The W4 smoke is gated on this rotation completing — running it against a leaked key would burn API quota against a credential that's already disclosed.
@@ -136,24 +140,28 @@ A  arkhe/specs/033-eval-ci-integration/wave-3-context.md          (this file)
 ## Confessions — Wave 3
 
 ### T-05: Author `.github/workflows/eval.yml`
+
 - **Shortcuts**: Used `find arkhe/eval/runs -maxdepth 1 -name '*.diff.md'` (POSIX `find`) per plan.md note, but added `-type f` to be defensive against directory matches and `head -n 1` (long form) for shellcheck-cleanliness. Plan.md showed `head -1`; behaviorally identical, just more portable across `head` implementations.
 - **Assumptions**: (a) The runner writes `*.diff.md` only when there are regressions — verified empirically by reading `runner.ts` (W2). (b) `marocchino/sticky-pull-request-comment@v2` honors `header: eval-regression` for upsert behavior across runs — relying on action-doc contract; will surface in W4 smoke 4 (clean run after regression should remove/update the comment). (c) `actions/checkout@v6` is on the latest major and the rest of the repo's workflows already use it (verified via `grep -r 'actions/checkout' .github/`).
 - **Uncertainties**: Path-filter false-negative risk (spec Risk: "a future file relevant to eval is added but not in the path list") — mitigated only by the weekly cron and the documented quarterly review. No way to fully eliminate without union-of-everything-touched scanning, which is a separate problem.
 - **Deviations**: (a) Added `.github/workflows/eval.yml` to its own `paths:` list (not in plan.md). Rationale above. (b) Added a comment block at the top of the file explaining the workflow's role and the EVAL_STANDALONE convention — discoverability for the next reader; not in plan.md.
 
 ### T-06: Verify `PAPIA_API_KEY` repo secret exists
+
 - **Shortcuts**: Skipped trying to install the secret programmatically — global CLAUDE.md forbids reading/displaying secrets, and the operator must supply the key value at their own prompt. Verification command was run; absence was confirmed.
 - **Assumptions**: The user is the operator and will run the `gh secret set` command before W4 smoke. If the user delegates this, the workflow's "Verify API key present" step will fail loudly on the first dispatch.
 - **Uncertainties**: Whether `gh auth status` token scopes (`repo`, `workflow`, `gist`, `read:org`) include the `secrets:write` permission needed by the operator action. The `gh secret set` command typically works under the `repo` scope, but if the user encounters a permission error, the fix is `gh auth refresh -h github.com -s admin:repo_hook` or equivalent.
 - **Deviations**: Marked as `NEEDS_USER_ACTION` rather than `COMPLETED` (status field). The acceptance criterion "If absent: user is prompted to set it manually; secret is set; re-verified" is partially satisfied: prompt is the wave-context note + RELEASING.md instructions; set + re-verify are operator actions. Will close at W4 smoke.
 
 ### T-07: Add eval status badge to README
+
 - **Shortcuts**: Placed the badge as a single line between the title and the first `---` separator. README has no existing badges, so there's no "Status" section to align with — chose the most visible location without inventing a new section.
 - **Assumptions**: The badge URL pattern `actions/workflows/<file>/badge.svg?branch=main` is stable GitHub Actions API. Verified by inspecting other repos' workflow badges; this is the documented form.
 - **Uncertainties**: The badge will show "no status" until the workflow runs at least once. This is expected behavior for a brand-new workflow and resolves on first dispatch.
 - **Deviations**: Used `deznode/papia-studio` (actual repo) rather than `joaquimscosta/papia-studio` (spec text). Documented in Key Decisions above. The acceptance criterion's literal markdown was for `joaquimscosta/papia-studio`; this is a deliberate correction, not an acceptance violation — the spec was simply written before the org reroute was confirmed.
 
 ### T-08: Document eval CI in RELEASING.md
+
 - **Shortcuts**: Folded the section into existing RELEASING.md (per plan.md "Component 5: Documentation" choice) rather than creating a new doc file. Kept the section short — the on-failure remediation runbook is intentionally light, since the artifact + sticky comment are self-documenting once seen.
 - **Assumptions**: Future readers will find the section via TOC scan or grep — RELEASING.md doesn't have an explicit TOC, so the section is at-the-bottom-but-find-able via "Eval CI" header text.
 - **Uncertainties**: None significant. The baseline-update protocol matches what's been done historically (plan.md Component 5 cross-referenced with the W1 baseline regen at commit `29a47bf`).
@@ -194,10 +202,10 @@ A  arkhe/specs/033-eval-ci-integration/wave-3-context.md          (this file)
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-09 | Smoke verification on throwaway branch | M | T-05/06/07/08 all met. **Gated on key rotation** (security note above) before first dispatch. |
-| T-10 | Close spec 033 + update status docs | S | T-09 |
+| Task | Title                                  | Effort | Dependencies Met?                                                                             |
+| ---- | -------------------------------------- | ------ | --------------------------------------------------------------------------------------------- |
+| T-09 | Smoke verification on throwaway branch | M      | T-05/06/07/08 all met. **Gated on key rotation** (security note above) before first dispatch. |
+| T-10 | Close spec 033 + update status docs    | S      | T-09                                                                                          |
 
 ### Files to Modify
 

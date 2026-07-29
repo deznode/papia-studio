@@ -1,9 +1,22 @@
-import type { Token } from './types.js';
+import type { Token } from "./types.js";
 
 /**
  * Set of characters treated as punctuation for detachment.
  */
-const PUNCT_CHARS = new Set(['.', ',', ';', ':', '!', '?', '(', ')', '[', ']', '"', "'"]);
+const PUNCT_CHARS = new Set([
+  ".",
+  ",",
+  ";",
+  ":",
+  "!",
+  "?",
+  "(",
+  ")",
+  "[",
+  "]",
+  '"',
+  "'",
+]);
 
 /**
  * Check whether a character is a "word" character (not punctuation, not whitespace).
@@ -43,7 +56,11 @@ export function tokenizeWords(text: string): Token[] {
  * Process a single whitespace-delimited chunk, splitting it into leading
  * punctuation, a word core, and trailing punctuation tokens.
  */
-function tokenizeChunk(chunk: string, chunkStart: number, tokens: Token[]): void {
+function tokenizeChunk(
+  chunk: string,
+  chunkStart: number,
+  tokens: Token[]
+): void {
   // Determine leading punctuation boundary
   let leadEnd = 0;
   while (leadEnd < chunk.length && PUNCT_CHARS.has(chunk[leadEnd]!)) {
@@ -81,7 +98,7 @@ function tokenizeChunk(chunk: string, chunkStart: number, tokens: Token[]): void
       text: chunk,
       start: chunkStart,
       end: chunkStart + chunk.length,
-      type: 'punctuation',
+      type: "punctuation",
     });
     return;
   }
@@ -96,7 +113,7 @@ function tokenizeChunk(chunk: string, chunkStart: number, tokens: Token[]): void
       text: leadText,
       start: chunkStart,
       end: chunkStart + leadEnd,
-      type: 'punctuation',
+      type: "punctuation",
     });
   }
 
@@ -106,7 +123,7 @@ function tokenizeChunk(chunk: string, chunkStart: number, tokens: Token[]): void
     text: wordText,
     start: chunkStart + leadEnd,
     end: chunkStart + trailStart,
-    type: 'word',
+    type: "word",
   });
 
   // Emit trailing punctuation token (grouped as single token)
@@ -116,7 +133,7 @@ function tokenizeChunk(chunk: string, chunkStart: number, tokens: Token[]): void
       text: trailText,
       start: chunkStart + trailStart,
       end: chunkStart + chunk.length,
-      type: 'punctuation',
+      type: "punctuation",
     });
   }
 }

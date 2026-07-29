@@ -65,26 +65,26 @@ graph LR
 
 ## Summary
 
-| ID | Title | Type | Priority | Effort | Wave | Dependencies | Status |
-|----|-------|------|----------|--------|------|-------------|--------|
-| T-01 | Anchor autofix regexes | bug | P0 | S | 1 | none | ✅ |
-| T-02 | Fix preservation position | bug | P0 | S | 1 | none | ✅ |
-| T-03 | Fix glossary positions | bug | P0 | S | 1 | none | ✅ |
-| T-04 | Version delete confirmation | bug | P1 | S | 1 | none | ✅ |
-| T-05 | Sidebar search | task | P2 | S | 1 | none | ✅ |
-| T-06 | Import error details | bug | P2 | S | 1 | none | ✅ |
-| T-07 | Unsaved changes indicator | task | P1 | M | 1 | none | ✅ |
-| T-08 | QC test coverage | test | P1 | M | 2 | T-01, T-02, T-03 | ✅ |
-| T-09 | Function word edge cases | bug | P2 | S | 2 | T-08 | ✅ |
-| T-10 | Digraph false positives | refactor | P2 | S | 2 | T-08 | ✅ |
-| T-11 | TMA threshold tuning | refactor | P2 | S | 2 | T-08 | ✅ |
-| T-12 | Dialect-aware validation | feature | P1 | L | 3 | T-09, T-10, T-11 | ✅ |
-| T-13 | Glossary panel | feature | P1 | M | 4 | T-03 | ✅ |
-| T-14 | Glossary entry form | feature | P1 | M | 4 | T-13 | ✅ |
-| T-15 | Editor integration | feature | P1 | M | 4 | T-14 | ✅ |
-| T-16 | Remove SAMPLE_GLOSSARY | task | P2 | S | 4 | T-15 | ✅ |
-| T-17 | CSV import/export | feature | P2 | M | 4 | T-16 | ✅ |
-| T-18 | Accessibility | task | P1 | M | 5 | none | ✅ |
+| ID   | Title                       | Type     | Priority | Effort | Wave | Dependencies     | Status |
+| ---- | --------------------------- | -------- | -------- | ------ | ---- | ---------------- | ------ |
+| T-01 | Anchor autofix regexes      | bug      | P0       | S      | 1    | none             | ✅     |
+| T-02 | Fix preservation position   | bug      | P0       | S      | 1    | none             | ✅     |
+| T-03 | Fix glossary positions      | bug      | P0       | S      | 1    | none             | ✅     |
+| T-04 | Version delete confirmation | bug      | P1       | S      | 1    | none             | ✅     |
+| T-05 | Sidebar search              | task     | P2       | S      | 1    | none             | ✅     |
+| T-06 | Import error details        | bug      | P2       | S      | 1    | none             | ✅     |
+| T-07 | Unsaved changes indicator   | task     | P1       | M      | 1    | none             | ✅     |
+| T-08 | QC test coverage            | test     | P1       | M      | 2    | T-01, T-02, T-03 | ✅     |
+| T-09 | Function word edge cases    | bug      | P2       | S      | 2    | T-08             | ✅     |
+| T-10 | Digraph false positives     | refactor | P2       | S      | 2    | T-08             | ✅     |
+| T-11 | TMA threshold tuning        | refactor | P2       | S      | 2    | T-08             | ✅     |
+| T-12 | Dialect-aware validation    | feature  | P1       | L      | 3    | T-09, T-10, T-11 | ✅     |
+| T-13 | Glossary panel              | feature  | P1       | M      | 4    | T-03             | ✅     |
+| T-14 | Glossary entry form         | feature  | P1       | M      | 4    | T-13             | ✅     |
+| T-15 | Editor integration          | feature  | P1       | M      | 4    | T-14             | ✅     |
+| T-16 | Remove SAMPLE_GLOSSARY      | task     | P2       | S      | 4    | T-15             | ✅     |
+| T-17 | CSV import/export           | feature  | P2       | M      | 4    | T-16             | ✅     |
+| T-18 | Accessibility               | task     | P1       | M      | 5    | none             | ✅     |
 
 ---
 
@@ -99,9 +99,11 @@ graph LR
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Anchor all function-word autofix `search` patterns with `^...$` to prevent unintended replacements. Currently `/i/gi` is semantically wrong even though applied safely in practice.
 
 ### Acceptance Criteria
+
 - [x] I_TO_E: `/i/gi` → `/^i$/i`
 - [x] PRA: `/(pra|p')/gi` → `/^(pra|p')$/i`
 - [x] N': `/n'/gi` → `/^n'$/i`
@@ -110,9 +112,11 @@ Anchor all function-word autofix `search` patterns with `^...$` to prevent unint
 - [x] Regression test: `"mininu i gatu"` → `"mininu e gatu"` after fix
 
 ### Technical Notes
+
 The autofix is applied to `matchedWord` only at `linter.ts:122`, so it's currently safe. Anchoring is defensive.
 
 ### Verification Evidence
+
 - Code: `function-words.ts:28,49,69,89,122` — all 5 patterns anchored
 - Test: `linter.test.ts:176-227` — autofix tested via applyFix()
 
@@ -129,17 +133,21 @@ The autofix is applied to `matchedWord` only at `linter.ts:122`, so it's current
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Change missing preservation annotations from `start: targetLength, end: targetLength` to `start: 0, end: 0` as a document-level sentinel. Update IssuesPanel to display "Doc" for these.
 
 ### Acceptance Criteria
+
 - [x] `createMissingAnnotation` uses `start: 0, end: 0`
 - [x] IssuesPanel displays "Doc" for zero-length annotations
 - [x] Clicking annotation navigates to document start
 
 ### Technical Notes
+
 Change at L118-122 in preservation.ts. IssuesPanel `getLineNumber` function needs to handle `start === end === 0`.
 
 ### Verification Evidence
+
 - Code: `preservation.ts:118-123` — sentinel position
 - Code: `IssueRow.tsx:70` — displays "Doc" when lineNumber === 0
 - Test: `preservation.test.ts:109-121`
@@ -158,17 +166,21 @@ Change at L118-122 in preservation.ts. IssuesPanel `getLineNumber` function need
 **Status**: ✅ COMPLETE
 
 ### Description
+
 For `should` violations, locate the non-preferred term in the target with regex (same approach as `checkAvoidPolicy` at L84-115). For `must` violations, use `start: 0, end: 0`.
 
 ### Acceptance Criteria
+
 - [x] `should` violations point at the non-preferred term's position
 - [x] `must` violations use `start: 0, end: 0`
 - [x] `avoid` violations unchanged
 
 ### Technical Notes
+
 For `should`: iterate targets to find which non-preferred term matched, then scan target text with regex to get position. Follow the `checkAvoidPolicy` pattern.
 
 ### Verification Evidence
+
 - Code: `glossary.ts:159-162` (must=sentinel), `:189-190` (should=term pos)
 - Test: `glossary.test.ts:69-73,99-106,136-141`
 
@@ -185,18 +197,22 @@ For `should`: iterate targets to find which non-preferred term matched, then sca
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Add `deleteTarget` state and `DeleteVersionDialog` following `RestoreDialog` pattern. Use destructive button styling.
 
 ### Acceptance Criteria
+
 - [x] Delete opens confirmation dialog
 - [x] Dialog shows version info and warning
 - [x] Confirm uses `bg-destructive` styling
 - [x] Escape/Cancel closes without deleting
 
 ### Technical Notes
+
 Mirror `restoreTarget` state at L42. Create inline dialog or extract to component.
 
 ### Verification Evidence
+
 - Code: `VersionHistoryPanel.tsx:221-287` — DeleteVersionDialog component
 - UI Demo: Screenshot `demo-04-delete-dialog.png` shows confirmation dialog with red Delete button
 
@@ -213,17 +229,21 @@ Mirror `restoreTarget` state at L42. Create inline dialog or extract to componen
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Wire up the search input at L54-58. Add controlled state, filter bundles by title, update count.
 
 ### Acceptance Criteria
+
 - [x] Input is controlled with `value` + `onChange`
 - [x] Drafts filtered case-insensitively by title
 - [x] Count badge updates during search
 
 ### Technical Notes
+
 Reference `Home.tsx` L16-21 for working search pattern.
 
 ### Verification Evidence
+
 - Code: `Sidebar.tsx:25-33,66-73` — controlled input + case-insensitive filter
 - UI Demo: Playwright verified typing "xyz" changed badge from "1" to "0"
 
@@ -240,15 +260,19 @@ Reference `Home.tsx` L16-21 for working search pattern.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Replace generic alert at L56 with actual error message.
 
 ### Acceptance Criteria
+
 - [x] Shows `"Failed to import file: {actual error}"`
 
 ### Technical Notes
+
 `err instanceof Error ? err.message : 'Unknown error'`
 
 ### Verification Evidence
+
 - Code: `page.tsx:54-57` — shows actual error message
 
 ---
@@ -264,18 +288,22 @@ Replace generic alert at L56 with actual error message.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Track last-saved text, compute `isDirty`, show dot in Header, add `beforeunload`.
 
 ### Acceptance Criteria
+
 - [x] Orange dot visible when unsaved changes exist
 - [x] Dot disappears after save
 - [x] `beforeunload` warns on navigation when dirty
 - [x] Autosave clears dirty state
 
 ### Technical Notes
+
 Use `useRef` for lastSavedText. Compare source+target text. Pass `isDirty` to Header.
 
 ### Verification Evidence
+
 - Code: `editor/[id]/page.tsx:65-67,117-124` — isDirty state + beforeunload
 - Code: `Header.tsx:71-73` — bg-warning dot
 - UI Demo: Playwright found `bg-warning` element in DOM
@@ -293,9 +321,11 @@ Use `useRef` for lastSavedText. Compare source+target text. Pass `isDirty` to He
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Write tests for GlossaryCheck, PreservationCheck, and CheckPipeline to lock down correct behavior before refinements.
 
 ### Acceptance Criteria
+
 - [x] GlossaryCheck: must, should, avoid policies tested
 - [x] GlossaryCheck: empty glossary, position accuracy
 - [x] PreservationCheck: all pattern types (number, url, email, handle, date, id)
@@ -303,9 +333,11 @@ Write tests for GlossaryCheck, PreservationCheck, and CheckPipeline to lock down
 - [x] CheckPipeline: overlap resolution, aggregation, sorting
 
 ### Technical Notes
+
 Use vitest. Follow existing test patterns in `linter.test.ts`.
 
 ### Verification Evidence
+
 - `glossary.test.ts` — 18 tests
 - `preservation.test.ts` — 19 tests
 - `pipeline.test.ts` — 14 tests
@@ -324,14 +356,17 @@ Use vitest. Follow existing test patterns in `linter.test.ts`.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Fix i→e at line start and apostrophe rules after punctuation.
 
 ### Acceptance Criteria
+
 - [x] i→e pattern: `/(?<=\s|^)i(?=\s)/gim`
 - [x] Apostrophe lookbehind: `(?<=^|\s|[.,!?:;])`
 - [x] Tests for line-start and post-punctuation cases
 
 ### Verification Evidence
+
 - Code: `function-words.ts:119` — `/gim` multiline flag
 - Code: `function-words.ts:26,46,67,87` — punctuation lookbehinds
 - Test: `linter.test.ts:118-148`
@@ -349,14 +384,17 @@ Fix i→e at line start and apostrophe rules after punctuation.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Skip low-confidence suggestions and add exception lists.
 
 ### Acceptance Criteria
+
 - [x] Entries with confidence < 0.5 skipped in findDjForm/findLhForm/findNhForm
 - [x] `DJ_EXCEPTIONS`, `LH_EXCEPTIONS`, `NH_EXCEPTIONS` sets added
 - [x] `findDjForm('ja')` returns null
 
 ### Verification Evidence
+
 - Code: `wordlist.ts:231-256` — MIN_SUGGESTION_CONFIDENCE + exception sets
 - Test: `wordlist.test.ts:91-112`, `linter.test.ts:90-98`
 
@@ -373,14 +411,17 @@ Skip low-confidence suggestions and add exception lists.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Lower MIN_OCCURRENCES from 3 to 2.
 
 ### Acceptance Criteria
+
 - [x] 2 `ta` + 1 `sta` flags inconsistency
 - [x] Single-marker documents not flagged
 - [x] Updated tests
 
 ### Verification Evidence
+
 - Code: `tma-consistency.ts:23` — `MIN_OCCURRENCES = 2`
 - Test: `tma-consistency.test.ts:72-79`
 
@@ -397,9 +438,11 @@ Lower MIN_OCCURRENCES from 3 to 2.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Thread dialect preference from UI through to linter. Focus on consistency within a document.
 
 ### Acceptance Criteria
+
 - [x] `dialect_preference` field in BundleMeta
 - [x] `dialect` field in ALUPECRule
 - [x] Linter accepts `{ dialect }` option
@@ -408,6 +451,7 @@ Thread dialect preference from UI through to linter. Focus on consistency within
 - [x] UI: dialect persisted in bundle, triggers re-check
 
 ### Verification Evidence
+
 - Code: `types.ts:60`, `linter.ts:42-49`, `tma-consistency.ts:17-21`, `useAnnotations.ts:108`
 - UI Demo: Screenshot `demo-10-dialect-barlavento.png` shows dialect toggle working (issue count changed from 5 to 4)
 
@@ -424,15 +468,18 @@ Thread dialect preference from UI through to linter. Focus on consistency within
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Collapsible aside panel following IssuesPanel/VersionHistoryPanel structure.
 
 ### Acceptance Criteria
+
 - [x] Header with count badge and add/collapse buttons
 - [x] Entry list with source, targets, policy badge
 - [x] Hover edit/delete actions
 - [x] Empty state with CTA
 
 ### Verification Evidence
+
 - Code: `GlossaryPanel.tsx:23-256`
 - UI Demo: Screenshot `demo-06-glossary-panel.png` shows panel with 3 entries, Must/Should/Avoid badges, Import/Export buttons
 
@@ -449,15 +496,18 @@ Collapsible aside panel following IssuesPanel/VersionHistoryPanel structure.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Dialog for adding/editing glossary entries. Follows RestoreDialog pattern.
 
 ### Acceptance Criteria
+
 - [x] Source, targets, policy radio, notes fields
 - [x] Validation (source required, one target minimum)
 - [x] nanoid() for new entry IDs
 - [x] Edit mode populates existing values
 
 ### Verification Evidence
+
 - Code: `GlossaryEntryForm.tsx:20-204`
 - UI Demo: Screenshot `demo-07-glossary-form.png` shows form with all fields and policy radio buttons
 
@@ -474,9 +524,11 @@ Dialog for adding/editing glossary entries. Follows RestoreDialog pattern.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Wire glossary panel into editor with shortcuts and Header button.
 
 ### Acceptance Criteria
+
 - [x] `RightPanel` type includes `'glossary'`
 - [x] Cmd+Shift+G toggles panel
 - [x] Cmd+K adds selection to glossary
@@ -484,6 +536,7 @@ Wire glossary panel into editor with shortcuts and Header button.
 - [x] "Glossary" button in Header
 
 ### Verification Evidence
+
 - Code: `editor/[id]/page.tsx:29,248-275,373-396,507-599`
 - UI Demo: Screenshots show Glossary button in header and functional panel
 
@@ -500,13 +553,16 @@ Wire glossary panel into editor with shortcuts and Header button.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Remove hardcoded sample. New bundles start with empty glossary.
 
 ### Acceptance Criteria
+
 - [x] SAMPLE_GLOSSARY constant removed
 - [x] `createBundle()` produces `glossary: []`
 
 ### Verification Evidence
+
 - Code: `bundles.ts:31` — `glossary: []`
 - Grep: Zero references to SAMPLE_GLOSSARY in codebase
 
@@ -523,15 +579,18 @@ Remove hardcoded sample. New bundles start with empty glossary.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Export glossary as CSV and JSON. Import with validation.
 
 ### Acceptance Criteria
+
 - [x] CSV export: source, targets, policy, notes columns
 - [x] JSON export: `.glossary.json` lossless format
 - [x] CSV import: parse, validate, assign new IDs
 - [x] Buttons in GlossaryPanel footer
 
 ### Verification Evidence
+
 - Code: `glossary-io.ts` — 4 functions (exportGlossaryCSV, exportGlossaryJSON, importGlossaryCSV, importGlossaryJSON)
 - UI Demo: Import/Export buttons visible in glossary panel footer
 
@@ -548,13 +607,16 @@ Export glossary as CSV and JSON. Import with validation.
 **Status**: ✅ COMPLETE
 
 ### Description
+
 Add aria-labels, severity shapes, and live regions.
 
 ### Acceptance Criteria
+
 - [x] All icon buttons have `aria-label` matching `title`
 - [x] Severity: error=circle, warning=triangle, info=square
 - [x] Save status in `aria-live="polite"` region
 
 ### Verification Evidence
+
 - Code: `Header.tsx:54,170,198,208`, `IssueRow.tsx:52,84-104`, `Sidebar.tsx:52,148`, `VersionRow.tsx:136,147,158`
 - UI Demo: Screenshot `demo-09-issues-severity.png` shows circle (error) and triangle (warning) shapes

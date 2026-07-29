@@ -18,21 +18,21 @@ Closing out Phase 4 of the TM/Eval roadmap by shipping (a) a shared eval-scoring
 
 ## Wave Tasks Completed
 
-| Task | Title | Files Touched |
-|------|-------|---------------|
-| T-01 | Extract scoring logic | `packages/skrebe-web/src/eval/score.ts` (new), `packages/skrebe-web/src/eval/types.ts` (new), `packages/skrebe-web/e2e/llm-regression.spec.ts` (refactored to import) |
+| Task | Title                                   | Files Touched                                                                                                                                                                                                                                       |
+| ---- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-01 | Extract scoring logic                   | `packages/skrebe-web/src/eval/score.ts` (new), `packages/skrebe-web/src/eval/types.ts` (new), `packages/skrebe-web/e2e/llm-regression.spec.ts` (refactored to import)                                                                               |
 | T-02 | `segmentBands` on `TMTranslationResult` | `packages/skrebe-web/src/services/translateWithTM.ts`, `packages/skrebe-web/src/services/translateWithTM.test.ts`, `packages/text-core/src/tm/lookup.ts` (export `TMBand`), `packages/text-core/src/tm/index.ts`, `packages/text-core/src/index.ts` |
 
 ## Quality Gate Results
 
-| # | Gate | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Task completion | PASS | T-01, T-02 marked COMPLETED in tasks.md |
-| 2 | File evidence | PASS | `git diff --stat`: 8 files, +116/-50 — matches `Files` metadata |
-| 3 | Tests green | PASS | `pnpm vitest run src/services/translateWithTM.test.ts` → 7/7 passing |
-| 4 | No placeholders | PASS | `grep TODO/FIXME/NotImplementedError` → 0 matches in changed files |
-| 5 | Acceptance criteria | PASS (with 1 BLOCKED) | See mapping below |
-| 6 | Confessions recorded | PASS | This file |
+| #   | Gate                 | Status                | Evidence                                                             |
+| --- | -------------------- | --------------------- | -------------------------------------------------------------------- |
+| 1   | Task completion      | PASS                  | T-01, T-02 marked COMPLETED in tasks.md                              |
+| 2   | File evidence        | PASS                  | `git diff --stat`: 8 files, +116/-50 — matches `Files` metadata      |
+| 3   | Tests green          | PASS                  | `pnpm vitest run src/services/translateWithTM.test.ts` → 7/7 passing |
+| 4   | No placeholders      | PASS                  | `grep TODO/FIXME/NotImplementedError` → 0 matches in changed files   |
+| 5   | Acceptance criteria  | PASS (with 1 BLOCKED) | See mapping below                                                    |
+| 6   | Confessions recorded | PASS                  | This file                                                            |
 
 ## Acceptance Criteria Mapping
 
@@ -68,10 +68,10 @@ Closing out Phase 4 of the TM/Eval roadmap by shipping (a) a shared eval-scoring
 
 - **Shortcuts**: None
 - **Assumptions**:
-  - `TMBand` was *not* yet exported from `@papia/text-core` (the plan and reuse-matrix both stated it was). Promoted the inline `band` union literal in `TMLookupResult` to a named `TMBand` type and re-exported it via the `tm/` and root barrels. This is a backward-compatible extraction.
+  - `TMBand` was _not_ yet exported from `@papia/text-core` (the plan and reuse-matrix both stated it was). Promoted the inline `band` union literal in `TMLookupResult` to a named `TMBand` type and re-exported it via the `tm/` and root barrels. This is a backward-compatible extraction.
   - The empty-source path (`totalParagraphs === 0`) returns `segmentBands: []` for symmetry, even though `segmentBands` is optional. This matches the documented "parallel to `deriveSegments(source)`" contract.
 - **Uncertainties**:
-  - The mixed-match test uses a fuzzy candidate (`"the cat is sleeping"` vs source `"The cat is sleeping now"`) and asserts the band is *some* non-null value in the documented 4-band set rather than a specific band. This makes the test resilient if the fuzzy threshold changes (currently 0.75). It still verifies the fuzzy path populates a band, which is the intent of the AC.
+  - The mixed-match test uses a fuzzy candidate (`"the cat is sleeping"` vs source `"The cat is sleeping now"`) and asserts the band is _some_ non-null value in the documented 4-band set rather than a specific band. This makes the test resilient if the fuzzy threshold changes (currently 0.75). It still verifies the fuzzy path populates a band, which is the intent of the AC.
 - **Deviations**:
   - Added `TMBand` named export to `@papia/text-core` — not a deviation from intent (plan assumed it existed) but a small additional change spanning text-core. `pnpm build:core` was rerun after the change.
 
@@ -99,12 +99,12 @@ Closing out Phase 4 of the TM/Eval roadmap by shipping (a) a shared eval-scoring
 
 **Wave 2 SELECTED tasks:**
 
-| Task | Title | Effort | Depends |
-|------|-------|--------|---------|
-| T-03 | Eval runner CLI | L | T-01 ✅ |
-| T-04 | Vitest eval config + score unit tests | M | T-01 ✅ |
-| T-05 | TM gutter CodeMirror extension | L | none |
-| T-06 | Add gutter CSS to globals.css | S | T-05 |
+| Task | Title                                 | Effort | Depends |
+| ---- | ------------------------------------- | ------ | ------- |
+| T-03 | Eval runner CLI                       | L      | T-01 ✅ |
+| T-04 | Vitest eval config + score unit tests | M      | T-01 ✅ |
+| T-05 | TM gutter CodeMirror extension        | L      | none    |
+| T-06 | Add gutter CSS to globals.css         | S      | T-05    |
 
 **Wave 3:** DEFERRED (T-07–T-12)
 

@@ -26,24 +26,26 @@ None (local server only). CORS configured for localhost:3001.
 
 **Request:**
 
-| Parameter | Location | Type | Required | Description |
-|-----------|----------|------|----------|-------------|
-| `audio` | body (multipart) | file | Yes | Audio file (webm, wav, mp3, etc.) |
+| Parameter | Location         | Type | Required | Description                       |
+| --------- | ---------------- | ---- | -------- | --------------------------------- |
+| `audio`   | body (multipart) | file | Yes      | Audio file (webm, wav, mp3, etc.) |
 
 **Request Body:** `multipart/form-data`
+
 ```
 audio: <binary file>
 ```
 
 **Response:**
 
-| Status | Description |
-|--------|-------------|
-| 200 | Success - transcript returned |
-| 400 | Bad Request - invalid audio format |
-| 500 | Internal Server Error - transcription failed |
+| Status | Description                                  |
+| ------ | -------------------------------------------- |
+| 200    | Success - transcript returned                |
+| 400    | Bad Request - invalid audio format           |
+| 500    | Internal Server Error - transcription failed |
 
 **Success Response (200):**
+
 ```json
 {
   "text": "Oi, nha nomi e Joao e N sta papia na Kriolu di Brava.",
@@ -53,6 +55,7 @@ audio: <binary file>
 ```
 
 **Error Response (400/500):**
+
 ```json
 {
   "error": "invalid_format",
@@ -70,11 +73,12 @@ audio: <binary file>
 
 **Response:**
 
-| Status | Description |
-|--------|-------------|
-| 200 | Server is healthy |
+| Status | Description       |
+| ------ | ----------------- |
+| 200    | Server is healthy |
 
 **Success Response (200):**
+
 ```json
 {
   "status": "ok",
@@ -90,27 +94,27 @@ audio: <binary file>
 
 ### TranscribeResponse
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `text` | string | Yes | Transcribed text |
-| `language` | string | Yes | Detected language code |
-| `duration` | number | No | Audio duration in seconds |
+| Field      | Type   | Required | Description               |
+| ---------- | ------ | -------- | ------------------------- |
+| `text`     | string | Yes      | Transcribed text          |
+| `language` | string | Yes      | Detected language code    |
+| `duration` | number | No       | Audio duration in seconds |
 
 ### HealthResponse
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `status` | string | Yes | "ok" if healthy |
-| `model` | string | Yes | Loaded model identifier |
-| `device` | string | Yes | Compute device (mps, cuda, cpu) |
-| `version` | string | Yes | Server version |
+| Field     | Type   | Required | Description                     |
+| --------- | ------ | -------- | ------------------------------- |
+| `status`  | string | Yes      | "ok" if healthy                 |
+| `model`   | string | Yes      | Loaded model identifier         |
+| `device`  | string | Yes      | Compute device (mps, cuda, cpu) |
+| `version` | string | Yes      | Server version                  |
 
 ### ErrorResponse
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `error` | string | Yes | Error code |
-| `message` | string | Yes | Human-readable message |
+| Field     | Type   | Required | Description            |
+| --------- | ------ | -------- | ---------------------- |
+| `error`   | string | Yes      | Error code             |
+| `message` | string | Yes      | Human-readable message |
 
 ---
 
@@ -129,6 +133,6 @@ app.add_middleware(
 
 ## Changelog
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0.0 | 2026-02-01 | Initial version |
+| Version | Date       | Changes         |
+| ------- | ---------- | --------------- |
+| 1.0.0   | 2026-02-01 | Initial version |

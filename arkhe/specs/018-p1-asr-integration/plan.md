@@ -84,27 +84,29 @@ Add `"test:inference": "cd packages/inference && uv run pytest"` to root `packag
 
 ### Key Files
 
-| File | Purpose | Changes |
-|------|---------|---------|
-| `packages/inference/src/transcriber.py` | Platform-aware transcription | FR-001 (MIME) + FR-002 (imports) |
-| `packages/inference/pyproject.toml` | Python config | Restructure deps, add pytest config |
-| `packages/inference/tests/__init__.py` | Test package | CREATE |
-| `packages/inference/tests/conftest.py` | TestClient fixture | CREATE |
-| `packages/inference/tests/test_health.py` | Health tests | CREATE (FR-003) |
-| `packages/inference/tests/test_transcribe.py` | Transcribe tests | CREATE (FR-004) |
-| `package.json` (root) | Monorepo scripts | Add test:inference |
+| File                                          | Purpose                      | Changes                             |
+| --------------------------------------------- | ---------------------------- | ----------------------------------- |
+| `packages/inference/src/transcriber.py`       | Platform-aware transcription | FR-001 (MIME) + FR-002 (imports)    |
+| `packages/inference/pyproject.toml`           | Python config                | Restructure deps, add pytest config |
+| `packages/inference/tests/__init__.py`        | Test package                 | CREATE                              |
+| `packages/inference/tests/conftest.py`        | TestClient fixture           | CREATE                              |
+| `packages/inference/tests/test_health.py`     | Health tests                 | CREATE (FR-003)                     |
+| `packages/inference/tests/test_transcribe.py` | Transcribe tests             | CREATE (FR-004)                     |
+| `package.json` (root)                         | Monorepo scripts             | Add test:inference                  |
 
 ---
 
 ## Implementation Waves
 
 ### Wave 1: Bug Fixes (FR-001 + FR-002)
+
 1. Refactor `transcriber.py` imports to try/except with boolean flags
 2. Add `RuntimeError` fallback in `transcribe()` if no backend loaded
 3. Fix MIME normalization in `transcribe_bytes()`: strip codec qualifier, change default to `.webm`
 4. Restructure `pyproject.toml`: move `mlx-whisper` to optional, add dev deps, add pytest config
 
 ### Wave 2: Test Infrastructure (FR-003 + FR-004)
+
 1. Create `tests/` directory with `__init__.py` and `conftest.py`
 2. Write `test_health.py` — health endpoint via TestClient (no mocking needed)
 3. Write `test_transcribe.py` — transcription endpoint with mocked `transcribe_bytes`
@@ -112,6 +114,7 @@ Add `"test:inference": "cd packages/inference && uv run pytest"` to root `packag
 5. Run tests to verify green
 
 ### Wave 3: Live E2E Validation (FR-005)
+
 1. Start inference server + web app
 2. Execute manual test protocol from P1-001
 3. Document any additional bugs found (P1-002 scope)
@@ -121,16 +124,18 @@ Add `"test:inference": "cd packages/inference && uv run pytest"` to root `packag
 ## Dependencies & Risks
 
 ### Dependencies
+
 - `httpx>=0.27` — for FastAPI TestClient (add to dev deps)
 - `pytest>=8.0` — already in root uv workspace dev group
 - Whisper model pre-downloaded for FR-005 live test
 
 ### Risks
-| Risk | Mitigation |
-|------|------------|
-| Import refactor breaks Apple Silicon path | Verify `HAS_MLX_WHISPER` is True on dev machine after refactor |
-| `uv sync` caching issues after dep restructure | Run `uv sync --refresh` after pyproject.toml changes |
-| Live test reveals bugs beyond MIME/import | P1-002 scope: fix iteratively, document each |
+
+| Risk                                           | Mitigation                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| Import refactor breaks Apple Silicon path      | Verify `HAS_MLX_WHISPER` is True on dev machine after refactor |
+| `uv sync` caching issues after dep restructure | Run `uv sync --refresh` after pyproject.toml changes           |
+| Live test reveals bugs beyond MIME/import      | P1-002 scope: fix iteratively, document each                   |
 
 ---
 
@@ -139,11 +144,13 @@ Add `"test:inference": "cd packages/inference && uv run pytest"` to root `packag
 **Selected Approach:** Pragmatic fix-first, test-second
 
 **Research Sources:**
+
 - FastAPI testing: TestClient + pytest is the canonical stack (FastAPI docs, multiple 2025-2026 guides)
 - Import guards: try/except ImportError with boolean flag is the Python community standard (PEP 8, StackOverflow consensus, Adam Johnson's blog)
 - pytest config: `[tool.pytest.ini_options]` in pyproject.toml is the modern approach (Scientific Python Dev Guide, pytest docs)
 
 **Key Factors:**
+
 - Bug fixes first enables tests to import the app cleanly (import guards must land before TestClient can import `http_server`)
 - Mock-based tests run fast (<1s) without model weights — suitable for CI
 - Boolean flag pattern is mypy-compatible and widely understood

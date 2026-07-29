@@ -1,4 +1,4 @@
-import { useState, useCallback, ReactElement } from 'react';
+import { useState, useCallback, ReactElement } from "react";
 import {
   Header,
   Footer,
@@ -6,26 +6,26 @@ import {
   TranscriptPanel,
   WaveformPlaceholder,
   ErrorBanner,
-} from './components';
+} from "./components";
 
-type TranscriptionState = 'idle' | 'recording' | 'transcribing';
+type TranscriptionState = "idle" | "recording" | "transcribing";
 
 export default function App(): ReactElement {
-  const [state, setState] = useState<TranscriptionState>('idle');
-  const [transcript, setTranscript] = useState<string>('');
+  const [state, setState] = useState<TranscriptionState>("idle");
+  const [transcript, setTranscript] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
   const handleRecord = useCallback(() => {
-    if (state === 'idle') {
-      setState('recording');
+    if (state === "idle") {
+      setState("recording");
       setError(null);
       // TODO: Start audio recording
-    } else if (state === 'recording') {
-      setState('transcribing');
+    } else if (state === "recording") {
+      setState("transcribing");
       // TODO: Stop recording and send to Python backend
       setTimeout(() => {
-        setTranscript('Kriolu transcription will appear here...');
-        setState('idle');
+        setTranscript("Kriolu transcription will appear here...");
+        setState("idle");
       }, 1000);
     }
   }, [state]);
@@ -38,12 +38,12 @@ export default function App(): ReactElement {
         <RecordButton
           state={state}
           onClick={handleRecord}
-          disabled={state === 'transcribing'}
+          disabled={state === "transcribing"}
         />
 
         <WaveformPlaceholder
-          isRecording={state === 'recording'}
-          isActive={state !== 'idle'}
+          isRecording={state === "recording"}
+          isActive={state !== "idle"}
         />
 
         <ErrorBanner error={error} onDismiss={() => setError(null)} />

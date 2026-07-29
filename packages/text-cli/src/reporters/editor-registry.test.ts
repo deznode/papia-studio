@@ -18,9 +18,7 @@ describe("editor-registry", () => {
 
   it("resolves 'vscode' to a vscode://file URL with line + col", () => {
     const url = resolveNamedEditor("vscode", ctx);
-    expect(url).toBe(
-      "vscode://file/Users/me/proj/drafts/index.md:12:4"
-    );
+    expect(url).toBe("vscode://file/Users/me/proj/drafts/index.md:12:4");
   });
 
   it("resolves 'finder' to a file:// URL", () => {

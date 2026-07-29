@@ -20,37 +20,37 @@ This session implemented the complete Papia ASR voice recording and transcriptio
 
 ### 1.1 SDLC Orchestration
 
-| Tool | Purpose | Usage |
-|------|---------|-------|
-| `/develop` skill (core:sdlc-develop) | 6-phase SDLC orchestration | Invoked via `@arkhe/specs/03-papia-asr-ui/` to resume existing plan |
-| Phase files (`PHASE-0` through `PHASE-5`) | Step-by-step workflow guidance | Read progressively as each phase was entered |
-| `TaskCreate`, `TaskUpdate`, `TaskList` | Task tracking during implementation | Created 12 tasks with dependencies, updated status throughout |
-| `AskUserQuestion` | User checkpoints (Tier 1/2 gates) | Phase transitions and completion approval |
+| Tool                                      | Purpose                             | Usage                                                               |
+| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------------------- |
+| `/develop` skill (core:sdlc-develop)      | 6-phase SDLC orchestration          | Invoked via `@arkhe/specs/03-papia-asr-ui/` to resume existing plan |
+| Phase files (`PHASE-0` through `PHASE-5`) | Step-by-step workflow guidance      | Read progressively as each phase was entered                        |
+| `TaskCreate`, `TaskUpdate`, `TaskList`    | Task tracking during implementation | Created 12 tasks with dependencies, updated status throughout       |
+| `AskUserQuestion`                         | User checkpoints (Tier 1/2 gates)   | Phase transitions and completion approval                           |
 
 ### 1.2 Code Exploration
 
-| Tool | Purpose | Effectiveness |
-|------|---------|---------------|
-| `Task` (subagent_type=Explore) | Analyze implementation state | ✅ Excellent - discovered all 12 tasks were NOT STARTED |
-| `Glob` | Find files by pattern | ✅ Worked well for locating existing components |
-| `Read` | Read file contents | ✅ Essential for understanding patterns (Header.tsx, Button.tsx, etc.) |
-| `Grep` | Search code content | ⚠️ Not heavily used this session |
+| Tool                           | Purpose                      | Effectiveness                                                          |
+| ------------------------------ | ---------------------------- | ---------------------------------------------------------------------- |
+| `Task` (subagent_type=Explore) | Analyze implementation state | ✅ Excellent - discovered all 12 tasks were NOT STARTED                |
+| `Glob`                         | Find files by pattern        | ✅ Worked well for locating existing components                        |
+| `Read`                         | Read file contents           | ✅ Essential for understanding patterns (Header.tsx, Button.tsx, etc.) |
+| `Grep`                         | Search code content          | ⚠️ Not heavily used this session                                       |
 
 ### 1.3 Code Writing
 
-| Tool | Purpose | Usage Count |
-|------|---------|-------------|
-| `Write` | Create new files | 15+ new files created |
-| `Edit` | Modify existing files | ~10 edits (pyproject.toml, globals.css, spec.md, tasks.md, etc.) |
-| `Bash` | Run commands | `uv sync`, `pnpm build:web`, `git status`, etc. |
+| Tool    | Purpose               | Usage Count                                                      |
+| ------- | --------------------- | ---------------------------------------------------------------- |
+| `Write` | Create new files      | 15+ new files created                                            |
+| `Edit`  | Modify existing files | ~10 edits (pyproject.toml, globals.css, spec.md, tasks.md, etc.) |
+| `Bash`  | Run commands          | `uv sync`, `pnpm build:web`, `git status`, etc.                  |
 
 ### 1.4 Validation
 
-| Tool | Purpose | Result |
-|------|---------|--------|
-| `pnpm build:web` | TypeScript compilation | ✅ All builds passed |
-| `uv sync` | Python dependency sync | ✅ Successfully installed fastapi, uvicorn |
-| `Task` (sonnet agent) | Quick sanity check | ✅ PASS - all implementations verified |
+| Tool                  | Purpose                | Result                                     |
+| --------------------- | ---------------------- | ------------------------------------------ |
+| `pnpm build:web`      | TypeScript compilation | ✅ All builds passed                       |
+| `uv sync`             | Python dependency sync | ✅ Successfully installed fastapi, uvicorn |
+| `Task` (sonnet agent) | Quick sanity check     | ✅ PASS - all implementations verified     |
 
 ---
 
@@ -61,23 +61,25 @@ This session implemented the complete Papia ASR voice recording and transcriptio
 **`/develop` (core:sdlc-develop)**
 
 This was the primary orchestration skill. It provided:
+
 - Phase-based workflow (Discovery → Requirements → Architecture → Workstreams → Implementation → Summary)
 - Resume mode detection (recognized existing `plan.md`)
 - Task management templates
 - Checkpoint protocols
 
 **How it was invoked:**
+
 ```bash
 /develop @arkhe/specs/03-papia-asr-ui/
 ```
 
 ### 2.2 Skills Considered but Not Used
 
-| Skill | Reason Not Used |
-|-------|-----------------|
-| `stitch-to-react` | **No Stitch exports existed.** The design specs referenced Stitch images in `design-intent/google-stitch/papia-asr/exports/` but these files were not present. Implemented components directly from design documentation instead. |
-| `core:code-reviewer` | Could have been used in Phase 4d for quality review, but manual verification was sufficient |
-| `core:double-check` | Considered for final verification, but the sonnet validation agent covered this |
+| Skill                | Reason Not Used                                                                                                                                                                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stitch-to-react`    | **No Stitch exports existed.** The design specs referenced Stitch images in `design-intent/google-stitch/papia-asr/exports/` but these files were not present. Implemented components directly from design documentation instead. |
+| `core:code-reviewer` | Could have been used in Phase 4d for quality review, but manual verification was sufficient                                                                                                                                       |
+| `core:double-check`  | Considered for final verification, but the sonnet validation agent covered this                                                                                                                                                   |
 
 ---
 
@@ -85,37 +87,37 @@ This was the primary orchestration skill. It provided:
 
 ### 3.1 Design Documentation
 
-| Resource | Path | Usage |
-|----------|------|-------|
+| Resource       | Path                                                    | Usage                                                                      |
+| -------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
 | UI Design Spec | `docs/papia-asr/20-architecture/ui-design-papia-asr.md` | **Primary reference** for component states, layouts, colors, accessibility |
-| Spec Document | `arkhe/specs/03-papia-asr-ui/spec.md` | 12 functional requirements (FR-001 through FR-012) |
-| Plan Document | `arkhe/specs/03-papia-asr-ui/plan.md` | Implementation phases, component structure, data flow |
-| Tasks Document | `arkhe/specs/03-papia-asr-ui/tasks.md` | 12 tasks with dependencies and acceptance criteria |
-| API Contract | `arkhe/specs/03-papia-asr-ui/api-contract.md` | FastAPI endpoint specifications |
+| Spec Document  | `arkhe/specs/03-papia-asr-ui/spec.md`                   | 12 functional requirements (FR-001 through FR-012)                         |
+| Plan Document  | `arkhe/specs/03-papia-asr-ui/plan.md`                   | Implementation phases, component structure, data flow                      |
+| Tasks Document | `arkhe/specs/03-papia-asr-ui/tasks.md`                  | 12 tasks with dependencies and acceptance criteria                         |
+| API Contract   | `arkhe/specs/03-papia-asr-ui/api-contract.md`           | FastAPI endpoint specifications                                            |
 
 ### 3.2 Architecture Decisions
 
-| ADR | Relevance |
-|-----|-----------|
+| ADR                        | Relevance                                                       |
+| -------------------------- | --------------------------------------------------------------- |
 | ADR-0007: Web-First Hybrid | Defined architecture: FastAPI + Next.js (not Electron + ZeroMQ) |
 
 ### 3.3 Existing Codebase Patterns
 
-| File | Pattern Learned |
-|------|-----------------|
-| `components/Header.tsx` | Skrebe header layout, button styling patterns |
+| File                       | Pattern Learned                                         |
+| -------------------------- | ------------------------------------------------------- |
+| `components/Header.tsx`    | Skrebe header layout, button styling patterns           |
 | `components/ui/Button.tsx` | Variant system (primary, secondary, ghost, destructive) |
-| `components/ui/Card.tsx` | Card component usage |
-| `components/ui/Badge.tsx` | Badge variants |
-| `hooks/useAutosave.ts` | State machine pattern for hooks |
-| `app/globals.css` | Design system tokens (oklch colors, CSS variables) |
+| `components/ui/Card.tsx`   | Card component usage                                    |
+| `components/ui/Badge.tsx`  | Badge variants                                          |
+| `hooks/useAutosave.ts`     | State machine pattern for hooks                         |
+| `app/globals.css`          | Design system tokens (oklch colors, CSS variables)      |
 
 ### 3.4 Configuration
 
-| File | Purpose |
-|------|---------|
+| File          | Purpose                                       |
+| ------------- | --------------------------------------------- |
 | `.arkhe.yaml` | SDLC specs directory location (`arkhe/specs`) |
-| `CLAUDE.md` | Project conventions, technology stack |
+| `CLAUDE.md`   | Project conventions, technology stack         |
 
 ---
 
@@ -126,6 +128,7 @@ This was the primary orchestration skill. It provided:
 **Issue:** The glob search `**/papia-asr/**/*.png` and `**/stitch/**/*` returned no results, leading to the assumption that Stitch exports didn't exist.
 
 **Actual Status:** The exports DO exist at `design-intent/google-stitch/papia-asr/exports/`:
+
 - 01-layout-papia-asr.png/html
 - 02-record-button.png/html
 - 03-audio-visualizer.png/html
@@ -146,6 +149,7 @@ This was the primary orchestration skill. It provided:
 **Issue:** During bash commands, the working directory context shifted to `packages/inference/` and subsequent `ls packages/skrebe-web/` commands failed.
 
 **Evidence:**
+
 ```bash
 pwd && ls -la
 # Output: /Users/jcosta/Projects/papia-studio/packages/inference
@@ -176,13 +180,13 @@ pwd && ls -la
 
 The 5-wave task structure worked excellently:
 
-| Wave | Tasks | Parallelization |
-|------|-------|-----------------|
-| Wave 1 | T-01, T-02 | ✅ Python deps + TS types in parallel |
-| Wave 2 | T-03, T-04 | ✅ FastAPI server + transcribe_bytes in parallel |
-| Wave 3 | T-05, T-06, T-07, T-08, T-09 | Sequential (dependency chain) |
-| Wave 4 | T-10 | Single task (depends on T-09) |
-| Wave 5 | T-11, T-12 | ✅ Error states + A11y could have been parallel |
+| Wave   | Tasks                        | Parallelization                                  |
+| ------ | ---------------------------- | ------------------------------------------------ |
+| Wave 1 | T-01, T-02                   | ✅ Python deps + TS types in parallel            |
+| Wave 2 | T-03, T-04                   | ✅ FastAPI server + transcribe_bytes in parallel |
+| Wave 3 | T-05, T-06, T-07, T-08, T-09 | Sequential (dependency chain)                    |
+| Wave 4 | T-10                         | Single task (depends on T-09)                    |
+| Wave 5 | T-11, T-12                   | ✅ Error states + A11y could have been parallel  |
 
 **Benefit:** Clear dependency structure prevented blockers and enabled parallelization where possible.
 
@@ -191,6 +195,7 @@ The 5-wave task structure worked excellently:
 ### 5.2 Existing Design Documentation
 
 The UI design spec (`ui-design-papia-asr.md`) was comprehensive enough to implement without Stitch exports:
+
 - 6-state button definitions with exact colors
 - CSS keyframes for pulse animation
 - ARIA label specifications
@@ -202,6 +207,7 @@ The UI design spec (`ui-design-papia-asr.md`) was comprehensive enough to implem
 ### 5.3 Task Tracking Integration
 
 The `TaskCreate` / `TaskUpdate` / `TaskList` tools provided real-time progress visibility:
+
 - Dependencies were respected (blocked tasks shown clearly)
 - Status transitions were tracked (pending → in_progress → completed)
 - Final checklist: all 12 tasks completed
@@ -211,6 +217,7 @@ The `TaskCreate` / `TaskUpdate` / `TaskList` tools provided real-time progress v
 ### 5.4 Build Verification
 
 Running `pnpm build:web` after each wave caught issues early:
+
 - TypeScript compilation verified
 - Static page generation confirmed
 - Bundle size tracked (19.6 kB for /papia route)
@@ -220,6 +227,7 @@ Running `pnpm build:web` after each wave caught issues early:
 ### 5.5 Kriolu Language Integration
 
 The Kriolu UI labels were implemented consistently:
+
 - Timer labels: ORA, MINUTU, SEGUNDU
 - Transcript header: TRASNKRISON
 - Button labels: Kumesa grava, Para grava, Grava di novu
@@ -246,6 +254,7 @@ This maintains cultural identity per the design spec.
 **Gap:** The task modifications to use `stitch-to-react` were not actionable because the Stitch exports didn't exist.
 
 **Recommendation:**
+
 1. Add a pre-check in `stitch-to-react` skill to verify exports exist
 2. Offer to generate them first if missing
 3. Fall back gracefully to manual implementation from design docs
@@ -269,6 +278,7 @@ This maintains cultural identity per the design spec.
 **Risk:** Regression risk for future changes.
 
 **Recommendation:** Add testing as a Wave 6 or as part of a follow-up ticket:
+
 - Jest tests for hooks (useAudioRecorder, useTranscribe)
 - React Testing Library tests for components
 - Playwright E2E tests for full flow
@@ -279,33 +289,33 @@ This maintains cultural identity per the design spec.
 
 ### 7.1 Time Breakdown (Estimated)
 
-| Phase | Duration | Notes |
-|-------|----------|-------|
-| Phase 0 (Discovery) | ~2 min | Mode detection, existing analysis |
-| Phase 3 (Workstreams) | ~3 min | Task list creation |
-| Phase 4 (Implementation) | ~25 min | All 5 waves |
-| Phase 5 (Summary) | ~2 min | Completion report |
-| **Total** | **~32 min** | |
+| Phase                    | Duration    | Notes                             |
+| ------------------------ | ----------- | --------------------------------- |
+| Phase 0 (Discovery)      | ~2 min      | Mode detection, existing analysis |
+| Phase 3 (Workstreams)    | ~3 min      | Task list creation                |
+| Phase 4 (Implementation) | ~25 min     | All 5 waves                       |
+| Phase 5 (Summary)        | ~2 min      | Completion report                 |
+| **Total**                | **~32 min** |                                   |
 
 ### 7.2 Code Volume
 
-| Category | Lines |
-|----------|-------|
-| Python (http_server.py) | ~150 |
-| Python (transcriber.py additions) | ~65 |
-| TypeScript hooks | ~520 |
-| TypeScript components | ~650 |
-| TypeScript types/config | ~100 |
-| CSS additions | ~30 |
-| **Total new code** | **~1,515 lines** |
+| Category                          | Lines            |
+| --------------------------------- | ---------------- |
+| Python (http_server.py)           | ~150             |
+| Python (transcriber.py additions) | ~65              |
+| TypeScript hooks                  | ~520             |
+| TypeScript components             | ~650             |
+| TypeScript types/config           | ~100             |
+| CSS additions                     | ~30              |
+| **Total new code**                | **~1,515 lines** |
 
 ### 7.3 Files Changed
 
-| Type | Count |
-|------|-------|
-| New files | 15 |
-| Modified files | 5 |
-| **Total** | **20** |
+| Type           | Count  |
+| -------------- | ------ |
+| New files      | 15     |
+| Modified files | 5      |
+| **Total**      | **20** |
 
 ---
 
@@ -314,6 +324,7 @@ This maintains cultural identity per the design spec.
 ### 8.1 Pre-Flight Checks
 
 Before starting implementation:
+
 1. ✅ Verify design assets exist (Stitch exports, Figma links)
 2. ✅ Run `pnpm build` to ensure clean starting state
 3. ✅ Check backend dependencies can be installed
@@ -321,17 +332,18 @@ Before starting implementation:
 ### 8.2 Testing Integration
 
 Add to Wave 5 or create Wave 6:
+
 - [ ] Unit tests for custom hooks
 - [ ] Component tests for UI states
 - [ ] E2E test for recording flow
 
 ### 8.3 Skill Improvements
 
-| Skill | Improvement |
-|-------|-------------|
+| Skill             | Improvement                                                       |
+| ----------------- | ----------------------------------------------------------------- |
 | `stitch-to-react` | Add existence check for export files before attempting conversion |
-| `sdlc-develop` | Auto-mark tasks.md checkboxes based on TaskList status in Phase 5 |
-| `sdlc-develop` | Add optional live verification step using Playwright |
+| `sdlc-develop`    | Auto-mark tasks.md checkboxes based on TaskList status in Phase 5 |
+| `sdlc-develop`    | Add optional live verification step using Playwright              |
 
 ### 8.4 Documentation
 
@@ -343,42 +355,44 @@ The retrospective format (this document) should be templated for future features
 
 ### 9.1 Skills Comparison
 
-| Skill | Planned Usage | Actual Usage | Gap Analysis |
-|-------|---------------|--------------|--------------|
-| `/develop` (sdlc-develop) | Primary orchestration | ✅ Used as planned | Worked well, resume mode detected correctly |
-| `stitch-to-react` | Convert Stitch exports to React components (T-07, T-08, T-09, T-10, T-11) | ❌ Not used | **Stitch exports didn't exist.** The plan.md referenced `design-intent/google-stitch/papia-asr/exports/` but directory was empty. Implemented from design docs instead. |
-| `core:code-reviewer` | Phase 4d quality review | ⚠️ Skipped | Used sonnet validation agent instead. Could add for future sessions. |
-| `core:explore` | Codebase exploration | ✅ Used | Excellent for initial implementation state analysis |
+| Skill                     | Planned Usage                                                             | Actual Usage       | Gap Analysis                                                                                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/develop` (sdlc-develop) | Primary orchestration                                                     | ✅ Used as planned | Worked well, resume mode detected correctly                                                                                                                             |
+| `stitch-to-react`         | Convert Stitch exports to React components (T-07, T-08, T-09, T-10, T-11) | ❌ Not used        | **Stitch exports didn't exist.** The plan.md referenced `design-intent/google-stitch/papia-asr/exports/` but directory was empty. Implemented from design docs instead. |
+| `core:code-reviewer`      | Phase 4d quality review                                                   | ⚠️ Skipped         | Used sonnet validation agent instead. Could add for future sessions.                                                                                                    |
+| `core:explore`            | Codebase exploration                                                      | ✅ Used            | Excellent for initial implementation state analysis                                                                                                                     |
 
 ### 9.2 Tools Comparison
 
-| Tool | Planned | Actual | Notes |
-|------|---------|--------|-------|
-| `TaskCreate` | Create 12 tasks | ✅ 12 tasks created | All with proper dependencies |
-| `TaskUpdate` | Track progress | ✅ All 12 marked complete | Worked seamlessly |
-| `Read` | Read design docs | ✅ Heavy usage | Read plan.md, spec.md, tasks.md, ui-design-papia-asr.md, existing components |
-| `Write` | Create new files | ✅ 15 new files | All created successfully |
-| `Edit` | Modify existing | ✅ ~10 edits | pyproject.toml, globals.css, spec.md, tasks.md |
-| `Bash` | Run build commands | ✅ Used for `uv sync`, `pnpm build:web`, `git status` | Working directory issue encountered but resolved |
-| `Glob` | Find files | ✅ Used | Found existing UI patterns |
-| `AskUserQuestion` | Checkpoints | ✅ Used for all tier gates | Phase transitions, completion approval, retrospective options |
+| Tool              | Planned            | Actual                                                | Notes                                                                        |
+| ----------------- | ------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `TaskCreate`      | Create 12 tasks    | ✅ 12 tasks created                                   | All with proper dependencies                                                 |
+| `TaskUpdate`      | Track progress     | ✅ All 12 marked complete                             | Worked seamlessly                                                            |
+| `Read`            | Read design docs   | ✅ Heavy usage                                        | Read plan.md, spec.md, tasks.md, ui-design-papia-asr.md, existing components |
+| `Write`           | Create new files   | ✅ 15 new files                                       | All created successfully                                                     |
+| `Edit`            | Modify existing    | ✅ ~10 edits                                          | pyproject.toml, globals.css, spec.md, tasks.md                               |
+| `Bash`            | Run build commands | ✅ Used for `uv sync`, `pnpm build:web`, `git status` | Working directory issue encountered but resolved                             |
+| `Glob`            | Find files         | ✅ Used                                               | Found existing UI patterns                                                   |
+| `AskUserQuestion` | Checkpoints        | ✅ Used for all tier gates                            | Phase transitions, completion approval, retrospective options                |
 
 ### 9.3 Agent Types Used
 
-| Agent Type | Purpose | Effectiveness |
-|------------|---------|---------------|
+| Agent Type         | Purpose                               | Effectiveness                                     |
+| ------------------ | ------------------------------------- | ------------------------------------------------- |
 | `Explore` (sonnet) | Initial implementation state analysis | ✅ Excellent - comprehensive scan of all 12 tasks |
-| `Explore` (sonnet) | Final validation | ✅ PASS result confirmed all implementations |
-| Main agent (opus) | Implementation | ✅ All code written correctly |
+| `Explore` (sonnet) | Final validation                      | ✅ PASS result confirmed all implementations      |
+| Main agent (opus)  | Implementation                        | ✅ All code written correctly                     |
 
 ### 9.4 Key Divergence: Stitch-to-React Workflow
 
 **What was planned:**
+
 ```
 User modifies tasks → Tasks reference Stitch exports → Use stitch-to-react skill → Generate React components
 ```
 
 **What actually happened:**
+
 ```
 User modifies tasks → Glob finds no Stitch exports → Fall back to design docs → Manual implementation
 ```
@@ -397,22 +411,26 @@ User modifies tasks → Glob finds no Stitch exports → Fall back to design doc
 **Impact:** Required workflow pivot mid-session
 
 **Timeline:**
+
 1. User requested tasks be modified to use `stitch-to-react`
 2. Tasks updated with references to `design-intent/google-stitch/papia-asr/exports/`
 3. During T-07 implementation, `Glob` found no matching files
 4. Pivoted to manual implementation from `ui-design-papia-asr.md`
 
 **Why this happened:**
+
 - The plan.md referenced Stitch exports that were part of a previous planning session
 - The exports were never actually generated (only prompts were committed)
 - No pre-check existed to verify asset availability
 
 **How it was resolved:**
+
 - The detailed UI design spec (`ui-design-papia-asr.md`) contained sufficient information
 - Component states, colors, CSS keyframes, and accessibility specs were all documented
 - Manual implementation proceeded without significant delay
 
 **Prevention for future:**
+
 ```bash
 # Add this check before using stitch-to-react
 glob "design-intent/google-stitch/*/exports/*.png"
@@ -427,19 +445,23 @@ glob "design-intent/google-stitch/*/exports/*.png"
 **Impact:** Minor confusion, quickly resolved
 
 **What happened:**
+
 - After running `cd packages/inference && uv run python -c ...`
 - Subsequent relative paths failed: `ls packages/skrebe-web/` → "No such file or directory"
 - Shell context had changed to `packages/inference/`
 
 **Why this happened:**
+
 - Bash tool preserves working directory between calls
 - `cd` command changed context implicitly
 - Next commands assumed project root
 
 **Resolution:**
+
 - Used absolute paths: `/Users/jcosta/Projects/papia-studio/packages/skrebe-web/...`
 
 **Prevention for future:**
+
 - Prefer `uv run --directory packages/inference python -c ...` instead of `cd &&`
 - Always use absolute paths for cross-package operations
 - Or explicitly `cd /Users/jcosta/Projects/papia-studio` before relative operations
@@ -452,21 +474,25 @@ glob "design-intent/google-stitch/*/exports/*.png"
 **Impact:** Documentation doesn't reflect actual completion
 
 **What happened:**
+
 - T-01 acceptance criteria were marked `[x]` after completion
 - T-02 through T-12 criteria remain `[ ]` unchecked
 - This was due to time constraints in Phase 5
 
 **Why this happened:**
+
 - Manual checkbox updates are tedious
 - No automated mechanism to sync TaskList status → tasks.md checkboxes
 - Phase 5 summary focused on user-facing completion report
 
 **Impact:**
+
 - If someone reads tasks.md, they'll see mostly unchecked boxes
 - Contradicts the "Complete" status
 
 **Recommendation:**
 Add to Phase 5 workflow:
+
 ```python
 # Pseudocode for auto-marking tasks.md
 for task in TaskList.all():
@@ -480,22 +506,24 @@ for task in TaskList.all():
 
 ### 11.1 Immediate Follow-up Tasks
 
-| Priority | Task | Rationale |
-|----------|------|-----------|
-| P0 | **Live integration test** | Start backend + frontend, record audio, verify transcription works end-to-end |
-| P1 | **Generate Stitch exports** | Run `/stitch-generate` to create the missing design assets for future reference |
-| P1 | **Mark tasks.md complete** | Update all checkbox criteria to `[x]` to reflect actual status |
-| P2 | **Add unit tests** | Jest tests for useAudioRecorder, useTranscribe, useAudioAnalysis hooks |
-| P2 | **Add E2E test** | Playwright test for full recording flow |
-| P3 | **Mobile testing** | Test on real iOS/Android devices |
+| Priority | Task                        | Rationale                                                                       |
+| -------- | --------------------------- | ------------------------------------------------------------------------------- |
+| P0       | **Live integration test**   | Start backend + frontend, record audio, verify transcription works end-to-end   |
+| P1       | **Generate Stitch exports** | Run `/stitch-generate` to create the missing design assets for future reference |
+| P1       | **Mark tasks.md complete**  | Update all checkbox criteria to `[x]` to reflect actual status                  |
+| P2       | **Add unit tests**          | Jest tests for useAudioRecorder, useTranscribe, useAudioAnalysis hooks          |
+| P2       | **Add E2E test**            | Playwright test for full recording flow                                         |
+| P3       | **Mobile testing**          | Test on real iOS/Android devices                                                |
 
 ### 11.2 Workflow Improvements
 
 **For the `/develop` skill:**
 
 1. **Pre-flight asset check:**
+
    ```markdown
    Before Phase 4, verify all referenced design assets exist:
+
    - [ ] Stitch exports (if stitch-to-react planned)
    - [ ] Figma links accessible
    - [ ] Image references valid
@@ -533,6 +561,7 @@ For the next developer picking up this feature:
 The Papia ASR UI implementation session was **successful**. All 12 planned tasks were completed, the build passes, and the feature is ready for integration testing.
 
 **Key Success Factors:**
+
 1. Comprehensive pre-existing design documentation
 2. Clear task structure with dependencies
 3. Iterative build verification
@@ -540,6 +569,7 @@ The Papia ASR UI implementation session was **successful**. All 12 planned tasks
 5. Flexible fallback when planned approach (stitch-to-react) wasn't viable
 
 **Areas for Improvement:**
+
 1. Verify design assets exist before planning to use conversion skills
 2. Add automated testing as part of the workflow
 3. Include live verification step
@@ -547,14 +577,14 @@ The Papia ASR UI implementation session was **successful**. All 12 planned tasks
 
 **Overall Assessment:**
 
-| Category | Rating | Notes |
-|----------|--------|-------|
-| Planning quality | ⭐⭐⭐⭐⭐ | Spec, plan, tasks, API contract all excellent |
-| Tool effectiveness | ⭐⭐⭐⭐☆ | Good, but stitch-to-react gap discovered |
-| Implementation speed | ⭐⭐⭐⭐⭐ | 12 tasks in ~32 minutes |
-| Code quality | ⭐⭐⭐⭐☆ | Clean, but no tests |
-| Documentation | ⭐⭐⭐⭐☆ | Comprehensive, tasks.md checkboxes incomplete |
-| Accessibility | ⭐⭐⭐⭐⭐ | ARIA, keyboard, screen reader all covered |
+| Category             | Rating     | Notes                                         |
+| -------------------- | ---------- | --------------------------------------------- |
+| Planning quality     | ⭐⭐⭐⭐⭐ | Spec, plan, tasks, API contract all excellent |
+| Tool effectiveness   | ⭐⭐⭐⭐☆  | Good, but stitch-to-react gap discovered      |
+| Implementation speed | ⭐⭐⭐⭐⭐ | 12 tasks in ~32 minutes                       |
+| Code quality         | ⭐⭐⭐⭐☆  | Clean, but no tests                           |
+| Documentation        | ⭐⭐⭐⭐☆  | Comprehensive, tasks.md checkboxes incomplete |
+| Accessibility        | ⭐⭐⭐⭐⭐ | ARIA, keyboard, screen reader all covered     |
 
 ---
 

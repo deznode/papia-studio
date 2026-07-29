@@ -10,35 +10,35 @@
 
 ## Tasks Completed
 
-| Task | Title | Output |
-|---|---|---|
+| Task | Title                         | Output                                                                                |
+| ---- | ----------------------------- | ------------------------------------------------------------------------------------- |
 | T-21 | Run all gates green; open PR1 | All seven PR1 quality gates green; PR #54 opened with full description and test plan. |
 
 ## FR Acceptance Criteria (Wave 6 scope)
 
-| AC (FR-009) | Result | Evidence |
-|---|---|---|
-| `pnpm test:core` passes | ✓ | 463/463 |
-| `pnpm test:web` passes | ✓ | 335/335 |
-| `pnpm lint` 0 errors | ✓ | 0 errors (18 pre-existing warnings, unrelated to this PR) |
-| `pnpm build:core` clean | ✓ | tsc clean |
-| `uv run ruff check packages/data-pipeline/` clean | ✓ | All checks passed |
-| `uv run pytest packages/data-pipeline/` passes | ✓ | 138/138 (was 128 baseline; +10 from Wave 1 submodel tests) |
-| `node scripts/audit/probe-gloss-leakage.mjs` 0 blocks | ✓ | 0 suspect blocks, 0 parent entries |
-| PR1 opened linking to spec | ✓ | https://github.com/deznode/papia-studio/pull/54 — body links to `arkhe/specs/030-adr0011-close/` and ADR-0011 |
+| AC (FR-009)                                           | Result | Evidence                                                                                                      |
+| ----------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------- |
+| `pnpm test:core` passes                               | ✓      | 463/463                                                                                                       |
+| `pnpm test:web` passes                                | ✓      | 335/335                                                                                                       |
+| `pnpm lint` 0 errors                                  | ✓      | 0 errors (18 pre-existing warnings, unrelated to this PR)                                                     |
+| `pnpm build:core` clean                               | ✓      | tsc clean                                                                                                     |
+| `uv run ruff check packages/data-pipeline/` clean     | ✓      | All checks passed                                                                                             |
+| `uv run pytest packages/data-pipeline/` passes        | ✓      | 138/138 (was 128 baseline; +10 from Wave 1 submodel tests)                                                    |
+| `node scripts/audit/probe-gloss-leakage.mjs` 0 blocks | ✓      | 0 suspect blocks, 0 parent entries                                                                            |
+| PR1 opened linking to spec                            | ✓      | https://github.com/deznode/papia-studio/pull/54 — body links to `arkhe/specs/030-adr0011-close/` and ADR-0011 |
 
 ## Quality Gates (Fresh Evidence — 2026-05-02 10:30)
 
-| Gate | Command | Result |
-|---|---|---|
-| test:core | `pnpm test:core` | PASS — 463/463 across 23 files |
-| test:web | `pnpm test:web` | PASS — 335/335 across 28 files |
-| lint | `pnpm lint` | PASS — 0 errors (warnings pre-existing) |
-| build:core | `pnpm build:core` | PASS — tsc clean |
-| ruff | `uv run ruff check packages/data-pipeline/` | PASS — All checks passed |
-| pytest | `uv run pytest packages/data-pipeline/` | PASS — 138/138 in 5.08s |
-| probe-gloss-leakage | `node scripts/audit/probe-gloss-leakage.mjs` | PASS — 0 suspect blocks |
-| Pre-commit hooks | (auto on `git commit`) | PASS — gitleaks, ruff-check, ruff-format, eslint-core all green |
+| Gate                | Command                                      | Result                                                          |
+| ------------------- | -------------------------------------------- | --------------------------------------------------------------- |
+| test:core           | `pnpm test:core`                             | PASS — 463/463 across 23 files                                  |
+| test:web            | `pnpm test:web`                              | PASS — 335/335 across 28 files                                  |
+| lint                | `pnpm lint`                                  | PASS — 0 errors (warnings pre-existing)                         |
+| build:core          | `pnpm build:core`                            | PASS — tsc clean                                                |
+| ruff                | `uv run ruff check packages/data-pipeline/`  | PASS — All checks passed                                        |
+| pytest              | `uv run pytest packages/data-pipeline/`      | PASS — 138/138 in 5.08s                                         |
+| probe-gloss-leakage | `node scripts/audit/probe-gloss-leakage.mjs` | PASS — 0 suspect blocks                                         |
+| Pre-commit hooks    | (auto on `git commit`)                       | PASS — gitleaks, ruff-check, ruff-format, eslint-core all green |
 
 ## Files in PR1 (commit 26bf975)
 
@@ -80,6 +80,7 @@ The 16,500-net-line growth is dominated by `alupec-wordlist.json` (3,188 entries
 ## Confessions — Wave 6
 
 ### T-21: Run all gates green; open PR1
+
 - **Shortcuts**: Bundled the full Waves 1–5 commit on top of the existing `e667e91` (ADR-0011 Phase 1) rather than rebasing them into one logical commit. Result: the PR has 2 commits (`e667e91` + `26bf975`). Per user direction, GitHub squash-merge will collapse them at merge time. This is the safer option (no history rewrite), but it does mean the PR's commit log is less clean than a single-commit PR would be.
 - **Assumptions**: `pnpm lint` "0 errors" satisfies FR-009's "0 errors" criterion even with 18 pre-existing warnings. Verified the warnings predate this branch (they're in `useAutosave.ts` and `lint-decorations.ts`, unrelated to ADR-0011 work). Treating them as non-blocking for this PR; they should be addressed under their own scope.
 - **Uncertainties**: CI may surface platform-specific failures not caught locally (e.g., test ordering, time zone, Node version). The local mac/Apple-Silicon environment is the only one tested before push. Mitigation: PR is marked ready-for-review; CI will run automatically and any failures will be addressable in follow-up commits to this branch.
@@ -90,6 +91,7 @@ The 16,500-net-line growth is dominated by `alupec-wordlist.json` (3,188 entries
 ## Wave 7 Inputs (T-22..T-23)
 
 Wave 7 (eval verification) consumes:
+
 1. The merged PR1 wordlist (typed schema reaches the prompt path via `getOrthographicCorrection`/`getDialectVariants`/`getSynonyms`).
 2. `arkhe/eval/gemini-2.5-flash-baseline.json` (pinned at commit `b235c81`).
 3. The three watched cases: gp-014 ("mas grandi"), gp-015 (`kaza/kasa`), gp-018 (`fla-m/ba`).

@@ -28,7 +28,7 @@ export interface ReporterSummary {
 
 export function computeSummary(
   diagnostics: Diagnostic[],
-  fileCount: number,
+  fileCount: number
 ): ReporterSummary {
   let errors = 0;
   let warnings = 0;
@@ -45,7 +45,7 @@ export function computeSummary(
  */
 export function offsetToLineCol(
   source: string,
-  offset: number,
+  offset: number
 ): { line: number; column: number } {
   const safeOffset = Math.max(0, Math.min(offset, source.length));
   let line = 1;
@@ -67,7 +67,7 @@ export function offsetToLineCol(
 export function fromLinterMatch(
   annotation: Annotation,
   filePath: string | null,
-  sourceText: string,
+  sourceText: string
 ): Diagnostic {
   const start = offsetToLineCol(sourceText, annotation.range.start);
   const end = offsetToLineCol(sourceText, annotation.range.end);

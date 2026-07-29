@@ -13,19 +13,20 @@ Cosmetic and UX improvements to the Electron/React desktop UI. **No API contract
 
 ## Constraints (Non-Negotiable)
 
-| Constraint | Details |
-|------------|---------|
-| **API Contract** | `window.api.getPythonPort()` remains unchanged |
-| **Preload Bridge** | No modifications to `src/preload/index.ts` |
-| **IPC Handlers** | No changes to main process IPC handlers |
-| **State Types** | Keep `TranscriptionState = 'idle' \| 'recording' \| 'transcribing'` |
-| **Handler Logic** | `handleRecord` callback logic stays the same |
+| Constraint         | Details                                                             |
+| ------------------ | ------------------------------------------------------------------- |
+| **API Contract**   | `window.api.getPythonPort()` remains unchanged                      |
+| **Preload Bridge** | No modifications to `src/preload/index.ts`                          |
+| **IPC Handlers**   | No changes to main process IPC handlers                             |
+| **State Types**    | Keep `TranscriptionState = 'idle' \| 'recording' \| 'transcribing'` |
+| **Handler Logic**  | `handleRecord` callback logic stays the same                        |
 
 ---
 
 ## Roadmap Alignment
 
 From `docs/papia-asr/20-architecture/technical-strategy.md` Phase 3:
+
 - **Audio visualizer** - Adding wavesurfer.js placeholder
 - **Electron UI** - Improving existing implementation
 - **macOS-first** - Preserving `-webkit-app-region: drag`
@@ -38,14 +39,14 @@ This is a **cosmetic cleanup** preparing for future backend integration, not a f
 
 Wireframes generated via Google Stitch are available for visual guidance:
 
-| Component | Wireframe | Description |
-|-----------|-----------|-------------|
-| Layout | [layout.png](../../design-intent/google-stitch/papia-asr/wireframes/layout.png) | Full-height dark gradient, centered vertical layout |
-| Header | [header.png](../../design-intent/google-stitch/papia-asr/wireframes/header.png) | App title "Papia ASR" with subtitle, drag region |
-| Record Button | [buttons.png](../../design-intent/google-stitch/papia-asr/wireframes/buttons.png) | Three visual states (idle, recording, transcribing) |
-| Waveform | [waveform.png](../../design-intent/google-stitch/papia-asr/wireframes/waveform.png) | Audio visualization container with glass effect |
-| Transcript | [transcript.png](../../design-intent/google-stitch/papia-asr/wireframes/transcript.png) | Transcript display panel with glassmorphism |
-| Error Banner | [error-notification-banner.png](../../design-intent/google-stitch/papia-asr/wireframes/error-notification-banner.png) | Dismissible error notification |
+| Component     | Wireframe                                                                                                             | Description                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Layout        | [layout.png](../../design-intent/google-stitch/papia-asr/wireframes/layout.png)                                       | Full-height dark gradient, centered vertical layout |
+| Header        | [header.png](../../design-intent/google-stitch/papia-asr/wireframes/header.png)                                       | App title "Papia ASR" with subtitle, drag region    |
+| Record Button | [buttons.png](../../design-intent/google-stitch/papia-asr/wireframes/buttons.png)                                     | Three visual states (idle, recording, transcribing) |
+| Waveform      | [waveform.png](../../design-intent/google-stitch/papia-asr/wireframes/waveform.png)                                   | Audio visualization container with glass effect     |
+| Transcript    | [transcript.png](../../design-intent/google-stitch/papia-asr/wireframes/transcript.png)                               | Transcript display panel with glassmorphism         |
+| Error Banner  | [error-notification-banner.png](../../design-intent/google-stitch/papia-asr/wireframes/error-notification-banner.png) | Dismissible error notification                      |
 
 **Design Prompt:** [`design-intent/google-stitch/papia-asr/prompt-v1.md`](../../design-intent/google-stitch/papia-asr/prompt-v1.md)
 
@@ -54,6 +55,7 @@ Wireframes generated via Google Stitch are available for visual guidance:
 ## Scope
 
 ### In Scope
+
 - Migrate from pure CSS to Tailwind CSS 4
 - Extract reusable React components
 - Visual polish (spacing, typography, feedback states)
@@ -61,6 +63,7 @@ Wireframes generated via Google Stitch are available for visual guidance:
 - Improve layout and responsiveness
 
 ### Out of Scope
+
 - Audio recording implementation
 - ZeroMQ/backend communication
 - New IPC handlers
@@ -73,11 +76,13 @@ Wireframes generated via Google Stitch are available for visual guidance:
 ### Phase 1: Tailwind CSS Setup
 
 **Files to modify:**
+
 - `packages/desktop/package.json` - Add `@tailwindcss/vite` dev dependency
 - `packages/desktop/electron.vite.config.ts` - Add Tailwind plugin to renderer config
 - `packages/desktop/src/renderer/styles.css` - Replace with Tailwind v4 imports + theme
 
 **Tailwind v4 theme variables:**
+
 ```css
 @import "tailwindcss";
 
@@ -100,6 +105,7 @@ Wireframes generated via Google Stitch are available for visual guidance:
 ### Phase 2: Component Extraction
 
 **New files to create:**
+
 ```
 packages/desktop/src/renderer/components/
 ├── index.ts              # Barrel export
@@ -113,14 +119,14 @@ packages/desktop/src/renderer/components/
 
 **Component props (preserving existing interface):**
 
-| Component | Props |
-|-----------|-------|
-| `Header` | None (static) |
-| `Footer` | None (static) |
-| `RecordButton` | `state: TranscriptionState`, `onClick: () => void`, `disabled?: boolean` |
-| `TranscriptPanel` | `transcript: string` |
-| `WaveformPlaceholder` | `isRecording: boolean`, `isActive: boolean` |
-| `ErrorBanner` | `error: string \| null`, `onDismiss?: () => void` |
+| Component             | Props                                                                    |
+| --------------------- | ------------------------------------------------------------------------ |
+| `Header`              | None (static)                                                            |
+| `Footer`              | None (static)                                                            |
+| `RecordButton`        | `state: TranscriptionState`, `onClick: () => void`, `disabled?: boolean` |
+| `TranscriptPanel`     | `transcript: string`                                                     |
+| `WaveformPlaceholder` | `isRecording: boolean`, `isActive: boolean`                              |
+| `ErrorBanner`         | `error: string \| null`, `onDismiss?: () => void`                        |
 
 ---
 
@@ -129,8 +135,16 @@ packages/desktop/src/renderer/components/
 **File:** `packages/desktop/src/renderer/App.tsx`
 
 After refactoring (state logic unchanged):
+
 ```tsx
-import { Header, Footer, RecordButton, TranscriptPanel, WaveformPlaceholder, ErrorBanner } from './components';
+import {
+  Header,
+  Footer,
+  RecordButton,
+  TranscriptPanel,
+  WaveformPlaceholder,
+  ErrorBanner,
+} from "./components";
 
 // State types and handleRecord callback UNCHANGED
 
@@ -138,8 +152,15 @@ return (
   <div className="min-h-screen flex flex-col bg-gradient-to-br from-navy-dark to-navy-light">
     <Header />
     <main className="flex-1 flex flex-col items-center gap-8">
-      <RecordButton state={state} onClick={handleRecord} disabled={state === 'transcribing'} />
-      <WaveformPlaceholder isRecording={state === 'recording'} isActive={state !== 'idle'} />
+      <RecordButton
+        state={state}
+        onClick={handleRecord}
+        disabled={state === "transcribing"}
+      />
+      <WaveformPlaceholder
+        isRecording={state === "recording"}
+        isActive={state !== "idle"}
+      />
       <ErrorBanner error={error} onDismiss={() => setError(null)} />
       <TranscriptPanel transcript={transcript} />
     </main>
@@ -162,25 +183,26 @@ return (
 
 ## Files Summary
 
-| Action | File | Description |
-|--------|------|-------------|
-| Modify | `packages/desktop/package.json` | Add `@tailwindcss/vite` |
-| Modify | `packages/desktop/electron.vite.config.ts` | Add Tailwind plugin |
-| Replace | `packages/desktop/src/renderer/styles.css` | Tailwind v4 theme |
-| Modify | `packages/desktop/src/renderer/App.tsx` | Import components, use Tailwind |
-| Create | `packages/desktop/src/renderer/components/index.ts` | Barrel export |
-| Create | `packages/desktop/src/renderer/components/Header.tsx` | Header component |
-| Create | `packages/desktop/src/renderer/components/Footer.tsx` | Footer component |
-| Create | `packages/desktop/src/renderer/components/RecordButton.tsx` | Button component |
-| Create | `packages/desktop/src/renderer/components/TranscriptPanel.tsx` | Transcript component |
-| Create | `packages/desktop/src/renderer/components/WaveformPlaceholder.tsx` | Waveform placeholder |
-| Create | `packages/desktop/src/renderer/components/ErrorBanner.tsx` | Error component |
+| Action  | File                                                               | Description                     |
+| ------- | ------------------------------------------------------------------ | ------------------------------- |
+| Modify  | `packages/desktop/package.json`                                    | Add `@tailwindcss/vite`         |
+| Modify  | `packages/desktop/electron.vite.config.ts`                         | Add Tailwind plugin             |
+| Replace | `packages/desktop/src/renderer/styles.css`                         | Tailwind v4 theme               |
+| Modify  | `packages/desktop/src/renderer/App.tsx`                            | Import components, use Tailwind |
+| Create  | `packages/desktop/src/renderer/components/index.ts`                | Barrel export                   |
+| Create  | `packages/desktop/src/renderer/components/Header.tsx`              | Header component                |
+| Create  | `packages/desktop/src/renderer/components/Footer.tsx`              | Footer component                |
+| Create  | `packages/desktop/src/renderer/components/RecordButton.tsx`        | Button component                |
+| Create  | `packages/desktop/src/renderer/components/TranscriptPanel.tsx`     | Transcript component            |
+| Create  | `packages/desktop/src/renderer/components/WaveformPlaceholder.tsx` | Waveform placeholder            |
+| Create  | `packages/desktop/src/renderer/components/ErrorBanner.tsx`         | Error component                 |
 
 ---
 
 ## Verification Checklist
 
 After implementation, verify:
+
 - [ ] `pnpm dev` runs without errors
 - [ ] UI displays correctly with all 3 states (idle, recording, transcribing)
 - [ ] Error display works
@@ -192,11 +214,11 @@ After implementation, verify:
 
 ## Risk Mitigation
 
-| Risk | Mitigation |
-|------|------------|
+| Risk                                      | Mitigation                                |
+| ----------------------------------------- | ----------------------------------------- |
 | Tailwind v4 + electron-vite compatibility | Test early; fallback to PostCSS if needed |
-| Breaking existing styling | Migrate one component at a time |
-| Scope creep to API changes | Strictly no modifications to preload/IPC |
+| Breaking existing styling                 | Migrate one component at a time           |
+| Scope creep to API changes                | Strictly no modifications to preload/IPC  |
 
 ---
 
@@ -205,9 +227,10 @@ After implementation, verify:
 ### Tailwind CSS 4 + Vite Setup
 
 **Confirmed pattern for electron-vite:**
+
 ```typescript
 // electron.vite.config.ts
-import tailwindcss from '@tailwindcss/vite';
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   renderer: {
@@ -217,6 +240,7 @@ export default defineConfig({
 ```
 
 **CSS import (v4 syntax):**
+
 ```css
 @import "tailwindcss";
 ```
@@ -224,6 +248,7 @@ export default defineConfig({
 ### React Component Architecture
 
 **Use named exports (not default exports):**
+
 ```typescript
 // components/Header.tsx
 export function Header(): React.ReactElement {
@@ -237,6 +262,7 @@ export { RecordButton } from './RecordButton';
 ```
 
 **React 19 typing:**
+
 ```typescript
 import { ReactElement } from 'react';
 function MyComponent(): ReactElement { ... }
@@ -245,6 +271,7 @@ function MyComponent(): ReactElement { ... }
 ### Wavesurfer.js React Integration
 
 **Use `@wavesurfer/react` package with hook pattern:**
+
 ```typescript
 import { useRef } from 'react';
 import { useWavesurfer } from '@wavesurfer/react';

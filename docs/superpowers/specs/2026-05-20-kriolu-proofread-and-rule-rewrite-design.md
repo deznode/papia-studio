@@ -184,7 +184,7 @@ Inserted as a new section in `references/alupec-rules.md`, before the renumbered
 }
 ```
 
-**Read the message, not the count.** A single AND_CONSISTENCY diagnostic in `kriolu-report.md` represents _N_ underlying occurrences — `N` is encoded in the message (`i: 4, y: 2, ku: 1` = 7 occurrences total). Don't conclude "1 inconsistency" from a single bullet point.
+**Read the message, not the count.** A single AND*CONSISTENCY diagnostic in `kriolu-report.md` represents \_N* underlying occurrences — `N` is encoded in the message (`i: 4, y: 2, ku: 1` = 7 occurrences total). Don't conclude "1 inconsistency" from a single bullet point.
 
 **Two rules, one config knob:**
 

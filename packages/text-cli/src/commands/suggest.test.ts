@@ -1,4 +1,13 @@
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -39,7 +48,7 @@ beforeAll(async () => {
       aiProvider: "google",
       apiKey: { literal: "test-key-abc" },
     }),
-    "utf8",
+    "utf8"
   );
 });
 
@@ -60,13 +69,17 @@ function captureIo() {
   const stderrChunks: string[] = [];
   const stdout = new Writable({
     write(chunk, _enc, cb) {
-      stdoutChunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      stdoutChunks.push(
+        Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk)
+      );
       cb();
     },
   });
   const stderr = new Writable({
     write(chunk, _enc, cb) {
-      stderrChunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      stderrChunks.push(
+        Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk)
+      );
       cb();
     },
   });
@@ -98,7 +111,7 @@ describe("papia suggest", () => {
     const { stdout, stderr, stdoutChunks } = captureIo();
     const code = await runCli(
       ["suggest", dirtyPath, "--config", configPath, "--reporter", "json"],
-      { stdin: Readable.from([]), stdout, stderr },
+      { stdin: Readable.from([]), stdout, stderr }
     );
     expect(code).toBe(1);
     const payload = JSON.parse(stdoutChunks.join(""));
@@ -128,7 +141,7 @@ describe("papia suggest", () => {
         aiProvider: "google",
         apiKey: { envVar: "PAPIA_TEST_NEVER_DEFINED_KEY_xyzzy" },
       }),
-      "utf8",
+      "utf8"
     );
     const { stdout, stderr, stdoutChunks, stderrChunks } = captureIo();
     const code = await runCli(["suggest", dirtyPath, "--config", noKeyConfig], {
@@ -138,7 +151,9 @@ describe("papia suggest", () => {
     });
     expect(code).toBe(2);
     // Stderr must name the env var so the user can act on it.
-    expect(stderrChunks.join("")).toMatch(/PAPIA_TEST_NEVER_DEFINED_KEY_xyzzy|GOOGLE_GENERATIVE_AI_API_KEY/);
+    expect(stderrChunks.join("")).toMatch(
+      /PAPIA_TEST_NEVER_DEFINED_KEY_xyzzy|GOOGLE_GENERATIVE_AI_API_KEY/
+    );
     // No diagnostics should be emitted to stdout when key resolution fails.
     expect(stdoutChunks.join("")).toBe("");
     // The LLM must NOT have been called.

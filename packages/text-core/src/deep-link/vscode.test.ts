@@ -13,9 +13,9 @@ describe("buildVSCodeUrl", () => {
   });
 
   it("omits column when not provided", () => {
-    expect(
-      buildVSCodeUrl({ absPath: "/Users/me/proj/a.md", line: 3 })
-    ).toBe("vscode://file/Users/me/proj/a.md:3");
+    expect(buildVSCodeUrl({ absPath: "/Users/me/proj/a.md", line: 3 })).toBe(
+      "vscode://file/Users/me/proj/a.md:3"
+    );
   });
 
   it("omits line + column when neither is provided", () => {
@@ -25,20 +25,20 @@ describe("buildVSCodeUrl", () => {
   });
 
   it("encodes spaces in the path", () => {
-    expect(
-      buildVSCodeUrl({ absPath: "/Users/me/My Proj/a.md", line: 1 })
-    ).toBe("vscode://file/Users/me/My%20Proj/a.md:1");
+    expect(buildVSCodeUrl({ absPath: "/Users/me/My Proj/a.md", line: 1 })).toBe(
+      "vscode://file/Users/me/My%20Proj/a.md:1"
+    );
   });
 
   it("rejects relative paths", () => {
-    expect(() =>
-      buildVSCodeUrl({ absPath: "drafts/a.md", line: 1 })
-    ).toThrow(/absolute/i);
+    expect(() => buildVSCodeUrl({ absPath: "drafts/a.md", line: 1 })).toThrow(
+      /absolute/i
+    );
   });
 
   it("rejects column without line", () => {
-    expect(() =>
-      buildVSCodeUrl({ absPath: "/a.md", column: 3 })
-    ).toThrow(/column requires line/i);
+    expect(() => buildVSCodeUrl({ absPath: "/a.md", column: 3 })).toThrow(
+      /column requires line/i
+    );
   });
 });

@@ -41,10 +41,10 @@ Imports below are illustrative. See `src/index.ts` for the canonical export list
 ### ALUPEC linting
 
 ```ts
-import { ALUPECLinter, ALL_ALUPEC_RULES } from '@papia/text-core';
+import { ALUPECLinter, ALL_ALUPEC_RULES } from "@papia/text-core";
 
 const linter = new ALUPECLinter();
-const annotations = linter.lint('Esta é kriolu válidu.');
+const annotations = linter.lint("Esta é kriolu válidu.");
 // → Annotation[] with rule, range, severity, optional fix
 ```
 
@@ -58,11 +58,11 @@ import {
   getDialectVariants,
   getOrthographicCorrection,
   filterWordEntriesByDialect,
-} from '@papia/text-core';
+} from "@papia/text-core";
 
-getEntry('trabadja');                        // WordEntry | undefined
-getDialectVariants('trabadja', 'sanpajudu'); // ['trabaja']
-filterWordEntriesByDialect(entries, 'sotavento');
+getEntry("trabadja"); // WordEntry | undefined
+getDialectVariants("trabadja", "sanpajudu"); // ['trabaja']
+filterWordEntriesByDialect(entries, "sotavento");
 ```
 
 Two dialect type layers:
@@ -75,21 +75,29 @@ Mapping: Sotaventu ↔ Badiu, Barlaventu ↔ Sanpajudu (the linter type uses the
 ### Dictionary
 
 ```ts
-import { createDefaultRegistry } from '@papia/text-core';
+import { createDefaultRegistry } from "@papia/text-core";
 const registry = createDefaultRegistry();
-registry.lookup('kriolu');
+registry.lookup("kriolu");
 ```
 
 ### Bundle + sidecar
 
 ```ts
-import { validateBundle, splitBundleSidecar, sidecarSchema } from '@papia/text-core';
+import {
+  validateBundle,
+  splitBundleSidecar,
+  sidecarSchema,
+} from "@papia/text-core";
 ```
 
 ### Quality checks
 
 ```ts
-import { createPipeline, GlossaryCheck, PreservationCheck } from '@papia/text-core';
+import {
+  createPipeline,
+  GlossaryCheck,
+  PreservationCheck,
+} from "@papia/text-core";
 ```
 
 ## Consumers
@@ -111,7 +119,7 @@ The wordlist uses typed variant buckets — see [ADR-0011](../../docs/adr/0011-t
 interface WordEntry {
   word: string;
   english: string;
-  dialect: 'badiu' | 'sanpajudu' | 'common';
+  dialect: "badiu" | "sanpajudu" | "common";
   dialect_variants: { badiu: string[]; sanpajudu: string[] };
   orthographic_variants: string[];
   synonyms: string[];

@@ -4,15 +4,15 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - '**/*.md'
-      - '**/README*'
-      - 'docs/**'
+      - "**/*.md"
+      - "**/README*"
+      - "docs/**"
   pull_request:
     branches: [main]
     paths-ignore:
-      - '**/*.md'
-      - '**/README*'
-      - 'docs/**'
+      - "**/*.md"
+      - "**/README*"
+      - "docs/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -32,7 +32,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Run ESLint and Ruff
         run: |
@@ -68,7 +68,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install dependencies
         run: uv sync

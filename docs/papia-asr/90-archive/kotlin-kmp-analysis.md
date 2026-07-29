@@ -81,7 +81,7 @@ Benchmarks consistently show that Kotlin server applications perform within a ne
 
 ### The Philosophy: Logic Sharing vs. UI Sharing
 
-The defining characteristic of KMP is its refusal to impose a lowest-common-denominator UI. Cross-platform frameworks like Ionic or React Native often struggle with the "Uncanny Valley" effect—apps that look *almost* native but feel slightly "off" due to non-standard scrolling physics, gesture handling, or accessibility support.
+The defining characteristic of KMP is its refusal to impose a lowest-common-denominator UI. Cross-platform frameworks like Ionic or React Native often struggle with the "Uncanny Valley" effect—apps that look _almost_ native but feel slightly "off" due to non-standard scrolling physics, gesture handling, or accessibility support.
 
 - **The KMP Thesis:** Users care about the UI (pixels, animations, navigation), while the business cares about the Logic (data validation, pricing rules, synchronization, analytics).
 - **The Solution:** Share the Logic, Keep the UI Native. KMP allows developers to write the data layer, domain layer, and presentation logic (ViewModel) once in Kotlin, and consume it from a native Swift UI on iOS and a native Jetpack Compose UI on Android.

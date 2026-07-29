@@ -9,6 +9,7 @@ Context document consolidating all research and specifications for Phase 1 imple
 **Goal:** Add quality enforcement to the editor via lint-driven highlights and annotations.
 
 **Deliverables:**
+
 1. ALUPEC linter (orthography checks)
 2. Glossary enforcement (term consistency)
 3. Preservation checks (numbers, URLs, formatting)
@@ -22,100 +23,102 @@ Context document consolidating all research and specifications for Phase 1 imple
 
 ### Core Specifications
 
-| Document | Location | Content |
-|----------|----------|---------|
+| Document           | Location                               | Content                                                                                                            |
+| ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | **Execution Plan** | `docs/skrebe/00-mvp/execution-plan.md` | Task 10 (checks pipeline), Appendix A (ALUPEC rules), Appendix B (glossary schema), Appendix C (word list sources) |
-| **Roadmap** | `docs/skrebe/00-mvp/roadmap.md` | Phase 1 spec: Checks v0 (ALUPEC lint, glossary, preservation) |
-| **Requirements** | `docs/skrebe/00-mvp/requirements.md` | Non-negotiables: ALUPEC consistency (#8), Glossary enforcement (#9) |
+| **Roadmap**        | `docs/skrebe/00-mvp/roadmap.md`        | Phase 1 spec: Checks v0 (ALUPEC lint, glossary, preservation)                                                      |
+| **Requirements**   | `docs/skrebe/00-mvp/requirements.md`   | Non-negotiables: ALUPEC consistency (#8), Glossary enforcement (#9)                                                |
 
 ### Research & Resources
 
-| Document | Location | Content |
-|----------|----------|---------|
-| **Kriolu Resources** | `docs/skrebe/30-research/kriolu-resources.md` | ALUPEC grounding, APiCS Brava references, Peace Corps dictionary, FLORES eval |
-| **ASR Research** | `docs/papia-asr/30-research/kriolu-asr-research.md` | Deep linguistic analysis: phonology, orthography (ALUPEC vs etymological), TMA markers, dialectal features |
-| **Editor Features** | `docs/skrebe/10-product/editor-features.md` | Quality overlay vision: heatmap highlighting, orthography linter, glossary enforcement, dialect warnings |
+| Document             | Location                                            | Content                                                                                                    |
+| -------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Kriolu Resources** | `docs/skrebe/30-research/kriolu-resources.md`       | ALUPEC grounding, APiCS Brava references, Peace Corps dictionary, FLORES eval                              |
+| **ASR Research**     | `docs/papia-asr/30-research/kriolu-asr-research.md` | Deep linguistic analysis: phonology, orthography (ALUPEC vs etymological), TMA markers, dialectal features |
+| **Editor Features**  | `docs/skrebe/10-product/editor-features.md`         | Quality overlay vision: heatmap highlighting, orthography linter, glossary enforcement, dialect warnings   |
 
 ### Implementation References
 
-| Document | Location | Content |
-|----------|----------|---------|
-| **Design System** | `docs/skrebe/10-product/design-system.md` | Visual tokens for semantic states (success, warning, destructive) |
-| **Project Structure** | `docs/skrebe/20-architecture/project-structure.md` | Package organization for `text-core` |
-| **Annotations Type** | `packages/text-core/src/annotations.ts` | Placeholder annotation interface (needs expansion) |
+| Document              | Location                                           | Content                                                           |
+| --------------------- | -------------------------------------------------- | ----------------------------------------------------------------- |
+| **Design System**     | `docs/skrebe/10-product/design-system.md`          | Visual tokens for semantic states (success, warning, destructive) |
+| **Project Structure** | `docs/skrebe/20-architecture/project-structure.md` | Package organization for `text-core`                              |
+| **Annotations Type**  | `packages/text-core/src/annotations.ts`            | Placeholder annotation interface (needs expansion)                |
 
 ---
 
 ## 2. ALUPEC Rules Specification
 
-*Source: `execution-plan.md` Appendix A*
+_Source: `execution-plan.md` Appendix A_
 
 ### Rule Categories (MVP: 30-50 rules)
 
 #### 2.1 Forbidden Characters (Error)
+
 - No Portuguese-style diacritics: `ç`, `ã`, `õ` -> use ALUPEC equivalents
 - No accents on wrong vowels: `é`, `ó` only where ALUPEC specifies
 - No double consonants except `rr`, `ss` where standard
 
 #### 2.2 Digraph Consistency (Error)
 
-| Correct | Incorrect | Example |
-|---------|-----------|---------|
-| `dj` | `j` (for /dʒ/) | djuda (help) |
-| `nh` | `n` (for /ɲ/) | nha (my) |
-| `lh` | `li`, `ly` | trabálhu (work) |
-| `tx` | `ch`, `tch` | txiga (arrive) |
+| Correct | Incorrect      | Example         |
+| ------- | -------------- | --------------- |
+| `dj`    | `j` (for /dʒ/) | djuda (help)    |
+| `nh`    | `n` (for /ɲ/)  | nha (my)        |
+| `lh`    | `li`, `ly`     | trabálhu (work) |
+| `tx`    | `ch`, `tch`    | txiga (arrive)  |
 
 #### 2.3 Function Word Consistency (Warning)
 
-| Preferred | Alternatives | Usage |
-|-----------|--------------|-------|
-| `e` | `i` | "and" conjunction |
-| `pa` | `pra`, `p'` | "for/to" preposition |
-| `na` | `n'` | "in the" |
-| `ku` | `k'`, `co` | "with" |
-| `di` | `d'` | "of" |
+| Preferred | Alternatives | Usage                |
+| --------- | ------------ | -------------------- |
+| `e`       | `i`          | "and" conjunction    |
+| `pa`      | `pra`, `p'`  | "for/to" preposition |
+| `na`      | `n'`         | "in the"             |
+| `ku`      | `k'`, `co`   | "with"               |
+| `di`      | `d'`         | "of"                 |
 
 #### 2.4 TMA Markers (Error if inconsistent)
 
-| Marker | Function | Example |
-|--------|----------|---------|
-| `ta` | Progressive/Habitual | N ta kume (I am eating) |
-| `sta` | Progressive (variant) | N sta kume |
-| `sa` | Progressive (Brava) | N sa kume |
-| `ba` | Past | N ba kume (I ate) |
-| `al` / `a` | Future | N al kume (I will eat) |
+| Marker     | Function              | Example                 |
+| ---------- | --------------------- | ----------------------- |
+| `ta`       | Progressive/Habitual  | N ta kume (I am eating) |
+| `sta`      | Progressive (variant) | N sta kume              |
+| `sa`       | Progressive (Brava)   | N sa kume               |
+| `ba`       | Past                  | N ba kume (I ate)       |
+| `al` / `a` | Future                | N al kume (I will eat)  |
 
 **Rule:** Flag if document mixes `ta`/`sta`/`sa` inconsistently.
 
 #### 2.5 Negation (Error)
 
-| Pattern | Example | Notes |
-|---------|---------|-------|
+| Pattern          | Example      | Notes             |
+| ---------------- | ------------ | ----------------- |
 | `ka` before verb | N ka ta kume | Standard negation |
-| `nun` / `nunka` | Nun ka ten | "never" |
+| `nun` / `nunka`  | Nun ka ten   | "never"           |
 
 **Rule:** Flag `não`, `nao`, `n'` as Portuguese interference.
 
 #### 2.6 Common Calques (Warning)
 
-| English | Wrong (Calque) | Correct |
-|---------|----------------|---------|
-| "I have to" | `N ten ki` | `N misti` (preferred) |
-| "because" | `porkê` | `pamodi` / `pabia` |
-| "but" | `mas` | `ma` |
+| English     | Wrong (Calque) | Correct               |
+| ----------- | -------------- | --------------------- |
+| "I have to" | `N ten ki`     | `N misti` (preferred) |
+| "because"   | `porkê`        | `pamodi` / `pabia`    |
+| "but"       | `mas`          | `ma`                  |
 
 ### Priority Levels
 
-| Level | Meaning | UI |
-|-------|---------|-----|
-| `error` | Blocks approval | Red underline |
+| Level     | Meaning          | UI               |
+| --------- | ---------------- | ---------------- |
+| `error`   | Blocks approval  | Red underline    |
 | `warning` | Flags for review | Yellow underline |
-| `info` | Suggestion only | Blue dot |
+| `info`    | Suggestion only  | Blue dot         |
 
 ### Autofix Candidates
 
 These rules support one-click autofix:
+
 - Forbidden characters -> ALUPEC equivalent
 - `não` -> `ka` (with word reordering)
 - `mas` -> `ma`
@@ -125,33 +128,33 @@ These rules support one-click autofix:
 
 ## 3. Glossary Schema & Enforcement
 
-*Source: `execution-plan.md` Appendix B*
+_Source: `execution-plan.md` Appendix B_
 
 ### Schema
 
 ```typescript
 interface GlossaryEntry {
-  id: string;                    // unique identifier
-  source: string;                // English term (case-insensitive match)
-  targets: string[];             // Kriolu options, first = preferred
-  policy: 'must' | 'should' | 'avoid';
-  context?: string;              // when to apply (e.g., "legal", "medical")
-  notes?: string;                // explanation for translators
+  id: string; // unique identifier
+  source: string; // English term (case-insensitive match)
+  targets: string[]; // Kriolu options, first = preferred
+  policy: "must" | "should" | "avoid";
+  context?: string; // when to apply (e.g., "legal", "medical")
+  notes?: string; // explanation for translators
 }
 
 interface Glossary {
-  version: string;               // e.g., "1.0.0"
+  version: string; // e.g., "1.0.0"
   entries: GlossaryEntry[];
 }
 ```
 
 ### Policy Enforcement Logic
 
-| Policy | Trigger | Severity | Message |
-|--------|---------|----------|---------|
-| `must` | Source appears, none of `targets` in output | `error` | "Must translate '{source}' as '{targets[0]}'" |
-| `should` | Source appears, `targets[0]` not used but `targets[1+]` is | `warning` | "Prefer '{targets[0]}' over '{found}'" |
-| `avoid` | Any `targets` appears in output | `error` | "Avoid '{found}', use alternative" |
+| Policy   | Trigger                                                    | Severity  | Message                                       |
+| -------- | ---------------------------------------------------------- | --------- | --------------------------------------------- |
+| `must`   | Source appears, none of `targets` in output                | `error`   | "Must translate '{source}' as '{targets[0]}'" |
+| `should` | Source appears, `targets[0]` not used but `targets[1+]` is | `warning` | "Prefer '{targets[0]}' over '{found}'"        |
+| `avoid`  | Any `targets` appears in output                            | `error`   | "Avoid '{found}', use alternative"            |
 
 ### Match Priority
 
@@ -163,18 +166,18 @@ interface Glossary {
 
 ## 4. Preservation Checks
 
-*Source: `execution-plan.md` Task 10*
+_Source: `execution-plan.md` Task 10_
 
 ### What to Preserve
 
-| Type | Pattern | Example |
-|------|---------|---------|
-| Numbers | `\d+` | 123, 45.67 |
-| URLs | `https?://...` | https://example.com |
-| Emails | `\S+@\S+\.\S+` | user@example.com |
-| @handles | `@\w+` | @username |
-| Dates | Various formats | 2025-01-10, Jan 10 |
-| IDs | Alphanumeric with prefixes | ABC-123, #456 |
+| Type     | Pattern                    | Example             |
+| -------- | -------------------------- | ------------------- |
+| Numbers  | `\d+`                      | 123, 45.67          |
+| URLs     | `https?://...`             | https://example.com |
+| Emails   | `\S+@\S+\.\S+`             | user@example.com    |
+| @handles | `@\w+`                     | @username           |
+| Dates    | Various formats            | 2025-01-10, Jan 10  |
+| IDs      | Alphanumeric with prefixes | ABC-123, #456       |
 
 ### Check Logic
 
@@ -200,7 +203,12 @@ export interface Annotation {
   createdAt: string;
 }
 
-export type AnnotationType = 'comment' | 'correction' | 'highlight' | 'link' | string;
+export type AnnotationType =
+  | "comment"
+  | "correction"
+  | "highlight"
+  | "link"
+  | string;
 ```
 
 ### Required Extension (per roadmap spec)
@@ -208,32 +216,32 @@ export type AnnotationType = 'comment' | 'correction' | 'highlight' | 'link' | s
 ```typescript
 // From execution-plan.md - full annotation schema
 interface Annotation {
-  id: string;                    // "ann_001"
-  type: AnnotationType;          // "alupec" | "glossary" | "preservation" | "risk" | "style"
-  severity: Severity;            // "info" | "warn" | "error"
+  id: string; // "ann_001"
+  type: AnnotationType; // "alupec" | "glossary" | "preservation" | "risk" | "style"
+  severity: Severity; // "info" | "warn" | "error"
   range: {
-    side: 'source' | 'target';
+    side: "source" | "target";
     start: number;
     end: number;
   };
   message: string;
-  rule_id: string;               // e.g., "ALUPEC_DIGRAPH_DJ"
+  rule_id: string; // e.g., "ALUPEC_DIGRAPH_DJ"
   data?: {
     expected?: string;
     found?: string;
-    candidates?: string[];       // Suggestions for autofix
+    candidates?: string[]; // Suggestions for autofix
   };
 }
 
-type AnnotationType = 'alupec' | 'glossary' | 'preservation' | 'risk' | 'style';
-type Severity = 'info' | 'warn' | 'error';
+type AnnotationType = "alupec" | "glossary" | "preservation" | "risk" | "style";
+type Severity = "info" | "warn" | "error";
 ```
 
 ---
 
 ## 6. Checks Pipeline Architecture
 
-*Source: `execution-plan.md` Appendix F*
+_Source: `execution-plan.md` Appendix F_
 
 ### Package Structure
 
@@ -322,7 +330,7 @@ const infoMark = Decoration.mark({ class: 'cm-lint-info' });
 Use `@codemirror/view` hoverTooltip:
 
 ```typescript
-import { hoverTooltip } from '@codemirror/view';
+import { hoverTooltip } from "@codemirror/view";
 
 const annotationTooltip = hoverTooltip((view, pos, side) => {
   // Find annotation at position
@@ -336,22 +344,22 @@ const annotationTooltip = hoverTooltip((view, pos, side) => {
 
 ### Needed Before Implementation
 
-| Gap | Action Required | Priority |
-|-----|-----------------|----------|
-| **ALUPEC word list** | Create `data/alupec-wordlist.json` from Peace Corps dictionary | High |
-| **CodeMirror decorations** | Research/prototype decoration API | High |
-| **Tooltip component** | Design annotation popover UI | Medium |
-| **Rule priority** | Decide which 10-15 rules for MVP | Medium |
-| **Test fixtures** | Create sample texts with known violations | Medium |
+| Gap                        | Action Required                                                | Priority |
+| -------------------------- | -------------------------------------------------------------- | -------- |
+| **ALUPEC word list**       | Create `data/alupec-wordlist.json` from Peace Corps dictionary | High     |
+| **CodeMirror decorations** | Research/prototype decoration API                              | High     |
+| **Tooltip component**      | Design annotation popover UI                                   | Medium   |
+| **Rule priority**          | Decide which 10-15 rules for MVP                               | Medium   |
+| **Test fixtures**          | Create sample texts with known violations                      | Medium   |
 
 ### External Resources to Process
 
-| Resource | URL | Use |
-|----------|-----|-----|
-| Peace Corps Dictionary | PDF in `30-research/` references | Seed glossary + word list |
-| APiCS Brava | https://apics-online.info/surveys/31 | Dialect preference rules |
-| ALUPEC Wikipedia | https://en.wikipedia.org/wiki/ALUPEC | Orthography reference |
-| Omniglot | https://www.omniglot.com/writing/kriol.php | Quick reference |
+| Resource               | URL                                        | Use                       |
+| ---------------------- | ------------------------------------------ | ------------------------- |
+| Peace Corps Dictionary | PDF in `30-research/` references           | Seed glossary + word list |
+| APiCS Brava            | https://apics-online.info/surveys/31       | Dialect preference rules  |
+| ALUPEC Wikipedia       | https://en.wikipedia.org/wiki/ALUPEC       | Orthography reference     |
+| Omniglot               | https://www.omniglot.com/writing/kriol.php | Quick reference           |
 
 ---
 
@@ -391,33 +399,33 @@ const annotationTooltip = hoverTooltip((view, pos, side) => {
 
 ## 10. Acceptance Criteria
 
-*Source: `execution-plan.md` Section 5*
+_Source: `execution-plan.md` Section 5_
 
-| ID | Criterion | Test |
-|----|-----------|------|
-| F6 | View highlights | ALUPEC violations and preservation issues highlighted in editor |
-| F7 | View issues list | Sidebar shows all annotations with descriptions |
-| F8 | Apply suggestion | Click suggestion, text updates, highlight clears |
+| ID  | Criterion        | Test                                                            |
+| --- | ---------------- | --------------------------------------------------------------- |
+| F6  | View highlights  | ALUPEC violations and preservation issues highlighted in editor |
+| F7  | View issues list | Sidebar shows all annotations with descriptions                 |
+| F8  | Apply suggestion | Click suggestion, text updates, highlight clears                |
 
 ### Non-Functional
 
-| ID | Criterion | Target |
-|----|-----------|--------|
-| N1 | Editor responsiveness | < 100ms input latency with checks running |
-| N5 | Offline capability | All checks run locally (no API calls) |
+| ID  | Criterion             | Target                                    |
+| --- | --------------------- | ----------------------------------------- |
+| N1  | Editor responsiveness | < 100ms input latency with checks running |
+| N5  | Offline capability    | All checks run locally (no API calls)     |
 
 ---
 
 ## 11. Related Documents
 
-| Document | Purpose |
-|----------|---------|
-| [execution-plan.md](./execution-plan.md) | Full spec with appendices |
-| [roadmap.md](./roadmap.md) | Phase definitions |
-| [requirements.md](./requirements.md) | Non-negotiables |
-| [kriolu-resources.md](../30-research/kriolu-resources.md) | Language references |
-| [design-system.md](../10-product/design-system.md) | Visual tokens |
-| [editor-features.md](../10-product/editor-features.md) | Feature vision |
+| Document                                                  | Purpose                   |
+| --------------------------------------------------------- | ------------------------- |
+| [execution-plan.md](./execution-plan.md)                  | Full spec with appendices |
+| [roadmap.md](./roadmap.md)                                | Phase definitions         |
+| [requirements.md](./requirements.md)                      | Non-negotiables           |
+| [kriolu-resources.md](../30-research/kriolu-resources.md) | Language references       |
+| [design-system.md](../10-product/design-system.md)        | Visual tokens             |
+| [editor-features.md](../10-product/editor-features.md)    | Feature vision            |
 
 ---
 

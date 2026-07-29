@@ -14,25 +14,26 @@
 
 ## File Structure
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `packages/text-core/src/deep-link/build.ts` | Create | `buildSkrebeEditorUrl()` pure function |
-| `packages/text-core/src/deep-link/parse.ts` | Create | `parseSkrebeEditorUrl()` pure function |
-| `packages/text-core/src/deep-link/types.ts` | Create | `BuildSkrebeUrlInput`, `ParsedSkrebeUrl` types |
-| `packages/text-core/src/deep-link/build.test.ts` | Create | Build tests (host, encoding, rejection) |
-| `packages/text-core/src/deep-link/parse.test.ts` | Create | Parse tests (full URL, search-only, missing params) |
-| `packages/text-core/src/deep-link/roundtrip.test.ts` | Create | Round-trip equivalence under build/parse |
-| `packages/text-core/src/deep-link/index.ts` | Create | Barrel export |
-| `packages/text-core/src/index.ts` | Modify | Add `deep-link` re-exports |
-| `packages/skrebe-web/src/lib/project/active-file.ts` | Modify | Use `parseSkrebeEditorUrl` for the `?file=` read path |
+| File                                                      | Action | Responsibility                                              |
+| --------------------------------------------------------- | ------ | ----------------------------------------------------------- |
+| `packages/text-core/src/deep-link/build.ts`               | Create | `buildSkrebeEditorUrl()` pure function                      |
+| `packages/text-core/src/deep-link/parse.ts`               | Create | `parseSkrebeEditorUrl()` pure function                      |
+| `packages/text-core/src/deep-link/types.ts`               | Create | `BuildSkrebeUrlInput`, `ParsedSkrebeUrl` types              |
+| `packages/text-core/src/deep-link/build.test.ts`          | Create | Build tests (host, encoding, rejection)                     |
+| `packages/text-core/src/deep-link/parse.test.ts`          | Create | Parse tests (full URL, search-only, missing params)         |
+| `packages/text-core/src/deep-link/roundtrip.test.ts`      | Create | Round-trip equivalence under build/parse                    |
+| `packages/text-core/src/deep-link/index.ts`               | Create | Barrel export                                               |
+| `packages/text-core/src/index.ts`                         | Modify | Add `deep-link` re-exports                                  |
+| `packages/skrebe-web/src/lib/project/active-file.ts`      | Modify | Use `parseSkrebeEditorUrl` for the `?file=` read path       |
 | `packages/skrebe-web/src/lib/project/active-file.test.ts` | Modify | Update assertions if any encoded-edge-case behavior changes |
-| `docs/skrebe/20-architecture/deep-link-contract.md` | Create | Canonical contract reference |
+| `docs/skrebe/20-architecture/deep-link-contract.md`       | Create | Canonical contract reference                                |
 
 ---
 
 ### Task 1: Write failing tests for `buildSkrebeEditorUrl`
 
 **Files:**
+
 - Create: `packages/text-core/src/deep-link/build.test.ts`
 
 - [ ] **Step 1: Create the test file**
@@ -90,9 +91,7 @@ describe("buildSkrebeEditorUrl", () => {
     });
 
     it("encodes Unicode in the basename and filePath", () => {
-      expect(
-        buildSkrebeEditorUrl({ filePath: "drafts/lição-01.md" })
-      ).toBe(
+      expect(buildSkrebeEditorUrl({ filePath: "drafts/lição-01.md" })).toBe(
         "http://localhost:3001/editor/li%C3%A7%C3%A3o-01?file=drafts%2Fli%C3%A7%C3%A3o-01.md"
       );
     });
@@ -111,9 +110,9 @@ describe("buildSkrebeEditorUrl", () => {
     });
 
     it("rejects parent-traversal segments", () => {
-      expect(() =>
-        buildSkrebeEditorUrl({ filePath: "../escape.md" })
-      ).toThrow(/parent|traversal|\.\./i);
+      expect(() => buildSkrebeEditorUrl({ filePath: "../escape.md" })).toThrow(
+        /parent|traversal|\.\./i
+      );
     });
 
     it("rejects paths with embedded '..' segments", () => {
@@ -123,15 +122,11 @@ describe("buildSkrebeEditorUrl", () => {
     });
 
     it("rejects empty filePath", () => {
-      expect(() => buildSkrebeEditorUrl({ filePath: "" })).toThrow(
-        /empty/i
-      );
+      expect(() => buildSkrebeEditorUrl({ filePath: "" })).toThrow(/empty/i);
     });
 
     it("rejects filePath that is only whitespace", () => {
-      expect(() => buildSkrebeEditorUrl({ filePath: "   " })).toThrow(
-        /empty/i
-      );
+      expect(() => buildSkrebeEditorUrl({ filePath: "   " })).toThrow(/empty/i);
     });
   });
 });
@@ -144,6 +139,7 @@ describe("buildSkrebeEditorUrl", () => {
 ### Task 2: Implement `buildSkrebeEditorUrl`
 
 **Files:**
+
 - Create: `packages/text-core/src/deep-link/types.ts`
 - Create: `packages/text-core/src/deep-link/build.ts`
 
@@ -227,6 +223,7 @@ export function buildSkrebeEditorUrl(input: BuildSkrebeUrlInput): string {
 ### Task 3: Write failing tests for `parseSkrebeEditorUrl`
 
 **Files:**
+
 - Create: `packages/text-core/src/deep-link/parse.test.ts`
 
 - [ ] **Step 1: Create the test file**
@@ -238,8 +235,7 @@ import { parseSkrebeEditorUrl } from "./parse";
 describe("parseSkrebeEditorUrl", () => {
   describe("full URL", () => {
     it("parses a root-level URL with ?file=", () => {
-      const url =
-        "http://localhost:3001/editor/cheatsheet?file=cheatsheet.md";
+      const url = "http://localhost:3001/editor/cheatsheet?file=cheatsheet.md";
       expect(parseSkrebeEditorUrl(url)).toEqual({
         basename: "cheatsheet",
         filePath: "cheatsheet.md",
@@ -284,9 +280,7 @@ describe("parseSkrebeEditorUrl", () => {
 
     it("decodes Unicode in the basename", () => {
       expect(
-        parseSkrebeEditorUrl(
-          "http://localhost:3001/editor/li%C3%A7%C3%A3o-01"
-        )
+        parseSkrebeEditorUrl("http://localhost:3001/editor/li%C3%A7%C3%A3o-01")
       ).toEqual({ basename: "lição-01" });
     });
   });
@@ -304,9 +298,9 @@ describe("parseSkrebeEditorUrl", () => {
 
   describe("rejection", () => {
     it("rejects URLs that don't match /editor/<basename>", () => {
-      expect(() =>
-        parseSkrebeEditorUrl("http://localhost:3001/papia")
-      ).toThrow(/editor/i);
+      expect(() => parseSkrebeEditorUrl("http://localhost:3001/papia")).toThrow(
+        /editor/i
+      );
     });
 
     it("rejects empty basename segment", () => {
@@ -325,6 +319,7 @@ describe("parseSkrebeEditorUrl", () => {
 ### Task 4: Implement `parseSkrebeEditorUrl`
 
 **Files:**
+
 - Create: `packages/text-core/src/deep-link/parse.ts`
 
 - [ ] **Step 1: Implement parse.ts**
@@ -376,6 +371,7 @@ export function parseSkrebeEditorUrl(input: string): ParsedSkrebeUrl {
 ### Task 5: Write round-trip tests
 
 **Files:**
+
 - Create: `packages/text-core/src/deep-link/roundtrip.test.ts`
 
 - [ ] **Step 1: Create the test file**
@@ -414,6 +410,7 @@ describe("deep-link round-trip", () => {
 ### Task 6: Wire up barrel exports
 
 **Files:**
+
 - Create: `packages/text-core/src/deep-link/index.ts`
 - Modify: `packages/text-core/src/index.ts`
 
@@ -440,6 +437,7 @@ Read the existing `packages/text-core/src/index.ts` and append a re-export consi
 ### Task 7: Migrate skrebe-web's `?file=` reader
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/project/active-file.ts`
 - Modify: `packages/skrebe-web/src/lib/project/active-file.test.ts` (only if existing tests need adjusting — additive changes preferred)
 
@@ -485,6 +483,7 @@ pnpm -C packages/skrebe-web test
 ### Task 8: Write the contract doc
 
 **Files:**
+
 - Create: `docs/skrebe/20-architecture/deep-link-contract.md`
 
 - [ ] **Step 1: Write the doc**
@@ -520,6 +519,7 @@ pnpm test:core && pnpm test:web
 - [ ] **Step 3: Manual smoke**
 
 Start the dev server (`pnpm dev:web`) and confirm:
+
 - `/editor/<existing-bundle-id>` still loads (no regression).
 - `/editor/<existing-bundle-id>?file=<existing-bundle-id>.md` still loads (no regression).
 - Loading `/editor/<existing-bundle-id>?file=` (empty file param) behaves identically to omitting `?file=`.

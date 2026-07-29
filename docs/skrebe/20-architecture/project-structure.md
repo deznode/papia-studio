@@ -1,8 +1,8 @@
 Got it — you’re **already** a pnpm workspace monorepo with everything under `packages/`. In that case, you **don’t need to refactor**. The clean move is:
 
-* keep `papia-asr` as the umbrella repo
-* add **Skrebe as another workspace package** under `packages/`
-* add (optional but recommended) **shared TS packages** under `packages/` too
+- keep `papia-asr` as the umbrella repo
+- add **Skrebe as another workspace package** under `packages/`
+- add (optional but recommended) **shared TS packages** under `packages/` too
 
 ## Best fit for your current structure
 
@@ -23,9 +23,9 @@ This matches how you already organize things (`packages/desktop`, `packages/infe
 
 ### 1) `packages/skrebe-web` (Next.js app)
 
-* Local-first (IndexedDB)
-* Markdown Editor
-* Bundle import/export
+- Local-first (IndexedDB)
+- Markdown Editor
+- Bundle import/export
 
 ### 2) (Optional, but high leverage) shared TS packages under `packages/`
 
@@ -74,8 +74,8 @@ That’s the “don’t lose the vision” guarantee.
 
 From repo root:
 
-* `packages/skrebe-web/` with a standard Next.js setup
-* Ensure `packages/skrebe-web/package.json` has a unique name, e.g. `"name": "@papia/skrebe-web"`
+- `packages/skrebe-web/` with a standard Next.js setup
+- Ensure `packages/skrebe-web/package.json` has a unique name, e.g. `"name": "@papia/skrebe-web"`
 
 ### Step B — Add a shared core package (recommended minimum)
 
@@ -93,8 +93,8 @@ packages/text-core/
 
 Then both:
 
-* `packages/desktop/src/renderer` (later)
-* `packages/skrebe-web`
+- `packages/desktop/src/renderer` (later)
+- `packages/skrebe-web`
 
 can import `@papia/text-core`.
 
@@ -102,17 +102,17 @@ can import `@papia/text-core`.
 
 ## How this avoids future pain
 
-* You can later ship an Electron “Skrebe desktop” by either:
-
+- You can later ship an Electron “Skrebe desktop” by either:
   1. embedding the web build, or
   2. reusing the same shared packages and building a desktop UI route.
-* You can integrate Papia ASR transcripts by exporting a `.papia.json` bundle from the ASR app and importing it in Skrebe-web.
+
+- You can integrate Papia ASR transcripts by exporting a `.papia.json` bundle from the ASR app and importing it in Skrebe-web.
 
 No directory refactor required.
 
 ---
 
-## What should you do *next* (the one thing)
+## What should you do _next_ (the one thing)
 
 **Add `packages/skrebe-web` as a Next.js app** and wire up:
 
@@ -121,8 +121,6 @@ No directory refactor required.
 3. a CodeMirror Markdown editor bound to `bundle.target.text`
 
 If you tell me whether your repo is using **ESM or CJS** at the root and what Node version you’re targeting, I’ll give you the exact `package.json` scripts and tsconfig settings that play nicely with your existing `packages/desktop` setup.
-
-
 
 or maybe refactor to this structure?
 
@@ -159,9 +157,9 @@ papia-asr/
 
 ### Why this is the best “don’t lose ideas” setup
 
-* The web editor (Skrebe) can ship fast.
-* Electron can later embed the web UI or reuse the same packages.
-* Shared logic doesn’t get duplicated between products.
+- The web editor (Skrebe) can ship fast.
+- Electron can later embed the web UI or reuse the same packages.
+- Shared logic doesn’t get duplicated between products.
 
 ### Minimal change approach (no big refactor yet)
 
@@ -187,13 +185,13 @@ Create a new repo `skrebe` (or `skrebe-web`) and keep `papia-asr` separate.
 
 **Pros**
 
-* Clean separation; web editor isn’t coupled to ASR work.
-* Faster onboarding for web contributors.
+- Clean separation; web editor isn’t coupled to ASR work.
+- Faster onboarding for web contributors.
 
 **Cons**
 
-* You’ll duplicate shared logic (ALUPEC linting, bundle schema, QC checks) unless you publish shared packages.
-* Harder to unify later.
+- You’ll duplicate shared logic (ALUPEC linting, bundle schema, QC checks) unless you publish shared packages.
+- Harder to unify later.
 
 If you choose this option, you should still extract shared tooling into a third repo like `papia-core` or publish `@papia/*` packages.
 
@@ -239,11 +237,11 @@ This prevents “we lost the original plan” because the canonical schema lives
 
 When you’re ready:
 
-* Electron can load either:
+- Electron can load either:
+  - a local Next.js build (packaged), or
+  - the hosted web app
 
-  * a local Next.js build (packaged), or
-  * the hosted web app
-* Both use the same **Document Bundle** and the same **ALUPEC/QC packages**
+- Both use the same **Document Bundle** and the same **ALUPEC/QC packages**
 
 So building `skrebe-web` now does not conflict with the Electron path.
 

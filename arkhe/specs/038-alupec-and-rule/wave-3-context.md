@@ -34,9 +34,9 @@ Single, cacheable `ALUPEC_RULES_SUMMARY` constant consumed by `buildTranslateSys
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-10 | Rewrite ALUPEC rule card + 2 new few-shot examples | S | COMPLETED |
+| Task | Title                                              | Effort | Status    |
+| ---- | -------------------------------------------------- | ------ | --------- |
+| T-10 | Rewrite ALUPEC rule card + 2 new few-shot examples | S      | COMPLETED |
 
 ### Files Changed
 
@@ -48,14 +48,14 @@ packages/llm-core/src/prompts/examples.ts                          | +8 / -0   (
 
 ### Quality Gate Evidence
 
-| Gate | Status | Evidence |
-|---|---|---|
-| 1. Task completion | PASS | T-10 marked COMPLETED in tasks.md + TaskList |
-| 2. File evidence | PASS | `git diff --stat packages/llm-core/`: 3 files changed, 26 insertions, 6 deletions |
-| 3. Tests green | PASS | `pnpm --filter @papia/llm-core test`: 53/53 pass (3 snapshots regenerated) |
-| 4. No placeholders | PASS | `grep TODO\|FIXME\|NotImplementedError` on changed files: 0 matches |
-| 5. Acceptance criteria | PASS | See Notes |
-| 6. Confessions recorded | PASS | See "Confessions — Wave 3" below |
+| Gate                    | Status | Evidence                                                                          |
+| ----------------------- | ------ | --------------------------------------------------------------------------------- |
+| 1. Task completion      | PASS   | T-10 marked COMPLETED in tasks.md + TaskList                                      |
+| 2. File evidence        | PASS   | `git diff --stat packages/llm-core/`: 3 files changed, 26 insertions, 6 deletions |
+| 3. Tests green          | PASS   | `pnpm --filter @papia/llm-core test`: 53/53 pass (3 snapshots regenerated)        |
+| 4. No placeholders      | PASS   | `grep TODO\|FIXME\|NotImplementedError` on changed files: 0 matches               |
+| 5. Acceptance criteria  | PASS   | See Notes                                                                         |
+| 6. Confessions recorded | PASS   | See "Confessions — Wave 3" below                                                  |
 
 ### Commits
 
@@ -83,9 +83,10 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ## Confessions — Wave 3
 
 ### T-10: Rewrite ALUPEC rule card + few-shot examples
+
 - **Shortcuts**: Used `vitest -u` to bulk-regenerate snapshots instead of hand-editing each diff. The 3 updated snapshots are mechanical reproductions of the new constant string — no behavioral assertion is encoded in them beyond "this is the literal prompt".
 - **Assumptions**:
-  - The Kriolu translations in the two new examples are spec-correct: `Mason ku laranja kai di arvi` (apples and oranges fell from the tree) and `El ta lé i ta skrebi tudu dia` (he reads and writes every day). Derived from project memory `alupec_and_conjunction_design.md` + glossary patterns; not independently verified against a native speaker. Acceptable for few-shot training since they demonstrate the *pattern* (NP→`ku`, clausal→`i`), and the model already has Kriolu context.
+  - The Kriolu translations in the two new examples are spec-correct: `Mason ku laranja kai di arvi` (apples and oranges fell from the tree) and `El ta lé i ta skrebi tudu dia` (he reads and writes every day). Derived from project memory `alupec_and_conjunction_design.md` + glossary patterns; not independently verified against a native speaker. Acceptable for few-shot training since they demonstrate the _pattern_ (NP→`ku`, clausal→`i`), and the model already has Kriolu context.
   - The 6-rule shape of `ALUPEC_RULES_SUMMARY` is load-bearing for downstream consumers — kept rule #4 intact, just extended its text. Did not check every callsite, but `grep ALUPEC_RULES_SUMMARY` shows only `suggest-prompt.ts` and `translate-prompt.ts` use it (both via string interpolation, no shape dependency).
 - **Uncertainties**:
   - Whether the new line's length (significantly longer than the other 5 rules) hurts Gemini's attention budget on the rule card. The rule is now ~340 chars vs the other rules averaging ~100 chars. Could be a follow-up to split if eval regressions appear in Wave 5.
@@ -95,6 +96,7 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ## Wave Review Result
 
 **Self-review (single-task wave, no parallel two-stage):** PASS
+
 - Stage 1 (Spec Compliance): All 7 AC checked — see Notes above. No missing requirements; no extra work beyond the rule + 2 examples + snapshot reconciliation.
 - Stage 2 (Code Quality): Edits are minimal (1 string change + 2 array entries + snapshot regen). No new functions, no dead code, no test removals. Snapshot updates are explainable and mechanical.
 
@@ -107,10 +109,10 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-11 | Rewrite deep-dive doc §5.5 + glossary entries | M | Yes (text-only) |
-| T-12 | Fix `kriolu-prompt-expert` skill (line 48) | S | Yes |
+| Task | Title                                         | Effort | Dependencies Met? |
+| ---- | --------------------------------------------- | ------ | ----------------- |
+| T-11 | Rewrite deep-dive doc §5.5 + glossary entries | M      | Yes (text-only)   |
+| T-12 | Fix `kriolu-prompt-expert` skill (line 48)    | S      | Yes               |
 
 ### Files to Modify
 

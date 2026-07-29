@@ -190,12 +190,15 @@ Foundational ─┬─► US1 (P1) ─► US2 (P2) ─► US3 (P2)
 ### Parallel Opportunities
 
 **Phase 1 (Setup):**
+
 - T002 and T003 can run in parallel (different directories)
 
 **Phase 2 (Foundational):**
+
 - T008, T009, T010, T011, T011a, T012 can run in parallel (different files)
 
 **Phase 6 (US4):**
+
 - T030 and T031 can run in parallel (different components)
 
 ---
@@ -244,6 +247,7 @@ Task: "Create IssueRow component in packages/skrebe-web/src/components/IssueRow.
 ### Parallel Team Strategy
 
 With multiple developers after Foundational:
+
 - Developer A: User Story 1 → User Story 2 → User Story 3 (critical path)
 - Developer B: User Story 4 (can start immediately after Foundational)
 - Developer C: User Story 5 (can start immediately after Foundational)
@@ -252,32 +256,32 @@ With multiple developers after Foundational:
 
 ## Keyboard Shortcuts Reference
 
-| Action | Shortcut | Task |
-|--------|----------|------|
-| Check my Kriolu | `Cmd/Ctrl+Shift+K` | T041 |
-| Apply Fix | `Cmd/Ctrl+.` | T029 |
-| Next Issue | `F8` | T036 |
-| Previous Issue | `Shift+F8` | T036 |
+| Action              | Shortcut           | Task |
+| ------------------- | ------------------ | ---- |
+| Check my Kriolu     | `Cmd/Ctrl+Shift+K` | T041 |
+| Apply Fix           | `Cmd/Ctrl+.`       | T029 |
+| Next Issue          | `F8`               | T036 |
+| Previous Issue      | `Shift+F8`         | T036 |
 | Toggle Issues Panel | `Cmd/Ctrl+Shift+M` | T037 |
-| Dismiss Tooltip | Auto on typing | T025 |
+| Dismiss Tooltip     | Auto on typing     | T025 |
 
 ---
 
 ## Task Summary
 
-| Phase | Tasks | Parallel |
-|-------|-------|----------|
-| 1. Setup | 6 | 2 |
-| 2. Foundational | 11 | 6 |
-| 3. US1 - Inline Highlights (P1) | 5 | 0 |
-| 4. US2 - Hover Tooltip (P2) | 4 | 0 |
-| 5. US3 - One-Click Fix (P2) | 4 | 0 |
-| 6. US4 - Issues Sidebar (P3) | 8 | 2 |
-| 7. US5 - Glossary (P3) | 3 | 0 |
-| 8. Polish | 6 | 3 |
-| **Total** | **47** | **13** |
+| Phase                           | Tasks  | Parallel |
+| ------------------------------- | ------ | -------- |
+| 1. Setup                        | 6      | 2        |
+| 2. Foundational                 | 11     | 6        |
+| 3. US1 - Inline Highlights (P1) | 5      | 0        |
+| 4. US2 - Hover Tooltip (P2)     | 4      | 0        |
+| 5. US3 - One-Click Fix (P2)     | 4      | 0        |
+| 6. US4 - Issues Sidebar (P3)    | 8      | 2        |
+| 7. US5 - Glossary (P3)          | 3      | 0        |
+| 8. Polish                       | 6      | 3        |
+| **Total**                       | **47** | **13**   |
 
-*Note: Task IDs T001–T046 + T011a = 47 tasks total. T011a was added post-planning for function-word rules.*
+_Note: Task IDs T001–T046 + T011a = 47 tasks total. T011a was added post-planning for function-word rules._
 
 ---
 
@@ -303,6 +307,7 @@ The following features require more complex implementation and are deferred to a
 **Rationale**: Align with "prototype-first" constitution. Implement high-confidence rules that won't produce false positives. Defer rules that need word lists or context-aware matching. Refine based on real user feedback.
 
 **What we ARE implementing in Phase 2:**
+
 - Forbidden chars: `ç`→`s`, `õ`→`on`, `ã` (warn only)
 - Digraphs: `ch`+vowel→`tx` only (e.g., "chiga"→"txiga")
 - Calques: `mas`→`ma`, `porque`/`porkê`→`pamodi`, `não`/`nao`→`ka`
@@ -312,11 +317,11 @@ The following features require more complex implementation and are deferred to a
 
 ### Deferred Digraph Rules (High False Positive Risk)
 
-| Rule | Pattern | Why Deferred | Prerequisite |
-|------|---------|--------------|--------------|
-| `ALUPEC_DIGRAPH_DJ` | `j` → `dj` | Not every `j` should be `dj`; only when representing /dʒ/ sound | ALUPEC word list |
-| `ALUPEC_DIGRAPH_LH` | `li`/`ly` → `lh` | Many valid words contain `li` that shouldn't change | ALUPEC word list |
-| `ALUPEC_DIGRAPH_NH` | Various → `nh` | Needs word context to avoid false positives | ALUPEC word list |
+| Rule                | Pattern          | Why Deferred                                                    | Prerequisite     |
+| ------------------- | ---------------- | --------------------------------------------------------------- | ---------------- |
+| `ALUPEC_DIGRAPH_DJ` | `j` → `dj`       | Not every `j` should be `dj`; only when representing /dʒ/ sound | ALUPEC word list |
+| `ALUPEC_DIGRAPH_LH` | `li`/`ly` → `lh` | Many valid words contain `li` that shouldn't change             | ALUPEC word list |
+| `ALUPEC_DIGRAPH_NH` | Various → `nh`   | Needs word context to avoid false positives                     | ALUPEC word list |
 
 **Required**: Process Peace Corps Dictionary to create word list of valid ALUPEC spellings.
 
@@ -324,8 +329,8 @@ The following features require more complex implementation and are deferred to a
 
 ### Deferred Function Word Rules (Context-Dependent)
 
-| Rule | Pattern | Why Deferred | Prerequisite |
-|------|---------|--------------|--------------|
+| Rule            | Pattern   | Why Deferred                                                   | Prerequisite           |
+| --------------- | --------- | -------------------------------------------------------------- | ---------------------- |
 | `ALUPEC_FUNC_I` | `i` → `e` | Only valid for "and" conjunction; `i` appears in many contexts | Context-aware matching |
 
 **Required**: Develop heuristics to detect conjunction usage vs. other word occurrences.
@@ -334,8 +339,8 @@ The following features require more complex implementation and are deferred to a
 
 ### Deferred TMA Marker Consistency
 
-| Rule | Description | Why Deferred | Prerequisite |
-|------|-------------|--------------|--------------|
+| Rule                      | Description                 | Why Deferred                                   | Prerequisite         |
+| ------------------------- | --------------------------- | ---------------------------------------------- | -------------------- |
 | `ALUPEC_TMA_INCONSISTENT` | Flag mixing `ta`/`sta`/`sa` | Requires tracking usage across entire document | Document-level state |
 
 **Required**: Document-scope analysis, not single-pattern matching.
@@ -345,8 +350,8 @@ The following features require more complex implementation and are deferred to a
 
 ### Deferred Advanced Negation
 
-| Rule | Description | Why Deferred | Prerequisite |
-|------|-------------|--------------|--------------|
+| Rule                 | Description               | Why Deferred                | Prerequisite             |
+| -------------------- | ------------------------- | --------------------------- | ------------------------ |
 | `ALUPEC_NEGATION_KA` | Validate `ka` before verb | Requires syntactic analysis | Part-of-speech awareness |
 
 **Required**: Verb list or basic POS tagging.

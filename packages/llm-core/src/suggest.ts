@@ -18,7 +18,7 @@ import type { SuggestOptions, SuggestionResult } from "./types.js";
  */
 export async function suggest(
   opts: SuggestOptions,
-  providerOverride?: LLMProvider,
+  providerOverride?: LLMProvider
 ): Promise<SuggestionResult[]> {
   if (!opts.apiKey && !providerOverride) {
     throw new Error("suggest: apiKey is required");

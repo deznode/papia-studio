@@ -9,9 +9,9 @@
  *   merged.hasWord('djanta');  // true if in bundled or user list
  */
 
-import type { DialectPreference } from './types.js';
-import type { Dialect } from '../dialect/mapping.js';
-import { isDialectCompatible } from '../dialect/mapping.js';
+import type { DialectPreference } from "./types.js";
+import type { Dialect } from "../dialect/mapping.js";
+import { isDialectCompatible } from "../dialect/mapping.js";
 import {
   type WordEntry,
   type DialectVariants,
@@ -19,7 +19,7 @@ import {
   hasWord as bundledHasWord,
   getEntry as bundledGetEntry,
   getEntries as bundledGetEntries,
-} from './wordlist.js';
+} from "./wordlist.js";
 
 /**
  * User word entry structure (matches IndexedDB schema)
@@ -31,7 +31,7 @@ export interface UserWordEntry {
   pos?: PartOfSpeech;
   dialect?: Dialect;
   createdAt: string;
-  source: 'user' | 'imported';
+  source: "user" | "imported";
   notes?: string;
 }
 
@@ -67,7 +67,7 @@ export interface MergedWordEntry {
   english?: string;
   pos?: PartOfSpeech | null;
   dialect: Dialect;
-  source: 'bundled' | 'user' | 'imported' | 'correction';
+  source: "bundled" | "user" | "imported" | "correction";
   /** Original user entry if from user list */
   userEntry?: UserWordEntry;
   /** Original bundled entry if from bundled list */
@@ -96,7 +96,7 @@ export class MergedWordList {
    */
   constructor(
     userWords: UserWordEntry[] = [],
-    corrections: WordCorrectionOverlay[] = [],
+    corrections: WordCorrectionOverlay[] = []
   ) {
     this.userWordSet = new Set<string>();
     this.userWordMap = new Map<string, UserWordEntry>();
@@ -218,7 +218,7 @@ export class MergedWordList {
   isDialectCompatible(word: string, preference: DialectPreference): boolean {
     const entry = this.getEntry(word);
     if (!entry) return false;
-    if (preference === 'general') return true;
+    if (preference === "general") return true;
     return isDialectCompatible(entry.dialect, preference);
   }
 
@@ -231,7 +231,7 @@ export class MergedWordList {
 
     // Add matching user words
     for (const entry of this.userWordMap.values()) {
-      const dialect = entry.dialect ?? 'common';
+      const dialect = entry.dialect ?? "common";
       if (isDialectCompatible(dialect, preference)) {
         results.push(this.userEntryToMerged(entry));
       }
@@ -240,7 +240,10 @@ export class MergedWordList {
     // Add matching bundled words (skip if user word exists)
     for (const entry of bundledGetEntries()) {
       const normalized = entry.word.toLowerCase();
-      if (!this.userWordSet.has(normalized) && isDialectCompatible(entry.dialect, preference)) {
+      if (
+        !this.userWordSet.has(normalized) &&
+        isDialectCompatible(entry.dialect, preference)
+      ) {
         results.push(this.bundledEntryToMerged(entry));
       }
     }
@@ -254,7 +257,7 @@ export class MergedWordList {
       word: entry.word,
       english: entry.english,
       pos: entry.pos,
-      dialect: entry.dialect ?? 'common',
+      dialect: entry.dialect ?? "common",
       source: entry.source,
       userEntry: entry,
     };
@@ -267,7 +270,7 @@ export class MergedWordList {
       english: entry.english,
       pos: entry.pos,
       dialect: entry.dialect,
-      source: 'bundled',
+      source: "bundled",
       bundledEntry: entry,
     };
   }
@@ -275,7 +278,7 @@ export class MergedWordList {
   /** Apply correction overlay to a bundled entry */
   private correctedEntryToMerged(
     entry: WordEntry,
-    correction: WordCorrectionOverlay,
+    correction: WordCorrectionOverlay
   ): MergedWordEntry {
     const c = correction.corrections;
     return {
@@ -283,7 +286,7 @@ export class MergedWordList {
       english: c.english ?? entry.english,
       pos: c.pos ?? entry.pos,
       dialect: c.dialect ?? entry.dialect,
-      source: 'correction',
+      source: "correction",
       bundledEntry: entry,
     };
   }
@@ -324,7 +327,7 @@ export class MergedWordList {
  */
 export function createMergedWordList(
   userWords: UserWordEntry[] = [],
-  corrections: WordCorrectionOverlay[] = [],
+  corrections: WordCorrectionOverlay[] = []
 ): MergedWordList {
   return new MergedWordList(userWords, corrections);
 }

@@ -1,4 +1,5 @@
 # User Stories: Research-Derived Features
+
 _Author: product-manager agent | Date: 2026-03-09_
 _Updated: 2026-03-16 — resolved [NEEDS VALIDATION] tags with CAT tool industry research_
 
@@ -130,11 +131,13 @@ Enriches [Backlog Theme 1: TM + Eval Harness](../../../docs/skrebe/10-product/ba
 #### Acceptance Criteria
 
 **Bundle snapshot (.papia.json):**
+
 - [ ] Given a document has approved segments, when I export the `.papia.json` bundle, a `translationMemory` field is included containing TM entries relevant to that document's segments (snapshot of used entries, not the full global TM).
 - [ ] Given I import a `.papia.json` bundle that contains TM entries, those entries are merged into my local TM store (new entries added, existing entries not duplicated).
 - [ ] Given the bundle version bumps from `0.2` to `0.3`, when I import a `0.2` bundle (without TM), it imports successfully with no TM entries (backward compatible).
 
 **TMX interchange:**
+
 - [ ] Given I click "Export Translation Memory" in settings, the full global TM is downloaded as a `.tmx` file in TMX 1.4b format.
 - [ ] Given I import a `.tmx` file, the entries are parsed and merged into my local TM store.
 - [ ] Given the exported TMX file, when opened in OmegaT or another CAT tool, the entries are recognized as valid TM units.
@@ -171,6 +174,7 @@ Enriches [Backlog Theme 4: Dialect-Aware Linting](../../../docs/skrebe/10-produc
 
 > ~~[NEEDS VALIDATION: confirm the correct ALUPEC replacement for ê, ô, ñ]~~
 > **VALIDATED (2026-03-16):**
+>
 > - **ê → `e`**: Circumflex not in ALUPEC alphabet. Safe to flag as warning with `e` replacement.
 > - **ô → `o`**: Circumflex not in ALUPEC alphabet. Safe to flag as warning with `o` replacement.
 > - **ñ: DO NOT FLAG.** Ñ is one of the 24 official letters in the ALUPEC alphabet per Decreto-Lei n.º 8/2009 (`A B D E F G H I J K L M N Ñ O P R S T U V X Y Z`). Its exact usage "requires further study" per the decree, but flagging it as forbidden would be incorrect. See [`kriolu-orthography-sources.md`](../../../docs/skrebe/30-research/kriolu-orthography-sources.md) §1.5 Open Questions.
@@ -254,7 +258,7 @@ See research: [`tokenizer-segmenter.md`](../../../docs/skrebe/30-research/tokeni
 
 - [ ] Given a paragraph "Benvindu na Papia Studio. N ta bai kasa agora!", when the sentence segmenter runs, it produces two segments: "Benvindu na Papia Studio." and "N ta bai kasa agora!"
 - [ ] Given each sentence segment, the segmenter returns `start` and `end` character offsets relative to the original text.
-- [ ] Given the existing `deriveSegments()` in `bundle/segments.ts` splits on paragraph boundaries (`\n\n`), the sentence segmenter operates *within* paragraphs at finer granularity — both levels coexist.
+- [ ] Given the existing `deriveSegments()` in `bundle/segments.ts` splits on paragraph boundaries (`\n\n`), the sentence segmenter operates _within_ paragraphs at finer granularity — both levels coexist.
 - [ ] Given text with no sentence-ending punctuation (e.g., a title), the entire paragraph is treated as one sentence segment.
 
 #### Constraints
@@ -389,29 +393,29 @@ This story depends on Theme 3 (Glossary Management UI) being at least partially 
 
 ## Summary
 
-| ID | Theme | Story | Priority | Complexity | Depends On |
-|----|-------|-------|----------|------------|------------|
-| TM-001 | 1 | Auto-suggest from approved translations | Must | L | TOK-001 |
-| TM-002 | 1 | Fuzzy matching for near-identical segments | Must | M | TM-001 |
-| TM-003 | 1 | Suggestion ranking — TM first, LLM second | Should | S | TM-001 |
-| TM-004 | 1 | TM export — bundle snapshot + TMX interchange | Must | M | TM-001 |
-| LINT-001 | 4 | Flag additional forbidden characters (ê, ô) | Must | S | — |
-| LINT-002 | 4 | Multi-word expression awareness in linting | Should | M | TOK-003 |
-| TOK-001 | 10 | Text normalization | Must | S | — |
-| TOK-002 | 10 | Sentence segmentation | Must | M | TOK-001 |
-| TOK-003 | 10 | Multi-word expression detection | Must | M | TOK-001 |
-| TOK-004 | 10 | Token frequency tracking | Could | S | TOK-003 |
-| KG-001 | 11 | Word nodes from ALUPEC wordlist | Should | M | — |
-| KG-002 | 11 | Dialect-aware word suggestions | Should | M | KG-001 |
-| KG-003 | 11 | Concept nodes from glossary | Could | M | KG-001, Theme 3 |
+| ID       | Theme | Story                                         | Priority | Complexity | Depends On      |
+| -------- | ----- | --------------------------------------------- | -------- | ---------- | --------------- |
+| TM-001   | 1     | Auto-suggest from approved translations       | Must     | L          | TOK-001         |
+| TM-002   | 1     | Fuzzy matching for near-identical segments    | Must     | M          | TM-001          |
+| TM-003   | 1     | Suggestion ranking — TM first, LLM second     | Should   | S          | TM-001          |
+| TM-004   | 1     | TM export — bundle snapshot + TMX interchange | Must     | M          | TM-001          |
+| LINT-001 | 4     | Flag additional forbidden characters (ê, ô)   | Must     | S          | —               |
+| LINT-002 | 4     | Multi-word expression awareness in linting    | Should   | M          | TOK-003         |
+| TOK-001  | 10    | Text normalization                            | Must     | S          | —               |
+| TOK-002  | 10    | Sentence segmentation                         | Must     | M          | TOK-001         |
+| TOK-003  | 10    | Multi-word expression detection               | Must     | M          | TOK-001         |
+| TOK-004  | 10    | Token frequency tracking                      | Could    | S          | TOK-003         |
+| KG-001   | 11    | Word nodes from ALUPEC wordlist               | Should   | M          | —               |
+| KG-002   | 11    | Dialect-aware word suggestions                | Should   | M          | KG-001          |
+| KG-003   | 11    | Concept nodes from glossary                   | Could    | M          | KG-001, Theme 3 |
 
 ### MoSCoW Breakdown
 
-| Priority | Stories | Notes |
-|----------|---------|-------|
-| **Must** | TM-001, TM-002, TM-004, LINT-001, TOK-001, TOK-002, TOK-003 | Core TM + tokenizer foundation + TM export + missing linter rules |
-| **Should** | TM-003, LINT-002, KG-001, KG-002 | Suggestion ranking + MWE linting + knowledge graph Phase 1 |
-| **Could** | TOK-004, KG-003 | Frequency tracking + glossary integration |
+| Priority   | Stories                                                     | Notes                                                             |
+| ---------- | ----------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Must**   | TM-001, TM-002, TM-004, LINT-001, TOK-001, TOK-002, TOK-003 | Core TM + tokenizer foundation + TM export + missing linter rules |
+| **Should** | TM-003, LINT-002, KG-001, KG-002                            | Suggestion ranking + MWE linting + knowledge graph Phase 1        |
+| **Could**  | TOK-004, KG-003                                             | Frequency tracking + glossary integration                         |
 
 ### Recommended Build Sequence (updated 2026-03-16)
 

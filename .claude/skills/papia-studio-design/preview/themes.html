@@ -1,21 +1,118 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
-  html,body{margin:0;padding:18px;background:var(--background);font-family:var(--font-sans);color:var(--foreground)}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .theme{height:120px;border-radius:10px;border:1px solid var(--border);overflow:hidden;position:relative}
-  .top{height:54px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
-  .bot{height:66px;background:var(--bg);padding:10px;display:flex;flex-direction:column;justify-content:flex-end}
-  .name{font-size:12px;font-weight:700}
-  .desc{font-size:10px;color:var(--foreground-faint);margin-top:2px}
-  .strip{height:4px;display:flex}
-  .strip > *{flex:4 1 0}
-  .strip .g{flex:1}
-  .strip .r{flex:1}
-</style></head><body>
-<div class="grid">
-  <div class="theme"><div class="top" style="background:oklch(0.546 0.245 264);color:#fff">Classic</div><div class="bot" style="background:#fff"><div class="name">classic</div><div class="desc">neutral · panu off</div></div></div>
-  <div class="theme"><div class="top" style="background:oklch(0.55 0.2 260);color:#fff">DezNode</div><div class="bot" style="background:oklch(0.985 0.005 260)"><div class="name">deznode</div><div class="desc">corporate blue · gold spec</div></div></div>
-  <div class="theme"><div class="top" style="background:oklch(0.55 0.2 260);color:#fff">Kabuverdianu</div><div class="bot" style="background:oklch(0.985 0.005 260)"><div class="name">kabuverdianu</div><div class="desc">cultural · flag bar · 10px r</div></div><div class="strip" style="position:absolute;left:0;right:0;bottom:0"><div style="background:oklch(0.55 0.2 260)"></div><div class="g" style="background:oklch(0.85 0.15 90)"></div><div class="r" style="background:oklch(0.55 0.2 25)"></div></div></div>
-  <div class="theme"><div class="top" style="background:oklch(0.55 0.15 220);color:#fff">Atlantic</div><div class="bot" style="background:oklch(1 0.003 200)"><div class="name">atlantic</div><div class="desc">teal-shifted · 8px r</div></div></div>
-</div>
-</body></html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../colors_and_type.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 18px;
+        background: var(--background);
+        font-family: var(--font-sans);
+        color: var(--foreground);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .theme {
+        height: 120px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        overflow: hidden;
+        position: relative;
+      }
+      .top {
+        height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .bot {
+        height: 66px;
+        background: var(--bg);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+      .name {
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .desc {
+        font-size: 10px;
+        color: var(--foreground-faint);
+        margin-top: 2px;
+      }
+      .strip {
+        height: 4px;
+        display: flex;
+      }
+      .strip > * {
+        flex: 4 1 0;
+      }
+      .strip .g {
+        flex: 1;
+      }
+      .strip .r {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid">
+      <div class="theme">
+        <div
+          class="top"
+          style="background: oklch(0.546 0.245 264); color: #fff"
+        >
+          Classic
+        </div>
+        <div class="bot" style="background: #fff">
+          <div class="name">classic</div>
+          <div class="desc">neutral · panu off</div>
+        </div>
+      </div>
+      <div class="theme">
+        <div class="top" style="background: oklch(0.55 0.2 260); color: #fff">
+          DezNode
+        </div>
+        <div class="bot" style="background: oklch(0.985 0.005 260)">
+          <div class="name">deznode</div>
+          <div class="desc">corporate blue · gold spec</div>
+        </div>
+      </div>
+      <div class="theme">
+        <div class="top" style="background: oklch(0.55 0.2 260); color: #fff">
+          Kabuverdianu
+        </div>
+        <div class="bot" style="background: oklch(0.985 0.005 260)">
+          <div class="name">kabuverdianu</div>
+          <div class="desc">cultural · flag bar · 10px r</div>
+        </div>
+        <div
+          class="strip"
+          style="position: absolute; left: 0; right: 0; bottom: 0"
+        >
+          <div style="background: oklch(0.55 0.2 260)"></div>
+          <div class="g" style="background: oklch(0.85 0.15 90)"></div>
+          <div class="r" style="background: oklch(0.55 0.2 25)"></div>
+        </div>
+      </div>
+      <div class="theme">
+        <div class="top" style="background: oklch(0.55 0.15 220); color: #fff">
+          Atlantic
+        </div>
+        <div class="bot" style="background: oklch(1 0.003 200)">
+          <div class="name">atlantic</div>
+          <div class="desc">teal-shifted · 8px r</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

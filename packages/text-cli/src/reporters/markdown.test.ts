@@ -15,20 +15,29 @@ const summary: ReporterSummary = { files: 1, errors: 1, warnings: 0 };
 
 describe("MarkdownReporter", () => {
   it("emits a file section + finding row", () => {
-    const out = new MarkdownReporter({ workspaceRoot }).format([sampleDiagnostic], summary);
+    const out = new MarkdownReporter({ workspaceRoot }).format(
+      [sampleDiagnostic],
+      summary
+    );
     expect(out).toContain("## drafts/microlearn/index.md");
     expect(out).toContain("alupec/ch-to-tx");
     expect(out).toContain("Forbidden digraph 'ch'");
   });
 
   it("emits a Skrebe link when editors includes 'skrebe'", () => {
-    const out = new MarkdownReporter({ workspaceRoot, editors: ["skrebe"] }).format([sampleDiagnostic], summary);
+    const out = new MarkdownReporter({
+      workspaceRoot,
+      editors: ["skrebe"],
+    }).format([sampleDiagnostic], summary);
     expect(out).toContain("/editor/index");
     expect(out).toContain("file=drafts%2Fmicrolearn%2Findex.md");
   });
 
   it("emits multiple editor links per finding", () => {
-    const out = new MarkdownReporter({ workspaceRoot, editors: ["skrebe", "vscode", "finder"] }).format([sampleDiagnostic], summary);
+    const out = new MarkdownReporter({
+      workspaceRoot,
+      editors: ["skrebe", "vscode", "finder"],
+    }).format([sampleDiagnostic], summary);
     expect(out).toContain("[Skrebe](");
     expect(out).toContain("[VSCode](vscode://file");
     expect(out).toContain("[Finder](file://");
@@ -39,19 +48,31 @@ describe("MarkdownReporter", () => {
       workspaceRoot,
       templates: ["zed://file/{absPath:raw}:{line}:{col}"],
     }).format([sampleDiagnostic], summary);
-    expect(out).toContain("zed://file//Users/me/proj/drafts/microlearn/index.md:12:4");
+    expect(out).toContain(
+      "zed://file//Users/me/proj/drafts/microlearn/index.md:12:4"
+    );
   });
 
   it("omits the link section entirely when no editors and no templates", () => {
-    const out = new MarkdownReporter({ workspaceRoot }).format([sampleDiagnostic], summary);
+    const out = new MarkdownReporter({ workspaceRoot }).format(
+      [sampleDiagnostic],
+      summary
+    );
     expect(out).not.toContain("vscode://");
     expect(out).not.toContain("file://");
     expect(out).not.toContain("/editor/");
   });
 
   it("groups multiple diagnostics under a single file header", () => {
-    const second: Diagnostic = { ...sampleDiagnostic, line: 20, message: "Another finding" };
-    const out = new MarkdownReporter({ workspaceRoot }).format([sampleDiagnostic, second], summary);
+    const second: Diagnostic = {
+      ...sampleDiagnostic,
+      line: 20,
+      message: "Another finding",
+    };
+    const out = new MarkdownReporter({ workspaceRoot }).format(
+      [sampleDiagnostic, second],
+      summary
+    );
     // Only one file heading
     expect(out.match(/## drafts\/microlearn\/index\.md/g)?.length).toBe(1);
     expect(out).toContain("Another finding");

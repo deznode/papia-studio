@@ -15,15 +15,18 @@
 ## File Structure
 
 **Create:**
+
 - `packages/skrebe-web/src/components/NewBundleButton.tsx` — split-button trigger + portaled menu
 - `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx` — unit tests (Vitest, JSDOM)
 
 **Modify:**
+
 - `packages/skrebe-web/src/app/(app)/skrebe/SkrebeApp.tsx` — compute disabled state, drop `OpenFolderButton`/`headerExtraActions`, pass new props to `Home`
 - `packages/skrebe-web/src/components/Home.tsx` — accept new props, swap `actions` block, drop `headerExtraActions` prop
 - `packages/skrebe-web/src/components/storage/StorageBar.tsx` — delete `OpenFolderButton` export (only consumer is going away)
 
 **Test conventions in this repo:**
+
 - File starts with `// @vitest-environment jsdom`
 - `import { describe, it, expect, vi, afterEach } from "vitest";`
 - `import { render, fireEvent, cleanup } from "@testing-library/react";`
@@ -36,6 +39,7 @@
 ## Task 1: Component skeleton + closed-state render test
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Create: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -64,9 +68,7 @@ describe("NewBundleButton", () => {
     );
 
     expect(getByRole("button", { name: /new document/i })).toBeTruthy();
-    expect(
-      getByRole("button", { name: /more options/i })
-    ).toBeTruthy();
+    expect(getByRole("button", { name: /more options/i })).toBeTruthy();
     expect(queryByRole("menu")).toBeNull();
   });
 });
@@ -141,6 +143,7 @@ git commit -m "feat(skrebe): scaffold NewBundleButton with closed-state markup"
 ## Task 2: Body button fires `onNewBundle` (and does not open the menu)
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -149,17 +152,17 @@ git commit -m "feat(skrebe): scaffold NewBundleButton with closed-state markup"
 Append to `__tests__/NewBundleButton.test.tsx` inside the `describe` block:
 
 ```tsx
-  it("body click fires onNewBundle and does not open the menu", () => {
-    const onNewBundle = vi.fn();
-    const { getByRole, queryByRole } = render(
-      <NewBundleButton {...defaultProps} onNewBundle={onNewBundle} />
-    );
+it("body click fires onNewBundle and does not open the menu", () => {
+  const onNewBundle = vi.fn();
+  const { getByRole, queryByRole } = render(
+    <NewBundleButton {...defaultProps} onNewBundle={onNewBundle} />
+  );
 
-    fireEvent.click(getByRole("button", { name: /new document/i }));
+  fireEvent.click(getByRole("button", { name: /new document/i }));
 
-    expect(onNewBundle).toHaveBeenCalledTimes(1);
-    expect(queryByRole("menu")).toBeNull();
-  });
+  expect(onNewBundle).toHaveBeenCalledTimes(1);
+  expect(queryByRole("menu")).toBeNull();
+});
 ```
 
 (Add `fireEvent` to the imports at the top.)
@@ -208,7 +211,7 @@ export function NewBundleButton({
 }
 ```
 
-Suppress unused-var warnings for now by referencing the remaining props in a comment block won't compile — instead, add an eslint-disable above the function: `// eslint-disable-next-line @typescript-eslint/no-unused-vars` is noisy. Instead, *intentionally leave them unused*; lint will not fail in this repo (`noUnusedParameters` is not strict). If lint does complain at the end of Task 1 / Task 2, run `pnpm -C packages/skrebe-web lint --fix` — but it shouldn't.
+Suppress unused-var warnings for now by referencing the remaining props in a comment block won't compile — instead, add an eslint-disable above the function: `// eslint-disable-next-line @typescript-eslint/no-unused-vars` is noisy. Instead, _intentionally leave them unused_; lint will not fail in this repo (`noUnusedParameters` is not strict). If lint does complain at the end of Task 1 / Task 2, run `pnpm -C packages/skrebe-web lint --fix` — but it shouldn't.
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -229,6 +232,7 @@ git commit -m "feat(skrebe): wire body click on NewBundleButton"
 ## Task 3: Caret toggles the menu open/closed
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -237,22 +241,22 @@ git commit -m "feat(skrebe): wire body click on NewBundleButton"
 Append to the describe block:
 
 ```tsx
-  it("caret click opens the menu, second click closes it", () => {
-    const { getByRole, queryByRole, getByText } = render(
-      <NewBundleButton {...defaultProps} />
-    );
-    const caret = getByRole("button", { name: /more options/i });
+it("caret click opens the menu, second click closes it", () => {
+  const { getByRole, queryByRole, getByText } = render(
+    <NewBundleButton {...defaultProps} />
+  );
+  const caret = getByRole("button", { name: /more options/i });
 
-    fireEvent.click(caret);
-    expect(getByRole("menu")).toBeTruthy();
-    expect(getByText(/open folder/i)).toBeTruthy();
-    expect(getByText(/^import$/i)).toBeTruthy();
-    expect(caret.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(caret);
+  expect(getByRole("menu")).toBeTruthy();
+  expect(getByText(/open folder/i)).toBeTruthy();
+  expect(getByText(/^import$/i)).toBeTruthy();
+  expect(caret.getAttribute("aria-expanded")).toBe("true");
 
-    fireEvent.click(caret);
-    expect(queryByRole("menu")).toBeNull();
-    expect(caret.getAttribute("aria-expanded")).toBe("false");
-  });
+  fireEvent.click(caret);
+  expect(queryByRole("menu")).toBeNull();
+  expect(caret.getAttribute("aria-expanded")).toBe("false");
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -363,6 +367,7 @@ git commit -m "feat(skrebe): toggle dropdown menu on caret click"
 ## Task 4: Menu items fire handlers and close the menu
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -371,29 +376,29 @@ git commit -m "feat(skrebe): toggle dropdown menu on caret click"
 Append:
 
 ```tsx
-  it("Open folder click fires onOpenFolder and closes the menu", () => {
-    const onOpenFolder = vi.fn();
-    const { getByRole, getByText, queryByRole } = render(
-      <NewBundleButton {...defaultProps} onOpenFolder={onOpenFolder} />
-    );
-    fireEvent.click(getByRole("button", { name: /more options/i }));
-    fireEvent.click(getByText(/open folder/i));
+it("Open folder click fires onOpenFolder and closes the menu", () => {
+  const onOpenFolder = vi.fn();
+  const { getByRole, getByText, queryByRole } = render(
+    <NewBundleButton {...defaultProps} onOpenFolder={onOpenFolder} />
+  );
+  fireEvent.click(getByRole("button", { name: /more options/i }));
+  fireEvent.click(getByText(/open folder/i));
 
-    expect(onOpenFolder).toHaveBeenCalledTimes(1);
-    expect(queryByRole("menu")).toBeNull();
-  });
+  expect(onOpenFolder).toHaveBeenCalledTimes(1);
+  expect(queryByRole("menu")).toBeNull();
+});
 
-  it("Import click fires onImport and closes the menu", () => {
-    const onImport = vi.fn();
-    const { getByRole, getByText, queryByRole } = render(
-      <NewBundleButton {...defaultProps} onImport={onImport} />
-    );
-    fireEvent.click(getByRole("button", { name: /more options/i }));
-    fireEvent.click(getByText(/^import$/i));
+it("Import click fires onImport and closes the menu", () => {
+  const onImport = vi.fn();
+  const { getByRole, getByText, queryByRole } = render(
+    <NewBundleButton {...defaultProps} onImport={onImport} />
+  );
+  fireEvent.click(getByRole("button", { name: /more options/i }));
+  fireEvent.click(getByText(/^import$/i));
 
-    expect(onImport).toHaveBeenCalledTimes(1);
-    expect(queryByRole("menu")).toBeNull();
-  });
+  expect(onImport).toHaveBeenCalledTimes(1);
+  expect(queryByRole("menu")).toBeNull();
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -407,15 +412,15 @@ Expected: FAIL — neither handler is called.
 In `NewBundleButton.tsx`, add a `close` helper and wire each item:
 
 ```tsx
-  const close = () => setIsOpen(false);
-  const handleOpenFolder = () => {
-    onOpenFolder?.();
-    close();
-  };
-  const handleImport = () => {
-    onImport();
-    close();
-  };
+const close = () => setIsOpen(false);
+const handleOpenFolder = () => {
+  onOpenFolder?.();
+  close();
+};
+const handleImport = () => {
+  onImport();
+  close();
+};
 ```
 
 Update the menu items to use these:
@@ -460,10 +465,12 @@ git commit -m "feat(skrebe): wire menu item click handlers and auto-close"
 ## Task 5: Open folder disabled state (both paths)
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
 Two disable paths must work:
+
 - `onOpenFolder` is `undefined` → disabled with default browser-not-supported reason.
 - `onOpenFolder` is defined **and** `openFolderDisabledReason` is set → disabled with that reason.
 
@@ -472,38 +479,35 @@ Two disable paths must work:
 Append:
 
 ```tsx
-  it("disables Open folder when onOpenFolder is undefined", () => {
-    const { getByRole, getByText } = render(
-      <NewBundleButton
-        {...defaultProps}
-        onOpenFolder={undefined}
-      />
-    );
-    fireEvent.click(getByRole("button", { name: /more options/i }));
-    const item = getByText(/open folder/i).closest("button")!;
+it("disables Open folder when onOpenFolder is undefined", () => {
+  const { getByRole, getByText } = render(
+    <NewBundleButton {...defaultProps} onOpenFolder={undefined} />
+  );
+  fireEvent.click(getByRole("button", { name: /more options/i }));
+  const item = getByText(/open folder/i).closest("button")!;
 
-    expect(item.getAttribute("aria-disabled")).toBe("true");
-    expect(item.getAttribute("title")).toMatch(
-      /isn't supported in this browser/i
-    );
-  });
+  expect(item.getAttribute("aria-disabled")).toBe("true");
+  expect(item.getAttribute("title")).toMatch(
+    /isn't supported in this browser/i
+  );
+});
 
-  it("does not fire onOpenFolder when disabled item is clicked", () => {
-    const onOpenFolder = vi.fn();
-    const { getByRole, getByText } = render(
-      <NewBundleButton
-        {...defaultProps}
-        onOpenFolder={onOpenFolder}
-        openFolderDisabledReason="Already using folder: papers"
-      />
-    );
-    fireEvent.click(getByRole("button", { name: /more options/i }));
-    const item = getByText(/open folder/i).closest("button")!;
+it("does not fire onOpenFolder when disabled item is clicked", () => {
+  const onOpenFolder = vi.fn();
+  const { getByRole, getByText } = render(
+    <NewBundleButton
+      {...defaultProps}
+      onOpenFolder={onOpenFolder}
+      openFolderDisabledReason="Already using folder: papers"
+    />
+  );
+  fireEvent.click(getByRole("button", { name: /more options/i }));
+  const item = getByText(/open folder/i).closest("button")!;
 
-    expect(item.getAttribute("title")).toBe("Already using folder: papers");
-    fireEvent.click(item);
-    expect(onOpenFolder).not.toHaveBeenCalled();
-  });
+  expect(item.getAttribute("title")).toBe("Already using folder: papers");
+  fireEvent.click(item);
+  expect(onOpenFolder).not.toHaveBeenCalled();
+});
 ```
 
 - [ ] **Step 2: Run tests to verify they fail**
@@ -517,13 +521,13 @@ Expected: FAIL — `aria-disabled` not present / `onOpenFolder` was called.
 In `NewBundleButton.tsx`, compute the disabled-ness above the JSX:
 
 ```tsx
-  const DEFAULT_FS_UNSUPPORTED_REASON =
-    "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
+const DEFAULT_FS_UNSUPPORTED_REASON =
+  "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
 
-  const openFolderDisabled = !onOpenFolder || Boolean(openFolderDisabledReason);
-  const openFolderTitle = openFolderDisabled
-    ? openFolderDisabledReason ?? DEFAULT_FS_UNSUPPORTED_REASON
-    : undefined;
+const openFolderDisabled = !onOpenFolder || Boolean(openFolderDisabledReason);
+const openFolderTitle = openFolderDisabled
+  ? (openFolderDisabledReason ?? DEFAULT_FS_UNSUPPORTED_REASON)
+  : undefined;
 ```
 
 Replace the Open folder menu item with a conditional render:
@@ -565,6 +569,7 @@ git commit -m "feat(skrebe): disable Open folder when FS unsupported or already 
 ## Task 6: `isImporting` disables Import and shows a spinner
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -573,24 +578,22 @@ git commit -m "feat(skrebe): disable Open folder when FS unsupported or already 
 Append:
 
 ```tsx
-  it("disables Import and shows spinner when isImporting is true", () => {
-    const onImport = vi.fn();
-    const { getByRole, getByText, container } = render(
-      <NewBundleButton
-        {...defaultProps}
-        onImport={onImport}
-        isImporting={true}
-      />
-    );
-    fireEvent.click(getByRole("button", { name: /more options/i }));
-    const item = getByText(/import/i).closest("button")!;
+it("disables Import and shows spinner when isImporting is true", () => {
+  const onImport = vi.fn();
+  const { getByRole, getByText, container } = render(
+    <NewBundleButton {...defaultProps} onImport={onImport} isImporting={true} />
+  );
+  fireEvent.click(getByRole("button", { name: /more options/i }));
+  const item = getByText(/import/i).closest("button")!;
 
-    expect(item.getAttribute("aria-disabled")).toBe("true");
-    expect(container.querySelector("[data-testid='import-spinner']")).toBeTruthy();
+  expect(item.getAttribute("aria-disabled")).toBe("true");
+  expect(
+    container.querySelector("[data-testid='import-spinner']")
+  ).toBeTruthy();
 
-    fireEvent.click(item);
-    expect(onImport).not.toHaveBeenCalled();
-  });
+  fireEvent.click(item);
+  expect(onImport).not.toHaveBeenCalled();
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -649,6 +652,7 @@ git commit -m "feat(skrebe): show spinner and disable Import while importing"
 ## Task 7: Outside click closes the menu
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -657,19 +661,19 @@ git commit -m "feat(skrebe): show spinner and disable Import while importing"
 Append:
 
 ```tsx
-  it("closes the menu when a mousedown happens outside", () => {
-    const { getByRole, queryByRole } = render(
-      <div>
-        <NewBundleButton {...defaultProps} />
-        <button data-testid="outside">outside</button>
-      </div>
-    );
-    fireEvent.click(getByRole("button", { name: /more options/i }));
-    expect(getByRole("menu")).toBeTruthy();
+it("closes the menu when a mousedown happens outside", () => {
+  const { getByRole, queryByRole } = render(
+    <div>
+      <NewBundleButton {...defaultProps} />
+      <button data-testid="outside">outside</button>
+    </div>
+  );
+  fireEvent.click(getByRole("button", { name: /more options/i }));
+  expect(getByRole("menu")).toBeTruthy();
 
-    fireEvent.mouseDown(document.body);
-    expect(queryByRole("menu")).toBeNull();
-  });
+  fireEvent.mouseDown(document.body);
+  expect(queryByRole("menu")).toBeNull();
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -690,8 +694,8 @@ import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 Inside the component, before the JSX:
 
 ```tsx
-  const containerRef = useRef<HTMLDivElement>(null);
-  useOnClickOutside(containerRef, () => setIsOpen(false), isOpen);
+const containerRef = useRef<HTMLDivElement>(null);
+useOnClickOutside(containerRef, () => setIsOpen(false), isOpen);
 ```
 
 Attach the ref to the outer container `<div>`:
@@ -719,6 +723,7 @@ git commit -m "feat(skrebe): close NewBundleButton menu on outside click"
 ## Task 8: Escape closes the menu and returns focus to the caret
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -727,18 +732,18 @@ git commit -m "feat(skrebe): close NewBundleButton menu on outside click"
 Append:
 
 ```tsx
-  it("closes the menu on Escape and returns focus to the caret", () => {
-    const { getByRole, queryByRole } = render(
-      <NewBundleButton {...defaultProps} />
-    );
-    const caret = getByRole("button", { name: /more options/i });
-    fireEvent.click(caret);
-    expect(getByRole("menu")).toBeTruthy();
+it("closes the menu on Escape and returns focus to the caret", () => {
+  const { getByRole, queryByRole } = render(
+    <NewBundleButton {...defaultProps} />
+  );
+  const caret = getByRole("button", { name: /more options/i });
+  fireEvent.click(caret);
+  expect(getByRole("menu")).toBeTruthy();
 
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(queryByRole("menu")).toBeNull();
-    expect(document.activeElement).toBe(caret);
-  });
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(queryByRole("menu")).toBeNull();
+  expect(document.activeElement).toBe(caret);
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -758,19 +763,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 Inside the component, add a caret ref and an Escape effect:
 
 ```tsx
-  const caretRef = useRef<HTMLButtonElement>(null);
+const caretRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsOpen(false);
-        caretRef.current?.focus();
-      }
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [isOpen]);
+useEffect(() => {
+  if (!isOpen) return;
+  const handler = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      setIsOpen(false);
+      caretRef.current?.focus();
+    }
+  };
+  document.addEventListener("keydown", handler);
+  return () => document.removeEventListener("keydown", handler);
+}, [isOpen]);
 ```
 
 Attach the ref to the caret button:
@@ -802,6 +807,7 @@ git commit -m "feat(skrebe): Escape closes NewBundleButton menu and restores foc
 ## Task 9: Keyboard arrow navigation across menu items
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 - Modify: `packages/skrebe-web/src/components/__tests__/NewBundleButton.test.tsx`
 
@@ -812,39 +818,39 @@ Disabled items remain focusable (per spec) so screen-reader users hear the disab
 Append:
 
 ```tsx
-  it("ArrowDown / ArrowUp / Home / End navigate between menu items including disabled ones", () => {
-    const { getByRole, getByText } = render(
-      <NewBundleButton
-        {...defaultProps}
-        onOpenFolder={undefined} /* disabled */
-      />
-    );
-    const caret = getByRole("button", { name: /more options/i });
-    fireEvent.click(caret);
+it("ArrowDown / ArrowUp / Home / End navigate between menu items including disabled ones", () => {
+  const { getByRole, getByText } = render(
+    <NewBundleButton
+      {...defaultProps}
+      onOpenFolder={undefined} /* disabled */
+    />
+  );
+  const caret = getByRole("button", { name: /more options/i });
+  fireEvent.click(caret);
 
-    const openFolderItem = getByText(/open folder/i).closest("button")!;
-    const importItem = getByText(/^import$/i).closest("button")!;
+  const openFolderItem = getByText(/open folder/i).closest("button")!;
+  const importItem = getByText(/^import$/i).closest("button")!;
 
-    // ArrowDown from caret focuses first item (Open folder, disabled-but-focusable)
-    fireEvent.keyDown(caret, { key: "ArrowDown" });
-    expect(document.activeElement).toBe(openFolderItem);
+  // ArrowDown from caret focuses first item (Open folder, disabled-but-focusable)
+  fireEvent.keyDown(caret, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(openFolderItem);
 
-    // ArrowDown moves to next item (Import)
-    fireEvent.keyDown(openFolderItem, { key: "ArrowDown" });
-    expect(document.activeElement).toBe(importItem);
+  // ArrowDown moves to next item (Import)
+  fireEvent.keyDown(openFolderItem, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(importItem);
 
-    // ArrowUp goes back to Open folder
-    fireEvent.keyDown(importItem, { key: "ArrowUp" });
-    expect(document.activeElement).toBe(openFolderItem);
+  // ArrowUp goes back to Open folder
+  fireEvent.keyDown(importItem, { key: "ArrowUp" });
+  expect(document.activeElement).toBe(openFolderItem);
 
-    // End jumps to last item
-    fireEvent.keyDown(openFolderItem, { key: "End" });
-    expect(document.activeElement).toBe(importItem);
+  // End jumps to last item
+  fireEvent.keyDown(openFolderItem, { key: "End" });
+  expect(document.activeElement).toBe(importItem);
 
-    // Home jumps to first item
-    fireEvent.keyDown(importItem, { key: "Home" });
-    expect(document.activeElement).toBe(openFolderItem);
-  });
+  // Home jumps to first item
+  fireEvent.keyDown(importItem, { key: "Home" });
+  expect(document.activeElement).toBe(openFolderItem);
+});
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
@@ -860,41 +866,41 @@ The simplest correct implementation: attach an `onKeyDown` on the menu container
 Add an `itemRefs` array and handlers. Replace the menu block with:
 
 ```tsx
-  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const focusItem = (index: number) => {
-    const items = itemRefs.current.filter((el): el is HTMLButtonElement =>
-      Boolean(el)
-    );
-    if (items.length === 0) return;
-    const wrapped = (index + items.length) % items.length;
-    items[wrapped]?.focus();
-  };
+const focusItem = (index: number) => {
+  const items = itemRefs.current.filter((el): el is HTMLButtonElement =>
+    Boolean(el)
+  );
+  if (items.length === 0) return;
+  const wrapped = (index + items.length) % items.length;
+  items[wrapped]?.focus();
+};
 
-  const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
-    if (!isOpen) return;
+const handleTriggerKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+  if (!isOpen) return;
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    focusItem(0);
+  }
+};
+
+const handleItemKeyDown =
+  (currentIndex: number) => (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
+      focusItem(currentIndex + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      focusItem(currentIndex - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
       focusItem(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      focusItem(itemRefs.current.length - 1);
     }
   };
-
-  const handleItemKeyDown =
-    (currentIndex: number) => (e: React.KeyboardEvent<HTMLButtonElement>) => {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        focusItem(currentIndex + 1);
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        focusItem(currentIndex - 1);
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        focusItem(0);
-      } else if (e.key === "End") {
-        e.preventDefault();
-        focusItem(itemRefs.current.length - 1);
-      }
-    };
 ```
 
 Attach `onKeyDown={handleTriggerKeyDown}` to the caret button. Update each menu item to register its ref and key handler. Open folder item:
@@ -933,6 +939,7 @@ git commit -m "feat(skrebe): keyboard arrow navigation in NewBundleButton menu"
 ## Task 10: Wire `NewBundleButton` into `SkrebeApp` + `Home`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/app/(app)/skrebe/SkrebeApp.tsx`
 - Modify: `packages/skrebe-web/src/components/Home.tsx`
 
@@ -962,24 +969,24 @@ import { StorageModeBar } from "@/components/storage/StorageBar";
 Find lines 246-249:
 
 ```tsx
-  const headerExtraActions =
-    fsAvailable && mode === "idb" ? (
-      <OpenFolderButton onClick={handleOpenFolder} />
-    ) : null;
+const headerExtraActions =
+  fsAvailable && mode === "idb" ? (
+    <OpenFolderButton onClick={handleOpenFolder} />
+  ) : null;
 ```
 
 Replace with:
 
 ```tsx
-  const openFolderDisabledReason = !fsAvailable
-    ? "Folder access isn't supported in this browser. Try Chrome or Edge on desktop."
-    : mode === "fs"
-      ? `Already using folder: ${directoryName ?? "current"}`
-      : undefined;
+const openFolderDisabledReason = !fsAvailable
+  ? "Folder access isn't supported in this browser. Try Chrome or Edge on desktop."
+  : mode === "fs"
+    ? `Already using folder: ${directoryName ?? "current"}`
+    : undefined;
 
-  const openFolderHandler = openFolderDisabledReason
-    ? undefined
-    : handleOpenFolder;
+const openFolderHandler = openFolderDisabledReason
+  ? undefined
+  : handleOpenFolder;
 ```
 
 - [ ] **Step 3: Update the `<Home>` props**
@@ -1134,6 +1141,7 @@ git commit -m "feat(skrebe): use NewBundleButton in home header, remove triple-b
 ## Task 11: Delete the now-unused `OpenFolderButton` export
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/storage/StorageBar.tsx`
 
 Verified during brainstorming that `SkrebeApp` was the only consumer. After Task 10 it's unused.
@@ -1215,6 +1223,7 @@ Open: `http://localhost:3001`
 - [ ] **Step 2: Verify the closed-state button**
 
 Look at the right of the home header. Confirm:
+
 - One blue button labeled `+ New` with a small caret on the right separated by a thin vertical line.
 - The old `Open folder` and `Import` buttons are gone.
 - The avatar / hamburger is still to the right of the new button.
@@ -1226,6 +1235,7 @@ Click the body (`+ New` area). Expected: navigates to a new untitled document (s
 - [ ] **Step 4: Verify menu open + Open folder enabled state (Chrome only)**
 
 In Chrome or Edge on desktop, click the caret. Expected:
+
 - Menu opens beneath the button, right-aligned.
 - `Open folder` is enabled (full-color text), no tooltip on hover.
 - `Import` is enabled.
@@ -1235,6 +1245,7 @@ Click `Open folder`. Expected: folder-picker dialog appears (same as before).
 - [ ] **Step 5: Verify Open folder disabled when in FS mode**
 
 After picking a folder, the storage bar shows `Folder: <name>`. Re-open the caret menu. Expected:
+
 - `Open folder` is greyed out.
 - Hovering the item shows tooltip `Already using folder: <name>`.
 - Clicking it does nothing.
@@ -1242,6 +1253,7 @@ After picking a folder, the storage bar shows `Folder: <name>`. Re-open the care
 - [ ] **Step 6: Verify Safari behavior**
 
 Open the same page in Safari. Click the caret. Expected:
+
 - `Open folder` is greyed out.
 - Tooltip on hover: `Folder access isn't supported in this browser. Try Chrome or Edge on desktop.`
 
@@ -1252,6 +1264,7 @@ In any browser, click caret → `Import`. Expected: file picker opens. Pick a `.
 - [ ] **Step 8: Verify keyboard nav**
 
 Tab through the header until focus lands on the caret button. Press `Enter` (or `ArrowDown`). Expected:
+
 - Menu opens, focus moves to first menu item.
 - `ArrowDown`/`ArrowUp` cycle between `Open folder` and `Import`.
 - `Escape` closes the menu and focus returns to the caret.
@@ -1259,6 +1272,7 @@ Tab through the header until focus lands on the caret button. Press `Enter` (or 
 - [ ] **Step 9: Verify mobile (Chrome devtools narrow viewport, <640px)**
 
 In devtools, switch to a phone preset. Expected:
+
 - New split button is hidden.
 - The bottom-right `+` FAB is visible (unchanged).
 - The hamburger menu still contains `Import` (unchanged).

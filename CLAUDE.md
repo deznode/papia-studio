@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 **Papia Studio** is a suite of tools for Cape Verdean Kriolu language preservation:
+
 - **Papia ASR**: Offline speech recognition for Kriolu
 - **Skrebe**: Markdown translation editor for English → Kriolu (ALUPEC)
 
@@ -44,12 +45,14 @@ pnpm dev:inference              # Start FastAPI inference server (port 8000)
 ### Monorepo Structure
 
 The project uses two package managers:
+
 - **pnpm**: Manages JS/TS packages (defined in `pnpm-workspace.yaml`)
 - **uv**: Manages Python packages as a workspace (defined in root `pyproject.toml`)
 
 ### Communication Flow
 
 **Skrebe (Translation Editor):**
+
 ```
 Browser <──> Next.js API Routes <──> Vercel AI SDK (Google Gemini)
          └──> IndexedDB (Dexie) for local storage
@@ -57,6 +60,7 @@ Browser <──> Next.js API Routes <──> Vercel AI SDK (Google Gemini)
 
 **Papia ASR (Speech Recognition):**
 Per [ADR-0007](docs/adr/0007-asr-web-first-hybrid.md), ASR uses a web-first hybrid architecture:
+
 ```
 Browser (/papia) ─┬─[local]─> FastAPI localhost:8000
                   │           └── mlx-whisper / faster-whisper
@@ -68,20 +72,21 @@ Two Electron packages exist (both workspace-excluded): the legacy `packages/desk
 
 ### Key Packages
 
-1. **packages/desktop** - Electron + React UI *(scaffolding-only, deprioritized per ADR-0007)*
+1. **packages/desktop** - Electron + React UI _(scaffolding-only, deprioritized per ADR-0007)_
    - `src/main/index.ts`: Electron main process, spawns Python sidecar
    - `src/preload/index.ts`: IPC bridge exposing `window.api`
    - `src/renderer/`: React app with Vite + Tailwind CSS 4
    - Uses `electron-vite` for build tooling
 
-1b. **packages/desktop-shell** - Electron thin shell *(ADR-0027 Phase 1 spec 054 + Phase 2 spec 055; workspace-excluded, self-managed install via `pnpm install --ignore-workspace`)*
-   - Loads the **hosted** Skrebe/Papia web app via `loadURL()` — no renderer bundle, no fork
-   - `src/main/`: lifecycle, `config.ts` (target-URL resolution), `token.ts` (per-launch 256-bit loopback token), hardened chromeless `window.ts`, `tray.ts`, `shortcuts.ts` (global hotkey), `protocol.ts` (`papia://` deep links + single-instance), `sidecar-ipc.ts` (status channels)
-   - **Managed sidecar (spec 055):** `src/main/sidecar/` spawns / supervises / shuts down the FastAPI sidecar. `spawn.ts` launches `uv run python -m src.http_server` in `packages/inference`, injecting the loopback token as `PAPIA_SIDECAR_TOKEN` (env, never argv/logs); `probe.ts` (liveness + authed health), `supervisor.ts` (poll + bounded restart/backoff; adopted sidecars monitored, never restarted), `shutdown.ts` (SIGTERM → 3s → SIGKILL, owned only), `state.ts` (status machine), `manager.ts` (probe → adopt-if-healthy / spawn → supervise). Orphan guard: `inference/src/watchdog.py` POSIX parent-PID self-exit. **Scope: macOS + system Python (`uv run`)** — bundled runtime, Windows Job Objects, and token rotation are deferred follow-ups.
-   - `src/preload/index.ts`: contextBridge exposes `getLoopbackToken`, `getSidecarStatus()`, and `onSidecarStatus(cb)` (status-string payload only — no token/PID/path). Renderer contract in `skrebe-web/src/lib/desktop/shell.ts`; the `/papia` `SidecarStatusBanner` consumes it.
-   - **Sidecar auth (spec 055, enforced):** the token is now **validated** server-side — every authed endpoint requires Origin + Host + Bearer token, fail-closed at boot (`inference/src/auth.py`, ADR-0027 §3). `GET /api/health` (no query) stays open + contentless; `?detail=1` and `/api/transcribe` are authed. A plain browser tab (no token) is rejected 401.
-   - Hardened webPreferences (`contextIsolation`/`sandbox` on, `nodeIntegration` off); no `zeromq`
-   - macOS-only, unsigned dev build (`pnpm dist`). Tests: `pnpm -C packages/desktop-shell test` (vitest, self-managed install)
+1b. **packages/desktop-shell** - Electron thin shell _(ADR-0027 Phase 1 spec 054 + Phase 2 spec 055; workspace-excluded, self-managed install via `pnpm install --ignore-workspace`)_
+
+- Loads the **hosted** Skrebe/Papia web app via `loadURL()` — no renderer bundle, no fork
+- `src/main/`: lifecycle, `config.ts` (target-URL resolution), `token.ts` (per-launch 256-bit loopback token), hardened chromeless `window.ts`, `tray.ts`, `shortcuts.ts` (global hotkey), `protocol.ts` (`papia://` deep links + single-instance), `sidecar-ipc.ts` (status channels)
+- **Managed sidecar (spec 055):** `src/main/sidecar/` spawns / supervises / shuts down the FastAPI sidecar. `spawn.ts` launches `uv run python -m src.http_server` in `packages/inference`, injecting the loopback token as `PAPIA_SIDECAR_TOKEN` (env, never argv/logs); `probe.ts` (liveness + authed health), `supervisor.ts` (poll + bounded restart/backoff; adopted sidecars monitored, never restarted), `shutdown.ts` (SIGTERM → 3s → SIGKILL, owned only), `state.ts` (status machine), `manager.ts` (probe → adopt-if-healthy / spawn → supervise). Orphan guard: `inference/src/watchdog.py` POSIX parent-PID self-exit. **Scope: macOS + system Python (`uv run`)** — bundled runtime, Windows Job Objects, and token rotation are deferred follow-ups.
+- `src/preload/index.ts`: contextBridge exposes `getLoopbackToken`, `getSidecarStatus()`, and `onSidecarStatus(cb)` (status-string payload only — no token/PID/path). Renderer contract in `skrebe-web/src/lib/desktop/shell.ts`; the `/papia` `SidecarStatusBanner` consumes it.
+- **Sidecar auth (spec 055, enforced):** the token is now **validated** server-side — every authed endpoint requires Origin + Host + Bearer token, fail-closed at boot (`inference/src/auth.py`, ADR-0027 §3). `GET /api/health` (no query) stays open + contentless; `?detail=1` and `/api/transcribe` are authed. A plain browser tab (no token) is rejected 401.
+- Hardened webPreferences (`contextIsolation`/`sandbox` on, `nodeIntegration` off); no `zeromq`
+- macOS-only, unsigned dev build (`pnpm dist`). Tests: `pnpm -C packages/desktop-shell test` (vitest, self-managed install)
 
 2. **packages/inference** - Python ASR server
    - `src/http_server.py`: FastAPI server for web-first ASR (port 8000)
@@ -142,10 +147,10 @@ Two Electron packages exist (both workspace-excluded): the legacy `packages/desk
 
 - **Three project files, three roles** (per ADR-0025, superseding ADR-0014):
 
-  | File | Role | Schema |
-  |---|---|---|
-  | `papia.config.json` | **Settings** — AI provider, dialect, strict-spec | JSON, Zod, locked v1 |
-  | `papia.glossary.json` | **Normative vocabulary** — translation policy (must/should/avoid) + Kriolu→Kriolu `prefer` (ADR-0028) | JSON, Zod, v1.0 |
+  | File                   | Role                                                                                                                             | Schema                                          |
+  | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+  | `papia.config.json`    | **Settings** — AI provider, dialect, strict-spec                                                                                 | JSON, Zod, locked v1                            |
+  | `papia.glossary.json`  | **Normative vocabulary** — translation policy (must/should/avoid) + Kriolu→Kriolu `prefer` (ADR-0028)                            | JSON, Zod, v1.0                                 |
   | `papia.vocabulary.txt` | **Descriptive vocabulary** — words this project uses (suppresses both ALUPEC orthography rules and cSpell unknown-word findings) | plain text, sorted, `#` comments, cSpell-native |
 
   Don't conflate them. `papia.dictionary.json` (introduced in PR #112) is deprecated as of 0.4.0 — migrate entries into `papia.vocabulary.txt`. See [ADR-0025](docs/adr/0025-consolidate-vocabulary-files.md).
@@ -186,14 +191,17 @@ Folder prefixes: `00-` getting started, `10-` product, `20-` architecture, `30-`
 Skrebe follows an **Obsidian Light + Linear** design philosophy: minimal, distraction-free, content-first UI.
 
 ### Key Principles
+
 - Content-first (UI fades into background)
 - Keyboard-native (every action via keyboard)
 - Minimal chrome (fewer borders, subtle shadows)
 
 ### Color System
+
 Uses `oklch()` for perceptual uniformity with light/dark mode support via `.dark` class.
 
 Key semantic tokens (defined in `globals.css`):
+
 - `--background`, `--background-secondary`, `--background-tertiary` — surface hierarchy
 - `--foreground`, `--foreground-muted`, `--foreground-faint` — text hierarchy
 - `--primary`, `--primary-hover`, `--primary-foreground` — blue accent for buttons/links
@@ -201,22 +209,31 @@ Key semantic tokens (defined in `globals.css`):
 - `--border`, `--ring` — borders and focus indicators
 
 ### Typography
+
 - Sans: Inter (fallback: system fonts)
 - Mono: JetBrains Mono (fallback: SF Mono, Monaco)
 
 ### Component Patterns
+
 ```html
 <!-- Primary button -->
-<button class="bg-primary text-primary-foreground hover:bg-primary-hover px-4 py-2 rounded-md font-medium">
-
-<!-- Card -->
-<div class="bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm">
-
-<!-- Input -->
-<input class="bg-background border border-border-muted rounded-md px-3 py-2 focus:ring-2 focus:ring-ring">
+<button
+  class="bg-primary text-primary-foreground hover:bg-primary-hover px-4 py-2 rounded-md font-medium"
+>
+  <!-- Card -->
+  <div
+    class="bg-card text-card-foreground border border-border rounded-lg p-4 shadow-sm"
+  >
+    <!-- Input -->
+    <input
+      class="bg-background border border-border-muted rounded-md px-3 py-2 focus:ring-2 focus:ring-ring"
+    />
+  </div>
+</button>
 ```
 
 ### Skrebe Quality Features
+
 - **ALUPEC linter**: Flags orthography violations for Cape Verdean Kriolu
 - **Glossary enforcement**: Consistent terminology across translations
 - **AST-safe editing**: Never breaks Markdown formatting
@@ -226,7 +243,7 @@ See `docs/skrebe/10-product/design-system.md` for complete token reference.
 ## Browser Automation
 
 For visual verification, UI testing, and browser interaction:
+
 - **Use the `playwright:playwright-cli` skill** — invoked via `/playwright-cli` or the Skill tool
 - The skill uses Playwright CLI via shell commands — no MCP server configuration needed
 - Skrebe dev server runs on `localhost:3001` (`pnpm dev:web`)
-

@@ -23,12 +23,12 @@ Pattern-matching approach — each feature replicates existing codebase patterns
 
 ## Completed Tasks
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-07 | Create glossary-completion.ts + install @codemirror/autocomplete | L | COMPLETED |
-| T-08 | Wire autocomplete into Editor and extensions | M | COMPLETED |
-| T-09 | Dexie v3 schema + useEffectiveGlossary hook | L | COMPLETED |
-| T-10 | Global glossary integration in page.tsx + GlossaryPanel | M | COMPLETED |
+| Task | Title                                                            | Effort | Status    |
+| ---- | ---------------------------------------------------------------- | ------ | --------- |
+| T-07 | Create glossary-completion.ts + install @codemirror/autocomplete | L      | COMPLETED |
+| T-08 | Wire autocomplete into Editor and extensions                     | M      | COMPLETED |
+| T-09 | Dexie v3 schema + useEffectiveGlossary hook                      | L      | COMPLETED |
+| T-10 | Global glossary integration in page.tsx + GlossaryPanel          | M      | COMPLETED |
 
 ## Files Changed
 
@@ -62,11 +62,11 @@ Pattern-matching approach — each feature replicates existing codebase patterns
 
 ## Next Wave: Wave 5 (Testing) — DEFERRED
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-11 | Unit tests for glossary-decorations.ts | M | DEFERRED |
-| T-12 | Unit tests for glossary-completion.ts | M | DEFERRED |
-| T-13 | Integration tests for useEffectiveGlossary | M | DEFERRED |
+| Task | Title                                      | Effort | Status   |
+| ---- | ------------------------------------------ | ------ | -------- |
+| T-11 | Unit tests for glossary-decorations.ts     | M      | DEFERRED |
+| T-12 | Unit tests for glossary-completion.ts      | M      | DEFERRED |
+| T-13 | Integration tests for useEffectiveGlossary | M      | DEFERRED |
 
 ## Resume
 

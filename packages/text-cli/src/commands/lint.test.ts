@@ -32,13 +32,17 @@ function captureIo() {
   const stderrChunks: string[] = [];
   const stdout = new Writable({
     write(chunk, _enc, cb) {
-      stdoutChunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      stdoutChunks.push(
+        Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk)
+      );
       cb();
     },
   });
   const stderr = new Writable({
     write(chunk, _enc, cb) {
-      stderrChunks.push(Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk));
+      stderrChunks.push(
+        Buffer.isBuffer(chunk) ? chunk.toString("utf8") : String(chunk)
+      );
       cb();
     },
   });
@@ -109,7 +113,10 @@ describe("papia lint", () => {
     expect(payload).toHaveProperty("diagnostics");
     expect(payload).toHaveProperty("summary");
     expect(payload.diagnostics.length).toBeGreaterThan(0);
-    expect(payload.diagnostics[0]).toHaveProperty("ruleId", "ALUPEC_CHAR_CEDILLA");
+    expect(payload.diagnostics[0]).toHaveProperty(
+      "ruleId",
+      "ALUPEC_CHAR_CEDILLA"
+    );
     expect(payload.summary.errors).toBeGreaterThan(0);
   });
 
@@ -147,7 +154,9 @@ describe("papia lint", () => {
     // Stand up a tmpdir with both a glossary file and a target .md that
     // mentions the avoided term. lint() reads cwd via loadConfig(), so we
     // chdir into the tmpdir for the duration of the assertion.
-    const projectDir = await mkdtemp(join(tmpdir(), "papia-text-cli-glossary-"));
+    const projectDir = await mkdtemp(
+      join(tmpdir(), "papia-text-cli-glossary-")
+    );
     const draftPath = join(projectDir, "draft.md");
     try {
       await writeFile(
@@ -164,7 +173,7 @@ describe("papia lint", () => {
             },
           ],
         }),
-        "utf8",
+        "utf8"
       );
       // Body intentionally has the forbidden term so the avoid policy fires.
       await writeFile(draftPath, "N kume pão tudu dia.\n", "utf8");
@@ -180,8 +189,8 @@ describe("papia lint", () => {
         });
         expect(code).toBe(1);
         const payload = JSON.parse(stdoutChunks.join(""));
-        const glossaryDiag = payload.diagnostics.find((d: { ruleId?: string }) =>
-          d.ruleId?.startsWith("GLOSSARY_AVOID_"),
+        const glossaryDiag = payload.diagnostics.find(
+          (d: { ruleId?: string }) => d.ruleId?.startsWith("GLOSSARY_AVOID_")
         );
         expect(glossaryDiag).toBeDefined();
       } finally {
@@ -203,7 +212,11 @@ describe("papia lint --reporter=markdown deep-links", () => {
 
   beforeAll(async () => {
     projectDir = await mkdtemp(join(tmpdir(), "papia-cli-deeplink-"));
-    await writeFile(join(projectDir, "dirty.md"), "Esta palavra tem ç.\n", "utf8");
+    await writeFile(
+      join(projectDir, "dirty.md"),
+      "Esta palavra tem ç.\n",
+      "utf8"
+    );
     previousCwd = process.cwd();
     process.chdir(projectDir);
   });
@@ -217,7 +230,7 @@ describe("papia lint --reporter=markdown deep-links", () => {
     const { stdout, stderr, stdoutChunks } = captureIo();
     const code = await runCli(
       ["lint", "--reporter=markdown", "--editor=skrebe", "dirty.md"],
-      { stdin: Readable.from([]), stdout, stderr },
+      { stdin: Readable.from([]), stdout, stderr }
     );
     expect(code).toBe(1); // dirty file = exit 1
     const out = stdoutChunks.join("");
@@ -229,8 +242,13 @@ describe("papia lint --reporter=markdown deep-links", () => {
   it("accumulates comma-separated --editor values", async () => {
     const { stdout, stderr, stdoutChunks } = captureIo();
     await runCli(
-      ["lint", "--reporter=markdown", "--editor=skrebe,vscode,finder", "dirty.md"],
-      { stdin: Readable.from([]), stdout, stderr },
+      [
+        "lint",
+        "--reporter=markdown",
+        "--editor=skrebe,vscode,finder",
+        "dirty.md",
+      ],
+      { stdin: Readable.from([]), stdout, stderr }
     );
     const out = stdoutChunks.join("");
     expect(out).toContain("[Skrebe](");
@@ -247,7 +265,7 @@ describe("papia lint --reporter=markdown deep-links", () => {
         "--editor-url-template=zed://file/{absPath:raw}:{line}:{col}",
         "dirty.md",
       ],
-      { stdin: Readable.from([]), stdout, stderr },
+      { stdin: Readable.from([]), stdout, stderr }
     );
     const out = stdoutChunks.join("");
     expect(out).toContain("zed://file");
@@ -256,10 +274,11 @@ describe("papia lint --reporter=markdown deep-links", () => {
 
   it("warns when --editor is set with non-markdown reporter", async () => {
     const { stdout, stderr, stderrChunks } = captureIo();
-    await runCli(
-      ["lint", "--reporter=pretty", "--editor=skrebe", "dirty.md"],
-      { stdin: Readable.from([]), stdout, stderr },
-    );
+    await runCli(["lint", "--reporter=pretty", "--editor=skrebe", "dirty.md"], {
+      stdin: Readable.from([]),
+      stdout,
+      stderr,
+    });
     const err = stderrChunks.join("");
     expect(err).toMatch(/--editor.*no effect/i);
   });
@@ -268,7 +287,7 @@ describe("papia lint --reporter=markdown deep-links", () => {
     const { stdout, stderr, stdoutChunks, stderrChunks } = captureIo();
     await runCli(
       ["lint", "--reporter=markdown", "--editor=skrebe,zed", "dirty.md"],
-      { stdin: Readable.from([]), stdout, stderr },
+      { stdin: Readable.from([]), stdout, stderr }
     );
     const err = stderrChunks.join("");
     expect(err).toMatch(/unknown --editor name "zed"/i);
@@ -280,7 +299,7 @@ describe("papia lint --reporter=markdown deep-links", () => {
     const { stdout, stderr, stderrChunks } = captureIo();
     const code = await runCli(
       ["lint", "--reporter=markdown", "--skrebe-host=not a url", "dirty.md"],
-      { stdin: Readable.from([]), stdout, stderr },
+      { stdin: Readable.from([]), stdout, stderr }
     );
     expect(code).not.toBe(0);
     expect(stderrChunks.join("")).toMatch(/invalid --skrebe-host/i);
@@ -290,7 +309,7 @@ describe("papia lint --reporter=markdown deep-links", () => {
     const { stdout, stderr, stderrChunks } = captureIo();
     const code = await runCli(
       ["lint", "--reporter=markdown", "--skrebe-host=//foo", "dirty.md"],
-      { stdin: Readable.from([]), stdout, stderr },
+      { stdin: Readable.from([]), stdout, stderr }
     );
     expect(code).not.toBe(0);
     expect(stderrChunks.join("")).toMatch(/invalid --skrebe-host/i);

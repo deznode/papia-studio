@@ -14,7 +14,9 @@ const makeDiag = (overrides: Partial<Diagnostic> = {}): Diagnostic => ({
   ...overrides,
 });
 
-const makeSummary = (overrides: Partial<ReporterSummary> = {}): ReporterSummary => ({
+const makeSummary = (
+  overrides: Partial<ReporterSummary> = {}
+): ReporterSummary => ({
   files: 1,
   errors: 0,
   warnings: 0,
@@ -43,7 +45,10 @@ describe("JsonReporter", () => {
   });
 
   it("preserves summary key order", () => {
-    const out = reporter.format([], makeSummary({ files: 2, errors: 3, warnings: 4 }));
+    const out = reporter.format(
+      [],
+      makeSummary({ files: 2, errors: 3, warnings: 4 })
+    );
     const summaryKeys = Object.keys(JSON.parse(out).summary);
     expect(summaryKeys).toEqual(["files", "errors", "warnings"]);
   });
@@ -51,7 +56,7 @@ describe("JsonReporter", () => {
   it("renders filePath null for stdin", () => {
     const out = reporter.format(
       [makeDiag({ filePath: null })],
-      makeSummary({ errors: 1 }),
+      makeSummary({ errors: 1 })
     );
     expect(JSON.parse(out).diagnostics[0].filePath).toBeNull();
   });
@@ -78,7 +83,7 @@ describe("JsonReporter with editor options", () => {
   it("attaches editors.skrebe when editors=['skrebe']", () => {
     const out = new JsonReporter({ workspaceRoot, editors: ["skrebe"] }).format(
       [diag()],
-      makeSummary({ errors: 1 }),
+      makeSummary({ errors: 1 })
     );
     const d = JSON.parse(out).diagnostics[0];
     expect(d.editors.skrebe).toContain("/editor/index");
@@ -114,7 +119,9 @@ describe("JsonReporter with editor options", () => {
       skrebeHost: "https://skrebe.example.com",
     }).format([diag()], makeSummary({ errors: 1 }));
     const d = JSON.parse(out).diagnostics[0];
-    expect(d.editors.skrebe).toMatch(/^https:\/\/skrebe\.example\.com\/editor\//);
+    expect(d.editors.skrebe).toMatch(
+      /^https:\/\/skrebe\.example\.com\/editor\//
+    );
   });
 
   it("omits editors for stdin diagnostics even when editor flags are set", () => {
@@ -129,7 +136,7 @@ describe("JsonReporter with editor options", () => {
   it("preserves diagnostic field order with 'editors' appended at end", () => {
     const out = new JsonReporter({ workspaceRoot, editors: ["skrebe"] }).format(
       [diag()],
-      makeSummary({ errors: 1 }),
+      makeSummary({ errors: 1 })
     );
     const keys = Object.keys(JSON.parse(out).diagnostics[0]);
     expect(keys[keys.length - 1]).toBe("editors");

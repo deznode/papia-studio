@@ -33,8 +33,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 ## Functional Requirements
 
 ### FR-001: Tighten Classifier to Meet 95% Orthographic Precision Gate
+
 **Description:** Extend `scripts/audit/classify-variants.mjs` with the missing phonological rules and a POS-equality filter, then tighten the orthographic-bucket criterion until validation precision ≥95% on a freshly verdicted 50-row stratified sample. If rules-alone plateau below 95%, apply the hybrid policy: keep tightening until the bucket is hand-curatable (~≤50 rows), then manually confirm every survivor.
 **Acceptance Criteria:**
+
 - [ ] Add `final:u<->i`, `final:u<->e`, apostrophe-elision rules to `SIGNAL_RULES`
 - [ ] Add POS-equality filter (reject pairs whose parent and variant POS differ when classified as orthographic)
 - [ ] Tighten orthographic-bucket criterion (default: `dist=1 + same POS + shared 3-char prefix`)
@@ -45,8 +47,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 - [ ] `dialect_variant @ 0.70` bucket dropped (was 1/15 = 7%, kept-by-rule per Phase 1 narrow ship)
 
 ### FR-002: Tighten Python Schema to ADR Shape
+
 **Description:** Replace `WordEntry.dialect_variants: dict[str, list[str]]` in `extract_dictionary.py` with a `DialectVariants(BaseModel)` Pydantic submodel that has fixed `badiu` and `sanpajudu` keys (matching ADR § Decision exactly).
 **Acceptance Criteria:**
+
 - [ ] `DialectVariants(BaseModel)` defined with two list fields: `badiu: list[str]` and `sanpajudu: list[str]` (defaults `[]`)
 - [ ] `WordEntry.dialect_variants: DialectVariants` (not `dict`)
 - [ ] `apply_typed_variants_from_csv` populates the submodel correctly per CSV row's `dialect_bucket` column
@@ -54,8 +58,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 - [ ] All existing pytest tests pass (128/128); new tests added for the submodel shape
 
 ### FR-003: Regenerate Wordlist with Full Typed Schema (v2.0.0)
+
 **Description:** Regenerate `packages/text-core/src/alupec/alupec-wordlist.json` so every entry has all three typed fields populated, bump `version → "2.0.0"`, add top-level `schema_version: 2`. Sub-decision (PR1/PR2 boundary): legacy `variants[]` removal timing resolved in Phase 2.
 **Acceptance Criteria:**
+
 - [ ] Every entry has `dialect_variants: { badiu: string[], sanpajudu: string[] }` (always present, may be empty)
 - [ ] Every entry has `orthographic_variants: string[]` (always present, may be empty)
 - [ ] Every entry has `synonyms: string[]` (always present, may be empty)
@@ -67,8 +73,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 - [ ] `probe-gloss-leakage` reports 0 suspect blocks (Phase 0 regression check)
 
 ### FR-004: text-core API Hard Cutover
+
 **Description:** In `packages/text-core/src/alupec/wordlist.ts`, remove the legacy variant API and add the typed counterparts per ADR § API changes. Update `wordlist-merged.ts` overlay shape and `index.ts` re-exports.
 **Acceptance Criteria:**
+
 - [ ] `isVariant`, `getCorrectSpelling`, `getVariants` removed from `wordlist.ts`
 - [ ] `isOrthographicVariant(text: string): boolean` added
 - [ ] `getOrthographicCorrection(variant: string): string | undefined` added (canonical spell-check pathway; replaces internal call previously at line 245)
@@ -83,8 +91,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 - [ ] No backward-compat shim (per ADR Q3)
 
 ### FR-005: Specialized Dialect Filter for Wordlist
+
 **Description:** Add `filterWordEntriesByDialect` to `packages/text-core/src/dialect/mapping.ts`. Leave the generic `filterByDialect<T extends {dialect}>` unchanged for `MergedWordEntry` callers.
 **Acceptance Criteria:**
+
 - [ ] `filterWordEntriesByDialect(entries: WordEntry[], preference: DialectPreference): WordEntry[]` added
 - [ ] Function returns parents matching `preference` directly OR parents whose `dialect_variants[d]` is non-empty for any preference-allowed dialect
 - [ ] Generic `filterByDialect<T extends {dialect: Dialect}>` is unchanged
@@ -92,8 +102,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 - [ ] `filterWordEntriesByDialect(entries, 'barlavento')` returns > 0 entries (was 0 in v1 schema)
 
 ### FR-006: Test Coverage for Typed Schema
+
 **Description:** Rewrite `wordlist.test.ts` against typed buckets, add `mapping.test.ts`, and add a schema-shape regression test.
 **Acceptance Criteria:**
+
 - [ ] `wordlist.test.ts` rewritten — no references to `isVariant`/`getCorrectSpelling`/`getVariants`
 - [ ] New tests cover all 6 new typed APIs (FR-004)
 - [ ] `packages/text-core/src/dialect/mapping.test.ts` created — covers both generic and specialized filter
@@ -103,8 +115,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 - [ ] Pre-existing pytest count holds (128/128)
 
 ### FR-007: Eval Verification — End-to-End Closure (expanded 2026-05-02)
+
 **Description:** Wire the typed schema into the eval scoring path AND backfill the wordlist coverage required for the watched golden pairs to actually flip — then run the eval and document a measurable end-to-end win. (See `## Scope Expansion 2026-05-02` below for context.)
 **Acceptance Criteria:**
+
 - **Scorer integration (FR-007a):**
   - [ ] `packages/skrebe-web/src/eval/score.ts` `checkKeywords` consumes `getOrthographicCorrection` / `getOrthographicVariants` from `@papia/text-core`. A keyword is "found" if the translation contains the keyword OR any of its orthographic equivalents (canonical-to-variant or variant-to-canonical, bidirectional).
   - [ ] `checkAcceptable` updated symmetrically.
@@ -131,8 +145,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
   - [ ] ADR-0011 implementation-outcome addendum cross-references `eval-delta.md` and lists the watched-pair flips with their causes.
 
 ### FR-008: Documentation & Governance
+
 **Description:** Update all governance and reference docs to reflect the closed state of ADR-0011.
 **Acceptance Criteria:**
+
 - [ ] `docs/skrebe/quality-sprint-plan.md` Phase 3 section rewritten to reflect typed schema (not legacy promotion plan)
 - [ ] ADR-0011 Status flipped from `Proposed` → `Accepted`
 - [ ] Implementation-outcome addendum added at end of ADR with: per-bucket validation precisions, hand-curated residual count, eval delta verdict, deviations from original Decision (if any)
@@ -141,8 +157,10 @@ Per user direction (2026-05-02): finish the workstream end-to-end rather than de
 - [ ] `docs/PROJECT-STATUS.md` updated — Phase 3 / ADR-0011 state reflects closure
 
 ### FR-009: 3-PR Sequencing
+
 **Description:** Deliver in three independently revertable PRs per /core:discuss decision. Final PR1/PR2 boundary resolved in Phase 2 architecture.
 **Acceptance Criteria:**
+
 - [ ] PR1 lands first; gates green; revertable without affecting PR2
 - [ ] PR2 lands second; gates green; revertable without affecting PR3
 - [ ] PR3 lands third; gates green; ADR-0011 flips Accepted only after PR3 merge

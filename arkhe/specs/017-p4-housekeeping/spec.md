@@ -16,6 +16,7 @@ Implement all 5 P4 Housekeeping stories: README polish (P4-001/002/003), desktop
 
 **Description:** Root README documents Skrebe development workflow clearly.
 **Acceptance Criteria:**
+
 - [ ] Quick Start notes `pnpm install` auto-builds text-core via `postinstall`
 - [ ] `uv sync` marked optional (only for local ASR)
 - [ ] Production URL mentioned (`papia.studio` / `skrebe.fly.dev`)
@@ -26,6 +27,7 @@ Implement all 5 P4 Housekeeping stories: README polish (P4-001/002/003), desktop
 
 **Description:** Package listing uses status labels (Active/Scaffold/Deprioritized).
 **Acceptance Criteria:**
+
 - [ ] Table format with Status column for each package
 - [ ] `desktop` explicitly marked Deprioritized with ADR-0007 link
 - [ ] `training` and `data-pipeline` marked as Scaffold
@@ -35,6 +37,7 @@ Implement all 5 P4 Housekeeping stories: README polish (P4-001/002/003), desktop
 
 **Description:** Architecture overview reflects web-first reality with ADR links.
 **Acceptance Criteria:**
+
 - [ ] ASCII diagram retained (already accurate)
 - [ ] Skrebe communication flow documented (Browser → Next.js → Gemini)
 - [ ] ADR index linked
@@ -44,6 +47,7 @@ Implement all 5 P4 Housekeeping stories: README polish (P4-001/002/003), desktop
 
 **Description:** `DEPRECATED.md` in `packages/desktop/` warns contributors.
 **Acceptance Criteria:**
+
 - [ ] File exists at `packages/desktop/DEPRECATED.md`
 - [ ] References ADR-0007
 - [ ] Points to `packages/skrebe-web/` as replacement
@@ -53,6 +57,7 @@ Implement all 5 P4 Housekeeping stories: README polish (P4-001/002/003), desktop
 
 **Description:** Remove desktop from pnpm workspace participation.
 **Acceptance Criteria:**
+
 - [ ] `pnpm-workspace.yaml` excludes desktop via negation glob
 - [ ] Root `package.json` removes `dev`/`build` desktop scripts
 - [ ] `electron`/`zeromq` removed from `onlyBuiltDependencies`

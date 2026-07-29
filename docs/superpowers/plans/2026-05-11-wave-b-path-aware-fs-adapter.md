@@ -20,19 +20,19 @@
 
 ## File Structure
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `packages/text-core/src/bundle/types.ts` | Modify | Add `path?: string` to `BundleMeta` |
-| `packages/text-core/src/bundle/__tests__/types.test.ts` (or extend existing validate test) | Modify | Confirm `meta.path` round-trips through `validateBundle` |
-| `packages/text-core/src/bundle/sidecar.test.ts` | Modify | Lock: `splitBundleSidecar` does not write `meta.path` into the sidecar |
-| `packages/skrebe-web/src/lib/storage/adapter.ts` | Modify | Add `loadByPath(path)` to `StorageAdapter` interface |
-| `packages/skrebe-web/src/lib/storage/fs-adapter.ts` | Modify | Extract helpers; implement `loadByPath`; branch `save`/`delete`/`rename` on `meta.path` |
-| `packages/skrebe-web/src/lib/storage/idb-adapter.ts` | Modify | Throw `NotSupportedError` from `loadByPath` |
-| `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter.test.ts` | Modify | Add nested-path tests (7 cases from prototype findings + existing parity) |
-| `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts` | Modify | Confirm `loadByPath` throws `NotSupportedError` |
-| `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx` | Modify | Branch bundle-load on `?file=`; unify `handleSelectFile`; rename URL via Wave A helper; IDB toast |
-| `packages/skrebe-web/src/app/(app)/editor/[id]/__tests__/page.test.tsx` (if exists, else extend FileTree tests) | Modify | Cover unified `handleSelectFile` navigation |
-| `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter-path-aware.prototype.test.ts` | **Delete** | Throwaway prototype; real tests subsume it |
+| File                                                                                                            | Action     | Responsibility                                                                                    |
+| --------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| `packages/text-core/src/bundle/types.ts`                                                                        | Modify     | Add `path?: string` to `BundleMeta`                                                               |
+| `packages/text-core/src/bundle/__tests__/types.test.ts` (or extend existing validate test)                      | Modify     | Confirm `meta.path` round-trips through `validateBundle`                                          |
+| `packages/text-core/src/bundle/sidecar.test.ts`                                                                 | Modify     | Lock: `splitBundleSidecar` does not write `meta.path` into the sidecar                            |
+| `packages/skrebe-web/src/lib/storage/adapter.ts`                                                                | Modify     | Add `loadByPath(path)` to `StorageAdapter` interface                                              |
+| `packages/skrebe-web/src/lib/storage/fs-adapter.ts`                                                             | Modify     | Extract helpers; implement `loadByPath`; branch `save`/`delete`/`rename` on `meta.path`           |
+| `packages/skrebe-web/src/lib/storage/idb-adapter.ts`                                                            | Modify     | Throw `NotSupportedError` from `loadByPath`                                                       |
+| `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter.test.ts`                                              | Modify     | Add nested-path tests (7 cases from prototype findings + existing parity)                         |
+| `packages/skrebe-web/src/lib/storage/__tests__/idb-adapter.test.ts`                                             | Modify     | Confirm `loadByPath` throws `NotSupportedError`                                                   |
+| `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`                                                        | Modify     | Branch bundle-load on `?file=`; unify `handleSelectFile`; rename URL via Wave A helper; IDB toast |
+| `packages/skrebe-web/src/app/(app)/editor/[id]/__tests__/page.test.tsx` (if exists, else extend FileTree tests) | Modify     | Cover unified `handleSelectFile` navigation                                                       |
+| `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter-path-aware.prototype.test.ts`                         | **Delete** | Throwaway prototype; real tests subsume it                                                        |
 
 ---
 
@@ -47,6 +47,7 @@ Schema-first → adapter contract → adapter implementation → editor route. T
 ### Task 1: Add `path?: string` to `BundleMeta`
 
 **Files:**
+
 - Modify: `packages/text-core/src/bundle/types.ts`
 
 - [ ] **Step 1: Add the field after `fileExtension`**
@@ -120,6 +121,7 @@ No `validateBundle` change needed — the hand-rolled validator at `packages/tex
 ### Task 2: Extract `readMarkdown` / `readSidecar` reuse seam
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/fs-adapter.ts`
 
 These helpers already take a `FileSystemDirectoryHandle` argument (lines 57–107). They are already reusable at any depth. No code change needed — but **before extending the interface in Task 3**, confirm by reading the helpers and noting in this plan that no refactor is required.
@@ -137,6 +139,7 @@ If during reading you discover one of these helpers does close over `this.dirHan
 ### Task 3: Add `loadByPath` to the `StorageAdapter` interface
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/adapter.ts`
 
 - [ ] **Step 1: Add the method to the interface**
@@ -215,6 +218,7 @@ pnpm -C packages/skrebe-web typecheck
 ### Task 4: Write failing tests for `FilesystemStorageAdapter.loadByPath`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter.test.ts`
 
 The existing test file's `createFakeDir` helper is flat. **Extend it** to support nested directories — the prototype file (`fs-adapter-path-aware.prototype.test.ts:74-160`) shows the exact shape. Lift the nested-fake-dir helpers (`createNestedFakeDir`, `seedFile`, `listAllFiles`) into the existing test file (or, if the existing file is getting unwieldy, into a new `__tests__/fake-dir.ts` helper module so both flat and nested tests share it). The flat `createFakeDir` should be preserved or replaced with a thin wrapper around `createNestedFakeDir` that pre-seeds only root files.
@@ -374,6 +378,7 @@ describe("FilesystemStorageAdapter — loadByPath()", () => {
 ### Task 5: Implement `loadByPath`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/fs-adapter.ts`
 
 - [ ] **Step 1: Replace the placeholder with the real implementation**
@@ -428,6 +433,7 @@ async loadByPath(path: string): Promise<DocumentBundle | undefined> {
 ### Task 6: Write failing tests for nested `save()`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter.test.ts`
 
 - [ ] **Step 1: Add the test block**
@@ -490,9 +496,7 @@ describe("FilesystemStorageAdapter — save() with meta.path", () => {
       })
     );
 
-    expect(listAllFiles(root)).toContain(
-      "drafts/microlearn/index.papia.json"
-    );
+    expect(listAllFiles(root)).toContain("drafts/microlearn/index.papia.json");
     expect(listAllFiles(root)).not.toContain("index.papia.json");
   });
 
@@ -581,6 +585,7 @@ describe("FilesystemStorageAdapter — save() without meta.path (regression)", (
 ### Task 7: Implement nested `save()`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/fs-adapter.ts`
 
 - [ ] **Step 1: Branch `save()` on `meta.path`**
@@ -653,6 +658,7 @@ async save(bundle: DocumentBundle): Promise<void> {
 ### Task 8: Path-aware `delete()`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/adapter.ts`
 - Modify: `packages/skrebe-web/src/lib/storage/fs-adapter.ts`
 - Modify: `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter.test.ts`
@@ -742,6 +748,7 @@ describe("FilesystemStorageAdapter — delete() with path", () => {
 ### Task 9: Same-directory `rename()` at depth
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/fs-adapter.ts`
 - Modify: `packages/skrebe-web/src/lib/storage/__tests__/fs-adapter.test.ts`
 
@@ -845,6 +852,7 @@ async rename(
 ### Task 10: Branch bundle load on `?file=` presence
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
 - [ ] **Step 1: Update the bundle-load effect (lines 260–298)**
@@ -862,8 +870,7 @@ useEffect(() => {
       // active-file derivation effect below). IDB mode falls through to
       // load(bundleId) — the in-page IDB toast (Task 13) explains why
       // ?file= is non-actionable there.
-      const useLoadByPath =
-        storageMode === "fs" && activeFilePath !== null;
+      const useLoadByPath = storageMode === "fs" && activeFilePath !== null;
       const loaded = useLoadByPath
         ? await adapter.loadByPath(activeFilePath)
         : await adapter.load(bundleId);
@@ -896,6 +903,7 @@ pnpm dev:web
 ### Task 11: Unify `handleSelectFile` — drop the `path.includes("/")` branch
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
 This is the latent silent-data-divergence bug the spec called out.
@@ -909,7 +917,9 @@ function handleSelectFile(path: string) {
   const isRootLevel = !path.includes("/");
   if (isRootLevel) {
     const id = bundleIdFromPath(path);
-    router.push(`/editor/${encodeURIComponent(id)}?file=${encodeURIComponent(path)}`);
+    router.push(
+      `/editor/${encodeURIComponent(id)}?file=${encodeURIComponent(path)}`
+    );
   } else {
     // nested: only update ?file=, leave bundleId pointing at the wrong bundle
     setActiveFile(path);
@@ -927,9 +937,13 @@ function handleSelectFile(path: string) {
   // for the previous active file before navigating, matching the
   // bundleId-change effect's pattern.
   captureSessionStateForActive();
-  const basename = path.split("/").pop()!.replace(/\.(md|mdx)$/i, "");
-  router.push(buildSkrebeEditorUrl({ filePath: path })
-    .replace(/^https?:\/\/[^/]+/, "")); // keep same-origin
+  const basename = path
+    .split("/")
+    .pop()!
+    .replace(/\.(md|mdx)$/i, "");
+  router.push(
+    buildSkrebeEditorUrl({ filePath: path }).replace(/^https?:\/\/[^/]+/, "")
+  ); // keep same-origin
 }
 ```
 
@@ -958,6 +972,7 @@ it("renders the correct bundle's metadata after a nested click", async () => {
 ### Task 12: Migrate rename URL update to `buildSkrebeEditorUrl`
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
 - [ ] **Step 1: Find both rename URL-update call sites** (lines 572 and 656 in the current file; line numbers may have shifted after Task 10/11 edits — grep for `?file=${encodeURIComponent`).
@@ -972,10 +987,7 @@ router.push(
 
 // After
 router.push(
-  buildSkrebeEditorUrl({ filePath: newPath }).replace(
-    /^https?:\/\/[^/]+/,
-    ""
-  )
+  buildSkrebeEditorUrl({ filePath: newPath }).replace(/^https?:\/\/[^/]+/, "")
 );
 ```
 
@@ -986,6 +998,7 @@ router.push(
 ### Task 13: IDB-mode `?file=` arrival toast
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`
 
 - [ ] **Step 1: Add a one-time toast in the active-file derivation effect (lines 343–356 approx)**

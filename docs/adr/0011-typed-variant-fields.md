@@ -13,15 +13,16 @@ ADR-0006 introduced `packages/text-core/src/alupec/alupec-wordlist.json` with a 
 
 A probe script (`scripts/audit/probe-variants.mjs`, output `arkhe/audit/variant-probe.csv`) classified all 1,223 variant pairs and revealed that the `variants[]` field is **conceptually overloaded**. Real examples from the wordlist:
 
-| Parent → Variant | Parent english | Variant nature |
-|---|---|---|
-| `abajour → konki` | "lampshade" | Synonym (konki = "kitchen", unrelated word that exists as its own entry) |
-| `abastesi → ainda` | "step" | Noise (ainda = "still/yet", unrelated) |
-| `perdi → perde` | "lose" | Real Sanpajudu dialect spelling (final i↔e) |
-| `dansa → dansá` | "dance" | Orthographic variant (verb infinitive accent) |
-| `lagosta → lagosta` | "lobster" | Duplicate (same string) |
+| Parent → Variant    | Parent english | Variant nature                                                           |
+| ------------------- | -------------- | ------------------------------------------------------------------------ |
+| `abajour → konki`   | "lampshade"    | Synonym (konki = "kitchen", unrelated word that exists as its own entry) |
+| `abastesi → ainda`  | "step"         | Noise (ainda = "still/yet", unrelated)                                   |
+| `perdi → perde`     | "lose"         | Real Sanpajudu dialect spelling (final i↔e)                              |
+| `dansa → dansá`     | "dance"        | Orthographic variant (verb infinitive accent)                            |
+| `lagosta → lagosta` | "lobster"      | Duplicate (same string)                                                  |
 
 Distribution under tightened phonological-rule heuristics:
+
 - 39 high-confidence dialect variants (rule fires + short edit distance + shared first letter)
 - 32 accent-only variants (likely Portuguese-influenced orthography, not dialect)
 - 52 medium-confidence (need LLM or human judgment)
@@ -48,14 +49,14 @@ interface WordEntry {
   word: string;
   english: string;
   pos?: PartOfSpeech | null;
-  dialect: 'badiu' | 'sanpajudu' | 'common';
+  dialect: "badiu" | "sanpajudu" | "common";
   alupec_verified: boolean;
   confidence: number;
 
   // NEW typed fields (replace `variants: string[]`)
   dialect_variants: { badiu: string[]; sanpajudu: string[] }; // spellings keyed by the dialect they belong to; the parent's own dialect key is, by convention, empty
   orthographic_variants: string[]; // accent/spelling variations within the SAME dialect
-  synonyms: string[];              // distinct lexemes with related meaning
+  synonyms: string[]; // distinct lexemes with related meaning
 }
 ```
 
@@ -87,18 +88,23 @@ Instead, **add a wordlist-specialized function** alongside the existing one:
 ```ts
 // existing — unchanged, still used by MergedWordList
 export function filterByDialect<T extends { dialect: Dialect }>(
-  entries: T[], preference: DialectPreference
-): T[] { /* dialect-only filter */ }
+  entries: T[],
+  preference: DialectPreference
+): T[] {
+  /* dialect-only filter */
+}
 
 // new — only for WordEntry arrays from the bundled wordlist
 export function filterWordEntriesByDialect(
-  entries: WordEntry[], preference: DialectPreference
+  entries: WordEntry[],
+  preference: DialectPreference
 ): WordEntry[] {
-  if (preference === 'general') return entries;
+  if (preference === "general") return entries;
   const allowed = preferenceToWordlistDialects(preference);
-  return entries.filter(e =>
-    allowed.includes(e.dialect) ||
-    allowed.some(d => d !== 'common' && e.dialect_variants[d].length > 0)
+  return entries.filter(
+    (e) =>
+      allowed.includes(e.dialect) ||
+      allowed.some((d) => d !== "common" && e.dialect_variants[d].length > 0)
   );
 }
 ```
@@ -126,7 +132,7 @@ Classification will correctly drop these `→ konki` links into the `drop` bucke
 4. Stratified 50-row hand-labeled validation gate (random-sampled across all three target buckets). Ship only if **both** of the following hold:
    - `dialect` bucket precision ≥ 95% (these feed `filterWordEntriesByDialect` and per-dialect linter rules)
    - `orthographic` bucket precision ≥ 95% (these feed `getOrthographicCorrection`, the user-facing spell-check suggestion path — a mis-tagged synonym here surfaces directly as a bad linter suggestion)
-   The `synonyms` bucket has no precision gate: synonyms are only discoverable via the parent entry, so a misclassification there is silent rather than user-facing.
+     The `synonyms` bucket has no precision gate: synonyms are only discoverable via the parent entry, so a misclassification there is silent rather than user-facing.
 
 ### Out of scope (Phase 4 territory)
 
@@ -152,6 +158,7 @@ Classification will correctly drop these `→ konki` links into the `drop` bucke
 Each item in `variants[]` becomes a new `WordEntry` with `dialect: "sanpajudu"`, inheriting english + pos from the parent.
 
 **Rejected because:**
+
 - Promotion duplicates data (english, pos) that must stay in sync if the parent is corrected.
 - Without typed source data, blind promotion injects synonyms and OCR noise as bogus sanpajudu entries.
 - A typed schema makes promotion redundant — `filterByDialect` can use `dialect_variants` directly. Promotion was a workaround for the missing type information.
@@ -161,6 +168,7 @@ Each item in `variants[]` becomes a new `WordEntry` with `dialect: "sanpajudu"`,
 Keep a single array but tag each item with its kind.
 
 **Rejected because:**
+
 - More verbose JSON (`{"value":"perde","kind":"dialect"}` vs `"perde"`) for no semantic gain — items don't share metadata beyond `kind`.
 - Type-safety is weaker: callers must always filter by `kind`, vs `entry.dialect_variants` being statically typed.
 - Harder to grep / read in the JSON file.
@@ -171,6 +179,7 @@ Keep a single array but tag each item with its kind.
 Both schemas coexist; `variants[]` becomes a deprecated mirror computed from the typed fields.
 
 **Rejected because:**
+
 - Creates ambiguity: callers don't know which field is canonical.
 - Mirror logic must run on every load or be regenerated whenever typed fields change.
 - The breaking-change cost is small (private package, ~5 callers in the same monorepo), so the value of avoiding it is low.
@@ -180,6 +189,7 @@ Both schemas coexist; `variants[]` becomes a deprecated mirror computed from the
 Apply the heuristic + LLM classifier to remove obvious noise from `variants[]`, leaving the field's semantics ambiguous but cleaner.
 
 **Rejected because:**
+
 - Doesn't solve the root cause: the linter and dialect filter still cannot distinguish dialect from orthographic variants.
 - Re-extractions will re-pollute the field.
 - The hard work (classification) is the same in either approach; the schema change is cheap once classification is done.
@@ -223,29 +233,20 @@ Apply the heuristic + LLM classifier to remove obvious noise from `variants[]`, 
 To be executed via `/core:develop` or equivalent, after this ADR is accepted:
 
 **Phase 0 — Gloss-leakage cleanup (prerequisite, separate PR):**
+
 1. Build `scripts/audit/probe-gloss-leakage.mjs`; output `arkhe/audit/gloss-leakage.csv`.
 2. Human triage of suspect blocks; decide blank vs. restore vs. quarantine per block.
 3. Apply triage to `alupec-wordlist.json`; commit as standalone PR before Phase 1.
 
-**Phase 1 — Classification & schema migration:**
-4. Extend `scripts/audit/probe-variants.mjs` → `classify-variants.mjs` with full classification rules (adds b↔v, s↔z, m↔n). Runs against the post-cleanup wordlist.
-5. Hand-triage the accent-only bucket via CSV.
-6. 50-row validation sample; require ≥95% precision on **both** `dialect` and `orthographic` buckets.
-7. Schema migration script regenerates `alupec-wordlist.json` with typed fields.
+**Phase 1 — Classification & schema migration:** 4. Extend `scripts/audit/probe-variants.mjs` → `classify-variants.mjs` with full classification rules (adds b↔v, s↔z, m↔n). Runs against the post-cleanup wordlist. 5. Hand-triage the accent-only bucket via CSV. 6. 50-row validation sample; require ≥95% precision on **both** `dialect` and `orthographic` buckets. 7. Schema migration script regenerates `alupec-wordlist.json` with typed fields.
 
-**Phase 2 — API & consumer updates:**
-8. Update `wordlist.ts` API (breaking) — remove `isVariant` / `getCorrectSpelling` / `getVariants`; add typed counterparts.
-9. Update `wordlist-merged.ts` `WordCorrectionOverlay.corrections` to mirror the typed fields.
-10. Add `filterWordEntriesByDialect` to `mapping.ts` (leave generic `filterByDialect` unchanged for `MergedWordEntry` callers).
-11. Rewrite `wordlist.test.ts` against typed buckets; add `mapping.test.ts` per existing Phase 3 plan; add schema-shape regression tests.
-12. Rewrite `docs/skrebe/quality-sprint-plan.md` Phase 3 section.
-13. Add ADR index entry; flip status to Accepted.
+**Phase 2 — API & consumer updates:** 8. Update `wordlist.ts` API (breaking) — remove `isVariant` / `getCorrectSpelling` / `getVariants`; add typed counterparts. 9. Update `wordlist-merged.ts` `WordCorrectionOverlay.corrections` to mirror the typed fields. 10. Add `filterWordEntriesByDialect` to `mapping.ts` (leave generic `filterByDialect` unchanged for `MergedWordEntry` callers). 11. Rewrite `wordlist.test.ts` against typed buckets; add `mapping.test.ts` per existing Phase 3 plan; add schema-shape regression tests. 12. Rewrite `docs/skrebe/quality-sprint-plan.md` Phase 3 section. 13. Add ADR index entry; flip status to Accepted.
 
 ## Addendum — Spec 027 outcome (2026-04-29)
 
 **Phase 0 (gloss-leakage cleanup) retains its full scope.** Spec [027-docling-table-structure](../../arkhe/specs/027-docling-table-structure/) ran an upstream-fix experiment to test whether a Docling config change (`do_table_structure=True` + `TableFormerMode.ACCURATE` + `do_cell_matching=False`) would repair the multi-column reading-order leakage and let Phase 0 here be scoped down or skipped. **It did not.** Suspect-block count moved 81 → 78; the flagship Kitchen/konki cohort (this ADR's exemplar) was unchanged at 17 parents; spot-checked entries still carried the leaked gloss. See `arkhe/specs/027-docling-table-structure/result.md` for full metrics.
 
-**All four experiment files reverted to HEAD** (full revert, corrected from the initial close-out's "partial keep"). A post-close probe disproved the original suspicion that the OCR backend swap (`ocrmac → rapidocr`) was the cause of the data-quality regressions — the PDF has a usable text layer, so rapidocr never runs. Docling 2.92 *itself* parses the PDF differently than 2.69.1, which is now tracked as a separate follow-up investigation in `arkhe/roadmap/next-actions.md` ("User-Added"). Until that's resolved, the project stays pinned at `docling>=2.0` (resolves to 2.69.1).
+**All four experiment files reverted to HEAD** (full revert, corrected from the initial close-out's "partial keep"). A post-close probe disproved the original suspicion that the OCR backend swap (`ocrmac → rapidocr`) was the cause of the data-quality regressions — the PDF has a usable text layer, so rapidocr never runs. Docling 2.92 _itself_ parses the PDF differently than 2.69.1, which is now tracked as a separate follow-up investigation in `arkhe/roadmap/next-actions.md` ("User-Added"). Until that's resolved, the project stays pinned at `docling>=2.0` (resolves to 2.69.1).
 
 **Implication for this ADR:** the Phase 0 plan above is unchanged. `probe-gloss-leakage.mjs`, manual triage, gloss-blanking, and quarantine remain the path forward.
 
@@ -273,12 +274,12 @@ Closure tracked in [`arkhe/specs/030-adr0011-close/`](../../arkhe/specs/030-adr0
 
 ### Validation precisions (per-bucket)
 
-| Bucket | Sample stratum | Precision | Notes |
-|---|---|---|---|
-| `dialect_variant @ 0.95` | 25 rows | 100% | Truth set held; new phonological rules (`final:u<->i`, `final:u<->e`, apostrophe-elision) added cleanly. |
-| `dialect_variant @ 0.70` | dropped | n/a | Bucket eliminated by T-01/T-02 design (was 7% in pre-tightening sample). |
-| `orthographic_variant @ 0.60` | 15 rows + full residual hand-curation | hybrid path | Heuristic raised precision; bucket reduced to ≤50 rows; every shipped row reviewed in `arkhe/audit/orthographic-residual-curated.csv`. |
-| `dialect_variant` raw bucket | 11-row noise sample | 88% raw → ≥95% via curation | Failed hard 95% gate; closed via Option A escalation: hand-curated `arkhe/audit/dialect-residual-curated.csv` mirrors the orthographic curation pattern. |
+| Bucket                        | Sample stratum                        | Precision                   | Notes                                                                                                                                                    |
+| ----------------------------- | ------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dialect_variant @ 0.95`      | 25 rows                               | 100%                        | Truth set held; new phonological rules (`final:u<->i`, `final:u<->e`, apostrophe-elision) added cleanly.                                                 |
+| `dialect_variant @ 0.70`      | dropped                               | n/a                         | Bucket eliminated by T-01/T-02 design (was 7% in pre-tightening sample).                                                                                 |
+| `orthographic_variant @ 0.60` | 15 rows + full residual hand-curation | hybrid path                 | Heuristic raised precision; bucket reduced to ≤50 rows; every shipped row reviewed in `arkhe/audit/orthographic-residual-curated.csv`.                   |
+| `dialect_variant` raw bucket  | 11-row noise sample                   | 88% raw → ≥95% via curation | Failed hard 95% gate; closed via Option A escalation: hand-curated `arkhe/audit/dialect-residual-curated.csv` mirrors the orthographic curation pattern. |
 
 ### Hand-curated residual count
 
@@ -290,14 +291,15 @@ Closure tracked in [`arkhe/specs/030-adr0011-close/`](../../arkhe/specs/030-adr0
 
 End-to-end eval gain on `gemini-2.5-flash` (3-run majority vote, temp 0 / topK 1 pinned):
 
-| Metric | Pre-PR1 | Post-PR2 | Delta |
-|---|---|---|---|
-| Pass count (of 18) | 14 | 16 | **+2** |
-| Watched pairs at 3/3 | 0 | 3 | **+3** |
-| Bonus flips (off-watchlist) | — | gp-010 | +1 |
-| Regressions | — | 0 | — |
+| Metric                      | Pre-PR1 | Post-PR2 | Delta  |
+| --------------------------- | ------- | -------- | ------ |
+| Pass count (of 18)          | 14      | 16       | **+2** |
+| Watched pairs at 3/3        | 0       | 3        | **+3** |
+| Bonus flips (off-watchlist) | —       | gp-010   | +1     |
+| Regressions                 | —       | 0        | —      |
 
 Watched-pair attribution (per `arkhe/specs/030-adr0011-close/eval-delta.md`):
+
 - **gp-014** — flipped via `getOrthographicCorrection('trabaja') → 'trabadja'` lookup wired into `score.ts:matchesKeyword`.
 - **gp-015** + **gp-010** — flipped via the `kasa → kaza` ortho-variant extension (one curation, two passes).
 - **gp-018** — flipped via `fla-m + ortho [fram, flam]` curation; the `bai` keyword was found to be over-specified (model produces aspectual `ba`, not infinitive lemma) and removed in Wave 7d as a fixture-authoring correction with inline `_note` documenting the morphological-vs-orthographic boundary.

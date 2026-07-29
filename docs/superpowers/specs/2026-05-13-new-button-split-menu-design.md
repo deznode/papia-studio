@@ -59,8 +59,8 @@ New file: `packages/skrebe-web/src/components/NewBundleButton.tsx`
 interface NewBundleButtonProps {
   onNewBundle: () => void;
   onImport: () => void;
-  onOpenFolder?: () => void;          // undefined → disabled
-  openFolderDisabledReason?: string;  // tooltip text when disabled
+  onOpenFolder?: () => void; // undefined → disabled
+  openFolderDisabledReason?: string; // tooltip text when disabled
   isImporting?: boolean;
 }
 ```
@@ -118,7 +118,9 @@ const openFolderDisabledReason = !fsAvailable
     ? `Already using folder: ${directoryName ?? "current"}`
     : undefined;
 
-const openFolderHandler = openFolderDisabledReason ? undefined : handleOpenFolder;
+const openFolderHandler = openFolderDisabledReason
+  ? undefined
+  : handleOpenFolder;
 ```
 
 Remove the existing `headerExtraActions` block and the `OpenFolderButton` import. Pass the new props through to `<Home>`:
@@ -214,11 +216,11 @@ No Playwright/e2e tests — project doesn't have a Playwright suite and the comp
 
 ## Decision log
 
-| Question | Decision | Rationale |
-|---|---|---|
-| Visual style | Variant A — unified split button | Reads as "one button with options," matches user's framing and project's minimal aesthetic |
-| `Open folder` when FS unsupported | Visible but disabled with tooltip | Discoverability across browsers; user can switch to Chrome/Edge |
-| `Open folder` when already in FS mode | Visible but disabled with "Already using folder: …" | Clear feedback that the action is satisfied |
-| Mobile | Unchanged | FS API doesn't work on mobile; nothing useful to add |
-| Menu library | Homegrown (mirror `UserMenu`) | Project pattern; no new dep cost |
-| Tooltip | Native `title` | Already keyboard- and screen-reader-friendly; low ceremony |
+| Question                              | Decision                                            | Rationale                                                                                  |
+| ------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Visual style                          | Variant A — unified split button                    | Reads as "one button with options," matches user's framing and project's minimal aesthetic |
+| `Open folder` when FS unsupported     | Visible but disabled with tooltip                   | Discoverability across browsers; user can switch to Chrome/Edge                            |
+| `Open folder` when already in FS mode | Visible but disabled with "Already using folder: …" | Clear feedback that the action is satisfied                                                |
+| Mobile                                | Unchanged                                           | FS API doesn't work on mobile; nothing useful to add                                       |
+| Menu library                          | Homegrown (mirror `UserMenu`)                       | Project pattern; no new dep cost                                                           |
+| Tooltip                               | Native `title`                                      | Already keyboard- and screen-reader-friendly; low ceremony                                 |

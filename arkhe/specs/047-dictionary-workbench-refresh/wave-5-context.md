@@ -19,14 +19,14 @@ smoke) remain DEFERRED.
 
 ## Wave 5 — Completed Tasks
 
-| ID  | Title                                             | Scope    | Method                       |
-| --- | ------------------------------------------------- | -------- | ---------------------------- |
-| T-19 | Dark mode pass                                    | Desktop  | Playwright + JS class toggle |
-| T-20 | Backward-compat URL verification                  | Full     | curl HEAD + hook code audit  |
-| T-21 | Keyboard + accessibility audit                    | Desktop  | grep audit + DOM snapshot    |
-| T-22 | Visual diff vs. Dictionary.html (desktop screens) | Desktop  | Playwright CLI screenshots   |
-| T-23 | Manual smoke checklist                            | Desktop  | Inline against running app   |
-| T-24 | AppHeader + Settings cross-links                  | Pending  | User-driven manual click     |
+| ID   | Title                                             | Scope   | Method                       |
+| ---- | ------------------------------------------------- | ------- | ---------------------------- |
+| T-19 | Dark mode pass                                    | Desktop | Playwright + JS class toggle |
+| T-20 | Backward-compat URL verification                  | Full    | curl HEAD + hook code audit  |
+| T-21 | Keyboard + accessibility audit                    | Desktop | grep audit + DOM snapshot    |
+| T-22 | Visual diff vs. Dictionary.html (desktop screens) | Desktop | Playwright CLI screenshots   |
+| T-23 | Manual smoke checklist                            | Desktop | Inline against running app   |
+| T-24 | AppHeader + Settings cross-links                  | Pending | User-driven manual click     |
 
 **Out of scope for Wave 5 (DEFERRED until Wave 4):** mobile screens
 (m-list, m-detail, m-filters, m-fix), mobile bottom-sheet a11y, mobile
@@ -153,13 +153,13 @@ announce on filter sheet/Suggest-fix sheet):** DEFERRED.
 5 desktop screenshots captured into
 `arkhe/specs/047-dictionary-workbench-refresh/visual-diff/`:
 
-| File          | State                                                             | Size  |
-| ------------- | ----------------------------------------------------------------- | ----- |
-| `b-browse.png` | Default browse — 3-pane workbench, a-mi selected                 | 110KB |
-| `b-search.png` | Search "abi" — 28 results, A-Z pill hidden, abitu selected       | 112KB |
-| `b-empty.png`  | Search "zzzzz" — empty state with "+ Add 'zzzzz' as new word"    | 69KB  |
-| `b-bulk.png`   | 3 entries selected — toolbar swap, BulkPane action cards         | 119KB |
-| `b-add.png`    | Add-word modal — prefilled Word="zzzzz", PC dataset badge        | 108KB |
+| File           | State                                                         | Size  |
+| -------------- | ------------------------------------------------------------- | ----- |
+| `b-browse.png` | Default browse — 3-pane workbench, a-mi selected              | 110KB |
+| `b-search.png` | Search "abi" — 28 results, A-Z pill hidden, abitu selected    | 112KB |
+| `b-empty.png`  | Search "zzzzz" — empty state with "+ Add 'zzzzz' as new word" | 69KB  |
+| `b-bulk.png`   | 3 entries selected — toolbar swap, BulkPane action cards      | 119KB |
+| `b-add.png`    | Add-word modal — prefilled Word="zzzzz", PC dataset badge     | 108KB |
 
 Plus 1 dark-mode reference: `b-browse-dark.png` (110KB).
 
@@ -167,6 +167,7 @@ Each was compared inline against the Dictionary.html mental model from
 the design handoff. **No blocking pixel/layout deviations.**
 
 Minor visual notes (not blocking):
+
 1. The bottom-left keyboard-shortcut tip in the sidebar shows
    "ress / to search, ⌘S to save," — the leading "P" of "Press" is
    clipped by the 236px sidebar container. Logged as follow-up.
@@ -354,10 +355,10 @@ These are deferred from this wave and worth tracking separately:
 
 Both Wave 4 and Wave 6 are still DEFERRED. Two reasonable next steps:
 
-| Wave   | Tasks       | Why now                                                                |
-| ------ | ----------- | ---------------------------------------------------------------------- |
+| Wave   | Tasks       | Why now                                                                                                                                                                                             |
+| ------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Wave 6 | T-25 - T-28 | Lock in `useDictionaryEntries` / `useWorkbenchShortcuts` / Modal / CommunityProvider behavior before mobile work mutates these files. Tests are small, low-risk, and protect Wave 4's blast radius. |
-| Wave 4 | T-15 - T-18 | Ship the mobile component tree so the deferred Wave-5 mobile criteria can finally be verified. Bigger scope, but unblocks the rest of Wave 5. |
+| Wave 4 | T-15 - T-18 | Ship the mobile component tree so the deferred Wave-5 mobile criteria can finally be verified. Bigger scope, but unblocks the rest of Wave 5.                                                       |
 
 **Recommendation:** Wave 6 first (small, locks behavior), then Wave 4
 (builds confidently on tested abstractions), then re-run the deferred

@@ -12,7 +12,9 @@ const makeDiag = (overrides: Partial<Diagnostic> = {}): Diagnostic => ({
   ...overrides,
 });
 
-const makeSummary = (overrides: Partial<ReporterSummary> = {}): ReporterSummary => ({
+const makeSummary = (
+  overrides: Partial<ReporterSummary> = {}
+): ReporterSummary => ({
   files: 1,
   errors: 0,
   warnings: 0,
@@ -26,12 +28,14 @@ describe("TextReporter (color disabled)", () => {
   const reporter = new TextReporter({ color: false });
 
   it("formats zero diagnostics as a clean message", () => {
-    expect(reporter.format([], makeSummary({ errors: 0, warnings: 0 }))).toMatchSnapshot();
+    expect(
+      reporter.format([], makeSummary({ errors: 0, warnings: 0 }))
+    ).toMatchSnapshot();
   });
 
   it("formats one error", () => {
     expect(
-      reporter.format([makeDiag()], makeSummary({ errors: 1 })),
+      reporter.format([makeDiag()], makeSummary({ errors: 1 }))
     ).toMatchSnapshot();
   });
 
@@ -47,14 +51,14 @@ describe("TextReporter (color disabled)", () => {
       }),
     ];
     expect(
-      reporter.format(diags, makeSummary({ errors: 1, warnings: 1 })),
+      reporter.format(diags, makeSummary({ errors: 1, warnings: 1 }))
     ).toMatchSnapshot();
   });
 
   it("renders <stdin> when filePath is null", () => {
     const diag = makeDiag({ filePath: null });
     expect(
-      reporter.format([diag], makeSummary({ errors: 1 })),
+      reporter.format([diag], makeSummary({ errors: 1 }))
     ).toMatchSnapshot();
   });
 

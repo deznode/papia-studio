@@ -14,12 +14,12 @@ After Spec 031 (Kriolu proofread integration, skola.dev) shipped Gate 7, a smoke
 
 The retro names four opportunities. The think pass reframed them as **two causes** (implicit URL contract; flat-namespace bundle identity) presenting as **four symptoms**:
 
-| # | Opportunity | Kind |
-|---|---|---|
-| 1 | Document the contract + ship `@papia/text-core` URL helper | Cause — contract location |
-| 2 | Path-aware bundle resolution in FS mode | Cause — identity model |
-| 3 | Native deep-link emission from `papia` CLI | Amplification of #1 |
-| 4 | Workspace mode / recursive discovery in Skrebe | Amplification of #2 |
+| #   | Opportunity                                                | Kind                      |
+| --- | ---------------------------------------------------------- | ------------------------- |
+| 1   | Document the contract + ship `@papia/text-core` URL helper | Cause — contract location |
+| 2   | Path-aware bundle resolution in FS mode                    | Cause — identity model    |
+| 3   | Native deep-link emission from `papia` CLI                 | Amplification of #1       |
+| 4   | Workspace mode / recursive discovery in Skrebe             | Amplification of #2       |
 
 Beyond what the retro names, the think pass found a **latent silent-data-divergence bug** in Skrebe today: `handleSelectFile` at `editor/[id]/page.tsx:562-577` branches on `path.includes("/")` and only navigates for root-level paths. Clicking a nested file in the FileTree updates `?file=` but leaves `bundleId` pointing at the wrong root-level bundle. The editor presents that bundle's sidecar / review log / glossary while autosave writes the nested file's bytes. This bug exists right now, independent of deep-links, and is fixed as a side-effect of Wave B.
 
@@ -48,19 +48,19 @@ After this spec ships:
 
 Each is load-bearing for the spec. Marked leans become the default unless review pushes back.
 
-| ID | Decision | Lean | Alternative considered |
-|---|---|---|---|
-| **D1** | Identity model | `meta.id` stays a slug; add `meta.path?: string` (in-memory only, not persisted in sidecar) | (a) `meta.id` becomes path; (b) opaque UUID + path; (c) overload id semantics per mode |
-| **D2** | Sidecar location for nested files | Colocated `<dir>/<basename>.papia.json`, lazy-create | Centralized `.papia/<hash>.json` at root |
-| **D3** | Rename semantics for nested | Same-directory only via title bar; reject cross-dir titles | Title-with-slashes = move (rejected — conflates concerns) |
-| **D4** | URL shape | Keep `/editor/<basename>?file=<relpath>` | Migrate to `/editor?path=<relpath>` with redirect |
-| **D5** | CLI flag shape | Both `--editor=<name>` (named registry) and `--editor-url-template=<template>` (escape hatch) | Either alone |
-| **D6** | Workspace mode | Defer to follow-up spec; Wave B enables recursive single-root resolution as a side-effect | Multi-root now (out of scope) |
-| **D7** | IDB-mode + `?file=` arrival | Non-blocking toast: "Deep-link requires filesystem mode"; fall back to `load(bundleId)` | Silently ignore (existing) / hard redirect |
+| ID     | Decision                          | Lean                                                                                          | Alternative considered                                                                 |
+| ------ | --------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **D1** | Identity model                    | `meta.id` stays a slug; add `meta.path?: string` (in-memory only, not persisted in sidecar)   | (a) `meta.id` becomes path; (b) opaque UUID + path; (c) overload id semantics per mode |
+| **D2** | Sidecar location for nested files | Colocated `<dir>/<basename>.papia.json`, lazy-create                                          | Centralized `.papia/<hash>.json` at root                                               |
+| **D3** | Rename semantics for nested       | Same-directory only via title bar; reject cross-dir titles                                    | Title-with-slashes = move (rejected — conflates concerns)                              |
+| **D4** | URL shape                         | Keep `/editor/<basename>?file=<relpath>`                                                      | Migrate to `/editor?path=<relpath>` with redirect                                      |
+| **D5** | CLI flag shape                    | Both `--editor=<name>` (named registry) and `--editor-url-template=<template>` (escape hatch) | Either alone                                                                           |
+| **D6** | Workspace mode                    | Defer to follow-up spec; Wave B enables recursive single-root resolution as a side-effect     | Multi-root now (out of scope)                                                          |
+| **D7** | IDB-mode + `?file=` arrival       | Non-blocking toast: "Deep-link requires filesystem mode"; fall back to `load(bundleId)`       | Silently ignore (existing) / hard redirect                                             |
 
 ### Notes on D1
 
-`meta.id` continues to be the slug-derived stable identifier used for IDB keys, sidebar rendering, TM entries, and route segments. `meta.path` is *only* set on bundles loaded via `loadByPath()`; it carries the workspace-relative POSIX path and disappears on the next `load(id)`. This avoids stale-on-external-rename and skips migration of existing TM rows. The cost is two code paths in `save()` — handled by branching on `meta.path` presence.
+`meta.id` continues to be the slug-derived stable identifier used for IDB keys, sidebar rendering, TM entries, and route segments. `meta.path` is _only_ set on bundles loaded via `loadByPath()`; it carries the workspace-relative POSIX path and disappears on the next `load(id)`. This avoids stale-on-external-rename and skips migration of existing TM rows. The cost is two code paths in `save()` — handled by branching on `meta.path` presence.
 
 ### Notes on D2
 
@@ -86,6 +86,7 @@ http(s)://<host>/editor/<basename>?file=<relpath>
 ```
 
 Resolution precedence inside Skrebe (FS mode):
+
 1. If `?file=` is present → `adapter.loadByPath(file)`
 2. Else → `adapter.load(basename)` (existing root-only path)
 3. On failure: existing "Document not found" UX
@@ -242,22 +243,22 @@ Delete the new exports and the doc. Editor route reverts to ad-hoc `?file=` read
 
 ### Hidden coupling resolved
 
-| Touchpoint | Status |
-|---|---|
-| `handleSelectFile` nested-click bug | Fixed by unified navigation |
-| `save()` root-only | Fixed by `meta.path` branching |
-| `delete()` root-only | Fixed by parent-dir resolution |
-| `readSidecar()` root-only | Fixed by accepting directory handle |
-| `useExternalEditDetection` | No change — already path-aware via `statFile(activeFilePath)` |
-| `useAutosaveOnSwitch` | No change — already path-aware via `writeFile(activePath)` |
-| `FileTree` active highlighting | No change — already path-aware (`activeFilePath === file.path`) |
-| Session state restore | No change — already keyed on `activeFilePath` |
-| TM keys (`meta.id` references) | No change — IDs stay slug-shaped |
-| `loadProjectConfig` (root-only) | No change for this spec; flagged for Wave D |
-| `create()` slug collision | No change — root-scoped is intentional |
+| Touchpoint                                     | Status                                                                                               |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `handleSelectFile` nested-click bug            | Fixed by unified navigation                                                                          |
+| `save()` root-only                             | Fixed by `meta.path` branching                                                                       |
+| `delete()` root-only                           | Fixed by parent-dir resolution                                                                       |
+| `readSidecar()` root-only                      | Fixed by accepting directory handle                                                                  |
+| `useExternalEditDetection`                     | No change — already path-aware via `statFile(activeFilePath)`                                        |
+| `useAutosaveOnSwitch`                          | No change — already path-aware via `writeFile(activePath)`                                           |
+| `FileTree` active highlighting                 | No change — already path-aware (`activeFilePath === file.path`)                                      |
+| Session state restore                          | No change — already keyed on `activeFilePath`                                                        |
+| TM keys (`meta.id` references)                 | No change — IDs stay slug-shaped                                                                     |
+| `loadProjectConfig` (root-only)                | No change for this spec; flagged for Wave D                                                          |
+| `create()` slug collision                      | No change — root-scoped is intentional                                                               |
 | `meta.fileExtension` vs path-derived extension | Path is authoritative when present; `meta.fileExtension` is treated as a hint for the root-only flow |
-| ASR `provenance: "asr"` | No change — ASR-created bundles stay root-level by design |
-| Mode switch FS→IDB | Preexisting "Document not found" behavior unchanged; flagged as known |
+| ASR `provenance: "asr"`                        | No change — ASR-created bundles stay root-level by design                                            |
+| Mode switch FS→IDB                             | Preexisting "Document not found" behavior unchanged; flagged as known                                |
 
 ### Tests
 
@@ -344,7 +345,7 @@ Captured during Wave B's Task 15 manual smoke and Wave C's final code review. Re
 
 ### Wave B (path-aware FS adapter)
 
-- **Sonner timing race on cold deep-link arrival.** Cold-loading `/editor/<id>?file=…` in IDB mode fired `toast()` from the active-file `useEffect` *before* `<SonnerToaster />` (a layout sibling) subscribed to sonner's store, so the toast landed in the void. Microtask and `setTimeout(0)` defers were tried and proved insufficient. Fix: wrap the toast in `requestAnimationFrame(...)` — a full paint frame for the toaster to mount its subscription (commit `3f352d0`). The rAF-wrapped helper was subsequently extracted to `packages/skrebe-web/src/lib/project/idb-deep-link-fallback-toast.ts` with a regression-guard test that asserts the dispatch is deferred (not synchronous). A heavier EditorPage RTL harness was scoped out — the page has ~80 imports and a deep context tree, and the regression we care about is purely the defer semantics, which the helper-level test covers.
+- **Sonner timing race on cold deep-link arrival.** Cold-loading `/editor/<id>?file=…` in IDB mode fired `toast()` from the active-file `useEffect` _before_ `<SonnerToaster />` (a layout sibling) subscribed to sonner's store, so the toast landed in the void. Microtask and `setTimeout(0)` defers were tried and proved insufficient. Fix: wrap the toast in `requestAnimationFrame(...)` — a full paint frame for the toaster to mount its subscription (commit `3f352d0`). The rAF-wrapped helper was subsequently extracted to `packages/skrebe-web/src/lib/project/idb-deep-link-fallback-toast.ts` with a regression-guard test that asserts the dispatch is deferred (not synchronous). A heavier EditorPage RTL harness was scoped out — the page has ~80 imports and a deep context tree, and the regression we care about is purely the defer semantics, which the helper-level test covers.
 - **FileTree duplicate-basename label collision.** Two files with the same basename at different depths (e.g. root `intro.md` vs `lessons/01/intro.md`) render with identical labels in the FileTree. Pre-existing limitation, surfaced more visibly by Wave B's nesting. **Open** — file as a follow-up if deep nesting becomes common; the fix is parent-disambiguation, not a Wave B regression.
 - **Asymmetric extension cleanup in path-aware save.** Switching extension at depth (`<basename>.md` ↔ `<basename>.mdx`) must remove the stale file to avoid two-file ambiguity. Locked in by a regression test (commit `749b8af`).
 - **`ParsedSkrebeUrl.filePath` is untrusted input.** The deep-link parser performs syntactic validation only; semantic validation against the granted workspace handle lives in `FilesystemStorageAdapter.loadByPath`. Documented at the type to prevent consumers from treating parsed paths as sanitized (commit `7192984`).
@@ -368,12 +369,12 @@ Captured during Wave B's Task 15 manual smoke and Wave C's final code review. Re
 
 ## Rollout sequencing
 
-| Wave | Ships | Depends on | Independent value |
-|---|---|---|---|
-| A | Helper + docs | — | Yes — pipeline-app + vscode-papia can consume immediately |
-| B | Path-aware FS adapter + handleSelectFile fix | A | Yes — fixes both the deep-link gap and the latent FileTree bug |
-| C | CLI markdown reporter + editor flags | A; value contingent on B | Yes for non-Skrebe editors; full value with B |
-| D | Workspace mode | B | (deferred) |
+| Wave | Ships                                        | Depends on               | Independent value                                              |
+| ---- | -------------------------------------------- | ------------------------ | -------------------------------------------------------------- |
+| A    | Helper + docs                                | —                        | Yes — pipeline-app + vscode-papia can consume immediately      |
+| B    | Path-aware FS adapter + handleSelectFile fix | A                        | Yes — fixes both the deep-link gap and the latent FileTree bug |
+| C    | CLI markdown reporter + editor flags         | A; value contingent on B | Yes for non-Skrebe editors; full value with B                  |
+| D    | Workspace mode                               | B                        | (deferred)                                                     |
 
 Each wave is independently revertable. Wave A and C never modify shared state. Wave B's revert path is well-defined (schema field stays, adapter method removed, route branching reverted).
 

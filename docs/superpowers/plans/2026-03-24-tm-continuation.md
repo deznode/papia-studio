@@ -4,20 +4,20 @@
 
 Branch: `refactor/023-dictionary-tm-research` (16 commits)
 
-| Phase | What | Status |
-|-------|------|--------|
-| 1A | `normalizeText()` in text-core | Done |
-| 2A | `TMEntry` type + barrel export | Done |
-| 2B | Dexie v5 schema with `translationMemory` table | Done |
-| 2C | `TranslationMemoryService` (CRUD) + 14 tests | Done |
-| 2D | `useTMIngestion` hook (event-driven approval/unapproval) | Done |
-| 2E | "TM paused" footer warning on paragraph count mismatch | Done |
-| 3A | `tmLookupExact()` pure function + 5 tests | Done |
-| 3B | `SuggestionSource` extended with `'tm'` (priority 4) | Done |
-| 3C | `translateWithTM()` service (paragraph decomposition) + 5 tests | Done |
-| 3D | EditorView wired: translate button uses TM, toast shows breakdown | Done |
-| 5 | Full tokenizer pipeline (sentence segmentation, word tokenization, MWE detection, pipeline orchestrator) | Done |
-| — | Code review cleanup: extracted shared constants, optimized `deriveSegments` caching, Map-indexed TM lookup | Done |
+| Phase | What                                                                                                       | Status |
+| ----- | ---------------------------------------------------------------------------------------------------------- | ------ |
+| 1A    | `normalizeText()` in text-core                                                                             | Done   |
+| 2A    | `TMEntry` type + barrel export                                                                             | Done   |
+| 2B    | Dexie v5 schema with `translationMemory` table                                                             | Done   |
+| 2C    | `TranslationMemoryService` (CRUD) + 14 tests                                                               | Done   |
+| 2D    | `useTMIngestion` hook (event-driven approval/unapproval)                                                   | Done   |
+| 2E    | "TM paused" footer warning on paragraph count mismatch                                                     | Done   |
+| 3A    | `tmLookupExact()` pure function + 5 tests                                                                  | Done   |
+| 3B    | `SuggestionSource` extended with `'tm'` (priority 4)                                                       | Done   |
+| 3C    | `translateWithTM()` service (paragraph decomposition) + 5 tests                                            | Done   |
+| 3D    | EditorView wired: translate button uses TM, toast shows breakdown                                          | Done   |
+| 5     | Full tokenizer pipeline (sentence segmentation, word tokenization, MWE detection, pipeline orchestrator)   | Done   |
+| —     | Code review cleanup: extracted shared constants, optimized `deriveSegments` caching, Map-indexed TM lookup | Done   |
 
 **Tests:** 333 text-core + 297 skrebe-web = 630 passing
 

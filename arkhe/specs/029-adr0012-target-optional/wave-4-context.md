@@ -25,12 +25,12 @@ Wave 4 lifts the schema flexibility from storage + hooks (Wave 3) into the UI: `
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-09 | `SplitView` single-pane mode + header rules | L | COMPLETED |
-| T-10 | `EditorView` single-pane gating | S | COMPLETED |
-| T-11 | `app/editor/[id]/page.tsx` null-coalesce + footer "—" | M | COMPLETED |
-| T-12 | Demo fixtures — bump to v0.3 + add `DEMO_BUNDLE_4` | S | COMPLETED |
+| Task | Title                                                 | Effort | Status    |
+| ---- | ----------------------------------------------------- | ------ | --------- |
+| T-09 | `SplitView` single-pane mode + header rules           | L      | COMPLETED |
+| T-10 | `EditorView` single-pane gating                       | S      | COMPLETED |
+| T-11 | `app/editor/[id]/page.tsx` null-coalesce + footer "—" | M      | COMPLETED |
+| T-12 | Demo fixtures — bump to v0.3 + add `DEMO_BUNDLE_4`    | S      | COMPLETED |
 
 ### Files Changed (Wave 4)
 
@@ -44,6 +44,7 @@ M  packages/skrebe-web/src/hooks/useTMIngestion.ts           (+1   -1;   residua
 ```
 
 `git diff --stat` (Wave 4 scope only):
+
 ```
 6 files changed, 218 insertions(+), 70 deletions(-)
 ```
@@ -76,7 +77,7 @@ M  packages/skrebe-web/src/hooks/useTMIngestion.ts           (+1   -1;   residua
 
 ### Notes
 
-- **Bilingual pixel-identical preserved.** I refactored common JSX into a `sourceEditor(includeGap)` helper to avoid duplication, but the bilingual desktop path still produces structurally identical output to the pre-Wave-4 code (same className strings, same DOM tree, same Editor props). DEMO_BUNDLE_1 / _2 / _3 render identically — verified by inspection of output JSX equivalence.
+- **Bilingual pixel-identical preserved.** I refactored common JSX into a `sourceEditor(includeGap)` helper to avoid duplication, but the bilingual desktop path still produces structurally identical output to the pre-Wave-4 code (same className strings, same DOM tree, same Editor props). DEMO_BUNDLE_1 / \_2 / \_3 render identically — verified by inspection of output JSX equivalence.
 - **`bundle.{source,target}.text` direct reads remain in 3 type-narrowed branches** (all type-safe per `tsc --noEmit`):
   - `page.tsx:1267, 1272`: inside `bundle.source === undefined ? "—" : ...` ternaries — TS narrows away undefined
   - `export.ts:38`: inside `exportMarkdown` after the `!bundle.target?.text` throw guard — `bundle.target` is narrowed
@@ -152,39 +153,39 @@ M  packages/skrebe-web/src/hooks/useTMIngestion.ts           (+1   -1;   residua
 
 **Reviewer:** orchestrator (inline)
 
-| FR / criterion | Evidence | Verdict |
-|---|---|---|
-| FR-006: `SplitView` detects `hasSource` / `hasTarget` from the bundle | `SplitView.tsx:91-93` (`hasSource`, `hasTarget`, `isSinglePane`) | PASS |
-| FR-006: Single-pane editor renders centered with `max-w-4xl` on desktop | `SplitView.tsx:296` (`mx-auto flex w-full max-w-4xl flex-col`) | PASS |
-| FR-006: Target-only header shows `KRIOLU` + variant chip | `SplitView.tsx:151-167` (`KRIOLU` text + `variant?.toUpperCase() || "SOTAVENTO"` chip) | PASS |
-| FR-006: Source-only header shows `SOURCE` + `EN` chip; no `READ_ONLY_REF` | `SplitView.tsx:170-181` (`SOURCE` text + `EN` chip; no `READ_ONLY_REF` element rendered) | PASS |
-| FR-006: AI Translate button hidden when source is absent | `EditorView.tsx:286` (`targetHeaderActions={hasSource ? translateButton : undefined}`) | PASS |
-| FR-006: Glossary-gap callout hidden in single-pane mode | `SplitView.tsx:202-244` (`sourceEditor(includeGap: boolean)`; bilingual passes `true`, single-pane passes `false`) | PASS |
-| FR-006: Empty state uses CodeMirror placeholder, no `targetEmptyAction` CTA | `SplitView.tsx:194-198` (target-only empty: "Start writing in Kriolu…"); `EditorView.tsx:287` (`targetEmptyAction={hasSource ? translateCTA : undefined}`) | PASS |
-| FR-006: Mobile single-pane omits the `TabBar` | `SplitView.tsx:248-261` (single-pane mobile branch returns no `<TabBar />`) | PASS |
-| FR-006: No mode-transition controls (no "Add source" button, no toggle) | grep evidence: no `Add source` or mode toggle UI in SplitView | PASS |
-| FR-006: Resize divider hidden when only one side is present | `SplitView.tsx:294-307` (single-pane desktop branch — no divider in JSX) | PASS |
-| FR-006: Bilingual rendering pixel-identical | `SplitView.tsx:309-401` (bilingual desktop branch unchanged in structure; `sourceText` and `targetText` locals equal `bundle.source.text` and `bundle.target.text` when both defined) | PASS |
-| FR-007: `lastSavedSourceRef` and `lastSavedTargetRef` use `?? ''` | `page.tsx:211-212, 252-253` | PASS |
-| FR-007: IssuesPanel `targetText` prop uses `?? ''` | `page.tsx:1176, 1316` (`bundle.target?.text ?? ""`) | PASS |
-| FR-007: Footer "X chars" / "Y words" stats render "—" when absent | `page.tsx:1265-1273` (ternary on `bundle.{source,target} === undefined`) | PASS |
-| FR-007: No `undefined.split()`, `undefined.length`, `undefined.trim()` runtime errors | `pnpm tsc --noEmit` clean (zero TS18048 errors in non-e2e files) | PASS |
-| FR-008: `DEMO_BUNDLE_4` defined with `version: '0.3'` and no `source` field | `demo-fixtures.ts:282-296` (no `source` key in object literal) | PASS |
-| FR-008: DEMO_BUNDLE_1, _2, _3 bumped to `version: '0.3'` | `demo-fixtures.ts:196, 231, 254` (all three carry `version: "0.3"`) | PASS |
-| T-09 ac: `isSinglePane` computed at render | `SplitView.tsx:93` | PASS |
-| T-09 ac: opposing pane and divider conditionally omitted from JSX | `SplitView.tsx:294-307` (no `display:none`; conditional return) | PASS |
-| T-10 ac: line 114 `hasSourceText` null-coalesces | `EditorView.tsx:115-116` (`sourceText = bundle.source?.text ?? ""`; `hasSourceText = sourceText.trim().length > 0`) | PASS |
-| T-10 ac: line 176 `hasTargetText` null-coalesces | `EditorView.tsx:177` (`(bundle.target?.text ?? "").trim().length > 0`) | PASS |
-| T-10 ac: source-absent → `targetHeaderActions={undefined}`, `targetEmptyAction={undefined}` | `EditorView.tsx:286-287` | PASS |
-| T-10 ac: translate handler defensively null-coalesces | `EditorView.tsx:124, 130` (uses `sourceText` local) | PASS |
-| T-11 ac: lines 211-212, 252-253 null-coalesce | `page.tsx:211-212, 252-253` | PASS |
-| T-11 ac: line 1176 IssuesPanel target null-coalesces | `page.tsx:1176` | PASS |
-| T-11 ac: line 1265 footer renders "—" when source absent | `page.tsx:1265-1268` | PASS |
-| T-11 ac: line 1268 footer renders "—" when target absent | `page.tsx:1270-1273` | PASS |
-| T-11 ac: no `bundle.source.text` or `bundle.target.text` direct reads in page.tsx | grep evidence: only 2 narrow-protected reads (`bundle.source === undefined ? "—" : bundle.source.text.length`) — both inside ternary narrowing | PASS |
-| T-12 ac: DEMO_BUNDLE_4 has multi-paragraph Kriolu target (~3-5 paragraphs, Sotavento) | `demo-fixtures.ts:271-279` (5 paragraphs, Sotavento dialect, `dialect_preference: "sotavento"`) | PASS |
-| T-12 ac: DEMO_BUNDLE_4 has `targetLanguage = 'kea'`, no `sourceLanguage` | `demo-fixtures.ts:286-292` (only `targetLanguage: "kea"` set) | PASS |
-| T-12 ac: meaningful title | `demo-fixtures.ts:285` (`title: "Kel manhã na Brava"`) | PASS |
+| FR / criterion                                                                              | Evidence                                                                                                                                                                              | Verdict |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------ | ---- |
+| FR-006: `SplitView` detects `hasSource` / `hasTarget` from the bundle                       | `SplitView.tsx:91-93` (`hasSource`, `hasTarget`, `isSinglePane`)                                                                                                                      | PASS    |
+| FR-006: Single-pane editor renders centered with `max-w-4xl` on desktop                     | `SplitView.tsx:296` (`mx-auto flex w-full max-w-4xl flex-col`)                                                                                                                        | PASS    |
+| FR-006: Target-only header shows `KRIOLU` + variant chip                                    | `SplitView.tsx:151-167` (`KRIOLU` text + `variant?.toUpperCase()                                                                                                                      |         | "SOTAVENTO"` chip) | PASS |
+| FR-006: Source-only header shows `SOURCE` + `EN` chip; no `READ_ONLY_REF`                   | `SplitView.tsx:170-181` (`SOURCE` text + `EN` chip; no `READ_ONLY_REF` element rendered)                                                                                              | PASS    |
+| FR-006: AI Translate button hidden when source is absent                                    | `EditorView.tsx:286` (`targetHeaderActions={hasSource ? translateButton : undefined}`)                                                                                                | PASS    |
+| FR-006: Glossary-gap callout hidden in single-pane mode                                     | `SplitView.tsx:202-244` (`sourceEditor(includeGap: boolean)`; bilingual passes `true`, single-pane passes `false`)                                                                    | PASS    |
+| FR-006: Empty state uses CodeMirror placeholder, no `targetEmptyAction` CTA                 | `SplitView.tsx:194-198` (target-only empty: "Start writing in Kriolu…"); `EditorView.tsx:287` (`targetEmptyAction={hasSource ? translateCTA : undefined}`)                            | PASS    |
+| FR-006: Mobile single-pane omits the `TabBar`                                               | `SplitView.tsx:248-261` (single-pane mobile branch returns no `<TabBar />`)                                                                                                           | PASS    |
+| FR-006: No mode-transition controls (no "Add source" button, no toggle)                     | grep evidence: no `Add source` or mode toggle UI in SplitView                                                                                                                         | PASS    |
+| FR-006: Resize divider hidden when only one side is present                                 | `SplitView.tsx:294-307` (single-pane desktop branch — no divider in JSX)                                                                                                              | PASS    |
+| FR-006: Bilingual rendering pixel-identical                                                 | `SplitView.tsx:309-401` (bilingual desktop branch unchanged in structure; `sourceText` and `targetText` locals equal `bundle.source.text` and `bundle.target.text` when both defined) | PASS    |
+| FR-007: `lastSavedSourceRef` and `lastSavedTargetRef` use `?? ''`                           | `page.tsx:211-212, 252-253`                                                                                                                                                           | PASS    |
+| FR-007: IssuesPanel `targetText` prop uses `?? ''`                                          | `page.tsx:1176, 1316` (`bundle.target?.text ?? ""`)                                                                                                                                   | PASS    |
+| FR-007: Footer "X chars" / "Y words" stats render "—" when absent                           | `page.tsx:1265-1273` (ternary on `bundle.{source,target} === undefined`)                                                                                                              | PASS    |
+| FR-007: No `undefined.split()`, `undefined.length`, `undefined.trim()` runtime errors       | `pnpm tsc --noEmit` clean (zero TS18048 errors in non-e2e files)                                                                                                                      | PASS    |
+| FR-008: `DEMO_BUNDLE_4` defined with `version: '0.3'` and no `source` field                 | `demo-fixtures.ts:282-296` (no `source` key in object literal)                                                                                                                        | PASS    |
+| FR-008: DEMO_BUNDLE_1, \_2, \_3 bumped to `version: '0.3'`                                  | `demo-fixtures.ts:196, 231, 254` (all three carry `version: "0.3"`)                                                                                                                   | PASS    |
+| T-09 ac: `isSinglePane` computed at render                                                  | `SplitView.tsx:93`                                                                                                                                                                    | PASS    |
+| T-09 ac: opposing pane and divider conditionally omitted from JSX                           | `SplitView.tsx:294-307` (no `display:none`; conditional return)                                                                                                                       | PASS    |
+| T-10 ac: line 114 `hasSourceText` null-coalesces                                            | `EditorView.tsx:115-116` (`sourceText = bundle.source?.text ?? ""`; `hasSourceText = sourceText.trim().length > 0`)                                                                   | PASS    |
+| T-10 ac: line 176 `hasTargetText` null-coalesces                                            | `EditorView.tsx:177` (`(bundle.target?.text ?? "").trim().length > 0`)                                                                                                                | PASS    |
+| T-10 ac: source-absent → `targetHeaderActions={undefined}`, `targetEmptyAction={undefined}` | `EditorView.tsx:286-287`                                                                                                                                                              | PASS    |
+| T-10 ac: translate handler defensively null-coalesces                                       | `EditorView.tsx:124, 130` (uses `sourceText` local)                                                                                                                                   | PASS    |
+| T-11 ac: lines 211-212, 252-253 null-coalesce                                               | `page.tsx:211-212, 252-253`                                                                                                                                                           | PASS    |
+| T-11 ac: line 1176 IssuesPanel target null-coalesces                                        | `page.tsx:1176`                                                                                                                                                                       | PASS    |
+| T-11 ac: line 1265 footer renders "—" when source absent                                    | `page.tsx:1265-1268`                                                                                                                                                                  | PASS    |
+| T-11 ac: line 1268 footer renders "—" when target absent                                    | `page.tsx:1270-1273`                                                                                                                                                                  | PASS    |
+| T-11 ac: no `bundle.source.text` or `bundle.target.text` direct reads in page.tsx           | grep evidence: only 2 narrow-protected reads (`bundle.source === undefined ? "—" : bundle.source.text.length`) — both inside ternary narrowing                                        | PASS    |
+| T-12 ac: DEMO_BUNDLE_4 has multi-paragraph Kriolu target (~3-5 paragraphs, Sotavento)       | `demo-fixtures.ts:271-279` (5 paragraphs, Sotavento dialect, `dialect_preference: "sotavento"`)                                                                                       | PASS    |
+| T-12 ac: DEMO_BUNDLE_4 has `targetLanguage = 'kea'`, no `sourceLanguage`                    | `demo-fixtures.ts:286-292` (only `targetLanguage: "kea"` set)                                                                                                                         | PASS    |
+| T-12 ac: meaningful title                                                                   | `demo-fixtures.ts:285` (`title: "Kel manhã na Brava"`)                                                                                                                                | PASS    |
 
 **Extra/unneeded work check:** One additional fix outside the listed Wave 4 tasks: `useTMIngestion.ts:67` (`b.target?.segments` null-coalesce) — was a residual TS-strict gap from Wave 3 T-08 that surfaced when running `tsc --noEmit`. Fix is one character; runtime behavior unchanged for bilingual bundles (segments was always required to exist for bilingual); for target-less bundles, the new behavior (early return on segment-not-found warning) is the same as the pre-existing behavior for the empty-segments edge case. Bounded to fixing a TS error that should have been part of T-08; consistent with the spirit of T-08's mission. No work outside Wave 4 + T-08-residual scope.
 
@@ -192,16 +193,16 @@ M  packages/skrebe-web/src/hooks/useTMIngestion.ts           (+1   -1;   residua
 
 **Reviewer:** orchestrator (inline)
 
-| Check | Finding | Verdict |
-|-------|---------|---------|
-| Confessed weak spots | T-09's `sourceEditor(includeGap)` helper is a clean dedup for 3 call sites; mobile bilingual intentionally uses inline JSX to avoid pixel-identical risk. Single-pane empty-state via overlay div matches existing pattern. T-10's `targetHeaderActions={hasSource ? ... : undefined}` is the cleanest mode gate. T-11's wider scope (9 sites vs. 7) caught by TS-strict; no logic regressions. T-12's title contains `ã` (ALUPEC-forbidden in target text but acceptable in metadata title); flagged in confession. | PASS |
-| Cross-task interactions | T-09 (SplitView mode rendering) ↔ T-10 (EditorView prop gating) — clean separation; SplitView's contract is "renders whatever it receives," EditorView controls visibility via prop values. T-11 (page.tsx null-coalesce) ↔ T-09 (SplitView reads `bundle.{source,target}?.text`) — page passes the bundle through; SplitView guards independently. T-12 (DEMO_BUNDLE_4) is the integration test fixture for T-09 / T-10 / T-11; loading it exercises every Wave 4 path. No conflicts. | PASS |
-| File responsibility | `SplitView.tsx` grew by 200 lines net but the new code is clearly mode-gated and bounded; the bilingual code path is unchanged in structure. `EditorView.tsx` added 2 lines (the gating ternaries) — surgical. `page.tsx` added 9 null-coalesces — mechanical. `demo-fixtures.ts` added DEMO_BUNDLE_4 + version bumps — pure data. `seed-demo.ts` added one line. `useTMIngestion.ts` added one `?` — surgical. Each file's responsibility unchanged; no new abstractions introduced. | PASS |
-| Test quality | No new tests in Wave 4 (consistent with Waves 1-3 — pattern is "render-mode mechanical changes; behavior under bilingual op unchanged; target-only path lands in fixtures + manual smoke"). All 319 skrebe-web tests + 420 text-core tests pass — regression coverage holds. Wave 5 (T-13) is the manual smoke gate that validates target-only end-to-end. | PASS |
-| Type safety | No `as any` introduced. All `?.text ?? ""` patterns are TS-strict-null-safe. Footer ternary uses `bundle.x === undefined` for type narrowing — TS confirms. The 3 remaining `bundle.x.text` direct reads are inside narrowed branches (`tsc --noEmit` clean). Helper function `sourceEditor(includeGap: boolean)` has explicit prop type. | PASS |
-| Lint baseline | 0 errors, 19 warnings — same baseline as Wave 3 (no new warnings). Verified pre-existing via comparison against Wave 3 confession's lint count. | PASS |
-| Bilingual preservation | DEMO_BUNDLE_1 (bilingual) renders with the same JSX structure as before Wave 4. Local variables `sourceText`/`targetText` equal the original `bundle.source.text`/`bundle.target.text` when both sides are defined. No visual or behavioral drift expected. Manual smoke gate (T-13) will visually confirm. | PASS |
-| Style preferences (excluded) | n/a | n/a |
+| Check                        | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Verdict |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Confessed weak spots         | T-09's `sourceEditor(includeGap)` helper is a clean dedup for 3 call sites; mobile bilingual intentionally uses inline JSX to avoid pixel-identical risk. Single-pane empty-state via overlay div matches existing pattern. T-10's `targetHeaderActions={hasSource ? ... : undefined}` is the cleanest mode gate. T-11's wider scope (9 sites vs. 7) caught by TS-strict; no logic regressions. T-12's title contains `ã` (ALUPEC-forbidden in target text but acceptable in metadata title); flagged in confession. | PASS    |
+| Cross-task interactions      | T-09 (SplitView mode rendering) ↔ T-10 (EditorView prop gating) — clean separation; SplitView's contract is "renders whatever it receives," EditorView controls visibility via prop values. T-11 (page.tsx null-coalesce) ↔ T-09 (SplitView reads `bundle.{source,target}?.text`) — page passes the bundle through; SplitView guards independently. T-12 (DEMO_BUNDLE_4) is the integration test fixture for T-09 / T-10 / T-11; loading it exercises every Wave 4 path. No conflicts.                               | PASS    |
+| File responsibility          | `SplitView.tsx` grew by 200 lines net but the new code is clearly mode-gated and bounded; the bilingual code path is unchanged in structure. `EditorView.tsx` added 2 lines (the gating ternaries) — surgical. `page.tsx` added 9 null-coalesces — mechanical. `demo-fixtures.ts` added DEMO_BUNDLE_4 + version bumps — pure data. `seed-demo.ts` added one line. `useTMIngestion.ts` added one `?` — surgical. Each file's responsibility unchanged; no new abstractions introduced.                                | PASS    |
+| Test quality                 | No new tests in Wave 4 (consistent with Waves 1-3 — pattern is "render-mode mechanical changes; behavior under bilingual op unchanged; target-only path lands in fixtures + manual smoke"). All 319 skrebe-web tests + 420 text-core tests pass — regression coverage holds. Wave 5 (T-13) is the manual smoke gate that validates target-only end-to-end.                                                                                                                                                           | PASS    |
+| Type safety                  | No `as any` introduced. All `?.text ?? ""` patterns are TS-strict-null-safe. Footer ternary uses `bundle.x === undefined` for type narrowing — TS confirms. The 3 remaining `bundle.x.text` direct reads are inside narrowed branches (`tsc --noEmit` clean). Helper function `sourceEditor(includeGap: boolean)` has explicit prop type.                                                                                                                                                                            | PASS    |
+| Lint baseline                | 0 errors, 19 warnings — same baseline as Wave 3 (no new warnings). Verified pre-existing via comparison against Wave 3 confession's lint count.                                                                                                                                                                                                                                                                                                                                                                      | PASS    |
+| Bilingual preservation       | DEMO_BUNDLE_1 (bilingual) renders with the same JSX structure as before Wave 4. Local variables `sourceText`/`targetText` equal the original `bundle.source.text`/`bundle.target.text` when both sides are defined. No visual or behavioral drift expected. Manual smoke gate (T-13) will visually confirm.                                                                                                                                                                                                          | PASS    |
+| Style preferences (excluded) | n/a                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | n/a     |
 
 **Verdict:** Wave 4 is a clean PASS on both stages. No fix cycle required.
 
@@ -211,9 +212,9 @@ M  packages/skrebe-web/src/hooks/useTMIngestion.ts           (+1   -1;   residua
 
 ### Tasks (deferred)
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-13 | Manual smoke + acceptance checklist | S | Yes — Wave 4 complete |
+| Task | Title                               | Effort | Dependencies Met?     |
+| ---- | ----------------------------------- | ------ | --------------------- |
+| T-13 | Manual smoke + acceptance checklist | S      | Yes — Wave 4 complete |
 
 ### Files to Modify (Wave 5)
 
@@ -231,6 +232,7 @@ M  packages/skrebe-web/src/hooks/useTMIngestion.ts           (+1   -1;   residua
 ### What T-13 Requires
 
 T-13 is a manual smoke test running `pnpm dev:web` (port 3001) and verifying the spec.md acceptance gate items:
+
 - [ ] Existing v0.2 demo bundle loads → silently upgrades to v0.3 → edits work
 - [ ] DEMO_BUNDLE_4 renders single-pane, centered max-w-4xl, with `KRIOLU` + variant chip header
 - [ ] DEMO_BUNDLE_4: no AI Translate button, no glossary-gap callout

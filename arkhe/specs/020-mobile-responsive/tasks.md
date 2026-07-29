@@ -61,13 +61,15 @@ Configure proper mobile viewport settings and CSS utilities. Add viewport meta w
 #### Technical Notes
 
 Next.js 15 uses a `viewport` named export from `layout.tsx`:
+
 ```typescript
 export const viewport: Viewport = {
-  width: 'device-width',
+  width: "device-width",
   initialScale: 1,
-  interactiveWidget: 'resizes-content',
-}
+  interactiveWidget: "resizes-content",
+};
 ```
+
 For CodeMirror, update `extensions.ts` theme to set `fontSize: '16px'` and add `EditorView.contentAttributes.of({ spellcheck: 'true', autocorrect: 'off', autocapitalize: 'off' })`.
 
 ---
@@ -129,9 +131,10 @@ Create a slide-from-left `Drawer` component for mobile sidebar. Built from the e
 #### Technical Notes
 
 Follow the ConfirmDialog overlay pattern. Add `translate-x` animation:
+
 - Closed: `translate-x-[-100%]`
 - Open: `translate-x-0`
-Use `useEffect` to toggle `document.body.style.overflow = 'hidden'` when open. For focus trap, use the existing Escape key listener pattern from ConfirmDialog.
+  Use `useEffect` to toggle `document.body.style.overflow = 'hidden'` when open. For focus trap, use the existing Escape key listener pattern from ConfirmDialog.
 
 ---
 
@@ -192,6 +195,7 @@ On mobile (< 768px), render the Sidebar inside the Drawer component instead of a
 #### Technical Notes
 
 In the editor page, wrap Sidebar conditionally:
+
 ```tsx
 {isMobile ? (
   <Drawer open={isSidebarDrawerOpen} onClose={() => setIsSidebarDrawerOpen(false)}>
@@ -201,6 +205,7 @@ In the editor page, wrap Sidebar conditionally:
   <Sidebar ... />
 )}
 ```
+
 Add `isSidebarDrawerOpen` state to the editor page. Pass `onOpenSidebar` callback to Header for the hamburger button.
 
 ---
@@ -231,6 +236,7 @@ On mobile, show a compact header: hamburger icon (left), truncated document titl
 #### Technical Notes
 
 Use `useIsMobile()` in Header. Desktop renders current layout. Mobile renders:
+
 ```tsx
 <header className="h-14 flex items-center px-3 gap-2">
   <button onClick={onOpenSidebar}><Menu /></button>
@@ -239,6 +245,7 @@ Use `useIsMobile()` in Header. Desktop renders current layout. Mobile renders:
   <OverflowMenu ... />
 </header>
 ```
+
 The `OverflowMenu` is a simple dropdown with a button list. Use `useState<boolean>` for open state + click-outside close.
 
 ---
@@ -274,14 +281,15 @@ On mobile, replace the side-by-side split view with a tabbed layout. Tab bar sho
 Add `useIsMobile()` inside SplitView. Add local state: `const [activeTab, setActiveTab] = useState<'source' | 'target'>('target')`.
 
 Desktop renders current layout. Mobile renders:
+
 ```tsx
 <div className="flex flex-col flex-1">
   <TabBar activeTab={activeTab} onTabChange={setActiveTab} />
   <div className="flex-1 relative">
-    <div className={activeTab === 'source' ? 'block' : 'hidden'}>
+    <div className={activeTab === "source" ? "block" : "hidden"}>
       {/* Source CodeMirror */}
     </div>
-    <div className={activeTab === 'target' ? 'block' : 'hidden'}>
+    <div className={activeTab === "target" ? "block" : "hidden"}>
       {/* Target CodeMirror */}
     </div>
   </div>
@@ -322,6 +330,7 @@ On mobile, panels render as overlays instead of inline side panels. Glossary and
 #### Technical Notes
 
 Each panel gets a wrapper that conditionally renders the overlay container:
+
 ```tsx
 // In each panel component:
 const isMobile = useIsMobile();
@@ -334,6 +343,7 @@ if (isMobile) {
 }
 // Desktop: existing <aside> layout
 ```
+
 For full-screen panels, use the existing ConfirmDialog overlay pattern but with `inset-0` instead of centered card.
 
 ---
@@ -546,13 +556,13 @@ graph LR
 
 ## Summary
 
-| Wave | Tasks | Effort | Dependencies |
-|------|-------|--------|--------------|
-| 1 | T-01, T-02 | S, S | none |
-| 2 | T-03, T-04, T-05 | S, M, M | T-01, T-02 |
-| 3 | T-06, T-07 | M, M | T-01, T-04 |
-| 4 | T-08 | L | T-01, T-07 |
-| 5 | T-09 | L | T-01, T-05, T-07 |
-| 6 | T-10, T-11 | S, S | T-06-T-09 |
-| 7 | T-12, T-13, T-14 | S, S, S | T-01, T-04, T-05 |
-| **Total** | **14 tasks** | **~34-46h** | |
+| Wave      | Tasks            | Effort      | Dependencies     |
+| --------- | ---------------- | ----------- | ---------------- |
+| 1         | T-01, T-02       | S, S        | none             |
+| 2         | T-03, T-04, T-05 | S, M, M     | T-01, T-02       |
+| 3         | T-06, T-07       | M, M        | T-01, T-04       |
+| 4         | T-08             | L           | T-01, T-07       |
+| 5         | T-09             | L           | T-01, T-05, T-07 |
+| 6         | T-10, T-11       | S, S        | T-06-T-09        |
+| 7         | T-12, T-13, T-14 | S, S, S     | T-01, T-04, T-05 |
+| **Total** | **14 tasks**     | **~34-46h** |                  |

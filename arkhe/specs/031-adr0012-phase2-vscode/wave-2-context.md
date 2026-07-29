@@ -25,19 +25,20 @@ Option A (Modular Adapters), 5 waves, 23–32h total. Wave 2 lands the `packages
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-08 | Create `vscode-papia` package skeleton | S | COMPLETED |
-| T-09 | ESLint + .vscodeignore + scripts | S | COMPLETED |
-| T-10 | Markdown parser (region extraction) | M | COMPLETED |
-| T-11 | Diagnostic adapter | S | COMPLETED |
-| T-12 | Debounce utility | S | COMPLETED |
-| T-13 | Config loader | M | COMPLETED |
-| T-14 | `lint-active` command + extension wiring | M | COMPLETED |
+| Task | Title                                    | Effort | Status    |
+| ---- | ---------------------------------------- | ------ | --------- |
+| T-08 | Create `vscode-papia` package skeleton   | S      | COMPLETED |
+| T-09 | ESLint + .vscodeignore + scripts         | S      | COMPLETED |
+| T-10 | Markdown parser (region extraction)      | M      | COMPLETED |
+| T-11 | Diagnostic adapter                       | S      | COMPLETED |
+| T-12 | Debounce utility                         | S      | COMPLETED |
+| T-13 | Config loader                            | M      | COMPLETED |
+| T-14 | `lint-active` command + extension wiring | M      | COMPLETED |
 
 ### Files Changed
 
 **New (untracked):**
+
 ```
 packages/vscode-papia/.gitignore
 packages/vscode-papia/.vscodeignore
@@ -63,6 +64,7 @@ packages/vscode-papia/src/utils/__tests__/debounce.test.ts
 ```
 
 **Modified:**
+
 ```
 arkhe/specs/031-adr0012-phase2-vscode/tasks.md  (Status fields T-08..T-14 → COMPLETED)
 pnpm-lock.yaml                                  (added: @types/vscode, esbuild, micromark, @vscode/vsce, @types/node)
@@ -94,7 +96,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 
 - **Hand-rolled regex region extractor instead of micromark events.** Plan called for `micromark`, but v4's high-level surface only emits HTML; getting at the parse event stream needs deep `micromark-util-*` dependencies and per-event walking. A focused 4-construct stripper (frontmatter + fenced code + inline code + MDX expressions) covers the linting use case (which only needs "what is plain prose?") with 97.4% line coverage and a dedicated round-trip test for offset → (line,col) → offset.
 - **Per-document debouncer in `registerLintActive`.** A single shared debouncer would drop edits across files; using a `Map<uri, DebouncedFn>` (created lazily, cleaned up on close) ensures simultaneous edits in two open files don't suppress each other.
-- **Stale-version guard via `doc.version` snapshot.** The lint pipeline captures `doc.version` *before* running and skips `collection.set` if it changed during. Logged (not silently dropped) so the OutputChannel surfaces what's happening.
+- **Stale-version guard via `doc.version` snapshot.** The lint pipeline captures `doc.version` _before_ running and skips `collection.set` if it changed during. Logged (not silently dropped) so the OutputChannel surfaces what's happening.
 - **`AlupecDiagnostic` carries the original `Annotation` as `alupecAnnotation`.** Avoids re-running the linter inside the code-action provider (Wave 3 / T-15) — the action handler can read `data.expected`, `rule_id`, etc. straight off the diagnostic.
 - **Pure `lintText()` extracted from `registerLintActive()`.** Makes the pipeline trivially unit-testable (no event mocking required) and lets the (Wave 4) `lint-workspace` command reuse the same code path.
 - **`module: ESNext` + `type: module` in package.json.** Matches text-core/llm-core conventions; esbuild (T-24, deferred to Wave 5) bundles to CommonJS for the extension host. tsc emits ESM only as a build verifier; the actual `dist/extension.js` consumed by VS Code will come from esbuild.
@@ -113,6 +115,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 ## Confessions — Wave 2
 
 ### T-08: Create `vscode-papia` package skeleton
+
 - **Shortcuts**: None
 - **Assumptions**:
   - Used `module: ESNext` + `type: module` (matching text-core/llm-core) instead of `module: CommonJS` recommended in `plan.md` for "extension host requirement". Reason: the actual extension distribution is built by esbuild (T-24), which converts ESM source to a CJS bundle. The `tsc` build path is only a development/typecheck convenience.
@@ -124,6 +127,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - README is a 2-paragraph stub; the full sideload README is T-27 (deferred to Wave 5).
 
 ### T-09: ESLint + .vscodeignore + scripts
+
 - **Shortcuts**: None
 - **Assumptions**:
   - `dev:host` script uses `code --extensionDevelopmentPath=$PWD` (assumes VS Code on PATH). Not exercised in tests; covered by T-28 manual smoke.
@@ -133,11 +137,12 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - Added `@typescript-eslint/no-unused-vars` rule with `argsIgnorePattern: '^_'` to allow `_arg` parameter placeholders in mock interface stubs. Standard convention; not surprising but a rule the bare typescript-eslint recommended config doesn't include.
 
 ### T-10: Markdown parser (region extraction)
+
 - **Shortcuts**:
   - **Did NOT use `micromark` for parsing.** Reason: v4's package surface only exposes HTML output; reaching the event stream needs additional `micromark-util-*` packages. A 4-construct hand-rolled scanner (frontmatter + fenced code + inline code + MDX expression containers) covers the lint use case and is far easier to test. micromark stays as a manifest dep for future surfaces (e.g. AST-driven sentence-aware lint regions in P1+).
 - **Assumptions**:
   - Frontmatter only at offset 0 (CommonMark convention).
-  - Fenced code blocks delimited by `` ``` `` or `~~~` at line start with optional 0-3 leading spaces. Closing fence may be on the last line or end-of-file.
+  - Fenced code blocks delimited by ` ``` ` or `~~~` at line start with optional 0-3 leading spaces. Closing fence may be on the last line or end-of-file.
   - Inline code = backtick spans without newlines. Triple-backtick inline spans within prose are not specifically handled (they'd parse as fenced code starts and likely behave oddly) — left for a future fix if it ever shows up.
   - MDX expressions = single-line `{...}` non-nested. Multi-line JSX expressions and nested braces are NOT stripped — they'd fall through to prose and the linter may flag content inside them. Acceptable for v0; documented here for Wave 5 smoke.
 - **Uncertainties**:
@@ -148,6 +153,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - Plan said "Snapshot tests" — I used assertion-based `toContain`/`not.toContain` checks instead because snapshots would tightly couple tests to internal scanner whitespace (a single regex tweak would diff every snapshot). The fixture files act as a stable reference.
 
 ### T-11: Diagnostic adapter
+
 - **Shortcuts**: None
 - **Assumptions**:
   - Annotations carry region-LOCAL offsets (per the `lint-active.ts` contract). The multi-region `toLinterDiagnostics` uses a "first region that can contain it" heuristic when given a flat batch, but the recommended entry point for the lint pipeline is `toDiagnosticsForRegion` (per-region) which is unambiguous.
@@ -157,12 +163,14 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - Added a `documentText` parameter to `toLinterDiagnostics` / `toDiagnosticsForRegion`. Plan signature was `(annotations, offsetMap, regions)` — I replaced `offsetMap` with `documentText` because `mapCharOffsetToLineCol` operates on the source text directly, removing the need for a precomputed offset map. Functionally equivalent; cleaner API.
 
 ### T-12: Debounce utility
+
 - **Shortcuts**: None
 - **Assumptions**: None
 - **Uncertainties**: None
 - **Deviations**: None
 
 ### T-13: Config loader
+
 - **Shortcuts**: None
 - **Assumptions**:
   - `papia.config.json` per `text-core` schema only carries `version`, `aiProvider`, `aiModel`, `apiKey` — it does NOT include dialect or glossary today. Dialect always comes from the `alupec.dialect` VS Code setting, regardless of whether a config file is present. Glossary handling for the suggest command is deferred to T-17 (Wave 3); for now `loadConfig` returns a config object that downstream callers can extend.
@@ -173,6 +181,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - `LoaderDeps` interface (injected `readFile`, `getEnv`, `log`) makes the loader fully unit-testable without `vi.mock('node:fs')`. Plan implied direct use of `vscode.workspace.fs.readFile`; I kept that as the production-time dep but exposed the seam for tests. `extension.ts` wires it to the real APIs.
 
 ### T-14: `lint-active` command + extension wiring
+
 - **Shortcuts**:
   - Manual smoke acceptance (the "typing `mas que` produces a squiggle within 500ms" step) is NOT performed in this session — it's covered by T-28 (Wave 5). Rationale: the manual smoke for the live lint pipeline can only be validated with esbuild output (T-24, deferred) and an Extension Development Host launch.
 - **Assumptions**:
@@ -189,6 +198,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 ## Wave Review Result
 
 **Stage 1 (Spec Compliance)**: PASS — All 7 task acceptance criteria verified with fresh evidence (commands run; outputs captured below). FR-1 (Diagnostic Integration) is now observable in code:
+
 - Lint on open/save: `lint-active.ts:71-75` (open + save subscriptions both call `lintAndSet`)
 - Debounced on edit (300ms default, configurable via `alupec.debounceMs`): `lint-active.ts:60-67, 81-89`
 - `Diagnostic.range` (exact char position): `diagnostic-adapter.ts:43-46`
@@ -197,6 +207,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 - `Diagnostic.code = rule_id`, `source = "alupec"`: `diagnostic-adapter.ts:50-51`
 
 FR-5 (Configuration) partially observable:
+
 - Auto-discover `papia.config.json` from workspace root: `loader.ts:55-65`
 - Override via `alupec.configPath`: `loader.ts:50-54`
 - Settings exposed via `contributes.configuration` per spec: `package.json:25-66`
@@ -211,6 +222,7 @@ FR-2/3/4/7 deferred (Waves 3/4) — out of scope for Wave 2.
 **Verdict**: PASS — recorded as wave-2 self-review (no separate reviewer agent dispatched per orchestrator-mode default).
 
 **Notes — items to monitor in subsequent waves**:
+
 1. **Wave 3 (T-15) needs `AlupecDiagnostic.alupecAnnotation` retrieval.** Adapter stash is in place; provider just reads `(diagnostic as AlupecDiagnostic).alupecAnnotation` to get rule_id, expected, found.
 2. **Wave 5 (T-24) esbuild target: confirm lookbehind regex doesn't get transpiled to ES5.** With `target: 'node18'` esbuild should leave it alone, but `format: 'cjs'` doesn't change that.
 3. **Wave 5 (T-25) `vsce package --no-dependencies` requires pnpm-friendly hoisting.** Watch for "missing dependency" errors on the packaging step.
@@ -231,13 +243,13 @@ Per Wave 1 selection: T-15..T-19 are `Status: DEFERRED`. To activate Wave 3, run
 
 …and at the resume gate select Wave 3 (T-15..T-19). Tasks ready to start:
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-15 | Code action provider (engine fixes + LLM suggest routing) | M | Yes (T-11, T-14 done) |
-| T-16 | `fix-all` command | S | Blocked by T-15 |
-| T-17 | `suggest` command (calls llm-core) | M | Yes (T-04, T-13 done); blocked by T-15 |
-| T-18 | `select-dialect` command | S | Yes (T-13 done) |
-| T-19 | `open-config` command | S | Yes (T-13 done) |
+| Task | Title                                                     | Effort | Dependencies Met?                      |
+| ---- | --------------------------------------------------------- | ------ | -------------------------------------- |
+| T-15 | Code action provider (engine fixes + LLM suggest routing) | M      | Yes (T-11, T-14 done)                  |
+| T-16 | `fix-all` command                                         | S      | Blocked by T-15                        |
+| T-17 | `suggest` command (calls llm-core)                        | M      | Yes (T-04, T-13 done); blocked by T-15 |
+| T-18 | `select-dialect` command                                  | S      | Yes (T-13 done)                        |
+| T-19 | `open-config` command                                     | S      | Yes (T-13 done)                        |
 
 ---
 

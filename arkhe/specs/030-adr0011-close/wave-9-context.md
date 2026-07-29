@@ -10,22 +10,22 @@
 
 ## Tasks Completed
 
-| Task | Title | Output |
-|---|---|---|
+| Task | Title                         | Output                                                                                                                                                                                                                                                    |
+| ---- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T-28 | Run all gates green; open PR2 | All seven PR2 quality gates green (test:core 465/465, test:web 335/335, lint 0 errors, build:core clean, ruff clean, pytest 148/148, probe-gloss-leakage 0 blocks). PR #55 opened with full Wave-by-wave description, eval delta headline, and test plan. |
 
 ## FR Acceptance Criteria (Wave 9 / FR-009 final)
 
-| AC | Result | Evidence |
-|---|---|---|
-| `pnpm test:core` passes | ✓ | 465/465 |
-| `pnpm test:web` passes | ✓ | 335/335 |
-| `pnpm lint` 0 errors | ✓ | 0 errors (18 pre-existing warnings, unchanged from PR1 ship) |
-| `pnpm build:core` clean | ✓ | tsc clean |
-| `uv run ruff check packages/data-pipeline/` clean | ✓ | All checks passed |
-| `uv run pytest packages/data-pipeline/` passes | ✓ | 148/148 (was 138 baseline post-PR1; +10 from Wave 7c additions tests) |
-| `node scripts/audit/probe-gloss-leakage.mjs` 0 blocks | ✓ | 0 suspect blocks |
-| PR2 opened with description | ✓ | https://github.com/deznode/papia-studio/pull/55 — body includes wave-by-wave breakdown, eval delta table, test plan, and links to spec dir + eval-delta.md |
+| AC                                                    | Result | Evidence                                                                                                                                                   |
+| ----------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm test:core` passes                               | ✓      | 465/465                                                                                                                                                    |
+| `pnpm test:web` passes                                | ✓      | 335/335                                                                                                                                                    |
+| `pnpm lint` 0 errors                                  | ✓      | 0 errors (18 pre-existing warnings, unchanged from PR1 ship)                                                                                               |
+| `pnpm build:core` clean                               | ✓      | tsc clean                                                                                                                                                  |
+| `uv run ruff check packages/data-pipeline/` clean     | ✓      | All checks passed                                                                                                                                          |
+| `uv run pytest packages/data-pipeline/` passes        | ✓      | 148/148 (was 138 baseline post-PR1; +10 from Wave 7c additions tests)                                                                                      |
+| `node scripts/audit/probe-gloss-leakage.mjs` 0 blocks | ✓      | 0 suspect blocks                                                                                                                                           |
+| PR2 opened with description                           | ✓      | https://github.com/deznode/papia-studio/pull/55 — body includes wave-by-wave breakdown, eval delta table, test plan, and links to spec dir + eval-delta.md |
 
 ## Files in PR2 (5 commits)
 
@@ -76,6 +76,7 @@ Spec:
 ## Confessions — Wave 9
 
 ### T-28: Run all gates green; open PR2
+
 - **Shortcuts**: PR description was authored in one pass; the eval delta table header in the PR body might render slightly differently from how it renders in `eval-delta.md` due to GitHub markdown table normalization. Verified locally that the PR body fields are intact after `gh pr create`.
 - **Assumptions**: `pnpm lint` "0 errors" is the right gate even with 18 pre-existing warnings (same warnings as PR #54). They're in `useAutosave.ts` and `lint-decorations.ts`, unrelated to this PR.
 - **Uncertainties**: CI may surface platform-specific failures not caught locally (e.g., test ordering, time zones). Mitigation: PR is marked ready-for-review; CI will run automatically. Any failures address-able in follow-up commits to this branch.
@@ -88,6 +89,7 @@ Spec:
 **Spec 030-adr0011-close: COMPLETE** (pending PR #55 merge to main).
 
 After PR #55 merges:
+
 - ADR-0011 is canonically Accepted on main.
 - v2.0.0 wordlist with typed variant fields is the live shape.
 - Eval baseline is 16/18 with all three watched pairs at 3/3.
@@ -95,9 +97,11 @@ After PR #55 merges:
 - Curator UI surfaces all 755 confidence:0 entries via "Flagged only" filter.
 
 **Backlog carried out of this spec:**
+
 - T-30 (apostrophe-elision rule for `classify-variants.mjs`) — in `tasks.md` as BACKLOG; surfaced from Wave 2 hand-verdicting; not in scope for this close-out. Recall improvement, not precision regression.
 
 **Next active items** (from `arkhe/roadmap/next-actions.md`):
+
 1. Harden production health endpoint + rate limiter
 2. ADR-0012 Phase 2 (P0): VS Code extension
 3. Eval harness CI integration

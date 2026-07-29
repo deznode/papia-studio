@@ -30,13 +30,13 @@ Insert a `StorageAdapter` seam in `packages/skrebe-web/src/lib/storage/` so a fu
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Define StorageAdapter interface | 0.5h | COMPLETED |
-| T-02 | Implement IndexedDBStorageAdapter | 2h | COMPLETED |
-| T-03 | StorageModeProvider context | 0.5h | COMPLETED |
-| T-04 | useStorageAdapter hook + migrate call sites | 1h | COMPLETED |
-| T-05 | IDB parity test + W1 quality gate | 1h | COMPLETED |
+| Task | Title                                       | Effort | Status    |
+| ---- | ------------------------------------------- | ------ | --------- |
+| T-01 | Define StorageAdapter interface             | 0.5h   | COMPLETED |
+| T-02 | Implement IndexedDBStorageAdapter           | 2h     | COMPLETED |
+| T-03 | StorageModeProvider context                 | 0.5h   | COMPLETED |
+| T-04 | useStorageAdapter hook + migrate call sites | 1h     | COMPLETED |
+| T-05 | IDB parity test + W1 quality gate           | 1h     | COMPLETED |
 
 ### Files Changed
 
@@ -87,7 +87,7 @@ None this wave — uncommitted; will commit at end of W2 per user's scope.
 ### Notes
 
 - Test count baseline: spec.md said 335 `test:web` tests; actual is 301. Spec author count was stale or counted differently. New baseline is 301 → 314 after W1 parity tests.
-- `useVersionHistory.ts` was *not* modified despite plan listing it as a T-04 touch. The hook routes all bundle mutations through the `onBundleChange` callback (which the editor page already routes through `adapter.save`), so no DB calls happen inside the hook itself. Plan qualifier "adapter-aware where it touches bundle table" accepts this.
+- `useVersionHistory.ts` was _not_ modified despite plan listing it as a T-04 touch. The hook routes all bundle mutations through the `onBundleChange` callback (which the editor page already routes through `adapter.save`), so no DB calls happen inside the hook itself. Plan qualifier "adapter-aware where it touches bundle table" accepts this.
 - `export.ts` was also not modified for the same reason: `parseImportedBundle` only parses + validates and writes to the TM table; the `saveBundle(imported)` call in `app/page.tsx:54` is what writes the bundle, and that already goes through `adapter.save()` after T-04.
 
 ---
@@ -95,30 +95,35 @@ None this wave — uncommitted; will commit at end of W2 per user's scope.
 ## Confessions — Wave 1
 
 ### T-01: Define StorageAdapter interface
+
 - **Shortcuts**: None.
 - **Assumptions**: The interface includes `create(input?)` even though spec.md FR-1 only enumerates `list/load/save/delete/listWithPreview/addReviewEvent`. Reasoning: the existing `createBundle()` is the only way new bundles get an ID + initial review event, so leaving it as a free function while everything else flows through the adapter would split the surface awkwardly. Confess this addition explicitly so the spec reviewer can flag if they disagree.
 - **Uncertainties**: None.
 - **Deviations**: Added `create(input?)` to the interface (not enumerated in FR-1). Lifted `BundlePreview` and `CreateBundleInput` types into `adapter.ts`.
 
 ### T-02: Implement IndexedDBStorageAdapter
+
 - **Shortcuts**: None.
 - **Assumptions**: The existing `bundles.ts` behavior was already correct; preserving byte-equivalence means copying the logic verbatim into class methods. Existing tests guarantee no regression.
 - **Uncertainties**: None.
 - **Deviations**: `addReviewEvent(id, event)` on the adapter does load+modify+save (matching the FR-1 signature). The existing pure helper `addReviewEvent(bundle, event)` in `bundles.ts` is preserved with a different signature. Two functions of the same name with different shapes is a wart; long-term we may want to rename the pure helper (e.g., `appendReviewEvent`). Logged as a future cleanup.
 
 ### T-03: StorageModeProvider context
+
 - **Shortcuts**: None.
 - **Assumptions**: localStorage `papia.storageMode` is read synchronously in `useState` initializer (matches existing `ThemeContext` pattern). Server render path returns the default `"idb"` mode to avoid hydration mismatches.
 - **Uncertainties**: None.
 - **Deviations**: Provider lives in `components/storage/` (per plan), not `context/` (existing convention). Minor; documented above.
 
 ### T-04: useStorageAdapter + migrate call sites
+
 - **Shortcuts**: None.
 - **Assumptions**: `useVersionHistory.ts` and `export.ts` don't need adapter wiring because they don't touch the `bundles` table directly. `app/page.tsx` and `app/editor/[id]/page.tsx` are the only two surfaces that needed migration.
 - **Uncertainties**: `useAutosave` has a pre-existing concern where `onSave` is a fresh closure each render, causing the autosave effect to clear/reschedule on every render. My change doesn't fix or worsen that; tests pass.
 - **Deviations**: The editor page's `addReviewEvent` import remains (pure helper); only `loadBundle/saveBundle/listBundlesWithPreview/createBundle` were migrated to `adapter.*`.
 
 ### T-05: IDB parity test + W1 quality gate
+
 - **Shortcuts**: None.
 - **Assumptions**: `fake-indexeddb/auto` (already in use by existing `bundles.test.ts`) is a sufficient stand-in for the parity guarantee. Real-browser IndexedDB will be exercised in W5 smoke tests.
 - **Uncertainties**: None.
@@ -141,11 +146,11 @@ Per user scope ("Waves 1-2"), the two-stage review will run after W2 as a single
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-06 | Sidecar Zod schema in `text-core/bundle/sidecar.ts` | 1h | Yes |
-| T-07 | Sidecar schema tests | 0.5h | Yes (after T-06) |
-| T-08 | `splitBundleSidecar` helper + W2 quality gate | 1h | Yes (after T-06) |
+| Task | Title                                               | Effort | Dependencies Met? |
+| ---- | --------------------------------------------------- | ------ | ----------------- |
+| T-06 | Sidecar Zod schema in `text-core/bundle/sidecar.ts` | 1h     | Yes               |
+| T-07 | Sidecar schema tests                                | 0.5h   | Yes (after T-06)  |
+| T-08 | `splitBundleSidecar` helper + W2 quality gate       | 1h     | Yes (after T-06)  |
 
 ### Files to Create / Modify
 

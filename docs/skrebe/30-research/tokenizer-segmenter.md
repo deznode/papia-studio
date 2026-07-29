@@ -21,13 +21,13 @@ If tokenization is wrong, everything downstream becomes unreliable. Currently, l
 
 Most tokenizers assume English grammar rules. Cape Verdean Kriolu has patterns they handle poorly:
 
-| Pattern | Example | Challenge |
-|---------|---------|-----------|
-| Clitic-like structures | `pa bu`, `di nos` | Look like separate words but function as units |
-| Frequent particles | `ta`, `sta`, `ba` | Short, ambiguous without context |
-| Multi-word expressions | `pa modi`, `dja ki` | Semantic units split by whitespace |
-| Contractions | `N ta`, `N sta` | Single-letter pronoun + marker |
-| TMA markers | `sta ta`, `sa ta` | Multi-word forms must match before single-word |
+| Pattern                | Example             | Challenge                                      |
+| ---------------------- | ------------------- | ---------------------------------------------- |
+| Clitic-like structures | `pa bu`, `di nos`   | Look like separate words but function as units |
+| Frequent particles     | `ta`, `sta`, `ba`   | Short, ambiguous without context               |
+| Multi-word expressions | `pa modi`, `dja ki` | Semantic units split by whitespace             |
+| Contractions           | `N ta`, `N sta`     | Single-letter pronoun + marker                 |
+| TMA markers            | `sta ta`, `sa ta`   | Multi-word forms must match before single-word |
 
 **Example**: Naive vs. linguistic tokenization:
 
@@ -63,17 +63,21 @@ Token[] with precise character positions
 ```
 
 ### Step 1 — Text normalization
+
 Normalize formatting differences before any splitting: smart quotes → straight quotes, multiple spaces → single space, consistent line endings.
 
 ### Step 2 — Sentence segmentation
+
 Split text into sentences using punctuation boundaries (`.`, `!`, `?`). Sentences are the natural unit for translation memory matching.
 
-**Relationship to existing segments**: Skrebe currently segments at paragraph boundaries (`\n\n`) via `deriveSegments()` in `bundle/segments.ts`. The tokenizer's sentence segmenter would operate *within* paragraphs — a finer granularity. Both levels are useful: paragraphs for document structure, sentences for TM matching and linguistic analysis.
+**Relationship to existing segments**: Skrebe currently segments at paragraph boundaries (`\n\n`) via `deriveSegments()` in `bundle/segments.ts`. The tokenizer's sentence segmenter would operate _within_ paragraphs — a finer granularity. Both levels are useful: paragraphs for document structure, sentences for TM matching and linguistic analysis.
 
 ### Step 3 — Word tokenization
+
 Split sentences on whitespace. This is the naive starting point, refined by the next step.
 
 ### Step 4 — Phrase detection
+
 Merge adjacent tokens that form known multi-word expressions. This is the most Kriolu-specific step.
 
 Known multi-word expressions:
@@ -90,6 +94,7 @@ sa ta       (progressive marker, informal)
 This list should grow from the wordlist, glossary, and TM as the system matures.
 
 ### Step 5 — Token metadata
+
 Each token carries its character offsets for precise annotation positioning:
 
 ```
@@ -121,13 +126,13 @@ These offsets enable CodeMirror to highlight exactly the right characters — no
 └─────────────────┘  └─────────────────┘  └─────────────────┘
 ```
 
-| System | Without tokenizer | With tokenizer |
-|--------|-------------------|----------------|
-| ALUPEC linter | Regex on raw text, imprecise spans | Token-level rules, exact highlights |
-| Dictionary lookup | Splits on whitespace, misses phrases | Recognizes multi-word entries |
-| Translation memory | Paragraph-level matching only | Sentence-level matching, higher TM hit rate |
-| Suggestions | Misaligned with text | Precisely positioned |
-| Knowledge graph | Manual word extraction | Automatic node candidate detection |
+| System             | Without tokenizer                    | With tokenizer                              |
+| ------------------ | ------------------------------------ | ------------------------------------------- |
+| ALUPEC linter      | Regex on raw text, imprecise spans   | Token-level rules, exact highlights         |
+| Dictionary lookup  | Splits on whitespace, misses phrases | Recognizes multi-word entries               |
+| Translation memory | Paragraph-level matching only        | Sentence-level matching, higher TM hit rate |
+| Suggestions        | Misaligned with text                 | Precisely positioned                        |
+| Knowledge graph    | Manual word extraction               | Automatic node candidate detection          |
 
 ## Token Frequency Tracking
 
@@ -139,6 +144,7 @@ muintu → 31 uses
 ```
 
 This enables:
+
 - Recommending more common variants to users
 - Identifying emerging vocabulary
 - Informing dialect preference statistics

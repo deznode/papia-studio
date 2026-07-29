@@ -20,6 +20,7 @@ True multi-domain requires Clerk's satellite domain feature (Pro plan, $25/month
 Use `skrebe.app` as a **301 redirect** to `papia.studio`. Both domains point to the same Fly.io app (same IPs as ADR-0009), but Next.js middleware intercepts requests to `skrebe.app` and issues a permanent redirect before Clerk auth runs.
 
 Implementation:
+
 - Fly.io TLS certificates provisioned for `skrebe.app` and `www.skrebe.app`
 - DNS A/AAAA records on Namecheap point to the same Fly.io shared IPv4 / dedicated IPv6
 - Next.js middleware checks the `Host` header and redirects before Clerk middleware processes the request

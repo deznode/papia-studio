@@ -61,13 +61,13 @@ The Electron desktop app is scaffolding-only and deprioritized.
 
 ## Tech Stack
 
-| Layer | Technologies |
-|-------|--------------|
-| UI | Next.js, React 19, TypeScript, Tailwind CSS 4 |
-| Local Backend | Python 3.11+, FastAPI, mlx-whisper, faster-whisper |
-| Cloud Backend | Modal, faster-whisper (GPU) |
-| Training | PyTorch, LoRA/PEFT, Optuna, Weights & Biases |
-| Data | yt-dlp, librosa, soundfile, Montreal Forced Aligner |
+| Layer         | Technologies                                        |
+| ------------- | --------------------------------------------------- |
+| UI            | Next.js, React 19, TypeScript, Tailwind CSS 4       |
+| Local Backend | Python 3.11+, FastAPI, mlx-whisper, faster-whisper  |
+| Cloud Backend | Modal, faster-whisper (GPU)                         |
+| Training      | PyTorch, LoRA/PEFT, Optuna, Weights & Biases        |
+| Data          | yt-dlp, librosa, soundfile, Montreal Forced Aligner |
 
 ---
 
@@ -76,6 +76,7 @@ The Electron desktop app is scaffolding-only and deprioritized.
 For installation and running instructions, see [Quick Start](README.md#quick-start) in the root README.
 
 **TL;DR:**
+
 ```bash
 pnpm install && uv sync
 pnpm dev:web        # Web UI on port 3001
@@ -105,12 +106,12 @@ papia-studio/
 
 ## Development Commands
 
-| Command | Description |
-|---------|-------------|
-| `pnpm dev:web` | Start Next.js web app (includes /papia) |
-| `pnpm build:web` | Build production web app |
-| `pnpm lint` | Run ESLint (TS) + Ruff (Python) |
-| `pnpm test` | Run pytest on Python packages |
+| Command          | Description                             |
+| ---------------- | --------------------------------------- |
+| `pnpm dev:web`   | Start Next.js web app (includes /papia) |
+| `pnpm build:web` | Build production web app                |
+| `pnpm lint`      | Run ESLint (TS) + Ruff (Python)         |
+| `pnpm test`      | Run pytest on Python packages           |
 
 ---
 

@@ -31,19 +31,19 @@ curl http://localhost:8000/api/health
 
 ## Endpoints
 
-| Method | Path | Description |
-| --- | --- | --- |
-| `GET`  | `/api/health`     | Server status + active model + device. |
+| Method | Path              | Description                                  |
+| ------ | ----------------- | -------------------------------------------- |
+| `GET`  | `/api/health`     | Server status + active model + device.       |
 | `POST` | `/api/transcribe` | Multipart audio upload → JSON transcription. |
 
 `POST /api/transcribe` accepts WAV/WebM/MP3/OGG/FLAC/M4A and returns `{ text, language, duration }`.
 
 ## Models & platform
 
-| Platform | Backend | Default model |
-| --- | --- | --- |
-| Apple Silicon (`darwin-arm64`) | `mlx-whisper` | `mlx-community/whisper-large-v3-mlx` |
-| Linux / Windows / Intel macOS  | `faster-whisper` | `large-v3` (CPU `int8`) |
+| Platform                       | Backend          | Default model                        |
+| ------------------------------ | ---------------- | ------------------------------------ |
+| Apple Silicon (`darwin-arm64`) | `mlx-whisper`    | `mlx-community/whisper-large-v3-mlx` |
+| Linux / Windows / Intel macOS  | `faster-whisper` | `large-v3` (CPU `int8`)              |
 
 The transcriber is platform-aware (`src/transcriber.py`) — it picks the backend automatically.
 

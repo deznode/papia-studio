@@ -25,18 +25,18 @@ Re-running `python -m src.extract_dictionary` against the current Docling pin (2
 
 All in `packages/data-pipeline/src/extract_dictionary.py`. Schema additions to `WordEntry` are non-breaking (`Field(default=None)`).
 
-| Iter | Change | 2-page sample effect |
-|---|---|---|
-| 1 | `_is_chrome_line()` — drops `#`-prefixed page titles and `English [Sanpajudu] Badiu` column headers in both `_is_header_or_noise` and `join_continuation_lines` | 308 → 315 entries |
-| 2 | `split_kriolu_with_paren()` + `_ORIGIN_TAGS = {"P": "portuguese"}`; `WordEntry.sense` and `WordEntry.origin` populated; multi-variant brackets `[Sima, Riba]` split on `,`/`/` | 315; 79 gained `sense`, 3 gained `origin="portuguese"` |
-| 3a | `_HEADWORD_POS_PATTERN` relaxed to allow single-letter headwords (`A`, `I`) | 315 → 317 |
-| 3b | `_pos_escaped` rewritten so `\.` becomes `\s*\.` (tolerates `adj .`); inline `(?i:…)` on `_HEADWORD_POS_PATTERN` POS group (matches `Int.`); `"d.": "noun"` added to `POS_MAP`; `_pos_lookup` helper normalises captured group before `POS_MAP.get()` | 317 → 321 |
-| 3c | `clean_entries` drops variants equal to the entry word (Sanpajudu/Badiu coincidence dedup) | (production wordlist would shed 31 self-references on next regen) |
+| Iter | Change                                                                                                                                                                                                                                                | 2-page sample effect                                              |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1    | `_is_chrome_line()` — drops `#`-prefixed page titles and `English [Sanpajudu] Badiu` column headers in both `_is_header_or_noise` and `join_continuation_lines`                                                                                       | 308 → 315 entries                                                 |
+| 2    | `split_kriolu_with_paren()` + `_ORIGIN_TAGS = {"P": "portuguese"}`; `WordEntry.sense` and `WordEntry.origin` populated; multi-variant brackets `[Sima, Riba]` split on `,`/`/`                                                                        | 315; 79 gained `sense`, 3 gained `origin="portuguese"`            |
+| 3a   | `_HEADWORD_POS_PATTERN` relaxed to allow single-letter headwords (`A`, `I`)                                                                                                                                                                           | 315 → 317                                                         |
+| 3b   | `_pos_escaped` rewritten so `\.` becomes `\s*\.` (tolerates `adj .`); inline `(?i:…)` on `_HEADWORD_POS_PATTERN` POS group (matches `Int.`); `"d.": "noun"` added to `POS_MAP`; `_pos_lookup` helper normalises captured group before `POS_MAP.get()` | 317 → 321                                                         |
+| 3c   | `clean_entries` drops variants equal to the entry word (Sanpajudu/Badiu coincidence dedup)                                                                                                                                                            | (production wordlist would shed 31 self-references on next regen) |
 
 **Test gates after iter-3:**
 
 - `uv run pytest tests/test_extract_dictionary.py`: **102/102** (added 9 tests for the new behaviours).
-- `pnpm test:core`: **386/386** — gates remain green because the wordlist was *not* regenerated as part of this iteration (see "What did not land" below).
+- `pnpm test:core`: **386/386** — gates remain green because the wordlist was _not_ regenerated as part of this iteration (see "What did not land" below).
 
 **Probe artifacts** (chronological): `arkhe/audit/028-2page-269-{,fix1-,fix2-,fix3-,fix3a-}{1-raw.md,2-joined.txt,3-entries.json}`.
 
@@ -75,17 +75,18 @@ The "follow-up — programmatic wordlist cleanup" landed as commit `4085baf` (`f
 **Headline:** the regression that motivated spec 028 does not reproduce on the parser-clean pipeline. Every Docling minor in the 2.69 → 2.92 range produces a wordlist that passes both gate suites (pytest 116/116, pnpm test:core 386/386, all 5 Data Quality Gates).
 
 ### FR-001 reproduction at HEAD code + Docling 2.92.0
+
 3188 entries, both gates green. The originally-reported 4-gate failure was an artifact of pre-cleanup pipeline output, not a Docling parser regression in the strict sense.
 
 ### FR-002 / FR-003 — bisection table
 
 Six docling minor versions tested (2.71, 2.75, 2.80, 2.85, 2.91, 2.92) plus a controlled mix-and-match. Full table and per-step run logs in `arkhe/audit/028-bisect-results.md` and `arkhe/audit/028-bisect-runs/`. Summary:
 
-| Docling | docling-parse | Entries | pytest | test:core |
-|---|---|---|---|---|
-| 2.69.1 | 4.7.3 | 3207 | 116/116 | 386/386 |
-| 2.71.0 | 4.7.3 (pinned) | 3207 | 116/116 | 386/386 |
-| 2.75.0–2.92.0 | 5.10.1 | 3188 | 116/116 | 386/386 |
+| Docling       | docling-parse  | Entries | pytest  | test:core |
+| ------------- | -------------- | ------- | ------- | --------- |
+| 2.69.1        | 4.7.3          | 3207    | 116/116 | 386/386   |
+| 2.71.0        | 4.7.3 (pinned) | 3207    | 116/116 | 386/386   |
+| 2.75.0–2.92.0 | 5.10.1         | 3188    | 116/116 | 386/386   |
 
 The -19 entry delta is fully explained by `docling-parse` 4.7.3 → 5.10.1. Holding docling at 2.71.0 and pinning docling-parse to 4.7.3 (with the rest of the transitive matrix at the new versions) reproduces the 2.69.1 baseline shape exactly (3207 entries, identical POS breakdown). docling-core (2.60.1 → 2.74.1) and docling-ibm-models (3.10.3 → 3.13.2) are not independently responsible.
 

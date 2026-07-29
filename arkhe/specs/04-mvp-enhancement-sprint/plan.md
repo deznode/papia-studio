@@ -22,39 +22,42 @@ Sequential execution of 5 phases (A-E) with 18 tasks. Bug fixes first to establi
 
 ## Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/text-core/src/alupec/rules/function-words.ts` | A1: Anchor autofix regexes, C2: Edge cases |
-| `packages/text-core/src/qc/preservation.ts` | A2: Position bug |
-| `packages/text-core/src/qc/glossary.ts` | A3: Position bug |
-| `packages/text-core/src/alupec/linter.ts` | C1: Dialect filtering |
-| `packages/text-core/src/alupec/types.ts` | C1: Dialect type |
-| `packages/text-core/src/alupec/wordlist.ts` | C1: Dialect filter, C3: Confidence filter |
-| `packages/text-core/src/alupec/rules/tma-consistency.ts` | C1: Dialect markers, C4: Threshold |
-| `packages/text-core/src/bundle/types.ts` | C1: dialect_preference field |
-| `packages/skrebe-web/src/components/VersionHistoryPanel.tsx` | B1: Delete confirmation |
-| `packages/skrebe-web/src/components/Sidebar.tsx` | B2: Search wiring |
-| `packages/skrebe-web/src/app/page.tsx` | B3: Import errors |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | B4, C1, D3: Editor integration |
-| `packages/skrebe-web/src/hooks/useAnnotations.ts` | C1: Dialect pass-through |
-| `packages/skrebe-web/src/lib/storage/bundles.ts` | D4: Remove sample glossary |
+| File                                                         | Purpose                                    |
+| ------------------------------------------------------------ | ------------------------------------------ |
+| `packages/text-core/src/alupec/rules/function-words.ts`      | A1: Anchor autofix regexes, C2: Edge cases |
+| `packages/text-core/src/qc/preservation.ts`                  | A2: Position bug                           |
+| `packages/text-core/src/qc/glossary.ts`                      | A3: Position bug                           |
+| `packages/text-core/src/alupec/linter.ts`                    | C1: Dialect filtering                      |
+| `packages/text-core/src/alupec/types.ts`                     | C1: Dialect type                           |
+| `packages/text-core/src/alupec/wordlist.ts`                  | C1: Dialect filter, C3: Confidence filter  |
+| `packages/text-core/src/alupec/rules/tma-consistency.ts`     | C1: Dialect markers, C4: Threshold         |
+| `packages/text-core/src/bundle/types.ts`                     | C1: dialect_preference field               |
+| `packages/skrebe-web/src/components/VersionHistoryPanel.tsx` | B1: Delete confirmation                    |
+| `packages/skrebe-web/src/components/Sidebar.tsx`             | B2: Search wiring                          |
+| `packages/skrebe-web/src/app/page.tsx`                       | B3: Import errors                          |
+| `packages/skrebe-web/src/app/editor/[id]/page.tsx`           | B4, C1, D3: Editor integration             |
+| `packages/skrebe-web/src/hooks/useAnnotations.ts`            | C1: Dialect pass-through                   |
+| `packages/skrebe-web/src/lib/storage/bundles.ts`             | D4: Remove sample glossary                 |
 
 ---
 
 ## Implementation Phases
 
 ### Phase A: Bug Fixes (text-core)
+
 - A1: Anchor all function-word autofix regexes (`^...$`)
 - A2: Preservation check position → `start: 0, end: 0` + IssuesPanel "Doc" display
 - A3: Glossary check positions → locate `should` terms, sentinel for `must`
 
 ### Phase B: UI Fixes (skrebe-web)
+
 - B1: Version delete confirmation dialog (follow RestoreDialog pattern)
 - B2: Sidebar search (controlled input, filter by title)
 - B3: Import error details (show actual error message)
 - B4: Unsaved changes indicator (dirty dot + beforeunload)
 
 ### Phase C: Linter Refinements (text-core + skrebe-web)
+
 - C5: Add QC tests FIRST (glossary, preservation, pipeline)
 - C2: Function word edge cases (line start, post-punctuation)
 - C3: Digraph false positive reduction (confidence filter, exceptions)
@@ -62,6 +65,7 @@ Sequential execution of 5 phases (A-E) with 18 tasks. Bug fixes first to establi
 - C1: Dialect-aware validation (cross-cutting, 7 files)
 
 ### Phase D: Glossary Management UI (skrebe-web)
+
 - D1: GlossaryPanel component
 - D2: GlossaryEntryForm dialog
 - D3: Wire into editor (RightPanel, shortcuts, Header button)
@@ -69,6 +73,7 @@ Sequential execution of 5 phases (A-E) with 18 tasks. Bug fixes first to establi
 - D5: CSV import/export
 
 ### Phase E: Accessibility (cross-cutting)
+
 - E1: aria-labels on all icon buttons
 - E2: Severity shapes (circle/triangle/square)
 - E3: Live region for save status
@@ -86,17 +91,19 @@ A1 → A2 → A3 → B1 → B2 → B3 → B4 → C5 → C2 → C3 → C4 → C1 
 ## Dependencies & Risks
 
 ### Dependencies
+
 - Phase C depends on Phase A (bugs fixed)
 - Phase D depends on A3 (glossary position fix)
 - C1 (dialect) is the largest single task, touching 7 files
 
 ### Risks
-| Risk | Mitigation |
-|------|------------|
-| Dialect-aware changes break existing behavior | Write C5 tests first to lock baseline |
-| GlossaryPanel complexity creep | Follow existing panel patterns exactly |
-| TMA threshold change causes false positives | Test with real Kriolu text samples |
-| CSV import edge cases | Validate strictly, reject malformed input |
+
+| Risk                                          | Mitigation                                |
+| --------------------------------------------- | ----------------------------------------- |
+| Dialect-aware changes break existing behavior | Write C5 tests first to lock baseline     |
+| GlossaryPanel complexity creep                | Follow existing panel patterns exactly    |
+| TMA threshold change causes false positives   | Test with real Kriolu text samples        |
+| CSV import edge cases                         | Validate strictly, reject malformed input |
 
 ---
 
@@ -105,10 +112,12 @@ A1 → A2 → A3 → B1 → B2 → B3 → B4 → C5 → C2 → C3 → C4 → C1 
 **Selected Approach:** Sequential Phases (Option A)
 
 **Alternatives Considered:**
+
 1. Parallel A+B — Marginal speed gain, no file overlap risk, but harder to verify incrementally
 2. Risk-First — Tackles uncertainty early but builds on unfixed bugs
 
 **Key Factors:**
+
 - Enhancement sprint, not time-pressured feature delivery
 - Bug fixes provide correct foundation for all subsequent work
 - Tests-first (C5 before C2-C4) prevents regressions

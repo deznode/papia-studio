@@ -25,9 +25,9 @@ Upstream pipeline fix on `main`. Wave 2 applies the column-aware Docling config 
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-02 | Enable Docling table_structure with ACCURATE mode | S | COMPLETED |
+| Task | Title                                             | Effort | Status    |
+| ---- | ------------------------------------------------- | ------ | --------- |
+| T-02 | Enable Docling table_structure with ACCURATE mode | S      | COMPLETED |
 
 ### Files Changed
 
@@ -71,10 +71,11 @@ No commits made in this wave. Per spec, the regenerated wordlist stays uncommitt
 ## Confessions — Wave 2
 
 ### T-02: Enable Docling table_structure with ACCURATE mode
+
 - **Shortcuts**: None. Two surgical edits — one import line, one block in `build_converter`. Did not touch `do_ocr` / `ocr_options.lang` per acceptance criterion.
 - **Assumptions**: That `pipeline_options.table_structure_options` is auto-initialized by `PdfPipelineOptions()` so direct attribute assignment works. Verified by smoke-running `build_converter()` after the edit — the Pydantic model accepts the assignments without error.
 - **Uncertainties**: Whether `do_cell_matching=False` is honored when `mode=ACCURATE`. The Docling docs and Issue #2067 say yes for non-tabular multi-column layouts, but the actual reading-order behavior is only observable after re-extraction in Wave 3 + measurement in Wave 4. If the leakage doesn't drop, the first hypothesis to test is "does ACCURATE mode silently override `do_cell_matching=False`?".
-- **Deviations**: None from plan.md. Comment was rewritten in place (per Technical Note's "either update it inline to record the new reasoning or replace it with a short pointer to ADR-0011 / spec 027") rather than replaced with a one-line pointer, because the rewritten comment carries the *why* — leakage cohort, scale, ADR cross-reference — and a single-line pointer would have been thinner than what readers need.
+- **Deviations**: None from plan.md. Comment was rewritten in place (per Technical Note's "either update it inline to record the new reasoning or replace it with a short pointer to ADR-0011 / spec 027") rather than replaced with a one-line pointer, because the rewritten comment carries the _why_ — leakage cohort, scale, ADR cross-reference — and a single-line pointer would have been thinner than what readers need.
 
 ---
 
@@ -92,8 +93,8 @@ No commits made in this wave. Per spec, the regenerated wordlist stays uncommitt
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
+| Task | Title                        | Effort   | Dependencies Met?   |
+| ---- | ---------------------------- | -------- | ------------------- |
 | T-03 | Re-run extraction end-to-end | M (1–3h) | Yes (T-02 complete) |
 
 ### Files to Modify

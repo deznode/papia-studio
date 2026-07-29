@@ -17,14 +17,14 @@ Implement the `/papia` route for voice recording and transcription, following th
 
 **Stitch Exports:** `design-intent/google-stitch/papia-asr/exports/`
 
-| Asset | File | Key Specifications |
-|-------|------|-------------------|
-| Layout | `01-layout-papia-asr.png` | Centered 600px max-width, timer + waveform + button + transcript stack |
-| Record Button | `02-record-button.png` | 6 states, circular 80x80px, specific colors per state |
-| Visualizer | `03-audio-visualizer.png` | 12-16 bars, gray idle (#d1d5db), blue recording (#3b82f6) |
-| Transcript | `04-transcript-panel.png` | "TRASNKRISON" header, ghost action buttons, copy feedback |
-| Backend Toggle | `05-backend-toggle.png` | Pill segmented control, Local/Cloud with icons |
-| Error States | `06-error-states.png` | Three variants with specific layouts and terminal command |
+| Asset          | File                      | Key Specifications                                                     |
+| -------------- | ------------------------- | ---------------------------------------------------------------------- |
+| Layout         | `01-layout-papia-asr.png` | Centered 600px max-width, timer + waveform + button + transcript stack |
+| Record Button  | `02-record-button.png`    | 6 states, circular 80x80px, specific colors per state                  |
+| Visualizer     | `03-audio-visualizer.png` | 12-16 bars, gray idle (#d1d5db), blue recording (#3b82f6)              |
+| Transcript     | `04-transcript-panel.png` | "TRASNKRISON" header, ghost action buttons, copy feedback              |
+| Backend Toggle | `05-backend-toggle.png`   | Pill segmented control, Local/Cloud with icons                         |
+| Error States   | `06-error-states.png`     | Three variants with specific layouts and terminal command              |
 
 ---
 
@@ -106,14 +106,14 @@ TranscriptPanel displays result
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/inference/src/http_server.py` | FastAPI server with CORS |
-| `packages/inference/src/transcriber.py` | Add `transcribe_bytes()` |
-| `packages/skrebe-web/src/app/papia/page.tsx` | Route entry point |
-| `packages/skrebe-web/src/hooks/useAudioRecorder.ts` | MediaRecorder wrapper |
-| `packages/skrebe-web/src/hooks/useTranscribe.ts` | API client |
-| `packages/skrebe-web/src/components/papia/RecordButton.tsx` | 6-state circular button |
+| File                                                        | Purpose                  |
+| ----------------------------------------------------------- | ------------------------ |
+| `packages/inference/src/http_server.py`                     | FastAPI server with CORS |
+| `packages/inference/src/transcriber.py`                     | Add `transcribe_bytes()` |
+| `packages/skrebe-web/src/app/papia/page.tsx`                | Route entry point        |
+| `packages/skrebe-web/src/hooks/useAudioRecorder.ts`         | MediaRecorder wrapper    |
+| `packages/skrebe-web/src/hooks/useTranscribe.ts`            | API client               |
+| `packages/skrebe-web/src/components/papia/RecordButton.tsx` | 6-state circular button  |
 
 ---
 
@@ -134,6 +134,7 @@ TranscriptPanel displays result
    ```
 
 **Verification:**
+
 - [ ] Server starts on port 8000
 - [ ] Health endpoint returns model info
 - [ ] Transcribe endpoint returns JSON `{text, language, duration}`
@@ -163,6 +164,7 @@ TranscriptPanel displays result
 7. Create `lib/asr/types.ts` for TypeScript interfaces
 
 **Verification:**
+
 - [ ] `/papia` route loads at localhost:3001/papia
 - [ ] Layout matches Stitch 01-layout design
 - [ ] Click record -> speak -> stop -> transcript appears
@@ -183,6 +185,7 @@ TranscriptPanel displays result
 5. Add `prefers-reduced-motion` support
 
 **Verification:**
+
 - [ ] Waveform matches Stitch 03-audio-visualizer design
 - [ ] Timer shows Kriolu labels (ORA, MINUTU, SEGUNDU)
 - [ ] Pulse animation works (and respects reduced motion)
@@ -204,6 +207,7 @@ TranscriptPanel displays result
 7. Mobile responsive testing
 
 **Verification:**
+
 - [ ] Error states match Stitch 06-error-states design
 - [ ] Backend toggle matches Stitch 05-backend-toggle design
 - [ ] Space/Enter starts/stops recording
@@ -218,26 +222,29 @@ TranscriptPanel displays result
 ### Dependencies
 
 **Python (add to pyproject.toml):**
+
 - `fastapi>=0.115.0`
 - `uvicorn[standard]>=0.34.0`
 - `python-multipart>=0.0.20`
 
 **Already installed:**
+
 - `mlx-whisper` (Apple Silicon)
 - `faster-whisper` (CUDA/CPU fallback)
 
 **Browser APIs (no install):**
+
 - MediaRecorder API
 - Web Audio API (AnalyserNode)
 
 ### Risks
 
-| Risk | Mitigation |
-|------|------------|
-| MediaRecorder format incompatible with Whisper | Test webm/opus and wav, fallback to wav |
-| iOS Safari MediaRecorder issues | Test on real device, document limitations |
-| CORS issues with localhost | Configure FastAPI CORSMiddleware properly |
-| Large audio files slow to upload | Consider chunked upload for long recordings |
+| Risk                                           | Mitigation                                  |
+| ---------------------------------------------- | ------------------------------------------- |
+| MediaRecorder format incompatible with Whisper | Test webm/opus and wav, fallback to wav     |
+| iOS Safari MediaRecorder issues                | Test on real device, document limitations   |
+| CORS issues with localhost                     | Configure FastAPI CORSMiddleware properly   |
+| Large audio files slow to upload               | Consider chunked upload for long recordings |
 
 ---
 
@@ -246,16 +253,19 @@ TranscriptPanel displays result
 **Selected Approach:** Phased (per design docs)
 
 **Alternatives Considered:**
+
 1. Vertical Slice - Faster demo but deviates from design docs
 2. Backend-First - Good separation but delays visual progress
 
 **Key Factors:**
+
 - Design docs already define phases 1a-1d with clear boundaries
 - Each phase produces testable, shippable increment
 - Verification checklist in design docs aligns with phases
 - Backend first (1a) de-risks integration early
 
 **Design Decisions from Stitch:**
+
 - Circular button (80x80px) instead of pill-shaped
 - Kriolu labels (ORA/MINUTU/SEGUNDU) for cultural identity
 - Three-segment timer with card containers

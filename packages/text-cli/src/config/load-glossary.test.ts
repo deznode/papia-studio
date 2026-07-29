@@ -38,19 +38,19 @@ beforeAll(async () => {
         },
       ],
     }),
-    "utf8",
+    "utf8"
   );
   // Bad JSON branch.
   await writeFile(
     join(badJsonDir, "papia.glossary.json"),
     "{ not valid",
-    "utf8",
+    "utf8"
   );
   // Bad schema: missing version.
   await writeFile(
     join(badSchemaDir, "papia.glossary.json"),
     JSON.stringify({ entries: [] }),
-    "utf8",
+    "utf8"
   );
 });
 
@@ -76,7 +76,7 @@ describe("loadProjectGlossary", () => {
 
   it("returns null when no glossary file is reachable", async () => {
     const isolated = await mkdtemp(
-      join(tmpdir(), "papia-text-cli-no-glossary-"),
+      join(tmpdir(), "papia-text-cli-no-glossary-")
     );
     try {
       const result = await loadProjectGlossary({ cwd: isolated });
@@ -101,21 +101,21 @@ describe("loadProjectGlossary", () => {
   });
 
   it("throws on invalid JSON", async () => {
-    await expect(
-      loadProjectGlossary({ cwd: badJsonDir }),
-    ).rejects.toThrow(/JSON|parse/i);
+    await expect(loadProjectGlossary({ cwd: badJsonDir })).rejects.toThrow(
+      /JSON|parse/i
+    );
   });
 
   it("throws on schema violations", async () => {
-    await expect(
-      loadProjectGlossary({ cwd: badSchemaDir }),
-    ).rejects.toThrow(/version/i);
+    await expect(loadProjectGlossary({ cwd: badSchemaDir })).rejects.toThrow(
+      /version/i
+    );
   });
 
   it("throws when explicit path does not exist", async () => {
     const missing = join(root, "does-not-exist.json");
-    await expect(
-      loadProjectGlossary({ explicit: missing }),
-    ).rejects.toThrow(/does-not-exist\.json/);
+    await expect(loadProjectGlossary({ explicit: missing })).rejects.toThrow(
+      /does-not-exist\.json/
+    );
   });
 });

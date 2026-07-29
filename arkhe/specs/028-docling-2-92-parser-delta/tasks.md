@@ -177,6 +177,7 @@ Aggregate the bisection results. Diff `uv.lock` between the last-passing and fir
 #### Description
 
 Choose between:
+
 - (a) Downstream extraction-code adjustment in `extract_dictionary.py`
 - (b) Accept the change and update `wordlist.test.ts` data-quality gates
 - (c) Stay pinned at Docling 2.69.x
@@ -210,17 +211,20 @@ Implement the chosen path in the worktree, verify both gates, and merge to main.
 #### Acceptance Criteria
 
 **If path (a):**
+
 - [ ] Code change in `extract_dictionary.py` produces wordlist that passes `pnpm test:core` 386/386
 - [ ] `pytest tests/` 93/93 still passes
 - [ ] Wordlist diff against HEAD is reasonable (entry count near 3,239, no unintended drops)
 - [ ] PR opened from `feat/028-docling-bisect` → `main`
 
 **If path (b):**
+
 - [ ] Updated assertions in `wordlist.test.ts` reflect intentional new behavior; rationale comment per assertion
 - [ ] Both gates pass with Docling at the chosen version
 - [ ] PR opened from `feat/028-docling-bisect` → `main`
 
 **If path (c):**
+
 - [ ] Worktree closed without code changes
 - [ ] `arkhe/roadmap/next-actions.md` updated with the deferral + re-evaluation trigger
 - [ ] `result.md` notes the close-without-change
@@ -262,6 +266,7 @@ graph TD
 ```
 
 **Legend:**
+
 - T-02/03/04 can fan out in parallel (each is ~5 min)
 - T-05 is conditional on T-02/03/04 results
 - T-08's effort depends on T-07's path selection
@@ -270,9 +275,9 @@ graph TD
 
 ## Summary
 
-| Wave | Tasks | Effort | Notes |
-|------|-------|--------|-------|
-| 1 | T-01 | S (15 min) | Worktree + baseline-fail reproduction |
-| 2 | T-02..T-06 | M (~1h) | Bisection — most steps parallel |
-| 3 | T-07, T-08 | S to L | Decision + implementation; effort depends on chosen path |
-| **Total** | 8 | ~3–4h | Time-boxed; exit early to (b) or (c) if (a) becomes prohibitive |
+| Wave      | Tasks      | Effort     | Notes                                                           |
+| --------- | ---------- | ---------- | --------------------------------------------------------------- |
+| 1         | T-01       | S (15 min) | Worktree + baseline-fail reproduction                           |
+| 2         | T-02..T-06 | M (~1h)    | Bisection — most steps parallel                                 |
+| 3         | T-07, T-08 | S to L     | Decision + implementation; effort depends on chosen path        |
+| **Total** | 8          | ~3–4h      | Time-boxed; exit early to (b) or (c) if (a) becomes prohibitive |

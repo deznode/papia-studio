@@ -4,8 +4,7 @@ import { parseSkrebeEditorUrl } from "./parse.js";
 describe("parseSkrebeEditorUrl", () => {
   describe("full URL", () => {
     it("parses a root-level URL with ?file=", () => {
-      const url =
-        "http://localhost:3001/editor/cheatsheet?file=cheatsheet.md";
+      const url = "http://localhost:3001/editor/cheatsheet?file=cheatsheet.md";
       expect(parseSkrebeEditorUrl(url)).toEqual({
         basename: "cheatsheet",
         filePath: "cheatsheet.md",
@@ -50,9 +49,7 @@ describe("parseSkrebeEditorUrl", () => {
 
     it("decodes Unicode in the basename", () => {
       expect(
-        parseSkrebeEditorUrl(
-          "http://localhost:3001/editor/li%C3%A7%C3%A3o-01"
-        )
+        parseSkrebeEditorUrl("http://localhost:3001/editor/li%C3%A7%C3%A3o-01")
       ).toEqual({ basename: "lição-01" });
     });
   });
@@ -70,9 +67,9 @@ describe("parseSkrebeEditorUrl", () => {
 
   describe("rejection", () => {
     it("rejects URLs that don't match /editor/<basename>", () => {
-      expect(() =>
-        parseSkrebeEditorUrl("http://localhost:3001/papia")
-      ).toThrow(/editor/i);
+      expect(() => parseSkrebeEditorUrl("http://localhost:3001/papia")).toThrow(
+        /editor/i
+      );
     });
 
     it("rejects empty basename segment", () => {

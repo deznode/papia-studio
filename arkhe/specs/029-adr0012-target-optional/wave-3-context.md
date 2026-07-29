@@ -25,12 +25,12 @@ skrebe-web's storage + hooks layer was built assuming `bundle.source.text` and `
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-05 | Update `storage/bundles.ts` for optional sides | S | COMPLETED |
-| T-06 | Update `storage/versions.ts` null-safety | M | COMPLETED |
-| T-07 | Update `storage/export.ts` fail-fast on missing target | S | COMPLETED |
-| T-08 | Null-safety in `useSegments`, `useVersionHistory`, `useTMIngestion` | S | COMPLETED |
+| Task | Title                                                               | Effort | Status    |
+| ---- | ------------------------------------------------------------------- | ------ | --------- |
+| T-05 | Update `storage/bundles.ts` for optional sides                      | S      | COMPLETED |
+| T-06 | Update `storage/versions.ts` null-safety                            | M      | COMPLETED |
+| T-07 | Update `storage/export.ts` fail-fast on missing target              | S      | COMPLETED |
+| T-08 | Null-safety in `useSegments`, `useVersionHistory`, `useTMIngestion` | S      | COMPLETED |
 
 ### Files Changed (Wave 3)
 
@@ -46,6 +46,7 @@ M  packages/skrebe-web/src/app/editor/[id]/page.tsx        (+1  -1;  createBundl
 ```
 
 `git diff --stat` (Wave 3 scope only):
+
 ```
 8 files changed, 60 insertions(+), 29 deletions(-)
 ```
@@ -83,7 +84,7 @@ M  packages/skrebe-web/src/app/editor/[id]/page.tsx        (+1  -1;  createBundl
 
 - **Shortcuts**: None.
 - **Assumptions**:
-  - `createBundle({ source: '...' })` should *omit* `targetLanguage` from `meta` (not include it). Plan.md is silent; I went with "lang only when side is present" since that mirrors FR-001's optionalization. A reviewer expecting `targetLanguage: LANGUAGE.KRIOLU` to always be set would find this newly conditional.
+  - `createBundle({ source: '...' })` should _omit_ `targetLanguage` from `meta` (not include it). Plan.md is silent; I went with "lang only when side is present" since that mirrors FR-001's optionalization. A reviewer expecting `targetLanguage: LANGUAGE.KRIOLU` to always be set would find this newly conditional.
   - The conditional spread `...(hasSource && { source: { text: source ?? "" } })` produces no `source` key when `hasSource === false`. JS spreads on `false` are no-ops — verified mentally against TC39 spec for spread-of-non-object.
   - The two updated call sites (`app/page.tsx:37`, `app/editor/[id]/page.tsx:327`) only ever passed a title string. Migrating them to `createBundle({ title: "..." })` is mechanical; no other call sites exist in the repo (verified via Grep: only 3 results — definition + 2 call sites).
 - **Uncertainties**:
@@ -98,7 +99,7 @@ M  packages/skrebe-web/src/app/editor/[id]/page.tsx        (+1  -1;  createBundl
   - When `bundle.source` is undefined and we restore from a snapshot with non-empty `source`, the restored bundle becomes bilingual. Plan.md explicitly accepts this. The conditional-spread pattern produces `source: { text: snapshot.source }` (no other fields), losing any prior `source.segments` etc. — but since `bundle.source` was undefined in this branch, there were no prior fields to preserve. Symmetric for target.
   - `hasContentChanged` returns `true` for the case where the latest snapshot has empty `source: ''` and the current bundle has `source: undefined`. Both null-coalesce to `""`, so they compare equal — `hasContentChanged` returns `false` for that pair, which is correct (no content drift between snapshot's `''` and current's absent).
 - **Uncertainties**:
-  - When `snapshot.source === ''` and `bundle.source === undefined`, `restoreVersion` will produce `bundle.source = { text: '' }` — i.e., the restore *creates* a present-but-empty source where there was none before. Plan didn't explicitly address this corner. I went with: the snapshot is the source of truth for restore; if the user wants the restored bundle to remain target-only, they shouldn't have saved a snapshot. This is consistent with plan.md's "restoring brings back what was saved" framing.
+  - When `snapshot.source === ''` and `bundle.source === undefined`, `restoreVersion` will produce `bundle.source = { text: '' }` — i.e., the restore _creates_ a present-but-empty source where there was none before. Plan didn't explicitly address this corner. I went with: the snapshot is the source of truth for restore; if the user wants the restored bundle to remain target-only, they shouldn't have saved a snapshot. This is consistent with plan.md's "restoring brings back what was saved" framing.
 - **Deviations**: None.
 
 ### T-07: Update `storage/export.ts` fail-fast on missing target
@@ -135,23 +136,23 @@ M  packages/skrebe-web/src/app/editor/[id]/page.tsx        (+1  -1;  createBundl
 
 **Reviewer:** orchestrator (inline)
 
-| FR / criterion | Evidence | Verdict |
-|---|---|---|
-| FR-004: `createBundle({ source?, target?, title? })` accepts optional sides | `bundles.ts:9-16` (interface + signature) | PASS |
-| FR-004: zero-arg call returns bilingual empty bundle (back-compat) | `bundles.ts:21-26` (`isBilingual` branch sets both `hasSource` and `hasTarget` to true) | PASS |
-| T-05 ac: `createBundle({ target: '...' })` omits `source` field entirely | `bundles.ts:38` (conditional spread `...(hasSource && { source: ... })`) | PASS |
-| T-05 ac: `createBundle({ source: '...' })` omits `target` field entirely | `bundles.ts:39` (conditional spread `...(hasTarget && { target: ... })`) | PASS |
-| T-05 ac: `listBundlesWithPreview` uses optional chaining | `bundles.ts:115` (`b.source?.text`) | PASS |
-| T-05 ac: bundle stamped with imported `BUNDLE_VERSION` | `bundles.ts:30` (`version: BUNDLE_VERSION`) — already correct from Wave 1 | PASS |
-| FR-004: `createVersion` null-coalesces both sides | `versions.ts:16-17` (`bundle.source?.text ?? ""`, `bundle.target?.text ?? ""`) | PASS |
-| FR-004: `restoreVersion` conditional spread per plan.md | `versions.ts:62-67` (`withSafety.source ? { ...withSafety.source, text } : { text }`) | PASS |
-| FR-004: `hasContentChanged` null-coalesces both sides | `versions.ts:120-121` (`(bundle.source?.text ?? "")`) | PASS |
-| FR-004: `exportMarkdown` throws on missing target with exact message | `export.ts:34-36` (string matches FR-004 exactly) | PASS |
-| FR-005: `useSegments` reads `bundle.target?.text` with `:78` guard intact | `useSegments.ts:49`, `:96` (`prevTarget` early-return), `:78` guard retained at line 81 (renumbered post-edit) | PASS |
-| FR-005: `useVersionHistory` null-coalesces diff inputs | `useVersionHistory.ts:71`, `:80` (`bundle.target?.text ?? ""`, `bundle.source?.text ?? ""`) | PASS |
-| FR-005: `useTMIngestion` null-coalesces `deriveSegments()` calls | `useTMIngestion.ts:40-41` (`deriveSegments(bundle.source?.text ?? "")`) | PASS |
-| T-08 ac: no `bundle.{source,target}.text` direct reads remain in three hooks | grep evidence: `Grep("bundle\\.(source\\|target)\\.text", path=hooks/) → No matches found` | PASS |
-| FR-005: alignment check still passes for empty input | `useTMIngestion.ts:45` (`sourceParas.length === targetParas.length` — `(0,0) === (0,0)` is true) | PASS |
+| FR / criterion                                                               | Evidence                                                                                                       | Verdict                                           |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---- |
+| FR-004: `createBundle({ source?, target?, title? })` accepts optional sides  | `bundles.ts:9-16` (interface + signature)                                                                      | PASS                                              |
+| FR-004: zero-arg call returns bilingual empty bundle (back-compat)           | `bundles.ts:21-26` (`isBilingual` branch sets both `hasSource` and `hasTarget` to true)                        | PASS                                              |
+| T-05 ac: `createBundle({ target: '...' })` omits `source` field entirely     | `bundles.ts:38` (conditional spread `...(hasSource && { source: ... })`)                                       | PASS                                              |
+| T-05 ac: `createBundle({ source: '...' })` omits `target` field entirely     | `bundles.ts:39` (conditional spread `...(hasTarget && { target: ... })`)                                       | PASS                                              |
+| T-05 ac: `listBundlesWithPreview` uses optional chaining                     | `bundles.ts:115` (`b.source?.text`)                                                                            | PASS                                              |
+| T-05 ac: bundle stamped with imported `BUNDLE_VERSION`                       | `bundles.ts:30` (`version: BUNDLE_VERSION`) — already correct from Wave 1                                      | PASS                                              |
+| FR-004: `createVersion` null-coalesces both sides                            | `versions.ts:16-17` (`bundle.source?.text ?? ""`, `bundle.target?.text ?? ""`)                                 | PASS                                              |
+| FR-004: `restoreVersion` conditional spread per plan.md                      | `versions.ts:62-67` (`withSafety.source ? { ...withSafety.source, text } : { text }`)                          | PASS                                              |
+| FR-004: `hasContentChanged` null-coalesces both sides                        | `versions.ts:120-121` (`(bundle.source?.text ?? "")`)                                                          | PASS                                              |
+| FR-004: `exportMarkdown` throws on missing target with exact message         | `export.ts:34-36` (string matches FR-004 exactly)                                                              | PASS                                              |
+| FR-005: `useSegments` reads `bundle.target?.text` with `:78` guard intact    | `useSegments.ts:49`, `:96` (`prevTarget` early-return), `:78` guard retained at line 81 (renumbered post-edit) | PASS                                              |
+| FR-005: `useVersionHistory` null-coalesces diff inputs                       | `useVersionHistory.ts:71`, `:80` (`bundle.target?.text ?? ""`, `bundle.source?.text ?? ""`)                    | PASS                                              |
+| FR-005: `useTMIngestion` null-coalesces `deriveSegments()` calls             | `useTMIngestion.ts:40-41` (`deriveSegments(bundle.source?.text ?? "")`)                                        | PASS                                              |
+| T-08 ac: no `bundle.{source,target}.text` direct reads remain in three hooks | grep evidence: `Grep("bundle\\.(source\\                                                                       | target)\\.text", path=hooks/) → No matches found` | PASS |
+| FR-005: alignment check still passes for empty input                         | `useTMIngestion.ts:45` (`sourceParas.length === targetParas.length` — `(0,0) === (0,0)` is true)               | PASS                                              |
 
 **Extra/unneeded work check:** Two call-site updates (`app/page.tsx:37`, `app/editor/[id]/page.tsx:327`) needed to follow `createBundle` signature change. These are mechanical and bounded; they don't change the page-level UI behavior gated for Wave 4. No work outside Wave 3 scope was performed.
 
@@ -159,15 +160,15 @@ M  packages/skrebe-web/src/app/editor/[id]/page.tsx        (+1  -1;  createBundl
 
 **Reviewer:** orchestrator (inline)
 
-| Check | Finding | Verdict |
-|-------|---------|---------|
-| Confessed weak spots | T-05 conditional `sourceLanguage`/`targetLanguage` is the most consequential decision; it aligns with FR-001 and is internally consistent. T-08 early-return-prev is unreachable in practice but defensive. T-07 throw without caller-handling is bounded to Wave 4 per plan. | PASS |
-| Cross-task interactions | T-05 (createBundle) → T-12 (DEMO_BUNDLE_4 in Wave 4) will exercise omit-side behavior. T-06 (versions) ↔ T-08 (useVersionHistory) share snapshot shape — both null-coalesce consistently. T-07 (export) ↔ Wave 4 page UI: gap explicit and accepted. No conflicts. | PASS |
-| File responsibility | Each file's responsibility unchanged. `bundles.ts` grew by one interface (`CreateBundleInput`) — single-purpose. `versions.ts` retained 5 exported functions, all null-safe now. `useSegments.ts` introduced `prevTarget` local — symmetric across 3 callbacks, no duplication. | PASS |
-| Test quality | No new tests in Wave 3 (mechanical null-safety; behavior under bilingual op unchanged; target-only path lands in Wave 4 fixtures + Wave 5 manual smoke). All 319 skrebe-web tests + 420 text-core tests pass — regression coverage holds. | PASS |
-| Type safety | No `as any` introduced. `?? ""` and `?.text` patterns are TS-strict-null-safe. Conditional spreads `...(hasSource && { source: ... })` produce statically known shapes. | PASS |
-| Lint baseline | 0 errors, 19 warnings — verified pre-existing via stash baseline. Wave 3 added no new warnings. | PASS |
-| Style preferences (excluded) | n/a | n/a |
+| Check                        | Finding                                                                                                                                                                                                                                                                         | Verdict |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Confessed weak spots         | T-05 conditional `sourceLanguage`/`targetLanguage` is the most consequential decision; it aligns with FR-001 and is internally consistent. T-08 early-return-prev is unreachable in practice but defensive. T-07 throw without caller-handling is bounded to Wave 4 per plan.   | PASS    |
+| Cross-task interactions      | T-05 (createBundle) → T-12 (DEMO_BUNDLE_4 in Wave 4) will exercise omit-side behavior. T-06 (versions) ↔ T-08 (useVersionHistory) share snapshot shape — both null-coalesce consistently. T-07 (export) ↔ Wave 4 page UI: gap explicit and accepted. No conflicts.              | PASS    |
+| File responsibility          | Each file's responsibility unchanged. `bundles.ts` grew by one interface (`CreateBundleInput`) — single-purpose. `versions.ts` retained 5 exported functions, all null-safe now. `useSegments.ts` introduced `prevTarget` local — symmetric across 3 callbacks, no duplication. | PASS    |
+| Test quality                 | No new tests in Wave 3 (mechanical null-safety; behavior under bilingual op unchanged; target-only path lands in Wave 4 fixtures + Wave 5 manual smoke). All 319 skrebe-web tests + 420 text-core tests pass — regression coverage holds.                                       | PASS    |
+| Type safety                  | No `as any` introduced. `?? ""` and `?.text` patterns are TS-strict-null-safe. Conditional spreads `...(hasSource && { source: ... })` produce statically known shapes.                                                                                                         | PASS    |
+| Lint baseline                | 0 errors, 19 warnings — verified pre-existing via stash baseline. Wave 3 added no new warnings.                                                                                                                                                                                 | PASS    |
+| Style preferences (excluded) | n/a                                                                                                                                                                                                                                                                             | n/a     |
 
 **Verdict:** Wave 3 is a clean PASS on both stages. No fix cycle required.
 
@@ -177,12 +178,12 @@ M  packages/skrebe-web/src/app/editor/[id]/page.tsx        (+1  -1;  createBundl
 
 ### Tasks (deferred)
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-09 | `SplitView` single-pane mode + header rules | L | Yes — Wave 3 complete |
-| T-10 | `EditorView` single-pane gating | S | Yes |
-| T-11 | `app/editor/[id]/page.tsx` null-coalesce + footer "—" | M | Yes |
-| T-12 | Demo fixtures — bump to v0.3 + add `DEMO_BUNDLE_4` | S | Yes |
+| Task | Title                                                 | Effort | Dependencies Met?     |
+| ---- | ----------------------------------------------------- | ------ | --------------------- |
+| T-09 | `SplitView` single-pane mode + header rules           | L      | Yes — Wave 3 complete |
+| T-10 | `EditorView` single-pane gating                       | S      | Yes                   |
+| T-11 | `app/editor/[id]/page.tsx` null-coalesce + footer "—" | M      | Yes                   |
+| T-12 | Demo fixtures — bump to v0.3 + add `DEMO_BUNDLE_4`    | S      | Yes                   |
 
 ### Files to Modify (Wave 4)
 

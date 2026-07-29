@@ -41,36 +41,39 @@ EditorPage (React)
 
 ### Key Files
 
-| File | Purpose | Action |
-|------|---------|--------|
-| `packages/text-core/src/annotations.ts` | SuggestionCandidate + SuggestionSource types | ENHANCE |
-| `packages/text-core/src/index.ts` | Export new types | ENHANCE |
-| `packages/skrebe-web/src/app/api/suggest/route.ts` | LLM suggestion API route | CREATE |
-| `packages/skrebe-web/src/services/suggestService.ts` | Client wrapper for /api/suggest | CREATE |
-| `packages/skrebe-web/src/hooks/useSuggestions.ts` | Suggestion cache + bridge hook | CREATE |
-| `packages/skrebe-web/src/lib/editor/lint-decorations.ts` | suggestionBridge + applyCandidateInEditor | ENHANCE |
-| `packages/skrebe-web/src/components/AnnotationTooltip.tsx` | Candidates section in tooltip | ENHANCE |
-| `packages/skrebe-web/src/components/IssueRow.tsx` | Expandable rows with candidates | ENHANCE |
-| `packages/skrebe-web/src/components/IssuesPanel.tsx` | Pass suggestion props to rows | ENHANCE |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | Wire hook, handler, pass props | ENHANCE |
-| `packages/skrebe-web/src/app/globals.css` | Candidate list CSS | ENHANCE |
+| File                                                       | Purpose                                      | Action  |
+| ---------------------------------------------------------- | -------------------------------------------- | ------- |
+| `packages/text-core/src/annotations.ts`                    | SuggestionCandidate + SuggestionSource types | ENHANCE |
+| `packages/text-core/src/index.ts`                          | Export new types                             | ENHANCE |
+| `packages/skrebe-web/src/app/api/suggest/route.ts`         | LLM suggestion API route                     | CREATE  |
+| `packages/skrebe-web/src/services/suggestService.ts`       | Client wrapper for /api/suggest              | CREATE  |
+| `packages/skrebe-web/src/hooks/useSuggestions.ts`          | Suggestion cache + bridge hook               | CREATE  |
+| `packages/skrebe-web/src/lib/editor/lint-decorations.ts`   | suggestionBridge + applyCandidateInEditor    | ENHANCE |
+| `packages/skrebe-web/src/components/AnnotationTooltip.tsx` | Candidates section in tooltip                | ENHANCE |
+| `packages/skrebe-web/src/components/IssueRow.tsx`          | Expandable rows with candidates              | ENHANCE |
+| `packages/skrebe-web/src/components/IssuesPanel.tsx`       | Pass suggestion props to rows                | ENHANCE |
+| `packages/skrebe-web/src/app/editor/[id]/page.tsx`         | Wire hook, handler, pass props               | ENHANCE |
+| `packages/skrebe-web/src/app/globals.css`                  | Candidate list CSS                           | ENHANCE |
 
 ---
 
 ## Implementation Phases
 
 ### Wave 1: Foundation (types + API + bridge)
+
 - Add SuggestionCandidate/SuggestionSource types to text-core
 - Create /api/suggest route
 - Create suggestService client wrapper
 - Add suggestionBridge + applyCandidateInEditor to lint-decorations
 
 ### Wave 2: Hook + Tooltip (core UI)
+
 - Create useSuggestions hook
 - Extend createTooltipDOM with candidates section
 - Add candidate list CSS
 
 ### Wave 3: Panel + Integration (complete feature)
+
 - Make IssueRow expandable with candidates
 - Update IssuesPanel to pass suggestion props
 - Wire everything in EditorPage
@@ -81,17 +84,18 @@ EditorPage (React)
 ## Dependencies & Risks
 
 ### Dependencies
+
 - `@ai-sdk/google` + `ai` — already installed
 - `GOOGLE_GENERATIVE_AI_API_KEY` — already configured
 
 ### Risks
 
-| Risk | Mitigation |
-|------|------------|
-| LLM returns invalid JSON | Parse with try/catch, return empty candidates on failure |
-| Tooltip DOM update after close | Check if tooltip is still connected to DOM before appending |
-| Stale annotation ranges | Reuse existing staleness detection from applyFixInEditor |
-| API cost from excessive LLM calls | On-demand only (user clicks), cache by annotation ID |
+| Risk                              | Mitigation                                                  |
+| --------------------------------- | ----------------------------------------------------------- |
+| LLM returns invalid JSON          | Parse with try/catch, return empty candidates on failure    |
+| Tooltip DOM update after close    | Check if tooltip is still connected to DOM before appending |
+| Stale annotation ranges           | Reuse existing staleness detection from applyFixInEditor    |
+| API cost from excessive LLM calls | On-demand only (user clicks), cache by annotation ID        |
 
 ---
 
@@ -107,6 +111,7 @@ EditorPage (React)
 **Selected Approach:** Bridge Pattern
 
 **Key Factors:**
+
 - Module-level bridge avoids needing external state library (Redux, Zustand)
 - On-demand LLM fetch controls API costs while providing immediate value from static candidates
 - Additive to existing tooltip/panel — no breaking changes to existing "Apply fix" behavior

@@ -21,17 +21,17 @@ The cwd-anchor in `baseline.ts`/`snapshot.ts` is satisfied by `working-directory
 
 This is the one architectural choice with real trade-offs. Three candidates considered:
 
-| Approach | Toggle | Pros | Cons |
-|----------|--------|------|------|
-| **A: Env var (chosen)** | `EVAL_STANDALONE=1` | Zero CLI surface change; explicit; deterministic; CI sets it once at job level | Magic string; needs documentation |
-| B: CLI flag | `--standalone` | Discoverable in flag list | Adds CLI surface; redundant with `PAPIA_API_KEY` env requirement |
-| C: Implicit on `PAPIA_API_KEY` presence | (none) | Zero new surface | **Breaks local dev**: `.env.local` typically has the key for `next dev`, so default `pnpm eval` would silently switch modes |
+| Approach                                | Toggle              | Pros                                                                           | Cons                                                                                                                        |
+| --------------------------------------- | ------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| **A: Env var (chosen)**                 | `EVAL_STANDALONE=1` | Zero CLI surface change; explicit; deterministic; CI sets it once at job level | Magic string; needs documentation                                                                                           |
+| B: CLI flag                             | `--standalone`      | Discoverable in flag list                                                      | Adds CLI surface; redundant with `PAPIA_API_KEY` env requirement                                                            |
+| C: Implicit on `PAPIA_API_KEY` presence | (none)              | Zero new surface                                                               | **Breaks local dev**: `.env.local` typically has the key for `next dev`, so default `pnpm eval` would silently switch modes |
 
 **Decision: Approach A.** The runner reads `process.env.EVAL_STANDALONE === '1'`. Workflow sets it explicitly:
 
 ```yaml
 env:
-  EVAL_STANDALONE: '1'
+  EVAL_STANDALONE: "1"
   PAPIA_API_KEY: ${{ secrets.PAPIA_API_KEY }}
 ```
 
@@ -71,10 +71,10 @@ Local dev keeps the existing `pnpm eval` behavior (HTTP against `localhost:3001`
 
 ```ts
 async function callTranslate(text: string): Promise<TranslateResponse> {
-  if (process.env.EVAL_STANDALONE === '1') {
+  if (process.env.EVAL_STANDALONE === "1") {
     return callStandalone(text);
   }
-  return callHttp(text);  // existing implementation, renamed
+  return callHttp(text); // existing implementation, renamed
 }
 
 async function callStandalone(text: string): Promise<TranslateResponse> {
@@ -108,19 +108,19 @@ name: Eval
 
 on:
   schedule:
-    - cron: '0 9 * * 1'  # Mondays 09:00 UTC
+    - cron: "0 9 * * 1" # Mondays 09:00 UTC
   workflow_dispatch: {}
   pull_request:
     paths:
-      - 'packages/text-core/src/alupec/**'
-      - 'packages/skrebe-web/src/services/translate*'
-      - 'packages/skrebe-web/src/lib/translate-prompt.ts'
-      - 'packages/skrebe-web/src/eval/**'
-      - 'packages/skrebe-web/eval/**'
-      - 'packages/skrebe-web/e2e/llm-regression/**'
-      - 'packages/llm-core/src/prompts/translate-prompt.ts'
-      - 'packages/llm-core/src/providers/gemini.ts'
-      - 'arkhe/eval/**'
+      - "packages/text-core/src/alupec/**"
+      - "packages/skrebe-web/src/services/translate*"
+      - "packages/skrebe-web/src/lib/translate-prompt.ts"
+      - "packages/skrebe-web/src/eval/**"
+      - "packages/skrebe-web/eval/**"
+      - "packages/skrebe-web/e2e/llm-regression/**"
+      - "packages/llm-core/src/prompts/translate-prompt.ts"
+      - "packages/llm-core/src/providers/gemini.ts"
+      - "arkhe/eval/**"
 
 concurrency:
   group: eval-${{ github.ref }}
@@ -138,7 +138,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      EVAL_STANDALONE: '1'
+      EVAL_STANDALONE: "1"
       PAPIA_API_KEY: ${{ secrets.PAPIA_API_KEY }}
     steps:
       - uses: actions/checkout@v6
@@ -217,6 +217,7 @@ Add to `README.md` (next to existing badges or in a new "Status" section):
 **Option chosen**: Add a section to existing `RELEASING.md` (rather than creating a new doc file) — eval CI is closely tied to the release decision-making process.
 
 Section content:
+
 - Trigger matrix and rationale (1 paragraph; cross-link to spec 033)
 - How to inspect eval failures (artifact location + diff Markdown structure)
 - Baseline update protocol: `pnpm -C packages/skrebe-web eval --update-baseline` locally, commit `arkhe/eval/gemini-2.5-flash-baseline.json` with explicit justification, push to a PR for review
@@ -283,14 +284,14 @@ Section content:
 
 ## Risks & Mitigations (from spec.md, refined)
 
-| Risk | Mitigation in this plan |
-|------|------------------------|
-| Standalone vs HTTP output divergence | W2 parity test (3+ golden pairs); W4 smoke compares standalone snapshot to baseline (which was generated via HTTP path) |
-| `topK: 1` semantics differ between `@google/generative-ai` SDK and Vercel AI SDK | W1 unit test asserts `topK` reaches `generationConfig`; W2 parity test catches any behavioral divergence |
-| Path filter false negatives | `workflow_dispatch` escape hatch; weekly cron catches drift; quarterly housekeeping audit of path list |
-| Sticky comment action upgrade breaking | Pin `@v2` and review before bumping; `header: eval-regression` lookup is stable in v2.x |
-| Forgotten `PAPIA_API_KEY` secret | "Verify API key present" step fails loudly with `::error::` annotation |
-| Concurrent runs on same branch | `concurrency.cancel-in-progress: true` |
+| Risk                                                                             | Mitigation in this plan                                                                                                 |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Standalone vs HTTP output divergence                                             | W2 parity test (3+ golden pairs); W4 smoke compares standalone snapshot to baseline (which was generated via HTTP path) |
+| `topK: 1` semantics differ between `@google/generative-ai` SDK and Vercel AI SDK | W1 unit test asserts `topK` reaches `generationConfig`; W2 parity test catches any behavioral divergence                |
+| Path filter false negatives                                                      | `workflow_dispatch` escape hatch; weekly cron catches drift; quarterly housekeeping audit of path list                  |
+| Sticky comment action upgrade breaking                                           | Pin `@v2` and review before bumping; `header: eval-regression` lookup is stable in v2.x                                 |
+| Forgotten `PAPIA_API_KEY` secret                                                 | "Verify API key present" step fails loudly with `::error::` annotation                                                  |
+| Concurrent runs on same branch                                                   | `concurrency.cancel-in-progress: true`                                                                                  |
 
 ---
 
@@ -298,14 +299,14 @@ Section content:
 
 Reviewed against [GATES.md](../../arkhe-claude-plugins/plugins/core/skills/sdlc-develop/GATES.md) escalation triggers:
 
-| Trigger | Hit? |
-|---------|------|
-| Database schema changes | No |
-| Security implementation (JWT/OAuth/encryption) | No |
-| Breaking API changes | No |
-| New service/module creation | No (extending existing modules only) |
-| Multi-service architecture decisions | No |
-| Performance-critical algorithm changes | No |
+| Trigger                                        | Hit?                                 |
+| ---------------------------------------------- | ------------------------------------ |
+| Database schema changes                        | No                                   |
+| Security implementation (JWT/OAuth/encryption) | No                                   |
+| Breaking API changes                           | No                                   |
+| New service/module creation                    | No (extending existing modules only) |
+| Multi-service architecture decisions           | No                                   |
+| Performance-critical algorithm changes         | No                                   |
 
 **No RFC required.** Spec + plan in `arkhe/specs/033-eval-ci-integration/` are sufficient.
 

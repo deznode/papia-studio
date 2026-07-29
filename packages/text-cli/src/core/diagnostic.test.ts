@@ -46,12 +46,44 @@ describe("offsetToLineCol", () => {
 describe("computeSummary", () => {
   it("counts errors and warnings; ignores info", () => {
     const diags: Diagnostic[] = [
-      { ruleId: "r1", severity: "error", message: "", filePath: null, line: 1, column: 1 },
-      { ruleId: "r2", severity: "warning", message: "", filePath: null, line: 1, column: 1 },
-      { ruleId: "r3", severity: "warning", message: "", filePath: null, line: 1, column: 1 },
-      { ruleId: "r4", severity: "info", message: "", filePath: null, line: 1, column: 1 },
+      {
+        ruleId: "r1",
+        severity: "error",
+        message: "",
+        filePath: null,
+        line: 1,
+        column: 1,
+      },
+      {
+        ruleId: "r2",
+        severity: "warning",
+        message: "",
+        filePath: null,
+        line: 1,
+        column: 1,
+      },
+      {
+        ruleId: "r3",
+        severity: "warning",
+        message: "",
+        filePath: null,
+        line: 1,
+        column: 1,
+      },
+      {
+        ruleId: "r4",
+        severity: "info",
+        message: "",
+        filePath: null,
+        line: 1,
+        column: 1,
+      },
     ];
-    expect(computeSummary(diags, 1)).toEqual({ files: 1, errors: 1, warnings: 2 });
+    expect(computeSummary(diags, 1)).toEqual({
+      files: 1,
+      errors: 1,
+      warnings: 2,
+    });
   });
 
   it("returns zeros for empty diagnostics", () => {
@@ -66,7 +98,9 @@ describe("computeSummary", () => {
 describe("fromLinterMatch", () => {
   it("maps an error annotation with fix data", () => {
     const text = "abc ç xyz";
-    const anno = baseAnnotation({ range: { side: "target", start: 4, end: 5 } });
+    const anno = baseAnnotation({
+      range: { side: "target", start: 4, end: 5 },
+    });
     const diag = fromLinterMatch(anno, "/tmp/foo.md", text);
     expect(diag).toMatchObject({
       ruleId: "ALUPEC_FORBIDDEN_CEDILLA",

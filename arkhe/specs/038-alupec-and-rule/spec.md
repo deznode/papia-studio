@@ -27,7 +27,7 @@ Replace the linguistically incorrect `ALUPEC_FUNC_I_TO_E` linter rule with a con
 The current `ALUPEC_FUNC_I_TO_E` rule autofixes Kriolu `i` → `e` for the "and" conjunction. This is wrong on three axes:
 
 - **Spec-wrong**: Official ALUPEC (Decreto-Lei n.º 67/98, institutionalized by n.º 8/2009) reserves the letter `y` for the copulative conjunction, not `e`.
-- **Direction-wrong**: Portuguese (the influence we're avoiding) uses `e` for "and"; the rule's autofix produces *more* Portuguese-influenced text, not less.
+- **Direction-wrong**: Portuguese (the influence we're avoiding) uses `e` for "and"; the rule's autofix produces _more_ Portuguese-influenced text, not less.
 - **Semantically harmful**: `e`/`é` is the Kriolu copula ("is"). Replacing `i` with `e` flips meaning in casual writing — e.g. `Fásil di lé i skrebi` ("easy to read AND write") → `Fásil di lé e skrebi` ("easy to read IS write").
 
 Additional grammatical context: per APiCS Survey 31 (Brava — the dialect of primary interest), `ku` is the preferred form for **noun-phrase coordination** (`pai ku mai`, `Pandas ku NumPy`); `y`/`i` are for **clausal coordination**.
@@ -43,6 +43,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Remove the rule definition, its export, its `computeExpected` case, and its references from default rule bundles. The autofix `i → e` is linguistically incorrect and must not ship in any form.
 
 **Acceptance Criteria:**
+
 - [ ] `I_TO_E_RULE` is deleted from `packages/text-core/src/alupec/rules/function-words.ts`
 - [ ] `I_TO_E_RULE` is removed from `FUNCTION_WORD_RULES` array
 - [ ] `case 'ALUPEC_FUNC_I_TO_E':` is removed from `computeExpected` in `linter.ts`
@@ -56,9 +57,10 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** A document-level rule that flags intra-document inconsistency in the choice of "and" conjunction. Fires when at least two of `{i, e, y}` appear as standalone "and" tokens **and the minority variant has ≥2 occurrences**. Tolerates a single typo. No autofix.
 
 **Acceptance Criteria:**
+
 - [ ] Rule `id: 'ALUPEC_FUNC_AND_CONSISTENCY'`, `category: 'function-word'`, `severity: 'warning'`, no autofix (no `computeExpected` case)
 - [ ] Implemented via `validate(text, dialect)` callback (document-level, not pattern-based)
-- [ ] Tokenizer skips: fenced code blocks (``` ```...``` ```), inline code spans (`` `...` ``), YAML/MDX frontmatter, sentence-initial capital `I` (English pronoun), sentence-initial `É` (copula with diacritic)
+- [ ] Tokenizer skips: fenced code blocks (` `...` `), inline code spans (`` `...` ``), YAML/MDX frontmatter, sentence-initial capital `I` (English pronoun), sentence-initial `É` (copula with diacritic)
 - [ ] Counts standalone `i`/`e`/`y` tokens (surrounded by whitespace or punctuation, case-insensitive but excluding the skip cases above)
 - [ ] Fires when ≥2 variants are present AND the minority variant ≥2 occurrences; produces one `RuleMatch` per minority-variant token (so the user sees each instance highlighted)
 - [ ] Included in `FUNCTION_WORD_RULES` and `ALL_ALUPEC_RULES`
@@ -74,6 +76,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Educational rule, registered only when `alupec.strictSpec: true`. Nudges toward spec-correct forms: `ku` for noun-phrase coordination (preferred), `y`/`i` for clausal coordination. Hard-flags `e` as "and". No autofix.
 
 **Acceptance Criteria:**
+
 - [ ] Rule `id: 'ALUPEC_FUNC_AND_SPEC'`, `category: 'function-word'`, `severity: 'info'`, no autofix
 - [ ] **Not** included in `FUNCTION_WORD_RULES` (opt-in only)
 - [ ] `createLinter(options?: { strictSpec?: boolean })` registers `AND_SPEC_RULE` only when `strictSpec === true`
@@ -92,6 +95,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** New configuration knob `alupec.strictSpec: boolean` (default `false`). `papia.config.json` is canonical; VS Code setting `alupec.strictSpec` is fallback when no config file is present. Only `@papia/text-core` linter reads this — LLM prompts do not branch on it.
 
 **Acceptance Criteria:**
+
 - [ ] `packages/text-core/src/config/schema.ts` adds `alupec: z.object({ strictSpec: z.boolean().optional() }).strict().optional()` to `papiaConfigSchema`
 - [ ] No `version` bump (additive change, still `version: 1`)
 - [ ] `parsePapiaConfig` accepts both `{ version: 1 }` (no `alupec` key) and `{ version: 1, alupec: { strictSpec: true } }`
@@ -110,8 +114,9 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Replace the wrong line in `alupec-rules.ts` (currently says `"e" not "i" (prepositions)` — wrong twice) with policy-correct text. Prompt remains preference-agnostic (no `strictSpec` branching) to preserve prompt-caching.
 
 **Acceptance Criteria:**
+
 - [ ] `packages/llm-core/src/prompts/alupec-rules.ts:10` no longer contains `"e" not "i"` substring
-- [ ] New text reads (approximately): *"For 'and': prefer `ku` to coordinate noun phrases (`pai ku mai`, `Pandas ku NumPy`); `y`/`i` for clausal coordination. Never substitute `e` for 'and' — `e`/`é` means 'is'."*
+- [ ] New text reads (approximately): _"For 'and': prefer `ku` to coordinate noun phrases (`pai ku mai`, `Pandas ku NumPy`); `y`/`i` for clausal coordination. Never substitute `e` for 'and' — `e`/`é` means 'is'."_
 - [ ] Conjunction is no longer mislabeled as preposition
 - [ ] Snapshot/unit test on `ALUPEC_RULES_SUMMARY` updated if one exists
 
@@ -122,6 +127,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Two new `TranslationExample` entries in `examples.ts` demonstrate the policy: one NP-coordination case using `ku`, one clausal-coordination case using `i` or `y`.
 
 **Acceptance Criteria:**
+
 - [ ] At least one example contains NP coordination with `ku` (e.g., source: "Apples and oranges fell from the tree." → target uses `ku`)
 - [ ] At least one example contains clausal coordination with `i` or `y` (e.g., source: "He reads and writes every day." → target uses `i` or `y`)
 - [ ] Neither new example uses `e` for "and"
@@ -133,6 +139,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Add the missing "and" forms to `alupec-wordlist.json`. The audit confirmed only `konformi`, `mas`, `pamódi` exist as `pos: conj` today; `ku`, `y`, `i` are missing. Add them with appropriate dialect and `alupec_verified` flags. **Do not** add `e` as a conjunction — it would legitimize Portuguese interference.
 
 **Acceptance Criteria:**
+
 - [ ] `ku` added as `pos: conj` with `english: "and / with"`, `dialect: "common"`, `alupec_verified: true`
 - [ ] `y` added as `pos: conj` with `english: "and"`, `dialect: "common"`, `alupec_verified: true`, note that this is the spec form
 - [ ] `i` added as `pos: conj` with `english: "and"`, `dialect: "common"`, `alupec_verified: false` (widely used but not spec)
@@ -147,6 +154,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Line 48 of `.claude/skills/kriolu-prompt-expert/SKILL.md` literally encodes both `"Copula: e (is)"` and `"Conjunction: e (and)"`. The conjunction line must be rewritten to match the new policy.
 
 **Acceptance Criteria:**
+
 - [ ] Skill no longer asserts that `e` is the correct form for "and"
 - [ ] Skill mentions `ku` (NP), `y`/`i` (clause), and the homonymy risk with `e` (copula)
 - [ ] grep for `"e" (and)` or `Conjunction: e` returns no results in `.claude/skills/`
@@ -158,6 +166,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Rewrite the deep-dive section for the old rule and add a glossary section explaining the four-way choice.
 
 **Acceptance Criteria:**
+
 - [ ] `docs/skrebe/alupec-linting-deep-dive.md` §5.5 is rewritten around `AND_CONSISTENCY_RULE` and `AND_SPEC_RULE` (no references to `I_TO_E_RULE` remain except possibly in a "removed in spec 038" note)
 - [ ] `docs/glossary.md` gains entries for `i`, `e`, `y`, `ku` under "Kriolu Language Terms", each with a one-line note about what they mean and when they're used
 - [ ] ADR-0013 created under `docs/adr/` capturing the linguistic rationale, the four forms, the consistency-first rule design, the source-of-truth decision (`papia.config.json`), and links to APiCS Survey 31 + Wikipedia ALUPEC
@@ -169,6 +178,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** Two new test cases in `golden-pairs.json` exercise the new policy: one NP coordination, one clausal.
 
 **Acceptance Criteria:**
+
 - [ ] `gp-019` tests NP coordination — `expectedKeywords` includes `ku`; `forbiddenPatterns` includes `e` between the two NPs and a Portuguese-style coordination
 - [ ] `gp-020` tests clausal coordination — `expectedKeywords` includes `i` OR `y` (either acceptable); `forbiddenPatterns` excludes `e` as "and"
 - [ ] Both pairs pass the LLM regression harness (validated in Phase 4 implementation gate)
@@ -180,6 +190,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 **Description:** The file that triggered this work must show 0 conjunction warnings under default settings and produce useful nudges under `strictSpec: true`.
 
 **Acceptance Criteria:**
+
 - [ ] `skola-research/content/courses/intro-python/microlearn-kea/o-ki-e-python-intro/brief.mdx` produces **0** warnings from `AND_CONSISTENCY_RULE` and **0** matches from `AND_SPEC_RULE` (default)
 - [ ] With `alupec.strictSpec: true`, the same file produces info-level matches at `Pandas i NumPy`, `TensorFlow i PyTorch`, and `Tek Experts i Sonatel`, each suggesting `ku` (NP-coordination case)
 - [ ] Clausal `i` cases in the file (e.g. `Fásil di lé i skrebi` line 18) produce **0** matches even under `strictSpec: true`
@@ -189,16 +200,19 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 ## Constraints
 
 ### Performance
+
 - Document-level `validate` callback in `AND_CONSISTENCY_RULE` must remain O(n) over the document; single linear pass through tokens
 - No additional dependencies (no new npm packages)
 - LLM prompt remains preference-agnostic to preserve prompt-cache hits (no `strictSpec` branching in prompt construction)
 
 ### Security
+
 - `alupec.strictSpec` is a boolean — no string-input pathways, no risk of injection
 - `papia.config.json` consumed via existing `parsePapiaConfig` (Zod-validated) — no new attack surface
 - Untrusted workspace handling: `alupec.strictSpec` is safe to set from workspace config (boolean only, no executable side-effect)
 
 ### Compatibility
+
 - Additive change to `papiaConfigSchema` — no `version` bump; existing `papia.config.json` files without an `alupec` key continue to parse successfully
 - Existing source MDX/MD files do not require migration
 - Translation Memory entries do not require migration
@@ -206,6 +220,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 - VS Code extension version: add `alupec.strictSpec` setting; no breaking changes to existing settings
 
 ### Dependencies
+
 - `@papia/text-core` (existing) — adds `alupec.strictSpec` to schema and `createLinter` signature
 - `@papia/vscode-papia` (existing) — extends `loader.ts` and `package.json` contributes block
 - `@papia/llm-core` (existing) — edits two prompt files
@@ -216,7 +231,7 @@ See ADR-0013 (to be created in Phase 2) and project memory `alupec_and_conjuncti
 
 ## Out of Scope
 
-- MDX AST awareness, foreign-token allowlist, frontmatter language scoping, code-fence skipping for *other* rules (separate spec for broader linter UX)
+- MDX AST awareness, foreign-token allowlist, frontmatter language scoping, code-fence skipping for _other_ rules (separate spec for broader linter UX)
 - `cspell-kea` npm publish ceremony (separate spec)
 - Dialect-aware "and" preference (Sotavento vs Barlavento) — single `strictSpec` knob only
 - Re-prompting existing LLM-generated content that may currently contain `e` as "and" — new prompt fixes future generations; the consistency rule surfaces the legacy via warnings, but no codemod

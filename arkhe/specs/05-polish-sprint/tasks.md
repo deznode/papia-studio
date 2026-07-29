@@ -53,14 +53,14 @@ graph TD
 
 ## Summary
 
-| Wave | Tasks | Effort | Status |
-|------|-------|--------|--------|
-| 1 | T-01, T-05, T-06, T-07, T-14 | S+S+S+M+S = 7-10h | ✅ Complete |
-| 2 | T-02, T-03, T-08, T-09, T-11, T-13 | M+M+M+M+M+S = 11-17h | ✅ Complete |
-| 3 | T-04, T-10 | M+L = 6-12h | ✅ Complete |
-| 4 | T-12 | M = 2-4h | ✅ Complete |
-| 5 | T-15 | L = 4-8h | ⏳ Pending |
-| **Total** | **15 tasks** | **30-51h** | **14/15 Complete** |
+| Wave      | Tasks                              | Effort               | Status             |
+| --------- | ---------------------------------- | -------------------- | ------------------ |
+| 1         | T-01, T-05, T-06, T-07, T-14       | S+S+S+M+S = 7-10h    | ✅ Complete        |
+| 2         | T-02, T-03, T-08, T-09, T-11, T-13 | M+M+M+M+M+S = 11-17h | ✅ Complete        |
+| 3         | T-04, T-10                         | M+L = 6-12h          | ✅ Complete        |
+| 4         | T-12                               | M = 2-4h             | ✅ Complete        |
+| 5         | T-15                               | L = 4-8h             | ⏳ Pending         |
+| **Total** | **15 tasks**                       | **30-51h**           | **14/15 Complete** |
 
 > **Verified**: 2026-02-03 — All code verified via unit tests (157 passing) and Playwright UI inspection.
 
@@ -73,9 +73,11 @@ graph TD
 **Files**: `packages/text-core/src/alupec/types.ts`
 
 ### Description
+
 Remove the `autofix` field from the ALUPECRule interface (lines 31-34).
 
 ### Acceptance Criteria
+
 - [x] Remove `autofix?: { search: RegExp; replace: string; }` from ALUPECRule interface
 - [x] TypeScript compiles (will fail until T-02 and T-03 complete)
 
@@ -88,9 +90,11 @@ Remove the `autofix` field from the ALUPECRule interface (lines 31-34).
 **Files**: `packages/text-core/src/alupec/linter.ts`
 
 ### Description
+
 Add `computeExpected()` function that computes the expected correction based on rule ID.
 
 ### Acceptance Criteria
+
 - [x] Add `computeExpected(ruleId: string, matchedWord: string): string | undefined`
 - [x] Add `preserveCase(source: string, target: string): string`
 - [x] Replace `rule.autofix` usage in `runRule()` with `computeExpected()`
@@ -106,9 +110,11 @@ Add `computeExpected()` function that computes the expected correction based on 
 **Files**: `packages/text-core/src/alupec/rules/*.ts`
 
 ### Description
+
 Remove the `autofix` property from all 11 rule definitions.
 
 ### Acceptance Criteria
+
 - [x] Remove autofix from forbidden-chars.ts (2 rules)
 - [x] Remove autofix from digraphs.ts (1 rule)
 - [x] Remove autofix from calques.ts (3 rules)
@@ -124,9 +130,11 @@ Remove the `autofix` property from all 11 rule definitions.
 **Files**: `packages/text-core/src/alupec/__tests__/linter.safe-autofix.test.ts` (NEW)
 
 ### Description
+
 Add comprehensive unit tests for safe autofix implementation.
 
 ### Acceptance Criteria
+
 - [x] Test DIGRAPH_TX only replaces word-initial ch
 - [x] Test case preservation for calques
 - [x] Test all function word rules
@@ -140,9 +148,11 @@ Add comprehensive unit tests for safe autofix implementation.
 **Files**: `packages/text-core/src/dialect/mapping.ts` (NEW)
 
 ### Description
+
 Create shared utility for mapping between dialect type systems.
 
 ### Acceptance Criteria
+
 - [x] Create `packages/text-core/src/dialect/mapping.ts`
 - [x] Export mapping functions
 - [x] Export from text-core index
@@ -156,9 +166,11 @@ Create shared utility for mapping between dialect type systems.
 **Files**: `packages/text-core/src/alupec/rules/tma-consistency.ts`
 
 ### Description
+
 Update TMA marker sets with research-documented values.
 
 ### Acceptance Criteria
+
 - [x] Update TMAMarker type
 - [x] Update DIALECT_MARKERS.sotavento with multi-word markers
 - [x] Verify multi-word markers work
@@ -172,9 +184,11 @@ Update TMA marker sets with research-documented values.
 **Files**: `packages/skrebe-web/src/lib/storage/db.ts`
 
 ### Description
+
 Add version 2 schema with userWords table.
 
 ### Acceptance Criteria
+
 - [x] Define UserWord interface
 - [x] Add userWords table
 - [x] Add version(2).stores()
@@ -189,9 +203,11 @@ Add version 2 schema with userWords table.
 **Files**: `packages/skrebe-web/src/lib/storage/user-words.ts` (NEW)
 
 ### Description
+
 Create service class for user word CRUD operations.
 
 ### Acceptance Criteria
+
 - [x] Implement create, update, delete, getAll, get
 - [x] Implement searchByPrefix
 - [x] Implement import/export
@@ -205,9 +221,11 @@ Create service class for user word CRUD operations.
 **Files**: `packages/text-core/src/alupec/wordlist-merged.ts` (NEW)
 
 ### Description
+
 Create MergedWordList class with O(1) lookups.
 
 ### Acceptance Criteria
+
 - [x] Create class with constructor accepting userWords
 - [x] Implement hasWord, getEntry with O(1) lookup
 - [x] Implement filterByDialect
@@ -222,9 +240,11 @@ Create MergedWordList class with O(1) lookups.
 **Files**: `packages/skrebe-web/src/components/WordListPanel.tsx` (NEW)
 
 ### Description
+
 Create sidebar panel following GlossaryPanel pattern.
 
 ### Acceptance Criteria
+
 - [x] Header with search and buttons
 - [x] Scrollable word list
 - [x] Edit/delete actions
@@ -239,9 +259,11 @@ Create sidebar panel following GlossaryPanel pattern.
 **Files**: `packages/skrebe-web/src/components/UserWordForm.tsx` (NEW)
 
 ### Description
+
 Create form dialog for adding/editing user words.
 
 ### Acceptance Criteria
+
 - [x] Fields: word, english, dialect, pos, notes
 - [x] Validation
 - [x] Create and edit modes
@@ -255,9 +277,11 @@ Create form dialog for adding/editing user words.
 **Files**: `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 ### Description
+
 Integrate WordListPanel and connect to linter.
 
 ### Acceptance Criteria
+
 - [x] Add wordlist to RightPanel type
 - [x] Add state and load on mount
 - [x] Pass userWords to useAnnotations
@@ -272,9 +296,11 @@ Integrate WordListPanel and connect to linter.
 **Files**: `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 ### Description
+
 Replace local function with shared utility.
 
 ### Acceptance Criteria
+
 - [x] Import from @papia/text-core
 - [x] Remove local function
 - [x] Update type imports
@@ -288,9 +314,11 @@ Replace local function with shared utility.
 **Files**: `docs/skrebe/30-research/kriolu-orthography-sources.md`
 
 ### Description
+
 Update documentation with research findings.
 
 ### Acceptance Criteria
+
 - [x] Add TMA Markers section
 - [x] Add phonological differences
 - [x] Add sources
@@ -304,9 +332,11 @@ Update documentation with research findings.
 **Files**: `docs/skrebe/90-archive/polish-sprint-bugs.md` (NEW)
 
 ### Description
+
 Execute manual testing checklist.
 
 ### Acceptance Criteria
+
 - [ ] Complete all checklist items
 - [ ] Test safe autofix: "chachado" → "txachado"
 - [ ] Test user words

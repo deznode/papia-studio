@@ -18,23 +18,23 @@ Wave 2 builds the runnable eval harness on top of Wave 1's shared scoring module
 
 ## Wave Tasks Completed
 
-| Task | Title | Files Touched |
-|------|-------|---------------|
-| T-03 | Eval runner CLI | `packages/skrebe-web/src/eval/runner.ts` (new), `packages/skrebe-web/src/eval/snapshot.ts` (new), `packages/skrebe-web/package.json`, `packages/text-core/package.json` (added `require` to exports) |
+| Task | Title                      | Files Touched                                                                                                                                                                                                     |
+| ---- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-03 | Eval runner CLI            | `packages/skrebe-web/src/eval/runner.ts` (new), `packages/skrebe-web/src/eval/snapshot.ts` (new), `packages/skrebe-web/package.json`, `packages/text-core/package.json` (added `require` to exports)              |
 | T-04 | Vitest eval config + tests | `packages/skrebe-web/vitest.eval.config.ts` (new), `packages/skrebe-web/src/eval/score.eval.test.ts` (new), `packages/skrebe-web/vitest.config.ts` (exclude `*.eval.test.ts`), `packages/skrebe-web/package.json` |
-| T-05 | TM gutter extension | `packages/skrebe-web/src/lib/editor/tm-gutter.ts` (new), `packages/skrebe-web/src/lib/editor/__tests__/tm-gutter.test.ts` (new) |
-| T-06 | Gutter CSS | `packages/skrebe-web/src/app/globals.css` |
+| T-05 | TM gutter extension        | `packages/skrebe-web/src/lib/editor/tm-gutter.ts` (new), `packages/skrebe-web/src/lib/editor/__tests__/tm-gutter.test.ts` (new)                                                                                   |
+| T-06 | Gutter CSS                 | `packages/skrebe-web/src/app/globals.css`                                                                                                                                                                         |
 
 ## Quality Gate Results (fresh evidence)
 
-| # | Gate | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Task completion | PASS | T-03/T-04/T-05/T-06 marked COMPLETED in tasks.md |
-| 2 | File evidence | PASS | `git diff --stat HEAD` + `git status -s` confirm expected file set |
-| 3 | Tests green | PASS | `pnpm test:eval` → 21/21; `pnpm test` → 25 files / 310 tests, all green |
-| 4 | No placeholders | PASS | `grep TODO/FIXME/NotImplementedError` → 0 matches in wave 2 files |
-| 5 | Acceptance criteria | PASS (with 1 BLOCKED) | See mapping below |
-| 6 | Confessions recorded | PASS | This file |
+| #   | Gate                 | Status                | Evidence                                                                |
+| --- | -------------------- | --------------------- | ----------------------------------------------------------------------- |
+| 1   | Task completion      | PASS                  | T-03/T-04/T-05/T-06 marked COMPLETED in tasks.md                        |
+| 2   | File evidence        | PASS                  | `git diff --stat HEAD` + `git status -s` confirm expected file set      |
+| 3   | Tests green          | PASS                  | `pnpm test:eval` → 21/21; `pnpm test` → 25 files / 310 tests, all green |
+| 4   | No placeholders      | PASS                  | `grep TODO/FIXME/NotImplementedError` → 0 matches in wave 2 files       |
+| 5   | Acceptance criteria  | PASS (with 1 BLOCKED) | See mapping below                                                       |
+| 6   | Confessions recorded | PASS                  | This file                                                               |
 
 ## Acceptance Criteria Mapping
 
@@ -143,14 +143,14 @@ Wave 2 builds the runnable eval harness on top of Wave 1's shared scoring module
 
 **Wave 3:** DEFERRED (tasks T-07 through T-12) per user's "Waves 1-2 only" selection.
 
-| Task | Title | Status |
-|------|-------|--------|
+| Task | Title                                           | Status   |
+| ---- | ----------------------------------------------- | -------- |
 | T-07 | Eval baseline + diff (`baseline.ts`, `diff.ts`) | DEFERRED |
-| T-08 | Editor extension wiring | DEFERRED |
-| T-09 | EditorView integration | DEFERRED |
-| T-10 | Hover tooltip support | DEFERRED |
-| T-11 | Documentation update | DEFERRED |
-| T-12 | PROJECT-STATUS.md sync | DEFERRED |
+| T-08 | Editor extension wiring                         | DEFERRED |
+| T-09 | EditorView integration                          | DEFERRED |
+| T-10 | Hover tooltip support                           | DEFERRED |
+| T-11 | Documentation update                            | DEFERRED |
+| T-12 | PROJECT-STATUS.md sync                          | DEFERRED |
 
 To resume Wave 3 in a new session:
 

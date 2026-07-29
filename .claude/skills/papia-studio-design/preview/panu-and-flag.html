@@ -1,20 +1,100 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><link rel="stylesheet" href="../colors_and_type.css"><style>
-  html,body{margin:0;background:var(--background);padding:0;font-family:var(--font-sans);color:var(--foreground)}
-  .wrap{position:relative;height:140px;overflow:hidden}
-  svg.panu{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-  .label{position:relative;z-index:1;padding:12px 18px;display:flex;align-items:center;justify-content:space-between}
-  .name{font-weight:700}
-  .tok{font-family:var(--font-mono);font-size:11px;color:var(--foreground-faint)}
-  .strip{position:absolute;left:0;right:0;bottom:0;height:4px;display:flex;z-index:1}
-  .s-blue{flex:4;background:var(--flag-blue)}
-  .s-gold{flex:1;background:var(--flag-gold)}
-  .s-red{flex:1;background:var(--flag-red)}
-</style></head><body>
-<div class="wrap" data-brand="kabuverdianu">
-  <svg class="panu"><defs><pattern id="p" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 30 L30 0 L60 30 L30 60 Z" fill="none" stroke="oklch(0.55 0.2 260 / 0.18)" stroke-width="0.6"/><circle cx="30" cy="30" r="1.6" fill="oklch(0.85 0.15 90 / 0.5)"/></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
-  <div class="label"><span class="name">Panu di Terra</span><span class="tok">--panu-stroke · --panu-dot</span></div>
-  <div class="label" style="padding-top:0;color:var(--foreground-muted);font-size:13px">Diamond + dot textile pattern. Tiled 60×60. Brand-themed at 3–7% opacity.</div>
-  <div class="strip"><div class="s-blue"></div><div class="s-gold"></div><div class="s-red"></div></div>
-</div>
-</body></html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../colors_and_type.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: var(--background);
+        padding: 0;
+        font-family: var(--font-sans);
+        color: var(--foreground);
+      }
+      .wrap {
+        position: relative;
+        height: 140px;
+        overflow: hidden;
+      }
+      svg.panu {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+      .label {
+        position: relative;
+        z-index: 1;
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .name {
+        font-weight: 700;
+      }
+      .tok {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--foreground-faint);
+      }
+      .strip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        display: flex;
+        z-index: 1;
+      }
+      .s-blue {
+        flex: 4;
+        background: var(--flag-blue);
+      }
+      .s-gold {
+        flex: 1;
+        background: var(--flag-gold);
+      }
+      .s-red {
+        flex: 1;
+        background: var(--flag-red);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap" data-brand="kabuverdianu">
+      <svg class="panu">
+        <defs>
+          <pattern id="p" width="60" height="60" patternUnits="userSpaceOnUse">
+            <path
+              d="M0 30 L30 0 L60 30 L30 60 Z"
+              fill="none"
+              stroke="oklch(0.55 0.2 260 / 0.18)"
+              stroke-width="0.6"
+            />
+            <circle cx="30" cy="30" r="1.6" fill="oklch(0.85 0.15 90 / 0.5)" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#p)" />
+      </svg>
+      <div class="label">
+        <span class="name">Panu di Terra</span
+        ><span class="tok">--panu-stroke · --panu-dot</span>
+      </div>
+      <div
+        class="label"
+        style="padding-top: 0; color: var(--foreground-muted); font-size: 13px"
+      >
+        Diamond + dot textile pattern. Tiled 60×60. Brand-themed at 3–7%
+        opacity.
+      </div>
+      <div class="strip">
+        <div class="s-blue"></div>
+        <div class="s-gold"></div>
+        <div class="s-red"></div>
+      </div>
+    </div>
+  </body>
+</html>

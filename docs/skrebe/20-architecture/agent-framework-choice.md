@@ -1,6 +1,7 @@
 # Agent Framework Choice: Google ADK (Python)
 
 ## Decision
+
 Use **Google Agent Development Kit (ADK)** as the orchestrator framework for `packages/skrebe-agents/`.
 
 ## Why ADK
@@ -19,6 +20,7 @@ ADK is the orchestrator, but we keep the workflow **pipeline-first**:
 - Run them in a `SequentialAgent` pipeline with explicit step order
 
 This gives us:
+
 - Explicit step order + shared state (the bundle)
 - Better debugging with ADK's developer workflow
 - Easy upgrade path to human-in-the-loop patterns
@@ -41,14 +43,14 @@ packages/skrebe-agents/
 
 ### Pipeline shape (conceptual)
 
-| Agent | Reads | Writes |
-|-------|-------|--------|
-| `IngestAgent` | input path/URL | `state["bundle"]` |
-| `TranslateAgent` | `state["bundle"]` | `state["bundle"]` (translated) |
-| `ChecksAgent` | `state["bundle"]` | `state["annotations"]` |
-| `RepairAgent` | `state["bundle"]`, `state["annotations"]` | `state["bundle"]` (max 2 iterations) |
-| `QAAgent` | `state["bundle"]`, `state["annotations"]` | `state["qa_report"]` |
-| `ExportAgent` | `state["bundle"]` | files + paths |
+| Agent            | Reads                                     | Writes                               |
+| ---------------- | ----------------------------------------- | ------------------------------------ |
+| `IngestAgent`    | input path/URL                            | `state["bundle"]`                    |
+| `TranslateAgent` | `state["bundle"]`                         | `state["bundle"]` (translated)       |
+| `ChecksAgent`    | `state["bundle"]`                         | `state["annotations"]`               |
+| `RepairAgent`    | `state["bundle"]`, `state["annotations"]` | `state["bundle"]` (max 2 iterations) |
+| `QAAgent`        | `state["bundle"]`, `state["annotations"]` | `state["qa_report"]`                 |
+| `ExportAgent`    | `state["bundle"]`                         | files + paths                        |
 
 ADK supports this state-passing pattern in its multi-agent examples.
 

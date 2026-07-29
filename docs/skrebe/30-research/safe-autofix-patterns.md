@@ -2,7 +2,17 @@
 slug: safe-autofix-patterns
 title: Safe Autofix Patterns for Code Editors and Linters
 aliases: [autofix-safety, text-replacement-safety, linter-autofix]
-tags: [codemirror, eslint, autofix, text-editing, linter, code-quality, transaction-based-editing, position-based-replacement]
+tags:
+  [
+    codemirror,
+    eslint,
+    autofix,
+    text-editing,
+    linter,
+    code-quality,
+    transaction-based-editing,
+    position-based-replacement,
+  ]
 researched_at: 2026-02-02T00:00:00.000Z
 expires_at: 2026-03-04T00:00:00.000Z
 promoted_at: 2026-02-02
@@ -32,19 +42,24 @@ This research examines battle-tested patterns from CodeMirror 6, ESLint, ProseMi
 ### The Danger of Regex-Based Replacement
 
 **Anti-pattern: Regex on Matched Text**
+
 ```typescript
 // DANGEROUS - This will replace ALL occurrences of "i" in the word
 const annotation = {
-  range: { start: 10, end: 15 },  // "parti"
-  autofix: { search: /i/gi, replace: 'í' }
-}
+  range: { start: 10, end: 15 }, // "parti"
+  autofix: { search: /i/gi, replace: "í" },
+};
 
-const matchedText = doc.slice(annotation.range.start, annotation.range.end)
-const fixed = matchedText.replace(annotation.autofix.search, annotation.autofix.replace)
+const matchedText = doc.slice(annotation.range.start, annotation.range.end);
+const fixed = matchedText.replace(
+  annotation.autofix.search,
+  annotation.autofix.replace
+);
 // Problem: If the word is "início", this replaces BOTH i's → "ínícío"
 ```
 
 **Why It Fails:**
+
 1. **Loss of context**: Once you extract the matched text, you lose information about which specific character needs replacement
 2. **Global replacements**: Regex with `g` flag replaces all occurrences, not just the intended one
 3. **Character position ambiguity**: In "Kriolu" vs "kriolu", /i/gi can't distinguish between positions
@@ -59,18 +74,18 @@ The core principle used by all modern editors:
 ```typescript
 // SAFE - Replace the entire range with the corrected text
 const annotation = {
-  range: { start: 10, end: 15 },  // "parti" at positions 10-15
-  autofix: { replacement: 'partí' }  // Store the COMPLETE corrected word
-}
+  range: { start: 10, end: 15 }, // "parti" at positions 10-15
+  autofix: { replacement: "partí" }, // Store the COMPLETE corrected word
+};
 
 // Apply using position-based replacement
 view.dispatch({
   changes: {
-    from: annotation.range.start,  // 10
-    to: annotation.range.end,      // 15
-    insert: annotation.autofix.replacement  // "partí"
-  }
-})
+    from: annotation.range.start, // 10
+    to: annotation.range.end, // 15
+    insert: annotation.autofix.replacement, // "partí"
+  },
+});
 ```
 
 ## CodeMirror 6 Lint Autofix Patterns
@@ -81,49 +96,53 @@ CodeMirror 6's lint extension uses an `Action` interface for fixes:
 
 ```typescript
 interface Diagnostic {
-  from: number
-  to: number
-  severity: "info" | "warning" | "error"
-  message: string
-  actions?: readonly Action[]
+  from: number;
+  to: number;
+  severity: "info" | "warning" | "error";
+  message: string;
+  actions?: readonly Action[];
 }
 
 interface Action {
-  name: string
-  apply(view: EditorView, from: number, to: number): void
+  name: string;
+  apply(view: EditorView, from: number, to: number): void;
 }
 ```
 
 ### Example: Regex Linter with Autofix
 
 ```typescript
-import { syntaxTree } from "@codemirror/language"
-import { linter, Diagnostic } from "@codemirror/lint"
+import { syntaxTree } from "@codemirror/language";
+import { linter, Diagnostic } from "@codemirror/lint";
 
-const regexpLinter = linter(view => {
-  let diagnostics: Diagnostic[] = []
+const regexpLinter = linter((view) => {
+  let diagnostics: Diagnostic[] = [];
 
-  syntaxTree(view.state).cursor().iterate(node => {
-    if (node.name == "RegExp") {
-      diagnostics.push({
-        from: node.from,
-        to: node.to,
-        severity: "warning",
-        message: "Regular expressions are FORBIDDEN",
-        actions: [{
-          name: "Remove",
-          apply(view, from, to) {
-            view.dispatch({
-              changes: { from, to }  // Delete by providing no 'insert'
-            })
-          }
-        }]
-      })
-    }
-  })
+  syntaxTree(view.state)
+    .cursor()
+    .iterate((node) => {
+      if (node.name == "RegExp") {
+        diagnostics.push({
+          from: node.from,
+          to: node.to,
+          severity: "warning",
+          message: "Regular expressions are FORBIDDEN",
+          actions: [
+            {
+              name: "Remove",
+              apply(view, from, to) {
+                view.dispatch({
+                  changes: { from, to }, // Delete by providing no 'insert'
+                });
+              },
+            },
+          ],
+        });
+      }
+    });
 
-  return diagnostics
-})
+  return diagnostics;
+});
 ```
 
 ### Transaction-Based Changes
@@ -133,26 +152,27 @@ CodeMirror 6 uses **transactions** for all document modifications:
 ```typescript
 // Single change
 view.dispatch({
-  changes: { from: 0, to: 5, insert: "Hello" }
-})
+  changes: { from: 0, to: 5, insert: "Hello" },
+});
 
 // Multiple changes in one transaction
 view.dispatch({
   changes: [
     { from: 0, to: 5, insert: "Hello" },
-    { from: 10, to: 15, insert: "World" }
-  ]
-})
+    { from: 10, to: 15, insert: "World" },
+  ],
+});
 
 // With selection update
 view.dispatch({
   changes: { from: cursor, insert: text },
   selection: { anchor: cursor + text.length },
-  scrollIntoView: true
-})
+  scrollIntoView: true,
+});
 ```
 
 **Key properties:**
+
 - `from`: Start position (number, 0-indexed)
 - `to`: End position (number)
 - `insert`: Replacement text (string)
@@ -164,10 +184,10 @@ view.dispatch({
 view.dispatch({
   changes: [{ from: 0, to: doc.length, insert: newText }],
   annotations: [
-    Transaction.remote.of(remote),  // Mark as remote change
-    Transaction.addToHistory.of(!remote)  // Control undo history
-  ]
-})
+    Transaction.remote.of(remote), // Mark as remote change
+    Transaction.addToHistory.of(!remote), // Control undo history
+  ],
+});
 ```
 
 ## ESLint Autofix Architecture
@@ -178,8 +198,8 @@ ESLint uses a simple `{range, text}` structure:
 
 ```typescript
 interface Fix {
-  range: [number, number]  // [start, end] character positions
-  text: string              // Replacement text
+  range: [number, number]; // [start, end] character positions
+  text: string; // Replacement text
 }
 ```
 
@@ -192,16 +212,16 @@ context.report({
   node,
   message: "Use strict equality",
   fix(fixer) {
-    return fixer.replaceText(node, "===")
-  }
-})
+    return fixer.replaceText(node, "===");
+  },
+});
 
 // Available methods:
-fixer.insertTextBefore(node, text)
-fixer.insertTextAfter(node, text)
-fixer.remove(node)
-fixer.replaceText(node, text)
-fixer.replaceTextRange([start, end], text)
+fixer.insertTextBefore(node, text);
+fixer.insertTextAfter(node, text);
+fixer.remove(node);
+fixer.replaceText(node, text);
+fixer.replaceTextRange([start, end], text);
 ```
 
 ### Multi-Fix Application (Generator Pattern)
@@ -213,13 +233,13 @@ context.report({
   node,
   message,
   *fix(fixer) {
-    yield fixer.replaceText(node, replacementText)
+    yield fixer.replaceText(node, replacementText);
 
     // Extend range of the fix to parent
-    yield fixer.insertTextBefore(node.parent, "")
-    yield fixer.insertTextAfter(node.parent, "")
-  }
-})
+    yield fixer.insertTextBefore(node.parent, "");
+    yield fixer.insertTextAfter(node.parent, "");
+  },
+});
 ```
 
 ### Overlapping Fix Prevention
@@ -233,6 +253,7 @@ It is likely that you have conflicting rules in your configuration."
 ```
 
 **How it works:**
+
 1. Sort all fixes by range start position
 2. Check if any fix's end position overlaps with the next fix's start
 3. If overlap detected, abort the fix operation
@@ -245,14 +266,14 @@ ESLint validates fix ranges:
 ```typescript
 // Invalid range throws error
 function validateFix(fix) {
-  const [start, end] = fix.range
+  const [start, end] = fix.range;
 
   if (start === undefined || end === undefined) {
-    throw new Error("Fix range is invalid")
+    throw new Error("Fix range is invalid");
   }
 
   if (start < 0 || end < start) {
-    throw new Error(`Invalid range: [${start}, ${end}]`)
+    throw new Error(`Invalid range: [${start}, ${end}]`);
   }
 }
 ```
@@ -274,28 +295,28 @@ Regex can be safe when used for **detection only**, not replacement:
 
 ```typescript
 // GOOD: Use regex to FIND issues
-const pattern = /\bi\b/g  // Find standalone "i"
-let match
-const annotations = []
+const pattern = /\bi\b/g; // Find standalone "i"
+let match;
+const annotations = [];
 
 while ((match = pattern.exec(text)) !== null) {
   annotations.push({
     range: { start: match.index, end: match.index + match[0].length },
     message: "Should be 'í' in ALUPEC",
-    autofix: { replacement: 'í' }  // Store complete replacement
-  })
+    autofix: { replacement: "í" }, // Store complete replacement
+  });
 }
 
 // GOOD: Apply using position-based replacement
-annotations.forEach(ann => {
+annotations.forEach((ann) => {
   view.dispatch({
     changes: {
       from: ann.range.start,
       to: ann.range.end,
-      insert: ann.autofix.replacement
-    }
-  })
-})
+      insert: ann.autofix.replacement,
+    },
+  });
+});
 ```
 
 ### Scoping Replacement to Position
@@ -304,18 +325,19 @@ If you MUST use regex for replacement logic:
 
 ```typescript
 // Extract the matched text
-const matchedText = doc.slice(start, end)
+const matchedText = doc.slice(start, end);
 
 // Apply regex replacement to build the corrected text
-const correctedText = matchedText.replace(/pattern/, 'replacement')
+const correctedText = matchedText.replace(/pattern/, "replacement");
 
 // BUT: Apply the corrected text using position-based replacement
 view.dispatch({
-  changes: { from: start, to: end, insert: correctedText }
-})
+  changes: { from: start, to: end, insert: correctedText },
+});
 ```
 
 **This works because:**
+
 - Regex operates on the isolated matched text
 - The corrected text is applied to exact positions
 - No ambiguity about where the change occurs
@@ -337,6 +359,7 @@ LanguageTool (open-source grammar checker) uses XML-based rules:
 ```
 
 **Fix application:**
+
 - Rules match patterns in text
 - Suggestions stored as complete replacement strings
 - Applied to matched positions, not via regex on matched text
@@ -347,15 +370,15 @@ While internal implementation details aren't public, observable behavior suggest
 
 ```typescript
 interface GrammarFix {
-  range: { start: number, end: number }
-  original: string      // What was matched
-  suggestions: string[] // Complete replacement options
-  category: string      // Error type
+  range: { start: number; end: number };
+  original: string; // What was matched
+  suggestions: string[]; // Complete replacement options
+  category: string; // Error type
 }
 
 // Apply fix
 function applyFix(doc: Text, fix: GrammarFix, chosenSuggestion: string) {
-  return doc.replace(fix.range.start, fix.range.end, chosenSuggestion)
+  return doc.replace(fix.range.start, fix.range.end, chosenSuggestion);
 }
 ```
 
@@ -364,6 +387,7 @@ function applyFix(doc: Text, fix: GrammarFix, chosenSuggestion: string) {
 Computer-Assisted Translation tools handle terminology consistency:
 
 **Pattern:**
+
 1. Maintain glossary: `{ source: "dog", target: "perro" }`
 2. Detect terminology in source: Find "dog" at position [10, 13]
 3. Check if target uses approved term
@@ -379,19 +403,20 @@ Computer-Assisted Translation tools handle terminology consistency:
 
 ```typescript
 interface PositionBasedFix {
-  from: number     // Absolute position in document
-  to: number       // Absolute position in document
-  insert: string   // Complete replacement text
+  from: number; // Absolute position in document
+  to: number; // Absolute position in document
+  insert: string; // Complete replacement text
 }
 
 function applyFix(view: EditorView, fix: PositionBasedFix) {
   view.dispatch({
-    changes: { from: fix.from, to: fix.to, insert: fix.insert }
-  })
+    changes: { from: fix.from, to: fix.to, insert: fix.insert },
+  });
 }
 ```
 
 **Advantages:**
+
 - No ambiguity about what gets replaced
 - Works with multi-byte characters
 - Compatible with undo/redo
@@ -404,19 +429,20 @@ function applyFix(view: EditorView, fix: PositionBasedFix) {
 ```typescript
 function applyAllFixes(view: EditorView, fixes: PositionBasedFix[]) {
   // Sort fixes by position (descending) to maintain position stability
-  const sorted = [...fixes].sort((a, b) => b.from - a.from)
+  const sorted = [...fixes].sort((a, b) => b.from - a.from);
 
   view.dispatch({
-    changes: sorted.map(fix => ({
+    changes: sorted.map((fix) => ({
       from: fix.from,
       to: fix.to,
-      insert: fix.insert
-    }))
-  })
+      insert: fix.insert,
+    })),
+  });
 }
 ```
 
 **Advantages:**
+
 - Single undo/redo entry
 - Atomic operation (all or nothing)
 - Automatic position adjustment for multiple changes
@@ -427,26 +453,26 @@ When applying fixes sequentially, track position changes:
 
 ```typescript
 class PositionMapper {
-  private changes: Array<{from: number, to: number, insert: string}> = []
+  private changes: Array<{ from: number; to: number; insert: string }> = [];
 
   map(pos: number): number {
-    let mapped = pos
+    let mapped = pos;
 
     for (const change of this.changes) {
       if (pos >= change.to) {
         // Position is after the change
-        mapped += change.insert.length - (change.to - change.from)
+        mapped += change.insert.length - (change.to - change.from);
       } else if (pos > change.from) {
         // Position is inside the changed range
-        mapped = change.from + change.insert.length
+        mapped = change.from + change.insert.length;
       }
     }
 
-    return mapped
+    return mapped;
   }
 
   addChange(from: number, to: number, insert: string) {
-    this.changes.push({from, to, insert})
+    this.changes.push({ from, to, insert });
   }
 }
 ```
@@ -456,25 +482,27 @@ class PositionMapper {
 Detect overlapping fixes before application:
 
 ```typescript
-function detectOverlaps(fixes: Array<{from: number, to: number}>): boolean {
-  const sorted = [...fixes].sort((a, b) => a.from - b.from)
+function detectOverlaps(fixes: Array<{ from: number; to: number }>): boolean {
+  const sorted = [...fixes].sort((a, b) => a.from - b.from);
 
   for (let i = 0; i < sorted.length - 1; i++) {
     if (sorted[i].to > sorted[i + 1].from) {
-      console.warn(`Overlap detected: [${sorted[i].from}, ${sorted[i].to}] and [${sorted[i+1].from}, ${sorted[i+1].to}]`)
-      return true
+      console.warn(
+        `Overlap detected: [${sorted[i].from}, ${sorted[i].to}] and [${sorted[i + 1].from}, ${sorted[i + 1].to}]`
+      );
+      return true;
     }
   }
 
-  return false
+  return false;
 }
 
 function applyFixesSafely(view: EditorView, fixes: PositionBasedFix[]) {
   if (detectOverlaps(fixes)) {
-    throw new Error("Cannot apply overlapping fixes")
+    throw new Error("Cannot apply overlapping fixes");
   }
 
-  applyAllFixes(view, fixes)
+  applyAllFixes(view, fixes);
 }
 ```
 
@@ -485,16 +513,20 @@ Integrate fixes with editor's undo stack:
 ```typescript
 // CodeMirror 6
 view.dispatch({
-  changes: fixes.map(fix => ({from: fix.from, to: fix.to, insert: fix.insert})),
-  annotations: Transaction.addToHistory.of(true)  // Add to undo history
-})
+  changes: fixes.map((fix) => ({
+    from: fix.from,
+    to: fix.to,
+    insert: fix.insert,
+  })),
+  annotations: Transaction.addToHistory.of(true), // Add to undo history
+});
 
 // ProseMirror
-const tr = state.tr
-fixes.forEach(fix => {
-  tr.replaceWith(fix.from, fix.to, schema.text(fix.insert))
-})
-dispatch(tr)  // Automatically added to history
+const tr = state.tr;
+fixes.forEach((fix) => {
+  tr.replaceWith(fix.from, fix.to, schema.text(fix.insert));
+});
+dispatch(tr); // Automatically added to history
 ```
 
 ### 6. Batch Fix Application
@@ -504,27 +536,27 @@ Apply multiple fixes efficiently:
 ```typescript
 function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
   // Filter annotations with fixes
-  const fixable = annotations.filter(ann => ann.autofix)
+  const fixable = annotations.filter((ann) => ann.autofix);
 
   // Detect conflicts
-  if (detectOverlaps(fixable.map(a => a.range))) {
-    return { success: false, error: "Overlapping fixes detected" }
+  if (detectOverlaps(fixable.map((a) => a.range))) {
+    return { success: false, error: "Overlapping fixes detected" };
   }
 
   // Sort in reverse order (end to start) to maintain position stability
-  const sorted = [...fixable].sort((a, b) => b.range.start - a.range.start)
+  const sorted = [...fixable].sort((a, b) => b.range.start - a.range.start);
 
   // Build changes array
-  const changes = sorted.map(ann => ({
+  const changes = sorted.map((ann) => ({
     from: ann.range.start,
     to: ann.range.end,
-    insert: ann.autofix.replacement
-  }))
+    insert: ann.autofix.replacement,
+  }));
 
   // Apply all at once
-  view.dispatch({ changes })
+  view.dispatch({ changes });
 
-  return { success: true, count: changes.length }
+  return { success: true, count: changes.length };
 }
 ```
 
@@ -533,6 +565,7 @@ function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
 ### Position-Based vs. Pattern-Based
 
 **Position-Based (Recommended):**
+
 - ✅ Precise and unambiguous
 - ✅ Works with all character types
 - ✅ No false positives
@@ -540,6 +573,7 @@ function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
 - ❌ Positions invalidated when document changes
 
 **Pattern-Based (Regex):**
+
 - ✅ No position tracking needed
 - ✅ Can adapt to document changes
 - ❌ Risk of wrong replacements
@@ -549,12 +583,14 @@ function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
 ### Single vs. Batch Application
 
 **Single Fix:**
+
 - ✅ Simpler implementation
 - ✅ Easier error handling
 - ❌ Multiple undo entries
 - ❌ Performance cost for many fixes
 
 **Batch Fix:**
+
 - ✅ Single undo entry
 - ✅ Better performance
 - ❌ All-or-nothing (one bad fix blocks all)
@@ -563,18 +599,21 @@ function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
 ### When to Use Each Pattern
 
 **Use Position-Based Replacement when:**
+
 - Editing structured text (code, Markdown)
 - Fixing linter errors
 - Applying grammar corrections
 - You have annotation ranges available
 
 **Use Regex Detection + Position Replacement when:**
+
 - Finding patterns to fix
 - Initial error detection
 - Building annotation ranges
 - Validating fixes before application
 
 **Avoid Pure Regex Replacement when:**
+
 - Multiple occurrences possible in match
 - Multi-byte characters involved
 - Pattern has global flag
@@ -585,6 +624,7 @@ function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
 ### For ALUPEC Linter (Skrebe)
 
 **Current (Problematic) Pattern:**
+
 ```typescript
 {
   range: { start: 10, end: 15 },
@@ -593,6 +633,7 @@ function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
 ```
 
 **Recommended Pattern:**
+
 ```typescript
 {
   range: { start: 10, end: 15 },
@@ -604,66 +645,63 @@ function batchApplyFixes(view: EditorView, annotations: Annotation[]) {
 ```
 
 **Application Function:**
+
 ```typescript
-function applyAlupecFix(
-  view: EditorView,
-  annotation: AlupecAnnotation
-): void {
-  if (!annotation.autofix) return
+function applyAlupecFix(view: EditorView, annotation: AlupecAnnotation): void {
+  if (!annotation.autofix) return;
 
   view.dispatch({
     changes: {
       from: annotation.range.start,
       to: annotation.range.end,
-      insert: annotation.autofix.replacement
-    }
-  })
+      insert: annotation.autofix.replacement,
+    },
+  });
 }
 ```
 
 **Batch Application:**
+
 ```typescript
 function applyAllAlupecFixes(
   view: EditorView,
   annotations: AlupecAnnotation[]
 ): { success: boolean; count: number; errors?: string[] } {
-  const fixable = annotations.filter(a => a.autofix)
+  const fixable = annotations.filter((a) => a.autofix);
 
   // Detect overlaps
-  if (detectOverlaps(fixable.map(a => a.range))) {
+  if (detectOverlaps(fixable.map((a) => a.range))) {
     return {
       success: false,
       count: 0,
-      errors: ["Overlapping fixes detected - cannot apply safely"]
-    }
+      errors: ["Overlapping fixes detected - cannot apply safely"],
+    };
   }
 
   // Sort by position (descending)
-  const sorted = [...fixable].sort(
-    (a, b) => b.range.start - a.range.start
-  )
+  const sorted = [...fixable].sort((a, b) => b.range.start - a.range.start);
 
   // Build changes
-  const changes = sorted.map(ann => ({
+  const changes = sorted.map((ann) => ({
     from: ann.range.start,
     to: ann.range.end,
-    insert: ann.autofix.replacement
-  }))
+    insert: ann.autofix.replacement,
+  }));
 
   // Apply transaction
   try {
     view.dispatch({
       changes,
-      annotations: Transaction.userEvent.of("alupec.fixAll")
-    })
+      annotations: Transaction.userEvent.of("alupec.fixAll"),
+    });
 
-    return { success: true, count: changes.length }
+    return { success: true, count: changes.length };
   } catch (error) {
     return {
       success: false,
       count: 0,
-      errors: [error.message]
-    }
+      errors: [error.message],
+    };
   }
 }
 ```
@@ -680,19 +718,19 @@ function createAlupecFix(
   rule: AlupecRule
 ): AlupecAnnotation {
   // Extract the matched word
-  const matchedWord = text.slice(start, end)
+  const matchedWord = text.slice(start, end);
 
   // Apply the correction logic to build the complete replacement
-  const replacement = rule.correct(matchedWord)
+  const replacement = rule.correct(matchedWord);
 
   return {
     range: { start, end },
     message: rule.message,
-    severity: 'warning',
+    severity: "warning",
     autofix: {
-      replacement  // Store the COMPLETE corrected word
-    }
-  }
+      replacement, // Store the COMPLETE corrected word
+    },
+  };
 }
 
 // Example rule
@@ -701,42 +739,47 @@ const alupecIRule: AlupecRule = {
   message: "ALUPEC: Use 'í' instead of 'i'",
   correct: (word: string) => {
     // Simple case: standalone "i" → "í"
-    return 'í'
-  }
-}
+    return "í";
+  },
+};
 
 // More complex rule with context
 const alupecCaRule: AlupecRule = {
-  pattern: /\bca(?=[aeiou])/g,  // "ca" before vowel
+  pattern: /\bca(?=[aeiou])/g, // "ca" before vowel
   message: "ALUPEC: Use 'ka' before vowels",
   correct: (word: string) => {
-    return word.replace(/^ca/, 'ka')
-  }
-}
+    return word.replace(/^ca/, "ka");
+  },
+};
 ```
 
 ## References
 
 ### CodeMirror 6
+
 - [Lint Example](https://codemirror.net/examples/lint/) - Official autofix example
 - [Document Changes Discussion](https://discuss.codemirror.net/t/document-changes-in-cm6/3284)
 - [Transaction API](https://codemirror.net/docs/ref/#state.Transaction)
 
 ### ESLint
+
 - [Custom Rules Guide](https://eslint.org/docs/latest/extend/custom-rules) - Fixer API documentation
 - [Working with Rules](https://archive.eslint.org/docs/developer-guide/working-with-rules)
 - [Circular Fixes](https://eslint.org/docs/latest/use/troubleshooting/circular-fixes)
 
 ### Text Editor Architecture
+
 - [Xi Editor CRDT](https://github.com/xi-editor/xi-editor/blob/master/docs/docs/crdt.md) - Async editing approach
 - [ProseMirror Transform](https://prosemirror.net/docs/guide/#transform) - Transaction system
 - [Automerge Text](https://automerge.org/docs/reference/documents/text) - CRDT text editing
 
 ### Language Tools
+
 - [LanguageTool Development](https://dev.languagetool.org/development-overview.html) - Rule-based grammar checking
 - [Semgrep Autofix](https://semgrep.dev/blog/2022/autofixing-code-with-semgrep) - AST-based code fixes
 
 ### Related Tools
+
 - [Markdownlint](https://github.com/DavidAnson/markdownlint) - Markdown linting with autofix
 - [Stylelint](https://stylelint.io/) - CSS linting with autofix
 - [Ruff](https://docs.astral.sh/ruff/) - Python linter with autofix
@@ -747,4 +790,4 @@ const alupecCaRule: AlupecRule = {
 
 ## Team Notes
 
-*Add project-specific notes, implementation decisions, and customizations here. This section will be preserved when the research is refreshed.*
+_Add project-specific notes, implementation decisions, and customizations here. This section will be preserved when the research is refreshed._

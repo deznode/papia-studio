@@ -47,7 +47,7 @@ export interface LoadProjectGlossaryResult {
  * caller is responsible for mapping these to a user-facing exit code.
  */
 export async function loadProjectGlossary(
-  opts: LoadProjectGlossaryOptions = {},
+  opts: LoadProjectGlossaryOptions = {}
 ): Promise<LoadProjectGlossaryResult> {
   const cwd = opts.cwd ?? process.cwd();
   const source = opts.explicit ?? findGlossaryUp(cwd);
@@ -61,7 +61,7 @@ export async function loadProjectGlossary(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(
-      `Failed to read papia.glossary.json at ${source}: ${message}`,
+      `Failed to read papia.glossary.json at ${source}: ${message}`
     );
   }
 
@@ -71,7 +71,7 @@ export async function loadProjectGlossary(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     throw new Error(
-      `Invalid JSON in papia.glossary.json at ${source}: ${message}`,
+      `Invalid JSON in papia.glossary.json at ${source}: ${message}`
     );
   }
 
@@ -81,7 +81,7 @@ export async function loadProjectGlossary(
       .map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`)
       .join("; ");
     throw new Error(
-      `Schema error in papia.glossary.json at ${source}: ${issues}`,
+      `Schema error in papia.glossary.json at ${source}: ${issues}`
     );
   }
 

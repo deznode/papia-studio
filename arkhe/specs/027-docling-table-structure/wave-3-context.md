@@ -25,8 +25,8 @@ Wave 3 ran the actual re-extraction against `docs/english-kriolu-dictionary.pdf`
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
+| Task | Title                        | Effort                         | Status    |
+| ---- | ---------------------------- | ------------------------------ | --------- |
 | T-03 | Re-run extraction end-to-end | M (estimated 1–3h, actual 45s) | COMPLETED |
 
 ### Files Changed
@@ -76,6 +76,7 @@ No commits. Per spec, the regenerated wordlist stays uncommitted until Wave 5's 
 ## Confessions — Wave 3
 
 ### T-03: Re-run extraction end-to-end
+
 - **Shortcuts**: None. Used default CLI args after verifying them in source. Captured runtime + full stdout to `arkhe/audit/extraction-run-wave3.log`.
 - **Assumptions**: That `--input` defaults to the same PDF used in prior baselines (`docs/english-kriolu-dictionary.pdf`). Verified by reading `main()` in `extract_dictionary.py:536-540`. PDF mtime/size unchanged from the original commit (`Jan 12 14:45, 1,092,199 bytes`).
 - **Uncertainties**:
@@ -88,7 +89,7 @@ No commits. Per spec, the regenerated wordlist stays uncommitted until Wave 5's 
 ## Wave Review Result
 
 **Stage 1 (Spec Compliance)**: PASS — implementer self-review against the 5 acceptance criteria; all 5 verified with file:line evidence (see above).
-**Stage 2 (Code Quality)**: PASS — implementer self-review. Two-stage agent review still skipped at this wave: T-03 produced no code change (only a regenerated artifact + a run log). The actual review of the *behavioral* outcome happens in Wave 4 via the probes and pytest, plus Wave 5's gate decision. Reserving agent review for Wave 4 where there is real comparative output to evaluate.
+**Stage 2 (Code Quality)**: PASS — implementer self-review. Two-stage agent review still skipped at this wave: T-03 produced no code change (only a regenerated artifact + a run log). The actual review of the _behavioral_ outcome happens in Wave 4 via the probes and pytest, plus Wave 5's gate decision. Reserving agent review for Wave 4 where there is real comparative output to evaluate.
 **Verdict**: PASS
 **Notes**: All quality gates passed with fresh evidence. Will run two-stage agent review at Wave 4 close, when probes + pytest results are in hand and there's a meaningful "did this fix the leakage?" question to evaluate.
 **Fix cycles**: 0
@@ -99,13 +100,13 @@ No commits. Per spec, the regenerated wordlist stays uncommitted until Wave 5's 
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-04 | Run probe-gloss-leakage.mjs against new wordlist | S | Yes (T-03 complete) |
-| T-05 | Run probe-variants.mjs against new wordlist | S | Yes (T-03 complete) |
-| T-06 | pnpm test:core | S | Yes (T-03 complete) |
-| T-07 | Run packages/data-pipeline pytest with new config | S | Yes (T-03 complete) |
-| T-08 | Spot-check Kitchen/konki cohort | S | Yes (T-03 complete) |
+| Task | Title                                             | Effort | Dependencies Met?   |
+| ---- | ------------------------------------------------- | ------ | ------------------- |
+| T-04 | Run probe-gloss-leakage.mjs against new wordlist  | S      | Yes (T-03 complete) |
+| T-05 | Run probe-variants.mjs against new wordlist       | S      | Yes (T-03 complete) |
+| T-06 | pnpm test:core                                    | S      | Yes (T-03 complete) |
+| T-07 | Run packages/data-pipeline pytest with new config | S      | Yes (T-03 complete) |
+| T-08 | Spot-check Kitchen/konki cohort                   | S      | Yes (T-03 complete) |
 
 ### Files to Modify (Wave 4)
 

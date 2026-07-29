@@ -27,14 +27,14 @@ import type {
   Severity,
   AnnotationType,
   AnnotationRange,
-} from '@papia/text-core';
+} from "@papia/text-core";
 
 import {
   CheckPipeline,
   PreservationCheck,
   GlossaryCheck,
   ALUPECLinter,
-} from '@papia/text-core';
+} from "@papia/text-core";
 ```
 
 ## Running Quality Checks
@@ -42,8 +42,16 @@ import {
 ### Basic Usage
 
 ```typescript
-import { CheckPipeline, PreservationCheck, ALUPECLinter } from '@papia/text-core';
-import { forbiddenCharRules, digraphRules, calqueRules } from '@papia/text-core/alupec';
+import {
+  CheckPipeline,
+  PreservationCheck,
+  ALUPECLinter,
+} from "@papia/text-core";
+import {
+  forbiddenCharRules,
+  digraphRules,
+  calqueRules,
+} from "@papia/text-core/alupec";
 
 // Create linter with rules
 const linter = new ALUPECLinter();
@@ -53,15 +61,15 @@ linter.registerAll([...forbiddenCharRules, ...digraphRules, ...calqueRules]);
 const pipeline = new CheckPipeline();
 pipeline.register(new PreservationCheck());
 pipeline.register({
-  id: 'alupec',
-  name: 'ALUPEC Linter',
+  id: "alupec",
+  name: "ALUPEC Linter",
   run: (ctx) => linter.lint(ctx.target),
 });
 
 // Run checks
 const result = pipeline.run({
-  source: 'The meeting is at 10:30 AM.',
-  target: 'Reunião e na 10:30.',
+  source: "The meeting is at 10:30 AM.",
+  target: "Reunião e na 10:30.",
 });
 
 console.log(result);
@@ -79,18 +87,18 @@ console.log(result);
 ```typescript
 const glossary = [
   {
-    id: 'hello',
-    source: 'hello',
-    targets: ['oi', 'olá'],
-    policy: 'must' as const,
+    id: "hello",
+    source: "hello",
+    targets: ["oi", "olá"],
+    policy: "must" as const,
   },
 ];
 
 pipeline.register(new GlossaryCheck());
 
 const result = pipeline.run({
-  source: 'Hello, welcome to the meeting.',
-  target: 'Bem-vindo pa reunião.',
+  source: "Hello, welcome to the meeting.",
+  target: "Bem-vindo pa reunião.",
   glossary,
 });
 // Annotation: "Must translate 'hello' as 'oi'"
@@ -157,32 +165,32 @@ Uses word boundary heuristics to avoid false positives.
 ### Rule Structure
 
 ```typescript
-import type { ALUPECRule } from '@papia/text-core/alupec';
+import type { ALUPECRule } from "@papia/text-core/alupec";
 
 const myRule: ALUPECRule = {
-  id: 'ALUPEC_CALQUE_EXAMPLE',
-  name: 'Example Calque Rule',
-  category: 'calque',
-  severity: 'warning',
+  id: "ALUPEC_CALQUE_EXAMPLE",
+  name: "Example Calque Rule",
+  category: "calque",
+  severity: "warning",
   message: "Use 'djuntu' instead of 'junto'",
   pattern: /\bjunto\b/gi,
   autofix: {
     search: /junto/gi,
-    replace: 'djuntu',
+    replace: "djuntu",
   },
 };
 ```
 
 ### Rule Categories
 
-| Category | Description | Severity |
-|----------|-------------|----------|
-| `forbidden-char` | Disallowed characters (ç, ã, õ) | `error` |
-| `digraph` | Digraph consistency (dj, nh, lh, tx) | `error` or `warning` |
-| `calque` | Portuguese/English calques | `warning` |
-| `function-word` | Function word corrections | `warning` |
-| `tma` | Tense-mood-aspect markers | `error` |
-| `negation` | Negation patterns | `error` |
+| Category         | Description                          | Severity             |
+| ---------------- | ------------------------------------ | -------------------- |
+| `forbidden-char` | Disallowed characters (ç, ã, õ)      | `error`              |
+| `digraph`        | Digraph consistency (dj, nh, lh, tx) | `error` or `warning` |
+| `calque`         | Portuguese/English calques           | `warning`            |
+| `function-word`  | Function word corrections            | `warning`            |
+| `tma`            | Tense-mood-aspect markers            | `error`              |
+| `negation`       | Negation patterns                    | `error`              |
 
 ### Registering Rules
 
@@ -202,17 +210,17 @@ linter.registerAll([rule1, rule2, rule3]);
 
 ```typescript
 // packages/skrebe-web/src/lib/editor/lint-decorations.ts
-import { StateField, StateEffect } from '@codemirror/state';
-import { Decoration, DecorationSet, EditorView } from '@codemirror/view';
-import type { Annotation } from '@papia/text-core';
+import { StateField, StateEffect } from "@codemirror/state";
+import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
+import type { Annotation } from "@papia/text-core";
 
 // Effect to update annotations
 export const setAnnotations = StateEffect.define<Annotation[]>();
 
 // Decoration marks
-const errorMark = Decoration.mark({ class: 'cm-lint-error' });
-const warningMark = Decoration.mark({ class: 'cm-lint-warning' });
-const infoMark = Decoration.mark({ class: 'cm-lint-info' });
+const errorMark = Decoration.mark({ class: "cm-lint-error" });
+const warningMark = Decoration.mark({ class: "cm-lint-warning" });
+const infoMark = Decoration.mark({ class: "cm-lint-info" });
 
 // State field
 export const lintField = StateField.define<DecorationSet>({
@@ -228,11 +236,11 @@ export const lintField = StateField.define<DecorationSet>({
         );
         for (const ann of sorted) {
           const mark =
-            ann.severity === 'error'
+            ann.severity === "error"
               ? errorMark
-              : ann.severity === 'warning'
-              ? warningMark
-              : infoMark;
+              : ann.severity === "warning"
+                ? warningMark
+                : infoMark;
           builder.add(ann.range.start, ann.range.end, mark);
         }
         return builder.finish();
@@ -278,9 +286,9 @@ function Editor({ value, annotations, onChange }) {
 
 ```typescript
 // packages/skrebe-web/src/hooks/useAnnotations.ts
-import { useState, useEffect, useRef } from 'react';
-import { CheckPipeline } from '@papia/text-core';
-import type { Annotation } from '@papia/text-core';
+import { useState, useEffect, useRef } from "react";
+import { CheckPipeline } from "@papia/text-core";
+import type { Annotation } from "@papia/text-core";
 
 export function useAnnotations(
   source: string,
@@ -417,29 +425,29 @@ const pipeline = new CheckPipeline({ debug: true });
 ### Custom Check
 
 ```typescript
-import type { Check, CheckContext } from '@papia/text-core';
-import type { Annotation } from '@papia/text-core';
-import { nanoid } from 'nanoid';
+import type { Check, CheckContext } from "@papia/text-core";
+import type { Annotation } from "@papia/text-core";
+import { nanoid } from "nanoid";
 
 const myCustomCheck: Check = {
-  id: 'custom-check',
-  name: 'My Custom Check',
+  id: "custom-check",
+  name: "My Custom Check",
   run(ctx: CheckContext): Annotation[] {
     const annotations: Annotation[] = [];
 
     // Your validation logic here
-    if (ctx.target.includes('TODO')) {
+    if (ctx.target.includes("TODO")) {
       annotations.push({
         id: nanoid(),
-        type: 'comment',
-        severity: 'info',
+        type: "comment",
+        severity: "info",
         range: {
-          side: 'target',
-          start: ctx.target.indexOf('TODO'),
-          end: ctx.target.indexOf('TODO') + 4,
+          side: "target",
+          start: ctx.target.indexOf("TODO"),
+          end: ctx.target.indexOf("TODO") + 4,
         },
-        message: 'Unfinished translation marker',
-        rule_id: 'CUSTOM_TODO',
+        message: "Unfinished translation marker",
+        rule_id: "CUSTOM_TODO",
         createdAt: new Date().toISOString(),
       });
     }
@@ -473,10 +481,10 @@ pipeline.register(myCustomCheck);
 
 ## Keyboard Shortcuts
 
-| Action | Shortcut | Description |
-|--------|----------|-------------|
-| Check my Kriolu | `Cmd/Ctrl+Shift+K` | Run quality checks on demand |
-| Apply Fix | `Cmd/Ctrl+.` | Apply autofix at cursor position |
-| Next Issue | `F8` | Navigate to next issue |
-| Previous Issue | `Shift+F8` | Navigate to previous issue |
-| Toggle Issues Panel | `Cmd/Ctrl+Shift+M` | Show/hide the issues sidebar |
+| Action              | Shortcut           | Description                      |
+| ------------------- | ------------------ | -------------------------------- |
+| Check my Kriolu     | `Cmd/Ctrl+Shift+K` | Run quality checks on demand     |
+| Apply Fix           | `Cmd/Ctrl+.`       | Apply autofix at cursor position |
+| Next Issue          | `F8`               | Navigate to next issue           |
+| Previous Issue      | `Shift+F8`         | Navigate to previous issue       |
+| Toggle Issues Panel | `Cmd/Ctrl+Shift+M` | Show/hide the issues sidebar     |

@@ -21,24 +21,30 @@ The root `postinstall` builds `text-core` and `llm-core` automatically.
 
 ```ts
 // Provider primitives
-export { createGeminiProvider, DEFAULT_GEMINI_MODEL } from '@papia/llm-core';
-export type { LLMProvider, GeminiProviderOptions } from '@papia/llm-core';
+export { createGeminiProvider, DEFAULT_GEMINI_MODEL } from "@papia/llm-core";
+export type { LLMProvider, GeminiProviderOptions } from "@papia/llm-core";
 
 // Prompt builders
 export {
-  buildTranslateSystemPrompt, buildTranslateUserPrompt,
-  buildSuggestSystemPrompt,   buildSuggestUserPrompt,
-  formatGlossary, formatUserWords,
-  toGlossaryContext, toUserWordContext,
-} from '@papia/llm-core';
+  buildTranslateSystemPrompt,
+  buildTranslateUserPrompt,
+  buildSuggestSystemPrompt,
+  buildSuggestUserPrompt,
+  formatGlossary,
+  formatUserWords,
+  toGlossaryContext,
+  toUserWordContext,
+} from "@papia/llm-core";
 export type {
-  TranslatePromptOptions, SuggestPromptOptions,
-  GlossaryContext, UserWordContext,
-} from '@papia/llm-core';
+  TranslatePromptOptions,
+  SuggestPromptOptions,
+  GlossaryContext,
+  UserWordContext,
+} from "@papia/llm-core";
 
 // High-level suggest flow
-export { suggest, parseSuggestions } from '@papia/llm-core';
-export type { SuggestOptions, SuggestionResult } from '@papia/llm-core';
+export { suggest, parseSuggestions } from "@papia/llm-core";
+export type { SuggestOptions, SuggestionResult } from "@papia/llm-core";
 ```
 
 `DEFAULT_GEMINI_MODEL` is `gemini-2.5-flash`. The provider is constructed on demand from `opts.apiKey`; pass a `providerOverride` to inject a fake for tests.
@@ -47,8 +53,8 @@ export type { SuggestOptions, SuggestionResult } from '@papia/llm-core';
 
 Callers resolve API keys themselves and pass them into `suggest()` (or `createGeminiProvider`). The convention used by `@papia/text-cli` and `papia.config.json`:
 
-| Provider | Env var |
-| --- | --- |
+| Provider      | Env var                        |
+| ------------- | ------------------------------ |
 | Google Gemini | `GOOGLE_GENERATIVE_AI_API_KEY` |
 
 `@papia/text-cli` exposes a config-aware resolver — see `packages/text-cli/src/config/load.ts`.
@@ -56,17 +62,17 @@ Callers resolve API keys themselves and pass them into `suggest()` (or `createGe
 ## Usage
 
 ```ts
-import { suggest } from '@papia/llm-core';
+import { suggest } from "@papia/llm-core";
 
 const candidates = await suggest({
-  text: 'kriolu werd',
-  sourceLanguage: 'en',
-  targetLanguage: 'kv',
-  variant: 'general',
+  text: "kriolu werd",
+  sourceLanguage: "en",
+  targetLanguage: "kv",
+  variant: "general",
   glossary: [],
-  sourceText: 'kriolu werd',
-  message: 'Non-standard orthography',
-  ruleId: 'non-standard',
+  sourceText: "kriolu werd",
+  message: "Non-standard orthography",
+  ruleId: "non-standard",
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY!,
 });
 
@@ -76,13 +82,17 @@ console.log(candidates[0]?.text);
 For lower-level control:
 
 ```ts
-import { createGeminiProvider, buildSuggestSystemPrompt, buildSuggestUserPrompt } from '@papia/llm-core';
+import {
+  createGeminiProvider,
+  buildSuggestSystemPrompt,
+  buildSuggestUserPrompt,
+} from "@papia/llm-core";
 
 const provider = createGeminiProvider(apiKey);
 const completion = await provider.generate(
-  buildSuggestSystemPrompt('general'),
+  buildSuggestSystemPrompt("general"),
   buildSuggestUserPrompt(opts),
-  abortController.signal,
+  abortController.signal
 );
 ```
 

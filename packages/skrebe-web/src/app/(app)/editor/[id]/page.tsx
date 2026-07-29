@@ -738,7 +738,13 @@ export default function EditorPage() {
   // seam serves external embedders; skrebe-web keeps its /api wiring).
   const editorController = useSkrebeController({
     bundle: bundle ?? EMPTY_BUNDLE,
-    onBundleChange: setBundle,
+    onBundleChange: (next) => {
+      if (typeof next === "function") {
+        setBundle((prev) => (prev ? next(prev) : prev));
+      } else {
+        setBundle(next);
+      }
+    },
     variant: variantToPreference(variant),
     glossary: linterGlossary,
     tmService: TranslationMemoryService,

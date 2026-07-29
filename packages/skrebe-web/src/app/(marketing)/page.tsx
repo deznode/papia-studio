@@ -14,11 +14,13 @@ export const metadata: Metadata = {
     siteName: "Papia Studio",
     type: "website",
     locale: "en_US",
+    images: ["/opengraph-image"],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Papia Studio — Bu ta papia. Nu ta skrebe.",
     description: "Tools for Cape Verdean Kriolu — speech, writing, and code.",
+    images: ["/opengraph-image"],
   },
 };
 

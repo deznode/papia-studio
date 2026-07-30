@@ -17,6 +17,9 @@ export const CONTENT_ROOT = path.join(process.cwd(), "content", "docs");
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DESCRIPTION_MAX_LEN = 160;
 
+/** Lowercase kebab-case, the shape every file under `content/docs/*` uses. */
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 class FrontmatterError extends Error {
   constructor(filePath: string, message: string) {
     super(`${filePath}: ${message}`);
@@ -106,6 +109,11 @@ export const getDocBySlug = cache(async function getDocBySlug(
   quadrant: Quadrant,
   slug: string
 ): Promise<DocFile | null> {
+  // `slug` is a route param and reaches `path.join`, which normalizes `../`
+  // rather than rejecting it. Allow-list it the same way `isQuadrant()` gates
+  // the sibling segment — without this, a request can drive `readFile` at an
+  // arbitrary path and distinguish existing files (500) from missing ones (404).
+  if (!SLUG_PATTERN.test(slug)) return null;
   const filePath = path.join(CONTENT_ROOT, quadrant, `${slug}.mdx`);
   let raw: string;
   try {

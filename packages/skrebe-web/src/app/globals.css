@@ -333,6 +333,21 @@
   --radius-xl: calc(var(--radius) + 6px);
 }
 
+/* Typography tokens.
+   The families come from next/font in the root layout, which injects
+   --font-inter / --font-jetbrains-mono onto <html>. This block is deliberately
+   NOT `inline`: a plain @theme both emits --font-sans / --font-mono as custom
+   properties (so raw CSS can read them) and makes the font-sans / font-mono
+   utilities resolve to them. System stacks stay as the fallback chain. */
+@theme {
+  --font-sans:
+    var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
+}
+
 /* ============================================
    BASE STYLES
    ============================================ */
@@ -341,15 +356,12 @@
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    font-family:
-      "Inter",
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      sans-serif;
+    @apply bg-background font-sans text-foreground;
   }
 
   /* Mobile touch defaults */
@@ -366,6 +378,91 @@
   /* Focus visible styles */
   :focus-visible {
     @apply ring-2 ring-ring ring-offset-2 ring-offset-background outline-none;
+  }
+}
+
+/* ============================================
+   MOTION PRIMITIVES (spec 063)
+   The marketing surface uses exactly three animations. Keyframes must be
+   global, so this is the only new global CSS the redesign introduces.
+   Do not add a fourth without revisiting FR-005.
+   ============================================ */
+
+/* Orthography card: one pane fades up, holds, then fades out.
+   14s period, four panes at 0 / 3.5 / 7 / 10.5s — each owns a 3.5s window. */
+@keyframes ps-cyc {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  4% {
+    opacity: 1;
+    transform: none;
+  }
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  24% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* Strike bar wipes across the printed spelling while its pane is visible.
+   Shares ps-cyc's period and per-pane delay. */
+@keyframes ps-strike {
+  0%,
+  10% {
+    clip-path: inset(0 100% 0 0);
+  }
+  22%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Papia ASR waveform bars. */
+@keyframes ps-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Reduced motion: stop all three. The orthography card must still READ — a
+   static pane 1 rather than four invisible panes — which is what keeps
+   OrthographyCard a server component (no useReducedMotion hook). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ps-pane {
+    animation: none;
+    opacity: 0;
+  }
+
+  .ps-pane:first-child {
+    opacity: 1;
+    transform: none;
+  }
+
+  .ps-strike,
+  .ps-bar {
+    animation: none;
+  }
+
+  /* Show the correction as already made, not mid-wipe. */
+  .ps-strike {
+    clip-path: inset(0 0 0 0);
   }
 }
 

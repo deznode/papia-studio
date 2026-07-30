@@ -4,10 +4,13 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CtaLink } from "./primitives/CtaLink";
 import { MobileNavMenu } from "./MobileNavMenu";
 import { NAV_LINKS } from "./nav-links";
+import { MUTED_LINK } from "./content";
 
 export function MarketingHeader() {
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-background/95 px-[clamp(16px,4vw,40px)] backdrop-blur-[10px] supports-[backdrop-filter]:bg-background/75">
+    // `--header-h` is the token anchor landings and the docs ToC both derive
+    // their offsets from; it must stay this element's height.
+    <header className="sticky top-0 z-40 flex h-[var(--header-h)] items-center gap-3 border-b border-border bg-background/95 px-[clamp(16px,4vw,40px)] backdrop-blur-[10px] supports-[backdrop-filter]:bg-background/75">
       <Link
         href="/"
         className="flex items-center gap-2.5 text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -30,7 +33,7 @@ export function MarketingHeader() {
           <Link
             key={href}
             href={href}
-            className="hidden text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none sm:inline"
+            className={`hidden sm:inline ${MUTED_LINK}`}
           >
             {label}
           </Link>

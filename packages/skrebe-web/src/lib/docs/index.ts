@@ -1,6 +1,7 @@
 import "server-only";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { cache } from "react";
 import matter from "gray-matter";
 import {
   QUADRANTS,
@@ -95,7 +96,13 @@ function parseDoc(
   return { quadrant, slug, frontmatter, content: parsed.content };
 }
 
-export async function getDocBySlug(
+/**
+ * `cache()` because an article route reads the same file twice — once in
+ * `generateMetadata`, once in the page. Next dedupes `fetch`, not `readFile`,
+ * so without this every article view parses its MDX and validates its
+ * frontmatter twice. Costs nothing when there is only one caller.
+ */
+export const getDocBySlug = cache(async function getDocBySlug(
   quadrant: Quadrant,
   slug: string
 ): Promise<DocFile | null> {
@@ -108,7 +115,7 @@ export async function getDocBySlug(
     throw err;
   }
   return parseDoc(filePath, quadrant, slug, raw);
-}
+});
 
 async function listQuadrant(quadrant: Quadrant): Promise<DocListEntry[]> {
   const dir = path.join(CONTENT_ROOT, quadrant);
@@ -135,7 +142,10 @@ async function listQuadrant(quadrant: Quadrant): Promise<DocListEntry[]> {
   return entries;
 }
 
-export async function listDocs(quadrant?: Quadrant): Promise<DocListEntry[]> {
+/** Cached per request, for the same reason as `getDocBySlug`. */
+export const listDocs = cache(async function listDocs(
+  quadrant?: Quadrant
+): Promise<DocListEntry[]> {
   const targetQuadrants = quadrant ? [quadrant] : QUADRANTS;
   const groups = await Promise.all(targetQuadrants.map(listQuadrant));
   const all = groups.flat();
@@ -146,7 +156,7 @@ export async function listDocs(quadrant?: Quadrant): Promise<DocListEntry[]> {
     return a.frontmatter.order - b.frontmatter.order;
   });
   return all;
-}
+});
 
 export async function listDocsByQuadrant(): Promise<
   Record<Quadrant, DocListEntry[]>
@@ -161,17 +171,20 @@ export async function listDocsByQuadrant(): Promise<
   return grouped;
 }
 
-export function getNeighbors(
+/**
+ * The next article in the same quadrant, in `order`.
+ *
+ * Forward only: the reader's back-link is the breadcrumb, so the article
+ * footer offers a single step onward (see `NextArticleCard`).
+ */
+export function getNextInQuadrant(
   entries: DocListEntry[],
   current: { quadrant: Quadrant; slug: string }
-): { prev: DocListEntry | null; next: DocListEntry | null } {
+): DocListEntry | null {
   const inQuadrant = entries.filter((e) => e.quadrant === current.quadrant);
   const idx = inQuadrant.findIndex((e) => e.slug === current.slug);
-  if (idx === -1) return { prev: null, next: null };
-  return {
-    prev: idx > 0 ? (inQuadrant[idx - 1] ?? null) : null,
-    next: idx < inQuadrant.length - 1 ? (inQuadrant[idx + 1] ?? null) : null,
-  };
+  if (idx === -1) return null;
+  return inQuadrant[idx + 1] ?? null;
 }
 
 export { QUADRANTS, isQuadrant } from "./types";

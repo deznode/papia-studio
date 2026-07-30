@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { NAV_LINKS } from "./nav-links";
 
 /**
@@ -14,9 +15,10 @@ import { NAV_LINKS } from "./nav-links";
  * every route (found by the T-21 sweep). Rather than drop `Tools` and
  * `How it works` from small screens, they move in here behind a disclosure.
  *
- * Open/close, Escape and outside-pointer dismissal follow the same pattern as
- * the editor header's mode chip (`Header.tsx`), so there is one dropdown
- * behaviour in the codebase rather than two.
+ * Open/close, Escape and outside-click dismissal follow the same pattern as
+ * the editor header's mode chip (`Header.tsx`) — and share its
+ * `useOnClickOutside` hook, so there is one dismissal behaviour in the
+ * codebase rather than two.
  */
 export function MobileNavMenu() {
   const [open, setOpen] = useState(false);
@@ -36,17 +38,9 @@ export function MobileNavMenu() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(e: PointerEvent) {
-      const target = e.target as Node | null;
-      if (!target) return;
-      if (wrapperRef.current?.contains(target)) return;
-      setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
+  // `pointerdown`, not the hook's default `mousedown`: this menu only exists
+  // below `sm`, so touch is the primary input.
+  useOnClickOutside(wrapperRef, () => setOpen(false), open, "pointerdown");
 
   return (
     <div ref={wrapperRef} className="relative inline-flex sm:hidden">

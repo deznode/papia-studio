@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
 import { Search } from "lucide-react";
 import { QUADRANT_LABELS, type Quadrant } from "@/lib/docs/types";
+import { ArticleCard } from "./ArticleCard";
 
 export interface SearchEntry {
   title: string;
@@ -124,25 +124,15 @@ export function DocsSearchShell({
               No articles match “{query}”.
             </p>
           ) : (
-            <div className="mt-4 flex flex-col gap-2.5" data-results>
+            <div className="mt-4 flex flex-col gap-2.5">
               {results.map((entry) => (
-                <Link
+                <ArticleCard
                   key={entry.href}
                   href={entry.href}
-                  className="block rounded-lg border border-border bg-card px-[18px] py-4 transition-[border-color,background] duration-150 ease-out hover:border-primary/35 hover:bg-background-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
-                >
-                  <div className="flex flex-wrap items-baseline gap-2">
-                    <h3 className="text-[14.5px] font-semibold text-foreground">
-                      {entry.title}
-                    </h3>
-                    <span className="font-mono text-[11px] text-foreground-faint">
-                      {QUADRANT_LABELS[entry.quadrant]}
-                    </span>
-                  </div>
-                  <p className="mt-[5px] text-[13.5px] leading-[1.5] text-foreground-muted">
-                    {entry.description}
-                  </p>
-                </Link>
+                  title={entry.title}
+                  description={entry.description}
+                  quadrantLabel={QUADRANT_LABELS[entry.quadrant]}
+                />
               ))}
             </div>
           )}

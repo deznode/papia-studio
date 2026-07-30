@@ -11,8 +11,9 @@ const ACCENT_INDEX = 3;
  * animation on that class, leaving the bars static at their authored scale.
  * Rename it and the bars keep pulsing for users who asked them not to.
  *
- * Delays are inline styles because Tailwind's JIT cannot scan values out of a
- * JS array — the same constraint the old ToolGrid documented.
+ * The animation itself lives on `.ps-bar`; only the per-bar delay is inline,
+ * because Tailwind's JIT cannot scan values out of a JS array — the same
+ * constraint the old ToolGrid documented.
  */
 export function Waveform() {
   return (
@@ -23,10 +24,7 @@ export function Waveform() {
           className={`ps-bar h-full w-[3px] origin-bottom rounded-[2px] ${
             i === ACCENT_INDEX ? "bg-accent" : "bg-primary"
           }`}
-          style={{
-            animation: "ps-wave 1.4s ease-in-out infinite",
-            animationDelay: delay,
-          }}
+          style={{ animationDelay: delay }}
         />
       ))}
     </div>

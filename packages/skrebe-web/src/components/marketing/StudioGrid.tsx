@@ -1,5 +1,5 @@
 import { CONTAINER, GUTTER, STUDIO } from "./content";
-import { FEATURED_TOOLS, SUPPORTING_TOOLS } from "./tools";
+import { FEATURED_TOOLS, SUPPORTING_TOOLS, type FeaturedToolId } from "./tools";
 import { FeaturedToolCard } from "./FeaturedToolCard";
 import { SupportingToolRow } from "./SupportingToolRow";
 import { HairlineRows } from "./primitives/HairlineGrid";
@@ -8,8 +8,11 @@ import { HairlineRows } from "./primitives/HairlineGrid";
  * Layout, not content — which is why it lives here and not in `tools.ts`.
  * Skrebe is given the wider basis so it reads as the flagship even before the
  * chip is noticed.
+ *
+ * Keyed by `FeaturedToolId` rather than `string`: a renamed id is then a type
+ * error, instead of a card silently losing its flex basis at runtime.
  */
-const FEATURED_FLEX: Record<string, string> = {
+const FEATURED_FLEX: Record<FeaturedToolId, string> = {
   skrebe: "flex-[1.3_1_380px]",
   "papia-asr": "flex-[1_1_320px]",
 };

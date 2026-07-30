@@ -75,24 +75,32 @@ function extractCodeChild(children: ReactNode): {
   };
 }
 
+/**
+ * Header height plus 24px of breathing room, so an anchored heading is never
+ * hidden underneath the sticky header. The ToC rail's IntersectionObserver
+ * reads the same `--header-h` token for its rootMargin.
+ */
+const SCROLL_MARGIN = "scroll-mt-[calc(var(--header-h)+24px)]";
+
+const HEADING_CLASS = {
+  2: "mt-10 mb-3 text-[22px] font-bold tracking-[-0.02em]",
+  3: "mt-8 mb-2 text-[18px] font-semibold tracking-[-0.015em]",
+  4: "mt-6 mb-2 text-[16px] font-semibold tracking-[-0.01em]",
+} as const;
+
 function HeadingAnchor({
   level,
   children,
   ...rest
 }: { level: 2 | 3 | 4 } & ComponentPropsWithoutRef<"h2">) {
   const id = headingTextToSlug(children);
-  // `scroll-mt-20` = 80px = the 56px sticky header + 24px breathing room, so an
-  // anchored heading is never hidden underneath it. The ToC rail's
-  // IntersectionObserver rootMargin is derived from the same header height.
-  const baseClass =
-    level === 2
-      ? "mt-10 mb-3 scroll-mt-20 text-[22px] font-bold tracking-[-0.02em]"
-      : level === 3
-        ? "mt-8 mb-2 scroll-mt-20 text-[18px] font-semibold tracking-[-0.015em]"
-        : "mt-6 mb-2 scroll-mt-20 text-[16px] font-semibold tracking-[-0.01em]";
   const Tag = `h${level}` as "h2" | "h3" | "h4";
   return (
-    <Tag id={id} className={`${baseClass} group`} {...rest}>
+    <Tag
+      id={id}
+      className={`${SCROLL_MARGIN} ${HEADING_CLASS[level]} group`}
+      {...rest}
+    >
       <a
         href={`#${id}`}
         className="text-foreground no-underline hover:text-primary"

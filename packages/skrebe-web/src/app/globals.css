@@ -348,6 +348,15 @@
     Consolas, monospace;
 }
 
+/* Layout tokens.
+   The sticky marketing header's height. Anchor landings (`scroll-mt`), the
+   docs ToC's sticky offset and its IntersectionObserver band all derive from
+   this one value — none of them fail loudly when it drifts, so it is a token
+   rather than a number repeated in four files. */
+:root {
+  --header-h: 56px;
+}
+
 /* ============================================
    BASE STYLES
    ============================================ */
@@ -437,46 +446,57 @@
   }
 }
 
+/* Each class owns its whole animation *except* the per-element delay, which
+   stays an inline style because Tailwind's JIT cannot scan delay values out of
+   a JS array. Keeping the shorthand here — rather than inline alongside the
+   delay — is what lets the reduced-motion block below win by ordinary cascade
+   order instead of `!important`: an inline `animation` shorthand outranks every
+   unflagged rule in a stylesheet, and an earlier attempt at this block silently
+   lost to exactly that. Anything animated on the marketing surface should
+   follow the same split. */
+.ps-pane {
+  animation: ps-cyc 14s ease-in-out infinite;
+}
+
+.ps-strike {
+  animation: ps-strike 14s ease-in-out infinite;
+}
+
+.ps-bar {
+  animation: ps-wave 1.4s ease-in-out infinite;
+}
+
 /* Reduced motion: stop all three. The orthography card must still READ — a
    static pane 1 rather than four invisible panes — which is what keeps
-   OrthographyCard a server component (no useReducedMotion hook).
-
-   `!important` is load-bearing here, not a shortcut. Both animations set their
-   per-element `animation-delay` through an inline `style` attribute, because
-   Tailwind's JIT cannot scan delay values out of a JS array — and an inline
-   declaration outranks every unflagged rule in a stylesheet. Without the flags
-   this whole block silently lost: measured under emulated reduced motion, all
-   four panes still ran `ps-cyc`, all six bars still ran `ps-wave`, and the
-   strike bar sat frozen mid-wipe at `inset(0 98.06% 0 0)`. This is the one
-   place in the sheet where beating an inline style is the entire point. */
+   OrthographyCard a server component (no useReducedMotion hook). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .ps-pane {
-    animation: none !important;
+    animation: none;
     opacity: 0;
   }
 
   .ps-pane:first-child {
     opacity: 1;
-    transform: none !important;
+    transform: none;
   }
 
   .ps-strike,
   .ps-bar {
-    animation: none !important;
+    animation: none;
   }
 
   /* Show the correction as already made, not mid-wipe. */
   .ps-strike {
-    clip-path: inset(0 0 0 0) !important;
+    clip-path: inset(0 0 0 0);
   }
 
   /* Bars rest at full height rather than the animation's 0.35 floor. */
   .ps-bar {
-    transform: none !important;
+    transform: none;
   }
 }
 

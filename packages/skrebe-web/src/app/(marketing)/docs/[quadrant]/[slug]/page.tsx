@@ -4,7 +4,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { DocsReader } from "@/components/marketing/docs/DocsReader";
 import { mdxComponents } from "@/lib/docs/mdx-components";
-import { getDocBySlug, getNeighbors, listDocs } from "@/lib/docs";
+import { getDocBySlug, getNextInQuadrant, listDocs } from "@/lib/docs";
 import { isQuadrant, type Quadrant } from "@/lib/docs/types";
 import { extractH2Headings } from "@/lib/docs/headings";
 import { estimateReadingTime } from "@/lib/docs/reading-time";
@@ -40,8 +40,10 @@ export default async function DocArticlePage({ params }: ArticlePageProps) {
   if (!isQuadrant(quadrant)) notFound();
   const doc = await getDocBySlug(quadrant as Quadrant, slug);
   if (!doc) notFound();
-  const all = await listDocs();
-  const { next } = getNeighbors(all, {
+  // Only this quadrant: the "next" step never crosses one, so listing all four
+  // read and parsed 6–8 MDX files per request that were then filtered away.
+  const inQuadrant = await listDocs(quadrant as Quadrant);
+  const next = getNextInQuadrant(inQuadrant, {
     quadrant: quadrant as Quadrant,
     slug,
   });

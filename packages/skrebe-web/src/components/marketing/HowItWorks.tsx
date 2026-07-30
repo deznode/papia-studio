@@ -1,5 +1,6 @@
 import { CONTAINER, GUTTER, HOW_IT_WORKS } from "./content";
 import { EvidenceBlock } from "./primitives/EvidenceBlock";
+import { Runs } from "./primitives/Runs";
 
 const dotColor = {
   warning: "bg-warning",
@@ -40,26 +41,20 @@ export function HowItWorks() {
                 {step.body}
               </p>
 
-              {step.evidence ? (
-                <EvidenceBlock tone={step.tone}>{step.evidence}</EvidenceBlock>
+              {step.evidence.kind === "text" ? (
+                <EvidenceBlock tone={step.evidence.tone}>
+                  {step.evidence.text}
+                </EvidenceBlock>
               ) : (
                 <div className="flex flex-col gap-2">
-                  {HOW_IT_WORKS.severityRows.map((row) => (
+                  {step.evidence.rows.map((row) => (
                     <div key={row.severity} className="flex items-center gap-2">
                       <span
                         aria-hidden="true"
                         className={`size-1.5 flex-none rounded-full ${dotColor[row.severity]}`}
                       />
                       <span className="text-[12.5px] leading-[1.45] text-foreground-muted">
-                        {row.parts.map((part, i) =>
-                          part.mono ? (
-                            <code key={i} className="font-mono text-foreground">
-                              {part.text}
-                            </code>
-                          ) : (
-                            <span key={i}>{part.text}</span>
-                          )
-                        )}
+                        <Runs runs={row.runs} markClassName="text-foreground" />
                       </span>
                     </div>
                   ))}

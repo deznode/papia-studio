@@ -61,9 +61,12 @@ describe("mdx heading override", () => {
     const H2 = mdxComponents.h2;
     const { container } = render(<H2>The tour</H2>);
     const heading = container.querySelector("h2");
-    // 80px = the 56px header + 24px. Without it, linking to #the-tour puts the
-    // heading underneath the header.
-    expect(heading?.className.split(/\s+/)).toContain("scroll-mt-20");
+    // The header's own height plus 24px, read from the `--header-h` token so
+    // this cannot drift from the header. Without it, linking to #the-tour puts
+    // the heading underneath the header.
+    expect(heading?.className.split(/\s+/)).toContain(
+      "scroll-mt-[calc(var(--header-h)+24px)]"
+    );
     expect(heading?.id).toBe("the-tour");
   });
 });

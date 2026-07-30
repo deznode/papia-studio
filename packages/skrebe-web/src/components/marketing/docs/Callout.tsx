@@ -17,6 +17,12 @@ interface CalloutProps {
  * — and because the prop signature is unchanged, none of the 15 existing
  * usages across 8 MDX files needed editing.
  */
+/** Shared, so retuning the warning treatment cannot leave `constraint` behind. */
+const WARNING_TREATMENT = {
+  icon: AlertTriangle,
+  container: "border-l-warning bg-warning/6",
+} as const;
+
 const variants: Record<
   CalloutType,
   { icon: typeof Info; container: string; label: string }
@@ -26,21 +32,13 @@ const variants: Record<
     container: "border-l-primary bg-primary/4",
     label: "Tip",
   },
-  warning: {
-    icon: AlertTriangle,
-    container: "border-l-warning bg-warning/6",
-    label: "Warning",
-  },
+  warning: { ...WARNING_TREATMENT, label: "Warning" },
   note: {
     icon: Info,
     container: "border-l-border-muted bg-background-secondary",
     label: "Note",
   },
-  constraint: {
-    icon: AlertTriangle,
-    container: "border-l-warning bg-warning/6",
-    label: "Constraint",
-  },
+  constraint: { ...WARNING_TREATMENT, label: "Constraint" },
 };
 
 export function Callout({ type = "note", title, children }: CalloutProps) {

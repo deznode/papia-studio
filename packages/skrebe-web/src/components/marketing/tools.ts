@@ -10,8 +10,8 @@ import { MarketplaceIcon } from "@/components/icons/MarketplaceIcon";
  * The six tools, split by tier.
  *
  * The flat six-card grid this replaces gave the CLI the same visual weight as
- * the editor most visitors came for. `tier` is the point of the redesign: two
- * tools do the work, four support them.
+ * the editor most visitors came for. The split into two lists is the point of
+ * the redesign: two tools do the work, four support them.
  */
 
 export type Audience = "Translators" | "Diaspora";
@@ -23,8 +23,11 @@ interface BaseTool {
   Mark: ComponentType<{ className?: string }>;
 }
 
+/** Narrow, so anything keyed by featured id is exhaustive at compile time. */
+export type FeaturedToolId = "skrebe" | "papia-asr";
+
 export interface FeaturedTool extends BaseTool {
-  tier: "featured";
+  id: FeaturedToolId;
   /** The mono FLAGSHIP badge. Skrebe only. */
   flagship?: boolean;
   audiences?: readonly Audience[];
@@ -38,7 +41,6 @@ export interface FeaturedTool extends BaseTool {
 }
 
 export interface SupportingTool extends BaseTool {
-  tier: "supporting";
   /**
    * Most rows end in a link; the CLI row ends in an install command, which is
    * not a link and must not be styled as one.
@@ -48,11 +50,8 @@ export interface SupportingTool extends BaseTool {
     | { kind: "code"; text: string };
 }
 
-export type Tool = FeaturedTool | SupportingTool;
-
 export const FEATURED_TOOLS: readonly FeaturedTool[] = [
   {
-    tier: "featured",
     id: "skrebe",
     name: "Skrebe",
     description:
@@ -69,7 +68,6 @@ export const FEATURED_TOOLS: readonly FeaturedTool[] = [
     },
   },
   {
-    tier: "featured",
     id: "papia-asr",
     name: "Papia ASR",
     description:
@@ -83,7 +81,6 @@ export const FEATURED_TOOLS: readonly FeaturedTool[] = [
 
 export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
   {
-    tier: "supporting",
     id: "dictionary",
     name: "Dictionary",
     description: "The Kriolu wordlist every tool reads from.",
@@ -91,7 +88,6 @@ export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
     action: { kind: "link", label: "Browse →", href: "/dictionary" },
   },
   {
-    tier: "supporting",
     id: "marketplace",
     name: "Marketplace",
     description: "Community glossary packs that merge into your drafts.",
@@ -99,7 +95,6 @@ export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
     action: { kind: "link", label: "Browse →", href: "/marketplace" },
   },
   {
-    tier: "supporting",
     id: "vscode-papia",
     name: "VS Code extension",
     description: "ALUPEC linting and quick fixes inside your editor.",
@@ -112,17 +107,10 @@ export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
     },
   },
   {
-    tier: "supporting",
     id: "papia-cli",
     name: "papia CLI",
     description: "Lint and validate orthography from the terminal.",
     Mark: CliIcon,
     action: { kind: "code", text: "npm i -g @papia/text-cli" },
   },
-] as const;
-
-/** Every tool, for anything that needs the full set. */
-export const TOOLS: readonly Tool[] = [
-  ...FEATURED_TOOLS,
-  ...SUPPORTING_TOOLS,
 ] as const;

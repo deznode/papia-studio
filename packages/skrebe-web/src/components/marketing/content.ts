@@ -13,6 +13,14 @@ import { ISSUES_URL, REPO_URL } from "@/lib/docs/links";
 export const CONTAINER = "mx-auto w-full max-w-[1180px]";
 export const GUTTER = "px-[clamp(20px,4vw,40px)]";
 
+/**
+ * Every quiet link on the marketing and docs surfaces — footer, header nav,
+ * breadcrumbs, the ToC's own footer. Carries the focus ring, so a link cannot
+ * ship signalling focus by colour alone (FR-021). Size is the caller's.
+ */
+export const MUTED_LINK =
+  "text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
+
 // ---------------------------------------------------------------- hero
 
 export const HERO = {
@@ -28,12 +36,14 @@ export const HERO = {
 // -------------------------------------------------- orthography card
 
 /**
- * A run of rule text. `mark` selects the typographic treatment the handoff
- * gives it: `mono` for the letters under discussion, `em` for the sound they
- * make. Pre-split rather than parsed from a marked-up string — a runtime
- * parser would be a second place for the orthography to go wrong.
+ * A run of text. `mark` selects the typographic treatment the handoff gives
+ * it: `mono` for the letters under discussion, `em` for the sound they make.
+ * Pre-split rather than parsed from a marked-up string — a runtime parser
+ * would be a second place for the orthography to go wrong.
+ *
+ * Shared with the "how it works" severity rows; `<Runs>` renders both.
  */
-export interface RuleRun {
+export interface TextRun {
   text: string;
   mark?: "mono" | "em";
 }
@@ -43,7 +53,7 @@ export interface OrthographyPair {
   printed: string;
   /** The ALUPEC form. */
   spoken: string;
-  rule: readonly RuleRun[];
+  rule: readonly TextRun[];
 }
 
 /**
@@ -122,6 +132,14 @@ export const VERBS = [
 
 // -------------------------------------------------------- how it works
 
+/**
+ * What a step shows below its copy. Cards 1 and 2 show the same sentence
+ * before and after; card 3 shows what the linter said about it.
+ *
+ * Discriminated on `kind` rather than selected by a null check, so the
+ * severity rows sit *inside* the step that owns them — reordering or adding a
+ * step cannot misroute them, and no step carries a field it does not use.
+ */
 export const HOW_IT_WORKS = {
   heading: "Three steps, one paragraph at a time",
   sub: "AI drafts, you approve. Nothing is published, saved to a server, or corrected behind your back.",
@@ -130,38 +148,44 @@ export const HOW_IT_WORKS = {
       number: "01",
       title: "Paste your English",
       body: "Or start in Kriolu — monolingual documents are first-class, not a stripped-down mode.",
-      evidence: "The boat leaves the port of Mindelo at six.",
-      tone: "source",
+      evidence: {
+        kind: "text",
+        tone: "source",
+        text: "The boat leaves the port of Mindelo at six.",
+      },
     },
     {
       number: "02",
       title: "Make a draft",
       body: "One keystroke. The Kriolu streams into the right pane in ALUPEC, usually in under five seconds.",
-      evidence: "Barku ta sai di portu di Mindelu as seis.",
-      tone: "output",
+      evidence: {
+        kind: "text",
+        tone: "output",
+        text: "Barku ta sai di portu di Mindelu as seis.",
+      },
     },
     {
       number: "03",
       title: "Check my Kriolu",
       body: "Forbidden characters, Portuguese-interfered spellings and glossary conflicts, grouped by severity.",
-      evidence: null,
-      tone: "source",
-    },
-  ],
-  /** Card 3's evidence is two severity rows rather than a mono block. */
-  severityRows: [
-    {
-      severity: "warning",
-      /** Split so the two Kriolu tokens can be set in mono. */
-      parts: [
-        { mono: true, text: "seis" },
-        { mono: false, text: " · glossary prefers " },
-        { mono: true, text: "sais" },
-      ],
-    },
-    {
-      severity: "success",
-      parts: [{ mono: false, text: "No forbidden characters" }],
+      evidence: {
+        kind: "severity",
+        rows: [
+          {
+            severity: "warning",
+            /** Split so the two Kriolu tokens can be set in mono. */
+            runs: [
+              { text: "seis", mark: "mono" },
+              { text: " · glossary prefers " },
+              { text: "sais", mark: "mono" },
+            ],
+          },
+          {
+            severity: "success",
+            runs: [{ text: "No forbidden characters" }],
+          },
+        ],
+      },
     },
   ],
 } as const;
@@ -178,7 +202,12 @@ export const STUDIO = {
 export const DOCS_BAND = {
   heading: "Learn it by doing",
   lead: "The docs are short and task-shaped: a tutorial to follow, recipes to look up, and the reasoning behind the choices.",
-  /** Real article routes — these are checked against content/docs by the build. */
+  /**
+   * Real article routes. Nothing verifies them — renaming an MDX file under
+   * `content/docs/` 404s these links silently, so check the slug when you edit
+   * one. (`NewHereBox` and the Skrebe card's secondary CTA hardcode the
+   * tutorial slug for the same reason.)
+   */
   articles: [
     {
       index: "01",

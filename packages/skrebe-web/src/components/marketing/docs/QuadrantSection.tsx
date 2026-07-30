@@ -45,7 +45,9 @@ export function QuadrantSection({
           {entries.map((entry) => (
             <ArticleCard
               key={`${entry.quadrant}/${entry.slug}`}
-              entry={entry}
+              href={`/docs/${entry.quadrant}/${entry.slug}`}
+              title={entry.frontmatter.title}
+              description={entry.frontmatter.description}
             />
           ))}
         </div>

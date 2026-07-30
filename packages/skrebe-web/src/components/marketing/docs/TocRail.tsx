@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { Eyebrow } from "@/components/marketing/primitives/Eyebrow";
+import { MUTED_LINK } from "@/components/marketing/content";
 import { ISSUES_URL } from "@/lib/docs/links";
+import type { DocHeading } from "@/lib/docs/headings";
 
-export interface TocHeading {
-  id: string;
-  text: string;
-}
+/** The server's heading shape, unchanged — one wire type, not two. */
+export type TocHeading = DocHeading;
 
-const FOOTER_LINK_CLASS =
-  "text-[12.5px] text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
+const FOOTER_LINK_CLASS = `text-[12.5px] ${MUTED_LINK}`;
+
+/** Fallback matches `--header-h` in globals.css. */
+const FALLBACK_HEADER_H = 56;
 
 /**
  * "On this page" — the table of contents long articles lacked entirely
@@ -39,6 +41,17 @@ export function TocRail({
     const intersecting = new Set<string>();
     const order = headings.map((h) => h.id);
 
+    // Read from the token rather than repeating the header's height, which is
+    // the kind of drift nothing here would throw on. `rootMargin` takes no
+    // calc(), so it has to be resolved to a number.
+    const headerH =
+      parseInt(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          "--header-h"
+        ),
+        10
+      ) || FALLBACK_HEADER_H;
+
     const observer = new IntersectionObserver(
       (observed) => {
         for (const entry of observed) {
@@ -49,10 +62,10 @@ export function TocRail({
         const first = order.find((id) => intersecting.has(id));
         if (first) setActiveId(first);
       },
-      // Top offset clears the 56px sticky header; the -70% bottom keeps the
-      // active band near the top of the viewport rather than the middle, so
-      // the highlight tracks what you are reading, not what you scrolled past.
-      { rootMargin: "-80px 0px -70% 0px" }
+      // Top offset clears the sticky header; the -70% bottom keeps the active
+      // band near the top of the viewport rather than the middle, so the
+      // highlight tracks what you are reading, not what you scrolled past.
+      { rootMargin: `-${headerH + 24}px 0px -70% 0px` }
     );
 
     for (const heading of headings) {

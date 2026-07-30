@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { QuadrantChip } from "@/components/marketing/docs/QuadrantChip";
 import { TocRail, type TocHeading } from "@/components/marketing/docs/TocRail";
 import { NextArticleCard } from "@/components/marketing/docs/NextArticleCard";
-import { CONTAINER, GUTTER } from "@/components/marketing/content";
+import { CONTAINER, GUTTER, MUTED_LINK } from "@/components/marketing/content";
 import {
   QUADRANT_LABELS,
   type DocFrontmatter,
@@ -52,19 +52,13 @@ export function DocsReader({
           aria-label="Breadcrumb"
           className="mb-6 flex flex-wrap items-center gap-2 text-[13px]"
         >
-          <Link
-            href="/docs"
-            className="text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground"
-          >
+          <Link href="/docs" className={MUTED_LINK}>
             Docs
           </Link>
           <span aria-hidden="true" className="text-foreground-faint">
             ›
           </span>
-          <Link
-            href={`/docs/${quadrant}`}
-            className="text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground"
-          >
+          <Link href={`/docs/${quadrant}`} className={MUTED_LINK}>
             {QUADRANT_LABELS[quadrant]}
           </Link>
           <span aria-hidden="true" className="text-foreground-faint">
@@ -102,12 +96,13 @@ export function DocsReader({
           210px flex basis, so a short article would render narrower for a rail
           that is not there.
 
-          `top-20` = 80px = the same 56px header + 24px that `scroll-mt-20` on
-          the article's h2s uses. Both derive from the one header height. */}
+          The sticky offset is the header plus 24px of breathing room — the
+          same expression the article's headings use for `scroll-mt`. Both read
+          the one `--header-h` token. */}
       {headings.length > 0 ? (
         <nav
           aria-label="On this page"
-          className="sticky top-20 min-w-[190px] flex-[0_1_210px] self-start"
+          className="sticky top-[calc(var(--header-h)+24px)] min-w-[190px] flex-[0_1_210px] self-start"
         >
           <TocRail headings={headings} editUrl={editUrl} />
         </nav>

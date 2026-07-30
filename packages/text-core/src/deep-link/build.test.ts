@@ -50,9 +50,7 @@ describe("buildSkrebeEditorUrl", () => {
     });
 
     it("encodes Unicode in the basename and filePath", () => {
-      expect(
-        buildSkrebeEditorUrl({ filePath: "drafts/lição-01.md" })
-      ).toBe(
+      expect(buildSkrebeEditorUrl({ filePath: "drafts/lição-01.md" })).toBe(
         "http://localhost:3001/editor/li%C3%A7%C3%A3o-01?file=drafts%2Fli%C3%A7%C3%A3o-01.md"
       );
     });
@@ -71,9 +69,9 @@ describe("buildSkrebeEditorUrl", () => {
     });
 
     it("rejects parent-traversal segments", () => {
-      expect(() =>
-        buildSkrebeEditorUrl({ filePath: "../escape.md" })
-      ).toThrow(/parent|traversal|\.\./i);
+      expect(() => buildSkrebeEditorUrl({ filePath: "../escape.md" })).toThrow(
+        /parent|traversal|\.\./i
+      );
     });
 
     it("rejects paths with embedded '..' segments", () => {
@@ -83,15 +81,11 @@ describe("buildSkrebeEditorUrl", () => {
     });
 
     it("rejects empty filePath", () => {
-      expect(() => buildSkrebeEditorUrl({ filePath: "" })).toThrow(
-        /empty/i
-      );
+      expect(() => buildSkrebeEditorUrl({ filePath: "" })).toThrow(/empty/i);
     });
 
     it("rejects filePath that is only whitespace", () => {
-      expect(() => buildSkrebeEditorUrl({ filePath: "   " })).toThrow(
-        /empty/i
-      );
+      expect(() => buildSkrebeEditorUrl({ filePath: "   " })).toThrow(/empty/i);
     });
 
     it("rejects filePath whose entire name is an extension (.md)", () => {
@@ -129,9 +123,9 @@ describe("buildSkrebeEditorPath", () => {
 
   it("rejects the same inputs as buildSkrebeEditorUrl", () => {
     expect(() => buildSkrebeEditorPath({ filePath: "" })).toThrow(/empty/i);
-    expect(() =>
-      buildSkrebeEditorPath({ filePath: "/etc/passwd.md" })
-    ).toThrow(/relative/i);
+    expect(() => buildSkrebeEditorPath({ filePath: "/etc/passwd.md" })).toThrow(
+      /relative/i
+    );
     expect(() =>
       buildSkrebeEditorPath({ filePath: "drafts/../escape.md" })
     ).toThrow(/parent|traversal|\.\./i);

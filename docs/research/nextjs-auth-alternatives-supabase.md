@@ -1,59 +1,80 @@
 ---
 slug: nextjs-auth-alternatives-supabase
 title: Next.js Authentication Alternatives to Supabase Auth (2025/2026)
-aliases: ["nextjs authentication comparison", "auth alternatives nextjs", "clerk vs nextauth vs supabase", "nextjs auth 2026"]
-tags: ["authentication", "nextjs", "auth", "clerk", "nextauth", "better-auth", "supabase", "firebase", "auth0", "workos", "supertokens"]
+aliases:
+  [
+    "nextjs authentication comparison",
+    "auth alternatives nextjs",
+    "clerk vs nextauth vs supabase",
+    "nextjs auth 2026",
+  ]
+tags:
+  [
+    "authentication",
+    "nextjs",
+    "auth",
+    "clerk",
+    "nextauth",
+    "better-auth",
+    "supabase",
+    "firebase",
+    "auth0",
+    "workos",
+    "supertokens",
+  ]
 promoted_at: 2026-02-23T04:18:51.672835Z
 last_refreshed: 2026-02-23T03:00:34.510734+00:00
 sources: []
 ---
 
-<!-- AUTO-GENERATED: Start -->
----
+## <!-- AUTO-GENERATED: Start -->
+
 slug: nextjs-auth-alternatives-supabase
 title: Next.js Authentication Alternatives to Supabase Auth (2025/2026)
 aliases:
-  - nextjs authentication comparison
-  - auth alternatives nextjs
-  - clerk vs nextauth vs supabase
-  - nextjs auth 2025
-tags:
-  - authentication
-  - nextjs
-  - auth
-  - clerk
-  - nextauth
-  - better-auth
-  - supabase
-  - firebase
-  - auth0
-  - workos
-  - supertokens
-researched_at: 2026-02-22T00:00:00.000Z
-expires_at: 2026-03-24T00:00:00.000Z
-sources:
-  - url: https://workos.com/blog/top-authentication-solutions-nextjs-2026
-    title: "Top 5 authentication solutions for secure Next.js apps in 2026 — WorkOS"
-  - url: https://www.reddit.com/r/nextjs/comments/1r6ak7z/whats_your_preferred_auth_setup_in_2026_for_nextjs/
-    title: "What's your preferred auth setup in 2026 for Next.js? (Reddit)"
-  - url: https://designrevision.com/blog/auth-providers-compared
-    title: "Best Auth Provider Comparison: Clerk vs Auth0 vs Supabase vs Firebase (2026)"
-  - url: https://betterstack.com/community/guides/scaling-nodejs/better-auth-vs-nextauth-authjs-vs-autho
-    title: "Better Auth vs NextAuth (Auth.js) vs Auth0 — Better Stack"
-  - url: https://www.wisp.blog/blog/authjs-vs-betterauth-for-nextjs-a-comprehensive-comparison
-    title: "Auth.js vs BetterAuth for Next.js: A Comprehensive Comparison"
-  - url: https://clerk.com/changelog/2026-02-05-new-plans-more-value
-    title: "Clerk: New plans, more value (Feb 2026)"
-  - url: https://supertokens.com/blog/clerk-pricing-the-complete-guide
-    title: "Clerk Pricing - The Complete Guide — SuperTokens"
-  - url: https://workos.com/compare/auth0
-    title: "WorkOS vs Auth0 pricing comparison"
-  - url: https://www.better-auth.com/
-    title: "Better Auth — official site"
-  - url: https://supertokens.com/blog/supertokens-on-vercel
-    title: "Deploying SuperTokens on Vercel with Next.js"
-  - url: https://authjs.dev/getting-started/migrating-to-v5
-    title: "Auth.js v5 Migration Guide"
+
+- nextjs authentication comparison
+- auth alternatives nextjs
+- clerk vs nextauth vs supabase
+- nextjs auth 2025
+  tags:
+- authentication
+- nextjs
+- auth
+- clerk
+- nextauth
+- better-auth
+- supabase
+- firebase
+- auth0
+- workos
+- supertokens
+  researched_at: 2026-02-22T00:00:00.000Z
+  expires_at: 2026-03-24T00:00:00.000Z
+  sources:
+- url: https://workos.com/blog/top-authentication-solutions-nextjs-2026
+  title: "Top 5 authentication solutions for secure Next.js apps in 2026 — WorkOS"
+- url: https://www.reddit.com/r/nextjs/comments/1r6ak7z/whats_your_preferred_auth_setup_in_2026_for_nextjs/
+  title: "What's your preferred auth setup in 2026 for Next.js? (Reddit)"
+- url: https://designrevision.com/blog/auth-providers-compared
+  title: "Best Auth Provider Comparison: Clerk vs Auth0 vs Supabase vs Firebase (2026)"
+- url: https://betterstack.com/community/guides/scaling-nodejs/better-auth-vs-nextauth-authjs-vs-autho
+  title: "Better Auth vs NextAuth (Auth.js) vs Auth0 — Better Stack"
+- url: https://www.wisp.blog/blog/authjs-vs-betterauth-for-nextjs-a-comprehensive-comparison
+  title: "Auth.js vs BetterAuth for Next.js: A Comprehensive Comparison"
+- url: https://clerk.com/changelog/2026-02-05-new-plans-more-value
+  title: "Clerk: New plans, more value (Feb 2026)"
+- url: https://supertokens.com/blog/clerk-pricing-the-complete-guide
+  title: "Clerk Pricing - The Complete Guide — SuperTokens"
+- url: https://workos.com/compare/auth0
+  title: "WorkOS vs Auth0 pricing comparison"
+- url: https://www.better-auth.com/
+  title: "Better Auth — official site"
+- url: https://supertokens.com/blog/supertokens-on-vercel
+  title: "Deploying SuperTokens on Vercel with Next.js"
+- url: https://authjs.dev/getting-started/migrating-to-v5
+  title: "Auth.js v5 Migration Guide"
+
 ---
 
 # Next.js Authentication Alternatives to Supabase Auth (2025/2026)
@@ -91,6 +112,7 @@ The community trend as of early 2026 is notably shifting toward **Better Auth** 
 **Community:** Very large — the most popular OSS auth for Next.js historically
 
 **What's new in v5:**
+
 - Single universal `auth()` function works in Server Components, Route Handlers, Middleware (now `proxy.ts` in Next.js 16), and Server Actions — replacing the fragmented `getServerSession`, `useSession`, `getToken` API surface.
 - Edge-compatible by default.
 - App Router-first (Pages Router still supported).
@@ -98,6 +120,7 @@ The community trend as of early 2026 is notably shifting toward **Better Auth** 
 - `next-auth@beta` / `next-auth@5` on npm; the v5 branch is beta but considered stable enough for production by many developers as of late 2025.
 
 **Setup example (auth.ts):**
+
 ```typescript
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
@@ -105,14 +128,21 @@ import GitHub from "next-auth/providers/github";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
-    Google({ clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! }),
-    GitHub({ clientId: process.env.GITHUB_CLIENT_ID!, clientSecret: process.env.GITHUB_CLIENT_SECRET! }),
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
+    GitHub({
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+    }),
   ],
   pages: { signIn: "/login" },
 });
 ```
 
 **Pros:**
+
 - Completely free, no per-user costs ever
 - 80+ built-in OAuth providers
 - Full App Router / RSC / Edge support in v5
@@ -120,6 +150,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 - Large community and long track record
 
 **Cons:**
+
 - No built-in UI components — you build your own login forms
 - Email/password requires custom implementation (Credentials provider is verbose)
 - v5 still technically in beta; migration from v4 has some breaking changes
@@ -144,6 +175,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 Better Auth emerged in 2024 as a TypeScript-first alternative to Auth.js, designed to fix its pain points. It has a plugin architecture, type-safe APIs, and built-in support for advanced flows from day one.
 
 **Notable features:**
+
 - TypeScript-first with full type inference
 - Plugin architecture: passkeys, magic links, TOTP MFA, API keys, organizations/multi-tenancy, phone OTP
 - Database-agnostic adapters (Prisma, Drizzle, Mongoose, etc.)
@@ -154,6 +186,7 @@ Better Auth emerged in 2024 as a TypeScript-first alternative to Auth.js, design
 **Note on security:** CVE-2025-61928 (Feb 2026) — a flaw in the API keys plugin that allowed unauthenticated attackers to generate privileged API keys. This was specific to the API Keys plugin and has been patched. It's a sign of the library's rapid growth potentially outpacing security review, though the core auth flow was not affected.
 
 **Setup example:**
+
 ```typescript
 import { betterAuth } from "better-auth";
 import { Pool } from "pg";
@@ -162,13 +195,20 @@ export const auth = betterAuth({
   database: new Pool({ connectionString: process.env.DATABASE_URL }),
   emailAndPassword: { enabled: true },
   socialProviders: {
-    google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! },
-    github: { clientId: process.env.GITHUB_CLIENT_ID!, clientSecret: process.env.GITHUB_CLIENT_SECRET! },
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+    },
   },
 });
 ```
 
 **Pros:**
+
 - Free, self-hosted, no per-user costs
 - TypeScript-first with excellent DX — better type safety than Auth.js
 - Email/password built in (unlike Auth.js which requires custom setup)
@@ -177,6 +217,7 @@ export const auth = betterAuth({
 - Active development with strong community momentum
 
 **Cons:**
+
 - Younger library (2024) — less battle-tested at scale than Auth.js
 - One significant CVE already (API Keys plugin, Feb 2026) — indicates rapid growth can introduce risk
 - Smaller ecosystem of community resources vs. Auth.js
@@ -191,6 +232,7 @@ export const auth = betterAuth({
 
 **Type:** Managed SaaS
 **Pricing (as of Feb 2026 update):**
+
 - Free: 10,000 MAUs, 100 MAOs (monthly active organizations)
 - Pro: $20/mo base + $0.02/MAU beyond 10K, $1/MAO beyond 100
 - Business: $250/mo (required for 4+ dashboard seats)
@@ -201,6 +243,7 @@ export const auth = betterAuth({
 **Community:** Large, very active — the most popular managed auth for Next.js
 
 **Next.js integration highlights:**
+
 - Native React Server Component support — the only provider with true RSC-native components
 - `<SignIn>`, `<UserButton>`, `<OrganizationSwitcher>` prebuilt components
 - Edge Middleware via `clerkMiddleware()`
@@ -208,6 +251,7 @@ export const auth = betterAuth({
 - `currentUser()` and `auth()` helpers for Server Components
 
 **Pros:**
+
 - Fastest time to production (~15–30 min)
 - Pre-built, polished UI components (no need to build login flows)
 - Full MFA (TOTP, SMS), passkeys, magic links out of the box
@@ -217,6 +261,7 @@ export const auth = betterAuth({
 - 10K MAU free tier is generous for small projects
 
 **Cons:**
+
 - User data managed by Clerk (vendor lock-in)
 - Cost escalation beyond 10K MAUs at $0.02/user/month
 - At 50K MAUs: ~$800/mo. At 100K MAUs: ~$1,800/mo
@@ -232,6 +277,7 @@ export const auth = betterAuth({
 
 **Type:** Managed SaaS (enterprise-grade)
 **Pricing:**
+
 - Free: 25,000 MAUs (B2C), 5 organizations (B2B)
 - Essentials: ~$1,725/mo for 7,500 MAUs with SSO (B2B) — pricing is complex
 - Custom enterprise pricing for SAML SSO, SCIM
@@ -242,12 +288,14 @@ export const auth = betterAuth({
 **Community:** Very large, mature — been around since 2013
 
 **Pros:**
+
 - Enterprise-grade compliance (SOC 2, HIPAA BAA, GDPR)
 - Comprehensive feature set: SAML SSO, SCIM directory sync, advanced RBAC, anomaly detection
 - Massive documentation and community
 - Actions/Rules pipeline for custom auth logic
 
 **Cons:**
+
 - Expensive at scale and for B2B (SSO starting $150/mo for 3 customers)
 - Opaque and complex pricing — frequently criticized
 - Vendor lock-in (Actions/Rules are proprietary)
@@ -262,6 +310,7 @@ export const auth = betterAuth({
 
 **Type:** Managed SaaS (B2B-focused)
 **Pricing:**
+
 - Free: 1,000,000 MAUs (via AuthKit) — the most generous free MAU tier
 - $125/connection/month for Enterprise SSO (SAML/OIDC)
 - Volume discounts on connections
@@ -272,6 +321,7 @@ export const auth = betterAuth({
 **Community:** Growing — positioned as a modern Auth0 alternative
 
 **Pros:**
+
 - Extraordinary free tier: 1M MAUs free
 - No per-MAU cost for most apps ever
 - Transparent, connection-based pricing vs. Auth0's opaque MAU pricing
@@ -280,6 +330,7 @@ export const auth = betterAuth({
 - Targeted at B2B SaaS that needs enterprise features
 
 **Cons:**
+
 - Enterprise SSO is not free ($125/connection/month)
 - Less polished pre-built UI components vs. Clerk
 - Younger product than Auth0
@@ -294,6 +345,7 @@ export const auth = betterAuth({
 
 **Type:** Managed SaaS (Google Cloud)
 **Pricing:**
+
 - Free: 50,000 MAUs (Spark plan) — among the highest free MAU tiers
 - Paid: ~$0.0055/MAU after 50K (Blaze plan)
 - SMS/phone auth: $0.006/SMS (not free)
@@ -304,6 +356,7 @@ export const auth = betterAuth({
 **Community:** Very large (Google ecosystem)
 
 **Pros:**
+
 - Generous free tier (50K MAUs)
 - Very cheap at scale ($0.0055/MAU vs Clerk's $0.02/MAU)
 - Google integration is seamless
@@ -311,6 +364,7 @@ export const auth = betterAuth({
 - Long track record, very stable
 
 **Cons:**
+
 - Google ecosystem dependency
 - Weakest DX for modern React/Next.js stacks among major players
 - App Router integration requires more manual work (no native RSC components)
@@ -327,6 +381,7 @@ export const auth = betterAuth({
 
 **Type:** Open-source (self-hosted) or managed cloud
 **Pricing:**
+
 - Self-hosted: Free (Apache 2.0 license)
 - Managed cloud: Free up to 5,000 MAUs; $0.02/MAU after that
 - Advanced features (MFA, account linking): Free in self-hosted, paid on cloud
@@ -338,6 +393,7 @@ export const auth = betterAuth({
 **Architecture note:** SuperTokens runs as a separate microservice (your backend calls SuperTokens Core via HTTP). Next.js API routes act as the middleware between your frontend and SuperTokens Core.
 
 **Pros:**
+
 - Fully open-source — self-host for free at any scale
 - Recipe-based system: email/password, passwordless, social login, session management as composable recipes
 - MFA, multi-tenancy, RBAC included in self-hosted
@@ -346,6 +402,7 @@ export const auth = betterAuth({
 - Fine-grained control over auth flows
 
 **Cons:**
+
 - Requires running a separate SuperTokens Core service (Docker container) — operational overhead vs. library-only approaches
 - More complex setup than Auth.js or Better Auth for a Next.js-only stack
 - Managed cloud free tier is only 5K MAUs (lower than competitors)
@@ -360,6 +417,7 @@ export const auth = betterAuth({
 
 **Type:** Open-source, self-hosted or Ory Network cloud
 **Pricing:**
+
 - Self-hosted: Free (Apache 2.0)
 - Ory Network: Free developer tier; paid plans for production
 
@@ -368,12 +426,14 @@ export const auth = betterAuth({
 **Community:** Smaller but dedicated (enterprise/infra-focused)
 
 **Pros:**
+
 - Full identity infrastructure (Kratos for identities, Hydra for OAuth2/OIDC server, Oathkeeper for access control)
 - Bring your own UI — complete UI freedom
 - Runs on Docker, Kubernetes; enterprise-grade
 - FIDO2/WebAuthn support built in
 
 **Cons:**
+
 - Steep learning curve — requires understanding distributed identity architecture
 - Significant operational overhead (multiple services to manage)
 - Not a library you drop into Next.js — it's an identity platform
@@ -395,14 +455,14 @@ The CVE-2025-29927 middleware bypass taught an important lesson: **do not rely s
 
 ### Choosing Based on App Scale
 
-| Scale | Recommended Option |
-|---|---|
-| Prototype / personal project | Auth.js v5 or Better Auth (free, self-hosted) |
-| < 10K MAUs, wants fast shipping | Clerk (free tier covers it) |
-| 10K–100K MAUs, cost-sensitive | Better Auth (OSS, no per-user cost) or WorkOS (1M MAU free) |
-| > 100K MAUs, B2C | Firebase Auth (cheapest at scale) or Better Auth |
-| B2B SaaS needing SSO/SCIM | WorkOS (transparent pricing) or Auth0 (if enterprise compliance needed) |
-| Strict data residency / self-hosted | SuperTokens or Better Auth |
+| Scale                               | Recommended Option                                                      |
+| ----------------------------------- | ----------------------------------------------------------------------- |
+| Prototype / personal project        | Auth.js v5 or Better Auth (free, self-hosted)                           |
+| < 10K MAUs, wants fast shipping     | Clerk (free tier covers it)                                             |
+| 10K–100K MAUs, cost-sensitive       | Better Auth (OSS, no per-user cost) or WorkOS (1M MAU free)             |
+| > 100K MAUs, B2C                    | Firebase Auth (cheapest at scale) or Better Auth                        |
+| B2B SaaS needing SSO/SCIM           | WorkOS (transparent pricing) or Auth0 (if enterprise compliance needed) |
+| Strict data residency / self-hosted | SuperTokens or Better Auth                                              |
 
 ---
 
@@ -420,7 +480,12 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  providers: [Google({ clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! })],
+  providers: [
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
+  ],
 });
 
 // app/api/auth/[...nextauth]/route.ts
@@ -454,7 +519,10 @@ export const auth = betterAuth({
   database: new Pool({ connectionString: process.env.DATABASE_URL }),
   emailAndPassword: { enabled: true },
   socialProviders: {
-    google: { clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET! },
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
   },
 });
 
@@ -493,13 +561,13 @@ const user = await currentUser();
 
 ### Cost Analysis at Scale
 
-| Users | Auth.js/Better Auth | Clerk | Firebase | Supabase Auth |
-|---|---|---|---|---|
-| 1K | $0 | $0 | $0 | $0 |
-| 10K | $0 | $0 | $0 | $0 |
-| 50K | $0 | ~$800/mo | $0 | ~$163/mo |
-| 100K | $0 | ~$1,800/mo | ~$275/mo | ~$325/mo |
-| 500K | $0 | ~$9,800/mo | ~$2,475/mo | ~$1,625/mo |
+| Users | Auth.js/Better Auth | Clerk      | Firebase   | Supabase Auth |
+| ----- | ------------------- | ---------- | ---------- | ------------- |
+| 1K    | $0                  | $0         | $0         | $0            |
+| 10K   | $0                  | $0         | $0         | $0            |
+| 50K   | $0                  | ~$800/mo   | $0         | ~$163/mo      |
+| 100K  | $0                  | ~$1,800/mo | ~$275/mo   | ~$325/mo      |
+| 500K  | $0                  | ~$9,800/mo | ~$2,475/mo | ~$1,625/mo    |
 
 **Note:** Auth.js and Better Auth incur only database hosting costs (part of your existing DB), not per-user auth costs.
 
@@ -508,6 +576,7 @@ const user = await currentUser();
 Supabase Auth makes most sense when you are already using Supabase for your database. Its auth is tightly integrated with Supabase's Row Level Security (RLS) policies, allowing direct database-level access control. If you are **not** using Supabase's database, Supabase Auth loses its primary advantage.
 
 For Papia Studio / Skrebe specifically:
+
 - The app uses **no Supabase database** (local-first with IndexedDB/Dexie)
 - Auth is needed primarily to guard API routes (translation, rate limiting) and to provide quota tracking
 - Low user count expected initially
@@ -515,42 +584,42 @@ For Papia Studio / Skrebe specifically:
 
 ### Vendor Lock-in Risk
 
-| Solution | Lock-in Level | Migration Difficulty |
-|---|---|---|
-| Auth.js v5 | Low | Easy — your DB schema |
-| Better Auth | Low | Easy — your DB schema |
-| Clerk | Medium | Moderate — user data in Clerk cloud |
-| Auth0 | High | Hard — proprietary Actions/Rules pipeline |
-| Firebase Auth | Medium-High | Moderate — UID/token format differences |
-| WorkOS | Medium | Moderate |
-| SuperTokens | Low | Easy — self-hosted, standard schema |
+| Solution      | Lock-in Level | Migration Difficulty                      |
+| ------------- | ------------- | ----------------------------------------- |
+| Auth.js v5    | Low           | Easy — your DB schema                     |
+| Better Auth   | Low           | Easy — your DB schema                     |
+| Clerk         | Medium        | Moderate — user data in Clerk cloud       |
+| Auth0         | High          | Hard — proprietary Actions/Rules pipeline |
+| Firebase Auth | Medium-High   | Moderate — UID/token format differences   |
+| WorkOS        | Medium        | Moderate                                  |
+| SuperTokens   | Low           | Easy — self-hosted, standard schema       |
 
 ### App Router Compatibility (Feb 2026)
 
-| Solution | RSC Support | Edge Middleware | Server Actions |
-|---|---|---|---|
-| Auth.js v5 | Full (via `auth()`) | Full | Full |
-| Better Auth | Full | Full | Full |
-| Clerk | Native RSC components | Full | Full |
-| Auth0 | Via SDK (client wrappers) | Partial | Partial |
-| Firebase Auth | Manual (Admin SDK) | Limited | Manual |
-| WorkOS | Via SDK | Full | Partial |
-| SuperTokens | Via API routes | Via middleware | Via API routes |
+| Solution      | RSC Support               | Edge Middleware | Server Actions |
+| ------------- | ------------------------- | --------------- | -------------- |
+| Auth.js v5    | Full (via `auth()`)       | Full            | Full           |
+| Better Auth   | Full                      | Full            | Full           |
+| Clerk         | Native RSC components     | Full            | Full           |
+| Auth0         | Via SDK (client wrappers) | Partial         | Partial        |
+| Firebase Auth | Manual (Admin SDK)        | Limited         | Manual         |
+| WorkOS        | Via SDK                   | Full            | Partial        |
+| SuperTokens   | Via API routes            | Via middleware  | Via API routes |
 
 ---
 
 ## Summary Recommendation Matrix
 
-| Criteria | Best Choice |
-|---|---|
-| Zero cost, full control, TypeScript DX | **Better Auth** |
-| Zero cost, proven, most providers | **Auth.js v5** |
-| Fastest to ship, best DX, < 10K MAUs | **Clerk** |
-| B2B SaaS, need SSO, cost-sensitive | **WorkOS** |
-| Enterprise compliance (HIPAA/SOC2) | **Auth0** |
-| Google ecosystem, high user count | **Firebase Auth** |
-| Strict data residency, self-hosted backend | **SuperTokens** |
-| Already using Supabase DB | **Supabase Auth** (keep it) |
+| Criteria                                   | Best Choice                 |
+| ------------------------------------------ | --------------------------- |
+| Zero cost, full control, TypeScript DX     | **Better Auth**             |
+| Zero cost, proven, most providers          | **Auth.js v5**              |
+| Fastest to ship, best DX, < 10K MAUs       | **Clerk**                   |
+| B2B SaaS, need SSO, cost-sensitive         | **WorkOS**                  |
+| Enterprise compliance (HIPAA/SOC2)         | **Auth0**                   |
+| Google ecosystem, high user count          | **Firebase Auth**           |
+| Strict data residency, self-hosted backend | **SuperTokens**             |
+| Already using Supabase DB                  | **Supabase Auth** (keep it) |
 
 ### Community Signals (Feb 2026)
 
@@ -577,6 +646,7 @@ For Papia Studio / Skrebe specifically:
 <!-- AUTO-GENERATED: End -->
 
 <!-- TEAM-NOTES: Start -->
+
 ## Team Context
 
 _Add project-specific notes, implementation references, and team knowledge here._

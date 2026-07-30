@@ -12,12 +12,12 @@ All E2E additions (P2-002/003/004) extend the existing `enhanced-prompts.spec.ts
 
 ## Files to Modify/Create
 
-| File | Action | Story |
-|------|--------|-------|
-| `packages/skrebe-web/package.json` | Edit — add `test:e2e` and `test:llm-regression` scripts | Infra |
-| `packages/skrebe-web/e2e/enhanced-prompts.spec.ts` | Edit — lint assertion in Step 5, new Steps 8+9 | P2-002/003/004 |
-| `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | Create — 5 starter golden pairs | P2-005 |
-| `packages/skrebe-web/e2e/llm-regression.spec.ts` | Create — Playwright spec | P2-005 |
+| File                                                       | Action                                                  | Story          |
+| ---------------------------------------------------------- | ------------------------------------------------------- | -------------- |
+| `packages/skrebe-web/package.json`                         | Edit — add `test:e2e` and `test:llm-regression` scripts | Infra          |
+| `packages/skrebe-web/e2e/enhanced-prompts.spec.ts`         | Edit — lint assertion in Step 5, new Steps 8+9          | P2-002/003/004 |
+| `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | Create — 5 starter golden pairs                         | P2-005         |
+| `packages/skrebe-web/e2e/llm-regression.spec.ts`           | Create — Playwright spec                                | P2-005         |
 
 ## Key Selectors
 

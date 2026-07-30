@@ -59,24 +59,25 @@ bundle.glossary ──────┘
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
+| File                                                | Purpose                                                                             |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `skrebe-web/src/lib/editor/glossary-decorations.ts` | NEW: StateEffect + shared data field + decoration field + tooltip for source editor |
-| `skrebe-web/src/lib/editor/glossary-completion.ts` | NEW: CompletionSource factory with ref-closure pattern |
-| `skrebe-web/src/hooks/useEffectiveGlossary.ts` | NEW: Single useLiveQuery merging global + per-bundle glossary |
-| `skrebe-web/src/lib/editor/extensions.ts` | ENHANCE: Add glossaryHighlighting + glossarySource options |
-| `skrebe-web/src/components/Editor.tsx` | ENHANCE: Accept glossaryEntries prop, ref-closure for autocomplete |
-| `skrebe-web/src/components/SplitView.tsx` | ENHANCE: Expose sourceEditorRef |
-| `skrebe-web/src/components/GlossaryEntryForm.tsx` | ENHANCE: Accept initialSource/initialTarget pre-fill |
-| `skrebe-web/src/app/editor/[id]/page.tsx` | ENHANCE: Keyboard shortcut, sourceEditorRef, orchestration |
-| `skrebe-web/src/lib/editor/lint-decorations.ts` | REFERENCE: Pattern template for StateField work |
-| `skrebe-web/src/lib/storage/db.ts` | ENHANCE (GLO-004): Dexie v3 schema migration |
+| `skrebe-web/src/lib/editor/glossary-completion.ts`  | NEW: CompletionSource factory with ref-closure pattern                              |
+| `skrebe-web/src/hooks/useEffectiveGlossary.ts`      | NEW: Single useLiveQuery merging global + per-bundle glossary                       |
+| `skrebe-web/src/lib/editor/extensions.ts`           | ENHANCE: Add glossaryHighlighting + glossarySource options                          |
+| `skrebe-web/src/components/Editor.tsx`              | ENHANCE: Accept glossaryEntries prop, ref-closure for autocomplete                  |
+| `skrebe-web/src/components/SplitView.tsx`           | ENHANCE: Expose sourceEditorRef                                                     |
+| `skrebe-web/src/components/GlossaryEntryForm.tsx`   | ENHANCE: Accept initialSource/initialTarget pre-fill                                |
+| `skrebe-web/src/app/editor/[id]/page.tsx`           | ENHANCE: Keyboard shortcut, sourceEditorRef, orchestration                          |
+| `skrebe-web/src/lib/editor/lint-decorations.ts`     | REFERENCE: Pattern template for StateField work                                     |
+| `skrebe-web/src/lib/storage/db.ts`                  | ENHANCE (GLO-004): Dexie v3 schema migration                                        |
 
 ---
 
 ## Implementation Phases
 
 ### Wave 1: FR-001 + FR-002 (Single PR)
+
 Shared dependency: `sourceEditorRef` exposure from SplitView.
 
 1. Expose `sourceEditorRef` in SplitView (mirrors `targetEditorRef`)
@@ -88,6 +89,7 @@ Shared dependency: `sourceEditorRef` exposure from SplitView.
 7. Unit tests for `buildGlossaryDecorations` pure function
 
 ### Wave 2: FR-003 (Autocomplete)
+
 Independent once Wave 1's extension wiring pattern is established.
 
 1. Install `@codemirror/autocomplete`
@@ -98,6 +100,7 @@ Independent once Wave 1's extension wiring pattern is established.
 6. Unit tests for CompletionSource matching
 
 ### Wave 3: FR-004 (Global Glossary) — Deferred
+
 Higher risk due to Dexie schema migration.
 
 1. Add `globalGlossary` table in Dexie v3 schema (re-declare ALL existing tables)
@@ -111,18 +114,19 @@ Higher risk due to Dexie schema migration.
 ## Dependencies & Risks
 
 ### Dependencies
+
 - `@codemirror/autocomplete` — new package for FR-003
 - `@codemirror/search` — `SearchCursor` for FR-002 term matching (verify availability)
 
 ### Risks
 
-| Risk | Mitigation |
-|------|------------|
-| Dexie v3 migration drops existing tables | Re-declare ALL tables in `stores()` call; test with `fake-indexeddb` first |
-| `Compartment.reconfigure()` closes autocomplete dropdown | Use ref-closure pattern instead (architecture doc recommendation) |
-| Per-render StateEffect/StateField definitions break silently | Module-level singletons only (lint-decorations.ts pattern) |
-| `SearchCursor` not available in deps | Verify `@codemirror/search` availability; fallback to regex with escaping |
-| Source editor perf with large glossaries | `map(tr.changes)` on keystrokes, full rebuild only on glossary changes |
+| Risk                                                         | Mitigation                                                                 |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Dexie v3 migration drops existing tables                     | Re-declare ALL tables in `stores()` call; test with `fake-indexeddb` first |
+| `Compartment.reconfigure()` closes autocomplete dropdown     | Use ref-closure pattern instead (architecture doc recommendation)          |
+| Per-render StateEffect/StateField definitions break silently | Module-level singletons only (lint-decorations.ts pattern)                 |
+| `SearchCursor` not available in deps                         | Verify `@codemirror/search` availability; fallback to regex with escaping  |
+| Source editor perf with large glossaries                     | `map(tr.changes)` on keystrokes, full rebuild only on glossary changes     |
 
 ---
 
@@ -131,11 +135,13 @@ Higher risk due to Dexie schema migration.
 **Selected Approach:** Pattern-matching — replicate existing codebase patterns
 
 **Alternatives Considered:**
+
 1. Generalize `lintField` for both editors — rejected (risky refactor, regression risk on existing target decorations)
 2. Compartment-based autocomplete — rejected (documented CM6 bug closes dropdown on reconfigure)
 3. Separate hooks + useMemo for global merge — rejected (double renders, intermediate states)
 
 **Key Factors:**
+
 - Architecture guide already provides exhaustive analysis of each decision
 - Every CREATE component follows a proven pattern from the same codebase
 - Low regression risk: new modules, not modifications to existing decoration logic

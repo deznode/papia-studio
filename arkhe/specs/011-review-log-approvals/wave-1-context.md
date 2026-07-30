@@ -25,13 +25,13 @@ Hook + Panel + CodeMirror Decoration pattern reuse. 80% reuse of existing patter
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Create deriveSegments and reconcileSegments in text-core | M | COMPLETED |
-| T-02 | Unit tests for segment functions | M | COMPLETED |
-| T-03 | Create useReviewLog hook | S | COMPLETED |
-| T-04 | Create ReviewEventRow component | S | COMPLETED |
-| T-05 | Create segment-decorations CodeMirror extension | M | COMPLETED |
+| Task | Title                                                    | Effort | Status    |
+| ---- | -------------------------------------------------------- | ------ | --------- |
+| T-01 | Create deriveSegments and reconcileSegments in text-core | M      | COMPLETED |
+| T-02 | Unit tests for segment functions                         | M      | COMPLETED |
+| T-03 | Create useReviewLog hook                                 | S      | COMPLETED |
+| T-04 | Create ReviewEventRow component                          | S      | COMPLETED |
+| T-05 | Create segment-decorations CodeMirror extension          | M      | COMPLETED |
 
 ### Files Changed
 
@@ -74,11 +74,11 @@ Not yet committed — all files are untracked
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-06 | Export segment utilities from text-core | S | Yes (T-01 done) |
-| T-07 | Create ReviewLogPanel and ReviewLogPanelToggle | M | Yes (T-03, T-04 done) |
-| T-08 | Create useSegments hook | L | Yes (T-01 done, T-06 needed first) |
+| Task | Title                                          | Effort | Dependencies Met?                  |
+| ---- | ---------------------------------------------- | ------ | ---------------------------------- |
+| T-06 | Export segment utilities from text-core        | S      | Yes (T-01 done)                    |
+| T-07 | Create ReviewLogPanel and ReviewLogPanelToggle | M      | Yes (T-03, T-04 done)              |
+| T-08 | Create useSegments hook                        | L      | Yes (T-01 done, T-06 needed first) |
 
 ### Files to Modify
 

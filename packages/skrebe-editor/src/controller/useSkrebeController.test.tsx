@@ -18,6 +18,29 @@ function makeBundle(over: Partial<DocumentBundle> = {}): DocumentBundle {
   };
 }
 
+/**
+ * `onBundleChange` now accepts a plain bundle OR a `(prev) => next` updater
+ * (mirrors `Dispatch<SetStateAction<T>>`). A bare `vi.fn()` that just records
+ * arguments can't observe the composed result, so this fake host applies each
+ * call against its own running state exactly like a real `useState` setter
+ * would — the same composition `updateBundle` now depends on to avoid
+ * clobbering a sibling same-tick mutation.
+ */
+function makeHost(initial: DocumentBundle) {
+  let state = initial;
+  const onBundleChange = vi.fn(
+    (next: DocumentBundle | ((prev: DocumentBundle) => DocumentBundle)) => {
+      state = typeof next === "function" ? next(state) : next;
+    }
+  );
+  return {
+    onBundleChange,
+    get state() {
+      return state;
+    },
+  };
+}
+
 describe("normalizeFeatures (FR-004)", () => {
   it("undefined features → full editor (ai requires an adapter)", () => {
     expect(normalizeFeatures(undefined, undefined)).toEqual({
@@ -58,12 +81,12 @@ describe("normalizeFeatures (FR-004)", () => {
 
 describe("useSkrebeController — controlled updateBundle (FR-002)", () => {
   it("updateBundle calls onBundleChange and never holds internal bundle state", () => {
-    const onBundleChange = vi.fn();
     const bundle = makeBundle();
+    const host = makeHost(bundle);
     const { result } = renderHook(() =>
       useSkrebeController({
         bundle,
-        onBundleChange,
+        onBundleChange: host.onBundleChange,
         variant: "sotavento",
         features: { lint: true },
       })
@@ -76,20 +99,20 @@ describe("useSkrebeController — controlled updateBundle (FR-002)", () => {
       }));
     });
 
-    expect(onBundleChange).toHaveBeenCalledTimes(1);
-    expect(onBundleChange.mock.calls[0]![0].target.text).toBe("edited");
+    expect(host.onBundleChange).toHaveBeenCalledTimes(1);
+    expect(host.state.target?.text).toBe("edited");
   });
 
   it("latestRef: overlapping updateBundle calls in one tick both land (no clobber)", () => {
-    const onBundleChange = vi.fn();
     const bundle = makeBundle({
       source: { text: "" },
       target: { text: "" },
     });
+    const host = makeHost(bundle);
     const { result } = renderHook(() =>
       useSkrebeController({
         bundle,
-        onBundleChange,
+        onBundleChange: host.onBundleChange,
         variant: "sotavento",
         features: { lint: true },
       })
@@ -109,19 +132,20 @@ describe("useSkrebeController — controlled updateBundle (FR-002)", () => {
       }));
     });
 
-    expect(onBundleChange).toHaveBeenCalledTimes(2);
-    const last = onBundleChange.mock.calls[1]![0] as DocumentBundle;
-    // BOTH edits survive in the final emitted bundle.
-    expect(last.source?.text).toBe("SOURCE");
-    expect(last.target?.text).toBe("TARGET");
+    expect(host.onBundleChange).toHaveBeenCalledTimes(2);
+    // BOTH edits survive in the final composed bundle.
+    expect(host.state.source?.text).toBe("SOURCE");
+    expect(host.state.target?.text).toBe("TARGET");
   });
 
   it("version actions compose on latestRef — a snapshot fired in the same tick as an edit does not clobber it (FR-002)", () => {
-    const onBundleChange = vi.fn();
+    const host = makeHost(
+      makeBundle({ target: { text: "orig" }, versions: [] })
+    );
     const { result } = renderHook(() =>
       useSkrebeController({
-        bundle: makeBundle({ target: { text: "orig" }, versions: [] }),
-        onBundleChange,
+        bundle: host.state,
+        onBundleChange: host.onBundleChange,
         variant: "sotavento",
         features: {},
       })
@@ -137,18 +161,17 @@ describe("useSkrebeController — controlled updateBundle (FR-002)", () => {
       result.current.versionHistory.createSnapshot("snap");
     });
 
-    const last = onBundleChange.mock.calls.at(-1)![0] as DocumentBundle;
-    expect(last.target?.text).toBe("EDITED"); // edit survived the snapshot
-    expect(last.versions).toHaveLength(1);
-    expect(last.versions[0]!.snapshot.target).toBe("EDITED"); // snapshot saw it
+    expect(host.state.target?.text).toBe("EDITED"); // edit survived the snapshot
+    expect(host.state.versions).toHaveLength(1);
+    expect(host.state.versions[0]!.snapshot.target).toBe("EDITED"); // snapshot saw it
   });
 
   it("onReviewEvent appends to the review log via updateBundle", () => {
-    const onBundleChange = vi.fn();
+    const host = makeHost(makeBundle());
     const { result } = renderHook(() =>
       useSkrebeController({
-        bundle: makeBundle(),
-        onBundleChange,
+        bundle: host.state,
+        onBundleChange: host.onBundleChange,
         variant: "sotavento",
         features: { lint: true },
       })
@@ -158,9 +181,45 @@ describe("useSkrebeController — controlled updateBundle (FR-002)", () => {
       result.current.actions.onReviewEvent({ type: "created" });
     });
 
-    const emitted = onBundleChange.mock.calls[0]![0] as DocumentBundle;
-    expect(emitted.reviewLog).toHaveLength(1);
-    expect(emitted.reviewLog[0]!.type).toBe("created");
+    expect(host.state.reviewLog).toHaveLength(1);
+    expect(host.state.reviewLog[0]!.type).toBe("created");
+  });
+
+  it("regression: a host-owned direct bundle write interleaved with onReviewEvent in the same tick does not clobber (the AI Draft bug)", () => {
+    // Reproduces the actual production bug: a host mutates `bundle` directly
+    // (bypassing `updateBundle` entirely — e.g. AI Draft's wholesale
+    // `onTargetChange` write), then, synchronously in the same tick, the
+    // controller's `onReviewEvent` fires. Before the fix, `updateBundle`
+    // precomputed its result against a stale `latestRef` snapshot and handed
+    // the host a plain value, which — because React (and this fake host)
+    // apply queued updates in order, with a plain value replacing whatever a
+    // preceding queued *updater* produced — silently discarded the host's
+    // target write. The fix makes `updateBundle` hand the host a function of
+    // its own real prev, so it composes instead of clobbering.
+    const bundle = makeBundle({ target: { text: "" } });
+    const host = makeHost(bundle);
+    const { result } = renderHook(() =>
+      useSkrebeController({
+        bundle,
+        onBundleChange: host.onBundleChange,
+        variant: "sotavento",
+        features: { lint: true },
+      })
+    );
+
+    act(() => {
+      // Host-owned direct write — NOT via result.current.updateBundle.
+      host.onBundleChange((prev) => ({
+        ...prev,
+        target: { text: "Kumunidadi ta djunta." },
+      }));
+      // Controller-owned mutation, same tick, no await between them.
+      result.current.actions.onReviewEvent({ type: "generated" });
+    });
+
+    expect(host.state.target?.text).toBe("Kumunidadi ta djunta.");
+    expect(host.state.reviewLog).toHaveLength(1);
+    expect(host.state.reviewLog[0]!.type).toBe("generated");
   });
 });
 

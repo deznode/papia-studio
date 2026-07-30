@@ -33,7 +33,9 @@ You need:
 If you're not sure which provider to pick, default to **Google Gemini** — the free tier is generous, the models are fast, and Skrebe's defaults are tuned for Gemini.
 
 <Callout type="note" title="Where the key lives">
-Your API key is stored in your browser's local storage. Skrebe sends it with each request as a per-request header. There is no Skrebe-side database of keys, and your key is never sent cross-provider.
+  Your API key is stored in your browser's local storage. Skrebe sends it with
+  each request as a per-request header. There is no Skrebe-side database of
+  keys, and your key is never sent cross-provider.
 </Callout>
 
 ## Step 1 — Pick a provider
@@ -57,16 +59,18 @@ Pick one for now — you can switch later without losing settings. For the rest 
 
 Open the provider's console in a new tab:
 
-| Provider          | Where to create a key                                          |
-| ----------------- | -------------------------------------------------------------- |
-| Google Gemini     | [aistudio.google.com](https://aistudio.google.com/apikey)      |
-| Anthropic Claude  | [console.anthropic.com](https://console.anthropic.com/)        |
-| OpenAI GPT        | [platform.openai.com](https://platform.openai.com/api-keys)    |
+| Provider         | Where to create a key                                       |
+| ---------------- | ----------------------------------------------------------- |
+| Google Gemini    | [aistudio.google.com](https://aistudio.google.com/apikey)   |
+| Anthropic Claude | [console.anthropic.com](https://console.anthropic.com/)     |
+| OpenAI GPT       | [platform.openai.com](https://platform.openai.com/api-keys) |
 
 Sign in (or sign up), find the API keys section, and create a new key. You'll usually get a one-time prompt to copy the key — copy it then, because most providers will not show it again. If you lose it, you can always create another.
 
 <Callout type="warning" title="Treat the key like a password">
-Anyone with this key can spend on your account up to the provider's monthly cap. Don't paste it into chat, don't commit it to git, don't share it across machines. Rotate it in the provider's console if you suspect leakage.
+  Anyone with this key can spend on your account up to the provider's monthly
+  cap. Don't paste it into chat, don't commit it to git, don't share it across
+  machines. Rotate it in the provider's console if you suspect leakage.
 </Callout>
 
 ## Step 3 — Paste the key into Skrebe

@@ -21,6 +21,7 @@ The tool grid borrows a single moment from unjs.io: cards render in a **scattere
 ## Design Direction
 
 ### Hero
+
 - H1: Kriolu tagline "Bu ta papia. Nu ta skrebe." (display sans, large)
 - Optional second Kriolu line (placeholder until Wave 4 ALUPEC review)
 - Small English subtitle
@@ -28,6 +29,7 @@ The tool grid borrows a single moment from unjs.io: cards render in a **scattere
 - Right-side or below: tool grid (responsive)
 
 ### Tool Grid — Scattered → Snap
+
 - 6 tool cards. Final layout: 3×2 grid on desktop (`lg`), 2×3 on tablet (`md`), 1×6 stack on mobile.
 - Each card has a hand-tuned initial transform: `translate-x-{a}`, `translate-y-{b}`, `rotate-{c}deg` where each card is offset 16–32px and rotated 5–15°.
 - Wrapped in a parent `group` div. On `group-hover` and `group-focus-within`, all transforms zero out → cards snap to their grid cells.
@@ -37,6 +39,7 @@ The tool grid borrows a single moment from unjs.io: cards render in a **scattere
 - Cards remain individually clickable (each has its own CTA `<a>`).
 
 ### Card Contents
+
 - Tool name (h3)
 - 1-line description
 - Audience badge(s) — uses existing `Badge` primitive
@@ -44,6 +47,7 @@ The tool grid borrows a single moment from unjs.io: cards render in a **scattere
 - Optional install snippet in `<code>` (mono font)
 
 ### Theme
+
 - Marketing follows the existing `ThemeProvider`. No new theme behavior. Both light and dark look correct.
 - Reuses Tailwind tokens from `globals.css` (`--background`, `--foreground`, `--primary`, `--border`).
 
@@ -101,27 +105,27 @@ src/components/marketing/
 
 Six entries, each `{ id, name, description, audiences[], cta: { label, href, external? }, install? }`:
 
-| id | name | href | audiences | install |
-|----|------|------|-----------|---------|
-| `skrebe` | Skrebe | `/skrebe` | Translators, Diaspora | — |
-| `papia-asr` | Papia ASR | `/papia` | Researchers, CV Community | — |
-| `dictionary` | Dictionary | `/dictionary` | Everyone | — |
-| `papia-cli` | papia CLI | npm `@papia/text-cli` | Developers | `npm i -g @papia/text-cli` |
-| `vscode-papia` | VS Code extension | marketplace `joaquimscosta.vscode-papia` | Developers | — |
-| `cspell-kea` | cspell-kea | npm `@papia/cspell-kea` | Developers | `npm i -D @papia/cspell-kea` |
+| id             | name              | href                                     | audiences                 | install                      |
+| -------------- | ----------------- | ---------------------------------------- | ------------------------- | ---------------------------- |
+| `skrebe`       | Skrebe            | `/skrebe`                                | Translators, Diaspora     | —                            |
+| `papia-asr`    | Papia ASR         | `/papia`                                 | Researchers, CV Community | —                            |
+| `dictionary`   | Dictionary        | `/dictionary`                            | Everyone                  | —                            |
+| `papia-cli`    | papia CLI         | npm `@papia/text-cli`                    | Developers                | `npm i -g @papia/text-cli`   |
+| `vscode-papia` | VS Code extension | marketplace `joaquimscosta.vscode-papia` | Developers                | —                            |
+| `cspell-kea`   | cspell-kea        | npm `@papia/cspell-kea`                  | Developers                | `npm i -D @papia/cspell-kea` |
 
 ### Scattered-Snap Geometry (ToolGrid)
 
-The grid uses CSS Grid for *target* positions; per-card wrappers apply scattered transforms that displace each card from its cell. `group-hover` and `group-focus-within` zero the transforms.
+The grid uses CSS Grid for _target_ positions; per-card wrappers apply scattered transforms that displace each card from its cell. `group-hover` and `group-focus-within` zero the transforms.
 
 ```tsx
 const SCATTERED = [
-  "-translate-x-3 -translate-y-2 -rotate-3",      // top-left
-  "translate-x-2 -translate-y-3 rotate-2",        // top-mid
-  "translate-x-3 translate-y-1 -rotate-2",        // top-right
-  "-translate-x-2 translate-y-3 rotate-3",        // bot-left
-  "translate-x-1 translate-y-2 -rotate-1",        // bot-mid
-  "translate-x-3 -translate-y-1 rotate-2",        // bot-right
+  "-translate-x-3 -translate-y-2 -rotate-3", // top-left
+  "translate-x-2 -translate-y-3 rotate-2", // top-mid
+  "translate-x-3 translate-y-1 -rotate-2", // top-right
+  "-translate-x-2 translate-y-3 rotate-3", // bot-left
+  "translate-x-1 translate-y-2 -rotate-1", // bot-mid
+  "translate-x-3 -translate-y-1 rotate-2", // bot-right
 ] as const;
 
 <div className="group grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -140,27 +144,27 @@ const SCATTERED = [
       <ToolCard {...tool} />
     </div>
   ))}
-</div>
+</div>;
 ```
 
 ---
 
 ## Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/skrebe-web/src/app/layout.tsx` | Thin root: <html>, <body>, ClerkProvider, ThemeProvider |
-| `packages/skrebe-web/src/app/(marketing)/layout.tsx` | NEW — MarketingHeader + children + Footer |
-| `packages/skrebe-web/src/app/(marketing)/page.tsx` | NEW — landing (auth() redirect + Hero + ToolGrid) |
-| `packages/skrebe-web/src/app/(app)/layout.tsx` | NEW — app chrome (PanuDiTerra, FlagBarFooter, providers) |
-| `packages/skrebe-web/src/app/(app)/skrebe/page.tsx` | MOVED from `src/app/page.tsx` |
-| `packages/skrebe-web/src/app/(app)/{editor,papia,dictionary,settings}` | MOVED |
-| `packages/skrebe-web/src/components/marketing/*` | NEW — Hero, ToolCard, ToolGrid, MarketingHeader, Footer, tools.ts |
-| `packages/skrebe-web/src/lib/nav-items.ts` | Update `/` → `/skrebe` |
-| `packages/skrebe-web/src/components/NavLinks.tsx` | Drop `href === "/"` special-case |
-| `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx` | `router.push("/")` → `router.push("/skrebe")` |
-| `packages/skrebe-web/src/proxy.ts` | **No change** — Clerk middleware already covers all paths |
-| `packages/skrebe-web/src/components/ui/{Card,Badge,Button}.tsx` | **Read-only** — reused by ToolCard |
+| File                                                                   | Purpose                                                           |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `packages/skrebe-web/src/app/layout.tsx`                               | Thin root: <html>, <body>, ClerkProvider, ThemeProvider           |
+| `packages/skrebe-web/src/app/(marketing)/layout.tsx`                   | NEW — MarketingHeader + children + Footer                         |
+| `packages/skrebe-web/src/app/(marketing)/page.tsx`                     | NEW — landing (auth() redirect + Hero + ToolGrid)                 |
+| `packages/skrebe-web/src/app/(app)/layout.tsx`                         | NEW — app chrome (PanuDiTerra, FlagBarFooter, providers)          |
+| `packages/skrebe-web/src/app/(app)/skrebe/page.tsx`                    | MOVED from `src/app/page.tsx`                                     |
+| `packages/skrebe-web/src/app/(app)/{editor,papia,dictionary,settings}` | MOVED                                                             |
+| `packages/skrebe-web/src/components/marketing/*`                       | NEW — Hero, ToolCard, ToolGrid, MarketingHeader, Footer, tools.ts |
+| `packages/skrebe-web/src/lib/nav-items.ts`                             | Update `/` → `/skrebe`                                            |
+| `packages/skrebe-web/src/components/NavLinks.tsx`                      | Drop `href === "/"` special-case                                  |
+| `packages/skrebe-web/src/app/(app)/editor/[id]/page.tsx`               | `router.push("/")` → `router.push("/skrebe")`                     |
+| `packages/skrebe-web/src/proxy.ts`                                     | **No change** — Clerk middleware already covers all paths         |
+| `packages/skrebe-web/src/components/ui/{Card,Badge,Button}.tsx`        | **Read-only** — reused by ToolCard                                |
 
 ---
 
@@ -195,10 +199,11 @@ const SCATTERED = [
 1. **Middleware-level redirect** — Rejected. `src/proxy.ts` short-circuits Clerk via `PAPIA_LOCAL_MODE` in dev; middleware-level auth checks would silently fail locally and break the dev loop.
 2. **Polymorphic `AppHeader` for both marketing and app** — Rejected. The two headers diverge in chrome (no UserMenu on marketing, different CTA) and forking is cheaper than polymorphism for v1.
 3. **Tool list derived from package.jsons** — Rejected. Marketing copy isn't the same as package descriptions; `vscode-papia` lives on the marketplace, not in this repo.
-4. **SVG puzzle pieces (faithful unjs.io clone)** — Rejected for v1. Pre-baking 6 puzzle SVGs (light + dark = 12 assets) with embedded labels adds a wave of design work and bakes copy into binary assets. The delight on UnJS is the *snap motion*, not the literal jigsaw shape — capturable with rounded cards + transforms.
+4. **SVG puzzle pieces (faithful unjs.io clone)** — Rejected for v1. Pre-baking 6 puzzle SVGs (light + dark = 12 assets) with embedded labels adds a wave of design work and bakes copy into binary assets. The delight on UnJS is the _snap motion_, not the literal jigsaw shape — capturable with rounded cards + transforms.
 5. **Animation library (Framer Motion / Motion One)** — Rejected. Adds a dependency for one moment of animation. Tailwind transforms + `transition-transform` + `group-hover` cover this without runtime cost.
 
 **Key Factors:**
+
 - Lean v1 scope (no per-product pages, no i18n, no animation libs)
 - Local dev parity (auth redirect must work with `PAPIA_LOCAL_MODE`)
 - Accessibility (`prefers-reduced-motion`, keyboard focus support via `group-focus-within`)

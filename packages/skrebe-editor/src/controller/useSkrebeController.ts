@@ -63,7 +63,16 @@ export interface ControllerLinterOptions {
 export interface ControllerInput {
   // ── Controlled (v0.1) ──
   bundle: DocumentBundle;
-  onBundleChange: (next: DocumentBundle) => void;
+  /**
+   * Accepts a plain bundle OR a `(prev) => next` updater — mirrors React's
+   * `Dispatch<SetStateAction<T>>` so a host backed by `useState` can compose
+   * `updateBundle`'s writes against its own true latest state instead of a
+   * value the controller precomputed against a possibly-stale snapshot (see
+   * `updateBundle` below for why that matters).
+   */
+  onBundleChange: (
+    next: DocumentBundle | ((prev: DocumentBundle) => DocumentBundle)
+  ) => void;
 
   /** Public dialect preference (text-core casing). */
   variant: DialectPreference;
@@ -210,16 +219,24 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
   // ── The normalized pair — the ONLY place mode will ever matter. ──
   //     v0.1: controlled only. v0.2 self-contained plugs in HERE.
   //
-  // `latestRef` is the latest-wins accumulator across multi-mutation ticks.
+  // `latestRef` is a same-tick "latest guess" so several *controller-owned*
+  // mutations in one tick (e.g. `applyFix` then `onReviewEvent`) compose
+  // correctly even before React re-renders and the effect below re-syncs it.
   //
-  // The design doc syncs it with a render-time write (`latestRef.current =
-  // bundle`), but eslint's `react-hooks/refs` rule (error) forbids writing a
-  // ref during render, so we sync in an effect instead. This is sound for the
-  // FR-002 guarantee: every `updateBundle` caller — event handlers and passive
-  // effects (segment debounce, AI translate, version actions) — runs *after*
-  // commit, by which point the effect has synced the ref to the latest prop.
-  // Within one tick the first call writes its result back into the ref, so the
-  // second call reads it (no clobber).
+  // It is NOT sufficient on its own for FR-002, though: the host can *also*
+  // mutate `bundle` directly in the same tick without going through
+  // `updateBundle` at all (e.g. AI Draft's wholesale write calls the host's
+  // own `onTargetChange` and then, synchronously, `onReviewEvent`). If
+  // `onBundleChange` below were called with a precomputed value derived from
+  // `latestRef.current`, that value would be stale relative to the host's
+  // sibling update, and — because React applies queued state updates in
+  // order, with a plain value replacing whatever an earlier queued *updater*
+  // produced — it would silently clobber the host's write. So `updateBundle`
+  // hands the host a *function* of the host's own real `prev`, not a
+  // precomputed value: React (or any host `onBundleChange` backed by
+  // `useState`) composes it against its true latest state, regardless of
+  // what else changed in the same tick. `latestRef` stays only as the local
+  // same-tick bookkeeping described above.
   const latestRef = useRef(bundle);
   useEffect(() => {
     latestRef.current = bundle;
@@ -227,10 +244,9 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
 
   const updateBundle = useCallback(
     (updater: (prev: DocumentBundle) => DocumentBundle) => {
-      const next = updater(latestRef.current);
-      latestRef.current = next; // so a sibling mutation this tick sees it
-      onBundleChange(next); // host persists (IDB or FS)
-      // v0.2 self-contained: else setInternalBundle(next)
+      latestRef.current = updater(latestRef.current); // so a sibling controller-owned mutation this tick sees it
+      onBundleChange(updater); // host composes against its own real prev (IDB or FS)
+      // v0.2 self-contained: else setInternalBundle(updater)
     },
     [onBundleChange]
   );
@@ -259,9 +275,15 @@ export function useSkrebeController(input: ControllerInput): ControllerResult {
   // ── Review events are a specialized bundle mutation + TM side effects. ──
   const onReviewEvent = useCallback(
     (event: ReviewEventInput) => {
+      // Stamp once, outside the updater: `updateBundle` now hands this
+      // updater to the host as a function (composed against the host's real
+      // prev), which may invoke it more than once (e.g. React StrictMode). A
+      // stamp computed inside the updater body would mint a different
+      // id/timestamp per invocation.
+      const stamped = withMeta(event);
       updateBundle((prev) => ({
         ...prev,
-        reviewLog: [...(prev.reviewLog ?? []), withMeta(event)],
+        reviewLog: [...(prev.reviewLog ?? []), stamped],
       }));
       // Mirror the host page's TM ingestion wiring.
       if (event.type === "approved" && event.segmentId) {

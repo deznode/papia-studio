@@ -8,13 +8,14 @@
 
 ## Summary
 
-| Dimension | Score | Status |
-|-----------|-------|--------|
-| Architecture Alignment | 95% | PASS |
-| Implementation Completeness | 80% | REVIEW |
-| **Overall Confidence** | **87%** | **PASS** |
+| Dimension                   | Score   | Status   |
+| --------------------------- | ------- | -------- |
+| Architecture Alignment      | 95%     | PASS     |
+| Implementation Completeness | 80%     | REVIEW   |
+| **Overall Confidence**      | **87%** | **PASS** |
 
 **Status Legend:**
+
 - **PASS** (>=85%): Verification complete, no action needed
 - **REVIEW** (65-84%): Items flagged for manual review
 - **FAIL** (<65%): Significant issues found
@@ -25,82 +26,82 @@
 
 ### Key Files
 
-| File | Expected | Found | Status |
-|------|----------|-------|--------|
-| `src/lib/supabase/client.ts` | Browser Supabase client | Yes | OK |
-| `src/lib/supabase/server.ts` | Server Supabase client | Yes | OK |
-| `src/lib/supabase/middleware.ts` | Session refresh logic | Yes | OK |
-| `src/middleware.ts` | Next.js middleware entry | Yes | OK |
-| `src/app/auth/callback/route.ts` | OAuth PKCE callback | Yes | OK |
-| `src/lib/rate-limit.ts` | In-memory rate limiter | Yes | OK |
-| `src/lib/api-auth.ts` | Auth + rate limit helper | Yes | OK |
-| `src/context/AuthContext.tsx` | React auth provider | Yes | OK |
-| `src/components/UserMenu.tsx` | Login/profile UI | Yes | OK |
+| File                             | Expected                 | Found | Status |
+| -------------------------------- | ------------------------ | ----- | ------ |
+| `src/lib/supabase/client.ts`     | Browser Supabase client  | Yes   | OK     |
+| `src/lib/supabase/server.ts`     | Server Supabase client   | Yes   | OK     |
+| `src/lib/supabase/middleware.ts` | Session refresh logic    | Yes   | OK     |
+| `src/middleware.ts`              | Next.js middleware entry | Yes   | OK     |
+| `src/app/auth/callback/route.ts` | OAuth PKCE callback      | Yes   | OK     |
+| `src/lib/rate-limit.ts`          | In-memory rate limiter   | Yes   | OK     |
+| `src/lib/api-auth.ts`            | Auth + rate limit helper | Yes   | OK     |
+| `src/context/AuthContext.tsx`    | React auth provider      | Yes   | OK     |
+| `src/components/UserMenu.tsx`    | Login/profile UI         | Yes   | OK     |
 
 **Result: 9/9 OK**
 
 ### Component Structure
 
-| Component | Expected Location | Found | Status |
-|-----------|-------------------|-------|--------|
-| `supabase/` directory (3 files) | `src/lib/supabase/` | All 3 present | OK |
-| `AuthProvider` + `useAuth` | `src/context/AuthContext.tsx` | `AuthContext.tsx:28,78` | OK |
-| `UserMenu` | `src/components/UserMenu.tsx` | Named export (`UserMenu.tsx:48`) | OK |
-| `rateLimit` + `getClientIp` | `src/lib/rate-limit.ts` | `rate-limit.ts:42,109` | OK |
-| `checkAuthAndRateLimit` | `src/lib/api-auth.ts` | `api-auth.ts:19` | OK |
+| Component                       | Expected Location             | Found                            | Status |
+| ------------------------------- | ----------------------------- | -------------------------------- | ------ |
+| `supabase/` directory (3 files) | `src/lib/supabase/`           | All 3 present                    | OK     |
+| `AuthProvider` + `useAuth`      | `src/context/AuthContext.tsx` | `AuthContext.tsx:28,78`          | OK     |
+| `UserMenu`                      | `src/components/UserMenu.tsx` | Named export (`UserMenu.tsx:48`) | OK     |
+| `rateLimit` + `getClientIp`     | `src/lib/rate-limit.ts`       | `rate-limit.ts:42,109`           | OK     |
+| `checkAuthAndRateLimit`         | `src/lib/api-auth.ts`         | `api-auth.ts:19`                 | OK     |
 
 **Result: 5/5 OK** (UserMenu uses named export instead of default — correct pattern for codebase)
 
 ### API Contract Accuracy
 
-| Endpoint | Contract | Implementation | Status |
-|----------|----------|----------------|--------|
-| POST `/api/translate` | auth guard + 5K cap | `translate/route.ts:6,20-22,34-38` | MATCH |
-| POST `/api/suggest` | auth guard | `suggest/route.ts:6,57-59` | MATCH |
-| GET `/auth/callback` | PKCE code exchange | `callback/route.ts:13` | MATCH |
+| Endpoint              | Contract            | Implementation                     | Status |
+| --------------------- | ------------------- | ---------------------------------- | ------ |
+| POST `/api/translate` | auth guard + 5K cap | `translate/route.ts:6,20-22,34-38` | MATCH  |
+| POST `/api/suggest`   | auth guard          | `suggest/route.ts:6,57-59`         | MATCH  |
+| GET `/auth/callback`  | PKCE code exchange  | `callback/route.ts:13`             | MATCH  |
 
 **Result: 3/3 MATCH**
 
 ### Pattern Consistency
 
-| Pattern | Expected | Found | Status |
-|---------|----------|-------|--------|
-| `@supabase/ssr` (not `auth-helpers-nextjs`) | Modern SSR package | `client.ts:1`, `server.ts:1`, `middleware.ts:1` | CONSISTENT |
-| `getUser()` (not `getSession()`) | Server-side auth validation | `middleware.ts:33`, `api-auth.ts:25` | CONSISTENT |
-| `MAX_STORE_SIZE` cap | 10K entries | `rate-limit.ts:3` `= 10_000` | CONSISTENT |
-| `fly-client-ip` header | Primary IP source | `rate-limit.ts:110-112` | CONSISTENT |
-| `getAll`/`setAll` cookie API | Modern cookie pattern | `server.ts:12-25`, `supabase/middleware.ts:12-28` | CONSISTENT |
+| Pattern                                     | Expected                    | Found                                             | Status     |
+| ------------------------------------------- | --------------------------- | ------------------------------------------------- | ---------- |
+| `@supabase/ssr` (not `auth-helpers-nextjs`) | Modern SSR package          | `client.ts:1`, `server.ts:1`, `middleware.ts:1`   | CONSISTENT |
+| `getUser()` (not `getSession()`)            | Server-side auth validation | `middleware.ts:33`, `api-auth.ts:25`              | CONSISTENT |
+| `MAX_STORE_SIZE` cap                        | 10K entries                 | `rate-limit.ts:3` `= 10_000`                      | CONSISTENT |
+| `fly-client-ip` header                      | Primary IP source           | `rate-limit.ts:110-112`                           | CONSISTENT |
+| `getAll`/`setAll` cookie API                | Modern cookie pattern       | `server.ts:12-25`, `supabase/middleware.ts:12-28` | CONSISTENT |
 
 **Result: 5/5 CONSISTENT**
 
 ### Data Flow
 
-| Flow Step | Expected | Actual | Status |
-|-----------|----------|--------|--------|
-| 1. `middleware.ts` -> `updateSession` | Import from `lib/supabase/middleware` | `middleware.ts:2,5` | CORRECT |
-| 2. API routes -> `checkAuthAndRateLimit` | Import from `lib/api-auth` | `translate/route.ts:6`, `suggest/route.ts:6` | CORRECT |
-| 3. `api-auth.ts` -> server + rate-limit | Imports both | `api-auth.ts:3,4` | CORRECT |
-| 4. `AuthContext.tsx` -> browser client | Import from `lib/supabase/client` | `AuthContext.tsx:13` | CORRECT |
-| 5. `layout.tsx` -> `AuthProvider` | Wraps children | `layout.tsx:4,40-41` | CORRECT |
-| 6. `UserMenu.tsx` -> `useAuth` | Uses auth hook | `UserMenu.tsx:3,49` | CORRECT |
-| 7. `Sidebar.tsx` -> `UserMenu` | Renders in footer | `Sidebar.tsx:7,237` | CORRECT |
+| Flow Step                                | Expected                              | Actual                                       | Status  |
+| ---------------------------------------- | ------------------------------------- | -------------------------------------------- | ------- |
+| 1. `middleware.ts` -> `updateSession`    | Import from `lib/supabase/middleware` | `middleware.ts:2,5`                          | CORRECT |
+| 2. API routes -> `checkAuthAndRateLimit` | Import from `lib/api-auth`            | `translate/route.ts:6`, `suggest/route.ts:6` | CORRECT |
+| 3. `api-auth.ts` -> server + rate-limit  | Imports both                          | `api-auth.ts:3,4`                            | CORRECT |
+| 4. `AuthContext.tsx` -> browser client   | Import from `lib/supabase/client`     | `AuthContext.tsx:13`                         | CORRECT |
+| 5. `layout.tsx` -> `AuthProvider`        | Wraps children                        | `layout.tsx:4,40-41`                         | CORRECT |
+| 6. `UserMenu.tsx` -> `useAuth`           | Uses auth hook                        | `UserMenu.tsx:3,49`                          | CORRECT |
+| 7. `Sidebar.tsx` -> `UserMenu`           | Renders in footer                     | `Sidebar.tsx:7,237`                          | CORRECT |
 
 **Result: 7/7 CORRECT**
 
 ### Modified Files
 
-| File | Expected Change | Evidence | Status |
-|------|----------------|----------|--------|
-| `package.json` | `@supabase/supabase-js`, `@supabase/ssr` | `package.json:23-24` | OK |
-| `src/app/layout.tsx` | Wrap with `AuthProvider` | `layout.tsx:39-43` | OK |
-| `src/app/api/translate/route.ts` | Auth guard + 5K cap | `route.ts:8,20-22,34-38` | OK |
-| `src/app/api/suggest/route.ts` | Auth guard | `route.ts:57-59` | OK |
-| `src/components/Sidebar.tsx` | `UserMenu` replaces mock | `Sidebar.tsx:7,237` | OK |
-| `src/services/translationService.ts` | Handle 429/400 | `translationService.ts:14-20,37-40` | OK |
-| `src/services/suggestService.ts` | Handle 429 | `suggestService.ts:27-29` (silent `[]`) | OK |
-| `.env.example` | Supabase vars | `.env.example:10-11` | OK |
-| `Dockerfile` | ARG+ENV for `NEXT_PUBLIC_*` | `Dockerfile:29-32` | OK |
-| `fly.toml` | `[build.args]` section | `fly.toml:7-9` | OK |
+| File                                 | Expected Change                          | Evidence                                | Status |
+| ------------------------------------ | ---------------------------------------- | --------------------------------------- | ------ |
+| `package.json`                       | `@supabase/supabase-js`, `@supabase/ssr` | `package.json:23-24`                    | OK     |
+| `src/app/layout.tsx`                 | Wrap with `AuthProvider`                 | `layout.tsx:39-43`                      | OK     |
+| `src/app/api/translate/route.ts`     | Auth guard + 5K cap                      | `route.ts:8,20-22,34-38`                | OK     |
+| `src/app/api/suggest/route.ts`       | Auth guard                               | `route.ts:57-59`                        | OK     |
+| `src/components/Sidebar.tsx`         | `UserMenu` replaces mock                 | `Sidebar.tsx:7,237`                     | OK     |
+| `src/services/translationService.ts` | Handle 429/400                           | `translationService.ts:14-20,37-40`     | OK     |
+| `src/services/suggestService.ts`     | Handle 429                               | `suggestService.ts:27-29` (silent `[]`) | OK     |
+| `.env.example`                       | Supabase vars                            | `.env.example:10-11`                    | OK     |
+| `Dockerfile`                         | ARG+ENV for `NEXT_PUBLIC_*`              | `Dockerfile:29-32`                      | OK     |
+| `fly.toml`                           | `[build.args]` section                   | `fly.toml:7-9`                          | OK     |
 
 **Result: 10/10 OK**
 
@@ -110,56 +111,58 @@
 
 ### Requirements Coverage
 
-| ID | Requirement | Code Evidence | Test Evidence | Status |
-|----|-------------|---------------|---------------|--------|
-| FR-001 | Google OAuth Sign-In | `AuthContext.tsx:52-60` (`signInWithOAuth`), `auth/callback/route.ts:13`, `UserMenu.tsx:69-81` | none | COVERED |
-| FR-002 | Anonymous Demo Access | `middleware.ts` (no blocking), `supabase/middleware.ts` (refresh only) | none | COVERED |
-| FR-003 | Authenticated Rate Limiting | `api-auth.ts:9-10` (50/day), `api-auth.ts:31-34` (user ID key), `api-auth.ts:45` (message) | none | COVERED |
-| FR-004 | Anonymous Rate Limiting | `api-auth.ts:6-7` (5/hr), `api-auth.ts:36` (IP key), `rate-limit.ts:111` (`fly-client-ip`) | none | COVERED |
-| FR-005 | Input Size Validation | `translate/route.ts:8,34-38` (5K cap, 400 error) | none | COVERED |
-| FR-006 | User Identity Display | `UserMenu.tsx:85-86` (avatar_url, full_name), initials fallback (lines 10-33) | none | COVERED |
-| FR-007 | Sign Out | `AuthContext.tsx:62-66` (`signOut`), `UserMenu.tsx:91,108` | none | COVERED |
-| FR-008 | Rate Limit Error Feedback | `EditorView.tsx:49-52` (toast.error), `suggestService.ts:27-29` (silent `[]`) | none | COVERED |
-| FR-009 | Usage Quota Display | `api-auth.ts:72-73` (headers), `translationService.ts:14-21` (extract), `quota-store.ts`, `UserMenu.tsx:36-46` (QuotaBadge) | none | COVERED |
+| ID     | Requirement                 | Code Evidence                                                                                                               | Test Evidence | Status  |
+| ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------- | ------- |
+| FR-001 | Google OAuth Sign-In        | `AuthContext.tsx:52-60` (`signInWithOAuth`), `auth/callback/route.ts:13`, `UserMenu.tsx:69-81`                              | none          | COVERED |
+| FR-002 | Anonymous Demo Access       | `middleware.ts` (no blocking), `supabase/middleware.ts` (refresh only)                                                      | none          | COVERED |
+| FR-003 | Authenticated Rate Limiting | `api-auth.ts:9-10` (50/day), `api-auth.ts:31-34` (user ID key), `api-auth.ts:45` (message)                                  | none          | COVERED |
+| FR-004 | Anonymous Rate Limiting     | `api-auth.ts:6-7` (5/hr), `api-auth.ts:36` (IP key), `rate-limit.ts:111` (`fly-client-ip`)                                  | none          | COVERED |
+| FR-005 | Input Size Validation       | `translate/route.ts:8,34-38` (5K cap, 400 error)                                                                            | none          | COVERED |
+| FR-006 | User Identity Display       | `UserMenu.tsx:85-86` (avatar_url, full_name), initials fallback (lines 10-33)                                               | none          | COVERED |
+| FR-007 | Sign Out                    | `AuthContext.tsx:62-66` (`signOut`), `UserMenu.tsx:91,108`                                                                  | none          | COVERED |
+| FR-008 | Rate Limit Error Feedback   | `EditorView.tsx:49-52` (toast.error), `suggestService.ts:27-29` (silent `[]`)                                               | none          | COVERED |
+| FR-009 | Usage Quota Display         | `api-auth.ts:72-73` (headers), `translationService.ts:14-21` (extract), `quota-store.ts`, `UserMenu.tsx:36-46` (QuotaBadge) | none          | COVERED |
 
 **FR Coverage: 9/9 COVERED** (no test evidence for any requirement)
 
 ### Acceptance Criteria
 
-| Task | Criterion | Test Evidence | Status |
-|------|-----------|---------------|--------|
-| T-02 | Browser/server/middleware clients with `@supabase/ssr` | none | MET (code verified) |
-| T-03 | `rateLimit()` returns correct shape, `MAX_STORE_SIZE`, cleanup | none | MET (code verified) |
-| T-05 | Middleware calls `updateSession`, excludes static, no blocking | none | MET (code verified) |
-| T-06 | Callback exchanges code, supports `?next=`, validates redirect | none | MET (code verified) |
-| T-07 | `checkAuthAndRateLimit` uses `getUser()`, 429 headers | none | MET (code verified) |
-| T-08 | AuthContext provides `user`, `loading`, `signInWithGoogle`, `signOut` | none | MET (code verified) |
-| T-09 | Both routes call guard, translate has 5K cap, rate-limit headers | none | MET (code verified) |
-| T-10 | UserMenu: avatar, name, sign-in/sign-out, `isCollapsed` | none | MET (code verified) |
-| T-12 | Sidebar: mock removed, UserMenu in place | none | MET (code verified) |
-| T-13 | translationService: 429 throws, suggestService: returns `[]` | `suggestService.test.ts` (partial) | MET |
-| T-14 | Quota badge shows used/limit, updates after translation | none | MET (code verified) |
+| Task | Criterion                                                             | Test Evidence                      | Status              |
+| ---- | --------------------------------------------------------------------- | ---------------------------------- | ------------------- |
+| T-02 | Browser/server/middleware clients with `@supabase/ssr`                | none                               | MET (code verified) |
+| T-03 | `rateLimit()` returns correct shape, `MAX_STORE_SIZE`, cleanup        | none                               | MET (code verified) |
+| T-05 | Middleware calls `updateSession`, excludes static, no blocking        | none                               | MET (code verified) |
+| T-06 | Callback exchanges code, supports `?next=`, validates redirect        | none                               | MET (code verified) |
+| T-07 | `checkAuthAndRateLimit` uses `getUser()`, 429 headers                 | none                               | MET (code verified) |
+| T-08 | AuthContext provides `user`, `loading`, `signInWithGoogle`, `signOut` | none                               | MET (code verified) |
+| T-09 | Both routes call guard, translate has 5K cap, rate-limit headers      | none                               | MET (code verified) |
+| T-10 | UserMenu: avatar, name, sign-in/sign-out, `isCollapsed`               | none                               | MET (code verified) |
+| T-12 | Sidebar: mock removed, UserMenu in place                              | none                               | MET (code verified) |
+| T-13 | translationService: 429 throws, suggestService: returns `[]`          | `suggestService.test.ts` (partial) | MET                 |
+| T-14 | Quota badge shows used/limit, updates after translation               | none                               | MET (code verified) |
 
 **All criteria met in code, but most lack dedicated test coverage.**
 
 ### Placeholder Code
 
 No placeholder code detected in any auth-related files:
+
 - 0 `TODO`/`FIXME`/`XXX`/`HACK` in new files
 - 0 `throw new Error("Not implemented")` stubs
 - 0 empty function bodies
 
 ### Test Results
 
-| Test Suite | Total | Passed | Failed | Skipped |
-|------------|-------|--------|--------|---------|
-| `suggestService.test.ts` | 4 | 4 | 0 | 0 |
-| `suggest/route.test.ts` | 4 | 0 | **4** | 0 |
-| `useSuggestions.test.ts` | 20 | 20 | 0 | 0 |
-| `useReviewLog.test.ts` | 10 | 10 | 0 | 0 |
-| **Total** | **38** | **34** | **4** | **0** |
+| Test Suite               | Total  | Passed | Failed | Skipped |
+| ------------------------ | ------ | ------ | ------ | ------- |
+| `suggestService.test.ts` | 4      | 4      | 0      | 0       |
+| `suggest/route.test.ts`  | 4      | 0      | **4**  | 0       |
+| `useSuggestions.test.ts` | 20     | 20     | 0      | 0       |
+| `useReviewLog.test.ts`   | 10     | 10     | 0      | 0       |
+| **Total**                | **38** | **34** | **4**  | **0**   |
 
 **Failed Tests:**
+
 - `route.test.ts > returns 400 when required fields are missing`: Expected 400, got 500
 - `route.test.ts > returns 500 when API key is not configured`: Error message mismatch
 - `route.test.ts > returns candidates on valid request`: Expected 200, got 500
@@ -187,11 +190,11 @@ No placeholder code detected in any auth-related files:
 
 ## Items Requiring Manual Review
 
-| # | Item | Reason | Confidence | Suggested Action |
-|---|------|--------|------------|------------------|
-| 1 | **4 broken tests in `suggest/route.test.ts`** | `checkAuthAndRateLimit` calls `cookies()` which throws outside Next.js request scope | 98% | Add `vi.mock('@/lib/api-auth')` to mock the auth guard in test |
-| 2 | **5 core auth modules have zero test coverage** | `rate-limit.ts`, `api-auth.ts`, `translate/route.ts`, `translationService.ts`, `AuthContext.tsx` | 90% | Write unit tests for rate limiter and auth helper at minimum |
-| 3 | **Anonymous users see no quota indicator** | `QuotaBadge` only renders for authenticated users | 75% | Consider showing "2/5 this hour" for anonymous users in sign-in prompt area |
+| #   | Item                                            | Reason                                                                                           | Confidence | Suggested Action                                                            |
+| --- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------- | --------------------------------------------------------------------------- |
+| 1   | **4 broken tests in `suggest/route.test.ts`**   | `checkAuthAndRateLimit` calls `cookies()` which throws outside Next.js request scope             | 98%        | Add `vi.mock('@/lib/api-auth')` to mock the auth guard in test              |
+| 2   | **5 core auth modules have zero test coverage** | `rate-limit.ts`, `api-auth.ts`, `translate/route.ts`, `translationService.ts`, `AuthContext.tsx` | 90%        | Write unit tests for rate limiter and auth helper at minimum                |
+| 3   | **Anonymous users see no quota indicator**      | `QuotaBadge` only renders for authenticated users                                                | 75%        | Consider showing "2/5 this hour" for anonymous users in sign-in prompt area |
 
 ---
 

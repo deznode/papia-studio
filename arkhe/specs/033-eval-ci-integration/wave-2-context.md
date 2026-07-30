@@ -18,6 +18,7 @@ Standalone runner mode — `runner.ts` now branches on `EVAL_STANDALONE=1` to ca
 ## Architecture Overview
 
 `callTranslate` is now a dispatcher:
+
 - `EVAL_STANDALONE=1` → `callStandalone` → direct provider call (`temperature: 0, topK: 1`, model `gemini-2.5-flash`)
 - otherwise → `callHttp` → existing `/api/translate` POST against `localhost:3001` with `X-Eval-Run: 1`
 
@@ -31,10 +32,10 @@ The new parity test (`runner.eval.test.ts`, opt-in via `pnpm test:eval`) is the 
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-03 | `runner.ts` `callStandalone` branch + `EVAL_STANDALONE` gating | M | COMPLETED |
-| T-04 | Standalone vs HTTP parity test (3 golden pairs) | M | COMPLETED |
+| Task | Title                                                          | Effort | Status    |
+| ---- | -------------------------------------------------------------- | ------ | --------- |
+| T-03 | `runner.ts` `callStandalone` branch + `EVAL_STANDALONE` gating | M      | COMPLETED |
+| T-04 | Standalone vs HTTP parity test (3 golden pairs)                | M      | COMPLETED |
 
 ### Files Changed
 
@@ -56,14 +57,14 @@ A  arkhe/specs/033-eval-ci-integration/wave-2-context.md         (this file)
 
 ### Quality Gate Evidence
 
-| # | Gate | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Task completion | PASS | tasks.md: T-03, T-04 → COMPLETED |
-| 2 | File evidence | PASS | `git diff --stat`: runner.ts +58/-6; runner.eval.test.ts new |
-| 3 | Tests green | PASS | test:web 301/301; test:eval 40/40 (+ 2 expected skips); llm-core 53/53 |
-| 4 | No placeholders | PASS | `grep -E 'TODO\|FIXME\|NotImplementedError'` on changed files → 0 matches |
-| 5 | Acceptance criteria | PASS | T-03: branch at runner.ts:128, callHttp:135, callStandalone:158, exit(2) at:166, temp:0+topK:1 at:172-175, shape at:181. T-04: `*.eval.test.ts` naming, 3 pairs (line 26, slice line 64), parity assertion line 96, key skip line 50, HTTP-reachable skip line 90 |
-| 6 | Confessions recorded | PASS | This file's `## Confessions` section |
+| #   | Gate                 | Status | Evidence                                                                                                                                                                                                                                                          |
+| --- | -------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Task completion      | PASS   | tasks.md: T-03, T-04 → COMPLETED                                                                                                                                                                                                                                  |
+| 2   | File evidence        | PASS   | `git diff --stat`: runner.ts +58/-6; runner.eval.test.ts new                                                                                                                                                                                                      |
+| 3   | Tests green          | PASS   | test:web 301/301; test:eval 40/40 (+ 2 expected skips); llm-core 53/53                                                                                                                                                                                            |
+| 4   | No placeholders      | PASS   | `grep -E 'TODO\|FIXME\|NotImplementedError'` on changed files → 0 matches                                                                                                                                                                                         |
+| 5   | Acceptance criteria  | PASS   | T-03: branch at runner.ts:128, callHttp:135, callStandalone:158, exit(2) at:166, temp:0+topK:1 at:172-175, shape at:181. T-04: `*.eval.test.ts` naming, 3 pairs (line 26, slice line 64), parity assertion line 96, key skip line 50, HTTP-reachable skip line 90 |
+| 6   | Confessions recorded | PASS   | This file's `## Confessions` section                                                                                                                                                                                                                              |
 
 ### Build Status
 
@@ -95,15 +96,17 @@ A  arkhe/specs/033-eval-ci-integration/wave-2-context.md         (this file)
 ## Confessions — Wave 2
 
 ### T-03: `runner.ts` `callStandalone` branch + `EVAL_STANDALONE` gating
+
 - **Shortcuts**: Extracted `STANDALONE_VARIANT = "Sotavento"` to a constant (deduplicates a single string literal across two functions). Plan.md showed it inline; the constant feels cleaner for a runner module that's now in two-mode territory.
 - **Assumptions**: The route handler's `X-Eval-Run` path applies the same `temperature: 0` (and likely `topK: 1`) config that `callStandalone` now applies directly. Verifying this is the explicit purpose of T-04 — if the route handler differs, the parity test will catch it.
 - **Uncertainties**: The ESM main-guard `process.argv[1] === fileURLToPath(import.meta.url)` works under `tsx src/eval/runner.ts`. Verified empirically — the invalid-key smoke run printed the GoogleGenerativeAI fetch error, proving `main()` still ran. If `tsx` ever changed how it sets `process.argv[1]`, this could silently break; mitigated by the W4 smoke run that exercises `pnpm eval` end-to-end.
 - **Deviations**: Added `import { fileURLToPath } from "node:url"` and the main guard — not in plan.md, but needed to make `runner.ts` test-importable. Also added `export` modifiers to `callTranslate`, `callHttp`, `callStandalone` for the same reason.
 
 ### T-04: Standalone vs HTTP parity test (3 golden pairs)
+
 - **Shortcuts**: HTTP reachability uses `/api/health` GET rather than POST `/api/translate` — cheaper than burning a real LLM call to test if the server is up.
 - **Assumptions**: Top-level await in vitest 4 + ESM is reliable; `it.skipIf(!httpReachable)` evaluates after the top-level await resolves. Confirmed empirically: 1 file skipped, 2 tests skipped when `PAPIA_API_KEY` is unset (matches expectations).
-- **Uncertainties**: Strict `.toBe` equality on translation strings could flake if hosted-API non-determinism leaks through despite `temperature: 0 + topK: 1` (per runner.ts:74 comment). Acceptable risk because the test is opt-in (eval-mode only) and any flake surfaces a real signal — the W2 deliverable is to *measure* parity, and a flaky strict-equality test still measures it.
+- **Uncertainties**: Strict `.toBe` equality on translation strings could flake if hosted-API non-determinism leaks through despite `temperature: 0 + topK: 1` (per runner.ts:74 comment). Acceptable risk because the test is opt-in (eval-mode only) and any flake surfaces a real signal — the W2 deliverable is to _measure_ parity, and a flaky strict-equality test still measures it.
 - **Deviations**: None. Plan.md said "skip HTTP arm if localhost:3001 is unreachable, AND emit a clear warning. This degrades to a smoke test of standalone-only" — implemented exactly.
 
 ---
@@ -114,6 +117,7 @@ A  arkhe/specs/033-eval-ci-integration/wave-2-context.md         (this file)
 **Stage 2 (Code Quality)**: PASS
 **Verdict**: PASS
 **Notes**: Clean pass on both stages.
+
 - Stage 1 verified all T-03 and T-04 acceptance criteria with file:line evidence. Confessed deviations (main guard + exports) accepted as necessary for test importability without spec-violating surface expansion.
 - Stage 2 evaluated all four confessed weak spots and judged them all below the 80-confidence threshold for actionable issues:
   1. Strict `.toBe` parity vs hosted-API non-determinism — opt-in `*.eval.test.ts` naming means flake never blocks PR CI; flake itself is informational.
@@ -121,7 +125,7 @@ A  arkhe/specs/033-eval-ci-integration/wave-2-context.md         (this file)
   3. Main guard via `process.argv[1]` — verified under `tsx`; W4 smoke run is the end-to-end gate against alternate invocation modes.
   4. `STANDALONE_VARIANT` constant — clean DRY at zero complexity cost.
 - Strengths noted: dispatcher reads env at call time (testable without process restart); save/restore env pattern in beforeAll/afterAll prevents cross-suite leakage; skip layering means no LLM calls without both key + server.
-**Fix cycles**: 0
+  **Fix cycles**: 0
 
 ---
 
@@ -129,12 +133,12 @@ A  arkhe/specs/033-eval-ci-integration/wave-2-context.md         (this file)
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-05 | Author `.github/workflows/eval.yml` | M | Yes (T-03 ✓, T-04 ✓) |
-| T-06 | Verify `PAPIA_API_KEY` repo secret | S | Yes (operator-only, no code deps) |
-| T-07 | Add eval status badge to README | S | T-05 (in-wave) |
-| T-08 | Document eval CI in RELEASING.md | S | T-05 (in-wave) |
+| Task | Title                               | Effort | Dependencies Met?                 |
+| ---- | ----------------------------------- | ------ | --------------------------------- |
+| T-05 | Author `.github/workflows/eval.yml` | M      | Yes (T-03 ✓, T-04 ✓)              |
+| T-06 | Verify `PAPIA_API_KEY` repo secret  | S      | Yes (operator-only, no code deps) |
+| T-07 | Add eval status badge to README     | S      | T-05 (in-wave)                    |
+| T-08 | Document eval CI in RELEASING.md    | S      | T-05 (in-wave)                    |
 
 ### Files to Modify
 

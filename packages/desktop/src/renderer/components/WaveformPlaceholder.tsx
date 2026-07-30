@@ -1,11 +1,14 @@
-import { ReactElement, useRef } from 'react';
+import { ReactElement, useRef } from "react";
 
 interface WaveformPlaceholderProps {
   isRecording: boolean;
   isActive: boolean;
 }
 
-export function WaveformPlaceholder({ isRecording, isActive }: WaveformPlaceholderProps): ReactElement {
+export function WaveformPlaceholder({
+  isRecording,
+  isActive,
+}: WaveformPlaceholderProps): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const barCount = 40;
@@ -38,16 +41,21 @@ export function WaveformPlaceholder({ isRecording, isActive }: WaveformPlacehold
               className={`
                 w-1 rounded-full
                 transition-all duration-150
-                ${isRecording
-                  ? 'bg-recording'
-                  : isActive
-                    ? 'bg-primary/60'
-                    : 'bg-text-muted/30'
+                ${
+                  isRecording
+                    ? "bg-recording"
+                    : isActive
+                      ? "bg-primary/60"
+                      : "bg-text-muted/30"
                 }
               `}
               style={{
                 height: `${height * 100}%`,
-                opacity: isRecording ? 0.8 + Math.random() * 0.2 : isActive ? 0.6 : 0.3,
+                opacity: isRecording
+                  ? 0.8 + Math.random() * 0.2
+                  : isActive
+                    ? 0.6
+                    : 0.3,
               }}
             />
           ))}

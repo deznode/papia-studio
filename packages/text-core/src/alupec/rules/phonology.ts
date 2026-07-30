@@ -9,7 +9,7 @@
  * Adjacent or doubled digraphs create impossible consonant clusters.
  */
 
-import type { ALUPECRule, RuleMatch } from '../types.js';
+import type { ALUPECRule, RuleMatch } from "../types.js";
 
 /**
  * Impossible phoneme sequences in ALUPEC.
@@ -21,17 +21,32 @@ import type { ALUPECRule, RuleMatch } from '../types.js';
  */
 const IMPOSSIBLE_SEQUENCES: string[] = [
   // Adjacent digraphs (different)
-  'txdj', 'djtx', 'lhnh', 'nhlh',
-  'txlh', 'txnh', 'djlh', 'djnh',
-  'lhtx', 'lhdj', 'nhtx', 'nhdj',
+  "txdj",
+  "djtx",
+  "lhnh",
+  "nhlh",
+  "txlh",
+  "txnh",
+  "djlh",
+  "djnh",
+  "lhtx",
+  "lhdj",
+  "nhtx",
+  "nhdj",
   // Doubled digraphs
-  'txtx', 'djdj', 'lhlh', 'nhnh',
+  "txtx",
+  "djdj",
+  "lhlh",
+  "nhnh",
   // Invalid clusters (digraph + incompatible consonant)
-  'txsh', 'djch', 'shtx', 'chdj',
+  "txsh",
+  "djch",
+  "shtx",
+  "chdj",
 ];
 
 /** Pre-joined alternation source — regex is built per call to avoid shared `lastIndex` state. */
-const impossiblePatternSource = IMPOSSIBLE_SEQUENCES.join('|');
+const impossiblePatternSource = IMPOSSIBLE_SEQUENCES.join("|");
 
 /**
  * Rule: Impossible phoneme combinations
@@ -42,14 +57,14 @@ const impossiblePatternSource = IMPOSSIBLE_SEQUENCES.join('|');
  * Uses document-level validation to scan for multi-character sequences.
  */
 export const PHONOLOGY_RULE: ALUPECRule = {
-  id: 'ALUPEC_PHON_IMPOSSIBLE',
-  name: 'Impossible phoneme combination',
-  category: 'phonology',
-  severity: 'error',
-  message: 'Impossible phoneme combination in ALUPEC',
+  id: "ALUPEC_PHON_IMPOSSIBLE",
+  name: "Impossible phoneme combination",
+  category: "phonology",
+  severity: "error",
+  message: "Impossible phoneme combination in ALUPEC",
   validate(text: string): RuleMatch[] {
     const matches: RuleMatch[] = [];
-    const pattern = new RegExp(impossiblePatternSource, 'gi');
+    const pattern = new RegExp(impossiblePatternSource, "gi");
     let match: RegExpExecArray | null;
 
     while ((match = pattern.exec(text)) !== null) {

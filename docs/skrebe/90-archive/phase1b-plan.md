@@ -16,6 +16,7 @@ Phase 1b extends the Trust Guards quality checking system with advanced ALUPEC r
 ### Scope
 
 This phase implements 6 deferred ALUPEC rules that require:
+
 - An ALUPEC word list derived from the Peace Corps Dictionary
 - Context-aware pattern matching
 - Document-level state tracking
@@ -27,6 +28,7 @@ This phase implements 6 deferred ALUPEC rules that require:
 ### Relationship to Phase 1
 
 Phase 1 implemented high-confidence rules with low false positive risk:
+
 - Forbidden characters (`ç`, `õ`, `ã`)
 - Single digraph (`ch` → `tx`)
 - Calques (`mas` → `ma`, `porque` → `pamodi`)
@@ -40,15 +42,15 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 
 ### Features by Priority
 
-| Priority | Feature | Rule ID | Prerequisite | Complexity | Est. Effort |
-|----------|---------|---------|--------------|------------|-------------|
-| **P1** | ALUPEC Word List | - | Peace Corps Dictionary | High | 2-3 days |
-| **P2** | j → dj digraph | `ALUPEC_DIGRAPH_DJ` | Word list | Medium | 1 day |
-| **P2** | li/ly → lh digraph | `ALUPEC_DIGRAPH_LH` | Word list | Medium | 1 day |
-| **P2** | Various → nh digraph | `ALUPEC_DIGRAPH_NH` | Word list | Medium | 1 day |
-| **P3** | i → e conjunction | `ALUPEC_FUNC_I` | Context heuristics | Medium | 1 day |
-| **P4** | TMA consistency | `ALUPEC_TMA_INCONSISTENT` | Document-level state | High | 2 days |
-| **P5** | ka negation | `ALUPEC_NEGATION_KA` | POS tagging/verb list | High | 2-3 days |
+| Priority | Feature              | Rule ID                   | Prerequisite           | Complexity | Est. Effort |
+| -------- | -------------------- | ------------------------- | ---------------------- | ---------- | ----------- |
+| **P1**   | ALUPEC Word List     | -                         | Peace Corps Dictionary | High       | 2-3 days    |
+| **P2**   | j → dj digraph       | `ALUPEC_DIGRAPH_DJ`       | Word list              | Medium     | 1 day       |
+| **P2**   | li/ly → lh digraph   | `ALUPEC_DIGRAPH_LH`       | Word list              | Medium     | 1 day       |
+| **P2**   | Various → nh digraph | `ALUPEC_DIGRAPH_NH`       | Word list              | Medium     | 1 day       |
+| **P3**   | i → e conjunction    | `ALUPEC_FUNC_I`           | Context heuristics     | Medium     | 1 day       |
+| **P4**   | TMA consistency      | `ALUPEC_TMA_INCONSISTENT` | Document-level state   | High       | 2 days      |
+| **P5**   | ka negation          | `ALUPEC_NEGATION_KA`      | POS tagging/verb list  | High       | 2-3 days    |
 
 ### Feature Details
 
@@ -73,6 +75,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 **Pattern**: Flag `j` that should be written as `dj` for the /dʒ/ sound
 
 **Examples**:
+
 - `janta` → `djanta` (dinner)
 - `jinela` → `djinela` (window)
 - BUT: `ja` stays `ja` (already)
@@ -86,6 +89,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 **Pattern**: Flag `li` or `ly` before vowels that should be `lh` for /ʎ/ sound
 
 **Examples**:
+
 - `familia` → `familha` (family)
 - `filio` → `filhu` (son)
 - BUT: `lista` stays `lista` (list)
@@ -99,6 +103,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 **Pattern**: Flag patterns that should use `nh` for /ɲ/ sound
 
 **Examples**:
+
 - `banha` (correct ALUPEC)
 - Various Portuguese patterns → `nh`
 
@@ -111,11 +116,13 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 **Pattern**: Flag `i` when used as conjunction "and" (should be `e`)
 
 **Challenge**: The letter `i` appears in many contexts:
+
 - As conjunction: "pai i mae" → "pai e mae" (father and mother)
 - In words: "mininu" (child) - don't change!
 - As pronoun: "i" meaning "he/she" in some dialects
 
 **Heuristics**:
+
 1. After word boundary + before word boundary
 2. After punctuation (comma, period)
 3. Between two nouns (requires basic POS)
@@ -129,6 +136,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 **Pattern**: Flag inconsistent use of tense-mood-aspect markers within a document
 
 **TMA Markers**:
+
 - `ta` - progressive/habitual
 - `sta` - progressive (Sotavento)
 - `sa` - progressive (Barlavento)
@@ -136,6 +144,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 **Challenge**: Mixing `ta` and `sta` in the same document suggests inconsistent dialect usage
 
 **Implementation**:
+
 1. Track all TMA marker occurrences across document
 2. Detect dominant pattern
 3. Flag deviations from dominant pattern
@@ -149,12 +158,14 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 **Pattern**: Validate that `ka` appears before verbs (not arbitrarily)
 
 **Examples**:
+
 - `N ka kume` (I don't eat) - correct
 - `Ka bon` - potentially incorrect usage
 
 **Challenge**: Requires verb detection to validate position
 
 **Implementation Options**:
+
 1. Build verb list from dictionary
 2. Use heuristic patterns (ka + known verb stems)
 3. Defer to Phase 2 with proper POS tagging
@@ -168,11 +179,13 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
 ### Data Source
 
 **Primary Source**: Peace Corps Kriolu-English Dictionary
+
 - Available as PDF
 - Contains ~5000+ entries
 - Includes example sentences
 
 **Secondary Sources** (for validation):
+
 - ALUPEC official documentation
 - Cape Verdean government publications
 - Academic papers on Kriolu orthography
@@ -273,6 +286,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
    - Add word lookup functions
 
 #### Deliverables
+
 - `data/alupec-wordlist.json` (2000+ entries)
 - `packages/text-core/src/alupec/wordlist.ts`
 - Processing documentation
@@ -301,6 +315,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
    - Validate autofix suggestions
 
 #### Deliverables
+
 - 3 new digraph rules in production
 - Test fixtures in `__fixtures__/`
 - <5% false positive rate
@@ -329,6 +344,7 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
    - Create `ALUPEC_NEGATION_KA` rule
 
 #### Deliverables
+
 - 2-3 context-aware rules in production
 - Document-level check capability
 - Updated CheckContext interface
@@ -369,7 +385,16 @@ Phase 1b adds rules that need word validation or context awareness to avoid fals
           },
           "pos": {
             "type": "string",
-            "enum": ["noun", "verb", "adj", "adv", "prep", "conj", "pron", "other"]
+            "enum": [
+              "noun",
+              "verb",
+              "adj",
+              "adv",
+              "prep",
+              "conj",
+              "pron",
+              "other"
+            ]
           },
           "dialect": {
             "type": "string",
@@ -424,7 +449,7 @@ export interface WordListEntry {
   word: string;
   variants?: string[];
   pos?: PartOfSpeech;
-  dialect?: 'common' | 'sotavento' | 'barlavento';
+  dialect?: "common" | "sotavento" | "barlavento";
   alupec_verified?: boolean;
   confidence?: number;
 }
@@ -448,13 +473,13 @@ export function getCorrectSpelling(variant: string): string | undefined;
 
 ### Quantitative Metrics
 
-| Metric | Target | Measurement |
-|--------|--------|-------------|
-| Word list entries | 2000+ | Count of verified entries |
-| Digraph false positives | <5% | Manual review of 100 samples |
-| i→e accuracy | >90% | Test against annotated corpus |
-| TMA detection | 100% | All markers identified |
-| Processing time | <100ms | Full document check |
+| Metric                  | Target | Measurement                   |
+| ----------------------- | ------ | ----------------------------- |
+| Word list entries       | 2000+  | Count of verified entries     |
+| Digraph false positives | <5%    | Manual review of 100 samples  |
+| i→e accuracy            | >90%   | Test against annotated corpus |
+| TMA detection           | 100%   | All markers identified        |
+| Processing time         | <100ms | Full document check           |
 
 ### Qualitative Criteria
 
@@ -481,21 +506,21 @@ export function getCorrectSpelling(variant: string): string | undefined;
 
 ### Dependencies
 
-| Dependency | Required For | Status | Mitigation |
-|------------|--------------|--------|------------|
-| Peace Corps Dictionary PDF | Word list | Needed | Research alternative sources |
-| PDF extraction tools | Processing | Available | pdf-parse, Tesseract |
-| ALUPEC validation rules | Verification | In `phase1-context-prime.md` | Reference existing docs |
+| Dependency                 | Required For | Status                       | Mitigation                   |
+| -------------------------- | ------------ | ---------------------------- | ---------------------------- |
+| Peace Corps Dictionary PDF | Word list    | Needed                       | Research alternative sources |
+| PDF extraction tools       | Processing   | Available                    | pdf-parse, Tesseract         |
+| ALUPEC validation rules    | Verification | In `phase1-context-prime.md` | Reference existing docs      |
 
 ### Risks
 
-| Risk | Likelihood | Impact | Mitigation |
-|------|------------|--------|------------|
-| Dictionary format inconsistent | Medium | High | Manual review of edge cases |
-| Low word coverage for digraphs | Medium | Medium | Supplement with academic sources |
-| i→e heuristics too complex | Low | Medium | Start with high-confidence patterns only |
-| POS tagging unavailable | High | Medium | Defer negation rule to Phase 2 |
-| Dialect variants create conflicts | Medium | Low | Default to Sotavento, document variants |
+| Risk                              | Likelihood | Impact | Mitigation                               |
+| --------------------------------- | ---------- | ------ | ---------------------------------------- |
+| Dictionary format inconsistent    | Medium     | High   | Manual review of edge cases              |
+| Low word coverage for digraphs    | Medium     | Medium | Supplement with academic sources         |
+| i→e heuristics too complex        | Low        | Medium | Start with high-confidence patterns only |
+| POS tagging unavailable           | High       | Medium | Defer negation rule to Phase 2           |
+| Dialect variants create conflicts | Medium     | Low    | Default to Sotavento, document variants  |
 
 ### Mitigation Strategies
 
@@ -541,21 +566,25 @@ export function getCorrectSpelling(variant: string): string | undefined;
 ## 9. Timeline
 
 ### Week 1: Word List Infrastructure
+
 - Days 1-2: Research and data acquisition
 - Days 3-4: Schema design and processing pipeline
 - Day 5: Integration and initial word list generation
 
 ### Week 2: Digraph Rules
+
 - Days 1-2: Rule framework and j→dj implementation
 - Days 3-4: li→lh and nh rules
 - Day 5: Testing and false positive measurement
 
 ### Week 3: Context-Aware Rules
+
 - Days 1-2: i→e conjunction heuristics
 - Days 3-4: TMA consistency tracking
 - Day 5: Integration testing and documentation
 
 ### Week 4: Polish & Review
+
 - Days 1-2: Address edge cases and bugs
 - Days 3-4: Documentation and test fixtures
 - Day 5: Code review and merge
@@ -572,6 +601,7 @@ export function getCorrectSpelling(variant: string): string | undefined;
 - **[dictionary-extraction-strategy.md](./dictionary-extraction-strategy.md)** - Detailed extraction plan using Docling (IBM Research)
 
 ### External Resources
+
 - Peace Corps Kriolu-English Dictionary
 - ALUPEC official orthography documentation
 - Cape Verdean Kriolu Wikipedia articles
@@ -582,6 +612,7 @@ export function getCorrectSpelling(variant: string): string | undefined;
 ## Appendix A: Phase 1b Checklist
 
 ### Infrastructure
+
 - [x] Obtain Peace Corps Dictionary PDF
 - [x] Design word list JSON schema
 - [x] Build processing pipeline script (Docling)
@@ -589,19 +620,23 @@ export function getCorrectSpelling(variant: string): string | undefined;
 - [x] Create `wordlist.ts` utilities
 
 ### Digraph Rules (P2)
+
 - [x] Implement `ALUPEC_DIGRAPH_DJ` (j → dj)
 - [x] Implement `ALUPEC_DIGRAPH_LH` (li → lh)
 - [x] Implement `ALUPEC_DIGRAPH_NH` (nh patterns)
 - [x] Measure false positive rate (<5%)
 
 ### Function Word Rules (P3)
+
 - [x] Implement `ALUPEC_FUNC_I_TO_E` (i → e conjunction)
 
 ### Phase 1c Rules (P4-P5, PR #6)
+
 - [x] Implement `ALUPEC_TMA_INCONSISTENT` (TMA tracking) → [phase1c-tma-consistency.md](./phase1c-tma-consistency.md)
 - [x] Implement `ALUPEC_NEGATION_KA` (ka validation) → [phase1c-ka-negation.md](./phase1c-ka-negation.md)
 
 ### Polish
+
 - [x] Update `quickstart.md` with new rules
 - [x] Create test fixtures for all new rules
 - [x] Run full build: `pnpm build`

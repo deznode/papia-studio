@@ -43,12 +43,12 @@ function SidebarHeader({
       <button
         onClick={onGoHome}
         className="flex items-center gap-2.5 transition-opacity hover:opacity-80"
-        title={isCollapsed ? "Dashboard (Skrebe)" : undefined}
+        title={isCollapsed ? "Dashboard (Papia Studio)" : undefined}
       >
         <SkrebeIcon className="h-6 w-6 shrink-0 shadow-sm" />
         {!isCollapsed && (
           <h1 className="text-sm font-bold tracking-tight text-foreground">
-            Skrebe
+            Papia Studio
           </h1>
         )}
       </button>

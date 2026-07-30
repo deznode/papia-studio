@@ -6,14 +6,14 @@
 
 > **Implementation Status (verified 2026-05-08)**
 >
-> | Story | Status | Evidence |
-> |-------|--------|----------|
-> | GLO-001 Inline source highlighting | ✅ Shipped | `packages/skrebe-web/src/lib/editor/glossary-decorations.ts`; `sourceEditorRef` plumbed in `SplitView.tsx:29,150,340,429` |
-> | GLO-002 Add-from-selection (`Cmd+Shift+K`) | ✅ Shipped | Window-level handler from PR #32 collided with CodeMirror's default `deleteLine` (data-loss footgun). Fixed 2026-05-08 by moving the binding into the editor's keymap at `Prec.highest` in `packages/skrebe-web/src/lib/editor/extensions.ts`; per-side callbacks plumbed via `Editor.onAddToGlossary` / `SplitView.onSourceAddToGlossary` / `onTargetAddToGlossary`. |
-> | GLO-003 Target-editor autocomplete | ✅ Shipped | `packages/skrebe-web/src/lib/editor/glossary-completion.ts`; `@codemirror/autocomplete: ^6.20.1` installed |
-> | GLO-004 Global glossary | ✅ Shipped | `packages/skrebe-web/src/hooks/useEffectiveGlossary.ts`; `globalGlossary` Dexie table in versions 3–7 of `db.ts` |
-> | GLO-005 TBX import | ❌ Deferred | Not implemented in `lib/storage/glossary-io.ts`. "Could-have" priority; revisit only on user demand. |
-> | GLO-006 Fuzzy term matching | ❌ Deferred | Not implemented in `packages/text-core/src/qc/glossary.ts`. "Could-have" priority. |
+> | Story                                      | Status      | Evidence                                                                                                                                                                                                                                                                                                                                                              |
+> | ------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> | GLO-001 Inline source highlighting         | ✅ Shipped  | `packages/skrebe-web/src/lib/editor/glossary-decorations.ts`; `sourceEditorRef` plumbed in `SplitView.tsx:29,150,340,429`                                                                                                                                                                                                                                             |
+> | GLO-002 Add-from-selection (`Cmd+Shift+K`) | ✅ Shipped  | Window-level handler from PR #32 collided with CodeMirror's default `deleteLine` (data-loss footgun). Fixed 2026-05-08 by moving the binding into the editor's keymap at `Prec.highest` in `packages/skrebe-web/src/lib/editor/extensions.ts`; per-side callbacks plumbed via `Editor.onAddToGlossary` / `SplitView.onSourceAddToGlossary` / `onTargetAddToGlossary`. |
+> | GLO-003 Target-editor autocomplete         | ✅ Shipped  | `packages/skrebe-web/src/lib/editor/glossary-completion.ts`; `@codemirror/autocomplete: ^6.20.1` installed                                                                                                                                                                                                                                                            |
+> | GLO-004 Global glossary                    | ✅ Shipped  | `packages/skrebe-web/src/hooks/useEffectiveGlossary.ts`; `globalGlossary` Dexie table in versions 3–7 of `db.ts`                                                                                                                                                                                                                                                      |
+> | GLO-005 TBX import                         | ❌ Deferred | Not implemented in `lib/storage/glossary-io.ts`. "Could-have" priority; revisit only on user demand.                                                                                                                                                                                                                                                                  |
+> | GLO-006 Fuzzy term matching                | ❌ Deferred | Not implemented in `packages/text-core/src/qc/glossary.ts`. "Could-have" priority.                                                                                                                                                                                                                                                                                    |
 >
 > **Bonus shipped (not in original arch doc):** `lib/editor/glossary-gaps.ts`.
 >
@@ -82,16 +82,16 @@ graph TD
 
 ### Key Architecture Facts
 
-| Aspect | Current State | File |
-|--------|--------------|------|
-| Glossary storage | Embedded in `DocumentBundle`, no separate table | `db.ts:30–48` |
-| Source editor decorations | **None** — only base extensions | `SplitView.tsx:192` |
-| Target editor decorations | Full lint pipeline via `lintField` StateField | `lint-decorations.ts:49–71` |
-| `@codemirror/autocomplete` | **Not installed** | `package.json` |
-| `Cmd+K` | Adds word to **userWords** list, not glossary | `page.tsx:660–672` |
-| `Cmd+Shift+G` | Toggles glossary panel visibility | `page.tsx:653–657` |
-| Glossary form trigger | Click only (no keyboard shortcut) | `page.tsx:390–398` |
-| Annotation filtering | `range.side === 'target'` only | `lint-decorations.ts:218` |
+| Aspect                     | Current State                                   | File                        |
+| -------------------------- | ----------------------------------------------- | --------------------------- |
+| Glossary storage           | Embedded in `DocumentBundle`, no separate table | `db.ts:30–48`               |
+| Source editor decorations  | **None** — only base extensions                 | `SplitView.tsx:192`         |
+| Target editor decorations  | Full lint pipeline via `lintField` StateField   | `lint-decorations.ts:49–71` |
+| `@codemirror/autocomplete` | **Not installed**                               | `package.json`              |
+| `Cmd+K`                    | Adds word to **userWords** list, not glossary   | `page.tsx:660–672`          |
+| `Cmd+Shift+G`              | Toggles glossary panel visibility               | `page.tsx:653–657`          |
+| Glossary form trigger      | Click only (no keyboard shortcut)               | `page.tsx:390–398`          |
+| Annotation filtering       | `range.side === 'target'` only                  | `lint-decorations.ts:218`   |
 
 ---
 
@@ -116,12 +116,12 @@ Research-backed principles guiding all decisions below:
 
 `Cmd+K` currently adds to the **userWords** list (ALUPEC false-positive suppression). This is a different concept from glossary. Options:
 
-| Option | Binding | Pros | Cons |
-|--------|---------|------|------|
-| A | `Cmd+Shift+K` | Available, near existing `Cmd+K` | Currently mapped to "Check my Kriolu" |
-| B | `Cmd+G` | Mnemonic (G for Glossary) | May conflict with browser "Find next" |
-| C | `Cmd+Shift+E` | Available | Not intuitive |
-| **D** | Toolbar button + context detection | No conflict | Less keyboard-native |
+| Option | Binding                            | Pros                             | Cons                                  |
+| ------ | ---------------------------------- | -------------------------------- | ------------------------------------- |
+| A      | `Cmd+Shift+K`                      | Available, near existing `Cmd+K` | Currently mapped to "Check my Kriolu" |
+| B      | `Cmd+G`                            | Mnemonic (G for Glossary)        | May conflict with browser "Find next" |
+| C      | `Cmd+Shift+E`                      | Available                        | Not intuitive                         |
+| **D**  | Toolbar button + context detection | No conflict                      | Less keyboard-native                  |
 
 **Recommendation:** Repurpose `Cmd+Shift+K` (currently "Check my Kriolu" which duplicates save-on-edit behavior) or use a **toolbar icon** that appears when text is selected. The shortcut is a secondary affordance.
 
@@ -159,10 +159,10 @@ page.tsx (keyboard handler)
 
 The existing `lintField` in `lint-decorations.ts` is tightly coupled to the **target** editor — it filters by `range.side === 'target'` and the CSS classes assume lint semantics.
 
-| Option | Approach | Effort |
-|--------|----------|--------|
-| **A** | New `glossaryHighlightField` StateField for source editor | Medium — clean separation, no regression risk |
-| B | Generalize `lintField` to work on both sides | Higher — risky refactor, affects existing decorations |
+| Option | Approach                                                  | Effort                                                |
+| ------ | --------------------------------------------------------- | ----------------------------------------------------- |
+| **A**  | New `glossaryHighlightField` StateField for source editor | Medium — clean separation, no regression risk         |
+| B      | Generalize `lintField` to work on both sides              | Higher — risky refactor, affects existing decorations |
 
 **Recommendation:** Option A — a new, small StateField specifically for glossary term highlights in the source editor.
 
@@ -301,14 +301,14 @@ Using `markdownLanguage.data.of()` instead of `autocompletion({ override: [...] 
 
 ### UX Settings
 
-| Setting | Value | Rationale |
-|---------|-------|-----------|
-| `activateOnTyping` | `true` | Local in-memory source, zero latency |
-| Min match length | 2 chars (via regex) | Reduces noise on single characters |
-| `validFor` | `/^\w*$/` | Reuses result set while typing continues |
-| Tab binding | **None** | Tab has semantic meaning in prose/Markdown (indentation, list continuation) |
-| Accept key | Enter (default) | Standard CM6 behavior |
-| Explicit trigger | Ctrl+Space (default) | Shows all suggestions regardless of min length |
+| Setting            | Value                | Rationale                                                                   |
+| ------------------ | -------------------- | --------------------------------------------------------------------------- |
+| `activateOnTyping` | `true`               | Local in-memory source, zero latency                                        |
+| Min match length   | 2 chars (via regex)  | Reduces noise on single characters                                          |
+| `validFor`         | `/^\w*$/`            | Reuses result set while typing continues                                    |
+| Tab binding        | **None**             | Tab has semantic meaning in prose/Markdown (indentation, list continuation) |
+| Accept key         | Enter (default)      | Standard CM6 behavior                                                       |
+| Explicit trigger   | Ctrl+Space (default) | Shows all suggestions regardless of min length                              |
 
 **Files to modify:**
 
@@ -327,9 +327,9 @@ Add a third Dexie table in schema version 3:
 ```typescript
 // db.ts — MUST re-declare ALL existing tables (omission = deletion)
 this.version(3).stores({
-  bundles: 'meta.id, meta.updatedAt',
-  userWords: 'id, word, pos, dialect, createdAt',
-  globalGlossary: 'id, source, policy',  // NEW
+  bundles: "meta.id, meta.updatedAt",
+  userWords: "id, word, pos, dialect, createdAt",
+  globalGlossary: "id, source, policy", // NEW
 });
 ```
 
@@ -393,12 +393,12 @@ Per the stories: `.papia.json` export includes only per-bundle entries. Global g
 
 ## Implementation Order and Risk
 
-| Story | New Files | Modified Files | New Deps | Risk |
-|-------|-----------|---------------|----------|------|
-| **GLO-002** | 0 | 3 (`page.tsx`, `SplitView.tsx`, `GlossaryEntryForm.tsx`) | 0 | Low |
-| **GLO-001** | 1 (`glossary-decorations.ts`) | 4 (`extensions.ts`, `Editor.tsx`, `SplitView.tsx`, `globals.css`) | `@codemirror/search` | Low-Medium |
-| **GLO-003** | 1 (`glossary-completion.ts`) | 2 (`extensions.ts`, `Editor.tsx`) | `@codemirror/autocomplete` | Medium |
-| **GLO-004** | 1 (`useEffectiveGlossary.ts`) | 3 (`db.ts`, `page.tsx`, `GlossaryPanel.tsx`) | 0 | Medium-High (schema migration) |
+| Story       | New Files                     | Modified Files                                                    | New Deps                   | Risk                           |
+| ----------- | ----------------------------- | ----------------------------------------------------------------- | -------------------------- | ------------------------------ |
+| **GLO-002** | 0                             | 3 (`page.tsx`, `SplitView.tsx`, `GlossaryEntryForm.tsx`)          | 0                          | Low                            |
+| **GLO-001** | 1 (`glossary-decorations.ts`) | 4 (`extensions.ts`, `Editor.tsx`, `SplitView.tsx`, `globals.css`) | `@codemirror/search`       | Low-Medium                     |
+| **GLO-003** | 1 (`glossary-completion.ts`)  | 2 (`extensions.ts`, `Editor.tsx`)                                 | `@codemirror/autocomplete` | Medium                         |
+| **GLO-004** | 1 (`useEffectiveGlossary.ts`) | 3 (`db.ts`, `page.tsx`, `GlossaryPanel.tsx`)                      | 0                          | Medium-High (schema migration) |
 
 **GLO-002 + GLO-001** share the same `SplitView.tsx` change (exposing source editor ref) — **ship together in one PR**.
 
@@ -410,13 +410,13 @@ Per the stories: `.papia.json` export includes only per-bundle entries. Global g
 
 ## Test Strategy
 
-| Module | Type | What to test |
-|--------|------|-------------|
-| `glossary-decorations.ts` | Unit (Vitest) | `buildGlossaryDecorations(entries, docText)` — pure function: entries + text in, `{from, to}[]` ranges out. Test case-insensitive matching, word boundaries, overlapping terms, empty glossary. |
-| `glossary-completion.ts` | Unit (Vitest) | `buildGlossarySource` factory — mock `CompletionContext`, verify prefix matching, 2-char minimum, `validFor`, result shape. |
-| `useEffectiveGlossary.ts` | Integration (Vitest + `fake-indexeddb`) | Merge override semantics: global + per-bundle → per-bundle wins. Empty global. Empty per-bundle. Both empty. |
-| `glossary-io.ts` | Unit (Vitest) | Already pure functions (CSV/JSON import/export). Add test file if not already covered. |
-| Source editor highlights | E2E (Playwright) | Add glossary entry → verify `.cm-glossary-term` decoration appears in source editor. |
+| Module                    | Type                                    | What to test                                                                                                                                                                                    |
+| ------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `glossary-decorations.ts` | Unit (Vitest)                           | `buildGlossaryDecorations(entries, docText)` — pure function: entries + text in, `{from, to}[]` ranges out. Test case-insensitive matching, word boundaries, overlapping terms, empty glossary. |
+| `glossary-completion.ts`  | Unit (Vitest)                           | `buildGlossarySource` factory — mock `CompletionContext`, verify prefix matching, 2-char minimum, `validFor`, result shape.                                                                     |
+| `useEffectiveGlossary.ts` | Integration (Vitest + `fake-indexeddb`) | Merge override semantics: global + per-bundle → per-bundle wins. Empty global. Empty per-bundle. Both empty.                                                                                    |
+| `glossary-io.ts`          | Unit (Vitest)                           | Already pure functions (CSV/JSON import/export). Add test file if not already covered.                                                                                                          |
+| Source editor highlights  | E2E (Playwright)                        | Add glossary entry → verify `.cm-glossary-term` decoration appears in source editor.                                                                                                            |
 
 ---
 

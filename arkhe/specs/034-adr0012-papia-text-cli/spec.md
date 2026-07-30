@@ -13,6 +13,7 @@
 New Node CLI package `@papia/text-cli` exposing `papia lint`, `papia fix`, and `papia suggest` over the existing `@papia/text-core` and `@papia/llm-core` packages. Pure-stateless v1: reads from stdin or a file path, writes to stdout. No filesystem-backed `.papia.json` sidecar — that lands with ADR-0012 P1 and Q6 sidecar schema work.
 
 This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen over P1 (filesystem mode) because:
+
 - `@papia/llm-core` was extracted in v0.8.0 with a clean public API (`createGeminiProvider`, `suggest`), so the CLI's seam is already in place.
 - `papia.config.json` schema and `resolveApiKey()` resolver shipped with ADR-0012 Q4, eliminating per-surface config drift.
 - Pure-stateless v1 is independent of P1's `StorageAdapter` seam refactor and the unresolved Q2 (IndexedDB migration story).
@@ -23,6 +24,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 ## Context
 
 `next-actions.md` item 3 (carried from 2026-05-03) calls for scoping ADR-0012 Phase 3 with the CLI as recommended next work. The user, in the discussion that triggered this spec, explicitly chose:
+
 - Direction: `papia` CLI (P1.5)
 - Scope: pure-stateless filter v1
 - Marketplace status of vscode-papia: install-from-vsix only (no Marketplace publish yet — separate follow-up)
@@ -37,6 +39,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 **Description:** Run `ALUPECLinter.lint()` over markdown text and emit diagnostics.
 
 **Acceptance Criteria:**
+
 - [x] `papia lint <file.md>` reads the file and emits diagnostics to stdout.
 - [x] `cat foo.md | papia lint` reads stdin (when no file arg given) and emits diagnostics to stdout.
 - [x] Exit code `0` when no violations found.
@@ -52,6 +55,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 **Description:** Run lint, apply all auto-fixable annotations via existing `applyFix` flow, write corrected text.
 
 **Acceptance Criteria:**
+
 - [x] `papia fix <file.md>` reads the file and writes corrected text to stdout (default).
 - [x] `cat foo.md | papia fix` reads stdin and writes corrected text to stdout.
 - [x] `papia fix <file.md> --write` rewrites the file in place. `--write` is rejected (exit 2) when input is stdin.
@@ -66,6 +70,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 **Description:** For violations not handled by auto-fix, call `@papia/llm-core` `suggest()` and surface the LLM's suggested replacements.
 
 **Acceptance Criteria:**
+
 - [x] `papia suggest <file.md>` reads the file and prints diagnostics + LLM suggestions to stdout.
 - [x] `cat foo.md | papia suggest` reads stdin.
 - [x] `--format json` emits structured output with `diagnostics[]` each carrying optional `aiSuggestion: string`.
@@ -79,6 +84,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 **Description:** CLI auto-detects `papia.config.json` walking up from cwd, parses with `parsePapiaConfig()`, and resolves the API key for `suggest` via `resolveApiKey()`.
 
 **Acceptance Criteria:**
+
 - [x] Walk-up search: starts at `process.cwd()`, ascends parent directories until a `papia.config.json` is found or filesystem root is reached.
 - [x] `--config <path>` flag overrides walk-up; missing file at the explicit path is exit code 2.
 - [x] Invalid JSON or schema-failed config is exit code 2 with a clear schema error message on stderr.
@@ -90,6 +96,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 **Description:** New package is wired into existing repo automation without manual steps for future contributors.
 
 **Acceptance Criteria:**
+
 - [x] `lefthook.yml` pre-push includes a `typecheck-text-cli` hook mirroring `typecheck-llm-core`.
 - [x] `lefthook.yml` pre-commit `eslint` glob covers `packages/text-cli/src/**/*.ts`.
 - [x] `pnpm lint` from repo root passes for the new package.
@@ -101,6 +108,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 **Description:** Package builds to `dist/` with a working `bin` entry resolvable via `pnpm exec papia`.
 
 **Acceptance Criteria:**
+
 - [x] `pnpm -C packages/text-cli build` produces `dist/cli.js` with executable shebang `#!/usr/bin/env node`.
 - [x] `package.json` declares `"bin": { "papia": "./dist/cli.js" }` (or equivalent).
 - [x] After `pnpm install` from repo root, `pnpm exec papia --version` prints the package version.
@@ -111,6 +119,7 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 **Description:** Package ships a `README.md` documenting installation and the three commands with realistic examples.
 
 **Acceptance Criteria:**
+
 - [x] README covers npm install, three commands, exit codes, and `papia.config.json` shape.
 - [x] At least one example each for `lint` (file + stdin), `fix` (stdout + `--write`), and `suggest` (with env-var key).
 - [x] CLI `--help` output mirrors the README command list.
@@ -120,23 +129,28 @@ This implements ADR-0012 P1.5 — the next thread on the IDE-first arc, chosen o
 ## Non-Functional Requirements
 
 ### Performance
+
 - `papia lint` on a 5KB markdown file completes in <200ms on dev hardware (no LLM call).
 - `papia suggest` latency dominated by LLM round-trip (target: matches `@papia/llm-core`'s existing latency, no CLI-side overhead beyond ~50ms).
 
 ### Security
+
 - Never logs the resolved API key. `--verbose` (if implemented) redacts the key value.
 - Walk-up config discovery does not follow symlinks across volumes (use Node's default `fs.statSync` semantics).
 - No new dependencies with native binaries (keychain is deferred precisely to avoid `keytar` coupling in v1).
 
 ### Compatibility
+
 - Node.js ≥ 20 (matches text-core/llm-core engines field if set; otherwise Node 18+).
 - ESM-only module (matches text-core, llm-core posture).
 - macOS, Linux, Windows (CI on `ubuntu-latest` covers Linux).
 
 ### Backward compatibility
+
 - New package; no existing consumers to break.
 
 ### Out of scope (deferred)
+
 - Filesystem-backed sidecar writes (`.papia.json`) — waits for ADR-0012 P1 and Q6 sidecar schema.
 - OS keychain bridging — deferred until a project-level use case demands it.
 - Multi-file / folder / watch mode — P2 territory.

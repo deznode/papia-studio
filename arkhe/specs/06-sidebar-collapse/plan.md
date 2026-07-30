@@ -49,23 +49,25 @@ Implement collapsible sidebar using a utility module pattern that mirrors the ex
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/skrebe-web/src/lib/sidebar-config.ts` | NEW: localStorage utility functions |
-| `packages/skrebe-web/src/components/Sidebar.tsx` | MODIFY: Add collapse props and conditional rendering |
-| `packages/skrebe-web/src/components/Header.tsx` | MODIFY: Remove back button and onBack prop |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | MODIFY: Add state, keyboard shortcut, pass props |
+| File                                               | Purpose                                              |
+| -------------------------------------------------- | ---------------------------------------------------- |
+| `packages/skrebe-web/src/lib/sidebar-config.ts`    | NEW: localStorage utility functions                  |
+| `packages/skrebe-web/src/components/Sidebar.tsx`   | MODIFY: Add collapse props and conditional rendering |
+| `packages/skrebe-web/src/components/Header.tsx`    | MODIFY: Remove back button and onBack prop           |
+| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | MODIFY: Add state, keyboard shortcut, pass props     |
 
 ---
 
 ## Implementation Phases
 
 ### Phase 1: Foundation (FR-001, FR-004)
+
 - Remove back button from Header.tsx
 - Create lib/sidebar-config.ts utility module
 - Add sidebarCollapsed state to page.tsx with localStorage initialization
 
 ### Phase 2: Core Functionality (FR-002, FR-003)
+
 - Add isCollapsed and onToggleCollapse props to Sidebar
 - Implement conditional width (w-64 vs w-12)
 - Implement collapsed state UI (icon strip)
@@ -73,6 +75,7 @@ Implement collapsible sidebar using a utility module pattern that mirrors the ex
 - Add 200ms transition animation
 
 ### Phase 3: Polish (FR-005)
+
 - Add Cmd+\ keyboard shortcut to page.tsx
 - Add tooltips to all collapsed icons
 - Verify visual testing with Playwright MCP
@@ -82,13 +85,15 @@ Implement collapsible sidebar using a utility module pattern that mirrors the ex
 ## Dependencies & Risks
 
 ### Dependencies
+
 - None (pure frontend change)
 
 ### Risks
-| Risk | Mitigation |
-|------|------------|
-| SSR hydration mismatch | Use useEffect for localStorage init, return default on server |
-| Icon-only UI may be unclear | Add tooltips to all icons with keyboard hints |
+
+| Risk                        | Mitigation                                                    |
+| --------------------------- | ------------------------------------------------------------- |
+| SSR hydration mismatch      | Use useEffect for localStorage init, return default on server |
+| Icon-only UI may be unclear | Add tooltips to all icons with keyboard hints                 |
 
 ---
 
@@ -97,9 +102,11 @@ Implement collapsible sidebar using a utility module pattern that mirrors the ex
 **Selected Approach:** Utility Module (Option B)
 
 **Alternatives Considered:**
+
 1. Inline State (Option A) - All logic in page.tsx - Not chosen because page.tsx is already large (~700 lines) and this adds unnecessary complexity to a single file.
 
 **Key Factors:**
+
 - Follows established pattern from lib/asr/config.ts
 - Clean separation of concerns (persistence logic isolated)
 - Easier to test and maintain

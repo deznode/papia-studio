@@ -29,11 +29,11 @@ Provider-agnostic AI architecture supporting Google Gemini, Anthropic Claude, an
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-07 | Update EditorView and UserMenu | S | COMPLETED |
-| T-08 | Build AIProviderSection Settings UI | L | COMPLETED |
-| T-09 | Cleanup, Env Config, and Tests | M | COMPLETED |
+| Task | Title                               | Effort | Status    |
+| ---- | ----------------------------------- | ------ | --------- |
+| T-07 | Update EditorView and UserMenu      | S      | COMPLETED |
+| T-08 | Build AIProviderSection Settings UI | L      | COMPLETED |
+| T-09 | Cleanup, Env Config, and Tests      | M      | COMPLETED |
 
 ### Files Changed
 

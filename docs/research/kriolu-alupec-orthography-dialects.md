@@ -2,7 +2,25 @@
 slug: kriolu-alupec-orthography-dialects
 title: Cape Verdean Kriolu (ALUPEC) Orthography and Dialect Systems
 aliases: [cape-verdean-creole, alupec, kriolu-dialects, sotavento-barlavento]
-tags: [kriolu, cape-verdean-creole, alupec, orthography, dialects, sotavento, barlavento, badiu, sanpadjudu, tma-markers, phonology, lexicon, digraphs, low-resource-languages, translation, linguistics]
+tags:
+  [
+    kriolu,
+    cape-verdean-creole,
+    alupec,
+    orthography,
+    dialects,
+    sotavento,
+    barlavento,
+    badiu,
+    sanpadjudu,
+    tma-markers,
+    phonology,
+    lexicon,
+    digraphs,
+    low-resource-languages,
+    translation,
+    linguistics,
+  ]
 researched_at: 2026-02-02T00:00:00.000Z
 promoted_at: 2026-02-02T00:00:00.000Z
 sources:
@@ -25,6 +43,7 @@ sources:
 Cape Verdean Kriolu (also called Cape Verdean Creole, CVC) is a Portuguese-based creole language spoken across the Cape Verde islands. While Portuguese remains the official language, Kriolu is the dominant spoken language and is increasingly used in written form through the **ALUPEC** (Alfabeto Unificado para a Escrita do Caboverdiano / Alfabétu Kabuverdianu) standardized orthography.
 
 **Critical Context for Skrebe Project:**
+
 - ALUPEC is a **phonemic orthography** that prioritizes sound-to-symbol correspondence over Portuguese etymology
 - The language exhibits **significant dialectal fragmentation** between island groups, creating challenges for standardization
 - Two main dialect groups exist: **Sotavento** (Leeward, southern islands) and **Barlavento** (Windward, northern islands)
@@ -36,6 +55,7 @@ Cape Verdean Kriolu (also called Cape Verdean Creole, CVC) is a Portuguese-based
 ### ALUPEC Alphabet Composition
 
 **Official Specification (Decreto-Lei n.º 8/2009):**
+
 - **24 letters**: A B D E F G H I J K L M N Ñ O P R S T U V X Y Z
 - **4 official digraphs**: DJ, LH, NH, TX
 - **Additional digraph**: RR (for /r/ sound, though not listed in the official four)
@@ -46,6 +66,7 @@ Cape Verdean Kriolu (also called Cape Verdean Creole, CVC) is a Portuguese-based
 ### Phonemic Orthography Principle
 
 ALUPEC follows a **one sound = one symbol** approach:
+
 - Prioritizes phonology over Portuguese etymological spelling
 - Aims for consistency across dialects while anchored primarily to **Santiago (Sotavento)** phoneme inventory
 - Allows some flexibility for Barlavento variants
@@ -56,23 +77,26 @@ ALUPEC follows a **one sound = one symbol** approach:
 
 The four official digraphs represent specific phonemes:
 
-| Digraph | IPA | Sound Description | Portuguese Equivalent | English Equivalent |
-|---------|-----|-------------------|----------------------|-------------------|
-| **DJ** | /dʒ/ | Voiced postalveolar affricate | Portuguese old "j" | English "j" in "jump" |
-| **LH** | /ʎ/ | Palatal lateral approximant | Portuguese "lh" in "filho" | Similar to "lli" in "million" |
-| **NH** | /ɲ/ | Palatal nasal | Portuguese "nh" in "ninho" | Spanish "ñ" in "mañana" |
-| **TX** | /tʃ/ | Voiceless postalveolar affricate | - | English "ch" in "chair" |
+| Digraph | IPA  | Sound Description                | Portuguese Equivalent      | English Equivalent            |
+| ------- | ---- | -------------------------------- | -------------------------- | ----------------------------- |
+| **DJ**  | /dʒ/ | Voiced postalveolar affricate    | Portuguese old "j"         | English "j" in "jump"         |
+| **LH**  | /ʎ/  | Palatal lateral approximant      | Portuguese "lh" in "filho" | Similar to "lli" in "million" |
+| **NH**  | /ɲ/  | Palatal nasal                    | Portuguese "nh" in "ninho" | Spanish "ñ" in "mañana"       |
+| **TX**  | /tʃ/ | Voiceless postalveolar affricate | -                          | English "ch" in "chair"       |
 
 **Collation Rules for Linters:**
+
 - Digraphs are **NOT** treated as single letters for alphabetization
 - In dictionary sorting, DJ is treated as D + J, LH as L + H, etc.
 - This differs from languages like Spanish where digraphs were historically treated as single alphabet members
 
 **Historical Phonological Evolution:**
+
 - Portuguese /ʎ/ (written "lh") evolved to /dʒ/ in Cape Verdean Creole
 - This explains why DJ appears as a digraph in ALUPEC
 
 **When to Apply Digraphs:**
+
 - Use DJ for /dʒ/ sound **regardless of position** in word (beginning, middle, end)
 - The text does NOT provide explicit transformation rules for when j→dj, li→lh, ni→nh
 - These digraphs represent phonemes in the language; they are not transformations from Portuguese
@@ -80,10 +104,11 @@ The four official digraphs represent specific phonemes:
 ### 2. Nasalization Rules
 
 **Nasal Vowels:**
+
 - Indicated by vowel + N or M
 - When N follows a vowel and precedes a consonant (or is word-final), it nasalizes the preceding vowel
-- Tilde (~) is also used in some cases (e.g., *mãi*)
-- Example: *bon* represents /bõ/
+- Tilde (~) is also used in some cases (e.g., _mãi_)
+- Example: _bon_ represents /bõ/
 
 **Technical Detail:** Vowel+N combinations for nasalization are technically digraphs and should be treated as two separate graphemes in text processing.
 
@@ -91,11 +116,12 @@ The four official digraphs represent specific phonemes:
 
 - Phoneme /r/ is written as **RR** internally
 - Written as **R** at word beginnings
-- Example distinction: *karu* (expensive) vs *karru* (cart)
+- Example distinction: _karu_ (expensive) vs _karru_ (cart)
 
 ### 4. Features Marked for Further Study
 
 Per Decreto-Lei n.º 8/2009, these remain officially unstandardized:
+
 - **Accentuation** (acentuason)
 - **Tilde** (til) - usage beyond basic nasalization
 - **Letters Ñ, Y, LH** - their role and necessity in the alphabet
@@ -109,6 +135,7 @@ Per Decreto-Lei n.º 8/2009, these remain officially unstandardized:
 #### Geographic Distribution
 
 **Sotavento (Leeward, Southern Islands):**
+
 - Maio, Santiago, Fogo, Brava
 - **Santiago** is the most populous and the reference variety for ALUPEC
 - Also called **"Badiu"** (especially Santiago variety)
@@ -117,6 +144,7 @@ Per Decreto-Lei n.º 8/2009, these remain officially unstandardized:
 - Considered **basilectal** (older, more creole-like) on the creole continuum
 
 **Barlavento (Windward, Northern Islands):**
+
 - Boavista, Sal, São Nicolau, Santa Luzia, São Vicente, Santo Antão
 - **São Vicente** is the main reference variety for Barlavento
 - São Vicente variety also called **"Sanpadjudu"**
@@ -128,13 +156,14 @@ Per Decreto-Lei n.º 8/2009, these remain officially unstandardized:
 
 #### Phonological Differences
 
-| Feature | Sotavento | Barlavento | Notes |
-|---------|-----------|------------|-------|
-| First-person pronoun "I" (from Portuguese *mim*) | [ñ] (simple nasality) | [m] (maintained consonant) | Represents different stages of phonetic reduction |
-| Palato-alveolar fricative | Absent | [š] present | Barlavento retains this Portuguese sound |
-| Verb stress (Santiago-specific) | Stress shifts backward in present tense | - | *kánta* (Sotavento) vs *kantá* (expected pattern) |
+| Feature                                          | Sotavento                               | Barlavento                 | Notes                                             |
+| ------------------------------------------------ | --------------------------------------- | -------------------------- | ------------------------------------------------- |
+| First-person pronoun "I" (from Portuguese _mim_) | [ñ] (simple nasality)                   | [m] (maintained consonant) | Represents different stages of phonetic reduction |
+| Palato-alveolar fricative                        | Absent                                  | [š] present                | Barlavento retains this Portuguese sound          |
+| Verb stress (Santiago-specific)                  | Stress shifts backward in present tense | -                          | _kánta_ (Sotavento) vs _kantá_ (expected pattern) |
 
 **Additional Phonological Notes:**
+
 - Both varieties exist on a continuum with "striking differences on all linguistic levels"
 - Phonological differences are significant enough to impact mutual intelligibility
 - Each island within these groups has its own distinctive micro-dialect
@@ -144,11 +173,13 @@ Per Decreto-Lei n.º 8/2009, these remain officially unstandardized:
 Research confirms that **lexical features** distinguish Barlavento and Sotavento varieties, but specific vocabulary differences are not extensively documented in accessible sources.
 
 **What We Know:**
+
 - Vocabulary varies significantly between dialect groups
 - Historical and cultural factors (African vs Portuguese orientation) influence lexical choices
 - Each island maintains distinctive lexical items
 
 **What's Missing from Public Sources:**
+
 - Comprehensive lexical comparison tables
 - Frequency data on variant terms
 - Systematic documentation of synonym pairs across dialects
@@ -163,28 +194,29 @@ Cape Verdean Creole uses **preverbal markers** to indicate tense, mood, and aspe
 
 #### Progressive Aspect Markers
 
-**Critical Finding:** Both *ta* and *sta*-based forms mark progressive aspect, with **dialectal variation**:
+**Critical Finding:** Both _ta_ and _sta_-based forms mark progressive aspect, with **dialectal variation**:
 
-| Dialect Group | Progressive Markers | Notes |
-|---------------|-------------------|-------|
-| **Sotavento** | *sa*, *sa ta*, *sata*, *ata* | Santiago/Tarrafal: *sta ta*, *sta na*; Inland: *sata*, *ata* |
-| **Barlavento** | *ta*, *ti ta*, *sta* | São Vicente commonly uses *ti ta* |
+| Dialect Group  | Progressive Markers          | Notes                                                        |
+| -------------- | ---------------------------- | ------------------------------------------------------------ |
+| **Sotavento**  | _sa_, _sa ta_, _sata_, _ata_ | Santiago/Tarrafal: _sta ta_, _sta na_; Inland: _sata_, _ata_ |
+| **Barlavento** | _ta_, _ti ta_, _sta_         | São Vicente commonly uses _ti ta_                            |
 
 **Traditional vs Modern Understanding:**
-- **Traditional literature**: Described *ta* primarily as **habitual**
-- **Recent research**: Reveals *ta* marks **both habitual AND progressive** aspect
-- *sta*-based forms (*sta ta*, *sta na*, *sa ta*) are explicitly progressive
 
-**Cognate Relationship:** CVC *ta* is cognate with Papiamentu *ta*, both derived from Portuguese *está*, showing functional similarities across Portuguese-based creoles.
+- **Traditional literature**: Described _ta_ primarily as **habitual**
+- **Recent research**: Reveals _ta_ marks **both habitual AND progressive** aspect
+- _sta_-based forms (_sta ta_, _sta na_, _sa ta_) are explicitly progressive
+
+**Cognate Relationship:** CVC _ta_ is cognate with Papiamentu _ta_, both derived from Portuguese _está_, showing functional similarities across Portuguese-based creoles.
 
 #### Other Major TMA Markers
 
-| Marker | Function | Dialect Notes | Examples |
-|--------|----------|--------------|----------|
-| **ta** | Habitual, Progressive, Future-time reference | Used in both Sotavento and Barlavento | See progressive table above |
-| **-ba** | Anterior (past), Suffix form | Both dialects | Appears as verb suffix |
-| **dja** | Completive aspect, Can also function as adverb | Both dialects | Position varies |
-| **al** | Modal marker | Both dialects | Combines with *ta*: *al + ta + V* |
+| Marker  | Function                                       | Dialect Notes                         | Examples                          |
+| ------- | ---------------------------------------------- | ------------------------------------- | --------------------------------- |
+| **ta**  | Habitual, Progressive, Future-time reference   | Used in both Sotavento and Barlavento | See progressive table above       |
+| **-ba** | Anterior (past), Suffix form                   | Both dialects                         | Appears as verb suffix            |
+| **dja** | Completive aspect, Can also function as adverb | Both dialects                         | Position varies                   |
+| **al**  | Modal marker                                   | Both dialects                         | Combines with _ta_: _al + ta + V_ |
 
 #### TMA Combination Patterns
 
@@ -200,11 +232,12 @@ CVC has rigid rules about TMA marker position within the verb phrase:
 #### Negation System
 
 **Sotavento (Santiago):**
+
 - Uses preverbal marker **ka** for negation
 - Pattern: Subject + ka + verb
-- Example: *N ka sabe nada di keli* ("I don't know anything about that")
+- Example: _N ka sabe nada di keli_ ("I don't know anything about that")
 
-**Critical for Translation Quality:** Do NOT "Portuguese-ify" Kriolu prose by replacing *ka* with Portuguese *não*.
+**Critical for Translation Quality:** Do NOT "Portuguese-ify" Kriolu prose by replacing _ka_ with Portuguese _não_.
 
 ## Trade-offs & Considerations
 
@@ -217,22 +250,25 @@ CVC has rigid rules about TMA marker position within the verb phrase:
    - No official guidance on which is standard
 
 2. **nel / n-el** (clitic "I + him/her")
-   - *nel*: Compact, preserves author voice
-   - *n-el*: Morphologically transparent, analogous to other contractions like *d'el*
+   - _nel_: Compact, preserves author voice
+   - _n-el_: Morphologically transparent, analogous to other contractions like _d'el_
 
 **Linter Strategy Options:**
 
 **Option A: Internal Consistency Check**
+
 - Accept both variants globally
 - Flag inconsistency **within a single document**
-- Example rule: "This document uses *sempri*; found *senpri* on line 47"
+- Example rule: "This document uses _sempri_; found _senpri_ on line 47"
 
 **Option B: Defer to Dialect Preference**
+
 - Allow configuration: Sotavento mode vs Barlavento mode
 - Map variants to preferred dialect forms
 - Requires building variant→dialect mapping tables
 
 **Option C: Permissive Approach**
+
 - Accept all documented variants
 - Focus linter on clear orthographic errors (invalid letters, improper digraphs)
 - Provide warnings, not errors, for variations
@@ -242,19 +278,22 @@ CVC has rigid rules about TMA marker position within the verb phrase:
 ### Standardization Challenges
 
 **Official Status:**
+
 - ALUPEC approved experimentally in 1998 (Decreto-Lei n.º 67/98)
 - Institutionalized in 2009 (Decreto-Lei n.º 8/2009)
 - **But**: Not mandatory; many writers still use ad-hoc systems
 
 **Incomplete Specification:**
 The 2009 decree explicitly marks these for further study:
+
 - Accents and stress markers
 - Tilde usage beyond basic nasalization
 - Status of Ñ, Y, LH in alphabet
 
 **Practical Impact:**
+
 - Writers may use accents inconsistently
-- Tilde usage varies (e.g., *mãi* vs *main* for "mother")
+- Tilde usage varies (e.g., _mãi_ vs _main_ for "mother")
 - LH appears in official alphabet but has phonologically evolved to /dʒ/ in most dialects
 
 ### Pluricentric Language Proposal
@@ -266,6 +305,7 @@ To address dialectal fragmentation, linguists propose developing Cape Verdean Cr
 2. **South (Sotavento) Standard** - centered on Santiago
 
 **Implications for Skrebe:**
+
 - Users should be able to select their target dialect
 - Glossary entries may need dialect tags
 - Linter rules may need dialect-specific profiles
@@ -275,36 +315,36 @@ To address dialectal fragmentation, linguists propose developing Cape Verdean Cr
 
 ### Academic Grammars
 
-1. **Marlyse Baptista (2002)** - *The Syntax of Cape Verdean Creole: The Sotavento Varieties*
+1. **Marlyse Baptista (2002)** - _The Syntax of Cape Verdean Creole: The Sotavento Varieties_
    - Published by John Benjamins
    - Comprehensive treatment of morpho-syntax, TMA markers, pronouns, determiners
    - Based on 83 transcribed interviews from 187 speakers
    - **Focus**: Sotavento varieties (Brava, Fogo, Santiago, Maio)
    - **Coverage**: Detailed TMA system, syntactic structures, pronominal paradigms
 
-2. **Jürgen Lang (2012)** - *Gramática do Crioulo da Ilha de Santiago*
+2. **Jürgen Lang (2012)** - _Gramática do Crioulo da Ilha de Santiago_
    - Comprehensive grammar of Santiago Creole
    - Work in progress with updated editions
    - Available via FAU (Friedrich-Alexander-Universität)
 
-3. **Dominika Swolkien (doctoral dissertation)** - *The Cape Verdean Creole of São Vicente: Its Genesis and Structure*
+3. **Dominika Swolkien (doctoral dissertation)** - _The Cape Verdean Creole of São Vicente: Its Genesis and Structure_
    - **Focus**: São Vicente variety (Barlavento)
    - Compares CVSV with Santiago variety (CVST)
    - Historical contact linguistics perspective
    - Documents "striking differences on all linguistic levels"
 
 4. **Academic Papers on TMA**:
-   - *Cape Verdean 'ta' in its role as a progressive aspect marker* - Challenges traditional habitual-only interpretation
-   - *The Verbal System of the Cape Verdean Creole of Tarrafal, Santiago* - Semantic analysis of TMA markers with context and time adverbials
+   - _Cape Verdean 'ta' in its role as a progressive aspect marker_ - Challenges traditional habitual-only interpretation
+   - _The Verbal System of the Cape Verdean Creole of Tarrafal, Santiago_ - Semantic analysis of TMA markers with context and time adverbials
 
 ### Dictionaries
 
-1. **Manuel Veiga** - *Dicionário Crioulo-Português*
+1. **Manuel Veiga** - _Dicionário Crioulo-Português_
    - 17,000 entries
    - Status: In press/forthcoming (as of research sources)
    - Major comprehensive bilingual dictionary
 
-2. **Nicolas Quint et al. (2002)** - *First Standard Portuguese-Capeverdean Dictionary*
+2. **Nicolas Quint et al. (2002)** - _First Standard Portuguese-Capeverdean Dictionary_
    - Published 2002
    - Addresses technical/linguistic challenges of standardization
    - Likely includes multiple existing dictionaries' data
@@ -377,27 +417,41 @@ Research confirms corpus work exists but is not widely accessible online:
 ```typescript
 interface KrioluGlossaryEntry {
   // Core fields
-  headword: string;              // ALUPEC spelling
-  definition_pt: string;         // Portuguese translation
-  definition_en?: string;        // English translation
+  headword: string; // ALUPEC spelling
+  definition_pt: string; // Portuguese translation
+  definition_en?: string; // English translation
 
   // Dialect information
   dialect: "sotavento" | "barlavento" | "both" | "unknown";
-  island_variant?: "santiago" | "fogo" | "brava" | "maio" |
-                   "sao_vicente" | "santo_antao" | "sal" |
-                   "boavista" | "sao_nicolau";
+  island_variant?:
+    | "santiago"
+    | "fogo"
+    | "brava"
+    | "maio"
+    | "sao_vicente"
+    | "santo_antao"
+    | "sal"
+    | "boavista"
+    | "sao_nicolau";
 
   // Linguistic metadata
-  word_class: "noun" | "verb" | "adjective" | "adverb" |
-              "tma_marker" | "pronoun" | "conjunction" | "other";
+  word_class:
+    | "noun"
+    | "verb"
+    | "adjective"
+    | "adverb"
+    | "tma_marker"
+    | "pronoun"
+    | "conjunction"
+    | "other";
 
   // Variant management
-  spelling_variants?: string[];  // e.g., ["sempri", "senpri"]
-  preferred_variant?: string;    // User's preferred form
+  spelling_variants?: string[]; // e.g., ["sempri", "senpri"]
+  preferred_variant?: string; // User's preferred form
 
   // Usage context
   register?: "formal" | "informal" | "neutral";
-  domain?: string;               // e.g., "maritime", "agriculture", "religious"
+  domain?: string; // e.g., "maritime", "agriculture", "religious"
 
   // Source tracking
   source: "peace_corps" | "veiga" | "baptista" | "user_added";
@@ -427,6 +481,7 @@ interface KrioluGlossaryEntry {
    - Verb stress pattern differences (Santiago-specific)
 
 2. **TMA Marker Mapping**:
+
    ```
    Progressive:
    Sotavento: sa, sa ta, sata, ata, sta ta, sta na
@@ -442,6 +497,7 @@ interface KrioluGlossaryEntry {
    - Cross-reference São Vicente vs Santiago grammars
 
 4. **User Preference System**:
+
    ```typescript
    interface DialectPreference {
      target_dialect: "sotavento" | "barlavento";
@@ -453,7 +509,7 @@ interface KrioluGlossaryEntry {
 
      // Variant handling
      spelling_variant_preference: {
-       [word: string]: string;  // e.g., {"always": "sempri"}
+       [word: string]: string; // e.g., {"always": "sempri"}
      };
    }
    ```
@@ -468,11 +524,11 @@ interface KrioluGlossaryEntry {
 
 ### Primary Academic Sources
 
-1. Baptista, Marlyse (2002). *The Syntax of Cape Verdean Creole: The Sotavento Varieties*. John Benjamins Publishing.
-2. Swolkien, Dominika. *The Cape Verdean Creole of São Vicente: Its Genesis and Structure*. Doctoral dissertation.
-3. Lang, Jürgen (2012). *Gramática do Crioulo da Ilha de Santiago (Cabo Verde)*. Work in progress.
-4. *Cape Verdean 'ta' in its role as a progressive aspect marker*. Academia.edu, 2011.
-5. *Creole Tense–Mood–Aspect Systems*. Annual Review of Linguistics, 2018.
+1. Baptista, Marlyse (2002). _The Syntax of Cape Verdean Creole: The Sotavento Varieties_. John Benjamins Publishing.
+2. Swolkien, Dominika. _The Cape Verdean Creole of São Vicente: Its Genesis and Structure_. Doctoral dissertation.
+3. Lang, Jürgen (2012). _Gramática do Crioulo da Ilha de Santiago (Cabo Verde)_. Work in progress.
+4. _Cape Verdean 'ta' in its role as a progressive aspect marker_. Academia.edu, 2011.
+5. _Creole Tense–Mood–Aspect Systems_. Annual Review of Linguistics, 2018.
 
 ### Official Documentation
 
@@ -488,8 +544,8 @@ interface KrioluGlossaryEntry {
 
 ### Dictionaries
 
-12. Veiga, Manuel. *Dicionário Crioulo-Português* (17,000 entries, forthcoming)
-13. Quint, Nicolas et al. (2002). *First Standard Portuguese-Capeverdean Dictionary*
+12. Veiga, Manuel. _Dicionário Crioulo-Português_ (17,000 entries, forthcoming)
+13. Quint, Nicolas et al. (2002). _First Standard Portuguese-Capeverdean Dictionary_
 14. Peace Corps Cape Verdean Kriolu-English Dictionary (referenced in project docs)
 
 ---
@@ -505,7 +561,7 @@ interface KrioluGlossaryEntry {
 
 **Recommended Next Steps for Skrebe Project:**
 
-1. Acquire Veiga's *Dicionário Crioulo-Português* when published (17,000 entries with dialect tags)
+1. Acquire Veiga's _Dicionário Crioulo-Português_ when published (17,000 entries with dialect tags)
 2. Cross-reference Peace Corps dictionary against Baptista's Santiago corpus for dialect coverage
 3. Implement permissive linter approach (Option C) for MVP, add consistency checking later
 4. Design glossary schema with mandatory dialect field
@@ -520,6 +576,6 @@ interface KrioluGlossaryEntry {
 
 <!-- TEAM-NOTES SECTION START - Add project-specific notes below -->
 
-*Add project-specific decisions, context, and notes here. This section is preserved during research refreshes.*
+_Add project-specific decisions, context, and notes here. This section is preserved during research refreshes._
 
 <!-- TEAM-NOTES SECTION END -->

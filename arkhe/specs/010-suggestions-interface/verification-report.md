@@ -8,13 +8,14 @@
 
 ## Summary
 
-| Dimension | Score | Status |
-|-----------|-------|--------|
-| Architecture Alignment | N/A | N/A |
-| Implementation Completeness | 92% | PASS |
-| **Overall Confidence** | **92%** | **PASS** |
+| Dimension                   | Score   | Status   |
+| --------------------------- | ------- | -------- |
+| Architecture Alignment      | N/A     | N/A      |
+| Implementation Completeness | 92%     | PASS     |
+| **Overall Confidence**      | **92%** | **PASS** |
 
 **Status Legend:**
+
 - **PASS** (≥85%): Verification complete, no action needed
 - **REVIEW** (65-84%): Items flagged for manual review
 - **FAIL** (<65%): Significant issues found
@@ -25,35 +26,35 @@
 
 ### Check 1: Requirements Coverage (Confidence: 92%)
 
-| ID | Requirement | Code Evidence | Test Evidence | Status |
-|----|-------------|---------------|---------------|--------|
-| FR-001 | Suggestion Candidate Types | `text-core/src/annotations.ts:100-114`, `index.ts:28-29` | Type-only (compile-time verified) | COVERED |
-| FR-002 | Static Candidate Extraction | `hooks/useSuggestions.ts:38-77` | `useSuggestions.test.ts:35-137` (10 tests) | COVERED |
-| FR-003 | LLM Suggestion Generation | `app/api/suggest/route.ts:29-77` | `route.test.ts:15-85` (4 tests) | COVERED |
-| FR-004 | On-Demand Fetching with Cache | `hooks/useSuggestions.ts:93-179` | `useSuggestions.test.ts:190-330` (8 tests) | COVERED |
-| FR-005 | Tooltip Candidates Display | `components/AnnotationTooltip.tsx:182-283` | No UI test (DOM creation) | PARTIAL |
-| FR-006 | Issues Panel Candidates Display | `components/IssueRow.tsx:50-198`, `IssuesPanel.tsx:160-167` | No UI test (React component) | PARTIAL |
-| FR-007 | Review Event Logging | `app/editor/[id]/page.tsx:284-310` | No integration test | PARTIAL |
-| FR-008 | Candidate Application | `lib/editor/lint-decorations.ts:150-178` | No unit test (CodeMirror integration) | PARTIAL |
+| ID     | Requirement                     | Code Evidence                                               | Test Evidence                              | Status  |
+| ------ | ------------------------------- | ----------------------------------------------------------- | ------------------------------------------ | ------- |
+| FR-001 | Suggestion Candidate Types      | `text-core/src/annotations.ts:100-114`, `index.ts:28-29`    | Type-only (compile-time verified)          | COVERED |
+| FR-002 | Static Candidate Extraction     | `hooks/useSuggestions.ts:38-77`                             | `useSuggestions.test.ts:35-137` (10 tests) | COVERED |
+| FR-003 | LLM Suggestion Generation       | `app/api/suggest/route.ts:29-77`                            | `route.test.ts:15-85` (4 tests)            | COVERED |
+| FR-004 | On-Demand Fetching with Cache   | `hooks/useSuggestions.ts:93-179`                            | `useSuggestions.test.ts:190-330` (8 tests) | COVERED |
+| FR-005 | Tooltip Candidates Display      | `components/AnnotationTooltip.tsx:182-283`                  | No UI test (DOM creation)                  | PARTIAL |
+| FR-006 | Issues Panel Candidates Display | `components/IssueRow.tsx:50-198`, `IssuesPanel.tsx:160-167` | No UI test (React component)               | PARTIAL |
+| FR-007 | Review Event Logging            | `app/editor/[id]/page.tsx:284-310`                          | No integration test                        | PARTIAL |
+| FR-008 | Candidate Application           | `lib/editor/lint-decorations.ts:150-178`                    | No unit test (CodeMirror integration)      | PARTIAL |
 
 **Result:** 8/8 requirements have code implementation. 4/8 have test evidence. 4/8 lack tests (UI components + integration).
 
 ### Check 2: Acceptance Criteria Met (Confidence: 93%)
 
-| Task | Status | Key Criteria | Test Evidence | Status |
-|------|--------|--------------|---------------|--------|
-| T-01 | COMPLETED | Types exported, build passes | Compile-time verified, 159 text-core tests pass | MET |
-| T-02 | COMPLETED | POST handler, Gemini, server-side key, error handling | `route.test.ts:15-85` (4 tests) | MET |
-| T-03 | COMPLETED | fetchAISuggestions, maps response, empty on error | `suggestService.test.ts` (4 tests) | MET |
-| T-04 | COMPLETED | suggestionBridge (5 methods), applyCandidateInEditor, Mod+. unchanged | Code verified, no unit test | MET |
-| T-05 | COMPLETED | Static extraction, AI cache, dedup, bridge sync, cache clear | `useSuggestions.test.ts` (20 tests) | MET |
-| T-06 | COMPLETED | Candidates section, badges, AI button, loading, Apply | Code verified, no UI test | MET |
-| T-07 | COMPLETED | CSS classes, oklch tokens, light/dark mode | Visual verification needed | MET |
-| T-08 | COMPLETED | Expandable rows, chevron, badges, count badge, AI button | Code verified, no UI test | MET |
-| T-09 | COMPLETED | Optional props threaded to IssueRow | Code verified | MET |
-| T-10 | COMPLETED | Hook wired, handleApplyCandidate, ReviewEvent, bridge | Code verified, no integration test | MET |
-| T-11 | COMPLETED | extractStaticCandidates, deduplicateCandidates, hook integration tests | `useSuggestions.test.ts` (20 tests pass) | MET |
-| T-12 | COMPLETED | suggestService tests, API route tests | `suggestService.test.ts` (4 tests), `route.test.ts` (4 tests) | MET |
+| Task | Status    | Key Criteria                                                           | Test Evidence                                                 | Status |
+| ---- | --------- | ---------------------------------------------------------------------- | ------------------------------------------------------------- | ------ |
+| T-01 | COMPLETED | Types exported, build passes                                           | Compile-time verified, 159 text-core tests pass               | MET    |
+| T-02 | COMPLETED | POST handler, Gemini, server-side key, error handling                  | `route.test.ts:15-85` (4 tests)                               | MET    |
+| T-03 | COMPLETED | fetchAISuggestions, maps response, empty on error                      | `suggestService.test.ts` (4 tests)                            | MET    |
+| T-04 | COMPLETED | suggestionBridge (5 methods), applyCandidateInEditor, Mod+. unchanged  | Code verified, no unit test                                   | MET    |
+| T-05 | COMPLETED | Static extraction, AI cache, dedup, bridge sync, cache clear           | `useSuggestions.test.ts` (20 tests)                           | MET    |
+| T-06 | COMPLETED | Candidates section, badges, AI button, loading, Apply                  | Code verified, no UI test                                     | MET    |
+| T-07 | COMPLETED | CSS classes, oklch tokens, light/dark mode                             | Visual verification needed                                    | MET    |
+| T-08 | COMPLETED | Expandable rows, chevron, badges, count badge, AI button               | Code verified, no UI test                                     | MET    |
+| T-09 | COMPLETED | Optional props threaded to IssueRow                                    | Code verified                                                 | MET    |
+| T-10 | COMPLETED | Hook wired, handleApplyCandidate, ReviewEvent, bridge                  | Code verified, no integration test                            | MET    |
+| T-11 | COMPLETED | extractStaticCandidates, deduplicateCandidates, hook integration tests | `useSuggestions.test.ts` (20 tests pass)                      | MET    |
+| T-12 | COMPLETED | suggestService tests, API route tests                                  | `suggestService.test.ts` (4 tests), `route.test.ts` (4 tests) | MET    |
 
 **Result:** 12/12 tasks COMPLETED. All acceptance criteria MET.
 
@@ -61,21 +62,22 @@
 
 No placeholder code detected.
 
-| File | Line | Content | Type |
-|------|------|---------|------|
-| (none) | — | — | — |
+| File   | Line | Content | Type |
+| ------ | ---- | ------- | ---- |
+| (none) | —    | —       | —    |
 
 All 11 implementation files are free of TODO, FIXME, XXX, HACK, stubs, or empty function bodies. One legitimate `console.error` in `route.ts:74` for API error logging (appropriate for production).
 
 ### Check 4: Test Results (Confidence: 95%)
 
-| Test Suite | Total | Passed | Failed | Skipped |
-|------------|-------|--------|--------|---------|
-| text-core (Vitest) | 159 | 159 | 0 | 0 |
-| skrebe-web (Vitest) | 28 | 28 | 0 | 0 |
-| **Total** | **187** | **187** | **0** | **0** |
+| Test Suite          | Total   | Passed  | Failed | Skipped |
+| ------------------- | ------- | ------- | ------ | ------- |
+| text-core (Vitest)  | 159     | 159     | 0      | 0       |
+| skrebe-web (Vitest) | 28      | 28      | 0      | 0       |
+| **Total**           | **187** | **187** | **0**  | **0**   |
 
 All tests pass. Test breakdown for skrebe-web:
+
 - `useSuggestions.test.ts` — 20 tests (extraction, dedup, cache, loading)
 - `suggestService.test.ts` — 4 tests (fetch, error handling, malformed response)
 - `route.test.ts` — 4 tests (validation, API key check, success, LLM failure)
@@ -89,19 +91,19 @@ All tests pass. Test breakdown for skrebe-web:
 
 **Files match plan.md:**
 
-| File | Plan Action | Actual | Match |
-|------|-------------|--------|-------|
-| `text-core/src/annotations.ts` | ENHANCE | Modified | YES |
-| `text-core/src/index.ts` | ENHANCE | Modified | YES |
-| `app/api/suggest/route.ts` | CREATE | Created | YES |
-| `services/suggestService.ts` | CREATE | Created | YES |
-| `hooks/useSuggestions.ts` | CREATE | Created | YES |
-| `lib/editor/lint-decorations.ts` | ENHANCE | Modified | YES |
-| `components/AnnotationTooltip.tsx` | ENHANCE | Modified | YES |
-| `components/IssueRow.tsx` | ENHANCE | Modified | YES |
-| `components/IssuesPanel.tsx` | ENHANCE | Modified | YES |
-| `app/editor/[id]/page.tsx` | ENHANCE | Modified | YES |
-| `app/globals.css` | ENHANCE | Modified | YES |
+| File                               | Plan Action | Actual   | Match |
+| ---------------------------------- | ----------- | -------- | ----- |
+| `text-core/src/annotations.ts`     | ENHANCE     | Modified | YES   |
+| `text-core/src/index.ts`           | ENHANCE     | Modified | YES   |
+| `app/api/suggest/route.ts`         | CREATE      | Created  | YES   |
+| `services/suggestService.ts`       | CREATE      | Created  | YES   |
+| `hooks/useSuggestions.ts`          | CREATE      | Created  | YES   |
+| `lib/editor/lint-decorations.ts`   | ENHANCE     | Modified | YES   |
+| `components/AnnotationTooltip.tsx` | ENHANCE     | Modified | YES   |
+| `components/IssueRow.tsx`          | ENHANCE     | Modified | YES   |
+| `components/IssuesPanel.tsx`       | ENHANCE     | Modified | YES   |
+| `app/editor/[id]/page.tsx`         | ENHANCE     | Modified | YES   |
+| `app/globals.css`                  | ENHANCE     | Modified | YES   |
 
 Additional files (expected, not in plan): `vitest.config.ts`, `package.json`, `pnpm-lock.yaml`, 3 test files.
 
@@ -109,11 +111,11 @@ Additional files (expected, not in plan): `vitest.config.ts`, `package.json`, `p
 
 ## Items Requiring Manual Review
 
-| Item | Reason | Confidence | Suggested Action |
-|------|--------|------------|------------------|
-| UI component tests | No automated tests for AnnotationTooltip DOM, IssueRow expansion, IssuesPanel integration | 85% | Consider adding Playwright E2E tests for tooltip and panel flows |
-| ReviewEvent integration | No end-to-end test that applying a candidate logs to bundle.reviewLog | 80% | Verify manually via browser or add integration test |
-| Visual verification | CSS and UI layout not browser-tested in this report | 80% | Run `pnpm dev:web` and visually verify tooltip candidates, expandable rows, AI fetch flow |
+| Item                    | Reason                                                                                    | Confidence | Suggested Action                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| UI component tests      | No automated tests for AnnotationTooltip DOM, IssueRow expansion, IssuesPanel integration | 85%        | Consider adding Playwright E2E tests for tooltip and panel flows                          |
+| ReviewEvent integration | No end-to-end test that applying a candidate logs to bundle.reviewLog                     | 80%        | Verify manually via browser or add integration test                                       |
+| Visual verification     | CSS and UI layout not browser-tested in this report                                       | 80%        | Run `pnpm dev:web` and visually verify tooltip candidates, expandable rows, AI fetch flow |
 
 ---
 

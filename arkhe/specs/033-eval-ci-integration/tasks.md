@@ -10,13 +10,13 @@
 
 ## Summary
 
-| Wave | Tasks | Total Effort |
-|------|-------|--------------|
-| W1 | T-01, T-02 | 2 × S = ~1h |
-| W2 | T-03, T-04 | M + M = ~4-5h |
-| W3 | T-05, T-06, T-07, T-08 | M + 3×S = ~3-4h |
-| W4 | T-09, T-10 | M + S = ~2-3h |
-| **Total** | **10 tasks** | **~10-13h** |
+| Wave      | Tasks                  | Total Effort    |
+| --------- | ---------------------- | --------------- |
+| W1        | T-01, T-02             | 2 × S = ~1h     |
+| W2        | T-03, T-04             | M + M = ~4-5h   |
+| W3        | T-05, T-06, T-07, T-08 | M + 3×S = ~3-4h |
+| W4        | T-09, T-10             | M + S = ~2-3h   |
+| **Total** | **10 tasks**           | **~10-13h**     |
 
 ---
 
@@ -74,9 +74,11 @@ graph TD
 **Files**: `packages/llm-core/src/providers/gemini.ts`
 
 #### Description
+
 Extend `GeminiProviderOptions` with optional `topK?: number` and pass it through to the provider's `generationConfig` when set. Required for standalone evaluation mode to pin `temperature: 0 + topK: 1` for variance suppression parity with the existing `X-Eval-Run` header path.
 
 #### Acceptance Criteria
+
 - [ ] `GeminiProviderOptions` interface has optional `topK?: number` (after `temperature?`)
 - [ ] When `topK` is provided, it is included in `generationConfig` passed to `@google/generative-ai`
 - [ ] When `topK` is omitted, behavior is identical to today (no `topK` field in `generationConfig`)
@@ -84,14 +86,17 @@ Extend `GeminiProviderOptions` with optional `topK?: number` and pass it through
 - [ ] No runtime regression in `pnpm test:web` (route handler still works without `topK`)
 
 #### Technical Notes
+
 - `gemini.ts:8-11` interface; `gemini.ts:46` is the `generationConfig` construction site
 - Use conditional spread: `...(options.topK !== undefined && { topK: options.topK })` — avoids `topK: undefined` reaching the SDK
 - Don't change the default; production stays at `temperature: 0.3` with no `topK`
 
 #### Verification
+
 ```bash
 pnpm -C packages/llm-core typecheck && pnpm -C packages/llm-core build
 ```
+
 **Expected:** exit 0, build artifact reflects new `topK` field in TS declarations.
 
 ---
@@ -107,23 +112,28 @@ pnpm -C packages/llm-core typecheck && pnpm -C packages/llm-core build
 **Files**: `packages/llm-core/src/__tests__/gemini.test.ts` (new — followed existing `__tests__/` convention)
 
 #### Description
+
 Add a unit test that verifies `topK` passes through to the SDK's `generationConfig` when provided, and is omitted when not. Use a mock for `@google/generative-ai` to capture the config without making a real API call.
 
 #### Acceptance Criteria
+
 - [ ] Test asserts `topK: 1` reaches `generationConfig` when `createGeminiProvider(key, model, { topK: 1 })` is called
 - [ ] Test asserts `generationConfig` does NOT contain a `topK` key when `topK` is omitted from options
 - [ ] Test asserts `temperature` behaves identically (covers existing path)
 - [ ] `pnpm -C packages/llm-core test` passes locally and in CI
 
 #### Technical Notes
+
 - Check if `gemini.ts` already has a sibling test file. If so, extend it; if not, create one.
 - Vitest mock for `@google/generative-ai` `GoogleGenerativeAI` constructor; capture `getGenerativeModel` arg or `generationConfig`.
 - No live API call — strictly unit-level.
 
 #### Verification
+
 ```bash
 pnpm -C packages/llm-core test
 ```
+
 **Expected:** all tests pass, including 2+ new assertions for `topK` behavior.
 
 ---
@@ -141,9 +151,11 @@ pnpm -C packages/llm-core test
 **Files**: `packages/skrebe-web/src/eval/runner.ts`
 
 #### Description
+
 Refactor `callTranslate` to branch on `process.env.EVAL_STANDALONE === '1'`. The existing HTTP path becomes `callHttp` (unchanged behavior). The new `callStandalone` imports `createGeminiProvider` from `@papia/llm-core/providers` and `buildTranslateSystemPrompt` / `buildTranslateUserPrompt` from `@papia/llm-core/prompts`, then calls the provider directly with `temperature: 0, topK: 1`.
 
 #### Acceptance Criteria
+
 - [ ] `callTranslate(text)` checks `process.env.EVAL_STANDALONE === '1'` and dispatches to `callStandalone` or `callHttp`
 - [ ] `callHttp` is the existing implementation, renamed (no behavior change; `localhost:3001` + `X-Eval-Run: 1`)
 - [ ] `callStandalone` reads `process.env.PAPIA_API_KEY`; if unset, prints a clear error to stderr and `process.exit(2)` (consistent with existing error exit codes)
@@ -154,22 +166,28 @@ Refactor `callTranslate` to branch on `process.env.EVAL_STANDALONE === '1'`. The
 - [ ] Without `EVAL_STANDALONE`, default `pnpm eval` still uses HTTP path (back-compat for local dev)
 
 #### Technical Notes
+
 - runner.ts:118-141 is the existing `callTranslate` body — preserve as `callHttp`
 - Imports needed:
   ```ts
   import { createGeminiProvider } from "@papia/llm-core/providers";
-  import { buildTranslateSystemPrompt, buildTranslateUserPrompt } from "@papia/llm-core/prompts";
+  import {
+    buildTranslateSystemPrompt,
+    buildTranslateUserPrompt,
+  } from "@papia/llm-core/prompts";
   ```
 - Verify those import paths against `packages/llm-core/package.json` `exports` field — if subpath exports aren't configured, import from the package root and access via named exports
 - For `userPrompt`, pass `{ glossary: [], userWords: [] }` to match the route's invocation
 - Error message for missing key should be actionable: `"EVAL_STANDALONE=1 set but PAPIA_API_KEY is missing. Set the env var or unset EVAL_STANDALONE to use the HTTP path."`
 
 #### Verification
+
 ```bash
 # Local HTTP path still works (requires dev server)
 pnpm -C packages/skrebe-web typecheck
 EVAL_STANDALONE=1 PAPIA_API_KEY=invalid pnpm -C packages/skrebe-web eval --repeat=1 2>&1 | head -20
 ```
+
 **Expected:** typecheck exits 0; standalone run with invalid key produces a clear API error (or rejects parse), proving the branch is taken.
 
 ---
@@ -185,9 +203,11 @@ EVAL_STANDALONE=1 PAPIA_API_KEY=invalid pnpm -C packages/skrebe-web eval --repea
 **Files**: `packages/skrebe-web/src/eval/runner.eval.test.ts` (new, opt-in via existing eval-test config)
 
 #### Description
+
 Add an opt-in eval-mode test (run with `pnpm test:eval` per existing convention) that proves standalone-mode output matches HTTP-mode output for at least 3 golden pairs under `temperature: 0 + topK: 1`. This is the **mitigation for spec.md Risk #1** (standalone vs HTTP output divergence).
 
 #### Acceptance Criteria
+
 - [ ] Test file follows the existing `*.eval.test.ts` naming convention (per memory: `vitest_eval_test_isolation.md`)
 - [ ] Test runs against 3 selected pairs from `golden-pairs.json` (small, deterministic, low API cost)
 - [ ] For each pair: invoke standalone path AND HTTP path; assert `translation` strings match exactly
@@ -196,6 +216,7 @@ Add an opt-in eval-mode test (run with `pnpm test:eval` per existing convention)
 - [ ] Test runs cleanly with `pnpm -C packages/skrebe-web test:eval` against a running dev server
 
 #### Technical Notes
+
 - HTTP path requires dev server. For test isolation, either:
   - (a) Skip HTTP arm if `localhost:3001` is unreachable, AND emit a clear warning. This degrades to a smoke test of standalone-only.
   - (b) Boot the dev server in a `beforeAll` (heavier; complicates CI later).
@@ -203,12 +224,14 @@ Add an opt-in eval-mode test (run with `pnpm test:eval` per existing convention)
 - Use a single shared baseline expectation per pair (the `expected` field already in golden-pairs.json) as a sanity floor — even if HTTP isn't available, standalone output should at least pass `scoreGoldenPair` against expected.
 
 #### Verification
+
 ```bash
 # With dev server running:
 pnpm -C packages/skrebe-web dev:web &
 sleep 5
 EVAL_STANDALONE=1 PAPIA_API_KEY=$PAPIA_API_KEY pnpm -C packages/skrebe-web test:eval
 ```
+
 **Expected:** parity test reports 3/3 pair matches between standalone and HTTP paths (or skips HTTP arm with a warning if dev server unreachable).
 
 ---
@@ -226,9 +249,11 @@ EVAL_STANDALONE=1 PAPIA_API_KEY=$PAPIA_API_KEY pnpm -C packages/skrebe-web test:
 **Files**: `.github/workflows/eval.yml` (new)
 
 #### Description
+
 Create the eval workflow with the three-trigger matrix (weekly cron + workflow_dispatch + path-filtered PR), fork-PR safety guard, secret access, sticky regression comment, and 90-day artifact retention. See plan.md "Component 3: `eval.yml` workflow" for the full template.
 
 #### Acceptance Criteria
+
 - [ ] File at `.github/workflows/eval.yml`
 - [ ] Triggers: `schedule: '0 9 * * 1'`, `workflow_dispatch`, `pull_request` with paths from spec
 - [ ] `concurrency.cancel-in-progress: true`
@@ -247,6 +272,7 @@ Create the eval workflow with the three-trigger matrix (weekly cron + workflow_d
 - [ ] YAML lints clean (no `actionlint` errors if available; else manual review)
 
 #### Technical Notes
+
 - Pin marocchino at `@v2` (current major); review before bumping
 - `pnpm build:core` is needed because `runner.ts` imports `@papia/text-core` (alupec scoring); without the build, the `dist/` artifacts won't exist
 - The composite action `./.github/actions/setup-node-pnpm` already runs `pnpm install --frozen-lockfile` — do not duplicate
@@ -254,11 +280,13 @@ Create the eval workflow with the three-trigger matrix (weekly cron + workflow_d
 - Use `find arkhe/eval/runs -maxdepth 1 -name '*.diff.md'` (not glob) for portability across runners
 
 #### Verification
+
 ```bash
 # Local lint:
 actionlint .github/workflows/eval.yml || echo "Install actionlint to verify locally"
 # Or manual review against checklist above
 ```
+
 **Expected:** YAML parses, no `actionlint` errors, all acceptance criteria above visually confirmed.
 
 ---
@@ -274,20 +302,25 @@ actionlint .github/workflows/eval.yml || echo "Install actionlint to verify loca
 **Files**: (none — repo settings)
 
 #### Description
+
 Confirm `PAPIA_API_KEY` is configured as a repository secret. If absent, prompt the user to set it via `gh secret set PAPIA_API_KEY` (operator action — Claude must NOT read or paste the actual key per global rules).
 
 #### Acceptance Criteria
+
 - [ ] `gh secret list --repo joaquimscosta/papia-studio` includes `PAPIA_API_KEY`
 - [ ] If absent: user is prompted to set it manually; secret is set; re-verified
 
 #### Technical Notes
+
 - Operator-only action: per global CLAUDE.md, NEVER read or display API keys. The `gh secret set` invocation, if needed, must be run by the user with the key value supplied at their prompt.
 - This task is independent of T-03/T-04/T-05 in code terms — but the workflow won't function without it, so it gates W4 smoke verification.
 
 #### Verification
+
 ```bash
 gh secret list --repo joaquimscosta/papia-studio | grep PAPIA_API_KEY
 ```
+
 **Expected:** one matching line.
 
 ---
@@ -303,17 +336,21 @@ gh secret list --repo joaquimscosta/papia-studio | grep PAPIA_API_KEY
 **Files**: `README.md`
 
 #### Description
+
 Add a workflow status badge for `eval.yml` to `README.md`, placed alongside the existing CI badge (or in a Status section if none exists yet).
 
 #### Acceptance Criteria
+
 - [ ] Badge markdown: `[![Eval](https://github.com/joaquimscosta/papia-studio/actions/workflows/eval.yml/badge.svg?branch=main)](https://github.com/joaquimscosta/papia-studio/actions/workflows/eval.yml)`
 - [ ] Placement is consistent with existing badge style (e.g., grouped at top, or in Status section)
 - [ ] Badge renders correctly after the workflow has at least one run
 
 #### Verification
+
 ```bash
 grep -F 'workflows/eval.yml/badge.svg' README.md
 ```
+
 **Expected:** one matching line.
 
 ---
@@ -329,18 +366,22 @@ grep -F 'workflows/eval.yml/badge.svg' README.md
 **Files**: `RELEASING.md`
 
 #### Description
+
 Add a section to `RELEASING.md` documenting the eval workflow's purpose, triggers, on-failure remediation, and baseline update protocol. See plan.md "Component 5: Documentation" for content outline.
 
 #### Acceptance Criteria
+
 - [ ] Section explains the three triggers and the rationale for each (cross-link to spec 033)
 - [ ] Documents how to inspect a failed eval run: artifact location (`actions/upload-artifact` UI), structure of the diff Markdown
 - [ ] Documents the baseline update protocol: run `pnpm -C packages/skrebe-web eval --update-baseline` locally, commit `arkhe/eval/gemini-2.5-flash-baseline.json` with explicit justification, open a PR for review
 - [ ] Mentions the standalone vs HTTP mode toggle (`EVAL_STANDALONE=1`) for developers debugging CI runs locally
 
 #### Verification
+
 ```bash
 grep -E 'eval(.yml)?|EVAL_STANDALONE|gemini-2.5-flash-baseline' RELEASING.md | head
 ```
+
 **Expected:** multiple matches confirming the section was added.
 
 ---
@@ -358,9 +399,11 @@ grep -E 'eval(.yml)?|EVAL_STANDALONE|gemini-2.5-flash-baseline' RELEASING.md | h
 **Files**: (operational — branch lifecycle, no committed files)
 
 #### Description
+
 On a throwaway branch, exercise all three workflow paths to verify standalone mode, secret access, artifact upload, sticky-comment behavior, and fork-PR guard logic.
 
 #### Acceptance Criteria
+
 - [ ] Branch `chore/eval-ci-smoke` (or similar) created from `main` after W3 merge
 - [ ] **Smoke 1 — clean run**: `workflow_dispatch` trigger; job exits 0; artifact uploaded; no PR comment (no PR exists yet)
 - [ ] **Smoke 2 — clean PR run**: open a draft PR from the smoke branch with no eval-relevant changes; verify PR trigger does NOT fire (paths-filtered)
@@ -369,15 +412,18 @@ On a throwaway branch, exercise all three workflow paths to verify standalone mo
 - [ ] Branch and PR closed/deleted after verification
 
 #### Technical Notes
+
 - Don't merge the smoke branch — it's a verification artifact only
 - Smoke 3 perturbation should be obvious (e.g., delete a glossary entry from the system prompt) so the regression is unambiguous and easy to revert
 - Capture screenshots / run URLs for the PR description if T-10 closure mentions them
 
 #### Verification
+
 ```bash
 # After smoke complete
 gh run list --workflow=eval.yml --limit=10
 ```
+
 **Expected:** at least 2 successful runs (smoke 1 + smoke 4) and 1 failed run (smoke 3) within the last hour.
 
 ---
@@ -393,9 +439,11 @@ gh run list --workflow=eval.yml --limit=10
 **Files**: `arkhe/specs/033-eval-ci-integration/spec.md`, `arkhe/roadmap/next-actions.md`, `docs/PROJECT-STATUS.md`, `~/.claude/plans/tingly-hugging-donut.md`
 
 #### Description
+
 Mark spec 033 status as Shipped, update next-actions.md and PROJECT-STATUS.md, and mark Stage 2 complete in the multi-session arc plan.
 
 #### Acceptance Criteria
+
 - [ ] `spec.md` Status: `Shipped` with date stamp
 - [ ] `arkhe/roadmap/next-actions.md`: eval CI item moved to "Done" or removed (per its convention)
 - [ ] `docs/PROJECT-STATUS.md`: eval CI integration listed under recent shipments
@@ -403,10 +451,12 @@ Mark spec 033 status as Shipped, update next-actions.md and PROJECT-STATUS.md, a
 - [ ] CHANGELOG entry under `[Unreleased]` if other release-affecting changes will accompany this (optional — eval CI is mostly tooling, may not need a user-facing CHANGELOG line)
 
 #### Verification
+
 ```bash
 grep -A2 'Status' arkhe/specs/033-eval-ci-integration/spec.md | head -5
 grep -i 'eval' arkhe/roadmap/next-actions.md | head
 ```
+
 **Expected:** spec status reads "Shipped"; eval item moved to Done/removed in next-actions.md.
 
 ---
@@ -414,11 +464,13 @@ grep -i 'eval' arkhe/roadmap/next-actions.md | head
 ## Notes
 
 ### Testing posture (per CLAUDE.md)
+
 - T-02 unit test must remain deterministic (`pnpm test`)
 - T-04 parity test uses `*.eval.test.ts` naming so it runs only under `pnpm test:eval` (live LLM, opt-in)
 - No hard wall-clock budgets in any test added by this work — gate any perf assertions on `process.env.CI`
 
 ### What's intentionally NOT in this breakdown
+
 - Multi-model baseline matrix (single-model only for now)
 - Modal Sotavento variant evaluation
 - Automatic baseline drift correction

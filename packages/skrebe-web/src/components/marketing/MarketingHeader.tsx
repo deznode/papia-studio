@@ -14,6 +14,12 @@ export function MarketingHeader() {
           </span>
         </div>
         <div className="flex items-center gap-3">
+          <Link
+            href="/docs"
+            className="text-sm font-medium text-foreground-muted hover:text-foreground"
+          >
+            Docs
+          </Link>
           <a
             href="https://github.com/deznode/papia-studio"
             target="_blank"

@@ -11,10 +11,10 @@
  * Lazy-create: a sidecar is written only when it would carry payload. The
  * `splitBundleSidecar()` helper computes the lazy split for the FS adapter.
  */
-import { z } from 'zod';
-import type { DocumentBundle } from './types.js';
+import { z } from "zod";
+import type { DocumentBundle } from "./types.js";
 
-export const SIDECAR_VERSION = '1.0' as const;
+export const SIDECAR_VERSION = "1.0" as const;
 
 // Minimal pass-through schemas for primitives the sidecar carries. These
 // mirror the TS interfaces in `annotations.ts` / `glossary.ts` / `types.ts`
@@ -67,7 +67,7 @@ export const sidecarSchema = z
      * `md` is the default. Lets `.mdx` round-trip on save without being
      * silently rewritten as `.md`.
      */
-    fileExtension: z.enum(['md', 'mdx']).optional(),
+    fileExtension: z.enum(["md", "mdx"]).optional(),
     annotations: z.array(annotationSchema).default([]),
     glossaryRefs: z.array(glossaryRefSchema).default([]),
     tmPointers: z.array(tmPointerSchema).default([]),
@@ -87,9 +87,9 @@ export type Sidecar = z.infer<typeof sidecarSchema>;
  * `sidecarVersion` field, mirroring `migrateBundle()`.
  */
 export function migrateSidecar(raw: unknown): unknown {
-  if (!raw || typeof raw !== 'object') return raw;
+  if (!raw || typeof raw !== "object") return raw;
   const data = raw as Record<string, unknown>;
-  if (typeof data.sidecarVersion !== 'string') {
+  if (typeof data.sidecarVersion !== "string") {
     return { ...data, sidecarVersion: SIDECAR_VERSION };
   }
   return data;
@@ -118,7 +118,7 @@ export function splitBundleSidecar(bundle: DocumentBundle): {
   markdown: string;
   sidecar?: Sidecar;
 } {
-  const markdown = bundle.target?.text ?? bundle.source?.text ?? '';
+  const markdown = bundle.target?.text ?? bundle.source?.text ?? "";
 
   const annotations = bundle.annotations ?? [];
   const glossary = bundle.glossary ?? [];
@@ -126,7 +126,7 @@ export function splitBundleSidecar(bundle: DocumentBundle): {
   const reviewLog = bundle.reviewLog ?? [];
   // Exclude the auto-injected "created" event from the payload heuristic so
   // a freshly-created bundle with no other metadata stays sidecar-free.
-  const meaningfulReviewLog = reviewLog.filter((e) => e.type !== 'created');
+  const meaningfulReviewLog = reviewLog.filter((e) => e.type !== "created");
 
   const hasPayload =
     annotations.length > 0 ||
@@ -137,9 +137,13 @@ export function splitBundleSidecar(bundle: DocumentBundle): {
   const titleOverride =
     bundle.meta.title !== bundle.meta.id ? bundle.meta.title : undefined;
   const extensionOverride =
-    bundle.meta.fileExtension === 'mdx' ? 'mdx' : undefined;
+    bundle.meta.fileExtension === "mdx" ? "mdx" : undefined;
 
-  if (!hasPayload && titleOverride === undefined && extensionOverride === undefined) {
+  if (
+    !hasPayload &&
+    titleOverride === undefined &&
+    extensionOverride === undefined
+  ) {
     return { markdown };
   }
 
@@ -150,11 +154,13 @@ export function splitBundleSidecar(bundle: DocumentBundle): {
   const sidecar: Sidecar = {
     sidecarVersion: SIDECAR_VERSION,
     ...(titleOverride !== undefined && { title: titleOverride }),
-    ...(extensionOverride !== undefined && { fileExtension: extensionOverride }),
-    annotations: annotations as unknown as Sidecar['annotations'],
+    ...(extensionOverride !== undefined && {
+      fileExtension: extensionOverride,
+    }),
+    annotations: annotations as unknown as Sidecar["annotations"],
     glossaryRefs: glossary.map((g) => ({ id: g.id })),
     tmPointers: translationMemory.map((t) => ({ id: t.id })),
-    reviewLog: reviewLog as unknown as Sidecar['reviewLog'],
+    reviewLog: reviewLog as unknown as Sidecar["reviewLog"],
   };
 
   return { markdown, sidecar };

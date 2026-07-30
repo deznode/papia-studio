@@ -32,7 +32,12 @@ export class JsonReporter implements Reporter {
     const out: (Diagnostic | DiagnosticWithEditors)[] = this.enrich
       ? diagnostics.map((d) => {
           const filePath = d.filePath ?? "<stdin>";
-          const ctx = contextFor(filePath, d, this.workspaceRoot, this.skrebeHost);
+          const ctx = contextFor(
+            filePath,
+            d,
+            this.workspaceRoot,
+            this.skrebeHost
+          );
           const editors = buildEditorMap(ctx, this.editors, this.templates);
           return editors ? { ...d, editors } : d;
         })

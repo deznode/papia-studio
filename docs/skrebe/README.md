@@ -12,27 +12,27 @@
 
 ## Folder Structure
 
-| Folder | Purpose |
-|--------|---------|
-| `10-product/` | Product decisions: backlog, requirements, branding, features, priorities, user stories |
-| `20-architecture/` | Technical decisions: structure, stack, integration, agents, deployment |
-| `30-research/` | Reference material: Kriolu resources, orthography, glossary research, extraction |
-| `90-archive/` | Completed MVP planning docs preserved for context |
+| Folder             | Purpose                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| `10-product/`      | Product decisions: backlog, requirements, branding, features, priorities, user stories |
+| `20-architecture/` | Technical decisions: structure, stack, integration, agents, deployment                 |
+| `30-research/`     | Reference material: Kriolu resources, orthography, glossary research, extraction       |
+| `90-archive/`      | Completed MVP planning docs preserved for context                                      |
 
 ## Key Documents
 
-| Document | Purpose |
-|----------|---------|
-| [`roadmap.md`](./roadmap.md) | Current state, what's next, completed phases |
-| [`10-product/backlog.md`](./10-product/backlog.md) | All 9 post-MVP themes with cross-references |
-| [`10-product/requirements.md`](./10-product/requirements.md) | Non-negotiable constraints (still active) |
-| [`10-product/priority-framework.md`](./10-product/priority-framework.md) | What to build first + pivot tracks |
-| [`10-product/design-system.md`](./10-product/design-system.md) | UI tokens, colors, component patterns |
-| [`20-architecture/deep-link-contract.md`](./20-architecture/deep-link-contract.md) | URL shape for Skrebe editor deep-links (canonical contract) |
-| [`20-architecture/integration-strategy.md`](./20-architecture/integration-strategy.md) | Four Primitives architecture |
-| [`20-architecture/quality-checks.md`](./20-architecture/quality-checks.md) | Linter + glossary architecture |
-| [`20-architecture/flyio-deployment.md`](./20-architecture/flyio-deployment.md) | Deploy runbook + cost analysis |
-| [`30-research/kriolu-resources.md`](./30-research/kriolu-resources.md) | ALUPEC references |
+| Document                                                                               | Purpose                                                     |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [`roadmap.md`](./roadmap.md)                                                           | Current state, what's next, completed phases                |
+| [`10-product/backlog.md`](./10-product/backlog.md)                                     | All 9 post-MVP themes with cross-references                 |
+| [`10-product/requirements.md`](./10-product/requirements.md)                           | Non-negotiable constraints (still active)                   |
+| [`10-product/priority-framework.md`](./10-product/priority-framework.md)               | What to build first + pivot tracks                          |
+| [`10-product/design-system.md`](./10-product/design-system.md)                         | UI tokens, colors, component patterns                       |
+| [`20-architecture/deep-link-contract.md`](./20-architecture/deep-link-contract.md)     | URL shape for Skrebe editor deep-links (canonical contract) |
+| [`20-architecture/integration-strategy.md`](./20-architecture/integration-strategy.md) | Four Primitives architecture                                |
+| [`20-architecture/quality-checks.md`](./20-architecture/quality-checks.md)             | Linter + glossary architecture                              |
+| [`20-architecture/flyio-deployment.md`](./20-architecture/flyio-deployment.md)         | Deploy runbook + cost analysis                              |
+| [`30-research/kriolu-resources.md`](./30-research/kriolu-resources.md)                 | ALUPEC references                                           |
 
 ## What's Built (MVP)
 

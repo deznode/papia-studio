@@ -14,6 +14,7 @@ This document provides context priming for implementing TMA (Tense-Mood-Aspect) 
 ### Why This Matters
 
 Cape Verdean Kriolu has distinct dialectal markers for progressive aspect:
+
 - **ta** - Common/neutral progressive
 - **sta** - Sotavento progressive (Santiago, Fogo)
 - **sa** - Brava/localized progressive
@@ -32,24 +33,24 @@ Mixing these in a single translation signals dialect inconsistency, reducing tra
 
 Kriolu verbs are generally invariant; tense, mood, and aspect are carried by **pre-verbal particles**. This is a common feature of Atlantic creoles.
 
-| Category | Markers | Position | Example |
-|----------|---------|----------|---------|
-| Progressive | ta, sta, sa | Pre-verbal | N **ta** kume (I am eating) |
-| Anterior | -ba | Suffix | N kanta**ba** (I had sung) |
-| Future | al, a | Pre-verbal | N **al** kume (I will eat) |
-| Completive | dja | Pre-verbal | N **dja** kume (I already ate) |
-| Habitual | ta | Pre-verbal | N **ta** kume pes (I eat fish) |
+| Category    | Markers     | Position   | Example                        |
+| ----------- | ----------- | ---------- | ------------------------------ |
+| Progressive | ta, sta, sa | Pre-verbal | N **ta** kume (I am eating)    |
+| Anterior    | -ba         | Suffix     | N kanta**ba** (I had sung)     |
+| Future      | al, a       | Pre-verbal | N **al** kume (I will eat)     |
+| Completive  | dja         | Pre-verbal | N **dja** kume (I already ate) |
+| Habitual    | ta          | Pre-verbal | N **ta** kume pes (I eat fish) |
 
 ### 2.2 Progressive Marker Variants
 
 The progressive aspect shows the clearest dialectal split in Kriolu:
 
-| Marker | Dialect Group | Islands | Notes |
-|--------|---------------|---------|-------|
-| `ta` | Common | All islands | Default/neutral, also marks habitual |
-| `sta` | Sotavento | Santiago, Fogo, Maio | From Portuguese "estar" |
-| `sa` | Brava | Brava | Reduced form of "sta" |
-| `sa ta` | Sotavento | Santiago | Reinforced progressive |
+| Marker  | Dialect Group | Islands              | Notes                                |
+| ------- | ------------- | -------------------- | ------------------------------------ |
+| `ta`    | Common        | All islands          | Default/neutral, also marks habitual |
+| `sta`   | Sotavento     | Santiago, Fogo, Maio | From Portuguese "estar"              |
+| `sa`    | Brava         | Brava                | Reduced form of "sta"                |
+| `sa ta` | Sotavento     | Santiago             | Reinforced progressive               |
 
 **Key Insight from Jacobs (2011)**: The marker `ta` in Cape Verdean functions as both habitual AND progressive marker, similar to Papiamentu. This dual function is important for distinguishing progressive from habitual contexts.
 
@@ -92,6 +93,7 @@ Sotavento (Leeward):
 **Approach**: Document-level state tracking via extended CheckContext
 
 The current linter processes rules independently per match. TMA consistency requires:
+
 1. Collecting ALL TMA marker occurrences in a document
 2. Determining the dominant pattern
 3. Flagging deviations from the dominant pattern
@@ -100,14 +102,14 @@ The current linter processes rules independently per match. TMA consistency requ
 
 ```typescript
 interface TMAOccurrence {
-  marker: 'ta' | 'sta' | 'sa';
+  marker: "ta" | "sta" | "sa";
   position: number;
   context: string; // surrounding text for debugging
 }
 
 interface TMAState {
   occurrences: TMAOccurrence[];
-  dominantMarker: 'ta' | 'sta' | 'sa' | null;
+  dominantMarker: "ta" | "sta" | "sa" | null;
   confidence: number; // 0-1, based on ratio
 }
 
@@ -151,23 +153,23 @@ If confidence >= THRESHOLD (e.g., 0.7):
 
 ### 3.4 Edge Cases
 
-| Case | Handling |
-|------|----------|
-| Mixed ta/sta in same sentence | Flag the minority marker |
-| Only 1-2 TMA markers total | Don't flag (insufficient data) |
-| Equal distribution | Don't flag (no clear dominant) |
-| ta used for habitual only | Don't flag ta when in habitual context |
-| Code-switched sentences | Skip sentences with Portuguese markers |
+| Case                          | Handling                               |
+| ----------------------------- | -------------------------------------- |
+| Mixed ta/sta in same sentence | Flag the minority marker               |
+| Only 1-2 TMA markers total    | Don't flag (insufficient data)         |
+| Equal distribution            | Don't flag (no clear dominant)         |
+| ta used for habitual only     | Don't flag ta when in habitual context |
+| Code-switched sentences       | Skip sentences with Portuguese markers |
 
 ### 3.5 Distinguishing Progressive vs Habitual
 
 The marker `ta` serves dual purpose:
 
-| Context | Interpretation | Example |
-|---------|---------------|---------|
-| With time adverbs (agora, oji) | Progressive | N **ta** kume agora (I am eating now) |
-| With frequency (senpri, kada dia) | Habitual | N **ta** kume pes senpri (I always eat fish) |
-| Bare (no adverbs) | Ambiguous | N **ta** kume (I am eating / I eat) |
+| Context                           | Interpretation | Example                                      |
+| --------------------------------- | -------------- | -------------------------------------------- |
+| With time adverbs (agora, oji)    | Progressive    | N **ta** kume agora (I am eating now)        |
+| With frequency (senpri, kada dia) | Habitual       | N **ta** kume pes senpri (I always eat fish) |
+| Bare (no adverbs)                 | Ambiguous      | N **ta** kume (I am eating / I eat)          |
 
 **Implementation Note**: For v1, treat all `ta` as progressive candidates. A future enhancement could use adverb detection to filter habitual uses.
 
@@ -303,11 +305,11 @@ Expected:
 
 ## 6. Performance Considerations
 
-| Metric | Target | Notes |
-|--------|--------|-------|
-| Processing time | <10ms | Single pass collection |
-| Memory | O(n) | Store occurrences array |
-| Complexity | O(n) | Linear scan of document |
+| Metric          | Target | Notes                   |
+| --------------- | ------ | ----------------------- |
+| Processing time | <10ms  | Single pass collection  |
+| Memory          | O(n)   | Store occurrences array |
+| Complexity      | O(n)   | Linear scan of document |
 
 The implementation should use a single pass to collect TMA markers, then analyze. No need for multiple document scans.
 
@@ -317,7 +319,7 @@ The implementation should use a single pass to collect TMA markers, then analyze
 
 ### Primary Sources
 
-1. **Jacobs, B. (2011)**. "Cape Verdean 'ta' in its role as a progressive aspect marker." *PAPIA: Revista Brasileira de Estudos Crioulos e Similares*.
+1. **Jacobs, B. (2011)**. "Cape Verdean 'ta' in its role as a progressive aspect marker." _PAPIA: Revista Brasileira de Estudos Crioulos e Similares_.
    - URL: https://www.academia.edu/621023/Cape_Verdean_tain_its_role_as_a_progressive_aspect_marker
    - Key insight: ta marks both progressive AND habitual aspect
 
@@ -329,7 +331,7 @@ The implementation should use a single pass to collect TMA markers, then analyze
    - URL: https://www.clul.ulisboa.pt/files/fernanda_pratas/pratas_PhD.pdf
    - Theoretical framework for TMA in Capeverdean
 
-4. **Winford, D. (2018)**. "Creole Tense-Mood-Aspect Systems." *Annual Review of Linguistics* 4:193-212.
+4. **Winford, D. (2018)**. "Creole Tense-Mood-Aspect Systems." _Annual Review of Linguistics_ 4:193-212.
    - URL: https://www.annualreviews.org/content/journals/10.1146/annurev-linguistics-011516-034054
    - Cross-creole comparison of TMA systems
 
@@ -339,7 +341,7 @@ The implementation should use a single pass to collect TMA markers, then analyze
    - URL: https://www.jbe-platform.com/content/books/9789027296290
    - Comprehensive syntax including TMA markers
 
-6. **Pratas, F. (2018)**. "Progressive forms and meanings: the curious case of Capeverdean." *Estudos de Lingüística Galega*.
+6. **Pratas, F. (2018)**. "Progressive forms and meanings: the curious case of Capeverdean." _Estudos de Lingüística Galega_.
    - URL: https://revistas.usc.gal/index.php/elg/article/view/5045/5665
    - Detailed analysis of progressive constructions
 

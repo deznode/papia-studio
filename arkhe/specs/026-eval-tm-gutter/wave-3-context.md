@@ -23,25 +23,25 @@ Wave 3 closes Phase 4 by:
 
 ## Wave Tasks Completed
 
-| Task | Title | Files Touched |
-|------|-------|---------------|
-| T-07 | Eval baseline + diff | `packages/skrebe-web/src/eval/baseline.ts` (new), `…/eval/diff.ts` (new), `…/eval/baseline.eval.test.ts` (new), `…/eval/diff.eval.test.ts` (new), `…/eval/runner.ts` |
-| T-08 | Editor extension wiring | `packages/skrebe-web/src/lib/editor/extensions.ts`, `…/components/Editor.tsx` |
-| T-09 | EditorView integration | `packages/skrebe-web/src/components/EditorView.tsx`, `…/components/SplitView.tsx` |
-| T-10 | Hover tooltip support | `packages/skrebe-web/src/services/translateWithTM.ts`, `…/services/translateWithTM.test.ts`, `…/components/EditorView.tsx` |
-| T-11 | Documentation update | `packages/skrebe-web/README.md`, `CLAUDE.md`, `arkhe/eval/README.md` (new), `arkhe/eval/__fixtures__/example-baseline.json` (new), `.gitignore` |
-| T-12 | PROJECT-STATUS sync | `docs/PROJECT-STATUS.md`, `CHANGELOG.md`, `arkhe/specs/026-eval-tm-gutter/spec.md` |
+| Task | Title                   | Files Touched                                                                                                                                                        |
+| ---- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-07 | Eval baseline + diff    | `packages/skrebe-web/src/eval/baseline.ts` (new), `…/eval/diff.ts` (new), `…/eval/baseline.eval.test.ts` (new), `…/eval/diff.eval.test.ts` (new), `…/eval/runner.ts` |
+| T-08 | Editor extension wiring | `packages/skrebe-web/src/lib/editor/extensions.ts`, `…/components/Editor.tsx`                                                                                        |
+| T-09 | EditorView integration  | `packages/skrebe-web/src/components/EditorView.tsx`, `…/components/SplitView.tsx`                                                                                    |
+| T-10 | Hover tooltip support   | `packages/skrebe-web/src/services/translateWithTM.ts`, `…/services/translateWithTM.test.ts`, `…/components/EditorView.tsx`                                           |
+| T-11 | Documentation update    | `packages/skrebe-web/README.md`, `CLAUDE.md`, `arkhe/eval/README.md` (new), `arkhe/eval/__fixtures__/example-baseline.json` (new), `.gitignore`                      |
+| T-12 | PROJECT-STATUS sync     | `docs/PROJECT-STATUS.md`, `CHANGELOG.md`, `arkhe/specs/026-eval-tm-gutter/spec.md`                                                                                   |
 
 ## Quality Gate Results (fresh evidence)
 
-| # | Gate | Status | Evidence |
-|---|------|--------|----------|
-| 1 | Task completion | PASS | T-07–T-12 marked `Status: COMPLETED` in `tasks.md` (replace_all edit confirmed by Edit tool result) |
-| 2 | File evidence | PASS | `git diff --stat` (fresh): 20 modified files (+661/-81) covering eval, editor, docs, and status; `git status -s` shows new dirs `arkhe/eval/`, `packages/skrebe-web/src/eval/{baseline,diff,*.eval.test}.ts` matching task `Files` metadata |
-| 3 | Tests green | PASS (with one flake, see Confessions) | `pnpm test:eval` → 30/30, 289ms; `pnpm test` → 311/311, 813ms (rerun also 311/311, 842ms). One earlier rerun showed a single transient happy-dom failure that did not reproduce |
-| 4 | No placeholders | PASS | `Grep TODO\|FIXME\|NotImplementedError\|XXX` over all wave-3 source/test files: 0 matches |
-| 5 | Acceptance criteria | PASS | Mapped below |
-| 6 | Confessions recorded | PASS | This file |
+| #   | Gate                 | Status                                 | Evidence                                                                                                                                                                                                                                    |
+| --- | -------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Task completion      | PASS                                   | T-07–T-12 marked `Status: COMPLETED` in `tasks.md` (replace_all edit confirmed by Edit tool result)                                                                                                                                         |
+| 2   | File evidence        | PASS                                   | `git diff --stat` (fresh): 20 modified files (+661/-81) covering eval, editor, docs, and status; `git status -s` shows new dirs `arkhe/eval/`, `packages/skrebe-web/src/eval/{baseline,diff,*.eval.test}.ts` matching task `Files` metadata |
+| 3   | Tests green          | PASS (with one flake, see Confessions) | `pnpm test:eval` → 30/30, 289ms; `pnpm test` → 311/311, 813ms (rerun also 311/311, 842ms). One earlier rerun showed a single transient happy-dom failure that did not reproduce                                                             |
+| 4   | No placeholders      | PASS                                   | `Grep TODO\|FIXME\|NotImplementedError\|XXX` over all wave-3 source/test files: 0 matches                                                                                                                                                   |
+| 5   | Acceptance criteria  | PASS                                   | Mapped below                                                                                                                                                                                                                                |
+| 6   | Confessions recorded | PASS                                   | This file                                                                                                                                                                                                                                   |
 
 Type-check sanity (`npx tsc --noEmit`): 0 new errors. The 4 pre-existing errors in `e2e/enhanced-prompts.spec.ts` were verified to exist on `git stash`-ed `HEAD` before the wave started.
 
@@ -126,7 +126,7 @@ Type-check sanity (`npx tsc --noEmit`): 0 new errors. The 4 pre-existing errors 
 - **Shortcuts**: None of the plan's risks materialised (paragraph-count mismatch, missing tooltip primitive). The defensive mismatch warning was added preemptively from the plan's risk register.
 - **Assumptions**:
   - `result.translation` from `translateToKriolu` (the non-TM path) returns a string with no `tmHits` field, so `if ("tmHits" in result)` correctly distinguishes paths and skips gutter wiring for pure-LLM translations. Verified by reading `translationService.ts` references — `TranslationResult` does not include `tmHits`.
-  - Gutter is wired *unconditionally* on the target side (`tmGutter={true}` in `SplitView`) regardless of TM availability. When TM has no matches, `tmGutterData` is just `[]` and no markers render. This is the simplest correct behaviour — gating the extension on a runtime prop would force editor-recreate on every translate.
+  - Gutter is wired _unconditionally_ on the target side (`tmGutter={true}` in `SplitView`) regardless of TM availability. When TM has no matches, `tmGutterData` is just `[]` and no markers render. This is the simplest correct behaviour — gating the extension on a runtime prop would force editor-recreate on every translate.
 - **Uncertainties**:
   - **Visual inspection deferred** — no Playwright run was performed for this wave. The integration code threads data through three well-tested layers (`Editor` updateEffect tested, `tm-gutter` StateField tested, `translateWithTM` segment-band tested), but the live "click Translate, see dots, hover for tooltip" loop is unverified. Recommend the user runs `pnpm dev:web`, drops in some text with TM matches, and confirms the gutter renders before approving the wave.
 - **Deviations**: None

@@ -190,7 +190,7 @@ Walked through the mobile flow against the live app at 375x812:
 - [x] Type "abi" in search → list filters to 28 results across 3 pages,
       A section shows 3 entries (abitu, abituadu, armadu) ✅
 - [x] Final `pnpm lint && pnpm -C packages/skrebe-web typecheck &&
-  pnpm -C packages/skrebe-web test` → all green ✅
+pnpm -C packages/skrebe-web test` → all green ✅
 
 **Console errors during smoke:** 2 errors observed, both pre-existing
 Clerk telemetry CSP blocks (`clerk-telemetry.com/v1/event` blocked by

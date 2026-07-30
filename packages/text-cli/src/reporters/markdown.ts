@@ -1,10 +1,7 @@
 import path from "node:path";
 import type { Diagnostic, ReporterSummary } from "../core/diagnostic.js";
 import type { Reporter } from "./index.js";
-import {
-  resolveNamedEditor,
-  type EditorContext,
-} from "./editor-registry.js";
+import { resolveNamedEditor, type EditorContext } from "./editor-registry.js";
 import { applyEditorTemplate } from "./template.js";
 
 export interface MarkdownReporterOptions {
@@ -57,14 +54,14 @@ export class MarkdownReporter implements Reporter {
         const linksCell = this.buildLinks(ctx);
         const loc = `${d.line}:${d.column}`;
         lines.push(
-          `| ${d.severity} | \`${d.ruleId}\` | ${sanitizeCell(d.message)} | ${loc} | ${linksCell} |`,
+          `| ${d.severity} | \`${d.ruleId}\` | ${sanitizeCell(d.message)} | ${loc} | ${linksCell} |`
         );
       }
       lines.push("");
     }
 
     lines.push(
-      `**Summary:** ${summary.errors} error(s), ${summary.warnings} warning(s) across ${summary.files} file(s).`,
+      `**Summary:** ${summary.errors} error(s), ${summary.warnings} warning(s) across ${summary.files} file(s).`
     );
     lines.push("");
     return lines.join("\n");

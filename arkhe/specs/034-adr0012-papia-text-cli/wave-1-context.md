@@ -26,14 +26,14 @@ Per `plan.md` (Approach A — citty + reporter pattern + static `bin/papia.js` s
 
 ## Completed Tasks
 
-| ID | Title | Files | Tests |
-|----|-------|-------|-------|
-| T-01 | Package scaffolding | `package.json`, `tsconfig.json` (NodeNext), `vitest.config.ts`, `eslint.config.js` | typecheck pass |
-| T-02 | bin shim + cli.ts entry (citty) | `bin/papia.js`, `src/cli.ts`, `src/command.ts` | manual `--version` → `0.1.0`, `--help` lists subcommands |
-| T-03 | Diagnostic types + helpers | `src/core/diagnostic.{ts,test.ts}` | 13 tests pass |
-| T-04 | `loadInput` helper | `src/core/load-input.{ts,test.ts}` | 5 tests pass |
-| T-05 | Reporters (Text + Json) | `src/reporters/{index,text,json,text.test,json.test}.ts` + 4 snapshots | 11 tests pass |
-| T-06 | `exit` + `runtime` skeleton | `src/exit.ts`, `src/runtime.{ts,test.ts}` | 5 tests pass |
+| ID   | Title                           | Files                                                                              | Tests                                                    |
+| ---- | ------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| T-01 | Package scaffolding             | `package.json`, `tsconfig.json` (NodeNext), `vitest.config.ts`, `eslint.config.js` | typecheck pass                                           |
+| T-02 | bin shim + cli.ts entry (citty) | `bin/papia.js`, `src/cli.ts`, `src/command.ts`                                     | manual `--version` → `0.1.0`, `--help` lists subcommands |
+| T-03 | Diagnostic types + helpers      | `src/core/diagnostic.{ts,test.ts}`                                                 | 13 tests pass                                            |
+| T-04 | `loadInput` helper              | `src/core/load-input.{ts,test.ts}`                                                 | 5 tests pass                                             |
+| T-05 | Reporters (Text + Json)         | `src/reporters/{index,text,json,text.test,json.test}.ts` + 4 snapshots             | 11 tests pass                                            |
+| T-06 | `exit` + `runtime` skeleton     | `src/exit.ts`, `src/runtime.{ts,test.ts}`                                          | 5 tests pass                                             |
 
 **Wave 1 totals:** 5 test files, 34 tests passing, 21 source files created (incl. snapshots), `pnpm-lock.yaml` updated.
 
@@ -62,36 +62,42 @@ Per `plan.md` (Approach A — citty + reporter pattern + static `bin/papia.js` s
 ## Confessions — Wave 1
 
 ### T-01: Package scaffolding
+
 - **Shortcuts**: None.
 - **Assumptions**: Pinned `citty` to `^0.2.2` and `picocolors` to `^1.1.1` per plan.md/Phase 0 research; will likely need a Dependabot watch as `citty` is pre-1.0.
 - **Uncertainties**: `eslint.config.js` was added because llm-core has one and per-package lint is part of Gate 3; not in T-01's literal acceptance criteria but required for `pnpm lint` to pass.
 - **Deviations**: `tsconfig.json` literally diverges from `llm-core`'s `module: ESNext`/`moduleResolution: bundler` — used `NodeNext` per T-01 acceptance text (needed for `import { ... } with { type: "json" }`). Added `@types/node` devDep (not in plan but required because `process` etc. are referenced).
 
 ### T-02: bin shim + cli.ts entry
+
 - **Shortcuts**: Stub subcommands implemented inline as a one-liner `notImplemented(name)` factory rather than per-command files. Wave 2 will replace.
 - **Assumptions**: `import pkg from "../package.json" with { type: "json" }` works under `NodeNext` + ES2022 + TS 5.7; verified by `pnpm build` + `node bin/papia.js --version` → `0.1.0`.
 - **Uncertainties**: The `--help` output is colorized even in test environments — picocolors auto-detects terminal capabilities; this matters for T-13 subprocess smoke tests but is fine for Wave 1.
 - **Deviations**: T-06 later moved the citty `defineCommand({...})` body out of `cli.ts` into `command.ts` so `runtime.ts` can invoke `runCommand` without triggering `runMain`. `cli.ts` is now a 4-line entry that imports `main` and calls `runMain(main)`. The architectural intent (cli.ts = production entry, runtime.ts = test entry) is preserved; the literal "cli.ts defines a root command" reading of T-02's acceptance is loosened in spirit.
 
 ### T-03: Diagnostic types
+
 - **Shortcuts**: None.
 - **Assumptions**: `Annotation.rule_id` is the canonical rule identifier (e.g., `ALUPEC_FORBIDDEN_CEDILLA`); falls back to `annotation.type` only for non-ALUPEC annotations (e.g., glossary). `data.expected`/`data.found` are both required for `fix` to be emitted.
 - **Uncertainties**: `offsetToLineCol` counts `\n` only — if text-core ever produces offsets relative to a CRLF document we'd need `\r\n` handling. Not relevant for ALUPEC v1 input (markdown).
 - **Deviations**: Function name kept as `fromLinterMatch` per spec, but it accepts `Annotation` (not `RuleMatch`) since that is what `linter.lint()` actually returns. Spec text said "RuleMatch" — the linter API was clarified during context refresh.
 
 ### T-04: loadInput helper
+
 - **Shortcuts**: None.
 - **Assumptions**: `fs.promises.readFile(file, "utf8")` is the canonical read path; throw propagates to caller (caller maps to exit 2 in Wave 2).
 - **Uncertainties**: Stdin drain uses `for await` over the stream — handles both Buffer and string chunks. Test mocks both shapes.
 - **Deviations**: None.
 
 ### T-05: Reporters
+
 - **Shortcuts**: `noopColors` is a hand-written passthrough object (5 method shape) rather than reusing picocolors' own non-color mode. Reason: deterministic test output regardless of picocolors' env detection. The `text.test.ts` "color enabled emits ANSI" positive test was dropped in favor of an "isTTY=false → no escapes" negative test, since picocolors gates emission on its own `isColorSupported` flag and won't emit codes inside a Vitest worker even with `color: true`.
 - **Assumptions**: Reporters are pure and accept all data via parameters — test snapshots don't rely on global state.
 - **Uncertainties**: JSON reporter emits a trailing newline. May need to revisit if downstream tooling treats trailing newline as part of payload.
 - **Deviations**: `createReporter(name)` was extended to `createReporter(name, opts?)` so tests can pass `{ text: { color: false } }`. Spec said one-arg; the additive change is non-breaking.
 
 ### T-06: exit + runtime skeleton
+
 - **Shortcuts**: `runCli` does not consume the `IO` parameter yet (the `_io` underscore signals this) — Wave 2 commands will route `io.stdout`/`io.stderr` through. The `--version` short-circuit is implemented in `runCli` itself rather than as a citty handler, because citty's runMain intercepts `--version` before `runCommand` sees it (and we can't use runMain in tests).
 - **Assumptions**: `process.exitCode` semantics are restored on each `runCli` call (saved/restored). This prevents test cross-contamination when many `runCli` calls execute in one session.
 - **Uncertainties**: Citty's `runCommand` may not emit identical output to `runMain` for `--help` — accepting that for now; T-13 subprocess smoke tests will validate the production path.
@@ -117,10 +123,10 @@ Per `plan.md` (Approach A — citty + reporter pattern + static `bin/papia.js` s
 
 ## Next Wave: Wave 2 — Core Commands
 
-| ID | Title | Effort | Dependencies | Files |
-|----|-------|--------|-------|-------|
-| T-07 | `papia lint` command + tests | M (1.5h) | T-03, T-04, T-05, T-06 | `src/commands/lint.{ts,test.ts}` |
-| T-08 | `papia fix` command + tests (`--write` rejected on stdin) | M (1.5h) | T-07 | `src/commands/fix.{ts,test.ts}` |
+| ID   | Title                                                     | Effort   | Dependencies           | Files                            |
+| ---- | --------------------------------------------------------- | -------- | ---------------------- | -------------------------------- |
+| T-07 | `papia lint` command + tests                              | M (1.5h) | T-03, T-04, T-05, T-06 | `src/commands/lint.{ts,test.ts}` |
+| T-08 | `papia fix` command + tests (`--write` rejected on stdin) | M (1.5h) | T-07                   | `src/commands/fix.{ts,test.ts}`  |
 
 Wave 2 will plug `ALUPECLinter.lint()` into `runCli` via the new `lint` command, replacing the T-02 stub. `fix` follows by applying auto-fixes (sorted descending by offset).
 

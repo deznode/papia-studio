@@ -37,6 +37,7 @@ const POLICY_STYLES: Record<
 > = {
   must: { bg: "bg-destructive/10", text: "text-destructive", label: "Must" },
   should: { bg: "bg-warning/10", text: "text-warning", label: "Should" },
+  prefer: { bg: "bg-primary/10", text: "text-primary", label: "Prefer" },
   avoid: {
     bg: "bg-foreground-faint/10",
     text: "text-foreground-muted",

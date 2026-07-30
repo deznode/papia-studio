@@ -18,31 +18,35 @@ The third-party `streetsidesoftware.code-spell-checker` extension flags valid Kr
 
 This release closes the UX loop end-to-end: a user opening a `.kea.mdx` file with cSpell installed but no dictionary gets a one-click setup; when they still hit unknown words, a CodeAction routes each one to the right durable home (project vocabulary file for domain terms, GitHub Issue for upstream candidates).
 
-Architecture decision for monolingual vocabulary storage was settled via `/core:think` to **Path 2**: a separate `papia.vocabulary.txt` at workspace root, NOT extending the locked `papia.glossary.json` v1.0 schema. Translation glossary stays *normative*; vocabulary is *descriptive*.
+Architecture decision for monolingual vocabulary storage was settled via `/core:think` to **Path 2**: a separate `papia.vocabulary.txt` at workspace root, NOT extending the locked `papia.glossary.json` v1.0 schema. Translation glossary stays _normative_; vocabulary is _descriptive_.
 
 ---
 
 ## Requirements
 
 ### FR-001: CHANGELOG fill and version bump for PR #87
+
 **Description:** Document PR #87 (spec 038) changes in the empty `[Unreleased]` CHANGELOG section, then bump `package.json` version `0.2.0 → 0.3.0`.
 **Acceptance Criteria:**
+
 - [ ] CHANGELOG `[Unreleased]` section becomes `[0.3.0] — 2026-MM-DD` with entries for: new `alupec.strictSpec` setting, new `AND_CONSISTENCY_RULE` (default-on), new opt-in `AND_SPEC_RULE`, deletion of `ALUPEC_FUNC_I_TO_E`, `toDiagnosticsAbsolute()` adapter addition, `lintText()` options expansion (glossary/source/policy), Spec 036 W5 glossary watcher, License UNLICENSED→MIT.
 - [ ] `package.json` version field updated to `0.3.0`.
 - [ ] New `[Unreleased]` placeholder section created above `[0.3.0]`.
 
 ### FR-002: Setup-Prompt Feature (Feature A)
+
 **Description:** On first activation in a Kriolu workspace where `streetsidesoftware.code-spell-checker` is installed and `@papia/cspell-kea` is not wired, show a one-time info notification offering to wire it up.
 **Acceptance Criteria:**
+
 - [ ] Notification triggers only when ALL conditions hold: (a) Kriolu file detected per existing `kriolu-detection.ts`, (b) `streetsidesoftware.code-spell-checker` extension installed (`vscode.extensions.getExtension('streetsidesoftware.code-spell-checker')` returns a value), (c) workspace has no `.cspell.json` OR existing one doesn't import `@papia/cspell-kea/cspell-ext.json`, (d) workspace state key `alupec.setupPromptDone` is unset.
-- [ ] Notification text: *"Silence cSpell false positives on Kriolu words? Wire @papia/cspell-kea into your workspace's .cspell.json."*
+- [ ] Notification text: _"Silence cSpell false positives on Kriolu words? Wire @papia/cspell-kea into your workspace's .cspell.json."_
 - [ ] Notification offers three actions: `[Set up]`, `[Not now]`, `[Don't show in this workspace]`.
 - [ ] `[Set up]` inspects the workspace and acts:
   - If `@papia/cspell-kea` in `node_modules` AND `.cspell.json` exists → append import line idempotently.
   - If in `node_modules` AND no `.cspell.json` → create `.cspell.json` from template with import line.
   - If not in `node_modules` AND `package.json` exists → append to `devDependencies`, detect package manager (pnpm/yarn/npm) from lockfile, run install command, then continue wire-up.
-  - If no `package.json` → bail with informational message: *"No package.json found. Run `npm i -g @papia/cspell-kea` (or equivalent) and re-run setup."*.
-- [ ] Confirmation toast on success: *"✓ cspell-kea wired. Reload window for cSpell to pick up the dictionary?"* with `[Reload]` button that runs `workbench.action.reloadWindow`.
+  - If no `package.json` → bail with informational message: _"No package.json found. Run `npm i -g @papia/cspell-kea` (or equivalent) and re-run setup."_.
+- [ ] Confirmation toast on success: _"✓ cspell-kea wired. Reload window for cSpell to pick up the dictionary?"_ with `[Reload]` button that runs `workbench.action.reloadWindow`.
 - [ ] New setting `alupec.suggestCspellIntegration: "auto" | "never"` (default `"auto"`) acts as kill switch — when `"never"`, the notification never fires.
 - [ ] `[Don't show in this workspace]` sets `alupec.setupPromptDone` in `context.workspaceState` to `true`.
 - [ ] Workspace-untrusted handling: file edits proceed, but the package-install step is gated until workspace trust is granted (existing pattern from extension's `capabilities.untrustedWorkspaces`).
@@ -50,8 +54,10 @@ Architecture decision for monolingual vocabulary storage was settled via `/core:
 - [ ] `.cspell.json` patcher preserves all user-set keys; only adds the `import` array entry (creating the array if absent).
 
 ### FR-003: Vocabulary CodeAction (Feature B)
+
 **Description:** Register a `CodeActionProvider` for `cSpell`-sourced unknown-word diagnostics on Kriolu-detected files. Offer three actions: add to project vocabulary, suggest for upstream Kriolu dictionary, or ignore here only.
 **Acceptance Criteria:**
+
 - [ ] Provider triggers ONLY when: (a) file is Kriolu-detected per `kriolu-detection.ts`, (b) diagnostic `source === 'cSpell'`.
 - [ ] Three CodeActions surface in the lightbulb menu for matching diagnostics:
   - **"Add to project vocabulary"** — performs sorted-insert of the flagged word into `papia.vocabulary.txt` at workspace root; auto-manages `.cspell.json` `dictionaryDefinitions` + `dictionaries` to reference the file; invokes `vscode.commands.executeCommand('cSpell.addWordToWorkspaceDictionary', word)` so the cSpell diagnostic clears immediately (no reload). One write target (vocabulary file + cSpell-trigger).
@@ -70,8 +76,10 @@ Architecture decision for monolingual vocabulary storage was settled via `/core:
 - [ ] CodeAction surfaces only when at least one of the three sub-actions is applicable (e.g., "Ignore here only" disabled if cSpell command unavailable).
 
 ### FR-003a: Edge-case behaviors (clarifications from Phase 1 gap scan)
+
 **Description:** Resolutions for behaviors not explicitly stated in FR-002 / FR-003 above.
 **Acceptance Criteria:**
+
 - [ ] **Setup prompt `[Not now]`**: dismisses notification without setting `workspaceState['alupec.setupPromptDone']`. Re-fires on next workspace open / file activation. (`[Don't show in this workspace]` is the durable opt-out.)
 - [ ] **CSpell config file priority order**: `.cspell.json` → `cspell.json` → `cspell.config.json`. YAML/JS config formats out of scope (bail with informational message if only those exist; user keeps manual setup).
 - [ ] **JSONC tolerance**: `.cspell.json` may contain comments and trailing commas — parser must be JSONC-tolerant (e.g., `jsonc-parser` package).
@@ -84,8 +92,10 @@ Architecture decision for monolingual vocabulary storage was settled via `/core:
 - [ ] **`Suggest upstream` UX semantics**: word is committed locally first (so editor stays quiet), then Issue URL opens. If browser open fails (e.g., no default browser available), the local write is NOT rolled back; user gets an info toast with the URL to copy manually.
 
 ### FR-004: Release and CHANGELOG completeness
+
 **Description:** v0.3.0 ships as sideload-only `.vsix` via the existing release-vscode-papia skill; SMOKE.md Runs A/B/C green; Marketplace publish deferred.
 **Acceptance Criteria:**
+
 - [ ] CHANGELOG `[0.3.0]` section includes ALL feature entries (FR-001, FR-002, FR-003) plus prior PR #87 changes.
 - [ ] `release-vscode-papia` skill executes Runs A/B/C with new smoke evidence saved (TBD location).
 - [ ] `vscode-papia-0.3.0.vsix` artifact built and attached to a draft GitHub Release.
@@ -97,16 +107,19 @@ Architecture decision for monolingual vocabulary storage was settled via `/core:
 ## Constraints
 
 ### Performance
+
 - Setup-prompt check on activation must complete in <50ms p95 (cheap `fs.stat` + extension lookup + workspaceState read). Don't block UI thread.
 - Vocabulary file write must be atomic — write to temp file + rename, or use VS Code `WorkspaceEdit` (preferred for undo support).
 - CodeAction provider must respond in <100ms p95 (matches existing AlupecCodeActionProvider SLA).
 
 ### Security
+
 - `.cspell.json` and `papia.vocabulary.txt` are user content; never read or echo their contents to logs.
 - Workspace-untrusted: package-install step gated; file edits proceed (existing capabilities pattern).
 - GitHub Issue URL builder must escape URL-special chars in the prefilled body (word, context, file path) to prevent issue-template injection.
 
 ### Compatibility
+
 - Backward compatible with `vscode-papia@0.2.0` workspaces — no breaking config changes; `alupec.suggestCspellIntegration` defaults to `"auto"` (new behavior), users can opt out via `"never"`.
 - VS Code minimum engine stays `^1.85.0`.
 - Works in both VS Code and Cursor (existing SMOKE Run C compatibility).
@@ -114,6 +127,7 @@ Architecture decision for monolingual vocabulary storage was settled via `/core:
 - `.cspell.json` patcher must preserve all existing user keys.
 
 ### Dependencies
+
 - Third-party extension: `streetsidesoftware.code-spell-checker` — extension required for FR-002 trigger AND FR-003 live-clear; not bundled as a hard dep, extension activation graceful when absent (the corresponding feature simply doesn't fire).
 - Workspace package: `@papia/cspell-kea@^2.0.0` — required at workspace install time for Feature A wire-up; verified on npm (published 2026-05-13).
 - No new runtime deps in `vscode-papia/package.json` — all logic stays in our codebase.

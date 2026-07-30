@@ -36,14 +36,14 @@ alupec/
 
 ```typescript
 interface ALUPECRule {
-  id: string;            // e.g., 'ALUPEC_DIGRAPH_TX'
-  name: string;          // Human-readable name
+  id: string; // e.g., 'ALUPEC_DIGRAPH_TX'
+  name: string; // Human-readable name
   category: RuleCategory; // 'forbidden-char' | 'digraph' | 'calque' | 'function-word' | 'tma' | 'negation'
-  severity: Severity;    // 'error' | 'warning' | 'info'
-  message: string;       // User-facing message
-  pattern?: RegExp;      // For simple regex matching (global flag required)
-  validate?: (text: string, dialect?: DialectPreference) => RuleMatch[];  // For complex rules
-  dialect?: DialectPreference;  // 'sotavento' | 'barlavento' | 'general'
+  severity: Severity; // 'error' | 'warning' | 'info'
+  message: string; // User-facing message
+  pattern?: RegExp; // For simple regex matching (global flag required)
+  validate?: (text: string, dialect?: DialectPreference) => RuleMatch[]; // For complex rules
+  dialect?: DialectPreference; // 'sotavento' | 'barlavento' | 'general'
 }
 ```
 
@@ -82,6 +82,7 @@ When asked to create a new rule:
 **Valid ALUPEC alphabet**: a, b, d, dj, e, f, g, h, i, j, k, l, lh, m, n, nh, o, p, r, s, t, tx, u, v, x, z
 
 **Digraphs** (two letters, one sound):
+
 - **tx** /tʃ/ — like English "ch" in "church"
 - **dj** /dʒ/ — like English "j" in "judge"
 - **lh** /ʎ/ — like Spanish "ll"
@@ -96,6 +97,7 @@ When asked to create a new rule:
 ## Verification
 
 After creating a rule, run tests:
+
 ```bash
 cd packages/text-core && pnpm test
 ```

@@ -5,7 +5,7 @@
 > **Still current:** Inference engine comparison (`mlx-whisper`, `faster-whisper`), training pipeline (Optuna-LoRA, W&B), data processing stack (MFA, normalization).
 > **Outdated:** Electron + Python sidecar pattern, PyInstaller packaging, ZeroMQ bridge, SQLite local DB — replaced by FastAPI HTTP server + Next.js `/papia` route + IndexedDB.
 >
-> *Original note — Updated December 2025: research-backed best practices for Apple Silicon Macs.*
+> _Original note — Updated December 2025: research-backed best practices for Apple Silicon Macs._
 
 This technology stack proposal is designed for a **solo technical founder**. It prioritizes **development speed**, **macOS-first deployment** (M4 MacBook), and **offline privacy**, while minimizing the "DevOps tax" (complex infrastructure management).
 
@@ -27,13 +27,14 @@ This is the most critical decision. We need a model that is accurate for Kriolu 
 
 For Apple Silicon Macs (M1/M2/M3/M4), `mlx-whisper` is significantly faster than `faster-whisper` or `insanely-fast-whisper`. It uses Apple's MLX framework, optimized for M-series chips.
 
-| Feature | Why this choice? | Pros | Cons |
-| --- | --- | --- | --- |
-| Base Model | Whisper Large-v3 | Built-in multilingual support handles Kriolu/Portuguese code-switching natively. | Prone to "hallucinations" (outputting translation instead of transcription) if not tuned. |
-| Engine | MLX (Apple Silicon) | Native Metal acceleration, ~2-3x faster than CTranslate2 on M-series. | macOS-only (requires Apple Silicon). |
-| Quantization | INT8/INT4 | Reduces memory usage significantly, making Large-v3 runnable on 8GB M-series Macs. | Slight theoretical drop in accuracy, though usually negligible for speech tasks. |
+| Feature      | Why this choice?    | Pros                                                                               | Cons                                                                                      |
+| ------------ | ------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Base Model   | Whisper Large-v3    | Built-in multilingual support handles Kriolu/Portuguese code-switching natively.   | Prone to "hallucinations" (outputting translation instead of transcription) if not tuned. |
+| Engine       | MLX (Apple Silicon) | Native Metal acceleration, ~2-3x faster than CTranslate2 on M-series.              | macOS-only (requires Apple Silicon).                                                      |
+| Quantization | INT8/INT4           | Reduces memory usage significantly, making Large-v3 runnable on 8GB M-series Macs. | Slight theoretical drop in accuracy, though usually negligible for speech tasks.          |
 
 **Sources:**
+
 - [Modal.com: Choosing between Whisper variants](https://modal.com/blog/choosing-whisper-variants) (Nov 2025)
 - [mlx-whisper on PyPI](https://pypi.org/project/mlx-whisper/)
 - [Mac M4 Whisper Benchmarks](https://dev.to/theinsyeds/whisper-speech-recognition-on-mac-m4-performance-analysis-and-benchmarks-2dlp)
@@ -80,10 +81,12 @@ This runs on your development machine (or a cloud GPU rental), not the user's de
 - **Tracking:** Weights & Biases (W&B) (Free for individuals). Essential to visualize loss curves and ensure the model isn't overfitting to the Brava dialect.
 
 **Research Sources:**
+
 - [Optuna-LoRA for Low-Resource ASR](https://www.mdpi.com/2076-3417/15/24/13090) (MDPI Dec 2025)
 - [Scottish Gaelic Practitioner's Guide](https://www.isca-archive.org/interspeech_2025/klejch25_interspeech.pdf) (Interspeech 2025)
 
 **Optuna-LoRA Configuration:**
+
 ```python
 lora_config:
   r: 32  # Rank (Optuna can tune this: 8-64)
@@ -111,27 +114,27 @@ Before training, you need to clean and align data.
 **Recommendation:**
 
 - **Alignment:** Montreal Forced Aligner (MFA)
-  - *Use:* Forces audio to align with text timestamps. Critical for chopping long radio archives into 10-second training chunks.
+  - _Use:_ Forces audio to align with text timestamps. Critical for chopping long radio archives into 10-second training chunks.
 
 - **Normalization:** Custom Python Script (Regex)
-  - *Use:* Enforce ALUPEC standards (e.g., converting "casa" -> "kaza") before the AI sees the text.
+  - _Use:_ Enforce ALUPEC standards (e.g., converting "casa" -> "kaza") before the AI sees the text.
 
 - **Labeling:** Label Studio
-  - *Use:* A simple UI to manually correct transcripts. You will spend 50% of your time here.
+  - _Use:_ A simple UI to manually correct transcripts. You will spend 50% of your time here.
 
 ## Summary of the Stack
 
-| Component | Technology | Role |
-| --- | --- | --- |
-| Frontend UI | Electron (React) | The visual interface and audio capture. |
-| App Backend | Python (packaged with `PyInstaller`) | The hidden worker that runs the AI. |
-| Package Manager | `uv` (Python), `pnpm` (Node) | Fast, modern package management. |
-| IPC Bridge | ZeroMQ | Fast communication between UI and Python. |
-| Inference (macOS) | `mlx-whisper` | Apple Silicon optimized speech-to-text. |
-| Inference (fallback) | `faster-whisper` | CTranslate2-based for Windows/Linux. |
-| Model Format | MLX / CTranslate2 (INT8) | Optimized model weights for consumer hardware. |
-| Training | PyTorch + Optuna-LoRA | Hyperparameter-optimized fine-tuning on Brava data. |
-| Database | SQLite (Local) | Storing user transcripts and history locally. |
+| Component            | Technology                           | Role                                                |
+| -------------------- | ------------------------------------ | --------------------------------------------------- |
+| Frontend UI          | Electron (React)                     | The visual interface and audio capture.             |
+| App Backend          | Python (packaged with `PyInstaller`) | The hidden worker that runs the AI.                 |
+| Package Manager      | `uv` (Python), `pnpm` (Node)         | Fast, modern package management.                    |
+| IPC Bridge           | ZeroMQ                               | Fast communication between UI and Python.           |
+| Inference (macOS)    | `mlx-whisper`                        | Apple Silicon optimized speech-to-text.             |
+| Inference (fallback) | `faster-whisper`                     | CTranslate2-based for Windows/Linux.                |
+| Model Format         | MLX / CTranslate2 (INT8)             | Optimized model weights for consumer hardware.      |
+| Training             | PyTorch + Optuna-LoRA                | Hyperparameter-optimized fine-tuning on Brava data. |
+| Database             | SQLite (Local)                       | Storing user transcripts and history locally.       |
 
 ## Risk Mitigation: The "Update" Problem
 
@@ -141,7 +144,7 @@ Before training, you need to clean and align data.
 
 - Ship the app with a small "Base" model.
 - The app checks a JSON file on GitHub/S3 for new LoRA adapters.
-- It downloads *only* the new adapter (~50MB) rather than the full app.
+- It downloads _only_ the new adapter (~50MB) rather than the full app.
 
 ## Why This Fails (and How to Fix It)
 

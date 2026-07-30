@@ -98,14 +98,14 @@
 
 ## Files to Create/Modify
 
-| File | Action | Purpose |
-|------|--------|---------|
-| `packages/skrebe-web/src/app/api/translate/route.ts` | CREATE | Server-side translation endpoint |
+| File                                                     | Action | Purpose                          |
+| -------------------------------------------------------- | ------ | -------------------------------- |
+| `packages/skrebe-web/src/app/api/translate/route.ts`     | CREATE | Server-side translation endpoint |
 | `packages/skrebe-web/src/services/translationService.ts` | CREATE | Client service calling API route |
-| `packages/skrebe-web/src/components/EditorView.tsx` | MODIFY | Add ReviewEvent callback |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | MODIFY | Pass onReviewEvent handler |
-| `packages/skrebe-web/.env.example` | CREATE | Document env vars |
-| `packages/skrebe-web/src/services/geminiService.ts` | DELETE | Removed (no longer needed) |
+| `packages/skrebe-web/src/components/EditorView.tsx`      | MODIFY | Add ReviewEvent callback         |
+| `packages/skrebe-web/src/app/editor/[id]/page.tsx`       | MODIFY | Pass onReviewEvent handler       |
+| `packages/skrebe-web/.env.example`                       | CREATE | Document env vars                |
+| `packages/skrebe-web/src/services/geminiService.ts`      | DELETE | Removed (no longer needed)       |
 
 ---
 
@@ -117,8 +117,8 @@
 
 ```typescript
 {
-  text: string;      // Source text to translate
-  variant: Variant;  // 'Sotavento' | 'Barlavento'
+  text: string; // Source text to translate
+  variant: Variant; // 'Sotavento' | 'Barlavento'
 }
 ```
 
@@ -126,8 +126,8 @@
 
 ```typescript
 {
-  translation: string;  // Translated text
-  provider: string;     // 'google' (for future provider switching)
+  translation: string; // Translated text
+  provider: string; // 'google' (for future provider switching)
 }
 ```
 
@@ -135,7 +135,7 @@
 
 ```typescript
 {
-  error: string;  // 'No text provided'
+  error: string; // 'No text provided'
 }
 ```
 
@@ -143,7 +143,7 @@
 
 ```typescript
 {
-  error: string;  // 'Translation failed' | 'API key not configured'
+  error: string; // 'Translation failed' | 'API key not configured'
 }
 ```
 
@@ -151,8 +151,8 @@
 
 ## Environment Variables
 
-| Variable | Location | Purpose |
-|----------|----------|---------|
+| Variable                       | Location    | Purpose                            |
+| ------------------------------ | ----------- | ---------------------------------- |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Server-only | Gemini API key (AI SDK convention) |
 
 **Note:** Do NOT use `NEXT_PUBLIC_` prefix. Key must stay server-side.
@@ -161,21 +161,21 @@
 
 ## Dependencies
 
-| Package | Version | Purpose |
-|---------|---------|---------|
-| `ai` | ^4.0.0 | Vercel AI SDK core |
-| `@ai-sdk/google` | ^1.0.0 | Google Gemini provider |
+| Package          | Version | Purpose                |
+| ---------------- | ------- | ---------------------- |
+| `ai`             | ^4.0.0  | Vercel AI SDK core     |
+| `@ai-sdk/google` | ^1.0.0  | Google Gemini provider |
 
 ---
 
 ## Risks & Mitigations
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| API key exposure | High | Server-side only, no NEXT_PUBLIC_ |
-| Translation quality regression | Medium | Same system prompt, same model |
-| Cold start latency | Low | Vercel serverless is fast |
-| Rate limiting | Low | Same as before, server-side enables caching later |
+| Risk                           | Impact | Mitigation                                        |
+| ------------------------------ | ------ | ------------------------------------------------- |
+| API key exposure               | High   | Server-side only, no NEXT*PUBLIC*                 |
+| Translation quality regression | Medium | Same system prompt, same model                    |
+| Cold start latency             | Low    | Vercel serverless is fast                         |
+| Rate limiting                  | Low    | Same as before, server-side enables caching later |
 
 ---
 

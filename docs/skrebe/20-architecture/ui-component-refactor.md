@@ -16,13 +16,13 @@ We needed to unify these into a single production implementation that combined t
 
 ### Key Questions Resolved
 
-| Question | Decision |
-|----------|----------|
+| Question         | Decision                                                         |
+| ---------------- | ---------------------------------------------------------------- |
 | Editor component | Keep CodeMirror 6 (line numbers, syntax highlighting, better UX) |
-| Storage layer | Keep IndexedDB via Dexie (local-first, offline-capable) |
-| Document format | Keep DocumentBundle v0.2 from `@papia/text-core` |
-| AI integration | Keep Gemini API for English→Kriolu translation |
-| Visual design | Adopt skrebe-ideate patterns (Obsidian Light + Linear) |
+| Storage layer    | Keep IndexedDB via Dexie (local-first, offline-capable)          |
+| Document format  | Keep DocumentBundle v0.2 from `@papia/text-core`                 |
+| AI integration   | Keep Gemini API for English→Kriolu translation                   |
+| Visual design    | Adopt skrebe-ideate patterns (Obsidian Light + Linear)           |
 
 ## Decision
 
@@ -76,9 +76,9 @@ Adopted from skrebe-ideate, defined in `globals.css`:
 
 Standardized labels matching skrebe-ideate:
 
-| Pane | Label | Badge | Right Side |
-|------|-------|-------|------------|
-| Source | "SOURCE CONTENT" | "EN/PT" | "READ_ONLY_REF" |
+| Pane   | Label                                | Badge        | Right Side          |
+| ------ | ------------------------------------ | ------------ | ------------------- |
+| Source | "SOURCE CONTENT"                     | "EN/PT"      | "READ_ONLY_REF"     |
 | Target | "KRIOLU TRANSLATION" (primary color) | Variant name | AI Translate button |
 
 ## Consequences
@@ -104,16 +104,16 @@ Standardized labels matching skrebe-ideate:
 
 ## Files Modified
 
-| File | Change |
-|------|--------|
-| `src/app/page.tsx` | Complete rewrite with state management |
-| `src/components/SplitView.tsx` | Added `variant`, `onSourceChange`, `targetHeaderActions` props |
-| `src/components/EditorView.tsx` | NEW: Wraps SplitView with AI button |
-| `src/components/Header.tsx` | NEW: Document actions header |
-| `src/components/Sidebar.tsx` | NEW: Navigation sidebar |
-| `src/components/Home.tsx` | NEW: Dashboard view |
-| `src/lib/storage/bundles.ts` | Added `listBundlesWithPreview()` |
-| `src/types.ts` | Added `BundleListItem`, `Variant` types |
+| File                            | Change                                                         |
+| ------------------------------- | -------------------------------------------------------------- |
+| `src/app/page.tsx`              | Complete rewrite with state management                         |
+| `src/components/SplitView.tsx`  | Added `variant`, `onSourceChange`, `targetHeaderActions` props |
+| `src/components/EditorView.tsx` | NEW: Wraps SplitView with AI button                            |
+| `src/components/Header.tsx`     | NEW: Document actions header                                   |
+| `src/components/Sidebar.tsx`    | NEW: Navigation sidebar                                        |
+| `src/components/Home.tsx`       | NEW: Dashboard view                                            |
+| `src/lib/storage/bundles.ts`    | Added `listBundlesWithPreview()`                               |
+| `src/types.ts`                  | Added `BundleListItem`, `Variant` types                        |
 
 ## References
 

@@ -38,15 +38,15 @@ graph TD
 
 ## Summary Table
 
-| ID | Task | Type | Priority | Effort | Wave | Dependencies |
-|----|------|------|----------|--------|------|--------------|
-| T-01 | Install dependencies | task | P1 | S | 1 | none |
-| T-02 | Create API route | feature | P1 | M | 1 | T-01 |
-| T-03 | Create translation service | feature | P1 | S | 2 | T-02 |
-| T-04 | Update EditorView component | refactor | P1 | M | 2 | T-03 |
-| T-05 | Update editor page | refactor | P1 | M | 2 | T-04 |
-| T-06 | Create environment files | task | P2 | S | 3 | T-05 |
-| T-07 | Deprecate old service | task | P2 | S | 3 | T-05 |
+| ID   | Task                        | Type     | Priority | Effort | Wave | Dependencies |
+| ---- | --------------------------- | -------- | -------- | ------ | ---- | ------------ |
+| T-01 | Install dependencies        | task     | P1       | S      | 1    | none         |
+| T-02 | Create API route            | feature  | P1       | M      | 1    | T-01         |
+| T-03 | Create translation service  | feature  | P1       | S      | 2    | T-02         |
+| T-04 | Update EditorView component | refactor | P1       | M      | 2    | T-03         |
+| T-05 | Update editor page          | refactor | P1       | M      | 2    | T-04         |
+| T-06 | Create environment files    | task     | P2       | S      | 3    | T-05         |
+| T-07 | Deprecate old service       | task     | P2       | S      | 3    | T-05         |
 
 ---
 
@@ -108,8 +108,11 @@ Create Next.js API route for server-side translation using Vercel AI SDK.
 #### Technical Notes
 
 Port system prompt from existing `geminiService.ts`:
+
 ```typescript
-const SYSTEM_PROMPT = (variant: string) => `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
+const SYSTEM_PROMPT = (
+  variant: string
+) => `You are a professional translator specializing in Cape Verdean Kriolu (Kabverdianu).
 Translate the provided English/Portuguese text into ${variant} Kriolu.
 Follow the ALUPEC orthography standards where applicable.
 Maintain the markdown formatting of the original text.
@@ -181,22 +184,24 @@ Update EditorView to use new translation service and add ReviewEvent callback.
 #### Technical Notes
 
 Add new prop:
+
 ```typescript
 interface EditorViewProps {
   // ...existing props
-  onReviewEvent?: (event: Omit<ReviewEvent, 'id' | 'timestamp'>) => void;
+  onReviewEvent?: (event: Omit<ReviewEvent, "id" | "timestamp">) => void;
 }
 ```
 
 After translation:
+
 ```typescript
 onReviewEvent?.({
-  type: 'generated',
+  type: "generated",
   data: {
-    model: 'gemini-2.0-flash',
+    model: "gemini-2.0-flash",
     variant: variant,
-    provider: result.provider
-  }
+    provider: result.provider,
+  },
 });
 ```
 
@@ -225,8 +230,9 @@ Update editor page to pass `onReviewEvent` handler to EditorView.
 #### Technical Notes
 
 Import and use `addReviewEvent` from bundles.ts:
+
 ```typescript
-const handleReviewEvent = (event: Omit<ReviewEvent, 'id' | 'timestamp'>) => {
+const handleReviewEvent = (event: Omit<ReviewEvent, "id" | "timestamp">) => {
   const updatedBundle = addReviewEvent(bundle, event);
   setBundle(updatedBundle);
 };

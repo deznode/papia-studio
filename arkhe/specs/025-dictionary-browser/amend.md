@@ -15,8 +15,8 @@
 
 ### Files changed
 
-| File | Change |
-|------|--------|
+| File                                         | Change                                           |
+| -------------------------------------------- | ------------------------------------------------ |
 | `src/components/Settings/QualitySection.tsx` | Added `SettingsRow` with `Link` to `/dictionary` |
 
 ---
@@ -36,19 +36,19 @@
 
 ### Files created
 
-| File | Purpose |
-|------|---------|
+| File                                                 | Purpose                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------- |
 | `src/components/Dictionary/DictionaryPagination.tsx` | Numbered pagination with ellipsis, accessible `<nav>` wrapper |
 
 ### Files changed
 
-| File | Change |
-|------|--------|
-| `packages/text-core/src/dictionary/peace-corps-provider.ts` | `name` → "Peace Corps" |
-| `src/components/Dictionary/DictionarySourceSelector.tsx` | Use `p.name`, add `title={p.attribution}` tooltip |
-| `src/components/Dictionary/DictionaryEntryRow.tsx` | Add `title` tooltip to source badge |
-| `src/hooks/useDictionaryEntries.ts` | Add `letter` filter, `pageSize` state with localStorage persistence |
-| `src/components/Dictionary/DictionaryPage.tsx` | A-Z bar, results range, page-size selector, swap to `DictionaryPagination` |
+| File                                                        | Change                                                                     |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `packages/text-core/src/dictionary/peace-corps-provider.ts` | `name` → "Peace Corps"                                                     |
+| `src/components/Dictionary/DictionarySourceSelector.tsx`    | Use `p.name`, add `title={p.attribution}` tooltip                          |
+| `src/components/Dictionary/DictionaryEntryRow.tsx`          | Add `title` tooltip to source badge                                        |
+| `src/hooks/useDictionaryEntries.ts`                         | Add `letter` filter, `pageSize` state with localStorage persistence        |
+| `src/components/Dictionary/DictionaryPage.tsx`              | A-Z bar, results range, page-size selector, swap to `DictionaryPagination` |
 
 ### Research basis
 
@@ -58,19 +58,19 @@ Pagination patterns researched via EXA. Key findings: numbered pagination with e
 
 ## Cumulative Status
 
-| Feature | Original Spec | Amendment | Status |
-|---------|---------------|-----------|--------|
-| DictionaryProvider types (T-01) | 025 (FR-001) | — | Done |
-| Peace Corps Provider (T-03) | 025 (FR-002) | — | Done |
-| Dictionary Registry (T-04) | 025 (FR-003) | — | Done |
-| Word Corrections Storage (T-02) | 025 (FR-004) | — | Done |
-| Word Correction Service (T-05) | 025 (FR-005) | — | Done |
-| /dictionary page (T-07) | 025 (FR-006) | — | Done |
-| Entry editing (T-08) | 025 (FR-007) | — | Done |
-| Patch export (T-09) | 025 (FR-008) | — | Done |
-| Browse tab in editor (T-10) | 025 (FR-009) | — | Done |
-| Corrections affect linting (T-11) | 025 (FR-010) | — | Done |
-| Keyboard shortcuts (T-11) | 025 (FR-011) | — | Done |
-| Unit tests (T-12–T-15) | 025 | — | Done |
-| Settings page link | — | Amend 1 | Done |
-| UI polish (naming, pagination, A-Z) | — | Amend 2 | Done |
+| Feature                             | Original Spec | Amendment | Status |
+| ----------------------------------- | ------------- | --------- | ------ |
+| DictionaryProvider types (T-01)     | 025 (FR-001)  | —         | Done   |
+| Peace Corps Provider (T-03)         | 025 (FR-002)  | —         | Done   |
+| Dictionary Registry (T-04)          | 025 (FR-003)  | —         | Done   |
+| Word Corrections Storage (T-02)     | 025 (FR-004)  | —         | Done   |
+| Word Correction Service (T-05)      | 025 (FR-005)  | —         | Done   |
+| /dictionary page (T-07)             | 025 (FR-006)  | —         | Done   |
+| Entry editing (T-08)                | 025 (FR-007)  | —         | Done   |
+| Patch export (T-09)                 | 025 (FR-008)  | —         | Done   |
+| Browse tab in editor (T-10)         | 025 (FR-009)  | —         | Done   |
+| Corrections affect linting (T-11)   | 025 (FR-010)  | —         | Done   |
+| Keyboard shortcuts (T-11)           | 025 (FR-011)  | —         | Done   |
+| Unit tests (T-12–T-15)              | 025           | —         | Done   |
+| Settings page link                  | —             | Amend 1   | Done   |
+| UI polish (naming, pagination, A-Z) | —             | Amend 2   | Done   |

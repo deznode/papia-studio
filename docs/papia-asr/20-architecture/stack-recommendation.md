@@ -5,11 +5,11 @@
 > **Still current:** Inference engine recommendations (`mlx-whisper`, `faster-whisper`), training pipeline (Optuna-LoRA), risk mitigation.
 > **Outdated:** Electron + Python sidecar architecture, PyInstaller packaging, ZeroMQ IPC — replaced by FastAPI HTTP server + Next.js `/papia` route.
 >
-> *Original note — Updated December 2025: research-backed best practices including `mlx-whisper`, `uv`, and Optuna-LoRA.*
+> _Original note — Updated December 2025: research-backed best practices including `mlx-whisper`, `uv`, and Optuna-LoRA._
 
 Based on the deep research into both the **Electron/Python** (original proposal) and **Kotlin Multiplatform (KMP)** stacks, I strongly recommend the **Electron + Python** stack for your Minimum Viable Product (MVP).
 
-While KMP is architecturally superior for *mobile* code sharing, the **Electron + Python** stack is significantly better suited for an **AI-heavy, desktop-first** application built by a **solo founder**.
+While KMP is architecturally superior for _mobile_ code sharing, the **Electron + Python** stack is significantly better suited for an **AI-heavy, desktop-first** application built by a **solo founder**.
 
 The following analysis details why this is the case and how to execute it.
 
@@ -17,7 +17,7 @@ The following analysis details why this is the case and how to execute it.
 
 ### Why not KMP? (The "AI Friction" Problem)
 
-Kotlin Multiplatform is excellent for sharing *business logic* (networking, databases), but it struggles with *local AI inference*.
+Kotlin Multiplatform is excellent for sharing _business logic_ (networking, databases), but it struggles with _local AI inference_.
 
 - **The Ecosystem Gap:** The machine learning world speaks Python. To run Whisper in KMP, you would have to use **JNI (Java Native Interface)** to wrap C++ libraries (`whisper.cpp`). This forces you to manage complex native build chains for Windows (`.dll`), macOS (`.dylib`), and Linux (`.so`).
 - **The Iteration Tax:** You will be fine-tuning your models in Python (using PyTorch/LoRA). If you use KMP, every time you update your model, you must convert it to a C++ compatible format (GGUF/CoreML) and test it across three operating systems. With a Python backend, you simply swap the model file.
@@ -58,8 +58,8 @@ This architecture separates your UI from your AI, preventing the heavy ML model 
 ### The Bridge (IPC)
 
 - **Protocol:** ZeroMQ (ZMQ) or HTTP (`FastAPI`) over `localhost`
-- *Why:* Electron's native IPC cannot talk directly to a Python subprocess efficiently. A local socket is robust and fast.
-- *Flow:* Electron sends "Start Recording" → Python captures Audio → Python yields Text → Electron displays Text
+- _Why:_ Electron's native IPC cannot talk directly to a Python subprocess efficiently. A local socket is robust and fast.
+- _Flow:_ Electron sends "Start Recording" → Python captures Audio → Python yields Text → Electron displays Text
 
 ## Implementation Roadmap (Brava-First Focus)
 
@@ -74,7 +74,7 @@ This architecture separates your UI from your AI, preventing the heavy ML model 
 
 ### Phase 2: The Data Pipeline
 
-- **Goal:** A model that understands *basic* Brava Kriolu.
+- **Goal:** A model that understands _basic_ Brava Kriolu.
 - **Tasks:**
   - **Data Scrape:** Download Audio Bibles (GRN) and Radio Brava streams
   - **Normalization:** Write a Python script to convert Portuguese-style spelling to ALUPEC (e.g., `coração` -> `kurason`)
@@ -90,11 +90,11 @@ This architecture separates your UI from your AI, preventing the heavy ML model 
 
 ## Risk Mitigation Strategy
 
-| Risk | Mitigation Strategy |
-| --- | --- |
+| Risk               | Mitigation Strategy                                                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Installer Size** | Electron + Python + PyTorch is heavy (>1GB). **Solution:** Use the CPU-only version of PyTorch for the installer (`torch --extra-index-url https://download.pytorch.org/whl/cpu`). If users have GPUs, offer a separate "Pro" installer or download CUDA libs on demand. |
-| **Updates** | Re-downloading a 1GB app for a typo fix is bad. **Solution:** Use Electron-Updater for the UI code. For the ML model, implement a logic where the Python script checks a URL for a new `model.bin` and downloads it separately. |
-| **Antivirus** | `PyInstaller` binaries are often flagged as false positives. **Solution:** You **must** code-sign your application (buy a certificate for Windows/macOS). Unsigned AI apps are often blocked instantly by Windows Defender. |
+| **Updates**        | Re-downloading a 1GB app for a typo fix is bad. **Solution:** Use Electron-Updater for the UI code. For the ML model, implement a logic where the Python script checks a URL for a new `model.bin` and downloads it separately.                                          |
+| **Antivirus**      | `PyInstaller` binaries are often flagged as false positives. **Solution:** You **must** code-sign your application (buy a certificate for Windows/macOS). Unsigned AI apps are often blocked instantly by Windows Defender.                                              |
 
 ## Summary
 

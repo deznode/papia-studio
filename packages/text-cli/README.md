@@ -87,7 +87,7 @@ Exit codes: `0` after a successful pass, `1` when violations remain, `2` runtime
 
 When `--reporter=markdown` or `--reporter=json` is used, `papia lint` can emit a clickable deep-link per finding so reviewers (and downstream tools) can jump straight from the report to the file in their editor.
 
-````bash
+```bash
 papia lint --reporter=markdown --editor=skrebe drafts/lesson.md
 papia lint --reporter=markdown --editor=skrebe,vscode,finder drafts/lesson.md
 papia lint --reporter=markdown \
@@ -96,7 +96,7 @@ papia lint --reporter=markdown \
 
 # JSON consumers — URLs embedded per-diagnostic under `editors`
 papia lint --reporter=json --editor=skrebe,vscode,finder drafts/lesson.md
-````
+```
 
 For `--reporter=json`, each diagnostic gains an optional `editors` field:
 
@@ -108,15 +108,16 @@ For `--reporter=json`, each diagnostic gains an optional `editors` field:
       "severity": "error",
       "message": "Use 's' instead of 'ç' in ALUPEC",
       "filePath": "drafts/lesson.md",
-      "line": 3, "column": 6,
+      "line": 3,
+      "column": 6,
       "editors": {
         "skrebe": "http://localhost:3001/editor/lesson?file=drafts%2Flesson.md",
         "vscode": "vscode://file/.../drafts/lesson.md:3:6",
         "finder": "file:///.../drafts/lesson.md",
-        "custom": ["zed://file/.../drafts/lesson.md:3:6"]
-      }
-    }
-  ]
+        "custom": ["zed://file/.../drafts/lesson.md:3:6"],
+      },
+    },
+  ],
 }
 ```
 
@@ -124,24 +125,24 @@ The `editors` field is omitted entirely when no editor flags are set, so existin
 
 **Named editors** (`--editor=<csv>`):
 
-| Name | URL shape |
-|---|---|
+| Name     | URL shape                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------- |
 | `skrebe` | `http://localhost:3001/editor/<bundle>?file=<encoded-relpath>` (override host via `--skrebe-host`) |
-| `vscode` | `vscode://file<absolute-path>:<line>:<column>` |
-| `finder` | `file://<absolute-path>` (macOS) |
+| `vscode` | `vscode://file<absolute-path>:<line>:<column>`                                                     |
+| `finder` | `file://<absolute-path>` (macOS)                                                                   |
 
 **Custom editors** (`--editor-url-template=<template>`):
 
 Template placeholders are substituted with workspace-resolved values from each diagnostic. Substitutions are URL-encoded by default; append `:raw` to skip encoding.
 
-| Placeholder | Meaning |
-|---|---|
-| `{absPath}` | Absolute path to the file |
-| `{relPath}` | Path relative to the workspace root (cwd at invocation time) |
-| `{basename}` | Filename without `.md` / `.mdx` extension |
-| `{line}` | 1-based line number of the finding |
-| `{col}` | 1-based column number of the finding |
-| `{absPath:raw}` (etc.) | Same value, no URL-encoding |
+| Placeholder            | Meaning                                                      |
+| ---------------------- | ------------------------------------------------------------ |
+| `{absPath}`            | Absolute path to the file                                    |
+| `{relPath}`            | Path relative to the workspace root (cwd at invocation time) |
+| `{basename}`           | Filename without `.md` / `.mdx` extension                    |
+| `{line}`               | 1-based line number of the finding                           |
+| `{col}`                | 1-based column number of the finding                         |
+| `{absPath:raw}` (etc.) | Same value, no URL-encoding                                  |
 
 Unknown placeholders are silently substituted with an empty string (a stderr warning is also emitted so typos like `{absPth}` surface during invocation).
 
@@ -157,9 +158,9 @@ The CLI walks up from the current working directory looking for `papia.config.js
 {
   "$schema": "https://papia.studio/schema/papia.config.json",
   "version": 1,
-  "aiProvider": "google",          // optional — "google" | "anthropic" | "openai"
-  "aiModel": "gemini-2.5-flash",   // optional — defaults to llm-core's default
-  "apiKey": { "envVar": "MY_KEY" } // optional — see precedence below
+  "aiProvider": "google", // optional — "google" | "anthropic" | "openai"
+  "aiModel": "gemini-2.5-flash", // optional — defaults to llm-core's default
+  "apiKey": { "envVar": "MY_KEY" }, // optional — see precedence below
 }
 ```
 
@@ -179,11 +180,11 @@ If none yield a value, `papia suggest` exits 2 before contacting the LLM and nam
 
 ## Exit codes
 
-| Code | Meaning |
-|------|---------|
-| `0` | Clean run (no violations, or `fix` succeeded) |
-| `1` | Violations present (`lint`, `suggest`) or unfixable violations remain after `fix` |
-| `2` | Runtime error: file not found, invalid config, unresolved API key, LLM failure, `--write` with stdin |
+| Code | Meaning                                                                                              |
+| ---- | ---------------------------------------------------------------------------------------------------- |
+| `0`  | Clean run (no violations, or `fix` succeeded)                                                        |
+| `1`  | Violations present (`lint`, `suggest`) or unfixable violations remain after `fix`                    |
+| `2`  | Runtime error: file not found, invalid config, unresolved API key, LLM failure, `--write` with stdin |
 
 ## Limitations (v0.1.1)
 

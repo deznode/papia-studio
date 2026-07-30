@@ -44,6 +44,7 @@ Three layers, in dependency order. **Layer 1 (text-core schema) must merge befor
 ### Files to modify
 
 **`types.ts`** (lines 20, 23, header comment, BundleMeta lang fields)
+
 - `source?: DocumentContent`
 - `target?: DocumentContent`
 - `meta.sourceLanguage?: string`
@@ -51,9 +52,11 @@ Three layers, in dependency order. **Layer 1 (text-core schema) must merge befor
 - File header comment: bump v0.2 → v0.3 ("DocumentBundle v0.3 — bilingual or single-language documents")
 
 **`constants.ts`** (line 6)
+
 - `export const BUNDLE_VERSION = '0.3';`
 
 **`validate.ts`** (lines 14-49)
+
 - Call `migrateBundle(data)` first to coerce v0.2 → v0.3.
 - Validate version is `'0.3'` (post-migration).
 - Replace `if (!raw.meta || !raw.source || !raw.target)` with: require `meta`, require `(raw.source || raw.target)`.
@@ -64,21 +67,25 @@ Three layers, in dependency order. **Layer 1 (text-core schema) must merge befor
 ### Files to create
 
 **`migrate.ts`** (NEW)
+
 ```ts
 export function migrateBundle(raw: unknown): unknown {
-  if (!raw || typeof raw !== 'object') return raw;
+  if (!raw || typeof raw !== "object") return raw;
   const data = raw as Record<string, unknown>;
-  if (data.version === '0.2') return migrateV02toV03(data);
+  if (data.version === "0.2") return migrateV02toV03(data);
   return data; // already v0.3 or unknown — let validate handle
 }
 
-function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown> {
-  return { ...data, version: '0.3' };
+function migrateV02toV03(
+  data: Record<string, unknown>
+): Record<string, unknown> {
+  return { ...data, version: "0.3" };
   // v0.2 always had source+target, so the shape is already valid v0.3
 }
 ```
 
 **`migrate.test.ts`** (NEW)
+
 - Verify v0.2 bundle migrates to v0.3 with version field rewritten.
 - Verify v0.3 bundle passes through unchanged.
 - Verify malformed input passes through (validation will reject).
@@ -87,6 +94,7 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 ### Tests to update
 
 **`validate.test.ts`** (lines 47-52 + new cases)
+
 - Update existing rejection tests: bundle missing both source AND target → rejected.
 - New: bundle with only target → accepted, returns v0.3.
 - New: bundle with only source → accepted, returns v0.3.
@@ -99,11 +107,13 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 ## Layer 2 — skrebe-web storage & hooks (`packages/skrebe-web/src/`)
 
 ### `lib/storage/bundles.ts`
+
 - **Lines 22-23**: `createBundle()` signature accepts `{ source?, target?, title? }`. Defaults preserved: zero-arg → bilingual empty (back-compat). When called with only `target`, omit source field entirely.
 - **Bundle stamping**: import `BUNDLE_VERSION` from `@papia/text-core` and stamp on creation (already does, just make sure it follows the new constant).
 - **Lines 99-101**: `listBundlesWithPreview()` — change `b.source.text` to `b.source?.text` for preview generation.
 
 ### `lib/storage/versions.ts`
+
 - **Lines 16-17** (`createVersion`): `source: bundle.source?.text ?? ''`, `target: bundle.target?.text ?? ''`. Snapshot shape unchanged.
 - **Lines 60-63** (`restoreVersion`): conditional spread:
   ```ts
@@ -114,20 +124,25 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 - **Lines 120-121** (`hasContentChanged`): null-coalesce `bundle.source?.text ?? ''` and `bundle.target?.text ?? ''`.
 
 ### `lib/storage/export.ts`
+
 - **Line 34** (`exportMarkdown`): if `!bundle.target?.text` (or no `target` at all), throw `Error('Cannot export markdown: bundle has no target')`. Caller in UI surfaces this as a toast.
 
 ### `lib/storage/db.ts`
+
 - **No change.** Dexie record type is `DocumentBundle`; validation handles version drift on read. Confirmed via Phase 0 analysis: this is the first migration in the repo, but it does not require a Dexie `version()` upgrade because the structural shape stays compatible.
 
 ### `hooks/useSegments.ts`
+
 - **Line 49**: `const text = bundle.target?.text ?? '';`
 - **Line 96**: `const paragraphs = deriveSegments(prev.target?.text ?? '');`
 - **Line 78**: existing guard `if (targetText === undefined) return;` — already handles absence; lift the same null-coalesce pattern at line 49 so the guard still triggers for explicitly missing target.
 
 ### `hooks/useVersionHistory.ts`
+
 - **Lines 70-71** and **79-80**: null-coalesce both snapshot and current bundle text in diff inputs.
 
 ### `hooks/useTMIngestion.ts`
+
 - **Lines 40-41**: `deriveSegments(bundle.source?.text ?? '')`, `deriveSegments(bundle.target?.text ?? '')`. Existing alignment check (`sourceParas.length === targetParas.length`) gracefully fails on empty arrays — no extra logic needed.
 
 ---
@@ -135,6 +150,7 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 ## Layer 3 — skrebe-web UI (`packages/skrebe-web/src/`)
 
 ### `components/SplitView.tsx` (biggest UI change)
+
 - Detect bundle mode at render: `const hasSource = bundle.source !== undefined;`, `const hasTarget = bundle.target !== undefined;`. Compute `isSinglePane = !hasSource || !hasTarget`.
 - **Container:** when `isSinglePane`, wrap the lone editor in a `flex w-full flex-col` container (full-width sidebar-to-sidebar). The single-pane editor matches the bilingual editor's pane width — both treat the editor as a working surface, not a reading surface. (Originally specced as `mx-auto max-w-4xl`; revised in Wave 5 user review based on live smoke feedback.)
 - **Mobile branch** (lines ~144-222):
@@ -153,6 +169,7 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 - Empty-state CTA (`targetEmptyAction` prop): same pattern — parent passes `undefined` in single-pane mode. SplitView falls back to CodeMirror's built-in placeholder via the `Editor` component (set placeholder text via Editor prop: `"Start writing in Kriolu…"` for target-only, `"Start writing in English…"` for source-only — verify Editor supports a `placeholder` prop or thread it through).
 
 ### `components/EditorView.tsx`
+
 - **Line 114**: `const hasSourceText = (bundle.source?.text ?? '').trim().length > 0;`
 - **Line 176**: `const hasTargetText = (bundle.target?.text ?? '').trim().length > 0;`
 - **Lines 126, 133**: translate calls — guarded by `hasSourceText`, but defensively null-coalesce input strings.
@@ -160,6 +177,7 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 - Rationale: keeps `SplitView` rendering rules mechanical (no business logic about which buttons to show) and preserves the existing prop contract.
 
 ### `app/editor/[id]/page.tsx`
+
 - **Lines 211, 252**: `lastSavedSourceRef.current = data.source?.text ?? '';`
 - **Lines 212, 253**: `lastSavedTargetRef.current = data.target?.text ?? '';`
 - **Line 1176**: `targetText={bundle.target?.text ?? ''}` (IssuesPanel)
@@ -167,6 +185,7 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 - **Line 1268**: footer stat — `{(bundle.target?.text ?? '').split(...).filter(Boolean).length}`. When `bundle.target` is undefined, render "—" instead.
 
 ### `lib/seed/demo-fixtures.ts`
+
 - Bump existing demos to `version: '0.3'`.
 - Add `DEMO_BUNDLE_4`: greenfield Kriolu with NO `source` field, target text in Kriolu, exercises the single-pane render path.
 
@@ -174,24 +193,24 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 
 ## Critical files (path index)
 
-| Path | Layer | Change type |
-|---|---|---|
-| `packages/text-core/src/bundle/types.ts` | 1 | Modify |
-| `packages/text-core/src/bundle/constants.ts` | 1 | Modify |
-| `packages/text-core/src/bundle/validate.ts` | 1 | Modify |
-| `packages/text-core/src/bundle/migrate.ts` | 1 | **New** |
-| `packages/text-core/src/bundle/validate.test.ts` | 1 | Modify |
-| `packages/text-core/src/bundle/migrate.test.ts` | 1 | **New** |
-| `packages/skrebe-web/src/lib/storage/bundles.ts` | 2 | Modify |
-| `packages/skrebe-web/src/lib/storage/versions.ts` | 2 | Modify |
-| `packages/skrebe-web/src/lib/storage/export.ts` | 2 | Modify |
-| `packages/skrebe-web/src/hooks/useSegments.ts` | 2 | Modify |
-| `packages/skrebe-web/src/hooks/useVersionHistory.ts` | 2 | Modify |
-| `packages/skrebe-web/src/hooks/useTMIngestion.ts` | 2 | Modify |
-| `packages/skrebe-web/src/components/SplitView.tsx` | 3 | Modify |
-| `packages/skrebe-web/src/components/EditorView.tsx` | 3 | Modify |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | 3 | Modify |
-| `packages/skrebe-web/src/lib/seed/demo-fixtures.ts` | 3 | Modify |
+| Path                                                 | Layer | Change type |
+| ---------------------------------------------------- | ----- | ----------- |
+| `packages/text-core/src/bundle/types.ts`             | 1     | Modify      |
+| `packages/text-core/src/bundle/constants.ts`         | 1     | Modify      |
+| `packages/text-core/src/bundle/validate.ts`          | 1     | Modify      |
+| `packages/text-core/src/bundle/migrate.ts`           | 1     | **New**     |
+| `packages/text-core/src/bundle/validate.test.ts`     | 1     | Modify      |
+| `packages/text-core/src/bundle/migrate.test.ts`      | 1     | **New**     |
+| `packages/skrebe-web/src/lib/storage/bundles.ts`     | 2     | Modify      |
+| `packages/skrebe-web/src/lib/storage/versions.ts`    | 2     | Modify      |
+| `packages/skrebe-web/src/lib/storage/export.ts`      | 2     | Modify      |
+| `packages/skrebe-web/src/hooks/useSegments.ts`       | 2     | Modify      |
+| `packages/skrebe-web/src/hooks/useVersionHistory.ts` | 2     | Modify      |
+| `packages/skrebe-web/src/hooks/useTMIngestion.ts`    | 2     | Modify      |
+| `packages/skrebe-web/src/components/SplitView.tsx`   | 3     | Modify      |
+| `packages/skrebe-web/src/components/EditorView.tsx`  | 3     | Modify      |
+| `packages/skrebe-web/src/app/editor/[id]/page.tsx`   | 3     | Modify      |
+| `packages/skrebe-web/src/lib/seed/demo-fixtures.ts`  | 3     | Modify      |
 
 ---
 
@@ -199,21 +218,21 @@ function migrateV02toV03(data: Record<string, unknown>): Record<string, unknown>
 
 Single-pane render rules, validated via brainstorming visual companion (2026-04-30):
 
-| Element | Bilingual (unchanged) | Target-only | Source-only |
-|---|---|---|---|
-| Container | full-width split | full-width sidebar-to-sidebar (desktop) | full-width sidebar-to-sidebar (desktop) |
-| Mobile container | full-width with TabBar | full-width, no TabBar | full-width, no TabBar |
-| Header label | `SOURCE CONTENT` / `KRIOLU TRANSLATION` | `KRIOLU` | `SOURCE` |
-| Header chip | `EN/PT` / variant | variant only | `EN` only |
-| `READ_ONLY_REF` indicator | shown on source | n/a | hidden (source is editable) |
-| Resize divider | shown | hidden | hidden |
-| AI Translate button | shown when target has content | hidden | hidden |
-| AI Translate empty CTA | shown when target empty | hidden | hidden |
-| Glossary-gap callout | shown when bands diverge | hidden | hidden |
-| Empty placeholder | existing | "Start writing in Kriolu…" | "Start writing in English…" |
-| Footer source stat | "X chars" | `—` | "X chars" |
-| Footer target stat | "Y chars · Z words" | "Y chars · Z words" | `—` |
-| `exportMarkdown` | works | works (target → md) | throws clear error |
+| Element                   | Bilingual (unchanged)                   | Target-only                             | Source-only                             |
+| ------------------------- | --------------------------------------- | --------------------------------------- | --------------------------------------- |
+| Container                 | full-width split                        | full-width sidebar-to-sidebar (desktop) | full-width sidebar-to-sidebar (desktop) |
+| Mobile container          | full-width with TabBar                  | full-width, no TabBar                   | full-width, no TabBar                   |
+| Header label              | `SOURCE CONTENT` / `KRIOLU TRANSLATION` | `KRIOLU`                                | `SOURCE`                                |
+| Header chip               | `EN/PT` / variant                       | variant only                            | `EN` only                               |
+| `READ_ONLY_REF` indicator | shown on source                         | n/a                                     | hidden (source is editable)             |
+| Resize divider            | shown                                   | hidden                                  | hidden                                  |
+| AI Translate button       | shown when target has content           | hidden                                  | hidden                                  |
+| AI Translate empty CTA    | shown when target empty                 | hidden                                  | hidden                                  |
+| Glossary-gap callout      | shown when bands diverge                | hidden                                  | hidden                                  |
+| Empty placeholder         | existing                                | "Start writing in Kriolu…"              | "Start writing in English…"             |
+| Footer source stat        | "X chars"                               | `—`                                     | "X chars"                               |
+| Footer target stat        | "Y chars · Z words"                     | "Y chars · Z words"                     | `—`                                     |
+| `exportMarkdown`          | works                                   | works (target → md)                     | throws clear error                      |
 
 **Mode transitions in Phase 1:** none. No "Add source" button, no toggle. Single-pane is a passive render fallback. Entry-points to bilingual creation deferred to Phase 2 (P0 — VS Code extension) per scope.
 

@@ -25,19 +25,20 @@ Option A (Modular Adapters), 5 waves, 23–32h total. Wave 1 carves out a shared
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Create `@papia/llm-core` package skeleton | S | COMPLETED |
-| T-02 | Move prompt builders from skrebe-web to llm-core | M | COMPLETED |
-| T-03 | Define LLM provider interface + Gemini adapter | M | COMPLETED |
-| T-04 | Implement `suggest()` public API | M | COMPLETED |
-| T-05 | llm-core unit tests | M | COMPLETED |
-| T-06 | Migrate skrebe-web to consume `@papia/llm-core` | M | COMPLETED |
-| T-07 | Verify skrebe-web tests + eval still pass | S | COMPLETED |
+| Task | Title                                            | Effort | Status    |
+| ---- | ------------------------------------------------ | ------ | --------- |
+| T-01 | Create `@papia/llm-core` package skeleton        | S      | COMPLETED |
+| T-02 | Move prompt builders from skrebe-web to llm-core | M      | COMPLETED |
+| T-03 | Define LLM provider interface + Gemini adapter   | M      | COMPLETED |
+| T-04 | Implement `suggest()` public API                 | M      | COMPLETED |
+| T-05 | llm-core unit tests                              | M      | COMPLETED |
+| T-06 | Migrate skrebe-web to consume `@papia/llm-core`  | M      | COMPLETED |
+| T-07 | Verify skrebe-web tests + eval still pass        | S      | COMPLETED |
 
 ### Files Changed
 
 **New (untracked):**
+
 ```
 packages/llm-core/.gitignore
 packages/llm-core/eslint.config.js
@@ -55,6 +56,7 @@ packages/llm-core/src/__tests__/__snapshots__/prompts.test.ts.snap
 ```
 
 **Renamed via git mv (history preserved):**
+
 ```
 packages/skrebe-web/src/lib/prompts/translate-prompt.ts   → packages/llm-core/src/prompts/translate-prompt.ts
 packages/skrebe-web/src/lib/prompts/suggest-prompt.ts     → packages/llm-core/src/prompts/suggest-prompt.ts
@@ -66,6 +68,7 @@ packages/skrebe-web/src/lib/prompts/__tests__/*.test.ts   → packages/llm-core/
 ```
 
 **Modified:**
+
 ```
 packages/skrebe-web/package.json              (add @papia/llm-core dep)
 packages/skrebe-web/src/lib/prompts/index.ts  (rewritten as re-export shim)
@@ -110,12 +113,14 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 ## Confessions — Wave 1
 
 ### T-01: Create `@papia/llm-core` package skeleton
+
 - **Shortcuts**: None
 - **Assumptions**: None
 - **Uncertainties**: None
 - **Deviations**: None
 
 ### T-02: Move prompt builders from skrebe-web to llm-core
+
 - **Shortcuts**: None — used `git mv` to preserve history per spec.
 - **Assumptions**:
   - `Variant = "Sotavento" | "Barlavento"` was relaxed to `string` in moved prompt builder signatures because the value is only string-interpolated into the prompt. Existing skrebe-web call sites continue passing capitalized values with no behavioral change.
@@ -126,6 +131,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - Removed the now-empty `packages/skrebe-web/src/lib/prompts/__tests__/` directory.
 
 ### T-03: Define LLM provider interface + Gemini adapter
+
 - **Shortcuts**: None
 - **Assumptions**:
   - Default `temperature: 0.3` matches skrebe-web's translate-route default; suggest-route uses 0.5, but `suggest()` is for VS Code QuickPick where lower variance is preferable.
@@ -136,6 +142,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 - **Deviations**: None
 
 ### T-04: Implement `suggest()` public API
+
 - **Shortcuts**: None
 - **Assumptions**:
   - `buildSuggestUserPrompt` requires `context, sourceText, message, ruleId`. For VS Code use cases that don't have all of those, optional `SuggestOptions` fields default to `text` (for context/sourceText) and `"ALUPEC orthography violation"` / `""` for message/ruleId. Richer callers can override.
@@ -146,6 +153,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - `SuggestionResult` carries both `confidence` (existing prompt's output schema) and `rationale` (plan-spec'd field), both optional. Plan listed only `rationale`.
 
 ### T-05: llm-core unit tests
+
 - **Shortcuts**:
   - Reused the existing skrebe-web `toContain`-style tests (moved with the source files) instead of rewriting them as full-string snapshots. The new `prompts.test.ts` adds focused snapshot tests for the most regression-prone builders.
 - **Assumptions**:
@@ -155,6 +163,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
   - Added `packages/llm-core/.gitignore` to override the repo-wide `*.snap` ignore. Documented inline.
 
 ### T-06: Migrate skrebe-web to consume `@papia/llm-core`
+
 - **Shortcuts**: None
 - **Assumptions**:
   - The shim file `packages/skrebe-web/src/lib/prompts/index.ts` now contains no inline definitions. Every existing `@/lib/prompts` import in skrebe-web continues to resolve via the shim.
@@ -162,6 +171,7 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 - **Deviations**: None
 
 ### T-07: Verify skrebe-web tests + eval still pass
+
 - **Shortcuts**:
   - Did NOT run `pnpm -C packages/skrebe-web eval` (live LLM regression harness) because no API key is wired in this environment and the task description marked it OPTIONAL when CI lacks a provider key.
 - **Assumptions**:
@@ -178,9 +188,10 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 **Stage 2 (Code Quality)**: PASS — Tests green across llm-core (48/48), skrebe-web (301/301), eval (40/40), text-core (465/465). 0 placeholders. Lint clean for new code; skrebe-web warnings pre-existing.
 **Verdict**: PASS — recorded as wave-1 self-review (no separate reviewer agent dispatched per orchestrator-mode default).
 **Notes**: Two soft items to monitor in Wave 2+:
-  1. `@google/generative-ai` cancellation forwarding works against the SDK's documented surface but lacks an integration-test against live Gemini.
-  2. JSON parser fallback (`extractEmbeddedArray`) assumes simple bracket bounds; if Gemini ever wraps multiple arrays in one response, the heuristic will pick the outermost — currently fine for the prompt's instruction.
-**Fix cycles**: 0
+
+1. `@google/generative-ai` cancellation forwarding works against the SDK's documented surface but lacks an integration-test against live Gemini.
+2. JSON parser fallback (`extractEmbeddedArray`) assumes simple bracket bounds; if Gemini ever wraps multiple arrays in one response, the heuristic will pick the outermost — currently fine for the prompt's instruction.
+   **Fix cycles**: 0
 
 ---
 
@@ -188,15 +199,15 @@ d394fdd docs(spec): align ADR-0012 Phase 2 spec with engine constraints (pre-Wav
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-08 | Create `vscode-papia` package skeleton | S | Yes (T-01 done) |
-| T-09 | ESLint + .vscodeignore + scripts | S | Yes (T-08) |
-| T-10 | Markdown parser (region extraction) | M | Yes (T-08) |
-| T-11 | Diagnostic adapter | S | Yes (T-10) |
-| T-12 | Debounce utility | S | Yes (T-08) |
-| T-13 | Config loader | M | Yes (T-08) |
-| T-14 | `lint-active` command + extension wiring | M | Yes (T-10..T-13) |
+| Task | Title                                    | Effort | Dependencies Met? |
+| ---- | ---------------------------------------- | ------ | ----------------- |
+| T-08 | Create `vscode-papia` package skeleton   | S      | Yes (T-01 done)   |
+| T-09 | ESLint + .vscodeignore + scripts         | S      | Yes (T-08)        |
+| T-10 | Markdown parser (region extraction)      | M      | Yes (T-08)        |
+| T-11 | Diagnostic adapter                       | S      | Yes (T-10)        |
+| T-12 | Debounce utility                         | S      | Yes (T-08)        |
+| T-13 | Config loader                            | M      | Yes (T-08)        |
+| T-14 | `lint-active` command + extension wiring | M      | Yes (T-10..T-13)  |
 
 ### Files to Modify
 

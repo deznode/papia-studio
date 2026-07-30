@@ -24,7 +24,12 @@ describe("prompt builder snapshots", () => {
     const entries: GlossaryContext[] = [
       { source: "thank you", targets: ["obrigadu"], policy: "must" },
       { source: "hello", targets: ["ola", "oi"], policy: "should" },
-      { source: "porque", targets: ["pamodi"], policy: "avoid", context: "calque" },
+      {
+        source: "porque",
+        targets: ["pamodi"],
+        policy: "avoid",
+        context: "calque",
+      },
     ];
     expect(formatGlossary(entries)).toMatchSnapshot();
   });

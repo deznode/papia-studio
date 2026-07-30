@@ -24,10 +24,10 @@ Per `plan.md` (Approach A — citty + reporter pattern + io plumbing via factory
 
 ## Completed Tasks
 
-| ID | Title | Files | Tests |
-|----|-------|-------|-------|
+| ID   | Title                        | Files                                                                             | Tests                         |
+| ---- | ---------------------------- | --------------------------------------------------------------------------------- | ----------------------------- |
 | T-07 | `papia lint` command + tests | `src/commands/lint.{ts,test.ts}`, `src/io.ts`, `src/runtime.ts`, `src/command.ts` | 6 lint + 5 runtime tests pass |
-| T-08 | `papia fix` command + tests | `src/commands/fix.{ts,test.ts}` | 6 fix tests pass |
+| T-08 | `papia fix` command + tests  | `src/commands/fix.{ts,test.ts}`                                                   | 6 fix tests pass              |
 
 **Wave 2 totals:** text-cli now has 7 test files, 48 tests passing (was 35 in Wave 1). 4 new source files (io.ts, commands/lint.ts, commands/fix.ts) + 3 modified (command.ts, runtime.ts, runtime.test.ts). Production binary verified end-to-end on real ALUPEC violations (`echo "Esta palavra tem ç." | node bin/papia.js lint` → exit 1 with `ALUPEC_CHAR_CEDILLA` diagnostic; `... | papia fix` → `Esta palavra tem s.` exit 0).
 
@@ -43,6 +43,7 @@ Per `plan.md` (Approach A — citty + reporter pattern + io plumbing via factory
 ### Acceptance criteria evidence (selected)
 
 #### T-07 (`papia lint`)
+
 - File path read: `lint.test.ts: "exits 0 for clean text from a file"` (`runCli(["lint", cleanPath], …)` → exit 0).
 - Stdin read: `lint.test.ts: "reads from stdin when no file argument is given"` (stdin Readable.from with `ç` → exit 1, output contains `<stdin>` for filePath).
 - `--reporter json`: `lint.test.ts: "emits parseable JSON…"` (parses output, asserts `diagnostics`/`summary` shape, `ruleId: "ALUPEC_CHAR_CEDILLA"`).
@@ -51,6 +52,7 @@ Per `plan.md` (Approach A — citty + reporter pattern + io plumbing via factory
 - Exit 2 on missing file: `"exits 2 with a stderr message when the file is missing"` (asserts `papia lint:` prefix in stderr, empty stdout).
 
 #### T-08 (`papia fix`)
+
 - File path read + clean → unchanged stdout, exit 0: `fix.test.ts: "emits unchanged stdout and exits 0 for clean input"`.
 - Fixable → corrected stdout, exit 0, file unchanged on disk: `"applies cedilla autofix and exits 0 by default"` (asserts disk-content unchanged).
 - `--write` rewrites file in place: `"rewrites the file in place with --write"` (asserts `readFile(fixablePath)` returns corrected text, stdout empty).
@@ -122,6 +124,7 @@ This is a self-orchestrated review (single agent acting as both builder and revi
 ### Stage 1 — Spec compliance: PASS
 
 Mapped every T-07 and T-08 acceptance criterion to a passing test (see "Acceptance criteria evidence" above). No requirements missed:
+
 - All 9 T-07 criteria ✓
 - All 8 T-08 criteria ✓ (modulo the deliberately-deferred `--reporter` for fix, recorded as a confession-deviation).
 - FR-006 "After build, `node packages/text-cli/dist/cli.js lint README.md` runs without crash" ✓ (production smoke captured above).
@@ -154,10 +157,10 @@ The Wave 2 scope expansion (NodeNext migration) is consistent with FR-006; witho
 
 ## Next Wave: Wave 3 — Config + AI
 
-| ID | Title | Effort | Dependencies | Files |
-|----|-------|--------|-------|-------|
-| T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | M (1.5h) | T-03 | `src/config/{walk-up,load}.{ts,test.ts}` |
-| T-10 | `papia suggest` command + tests (LLM mocked) | M (1.5h) | T-09, T-07 | `src/commands/suggest.{ts,test.ts}` |
+| ID   | Title                                                        | Effort   | Dependencies | Files                                    |
+| ---- | ------------------------------------------------------------ | -------- | ------------ | ---------------------------------------- |
+| T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | M (1.5h) | T-03         | `src/config/{walk-up,load}.{ts,test.ts}` |
+| T-10 | `papia suggest` command + tests (LLM mocked)                 | M (1.5h) | T-09, T-07   | `src/commands/suggest.{ts,test.ts}`      |
 
 Wave 3 will replace the `notImplemented("suggest")` stub in `command.ts` with a real `suggestCommand(io)` that loads config, resolves the API key, runs `lint`, then calls `@papia/llm-core` `suggest()` to produce inline AI suggestions for diagnostics.
 

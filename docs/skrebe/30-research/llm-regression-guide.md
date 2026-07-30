@@ -29,13 +29,13 @@ Edit `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` and append an ob
 
 ### Field Reference
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| `id` | Yes | Unique identifier, e.g. `gp-006` |
-| `description` | Yes | What this pair tests (shown in test output) |
-| `sourceText` | Yes | English input sent to `/api/translate` |
-| `expectedKeywords` | Yes | Kriolu words/phrases that must appear (case-insensitive) |
-| `forbiddenPatterns` | No | Strings that indicate failure (case-insensitive) |
+| Field               | Required | Description                                              |
+| ------------------- | -------- | -------------------------------------------------------- |
+| `id`                | Yes      | Unique identifier, e.g. `gp-006`                         |
+| `description`       | Yes      | What this pair tests (shown in test output)              |
+| `sourceText`        | Yes      | English input sent to `/api/translate`                   |
+| `expectedKeywords`  | Yes      | Kriolu words/phrases that must appear (case-insensitive) |
+| `forbiddenPatterns` | No       | Strings that indicate failure (case-insensitive)         |
 
 ### Tips for Good Golden Pairs
 
@@ -53,6 +53,7 @@ pnpm test:llm-regression
 ```
 
 **Prerequisites:**
+
 - Dev server running on `localhost:3001` (`pnpm dev:web`)
 - `GOOGLE_GENERATIVE_AI_API_KEY` set in `.env.local`
 
@@ -65,11 +66,11 @@ Each test prints which pair failed and why:
 
 ### Common Causes
 
-| Symptom | Likely Cause |
-|---------|-------------|
-| Multiple pairs fail simultaneously | System prompt change or model version upgrade |
-| Single pair fails | Edge case; may need a more lenient keyword or updated expectation |
-| Refusal patterns appear | Prompt injection or safety filter triggered |
+| Symptom                            | Likely Cause                                                      |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| Multiple pairs fail simultaneously | System prompt change or model version upgrade                     |
+| Single pair fails                  | Edge case; may need a more lenient keyword or updated expectation |
+| Refusal patterns appear            | Prompt injection or safety filter triggered                       |
 
 ## Caveats
 

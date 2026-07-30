@@ -344,9 +344,6 @@ export function SplitView({
         <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-foreground-faint uppercase">
           Source
         </span>
-        <span className="shrink-0 rounded border border-border bg-background px-1.5 py-0.5 text-[9px] font-bold text-foreground-faint">
-          EN
-        </span>
       </div>
       {onTogglePane && (
         <button
@@ -617,13 +614,10 @@ export function SplitView({
             <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-foreground-faint uppercase">
               Source Content
             </span>
-            <span className="shrink-0 rounded border border-border bg-background px-1.5 py-0.5 text-[9px] font-bold text-foreground-faint">
-              EN/PT
-            </span>
           </div>
           <div className="flex shrink-0 items-center gap-3">
             <span className="font-mono text-[9px] font-bold tracking-widest whitespace-nowrap text-foreground-faint">
-              READ_ONLY_REF
+              READ ONLY
             </span>
             {renderRemovePaneButton(
               "removeSource",

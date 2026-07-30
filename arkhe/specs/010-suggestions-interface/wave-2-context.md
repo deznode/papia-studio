@@ -25,11 +25,11 @@ Bridge Pattern: `useSuggestions` hook manages candidate cache and loading state,
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-05 | Create useSuggestions hook | L | COMPLETED |
-| T-06 | Extend createTooltipDOM with candidates section | L | COMPLETED |
-| T-07 | Add candidate list CSS | S | COMPLETED |
+| Task | Title                                           | Effort | Status    |
+| ---- | ----------------------------------------------- | ------ | --------- |
+| T-05 | Create useSuggestions hook                      | L      | COMPLETED |
+| T-06 | Extend createTooltipDOM with candidates section | L      | COMPLETED |
+| T-07 | Add candidate list CSS                          | S      | COMPLETED |
 
 ### Files Changed
 
@@ -70,11 +70,11 @@ Not yet committed (awaiting wave checkpoint approval)
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-08 | Make IssueRow expandable with candidates | M | Yes (T-05, T-07) |
-| T-09 | Update IssuesPanel to pass suggestion props | S | Yes (T-08) |
-| T-10 | Wire everything in EditorPage | M | Yes (T-05, T-09) |
+| Task | Title                                       | Effort | Dependencies Met? |
+| ---- | ------------------------------------------- | ------ | ----------------- |
+| T-08 | Make IssueRow expandable with candidates    | M      | Yes (T-05, T-07)  |
+| T-09 | Update IssuesPanel to pass suggestion props | S      | Yes (T-08)        |
+| T-10 | Wire everything in EditorPage               | M      | Yes (T-05, T-09)  |
 
 ### Files to Modify
 

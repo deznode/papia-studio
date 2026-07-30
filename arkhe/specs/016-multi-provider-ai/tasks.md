@@ -19,9 +19,11 @@
 **Files**: `packages/skrebe-web/package.json`, `src/lib/ai-providers.ts`, `src/lib/ai-headers.ts`
 
 #### Description
+
 Install `@ai-sdk/anthropic` and `@ai-sdk/openai`. Create `ai-providers.ts` with the `AIProvider` type, `PROVIDER_CONFIGS` registry (name, models, key validation, URLs), and `validateApiKey()`. Create `ai-headers.ts` with `BYOK_HEADER`, `PROVIDER_HEADER`, `MODEL_HEADER` constants. Update `rate-limit-config.ts` to re-export from `ai-headers.ts`.
 
 #### Acceptance Criteria
+
 - [x] `@ai-sdk/anthropic` and `@ai-sdk/openai` installed and resolve
 - [x] `AIProvider` type exported: `'google' | 'anthropic' | 'openai'`
 - [x] Each provider has: name, defaultModel, models[], keyPattern, keyPlaceholder, keyUrl, hasServerKey
@@ -33,6 +35,7 @@ Install `@ai-sdk/anthropic` and `@ai-sdk/openai`. Create `ai-providers.ts` with 
 - [x] `BYOK_HEADER` re-exported from `rate-limit-config.ts` for backward compat
 
 #### Technical Notes
+
 Key validation patterns: Google `^AIza[\w-]{35}$`, Anthropic `^sk-ant-[A-Za-z0-9_-]{20,}$`, OpenAI `^sk-[A-Za-z0-9_-]{20,}$`. Use prefix + min-length for resilience to format changes.
 
 ---
@@ -48,9 +51,11 @@ Key validation patterns: Google `^AIza[\w-]{35}$`, Anthropic `^sk-ant-[A-Za-z0-9
 **Files**: `src/lib/settings/types.ts`, `src/lib/settings/defaults.ts`, `src/context/SettingsContext.tsx`
 
 #### Description
+
 Add `aiProvider` and `aiModel` fields to `AppSettings` type and `STORAGE_KEYS`. Add defaults (`google`, `gemini-2.0-flash`). Add `setAIProvider` and `setAIModel` setters to `SettingsContext`. When `setAIProvider` is called, auto-reset `aiModel` to the new provider's default.
 
 #### Acceptance Criteria
+
 - [x] `aiProvider: AIProvider` and `aiModel: string` in `AppSettings`
 - [x] Storage keys: `skrebe-ai-provider`, `skrebe-ai-model`
 - [x] Defaults: `google`, `gemini-2.0-flash`
@@ -59,6 +64,7 @@ Add `aiProvider` and `aiModel` fields to `AppSettings` type and `STORAGE_KEYS`. 
 - [x] Existing users get default values (backward compatible)
 
 #### Technical Notes
+
 Follow the exact pattern of existing setters (e.g., `setDefaultDialect`). The `setAIProvider` callback needs to look up the provider's default model from `PROVIDER_CONFIGS`.
 
 ---
@@ -76,9 +82,11 @@ Follow the exact pattern of existing setters (e.g., `setDefaultDialect`). The `s
 **Files**: `src/lib/model-factory.ts`, `src/lib/google-model.ts` (delete)
 
 #### Description
+
 Create `model-factory.ts` that replaces `google-model.ts`. The `getModel(request)` function reads `x-ai-provider`, `x-ai-model`, and `x-user-api-key` headers to create the correct `LanguageModel` instance. Supports BYOK for all providers, server-key fallback for Google only. Throws `ProviderKeyRequiredError` for non-Google without BYOK. Provides `isAuthError()` for provider-agnostic error detection. Delete `google-model.ts` after migration.
 
 #### Acceptance Criteria
+
 - [x] `getModel(request)` returns `{ model, provider, modelId, byok }` for any provider
 - [x] Google without BYOK uses server key (`google()` default)
 - [x] Google with BYOK uses `createGoogleGenerativeAI({ apiKey })`
@@ -90,6 +98,7 @@ Create `model-factory.ts` that replaces `google-model.ts`. The `getModel(request
 - [x] `google-model.ts` deleted, no remaining imports
 
 #### Technical Notes
+
 The return type should use `LanguageModel` from `ai` package (provider-agnostic). The `ProviderKeyRequiredError` should include the provider name in the error message for the UI. Test with mocked provider SDKs.
 
 ---
@@ -105,9 +114,11 @@ The return type should use `LanguageModel` from `ai` package (provider-agnostic)
 **Files**: `src/lib/api-key-store.ts`, `src/lib/api-key-store.test.ts`
 
 #### Description
+
 Rewrite `api-key-store.ts` to support per-provider key storage. Per-provider localStorage keys (`skrebe-api-key-google`, etc.). Legacy migration from `skrebe-gemini-api-key`. New API: `getApiKey(provider)`, `setApiKey(provider, key)`, `removeApiKey(provider)`, `hasApiKey(provider)`, `hasAnyApiKey()`, `removeAllApiKeys()`. Updated `buildRequestHeaders(provider, modelId?)` that injects provider and model headers. Keep deprecated aliases for backward compat.
 
 #### Acceptance Criteria
+
 - [x] Per-provider storage: `skrebe-api-key-google`, `skrebe-api-key-anthropic`, `skrebe-api-key-openai`
 - [x] Legacy key `skrebe-gemini-api-key` migrated to `skrebe-api-key-google` on first load
 - [x] `buildRequestHeaders(provider, modelId)` sets `x-ai-provider`, `x-ai-model`, `x-user-api-key`
@@ -116,6 +127,7 @@ Rewrite `api-key-store.ts` to support per-provider key storage. Per-provider loc
 - [x] Key validation uses provider-specific patterns via `validateApiKey()`
 
 #### Technical Notes
+
 Legacy migration runs on module load (client-side only), is idempotent. The `buildRequestHeaders` signature changes from `()` to `(provider, modelId?)` — all callers need updating.
 
 ---
@@ -133,9 +145,11 @@ Legacy migration runs on module load (client-side only), is idempotent. The `bui
 **Files**: `src/app/api/translate/route.ts`, `src/app/api/suggest/route.ts`, `src/app/api/translate/route.test.ts`, `src/app/api/suggest/route.test.ts`
 
 #### Description
+
 Replace `getGoogleModel()` with `getModel()` in both translate and suggest routes. Handle `ProviderKeyRequiredError` (400 response). Use `isAuthError()` with provider-specific error messages. Return dynamic `provider` and `model` in responses. Server key check only for `provider === 'google'`.
 
 #### Acceptance Criteria
+
 - [x] Both routes use `getModel()` from model-factory
 - [x] `ProviderKeyRequiredError` returns 400 with user-friendly message
 - [x] Auth errors return 401 with provider-specific message
@@ -144,6 +158,7 @@ Replace `getGoogleModel()` with `getModel()` in both translate and suggest route
 - [x] Rate limiting only applies when `byok === false` (unchanged behavior)
 
 #### Technical Notes
+
 The `generateText()` call itself is unchanged — only the `model` parameter it receives changes. The test mocks need updating from `@ai-sdk/google` to the new `model-factory` module.
 
 ---
@@ -159,9 +174,11 @@ The `generateText()` call itself is unchanged — only the `model` parameter it 
 **Files**: `src/services/translationService.ts`, `src/services/suggestService.ts`
 
 #### Description
+
 Add `provider?: AIProvider` and `modelId?: string` to `TranslateOptions` and `SuggestRequest`. Pass them to `buildRequestHeaders(provider, modelId)`. Add `model` field to `TranslationResult`.
 
 #### Acceptance Criteria
+
 - [x] `TranslateOptions` accepts `provider` and `modelId`
 - [x] `SuggestRequest` accepts `provider` and `modelId`
 - [x] `buildRequestHeaders()` called with provider and modelId
@@ -169,6 +186,7 @@ Add `provider?: AIProvider` and `modelId?: string` to `TranslateOptions` and `Su
 - [x] Default behavior unchanged when provider/modelId omitted
 
 #### Technical Notes
+
 The `buildRequestHeaders` signature changed in T-04 from `()` to `(provider, modelId?)`. Services should default to `'google'` if provider is omitted.
 
 ---
@@ -186,9 +204,11 @@ The `buildRequestHeaders` signature changed in T-04 from `()` to `(provider, mod
 **Files**: `src/components/EditorView.tsx`, `src/components/UserMenu.tsx`
 
 #### Description
+
 EditorView: read `settings.aiProvider` and `settings.aiModel` from context, pass them in translate/suggest options, use `result.model` from API response in ReviewEvent instead of hardcoded `'gemini-2.0-flash'`. UserMenu: replace `hasGeminiApiKey()` with `hasApiKey(settings.aiProvider)`, replace `removeGeminiApiKey()` with `removeAllApiKeys()`.
 
 #### Acceptance Criteria
+
 - [x] EditorView passes `provider` and `modelId` from settings to translate/suggest calls
 - [x] ReviewEvent uses dynamic model from API response
 - [x] UserMenu QuotaBadge reflects current provider's key status
@@ -196,6 +216,7 @@ EditorView: read `settings.aiProvider` and `settings.aiModel` from context, pass
 - [x] No hardcoded `'gemini-2.0-flash'` remaining
 
 #### Technical Notes
+
 `EditorView` may need `useSettings()` hook or receive settings via props. Check which approach is used by other components.
 
 ---
@@ -211,9 +232,11 @@ EditorView: read `settings.aiProvider` and `settings.aiModel` from context, pass
 **Files**: `src/components/Settings/AIProviderSection.tsx` (new), `src/components/Settings/ApiKeySection.tsx` (delete), `src/components/Settings/SettingsPage.tsx`, `src/components/Settings/index.ts`
 
 #### Description
+
 Create `AIProviderSection.tsx` to replace `ApiKeySection.tsx`. Layout: (1) Provider selector dropdown, (2) Model selector dropdown (updates when provider changes), (3) API key input with per-provider placeholder, validation, and "Get a key" link, (4) Status badge ("Active"/"Demo"/"Required"). Delete `ApiKeySection.tsx`. Update `SettingsPage.tsx` and `index.ts` exports.
 
 #### Acceptance Criteria
+
 - [x] Provider dropdown: Google Gemini, Anthropic Claude, OpenAI GPT
 - [x] Model dropdown updates with provider's preset list
 - [x] Key input shows correct placeholder per provider
@@ -225,6 +248,7 @@ Create `AIProviderSection.tsx` to replace `ApiKeySection.tsx`. Layout: (1) Provi
 - [x] `ApiKeySection.tsx` deleted
 
 #### Technical Notes
+
 Reuse the existing `ApiKeySection` UI patterns (show/hide key toggle, save/remove buttons). The `Select` component from `EditorSection` can be reused for dropdowns. Read provider configs from `PROVIDER_CONFIGS`.
 
 ---
@@ -240,9 +264,11 @@ Reuse the existing `ApiKeySection` UI patterns (show/hide key toggle, save/remov
 **Files**: `.env.example`, `src/lib/model-factory.test.ts` (new), `src/lib/api-key-store.test.ts`, `src/app/api/translate/route.test.ts`, `src/app/api/suggest/route.test.ts`
 
 #### Description
+
 Update `.env.example` with commented `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`. Write unit tests for model-factory (all 3 providers, BYOK, ProviderKeyRequiredError, isAuthError). Update api-key-store tests for multi-provider (per-provider CRUD, legacy migration, buildRequestHeaders). Update route tests for multi-provider (Anthropic/OpenAI with BYOK, 400 for missing keys, backward compat).
 
 #### Acceptance Criteria
+
 - [x] `.env.example` documents all provider env vars
 - [x] model-factory tests: Google server-key, BYOK all 3, ProviderKeyRequiredError, isAuthError
 - [x] api-key-store tests: per-provider get/set/remove, migration, buildRequestHeaders
@@ -250,6 +276,7 @@ Update `.env.example` with commented `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`. W
 - [x] `pnpm test:web` passes all tests
 
 #### Technical Notes
+
 Mock `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai` in model-factory tests. Mock localStorage in api-key-store tests.
 
 ---
@@ -295,6 +322,7 @@ graph TD
 ```
 
 **Legend:**
+
 - Tasks in same subgraph can run in parallel
 - Arrows show blocking dependencies
 - Critical path: T-01 → T-03 → T-05 → T-07 → T-09
@@ -303,10 +331,10 @@ graph TD
 
 ## Summary
 
-| Wave | Tasks | Effort | Dependencies |
-|------|-------|--------|--------------|
-| 1 | T-01, T-02 | S, S | none |
-| 2 | T-03, T-04 | M, M | T-01 |
-| 3 | T-05, T-06 | M, S | T-03, T-04 |
-| 4 | T-07, T-08, T-09 | S, L, M | T-02, T-04, T-05, T-06 |
-| **Total** | **9 tasks** | **~14-20h** | |
+| Wave      | Tasks            | Effort      | Dependencies           |
+| --------- | ---------------- | ----------- | ---------------------- |
+| 1         | T-01, T-02       | S, S        | none                   |
+| 2         | T-03, T-04       | M, M        | T-01                   |
+| 3         | T-05, T-06       | M, S        | T-03, T-04             |
+| 4         | T-07, T-08, T-09 | S, L, M     | T-02, T-04, T-05, T-06 |
+| **Total** | **9 tasks**      | **~14-20h** |                        |

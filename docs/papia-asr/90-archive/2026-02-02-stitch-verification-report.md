@@ -16,17 +16,17 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ### 1. Overall Layout (01-layout-papia-asr.png)
 
-| Element | Stitch Design | Implementation | Status |
-|---------|---------------|----------------|--------|
-| Header title | "Papia ASR" with app icon | "Papia ASR" (no icon) | Minor deviation |
-| Back navigation | Not shown | "Volta" back link added | Enhancement |
-| Backend toggle | "MODU" label with toggle | "Local \| Cloud" segmented control | Improved clarity |
-| Timer position | Above visualizer | Above record button (during recording) | Match |
-| Timer labels | ORA, MINUTU, SEGUNDU | ORA, MINUTU, SEGUNDU | Match |
-| Visualizer | 16 blue bars | 16 bars (gray idle, blue recording) | Match |
-| Record button | Circular with outer ring | 80x80px circular | Match (no outer ring) |
-| Transcript panel | Card with border | Card with border (12px radius) | Match |
-| Footer message | "Microfone sta pronto pa grava" | Keyboard hint in Kriolu | Modified |
+| Element          | Stitch Design                   | Implementation                         | Status                |
+| ---------------- | ------------------------------- | -------------------------------------- | --------------------- |
+| Header title     | "Papia ASR" with app icon       | "Papia ASR" (no icon)                  | Minor deviation       |
+| Back navigation  | Not shown                       | "Volta" back link added                | Enhancement           |
+| Backend toggle   | "MODU" label with toggle        | "Local \| Cloud" segmented control     | Improved clarity      |
+| Timer position   | Above visualizer                | Above record button (during recording) | Match                 |
+| Timer labels     | ORA, MINUTU, SEGUNDU            | ORA, MINUTU, SEGUNDU                   | Match                 |
+| Visualizer       | 16 blue bars                    | 16 bars (gray idle, blue recording)    | Match                 |
+| Record button    | Circular with outer ring        | 80x80px circular                       | Match (no outer ring) |
+| Transcript panel | Card with border                | Card with border (12px radius)         | Match                 |
+| Footer message   | "Microfone sta pronto pa grava" | Keyboard hint in Kriolu                | Modified              |
 
 **Overall Layout Score: 85%** - Core structure matches, minor styling differences.
 
@@ -34,14 +34,14 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ### 2. Record Button States (02-record-button.png)
 
-| State | Stitch Design | Implementation | Status |
-|-------|---------------|----------------|--------|
-| **STATE 1: Initial** | Blue pill "Start Recording" | Blue circle + "Kumesa grava" | Shape differs (circle vs pill) |
-| **STATE 2: Starting** | Gray "Connecting..." | Gray + spinner + "Konektandu..." | Match |
-| **STATE 3: Recording** | Red "Stop Recording" | Red + stop icon + "Para grava" | Match |
-| **STATE 4: Processing** | Gray "Transcribing..." | Gray + spinner + "Traskrevend..." | Match |
-| **STATE 5: Complete** | Blue "Record Again" | Blue + mic icon + "Grava di novu" | Match |
-| **STATE 6: Error** | Orange "Try Again" | Orange + warning + "Tenta di novu" | Match |
+| State                   | Stitch Design               | Implementation                     | Status                         |
+| ----------------------- | --------------------------- | ---------------------------------- | ------------------------------ |
+| **STATE 1: Initial**    | Blue pill "Start Recording" | Blue circle + "Kumesa grava"       | Shape differs (circle vs pill) |
+| **STATE 2: Starting**   | Gray "Connecting..."        | Gray + spinner + "Konektandu..."   | Match                          |
+| **STATE 3: Recording**  | Red "Stop Recording"        | Red + stop icon + "Para grava"     | Match                          |
+| **STATE 4: Processing** | Gray "Transcribing..."      | Gray + spinner + "Traskrevend..."  | Match                          |
+| **STATE 5: Complete**   | Blue "Record Again"         | Blue + mic icon + "Grava di novu"  | Match                          |
+| **STATE 6: Error**      | Orange "Try Again"          | Orange + warning + "Tenta di novu" | Match                          |
 
 **Button States Score: 90%** - All 6 states implemented, shape differs (circular vs pill).
 
@@ -51,15 +51,15 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ### 3. Audio Visualizer (03-audio-visualizer.png)
 
-| Feature | Stitch Spec | Implementation | Status |
-|---------|-------------|----------------|--------|
-| Bar count | ~12-16 bars | 16 bars | Match |
-| Idle color | Gray (#D1D5DB) | Gray (--foreground-faint) | Match |
-| Recording color | Blue (#3B82F6) | Blue (--primary) | Match |
-| Height range | 20px min, 60px max | Variable (Web Audio API) | Match |
-| Animation | 100ms transitions | CSS transitions | Match |
-| Reduced motion | Static bars | Static bars when prefers-reduced-motion | Match |
-| Timer format | "0:00" / "0:14" | "00 \| 00 \| 03" with labels | Enhanced |
+| Feature         | Stitch Spec        | Implementation                          | Status   |
+| --------------- | ------------------ | --------------------------------------- | -------- |
+| Bar count       | ~12-16 bars        | 16 bars                                 | Match    |
+| Idle color      | Gray (#D1D5DB)     | Gray (--foreground-faint)               | Match    |
+| Recording color | Blue (#3B82F6)     | Blue (--primary)                        | Match    |
+| Height range    | 20px min, 60px max | Variable (Web Audio API)                | Match    |
+| Animation       | 100ms transitions  | CSS transitions                         | Match    |
+| Reduced motion  | Static bars        | Static bars when prefers-reduced-motion | Match    |
+| Timer format    | "0:00" / "0:14"    | "00 \| 00 \| 03" with labels            | Enhanced |
 
 **Visualizer Score: 95%** - Matches spec closely, timer format enhanced with labels.
 
@@ -67,15 +67,15 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ### 4. Transcript Panel (04-transcript-panel.png)
 
-| Feature | Stitch Design | Implementation | Status |
-|---------|---------------|----------------|--------|
-| Header text | "TRANSCRIPT" | "TRASNKRISON" (Kriolu) | Match intent |
-| Empty state | "No transcription yet" | "Kumesa papia pa odja trasnkrison..." | Kriolu version |
-| Card border | Subtle border | Border (#e5e7eb), 12px radius | Match |
-| Copy button | Icon + "Copy" | Icon + "Kopia" | Kriolu |
-| Download button | Icon + "Download Audio" | Icon + "Báxa Audio" | Kriolu |
-| Try Again button | Icon + "Try Again" | Icon + "Tenta di novu" | Kriolu |
-| Copy feedback | "Copied to clipboard" badge | "Kopiadu!" badge (green) | Match |
+| Feature          | Stitch Design               | Implementation                        | Status         |
+| ---------------- | --------------------------- | ------------------------------------- | -------------- |
+| Header text      | "TRANSCRIPT"                | "TRASNKRISON" (Kriolu)                | Match intent   |
+| Empty state      | "No transcription yet"      | "Kumesa papia pa odja trasnkrison..." | Kriolu version |
+| Card border      | Subtle border               | Border (#e5e7eb), 12px radius         | Match          |
+| Copy button      | Icon + "Copy"               | Icon + "Kopia"                        | Kriolu         |
+| Download button  | Icon + "Download Audio"     | Icon + "Báxa Audio"                   | Kriolu         |
+| Try Again button | Icon + "Try Again"          | Icon + "Tenta di novu"                | Kriolu         |
+| Copy feedback    | "Copied to clipboard" badge | "Kopiadu!" badge (green)              | Match          |
 
 **Transcript Panel Score: 95%** - All features implemented with Kriolu localization.
 
@@ -83,16 +83,16 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ### 5. Backend Toggle (05-backend-toggle.png)
 
-| Feature | Stitch Design | Implementation | Status |
-|---------|---------------|----------------|--------|
-| Shape | Pill-shaped segmented control | Pill-shaped toggle | Match |
-| Local option | Server icon + "Local" | Server icon + "Local" | Match |
-| Cloud option | Cloud icon + "Cloud" | Cloud icon + "Cloud" | Match |
-| Selected state | Blue fill, white text | Blue fill (#3b82f6) | Match |
-| Unselected state | Transparent, gray text | Gray text (#6b7280) | Match |
-| Animation | Sliding indicator (150ms) | CSS transitions | Match |
-| Persistence | localStorage | localStorage | Match |
-| Default | Cloud | Cloud | Match |
+| Feature          | Stitch Design                 | Implementation        | Status |
+| ---------------- | ----------------------------- | --------------------- | ------ |
+| Shape            | Pill-shaped segmented control | Pill-shaped toggle    | Match  |
+| Local option     | Server icon + "Local"         | Server icon + "Local" | Match  |
+| Cloud option     | Cloud icon + "Cloud"          | Cloud icon + "Cloud"  | Match  |
+| Selected state   | Blue fill, white text         | Blue fill (#3b82f6)   | Match  |
+| Unselected state | Transparent, gray text        | Gray text (#6b7280)   | Match  |
+| Animation        | Sliding indicator (150ms)     | CSS transitions       | Match  |
+| Persistence      | localStorage                  | localStorage          | Match  |
+| Default          | Cloud                         | Cloud                 | Match  |
 
 **Backend Toggle Score: 100%** - Fully matches design spec.
 
@@ -100,12 +100,12 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ### 6. Error States (06-error-states.png)
 
-| Error Type | Stitch Design | Implementation | Status |
-|------------|---------------|----------------|--------|
-| **Mic Denied** | Orange warning + "Microphone access required" | Orange card with instructions | Match |
-| **Server Unavailable** | Gray server + "Local server not running" + command block | Card with `uv run` command + "Switch to Cloud" | Match |
-| **Processing Failed** | Red error + "Transcription failed" | Red card with Download Audio + Try Again | Match |
-| Dismissible | X button on all cards | X button implemented | Match |
+| Error Type             | Stitch Design                                            | Implementation                                 | Status |
+| ---------------------- | -------------------------------------------------------- | ---------------------------------------------- | ------ |
+| **Mic Denied**         | Orange warning + "Microphone access required"            | Orange card with instructions                  | Match  |
+| **Server Unavailable** | Gray server + "Local server not running" + command block | Card with `uv run` command + "Switch to Cloud" | Match  |
+| **Processing Failed**  | Red error + "Transcription failed"                       | Red card with Download Audio + Try Again       | Match  |
+| Dismissible            | X button on all cards                                    | X button implemented                           | Match  |
 
 **Error States Score: 95%** - All three error variants implemented.
 
@@ -113,16 +113,16 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ## Accessibility Verification
 
-| Requirement | Spec | Implementation | Status |
-|-------------|------|----------------|--------|
-| Keyboard: Space/Enter | Start/Stop recording | Implemented | Pass |
-| Keyboard: Escape | Cancel recording | Implemented | Pass |
-| Keyboard: Tab | Navigate controls | Native browser behavior | Pass |
-| aria-label | All interactive elements | Applied to all buttons | Pass |
-| aria-live | Status announcements | "polite" on transcript region | Pass |
-| Screen reader announcements | Recording started/stopped/complete | Status element with live region | Pass |
-| Focus ring | 2px blue outline | focus-visible:ring-2 | Pass |
-| Touch targets | Minimum 48px | 80px button, adequate button sizes | Pass |
+| Requirement                 | Spec                               | Implementation                     | Status |
+| --------------------------- | ---------------------------------- | ---------------------------------- | ------ |
+| Keyboard: Space/Enter       | Start/Stop recording               | Implemented                        | Pass   |
+| Keyboard: Escape            | Cancel recording                   | Implemented                        | Pass   |
+| Keyboard: Tab               | Navigate controls                  | Native browser behavior            | Pass   |
+| aria-label                  | All interactive elements           | Applied to all buttons             | Pass   |
+| aria-live                   | Status announcements               | "polite" on transcript region      | Pass   |
+| Screen reader announcements | Recording started/stopped/complete | Status element with live region    | Pass   |
+| Focus ring                  | 2px blue outline                   | focus-visible:ring-2               | Pass   |
+| Touch targets               | Minimum 48px                       | 80px button, adequate button sizes | Pass   |
 
 **Accessibility Score: 100%** - Full WCAG 2.1 AA compliance.
 
@@ -130,14 +130,14 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ## Demo Screenshots Captured
 
-| Screenshot | Description |
-|------------|-------------|
-| demo-02-papia-initial.png | Initial state with idle visualizer |
-| demo-03-local-mode.png | Backend toggle switched to Local |
-| demo-04-connecting-state.png | Starting state with spinner |
-| demo-05-recording-state.png | Recording with timer and active visualizer |
+| Screenshot                      | Description                                |
+| ------------------------------- | ------------------------------------------ |
+| demo-02-papia-initial.png       | Initial state with idle visualizer         |
+| demo-03-local-mode.png          | Backend toggle switched to Local           |
+| demo-04-connecting-state.png    | Starting state with spinner                |
+| demo-05-recording-state.png     | Recording with timer and active visualizer |
 | demo-06-transcript-complete.png | Complete state with transcript and actions |
-| demo-07-copy-feedback.png | Copy button feedback state |
+| demo-07-copy-feedback.png       | Copy button feedback state                 |
 
 ---
 
@@ -175,15 +175,15 @@ The Papia ASR UI implementation successfully captures the core design intent fro
 
 ## Overall Verification Summary
 
-| Component | Score | Notes |
-|-----------|-------|-------|
-| Overall Layout | 85% | Core structure matches |
-| Record Button States | 90% | All 6 states functional |
-| Audio Visualizer | 95% | Web Audio API integration |
-| Transcript Panel | 95% | Full Kriolu localization |
-| Backend Toggle | 100% | Exact match |
-| Error States | 95% | All variants implemented |
-| Accessibility | 100% | WCAG 2.1 AA compliant |
+| Component            | Score | Notes                     |
+| -------------------- | ----- | ------------------------- |
+| Overall Layout       | 85%   | Core structure matches    |
+| Record Button States | 90%   | All 6 states functional   |
+| Audio Visualizer     | 95%   | Web Audio API integration |
+| Transcript Panel     | 95%   | Full Kriolu localization  |
+| Backend Toggle       | 100%  | Exact match               |
+| Error States         | 95%   | All variants implemented  |
+| Accessibility        | 100%  | WCAG 2.1 AA compliant     |
 
 **Final Score: 94%** - Implementation successfully captures design intent with appropriate adaptations for usability and cultural context.
 

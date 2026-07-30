@@ -25,7 +25,7 @@ function mockProvider(response: string): LLMProvider {
 describe("parseSuggestions", () => {
   it("parses a strict JSON array", () => {
     const result = parseSuggestions(
-      '[{"text":"txuba","confidence":0.95},{"text":"chuva","confidence":0.4}]',
+      '[{"text":"txuba","confidence":0.95},{"text":"chuva","confidence":0.4}]'
     );
     expect(result).toEqual([
       { text: "txuba", confidence: 0.95 },
@@ -35,7 +35,7 @@ describe("parseSuggestions", () => {
 
   it("recovers from a fenced/markdown-wrapped response", () => {
     const result = parseSuggestions(
-      '```json\n[{"text":"txuba","confidence":0.9}]\n```',
+      '```json\n[{"text":"txuba","confidence":0.9}]\n```'
     );
     expect(result).toEqual([{ text: "txuba", confidence: 0.9 }]);
   });
@@ -48,31 +48,29 @@ describe("parseSuggestions", () => {
 
   it("filters out candidates without text", () => {
     const result = parseSuggestions(
-      '[{"text":"txuba"},{"confidence":0.5},{"text":""}]',
+      '[{"text":"txuba"},{"confidence":0.5},{"text":""}]'
     );
     expect(result).toEqual([{ text: "txuba" }]);
   });
 
   it("preserves rationale strings when present", () => {
     const result = parseSuggestions(
-      '[{"text":"txuba","rationale":"ALUPEC digraph"}]',
+      '[{"text":"txuba","rationale":"ALUPEC digraph"}]'
     );
-    expect(result).toEqual([
-      { text: "txuba", rationale: "ALUPEC digraph" },
-    ]);
+    expect(result).toEqual([{ text: "txuba", rationale: "ALUPEC digraph" }]);
   });
 });
 
 describe("suggest", () => {
   it("throws when apiKey is empty and no provider override", async () => {
-    await expect(
-      suggest(makeOptions({ apiKey: "" })),
-    ).rejects.toThrow(/apiKey is required/);
+    await expect(suggest(makeOptions({ apiKey: "" }))).rejects.toThrow(
+      /apiKey is required/
+    );
   });
 
   it("returns parsed candidates from a mocked provider", async () => {
     const provider = mockProvider(
-      '[{"text":"txuba","confidence":0.95},{"text":"txubinha","confidence":0.7}]',
+      '[{"text":"txuba","confidence":0.95},{"text":"txubinha","confidence":0.7}]'
     );
 
     const result = await suggest(makeOptions(), provider);
@@ -112,7 +110,7 @@ describe("suggest", () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     await expect(
-      suggest(makeOptions({ apiKey: "secret-leak-canary" }), provider),
+      suggest(makeOptions({ apiKey: "secret-leak-canary" }), provider)
     ).rejects.toThrow(/upstream failure/);
 
     for (const call of errorSpy.mock.calls) {

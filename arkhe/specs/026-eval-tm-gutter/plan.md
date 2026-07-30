@@ -119,27 +119,27 @@ StateField.update remaps ranges via Transaction.changes
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/skrebe-web/src/eval/runner.ts` | NEW — CLI entry. Fetches, scores, persists |
-| `packages/skrebe-web/src/eval/score.ts` | NEW — Pure scoring (extracted from Playwright spec) |
-| `packages/skrebe-web/src/eval/baseline.ts` | NEW — Load/compare/write baselines |
-| `packages/skrebe-web/src/eval/diff.ts` | NEW — Render markdown regression reports |
-| `packages/skrebe-web/src/eval/snapshot.ts` | NEW — Read/write JSON run files |
-| `packages/skrebe-web/src/eval/types.ts` | NEW — Shared types (PairResult, EvalSummary, BaselineDiff) |
-| `packages/skrebe-web/src/eval/score.test.ts` | NEW — Unit tests for scoring |
-| `packages/skrebe-web/vitest.eval.config.ts` | NEW — Eval-only vitest config |
-| `packages/skrebe-web/src/lib/editor/tm-gutter.ts` | NEW — Mirrors `segment-decorations.ts` |
-| `packages/skrebe-web/src/lib/editor/tm-gutter.test.ts` | NEW — StateField + dispatcher tests |
-| `arkhe/eval/README.md` | NEW — Directory layout docs |
-| `arkhe/eval/__fixtures__/example-baseline.json` | NEW — Reference snapshot shape |
-| `packages/skrebe-web/src/services/translateWithTM.ts` | ENHANCE — Return `segmentBands` |
-| `packages/skrebe-web/src/lib/editor/extensions.ts` | ENHANCE — `tmGutter?: boolean` option |
-| `packages/skrebe-web/src/components/Editor.tsx` | ENHANCE — `tmGutter` + `tmGutterData` props |
-| `packages/skrebe-web/src/components/EditorView.tsx` | ENHANCE — Wire `segmentBands` → gutter |
-| `packages/skrebe-web/e2e/llm-regression.spec.ts` | ENHANCE — Import from `src/eval/score` |
-| `packages/skrebe-web/src/app/globals.css` | ENHANCE — Add `cm-tm-exact`, `cm-tm-high-fuzzy`, `cm-tm-low-fuzzy` |
-| `packages/skrebe-web/package.json` | ENHANCE — `pnpm eval`, `pnpm test:eval` scripts |
+| File                                                   | Purpose                                                            |
+| ------------------------------------------------------ | ------------------------------------------------------------------ |
+| `packages/skrebe-web/src/eval/runner.ts`               | NEW — CLI entry. Fetches, scores, persists                         |
+| `packages/skrebe-web/src/eval/score.ts`                | NEW — Pure scoring (extracted from Playwright spec)                |
+| `packages/skrebe-web/src/eval/baseline.ts`             | NEW — Load/compare/write baselines                                 |
+| `packages/skrebe-web/src/eval/diff.ts`                 | NEW — Render markdown regression reports                           |
+| `packages/skrebe-web/src/eval/snapshot.ts`             | NEW — Read/write JSON run files                                    |
+| `packages/skrebe-web/src/eval/types.ts`                | NEW — Shared types (PairResult, EvalSummary, BaselineDiff)         |
+| `packages/skrebe-web/src/eval/score.test.ts`           | NEW — Unit tests for scoring                                       |
+| `packages/skrebe-web/vitest.eval.config.ts`            | NEW — Eval-only vitest config                                      |
+| `packages/skrebe-web/src/lib/editor/tm-gutter.ts`      | NEW — Mirrors `segment-decorations.ts`                             |
+| `packages/skrebe-web/src/lib/editor/tm-gutter.test.ts` | NEW — StateField + dispatcher tests                                |
+| `arkhe/eval/README.md`                                 | NEW — Directory layout docs                                        |
+| `arkhe/eval/__fixtures__/example-baseline.json`        | NEW — Reference snapshot shape                                     |
+| `packages/skrebe-web/src/services/translateWithTM.ts`  | ENHANCE — Return `segmentBands`                                    |
+| `packages/skrebe-web/src/lib/editor/extensions.ts`     | ENHANCE — `tmGutter?: boolean` option                              |
+| `packages/skrebe-web/src/components/Editor.tsx`        | ENHANCE — `tmGutter` + `tmGutterData` props                        |
+| `packages/skrebe-web/src/components/EditorView.tsx`    | ENHANCE — Wire `segmentBands` → gutter                             |
+| `packages/skrebe-web/e2e/llm-regression.spec.ts`       | ENHANCE — Import from `src/eval/score`                             |
+| `packages/skrebe-web/src/app/globals.css`              | ENHANCE — Add `cm-tm-exact`, `cm-tm-high-fuzzy`, `cm-tm-low-fuzzy` |
+| `packages/skrebe-web/package.json`                     | ENHANCE — `pnpm eval`, `pnpm test:eval` scripts                    |
 
 ---
 
@@ -168,6 +168,7 @@ Independent foundational changes that don't depend on each other.
 ## Dependencies & Risks
 
 ### Dependencies
+
 - `@codemirror/view` v6.39.9 — already installed (provides `gutter()`, `GutterMarker`)
 - `@papia/text-core` — already a workspace dep (provides `scoreALUPECCompliance`, `tmLookup`, `TMBand`)
 - `tsx` — verify it's a dev dep before Wave 2A; if not, add it
@@ -175,14 +176,14 @@ Independent foundational changes that don't depend on each other.
 
 ### Risks
 
-| Risk | Mitigation |
-|------|------------|
-| `tsx` not in deps blocks Wave 2A | Verify in package.json before starting; add as devDependency if missing |
-| `Transaction.changes` mapping doesn't preserve marker positions correctly under multi-paragraph deletes | Cover with explicit unit tests in `tm-gutter.test.ts`: delete one paragraph, split paragraph, merge two paragraphs |
+| Risk                                                                                                            | Mitigation                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `tsx` not in deps blocks Wave 2A                                                                                | Verify in package.json before starting; add as devDependency if missing                                                          |
+| `Transaction.changes` mapping doesn't preserve marker positions correctly under multi-paragraph deletes         | Cover with explicit unit tests in `tm-gutter.test.ts`: delete one paragraph, split paragraph, merge two paragraphs               |
 | Target-side `deriveSegments` produces different paragraph counts than source if user has manually edited target | Document: gutter only meaningful right after `translateWithTM`; on mismatch, skip decorations for unmappable indexes (defensive) |
-| LLM API rate limits during eval runs | 18 pairs × 1 call × Gemini 2.5 Flash is well under limits; add 200ms delay between calls if rate-limit responses observed |
-| Snapshots leak source/target text into git | Golden pairs are public test data; baseline files will be committed; `runs/` directory in `.gitignore` |
-| Hover tooltip primitive doesn't exist or is too heavy | Fallback path documented in FR-010 — minimal `title` attribute. Investigate during Wave 3A; choose path then |
+| LLM API rate limits during eval runs                                                                            | 18 pairs × 1 call × Gemini 2.5 Flash is well under limits; add 200ms delay between calls if rate-limit responses observed        |
+| Snapshots leak source/target text into git                                                                      | Golden pairs are public test data; baseline files will be committed; `runs/` directory in `.gitignore`                           |
+| Hover tooltip primitive doesn't exist or is too heavy                                                           | Fallback path documented in FR-010 — minimal `title` attribute. Investigate during Wave 3A; choose path then                     |
 
 ---
 
@@ -191,10 +192,12 @@ Independent foundational changes that don't depend on each other.
 **Selected Approach:** Option B — Pattern-Aligned
 
 **Alternatives Considered:**
+
 1. **Option A (minimal extension)** — rejected: eval tests would mix with `pnpm test:web` and call real LLMs in normal CI runs; gutter without dedicated extension file makes future evolution harder.
 2. **Option C (eval workspace package)** — rejected: workspace ceremony (`pnpm-workspace.yaml`, package.json, tsconfig.json, separate publish lifecycle) is premature for 3 source files of a developer-only tool.
 
 **Key Factors:**
+
 - **Pattern consistency** — `segment-decorations.ts` is the canonical decorations pattern; the gutter mirroring it makes review mechanical and reduces cognitive load for future maintainers.
 - **Test isolation** — eval calls real LLMs; isolating it via `vitest.eval.config.ts` keeps `pnpm test:web` deterministic and free.
 - **Additive API surface** — `segmentBands?` and `tmGutter?` are both optional, so the change is backward-compatible by construction; no migration burden.
@@ -207,32 +210,36 @@ Independent foundational changes that don't depend on each other.
 These types define the parallel-wave seams. Each wave depends on these shapes; once agreed, waves can land in any order without coordination.
 
 ### `TMBand` (already exists in `@papia/text-core`)
+
 ```ts
-type TMBand = '100%' | '95-99%' | '85-94%' | '75-84%';
+type TMBand = "100%" | "95-99%" | "85-94%" | "75-84%";
 ```
 
 ### `TMTranslationResult` extension (FR-006)
+
 ```ts
 interface TMTranslationResult {
   translation: string;
   tmHits: number;
   llmHits: number;
-  segmentBands?: (TMBand | null)[];   // ★ NEW — parallel to deriveSegments(source)
+  segmentBands?: (TMBand | null)[]; // ★ NEW — parallel to deriveSegments(source)
 }
 ```
 
 ### `TMGutterDecoration` (FR-007)
+
 ```ts
 interface TMGutterDecoration {
-  start: number;   // char offset in target document
-  end: number;     // char offset in target document
+  start: number; // char offset in target document
+  end: number; // char offset in target document
   band: TMBand;
-  matchedSource?: string;   // for FR-010 tooltip
-  matchedTarget?: string;   // for FR-010 tooltip
+  matchedSource?: string; // for FR-010 tooltip
+  matchedTarget?: string; // for FR-010 tooltip
 }
 ```
 
 ### Eval scoring types (FR-001, FR-003)
+
 ```ts
 interface PairResult {
   id: string;
@@ -240,19 +247,19 @@ interface PairResult {
   sourceText: string;
   translation: string;
   keywordHits: { found: string[]; missing: string[] };
-  acceptableHits: { matched: boolean; firstMatch: string | null };  // null when no acceptableKeywords
+  acceptableHits: { matched: boolean; firstMatch: string | null }; // null when no acceptableKeywords
   forbiddenHits: { found: string[] };
-  alupecScore: number;          // 0-100
+  alupecScore: number; // 0-100
   alupecViolations: number;
-  pass: boolean;                // all checks passed
+  pass: boolean; // all checks passed
 }
 
 interface EvalSummary {
-  schemaVersion: '1';
-  generatedAt: string;          // ISO timestamp
-  commit: string;               // short SHA
+  schemaVersion: "1";
+  generatedAt: string; // ISO timestamp
+  commit: string; // short SHA
   branch: string;
-  model: string;                // e.g., 'gemini-2.5-flash'
+  model: string; // e.g., 'gemini-2.5-flash'
   totalPairs: number;
   passCount: number;
   failCount: number;
@@ -260,28 +267,47 @@ interface EvalSummary {
 }
 
 interface BaselineDiff {
-  newlyPassing: string[];       // pair IDs
+  newlyPassing: string[]; // pair IDs
   newlyFailing: string[];
-  alupecRegressions: { id: string; before: number; after: number; delta: number }[];
+  alupecRegressions: {
+    id: string;
+    before: number;
+    after: number;
+    delta: number;
+  }[];
   hasRegressions: boolean;
 }
 ```
 
 ### Score module surface (FR-001)
+
 ```ts
 // src/eval/score.ts
-function checkKeywords(translation: string, expected: string[]): { found: string[]; missing: string[] };
-function checkAcceptable(translation: string, acceptable: string[] | undefined): { matched: boolean; firstMatch: string | null };
-function checkForbidden(translation: string, forbidden: string[] | undefined): { found: string[] };
+function checkKeywords(
+  translation: string,
+  expected: string[]
+): { found: string[]; missing: string[] };
+function checkAcceptable(
+  translation: string,
+  acceptable: string[] | undefined
+): { matched: boolean; firstMatch: string | null };
+function checkForbidden(
+  translation: string,
+  forbidden: string[] | undefined
+): { found: string[] };
 function scoreGoldenPair(pair: GoldenPair, translation: string): PairResult;
 ```
 
 ### TM gutter module surface (FR-007)
+
 ```ts
 // src/lib/editor/tm-gutter.ts (mirrors segment-decorations.ts API)
 const setTMGutterDecorations: StateEffectType<TMGutterDecoration[]>;
 const tmGutterField: StateField<DecorationSet>;
-function updateTMGutterDecorations(view: EditorView, decorations: TMGutterDecoration[]): void;
+function updateTMGutterDecorations(
+  view: EditorView,
+  decorations: TMGutterDecoration[]
+): void;
 ```
 
 ---

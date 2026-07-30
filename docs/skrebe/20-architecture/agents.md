@@ -16,15 +16,15 @@ ingest → segment → translate → checks → repair → QA → export
 
 ### Tool Contracts
 
-| Tool | Signature | Input | Output |
-|------|-----------|-------|--------|
-| ingest | `ingest_input(input: str)` | path or URL | bundle |
-| segment | `segment_bundle(bundle: dict)` | bundle | bundle with segments |
-| translate | `translate_bundle(bundle: dict, constraints: dict)` | bundle + rules | translated bundle |
-| checks | `run_checks(bundle: dict, constraints: dict)` | bundle | annotations[] |
-| repair | `repair_bundle(bundle: dict, annotations: list, constraints: dict)` | bundle + findings | fixed bundle |
-| qa | `qa_report(bundle: dict, annotations: list)` | bundle | report |
-| export | `export_outputs(bundle: dict, out_dir: str)` | bundle | files dict |
+| Tool      | Signature                                                           | Input             | Output               |
+| --------- | ------------------------------------------------------------------- | ----------------- | -------------------- |
+| ingest    | `ingest_input(input: str)`                                          | path or URL       | bundle               |
+| segment   | `segment_bundle(bundle: dict)`                                      | bundle            | bundle with segments |
+| translate | `translate_bundle(bundle: dict, constraints: dict)`                 | bundle + rules    | translated bundle    |
+| checks    | `run_checks(bundle: dict, constraints: dict)`                       | bundle            | annotations[]        |
+| repair    | `repair_bundle(bundle: dict, annotations: list, constraints: dict)` | bundle + findings | fixed bundle         |
+| qa        | `qa_report(bundle: dict, annotations: list)`                        | bundle            | report               |
+| export    | `export_outputs(bundle: dict, out_dir: str)`                        | bundle            | files dict           |
 
 ## Document Bundle Interoperability
 
@@ -52,13 +52,13 @@ The Python agents must produce/consume the same bundle shape as Skrebe-web.
 
 ## Constraints
 
-| Type | Requirement |
-|------|-------------|
-| Orthography | ALUPEC required |
-| Dialect | Brava preferred (not constrained) |
-| Preserve | Numbers, URLs, emails, handles, IDs |
-| Structure | Do not break Markdown formatting |
-| Glossary | must/avoid/should term policies |
+| Type        | Requirement                         |
+| ----------- | ----------------------------------- |
+| Orthography | ALUPEC required                     |
+| Dialect     | Brava preferred (not constrained)   |
+| Preserve    | Numbers, URLs, emails, handles, IDs |
+| Structure   | Do not break Markdown formatting    |
+| Glossary    | must/avoid/should term policies     |
 
 ## Human-in-the-Loop Gates
 
@@ -80,6 +80,7 @@ skrebe-agents translate --input <path_or_url> --out <dir> [--glossary <path>]
 ```
 
 Outputs:
+
 - `out/bundle.papia.json`
 - `out/output.md`
 - `out/run.log`
@@ -117,6 +118,7 @@ Outputs:
 ## LLM Configuration
 
 Environment variables (optional):
+
 - `SKREBE_LLM_PROVIDER` — "openai", "anthropic", "gemini"
 - `SKREBE_LLM_MODEL` — model identifier
 - `SKREBE_API_KEY` — provider API key
@@ -125,16 +127,16 @@ Without these, CLI runs with deterministic placeholder output.
 
 ## Risks and Mitigations
 
-| Risk | Mitigation |
-|------|------------|
+| Risk                | Mitigation                                                   |
+| ------------------- | ------------------------------------------------------------ |
 | Markdown corruption | Conservative rule-based edits; structure preservation checks |
-| Meaning drift | Segment-level translation; back-translation spot checks |
-| Cost/latency | Caching; batch similar segments; model selection |
-| Eval gaps | Build regression test set; human review sampling |
-| Dialect variance | Brava-leaning but flexible; glossary-based enforcement |
-| Schema drift | JSON Schema validation; version field; sync protocol with TS |
-| Privacy | Local-first default; no data sent without explicit config |
-| Glossary coverage | Iterative expansion; "must" vs "should" distinction |
+| Meaning drift       | Segment-level translation; back-translation spot checks      |
+| Cost/latency        | Caching; batch similar segments; model selection             |
+| Eval gaps           | Build regression test set; human review sampling             |
+| Dialect variance    | Brava-leaning but flexible; glossary-based enforcement       |
+| Schema drift        | JSON Schema validation; version field; sync protocol with TS |
+| Privacy             | Local-first default; no data sent without explicit config    |
+| Glossary coverage   | Iterative expansion; "must" vs "should" distinction          |
 
 ## Related Docs
 

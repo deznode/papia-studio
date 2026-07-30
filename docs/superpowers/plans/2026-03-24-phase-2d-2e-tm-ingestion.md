@@ -14,27 +14,28 @@
 
 ## File Structure
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `packages/skrebe-web/src/hooks/useTMIngestion.ts` | Create | Hook: handleApproval, handleUnapproval, isAligned |
-| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | Modify | Wire hook + mismatch warning |
+| File                                               | Action | Responsibility                                    |
+| -------------------------------------------------- | ------ | ------------------------------------------------- |
+| `packages/skrebe-web/src/hooks/useTMIngestion.ts`  | Create | Hook: handleApproval, handleUnapproval, isAligned |
+| `packages/skrebe-web/src/app/editor/[id]/page.tsx` | Modify | Wire hook + mismatch warning                      |
 
 ---
 
 ### Task 1: Create useTMIngestion hook
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/hooks/useTMIngestion.ts`
 
 - [ ] **Step 1: Create the hook file**
 
 ```typescript
-'use client';
+"use client";
 
-import { useCallback, useMemo, useRef } from 'react';
-import type { DocumentBundle } from '@papia/text-core';
-import { deriveSegments, normalizeText, LANGUAGE } from '@papia/text-core';
-import { TranslationMemoryService } from '@/lib/storage/translation-memory';
+import { useCallback, useMemo, useRef } from "react";
+import type { DocumentBundle } from "@papia/text-core";
+import { deriveSegments, normalizeText, LANGUAGE } from "@papia/text-core";
+import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 
 export interface UseTMIngestionResult {
   /** Call from handleReviewEvent when type === 'approved' */
@@ -86,9 +87,7 @@ export function useTMIngestion(
 
       // Find the segment's index in stored segments
       const storedSegments = b.target.segments ?? [];
-      const segmentIndex = storedSegments.findIndex(
-        (s) => s.id === segmentId
-      );
+      const segmentIndex = storedSegments.findIndex((s) => s.id === segmentId);
       if (segmentIndex === -1) {
         console.warn(`[TM] Segment ${segmentId} not found in bundle`);
         return;
@@ -98,9 +97,7 @@ export function useTMIngestion(
       const sourcePara = sourceParas[segmentIndex];
       const targetPara = targetParas[segmentIndex];
       if (!sourcePara || !targetPara) {
-        console.warn(
-          `[TM] Paragraph at index ${segmentIndex} not found`
-        );
+        console.warn(`[TM] Paragraph at index ${segmentIndex} not found`);
         return;
       }
 
@@ -116,7 +113,7 @@ export function useTMIngestion(
         sourceLanguage: LANGUAGE.ENGLISH,
         targetLanguage: LANGUAGE.KRIOLU,
       }).catch((err) => {
-        console.error('[TM] Failed to store entry:', err);
+        console.error("[TM] Failed to store entry:", err);
       });
     },
     [] // stable — reads from bundleRef
@@ -127,12 +124,11 @@ export function useTMIngestion(
       const b = bundleRef.current;
       if (!b) return;
 
-      TranslationMemoryService.deleteBySegment(
-        b.meta.id,
-        segmentId
-      ).catch((err) => {
-        console.error('[TM] Failed to delete entry:', err);
-      });
+      TranslationMemoryService.deleteBySegment(b.meta.id, segmentId).catch(
+        (err) => {
+          console.error("[TM] Failed to delete entry:", err);
+        }
+      );
     },
     [] // stable — reads from bundleRef
   );
@@ -167,6 +163,7 @@ EOF
 ### Task 2: Wire useTMIngestion into editor page + add mismatch warning
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 This is the most delicate task — the editor page is 1200+ lines. We make three targeted changes:
@@ -179,6 +176,7 @@ This is the most delicate task — the editor page is 1200+ lines. We make three
 - [ ] **Step 1: Read the editor page**
 
 Read `packages/skrebe-web/src/app/editor/[id]/page.tsx` to locate the exact insertion points. Key locations:
+
 - Imports section (top of file)
 - After `useSegments` hook call (~line 412)
 - `handleReviewEvent` callback (~line 386)
@@ -198,48 +196,50 @@ import { useTMIngestion } from "@/hooks/useTMIngestion";
 After the `useSegments` destructuring block (after ~line 416), add:
 
 ```typescript
-  // Translation Memory ingestion on segment approval/unapproval
-  const tmIngestion = useTMIngestion(bundle);
+// Translation Memory ingestion on segment approval/unapproval
+const tmIngestion = useTMIngestion(bundle);
 ```
 
 - [ ] **Step 4: Modify handleReviewEvent to trigger TM ingestion on approval**
 
 The current `handleReviewEvent` (lines 386-394) is:
+
 ```typescript
-  const handleReviewEvent = useCallback(
-    (event: Omit<ReviewEvent, "id" | "timestamp">) => {
-      setBundle((prev) => {
-        if (!prev) return prev;
-        return addReviewEvent(prev, event);
-      });
-    },
-    []
-  );
+const handleReviewEvent = useCallback(
+  (event: Omit<ReviewEvent, "id" | "timestamp">) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return addReviewEvent(prev, event);
+    });
+  },
+  []
+);
 ```
 
 Replace with:
+
 ```typescript
-  const handleReviewEvent = useCallback(
-    (event: Omit<ReviewEvent, "id" | "timestamp">) => {
-      setBundle((prev) => {
-        if (!prev) return prev;
-        return addReviewEvent(prev, event);
-      });
-      // TM ingestion: store approved segment as translation pair
-      if (event.type === "approved" && event.segmentId) {
-        tmIngestion.handleApproval(event.segmentId);
-      }
-      // TM cleanup: remove entry when reconciler demotes approved → edited
-      if (
-        event.type === "edited" &&
-        event.segmentId &&
-        (event.data as Record<string, unknown>)?.from === "approved"
-      ) {
-        tmIngestion.handleUnapproval(event.segmentId);
-      }
-    },
-    [tmIngestion]
-  );
+const handleReviewEvent = useCallback(
+  (event: Omit<ReviewEvent, "id" | "timestamp">) => {
+    setBundle((prev) => {
+      if (!prev) return prev;
+      return addReviewEvent(prev, event);
+    });
+    // TM ingestion: store approved segment as translation pair
+    if (event.type === "approved" && event.segmentId) {
+      tmIngestion.handleApproval(event.segmentId);
+    }
+    // TM cleanup: remove entry when reconciler demotes approved → edited
+    if (
+      event.type === "edited" &&
+      event.segmentId &&
+      (event.data as Record<string, unknown>)?.from === "approved"
+    ) {
+      tmIngestion.handleUnapproval(event.segmentId);
+    }
+  },
+  [tmIngestion]
+);
 ```
 
 Note: `tmIngestion.handleApproval` and `tmIngestion.handleUnapproval` are stable (empty deps via ref pattern), so `[tmIngestion]` is effectively stable too. The `handleReviewEvent` dependency array will not cause re-render cascades.
@@ -247,12 +247,14 @@ Note: `tmIngestion.handleApproval` and `tmIngestion.handleUnapproval` are stable
 - [ ] **Step 5: Add TM unapproval to keyboard shortcut handler**
 
 In the keyboard handler (~line 952-953), the current code is:
+
 ```typescript
             if (seg.status === "approved") {
               unapproveSegment(seg.id);
 ```
 
 Replace with:
+
 ```typescript
             if (seg.status === "approved") {
               unapproveSegment(seg.id);
@@ -262,6 +264,7 @@ Replace with:
 - [ ] **Step 6: Add paragraph mismatch warning in footer**
 
 Find the approved count display in the footer (~line 1248-1257):
+
 ```typescript
               {totalCount > 0 && (
                 <>
@@ -276,6 +279,7 @@ Find the approved count display in the footer (~line 1248-1257):
 ```
 
 Replace with:
+
 ```typescript
               {totalCount > 0 && (
                 <>

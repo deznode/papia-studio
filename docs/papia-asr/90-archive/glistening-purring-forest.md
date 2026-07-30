@@ -6,7 +6,9 @@
 ## UI Design: `/papia` Route
 
 ### Design Philosophy
+
 Following the Skrebe "Obsidian Light + Linear" aesthetic:
+
 - Content-first, minimal chrome
 - Clear state communication (action-oriented labels)
 - Accessible by default (keyboard, screen reader, reduced motion)
@@ -107,24 +109,34 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 
 ### RecordButton States
 
-| State | Visual | Label | Color | Animation |
-|-------|--------|-------|-------|-----------|
-| **Initial** | ◯ Mic icon | "Start Recording" | `--primary` | None |
-| **Starting** | ◯ Spinner | "Connecting..." | `--muted` | Spin |
-| **Recording** | ● Solid circle | "Stop Recording" | `--destructive` | Pulse (2s) |
-| **Processing** | ◯ Spinner | "Transcribing..." | `--muted` | Spin |
-| **Complete** | ◯ Mic icon | "Record Again" | `--primary` | None |
-| **Error** | ⚠ Warning icon | "Try Again" | `--warning` | None |
+| State          | Visual         | Label             | Color           | Animation  |
+| -------------- | -------------- | ----------------- | --------------- | ---------- |
+| **Initial**    | ◯ Mic icon     | "Start Recording" | `--primary`     | None       |
+| **Starting**   | ◯ Spinner      | "Connecting..."   | `--muted`       | Spin       |
+| **Recording**  | ● Solid circle | "Stop Recording"  | `--destructive` | Pulse (2s) |
+| **Processing** | ◯ Spinner      | "Transcribing..." | `--muted`       | Spin       |
+| **Complete**   | ◯ Mic icon     | "Record Again"    | `--primary`     | None       |
+| **Error**      | ⚠ Warning icon | "Try Again"       | `--warning`     | None       |
 
 ### Pulse Animation (CSS)
+
 ```css
 @keyframes recording-pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.05); opacity: 0.8; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recording-pulse { animation: none; }
+  .recording-pulse {
+    animation: none;
+  }
 }
 ```
 
@@ -133,6 +145,7 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 ## Error States
 
 ### Microphone Permission Denied
+
 ```
 ┌─────────────────────────────────────────┐
 │  ⚠ Microphone Access Required           │
@@ -146,6 +159,7 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 ```
 
 ### Backend Unavailable
+
 ```
 ┌─────────────────────────────────────────┐
 │  ⚠ Transcription Service Unavailable    │
@@ -161,6 +175,7 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 ```
 
 ### Processing Failed (Critical: Never lose audio)
+
 ```
 ┌─────────────────────────────────────────┐
 │  ⚠ Transcription Failed                 │
@@ -182,10 +197,12 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
    - `Tab`: Navigate controls
 
 2. **ARIA Labels**
+
    ```html
    <button aria-label="Start recording" aria-pressed="false">
-   <div role="status" aria-live="polite">Recording in progress</div>
-   <div role="region" aria-label="Transcript">...</div>
+     <div role="status" aria-live="polite">Recording in progress</div>
+     <div role="region" aria-label="Transcript">...</div>
+   </button>
    ```
 
 3. **Screen Reader Announcements**
@@ -236,6 +253,7 @@ packages/inference/src/
 ```
 
 ### Endpoints
+
 - `POST /api/transcribe` - Accept audio file, return transcript
 - `GET /api/health` - Server status + model info
 
@@ -244,11 +262,13 @@ packages/inference/src/
 ## Implementation Tasks
 
 ### Phase 1a: Backend (FastAPI)
+
 1. Create `http_server.py` with FastAPI + CORS
 2. Add `transcribe_bytes()` to `transcriber.py`
 3. Test with curl
 
 ### Phase 1b: Frontend Core
+
 1. Create `/papia` route with layout
 2. Build `RecordButton` with 6 states
 3. Build `useAudioRecorder` hook
@@ -256,11 +276,13 @@ packages/inference/src/
 5. Wire up transcript display
 
 ### Phase 1c: Visual Feedback
+
 1. Add `AudioVisualizer` component
 2. Add `RecordingTimer` component
 3. Add pulse animation
 
 ### Phase 1d: Error Handling & Accessibility
+
 1. Handle all error states
 2. Add ARIA labels and live regions
 3. Add keyboard shortcuts

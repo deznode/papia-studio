@@ -15,6 +15,7 @@
 ### Task 1: Add `packageManager` field to root `package.json`
 
 **Files:**
+
 - Modify: `package.json:24-27`
 
 - [ ] **Step 1: Add `packageManager` field**
@@ -46,6 +47,7 @@ git commit -m "chore: pin pnpm version via packageManager field"
 ### Task 2: Create composite action `.github/actions/setup-node-pnpm/action.yml`
 
 **Files:**
+
 - Create: `.github/actions/setup-node-pnpm/action.yml`
 
 - [ ] **Step 1: Create the directory**
@@ -57,21 +59,21 @@ Run: `mkdir -p .github/actions/setup-node-pnpm`
 Create `.github/actions/setup-node-pnpm/action.yml`:
 
 ```yaml
-name: 'Setup Node & pnpm'
-description: 'Configure Node.js and pnpm with caching for Papia Studio'
+name: "Setup Node & pnpm"
+description: "Configure Node.js and pnpm with caching for Papia Studio"
 
 inputs:
   node-version-file:
-    description: 'File containing Node.js version'
+    description: "File containing Node.js version"
     required: false
-    default: '.nvmrc'
+    default: ".nvmrc"
   install-dependencies:
-    description: 'Whether to run pnpm install'
+    description: "Whether to run pnpm install"
     required: false
-    default: 'true'
+    default: "true"
 
 runs:
-  using: 'composite'
+  using: "composite"
   steps:
     - name: Setup pnpm
       uses: pnpm/action-setup@v4
@@ -111,6 +113,7 @@ git commit -m "ci: add reusable setup-node-pnpm composite action"
 ### Task 3: Create `.github/workflows/ci.yml`
 
 **Files:**
+
 - Create: `.github/workflows/ci.yml`
 
 - [ ] **Step 1: Write the CI workflow**
@@ -124,15 +127,15 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - '**/*.md'
-      - '**/README*'
-      - 'docs/**'
+      - "**/*.md"
+      - "**/README*"
+      - "docs/**"
   pull_request:
     branches: [main]
     paths-ignore:
-      - '**/*.md'
-      - '**/README*'
-      - 'docs/**'
+      - "**/*.md"
+      - "**/README*"
+      - "docs/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -152,7 +155,7 @@ jobs:
         uses: astral-sh/setup-uv@v8
         with:
           enable-cache: true
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Run ESLint and Ruff
         run: |
@@ -188,7 +191,7 @@ jobs:
         uses: astral-sh/setup-uv@v8
         with:
           enable-cache: true
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install dependencies
         run: uv sync
@@ -289,6 +292,7 @@ After CI passes, if you want to confirm docs-only changes are skipped, push a do
 - [ ] **Step 4: Merge PR**
 
 Once CI is green:
+
 ```bash
 gh pr merge --squash
 ```

@@ -61,17 +61,17 @@
 
 ## Quality gates (final)
 
-| Gate | Result |
-|---|---|
-| `pnpm -C packages/vscode-papia test` | 186/186 passed |
-| `pnpm -C packages/vscode-papia typecheck` | clean |
-| `pnpm -C packages/vscode-papia lint` | clean |
-| `pnpm -C packages/vscode-papia build` | dist/extension.js (1.0 MB; matches v0.1.0) |
-| `pnpm -C packages/vscode-papia package` | `vscode-papia-0.2.0.vsix` (145.6 KB) |
-| `pnpm -C packages/text-core test` | 474/474 passed (incl. 9 new) |
-| `pnpm -C packages/text-core lint` | clean |
-| `pnpm -C packages/text-core build:cspell-dict` | 3265 entries, deterministic |
-| `pnpm test` (all packages) | 1028 tests pass across text-core, llm-core, vscode-papia, skrebe-web, inference |
+| Gate                                           | Result                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm -C packages/vscode-papia test`           | 186/186 passed                                                                  |
+| `pnpm -C packages/vscode-papia typecheck`      | clean                                                                           |
+| `pnpm -C packages/vscode-papia lint`           | clean                                                                           |
+| `pnpm -C packages/vscode-papia build`          | dist/extension.js (1.0 MB; matches v0.1.0)                                      |
+| `pnpm -C packages/vscode-papia package`        | `vscode-papia-0.2.0.vsix` (145.6 KB)                                            |
+| `pnpm -C packages/text-core test`              | 474/474 passed (incl. 9 new)                                                    |
+| `pnpm -C packages/text-core lint`              | clean                                                                           |
+| `pnpm -C packages/text-core build:cspell-dict` | 3265 entries, deterministic                                                     |
+| `pnpm test` (all packages)                     | 1028 tests pass across text-core, llm-core, vscode-papia, skrebe-web, inference |
 
 ---
 
@@ -89,8 +89,8 @@
    {
      "import": ["@papia/cspell-kea/cspell-ext.json"],
      "overrides": [
-       { "filename": "**/{*.kea,kea}.{md,mdx}", "dictionaries": ["kea"] }
-     ]
+       { "filename": "**/{*.kea,kea}.{md,mdx}", "dictionaries": ["kea"] },
+     ],
    }
    ```
    Open `kea.mdx`. **Expected:** CSpell stops flagging valid Kriolu words like "diskubri", "Kabu", "morabeza".
@@ -100,6 +100,7 @@
 ## Files changed
 
 **Created (12):**
+
 - `packages/vscode-papia/src/utils/kriolu-detection.ts`
 - `packages/vscode-papia/src/utils/__tests__/kriolu-detection.test.ts`
 - `packages/text-core/scripts/build-cspell-dict.mjs`
@@ -114,6 +115,7 @@
 - `arkhe/specs/032-vscode-papia-kriolu-detection/summary.md` (this file)
 
 **Modified (8):**
+
 - `packages/vscode-papia/package.json` — version bump + new setting
 - `packages/vscode-papia/src/commands/lint-active.ts` — gate + new dep
 - `packages/vscode-papia/src/commands/lint-workspace.ts` — gate + skipped count

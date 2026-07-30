@@ -10,7 +10,8 @@ export function buildMain(io: ResolvedIO = resolveIo({})) {
     meta: {
       name: "papia",
       version: pkg.version,
-      description: "Papia Studio CLI for ALUPEC linting, fixing, and AI suggestions.",
+      description:
+        "Papia Studio CLI for ALUPEC linting, fixing, and AI suggestions.",
     },
     subCommands: {
       lint: lintCommand(io),

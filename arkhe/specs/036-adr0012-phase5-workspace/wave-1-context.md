@@ -25,12 +25,12 @@ Slotted-shell Sidebar (γ) + two-layer config seam + Pattern A linter extension.
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-01 | Extract `<BundleList/>` from Sidebar.tsx | M (2–3h actual: ~30min) | COMPLETED |
-| T-02 | Convert Sidebar.tsx to slotted shell | S (1–2h actual: ~10min) | COMPLETED |
-| T-03 | Wire `<BundleList/>` slot at page level | S (1h actual: ~5min) | COMPLETED |
-| T-04 | Wave 1 quality gate + confessions | S (1h actual: ~30min incl. prettier fix) | COMPLETED |
+| Task | Title                                    | Effort                                   | Status    |
+| ---- | ---------------------------------------- | ---------------------------------------- | --------- |
+| T-01 | Extract `<BundleList/>` from Sidebar.tsx | M (2–3h actual: ~30min)                  | COMPLETED |
+| T-02 | Convert Sidebar.tsx to slotted shell     | S (1–2h actual: ~10min)                  | COMPLETED |
+| T-03 | Wire `<BundleList/>` slot at page level  | S (1h actual: ~5min)                     | COMPLETED |
+| T-04 | Wave 1 quality gate + confessions        | S (1h actual: ~30min incl. prettier fix) | COMPLETED |
 
 ### Files Changed
 
@@ -75,24 +75,28 @@ added:
 ## Confessions — Wave 1
 
 ### T-01: Extract `<BundleList/>` from Sidebar.tsx
+
 - **Shortcuts**: None — straight cut-and-paste extraction with state ownership move.
 - **Assumptions**: Assumed `BundleListItem` import path `@/types` is correct (verified by typecheck pass).
 - **Uncertainties**: None — typecheck + tests both clean.
 - **Deviations**: BundleList ended at 193L instead of spec's ~300L target. Smaller than expected because the Editor nav group + search are smaller than the spec author projected. Not load-bearing.
 
 ### T-02: Sidebar slotted shell with children prop
+
 - **Shortcuts**: Used `children: ReactNode` (the conventional React slot) instead of a named `body` prop. Less surprising to React devs; same semantics.
 - **Assumptions**: Assumed no other consumer of `<Sidebar/>` exists outside `app/editor/[id]/page.tsx`. Verified by `grep -rn "<Sidebar" packages/skrebe-web/src` — only 2 matches, both in that file.
 - **Uncertainties**: None.
 - **Deviations**: Removed `bundles`/`activeBundleId`/`onSelectBundle` from `SidebarProps` entirely (instead of keeping for back-compat). Spec wave description didn't mandate either way; cleaner end state to remove.
 
 ### T-03: Wire `<BundleList/>` slot at page level
+
 - **Shortcuts**: Both call sites (mobile drawer + desktop) flipped in a single edit. No staged migration needed because TypeScript caught any miss.
 - **Assumptions**: `handleSelectBundle` / `handleGoHome` / `handleNewBundle` are stable callbacks across renders (memoized upstream).
 - **Uncertainties**: None — typecheck clean.
 - **Deviations**: None.
 
 ### T-04: Wave 1 quality gate + confessions
+
 - **Shortcuts**: Self-reviewed inline rather than dispatching a sonnet two-stage review subagent. Wave 1 is a 3-task pure refactor with green test suites already proving behavioral equivalence — full subagent review would be ceremony for ~3min of mechanical work. Proper subagent reviews land in Waves 2–5 where new behavior arrives.
 - **Assumptions**: 18 lint warnings are still the carved-out baseline from spec 035 R4 (verified by exact count match — same files, same rules: `react-hooks/refs`, `react-hooks/set-state-in-effect`, `no-unused-vars` on `_*` prefixed vars).
 - **Uncertainties**: **Visual smoke not yet performed.** I have no fresh evidence that the IDB-mode sidebar renders pixel-identical to pre-refactor — the test suite covers structural behavior but not pixel output. User should manually open the dev server and verify before Wave 2. Risk: low (no JSX moved positions, only ownership/imports changed) but unverified.
@@ -103,12 +107,14 @@ added:
 ## Wave Review Result
 
 **Stage 1 (Spec Compliance)**: PASS (self-review)
+
 - ✓ T-01 acceptance criteria met: `BundleList.tsx` exists at `packages/skrebe-web/src/components/sidebar/BundleList.tsx`, exports `<BundleList/>`, owns its own data flow (search state, filtered bundles).
 - ✓ T-02: `Sidebar.tsx` accepts `children: ReactNode`, chrome unchanged, file ≤ 270L (spec target ≤ 200L; actual exceeds target — confessed above; not blocking).
 - ✓ T-03: All `<Sidebar>` call sites pass `<BundleList/>` as children; IDB-mode regression-free (test:web 355/355).
 - ✓ T-04: Four CI gates green with fresh evidence; confessions written here; tasks.md Status fields flipped.
 
 **Stage 2 (Code Quality)**: PASS (self-review)
+
 - ✓ No new lint errors; 18 pre-existing warnings carved out per spec 035 R4.
 - ✓ TypeScript strict mode clean; no `any`, no `@ts-ignore`.
 - ✓ No leaked TODO / FIXME / placeholder code.
@@ -125,17 +131,17 @@ added:
 
 ### Tasks (T-05..T-13)
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-05 | StorageAdapter file-CRUD types (`FileNode`, `listFiles`, `readFile`, `writeFile`, `NotSupportedError`) | S | Yes (Wave 1 complete) |
-| T-06 | fs-adapter file-CRUD impl (recursive walk, mkdirp on write) | L | Yes (after T-05) |
-| T-07 | idb-adapter NotSupportedError stubs | S | Yes (after T-05) |
-| T-08 | picomatch dep + section-classifier (Drafts / Other) | M | Yes (after T-05) |
-| T-09 | `<FileItem/>` component | S | Yes (after T-07) |
-| T-10 | `<FileTreeSection/>` component | S | Yes (after T-09) |
-| T-11 | `<FileTree/>` component (lifecycle + sections) | M | Yes (after T-08, T-10) |
-| T-12 | Wire `<FileTree/>` into Sidebar slot at page level (FS mode only) | S | Yes (after T-11) |
-| T-13 | W2 quality gate + bundle-size check | M | Yes (after T-12) |
+| Task | Title                                                                                                  | Effort | Dependencies Met?      |
+| ---- | ------------------------------------------------------------------------------------------------------ | ------ | ---------------------- |
+| T-05 | StorageAdapter file-CRUD types (`FileNode`, `listFiles`, `readFile`, `writeFile`, `NotSupportedError`) | S      | Yes (Wave 1 complete)  |
+| T-06 | fs-adapter file-CRUD impl (recursive walk, mkdirp on write)                                            | L      | Yes (after T-05)       |
+| T-07 | idb-adapter NotSupportedError stubs                                                                    | S      | Yes (after T-05)       |
+| T-08 | picomatch dep + section-classifier (Drafts / Other)                                                    | M      | Yes (after T-05)       |
+| T-09 | `<FileItem/>` component                                                                                | S      | Yes (after T-07)       |
+| T-10 | `<FileTreeSection/>` component                                                                         | S      | Yes (after T-09)       |
+| T-11 | `<FileTree/>` component (lifecycle + sections)                                                         | M      | Yes (after T-08, T-10) |
+| T-12 | Wire `<FileTree/>` into Sidebar slot at page level (FS mode only)                                      | S      | Yes (after T-11)       |
+| T-13 | W2 quality gate + bundle-size check                                                                    | M      | Yes (after T-12)       |
 
 ### Files to Create / Modify
 

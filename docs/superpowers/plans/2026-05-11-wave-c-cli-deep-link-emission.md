@@ -19,51 +19,61 @@
 _Read on 2026-05-12. Files inspected: `cli.ts`, `command.ts`, `commands/lint.ts`, `reporters/index.ts`, `reporters/json.ts`, `reporters/text.ts`, `core/diagnostic.ts`, `core/load-input.ts`._
 
 ### CLI parser library
+
 **`citty`** (not Commander, not hand-rolled). Entry point is `runMain(main)` from `citty`. Commands are defined via `defineCommand({ meta, args, run })`. Flag types are declared inline in the `args` object of each command. To add new flags, add entries to `lint.ts`'s `args` object — no separate option-registration step.
 
 ### Exact `Reporter` interface
+
 ```typescript
 // reporters/index.ts
 export interface Reporter {
   format(diagnostics: Diagnostic[], summary: ReporterSummary): string;
 }
 ```
+
 Both existing reporters (`TextReporter`, `JsonReporter`) are **classes** that implement this interface. `createReporter(name, opts)` is the dispatch factory — it returns an instance, not a function.
 
 **Critical mismatch vs. plan snippets (Tasks 4–5):** The plan's `markdownReporter(result, opts)` snippet is a **standalone function** with a completely different signature (`result: { workspaceRoot, files: [] }`, no `diagnostics[]` or `summary`). That signature does **not** fit the `Reporter` interface. The markdown reporter must either:
+
 - (a) Implement `Reporter` with `format(diagnostics, summary)` — but then `workspaceRoot`, `relPath`, and `absPath` per file cannot come through that interface without extension; or
 - (b) Be a class with extra constructor options that holds `workspaceRoot` + a pre-grouped file map, receiving the flat `diagnostics[]` in `format()` and re-grouping by `d.filePath`.
 
 Option (b) is the least disruptive — it keeps the `Reporter` interface intact and lets `createReporter` stay the sole dispatch point. The plan's standalone-function approach requires a parallel dispatch path that bypasses the `Reporter` interface entirely. **Implementers must choose one of these two approaches and update Task 4's snippet accordingly.**
 
 ### Exact `Diagnostic` interface fields
+
 ```typescript
 interface Diagnostic {
   ruleId: string;
   severity: "error" | "warning" | "info";
   message: string;
-  filePath: string | null;   // single file path, not grouped by file
+  filePath: string | null; // single file path, not grouped by file
   line: number;
   column: number;
   endLine?: number;
   endColumn?: number;
-  fix?: DiagnosticFix;       // { text: string; range: [number, number] }
+  fix?: DiagnosticFix; // { text: string; range: [number, number] }
   url?: string;
   aiSuggestion?: string;
 }
 ```
+
 `filePath` is **`string | null`** (null when reading from stdin). Each diagnostic carries its own `filePath` — there is no pre-grouped file structure. To produce a per-file section in markdown output, the reporter must group the flat list by `filePath`.
 
 ### Reporter registration and dispatch
+
 `createReporter(name: ReporterName, opts: CreateReporterOptions): Reporter` in `reporters/index.ts`. `ReporterName` is currently a union `"pretty" | "json"`. Adding `"markdown"` means:
+
 1. Widen the `ReporterName` union.
 2. Add a branch in `createReporter` that constructs a `MarkdownReporter` instance.
 3. Thread `workspaceRoot` + editor/template options through `CreateReporterOptions` (the opts bag already exists for this purpose — `TextReporterOptions` shows the pattern).
 
 ### Single-file vs. directory walk
+
 `loadInput(args.file, io.stdin)` in `lint.ts` handles **one file path or stdin only** — no glob or directory recursion. `load-input.ts` calls `readFile(file, "utf8")` directly; there is no walker.
 
 **What Tasks 5–6 must add for multi-file markdown output:**
+
 - New `--files` glob / directory argument (or change the positional to accept multiple paths).
 - A directory-walk utility (e.g. `fast-glob` or `node:fs` `readdir` recursion) that discovers `*.md` / `*.mdx` files under the given path.
 - An `absPath` resolver: `path.resolve(workspaceRoot, relPath)` where `workspaceRoot = args.workspaceRoot ?? process.cwd()`.
@@ -72,6 +82,7 @@ interface Diagnostic {
 The smoke test (Task 6) that exercises "one nested file and one root-level file" **cannot work with the current single-file `loadInput` plumbing.** Either Task 5 adds the walk, or the smoke test uses two sequential `lint` invocations piped together (weaker).
 
 ### Other surprises affecting downstream tasks
+
 - `computeSummary` takes a `fileCount: number` second argument (currently hardcoded to `1`). Multi-file walk will need to pass the actual count.
 - The `args.reporter` flag currently accepts only `"json"` or `"pretty"` (fallback). `citty` does not validate enum values natively, so unknown reporter names silently fall through to `"pretty"`. Task 5 must add an explicit guard for `"markdown"`.
 - `lint.ts` already validates against bad reporter names by falling through — the warning-on-unknown-`--editor` logic (Task 5 Step 2) needs to be added by the implementer from scratch.
@@ -81,24 +92,24 @@ The smoke test (Task 6) that exercises "one nested file and one root-level file"
 
 ## File Structure
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `packages/text-core/src/deep-link/vscode.ts` | Create | `buildVSCodeUrl()` pure function |
-| `packages/text-core/src/deep-link/finder.ts` | Create | `buildFinderUrl()` pure function (macOS `file://` form) |
-| `packages/text-core/src/deep-link/vscode.test.ts` | Create | Tests for VSCode URL shape |
-| `packages/text-core/src/deep-link/finder.test.ts` | Create | Tests for Finder URL shape |
-| `packages/text-core/src/deep-link/index.ts` | Modify | Re-export the new helpers |
-| `packages/text-cli/src/reporters/markdown.ts` | Create | Markdown reporter implementation |
-| `packages/text-cli/src/reporters/markdown.test.ts` | Create | Reporter tests (per-finding rows, multi-editor) |
-| `packages/text-cli/src/reporters/index.ts` | Modify | Register the markdown reporter |
-| `packages/text-cli/src/reporters/editor-registry.ts` | Create | Named-editor registry (skrebe, vscode, finder) |
-| `packages/text-cli/src/reporters/editor-registry.test.ts` | Create | Registry tests |
-| `packages/text-cli/src/reporters/template.ts` | Create | `--editor-url-template` parser + applier |
-| `packages/text-cli/src/reporters/template.test.ts` | Create | Template parser tests |
-| `packages/text-cli/src/commands/lint.ts` | Modify | Add `--editor` and `--editor-url-template` flags |
-| `packages/text-cli/src/commands/lint.test.ts` | Modify | Cover the new flags |
-| `packages/text-cli/src/__smoke__/cli.smoke.test.ts` | Modify | Smoke a real markdown invocation |
-| `packages/text-cli/README.md` | Modify | Document the new flags + reporter |
+| File                                                      | Action | Responsibility                                          |
+| --------------------------------------------------------- | ------ | ------------------------------------------------------- |
+| `packages/text-core/src/deep-link/vscode.ts`              | Create | `buildVSCodeUrl()` pure function                        |
+| `packages/text-core/src/deep-link/finder.ts`              | Create | `buildFinderUrl()` pure function (macOS `file://` form) |
+| `packages/text-core/src/deep-link/vscode.test.ts`         | Create | Tests for VSCode URL shape                              |
+| `packages/text-core/src/deep-link/finder.test.ts`         | Create | Tests for Finder URL shape                              |
+| `packages/text-core/src/deep-link/index.ts`               | Modify | Re-export the new helpers                               |
+| `packages/text-cli/src/reporters/markdown.ts`             | Create | Markdown reporter implementation                        |
+| `packages/text-cli/src/reporters/markdown.test.ts`        | Create | Reporter tests (per-finding rows, multi-editor)         |
+| `packages/text-cli/src/reporters/index.ts`                | Modify | Register the markdown reporter                          |
+| `packages/text-cli/src/reporters/editor-registry.ts`      | Create | Named-editor registry (skrebe, vscode, finder)          |
+| `packages/text-cli/src/reporters/editor-registry.test.ts` | Create | Registry tests                                          |
+| `packages/text-cli/src/reporters/template.ts`             | Create | `--editor-url-template` parser + applier                |
+| `packages/text-cli/src/reporters/template.test.ts`        | Create | Template parser tests                                   |
+| `packages/text-cli/src/commands/lint.ts`                  | Modify | Add `--editor` and `--editor-url-template` flags        |
+| `packages/text-cli/src/commands/lint.test.ts`             | Modify | Cover the new flags                                     |
+| `packages/text-cli/src/__smoke__/cli.smoke.test.ts`       | Modify | Smoke a real markdown invocation                        |
+| `packages/text-cli/README.md`                             | Modify | Document the new flags + reporter                       |
 
 ---
 
@@ -119,6 +130,7 @@ Existing `json.ts` and `text.ts` reporters define the signature pattern. Match i
 ### Task 1: Add `buildVSCodeUrl` and `buildFinderUrl` helpers to text-core
 
 **Files:**
+
 - Create: `packages/text-core/src/deep-link/vscode.ts`
 - Create: `packages/text-core/src/deep-link/finder.ts`
 - Create: `packages/text-core/src/deep-link/vscode.test.ts`
@@ -144,9 +156,9 @@ describe("buildVSCodeUrl", () => {
   });
 
   it("omits column when not provided", () => {
-    expect(
-      buildVSCodeUrl({ absPath: "/Users/me/proj/a.md", line: 3 })
-    ).toBe("vscode://file/Users/me/proj/a.md:3");
+    expect(buildVSCodeUrl({ absPath: "/Users/me/proj/a.md", line: 3 })).toBe(
+      "vscode://file/Users/me/proj/a.md:3"
+    );
   });
 
   it("omits line + column when neither is provided", () => {
@@ -156,15 +168,15 @@ describe("buildVSCodeUrl", () => {
   });
 
   it("encodes spaces in the path", () => {
-    expect(
-      buildVSCodeUrl({ absPath: "/Users/me/My Proj/a.md", line: 1 })
-    ).toBe("vscode://file/Users/me/My%20Proj/a.md:1");
+    expect(buildVSCodeUrl({ absPath: "/Users/me/My Proj/a.md", line: 1 })).toBe(
+      "vscode://file/Users/me/My%20Proj/a.md:1"
+    );
   });
 
   it("rejects relative paths", () => {
-    expect(() =>
-      buildVSCodeUrl({ absPath: "drafts/a.md", line: 1 })
-    ).toThrow(/absolute/i);
+    expect(() => buildVSCodeUrl({ absPath: "drafts/a.md", line: 1 })).toThrow(
+      /absolute/i
+    );
   });
 });
 ```
@@ -210,15 +222,15 @@ import { buildFinderUrl } from "./finder";
 
 describe("buildFinderUrl", () => {
   it("builds a file:// URL for an absolute path", () => {
-    expect(
-      buildFinderUrl({ absPath: "/Users/me/proj/drafts/index.md" })
-    ).toBe("file:///Users/me/proj/drafts/index.md");
+    expect(buildFinderUrl({ absPath: "/Users/me/proj/drafts/index.md" })).toBe(
+      "file:///Users/me/proj/drafts/index.md"
+    );
   });
 
   it("encodes spaces and special characters", () => {
-    expect(
-      buildFinderUrl({ absPath: "/Users/me/My Proj/lição.md" })
-    ).toBe("file:///Users/me/My%20Proj/li%C3%A7%C3%A3o.md");
+    expect(buildFinderUrl({ absPath: "/Users/me/My Proj/lição.md" })).toBe(
+      "file:///Users/me/My%20Proj/li%C3%A7%C3%A3o.md"
+    );
   });
 
   it("rejects relative paths", () => {
@@ -279,6 +291,7 @@ pnpm -C packages/text-core build
 ### Task 2: Named-editor registry in text-cli
 
 **Files:**
+
 - Create: `packages/text-cli/src/reporters/editor-registry.ts`
 - Create: `packages/text-cli/src/reporters/editor-registry.test.ts`
 
@@ -306,9 +319,7 @@ describe("editor-registry", () => {
 
   it("resolves 'vscode' to a vscode://file URL with line + col", () => {
     const url = resolveNamedEditor("vscode", ctx);
-    expect(url).toBe(
-      "vscode://file/Users/me/proj/drafts/index.md:12:4"
-    );
+    expect(url).toBe("vscode://file/Users/me/proj/drafts/index.md:12:4");
   });
 
   it("resolves 'finder' to a file:// URL", () => {
@@ -389,6 +400,7 @@ export function resolveNamedEditor(
 ### Task 3: Template parser + applier
 
 **Files:**
+
 - Create: `packages/text-cli/src/reporters/template.ts`
 - Create: `packages/text-cli/src/reporters/template.test.ts`
 
@@ -409,9 +421,9 @@ describe("applyEditorTemplate", () => {
   };
 
   it("substitutes {absPath}, {line}, {col}", () => {
-    expect(
-      applyEditorTemplate("zed://file/{absPath}:{line}:{col}", ctx)
-    ).toBe("zed://file/Users/me/proj/drafts/index.md:12:4");
+    expect(applyEditorTemplate("zed://file/{absPath}:{line}:{col}", ctx)).toBe(
+      "zed://file/Users/me/proj/drafts/index.md:12:4"
+    );
   });
 
   it("URL-encodes substitutions by default", () => {
@@ -424,15 +436,15 @@ describe("applyEditorTemplate", () => {
   });
 
   it("supports :raw modifier to skip encoding", () => {
-    expect(
-      applyEditorTemplate("custom://{absPath:raw}", ctx)
-    ).toBe("custom:///Users/me/proj/drafts/index.md");
+    expect(applyEditorTemplate("custom://{absPath:raw}", ctx)).toBe(
+      "custom:///Users/me/proj/drafts/index.md"
+    );
   });
 
   it("substitutes {relPath} and {basename}", () => {
-    expect(
-      applyEditorTemplate("x://{relPath:raw}#{basename}", ctx)
-    ).toBe("x://drafts/index.md#index");
+    expect(applyEditorTemplate("x://{relPath:raw}#{basename}", ctx)).toBe(
+      "x://drafts/index.md#index"
+    );
   });
 
   it("leaves unknown placeholders empty (no crash)", () => {
@@ -502,6 +514,7 @@ export function applyEditorTemplate(
 ### Task 4: Markdown reporter
 
 **Files:**
+
 - Create: `packages/text-cli/src/reporters/markdown.ts`
 - Create: `packages/text-cli/src/reporters/markdown.test.ts`
 - Modify: `packages/text-cli/src/reporters/index.ts`
@@ -651,10 +664,7 @@ export function markdownReporter(
   return lines.join("\n");
 }
 
-function buildLinks(
-  ctx: EditorContext,
-  opts: MarkdownReporterOptions
-): string {
+function buildLinks(ctx: EditorContext, opts: MarkdownReporterOptions): string {
   const out: string[] = [];
   for (const name of opts.editors) {
     const url = resolveNamedEditor(name, ctx);
@@ -688,6 +698,7 @@ function escapePipe(s: string): string {
 ### Task 5: Wire flags into the `lint` command
 
 **Files:**
+
 - Modify: `packages/text-cli/src/commands/lint.ts`
 - Modify: `packages/text-cli/src/commands/lint.test.ts`
 
@@ -722,6 +733,7 @@ Cover: (a) `--editor=skrebe` emits Skrebe link, (b) repeated `--editor` flags ac
 ### Task 6: Smoke test
 
 **Files:**
+
 - Modify: `packages/text-cli/src/__smoke__/cli.smoke.test.ts`
 
 - [ ] **Step 1: Add a smoke case** that invokes the CLI binary against a fixture containing one nested file and one root-level file. Assert that:
@@ -743,6 +755,7 @@ pnpm -C packages/text-cli test __smoke__
 ### Task 7: Update README + docs
 
 **Files:**
+
 - Modify: `packages/text-cli/README.md`
 - Cross-link from: `docs/skrebe/20-architecture/deep-link-contract.md` (Wave A doc, "Known consumers" section)
 

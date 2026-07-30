@@ -28,7 +28,7 @@ beforeAll(async () => {
   await writeFile(
     join(root, "papia.config.json"),
     JSON.stringify({ version: 1, aiProvider: "google" }),
-    "utf8",
+    "utf8"
   );
   // Bad JSON: garbage that won't parse.
   await writeFile(join(badJsonDir, "papia.config.json"), "{ not json", "utf8");
@@ -36,7 +36,7 @@ beforeAll(async () => {
   await writeFile(
     join(badSchemaDir, "papia.config.json"),
     JSON.stringify({ aiProvider: "google" }),
-    "utf8",
+    "utf8"
   );
   // envVar: explicit env var name.
   await writeFile(
@@ -46,7 +46,7 @@ beforeAll(async () => {
       aiProvider: "google",
       apiKey: { envVar: "MY_CUSTOM_KEY" },
     }),
-    "utf8",
+    "utf8"
   );
   // literal: hard-coded key in config.
   await writeFile(
@@ -56,7 +56,7 @@ beforeAll(async () => {
       aiProvider: "google",
       apiKey: { literal: "literal-key-abc" },
     }),
-    "utf8",
+    "utf8"
   );
 });
 
@@ -66,7 +66,10 @@ afterAll(async () => {
 
 describe("loadConfig — discovery", () => {
   it("walks up from cwd to find the config two directories up", async () => {
-    const result = await loadConfig({ cwd: nestedDir, getEnv: () => undefined });
+    const result = await loadConfig({
+      cwd: nestedDir,
+      getEnv: () => undefined,
+    });
     expect(result.source).toBe(join(root, "papia.config.json"));
     expect(result.config?.version).toBe(1);
     expect(result.config?.aiProvider).toBe("google");
@@ -76,7 +79,10 @@ describe("loadConfig — discovery", () => {
     // Use a freshly-isolated tmpdir branch with no config anywhere we can see.
     const isolated = await mkdtemp(join(tmpdir(), "papia-text-cli-noconf-"));
     try {
-      const result = await loadConfig({ cwd: isolated, getEnv: () => undefined });
+      const result = await loadConfig({
+        cwd: isolated,
+        getEnv: () => undefined,
+      });
       // Either no config exists in ancestry → both null,
       // or some unrelated ancestor config exists. Assert at minimum that we
       // don't claim our root's config (which is outside this isolated tree).
@@ -95,7 +101,9 @@ describe("loadConfig — discovery", () => {
     // Codex review fix: with no papia.config.json anywhere, suggest must still
     // pick up GOOGLE_GENERATIVE_AI_API_KEY (or other provider defaults) so the
     // documented no-config flow works.
-    const isolated = await mkdtemp(join(tmpdir(), "papia-text-cli-noconf-env-"));
+    const isolated = await mkdtemp(
+      join(tmpdir(), "papia-text-cli-noconf-env-")
+    );
     try {
       const result = await loadConfig({
         cwd: isolated,
@@ -114,13 +122,16 @@ describe("loadConfig — discovery", () => {
   });
 
   it("falls back through provider precedence (google → anthropic → openai)", async () => {
-    const isolated = await mkdtemp(join(tmpdir(), "papia-text-cli-noconf-fallback-"));
+    const isolated = await mkdtemp(
+      join(tmpdir(), "papia-text-cli-noconf-fallback-")
+    );
     try {
       // Only ANTHROPIC_API_KEY is set — google is preferred but missing, so
       // the resolver should walk to anthropic.
       const result = await loadConfig({
         cwd: isolated,
-        getEnv: (k) => (k === "ANTHROPIC_API_KEY" ? "from-anthropic" : undefined),
+        getEnv: (k) =>
+          k === "ANTHROPIC_API_KEY" ? "from-anthropic" : undefined,
       });
       if (result.config === null) {
         expect(result.apiKey).toBe("from-anthropic");
@@ -144,7 +155,7 @@ describe("loadConfig — discovery", () => {
   it("throws when explicit path does not exist", async () => {
     const missing = join(root, "does-not-exist.json");
     await expect(
-      loadConfig({ explicit: missing, cwd: root, getEnv: () => undefined }),
+      loadConfig({ explicit: missing, cwd: root, getEnv: () => undefined })
     ).rejects.toThrow(/does-not-exist\.json/);
   });
 });
@@ -152,13 +163,13 @@ describe("loadConfig — discovery", () => {
 describe("loadConfig — parse errors", () => {
   it("throws with a clear message on invalid JSON", async () => {
     await expect(
-      loadConfig({ cwd: badJsonDir, getEnv: () => undefined }),
+      loadConfig({ cwd: badJsonDir, getEnv: () => undefined })
     ).rejects.toThrow(/JSON|parse/i);
   });
 
   it("throws with a Zod error message on schema violation", async () => {
     await expect(
-      loadConfig({ cwd: badSchemaDir, getEnv: () => undefined }),
+      loadConfig({ cwd: badSchemaDir, getEnv: () => undefined })
     ).rejects.toThrow(/version/i);
   });
 });
@@ -167,7 +178,8 @@ describe("loadConfig — API key resolution", () => {
   it("resolves apiKey from the provider default env var when no apiKey strategy is in the config", async () => {
     const result = await loadConfig({
       cwd: root,
-      getEnv: (k) => (k === "GOOGLE_GENERATIVE_AI_API_KEY" ? "from-default-env" : undefined),
+      getEnv: (k) =>
+        k === "GOOGLE_GENERATIVE_AI_API_KEY" ? "from-default-env" : undefined,
     });
     expect(result.apiKey).toBe("from-default-env");
   });
@@ -181,7 +193,10 @@ describe("loadConfig — API key resolution", () => {
   });
 
   it("resolves apiKey from a literal config value", async () => {
-    const result = await loadConfig({ cwd: literalDir, getEnv: () => undefined });
+    const result = await loadConfig({
+      cwd: literalDir,
+      getEnv: () => undefined,
+    });
     expect(result.apiKey).toBe("literal-key-abc");
   });
 

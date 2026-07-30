@@ -9,7 +9,7 @@
 
 ## Feature Summary
 
-Wave 2 wires the validation runtime to the optional-side schema. `validateBundle` now migrates v0.2 → v0.3 transparently before structural checks, requires *at least one* of source/target (not both), and treats `meta.sourceLanguage` / `meta.targetLanguage` and `source.text` / `target.text` as conditionally validated (only when their containers are present).
+Wave 2 wires the validation runtime to the optional-side schema. `validateBundle` now migrates v0.2 → v0.3 transparently before structural checks, requires _at least one_ of source/target (not both), and treats `meta.sourceLanguage` / `meta.targetLanguage` and `source.text` / `target.text` as conditionally validated (only when their containers are present).
 
 **Spec path:** `arkhe/specs/029-adr0012-target-optional/`
 
@@ -25,9 +25,9 @@ Wave 2 wires the validation runtime to the optional-side schema. `validateBundle
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-04 | Update `validate.ts` + extend `validate.test.ts` | M | COMPLETED |
+| Task | Title                                            | Effort | Status    |
+| ---- | ------------------------------------------------ | ------ | --------- |
+| T-04 | Update `validate.ts` + extend `validate.test.ts` | M      | COMPLETED |
 
 ### Files Changed (Wave 2)
 
@@ -85,28 +85,28 @@ M  packages/text-core/src/bundle/validate.test.ts  (+126 -35; new factories + 6 
 
 ### Stage 1 — Spec Compliance Review
 
-| FR / criterion | Evidence | Verdict |
-|---|---|---|
-| FR-001: `validateBundle()` rejects when both source and target absent | `validate.ts:36-38`; test `'rejects bundle with neither source nor target'` | PASS |
-| FR-001: accepts target-only, source-only, bilingual | tests `'accepts bundle with only target'`, `'accepts bundle with only source'`, `'accepts a valid bilingual v0.3 bundle'` | PASS |
-| FR-001: validates `source.text` / `target.text` only when side present | `validate.ts:54-67`; tests `'does not validate source.text when source is absent'`, `'does not validate target.text when target is absent'` | PASS |
-| FR-003: `validateBundle()` calls `migrateBundle()` before validation | `validate.ts:28`; test `'migrates a v0.2 bundle and accepts it as v0.3'` | PASS |
-| T-04 ac: bundle with only target → accepted, returns v0.3 | test asserts `result.version === '0.3'` | PASS |
-| T-04 ac: bundle without meta.{sourceLanguage,targetLanguage} → accepted | test `'accepts bundle without meta.sourceLanguage and without meta.targetLanguage'` | PASS |
-| T-04 ac: v0.2 input → migrates and validates as v0.3 | tests `'migrates a v0.2 bundle and accepts it as v0.3'`, `'migrates a v0.2 bundle and rejects if structurally invalid post-migration'` | PASS |
+| FR / criterion                                                          | Evidence                                                                                                                                    | Verdict |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| FR-001: `validateBundle()` rejects when both source and target absent   | `validate.ts:36-38`; test `'rejects bundle with neither source nor target'`                                                                 | PASS    |
+| FR-001: accepts target-only, source-only, bilingual                     | tests `'accepts bundle with only target'`, `'accepts bundle with only source'`, `'accepts a valid bilingual v0.3 bundle'`                   | PASS    |
+| FR-001: validates `source.text` / `target.text` only when side present  | `validate.ts:54-67`; tests `'does not validate source.text when source is absent'`, `'does not validate target.text when target is absent'` | PASS    |
+| FR-003: `validateBundle()` calls `migrateBundle()` before validation    | `validate.ts:28`; test `'migrates a v0.2 bundle and accepts it as v0.3'`                                                                    | PASS    |
+| T-04 ac: bundle with only target → accepted, returns v0.3               | test asserts `result.version === '0.3'`                                                                                                     | PASS    |
+| T-04 ac: bundle without meta.{sourceLanguage,targetLanguage} → accepted | test `'accepts bundle without meta.sourceLanguage and without meta.targetLanguage'`                                                         | PASS    |
+| T-04 ac: v0.2 input → migrates and validates as v0.3                    | tests `'migrates a v0.2 bundle and accepts it as v0.3'`, `'migrates a v0.2 bundle and rejects if structurally invalid post-migration'`      | PASS    |
 
 **No extra/unneeded work.** validate.ts is the only runtime file changed in Wave 2.
 
 ### Stage 2 — Code Quality Review
 
-| Check | Finding | Verdict |
-|-------|---------|---------|
-| Confessed weak spots | The `meta.sourceLanguage` / `meta.targetLanguage` rejection-test removal is a real behavior change; no callers in repo depend on the old rule (grep clean for `validateBundle.*sourceLanguage`). | PASS |
-| Cross-task interactions | T-04 reads `migrateBundle` (Wave 1 / T-03) and `BUNDLE_VERSION` (Wave 1 / T-01). Both pass-through; no API surface conflicts. | PASS |
-| File responsibility | `validate.ts` stays single-purpose (~75 LOC). `validate.test.ts` grew via factory addition (`targetOnlyBundle`, `sourceOnlyBundle`) — clean parallel structure. | PASS |
-| Test quality | Each new test exercises one acceptance criterion. Negative cases (`rejects bundle with neither`) and migration-then-reject (`v0.2 with bogus source.text`) cover the failure modes the plan called out. | PASS |
-| Type safety | `migrated as unknown as DocumentBundle` is the intentional widening-to-narrowing bridge. Documented. Field-level checks above the cast. | PASS |
-| Style preferences (excluded) | n/a | n/a |
+| Check                        | Finding                                                                                                                                                                                                 | Verdict |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Confessed weak spots         | The `meta.sourceLanguage` / `meta.targetLanguage` rejection-test removal is a real behavior change; no callers in repo depend on the old rule (grep clean for `validateBundle.*sourceLanguage`).        | PASS    |
+| Cross-task interactions      | T-04 reads `migrateBundle` (Wave 1 / T-03) and `BUNDLE_VERSION` (Wave 1 / T-01). Both pass-through; no API surface conflicts.                                                                           | PASS    |
+| File responsibility          | `validate.ts` stays single-purpose (~75 LOC). `validate.test.ts` grew via factory addition (`targetOnlyBundle`, `sourceOnlyBundle`) — clean parallel structure.                                         | PASS    |
+| Test quality                 | Each new test exercises one acceptance criterion. Negative cases (`rejects bundle with neither`) and migration-then-reject (`v0.2 with bogus source.text`) cover the failure modes the plan called out. | PASS    |
+| Type safety                  | `migrated as unknown as DocumentBundle` is the intentional widening-to-narrowing bridge. Documented. Field-level checks above the cast.                                                                 | PASS    |
+| Style preferences (excluded) | n/a                                                                                                                                                                                                     | n/a     |
 
 **Verdict:** Wave 2 is a clean PASS on both stages. No fix cycle required.
 
@@ -116,12 +116,12 @@ M  packages/text-core/src/bundle/validate.test.ts  (+126 -35; new factories + 6 
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-05 | Update `storage/bundles.ts` for optional sides | S | Yes — Wave 2 (T-04) complete |
-| T-06 | Update `storage/versions.ts` null-safety | M | Yes |
-| T-07 | Update `storage/export.ts` to fail-fast on missing target | S | Yes |
-| T-08 | Null-safety in `useSegments`, `useVersionHistory`, `useTMIngestion` | S | Yes |
+| Task | Title                                                               | Effort | Dependencies Met?            |
+| ---- | ------------------------------------------------------------------- | ------ | ---------------------------- |
+| T-05 | Update `storage/bundles.ts` for optional sides                      | S      | Yes — Wave 2 (T-04) complete |
+| T-06 | Update `storage/versions.ts` null-safety                            | M      | Yes                          |
+| T-07 | Update `storage/export.ts` to fail-fast on missing target           | S      | Yes                          |
+| T-08 | Null-safety in `useSegments`, `useVersionHistory`, `useTMIngestion` | S      | Yes                          |
 
 ### Files to Modify
 
@@ -138,7 +138,7 @@ M  packages/skrebe-web/src/hooks/useTMIngestion.ts
 
 - text-core schema ships optional `source?` / `target?` — done (Wave 1).
 - `validateBundle` accepts target-only / source-only — done (Wave 2).
-- Existing skrebe-web call sites still compile against the *old* `bundle.source.text` direct access — TS strict-null will start failing here in Wave 3 until each hook/storage call site adds null-coalesce.
+- Existing skrebe-web call sites still compile against the _old_ `bundle.source.text` direct access — TS strict-null will start failing here in Wave 3 until each hook/storage call site adds null-coalesce.
 
 ---
 

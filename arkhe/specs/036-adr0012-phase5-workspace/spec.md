@@ -19,14 +19,14 @@ Land ADR-0012 Phase 5: turn the filesystem-mode foundation shipped in spec 035 i
 
 ADR-0012 amends ADR-0004 and ADR-0005 to make the on-disk `.md` file canonical and the engine reachable from every surface. Six sub-phases of the ADR have already shipped:
 
-| Phase | Spec | Outcome |
-|-------|------|---------|
-| P0.5 | 029 | Bundle schema v0.2 → v0.3 with optional source/target sides |
-| Q4/Q8 | commits `1b31c16`, `6368f95` | `papia.config.json` Zod schema + `PAPIA_LOCAL_MODE` flag |
-| P0 | 031 | `vscode-papia` v0.1.0 — inline ALUPEC squiggles, quick-fix, status bar |
-| Phase 2 | 032 | `vscode-papia` v0.2.0 — Kriolu detection gate, `@papia/cspell-kea` |
-| P1.5 | 034 | `@papia/text-cli` v0.1.0 — pure-stateless `papia` CLI |
-| P1 | 035 | Filesystem mode + `StorageAdapter` seam in skrebe-web |
+| Phase   | Spec                         | Outcome                                                                |
+| ------- | ---------------------------- | ---------------------------------------------------------------------- |
+| P0.5    | 029                          | Bundle schema v0.2 → v0.3 with optional source/target sides            |
+| Q4/Q8   | commits `1b31c16`, `6368f95` | `papia.config.json` Zod schema + `PAPIA_LOCAL_MODE` flag               |
+| P0      | 031                          | `vscode-papia` v0.1.0 — inline ALUPEC squiggles, quick-fix, status bar |
+| Phase 2 | 032                          | `vscode-papia` v0.2.0 — Kriolu detection gate, `@papia/cspell-kea`     |
+| P1.5    | 034                          | `@papia/text-cli` v0.1.0 — pure-stateless `papia` CLI                  |
+| P1      | 035                          | Filesystem mode + `StorageAdapter` seam in skrebe-web                  |
 
 **Phase 5 (P2 + P4) is the next architectural beat in the ADR.** Three outcomes load-bear on it:
 
@@ -134,8 +134,8 @@ packages/vscode-papia/src/
 
 ```ts
 interface FileNode {
-  path: string;          // POSIX-style relative to project root ("drafts/lesson-01.md")
-  name: string;          // "lesson-01.md"
+  path: string; // POSIX-style relative to project root ("drafts/lesson-01.md")
+  name: string; // "lesson-01.md"
   kind: "file" | "directory";
   children?: FileNode[]; // populated for directories
 }
@@ -165,7 +165,9 @@ async function loadProjectConfig(adapter: StorageAdapter): Promise<{
 }>;
 
 // text-core/src/config/load-glossary.ts (Node)
-async function loadProjectGlossary(projectRoot: string): Promise<ProjectGlossary | null>;
+async function loadProjectGlossary(
+  projectRoot: string
+): Promise<ProjectGlossary | null>;
 async function loadProjectTM(projectRoot: string): Promise<ProjectTM | null>;
 ```
 
@@ -255,14 +257,14 @@ Each project-config consumer (glossary, TM) does snapshot-then-flush:
 
 ## Wave Breakdown
 
-| Wave | Scope | Effort |
-|---|---|---|
-| 1 | Sidebar shell refactor (γ) — extract `Sidebar.tsx` into shell + `<BundleList/>` slot. No behavior change for IDB users. | 4–5h |
-| 2 | `StorageAdapter.listFiles()` / `readFile()` / `writeFile()` + `FileTree` + `FileTreeSection` + `FileItem` + section-classifier + picomatch dependency | 7–9h |
-| 3 | Project-config layer + Zod schemas (`papia.glossary.json`, `papia.tm.json`) + `useProjectConfig` hook + `<ProjectPanel/>` lazy-create flow | 6–8h |
-| 4 | Session-state map (`lib/project/session-state.ts`) + autosave-on-switch + active-file routing (`?file=` query param) | 4–5h |
-| 5 | Pattern A: extend `ALUPECLinter.lint()` to fold `GlossaryCheck` output + wire in skrebe-web + text-cli + vscode-papia + FileSystemWatcher | 6–8h |
-| **Total** | | **27–35h** |
+| Wave      | Scope                                                                                                                                                 | Effort     |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1         | Sidebar shell refactor (γ) — extract `Sidebar.tsx` into shell + `<BundleList/>` slot. No behavior change for IDB users.                               | 4–5h       |
+| 2         | `StorageAdapter.listFiles()` / `readFile()` / `writeFile()` + `FileTree` + `FileTreeSection` + `FileItem` + section-classifier + picomatch dependency | 7–9h       |
+| 3         | Project-config layer + Zod schemas (`papia.glossary.json`, `papia.tm.json`) + `useProjectConfig` hook + `<ProjectPanel/>` lazy-create flow            | 6–8h       |
+| 4         | Session-state map (`lib/project/session-state.ts`) + autosave-on-switch + active-file routing (`?file=` query param)                                  | 4–5h       |
+| 5         | Pattern A: extend `ALUPECLinter.lint()` to fold `GlossaryCheck` output + wire in skrebe-web + text-cli + vscode-papia + FileSystemWatcher             | 6–8h       |
+| **Total** |                                                                                                                                                       | **27–35h** |
 
 Each wave gets its own quality gate (test:core + test:web + lint + build) and confessions doc following the spec 035 pattern.
 
@@ -270,14 +272,14 @@ Each wave gets its own quality gate (test:core + test:web + lint + build) and co
 
 ## Testing
 
-| Layer | Approach |
-|---|---|
-| `StorageAdapter.listFiles/readFile/writeFile` | Vitest with the existing `mocked-handle` pattern (`fs-adapter.test.ts`). Round-trip cases over a synthesized in-memory `dirHandle` covering: nested folders, `.md` + `.mdx` filtering, write-create-parent-dirs. |
-| Section classifier | Pure function — table-driven Vitest covering convention defaults, config override, glob edge cases (nested wildcards, `_drafts/` underscore prefix, `.mdx` extension). |
-| Project-config readers | Vitest with mocked `fs.promises` (Node side) and mocked `StorageAdapter.readFile` (browser side). Same Zod schemas exercised by both. |
-| `<FileTree/>` + `<ProjectPanel/>` | Vitest + Testing Library. Mock adapter; assert section grouping, active-file highlight, lazy-create button behavior, empty states. |
-| `ALUPECLinter` glossary fold (Pattern A) | Extend `linter.test.ts` with: (a) `must` policy violation produces annotation, (b) annotations de-duplicated when ALUPEC + glossary fire on same span, (c) `glossary: undefined` parity with current behavior (regression guard). |
-| Browser smoke (manual) | Match spec 035 pattern: open folder with skola-shaped layout (`drafts/lesson-01.md` etc.), switch between files, verify cursor preservation, autosave-on-switch toast, glossary lazy-create flow, externally-edited-file conflict toast. |
+| Layer                                         | Approach                                                                                                                                                                                                                                 |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `StorageAdapter.listFiles/readFile/writeFile` | Vitest with the existing `mocked-handle` pattern (`fs-adapter.test.ts`). Round-trip cases over a synthesized in-memory `dirHandle` covering: nested folders, `.md` + `.mdx` filtering, write-create-parent-dirs.                         |
+| Section classifier                            | Pure function — table-driven Vitest covering convention defaults, config override, glob edge cases (nested wildcards, `_drafts/` underscore prefix, `.mdx` extension).                                                                   |
+| Project-config readers                        | Vitest with mocked `fs.promises` (Node side) and mocked `StorageAdapter.readFile` (browser side). Same Zod schemas exercised by both.                                                                                                    |
+| `<FileTree/>` + `<ProjectPanel/>`             | Vitest + Testing Library. Mock adapter; assert section grouping, active-file highlight, lazy-create button behavior, empty states.                                                                                                       |
+| `ALUPECLinter` glossary fold (Pattern A)      | Extend `linter.test.ts` with: (a) `must` policy violation produces annotation, (b) annotations de-duplicated when ALUPEC + glossary fire on same span, (c) `glossary: undefined` parity with current behavior (regression guard).        |
+| Browser smoke (manual)                        | Match spec 035 pattern: open folder with skola-shaped layout (`drafts/lesson-01.md` etc.), switch between files, verify cursor preservation, autosave-on-switch toast, glossary lazy-create flow, externally-edited-file conflict toast. |
 
 No new E2E tests; spec 035's filesystem-mode E2E suite covers the load/save plumbing this builds on.
 

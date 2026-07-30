@@ -1,9 +1,6 @@
 import path from "node:path";
 import type { Diagnostic } from "../core/diagnostic.js";
-import {
-  resolveNamedEditor,
-  type EditorContext,
-} from "./editor-registry.js";
+import { resolveNamedEditor, type EditorContext } from "./editor-registry.js";
 import { applyEditorTemplate } from "./template.js";
 
 /**
@@ -36,7 +33,7 @@ export function contextFor(
   filePath: string,
   d: Diagnostic,
   workspaceRoot: string,
-  skrebeHost: string | undefined,
+  skrebeHost: string | undefined
 ): EditorContext {
   const isStdin = filePath === "<stdin>";
   const absPath = isStdin
@@ -62,7 +59,7 @@ export function contextFor(
 export function buildEditorMap(
   ctx: EditorContext,
   editors: string[],
-  templates: string[],
+  templates: string[]
 ): EditorUrlMap | undefined {
   if (ctx.absPath === "<stdin>") return undefined;
 

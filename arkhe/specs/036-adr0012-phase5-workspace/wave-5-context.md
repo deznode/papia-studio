@@ -19,15 +19,15 @@ Spec 036 lands ADR-0012 Phase 5 (P2 + P4). Wave 5 is the **Pattern A linter exte
 
 The Wave 5 contract is one signature change in text-core, then three thin wirings — one per consumer:
 
-| Layer | Module | Role |
-|-------|--------|------|
-| Signature | `packages/text-core/src/alupec/linter.ts` | `lint()` accepts optional `glossary?: GlossaryEntry[]` + `source?: string`; constructs a `CheckContext` and folds `GlossaryCheck` annotations when both are provided. De-dup by `(start, end, type, severity)` tuple. |
-| skrebe-web resolver | `packages/skrebe-web/src/lib/glossary/project-glossary-source.ts` | Pure function `resolveEffectiveGlossary({ mode, projectGlossary, idbEntries })`. FS + project file → project entries; otherwise IDB-backed fallback. |
-| skrebe-web wiring | `packages/skrebe-web/src/app/editor/[id]/page.tsx` | `useProjectConfig(adapter)` surfaces `papia.glossary.json`; `linterGlossary` memo routes through the resolver and feeds `useAnnotations` and the suggestions glossaryContext. CRUD UI stays IDB-driven (project glossary editing is a Non-Goal). |
-| text-cli loader | `packages/text-cli/src/config/load-glossary.ts` | `findGlossaryUp` + `loadProjectGlossary` mirror the existing `findConfigUp` walk-up; `loadConfig()` extended to surface `glossary` + `glossarySource` on every call. |
-| text-cli commands | `packages/text-cli/src/commands/{lint,fix}.ts` | Both call `loadConfig()` and pass `glossary: cfg.glossary?.entries, source: source.text` into `linter.lint(target, …)`. CLI sees one `.md` so `avoid` policies fire reliably; `must`/`should` fire only when the source term coincides with the target text. |
-| vscode workspace | `packages/vscode-papia/src/workspace-config.ts` | `loadWorkspaceGlossary(folder, deps)` + `createWorkspaceGlossaryWatcher(folder, onChange, deps)`. Watcher is scoped to `workspaceFolders[0]` (Risk 5 mitigation) and emits the parsed glossary on every create/change/delete. |
-| vscode wiring | `packages/vscode-papia/src/extension.ts`, `commands/lint-active.ts`, `commands/lint-workspace.ts` | Glossary is loaded on activation, hot-reloaded via `FileSystemWatcher`, and threaded into every `lintText()` invocation (active editor + workspace sweep) with `source: doc.getText()`. Watcher reload triggers `lintActive.relintAll()` so squiggles refresh immediately. |
+| Layer               | Module                                                                                            | Role                                                                                                                                                                                                                                                                       |
+| ------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Signature           | `packages/text-core/src/alupec/linter.ts`                                                         | `lint()` accepts optional `glossary?: GlossaryEntry[]` + `source?: string`; constructs a `CheckContext` and folds `GlossaryCheck` annotations when both are provided. De-dup by `(start, end, type, severity)` tuple.                                                      |
+| skrebe-web resolver | `packages/skrebe-web/src/lib/glossary/project-glossary-source.ts`                                 | Pure function `resolveEffectiveGlossary({ mode, projectGlossary, idbEntries })`. FS + project file → project entries; otherwise IDB-backed fallback.                                                                                                                       |
+| skrebe-web wiring   | `packages/skrebe-web/src/app/editor/[id]/page.tsx`                                                | `useProjectConfig(adapter)` surfaces `papia.glossary.json`; `linterGlossary` memo routes through the resolver and feeds `useAnnotations` and the suggestions glossaryContext. CRUD UI stays IDB-driven (project glossary editing is a Non-Goal).                           |
+| text-cli loader     | `packages/text-cli/src/config/load-glossary.ts`                                                   | `findGlossaryUp` + `loadProjectGlossary` mirror the existing `findConfigUp` walk-up; `loadConfig()` extended to surface `glossary` + `glossarySource` on every call.                                                                                                       |
+| text-cli commands   | `packages/text-cli/src/commands/{lint,fix}.ts`                                                    | Both call `loadConfig()` and pass `glossary: cfg.glossary?.entries, source: source.text` into `linter.lint(target, …)`. CLI sees one `.md` so `avoid` policies fire reliably; `must`/`should` fire only when the source term coincides with the target text.               |
+| vscode workspace    | `packages/vscode-papia/src/workspace-config.ts`                                                   | `loadWorkspaceGlossary(folder, deps)` + `createWorkspaceGlossaryWatcher(folder, onChange, deps)`. Watcher is scoped to `workspaceFolders[0]` (Risk 5 mitigation) and emits the parsed glossary on every create/change/delete.                                              |
+| vscode wiring       | `packages/vscode-papia/src/extension.ts`, `commands/lint-active.ts`, `commands/lint-workspace.ts` | Glossary is loaded on activation, hot-reloaded via `FileSystemWatcher`, and threaded into every `lintText()` invocation (active editor + workspace sweep) with `source: doc.getText()`. Watcher reload triggers `lintActive.relintAll()` so squiggles refresh immediately. |
 
 ---
 
@@ -35,15 +35,15 @@ The Wave 5 contract is one signature change in text-core, then three thin wiring
 
 ### Tasks Completed
 
-| Task | Title | Effort (planned) | Effort (actual) | Status |
-|------|-------|------------------|-----------------|--------|
-| T-26 | Extend `ALUPECLinter.lint()` signature with optional `glossary?` + `source?` | S (1h) | ~5min | COMPLETED |
-| T-27 | Fold `GlossaryCheck` output + de-dup by `(start, end, type, severity)` | M (2h) | ~25min | COMPLETED |
-| T-28 | skrebe-web linter wiring (`project-glossary-source.ts` + editor page route) | S (1h) | ~30min | COMPLETED |
-| T-29 | text-cli — `load-glossary.ts` + extend `loadConfig` + thread into lint/fix | M (2–3h) | ~25min | COMPLETED |
-| T-30 | vscode-papia — `workspace-config.ts` + FileSystemWatcher | M (2h) | ~25min | COMPLETED |
-| T-31 | vscode-papia — pass project glossary into linter (active + workspace) | S (1h) | ~15min | COMPLETED |
-| T-32 | W5 quality gate + confessions + two-stage review | M (1–2h) | ~20min | COMPLETED |
+| Task | Title                                                                        | Effort (planned) | Effort (actual) | Status    |
+| ---- | ---------------------------------------------------------------------------- | ---------------- | --------------- | --------- |
+| T-26 | Extend `ALUPECLinter.lint()` signature with optional `glossary?` + `source?` | S (1h)           | ~5min           | COMPLETED |
+| T-27 | Fold `GlossaryCheck` output + de-dup by `(start, end, type, severity)`       | M (2h)           | ~25min          | COMPLETED |
+| T-28 | skrebe-web linter wiring (`project-glossary-source.ts` + editor page route)  | S (1h)           | ~30min          | COMPLETED |
+| T-29 | text-cli — `load-glossary.ts` + extend `loadConfig` + thread into lint/fix   | M (2–3h)         | ~25min          | COMPLETED |
+| T-30 | vscode-papia — `workspace-config.ts` + FileSystemWatcher                     | M (2h)           | ~25min          | COMPLETED |
+| T-31 | vscode-papia — pass project glossary into linter (active + workspace)        | S (1h)           | ~15min          | COMPLETED |
+| T-32 | W5 quality gate + confessions + two-stage review                             | M (1–2h)         | ~20min          | COMPLETED |
 
 ### Files Changed
 
@@ -240,6 +240,7 @@ added (this wave's context):
 Wave 5 wraps spec 036. The next step is Phase 5 (PHASE-5-SUMMARY.md): a feature summary that closes the spec, flips status to `Complete`, and produces a final delivery doc. Per spec acceptance criteria for T-32, the spec status flip happens in Phase 5; this wave context is the input that drives that flip.
 
 Pre-merge work that should NOT be deferred further:
+
 1. **Visual smoke for FS-mode editing** — at minimum a 30-minute exercise of the full chain (Open Folder → sidebar tree → editor with cursor preservation → autosave → external-edit toast → glossary squiggle).
 2. **Manual VS Code smoke for vscode-papia glossary squiggles** — build the .vsix, install in a clean profile, open a workspace with `papia.glossary.json`, verify squiggles fire and hot-reload on glossary edits.
 3. **Commit Wave 4 + Wave 5** — branch is currently 2 commits ahead of main; Wave 4 + Wave 5 are uncommitted in working tree.
@@ -296,10 +297,12 @@ Wave 5 wraps the spec — there is no Wave 6. The next step is Phase 5 (Summary)
 ```
 
 Pre-Phase-5 work:
+
 - Flip `spec.md` status from `Draft` to `Complete` (per T-32 acceptance).
 - Optionally run the deferred visual smoke before declaring the spec done.
 
 To stop here without entering Phase 5 (recommended given session length):
+
 - `/clear` and re-invoke from a fresh window when ready for Phase 5.
 
 ---

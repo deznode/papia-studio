@@ -25,9 +25,9 @@ No architectural change in Wave 5. The smoke test exercised every Wave 1–4 cod
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-13 | Manual smoke + acceptance checklist | S | COMPLETED |
+| Task | Title                               | Effort | Status    |
+| ---- | ----------------------------------- | ------ | --------- |
+| T-13 | Manual smoke + acceptance checklist | S      | COMPLETED |
 
 ### Files Changed (Wave 5)
 
@@ -71,21 +71,21 @@ After T-13's initial PASS verdict, the user requested live inspection of the sin
 
 ### Smoke Test Matrix (manual verification via `pnpm dev:web` + Playwright CLI on port 3001)
 
-| # | Acceptance criterion | Verification | Result |
-|---|---|---|---|
-| 1 | Existing v0.2 demo bundle loads, edits, saves (migrate-on-read works) | Injected `legacy-v02-bundle` (`version: '0.2'`) into IndexedDB, navigated to `/editor/legacy-v02-bundle`, bilingual editor rendered without errors, typed " edited" → autosave persisted target. | PASS (with note — see confession) |
-| 2 | DEMO_BUNDLE_4 renders single-pane, centered max-w-4xl, with `KRIOLU` + variant chip header | Screenshot `demo4-desktop.png` shows editor bounded ~860px wide centered, `KRIOLU` + `SOTAVENTO` chip header at top-left | PASS |
-| 3 | DEMO_BUNDLE_4: no AI Translate button, no glossary-gap callout | Top toolbar shows only Check + Export; no AI Translate button visible; no callout banner | PASS |
-| 4 | DEMO_BUNDLE_4 footer shows `SOURCE: —` | Footer reads "MODIFIED 05:00 AM · — · 83 KRIOLU WORDS · 0/5 APPROVED · TM PAUSED" | PASS |
-| 5 | DEMO_BUNDLE_4 mobile (responsive width <640px) drops the TabBar | Screenshot `demo4-mobile.png` at 375×812: editor stacks, no TabBar (only global app bottom nav) | PASS |
-| 6 | DEMO_BUNDLE_4: ALUPEC linter runs, save version + restore version both work | Linter shows 3 issues (badge "Check 3", wavy underlines on `manhã`, `i`, `mas`); Cmd+S created version "Auto-save just now"; edited target with " EDITED_FOR_RESTORE_TEST"; Restore confirmation dialog → Restore → text reverted | PASS |
-| 7 | Bilingual flow (DEMO_BUNDLE_1) pixel-identical to baseline | Screenshot `demo1-bilingual-desktop.png`: source pane (EN/PT chip + READ_ONLY_REF), resize divider, target pane (`Kriolu Translation` + `SOTAVENTO`), AI Translate button — identical structure to pre-Wave-4 | PASS |
-| 8 | `exportMarkdown` on target-only bundle → downloads clean `.md` with target text | Clicked Export on DEMO_BUNDLE_4 → downloaded `Kel-manh-na-Brava-2026-04-30T19-23-25.md`. File contains exactly the 5 Kriolu paragraphs. | PASS |
-| 9 | `exportMarkdown` on source-only bundle → caller surfaces `"Cannot export markdown: bundle has no target"` error | Injected `source-only-test` bundle, navigated to its editor (rendered single-pane source mode with `SOURCE` + `EN` header), clicked Export → toast appeared in bottom-right: "Cannot export markdown: bundle has no target" | PASS (after Wave 5 fix to `handleExport`) |
-| 10 | `pnpm test:core` green | 420 tests passing (fresh run) | PASS |
-| 11 | `pnpm test:web` green | 319 tests passing (fresh run, after `handleExport` fix) | PASS |
-| 12 | `pnpm lint` green | 0 errors, 19 warnings (baseline) | PASS |
-| 13 | `pnpm build:core && pnpm build:web` clean | Both builds clean (fresh run) | PASS |
+| #   | Acceptance criterion                                                                                            | Verification                                                                                                                                                                                                                      | Result                                    |
+| --- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 1   | Existing v0.2 demo bundle loads, edits, saves (migrate-on-read works)                                           | Injected `legacy-v02-bundle` (`version: '0.2'`) into IndexedDB, navigated to `/editor/legacy-v02-bundle`, bilingual editor rendered without errors, typed " edited" → autosave persisted target.                                  | PASS (with note — see confession)         |
+| 2   | DEMO_BUNDLE_4 renders single-pane, centered max-w-4xl, with `KRIOLU` + variant chip header                      | Screenshot `demo4-desktop.png` shows editor bounded ~860px wide centered, `KRIOLU` + `SOTAVENTO` chip header at top-left                                                                                                          | PASS                                      |
+| 3   | DEMO_BUNDLE_4: no AI Translate button, no glossary-gap callout                                                  | Top toolbar shows only Check + Export; no AI Translate button visible; no callout banner                                                                                                                                          | PASS                                      |
+| 4   | DEMO_BUNDLE_4 footer shows `SOURCE: —`                                                                          | Footer reads "MODIFIED 05:00 AM · — · 83 KRIOLU WORDS · 0/5 APPROVED · TM PAUSED"                                                                                                                                                 | PASS                                      |
+| 5   | DEMO_BUNDLE_4 mobile (responsive width <640px) drops the TabBar                                                 | Screenshot `demo4-mobile.png` at 375×812: editor stacks, no TabBar (only global app bottom nav)                                                                                                                                   | PASS                                      |
+| 6   | DEMO_BUNDLE_4: ALUPEC linter runs, save version + restore version both work                                     | Linter shows 3 issues (badge "Check 3", wavy underlines on `manhã`, `i`, `mas`); Cmd+S created version "Auto-save just now"; edited target with " EDITED_FOR_RESTORE_TEST"; Restore confirmation dialog → Restore → text reverted | PASS                                      |
+| 7   | Bilingual flow (DEMO_BUNDLE_1) pixel-identical to baseline                                                      | Screenshot `demo1-bilingual-desktop.png`: source pane (EN/PT chip + READ_ONLY_REF), resize divider, target pane (`Kriolu Translation` + `SOTAVENTO`), AI Translate button — identical structure to pre-Wave-4                     | PASS                                      |
+| 8   | `exportMarkdown` on target-only bundle → downloads clean `.md` with target text                                 | Clicked Export on DEMO_BUNDLE_4 → downloaded `Kel-manh-na-Brava-2026-04-30T19-23-25.md`. File contains exactly the 5 Kriolu paragraphs.                                                                                           | PASS                                      |
+| 9   | `exportMarkdown` on source-only bundle → caller surfaces `"Cannot export markdown: bundle has no target"` error | Injected `source-only-test` bundle, navigated to its editor (rendered single-pane source mode with `SOURCE` + `EN` header), clicked Export → toast appeared in bottom-right: "Cannot export markdown: bundle has no target"       | PASS (after Wave 5 fix to `handleExport`) |
+| 10  | `pnpm test:core` green                                                                                          | 420 tests passing (fresh run)                                                                                                                                                                                                     | PASS                                      |
+| 11  | `pnpm test:web` green                                                                                           | 319 tests passing (fresh run, after `handleExport` fix)                                                                                                                                                                           | PASS                                      |
+| 12  | `pnpm lint` green                                                                                               | 0 errors, 19 warnings (baseline)                                                                                                                                                                                                  | PASS                                      |
+| 13  | `pnpm build:core && pnpm build:web` clean                                                                       | Both builds clean (fresh run)                                                                                                                                                                                                     | PASS                                      |
 
 ### Commits
 
@@ -122,7 +122,7 @@ After T-13's initial PASS verdict, the user requested live inspection of the sin
   - The `handleExport` fix uses `err instanceof Error ? err.message : "Export failed"` to be defensive — if `exportMarkdown` ever threw a non-Error, the toast would still surface a generic message. This matches the existing error handling pattern at `page.tsx:711` (`toast.error` with conditional message).
   - Bilingual pixel-identical preservation: I asserted via snapshot YAML structure equivalence (same JSX tree, same headers, same divider, same button presence/absence). This is consistent with Wave 4's confession that string-identity holds for `sourceText`/`targetText` locals when both sides are defined. A pure pixel diff would also catch CSS regressions, but I did not run that.
 - **Uncertainties**:
-  - The ALUPEC linter currently flags 3 issues on DEMO_BUNDLE_4: `manhã` (line 1, ã char — an ALUPEC-forbidden diacritic, intentionally in the title per Wave 4 confession), `i` (line 7), `mas` (line 9). These are real linter findings on intentionally-borderline Sotavento text. The linter "runs" and produces output — that satisfies the criterion. Whether the user *should* see warnings on `manhã` (a Brava-island place name) is a separate kriolu-audit concern.
+  - The ALUPEC linter currently flags 3 issues on DEMO*BUNDLE_4: `manhã` (line 1, ã char — an ALUPEC-forbidden diacritic, intentionally in the title per Wave 4 confession), `i` (line 7), `mas` (line 9). These are real linter findings on intentionally-borderline Sotavento text. The linter "runs" and produces output — that satisfies the criterion. Whether the user \_should* see warnings on `manhã` (a Brava-island place name) is a separate kriolu-audit concern.
   - The v0.2 → v0.3 migration semantic gap (disk version stays "0.2" after runtime load): the spec's acceptance criterion is "loads, edits, saves" — all of which work. The plan.md verification statement "silently upgrades to v0.3" is interpreted as "validation accepts the v0.2 record because migrate runs internally"; whether the disk field is rewritten was never explicitly required. I documented this in confessions and key decisions; flagging it gives the user the choice to file a follow-up vs. accept.
   - The Sonner toast appears below the bottom of the editor footer, partially overlapping the "ALUPEC" badge in the bottom-right. This is acceptable per existing toast patterns but a visual designer might prefer toasts to position above the footer. Out of scope.
 - **Deviations**:
@@ -143,18 +143,18 @@ After T-13's initial PASS verdict, the user requested live inspection of the sin
 
 **Reviewer:** orchestrator (inline)
 
-| FR / criterion | Evidence | Verdict |
-|---|---|---|
-| Acceptance gate #1 (v0.2 loads, edits, saves) | Bundle loaded to bilingual editor, target edited via keyboard input, autosave wrote back to IDB (verified via re-read) | PASS (with confession on disk version persistence) |
-| Acceptance gate #2 (DEMO_BUNDLE_4 single-pane render) | `demo4-desktop.png` — centered max-w-4xl editor with KRIOLU + SOTAVENTO header | PASS |
-| Acceptance gate #3 (no AI Translate, no glossary-gap callout) | Snapshot YAML shows only Check + Export buttons in toolbar; no callout div | PASS |
-| Acceptance gate #4 (footer shows `SOURCE: —`) | Visible in `demo4-desktop.png` between MODIFIED time and KRIOLU WORDS count | PASS |
-| Acceptance gate #5 (mobile drops TabBar) | `demo4-mobile.png` (375×812) — single editor, no Source/Target tab switcher | PASS |
-| Acceptance gate #6 (linter + save + restore) | Linter shows 3 issues; Cmd+S created version; restore reverted text | PASS |
-| Acceptance gate #7 (bilingual pixel-identical) | Snapshot YAML structurally equivalent to pre-Wave-4 — EN/PT + READ_ONLY_REF + divider + KRIOLU + AI Translate | PASS |
-| Acceptance gate #8 (target-only export → clean .md) | `Kel-manh-na-Brava-2026-04-30T19-23-25.md` contains exactly the 5 Kriolu paragraphs | PASS |
-| Acceptance gate #9 (source-only export → toast) | `source-only-error-toast.png` shows toast "Cannot export markdown: bundle has no target" | PASS (after Wave 5 fix) |
-| Acceptance gate #10–13 (test:core, test:web, lint, build) | Fresh command output captured; all green | PASS |
+| FR / criterion                                                | Evidence                                                                                                               | Verdict                                            |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Acceptance gate #1 (v0.2 loads, edits, saves)                 | Bundle loaded to bilingual editor, target edited via keyboard input, autosave wrote back to IDB (verified via re-read) | PASS (with confession on disk version persistence) |
+| Acceptance gate #2 (DEMO_BUNDLE_4 single-pane render)         | `demo4-desktop.png` — centered max-w-4xl editor with KRIOLU + SOTAVENTO header                                         | PASS                                               |
+| Acceptance gate #3 (no AI Translate, no glossary-gap callout) | Snapshot YAML shows only Check + Export buttons in toolbar; no callout div                                             | PASS                                               |
+| Acceptance gate #4 (footer shows `SOURCE: —`)                 | Visible in `demo4-desktop.png` between MODIFIED time and KRIOLU WORDS count                                            | PASS                                               |
+| Acceptance gate #5 (mobile drops TabBar)                      | `demo4-mobile.png` (375×812) — single editor, no Source/Target tab switcher                                            | PASS                                               |
+| Acceptance gate #6 (linter + save + restore)                  | Linter shows 3 issues; Cmd+S created version; restore reverted text                                                    | PASS                                               |
+| Acceptance gate #7 (bilingual pixel-identical)                | Snapshot YAML structurally equivalent to pre-Wave-4 — EN/PT + READ_ONLY_REF + divider + KRIOLU + AI Translate          | PASS                                               |
+| Acceptance gate #8 (target-only export → clean .md)           | `Kel-manh-na-Brava-2026-04-30T19-23-25.md` contains exactly the 5 Kriolu paragraphs                                    | PASS                                               |
+| Acceptance gate #9 (source-only export → toast)               | `source-only-error-toast.png` shows toast "Cannot export markdown: bundle has no target"                               | PASS (after Wave 5 fix)                            |
+| Acceptance gate #10–13 (test:core, test:web, lint, build)     | Fresh command output captured; all green                                                                               | PASS                                               |
 
 **Extra/unneeded work check:** One additional fix outside the listed Wave 5 verification: `handleExport` in `page.tsx:345` — added try/catch + toast.error. This is the caller-side surfacing T-07 explicitly deferred. Adding it in Wave 5 is the most scope-bounded option (vs. filing a follow-up) because the acceptance gate item #9 directly requires it. No work outside Wave 5 + T-07-deferred-residual scope.
 
@@ -162,15 +162,15 @@ After T-13's initial PASS verdict, the user requested live inspection of the sin
 
 **Reviewer:** orchestrator (inline)
 
-| Check | Finding | Verdict |
-|-------|---------|---------|
-| Confessed weak spots | All confessions either reflect intentional scope decisions (no source-only fixture, no per-criterion screenshots) or known gaps surfaced for user choice (v0.2 disk persistence). The `handleExport` fix is symmetric with existing toast patterns at `page.tsx:711`/`756` (same `toast.error` + conditional message form). | PASS |
-| Cross-task interactions | The `handleExport` fix is purely caller-side; it doesn't touch `export.ts`. The throw boundary stays where T-07 placed it; the surfacing lives where T-13's acceptance criterion required it. No new coupling introduced. | PASS |
-| File responsibility | `page.tsx` already imports `toast` from sonner (line 5). The fix uses `toast.error` exactly as the existing toast calls in the file do. No new dependencies, no new abstractions. | PASS |
-| Test quality | No new tests added for the toast path. Justification: testing toast calls would require mocking sonner at the module level, which has 0 existing precedent in skrebe-web tests. The acceptance gate is verified end-to-end via Playwright (browser-level evidence). All 319 unit tests still pass — confirming the try/catch wrapper didn't break the success path. | PASS |
-| Type safety | `err instanceof Error ? err.message : "Export failed"` — TS-strict-safe (handles unknown error type from try/catch). | PASS |
-| Lint baseline | 0 errors, 19 warnings — same baseline (no new warnings). | PASS |
-| Build | Next.js production build clean. | PASS |
+| Check                   | Finding                                                                                                                                                                                                                                                                                                                                                             | Verdict |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Confessed weak spots    | All confessions either reflect intentional scope decisions (no source-only fixture, no per-criterion screenshots) or known gaps surfaced for user choice (v0.2 disk persistence). The `handleExport` fix is symmetric with existing toast patterns at `page.tsx:711`/`756` (same `toast.error` + conditional message form).                                         | PASS    |
+| Cross-task interactions | The `handleExport` fix is purely caller-side; it doesn't touch `export.ts`. The throw boundary stays where T-07 placed it; the surfacing lives where T-13's acceptance criterion required it. No new coupling introduced.                                                                                                                                           | PASS    |
+| File responsibility     | `page.tsx` already imports `toast` from sonner (line 5). The fix uses `toast.error` exactly as the existing toast calls in the file do. No new dependencies, no new abstractions.                                                                                                                                                                                   | PASS    |
+| Test quality            | No new tests added for the toast path. Justification: testing toast calls would require mocking sonner at the module level, which has 0 existing precedent in skrebe-web tests. The acceptance gate is verified end-to-end via Playwright (browser-level evidence). All 319 unit tests still pass — confirming the try/catch wrapper didn't break the success path. | PASS    |
+| Type safety             | `err instanceof Error ? err.message : "Export failed"` — TS-strict-safe (handles unknown error type from try/catch).                                                                                                                                                                                                                                                | PASS    |
+| Lint baseline           | 0 errors, 19 warnings — same baseline (no new warnings).                                                                                                                                                                                                                                                                                                            | PASS    |
+| Build                   | Next.js production build clean.                                                                                                                                                                                                                                                                                                                                     | PASS    |
 
 **Verdict:** Wave 5 is a clean PASS. The one code change is in scope (caller-side surfacing of T-07's throw). All other work is verification with fresh evidence.
 

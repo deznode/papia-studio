@@ -20,19 +20,19 @@ The eval foundation shipped in v0.8.0 (commit `29a47bf`, 2026-05-04) — varianc
 ```yaml
 on:
   schedule:
-    - cron: '0 9 * * 1'        # Weekly drumbeat — Mondays 09:00 UTC
-  workflow_dispatch: {}         # On-demand pre-release
+    - cron: "0 9 * * 1" # Weekly drumbeat — Mondays 09:00 UTC
+  workflow_dispatch: {} # On-demand pre-release
   pull_request:
     paths:
-      - 'packages/text-core/src/alupec/**'
-      - 'packages/skrebe-web/src/services/translate*'
-      - 'packages/skrebe-web/src/lib/translate-prompt.ts'
-      - 'packages/skrebe-web/eval/**'
-      - 'packages/skrebe-web/src/eval/**'
-      - 'packages/skrebe-web/e2e/llm-regression/**'
-      - 'arkhe/eval/**'
-      - 'packages/llm-core/src/prompts/translate-prompt.ts'
-      - 'packages/llm-core/src/providers/gemini.ts'
+      - "packages/text-core/src/alupec/**"
+      - "packages/skrebe-web/src/services/translate*"
+      - "packages/skrebe-web/src/lib/translate-prompt.ts"
+      - "packages/skrebe-web/eval/**"
+      - "packages/skrebe-web/src/eval/**"
+      - "packages/skrebe-web/e2e/llm-regression/**"
+      - "arkhe/eval/**"
+      - "packages/llm-core/src/prompts/translate-prompt.ts"
+      - "packages/llm-core/src/providers/gemini.ts"
 ```
 
 **Rationale**: nightly burns CI minutes (~18 hr/yr) and devalues the green tick on quiet days; token cost is irrelevant (~$3/yr nightly vs ~$0.44/yr weekly). Hybrid hits drift detection (weekly) + active-change detection (path-filtered PR) + escape hatch (workflow_dispatch).
@@ -48,6 +48,7 @@ on:
 **Description:** Create `.github/workflows/eval.yml` triggered by weekly cron, `workflow_dispatch`, and path-filtered `pull_request`.
 
 **Acceptance Criteria:**
+
 - [ ] Workflow runs on schedule `0 9 * * 1` (Mondays 09:00 UTC)
 - [ ] `workflow_dispatch` available from Actions UI
 - [ ] PR trigger fires only when paths in trigger list are touched
@@ -58,6 +59,7 @@ on:
 **Description:** `runner.ts` calls the LLM provider directly when running in CI, eliminating `localhost:3001` dependency and Next.js boot cost.
 
 **Acceptance Criteria:**
+
 - [ ] Runner branches on env var or flag: `EVAL_MODE=standalone` (or equivalent) → calls `createGeminiProvider(apiKey, model, { temperature: 0, topK: 1 }).generate(systemPrompt, userPrompt)` directly
 - [ ] Default mode (no env var) preserves existing HTTP path against `localhost:3001` (back-compat for local dev)
 - [ ] Standalone mode reads `PAPIA_API_KEY` from env; missing key → exit code 2 with clear error
@@ -68,6 +70,7 @@ on:
 **Description:** `@papia/llm-core` `GeminiProviderOptions` accepts `topK` so standalone mode can pin `temperature:0 + topK:1` without going through the `X-Eval-Run` header path.
 
 **Acceptance Criteria:**
+
 - [ ] `GeminiProviderOptions` interface exposes optional `topK?: number`
 - [ ] When provided, `topK` is included in `generationConfig` passed to `@google/generative-ai`
 - [ ] When omitted, behavior is identical to today (no-op)
@@ -78,6 +81,7 @@ on:
 **Description:** Workflow inherits the runner's existing exit-code semantics; regression on the weekly cron or `workflow_dispatch` run fails the job.
 
 **Acceptance Criteria:**
+
 - [ ] Weekly cron run fails (job exit ≠ 0) on `hasRegressions` (newly-failing pairs OR ALUPEC score drop ≥5 points)
 - [ ] `workflow_dispatch` run fails on `hasRegressions`
 - [ ] PR-trigger run fails on `hasRegressions` (per [Q-2 decision](#decisions-locked))
@@ -88,6 +92,7 @@ on:
 **Description:** Job uploads the snapshot JSON and (if present) the diff Markdown via `actions/upload-artifact` on every run.
 
 **Acceptance Criteria:**
+
 - [ ] Artifact name includes run id and trigger source (e.g., `eval-results-pr-1234` / `eval-results-weekly-<run-id>`)
 - [ ] Includes `arkhe/eval/runs/<model>-<timestamp>.json` (always)
 - [ ] Includes `arkhe/eval/runs/<model>-<timestamp>.json.diff.md` (when regressions exist)
@@ -99,6 +104,7 @@ on:
 **Description:** When a PR-trigger run detects regressions, post the rendered diff Markdown as a PR comment. Clean runs post nothing.
 
 **Acceptance Criteria:**
+
 - [ ] Comment body is the contents of `<snapshot>.diff.md`
 - [ ] Comment is upserted (sticky / single comment per PR), not duplicated on subsequent runs
 - [ ] No comment posted when `hasRegressions === false`
@@ -109,6 +115,7 @@ on:
 **Description:** Fork-originated PRs cannot access `PAPIA_API_KEY` and must skip the eval job entirely.
 
 **Acceptance Criteria:**
+
 - [ ] Eval job has `if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository`
 - [ ] Skipped fork-PR runs do not block merge (status check is "skipped", not "failed")
 - [ ] No log lines exposing the API key value, even truncated
@@ -118,6 +125,7 @@ on:
 **Description:** Add a workflow status badge to `README.md` linking to the eval workflow's runs page.
 
 **Acceptance Criteria:**
+
 - [ ] Badge image: `https://github.com/joaquimscosta/papia-studio/actions/workflows/eval.yml/badge.svg?branch=main`
 - [ ] Badge links to `https://github.com/joaquimscosta/papia-studio/actions/workflows/eval.yml`
 - [ ] Badge placed next to other status badges (or in a "Status" section if none exist)
@@ -127,6 +135,7 @@ on:
 **Description:** Document the new workflow's purpose, triggers, and on-failure remediation in the existing docs.
 
 **Acceptance Criteria:**
+
 - [ ] Reference added to `RELEASING.md` (or new `docs/skrebe/20-architecture/eval-ci.md`) explaining triggers, baseline location, and how to update the baseline (`pnpm -C packages/skrebe-web eval --update-baseline`)
 - [ ] On-failure remediation: how to inspect artifact, when to update baseline vs investigate prompt regression
 - [ ] Cross-link from spec 033 status to docs
@@ -136,6 +145,7 @@ on:
 **Description:** Before merging eval.yml to main, exercise it on a throwaway branch via `workflow_dispatch` to verify the standalone path, secret access, artifact upload, and PR-comment behavior.
 
 **Acceptance Criteria:**
+
 - [ ] At least one successful `workflow_dispatch` run on a throwaway branch (job exit 0)
 - [ ] At least one deliberately regression-inducing run (e.g., perturbed prompt) showing the diff comment posts and the job fails
 - [ ] Throwaway branch deleted after verification
@@ -144,12 +154,12 @@ on:
 
 ## Decisions Locked (Phase 1)
 
-| ID | Decision | Resolution |
-|----|----------|------------|
-| Q-1 | Weekly cron failure notification | GH default failure email + README status badge |
-| Q-2 | PR comment policy | Post diff Markdown comment **only on regression**; sticky/upsert |
-| Q-3 | Historical results storage | Artifact-only, 90-day retention. No `arkhe/eval/history/` directory |
-| Q-4 | Cwd-anchor handling in CI | Workflow step uses `working-directory: packages/skrebe-web`. **No code change** to `baseline.ts`/`snapshot.ts` |
+| ID  | Decision                         | Resolution                                                                                                     |
+| --- | -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Q-1 | Weekly cron failure notification | GH default failure email + README status badge                                                                 |
+| Q-2 | PR comment policy                | Post diff Markdown comment **only on regression**; sticky/upsert                                               |
+| Q-3 | Historical results storage       | Artifact-only, 90-day retention. No `arkhe/eval/history/` directory                                            |
+| Q-4 | Cwd-anchor handling in CI        | Workflow step uses `working-directory: packages/skrebe-web`. **No code change** to `baseline.ts`/`snapshot.ts` |
 
 **Scope shrink from Q-4**: `baseline.ts` and `snapshot.ts` move from ENHANCE → REUSE in the matrix. Phase 4 work narrows to `gemini.ts` (FR-003), `runner.ts` (FR-002), and the new `eval.yml` (FR-001 + FR-004..008).
 
@@ -188,13 +198,13 @@ on:
 
 ## Risks
 
-| Risk | Mitigation |
-|------|------------|
-| Standalone runner's output diverges from HTTP path output (different model behavior) | NFR: assert standalone-mode output matches HTTP-mode output for at least 3 golden pairs in a unit test before merging |
+| Risk                                                                                             | Mitigation                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Standalone runner's output diverges from HTTP path output (different model behavior)             | NFR: assert standalone-mode output matches HTTP-mode output for at least 3 golden pairs in a unit test before merging                                                |
 | `topK: 1` parity gap — `@google/generative-ai` SDK applies `topK` differently than Vercel AI SDK | FR-003 acceptance test verifies `topK` reaches `generationConfig`; smoke run (FR-010) compares standalone snapshot against baseline that was generated via HTTP path |
-| Path filter false negatives — a future file relevant to eval is added but not in the path list | Mitigated by `workflow_dispatch` escape hatch + weekly cron catching drift; review path list during quarterly housekeeping |
-| Fork PR safety regression | FR-007 acceptance criterion + runtime check (no API key reference outside `if:` guarded steps) |
-| PR comment spam if upsert logic breaks | Use established action (e.g., `marocchino/sticky-pull-request-comment@v2` or `peter-evans/create-or-update-comment@v4` with comment-id lookup) |
+| Path filter false negatives — a future file relevant to eval is added but not in the path list   | Mitigated by `workflow_dispatch` escape hatch + weekly cron catching drift; review path list during quarterly housekeeping                                           |
+| Fork PR safety regression                                                                        | FR-007 acceptance criterion + runtime check (no API key reference outside `if:` guarded steps)                                                                       |
+| PR comment spam if upsert logic breaks                                                           | Use established action (e.g., `marocchino/sticky-pull-request-comment@v2` or `peter-evans/create-or-update-comment@v4` with comment-id lookup)                       |
 
 ---
 

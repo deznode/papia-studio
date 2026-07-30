@@ -100,15 +100,15 @@ These remain open and either become later Wave B test cases or are handled in su
 
 When the plan is drafted, add these specific items to the appropriate tasks:
 
-| Task | Adjustment |
-|---|---|
-| Schema change | Confirmed minimal: one line in `BundleMeta`. No Zod, no `validateBundle` change, no `splitBundleSidecar` change. |
+| Task                        | Adjustment                                                                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema change               | Confirmed minimal: one line in `BundleMeta`. No Zod, no `validateBundle` change, no `splitBundleSidecar` change.                                               |
 | `loadByPath` implementation | Recommend (a) refactor-and-reuse over (b) parallel implementation. Extract `readMarkdown`, `readSidecar`, `reconstructBundle` to accept arbitrary `dirHandle`. |
-| `save()` at depth | Test: extension override (`.md` path + `.mdx` bundle → `.mdx` file written). |
-| `save()` at depth | Test: empty-payload bundle removes the colocated sidecar. |
-| Tests | Test: nested bundle with non-empty `glossary` round-trips. |
-| Tests | Test: permission denial during `getDirectoryHandle()` traversal wraps in `FilesystemPermissionError`. |
-| Tests | Test: `loadByPath` rejection cases (`..`, absolute, empty) surface a clear error. |
+| `save()` at depth           | Test: extension override (`.md` path + `.mdx` bundle → `.mdx` file written).                                                                                   |
+| `save()` at depth           | Test: empty-payload bundle removes the colocated sidecar.                                                                                                      |
+| Tests                       | Test: nested bundle with non-empty `glossary` round-trips.                                                                                                     |
+| Tests                       | Test: permission denial during `getDirectoryHandle()` traversal wraps in `FilesystemPermissionError`.                                                          |
+| Tests                       | Test: `loadByPath` rejection cases (`..`, absolute, empty) surface a clear error.                                                                              |
 
 None of these are blocking. All are additive on top of the spec's existing Wave B outline.
 

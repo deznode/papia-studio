@@ -10,29 +10,29 @@
 
 ### Current Implementation (Post-Refactor)
 
-| Aspect | Current State | Status |
-|--------|---------------|--------|
-| **API Route** | `packages/skrebe-web/src/app/api/translate/route.ts` | ✅ Server-side |
-| **Client Service** | `packages/skrebe-web/src/services/translationService.ts` | ✅ Calls `/api/translate` |
-| **Provider** | Google Gemini, Anthropic Claude, OpenAI GPT via Vercel AI SDK (`ai` + `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai`) | ✅ Multi-provider |
-| **Model** | `gemini-2.5-flash` (default), configurable per provider in Settings | ✅ Configurable |
-| **API Key** | `GOOGLE_GENERATIVE_AI_API_KEY` (server-side fallback for Google) + per-provider BYOK via `x-user-api-key` header | ✅ Secure |
-| **UI Button** | ✅ Integrated in `EditorView.tsx` | ✅ |
-| **Loading State** | ✅ Spinner + "Translating..." | ✅ |
-| **ReviewEvent** | ✅ Creates `generated` event after translate | ✅ |
-| **Rate Limiting** | ✅ Auth-aware rate limiting with reset time tracking | ✅ |
-| **Prompt System** | `src/lib/prompts/` — ALUPEC rules, few-shot examples, glossary/user word injection | ✅ |
+| Aspect             | Current State                                                                                                                  | Status                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| **API Route**      | `packages/skrebe-web/src/app/api/translate/route.ts`                                                                           | ✅ Server-side            |
+| **Client Service** | `packages/skrebe-web/src/services/translationService.ts`                                                                       | ✅ Calls `/api/translate` |
+| **Provider**       | Google Gemini, Anthropic Claude, OpenAI GPT via Vercel AI SDK (`ai` + `@ai-sdk/google`, `@ai-sdk/anthropic`, `@ai-sdk/openai`) | ✅ Multi-provider         |
+| **Model**          | `gemini-2.5-flash` (default), configurable per provider in Settings                                                            | ✅ Configurable           |
+| **API Key**        | `GOOGLE_GENERATIVE_AI_API_KEY` (server-side fallback for Google) + per-provider BYOK via `x-user-api-key` header               | ✅ Secure                 |
+| **UI Button**      | ✅ Integrated in `EditorView.tsx`                                                                                              | ✅                        |
+| **Loading State**  | ✅ Spinner + "Translating..."                                                                                                  | ✅                        |
+| **ReviewEvent**    | ✅ Creates `generated` event after translate                                                                                   | ✅                        |
+| **Rate Limiting**  | ✅ Auth-aware rate limiting with reset time tracking                                                                           | ✅                        |
+| **Prompt System**  | `src/lib/prompts/` — ALUPEC rules, few-shot examples, glossary/user word injection                                             | ✅                        |
 
 ### Previous Issues — Resolution Status
 
-| Issue | Status |
-|-------|--------|
-| ~~No Provider Abstraction~~ | ✅ **Resolved** — Vercel AI SDK enables one-line provider swap |
-| ~~Client-Side API Key~~ | ✅ **Resolved** — Moved to server-side `GOOGLE_GENERATIVE_AI_API_KEY` + BYOK header |
-| ~~No ReviewEvent~~ | ✅ **Resolved** — `EditorView.tsx` creates `generated` event after translate |
-| ~~No Error Toast~~ | ✅ **Resolved** — `toast.error()` via sonner in `EditorView.tsx` (Phase 3a, PRs #17-18) |
-| No Retry Logic | 🔵 Deferred — manual retry sufficient for single-user; revisit for multi-user |
-| ~~No Rate Limiting~~ | ✅ **Resolved** — Rate limiting with auth checks implemented |
+| Issue                       | Status                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| ~~No Provider Abstraction~~ | ✅ **Resolved** — Vercel AI SDK enables one-line provider swap                          |
+| ~~Client-Side API Key~~     | ✅ **Resolved** — Moved to server-side `GOOGLE_GENERATIVE_AI_API_KEY` + BYOK header     |
+| ~~No ReviewEvent~~          | ✅ **Resolved** — `EditorView.tsx` creates `generated` event after translate            |
+| ~~No Error Toast~~          | ✅ **Resolved** — `toast.error()` via sonner in `EditorView.tsx` (Phase 3a, PRs #17-18) |
+| No Retry Logic              | 🔵 Deferred — manual retry sufficient for single-user; revisit for multi-user           |
+| ~~No Rate Limiting~~        | ✅ **Resolved** — Rate limiting with auth checks implemented                            |
 
 ---
 
@@ -47,6 +47,7 @@ English Source → LLM with system prompt → Kriolu Draft
 ```
 
 The system prompt includes:
+
 - ALUPEC orthography guidance
 - Variant selection (Sotavento/Barlavento)
 - Markdown preservation instructions
@@ -56,6 +57,7 @@ The system prompt includes:
 RAG with dictionary/glossary context is explicitly **deferred to later phases**:
 
 > **"Later sources"** (from roadmap Section 2C):
+>
 > - TM (fuzzy match suggestions)
 > - RAG (reference-backed)
 > - fine-tuned model
@@ -101,9 +103,11 @@ packages/skrebe-web/src/
 ## Current Status
 
 ### Phase 0: Bundle + Editor ✅ COMPLETE
+
 All foundational infrastructure shipped.
 
 ### Phase 1: Trust Guards ✅ COMPLETE
+
 - ALUPEC linter with 3,653-word dictionary
 - TMA marker consistency (PR #6)
 - Ka negation validation
@@ -115,13 +119,13 @@ All foundational infrastructure shipped.
 
 ### Phase 2: Intelligence ✅ COMPLETE
 
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Translate Button | ✅ **DONE** | Server-side via Vercel AI SDK + enhanced prompts |
-| Suggestions Interface | ✅ **DONE** | `/api/suggest` route with glossary/user word context |
-| Multi-Provider AI | ✅ **DONE** | Google Gemini, Anthropic Claude, OpenAI GPT with BYOK (spec 016) |
-| Review Log | ✅ **DONE** | ReviewEvent logging for translate + apply fix; Review Log UI shipped in PR #15 |
-| Annotation Display | ✅ **DONE** | Highlights render in CodeMirror via lint-decorations.ts |
+| Feature               | Status      | Notes                                                                          |
+| --------------------- | ----------- | ------------------------------------------------------------------------------ |
+| Translate Button      | ✅ **DONE** | Server-side via Vercel AI SDK + enhanced prompts                               |
+| Suggestions Interface | ✅ **DONE** | `/api/suggest` route with glossary/user word context                           |
+| Multi-Provider AI     | ✅ **DONE** | Google Gemini, Anthropic Claude, OpenAI GPT with BYOK (spec 016)               |
+| Review Log            | ✅ **DONE** | ReviewEvent logging for translate + apply fix; Review Log UI shipped in PR #15 |
+| Annotation Display    | ✅ **DONE** | Highlights render in CodeMirror via lint-decorations.ts                        |
 
 ---
 
@@ -157,13 +161,16 @@ All foundational infrastructure shipped.
 ## Remaining Work
 
 ### Should Do Soon
+
 - [x] Error toast notifications — already implemented via sonner `toast.error()` in `EditorView.tsx` (Phase 3a)
 
 ### Nice to Have (Deferred)
+
 - Retry logic with exponential backoff — manual retry sufficient for single-user; revisit for multi-user
 - Dynamic model list fetching from provider APIs (currently static)
 
 ### Future Phases (Not MVP)
+
 - Cloud ASR deployment (Modal) - Phase 2 of Papia ASR
 
 ---
@@ -221,27 +228,28 @@ Next.js Frontend → Next.js API Routes (thin proxy) → LLM API
 ```
 
 **Key Insight**: Most production systems use a **hybrid approach**:
+
 - **TypeScript API routes** for simple LLM calls (translation, chat)
 - **Python FastAPI** for complex pipelines (RAG, embeddings, reranking)
 
 ### Option 1: TypeScript (Next.js API Route) - RECOMMENDED for MVP
 
-| Pros | Cons |
-|------|------|
-| **Same codebase** - No separate server to deploy | Limited ML capabilities |
-| **Vercel deployment** - Automatic serverless scaling | No LangChain/vector DB |
-| **Vercel AI SDK** - Streaming, middleware, provider switching | Cold start on serverless |
-| **Bundle integration** - Direct access to types/schema | |
-| **Provider abstraction built-in** - AI SDK supports multiple providers | |
+| Pros                                                                   | Cons                     |
+| ---------------------------------------------------------------------- | ------------------------ |
+| **Same codebase** - No separate server to deploy                       | Limited ML capabilities  |
+| **Vercel deployment** - Automatic serverless scaling                   | No LangChain/vector DB   |
+| **Vercel AI SDK** - Streaming, middleware, provider switching          | Cold start on serverless |
+| **Bundle integration** - Direct access to types/schema                 |                          |
+| **Provider abstraction built-in** - AI SDK supports multiple providers |                          |
 
 ### Option 2: Python (FastAPI)
 
-| Pros | Cons |
-|------|------|
+| Pros                                                   | Cons                                    |
+| ------------------------------------------------------ | --------------------------------------- |
 | **ML ecosystem** - LangChain, transformers, embeddings | **Extra deployment** - Separate service |
-| **RAG-ready** - Vector DB, reranking, hybrid retrieval | **Latency** - Extra network hop |
-| **Existing server** - `packages/inference` for ASR | **Type mismatch** - Bundle types in TS |
-| **GPU access** - Local models, fine-tuning | **Complexity** - Two codebases |
+| **RAG-ready** - Vector DB, reranking, hybrid retrieval | **Latency** - Extra network hop         |
+| **Existing server** - `packages/inference` for ASR     | **Type mismatch** - Bundle types in TS  |
+| **GPU access** - Local models, fine-tuning             | **Complexity** - Two codebases          |
 
 ### Recommended Hybrid Architecture (Future-Proof)
 
@@ -330,6 +338,7 @@ The recommended **Option B (TypeScript)** was implemented:
 ## Summary
 
 **What was done:**
+
 1. ✅ Refactored translation to use Vercel AI SDK (industry best practice)
 2. ✅ Moved API key to server-side (security fix)
 3. ✅ Added ReviewEvent logging (MVP requirement)
@@ -339,17 +348,20 @@ The recommended **Option B (TypeScript)** was implemented:
 7. ✅ Multi-provider AI: Google Gemini, Anthropic Claude, OpenAI GPT with Settings UI and per-provider BYOK (spec 016)
 
 **Why TypeScript over Python for MVP:**
+
 - Simple LLM call doesn't need Python ML ecosystem
 - Vercel AI SDK provides provider abstraction out of the box
 - Same codebase, simpler deployment
 - Python FastAPI can be added later specifically for RAG pipeline
 
 **Architecture is future-proof because:**
+
 - Provider switching is fully implemented via Settings UI + `model-factory.ts`
 - RAG middleware pattern is built into AI SDK
 - Python FastAPI can be added as a separate service when needed
 - Types stay in `@papia/text-core`, shared across both languages
 
 **What remains (nice-to-have):**
+
 - Retry logic with exponential backoff (deferred — manual retry sufficient for single-user)
 - Dynamic model list fetching from provider APIs (currently static)

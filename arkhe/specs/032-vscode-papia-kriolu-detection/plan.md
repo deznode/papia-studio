@@ -50,18 +50,20 @@
 
 ```ts
 function isKrioluDocument({ fsPath, getText, mode }): boolean {
-  if (mode === 'never') return false;
-  if (mode === 'always') return true;
+  if (mode === "never") return false;
+  if (mode === "always") return true;
   // mode === 'auto'
-  if (hasKrioluFilename(fsPath)) return true;        // O(1) regex on basename
-  return parseFrontmatterLang(getText()) === 'kea';  // O(text length) but bounded
+  if (hasKrioluFilename(fsPath)) return true; // O(1) regex on basename
+  return parseFrontmatterLang(getText()) === "kea"; // O(text length) but bounded
 }
 ```
 
 `hasKrioluFilename` regex: `/(^|\.)kea\.(md|mdx)$/i` against `path.basename(fsPath)`.
+
 - Matches `kea.md`, `kea.mdx`, `intro.kea.md`, `lesson-01.kea.mdx`.
 
 `parseFrontmatterLang`:
+
 1. Reuse `FRONTMATTER_RE = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/` from `src/adapters/markdown-parser.ts:28`.
 2. If matched, search the captured group for `/^(?:language|lang):\s*([a-z][a-z0-9-]*)\s*$/mi`.
 3. Return `lower(match[1])` or `undefined`.
@@ -88,54 +90,54 @@ The setting is re-read per lint cycle (consistent with `dialect`, `treatWarnings
 
 **Modify:**
 
-| File | Change |
-|---|---|
-| `packages/vscode-papia/package.json` | `version: 0.2.0`; add `alupec.detectKriolu` enum config; activation events unchanged. |
-| `packages/vscode-papia/src/commands/lint-active.ts` | Inside `lintAndSet` (line 73) call `isKrioluDocument` after `isSupportedDocument`. On false: `collection.delete(doc.uri)` and return. Same in `relintAll` (line 118-122). Update `LintActiveDeps` to require a `resolveDetectionMode: () => DetectionMode`. |
-| `packages/vscode-papia/src/commands/lint-workspace.ts` | Inside the worker (line 92), after decoding, gate via `isKrioluDocument`. Add `skipped: number` to `LintWorkspaceSummary`. Update toasts: `"Linted X/Y Kriolu files (Z skipped)"`. Add `resolveDetectionMode` to deps. |
-| `packages/vscode-papia/src/extension.ts` | Inside `alupec.lint` command (line 67-79), apply gate before lint. Wire `resolveDetectionMode` into `registerLintActive` and `runLintWorkspace`. Wire it into `attachStatusBar` deps too. |
-| `packages/vscode-papia/src/ui/status-bar.ts` | Extend `StatusBarDeps` with optional `isKrioluActive: () => boolean`. Update `refreshStatusBar` (line 108): hide when supported language but `!isKrioluActive()`. Subscribe to active-editor changes already exists. |
-| `packages/vscode-papia/CHANGELOG.md` | Add `[0.2.0]` block under `[Unreleased]` with **Breaking** subsection. |
-| `packages/vscode-papia/README.md` | Add "Detection" section + "CSpell coexistence" pointer. |
+| File                                                   | Change                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/vscode-papia/package.json`                   | `version: 0.2.0`; add `alupec.detectKriolu` enum config; activation events unchanged.                                                                                                                                                                       |
+| `packages/vscode-papia/src/commands/lint-active.ts`    | Inside `lintAndSet` (line 73) call `isKrioluDocument` after `isSupportedDocument`. On false: `collection.delete(doc.uri)` and return. Same in `relintAll` (line 118-122). Update `LintActiveDeps` to require a `resolveDetectionMode: () => DetectionMode`. |
+| `packages/vscode-papia/src/commands/lint-workspace.ts` | Inside the worker (line 92), after decoding, gate via `isKrioluDocument`. Add `skipped: number` to `LintWorkspaceSummary`. Update toasts: `"Linted X/Y Kriolu files (Z skipped)"`. Add `resolveDetectionMode` to deps.                                      |
+| `packages/vscode-papia/src/extension.ts`               | Inside `alupec.lint` command (line 67-79), apply gate before lint. Wire `resolveDetectionMode` into `registerLintActive` and `runLintWorkspace`. Wire it into `attachStatusBar` deps too.                                                                   |
+| `packages/vscode-papia/src/ui/status-bar.ts`           | Extend `StatusBarDeps` with optional `isKrioluActive: () => boolean`. Update `refreshStatusBar` (line 108): hide when supported language but `!isKrioluActive()`. Subscribe to active-editor changes already exists.                                        |
+| `packages/vscode-papia/CHANGELOG.md`                   | Add `[0.2.0]` block under `[Unreleased]` with **Breaking** subsection.                                                                                                                                                                                      |
+| `packages/vscode-papia/README.md`                      | Add "Detection" section + "CSpell coexistence" pointer.                                                                                                                                                                                                     |
 
 **Create:**
 
-| File | Purpose |
-|---|---|
-| `packages/vscode-papia/src/utils/kriolu-detection.ts` | `hasKrioluFilename`, `parseFrontmatterLang`, `isKrioluDocument`, `DetectionMode` type. |
-| `packages/vscode-papia/src/utils/__tests__/kriolu-detection.test.ts` | 12 table-driven cases (filename × frontmatter × mode). |
-| `packages/vscode-papia/src/__tests__/fixtures/kea.mdx` | Bare-basename fixture (mirrors skola.dev convention). |
-| `packages/vscode-papia/src/__tests__/fixtures/sample.kea.md` | Suffix-extension fixture. |
-| `packages/vscode-papia/src/__tests__/fixtures/sample-frontmatter-language.md` | `language: kea` fixture. |
-| `packages/vscode-papia/src/__tests__/fixtures/sample-frontmatter-lang.md` | `lang: kea` alias fixture. |
-| `packages/vscode-papia/src/__tests__/fixtures/sample-frontmatter-en.md` | `language: en` (negative) fixture. |
+| File                                                                          | Purpose                                                                                |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `packages/vscode-papia/src/utils/kriolu-detection.ts`                         | `hasKrioluFilename`, `parseFrontmatterLang`, `isKrioluDocument`, `DetectionMode` type. |
+| `packages/vscode-papia/src/utils/__tests__/kriolu-detection.test.ts`          | 12 table-driven cases (filename × frontmatter × mode).                                 |
+| `packages/vscode-papia/src/__tests__/fixtures/kea.mdx`                        | Bare-basename fixture (mirrors skola.dev convention).                                  |
+| `packages/vscode-papia/src/__tests__/fixtures/sample.kea.md`                  | Suffix-extension fixture.                                                              |
+| `packages/vscode-papia/src/__tests__/fixtures/sample-frontmatter-language.md` | `language: kea` fixture.                                                               |
+| `packages/vscode-papia/src/__tests__/fixtures/sample-frontmatter-lang.md`     | `lang: kea` alias fixture.                                                             |
+| `packages/vscode-papia/src/__tests__/fixtures/sample-frontmatter-en.md`       | `language: en` (negative) fixture.                                                     |
 
 ### Workstream B — CSpell dictionary package
 
 **Modify:**
 
-| File | Change |
-|---|---|
+| File                              | Change                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------- |
 | `packages/text-core/package.json` | Add `"build:cspell-dict": "node scripts/build-cspell-dict.mjs"` script. |
-| `packages/vscode-papia/README.md` | Cross-link to `@papia/cspell-kea`. |
+| `packages/vscode-papia/README.md` | Cross-link to `@papia/cspell-kea`.                                      |
 
 **Create:**
 
-| File | Purpose |
-|---|---|
-| `packages/text-core/scripts/build-cspell-dict.mjs` | Reads wordlist, flattens variants, writes `kea.txt`. |
+| File                                                             | Purpose                                                  |
+| ---------------------------------------------------------------- | -------------------------------------------------------- |
+| `packages/text-core/scripts/build-cspell-dict.mjs`               | Reads wordlist, flattens variants, writes `kea.txt`.     |
 | `packages/text-core/scripts/__tests__/build-cspell-dict.test.ts` | Asserts deterministic output, dedup, no forbidden chars. |
-| `packages/cspell-kea/package.json` | `@papia/cspell-kea`, v2.0.0, `private: false`. |
-| `packages/cspell-kea/cspell-ext.json` | CSpell descriptor (`name: kea`, `path: ./kea.txt`). |
-| `packages/cspell-kea/kea.txt` | Generated and committed. |
-| `packages/cspell-kea/README.md` | Usage with `.cspell.json` snippet. |
+| `packages/cspell-kea/package.json`                               | `@papia/cspell-kea`, v2.0.0, `private: false`.           |
+| `packages/cspell-kea/cspell-ext.json`                            | CSpell descriptor (`name: kea`, `path: ./kea.txt`).      |
+| `packages/cspell-kea/kea.txt`                                    | Generated and committed.                                 |
+| `packages/cspell-kea/README.md`                                  | Usage with `.cspell.json` snippet.                       |
 
 ### Workstream C — Spec / docs cross-cutting
 
 **Modify:**
 
-| File | Change |
-|---|---|
+| File                                            | Change                                           |
+| ----------------------------------------------- | ------------------------------------------------ |
 | `arkhe/specs/031-adr0012-phase2-vscode/spec.md` | Add "v0.2 Addendum" section linking to spec 032. |
 
 ---
@@ -194,18 +196,19 @@ Workstream A (Waves 1+2) ships independently of Workstream B (Wave 3). Both requ
 
 ## Risk register
 
-| Risk | Mitigation |
-|---|---|
+| Risk                                                                                | Mitigation                                                                                         |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | Existing `vscode-papia` users in Kriolu-only repos see lint disappear after upgrade | Document `alupec.detectKriolu: 'always'` rollback in CHANGELOG migration notes; surface in README. |
-| Frontmatter regex misses edge cases (CRLF, missing trailing `---`) | Test cases cover both; conservative behavior is "not Kriolu" → no false positives. |
-| Wordlist contains entries with forbidden chars (audit gap) | Generator filters them out; test asserts. |
-| `Intl.Collator('pt')` sort order non-deterministic across Node versions | Test asserts deterministic across two runs in same process; document Node version dependency. |
-| `@papia/cspell-kea` workspace consumption breaks for non-monorepo users | Acceptable; out of scope for v1. Defer registry publish until requested. |
+| Frontmatter regex misses edge cases (CRLF, missing trailing `---`)                  | Test cases cover both; conservative behavior is "not Kriolu" → no false positives.                 |
+| Wordlist contains entries with forbidden chars (audit gap)                          | Generator filters them out; test asserts.                                                          |
+| `Intl.Collator('pt')` sort order non-deterministic across Node versions             | Test asserts deterministic across two runs in same process; document Node version dependency.      |
+| `@papia/cspell-kea` workspace consumption breaks for non-monorepo users             | Acceptable; out of scope for v1. Defer registry publish until requested.                           |
 
 ---
 
 ## Rollback
 
 Two levers:
+
 1. **Setting**: `alupec.detectKriolu: 'always'` reproduces v0.1.0 lint scope.
 2. **Version**: pin to `vscode-papia-0.1.0.vsix` from GitHub Releases.

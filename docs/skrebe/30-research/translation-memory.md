@@ -7,6 +7,7 @@ Research synthesis: A segment-based Translation Memory (TM) system to improve co
 ## Problem
 
 Skrebe currently generates a fresh LLM draft for every translation, even when the same phrase has been translated and approved before. This is:
+
 - **Expensive**: every segment costs an API call
 - **Inconsistent**: the LLM may produce different translations for the same source text
 - **Wasteful**: approved translations are lost after export
@@ -40,6 +41,7 @@ TM stores approved pair ◄── Memory grows over time
 ## How It Works
 
 ### Segment-based matching
+
 Documents are split into segments (typically sentences). Each segment is matched independently against the TM.
 
 ```
@@ -50,16 +52,18 @@ Segment 2: "You can write in Kriolu."  → TM miss → LLM draft
 ```
 
 ### Fuzzy matching
+
 Real text rarely matches exactly. A similarity score (0.0–1.0) handles near-matches:
 
-| Stored | New text | Similarity | Action |
-|--------|----------|-----------|--------|
-| "Welcome to Papia Studio." | "Welcome to Papia Studio!" | 0.97 | Reuse |
-| "Welcome to Papia Studio." | "Welcome to our platform." | 0.45 | LLM draft |
+| Stored                     | New text                   | Similarity | Action    |
+| -------------------------- | -------------------------- | ---------- | --------- |
+| "Welcome to Papia Studio." | "Welcome to Papia Studio!" | 0.97       | Reuse     |
+| "Welcome to Papia Studio." | "Welcome to our platform." | 0.45       | LLM draft |
 
 A configurable threshold (e.g., 0.85) determines when to reuse vs. regenerate.
 
 ### Memory growth
+
 The review log is the natural training ground. When a user approves a translation:
 
 ```
@@ -79,16 +83,19 @@ Over time, the TM builds a **community translation corpus** — invaluable for a
 ## Integration with Skrebe
 
 ### Current workflow
+
 ```
 English text → LLM draft → User edits → Export
 ```
 
 ### Improved workflow
+
 ```
 English text → Segmenter → TM lookup → LLM (misses only) → User edits → Review log → TM expansion
 ```
 
 ### Suggestion ranking
+
 When presenting alternatives, TM matches should rank highest:
 
 ```
@@ -105,29 +112,35 @@ Memory-backed suggestions carry the authority of prior human approval.
 Skrebe is local-first, which shapes storage options.
 
 ### Option A: IndexedDB (recommended for MVP)
+
 - Offline, fast, persistent
 - Shared across all documents in the browser
 - Natural fit with existing Dexie-based storage
 - Can sync to cloud later if needed
 
 ### Option B: Inside `.papia.json` bundles
+
 - TM entries travel with the document on export
 - Makes bundles **portable knowledge containers**
 - Trade-off: TM is per-document, not shared
 
 ### Recommended: Both
+
 - **IndexedDB** as the primary, shared TM store
 - **Bundle export** includes relevant TM entries so documents carry their translation context
 
 ## Key Design Decisions
 
 ### What is a "segment"?
+
 Sentence-level splitting works for most translation. Skrebe already has a segment concept in the bundle format (`segments[]`). The TM should align with this existing segmentation.
 
 ### Fuzzy matching approach
+
 For Skrebe's scale, string-based fuzzy matching (e.g., Levenshtein distance, n-gram similarity) is sufficient. Vector embeddings are overkill for an MVP but could be added later for semantic matching.
 
 ### Confidence model
+
 - `1.0` — user-approved translation
 - `0.8–0.99` — fuzzy match of an approved translation
 - `0.5–0.79` — LLM-generated, not yet reviewed
@@ -136,17 +149,20 @@ For Skrebe's scale, string-based fuzzy matching (e.g., Levenshtein distance, n-g
 ## Long-Term Value
 
 ### For Skrebe
+
 - Faster translations (fewer LLM calls)
 - Higher consistency across documents
 - Better suggestions over time
 
 ### For Kriolu preservation
+
 - The TM becomes a structured parallel corpus (English ↔ Kriolu)
 - Can be exported for training translation models
 - Feeds into ASR post-processing improvements
 - Contributes to the broader Kriolu language infrastructure
 
 ### Pipeline vision
+
 ```
 Review Log → Translation Memory → Training Data → Better Models
 ```

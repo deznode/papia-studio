@@ -110,21 +110,22 @@ graph LR
 
 ## Summary
 
-| Wave | Tasks | Total Effort | PR | Notes |
-|---|---|---|---|---|
-| 1 | T-01..T-03 | ~3h (parallel) | PR1 | Classifier + Pydantic foundation |
-| 2 | T-04..T-07 | ~2-3h (incl. ~1h human) | PR1 | Validation + hand-curation |
-| 3 | T-08..T-10 | ~2h | PR1 | Wordlist v2.0.0 regen |
-| 4 | T-11..T-17 | ~4-6h | PR1 | text-core API hard cutover |
-| 5 | T-18..T-20 | ~3-4h | PR1 | Test rewrites + regression |
-| 6 | T-21 | ~1h | PR1 | Gates + ship |
-| 7a | T-22a..T-22b | ~2-3h | PR2 | Eval scorer wiring |
-| 7c | T-22c..T-22f | ~3-4h | PR2 | Wordlist overrides + curated additions |
-| 7b | T-22g..T-23 | ~1-2h | PR2 | Eval run + delta documentation |
-| 8 | T-24..T-27, T-29 | ~2-3h | PR2 | Docs + ADR flip + needs-review surfacing |
-| 9 | T-28 | ~0.5h | PR2 | Ship |
+| Wave | Tasks            | Total Effort            | PR  | Notes                                    |
+| ---- | ---------------- | ----------------------- | --- | ---------------------------------------- |
+| 1    | T-01..T-03       | ~3h (parallel)          | PR1 | Classifier + Pydantic foundation         |
+| 2    | T-04..T-07       | ~2-3h (incl. ~1h human) | PR1 | Validation + hand-curation               |
+| 3    | T-08..T-10       | ~2h                     | PR1 | Wordlist v2.0.0 regen                    |
+| 4    | T-11..T-17       | ~4-6h                   | PR1 | text-core API hard cutover               |
+| 5    | T-18..T-20       | ~3-4h                   | PR1 | Test rewrites + regression               |
+| 6    | T-21             | ~1h                     | PR1 | Gates + ship                             |
+| 7a   | T-22a..T-22b     | ~2-3h                   | PR2 | Eval scorer wiring                       |
+| 7c   | T-22c..T-22f     | ~3-4h                   | PR2 | Wordlist overrides + curated additions   |
+| 7b   | T-22g..T-23      | ~1-2h                   | PR2 | Eval run + delta documentation           |
+| 8    | T-24..T-27, T-29 | ~2-3h                   | PR2 | Docs + ADR flip + needs-review surfacing |
+| 9    | T-28             | ~0.5h                   | PR2 | Ship                                     |
 
 **Total estimated effort:**
+
 - PR1 (Waves 1-6, SHIPPED): 15-20h
 - PR2 (Waves 7-9, expanded 2026-05-02): 9-13h
 - Combined: 24-33h
@@ -134,6 +135,7 @@ graph LR
 ## Wave 1 — Classifier + Schema Foundation
 
 ### T-01: Add three new phonological rules to classifier
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -146,17 +148,21 @@ graph LR
 **Description:** Extend `SIGNAL_RULES` with `final:u<->i`, `final:u<->e`, and apostrophe-elision rules to capture dialect variants the current classifier misses (~4 rows that leaked into orthographic_variant @ 0.60 in the pre-tightening sample).
 
 **Acceptance Criteria:**
+
 - [ ] `SIGNAL_RULES` array contains entries for `final:u<->i`, `final:u<->e`, apostrophe-elision
 - [ ] `--check-truth` mode passes (truth set unchanged)
 - [ ] Manually inspect 5 known dialect-leaked rows from prior sample — they should now classify as `dialect_variant`
 
 **Verification:**
+
 ```bash
 node scripts/audit/classify-variants.mjs --check-truth
 ```
+
 **Expected:** Exit 0, "PASS: classifier output matches truth set"
 
 ### T-02: Add POS-equality filter and tighten orthographic criterion
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -169,20 +175,25 @@ node scripts/audit/classify-variants.mjs --check-truth
 **Description:** Inside `classify()`, add a POS-equality check: if parent and variant POS differ, demote orthographic candidates to `synonym` (POS mismatch is a strong synonym signal). Tighten orthographic-bucket criterion to require `dist=1 + same POS + shared 3-char prefix` (default; tighten further if validation fails).
 
 **Acceptance Criteria:**
+
 - [ ] `classify()` reads parent POS and variant POS (note: variant POS not directly available — read from wordSet lookup if possible, else only orthographic-via-rule path uses POS check)
 - [ ] Orthographic-bucket entries require shared 3-char prefix
 - [ ] `--check-truth` still passes after tightening
 
 **Technical Notes:**
+
 - Variant POS is only known if the variant exists in `wordSet`. For pairs where the variant is NOT in wordSet, fall back to the looser `dist + sharedFirst` criterion or default to `synonym`.
 
 **Verification:**
+
 ```bash
 node scripts/audit/classify-variants.mjs --check-truth && echo "OK"
 ```
+
 **Expected:** "PASS: classifier output matches truth set" then "OK"
 
 ### T-03: Define DialectVariants Pydantic submodel
+
 **Status:** COMPLETED
 **Type:** refactor
 **Priority:** P1
@@ -195,15 +206,18 @@ node scripts/audit/classify-variants.mjs --check-truth && echo "OK"
 **Description:** Add a `DialectVariants(BaseModel)` Pydantic submodel with two fixed-key fields: `badiu: list[str] = []` and `sanpajudu: list[str] = []`. Replace `WordEntry.dialect_variants: dict[str, list[str]]` with `WordEntry.dialect_variants: DialectVariants`.
 
 **Acceptance Criteria:**
+
 - [ ] `DialectVariants` class defined as a Pydantic `BaseModel` with two list-default fields
 - [ ] `WordEntry.dialect_variants` typed as `DialectVariants`
 - [ ] Model `extra = 'forbid'` to reject unknown dialect keys
 - [ ] Existing pytest tests still pass (or are updated for the new shape)
 
 **Verification:**
+
 ```bash
 uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v 2>&1 | tail -20
 ```
+
 **Expected:** All tests pass; new tests added for DialectVariants shape
 
 ---
@@ -211,6 +225,7 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v 2>&1 | 
 ## Wave 2 — Validation + Hand-Curation
 
 ### T-04: Regenerate full classification CSV
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -223,12 +238,15 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v 2>&1 | 
 **Description:** Run the updated classifier in full mode against the post-Phase-0 wordlist to regenerate the classification CSV.
 
 **Verification:**
+
 ```bash
 node scripts/audit/classify-variants.mjs && wc -l arkhe/audit/variant-classification.csv
 ```
+
 **Expected:** Bucket distribution printed; ~1,463 rows in CSV (or similar — count may shift with new rules)
 
 ### T-05: Regenerate stratified 50-row validation sample
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -241,12 +259,15 @@ node scripts/audit/classify-variants.mjs && wc -l arkhe/audit/variant-classifica
 **Description:** Run the classifier in `--sample` mode to regenerate the 50-row stratified validation sample (25 dialect@0.95, 15 ortho@0.60, 10 noise). Note: `dialect@0.70` stratum dropped because T-01/T-02 are designed to eliminate that bucket; widening `dialect@0.95` to 25 tightens the precision CI on the gate the ADR actually enforces.
 
 **Verification:**
+
 ```bash
 node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-validation-sample.csv
 ```
+
 **Expected:** "Wrote 50 sample rows..."; 51 lines in CSV (header + 50 rows)
 
 ### T-06: Hand-verdict the 50-row sample
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P0
@@ -260,11 +281,13 @@ node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-v
 **Description:** Open the regenerated sample CSV; for each row, fill `verdict` with `agree | wrong-bucket:<bucket> | drop | flag-dictionary`. Compute precision per bucket. Required gates: `dialect_variant @ 0.95` ≥95%, `orthographic_variant` ≥95% OR small-enough-to-curate.
 
 **Acceptance Criteria:**
+
 - [ ] All 50 rows have a verdict
 - [ ] Precision computed per bucket
 - [ ] Decision recorded: ortho bucket meets 95% gate, OR proceeds to T-07 (hand-curate residual)
 
 ### T-07: Hand-curate orthographic residual (conditional)
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P0
@@ -279,6 +302,7 @@ node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-v
 **Description:** If T-06 shows ortho bucket precision <95% but the bucket is small enough (~≤50 rows), manually review every orthographic_variant in `variant-classification.csv`. Mark each `keep` or `drop` in a new file `arkhe/audit/orthographic-residual-curated.csv`. Only `keep` rows propagate into the wordlist.
 
 **Acceptance Criteria:**
+
 - [ ] CSV exists with one row per orthographic_variant candidate
 - [ ] Each row has a `decision` column: `keep` or `drop`
 - [ ] Notes column documents reasoning for non-obvious decisions
@@ -289,6 +313,7 @@ node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-v
 ## Wave 3 — Wordlist Regeneration v2.0.0
 
 ### T-08: Update apply_typed_variants_from_csv for submodel + strip legacy variants[]
+
 **Status:** COMPLETED
 **Type:** refactor
 **Priority:** P1
@@ -299,6 +324,7 @@ node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-v
 **FR:** FR-002, FR-003
 
 **Description:** Update `apply_typed_variants_from_csv()` to:
+
 1. Populate the new `DialectVariants` submodel (route each `dialect_variant` row by `dialect_bucket` column into `badiu` or `sanpajudu`) — DONE in T-03
 2. Read `arkhe/audit/orthographic-residual-curated.csv` if present (only `keep` rows propagate)
 3. **Read `arkhe/audit/dialect-residual-curated.csv` if present (only `keep` rows propagate)** — added in Wave 2 per Option A escalation; mirrors orthographic curation for the dialect bucket which failed the hard 95% gate at 88% raw precision
@@ -306,6 +332,7 @@ node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-v
 5. Bump top-level `version → "2.0.0"` and add `schema_version: 2`
 
 **Acceptance Criteria:**
+
 - [ ] Function signature unchanged (still reads classification CSV path)
 - [ ] If `orthographic-residual-curated.csv` exists, only `decision=keep` rows are added to `orthographic_variants[]`
 - [ ] Output JSON has no `variants` field on any entry
@@ -314,6 +341,7 @@ node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-v
 - [ ] Pytest covers all three branches (with curated CSV, without curated CSV, with empty curated CSV)
 
 ### T-09: Run extractor → regenerate alupec-wordlist.json v2.0.0
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -326,12 +354,15 @@ node scripts/audit/classify-variants.mjs --sample && wc -l arkhe/audit/variant-v
 **Description:** Run the extractor end-to-end to regenerate the wordlist with the new schema.
 
 **Verification:**
+
 ```bash
 uv run python -m papia.data_pipeline.extract_dictionary && \
   jq '.version, .schema_version, [.entries[] | select(has("variants"))] | length, [.entries[] | select(.dialect_variants.sanpajudu | length > 0)] | length' \
   packages/text-core/src/alupec/alupec-wordlist.json
 ```
+
 **Expected:**
+
 ```
 "2.0.0"
 2
@@ -340,6 +371,7 @@ uv run python -m papia.data_pipeline.extract_dictionary && \
 ```
 
 ### T-10: Verify probe-gloss-leakage clean
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -352,9 +384,11 @@ uv run python -m papia.data_pipeline.extract_dictionary && \
 **Description:** Re-run the Phase 0 gloss-leakage probe against the regenerated wordlist to ensure no regressions.
 
 **Verification:**
+
 ```bash
 node scripts/audit/probe-gloss-leakage.mjs
 ```
+
 **Expected:** "0 suspect blocks"
 
 ---
@@ -362,6 +396,7 @@ node scripts/audit/probe-gloss-leakage.mjs
 ## Wave 4 — text-core API Hard Cutover
 
 ### T-11: Update WordEntry TS interface to match v2 JSON
+
 **Status:** COMPLETED
 **Type:** refactor
 **Priority:** P1
@@ -374,12 +409,14 @@ node scripts/audit/probe-gloss-leakage.mjs
 **Description:** Update the TS `WordEntry` interface so it mirrors the v2 JSON: remove optional `variants?: string[]`, add `dialect_variants: { badiu: string[]; sanpajudu: string[] }`, `orthographic_variants: string[]`, `synonyms: string[]`. Also update `WordListStats` interface (line 57-62): remove `with_variants`, add `with_dialect_variants`, `with_orthographic_variants`, `with_synonyms` (all `number`).
 
 **Acceptance Criteria:**
+
 - [ ] `WordEntry` no longer references `variants`
 - [ ] All three typed fields are non-optional (always present in JSON per FR-003)
 - [ ] `Dialect` type imported / referenced if needed for the buckets
 - [ ] `WordListStats` interface no longer references `with_variants`; has the three new `with_*` counterparts as `number`
 
 ### T-12: Split variantToWord into orthographicToWord + dialectVariantToWord
+
 **Status:** COMPLETED
 **Type:** refactor
 **Priority:** P1
@@ -390,17 +427,20 @@ node scripts/audit/probe-gloss-leakage.mjs
 **FR:** FR-004
 
 **Description:** Replace the single `variantToWord: Map<string, string>` with two purpose-specific maps:
+
 - `orthographicToWord: Map<string, string>` — built from each entry's `orthographic_variants[]`
 - `dialectVariantToWord: Map<string, { word: string; dialect: Dialect }>` — built from `dialect_variants.badiu` and `dialect_variants.sanpajudu` (annotated with which dialect bucket the variant came from)
 
 Synonyms get no reverse map (per ADR — discoverable only via parent entry).
 
 **Acceptance Criteria:**
+
 - [ ] `variantToWord` no longer referenced anywhere
 - [ ] Both maps populated during the same load pass over `wordlist.entries`
 - [ ] Lookup keys are lowercased per existing convention
 
 ### T-13: Implement 6 new typed APIs
+
 **Status:** COMPLETED
 **Type:** feature
 **Priority:** P1
@@ -411,6 +451,7 @@ Synonyms get no reverse map (per ADR — discoverable only via parent entry).
 **FR:** FR-004
 
 **Description:** Add the six new typed functions per ADR § API changes:
+
 - `isOrthographicVariant(text: string): boolean`
 - `getOrthographicCorrection(variant: string): string | undefined`
 - `isDialectVariant(text: string): { word: string; dialect: Dialect } | undefined`
@@ -419,12 +460,14 @@ Synonyms get no reverse map (per ADR — discoverable only via parent entry).
 - `getSynonyms(word: string): string[]`
 
 **Acceptance Criteria:**
+
 - [ ] All six functions implemented with correct signatures
 - [ ] Lookups use the new maps from T-12 where applicable
 - [ ] `getDialectVariants(word, undefined)` returns flattened union; `getDialectVariants(word, 'sanpajudu')` returns just that bucket
 - [ ] All functions handle the "word doesn't exist" case gracefully (return `undefined` / `[]` / `false`)
 
 ### T-14: Remove legacy 3 APIs + update internal call at line 245
+
 **Status:** COMPLETED
 **Type:** refactor
 **Priority:** P1
@@ -437,17 +480,21 @@ Synonyms get no reverse map (per ADR — discoverable only via parent entry).
 **Description:** Delete `isVariant`, `getCorrectSpelling`, `getVariants`. Update the internal call at line 245 (was `getCorrectSpelling`) to `getOrthographicCorrection`.
 
 **Acceptance Criteria:**
+
 - [ ] No `isVariant`/`getCorrectSpelling`/`getVariants` declarations remain
 - [ ] Line 245 (or moved equivalent) uses `getOrthographicCorrection`
 - [ ] `pnpm build:core` succeeds (no broken internal references)
 
 **Verification:**
+
 ```bash
 grep -n "isVariant\|getCorrectSpelling\|getVariants" packages/text-core/src/ -r
 ```
+
 **Expected:** No matches
 
 ### T-15: Update wordlist-merged.ts overlay shape
+
 **Status:** COMPLETED
 **Type:** refactor
 **Priority:** P1
@@ -460,12 +507,14 @@ grep -n "isVariant\|getCorrectSpelling\|getVariants" packages/text-core/src/ -r
 **Description:** Replace `WordCorrectionOverlay.corrections.variants?: string[]` with three optional typed counterparts: `dialect_variants?`, `orthographic_variants?`, `synonyms?`. Update merge logic accordingly.
 
 **Acceptance Criteria:**
+
 - [ ] `WordCorrectionOverlay.corrections` no longer has a `variants` field
 - [ ] Three new optional typed fields added
 - [ ] Merge logic in `MergedWordList` overlays each typed field independently
 - [ ] No regression in `MergedWordEntry`-shaped output (un-typed by design per ADR)
 
 ### T-16: Update index.ts re-exports
+
 **Status:** COMPLETED
 **Type:** refactor
 **Priority:** P1
@@ -478,10 +527,12 @@ grep -n "isVariant\|getCorrectSpelling\|getVariants" packages/text-core/src/ -r
 **Description:** Replace lines 84-86 (re-exports of `isVariant`/`getCorrectSpelling`/`getVariants`) with re-exports of the six new typed APIs.
 
 **Acceptance Criteria:**
+
 - [ ] Six new APIs re-exported
 - [ ] Three legacy names not exported
 
 ### T-17: Add filterWordEntriesByDialect to mapping.ts
+
 **Status:** COMPLETED
 **Type:** feature
 **Priority:** P1
@@ -494,6 +545,7 @@ grep -n "isVariant\|getCorrectSpelling\|getVariants" packages/text-core/src/ -r
 **Description:** Add `filterWordEntriesByDialect(entries: WordEntry[], preference: DialectPreference): WordEntry[]` per ADR § Filter change. Preserve generic `filterByDialect` unchanged.
 
 **Acceptance Criteria:**
+
 - [ ] New function added; signature matches ADR exactly
 - [ ] Returns parents matching `preference` directly OR parents whose `dialect_variants[d]` is non-empty for any preference-allowed dialect
 - [ ] Generic `filterByDialect<T extends {dialect: Dialect}>` is bit-identical to current implementation
@@ -504,6 +556,7 @@ grep -n "isVariant\|getCorrectSpelling\|getVariants" packages/text-core/src/ -r
 ## Wave 5 — Tests
 
 ### T-18: Rewrite wordlist.test.ts against typed buckets
+
 **Status:** COMPLETED
 **Type:** test
 **Priority:** P1
@@ -516,17 +569,21 @@ grep -n "isVariant\|getCorrectSpelling\|getVariants" packages/text-core/src/ -r
 **Description:** Replace assertions on `entry.variants[]` with assertions on `entry.dialect_variants.{badiu,sanpajudu}`, `entry.orthographic_variants`, `entry.synonyms`. Replace tests for `isVariant`/`getCorrectSpelling`/`getVariants` with tests for the six new typed APIs.
 
 **Acceptance Criteria:**
+
 - [ ] No references to `isVariant`/`getCorrectSpelling`/`getVariants` in the file
 - [ ] Each of the six new APIs has at least one positive and one negative test
 - [ ] Structural assertions verify the typed fields exist with correct types on a sampled entry
 
 **Verification:**
+
 ```bash
 pnpm -C packages/text-core test wordlist 2>&1 | tail -20
 ```
+
 **Expected:** All tests pass
 
 ### T-19: Add mapping.test.ts
+
 **Status:** COMPLETED
 **Type:** test
 **Priority:** P1
@@ -539,18 +596,22 @@ pnpm -C packages/text-core test wordlist 2>&1 | tail -20
 **Description:** New test file covering both `filterByDialect` (generic) and `filterWordEntriesByDialect` (specialized).
 
 **Acceptance Criteria:**
+
 - [ ] Generic `filterByDialect` tested against synthetic `MergedWordEntry`-shaped fixtures
 - [ ] Specialized `filterWordEntriesByDialect` tested against the bundled `WordEntry[]`
 - [ ] Critical assertion: `filterWordEntriesByDialect(entries, 'barlavento').length > 0`
 - [ ] Both functions tested with `'general'` (returns all)
 
 **Verification:**
+
 ```bash
 pnpm -C packages/text-core test mapping 2>&1 | tail -20
 ```
+
 **Expected:** All tests pass
 
 ### T-20: Add schema-shape regression test
+
 **Status:** COMPLETED
 **Type:** test
 **Priority:** P1
@@ -563,6 +624,7 @@ pnpm -C packages/text-core test mapping 2>&1 | tail -20
 **Description:** Add a test that loads the bundled JSON and asserts every entry has all three typed fields with correct types. Catches future regen mistakes.
 
 **Acceptance Criteria:**
+
 - [ ] Test iterates every entry and checks: `dialect_variants` is an object with `badiu: string[]` and `sanpajudu: string[]`; `orthographic_variants: string[]`; `synonyms: string[]`
 - [ ] Test fails if any entry has extra/missing variant-related fields
 - [ ] Test asserts top-level `schema_version === 2` and `version === "2.0.0"`
@@ -572,6 +634,7 @@ pnpm -C packages/text-core test mapping 2>&1 | tail -20
 ## Wave 6 — PR1 Ship
 
 ### T-21: Run all gates green; open PR1
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P0
@@ -583,6 +646,7 @@ pnpm -C packages/text-core test mapping 2>&1 | tail -20
 **Description:** Final gate run on the bundle (Waves 1-5). Open PR1 to main with link to this spec.
 
 **Acceptance Criteria:**
+
 - [ ] `pnpm test:core` passes
 - [ ] `pnpm test:web` passes (335/335 expected; no expected change)
 - [ ] `pnpm lint` 0 errors
@@ -593,12 +657,14 @@ pnpm -C packages/text-core test mapping 2>&1 | tail -20
 - [ ] PR1 opened with description linking to `arkhe/specs/030-adr0011-close/`
 
 **Verification:**
+
 ```bash
 pnpm test:core && pnpm test:web && pnpm lint && pnpm build:core && \
   uv run ruff check packages/data-pipeline/ && \
   uv run pytest packages/data-pipeline/ && \
   node scripts/audit/probe-gloss-leakage.mjs
 ```
+
 **Expected:** All commands exit 0
 
 ---
@@ -614,6 +680,7 @@ three sub-waves.
 ### Wave 7a — Eval Scorer Wiring
 
 #### T-22a: Extend score.ts to consume orthographic_variants
+
 **Status:** COMPLETED
 **Type:** feature
 **Priority:** P1
@@ -626,6 +693,7 @@ three sub-waves.
 **Description:** Add a `matchesKeyword(translation, keyword)` helper that returns true when the lowercased translation contains the keyword OR any of its `getOrthographicVariants(keyword)` OR the canonical to which `getOrthographicCorrection(keyword)` resolves. Use it in `checkKeywords` and `checkAcceptable`. Leave `checkForbidden` unchanged.
 
 **Acceptance Criteria:**
+
 - [ ] `matchesKeyword` helper exported from `score.ts` for testability
 - [ ] `checkKeywords` uses the helper; passes existing tests; new tests added
 - [ ] `checkAcceptable` uses the helper symmetrically
@@ -633,12 +701,15 @@ three sub-waves.
 - [ ] No new external imports beyond `@papia/text-core`
 
 **Verification:**
+
 ```bash
 pnpm -C packages/skrebe-web test src/eval/score.eval.test.ts 2>&1 | tail -20
 ```
+
 **Expected:** All tests pass.
 
 #### T-22b: Add orthographic-equivalence tests to score.eval.test.ts
+
 **Status:** COMPLETED
 **Type:** test
 **Priority:** P1
@@ -649,18 +720,21 @@ pnpm -C packages/skrebe-web test src/eval/score.eval.test.ts 2>&1 | tail -20
 **FR:** FR-007a
 
 **Description:** Add at least 4 new tests covering the new behavior:
+
 1. Forward equivalence: expected `trabadja`, translation contains `trabaja` → matched.
 2. Reverse equivalence: expected `trabaja` (variant), translation contains `trabadja` (canonical) → matched.
 3. Negative: expected `trabadja`, translation contains `traba` (substring but not a variant) → matched (substring still works).
 4. Negative-true-miss: expected `trabadja`, translation contains `trabaaja` (typo, not a variant) → not matched.
 
 **Acceptance Criteria:**
+
 - [ ] All 4 new tests pass against the new helper
 - [ ] Existing tests remain green
 
 ### Wave 7c — Wordlist Coverage Backfill
 
 #### T-22c: Design wordlist-additions.json schema + apply_wordlist_additions()
+
 **Status:** COMPLETED
 **Type:** feature
 **Priority:** P1
@@ -671,11 +745,13 @@ pnpm -C packages/skrebe-web test src/eval/score.eval.test.ts 2>&1 | tail -20
 **FR:** FR-007b
 
 **Description:** Add `apply_wordlist_additions(entries: list[WordEntry], path: Path) -> list[WordEntry]` that reads `arkhe/audit/wordlist-additions.json` (if present) and merges the entries:
+
 - For new words (not already in `entries`): append as full WordEntry (Pydantic-validated).
 - For existing words: extend `orthographic_variants`, `synonyms`, `dialect_variants.badiu`, `dialect_variants.sanpajudu` via set-union (preserves existing values; idempotent).
 - The `_source_note` field is allowed but stripped before JSON output (curator-only metadata).
 
 **Acceptance Criteria:**
+
 - [ ] Function added; called once in the extractor pipeline after `apply_typed_variants_from_csv()`
 - [ ] File-absent case: no-op, returns input list unchanged
 - [ ] File-empty (`[]`) case: no-op, returns input list unchanged
@@ -685,11 +761,13 @@ pnpm -C packages/skrebe-web test src/eval/score.eval.test.ts 2>&1 | tail -20
 - [ ] `_source_note` field stripped from final JSON
 
 **Verification:**
+
 ```bash
 uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k additions 2>&1 | tail -20
 ```
 
 #### T-22d: Pytest coverage for additions merge
+
 **Status:** COMPLETED
 **Type:** test
 **Priority:** P1
@@ -702,11 +780,13 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k addi
 **Description:** Add tests for each branch listed in T-22c acceptance criteria.
 
 **Acceptance Criteria:**
+
 - [ ] 5 new tests covering: file-absent, file-empty, new-word, existing-word-extension, idempotency
 - [ ] Test data uses tmpdir fixtures (not committed)
 - [ ] All pre-existing pytest tests still pass (138/138)
 
 #### T-22e: Author wordlist-additions.json entries for watched-pair gaps
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -718,6 +798,7 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k addi
 **HUMAN-IN-LOOP:** ~30 min linguistic verification (entries pre-drafted from ALUPEC rules + golden-pair analysis)
 
 **Description:** Hand-author the 6 entries listed in spec.md FR-007c, each with a `_source_note` citing the ALUPEC rule that justifies the canonical/variant choice. Specifically:
+
 1. `trabadja` (verb, "Work") + ortho `[trabaja]` — j↔dj alternation
 2. `kasa` (existing entry, House noun) extended with ortho `[kaza]` — s↔z alternation; note explicitly: gp-015 context proves the model produces `kaza` for the house sense, not the verb sense
 3. `txobe` (verb, "Rain") + ortho `[tchobe]` — tx↔tch alternation
@@ -726,12 +807,14 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k addi
 6. `fla-m` (clitic-verb, "tell-me") + ortho `[fram, flam]` — clitic-orthography variation
 
 **Acceptance Criteria:**
+
 - [ ] All 6 entries present in `wordlist-additions.json`
 - [ ] Each entry has all required WordEntry fields including `_source_note`
 - [ ] Entries pass Pydantic validation in T-22c's merge function (no schema errors)
 - [ ] `_source_note` cites a concrete ALUPEC orthographic rule + the wordlist's existing canonical pattern (e.g., reference one of the 27 existing accent-variant entries as precedent)
 
 #### T-22f: Regenerate alupec-wordlist.json with additions merged
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -744,22 +827,27 @@ uv run pytest packages/data-pipeline/tests/test_extract_dictionary.py -v -k addi
 **Description:** Run the extractor to regenerate the wordlist with the new entries merged in. Confirm the watched-pair entries are present with their orthographic variants linked.
 
 **Verification:**
+
 ```bash
 uv run python -m papia.data_pipeline.extract_dictionary && \
   jq '[.entries[] | select(.word | test("^(trabadja|kasa|txobe|bai|manha|fla-m)$"))] | map({word, ortho: .orthographic_variants})' \
   packages/text-core/src/alupec/alupec-wordlist.json
 ```
+
 **Expected:** Six entries listed, each with the expected `orthographic_variants`.
 
 Also re-run gloss-leakage probe:
+
 ```bash
 node scripts/audit/probe-gloss-leakage.mjs
 ```
+
 **Expected:** 0 suspect blocks (no regression from the additions).
 
 ### Wave 7b — Eval Run + Delta Documentation
 
 #### T-22g: Start dev server + regenerate eval baseline
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -773,6 +861,7 @@ node scripts/audit/probe-gloss-leakage.mjs
 **Description:** With dev server running, regenerate the baseline since both scorer semantics AND wordlist data have changed deliberately.
 
 **Verification:**
+
 ```bash
 # In one terminal:
 pnpm dev:web
@@ -780,9 +869,11 @@ pnpm dev:web
 # In another:
 pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ```
+
 **Expected:** Eval completes; new baseline written; output shows pass/fail per pair.
 
 #### T-23: Document eval delta in eval-delta.md
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P0
@@ -793,12 +884,14 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **FR:** FR-007e
 
 **Description:** Compare the new baseline to the prior baseline (commit `b235c81`). Write a per-pair analysis documenting:
+
 - Pre-PR2 state (pass/fail, passAttempts, alupecScore)
 - Post-PR2 state (pass/fail, passAttempts, alupecScore)
 - Cause of any change (specific wordlist entry / scorer code path)
 - Watched pairs (gp-014, gp-015, gp-018) get explicit narrative paragraphs
 
 **Acceptance Criteria:**
+
 - [ ] eval-delta.md exists in spec dir with the per-pair table + narrative
 - [ ] At least 2 of gp-014, gp-015, gp-018 lock to 3/3 pass (target: all 3)
 - [ ] No regressions on previously passing pairs (gp-001..gp-013, gp-016, gp-017); any unexpected movement explained
@@ -809,6 +902,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ## Wave 8 — Docs + ADR Flip
 
 ### T-24: Rewrite quality-sprint-plan.md Phase 3 section
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P1
@@ -821,11 +915,13 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **Description:** Replace the legacy Phase 3 description (variant promotion approach) with the typed-schema closure narrative.
 
 **Acceptance Criteria:**
+
 - [ ] Phase 3 section reflects typed-schema approach
 - [ ] References ADR-0011 for design rationale
 - [ ] Notes the closed status
 
 ### T-25: Flip ADR-0011 status to Accepted + add implementation-outcome addendum
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P0
@@ -838,11 +934,13 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **Description:** Change `Status: Proposed` → `Status: Accepted`. Add `## Addendum — Implementation Outcome (YYYY-MM-DD)` at end of file with: per-bucket validation precisions, hand-curated residual count (if applicable), eval delta verdict, and any deviations from the original Decision section.
 
 **Acceptance Criteria:**
+
 - [ ] Status line reads `Accepted`
 - [ ] New addendum section present with all four data points
 - [ ] Cross-reference: link to `arkhe/specs/030-adr0011-close/` for implementation history
 
 ### T-26: Update next-actions.md
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P2
@@ -855,6 +953,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **Description:** Mark variant-handling items (item #1 etc.) closed. Reference the eval delta and ADR closure.
 
 ### T-27: Update PROJECT-STATUS.md
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P2
@@ -869,6 +968,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ---
 
 ### T-29: Surface confidence:0 entries via virtual `needs-review` flag
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P2
@@ -881,6 +981,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **Description:** Surface the 755 confidence:0 wordlist entries (24% of total) — which Phase 0 marked with `[GLOSS LEAKAGE]` prefix and `confidence: 0` — in the existing curator UI via the existing `needs-review` `CorrectionFlag` mechanism. Read-time virtual flag approach: extend `useDictionaryEntries.ts:143-147` so the `flagsOnly` filter branch treats `bundledEntry.confidence === 0` as a virtual `needs-review` flag. No `WordCorrection` schema change, no `MergedWordEntry` schema change, no IndexedDB seeding. Optionally render a `needs-review` badge in `DictionaryEntryRow.tsx:88-96` for confidence:0 entries even when no IndexedDB correction exists.
 
 **Acceptance Criteria:**
+
 - [ ] Curator UI's "Flagged only" filter (`DictionaryFilters.tsx:54-64`) surfaces all 755 confidence:0 entries
 - [ ] No `WordCorrection` schema change
 - [ ] No `MergedWordEntry` schema change
@@ -892,6 +993,7 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 ## Wave 9 — PR2 Ship
 
 ### T-28: Run all gates green; open PR2
+
 **Status:** COMPLETED
 **Type:** task
 **Priority:** P0
@@ -903,9 +1005,11 @@ pnpm -C packages/skrebe-web eval -- --update-baseline --write-baseline
 **Description:** Final gate run on PR2 changes (eval + docs + needs-review surfacing). Open PR2 with eval delta in description.
 
 **Verification:**
+
 ```bash
 pnpm test:core && pnpm test:web && pnpm lint && pnpm build:core
 ```
+
 **Expected:** All commands exit 0
 
 ---
@@ -913,6 +1017,7 @@ pnpm test:core && pnpm test:web && pnpm lint && pnpm build:core
 ## Post-Spec Backlog (handoff to future iterations)
 
 ### T-30: Add apostrophe-elision rule to classify-variants.mjs
+
 **Status:** BACKLOG
 **Type:** task
 **Priority:** P2
@@ -922,9 +1027,10 @@ pnpm test:core && pnpm test:web && pnpm lint && pnpm build:core
 **Files:** `scripts/audit/classify-variants.mjs`, `arkhe/audit/variant-classification.csv`, `arkhe/audit/dialect-residual-curated.csv`, `packages/text-core/src/alupec/alupec-wordlist.json`
 **FR:** (no FR; surfaced during PR1 review on 2026-05-02)
 
-**Description:** Validation sample row 40 in `arkhe/audit/variant-validation-sample.csv` (`rubera/r'bera`, "Canyon") was misclassified as `noise @ 0.20` but the user verdict notes confirm it's a real `dialect_variant` — *"apostrophe-elision rule should catch this but classifier kept it as noise"*. The current rule set in `classify-variants.mjs` lacks an apostrophe-elision phonological rule, so real Sotavento-style elision pairs (parent V1CV2 → V1'CV2 where C ∈ b/d/g/k/r/t-class) silently fall into the noise bucket and are excluded from `dialect_variants.sanpajudu` admission at wordlist regen. **Impact**: recall regression, not precision — kept entries remain correct, but real variants are excluded. False-negative rate in the 11-row noise sample was 1/11 = ~9%; true rate unknown (small sample).
+**Description:** Validation sample row 40 in `arkhe/audit/variant-validation-sample.csv` (`rubera/r'bera`, "Canyon") was misclassified as `noise @ 0.20` but the user verdict notes confirm it's a real `dialect_variant` — _"apostrophe-elision rule should catch this but classifier kept it as noise"_. The current rule set in `classify-variants.mjs` lacks an apostrophe-elision phonological rule, so real Sotavento-style elision pairs (parent V1CV2 → V1'CV2 where C ∈ b/d/g/k/r/t-class) silently fall into the noise bucket and are excluded from `dialect_variants.sanpajudu` admission at wordlist regen. **Impact**: recall regression, not precision — kept entries remain correct, but real variants are excluded. False-negative rate in the 11-row noise sample was 1/11 = ~9%; true rate unknown (small sample).
 
 **Acceptance Criteria:**
+
 - [ ] New rule added (e.g., `final:apostrophe-elision` for V1CV2 → V1'CV2 patterns)
 - [ ] `variant-classification.csv` regenerated against the new rule
 - [ ] Stratified validation sample re-run focused on noise-bucket re-classifications

@@ -18,6 +18,7 @@ Fly.io offers dedicated IPv4 addresses for $2/month, which would guarantee the a
 Use the **shared IPv4 address** for the initial deployment. Accept the small risk of IP reassignment in exchange for zero additional cost during the early/low-traffic phase.
 
 Mitigations:
+
 - The dedicated IPv6 address ensures connectivity for IPv6-capable clients regardless.
 - Fly.io health checks (`/api/health`) will catch any routing issues quickly.
 - The DNS A record can be updated manually on Namecheap if the IP changes.

@@ -25,14 +25,14 @@ Slotted-shell Sidebar (γ) + two-layer config seam + Pattern A linter extension.
 
 ### Tasks Completed
 
-| Task | Title | Effort (planned) | Effort (actual) | Status |
-|------|-------|------------------|-----------------|--------|
-| T-14 | `papia.glossary.json` Zod schema in text-core | S (1h) | ~15min | COMPLETED |
-| T-15 | `papia.tm.json` Zod schema in text-core | S (1h) | ~15min | COMPLETED |
-| T-16 | `project-config.ts` browser reader (calls `adapter.readFile`) | M (2h) | ~25min | COMPLETED |
-| T-17 | `useProjectConfig()` hook with reload + focus regain | M (2h) | ~25min | COMPLETED |
-| T-18 | `<ProjectPanel/>` lazy-create flow ("Add glossary" / "Add TM") | L (3–4h) | ~25min | COMPLETED |
-| T-19 | W3 quality gate + confessions + this context file | S (1h) | ~25min | COMPLETED |
+| Task | Title                                                          | Effort (planned) | Effort (actual) | Status    |
+| ---- | -------------------------------------------------------------- | ---------------- | --------------- | --------- |
+| T-14 | `papia.glossary.json` Zod schema in text-core                  | S (1h)           | ~15min          | COMPLETED |
+| T-15 | `papia.tm.json` Zod schema in text-core                        | S (1h)           | ~15min          | COMPLETED |
+| T-16 | `project-config.ts` browser reader (calls `adapter.readFile`)  | M (2h)           | ~25min          | COMPLETED |
+| T-17 | `useProjectConfig()` hook with reload + focus regain           | M (2h)           | ~25min          | COMPLETED |
+| T-18 | `<ProjectPanel/>` lazy-create flow ("Add glossary" / "Add TM") | L (3–4h)         | ~25min          | COMPLETED |
+| T-19 | W3 quality gate + confessions + this context file              | S (1h)           | ~25min          | COMPLETED |
 
 ### Files Changed
 
@@ -97,36 +97,42 @@ added (this wave's context):
 ## Confessions — Wave 3
 
 ### T-14: Add `papia-glossary-schema.ts`
+
 - **Shortcuts**: None.
 - **Assumptions**: Assumed `z.literal("1.0")` works the same way as `z.literal(1)` for forward-version-migration semantics. Verified — both produce strict equality checks.
 - **Uncertainties**: None.
 - **Deviations**: None.
 
 ### T-15: Add `papia-tm-schema.ts`
+
 - **Shortcuts**: None.
 - **Assumptions**: Assumed `z.number().min(0).max(1)` is the right confidence/score range — matches existing `TMEntry.confidence` semantics in text-core. Documented in schema header.
 - **Uncertainties**: The `score` semantic is a "match confidence" — could also have been "fuzzy match score" or "similarity score". Spec wave description named the field `score` without elaboration; took the existing-confidence-range posture. Wave 5's text-cli + vscode-papia consumers will validate.
 - **Deviations**: Added `min(1)` to `hash` string (rejects empty hash). Spec wave description didn't require, but an empty hash is semantically meaningless.
 
 ### T-16: Implement `loadProjectConfig` in skrebe-web
+
 - **Shortcuts**: Used `Promise.all` for the three reads. Slightly more code than sequential but ~3× faster on the all-three-present path.
 - **Assumptions**: Assumed `DOMException` is globally available in jsdom (it is — built-in since Node 17). Verified by the `re-throws non-NotFound errors` test running in `@vitest-environment jsdom`.
 - **Uncertainties**: `summarizeIssues` joins multiple Zod issues with `; ` — if a glossary file has 50 schema violations, the resulting toast will be unreadable. Acceptable for v1 (user fixes one error at a time); a future "show first 3 issues + count" affordance is post-Wave-5.
 - **Deviations**: Exposed `PROJECT_CONFIG_FILENAME`, `PROJECT_GLOSSARY_FILENAME`, `PROJECT_TM_FILENAME` as named constants (spec didn't require). Reasoning: `<ProjectPanel/>` writes to the same filenames; a single source-of-truth avoids drift. `ProjectConfigParseError` also exposed for callers that want to distinguish parse failures from IO failures.
 
 ### T-17: `useProjectConfig` hook
+
 - **Shortcuts**: Used `useRef` for `mountedRef` + `adapterRef` rather than dependency arrays. Standard React idiom for "I want the latest value but don't want to retrigger the effect".
 - **Assumptions**: Assumed `window.addEventListener("focus", ...)` is the only reasonable refresh signal we have access to in browser FS Access API land. Spec 036 §Read-on-load + write-back confirms.
 - **Uncertainties**: The `does not refetch on unmounted component` test waits 20ms after unmount before asserting no new readFile calls. Could be flaky on a heavily-loaded CI runner; if it ever flakes, bump to 100ms or use `vi.waitFor`.
 - **Deviations**: Added `loading` boolean as a separate field from "all fields null" (spec wave description: "Loading state distinct from 'loaded with all-null fields'"). Honored — `loading: true` until first resolve regardless of result.
 
 ### T-18: `<ProjectPanel/>` lazy-create
+
 - **Shortcuts**: The starter-file writer uses `JSON.stringify(..., null, 2) + "\n"` rather than a separate template module. Two formats (glossary, TM); inlining is shorter than a parameterized helper.
 - **Assumptions**: Assumed `<button disabled>` blocks click events natively. RTL's `fireEvent.click` does NOT respect the disabled attribute (it dispatches the event regardless), so the disabled-while-writing test asserts the attribute exists rather than the click being blocked. A real browser would prevent the click. Wave 5 manual smoke covers this.
 - **Uncertainties**: The writeFile call uses `adapter.writeFile(filename, contents)` with a relative-path `papia.glossary.json` (no leading slash). The fs-adapter's `splitRelativePath` treats this as `{parents: [], leaf: "papia.glossary.json"}` — root-level write. Tested via the writeFile mock receiving the right arguments; not via end-to-end against the real adapter. Wave 5 manual smoke verifies the round-trip.
 - **Deviations**: Added a `disabled` state on the open-glossary / open-TM buttons when their callbacks are not provided. Spec didn't require but it makes the no-handler case visually distinct from the operable case.
 
 ### T-19: Wave 3 quality gate
+
 - **Shortcuts**: Did NOT run a fresh `pnpm dev:web` browser smoke as a pre-commit gate. **Compounding deferral**: Wave 1 confessed "visual smoke not yet performed", Wave 2 inherited and added the FS-mode `<FileTree/>` caveat, Wave 3 inherits both AND adds the `<ProjectPanel/>` lazy-create flow. **Should be cleared before merging this branch to main, or at minimum before Wave 5 ships.**
 - **Assumptions**: The `pnpm pluralize` bug was caught by tests at T-18 implementation time, not at gate time. Lint baseline at 19 warnings (same as Wave 2) verifies no new code-smell warnings introduced.
 - **Uncertainties**: None of the new schemas are exercised by an existing skrebe-web call site yet — Wave 4 will plumb `useProjectConfig().glossary` into the linter call sites (per spec 036 §Architecture, Pattern A). Until then, the schemas are essentially unconsumed in production code; the test suite is their only gate. Acceptable for Wave 3's scope.
@@ -137,6 +143,7 @@ added (this wave's context):
 ## Wave Review Result
 
 **Stage 1 (Spec Compliance)**: PASS (self-review)
+
 - ✓ T-14 acceptance: `papiaGlossarySchema` validates sample with must/should/avoid; rejects missing version, unknown policy, mixed entries; `parsePapiaGlossary()` exported. 13 tests cover acceptance + edge cases.
 - ✓ T-15 acceptance: `papiaTMSchema` validates sample TM file; rejects malformed entries (missing source/target, score out of range, unknown fields); `parsePapiaTM()` exported. 14 tests.
 - ✓ T-16 acceptance: `loadProjectConfig()` returns three nullable fields; missing file → null (no throw); parse failure → throws with file name + Zod summary; tests cover all-present, all-missing, mixed, invalid JSON. 10 tests.
@@ -145,6 +152,7 @@ added (this wave's context):
 - ✓ T-19 acceptance: All four gates green (test:core 521, test:web 440, lint 0 errors / 19 warnings, build:web clean); `wave-3-context.md` written; manual smoke deferred (compounding from W1+W2).
 
 **Stage 2 (Code Quality)**: PASS (self-review)
+
 - ✓ 0 lint errors. 19 warnings = Wave 2 baseline (no new warnings introduced).
 - ✓ TypeScript strict mode clean; no `any`, no `@ts-ignore`. Casts limited to test-side stubs (`as unknown as StorageAdapter` for the read-only adapter shim — necessary because the test only exercises a subset of the interface).
 - ✓ No leaked TODO / FIXME / placeholder code. Confirmed by `grep -rn "TODO\|FIXME\|NotImplementedError" packages/text-core/src/config/papia-* packages/skrebe-web/src/{lib/storage/project-config.ts,hooks/useProjectConfig.ts,components/sidebar/ProjectPanel.tsx}` (0 matches).
@@ -162,14 +170,14 @@ added (this wave's context):
 
 ### Tasks (T-20..T-25)
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-20 | `lib/project/session-state.ts` (per-tab Map<filePath, {cursor, scroll}>) | S | Yes (T-19 complete) |
-| T-21 | `useAutosaveOnSwitch` hook (500ms debounce + flush on switch + flush on visibilitychange) | M | Yes (after T-20) |
-| T-22 | `lib/project/active-file.ts` URL routing helpers (`?file=` query param) | S | Yes (T-19 complete; parallel to T-20/T-21) |
-| T-23 | Wire session-state + autosave + routing into editor page | S | Yes (after T-21, T-22) |
-| T-24 | External-edit conflict toast (stat-mtime compare on flush) | S | Yes (after T-23) |
-| T-25 | W4 quality gate + confessions + smoke (switch files, edit, verify cursor preservation) | S | Yes (after T-24) |
+| Task | Title                                                                                     | Effort | Dependencies Met?                          |
+| ---- | ----------------------------------------------------------------------------------------- | ------ | ------------------------------------------ |
+| T-20 | `lib/project/session-state.ts` (per-tab Map<filePath, {cursor, scroll}>)                  | S      | Yes (T-19 complete)                        |
+| T-21 | `useAutosaveOnSwitch` hook (500ms debounce + flush on switch + flush on visibilitychange) | M      | Yes (after T-20)                           |
+| T-22 | `lib/project/active-file.ts` URL routing helpers (`?file=` query param)                   | S      | Yes (T-19 complete; parallel to T-20/T-21) |
+| T-23 | Wire session-state + autosave + routing into editor page                                  | S      | Yes (after T-21, T-22)                     |
+| T-24 | External-edit conflict toast (stat-mtime compare on flush)                                | S      | Yes (after T-23)                           |
+| T-25 | W4 quality gate + confessions + smoke (switch files, edit, verify cursor preservation)    | S      | Yes (after T-24)                           |
 
 ### Files to Create / Modify
 

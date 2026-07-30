@@ -38,28 +38,31 @@ monorepo root (build context)
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/skrebe-web/next.config.ts` | Add `output: "standalone"` |
-| `packages/skrebe-web/Dockerfile` | Multi-stage build (deps → builder → runner) |
-| `packages/skrebe-web/fly.toml` | Fly.io region, scaling, health checks |
-| `.dockerignore` | Exclude .git, .env, non-web packages from build |
-| `packages/skrebe-web/src/app/api/health/route.ts` | Health check endpoint |
+| File                                              | Purpose                                         |
+| ------------------------------------------------- | ----------------------------------------------- |
+| `packages/skrebe-web/next.config.ts`              | Add `output: "standalone"`                      |
+| `packages/skrebe-web/Dockerfile`                  | Multi-stage build (deps → builder → runner)     |
+| `packages/skrebe-web/fly.toml`                    | Fly.io region, scaling, health checks           |
+| `.dockerignore`                                   | Exclude .git, .env, non-web packages from build |
+| `packages/skrebe-web/src/app/api/health/route.ts` | Health check endpoint                           |
 
 ---
 
 ## Implementation Phases
 
 ### Phase 1: Build Configuration
+
 - Add `output: "standalone"` to next.config.ts
 - Create health check API route
 
 ### Phase 2: Docker & Fly.io
+
 - Create .dockerignore at repo root
 - Create multi-stage Dockerfile
 - Create fly.toml configuration
 
 ### Phase 3: Verification
+
 - Build Docker image locally
 - Document deployment commands
 
@@ -68,13 +71,15 @@ monorepo root (build context)
 ## Dependencies & Risks
 
 ### Dependencies
+
 - Fly.io CLI (`flyctl`) installed locally
 - Fly.io account with billing configured
 - `GOOGLE_GENERATIVE_AI_API_KEY` for translation API routes
 
 ### Risks
-| Risk | Mitigation |
-|------|------------|
-| Standalone build doesn't include text-core | Explicitly trace workspace deps in next.config.ts |
-| Cold start too slow | Monitor; upgrade to always-on if needed |
-| pnpm workspace resolution in Docker | Use `--filter` flag or copy workspace config files |
+
+| Risk                                       | Mitigation                                         |
+| ------------------------------------------ | -------------------------------------------------- |
+| Standalone build doesn't include text-core | Explicitly trace workspace deps in next.config.ts  |
+| Cold start too slow                        | Monitor; upgrade to always-on if needed            |
+| pnpm workspace resolution in Docker        | Use `--filter` flag or copy workspace config files |

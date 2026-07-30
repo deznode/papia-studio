@@ -209,28 +209,28 @@ Connect Papia ASR output to Skrebe for a speak-then-edit workflow.
 
 Several Skrebe backlog themes overlap with Papia ASR work:
 
-| Skrebe Theme | Overlap |
-|--------------|---------|
+| Skrebe Theme                                                                                         | Overlap                            |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | [Theme 7: ASR-Skrebe Integration](../../skrebe/10-product/backlog.md#theme-7-asr-skrebe-integration) | Direct counterpart to Theme 6 here |
-| [P1 Stories: ASR Integration](../../stories/asr-integration.md) | E2E validation, inference tests |
-| [P3 Stories: ASR Cloud](../../stories/asr-cloud.md) | Modal deployment |
+| [P1 Stories: ASR Integration](../../stories/asr-integration.md)                                      | E2E validation, inference tests    |
+| [P3 Stories: ASR Cloud](../../stories/asr-cloud.md)                                                  | Modal deployment                   |
 
 ---
 
 ## Cross-Reference: Architecture Documents
 
-| Document | Supports Themes |
-|----------|----------------|
-| [`web-first-plan.md`](../20-architecture/web-first-plan.md) | 1, 3 |
-| [`ui-design-papia-asr.md`](../20-architecture/ui-design-papia-asr.md) | 1 |
-| [`technical-strategy.md`](../20-architecture/technical-strategy.md) | 4, 5 (linguistics, data, training) |
-| [`tech-stack-proposal.md`](../20-architecture/tech-stack-proposal.md) | 5 (training pipeline) |
-| [`stack-recommendation.md`](../20-architecture/stack-recommendation.md) | 5 (inference engines) |
+| Document                                                                | Supports Themes                    |
+| ----------------------------------------------------------------------- | ---------------------------------- |
+| [`web-first-plan.md`](../20-architecture/web-first-plan.md)             | 1, 3                               |
+| [`ui-design-papia-asr.md`](../20-architecture/ui-design-papia-asr.md)   | 1                                  |
+| [`technical-strategy.md`](../20-architecture/technical-strategy.md)     | 4, 5 (linguistics, data, training) |
+| [`tech-stack-proposal.md`](../20-architecture/tech-stack-proposal.md)   | 5 (training pipeline)              |
+| [`stack-recommendation.md`](../20-architecture/stack-recommendation.md) | 5 (inference engines)              |
 
 ---
 
 ## Cross-Reference: Research Documents
 
-| Document | Supports Themes |
-|----------|----------------|
-| [`kriolu-asr-research.md`](../30-research/kriolu-asr-research.md) | 4, 5 |
+| Document                                                          | Supports Themes |
+| ----------------------------------------------------------------- | --------------- |
+| [`kriolu-asr-research.md`](../30-research/kriolu-asr-research.md) | 4, 5            |

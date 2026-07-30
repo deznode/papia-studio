@@ -1,4 +1,5 @@
 # User Stories: Priority 4 — Housekeeping
+
 _Author: product-manager agent | Date: 2026-02-22_
 
 ## Context
@@ -21,11 +22,11 @@ user-facing product risk.
 
 ## Personas
 
-| Persona | Description | Key Needs |
-|---------|-------------|-----------|
-| **New Contributor** | Developer evaluating or joining the project for the first time | Understands what to run, what is active, and what to ignore within minutes of cloning |
-| **Maintainer** | Joaquim Costa or a trusted collaborator maintaining the codebase long-term | Clean dependency graph, no misleading scripts, confident that `pnpm install` pulls only what is needed |
-| **Casual Visitor** | Someone who reads the README on GitHub without cloning | Understands what Papia Studio is, what Skrebe is, and how to reach the deployed app |
+| Persona             | Description                                                                | Key Needs                                                                                              |
+| ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **New Contributor** | Developer evaluating or joining the project for the first time             | Understands what to run, what is active, and what to ignore within minutes of cloning                  |
+| **Maintainer**      | Joaquim Costa or a trusted collaborator maintaining the codebase long-term | Clean dependency graph, no misleading scripts, confident that `pnpm install` pulls only what is needed |
+| **Casual Visitor**  | Someone who reads the README on GitHub without cloning                     | Understands what Papia Studio is, what Skrebe is, and how to reach the deployed app                    |
 
 ---
 
@@ -240,10 +241,10 @@ Recommended sequencing:
 
 ## Summary Table
 
-| ID | Title | Priority | Complexity | Dependency |
-|----|-------|----------|------------|------------|
-| P4-001 | README quick-start for Skrebe web development | High | S | None |
-| P4-002 | README monorepo structure and package overview | High | S | P4-001 |
-| P4-003 | README architecture overview linking to ADRs | Medium | S | P4-001 |
-| P4-004 | Add deprecation notice to `packages/desktop/` | High | S | None |
-| P4-005 | Remove `packages/desktop/` from active workspace | Medium | M | P4-004 |
+| ID     | Title                                            | Priority | Complexity | Dependency |
+| ------ | ------------------------------------------------ | -------- | ---------- | ---------- |
+| P4-001 | README quick-start for Skrebe web development    | High     | S          | None       |
+| P4-002 | README monorepo structure and package overview   | High     | S          | P4-001     |
+| P4-003 | README architecture overview linking to ADRs     | Medium   | S          | P4-001     |
+| P4-004 | Add deprecation notice to `packages/desktop/`    | High     | S          | None       |
+| P4-005 | Remove `packages/desktop/` from active workspace | Medium   | M          | P4-004     |

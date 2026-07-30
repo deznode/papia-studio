@@ -15,6 +15,7 @@ The Papia ASR UI specification (arkhe/specs/03-papia-asr-ui/spec.md) originally 
 During implementation, we faced a decision: should the ASR interface use Kriolu labels (matching the spec) or English labels (matching the rest of Skrebe)?
 
 Key considerations:
+
 - **Skrebe web app uses English**: The main Skrebe translation editor uses English UI labels
 - **Consistency matters**: Mixed language UI (some Kriolu, some English) creates cognitive friction
 - **MVP velocity**: Full localization requires i18n infrastructure not yet in place
@@ -25,11 +26,13 @@ Key considerations:
 Use **English UI labels** for the Papia ASR interface in the MVP, consistent with Skrebe web app.
 
 Kriolu language will be reserved for:
+
 - Domain-specific terminology (e.g., "Kriolu" itself, ALUPEC references)
 - Content being transcribed (the actual speech-to-text output)
 - Marketing and branding contexts
 
 The implementation uses:
+
 - Timer labels: HR, MIN, SEC
 - Transcript header: TRANSCRIPT
 - Empty state: "Start speaking to see transcript..."

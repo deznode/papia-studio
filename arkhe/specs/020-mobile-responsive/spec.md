@@ -136,8 +136,8 @@ Make the Skrebe web app fully usable on mobile devices (375px+), enabling Cape V
 
 ## Priority
 
-| Priority | Requirements | Effort |
-|----------|-------------|--------|
-| Must Have | FR-001 through FR-006 | XS to L |
-| Should Have | FR-007, FR-008, FR-009 | S each |
-| Could Have | FR-010 | M |
+| Priority    | Requirements           | Effort  |
+| ----------- | ---------------------- | ------- |
+| Must Have   | FR-001 through FR-006  | XS to L |
+| Should Have | FR-007, FR-008, FR-009 | S each  |
+| Could Have  | FR-010                 | M       |

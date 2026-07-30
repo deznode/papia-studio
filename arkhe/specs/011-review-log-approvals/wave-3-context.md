@@ -25,13 +25,13 @@ Hook + Panel + CodeMirror Decoration pattern reuse. 80% reuse of existing patter
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-09 | Add segment extension to editor factory | S | COMPLETED |
-| T-10 | Wire segment decorations through Editor component | S | COMPLETED |
-| T-11 | Pass segmentData through SplitView and EditorView | S | COMPLETED |
-| T-12 | Add segment CSS to globals.css | S | COMPLETED |
-| T-13 | Add dismiss button to IssueRow and wire through IssuesPanel | S | COMPLETED |
+| Task | Title                                                       | Effort | Status    |
+| ---- | ----------------------------------------------------------- | ------ | --------- |
+| T-09 | Add segment extension to editor factory                     | S      | COMPLETED |
+| T-10 | Wire segment decorations through Editor component           | S      | COMPLETED |
+| T-11 | Pass segmentData through SplitView and EditorView           | S      | COMPLETED |
+| T-12 | Add segment CSS to globals.css                              | S      | COMPLETED |
+| T-13 | Add dismiss button to IssueRow and wire through IssuesPanel | S      | COMPLETED |
 
 ### Files Changed
 
@@ -74,10 +74,10 @@ ab21fb0 feat(skrebe): add editor plumbing for segments and issue dismiss (Wave 3
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-14 | Wire Review Log into EditorPage | M | Yes (T-07, T-13 done) |
-| T-15 | Wire Segments into EditorPage | L | Yes (T-08, T-11, T-12 done) |
+| Task | Title                           | Effort | Dependencies Met?           |
+| ---- | ------------------------------- | ------ | --------------------------- |
+| T-14 | Wire Review Log into EditorPage | M      | Yes (T-07, T-13 done)       |
+| T-15 | Wire Segments into EditorPage   | L      | Yes (T-08, T-11, T-12 done) |
 
 ### Files to Modify
 

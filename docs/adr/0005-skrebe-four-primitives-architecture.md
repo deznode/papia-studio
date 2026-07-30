@@ -7,6 +7,7 @@ Accepted
 ## Context
 
 Skrebe aims to be a comprehensive translation editor for English → Kriolu (ALUPEC), but the full vision includes many features:
+
 - Highlighting risky translations + inline suggestions
 - ALUPEC orthography enforcement
 - Glossary enforcement for consistent terminology
@@ -18,6 +19,7 @@ Skrebe aims to be a comprehensive translation editor for English → Kriolu (ALU
 Building all of this at once would delay shipping indefinitely. However, we didn't want to build a throwaway MVP that requires re-architecture to add these features later.
 
 Initial explorations considered:
+
 1. **Desktop-first** (Electron with SQLite) — more complex, longer to ship
 2. **Web-first** (Next.js with IndexedDB) — simpler, ships faster, Electron can wrap later
 
@@ -50,6 +52,7 @@ This enables future additions (accounts, sync, collaboration, ASR import, traini
 #### 2. Checks Pipeline (lint as first-class citizen)
 
 A "check runner" that outputs structured findings:
+
 - ALUPEC lint issues
 - Glossary mismatches
 - Numbers/links/entity preservation
@@ -70,6 +73,7 @@ suggest(span, context, constraints) → candidates[]
 ```
 
 Where candidates include:
+
 - Replacement text
 - Reason label
 - Confidence/severity
@@ -83,6 +87,7 @@ No UI rewrite needed to swap engines.
 #### 4. Review Log (the flywheel)
 
 Every meaningful user action is logged:
+
 - Edits
 - Accepted suggestions
 - Rejected suggestions
@@ -94,15 +99,15 @@ Every meaningful user action is logged:
 
 ### Idea → Primitive Mapping
 
-| Feature | Maps To |
-|---------|---------|
-| Highlight risky words | `checks pipeline → annotations` |
-| Inline alternatives | `suggest() candidates` |
-| ALUPEC enforcement | `alupec lint + autofix` |
-| Approvals + diff history | `versions[] + review log` |
-| Translation memory | derived from `approved edits` |
-| RAG references | `suggest() proof/trace` |
-| Fine-tuning | `approved pairs + tags` |
+| Feature                  | Maps To                         |
+| ------------------------ | ------------------------------- |
+| Highlight risky words    | `checks pipeline → annotations` |
+| Inline alternatives      | `suggest() candidates`          |
+| ALUPEC enforcement       | `alupec lint + autofix`         |
+| Approvals + diff history | `versions[] + review log`       |
+| Translation memory       | derived from `approved edits`   |
+| RAG references           | `suggest() proof/trace`         |
+| Fine-tuning              | `approved pairs + tags`         |
 
 ## Consequences
 

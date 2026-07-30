@@ -1,6 +1,6 @@
-import { normalizeText } from '../tokenizer/normalize.js';
-import type { TMEntry } from './types.js';
-import type { TMLookupResult } from './lookup.js';
+import { normalizeText } from "../tokenizer/normalize.js";
+import type { TMEntry } from "./types.js";
+import type { TMLookupResult } from "./lookup.js";
 
 /**
  * Compute word-level Levenshtein edit distance between two word arrays.
@@ -30,11 +30,11 @@ export function wordEditDistance(a: string[], b: string[]): number {
 }
 
 /** Map a similarity score (0-1) to an industry-standard match band. */
-function scoreToBand(score: number): TMLookupResult['band'] {
-  if (score >= 1.0) return '100%';
-  if (score >= 0.95) return '95-99%';
-  if (score >= 0.85) return '85-94%';
-  return '75-84%';
+function scoreToBand(score: number): TMLookupResult["band"] {
+  if (score >= 1.0) return "100%";
+  if (score >= 0.95) return "95-99%";
+  if (score >= 0.85) return "85-94%";
+  return "75-84%";
 }
 
 /**
@@ -97,14 +97,17 @@ export function tmLookupFuzzy(
     if (score >= threshold) {
       results.push({
         entry,
-        matchType: score >= 1.0 ? 'exact' : 'fuzzy',
+        matchType: score >= 1.0 ? "exact" : "fuzzy",
         score,
         band: scoreToBand(score),
       });
     }
   }
 
-  results.sort((a, b) => b.score - a.score || b.entry.updatedAt.localeCompare(a.entry.updatedAt));
+  results.sort(
+    (a, b) =>
+      b.score - a.score || b.entry.updatedAt.localeCompare(a.entry.updatedAt)
+  );
 
   return results.slice(0, maxResults);
 }

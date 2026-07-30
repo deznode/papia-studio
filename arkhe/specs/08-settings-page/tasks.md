@@ -54,18 +54,18 @@ graph LR
 
 ## Summary
 
-| ID | Title | Type | Priority | Effort | Wave | Dependencies |
-|----|-------|------|----------|--------|------|--------------|
-| T-01 | Settings Types & Defaults | task | P1 | S | 1 | none |
-| T-02 | Switch UI Component | feature | P1 | S | 1 | none |
-| T-03 | Settings Context Provider | feature | P0 | M | 2 | T-01 |
-| T-04 | Settings Page Route | feature | P1 | S | 2 | T-03 |
-| T-05 | Appearance Settings Section | feature | P1 | M | 3 | T-02, T-03, T-04 |
-| T-06 | Editor Settings Section | feature | P1 | M | 3 | T-03, T-04 |
-| T-07 | Quality Checks Section | feature | P1 | M | 3 | T-02, T-03, T-04 |
-| T-08 | Sidebar Settings Link | feature | P2 | S | 4 | T-05, T-06, T-07 |
-| T-09 | useAnnotations Integration | refactor | P1 | M | 4 | T-03 |
-| T-10 | useAutosave Integration | refactor | P1 | S | 4 | T-03 |
+| ID   | Title                       | Type     | Priority | Effort | Wave | Dependencies     |
+| ---- | --------------------------- | -------- | -------- | ------ | ---- | ---------------- |
+| T-01 | Settings Types & Defaults   | task     | P1       | S      | 1    | none             |
+| T-02 | Switch UI Component         | feature  | P1       | S      | 1    | none             |
+| T-03 | Settings Context Provider   | feature  | P0       | M      | 2    | T-01             |
+| T-04 | Settings Page Route         | feature  | P1       | S      | 2    | T-03             |
+| T-05 | Appearance Settings Section | feature  | P1       | M      | 3    | T-02, T-03, T-04 |
+| T-06 | Editor Settings Section     | feature  | P1       | M      | 3    | T-03, T-04       |
+| T-07 | Quality Checks Section      | feature  | P1       | M      | 3    | T-02, T-03, T-04 |
+| T-08 | Sidebar Settings Link       | feature  | P2       | S      | 4    | T-05, T-06, T-07 |
+| T-09 | useAnnotations Integration  | refactor | P1       | M      | 4    | T-03             |
+| T-10 | useAutosave Integration     | refactor | P1       | S      | 4    | T-03             |
 
 ---
 
@@ -81,24 +81,28 @@ graph LR
 **Files**: `src/lib/settings/types.ts`, `src/lib/settings/defaults.ts`
 
 #### Description
+
 Create TypeScript interfaces and default values for all settings. Define localStorage key constants.
 
 #### Acceptance Criteria
+
 - [x] `AppSettings` interface with all 5 settings defined
 - [x] `STORAGE_KEYS` enum/const with `skrebe-*` prefixed keys
 - [x] `DEFAULT_SETTINGS` object with sensible defaults
 - [x] Export utility type for individual setting values
 
 #### Technical Notes
+
 ```typescript
 interface AppSettings {
-  theme: 'light' | 'dark';
-  defaultDialect: 'sotavento' | 'barlavento';
+  theme: "light" | "dark";
+  defaultDialect: "sotavento" | "barlavento";
   autosaveInterval: number; // 500, 1000, 2000, 5000, or 0 (disabled)
   alupecEnabled: boolean;
   glossaryEnabled: boolean;
 }
 ```
+
 Follow pattern from `@papia/text-core` types.
 
 ---
@@ -113,9 +117,11 @@ Follow pattern from `@papia/text-core` types.
 **Files**: `src/components/ui/Switch.tsx`
 
 #### Description
+
 Create a reusable toggle switch component following the design system.
 
 #### Acceptance Criteria
+
 - [x] Accepts `checked`, `onChange`, `disabled` props
 - [x] Accessible: proper `role="switch"`, `aria-checked`
 - [x] Keyboard navigable (Space/Enter to toggle)
@@ -123,6 +129,7 @@ Create a reusable toggle switch component following the design system.
 - [x] Smooth transition animation (150ms)
 
 #### Technical Notes
+
 Reference `BackendToggle.tsx` for styling patterns. Use `oklch()` color tokens. Include focus ring for accessibility.
 
 ---
@@ -139,9 +146,11 @@ Reference `BackendToggle.tsx` for styling patterns. Use `oklch()` color tokens. 
 **Files**: `src/context/SettingsContext.tsx`, `src/app/layout.tsx`
 
 #### Description
+
 Create SettingsContext following ThemeContext pattern. Provide reactive state and setters for all settings.
 
 #### Acceptance Criteria
+
 - [x] `SettingsProvider` component wraps children
 - [x] `useSettings()` hook returns current settings + setters
 - [x] Loads from localStorage on mount (SSR-safe)
@@ -150,15 +159,20 @@ Create SettingsContext following ThemeContext pattern. Provide reactive state an
 - [x] No hydration mismatch errors
 
 #### Technical Notes
+
 ```typescript
-const SettingsContext = createContext<SettingsContextValue | undefined>(undefined);
+const SettingsContext = createContext<SettingsContextValue | undefined>(
+  undefined
+);
 
 export function useSettings() {
   const context = useContext(SettingsContext);
-  if (!context) throw new Error('useSettings must be used within SettingsProvider');
+  if (!context)
+    throw new Error("useSettings must be used within SettingsProvider");
   return context;
 }
 ```
+
 Use `useLayoutEffect` for flicker-free initialization like ThemeContext.
 
 ---
@@ -173,9 +187,11 @@ Use `useLayoutEffect` for flicker-free initialization like ThemeContext.
 **Files**: `src/app/settings/page.tsx`, `src/components/Settings/SettingsPage.tsx`
 
 #### Description
+
 Create the `/settings` route and main SettingsPage component with section layout.
 
 #### Acceptance Criteria
+
 - [x] Route accessible at `/settings`
 - [x] Page title "Settings" in browser tab
 - [x] Back button to return to previous page
@@ -184,6 +200,7 @@ Create the `/settings` route and main SettingsPage component with section layout
 - [x] Matches design system (Obsidian Light aesthetic)
 
 #### Technical Notes
+
 Use layout similar to Home.tsx. Sections use Card component. Each section will be a separate component for maintainability.
 
 ---
@@ -200,9 +217,11 @@ Use layout similar to Home.tsx. Sections use Card component. Each section will b
 **Files**: `src/components/Settings/AppearanceSection.tsx`
 
 #### Description
+
 Create the Appearance settings section with theme toggle.
 
 #### Acceptance Criteria
+
 - [x] Section header "Appearance"
 - [x] Theme setting with label "Color Theme"
 - [x] Description text explaining the setting
@@ -211,6 +230,7 @@ Create the Appearance settings section with theme toggle.
 - [x] Preview updates immediately
 
 #### Technical Notes
+
 Can reuse some styling from existing ThemeToggle component. Section uses Card wrapper.
 
 ---
@@ -225,9 +245,11 @@ Can reuse some styling from existing ThemeToggle component. Section uses Card wr
 **Files**: `src/components/Settings/EditorSection.tsx`
 
 #### Description
+
 Create the Editor settings section with dialect preference and autosave interval.
 
 #### Acceptance Criteria
+
 - [x] Section header "Editor"
 - [x] Default Dialect: segmented control (Sotavento/Barlavento)
 - [x] Autosave Interval: select dropdown with options
@@ -236,6 +258,7 @@ Create the Editor settings section with dialect preference and autosave interval
 - [x] Visual feedback on change
 
 #### Technical Notes
+
 Dialect control can reuse pattern from Header.tsx. Autosave options: ["Fast (500ms)", "Normal (1s)", "Relaxed (2s)", "Slow (5s)", "Disabled"].
 
 ---
@@ -250,9 +273,11 @@ Dialect control can reuse pattern from Header.tsx. Autosave options: ["Fast (500
 **Files**: `src/components/Settings/QualitySection.tsx`
 
 #### Description
+
 Create the Quality Checks settings section with ALUPEC and glossary toggles.
 
 #### Acceptance Criteria
+
 - [x] Section header "Quality Checks"
 - [x] ALUPEC Linting toggle with label and description
 - [x] Glossary Enforcement toggle with label and description
@@ -261,6 +286,7 @@ Create the Quality Checks settings section with ALUPEC and glossary toggles.
 - [x] Describes what each check does
 
 #### Technical Notes
+
 Descriptions should explain: "Highlights orthography violations in your Kriolu text" and "Enforces consistent terminology from your glossary".
 
 ---
@@ -277,9 +303,11 @@ Descriptions should explain: "Highlights orthography violations in your Kriolu t
 **Files**: `src/components/Sidebar.tsx`
 
 #### Description
+
 Add settings gear icon to sidebar footer for navigation to settings page.
 
 #### Acceptance Criteria
+
 - [x] Gear icon (Settings from lucide-react) in sidebar footer
 - [x] Positioned next to theme toggle
 - [x] Navigates to `/settings` on click
@@ -287,6 +315,7 @@ Add settings gear icon to sidebar footer for navigation to settings page.
 - [x] Works in both expanded and collapsed sidebar states
 
 #### Technical Notes
+
 Add to the footer section near line 175 in Sidebar.tsx. Use same button styling as ThemeToggle.
 
 ---
@@ -301,9 +330,11 @@ Add to the footer section near line 175 in Sidebar.tsx. Use same button styling 
 **Files**: `src/hooks/useAnnotations.ts`, `src/app/editor/[id]/page.tsx`
 
 #### Description
+
 Update useAnnotations hook to respect ALUPEC and glossary settings from context.
 
 #### Acceptance Criteria
+
 - [x] Hook reads `alupecEnabled` from settings context
 - [x] Hook reads `glossaryEnabled` from settings context
 - [x] When ALUPEC disabled, skips linter registration (lines 83-84)
@@ -312,6 +343,7 @@ Update useAnnotations hook to respect ALUPEC and glossary settings from context.
 - [x] No breaking changes to existing API
 
 #### Technical Notes
+
 May need to add settings to dependency array. Consider whether to clear existing annotations when toggled off.
 
 ---
@@ -326,9 +358,11 @@ May need to add settings to dependency array. Consider whether to clear existing
 **Files**: `src/hooks/useAutosave.ts`, `src/app/editor/[id]/page.tsx`
 
 #### Description
+
 Update useAutosave hook to use autosave interval from settings context.
 
 #### Acceptance Criteria
+
 - [x] Hook reads `autosaveInterval` from settings context
 - [x] Interval of 0 disables autosave
 - [x] Changing interval applies to next save cycle
@@ -336,16 +370,17 @@ Update useAutosave hook to use autosave interval from settings context.
 - [x] Default behavior (500ms) preserved when no setting
 
 #### Technical Notes
+
 The hook already accepts `delay` prop. Either read from context internally or have editor page pass it down. Latter is simpler.
 
 ---
 
 ## Effort Summary
 
-| Wave | Tasks | Total Effort |
-|------|-------|--------------|
-| Wave 1 | T-01, T-02 | 2-4h |
-| Wave 2 | T-03, T-04 | 3-6h |
-| Wave 3 | T-05, T-06, T-07 | 6-12h |
-| Wave 4 | T-08, T-09, T-10 | 4-7h |
-| **Total** | **10 tasks** | **~12-18h** |
+| Wave      | Tasks            | Total Effort |
+| --------- | ---------------- | ------------ |
+| Wave 1    | T-01, T-02       | 2-4h         |
+| Wave 2    | T-03, T-04       | 3-6h         |
+| Wave 3    | T-05, T-06, T-07 | 6-12h        |
+| Wave 4    | T-08, T-09, T-10 | 4-7h         |
+| **Total** | **10 tasks**     | **~12-18h**  |

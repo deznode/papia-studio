@@ -54,9 +54,9 @@ Overview of Skrebe's translation quality checking systems: the glossary, ALUPEC 
 ```typescript
 interface GlossaryEntry {
   id: string;
-  source: string;      // English term to match
-  targets: string[];   // Kriolu translations (first is preferred)
-  policy: 'must' | 'should' | 'avoid';
+  source: string; // English term to match
+  targets: string[]; // Kriolu translations (first is preferred)
+  policy: "must" | "should" | "avoid";
   context?: string;
   notes?: string;
 }
@@ -64,21 +64,21 @@ interface GlossaryEntry {
 
 ### Policies
 
-| Policy | Behavior | Severity |
-|--------|----------|----------|
-| `must` | Error if required translation missing | Error |
-| `should` | Warning if non-preferred translation used | Warning |
-| `avoid` | Error if forbidden term appears in target | Error |
+| Policy   | Behavior                                  | Severity |
+| -------- | ----------------------------------------- | -------- |
+| `must`   | Error if required translation missing     | Error    |
+| `should` | Warning if non-preferred translation used | Warning  |
+| `avoid`  | Error if forbidden term appears in target | Error    |
 
 ### Current Status
 
-| Aspect | Status |
-|--------|--------|
-| Types defined | ✅ |
-| GlossaryCheck implemented | ✅ |
-| Stored in DocumentBundle | ✅ |
-| Passed to useAnnotations | ✅ |
-| UI for management | ❌ Hardcoded `SAMPLE_GLOSSARY` |
+| Aspect                    | Status                         |
+| ------------------------- | ------------------------------ |
+| Types defined             | ✅                             |
+| GlossaryCheck implemented | ✅                             |
+| Stored in DocumentBundle  | ✅                             |
+| Passed to useAnnotations  | ✅                             |
+| UI for management         | ❌ Hardcoded `SAMPLE_GLOSSARY` |
 
 **Integration Point**: `page.tsx:121` passes `{ glossary: bundle?.glossary }` to `useAnnotations`.
 
@@ -100,24 +100,24 @@ Peace Corps English-Kriolu Dictionary, extracted via Docling (IBM Research PDF e
 
 ### Statistics
 
-| Metric | Value |
-|--------|-------|
-| Total entries | 3653 |
-| Entries with variants | 1430 |
-| Nouns | 1900 |
-| Verbs | 1060 |
-| Adjectives | 574 |
-| Bundle size | ~350KB |
+| Metric                | Value  |
+| --------------------- | ------ |
+| Total entries         | 3653   |
+| Entries with variants | 1430   |
+| Nouns                 | 1900   |
+| Verbs                 | 1060   |
+| Adjectives            | 574    |
+| Bundle size           | ~350KB |
 
 ### Entry Structure
 
 ```typescript
 interface WordEntry {
-  word: string;           // Kriolu word (ALUPEC spelling)
-  english: string;        // English translation
-  variants: string[];     // Non-ALUPEC spellings
-  pos: PartOfSpeech;      // noun, verb, adj, etc.
-  dialect: Dialect;       // 'badiu' | 'sanpajudu' | 'common'
+  word: string; // Kriolu word (ALUPEC spelling)
+  english: string; // English translation
+  variants: string[]; // Non-ALUPEC spellings
+  pos: PartOfSpeech; // noun, verb, adj, etc.
+  dialect: Dialect; // 'badiu' | 'sanpajudu' | 'common'
   alupec_verified: boolean;
   confidence: number;
 }
@@ -127,17 +127,17 @@ interface WordEntry {
 
 All lookups are O(1) via pre-computed Sets/Maps:
 
-| Function | Purpose |
-|----------|---------|
-| `hasWord(word)` | Check if word exists |
-| `getEntry(word)` | Get full entry with metadata |
-| `isVariant(text)` | Check if it's a non-ALUPEC variant |
-| `getCorrectSpelling(variant)` | Get ALUPEC form for variant |
-| `findDjForm(word)` | j→dj transformation lookup |
-| `findLhForm(word)` | li→lh transformation lookup |
-| `findNhForm(word)` | ni→nh transformation lookup |
-| `getVerbSet()` | Get all verbs for POS checking |
-| `getNonVerbSet()` | Get non-verbs for POS checking |
+| Function                      | Purpose                            |
+| ----------------------------- | ---------------------------------- |
+| `hasWord(word)`               | Check if word exists               |
+| `getEntry(word)`              | Get full entry with metadata       |
+| `isVariant(text)`             | Check if it's a non-ALUPEC variant |
+| `getCorrectSpelling(variant)` | Get ALUPEC form for variant        |
+| `findDjForm(word)`            | j→dj transformation lookup         |
+| `findLhForm(word)`            | li→lh transformation lookup        |
+| `findNhForm(word)`            | ni→nh transformation lookup        |
+| `getVerbSet()`                | Get all verbs for POS checking     |
+| `getNonVerbSet()`             | Get non-verbs for POS checking     |
 
 ### Used By
 
@@ -157,40 +157,40 @@ All lookups are O(1) via pre-computed Sets/Maps:
 
 ### Terminology Mapping
 
-| UI Term | Linguistic Term | Geographic Area | Word List Value |
-|---------|-----------------|-----------------|-----------------|
-| Sotavento | Badiu | Santiago, Fogo, Brava, Maio | `"badiu"` |
-| Barlavento | Sanpajudu | São Vicente, Santo Antão, etc. | `"sanpajudu"` |
-| (both) | Common | Used across all islands | `"common"` |
+| UI Term    | Linguistic Term | Geographic Area                | Word List Value |
+| ---------- | --------------- | ------------------------------ | --------------- |
+| Sotavento  | Badiu           | Santiago, Fogo, Brava, Maio    | `"badiu"`       |
+| Barlavento | Sanpajudu       | São Vicente, Santo Antão, etc. | `"sanpajudu"`   |
+| (both)     | Common          | Used across all islands        | `"common"`      |
 
 ### UI Definition
 
 ```typescript
 // packages/skrebe-web/src/types.ts
-export type Variant = 'Sotavento' | 'Barlavento';
+export type Variant = "Sotavento" | "Barlavento";
 ```
 
 ### Current Integration
 
-| Feature | Uses Variant? | Notes |
-|---------|---------------|-------|
-| Header toggle | ✅ | Visual selector between Sotavento/Barlavento |
-| Gemini AI prompts | ✅ | Instructs translation to use dialect |
-| SplitView badge | ✅ | Shows selected dialect |
-| Document storage | ❌ | Preference not persisted in bundle |
-| ALUPEC linter | ❌ | Validates all dialects equally |
-| Word list lookup | ❌ | No dialect filtering |
-| TMA consistency | ❌ | Picks dominant marker, ignores user preference |
+| Feature           | Uses Variant? | Notes                                          |
+| ----------------- | ------------- | ---------------------------------------------- |
+| Header toggle     | ✅            | Visual selector between Sotavento/Barlavento   |
+| Gemini AI prompts | ✅            | Instructs translation to use dialect           |
+| SplitView badge   | ✅            | Shows selected dialect                         |
+| Document storage  | ❌            | Preference not persisted in bundle             |
+| ALUPEC linter     | ❌            | Validates all dialects equally                 |
+| Word list lookup  | ❌            | No dialect filtering                           |
+| TMA consistency   | ❌            | Picks dominant marker, ignores user preference |
 
 ### TMA Markers by Dialect
 
 The TMA consistency rule (`tma-consistency.ts`) detects mixing of progressive markers:
 
-| Marker | Dialect | Usage |
-|--------|---------|-------|
-| `ta` | Sotavento (Badiu) | Progressive aspect |
-| `sta` | Barlavento (Sanpajudu) | Progressive aspect |
-| `sa` | Informal | Rapid speech variant |
+| Marker | Dialect                | Usage                |
+| ------ | ---------------------- | -------------------- |
+| `ta`   | Sotavento (Badiu)      | Progressive aspect   |
+| `sta`  | Barlavento (Sanpajudu) | Progressive aspect   |
+| `sa`   | Informal               | Rapid speech variant |
 
 The rule flags inconsistent mixing but doesn't know which dialect the user prefers.
 
@@ -207,10 +207,10 @@ The rule flags inconsistent mixing but doesn't know which dialect the user prefe
 
 ### Why Two Systems (CheckPipeline + ALUPECLinter)?
 
-| System | Purpose | Input |
-|--------|---------|-------|
-| CheckPipeline | Cross-text validation | source + target + glossary |
-| ALUPECLinter | Target-only validation | target text only |
+| System        | Purpose                | Input                      |
+| ------------- | ---------------------- | -------------------------- |
+| CheckPipeline | Cross-text validation  | source + target + glossary |
+| ALUPECLinter  | Target-only validation | target text only           |
 
 The separation is pragmatic: some checks need both source and target (preservation, glossary), while ALUPEC orthography only needs the target. Could be unified in the future.
 
@@ -232,11 +232,13 @@ The separation is pragmatic: some checks need both source and target (preservati
 ## Open Questions
 
 ### Architecture
+
 1. Should ALUPECLinter become a Check in CheckPipeline for unified orchestration?
 2. Is 300ms debounce optimal for large documents?
 3. Annotations are ephemeral (regenerated on load) - should they be cacheable?
 
 ### Dialect Integration
+
 1. How should the Sotavento/Barlavento UI selection affect linting?
 2. Should word list lookups filter by dialect preference?
 3. How to handle words that exist in both dialects but with different meanings?
@@ -246,12 +248,14 @@ The separation is pragmatic: some checks need both source and target (preservati
 ## Related Files
 
 ### Type Definitions
+
 - `packages/text-core/src/glossary.ts` - GlossaryEntry, GlossaryPolicy
 - `packages/text-core/src/bundle/types.ts` - DocumentBundle
 - `packages/text-core/src/alupec/types.ts` - ALUPECRule, RuleMatch
 - `packages/skrebe-web/src/types.ts` - Variant type
 
 ### Validation Logic
+
 - `packages/text-core/src/qc/glossary.ts` - GlossaryCheck
 - `packages/text-core/src/qc/pipeline.ts` - CheckPipeline
 - `packages/text-core/src/alupec/linter.ts` - ALUPECLinter
@@ -261,6 +265,7 @@ The separation is pragmatic: some checks need both source and target (preservati
 - `packages/text-core/src/alupec/rules/tma-consistency.ts` - TMA rules
 
 ### Integration
+
 - `packages/skrebe-web/src/hooks/useAnnotations.ts` - Orchestration hook
 - `packages/skrebe-web/src/lib/storage/bundles.ts` - SAMPLE_GLOSSARY
 - `packages/skrebe-web/src/app/editor/[id]/page.tsx` - Editor integration

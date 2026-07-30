@@ -14,20 +14,21 @@
 
 ## File Structure
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `packages/text-core/src/tm/types.ts` | Create | `TMEntry` interface |
-| `packages/text-core/src/tm/index.ts` | Create | Barrel export for TM module |
-| `packages/text-core/src/index.ts` | Modify | Add TM type re-exports |
-| `packages/skrebe-web/src/lib/storage/db.ts` | Modify | Dexie v5 schema with `translationMemory` table |
-| `packages/skrebe-web/src/lib/storage/translation-memory.ts` | Create | `TranslationMemoryService` CRUD |
-| `packages/skrebe-web/src/lib/storage/__tests__/translation-memory.test.ts` | Create | Service tests with fake-indexeddb |
+| File                                                                       | Action | Responsibility                                 |
+| -------------------------------------------------------------------------- | ------ | ---------------------------------------------- |
+| `packages/text-core/src/tm/types.ts`                                       | Create | `TMEntry` interface                            |
+| `packages/text-core/src/tm/index.ts`                                       | Create | Barrel export for TM module                    |
+| `packages/text-core/src/index.ts`                                          | Modify | Add TM type re-exports                         |
+| `packages/skrebe-web/src/lib/storage/db.ts`                                | Modify | Dexie v5 schema with `translationMemory` table |
+| `packages/skrebe-web/src/lib/storage/translation-memory.ts`                | Create | `TranslationMemoryService` CRUD                |
+| `packages/skrebe-web/src/lib/storage/__tests__/translation-memory.test.ts` | Create | Service tests with fake-indexeddb              |
 
 ---
 
 ### Task 1: Create TMEntry type and barrel export
 
 **Files:**
+
 - Create: `packages/text-core/src/tm/types.ts`
 - Create: `packages/text-core/src/tm/index.ts`
 - Modify: `packages/text-core/src/index.ts`
@@ -79,7 +80,7 @@ Create `packages/text-core/src/tm/index.ts`:
  * Types and utilities for translation memory storage and lookup.
  */
 
-export type { TMEntry } from './types';
+export type { TMEntry } from "./types";
 ```
 
 - [ ] **Step 3: Add TM exports to the package barrel**
@@ -87,9 +88,8 @@ export type { TMEntry } from './types';
 Add this block to `packages/text-core/src/index.ts` after the tokenizer section (end of file):
 
 ```typescript
-
 // Translation Memory types
-export type { TMEntry } from './tm';
+export type { TMEntry } from "./tm";
 ```
 
 - [ ] **Step 4: Verify build**
@@ -117,6 +117,7 @@ EOF
 ### Task 2: Add Dexie v5 schema with translationMemory table
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/storage/db.ts`
 
 - [ ] **Step 1: Read the current db.ts file**
@@ -128,12 +129,26 @@ Read `packages/skrebe-web/src/lib/storage/db.ts` to see the current schema (v4).
 At the top of `db.ts`, add `TMEntry` to the import from `@papia/text-core`:
 
 Change:
+
 ```typescript
-import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry } from '@papia/text-core';
+import type {
+  DocumentBundle,
+  PartOfSpeech,
+  Dialect,
+  GlossaryEntry,
+} from "@papia/text-core";
 ```
+
 To:
+
 ```typescript
-import type { DocumentBundle, PartOfSpeech, Dialect, GlossaryEntry, TMEntry } from '@papia/text-core';
+import type {
+  DocumentBundle,
+  PartOfSpeech,
+  Dialect,
+  GlossaryEntry,
+  TMEntry,
+} from "@papia/text-core";
 ```
 
 Add a new table declaration to the `BundleDatabase` class, after the `wordCorrections` line:
@@ -147,16 +162,16 @@ Add a new table declaration to the `BundleDatabase` class, after the `wordCorrec
 Add the v5 schema block after the v4 block inside the constructor, before the closing `}`:
 
 ```typescript
-
-    // v5: Add translationMemory table for translation memory entries
-    // CRITICAL: re-declare ALL existing tables — omission would delete them
-    this.version(5).stores({
-      bundles: 'meta.id, meta.updatedAt',
-      userWords: 'id, word, pos, dialect, createdAt',
-      globalGlossary: 'id, source, policy',
-      wordCorrections: 'id, [sourceId+originalWord], sourceId, createdAt',
-      translationMemory: 'id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt',
-    });
+// v5: Add translationMemory table for translation memory entries
+// CRITICAL: re-declare ALL existing tables — omission would delete them
+this.version(5).stores({
+  bundles: "meta.id, meta.updatedAt",
+  userWords: "id, word, pos, dialect, createdAt",
+  globalGlossary: "id, source, policy",
+  wordCorrections: "id, [sourceId+originalWord], sourceId, createdAt",
+  translationMemory:
+    "id, sourceNormalized, bundleId, [bundleId+segmentId], createdAt, updatedAt",
+});
 ```
 
 - [ ] **Step 4: Verify build**
@@ -190,6 +205,7 @@ EOF
 ### Task 3: Write failing tests for TranslationMemoryService
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/lib/storage/__tests__/translation-memory.test.ts`
 
 - [ ] **Step 1: Create the test file**
@@ -197,60 +213,60 @@ EOF
 This follows the exact pattern from `word-corrections.test.ts` — `fake-indexeddb/auto` import, `beforeEach` clearing the table.
 
 ```typescript
-import 'fake-indexeddb/auto';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { db } from '../db';
-import { TranslationMemoryService } from '../translation-memory';
+import "fake-indexeddb/auto";
+import { describe, it, expect, beforeEach } from "vitest";
+import { db } from "../db";
+import { TranslationMemoryService } from "../translation-memory";
 
 beforeEach(async () => {
   await db.translationMemory.clear();
 });
 
-describe('TranslationMemoryService', () => {
+describe("TranslationMemoryService", () => {
   const baseTMEntry = {
-    sourceText: 'Hello world',
-    targetText: 'Ola mundu',
-    sourceNormalized: 'hello world',
+    sourceText: "Hello world",
+    targetText: "Ola mundu",
+    sourceNormalized: "hello world",
     confidence: 1.0,
     approved: true,
-    bundleId: 'bundle-1',
-    segmentId: 'seg-1',
-    sourceLanguage: 'en',
-    targetLanguage: 'kea',
+    bundleId: "bundle-1",
+    segmentId: "seg-1",
+    sourceLanguage: "en",
+    targetLanguage: "kea",
   };
 
-  describe('upsert()', () => {
-    it('creates a new entry with generated id and timestamps', async () => {
+  describe("upsert()", () => {
+    it("creates a new entry with generated id and timestamps", async () => {
       const result = await TranslationMemoryService.upsert(baseTMEntry);
 
       expect(result.id).toBeDefined();
-      expect(result.sourceText).toBe('Hello world');
-      expect(result.targetText).toBe('Ola mundu');
-      expect(result.sourceNormalized).toBe('hello world');
+      expect(result.sourceText).toBe("Hello world");
+      expect(result.targetText).toBe("Ola mundu");
+      expect(result.sourceNormalized).toBe("hello world");
       expect(result.createdAt).toBeDefined();
       expect(result.updatedAt).toBeDefined();
     });
 
-    it('updates existing entry when sourceNormalized + bundleId match', async () => {
+    it("updates existing entry when sourceNormalized + bundleId match", async () => {
       const first = await TranslationMemoryService.upsert(baseTMEntry);
       const second = await TranslationMemoryService.upsert({
         ...baseTMEntry,
-        targetText: 'Ola mundu updated',
+        targetText: "Ola mundu updated",
       });
 
       expect(second.id).toBe(first.id);
-      expect(second.targetText).toBe('Ola mundu updated');
+      expect(second.targetText).toBe("Ola mundu updated");
 
       const count = await TranslationMemoryService.count();
       expect(count).toBe(1);
     });
 
-    it('creates separate entries for different bundles with same source', async () => {
+    it("creates separate entries for different bundles with same source", async () => {
       await TranslationMemoryService.upsert(baseTMEntry);
       await TranslationMemoryService.upsert({
         ...baseTMEntry,
-        bundleId: 'bundle-2',
-        targetText: 'Ola mundo',
+        bundleId: "bundle-2",
+        targetText: "Ola mundo",
       });
 
       const count = await TranslationMemoryService.count();
@@ -258,73 +274,79 @@ describe('TranslationMemoryService', () => {
     });
   });
 
-  describe('findExact()', () => {
-    it('returns entries matching sourceNormalized sorted by updatedAt desc', async () => {
+  describe("findExact()", () => {
+    it("returns entries matching sourceNormalized sorted by updatedAt desc", async () => {
       await TranslationMemoryService.upsert({
         ...baseTMEntry,
-        bundleId: 'bundle-old',
+        bundleId: "bundle-old",
       });
       // Small delay to ensure different updatedAt
       await new Promise((r) => setTimeout(r, 10));
       await TranslationMemoryService.upsert({
         ...baseTMEntry,
-        bundleId: 'bundle-new',
-        targetText: 'Newer translation',
+        bundleId: "bundle-new",
+        targetText: "Newer translation",
       });
 
-      const results = await TranslationMemoryService.findExact('hello world');
+      const results = await TranslationMemoryService.findExact("hello world");
 
       expect(results).toHaveLength(2);
-      expect(results[0].bundleId).toBe('bundle-new');
-      expect(results[1].bundleId).toBe('bundle-old');
+      expect(results[0].bundleId).toBe("bundle-new");
+      expect(results[1].bundleId).toBe("bundle-old");
     });
 
-    it('returns empty array for no match', async () => {
-      const results = await TranslationMemoryService.findExact('nonexistent');
+    it("returns empty array for no match", async () => {
+      const results = await TranslationMemoryService.findExact("nonexistent");
       expect(results).toEqual([]);
     });
   });
 
-  describe('findBySegment()', () => {
-    it('finds entry by bundleId + segmentId compound key', async () => {
+  describe("findBySegment()", () => {
+    it("finds entry by bundleId + segmentId compound key", async () => {
       await TranslationMemoryService.upsert(baseTMEntry);
 
-      const result = await TranslationMemoryService.findBySegment('bundle-1', 'seg-1');
+      const result = await TranslationMemoryService.findBySegment(
+        "bundle-1",
+        "seg-1"
+      );
       expect(result).toBeDefined();
-      expect(result!.sourceText).toBe('Hello world');
+      expect(result!.sourceText).toBe("Hello world");
     });
 
-    it('returns undefined for non-existent segment', async () => {
-      const result = await TranslationMemoryService.findBySegment('bundle-1', 'nonexistent');
+    it("returns undefined for non-existent segment", async () => {
+      const result = await TranslationMemoryService.findBySegment(
+        "bundle-1",
+        "nonexistent"
+      );
       expect(result).toBeUndefined();
     });
   });
 
-  describe('getByBundle()', () => {
-    it('returns all entries for a bundle', async () => {
+  describe("getByBundle()", () => {
+    it("returns all entries for a bundle", async () => {
       await TranslationMemoryService.upsert(baseTMEntry);
       await TranslationMemoryService.upsert({
         ...baseTMEntry,
-        sourceText: 'Goodbye',
-        sourceNormalized: 'goodbye',
-        segmentId: 'seg-2',
+        sourceText: "Goodbye",
+        sourceNormalized: "goodbye",
+        segmentId: "seg-2",
       });
       await TranslationMemoryService.upsert({
         ...baseTMEntry,
-        bundleId: 'bundle-other',
+        bundleId: "bundle-other",
       });
 
-      const results = await TranslationMemoryService.getByBundle('bundle-1');
+      const results = await TranslationMemoryService.getByBundle("bundle-1");
       expect(results).toHaveLength(2);
     });
   });
 
-  describe('getAll()', () => {
-    it('returns all entries', async () => {
+  describe("getAll()", () => {
+    it("returns all entries", async () => {
       await TranslationMemoryService.upsert(baseTMEntry);
       await TranslationMemoryService.upsert({
         ...baseTMEntry,
-        bundleId: 'bundle-2',
+        bundleId: "bundle-2",
       });
 
       const all = await TranslationMemoryService.getAll();
@@ -332,23 +354,29 @@ describe('TranslationMemoryService', () => {
     });
   });
 
-  describe('deleteBySegment()', () => {
-    it('deletes entry matching bundleId + segmentId', async () => {
+  describe("deleteBySegment()", () => {
+    it("deletes entry matching bundleId + segmentId", async () => {
       await TranslationMemoryService.upsert(baseTMEntry);
-      const deleted = await TranslationMemoryService.deleteBySegment('bundle-1', 'seg-1');
+      const deleted = await TranslationMemoryService.deleteBySegment(
+        "bundle-1",
+        "seg-1"
+      );
 
       expect(deleted).toBe(true);
       expect(await TranslationMemoryService.count()).toBe(0);
     });
 
-    it('returns false for non-existent entry', async () => {
-      const deleted = await TranslationMemoryService.deleteBySegment('bundle-1', 'nonexistent');
+    it("returns false for non-existent entry", async () => {
+      const deleted = await TranslationMemoryService.deleteBySegment(
+        "bundle-1",
+        "nonexistent"
+      );
       expect(deleted).toBe(false);
     });
   });
 
-  describe('delete()', () => {
-    it('deletes entry by id', async () => {
+  describe("delete()", () => {
+    it("deletes entry by id", async () => {
       const entry = await TranslationMemoryService.upsert(baseTMEntry);
       const deleted = await TranslationMemoryService.delete(entry.id);
 
@@ -357,11 +385,22 @@ describe('TranslationMemoryService', () => {
     });
   });
 
-  describe('bulkImport()', () => {
-    it('imports multiple entries', async () => {
+  describe("bulkImport()", () => {
+    it("imports multiple entries", async () => {
       const entries = [
-        { ...baseTMEntry, id: 'import-1', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
-        { ...baseTMEntry, id: 'import-2', sourceNormalized: 'goodbye', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        {
+          ...baseTMEntry,
+          id: "import-1",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        {
+          ...baseTMEntry,
+          id: "import-2",
+          sourceNormalized: "goodbye",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
       ];
 
       const count = await TranslationMemoryService.bulkImport(entries);
@@ -370,8 +409,8 @@ describe('TranslationMemoryService', () => {
     });
   });
 
-  describe('count()', () => {
-    it('returns 0 for empty table', async () => {
+  describe("count()", () => {
+    it("returns 0 for empty table", async () => {
       expect(await TranslationMemoryService.count()).toBe(0);
     });
   });
@@ -388,6 +427,7 @@ Expected: FAIL — `Cannot find module '../translation-memory'`
 ### Task 4: Implement TranslationMemoryService
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/lib/storage/translation-memory.ts`
 
 - [ ] **Step 1: Write the implementation**
@@ -400,9 +440,9 @@ Expected: FAIL — `Cannot find module '../translation-memory'`
  * Follows the UserWordService pattern: stateless CRUD wrapper over Dexie.
  */
 
-import { nanoid } from 'nanoid';
-import { db } from './db';
-import type { TMEntry } from '@papia/text-core';
+import { nanoid } from "nanoid";
+import { db } from "./db";
+import type { TMEntry } from "@papia/text-core";
 
 /** Input for creating/upserting a TM entry. ID and timestamps are generated. */
 export interface UpsertTMInput {
@@ -427,7 +467,7 @@ export const TranslationMemoryService = {
 
     // Check for existing entry with same sourceNormalized + bundleId
     const existing = await db.translationMemory
-      .where('sourceNormalized')
+      .where("sourceNormalized")
       .equals(input.sourceNormalized)
       .and((entry) => entry.bundleId === input.bundleId)
       .first();
@@ -460,7 +500,7 @@ export const TranslationMemoryService = {
    */
   async findExact(sourceNormalized: string): Promise<TMEntry[]> {
     const entries = await db.translationMemory
-      .where('sourceNormalized')
+      .where("sourceNormalized")
       .equals(sourceNormalized)
       .toArray();
     return entries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -470,16 +510,19 @@ export const TranslationMemoryService = {
    * Find a single entry by bundleId + segmentId compound key.
    * Used for unapproval lookup.
    */
-  async findBySegment(bundleId: string, segmentId: string): Promise<TMEntry | undefined> {
+  async findBySegment(
+    bundleId: string,
+    segmentId: string
+  ): Promise<TMEntry | undefined> {
     return db.translationMemory
-      .where('[bundleId+segmentId]')
+      .where("[bundleId+segmentId]")
       .equals([bundleId, segmentId])
       .first();
   },
 
   /** Get all entries for a specific bundle (for export snapshot). */
   async getByBundle(bundleId: string): Promise<TMEntry[]> {
-    return db.translationMemory.where('bundleId').equals(bundleId).toArray();
+    return db.translationMemory.where("bundleId").equals(bundleId).toArray();
   },
 
   /** Get all TM entries (for fuzzy search — loads into memory). */
@@ -498,7 +541,7 @@ export const TranslationMemoryService = {
   /** Delete TM entry by bundleId + segmentId (for unapproval). */
   async deleteBySegment(bundleId: string, segmentId: string): Promise<boolean> {
     const entry = await db.translationMemory
-      .where('[bundleId+segmentId]')
+      .where("[bundleId+segmentId]")
       .equals([bundleId, segmentId])
       .first();
     if (!entry) return false;

@@ -5,9 +5,9 @@
  * source text appear in the target translation.
  */
 
-import { nanoid } from 'nanoid';
-import type { Check, CheckContext } from './types.js';
-import type { Annotation } from '../annotations.js';
+import { nanoid } from "nanoid";
+import type { Check, CheckContext } from "./types.js";
+import type { Annotation } from "../annotations.js";
 
 /**
  * Patterns for extractable content that should be preserved
@@ -38,12 +38,12 @@ type PreservationType = keyof typeof PRESERVATION_PATTERNS;
  * Human-readable names for preservation types
  */
 const TYPE_NAMES: Record<PreservationType, string> = {
-  number: 'number',
-  url: 'URL',
-  email: 'email',
-  handle: 'handle',
-  date: 'date',
-  id: 'ID',
+  number: "number",
+  url: "URL",
+  email: "email",
+  handle: "handle",
+  date: "date",
+  id: "ID",
 };
 
 /**
@@ -73,8 +73,8 @@ function extractMatches(text: string, pattern: RegExp): Set<string> {
  * Missing content is flagged as info-level annotations.
  */
 export class PreservationCheck implements Check {
-  readonly id = 'preservation';
-  readonly name = 'Preservation Check';
+  readonly id = "preservation";
+  readonly name = "Preservation Check";
 
   /**
    * Run the preservation check
@@ -89,7 +89,9 @@ export class PreservationCheck implements Check {
 
       for (const match of sourceMatches) {
         if (!targetMatches.has(match)) {
-          annotations.push(this.createMissingAnnotation(type as PreservationType, match));
+          annotations.push(
+            this.createMissingAnnotation(type as PreservationType, match)
+          );
         }
       }
     }
@@ -108,10 +110,10 @@ export class PreservationCheck implements Check {
 
     return {
       id: nanoid(),
-      type: 'preservation',
-      severity: 'info',
+      type: "preservation",
+      severity: "info",
       range: {
-        side: 'target',
+        side: "target",
         // Document-level sentinel: position 0 indicates a whole-document issue
         start: 0,
         end: 0,

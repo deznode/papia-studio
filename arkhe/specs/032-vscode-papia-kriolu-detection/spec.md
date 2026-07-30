@@ -21,6 +21,7 @@ This spec adds a Kriolu-detection gate to the extension (v0.2.0) and ships a CSp
 ### Problem 1: Over-broad activation
 
 Current behavior (v0.1.0):
+
 - Activation: `onLanguage:markdown` + `onLanguage:mdx`
 - Every `.md` / `.mdx` file is linted with ALUPEC rules.
 - In repos with English READMEs, English docs explaining Kriolu projects, or mixed content, every non-Kriolu file gets noisy diagnostics.
@@ -71,6 +72,7 @@ The default is `'auto'` (rules 1 + 2 apply).
 ### FR-1 Detection helper
 
 Provide `isKrioluDocument({ fsPath, getText, mode })` that returns `boolean`:
+
 - `mode === 'never'` → always `false`.
 - `mode === 'always'` → always `true`.
 - `mode === 'auto'` (default) → `hasKrioluFilename(fsPath) || parseFrontmatterLang(getText()) === 'kea'`.
@@ -78,6 +80,7 @@ Provide `isKrioluDocument({ fsPath, getText, mode })` that returns `boolean`:
 ### FR-2 Live linting respects the gate
 
 `lint-active.ts` calls the gate after the existing `isSupportedDocument` check. Non-Kriolu docs:
+
 - Have any prior diagnostics cleared (`collection.delete(uri)`).
 - Are not re-linted on edit/save.
 
@@ -96,6 +99,7 @@ The ALUPEC status bar item is hidden for non-Kriolu documents (in `auto` mode). 
 ### FR-6 New setting
 
 Add `alupec.detectKriolu`:
+
 - Type: enum `['auto', 'always', 'never']`
 - Default: `'auto'`
 - Title: "Kriolu detection mode"
@@ -104,6 +108,7 @@ Add `alupec.detectKriolu`:
 ### FR-7 CSpell dictionary
 
 A new workspace package `@papia/cspell-kea`:
+
 - Contains `kea.txt` (one Kriolu word per line, sorted, deduped, lowercase).
 - Contains `cspell-ext.json` describing the dictionary for CSpell.
 - Generated from `packages/text-core/src/alupec/alupec-wordlist.json` via a script.
@@ -113,6 +118,7 @@ A new workspace package `@papia/cspell-kea`:
 ### FR-8 Generator script
 
 `packages/text-core/scripts/build-cspell-dict.mjs`:
+
 - Reads the wordlist.
 - Emits `packages/cspell-kea/kea.txt` (relative to text-core package).
 - Deterministic output (sorted with `Intl.Collator('pt')`).
@@ -159,6 +165,7 @@ The fixture file confirming the bare-basename + `language:` (not `lang:`) conven
 ```
 
 Frontmatter excerpt:
+
 ```yaml
 ---
 title: "O ki é Python"

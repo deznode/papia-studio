@@ -5,8 +5,8 @@
  * overlapping annotations (highest severity wins).
  */
 
-import type { Check, CheckContext, CheckSummary } from './types.js';
-import type { Annotation, Severity } from '../annotations.js';
+import type { Check, CheckContext, CheckSummary } from "./types.js";
+import type { Annotation, Severity } from "../annotations.js";
 
 /** Severity priority for overlap resolution (higher = more important) */
 const SEVERITY_PRIORITY: Record<Severity, number> = {
@@ -75,9 +75,9 @@ export class CheckPipeline {
 
     return {
       total: resolved.length,
-      errors: resolved.filter((a) => a.severity === 'error').length,
-      warnings: resolved.filter((a) => a.severity === 'warning').length,
-      info: resolved.filter((a) => a.severity === 'info').length,
+      errors: resolved.filter((a) => a.severity === "error").length,
+      warnings: resolved.filter((a) => a.severity === "warning").length,
+      info: resolved.filter((a) => a.severity === "info").length,
       annotations: resolved,
     };
   }

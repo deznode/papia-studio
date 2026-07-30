@@ -10,6 +10,7 @@ Research synthesis on how production CAT tools handle source-target segment alig
 ## The Problem
 
 In a bilingual translation editor:
+
 - Source text (English) is split into segments (paragraphs/sentences)
 - Target text (Kriolu) is the translation of those segments
 - The user edits the target freely
@@ -119,13 +120,13 @@ Add `sourceSegmentId` to the `Segment` type for explicit alignment. Derive sourc
 
 ## Honest Assessment: Skrebe vs. Enterprise CAT Tools
 
-| Capability | Enterprise CAT | Skrebe (recommended) |
-|---|---|---|
-| Source segment locking | Yes, architectural | No — soft warning only |
-| Alignment model | ID-based, 1:1 | Positional, explicit via paragraph index |
-| Split/merge handling | UI-enforced, pre-translation | Count mismatch warning |
-| TM ingestion on mismatch | Structurally impossible | Skip + warn |
-| TM format | TMX (industry standard) | IndexedDB + TMX export |
+| Capability               | Enterprise CAT               | Skrebe (recommended)                     |
+| ------------------------ | ---------------------------- | ---------------------------------------- |
+| Source segment locking   | Yes, architectural           | No — soft warning only                   |
+| Alignment model          | ID-based, 1:1                | Positional, explicit via paragraph index |
+| Split/merge handling     | UI-enforced, pre-translation | Count mismatch warning                   |
+| TM ingestion on mismatch | Structurally impossible      | Skip + warn                              |
+| TM format                | TMX (industry standard)      | IndexedDB + TMX export                   |
 
 The enterprise tools solve alignment by constraining the UX. Skrebe's free-text editor requires detecting mismatches explicitly rather than preventing them. The guard (skip + warn) is the minimum correct solution.
 

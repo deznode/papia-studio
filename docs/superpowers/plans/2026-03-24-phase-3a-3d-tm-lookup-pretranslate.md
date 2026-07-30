@@ -14,23 +14,24 @@
 
 ## File Structure
 
-| File | Action | Responsibility |
-|------|--------|---------------|
-| `packages/text-core/src/tm/lookup.ts` | Create | `tmLookupExact()` pure function + `TMLookupResult` type |
-| `packages/text-core/src/tm/lookup.test.ts` | Create | Tests for exact lookup + sorting |
-| `packages/text-core/src/tm/index.ts` | Modify | Export lookup function and types |
-| `packages/text-core/src/index.ts` | Modify | Re-export lookup |
-| `packages/text-core/src/annotations.ts` | Modify | Add `'tm'` to SuggestionSource |
-| `packages/skrebe-web/src/hooks/useSuggestions.ts` | Modify | Add `tm: 4` to SOURCE_PRIORITY |
-| `packages/skrebe-web/src/services/translateWithTM.ts` | Create | TM-aware translation orchestrator |
-| `packages/skrebe-web/src/services/translateWithTM.test.ts` | Create | Tests for paragraph decomposition logic |
-| `packages/skrebe-web/src/components/EditorView.tsx` | Modify | Call translateWithTM + toast |
+| File                                                       | Action | Responsibility                                          |
+| ---------------------------------------------------------- | ------ | ------------------------------------------------------- |
+| `packages/text-core/src/tm/lookup.ts`                      | Create | `tmLookupExact()` pure function + `TMLookupResult` type |
+| `packages/text-core/src/tm/lookup.test.ts`                 | Create | Tests for exact lookup + sorting                        |
+| `packages/text-core/src/tm/index.ts`                       | Modify | Export lookup function and types                        |
+| `packages/text-core/src/index.ts`                          | Modify | Re-export lookup                                        |
+| `packages/text-core/src/annotations.ts`                    | Modify | Add `'tm'` to SuggestionSource                          |
+| `packages/skrebe-web/src/hooks/useSuggestions.ts`          | Modify | Add `tm: 4` to SOURCE_PRIORITY                          |
+| `packages/skrebe-web/src/services/translateWithTM.ts`      | Create | TM-aware translation orchestrator                       |
+| `packages/skrebe-web/src/services/translateWithTM.test.ts` | Create | Tests for paragraph decomposition logic                 |
+| `packages/skrebe-web/src/components/EditorView.tsx`        | Modify | Call translateWithTM + toast                            |
 
 ---
 
 ### Task 1: Create tmLookupExact with tests (TDD)
 
 **Files:**
+
 - Create: `packages/text-core/src/tm/lookup.test.ts`
 - Create: `packages/text-core/src/tm/lookup.ts`
 - Modify: `packages/text-core/src/tm/index.ts`
@@ -41,67 +42,75 @@
 Create `packages/text-core/src/tm/lookup.test.ts`:
 
 ```typescript
-import { describe, it, expect } from 'vitest';
-import { tmLookupExact, type TMLookupResult } from './lookup';
-import type { TMEntry } from './types';
+import { describe, it, expect } from "vitest";
+import { tmLookupExact, type TMLookupResult } from "./lookup";
+import type { TMEntry } from "./types";
 
 function makeTMEntry(overrides: Partial<TMEntry> = {}): TMEntry {
   return {
-    id: 'tm-1',
-    sourceText: 'Hello world',
-    targetText: 'Ola mundu',
-    sourceNormalized: 'hello world',
+    id: "tm-1",
+    sourceText: "Hello world",
+    targetText: "Ola mundu",
+    sourceNormalized: "hello world",
     confidence: 1.0,
     approved: true,
-    bundleId: 'bundle-1',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    sourceLanguage: 'en',
-    targetLanguage: 'kea',
+    bundleId: "bundle-1",
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+    sourceLanguage: "en",
+    targetLanguage: "kea",
     ...overrides,
   };
 }
 
-describe('tmLookupExact', () => {
-  it('returns exact match with score 1.0 and band 100%', () => {
+describe("tmLookupExact", () => {
+  it("returns exact match with score 1.0 and band 100%", () => {
     const entries = [makeTMEntry()];
-    const results = tmLookupExact('hello world', entries);
+    const results = tmLookupExact("hello world", entries);
 
     expect(results).toHaveLength(1);
-    expect(results[0].entry.targetText).toBe('Ola mundu');
-    expect(results[0].matchType).toBe('exact');
+    expect(results[0].entry.targetText).toBe("Ola mundu");
+    expect(results[0].matchType).toBe("exact");
     expect(results[0].score).toBe(1.0);
-    expect(results[0].band).toBe('100%');
+    expect(results[0].band).toBe("100%");
   });
 
-  it('returns empty array for no match', () => {
+  it("returns empty array for no match", () => {
     const entries = [makeTMEntry()];
-    const results = tmLookupExact('goodbye', entries);
+    const results = tmLookupExact("goodbye", entries);
 
     expect(results).toEqual([]);
   });
 
-  it('returns multiple matches sorted by updatedAt descending', () => {
+  it("returns multiple matches sorted by updatedAt descending", () => {
     const entries = [
-      makeTMEntry({ id: 'old', bundleId: 'b-old', updatedAt: '2026-01-01T00:00:00Z' }),
-      makeTMEntry({ id: 'new', bundleId: 'b-new', updatedAt: '2026-03-01T00:00:00Z' }),
+      makeTMEntry({
+        id: "old",
+        bundleId: "b-old",
+        updatedAt: "2026-01-01T00:00:00Z",
+      }),
+      makeTMEntry({
+        id: "new",
+        bundleId: "b-new",
+        updatedAt: "2026-03-01T00:00:00Z",
+      }),
     ];
-    const results = tmLookupExact('hello world', entries);
+    const results = tmLookupExact("hello world", entries);
 
     expect(results).toHaveLength(2);
-    expect(results[0].entry.id).toBe('new');
-    expect(results[1].entry.id).toBe('old');
+    expect(results[0].entry.id).toBe("new");
+    expect(results[1].entry.id).toBe("old");
   });
 
-  it('returns empty array for empty entries', () => {
-    expect(tmLookupExact('hello', [])).toEqual([]);
+  it("returns empty array for empty entries", () => {
+    expect(tmLookupExact("hello", [])).toEqual([]);
   });
 
-  it('matches are case-sensitive on sourceNormalized (caller normalizes)', () => {
-    const entries = [makeTMEntry({ sourceNormalized: 'hello world' })];
+  it("matches are case-sensitive on sourceNormalized (caller normalizes)", () => {
+    const entries = [makeTMEntry({ sourceNormalized: "hello world" })];
     // Exact match requires exact string
-    expect(tmLookupExact('Hello World', entries)).toEqual([]);
-    expect(tmLookupExact('hello world', entries)).toHaveLength(1);
+    expect(tmLookupExact("Hello World", entries)).toEqual([]);
+    expect(tmLookupExact("hello world", entries)).toHaveLength(1);
   });
 });
 ```
@@ -116,16 +125,16 @@ Expected: FAIL — `Cannot find module './lookup'`
 Create `packages/text-core/src/tm/lookup.ts`:
 
 ```typescript
-import type { TMEntry } from './types';
+import type { TMEntry } from "./types";
 
 /**
  * Result of a TM lookup query.
  */
 export interface TMLookupResult {
   entry: TMEntry;
-  matchType: 'exact' | 'fuzzy';
+  matchType: "exact" | "fuzzy";
   score: number;
-  band: '100%' | '95-99%' | '85-94%' | '75-84%';
+  band: "100%" | "95-99%" | "85-94%" | "75-84%";
 }
 
 /**
@@ -145,9 +154,9 @@ export function tmLookupExact(
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .map((entry) => ({
       entry,
-      matchType: 'exact' as const,
+      matchType: "exact" as const,
       score: 1.0,
-      band: '100%' as const,
+      band: "100%" as const,
     }));
 }
 ```
@@ -168,17 +177,17 @@ Modify `packages/text-core/src/tm/index.ts` — replace contents with:
  * Types and utilities for translation memory storage and lookup.
  */
 
-export type { TMEntry } from './types';
-export type { TMLookupResult } from './lookup';
-export { tmLookupExact } from './lookup';
+export type { TMEntry } from "./types";
+export type { TMLookupResult } from "./lookup";
+export { tmLookupExact } from "./lookup";
 ```
 
 Modify `packages/text-core/src/index.ts` — replace the TM section at the end:
 
 ```typescript
 // Translation Memory types and lookup
-export type { TMEntry, TMLookupResult } from './tm';
-export { tmLookupExact } from './tm';
+export type { TMEntry, TMLookupResult } from "./tm";
+export { tmLookupExact } from "./tm";
 ```
 
 - [ ] **Step 6: Verify build + all tests**
@@ -206,6 +215,7 @@ EOF
 ### Task 2: Extend SuggestionSource with 'tm'
 
 **Files:**
+
 - Modify: `packages/text-core/src/annotations.ts`
 - Modify: `packages/skrebe-web/src/hooks/useSuggestions.ts`
 
@@ -214,12 +224,15 @@ EOF
 In `packages/text-core/src/annotations.ts`, change line 100:
 
 From:
+
 ```typescript
-export type SuggestionSource = 'alupec' | 'glossary' | 'ai';
+export type SuggestionSource = "alupec" | "glossary" | "ai";
 ```
+
 To:
+
 ```typescript
-export type SuggestionSource = 'alupec' | 'glossary' | 'ai' | 'tm';
+export type SuggestionSource = "alupec" | "glossary" | "ai" | "tm";
 ```
 
 - [ ] **Step 2: Add tm to SOURCE_PRIORITY**
@@ -227,6 +240,7 @@ export type SuggestionSource = 'alupec' | 'glossary' | 'ai' | 'tm';
 In `packages/skrebe-web/src/hooks/useSuggestions.ts`, change the SOURCE_PRIORITY object:
 
 From:
+
 ```typescript
 const SOURCE_PRIORITY: Record<SuggestionSource, number> = {
   alupec: 3,
@@ -234,7 +248,9 @@ const SOURCE_PRIORITY: Record<SuggestionSource, number> = {
   ai: 1,
 };
 ```
+
 To:
+
 ```typescript
 const SOURCE_PRIORITY: Record<SuggestionSource, number> = {
   tm: 4,
@@ -275,6 +291,7 @@ EOF
 ### Task 3: Create translateWithTM service with tests (TDD)
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/services/translateWithTM.test.ts`
 - Create: `packages/skrebe-web/src/services/translateWithTM.ts`
 
@@ -283,20 +300,24 @@ EOF
 Create `packages/skrebe-web/src/services/translateWithTM.test.ts`:
 
 ```typescript
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { TMEntry } from '@papia/text-core';
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { TMEntry } from "@papia/text-core";
 
 // Mock translateToKriolu to avoid actual API calls
-vi.mock('./translationService', () => ({
+vi.mock("./translationService", () => ({
   translateToKriolu: vi.fn(),
 }));
 
-import { translateWithTM } from './translateWithTM';
-import { translateToKriolu } from './translationService';
+import { translateWithTM } from "./translateWithTM";
+import { translateToKriolu } from "./translationService";
 
 const mockTranslate = vi.mocked(translateToKriolu);
 
-function makeTMEntry(source: string, target: string, sourceNormalized?: string): TMEntry {
+function makeTMEntry(
+  source: string,
+  target: string,
+  sourceNormalized?: string
+): TMEntry {
   return {
     id: `tm-${source}`,
     sourceText: source,
@@ -304,11 +325,11 @@ function makeTMEntry(source: string, target: string, sourceNormalized?: string):
     sourceNormalized: sourceNormalized ?? source.toLowerCase().trim(),
     confidence: 1.0,
     approved: true,
-    bundleId: 'bundle-1',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    sourceLanguage: 'en',
-    targetLanguage: 'kea',
+    bundleId: "bundle-1",
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+    sourceLanguage: "en",
+    targetLanguage: "kea",
   };
 }
 
@@ -316,93 +337,101 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('translateWithTM', () => {
-  it('uses TM for all paragraphs when all match (skips LLM)', async () => {
+describe("translateWithTM", () => {
+  it("uses TM for all paragraphs when all match (skips LLM)", async () => {
     const tmEntries = [
-      makeTMEntry('Hello', 'Ola', 'hello'),
-      makeTMEntry('Goodbye', 'Adeus', 'goodbye'),
+      makeTMEntry("Hello", "Ola", "hello"),
+      makeTMEntry("Goodbye", "Adeus", "goodbye"),
     ];
 
     const result = await translateWithTM(
-      'Hello\n\nGoodbye',
-      'Sotavento',
+      "Hello\n\nGoodbye",
+      "Sotavento",
       tmEntries
     );
 
-    expect(result.translation).toBe('Ola\n\nAdeus');
+    expect(result.translation).toBe("Ola\n\nAdeus");
     expect(result.tmHits).toBe(2);
     expect(result.llmHits).toBe(0);
     expect(result.totalParagraphs).toBe(2);
-    expect(result.provider).toBe('tm');
+    expect(result.provider).toBe("tm");
     expect(mockTranslate).not.toHaveBeenCalled();
   });
 
-  it('sends only unmatched paragraphs to LLM', async () => {
-    const tmEntries = [makeTMEntry('Hello', 'Ola', 'hello')];
+  it("sends only unmatched paragraphs to LLM", async () => {
+    const tmEntries = [makeTMEntry("Hello", "Ola", "hello")];
 
     mockTranslate.mockResolvedValue({
-      translation: 'Adeus',
-      provider: 'google',
-      model: 'gemini-2.0-flash',
+      translation: "Adeus",
+      provider: "google",
+      model: "gemini-2.0-flash",
     });
 
     const result = await translateWithTM(
-      'Hello\n\nGoodbye',
-      'Sotavento',
+      "Hello\n\nGoodbye",
+      "Sotavento",
       tmEntries
     );
 
-    expect(result.translation).toBe('Ola\n\nAdeus');
+    expect(result.translation).toBe("Ola\n\nAdeus");
     expect(result.tmHits).toBe(1);
     expect(result.llmHits).toBe(1);
-    expect(result.provider).toBe('hybrid');
+    expect(result.provider).toBe("hybrid");
     // LLM only received "Goodbye", not "Hello"
-    expect(mockTranslate).toHaveBeenCalledWith('Goodbye', 'Sotavento', undefined);
+    expect(mockTranslate).toHaveBeenCalledWith(
+      "Goodbye",
+      "Sotavento",
+      undefined
+    );
   });
 
-  it('falls through to LLM when TM has no matches', async () => {
+  it("falls through to LLM when TM has no matches", async () => {
     mockTranslate.mockResolvedValue({
-      translation: 'Ola\n\nAdeus',
-      provider: 'google',
+      translation: "Ola\n\nAdeus",
+      provider: "google",
     });
 
     const result = await translateWithTM(
-      'Hello\n\nGoodbye',
-      'Sotavento',
+      "Hello\n\nGoodbye",
+      "Sotavento",
       [] // empty TM
     );
 
     expect(result.tmHits).toBe(0);
     expect(result.llmHits).toBe(2);
-    expect(mockTranslate).toHaveBeenCalledWith('Hello\n\nGoodbye', 'Sotavento', undefined);
+    expect(mockTranslate).toHaveBeenCalledWith(
+      "Hello\n\nGoodbye",
+      "Sotavento",
+      undefined
+    );
   });
 
-  it('handles single paragraph with TM match', async () => {
-    const tmEntries = [makeTMEntry('Hello world', 'Ola mundu', 'hello world')];
+  it("handles single paragraph with TM match", async () => {
+    const tmEntries = [makeTMEntry("Hello world", "Ola mundu", "hello world")];
 
-    const result = await translateWithTM('Hello world', 'Sotavento', tmEntries);
+    const result = await translateWithTM("Hello world", "Sotavento", tmEntries);
 
-    expect(result.translation).toBe('Ola mundu');
+    expect(result.translation).toBe("Ola mundu");
     expect(result.tmHits).toBe(1);
     expect(result.llmHits).toBe(0);
     expect(mockTranslate).not.toHaveBeenCalled();
   });
 
-  it('handles LLM returning fewer paragraphs than sent (defensive padding)', async () => {
+  it("handles LLM returning fewer paragraphs than sent (defensive padding)", async () => {
     // Send 2 unmatched paragraphs but LLM returns only 1
     mockTranslate.mockResolvedValue({
-      translation: 'Ola',
-      provider: 'google',
+      translation: "Ola",
+      provider: "google",
     });
 
     const result = await translateWithTM(
-      'Hello\n\nGoodbye',
-      'Sotavento',
+      "Hello\n\nGoodbye",
+      "Sotavento",
       [] // no TM matches
     );
 
     // Second paragraph should be padded with empty string
-    expect(result.translation).toBe('Ola\n\n');
+    expect(result.translation).toBe("Ola\n\n");
   });
 });
 ```
@@ -417,10 +446,14 @@ Expected: FAIL — `Cannot find module './translateWithTM'`
 Create `packages/skrebe-web/src/services/translateWithTM.ts`:
 
 ```typescript
-import { deriveSegments, normalizeText, tmLookupExact } from '@papia/text-core';
-import type { TMEntry } from '@papia/text-core';
-import { translateToKriolu, type TranslateOptions, type TranslationResult } from './translationService';
-import type { Variant } from '@/types';
+import { deriveSegments, normalizeText, tmLookupExact } from "@papia/text-core";
+import type { TMEntry } from "@papia/text-core";
+import {
+  translateToKriolu,
+  type TranslateOptions,
+  type TranslationResult,
+} from "./translationService";
+import type { Variant } from "@/types";
 
 export interface TMTranslationResult extends TranslationResult {
   /** Paragraphs resolved from Translation Memory */
@@ -450,7 +483,13 @@ export async function translateWithTM(
   const totalParagraphs = sourceParagraphs.length;
 
   if (totalParagraphs === 0) {
-    return { translation: '', provider: 'none', tmHits: 0, llmHits: 0, totalParagraphs: 0 };
+    return {
+      translation: "",
+      provider: "none",
+      tmHits: 0,
+      llmHits: 0,
+      totalParagraphs: 0,
+    };
   }
 
   // Phase 1: Check TM for each source paragraph
@@ -476,7 +515,7 @@ export async function translateWithTM(
   if (llmHits > 0) {
     const textToTranslate = unmatchedIndices
       .map((i) => sourceParagraphs[i].text)
-      .join('\n\n');
+      .join("\n\n");
 
     llmResult = await translateToKriolu(textToTranslate, variant, options);
 
@@ -485,16 +524,21 @@ export async function translateWithTM(
 
     // Map LLM paragraphs back to their original indices
     for (let j = 0; j < unmatchedIndices.length; j++) {
-      results[unmatchedIndices[j]] = llmParagraphs[j]?.text ?? '';
+      results[unmatchedIndices[j]] = llmParagraphs[j]?.text ?? "";
     }
   }
 
   // Phase 3: Stitch results
-  const translation = results.map((r) => r ?? '').join('\n\n');
+  const translation = results.map((r) => r ?? "").join("\n\n");
 
   return {
     translation,
-    provider: tmHits === totalParagraphs ? 'tm' : tmHits > 0 ? 'hybrid' : llmResult?.provider ?? 'none',
+    provider:
+      tmHits === totalParagraphs
+        ? "tm"
+        : tmHits > 0
+          ? "hybrid"
+          : (llmResult?.provider ?? "none"),
     model: llmResult?.model,
     rateLimit: llmResult?.rateLimit,
     tmHits,
@@ -529,6 +573,7 @@ EOF
 ### Task 4: Wire translateWithTM into EditorView
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/components/EditorView.tsx`
 
 - [ ] **Step 1: Read EditorView.tsx**
@@ -540,8 +585,11 @@ Read `packages/skrebe-web/src/components/EditorView.tsx` to see the current `han
 Add these imports at the top of EditorView.tsx (after the existing `translateToKriolu` import line):
 
 ```typescript
-import { translateWithTM, type TMTranslationResult } from '@/services/translateWithTM';
-import { TranslationMemoryService } from '@/lib/storage/translation-memory';
+import {
+  translateWithTM,
+  type TMTranslationResult,
+} from "@/services/translateWithTM";
+import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 ```
 
 - [ ] **Step 3: Replace handleAutoTranslate**
@@ -549,69 +597,84 @@ import { TranslationMemoryService } from '@/lib/storage/translation-memory';
 The current `handleAutoTranslate` function (starts with `async function handleAutoTranslate(): Promise<void> {`) looks like:
 
 ```typescript
-  async function handleAutoTranslate(): Promise<void> {
-    if (!hasSourceText) return;
-    setIsTranslating(true);
-    try {
-      const result = await translateToKriolu(bundle.source.text, variant, translateOptions);
-      if (result.rateLimit) setQuota(result.rateLimit);
-      onTargetChange(result.translation);
-      onReviewEvent?.({
-        type: 'generated',
-        data: {
-          model: result.model ?? 'unknown',
-          variant,
-          provider: result.provider,
-        },
-      });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Translation failed';
-      toast.error(message);
-    } finally {
-      setIsTranslating(false);
-    }
+async function handleAutoTranslate(): Promise<void> {
+  if (!hasSourceText) return;
+  setIsTranslating(true);
+  try {
+    const result = await translateToKriolu(
+      bundle.source.text,
+      variant,
+      translateOptions
+    );
+    if (result.rateLimit) setQuota(result.rateLimit);
+    onTargetChange(result.translation);
+    onReviewEvent?.({
+      type: "generated",
+      data: {
+        model: result.model ?? "unknown",
+        variant,
+        provider: result.provider,
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Translation failed";
+    toast.error(message);
+  } finally {
+    setIsTranslating(false);
   }
+}
 ```
 
 Replace with:
 
 ```typescript
-  async function handleAutoTranslate(): Promise<void> {
-    if (!hasSourceText) return;
-    setIsTranslating(true);
-    try {
-      // Load TM entries and use TM-aware translation if available
-      const tmEntries = await TranslationMemoryService.getAll();
-      let result;
-      if (tmEntries.length > 0) {
-        const tmResult = await translateWithTM(bundle.source.text, variant, tmEntries, translateOptions);
-        result = tmResult;
-        // Show toast with TM/AI breakdown
-        if (tmResult.tmHits > 0 && tmResult.llmHits > 0) {
-          toast.success(`Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`);
-        } else if (tmResult.tmHits > 0 && tmResult.llmHits === 0) {
-          toast.success(`Translated: ${tmResult.tmHits} paragraphs from memory`);
-        }
-      } else {
-        result = await translateToKriolu(bundle.source.text, variant, translateOptions);
+async function handleAutoTranslate(): Promise<void> {
+  if (!hasSourceText) return;
+  setIsTranslating(true);
+  try {
+    // Load TM entries and use TM-aware translation if available
+    const tmEntries = await TranslationMemoryService.getAll();
+    let result;
+    if (tmEntries.length > 0) {
+      const tmResult = await translateWithTM(
+        bundle.source.text,
+        variant,
+        tmEntries,
+        translateOptions
+      );
+      result = tmResult;
+      // Show toast with TM/AI breakdown
+      if (tmResult.tmHits > 0 && tmResult.llmHits > 0) {
+        toast.success(
+          `Translated: ${tmResult.tmHits} from memory, ${tmResult.llmHits} from AI`
+        );
+      } else if (tmResult.tmHits > 0 && tmResult.llmHits === 0) {
+        toast.success(`Translated: ${tmResult.tmHits} paragraphs from memory`);
       }
-      if (result.rateLimit) setQuota(result.rateLimit);
-      onTargetChange(result.translation);
-      onReviewEvent?.({
-        type: 'generated',
-        data: {
-          model: result.model ?? 'unknown',
-          variant,
-          provider: result.provider,
-        },
-      });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Translation failed';
-      toast.error(message);
-    } finally {
-      setIsTranslating(false);
+    } else {
+      result = await translateToKriolu(
+        bundle.source.text,
+        variant,
+        translateOptions
+      );
     }
+    if (result.rateLimit) setQuota(result.rateLimit);
+    onTargetChange(result.translation);
+    onReviewEvent?.({
+      type: "generated",
+      data: {
+        model: result.model ?? "unknown",
+        variant,
+        provider: result.provider,
+      },
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Translation failed";
+    toast.error(message);
+  } finally {
+    setIsTranslating(false);
   }
+}
 ```
 
 - [ ] **Step 4: Verify build**

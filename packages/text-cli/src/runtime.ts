@@ -38,7 +38,8 @@ export async function runCli(argv: string[], io: IO = {}): Promise<number> {
     const message = err instanceof Error ? err.message : String(err);
     streams.stderr.write(`papia: ${message}\n`);
   }
-  const code = typeof process.exitCode === "number" ? process.exitCode : EXIT.OK;
+  const code =
+    typeof process.exitCode === "number" ? process.exitCode : EXIT.OK;
   process.exitCode = previousExitCode;
   return code;
 }

@@ -26,7 +26,7 @@ describe("loadInput", () => {
 
   it("throws when the file does not exist", async () => {
     await expect(
-      loadInput(join(dir, "missing.md"), Readable.from([])),
+      loadInput(join(dir, "missing.md"), Readable.from([]))
     ).rejects.toThrow();
   });
 

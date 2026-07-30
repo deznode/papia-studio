@@ -21,7 +21,11 @@ export interface EditorContext {
 
 export type NamedEditor = "skrebe" | "vscode" | "finder";
 
-export const KNOWN_EDITORS: readonly NamedEditor[] = ["skrebe", "vscode", "finder"];
+export const KNOWN_EDITORS: readonly NamedEditor[] = [
+  "skrebe",
+  "vscode",
+  "finder",
+];
 
 export function resolveNamedEditor(
   name: string,

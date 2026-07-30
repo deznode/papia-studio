@@ -8,13 +8,13 @@
 
 ### REUSE (as-is)
 
-| Component | Path | Notes |
-|-----------|------|-------|
-| `scoreALUPECCompliance` | `packages/text-core/src/eval/alupec-score.ts` | Returns `{ score, violationCount, wordCount, ruleBreakdown }` — fully tested, exported |
-| Eval barrel export | `packages/text-core/src/eval/index.ts` | Already in place |
-| Golden pairs data | `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | 18 pairs with `{ id, description, sourceText, expectedKeywords, acceptableKeywords?, forbiddenPatterns? }` |
-| `translateToKriolu` | `packages/skrebe-web/src/services/translationService.ts` | `fetch("/api/translate", ...)` — usable from Node if dev server up |
-| Vitest config pattern | `packages/skrebe-web/vitest.config.ts` | `environment: node`, alias setup — easy to fork for `vitest.eval.config.ts` |
+| Component               | Path                                                       | Notes                                                                                                      |
+| ----------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `scoreALUPECCompliance` | `packages/text-core/src/eval/alupec-score.ts`              | Returns `{ score, violationCount, wordCount, ruleBreakdown }` — fully tested, exported                     |
+| Eval barrel export      | `packages/text-core/src/eval/index.ts`                     | Already in place                                                                                           |
+| Golden pairs data       | `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | 18 pairs with `{ id, description, sourceText, expectedKeywords, acceptableKeywords?, forbiddenPatterns? }` |
+| `translateToKriolu`     | `packages/skrebe-web/src/services/translationService.ts`   | `fetch("/api/translate", ...)` — usable from Node if dev server up                                         |
+| Vitest config pattern   | `packages/skrebe-web/vitest.config.ts`                     | `environment: node`, alias setup — easy to fork for `vitest.eval.config.ts`                                |
 
 ### ENHANCE
 
@@ -35,15 +35,15 @@
 
 ### REUSE (as-is)
 
-| Component | Path | Notes |
-|-----------|------|-------|
-| `tmLookup` | `packages/text-core/src/tm/lookup.ts` | Returns `TMLookupResult[]` with `{ entry, matchType, score, band }`, bands `100% \| 95-99% \| 85-94% \| 75-84%` |
-| `tmLookupFuzzy` | `packages/text-core/src/tm/fuzzy.ts` | Word-level edit distance + pre-filtering |
-| `TranslationMemoryService.getAll()` | `packages/skrebe-web/src/lib/storage/translation-memory.ts` | Already called in `EditorView.tsx:70` |
-| Decoration pattern | `packages/skrebe-web/src/lib/editor/segment-decorations.ts` | StateField + StateEffect + dispatcher pattern is the exact template to copy for gutter |
-| Extension wiring | `packages/skrebe-web/src/components/Editor.tsx` (lines 162-169) | Existing `useEffect` dispatch pattern for new editor data |
-| Segment derivation | `packages/skrebe-web/src/hooks/useTMIngestion.ts` (`deriveSegments`, `normalizeTMKey`) | Source paragraph enumeration logic |
-| `@codemirror/view` `gutter()` API | `package.json` v6.39.9 | Already a dependency, no new install |
+| Component                           | Path                                                                                   | Notes                                                                                                           |
+| ----------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `tmLookup`                          | `packages/text-core/src/tm/lookup.ts`                                                  | Returns `TMLookupResult[]` with `{ entry, matchType, score, band }`, bands `100% \| 95-99% \| 85-94% \| 75-84%` |
+| `tmLookupFuzzy`                     | `packages/text-core/src/tm/fuzzy.ts`                                                   | Word-level edit distance + pre-filtering                                                                        |
+| `TranslationMemoryService.getAll()` | `packages/skrebe-web/src/lib/storage/translation-memory.ts`                            | Already called in `EditorView.tsx:70`                                                                           |
+| Decoration pattern                  | `packages/skrebe-web/src/lib/editor/segment-decorations.ts`                            | StateField + StateEffect + dispatcher pattern is the exact template to copy for gutter                          |
+| Extension wiring                    | `packages/skrebe-web/src/components/Editor.tsx` (lines 162-169)                        | Existing `useEffect` dispatch pattern for new editor data                                                       |
+| Segment derivation                  | `packages/skrebe-web/src/hooks/useTMIngestion.ts` (`deriveSegments`, `normalizeTMKey`) | Source paragraph enumeration logic                                                                              |
+| `@codemirror/view` `gutter()` API   | `package.json` v6.39.9                                                                 | Already a dependency, no new install                                                                            |
 
 ### ENHANCE
 
@@ -62,10 +62,12 @@
 ## Integration Points
 
 ### Eval harness
+
 - Cross-package: `scoreALUPECCompliance` from `@papia/text-core` (already wired)
 - Golden-pairs file path: relocate or symlink from `e2e/` into `src/eval/`
 
 ### TM gutter
+
 - `translateWithTM()` API extension to surface per-segment bands
 - Target-side paragraph offset derivation (mirrors source-side `deriveSegments`)
 - Sync between target text edits and gutter state (StateField update on doc changes)

@@ -486,55 +486,64 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
               />
             </div>
 
-            {/* Flag chips */}
-            <div className="mt-5">
-              <p className="mb-2 text-[10.5px] font-bold tracking-[0.05em] text-foreground-muted uppercase">
-                Flags
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                {FLAG_ORDER.map(({ value, label }) => {
-                  const checked = flags.has(value);
-                  const dot =
-                    DOT_BG[FLAG_DOT_TOKEN[value] ?? "warning"] ?? "bg-warning";
-                  return (
-                    <label
-                      key={value}
-                      className={`flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-[11px] py-[5px] pl-[9px] text-[12.5px] transition-colors ${
-                        checked
-                          ? "bg-background-secondary text-foreground"
-                          : "bg-background font-medium text-foreground-muted"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleFlag(value)}
-                        className="h-3 w-3 rounded-sm border-border-muted accent-primary"
-                      />
-                      <span
-                        className={`inline-block h-1.5 w-1.5 rounded-full ${dot}`}
-                        aria-hidden
-                      />
-                      {label}
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
+            {/* Curator Tools */}
+            <details className="group mt-5 rounded-md border border-border bg-background-secondary p-3">
+              <summary className="cursor-pointer text-[12px] font-semibold text-foreground-muted select-none hover:text-foreground">
+                Curator tools & flags
+              </summary>
+              <div className="mt-4 pb-1">
+                {/* Flag chips */}
+                <div>
+                  <p className="mb-2 text-[10.5px] font-bold tracking-[0.05em] text-foreground-muted uppercase">
+                    Flags
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {FLAG_ORDER.map(({ value, label }) => {
+                      const checked = flags.has(value);
+                      const dot =
+                        DOT_BG[FLAG_DOT_TOKEN[value] ?? "warning"] ??
+                        "bg-warning";
+                      return (
+                        <label
+                          key={value}
+                          className={`flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-[11px] py-[5px] pl-[9px] text-[12.5px] transition-colors ${
+                            checked
+                              ? "bg-background-secondary text-foreground"
+                              : "bg-background font-medium text-foreground-muted"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleFlag(value)}
+                            className="h-3 w-3 rounded-sm border-border-muted accent-primary"
+                          />
+                          <span
+                            className={`inline-block h-1.5 w-1.5 rounded-full ${dot}`}
+                            aria-hidden
+                          />
+                          {label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
 
-            {/* Notes */}
-            <div className="mt-5">
-              <p className="mb-2 text-[10.5px] font-bold tracking-[0.05em] text-foreground-muted uppercase">
-                Notes
-              </p>
-              <textarea
-                rows={3}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Add curator notes…"
-                className="w-full resize-y rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
-              />
-            </div>
+                {/* Notes */}
+                <div className="mt-5">
+                  <p className="mb-2 text-[10.5px] font-bold tracking-[0.05em] text-foreground-muted uppercase">
+                    Notes
+                  </p>
+                  <textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Add curator notes…"
+                    className="w-full resize-y rounded-[5px] border border-border bg-background px-2.5 py-2 text-[13.5px] focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
+                  />
+                </div>
+              </div>
+            </details>
           </section>
 
           {/* Examples */}

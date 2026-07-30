@@ -1,17 +1,17 @@
-import type { TMEntry } from './types.js';
-import { tmLookupFuzzy } from './fuzzy.js';
+import type { TMEntry } from "./types.js";
+import { tmLookupFuzzy } from "./fuzzy.js";
 
 /**
  * Match-quality band for a TM lookup result.
  */
-export type TMBand = '100%' | '95-99%' | '85-94%' | '75-84%';
+export type TMBand = "100%" | "95-99%" | "85-94%" | "75-84%";
 
 /**
  * Result of a TM lookup query.
  */
 export interface TMLookupResult {
   entry: TMEntry;
-  matchType: 'exact' | 'fuzzy';
+  matchType: "exact" | "fuzzy";
   score: number;
   band: TMBand;
 }
@@ -33,9 +33,9 @@ export function tmLookupExact(
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .map((entry) => ({
       entry,
-      matchType: 'exact' as const,
+      matchType: "exact" as const,
       score: 1.0,
-      band: '100%' as const,
+      band: "100%" as const,
     }));
 }
 

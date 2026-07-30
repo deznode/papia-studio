@@ -18,13 +18,13 @@ Land the third pillar of ADR-0012's IDE-first platform: skrebe-web edits files o
 
 ADR-0012 amends ADR-0004 ("local-first IndexedDB") so that the on-disk `.md` file is canonical and `.papia.json` becomes optional metadata sidecar. Five sub-phases of the ADR have already shipped:
 
-| Phase | Spec | Outcome |
-|-------|------|---------|
-| P0.5 | 029 | Bundle schema v0.2 → v0.3 with optional source/target sides |
-| Q4/Q8 | (commits `1b31c16`, `6368f95`) | `papia.config.json` Zod schema + `PAPIA_LOCAL_MODE` flag |
-| P0 | 031 | `vscode-papia` v0.1.0 — inline ALUPEC squiggles, quick-fix actions, status bar |
-| Phase 2 | 032 | `vscode-papia` v0.2.0 — Kriolu detection gate, `@papia/cspell-kea` |
-| P1.5 | 034 | `@papia/text-cli` v0.1.0 — pure-stateless `papia` CLI |
+| Phase   | Spec                           | Outcome                                                                        |
+| ------- | ------------------------------ | ------------------------------------------------------------------------------ |
+| P0.5    | 029                            | Bundle schema v0.2 → v0.3 with optional source/target sides                    |
+| Q4/Q8   | (commits `1b31c16`, `6368f95`) | `papia.config.json` Zod schema + `PAPIA_LOCAL_MODE` flag                       |
+| P0      | 031                            | `vscode-papia` v0.1.0 — inline ALUPEC squiggles, quick-fix actions, status bar |
+| Phase 2 | 032                            | `vscode-papia` v0.2.0 — Kriolu detection gate, `@papia/cspell-kea`             |
+| P1.5    | 034                            | `@papia/text-cli` v0.1.0 — pure-stateless `papia` CLI                          |
 
 **P1 is the only documented IDE-first arc step still unscoped.** Two outcomes load-bear on it:
 
@@ -111,7 +111,7 @@ Define Zod schema in `packages/text-core/src/bundle/sidecar.ts`.
 
 Auto-prompt on first "Open Folder" when IDB has existing bundles.
 
-- **AC-6.1:** When user clicks "Open Folder" and `idb-adapter.list()` returns ≥1 bundle, show a dialog: *"We found N bundles in browser storage. Write them as files into this folder?"*
+- **AC-6.1:** When user clicks "Open Folder" and `idb-adapter.list()` returns ≥1 bundle, show a dialog: _"We found N bundles in browser storage. Write them as files into this folder?"_
 - **AC-6.2:** "Yes" → for each IDB bundle, write `<id>.md` + (if sidecar-eligible) `<id>.papia.json` into the chosen directory. Idempotent: skip files that already exist.
 - **AC-6.3:** Migrated IDB records are tagged `archived: true` (new field on `BundleDatabase` schema, requires Dexie schema bump v5 → v6 with empty `upgrade()` block — additive only) and hidden from IDB-mode list by default; reachable via "Show archived" toggle.
 - **AC-6.4:** "No" → just opens the folder; IDB bundles untouched. Dialog dismissible with localStorage flag (`papia.migrationDismissed`) so it doesn't re-show within 30 days.
@@ -123,7 +123,7 @@ Feature-detect FS Access API.
 
 - **AC-7.1:** On `app/page.tsx` mount, detect `'showDirectoryPicker' in window`.
 - **AC-7.2:** Chromium: "Open Folder" button visible.
-- **AC-7.3:** Firefox/Safari: "Open Folder" button hidden, banner shown: *"Filesystem mode requires a Chromium browser. Your bundles are safe in browser storage."*
+- **AC-7.3:** Firefox/Safari: "Open Folder" button hidden, banner shown: _"Filesystem mode requires a Chromium browser. Your bundles are safe in browser storage."_
 - **AC-7.4:** No silent failures — every code path that requires FS Access checks the feature flag.
 
 ### FR-8: Storage-mode UI
@@ -159,30 +159,30 @@ Mode indicator + explicit toggle.
 
 ## Out of Scope (explicit)
 
-| Item | Reason | Lands in |
-|------|--------|----------|
-| Multi-file project model | Larger UX surface | P2 |
-| Local `text-server` HTTP/WS | Different transport, separate ADR section | P2.5 |
-| LSP server | Different protocol | P3 |
-| Project-scoped glossary/TM | Lives at project root, separate semantics | P4 |
-| VS Code extension changes | Independent release cadence | n/a |
-| File watcher / external-change detection | Per user decision (`next dev`-class trust model) | future spec |
-| Auto-save / debounced save | Per user decision | future spec |
-| Conflict resolution | Per user decision | future spec |
-| Firefox/Safari filesystem | FS Access API not available; banner instead | when API lands |
+| Item                                     | Reason                                           | Lands in       |
+| ---------------------------------------- | ------------------------------------------------ | -------------- |
+| Multi-file project model                 | Larger UX surface                                | P2             |
+| Local `text-server` HTTP/WS              | Different transport, separate ADR section        | P2.5           |
+| LSP server                               | Different protocol                               | P3             |
+| Project-scoped glossary/TM               | Lives at project root, separate semantics        | P4             |
+| VS Code extension changes                | Independent release cadence                      | n/a            |
+| File watcher / external-change detection | Per user decision (`next dev`-class trust model) | future spec    |
+| Auto-save / debounced save               | Per user decision                                | future spec    |
+| Conflict resolution                      | Per user decision                                | future spec    |
+| Firefox/Safari filesystem                | FS Access API not available; banner instead      | when API lands |
 
 ---
 
 ## Risks
 
-| # | Risk | Likelihood | Impact | Mitigation |
-|---|------|------------|--------|------------|
-| R1 | FS Access API `verifyPermission()` quirks (some Chromium versions re-prompt unexpectedly) | Medium | Low | Document in skrebe-web README; surface clear "Re-grant access" UI on permission loss |
-| R2 | Sidecar schema breakage if future fields added without migration | Low | Medium | `migrateSidecar()` pattern + `sidecarVersion` field in v1.0 establish the seam now |
-| R3 | IDB→FS migration writes corrupt files on permission loss mid-write | Low | Medium | Wrap each per-bundle write in try/catch; on failure, abort migration with partial-failure report |
-| R4 | StorageAdapter abstraction leaks (some hook still imports `db` directly) | Medium | Low | Wave 1 task includes grep-audit for `import .* from '.*lib/storage/db'` outside adapter |
-| R5 | `archived` Dexie field breaks existing browser data | Low | High | Dexie v5 → v6 upgrade is additive-only; add field with default `false`; covered by parity test |
-| R6 | Effort blow-out (originally 10h, re-budgeted to 14–16h) | Medium | Low | 5-wave structure with quality gates per wave; abort wave-by-wave if estimates slip badly |
+| #   | Risk                                                                                      | Likelihood | Impact | Mitigation                                                                                       |
+| --- | ----------------------------------------------------------------------------------------- | ---------- | ------ | ------------------------------------------------------------------------------------------------ |
+| R1  | FS Access API `verifyPermission()` quirks (some Chromium versions re-prompt unexpectedly) | Medium     | Low    | Document in skrebe-web README; surface clear "Re-grant access" UI on permission loss             |
+| R2  | Sidecar schema breakage if future fields added without migration                          | Low        | Medium | `migrateSidecar()` pattern + `sidecarVersion` field in v1.0 establish the seam now               |
+| R3  | IDB→FS migration writes corrupt files on permission loss mid-write                        | Low        | Medium | Wrap each per-bundle write in try/catch; on failure, abort migration with partial-failure report |
+| R4  | StorageAdapter abstraction leaks (some hook still imports `db` directly)                  | Medium     | Low    | Wave 1 task includes grep-audit for `import .* from '.*lib/storage/db'` outside adapter          |
+| R5  | `archived` Dexie field breaks existing browser data                                       | Low        | High   | Dexie v5 → v6 upgrade is additive-only; add field with default `false`; covered by parity test   |
+| R6  | Effort blow-out (originally 10h, re-budgeted to 14–16h)                                   | Medium     | Low    | 5-wave structure with quality gates per wave; abort wave-by-wave if estimates slip badly         |
 
 ---
 
@@ -190,13 +190,13 @@ Mode indicator + explicit toggle.
 
 ~14–16h (matches ADR-0012 re-budget per Author's Notes).
 
-| Wave | Effort |
-|------|--------|
-| W1 — StorageAdapter seam (no-op refactor) | 4–5h |
-| W2 — Sidecar Zod schema + lazy-create | 2–3h |
-| W3 — FilesystemStorageAdapter | 4–5h |
-| W4 — UI integration + IDB→FS migration | 3–4h |
-| W5 — Quality gates + smoke + docs | 1–2h |
+| Wave                                      | Effort |
+| ----------------------------------------- | ------ |
+| W1 — StorageAdapter seam (no-op refactor) | 4–5h   |
+| W2 — Sidecar Zod schema + lazy-create     | 2–3h   |
+| W3 — FilesystemStorageAdapter             | 4–5h   |
+| W4 — UI integration + IDB→FS migration    | 3–4h   |
+| W5 — Quality gates + smoke + docs         | 1–2h   |
 
 ---
 

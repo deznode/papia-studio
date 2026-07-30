@@ -1,18 +1,19 @@
-import type { Token } from './types.js';
+import type { Token } from "./types.js";
 
 /** Known Kriolu multi-word expressions (lowercase) */
 export const MWE_LIST: string[] = [
-  'pa modi', // "because"
-  'dja ki', // "since"
-  'pa ki', // "so that"
-  'txeu bes', // "many times"
-  'sta ta', // progressive marker (Barlavento)
-  'sa ta', // progressive marker (informal)
+  "pa modi", // "because"
+  "dja ki", // "since"
+  "pa ki", // "so that"
+  "txeu bes", // "many times"
+  "sta ta", // progressive marker (Barlavento)
+  "sa ta", // progressive marker (informal)
 ];
 
 /** MWE entries split into word arrays, sorted by descending word count (longest-match-first) */
-const MWE_PATTERNS: string[][] = MWE_LIST.map((mwe) => mwe.split(/\s+/))
-  .sort((a, b) => b.length - a.length);
+const MWE_PATTERNS: string[][] = MWE_LIST.map((mwe) => mwe.split(/\s+/)).sort(
+  (a, b) => b.length - a.length
+);
 
 /**
  * Detect multi-word expressions in a token list and merge matching
@@ -39,7 +40,7 @@ export function detectPhrases(tokens: Token[]): Token[] {
       let isMatch = true;
       for (let j = 0; j < n; j++) {
         const tok = tokens[i + j]!;
-        if (tok.type !== 'word' || tok.text.toLowerCase() !== pattern[j]!) {
+        if (tok.type !== "word" || tok.text.toLowerCase() !== pattern[j]!) {
           isMatch = false;
           break;
         }
@@ -51,13 +52,13 @@ export function detectPhrases(tokens: Token[]): Token[] {
         const mergedText = tokens
           .slice(i, i + n)
           .map((t) => t.text)
-          .join(' ');
+          .join(" ");
 
         result.push({
           text: mergedText,
           start: first.start,
           end: last.end,
-          type: 'phrase',
+          type: "phrase",
         });
 
         i += n;

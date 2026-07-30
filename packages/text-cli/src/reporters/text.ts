@@ -45,14 +45,16 @@ export class TextReporter implements Reporter {
             ? c.yellow(d.severity)
             : c.blue(d.severity);
       lines.push(
-        `${c.bold(filePath)}:${d.line}:${d.column}  ${sev}  ${d.ruleId}  ${d.message}`,
+        `${c.bold(filePath)}:${d.line}:${d.column}  ${sev}  ${d.ruleId}  ${d.message}`
       );
       if (d.aiSuggestion) {
         lines.push(`  ${c.dim("→ Suggestion:")} ${d.aiSuggestion}`);
       }
     }
     lines.push("");
-    lines.push(`${c.bold("✖")} ${summary.errors} error(s), ${summary.warnings} warning(s)`);
+    lines.push(
+      `${c.bold("✖")} ${summary.errors} error(s), ${summary.warnings} warning(s)`
+    );
     return lines.join("\n") + "\n";
   }
 }

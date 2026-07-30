@@ -11,22 +11,22 @@
  * Output: arkhe/audit/gloss-leakage.csv (one row per suspect block)
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const WORDLIST_PATH = resolve(
   process.cwd(),
-  'packages/text-core/src/alupec/alupec-wordlist.json'
+  "packages/text-core/src/alupec/alupec-wordlist.json"
 );
-const OUT_PATH = resolve(process.cwd(), 'arkhe/audit/gloss-leakage.csv');
+const OUT_PATH = resolve(process.cwd(), "arkhe/audit/gloss-leakage.csv");
 
 const MIN_PARENTS = 3;
-const GLOSS_LEAKAGE_PREFIX = '[GLOSS LEAKAGE] ';
+const GLOSS_LEAKAGE_PREFIX = "[GLOSS LEAKAGE] ";
 
-const wordlist = JSON.parse(readFileSync(WORDLIST_PATH, 'utf-8'));
+const wordlist = JSON.parse(readFileSync(WORDLIST_PATH, "utf-8"));
 
 function signatureFor(entry) {
-  const english = entry.english == null ? '' : String(entry.english).trim();
+  const english = entry.english == null ? "" : String(entry.english).trim();
   if (!english) return null;
   // Skip entries already tagged by extract_dictionary.py's
   // blank_leaked_glosses — the marker means the leakage was already
@@ -39,7 +39,7 @@ function signatureFor(entry) {
     english,
     englishKey: english.toLowerCase(),
     variants,
-    variantsKey: variants.join('|'),
+    variantsKey: variants.join("|"),
   };
 }
 
@@ -60,8 +60,8 @@ for (const entry of wordlist.entries) {
   bucket.parents.push({
     word: entry.word,
     dialect: entry.dialect,
-    pos: entry.pos ?? '',
-    confidence: entry.confidence ?? '',
+    pos: entry.pos ?? "",
+    confidence: entry.confidence ?? "",
   });
 }
 
@@ -80,39 +80,39 @@ for (const bucket of groups.values()) {
 suspects.sort((a, b) => b.parentCount - a.parentCount);
 
 const HEADER = [
-  'english',
-  'variants_signature',
-  'variants_count',
-  'parent_count',
-  'parents',
-  'parent_dialects',
+  "english",
+  "variants_signature",
+  "variants_count",
+  "parent_count",
+  "parents",
+  "parent_dialects",
 ];
 
 function csvEscape(v) {
   const s = String(v);
-  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+  if (s.includes(",") || s.includes('"') || s.includes("\n")) {
     return `"${s.replaceAll('"', '""')}"`;
   }
   return s;
 }
 
-const lines = [HEADER.join(',')];
+const lines = [HEADER.join(",")];
 for (const s of suspects) {
   lines.push(
     [
       s.english,
-      s.variants.join('|'),
+      s.variants.join("|"),
       s.variants.length,
       s.parentCount,
-      s.parents.map((p) => p.word).join('|'),
-      s.parents.map((p) => p.dialect).join('|'),
+      s.parents.map((p) => p.word).join("|"),
+      s.parents.map((p) => p.dialect).join("|"),
     ]
       .map(csvEscape)
-      .join(',')
+      .join(",")
   );
 }
 
-writeFileSync(OUT_PATH, lines.join('\n'), 'utf-8');
+writeFileSync(OUT_PATH, lines.join("\n"), "utf-8");
 
 const totalAffected = new Set();
 for (const s of suspects) {
@@ -124,18 +124,19 @@ console.log(
 );
 
 if (suspects.length > 0) {
-  console.log('\nTop blocks by parent count:');
+  console.log("\nTop blocks by parent count:");
   for (const s of suspects.slice(0, 5)) {
-    const variantsPreview = s.variants.join(',');
+    const variantsPreview = s.variants.join(",");
     console.log(
       `  ${s.parentCount.toString().padStart(3)} parents | "${s.english}" / [${variantsPreview}]`
     );
   }
 }
 
-console.log('\nKnown smoking-gun (should appear above):');
+console.log("\nKnown smoking-gun (should appear above):");
 const kitchen = suspects.find(
-  (s) => s.english.toLowerCase() === 'kitchen' && s.variants.join(',') === 'konki'
+  (s) =>
+    s.english.toLowerCase() === "kitchen" && s.variants.join(",") === "konki"
 );
 console.log(
   kitchen

@@ -21,12 +21,14 @@ Spec 027 attempted an upstream-fix experiment. After full revert, a post-close p
 Both probes (`do_ocr=False` and HEAD config with OCR on) produced **identical** output, confirming the delta is in Docling's parser/layout pipeline rather than the OCR step.
 
 Reference probe runs:
+
 - `arkhe/audit/extraction-no-ocr-probe.log`
 - `arkhe/audit/extraction-headcfg-on-kept-lock.log`
 
 ## Hypothesis Under Test
 
 > One specific transitive package bump within the Docling 2.69.1 → 2.92.0 window introduces the new text-segmentation behavior that produces the regression. The most likely candidates (ordered by suspicion):
+>
 > 1. `docling-parse` 4.7.3 → 5.10.1 (major-version jump; PDF parser core)
 > 2. `docling-core` 2.60.1 → 2.74.1 (data model layer)
 > 3. `docling-ibm-models` 3.10.3 → 3.13.2 (layout detector)
@@ -58,14 +60,14 @@ The investigation is complete when:
 
 ## Functional Requirements
 
-| ID | Requirement |
-|---|---|
-| FR-001 | Reproduce the regression at HEAD config + Docling 2.92.0 (already done; reuse as fixture). |
-| FR-002 | Test ≥3 intermediate Docling minor versions in the 2.69 → 2.92 range to narrow the introduction point. |
-| FR-003 | Once narrowed to a Docling minor version, identify which transitive package(s) bumped at that release. |
+| ID     | Requirement                                                                                                                                                       |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-001 | Reproduce the regression at HEAD config + Docling 2.92.0 (already done; reuse as fixture).                                                                        |
+| FR-002 | Test ≥3 intermediate Docling minor versions in the 2.69 → 2.92 range to narrow the introduction point.                                                            |
+| FR-003 | Once narrowed to a Docling minor version, identify which transitive package(s) bumped at that release.                                                            |
 | FR-004 | If feasible, attempt to pin the suspect transitive at its earlier version while keeping the surrounding Docling release; observe whether `pnpm test:core` passes. |
-| FR-005 | Document findings in `result.md` (analogous to spec 027) with the version-by-version test results table. |
-| FR-006 | Recommend a path (a/b/c) with rationale; if (a), prototype the extraction-code adjustment in the worktree before merging back to `main`. |
+| FR-005 | Document findings in `result.md` (analogous to spec 027) with the version-by-version test results table.                                                          |
+| FR-006 | Recommend a path (a/b/c) with rationale; if (a), prototype the extraction-code adjustment in the worktree before merging back to `main`.                          |
 
 ## Key Files (consumers and tools)
 

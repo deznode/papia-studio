@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { WordmarkWithFlag } from "@/components/icons/WordmarkWithFlag";
 
@@ -20,6 +21,16 @@ export function Hero() {
             <Link href="/skrebe">Open Skrebe</Link>
           </Button>
         </div>
+      </div>
+
+      <div className="mx-auto mt-16 max-w-5xl overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+        <Image
+          src="/images/skrebe-demo.png"
+          alt="Skrebe bilingual translation editor interface"
+          width={1440}
+          height={900}
+          className="w-full object-cover"
+        />
       </div>
     </section>
   );

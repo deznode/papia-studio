@@ -17,7 +17,7 @@ Re-extract the Cape Verdean Kriolu dictionary with corrected Docling configurati
 
 ## Architecture Overview
 
-Wave 4 ran the five parallel measurements against the regenerated wordlist from Wave 3. All five tasks completed with exit 0 at the script level — interpretation of the *results* is what determines the gate. Result is a clear FAIL across the success-bar metrics, with a strong attribution toward the Wave 1 OCR-backend swap (rapidocr) introducing new data-quality regressions on top of the inconclusive table-structure fix.
+Wave 4 ran the five parallel measurements against the regenerated wordlist from Wave 3. All five tasks completed with exit 0 at the script level — interpretation of the _results_ is what determines the gate. Result is a clear FAIL across the success-bar metrics, with a strong attribution toward the Wave 1 OCR-backend swap (rapidocr) introducing new data-quality regressions on top of the inconclusive table-structure fix.
 
 ---
 
@@ -25,13 +25,13 @@ Wave 4 ran the five parallel measurements against the regenerated wordlist from 
 
 ### Tasks Completed
 
-| Task | Title | Effort | Exit | Verdict |
-|------|-------|--------|------|---------|
-| T-04 | Run probe-gloss-leakage.mjs | S | 0 | FAIL (78 blocks vs target <30) |
-| T-05 | Run probe-variants.mjs | S | 0 | PASS (1,280 pairs in band 1,000–1,300) |
-| T-06 | pnpm test:core | S | 1 | **FAIL** (4 data-quality tests broken) |
-| T-07 | data-pipeline pytest | S | 0 | PASS (93/93) |
-| T-08 | Spot-check Kitchen/konki | S | 0 | **FAIL** (5/5 still leaking) |
+| Task | Title                       | Effort | Exit | Verdict                                |
+| ---- | --------------------------- | ------ | ---- | -------------------------------------- |
+| T-04 | Run probe-gloss-leakage.mjs | S      | 0    | FAIL (78 blocks vs target <30)         |
+| T-05 | Run probe-variants.mjs      | S      | 0    | PASS (1,280 pairs in band 1,000–1,300) |
+| T-06 | pnpm test:core              | S      | 1    | **FAIL** (4 data-quality tests broken) |
+| T-07 | data-pipeline pytest        | S      | 0    | PASS (93/93)                           |
+| T-08 | Spot-check Kitchen/konki    | S      | 0    | **FAIL** (5/5 still leaking)           |
 
 ### Files Changed (this wave)
 
@@ -47,6 +47,7 @@ arkhe/audit/pytest-wave4.log          (new, T-07 stdout)
 ### Acceptance Criteria — Evidence
 
 #### T-04: Gloss-leakage probe (the gate metric)
+
 - ✅ Script ran to completion (exit 0)
 - ✅ `arkhe/audit/gloss-leakage.csv` regenerated
 - ✅ Console reports total suspect block count and top-5 blocks
@@ -55,12 +56,14 @@ arkhe/audit/pytest-wave4.log          (new, T-07 stdout)
 - ❌ **Kitchen/konki block still exists: 17 parents** (script's own sanity-check confirmed it)
 
 #### T-05: Variants probe (sanity)
+
 - ✅ Script ran to completion
 - ✅ Total variant pairs: **1,280** (baseline ~1,223; band 1,000–1,300) — within tolerance
 - ✅ Tag distribution roughly stable (3.0% dialect-rule vs ~3% baseline; 2.5% accent-only vs ~2.6% baseline). No collapse.
 - ⚠ Known noise cases (`abajour/konki`, `abastesi/ainda`) correctly rejected by the heuristic — confirms the probe itself is still sound; the result is honest
 
 #### T-06: pnpm test:core
+
 - ❌ **Exit 1, 4 tests failed**, 382 passed (1 file failed of 19)
 - All 4 failures in `packages/text-core/src/alupec/wordlist.test.ts > Data Quality Gates`:
   1. `should have no unflagged OCR artifacts`
@@ -70,11 +73,13 @@ arkhe/audit/pytest-wave4.log          (new, T-07 stdout)
 - Common pattern in the failing assertion: `expect(bad).toHaveLength(0)` against `e.variants.some((v) => /[ôêòì]/.test(v))` — the regenerated wordlist has variants containing forbidden diacritics (`ô`, `ê`, `ò`, `ì`)
 
 #### T-07: pytest with new config
+
 - ✅ `93 passed in 4.26s` against the new config and regenerated JSON
 - The Python golden-file regression (entry count band 3,100–3,500, required words present, no POS prefixes) PASSES
 - Mismatch with T-06: pytest's golden-file is looser than text-core's data-quality gates. The Python regression is "is the output approximately the right shape"; the JS gates are "does the wordlist meet ALUPEC orthography rules". Different bars.
 
 #### T-08: Spot-check Kitchen/konki cohort
+
 - ❌ **All 5 entries still have `english: "Kitchen"`**: dorminhoka, dura, kafuka, kanderu, kortadera
 - ❌ **All 5 entries still have `variants: ["konki"]`** (dura also has `"festa"`, but konki is still there)
 - ❌ Gate count: **5** (target ≤1). Acceptance criterion: at least 4/5 should be cleaned. Result: 0/5.
@@ -98,9 +103,9 @@ No commits. Per spec, the wordlist stays uncommitted; T-09 (Wave 5) decides comm
 
 Two distinct failure modes are visible, and they are not the same problem:
 
-**(A) Table-structure config didn't fix the leakage.** T-04 reports 78 blocks vs. the 81 baseline — a ~4% improvement. T-08 confirms the *flagship* leakage cohort (Kitchen/konki) is unchanged: still 17 parents per the probe and 5/5 of the spot-checked entries unchanged. ACCURATE TableFormer mode + `do_cell_matching=False` does not, in practice, repair reading-order on this PDF's two-column layout. This is the experiment-question's negative answer: "no, the upstream config knob is not enough".
+**(A) Table-structure config didn't fix the leakage.** T-04 reports 78 blocks vs. the 81 baseline — a ~4% improvement. T-08 confirms the _flagship_ leakage cohort (Kitchen/konki) is unchanged: still 17 parents per the probe and 5/5 of the spot-checked entries unchanged. ACCURATE TableFormer mode + `do_cell_matching=False` does not, in practice, repair reading-order on this PDF's two-column layout. This is the experiment-question's negative answer: "no, the upstream config knob is not enough".
 
-**(B) The Wave 1 OCR-backend swap (ocrmac → rapidocr) introduced new data-quality regressions.** T-06's 4 failures are in tests that check for OCR artifacts, Portuguese calques, and non-ALUPEC accented characters — exactly the kind of regression the Wave 1 confessions warned about: *"If extraction quality drifts subtly in Wave 3 (T-03), this is the first place to look."* The fact that T-07 pytest passes confirms this is downstream-of-Python-cleanup data quality, not pipeline shape.
+**(B) The Wave 1 OCR-backend swap (ocrmac → rapidocr) introduced new data-quality regressions.** T-06's 4 failures are in tests that check for OCR artifacts, Portuguese calques, and non-ALUPEC accented characters — exactly the kind of regression the Wave 1 confessions warned about: _"If extraction quality drifts subtly in Wave 3 (T-03), this is the first place to look."_ The fact that T-07 pytest passes confirms this is downstream-of-Python-cleanup data quality, not pipeline shape.
 
 These two findings together are stronger than each alone: not only did the experiment not help, the version bump that enabled the experiment introduced new costs. The right Wave 5 call is full revert.
 
@@ -109,30 +114,35 @@ These two findings together are stronger than each alone: not only did the exper
 ## Confessions — Wave 4
 
 ### T-04: probe-gloss-leakage
+
 - **Shortcuts**: None.
 - **Assumptions**: That `probe-gloss-leakage.mjs` reads the same wordlist path Wave 3 wrote. Verified by the script's "Kitchen/konki block found: 17 parents" sanity-line — it found a recognizable cohort, so it's reading current data.
 - **Uncertainties**: The 78-block count is technically in the spec's "partial (30–80)" band, not the "fail (≥80)" band. I treated it as FAIL because (a) it's far from the <30 success target, (b) T-06 test breakage independently triggers the FAIL branch per the spec's "any test breakage" clause. Worth flagging if the user reads the spec language strictly.
 - **Deviations**: None.
 
 ### T-05: probe-variants
+
 - **Shortcuts**: None.
 - **Assumptions**: That tag percentages staying within ~0.5pp of baseline = "no collapse". A formal threshold isn't in the spec.
-- **Uncertainties**: Variant *count* went up (1,223 → 1,280, +57). Whether that's "good" (recovered variants) or "bad" (more OCR-noise variants) isn't decidable from this probe alone. T-06's failure on accented-variants assertion suggests at least some of the new variants are OCR junk.
+- **Uncertainties**: Variant _count_ went up (1,223 → 1,280, +57). Whether that's "good" (recovered variants) or "bad" (more OCR-noise variants) isn't decidable from this probe alone. T-06's failure on accented-variants assertion suggests at least some of the new variants are OCR junk.
 - **Deviations**: None.
 
 ### T-06: pnpm test:core
+
 - **Shortcuts**: None.
 - **Assumptions**: That the failing tests are stable signal, not a flake. Re-running was tempting but the failures are deterministic-looking (regex on string content of the wordlist file) — re-running won't change the answer.
 - **Uncertainties**: Whether the failures predate Wave 3 or are caused by it. To know, I'd need to `git stash` the regenerated wordlist and re-run — which is part of the FAIL-path revert anyway. Recommending we discover via the revert, not as a separate diagnostic step.
 - **Deviations**: None.
 
 ### T-07: pytest
+
 - **Shortcuts**: None.
 - **Assumptions**: That `93 passed` against the regenerated JSON means the Python pipeline's invariants hold. Confirmed against the new wordlist on disk.
 - **Uncertainties**: Why does Python pass while JS fails? Different assertion bars — the Python golden-file is "shape and required-words", the JS gate is "ALUPEC orthography". Both can be honest at the same time; they measure different things.
 - **Deviations**: None.
 
 ### T-08: Kitchen/konki spot-check
+
 - **Shortcuts**: Used a single `jq` to inspect all 5 at once + a `length` aggregation gate, rather than 5 separate calls. Faster, same evidence.
 - **Assumptions**: That the 5 sampled words (dorminhoka, dura, kafuka, kanderu, kortadera) are still representative of the cohort. Confirmed — they're directly named in the spec's AC.
 - **Uncertainties**: None — the result is unambiguous (5/5 unchanged).
@@ -142,7 +152,7 @@ These two findings together are stronger than each alone: not only did the exper
 
 ## Wave Review Result
 
-**Stage 1 (Spec Compliance)**: PASS — every Wave 4 acceptance criterion was checked against fresh evidence; the *measurements* are valid even though the *experiment outcome* is FAIL.
+**Stage 1 (Spec Compliance)**: PASS — every Wave 4 acceptance criterion was checked against fresh evidence; the _measurements_ are valid even though the _experiment outcome_ is FAIL.
 **Stage 2 (Code Quality)**: N/A — no code was written this wave; only probes and tests were executed against existing scripts.
 **Verdict**: PASS (wave-level execution discipline) / FAIL (experiment outcome — feeds Wave 5 gate)
 **Notes**: Skipping the two-stage agent review here too. The data is clear enough that the Wave 5 decision is mechanical: full revert. If the user wants a second opinion on the failure attribution (rapidocr vs. ACCURATE config), that's a Wave 5 input, not a re-litigation of the Wave 4 measurements.
@@ -154,8 +164,8 @@ These two findings together are stronger than each alone: not only did the exper
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
+| Task | Title                                 | Effort   | Dependencies Met?               |
+| ---- | ------------------------------------- | -------- | ------------------------------- |
 | T-09 | Gate decision + outcome documentation | M (1–2h) | Yes (T-04 to T-08 all complete) |
 
 ### Recommended Disposition: **FAIL → revert**

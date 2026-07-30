@@ -68,7 +68,7 @@ See [Architecture Decision Records](docs/adr/) for key design decisions.
 
 - Node.js >= 20.0.0
 - pnpm >= 9.0.0
-- Python >= 3.11 and [uv](https://docs.astral.sh/uv/) *(optional — only for local ASR inference)*
+- Python >= 3.11 and [uv](https://docs.astral.sh/uv/) _(optional — only for local ASR inference)_
 
 ### Install & Run
 
@@ -86,10 +86,10 @@ pnpm dev:inference    # FastAPI on port 8000
 
 > **Non-Apple-Silicon hosts** (Linux, Windows, Intel Mac): `mlx-whisper` won't install. Opt in to the CPU/CUDA backend with `uv sync --extra fallback` to pull `faster-whisper`.
 
-| Command | What it runs | Port | Required for |
-|---------|--------------|------|-------------|
-| `pnpm dev:web` | Next.js web app (Skrebe + Papia ASR UI) | 3001 | All development |
-| `pnpm dev:inference` | FastAPI ASR server (local mode) | 8000 | Local ASR only |
+| Command              | What it runs                            | Port | Required for    |
+| -------------------- | --------------------------------------- | ---- | --------------- |
+| `pnpm dev:web`       | Next.js web app (Skrebe + Papia ASR UI) | 3001 | All development |
+| `pnpm dev:inference` | FastAPI ASR server (local mode)         | 8000 | Local ASR only  |
 
 For deployment, see [Fly.io deployment docs](docs/skrebe/20-architecture/flyio-deployment.md).
 
@@ -97,29 +97,29 @@ For deployment, see [Fly.io deployment docs](docs/skrebe/20-architecture/flyio-d
 
 ## Packages
 
-| Package | Status | Description |
-|---------|--------|-------------|
-| [`skrebe-web`](packages/skrebe-web/README.md) | **Active** | Next.js web app — Skrebe translation editor + Papia ASR UI |
-| [`text-core`](packages/text-core/README.md) | **Active** | Shared TypeScript utilities (ALUPEC linter, wordlist, QC, bundle/sidecar schemas) |
-| [`text-cli`](packages/text-cli/README.md) | **Active** | `papia` CLI — `lint` / `fix` / `suggest` for ALUPEC orthography |
-| [`llm-core`](packages/llm-core/README.md) | **Active** | LLM client + Kriolu prompt builders (Gemini-backed) |
-| [`vscode-papia`](packages/vscode-papia/README.md) | **Active** | VS Code / Cursor extension — inline ALUPEC squiggles + quick-fixes |
-| [`cspell-kea`](packages/cspell-kea/README.md) | **Sunset** ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)) | Frozen at npm `2.0.2`; source stays as `vscode-papia` build input |
-| [`inference`](packages/inference/README.md) | **Active** | Python FastAPI server for local ASR inference |
-| [`data-pipeline`](packages/data-pipeline/README.md) | Scaffold | Dictionary extraction (live) + audio pipeline (TBD) |
-| [`training`](packages/training/README.md) | Scaffold | LoRA fine-tuning for Whisper (deps only) |
-| [`desktop`](packages/desktop/README.md) | **Deprioritized** | Electron app — superseded by web-first approach ([ADR-0007](docs/adr/0007-asr-web-first-hybrid.md)) |
+| Package                                             | Status                                                                      | Description                                                                                         |
+| --------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [`skrebe-web`](packages/skrebe-web/README.md)       | **Active**                                                                  | Next.js web app — Skrebe translation editor + Papia ASR UI                                          |
+| [`text-core`](packages/text-core/README.md)         | **Active**                                                                  | Shared TypeScript utilities (ALUPEC linter, wordlist, QC, bundle/sidecar schemas)                   |
+| [`text-cli`](packages/text-cli/README.md)           | **Active**                                                                  | `papia` CLI — `lint` / `fix` / `suggest` for ALUPEC orthography                                     |
+| [`llm-core`](packages/llm-core/README.md)           | **Active**                                                                  | LLM client + Kriolu prompt builders (Gemini-backed)                                                 |
+| [`vscode-papia`](packages/vscode-papia/README.md)   | **Active**                                                                  | VS Code / Cursor extension — inline ALUPEC squiggles + quick-fixes                                  |
+| [`cspell-kea`](packages/cspell-kea/README.md)       | **Sunset** ([ADR-0018](docs/adr/0018-sunset-cspell-kea-npm-publication.md)) | Frozen at npm `2.0.2`; source stays as `vscode-papia` build input                                   |
+| [`inference`](packages/inference/README.md)         | **Active**                                                                  | Python FastAPI server for local ASR inference                                                       |
+| [`data-pipeline`](packages/data-pipeline/README.md) | Scaffold                                                                    | Dictionary extraction (live) + audio pipeline (TBD)                                                 |
+| [`training`](packages/training/README.md)           | Scaffold                                                                    | LoRA fine-tuning for Whisper (deps only)                                                            |
+| [`desktop`](packages/desktop/README.md)             | **Deprioritized**                                                           | Electron app — superseded by web-first approach ([ADR-0007](docs/adr/0007-asr-web-first-hybrid.md)) |
 
 ---
 
 ## Documentation
 
-| Area | Link |
-|------|------|
-| Papia ASR docs | [docs/papia-asr/](docs/papia-asr/) |
-| Skrebe docs | [docs/skrebe/](docs/skrebe/) |
-| Architecture decisions | [docs/adr/](docs/adr/) |
-| Kriolu glossary | [docs/glossary.md](docs/glossary.md) |
+| Area                   | Link                                 |
+| ---------------------- | ------------------------------------ |
+| Papia ASR docs         | [docs/papia-asr/](docs/papia-asr/)   |
+| Skrebe docs            | [docs/skrebe/](docs/skrebe/)         |
+| Architecture decisions | [docs/adr/](docs/adr/)               |
+| Kriolu glossary        | [docs/glossary.md](docs/glossary.md) |
 
 ---
 

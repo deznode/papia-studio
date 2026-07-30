@@ -6,13 +6,13 @@
 
 ## REUSE — use as-is
 
-| Asset | Path | Used for |
-|---|---|---|
-| `ALUPECLinter` class + `createLinter()` factory | `packages/text-core/src/index.ts` (re-exports from `alupec/linter.ts`) | `lint` and `fix` commands invoke linter directly. No wrapping needed. |
-| `applyFix()` annotation flow + auto-fixable annotation types | `packages/text-core` (annotations module) | `fix` command reads diagnostics, applies all auto-fixable suggestions. |
+| Asset                                                                                                       | Path                                                                                  | Used for                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ALUPECLinter` class + `createLinter()` factory                                                             | `packages/text-core/src/index.ts` (re-exports from `alupec/linter.ts`)                | `lint` and `fix` commands invoke linter directly. No wrapping needed.                                                                                                                                                                            |
+| `applyFix()` annotation flow + auto-fixable annotation types                                                | `packages/text-core` (annotations module)                                             | `fix` command reads diagnostics, applies all auto-fixable suggestions.                                                                                                                                                                           |
 | `papiaConfigSchema`, `parsePapiaConfig`, `resolveApiKey`, `DEFAULT_API_KEY_ENV_VAR`, `PAPIA_CONFIG_VERSION` | `packages/text-core/src/config/schema.ts`, `packages/text-core/src/config/resolve.ts` | CLI's config loader walks up for `papia.config.json`, parses with Zod, and bridges `resolveApiKey({getEnv: k => process.env[k]})`. Env > config-file > keychain precedence already implemented. v1 wires only `getEnv` (no keychain bridge yet). |
-| `suggest()`, `createGeminiProvider()`, `parseSuggestions()` | `packages/llm-core/src/index.ts` | `suggest` command builds `SuggestOptions`, calls `suggest(opts)`. API key already passed via opts; no env-var coupling inside llm-core. |
-| `buildSuggestSystemPrompt`, `buildSuggestUserPrompt`, `formatGlossary`, `formatUserWords` | `packages/llm-core/src/index.ts` | Available if `suggest` command needs to surface or customize prompt context. Not required for v1. |
+| `suggest()`, `createGeminiProvider()`, `parseSuggestions()`                                                 | `packages/llm-core/src/index.ts`                                                      | `suggest` command builds `SuggestOptions`, calls `suggest(opts)`. API key already passed via opts; no env-var coupling inside llm-core.                                                                                                          |
+| `buildSuggestSystemPrompt`, `buildSuggestUserPrompt`, `formatGlossary`, `formatUserWords`                   | `packages/llm-core/src/index.ts`                                                      | Available if `suggest` command needs to surface or customize prompt context. Not required for v1.                                                                                                                                                |
 
 ## ENHANCE — none for v1
 
@@ -20,13 +20,13 @@
 
 ## CREATE — new package
 
-| Asset | Path | Justification |
-|---|---|---|
-| `@papia/text-cli` package skeleton | `packages/text-cli/` | No existing CLI surface in the repo (no package has a `bin` field; no commander/yargs/cac/clipanion dependency anywhere). vscode-papia is the closest IDE-first surface but it's an extension, not a CLI. |
-| CLI argument parser glue | `packages/text-cli/src/cli.ts` | Repo has zero CLI-parser precedent. `cac` chosen for minimal-deps posture matching text-core/llm-core. |
-| Command handlers | `packages/text-cli/src/commands/{lint,fix,suggest}.ts` | Thin wrappers over `text-core` and `llm-core` — no logic duplication. |
-| stdin/file input + stdout/JSON output | `packages/text-cli/src/io/`, `packages/text-cli/src/format/` | Pure-stateless contract requires explicit stdin/stdout I/O distinct from skrebe-web's IndexedDB / API-route paths. |
-| Workspace-local config loader | `packages/text-cli/src/config/load.ts` | Walk-up `papia.config.json` discovery is CLI-shaped (cwd-relative); `resolveApiKey` itself is consumed unchanged. |
+| Asset                                 | Path                                                         | Justification                                                                                                                                                                                             |
+| ------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@papia/text-cli` package skeleton    | `packages/text-cli/`                                         | No existing CLI surface in the repo (no package has a `bin` field; no commander/yargs/cac/clipanion dependency anywhere). vscode-papia is the closest IDE-first surface but it's an extension, not a CLI. |
+| CLI argument parser glue              | `packages/text-cli/src/cli.ts`                               | Repo has zero CLI-parser precedent. `cac` chosen for minimal-deps posture matching text-core/llm-core.                                                                                                    |
+| Command handlers                      | `packages/text-cli/src/commands/{lint,fix,suggest}.ts`       | Thin wrappers over `text-core` and `llm-core` — no logic duplication.                                                                                                                                     |
+| stdin/file input + stdout/JSON output | `packages/text-cli/src/io/`, `packages/text-cli/src/format/` | Pure-stateless contract requires explicit stdin/stdout I/O distinct from skrebe-web's IndexedDB / API-route paths.                                                                                        |
+| Workspace-local config loader         | `packages/text-cli/src/config/load.ts`                       | Walk-up `papia.config.json` discovery is CLI-shaped (cwd-relative); `resolveApiKey` itself is consumed unchanged.                                                                                         |
 
 ## Integration points identified
 

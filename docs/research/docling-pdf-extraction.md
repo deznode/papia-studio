@@ -1,8 +1,28 @@
 ---
 slug: docling-pdf-extraction
 title: Docling IBM Research PDF Extraction - DocumentConverter, Layout Analysis, and Structured Data Extraction
-aliases: [docling, ibm-docling, document-converter, pdf-parsing, docling-pydantic]
-tags: [docling, ibm-research, pdf-extraction, document-converter, layout-analysis, table-extraction, ocr, pydantic, structured-data, rag, python, ai-models, doclaynet, tableformer, markdown-export, json-export, pipeline-configuration]
+aliases:
+  [docling, ibm-docling, document-converter, pdf-parsing, docling-pydantic]
+tags:
+  [
+    docling,
+    ibm-research,
+    pdf-extraction,
+    document-converter,
+    layout-analysis,
+    table-extraction,
+    ocr,
+    pydantic,
+    structured-data,
+    rag,
+    python,
+    ai-models,
+    doclaynet,
+    tableformer,
+    markdown-export,
+    json-export,
+    pipeline-configuration,
+  ]
 researched_at: 2026-02-02T00:00:00.000Z
 expires_at: 2026-03-04T00:00:00.000Z
 sources:
@@ -23,6 +43,7 @@ sources:
 **Docling** is an open-source document processing toolkit developed by the AI for Knowledge team at **IBM Research Zurich**. It provides state-of-the-art PDF extraction capabilities, converting complex documents (PDF, DOCX, PPTX, HTML, Images) into richly structured representations for downstream AI workflows, particularly RAG (Retrieval-Augmented Generation) systems.
 
 **Key Value Proposition:**
+
 - **Layout-aware extraction**: Preserves document structure (headers, tables, columns) using AI models
 - **Advanced table extraction**: Converts complex tables to structured data (pandas DataFrames, JSON)
 - **Unified data model**: `DoclingDocument` format captures text, structure, spatial layout, and metadata
@@ -33,6 +54,7 @@ sources:
 **Latest Version:** 2.71.0 (as of Feb 2026)
 
 **Installation:**
+
 ```bash
 pip install docling
 ```
@@ -46,6 +68,7 @@ pip install docling
 The `DocumentConverter` is the main entry point for document processing. It orchestrates a configurable pipeline of models for layout analysis, OCR, table structure recognition, and more.
 
 **Basic Usage:**
+
 ```python
 from docling.document_converter import DocumentConverter
 
@@ -62,6 +85,7 @@ json_output = doc.export_to_dict()
 ```
 
 **Advanced Configuration with PdfPipelineOptions:**
+
 ```python
 from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.datamodel.pipeline_options import PdfPipelineOptions, TableStructureOptions
@@ -106,12 +130,14 @@ Docling uses **state-of-the-art AI models** for layout understanding, not rule-b
 ### Layout Analysis Models
 
 **Current Default: Heron Model (based on RT-DETRv2)**
+
 - **23.5% improvement in mAP** over previous models
 - **28ms per page** on A100 GPU
 - Trained on **DocLayNet dataset** (80k+ annotated pages)
 - Detects: paragraphs, titles, sections, lists, tables, figures, page headers/footers, captions
 
 **Model capabilities:**
+
 - Multi-column layout understanding
 - Reading order preservation (critical for multi-column PDFs)
 - Bounding box prediction with confidence scores
@@ -131,6 +157,7 @@ markdown = result.document.export_to_markdown()
 ```
 
 **Why this matters for dictionaries/glossaries:**
+
 - Two-column dictionary PDFs (term | definition) are correctly parsed
 - Reading order prevents "word salad" where columns get interleaved
 - Table detection can identify structured glossary layouts
@@ -171,6 +198,7 @@ converter = DocumentConverter(
 ### TableFormer Model
 
 Docling uses **TableFormer**, a state-of-the-art table structure recognition model:
+
 - **97.9% accuracy** in complex table extraction (benchmark results)
 - Converts tables to pandas DataFrames, JSON, or Markdown
 - Handles merged cells, nested headers, multi-line cells
@@ -322,12 +350,12 @@ from docling.document_converter import DocumentConverter
 
 ### When to Use Each Format
 
-| Format | Use Case | Pros | Cons |
-|--------|----------|------|------|
-| **Markdown** | RAG ingestion, human readability, LLM prompts | Preserves structure, readable, widely supported | Loses some spatial metadata |
-| **JSON** (`export_to_dict()`) | Structured data pipelines, custom processing, archival | Full fidelity, includes bboxes/provenance | Large files, complex structure |
-| **Doctags** | IBM-specific workflows, full semantic markup | Captures all page elements with location | Proprietary format |
-| **Text** (`export_to_markdown(strict_text=True)`) | Plain text search, simple NLP | Lightweight | Loses all structure |
+| Format                                            | Use Case                                               | Pros                                            | Cons                           |
+| ------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------- | ------------------------------ |
+| **Markdown**                                      | RAG ingestion, human readability, LLM prompts          | Preserves structure, readable, widely supported | Loses some spatial metadata    |
+| **JSON** (`export_to_dict()`)                     | Structured data pipelines, custom processing, archival | Full fidelity, includes bboxes/provenance       | Large files, complex structure |
+| **Doctags**                                       | IBM-specific workflows, full semantic markup           | Captures all page elements with location        | Proprietary format             |
+| **Text** (`export_to_markdown(strict_text=True)`) | Plain text search, simple NLP                          | Lightweight                                     | Loses all structure            |
 
 ### Export Code Examples
 
@@ -403,6 +431,7 @@ pipeline_options.ocr_options = OcrMacOptions()
 ### OCR Best Practices
 
 **For Dictionary/Glossary PDFs:**
+
 ```python
 # Recommended configuration for high-quality text extraction
 pipeline_options = PdfPipelineOptions()
@@ -421,6 +450,7 @@ pipeline_options.images_scale = 2.0  # Higher resolution for better OCR
 ```
 
 **Selective OCR (performance optimization):**
+
 ```python
 def pdf_has_text_layer(file_path: str) -> bool:
     """Quick check if PDF already has text"""
@@ -592,14 +622,14 @@ def batch_convert(input_dir: Path, output_dir: Path, max_pages: int = 200):
 
 ### Common Pitfalls & Solutions
 
-| Pitfall | Solution |
-|---------|----------|
-| **Out of memory on large PDFs** | Set `max_num_pages` limit, process in batches |
-| **Slow OCR processing** | Use `force_full_page_ocr=False`, check for text layer first |
-| **Incorrect table structure** | Ensure `do_cell_matching=True`, verify with `table.export_to_dataframe()` |
-| **Missing text in output** | Enable OCR, increase `images_scale` for scanned docs |
-| **Mixed language documents** | Specify all languages in `ocr_options.lang` |
-| **Word salad in multi-column PDFs** | Use default Heron model (handles reading order) |
+| Pitfall                             | Solution                                                                  |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| **Out of memory on large PDFs**     | Set `max_num_pages` limit, process in batches                             |
+| **Slow OCR processing**             | Use `force_full_page_ocr=False`, check for text layer first               |
+| **Incorrect table structure**       | Ensure `do_cell_matching=True`, verify with `table.export_to_dataframe()` |
+| **Missing text in output**          | Enable OCR, increase `images_scale` for scanned docs                      |
+| **Mixed language documents**        | Specify all languages in `ocr_options.lang`                               |
+| **Word salad in multi-column PDFs** | Use default Heron model (handles reading order)                           |
 
 ---
 
@@ -768,16 +798,19 @@ print(dictionary.model_dump_json(indent=2))
 **Latest Stable Release:** v2.71.0 (as of February 2026)
 
 **Key Features by Version:**
+
 - **v2.x**: Major rewrite with modular pipelines, `PdfPipelineOptions`, format-specific configs
 - **v2.71.0**: Heron layout model (23.5% accuracy boost), improved multi-column handling
 - **Beta Features**: Structured information extraction, VLM integration
 
 **Breaking Changes (v1.x → v2.x):**
+
 - `PipelineOptions` → `PdfPipelineOptions`
 - Format-specific options now configured via `format_options` dict
 - Backend selection moved to `PdfFormatOption`
 
 **Migration Example:**
+
 ```python
 # v1.x (deprecated)
 from docling.document_converter import DocumentConverter
@@ -807,22 +840,26 @@ converter = DocumentConverter(
 ## References
 
 ### Official Resources
+
 - **Documentation**: https://docling-project.github.io/docling/
 - **GitHub**: https://github.com/docling-project/docling
 - **PyPI**: https://pypi.org/project/docling/
 - **Research Paper**: https://arxiv.org/html/2501.17887v1
 
 ### Key Models
+
 - **DocLayNet**: Layout analysis dataset (80k+ pages)
 - **Heron**: Current default layout model (RT-DETRv2 based)
 - **TableFormer**: Table structure recognition
 - **Granite-Docling-258M**: Compact VLM for document understanding
 
 ### Community & Support
+
 - **Issues**: GitHub issue tracker
 - **Integrations**: LangChain, LlamaIndex, Pathway
 
 ### Related Tools
+
 - **Unstructured**: Alternative PDF parser (lower accuracy per benchmarks)
 - **LlamaParse**: Commercial alternative
 - **PyMuPDF/pdfplumber**: Traditional text extraction (no AI layout understanding)
@@ -832,6 +869,7 @@ converter = DocumentConverter(
 ## Summary & Quick Reference
 
 **Use Docling when you need:**
+
 - ✅ High-quality PDF extraction preserving structure
 - ✅ Complex table extraction to DataFrames/JSON
 - ✅ Multi-column layout handling (academic papers, dictionaries)
@@ -840,11 +878,13 @@ converter = DocumentConverter(
 - ✅ Open-source, production-ready solution
 
 **Not ideal for:**
+
 - ❌ Simple text-only PDFs (overkill - use PyPDF2/pdfplumber)
 - ❌ Real-time streaming (batch-oriented)
 - ❌ Very large PDFs without pagination (use `max_num_pages` limits)
 
 **Typical Workflow:**
+
 1. Install: `pip install docling`
 2. Configure: Set OCR, table options, accelerator
 3. Convert: `converter.convert("doc.pdf")`
@@ -852,6 +892,7 @@ converter = DocumentConverter(
 5. Post-process: Use Pydantic + LLM for schema extraction, or direct parsing
 
 **For dictionary/glossary extraction:**
+
 - Enable table structure recognition
 - Use OCR if scanned
 - Export to JSON for structured processing

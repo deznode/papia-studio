@@ -38,6 +38,7 @@ The user's call: "we could do it in multiple PR (C) however i still want everyth
 ### Why not split further within PR1
 
 The risky judgment-heavy work (FR-001 hand-curation, FR-004 API rewrite) is bundled deliberately:
+
 - The API rewrite is informed by the actual shape of the regenerated data (e.g., `getOrthographicCorrection` semantics depend on whether the curated residual is sparse or dense).
 - Test rewrites are co-required with the API rewrite — splitting them creates a temporarily-broken intermediate state.
 - The schema-shape regression test must be added in the same PR that produces the new shape.
@@ -156,6 +157,7 @@ Wave 9 — Ship (existing)
 ### Wave 7 Component Architecture
 
 **`packages/skrebe-web/src/eval/score.ts`** — `checkKeywords` and `checkAcceptable` gain a wordlist-aware equivalence check. Uses lazy-loaded references to the bundled wordlist (no extra fetch — text-core bundles it). Helper:
+
 ```ts
 function matchesKeyword(translation: string, keyword: string): boolean {
   if (translation.includes(keyword)) return true;
@@ -171,6 +173,7 @@ function matchesKeyword(translation: string, keyword: string): boolean {
 ```
 
 **`arkhe/audit/wordlist-additions.json`** — New file, hand-authored. Each entry:
+
 ```json
 {
   "word": "trabadja",
@@ -179,7 +182,7 @@ function matchesKeyword(translation: string, keyword: string): boolean {
   "dialect": "common",
   "alupec_verified": true,
   "confidence": 1.0,
-  "dialect_variants": {"badiu": [], "sanpajudu": []},
+  "dialect_variants": { "badiu": [], "sanpajudu": [] },
   "orthographic_variants": ["trabaja"],
   "synonyms": [],
   "_source_note": "ALUPEC: dj is canonical for /dʒ/ phoneme. trabaja (j-only) is non-canonical Portuguese-influenced spelling. Added 2026-05-02 (ADR-0011 close-out)."
@@ -187,19 +190,20 @@ function matchesKeyword(translation: string, keyword: string): boolean {
 ```
 
 **`packages/data-pipeline/src/extract_dictionary.py`** — Add `apply_wordlist_additions()` function. Reads `arkhe/audit/wordlist-additions.json` if present. For each entry:
+
 - If `word` already in entries: extend `orthographic_variants`, `synonyms`, `dialect_variants.{badiu,sanpajudu}` via set-union (preserves existing data; idempotent).
 - Else: append as new entry with full WordEntry validation (Pydantic).
-Called once after `apply_typed_variants_from_csv()` in the pipeline.
+  Called once after `apply_typed_variants_from_csv()` in the pipeline.
 
 ### Wave 7 Risks and Mitigations
 
-| Risk | Likelihood | Mitigation |
-|---|---|---|
-| Hand-curated entries look like overfitting to the eval | Medium | Each entry's `_source_note` cites the ALUPEC rule that justifies the canonical/variant choice. Entries are scholarship, not test fixtures: the same words would be added by any thorough Kriolu lexicographer. Documented openly in PR description. |
-| Wordlist regen produces non-deterministic ordering with appended entries | Low | `extract_dictionary.py` already sorts by `word`; appended entries fall into natural sort order. Idempotency test in pytest catches drift. |
-| Scorer change breaks `score.eval.test.ts` baseline expectations | High | Test rewrites are part of Wave 7a deliverable. New tests assert ortho-aware behavior; old `.includes()` only tests still hold via the fall-through. |
-| New baseline regen masks a real regression on gp-001..gp-013 | Medium | Wave 7b explicitly inspects all 18 pairs in the new baseline and `eval-delta.md` calls out anything that moved unexpectedly. |
-| Adding `kaza` as ortho variant of `kasa` is linguistically wrong (kaza = "marry", different lexeme) | Medium | This is a real concern. Mitigation: `_source_note` explicitly addresses the homonym question: in the gp-015 context ("If it rains, I will stay home"), the model output `kaza` IS the orthographic variant of `kasa`/house, not the verb form. Document this nuance; if it survives review without objection, ship. |
+| Risk                                                                                                | Likelihood | Mitigation                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hand-curated entries look like overfitting to the eval                                              | Medium     | Each entry's `_source_note` cites the ALUPEC rule that justifies the canonical/variant choice. Entries are scholarship, not test fixtures: the same words would be added by any thorough Kriolu lexicographer. Documented openly in PR description.                                                                 |
+| Wordlist regen produces non-deterministic ordering with appended entries                            | Low        | `extract_dictionary.py` already sorts by `word`; appended entries fall into natural sort order. Idempotency test in pytest catches drift.                                                                                                                                                                           |
+| Scorer change breaks `score.eval.test.ts` baseline expectations                                     | High       | Test rewrites are part of Wave 7a deliverable. New tests assert ortho-aware behavior; old `.includes()` only tests still hold via the fall-through.                                                                                                                                                                 |
+| New baseline regen masks a real regression on gp-001..gp-013                                        | Medium     | Wave 7b explicitly inspects all 18 pairs in the new baseline and `eval-delta.md` calls out anything that moved unexpectedly.                                                                                                                                                                                        |
+| Adding `kaza` as ortho variant of `kasa` is linguistically wrong (kaza = "marry", different lexeme) | Medium     | This is a real concern. Mitigation: `_source_note` explicitly addresses the homonym question: in the gp-015 context ("If it rains, I will stay home"), the model output `kaza` IS the orthographic variant of `kasa`/house, not the verb form. Document this nuance; if it survives review without objection, ship. |
 
 ### Component-level details
 
@@ -214,6 +218,7 @@ Called once after `apply_typed_variants_from_csv()` in the pipeline.
 **`packages/text-core/src/dialect/mapping.ts`** — adds `filterWordEntriesByDialect(entries: WordEntry[], preference: DialectPreference): WordEntry[]`. Accepts only `WordEntry[]` (not generic `T extends {dialect}`), so it can read `entry.dialect_variants.badiu` etc. Generic `filterByDialect` is left unchanged for `MergedWordEntry` paths.
 
 **Tests:**
+
 - `wordlist.test.ts`: rewritten — assertions hit typed buckets directly (`entry.orthographic_variants`, `entry.dialect_variants.sanpajudu`) and the 6 new APIs.
 - `mapping.test.ts`: new file. Covers both functions: generic `filterByDialect` against `MergedWordEntry`-shaped input, specialized `filterWordEntriesByDialect` against `WordEntry[]` showing barlavento returns >0 entries.
 - Schema-shape regression: inline in `wordlist.test.ts` or as a standalone test. Asserts every loaded entry has all 3 typed fields with correct types — fails fast on regen mistakes.
@@ -244,17 +249,17 @@ skrebe-web consumers:
 
 ## Risks and Mitigations
 
-| Risk | Likelihood | Mitigation |
-|---|---|---|
-| Orthographic bucket can't reach 95% even with rule tightening + POS filter | Medium-High | Hybrid policy: tighten until ≤50 rows, then hand-curate every survivor. Documented in `arkhe/audit/orthographic-residual-curated.csv`. |
-| Hand-curation introduces curator bias | Low | Single curator (Joaquim) for consistency. Decisions logged with reasoning in CSV. |
-| `getOrthographicCorrection` returns spurious corrections from poor classifier output | Medium | Schema-shape regression test + spell-check assertions in `wordlist.test.ts`. |
-| Eval shows 0/3 flip on gp-014/15/18 | Medium | Pre-agreed: investigate before flipping ADR. Possible causes: schema not reaching prompt path / model behavior unrelated / case mis-attribution in next-actions item #1. |
-| Skrebe-web indirectly depends on `WordEntry.variants` shape via type imports | Low | grep already verified: `isVariant`/`getCorrectSpelling`/`getVariants` have zero callers outside text-core. Type-level imports of `WordEntry` will be checked during PR1 review. |
-| Schema-version mismatch with cached artifacts (e.g., users with stale IndexedDB blobs) | Low | text-core ships fresh JSON each build; no client-cached wordlist that survives an upgrade. |
-| Regen produces non-deterministic JSON ordering | Low | `extract_dictionary.py` already sorts entries by word (line 777 in current code); no new ordering surface introduced. |
-| `MergedWordEntry` callers regress because generic filter misbehaves on new entry shape | Low | Generic `filterByDialect` is untouched; only reads `.dialect`, not `.dialect_variants`. |
-| Phase 1 transitional JSON has sparse `dialect_variants` (`{}` and missing keys); regen must produce `{badiu: [], sanpajudu: []}` always | High (current state) | Pydantic `DialectVariants` with `extra='forbid'` (T-03) + schema-shape regression test (T-20) |
+| Risk                                                                                                                                    | Likelihood           | Mitigation                                                                                                                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Orthographic bucket can't reach 95% even with rule tightening + POS filter                                                              | Medium-High          | Hybrid policy: tighten until ≤50 rows, then hand-curate every survivor. Documented in `arkhe/audit/orthographic-residual-curated.csv`.                                          |
+| Hand-curation introduces curator bias                                                                                                   | Low                  | Single curator (Joaquim) for consistency. Decisions logged with reasoning in CSV.                                                                                               |
+| `getOrthographicCorrection` returns spurious corrections from poor classifier output                                                    | Medium               | Schema-shape regression test + spell-check assertions in `wordlist.test.ts`.                                                                                                    |
+| Eval shows 0/3 flip on gp-014/15/18                                                                                                     | Medium               | Pre-agreed: investigate before flipping ADR. Possible causes: schema not reaching prompt path / model behavior unrelated / case mis-attribution in next-actions item #1.        |
+| Skrebe-web indirectly depends on `WordEntry.variants` shape via type imports                                                            | Low                  | grep already verified: `isVariant`/`getCorrectSpelling`/`getVariants` have zero callers outside text-core. Type-level imports of `WordEntry` will be checked during PR1 review. |
+| Schema-version mismatch with cached artifacts (e.g., users with stale IndexedDB blobs)                                                  | Low                  | text-core ships fresh JSON each build; no client-cached wordlist that survives an upgrade.                                                                                      |
+| Regen produces non-deterministic JSON ordering                                                                                          | Low                  | `extract_dictionary.py` already sorts entries by word (line 777 in current code); no new ordering surface introduced.                                                           |
+| `MergedWordEntry` callers regress because generic filter misbehaves on new entry shape                                                  | Low                  | Generic `filterByDialect` is untouched; only reads `.dialect`, not `.dialect_variants`.                                                                                         |
+| Phase 1 transitional JSON has sparse `dialect_variants` (`{}` and missing keys); regen must produce `{badiu: [], sanpajudu: []}` always | High (current state) | Pydantic `DialectVariants` with `extra='forbid'` (T-03) + schema-shape regression test (T-20)                                                                                   |
 
 ---
 
@@ -272,12 +277,12 @@ skrebe-web consumers:
 
 ## Implementation Plan (Reference, executed in Phases 3-5)
 
-| Phase | Wave | PR | Notes |
-|---|---|---|---|
-| Phase 3 (Workstreams) | — | — | Decompose Build Order steps [1]-[28] into ordered tasks |
-| Phase 4 (Implementation) | A+B+C | PR1 | Bundled — code, data, tests |
-| Phase 4 (Implementation) | D+E | PR2 | Eval + docs + ADR flip |
-| Phase 5 (Summary) | — | — | Document closure; archive context doc |
+| Phase                    | Wave  | PR  | Notes                                                   |
+| ------------------------ | ----- | --- | ------------------------------------------------------- |
+| Phase 3 (Workstreams)    | —     | —   | Decompose Build Order steps [1]-[28] into ordered tasks |
+| Phase 4 (Implementation) | A+B+C | PR1 | Bundled — code, data, tests                             |
+| Phase 4 (Implementation) | D+E   | PR2 | Eval + docs + ADR flip                                  |
+| Phase 5 (Summary)        | —     | —   | Document closure; archive context doc                   |
 
 ---
 

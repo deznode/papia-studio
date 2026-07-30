@@ -12,14 +12,14 @@ Papia ASR is offline speech recognition for Cape Verdean Kriolu. It's part of th
 
 ### What's Built
 
-| Layer | Component | Status |
-|-------|-----------|--------|
-| **Web UI** | `/papia` route in `skrebe-web` | Built |
-| **Components** | RecordButton, TranscriptPanel, BackendToggle, AudioVisualizer, RecordingTimer, ErrorState | Built |
-| **Hooks** | `useAudioRecorder`, `useTranscribe`, `useAudioAnalysis` | Built |
-| **Inference Server** | FastAPI on port 8000 (`packages/inference/src/http_server.py`) | Built |
-| **Transcriber** | Platform-aware wrapper: `mlx-whisper` (Apple Silicon) / `faster-whisper` (CUDA/CPU) | Built |
-| **Legacy Server** | ZeroMQ server (`server.py`) — kept for potential Electron revival | Dormant |
+| Layer                | Component                                                                                 | Status  |
+| -------------------- | ----------------------------------------------------------------------------------------- | ------- |
+| **Web UI**           | `/papia` route in `skrebe-web`                                                            | Built   |
+| **Components**       | RecordButton, TranscriptPanel, BackendToggle, AudioVisualizer, RecordingTimer, ErrorState | Built   |
+| **Hooks**            | `useAudioRecorder`, `useTranscribe`, `useAudioAnalysis`                                   | Built   |
+| **Inference Server** | FastAPI on port 8000 (`packages/inference/src/http_server.py`)                            | Built   |
+| **Transcriber**      | Platform-aware wrapper: `mlx-whisper` (Apple Silicon) / `faster-whisper` (CUDA/CPU)       | Built   |
+| **Legacy Server**    | ZeroMQ server (`server.py`) — kept for potential Electron revival                         | Dormant |
 
 ### What's Not Built
 
@@ -46,14 +46,14 @@ The immediate priority is validating the existing stack end-to-end before buildi
 
 All deferred work is captured in the [Papia ASR Backlog](./10-product/backlog.md):
 
-| # | Theme | Scope |
-|---|-------|-------|
-| 1 | [E2E Integration Validation](./10-product/backlog.md#theme-1-e2e-integration-validation) | Live recording → transcription test, bug diagnosis |
-| 2 | [Inference Testing](./10-product/backlog.md#theme-2-inference-testing) | pytest for health endpoint + transcribe with fixture audio |
-| 3 | [Cloud ASR (Modal)](./10-product/backlog.md#theme-3-cloud-asr-modal) | Deploy serverless GPU endpoint, wire BackendToggle |
-| 4 | [Data Collection Pipeline](./10-product/backlog.md#theme-4-data-collection-pipeline) | GRN Bible audio, MFA alignment, pronunciation dictionary |
-| 5 | [Model Fine-tuning](./10-product/backlog.md#theme-5-model-fine-tuning) | LoRA on whisper-small, Optuna HPO, evaluation harness |
-| 6 | [ASR-Skrebe Handoff](./10-product/backlog.md#theme-6-asr-skrebe-handoff) | "Open in Editor" flow |
+| #   | Theme                                                                                    | Scope                                                      |
+| --- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| 1   | [E2E Integration Validation](./10-product/backlog.md#theme-1-e2e-integration-validation) | Live recording → transcription test, bug diagnosis         |
+| 2   | [Inference Testing](./10-product/backlog.md#theme-2-inference-testing)                   | pytest for health endpoint + transcribe with fixture audio |
+| 3   | [Cloud ASR (Modal)](./10-product/backlog.md#theme-3-cloud-asr-modal)                     | Deploy serverless GPU endpoint, wire BackendToggle         |
+| 4   | [Data Collection Pipeline](./10-product/backlog.md#theme-4-data-collection-pipeline)     | GRN Bible audio, MFA alignment, pronunciation dictionary   |
+| 5   | [Model Fine-tuning](./10-product/backlog.md#theme-5-model-fine-tuning)                   | LoRA on whisper-small, Optuna HPO, evaluation harness      |
+| 6   | [ASR-Skrebe Handoff](./10-product/backlog.md#theme-6-asr-skrebe-handoff)                 | "Open in Editor" flow                                      |
 
 Themes are roughly ordered by dependency (E2E first, fine-tuning last), but not strictly prioritized.
 
@@ -72,26 +72,27 @@ Themes are roughly ordered by dependency (E2E first, fine-tuning last), but not 
 **What "Theme 5 done" would mean concretely:**
 
 A binary `brava_adapter.bin` (≤150MB after INT8 quant) loaded by `transcriber.py` instead of vanilla `whisper-large-v3` with the `pt` token, producing transcripts that:
+
 - Output ALUPEC orthography (not Portuguese-style spellings)
 - Don't hallucinate English/Portuguese translations
 - Hit acceptable CER on a held-out set + pass native-speaker review on a Brava-dialect podcast
 
 **Realistic effort breakdown** (stripping the rosy phrasing from `kriolu-asr-research.md`'s 6-month solo-founder roadmap):
 
-| Workstream | Coding effort | Wall-clock | $ cost (GPU rental) | Non-engineering blockers |
-|---|---|---|---|---|
-| **Theme 4 prerequisite** (GRN download, MFA, ALUPEC text normalizer, MMS-TTS synth, manual MFA QA) | ~50–85h | 2–4 weeks | $0 until rental | GRN license clarification |
-| Cloud GPU env setup (RunPod/Lambda) | ~4h | 1 day | ~$0–10 | Account + payment |
-| Optuna-LoRA harness on `whisper-small` | ~16–24h | 1 week | ~$10–30 | None |
-| Baseline run + CER eval | ~8–16h coding + 12–24h GPU | 1 week | ~$15–40 | None |
-| Pseudo-labeling Teacher→Student loop | ~16–24h | 2 weeks (iterative) | ~$50–150 | None |
-| Scale-up to `whisper-large-v3` Optuna-LoRA | ~16–24h coding + 24–48h GPU | 1–2 weeks | ~$50–120 | None |
-| Quantize INT8 + MLX format conversion | ~4–8h | 2 days | ~$5 | None |
-| **Native-speaker eval round** | engineering ~4h, **human time: weeks** | weeks | $0 (or compensation budget) | **Coordination with Brava community — real and unscoped** |
-| Wire fine-tuned weights into `transcriber.py` | ~2–4h | half day | $0 | None |
-| **Model release ceremony** | ~8h | 1 week | $0 | **Community license, dialect-bias messaging, attribution** |
-| **Theme 5 subtotal (no Theme 4)** | **~70–110h coding** | **6–10 weeks elapsed** | **~$130–350** | Two big non-engineering items |
-| **Combined Theme 4 + Theme 5** | **~120–195h coding** | **2–3 months elapsed** | **~$130–350 + storage** | License, MFA QA, community eval, bias messaging |
+| Workstream                                                                                         | Coding effort                          | Wall-clock             | $ cost (GPU rental)         | Non-engineering blockers                                   |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------- | --------------------------- | ---------------------------------------------------------- |
+| **Theme 4 prerequisite** (GRN download, MFA, ALUPEC text normalizer, MMS-TTS synth, manual MFA QA) | ~50–85h                                | 2–4 weeks              | $0 until rental             | GRN license clarification                                  |
+| Cloud GPU env setup (RunPod/Lambda)                                                                | ~4h                                    | 1 day                  | ~$0–10                      | Account + payment                                          |
+| Optuna-LoRA harness on `whisper-small`                                                             | ~16–24h                                | 1 week                 | ~$10–30                     | None                                                       |
+| Baseline run + CER eval                                                                            | ~8–16h coding + 12–24h GPU             | 1 week                 | ~$15–40                     | None                                                       |
+| Pseudo-labeling Teacher→Student loop                                                               | ~16–24h                                | 2 weeks (iterative)    | ~$50–150                    | None                                                       |
+| Scale-up to `whisper-large-v3` Optuna-LoRA                                                         | ~16–24h coding + 24–48h GPU            | 1–2 weeks              | ~$50–120                    | None                                                       |
+| Quantize INT8 + MLX format conversion                                                              | ~4–8h                                  | 2 days                 | ~$5                         | None                                                       |
+| **Native-speaker eval round**                                                                      | engineering ~4h, **human time: weeks** | weeks                  | $0 (or compensation budget) | **Coordination with Brava community — real and unscoped**  |
+| Wire fine-tuned weights into `transcriber.py`                                                      | ~2–4h                                  | half day               | $0                          | None                                                       |
+| **Model release ceremony**                                                                         | ~8h                                    | 1 week                 | $0                          | **Community license, dialect-bias messaging, attribution** |
+| **Theme 5 subtotal (no Theme 4)**                                                                  | **~70–110h coding**                    | **6–10 weeks elapsed** | **~$130–350**               | Two big non-engineering items                              |
+| **Combined Theme 4 + Theme 5**                                                                     | **~120–195h coding**                   | **2–3 months elapsed** | **~$130–350 + storage**     | License, MFA QA, community eval, bias messaging            |
 
 **Cost figures don't cover:**
 
@@ -107,12 +108,12 @@ A binary `brava_adapter.bin` (≤150MB after INT8 quant) loaded by `transcriber.
 
 **Trigger conditions to un-park:**
 
-| Trigger | Why it matters |
-|---|---|
-| Partner / NGO with audio data + community ties | Unlocks Theme 4 prerequisite without solo data scraping; addresses data sovereignty concerns |
-| Grant or sponsor covering GPU + native-speaker eval costs | Removes the $130–350+ / weeks-of-coordination friction |
-| Clear product-market signal that ASR quality is the actual blocker for adoption | E.g., a translator pulling for it, a content team requesting batch transcription |
-| ASR becomes the primary product surface (e.g., podcast or radio archive use case) | Currently Skrebe is the primary surface; ASR is `/papia` adjacent |
+| Trigger                                                                           | Why it matters                                                                               |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Partner / NGO with audio data + community ties                                    | Unlocks Theme 4 prerequisite without solo data scraping; addresses data sovereignty concerns |
+| Grant or sponsor covering GPU + native-speaker eval costs                         | Removes the $130–350+ / weeks-of-coordination friction                                       |
+| Clear product-market signal that ASR quality is the actual blocker for adoption   | E.g., a translator pulling for it, a content team requesting batch transcription             |
+| ASR becomes the primary product surface (e.g., podcast or radio archive use case) | Currently Skrebe is the primary surface; ASR is `/papia` adjacent                            |
 
 **What does NOT trigger un-parking:**
 
@@ -121,12 +122,12 @@ A binary `brava_adapter.bin` (≤150MB after INT8 quant) loaded by `transcriber.
 
 ### Known Risks
 
-| Risk | Impact | Status |
-|------|--------|--------|
-| ~~E2E pipeline never validated~~ | — | **Closed** — spec 018 live E2E test |
-| ~~Inference package has zero tests~~ | — | **Closed** — 2 pytest files (spec 018) |
-| No Kriolu-specific model (using generic `pt` token) | High | **Open — Theme 5 parked 2026-05-05.** See [Parked Themes](#parked-themes) for trigger conditions to un-park. |
-| Cloud endpoint not deployed | Medium | Open — Theme 3 |
+| Risk                                                | Impact | Status                                                                                                       |
+| --------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------ |
+| ~~E2E pipeline never validated~~                    | —      | **Closed** — spec 018 live E2E test                                                                          |
+| ~~Inference package has zero tests~~                | —      | **Closed** — 2 pytest files (spec 018)                                                                       |
+| No Kriolu-specific model (using generic `pt` token) | High   | **Open — Theme 5 parked 2026-05-05.** See [Parked Themes](#parked-themes) for trigger conditions to un-park. |
+| Cloud endpoint not deployed                         | Medium | Open — Theme 3                                                                                               |
 
 ---
 
@@ -147,30 +148,30 @@ The Electron desktop app (`packages/desktop`) is deprioritized. Pre-pivot archit
 
 ## Key Documents
 
-| Document | Purpose |
-|----------|---------|
-| [Backlog](./10-product/backlog.md) | 6 themes with scope and cross-references |
-| [Web-First Plan](./20-architecture/web-first-plan.md) | Implementation plan for the post-pivot architecture |
-| [UI Design](./20-architecture/ui-design-papia-asr.md) | UI spec for the `/papia` route |
-| [Kriolu ASR Research](./30-research/kriolu-asr-research.md) | Linguistic analysis and research notes |
-| [ADR-0007](../adr/0007-asr-web-first-hybrid.md) | Web-first hybrid architecture decision |
+| Document                                                    | Purpose                                             |
+| ----------------------------------------------------------- | --------------------------------------------------- |
+| [Backlog](./10-product/backlog.md)                          | 6 themes with scope and cross-references            |
+| [Web-First Plan](./20-architecture/web-first-plan.md)       | Implementation plan for the post-pivot architecture |
+| [UI Design](./20-architecture/ui-design-papia-asr.md)       | UI spec for the `/papia` route                      |
+| [Kriolu ASR Research](./30-research/kriolu-asr-research.md) | Linguistic analysis and research notes              |
+| [ADR-0007](../adr/0007-asr-web-first-hybrid.md)             | Web-first hybrid architecture decision              |
 
 ### Pre-Pivot Docs (Partially Superseded)
 
 These contain valuable research on linguistics, data strategy, and model training, but their desktop architecture sections are outdated:
 
-| Document | Still Current | Outdated |
-|----------|---------------|----------|
-| [Technical Strategy](./20-architecture/technical-strategy.md) | Linguistics, data bootstrapping, training, risks | Electron/sidecar architecture |
-| [Stack Recommendation](./20-architecture/stack-recommendation.md) | Inference engines, training pipeline | Electron/PyInstaller/ZeroMQ |
-| [Tech Stack Proposal](./20-architecture/tech-stack-proposal.md) | Training pipeline, data processing | Electron/ZeroMQ/SQLite |
+| Document                                                          | Still Current                                    | Outdated                      |
+| ----------------------------------------------------------------- | ------------------------------------------------ | ----------------------------- |
+| [Technical Strategy](./20-architecture/technical-strategy.md)     | Linguistics, data bootstrapping, training, risks | Electron/sidecar architecture |
+| [Stack Recommendation](./20-architecture/stack-recommendation.md) | Inference engines, training pipeline             | Electron/PyInstaller/ZeroMQ   |
+| [Tech Stack Proposal](./20-architecture/tech-stack-proposal.md)   | Training pipeline, data processing               | Electron/ZeroMQ/SQLite        |
 
 ---
 
 ## Architecture Decision Records
 
-| ADR | Decision | Impact on ASR |
-|-----|----------|---------------|
+| ADR  | Decision                  | Impact on ASR                           |
+| ---- | ------------------------- | --------------------------------------- |
 | 0001 | Hybrid pnpm + uv monorepo | Active — ASR uses both package managers |
-| 0003 | ZeroMQ IPC | Superseded by 0007 |
-| 0007 | Web-first hybrid ASR | Active — defines current architecture |
+| 0003 | ZeroMQ IPC                | Superseded by 0007                      |
+| 0007 | Web-first hybrid ASR      | Active — defines current architecture   |

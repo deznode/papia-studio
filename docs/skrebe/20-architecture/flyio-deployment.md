@@ -15,32 +15,32 @@ Skrebe is deployed to [Fly.io](https://fly.io) as a containerized Next.js app us
 
 ### Compute (shared-cpu-1x, 512MB RAM)
 
-| Resource | Rate | Monthly (always-on) |
-|----------|------|---------------------|
-| shared-cpu-1x | $0.0028/hr | ~$2.02/mo |
-| 512MB RAM | ~$0.0035/hr | ~$2.50/mo |
-| **Total per machine** | | **~$4.52/mo** |
+| Resource              | Rate        | Monthly (always-on) |
+| --------------------- | ----------- | ------------------- |
+| shared-cpu-1x         | $0.0028/hr  | ~$2.02/mo           |
+| 512MB RAM             | ~$0.0035/hr | ~$2.50/mo           |
+| **Total per machine** |             | **~$4.52/mo**       |
 
 ### Auto-Stop Savings
 
 The app is configured with `auto_stop_machines = 'stop'` and `min_machines_running = 0`:
 
-| Scenario | Cost |
-|----------|------|
-| Always running (24/7) | ~$4.52/mo |
-| Stopped (no traffic) | ~$0.15/mo (rootfs storage only) |
-| Light usage (few hours/day) | < $1/mo |
+| Scenario                    | Cost                            |
+| --------------------------- | ------------------------------- |
+| Always running (24/7)       | ~$4.52/mo                       |
+| Stopped (no traffic)        | ~$0.15/mo (rootfs storage only) |
+| Light usage (few hours/day) | < $1/mo                         |
 
 Stopped machines are charged only for rootfs storage at $0.15/GB/month.
 
 ### Networking
 
-| Resource | Cost |
-|----------|------|
-| Shared IPv4 | Free |
-| Dedicated IPv4 | $2/mo (not allocated) |
-| Bandwidth egress (NA/EU) | $0.02/GB |
-| Inbound + same-region | Free |
+| Resource                 | Cost                  |
+| ------------------------ | --------------------- |
+| Shared IPv4              | Free                  |
+| Dedicated IPv4           | $2/mo (not allocated) |
+| Bandwidth egress (NA/EU) | $0.02/GB              |
+| Inbound + same-region    | Free                  |
 
 ### Estimated Monthly Cost
 
@@ -162,8 +162,8 @@ fly secrets set GOOGLE_GENERATIVE_AI_API_KEY=<key> -a skrebe
 
 ## Required Secret
 
-| Variable | Purpose |
-|----------|---------|
+| Variable                       | Purpose                                                   |
+| ------------------------------ | --------------------------------------------------------- |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | Server-side translation via Vercel AI SDK + Google Gemini |
 
 The app runs without this secret but translation features will be unavailable.
@@ -172,21 +172,21 @@ The app runs without this secret but translation features will be unavailable.
 
 The app serves two custom domains, both on Namecheap, both pointing to the same Fly.io IPs:
 
-| Domain | Role | Behavior |
-|--------|------|----------|
-| `papia.studio` | Primary | Serves the full app (Skrebe, ASR, dictionary) |
-| `skrebe.app` | Redirect | 301 redirects to `papia.studio` (path-preserving) |
+| Domain         | Role     | Behavior                                          |
+| -------------- | -------- | ------------------------------------------------- |
+| `papia.studio` | Primary  | Serves the full app (Skrebe, ASR, dictionary)     |
+| `skrebe.app`   | Redirect | 301 redirects to `papia.studio` (path-preserving) |
 
 ### DNS Records (both domains on Namecheap)
 
-| Domain | Type | Host | Value |
-|--------|------|------|-------|
-| papia.studio | A | @ | `66.241.124.113` |
-| papia.studio | AAAA | @ | `2a09:8280:1::d7:6831:0` |
-| skrebe.app | A | @ | `66.241.124.113` |
-| skrebe.app | AAAA | @ | `2a09:8280:1::d7:6831:0` |
-| skrebe.app | A | www | `66.241.124.113` |
-| skrebe.app | AAAA | www | `2a09:8280:1::d7:6831:0` |
+| Domain       | Type | Host | Value                    |
+| ------------ | ---- | ---- | ------------------------ |
+| papia.studio | A    | @    | `66.241.124.113`         |
+| papia.studio | AAAA | @    | `2a09:8280:1::d7:6831:0` |
+| skrebe.app   | A    | @    | `66.241.124.113`         |
+| skrebe.app   | AAAA | @    | `2a09:8280:1::d7:6831:0` |
+| skrebe.app   | A    | www  | `66.241.124.113`         |
+| skrebe.app   | AAAA | www  | `2a09:8280:1::d7:6831:0` |
 
 ### TLS Certificates
 
@@ -208,13 +208,13 @@ See [ADR-0010](../../adr/0010-skrebe-app-domain-redirect.md) for the decision ra
 
 ## Key Files
 
-| File | Purpose |
-|------|---------|
-| `packages/skrebe-web/fly.toml` | Fly.io app configuration |
-| `packages/skrebe-web/Dockerfile` | Multi-stage Docker build |
-| `scripts/deploy-skrebe.sh` | Deploy script with pre-flight checks |
-| `packages/skrebe-web/src/app/api/health/route.ts` | Health check endpoint |
-| `packages/skrebe-web/src/proxy.ts` | Domain redirect + Clerk auth (Next.js 16 proxy convention) |
+| File                                              | Purpose                                                    |
+| ------------------------------------------------- | ---------------------------------------------------------- |
+| `packages/skrebe-web/fly.toml`                    | Fly.io app configuration                                   |
+| `packages/skrebe-web/Dockerfile`                  | Multi-stage Docker build                                   |
+| `scripts/deploy-skrebe.sh`                        | Deploy script with pre-flight checks                       |
+| `packages/skrebe-web/src/app/api/health/route.ts` | Health check endpoint                                      |
+| `packages/skrebe-web/src/proxy.ts`                | Domain redirect + Clerk auth (Next.js 16 proxy convention) |
 
 ## Useful Commands
 

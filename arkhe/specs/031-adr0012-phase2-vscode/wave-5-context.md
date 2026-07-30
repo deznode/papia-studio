@@ -60,13 +60,13 @@ distribution + docs.
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-24 | esbuild bundler config | S | COMPLETED |
-| T-25 | `.vsix` package script | S | COMPLETED |
-| T-26 | GitHub Releases workflow | S | COMPLETED |
-| T-27 | README with sideload instructions | S | COMPLETED |
-| T-28 | Manual smoke fixtures + checklist | M | PARTIAL — manual dev-host run deferred to operator |
+| Task | Title                             | Effort | Status                                             |
+| ---- | --------------------------------- | ------ | -------------------------------------------------- |
+| T-24 | esbuild bundler config            | S      | COMPLETED                                          |
+| T-25 | `.vsix` package script            | S      | COMPLETED                                          |
+| T-26 | GitHub Releases workflow          | S      | COMPLETED                                          |
+| T-27 | README with sideload instructions | S      | COMPLETED                                          |
+| T-28 | Manual smoke fixtures + checklist | M      | PARTIAL — manual dev-host run deferred to operator |
 
 ### Files Changed
 
@@ -163,7 +163,7 @@ feat(vscode-papia): workspace lint + status bar + .vsix distribution (ADR-0012 P
   the workflow lands the VSIX. Combined with `generate_release_notes: true`,
   the draft body is pre-populated with the auto-generated changelog the
   operator can polish.
-- **`.vscodeignore` now also ignores `coverage/**` and `**/*.vsix`.** Without
+- **`.vscodeignore` now also ignores `coverage/**`and`**/\*.vsix`.** Without
   this, every fresh `pnpm test:coverage` run would inflate the next VSIX with
   the coverage HTML output, and rebuilding without `rm -f *.vsix` first
   would re-package an old VSIX into the new one.
@@ -290,7 +290,7 @@ feat(vscode-papia): workspace lint + status bar + .vsix distribution (ADR-0012 P
     GUI commands).
   - Markdown lint on the README itself was not run as a discrete step —
     the package has no markdown lint config and `pnpm -C packages/vscode-papia
-    lint` only covers `src/**/*.ts`.
+lint` only covers `src/**/*.ts`.
 - **Assumptions**:
   - The Releases page URL
     `https://github.com/joaquimscosta/papia-studio/releases` exists and is
@@ -324,8 +324,8 @@ feat(vscode-papia): workspace lint + status bar + .vsix distribution (ADR-0012 P
   - Operator has a working `code` (or `cursor`) CLI on `$PATH`. Standard for
     VS Code installs.
 - **Uncertainties**:
-  - The fixture's `mãn` token (a-tilde) may produce a *warning* rather than
-    an *error* per `TILDE_A_RULE.severity = 'warning'`. The smoke step text
+  - The fixture's `mãn` token (a-tilde) may produce a _warning_ rather than
+    an _error_ per `TILDE_A_RULE.severity = 'warning'`. The smoke step text
     says "warning" — matches the rule.
   - The "Cancel mid-run during workspace lint" step depends on the operator
     timing the cancel correctly. With only 1 file in the smoke folder, the
@@ -346,28 +346,28 @@ feat(vscode-papia): workspace lint + status bar + .vsix distribution (ADR-0012 P
 that don't require interactive UI verification are met with file:line
 evidence.
 
-| FR / Acceptance | Wave 5 implementation evidence |
-|---|---|
-| T-24 — `pnpm -C packages/vscode-papia build` produces `dist/extension.js` | `esbuild.config.mjs:9-19`, fresh build output: `dist/extension.js  1011.3kb / Done in 53ms` |
-| T-24 — Bundle size logged on every build | `esbuild.config.mjs:24-37` (`logBundleSize`), build output: `Bundle size: 1011 KB` |
-| T-24 — `external: ["vscode"]` prevents bundling VS Code API | `esbuild.config.mjs:14`, verified by `grep -c 'require("vscode")' dist/extension.js` → 4 |
-| T-24 — Watch mode toggle | `esbuild.config.mjs:4` (`isWatch`), `:39-43` (`ctx.watch()`) |
-| T-25 — `pnpm -C packages/vscode-papia package` produces a `.vsix` | `package.json:88` script, fresh output: `vscode-papia-0.1.0.vsix (6 files, 139.71 KB)` |
-| T-25 — VSIX size <2MB | 139.71 KB (compressed) — well inside |
-| T-25 — Inspecting the VSIX shows only intended files | vsce output lists: `[Content_Types].xml`, `extension.vsixmanifest`, `extension/changelog.md`, `extension/package.json`, `extension/readme.md`, `extension/dist/extension.js` |
-| T-26 — Workflow YAML structurally valid | `yq e '.on.push.tags[0]' …release-vscode-papia.yml` → `vscode-papia-v*` ✓ |
-| T-26 — Job uses `pnpm/action-setup@v4` and `actions/setup-node@v4` | Indirect via composite `./.github/actions/setup-node-pnpm` (`action.yml:18-22`) |
-| T-26 — `softprops/action-gh-release@v2` attaches the VSIX as draft | `release-vscode-papia.yml:74-80` (`uses:`, `draft: true`, `files:`) |
-| T-26 — Don't run on PRs | `release-vscode-papia.yml:3-6` (only `on: push: tags:`) |
-| T-27 — All settings/commands documented | `README.md` Settings table (6 rows) + Commands table (6 rows) |
-| T-27 — Sideload install + uninstall instructions | `README.md` "Install (sideload)" and trailing `code --uninstall-extension` |
-| T-27 — `papia.config.json` example + env-var fallback | `README.md` "Configuration: papia.config.json" + "API key resolution" |
-| T-27 — Known limitations section | `README.md` "Known limitations (v0)" — 5 bullets |
-| T-27 — README ≥80 lines | `wc -l packages/vscode-papia/README.md` → 137 ✓ |
-| T-28 — Smoke fixtures (one violation per major rule category) | `src/__tests__/fixtures/smoke/sample.md` covers `forbidden-char`, `function-word`, `calque`, `digraph`, `ka-negation` |
-| T-28 — `sample.papia.config.json` | `src/__tests__/fixtures/smoke/sample.papia.config.json` |
-| T-28 — 12-step checklist authored | `src/__tests__/fixtures/smoke/SMOKE.md` (14 steps including Cursor + clean-install) |
-| T-28 — Manual run | DEFERRED to operator |
+| FR / Acceptance                                                           | Wave 5 implementation evidence                                                                                                                                               |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-24 — `pnpm -C packages/vscode-papia build` produces `dist/extension.js` | `esbuild.config.mjs:9-19`, fresh build output: `dist/extension.js  1011.3kb / Done in 53ms`                                                                                  |
+| T-24 — Bundle size logged on every build                                  | `esbuild.config.mjs:24-37` (`logBundleSize`), build output: `Bundle size: 1011 KB`                                                                                           |
+| T-24 — `external: ["vscode"]` prevents bundling VS Code API               | `esbuild.config.mjs:14`, verified by `grep -c 'require("vscode")' dist/extension.js` → 4                                                                                     |
+| T-24 — Watch mode toggle                                                  | `esbuild.config.mjs:4` (`isWatch`), `:39-43` (`ctx.watch()`)                                                                                                                 |
+| T-25 — `pnpm -C packages/vscode-papia package` produces a `.vsix`         | `package.json:88` script, fresh output: `vscode-papia-0.1.0.vsix (6 files, 139.71 KB)`                                                                                       |
+| T-25 — VSIX size <2MB                                                     | 139.71 KB (compressed) — well inside                                                                                                                                         |
+| T-25 — Inspecting the VSIX shows only intended files                      | vsce output lists: `[Content_Types].xml`, `extension.vsixmanifest`, `extension/changelog.md`, `extension/package.json`, `extension/readme.md`, `extension/dist/extension.js` |
+| T-26 — Workflow YAML structurally valid                                   | `yq e '.on.push.tags[0]' …release-vscode-papia.yml` → `vscode-papia-v*` ✓                                                                                                    |
+| T-26 — Job uses `pnpm/action-setup@v4` and `actions/setup-node@v4`        | Indirect via composite `./.github/actions/setup-node-pnpm` (`action.yml:18-22`)                                                                                              |
+| T-26 — `softprops/action-gh-release@v2` attaches the VSIX as draft        | `release-vscode-papia.yml:74-80` (`uses:`, `draft: true`, `files:`)                                                                                                          |
+| T-26 — Don't run on PRs                                                   | `release-vscode-papia.yml:3-6` (only `on: push: tags:`)                                                                                                                      |
+| T-27 — All settings/commands documented                                   | `README.md` Settings table (6 rows) + Commands table (6 rows)                                                                                                                |
+| T-27 — Sideload install + uninstall instructions                          | `README.md` "Install (sideload)" and trailing `code --uninstall-extension`                                                                                                   |
+| T-27 — `papia.config.json` example + env-var fallback                     | `README.md` "Configuration: papia.config.json" + "API key resolution"                                                                                                        |
+| T-27 — Known limitations section                                          | `README.md` "Known limitations (v0)" — 5 bullets                                                                                                                             |
+| T-27 — README ≥80 lines                                                   | `wc -l packages/vscode-papia/README.md` → 137 ✓                                                                                                                              |
+| T-28 — Smoke fixtures (one violation per major rule category)             | `src/__tests__/fixtures/smoke/sample.md` covers `forbidden-char`, `function-word`, `calque`, `digraph`, `ka-negation`                                                        |
+| T-28 — `sample.papia.config.json`                                         | `src/__tests__/fixtures/smoke/sample.papia.config.json`                                                                                                                      |
+| T-28 — 12-step checklist authored                                         | `src/__tests__/fixtures/smoke/SMOKE.md` (14 steps including Cursor + clean-install)                                                                                          |
+| T-28 — Manual run                                                         | DEFERRED to operator                                                                                                                                                         |
 
 **Stage 2 (Code Quality)**: PASS
 
@@ -411,13 +411,13 @@ agent dispatched per orchestrator-mode default).
 
 Across all 5 waves:
 
-| Wave | Tasks | Status |
-|------|-------|--------|
-| 1 — `@papia/llm-core` extraction | T-01..T-07 | All COMPLETED |
-| 2 — Extension scaffold + per-file diagnostics | T-08..T-14 | All COMPLETED |
-| 3 — Code actions + commands (engine + LLM) | T-15..T-19 | All COMPLETED |
-| 4 — Workspace lint + status bar + wiring | T-20..T-23 | All COMPLETED |
-| 5 — Distribution + smoke | T-24..T-27 | COMPLETED; T-28 PARTIAL (manual run deferred) |
+| Wave                                          | Tasks      | Status                                        |
+| --------------------------------------------- | ---------- | --------------------------------------------- |
+| 1 — `@papia/llm-core` extraction              | T-01..T-07 | All COMPLETED                                 |
+| 2 — Extension scaffold + per-file diagnostics | T-08..T-14 | All COMPLETED                                 |
+| 3 — Code actions + commands (engine + LLM)    | T-15..T-19 | All COMPLETED                                 |
+| 4 — Workspace lint + status bar + wiring      | T-20..T-23 | All COMPLETED                                 |
+| 5 — Distribution + smoke                      | T-24..T-27 | COMPLETED; T-28 PARTIAL (manual run deferred) |
 
 **Total tasks:** 28; 27 fully completed, 1 partial pending operator action.
 
@@ -425,6 +425,7 @@ Across all 5 waves:
 llm-core 48, skrebe-web 301, vscode-papia 136. Zero regressions across waves.
 
 **Artefacts ready for the operator:**
+
 - `packages/vscode-papia/dist/extension.js` (1011 KB, esbuild CJS bundle)
 - `packages/vscode-papia/vscode-papia-0.1.0.vsix` (139.71 KB)
 - `.github/workflows/release-vscode-papia.yml` (tag-triggered, draft release)
@@ -472,25 +473,25 @@ deferred. To proceed:
 
 All 14 steps PASS, with 2 bugs found and fixed in-session.
 
-| Step | Description | Result |
-|------|-------------|--------|
-| 5 | Squiggles within ~500 ms | PASS |
-| 6 | Hover shows rule message + `ALUPEC_*` code | PASS |
-| 7 | Lightbulb (⌘.) shows engine `Fix:` action | PASS |
-| 8 | Apply engine fix replaces token, squiggle clears | PASS |
-| 9 | LLM `Suggest replacement…` | DEFERRED — `.env.local` is encrypted (`.env.local.enc.yaml`); covered by `suggest.test.ts` unit tests |
-| 10 | `ALUPEC: Lint Workspace` populates Problems panel | PASS |
-| 11 | Toggle `alupec.enableLLMSuggest` hides/shows suggest action | PASS |
-| 12 | `ALUPEC: Select Dialect` updates dialect, relints | PASS |
-| 13 | Status bar item visible, click opens Problems | PASS (after fix) |
-| 14 | Hides on non-md/mdx editors, returns on .md | PASS |
+| Step | Description                                                 | Result                                                                                                |
+| ---- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 5    | Squiggles within ~500 ms                                    | PASS                                                                                                  |
+| 6    | Hover shows rule message + `ALUPEC_*` code                  | PASS                                                                                                  |
+| 7    | Lightbulb (⌘.) shows engine `Fix:` action                   | PASS                                                                                                  |
+| 8    | Apply engine fix replaces token, squiggle clears            | PASS                                                                                                  |
+| 9    | LLM `Suggest replacement…`                                  | DEFERRED — `.env.local` is encrypted (`.env.local.enc.yaml`); covered by `suggest.test.ts` unit tests |
+| 10   | `ALUPEC: Lint Workspace` populates Problems panel           | PASS                                                                                                  |
+| 11   | Toggle `alupec.enableLLMSuggest` hides/shows suggest action | PASS                                                                                                  |
+| 12   | `ALUPEC: Select Dialect` updates dialect, relints           | PASS                                                                                                  |
+| 13   | Status bar item visible, click opens Problems               | PASS (after fix)                                                                                      |
+| 14   | Hides on non-md/mdx editors, returns on .md                 | PASS                                                                                                  |
 
 ### Bugs found and fixed in this session
 
 1. **`"type": "module"` activation failure** — `package.json` declared the
    package as ESM but `esbuild` outputs CJS, causing
    `Activating extension 'joaquimscosta.vscode-papia' failed: module is not
-   defined in ES module scope`. Fixed by removing `"type": "module"`. The
+defined in ES module scope`. Fixed by removing `"type": "module"`. The
    `.mjs` config files (eslint, esbuild) keep their explicit ESM via
    extension. `import.meta.url` usage is confined to one test file; vitest
    handles ESM regardless of package.json `"type"`.
@@ -534,12 +535,12 @@ code --user-data-dir /tmp/vscode-papia-smoke \
 
 Spot-checked four critical behaviors in the fresh-profile window — all PASS:
 
-| Spot-check | Result |
-|------------|--------|
-| Squiggles appear within ~500 ms | PASS |
+| Spot-check                                                         | Result                                                          |
+| ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Squiggles appear within ~500 ms                                    | PASS                                                            |
 | Compact status bar populated without reload or right-click un-hide | PASS (confirms both bug fixes baked into the packaged artefact) |
-| `⌘.` on `mas` shows `Fix: ma` engine action | PASS |
-| `ALUPEC: Lint Workspace` populates Problems panel | PASS |
+| `⌘.` on `mas` shows `Fix: ma` engine action                        | PASS                                                            |
+| `ALUPEC: Lint Workspace` populates Problems panel                  | PASS                                                            |
 
 Conclusion: the packaged `.vsix` is shippable.
 

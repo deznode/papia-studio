@@ -26,9 +26,9 @@ Wave 5 was the gate decision. Per Wave 4 measurements, the experiment failed bot
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-09 | Gate decision + outcome documentation | M | COMPLETED (FAIL outcome — partial-keep disposition) |
+| Task | Title                                 | Effort | Status                                              |
+| ---- | ------------------------------------- | ------ | --------------------------------------------------- |
+| T-09 | Gate decision + outcome documentation | M      | COMPLETED (FAIL outcome — partial-keep disposition) |
 
 ### Files Changed (this wave)
 
@@ -79,6 +79,7 @@ None. The experiment runs entirely on `main` per spec; final commit decision bel
 ## Confessions — Wave 5
 
 ### T-09: Gate decision + outcome documentation
+
 - **Shortcuts**: Wrote `result.md` and the ADR addendum from working memory rather than re-deriving the metrics from the audit log files. The metrics in `result.md` are pulled from the figures the wave-4 context already aggregated; verified against the raw run logs at write time. No fabrication, but also not a from-scratch re-read of every CSV row.
 - **Assumptions**: That the operator's "option 3" choice means literally what the option text said: revert `extract_dictionary.py`, revert the regenerated wordlist, keep `pyproject.toml` and `uv.lock`. Did not solicit second confirmation before `git checkout` — destructive operation, but explicitly authorized by the menu pick.
 - **Uncertainties**:
@@ -101,14 +102,14 @@ None. The experiment runs entirely on `main` per spec; final commit decision bel
 
 ## Experiment Outcome — TL;DR
 
-| Question | Answer |
-|---|---|
-| Did the upstream Docling config fix the leakage? | **No.** 78 blocks vs <30 target; Kitchen/konki cohort unchanged. |
-| Did anything else regress? | **Yes.** Wave 1 lock churn swapped `ocrmac` for `rapidocr`, breaking 4 data-quality tests on the regenerated wordlist. |
-| What survives the experiment in-tree? | Docling pin `>=2.91,<3` and the resolved lock at `2.92.0`. Both unstaged-modified, awaiting the operator's commit decision. |
-| What got reverted? | `extract_dictionary.py` config change and the regenerated `alupec-wordlist.json`. |
-| What's documented for the future? | `result.md` (full outcome), ADR-0011 addendum (so this isn't re-tried), `next-actions.md` "User-Added" (rapidocr precondition + lock disposition). |
-| What does this mean for ADR-0011 Phase 0? | **Full scope retained.** Phase 0 (downstream gloss-leakage cleanup) was the only path forward; this experiment confirmed it. |
+| Question                                         | Answer                                                                                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Did the upstream Docling config fix the leakage? | **No.** 78 blocks vs <30 target; Kitchen/konki cohort unchanged.                                                                                   |
+| Did anything else regress?                       | **Yes.** Wave 1 lock churn swapped `ocrmac` for `rapidocr`, breaking 4 data-quality tests on the regenerated wordlist.                             |
+| What survives the experiment in-tree?            | Docling pin `>=2.91,<3` and the resolved lock at `2.92.0`. Both unstaged-modified, awaiting the operator's commit decision.                        |
+| What got reverted?                               | `extract_dictionary.py` config change and the regenerated `alupec-wordlist.json`.                                                                  |
+| What's documented for the future?                | `result.md` (full outcome), ADR-0011 addendum (so this isn't re-tried), `next-actions.md` "User-Added" (rapidocr precondition + lock disposition). |
+| What does this mean for ADR-0011 Phase 0?        | **Full scope retained.** Phase 0 (downstream gloss-leakage cleanup) was the only path forward; this experiment confirmed it.                       |
 
 ---
 

@@ -14,6 +14,7 @@ This document provides context priming for implementing `ka` negation validation
 ### Why This Matters
 
 In Kriolu, `ka` is the standard negation marker and must appear **before the verb** (preverbal position). Incorrect placement or usage of `ka` indicates:
+
 - Portuguese interference (using "não" patterns)
 - Grammatical errors in translation
 - Potential misunderstanding of Kriolu syntax
@@ -52,45 +53,45 @@ The canonical negation structure in Kriolu:
 Subject + ka + (TMA) + Verb + (Complement)
 ```
 
-| Component | Optional | Example |
-|-----------|----------|---------|
-| Subject | Yes (can be null) | N, El, Nos, Kes |
-| ka | Required for negation | ka |
-| TMA marker | Yes | ta, sta, sa, ba |
-| Verb | Required | kume, bebe, papia |
-| Complement | Yes | pes, agu, kriolu |
+| Component  | Optional              | Example           |
+| ---------- | --------------------- | ----------------- |
+| Subject    | Yes (can be null)     | N, El, Nos, Kes   |
+| ka         | Required for negation | ka                |
+| TMA marker | Yes                   | ta, sta, sa, ba   |
+| Verb       | Required              | kume, bebe, papia |
+| Complement | Yes                   | pes, agu, kriolu  |
 
 ### 2.3 Negation Examples
 
-| Pattern | Example | Translation | Status |
-|---------|---------|-------------|--------|
-| S + ka + V | N ka kume | I don't eat | ✅ |
-| S + ka + TMA + V | N ka ta kume | I'm not eating | ✅ |
-| S + ka + V + O | N ka kume pes | I don't eat fish | ✅ |
-| NPI + ka + V | Ningen ka ben | No one came | ✅ |
-| ka + Adj | Ka bon | Not good | ⚠️ Colloquial |
-| ka alone | Ka! | No! | ✅ Interjection |
+| Pattern          | Example       | Translation      | Status          |
+| ---------------- | ------------- | ---------------- | --------------- |
+| S + ka + V       | N ka kume     | I don't eat      | ✅              |
+| S + ka + TMA + V | N ka ta kume  | I'm not eating   | ✅              |
+| S + ka + V + O   | N ka kume pes | I don't eat fish | ✅              |
+| NPI + ka + V     | Ningen ka ben | No one came      | ✅              |
+| ka + Adj         | Ka bon        | Not good         | ⚠️ Colloquial   |
+| ka alone         | Ka!           | No!              | ✅ Interjection |
 
 ### 2.4 Portuguese Interference Patterns
 
 Common errors from Portuguese influence:
 
-| Wrong (Portuguese) | Correct (Kriolu) | Issue |
-|--------------------|------------------|-------|
-| N não kume | N ka kume | "não" instead of "ka" |
-| N kume não | N ka kume | Post-verbal negation |
-| Não ten | Ka ten | Missing subject allowance |
-| N nada kume | N ka kume nada | NPI before ka |
+| Wrong (Portuguese) | Correct (Kriolu) | Issue                     |
+| ------------------ | ---------------- | ------------------------- |
+| N não kume         | N ka kume        | "não" instead of "ka"     |
+| N kume não         | N ka kume        | Post-verbal negation      |
+| Não ten            | Ka ten           | Missing subject allowance |
+| N nada kume        | N ka kume nada   | NPI before ka             |
 
 ### 2.5 NPIs (Negative Polarity Items)
 
-| NPI | Meaning | Must co-occur with ka |
-|--------|---------|----------------------|
-| ningen | no one, nobody | Yes |
-| nada | nothing | Yes |
-| nunka | never | Yes |
-| nin... nin | neither... nor | Yes |
-| ninhun | no (determiner) | Yes |
+| NPI        | Meaning         | Must co-occur with ka |
+| ---------- | --------------- | --------------------- |
+| ningen     | no one, nobody  | Yes                   |
+| nada       | nothing         | Yes                   |
+| nunka      | never           | Yes                   |
+| nin... nin | neither... nor  | Yes                   |
+| ninhun     | no (determiner) | Yes                   |
 
 ---
 
@@ -113,8 +114,8 @@ Extract verbs from the Peace Corps dictionary (already extracted in Phase 1b):
 ```typescript
 // Filter word list for verbs
 const verbs = wordList.entries
-  .filter(e => e.pos === 'verb')
-  .map(e => e.word.toLowerCase());
+  .filter((e) => e.pos === "verb")
+  .map((e) => e.word.toLowerCase());
 
 // Check if ka is followed by a verb
 function isValidKaPosition(text: string, kaIndex: number): boolean {
@@ -132,19 +133,19 @@ Use pattern matching for common ka constructions:
 
 ```typescript
 const VALID_KA_PATTERNS = [
-  /\bka\s+ta\b/,      // ka ta (ka + TMA)
-  /\bka\s+sta\b/,     // ka sta
-  /\bka\s+sa\b/,      // ka sa
-  /\bka\s+ba\b/,      // ka ba (past)
-  /\bka\s+al\b/,      // ka al (future)
-  /\bka\s+ten\b/,     // ka ten (common: doesn't have)
-  /\bka\s+e\b/,       // ka e (isn't)
-  /\bka\s+ta\s+\w+/,  // ka ta + word
+  /\bka\s+ta\b/, // ka ta (ka + TMA)
+  /\bka\s+sta\b/, // ka sta
+  /\bka\s+sa\b/, // ka sa
+  /\bka\s+ba\b/, // ka ba (past)
+  /\bka\s+al\b/, // ka al (future)
+  /\bka\s+ten\b/, // ka ten (common: doesn't have)
+  /\bka\s+e\b/, // ka e (isn't)
+  /\bka\s+ta\s+\w+/, // ka ta + word
 ];
 
 const INVALID_KA_PATTERNS = [
-  /\w+\s+ka$/,        // word ka (post-verbal)
-  /^ka\s+[A-Z]/,      // Ka + capitalized (sentence start without subject)
+  /\w+\s+ka$/, // word ka (post-verbal)
+  /^ka\s+[A-Z]/, // Ka + capitalized (sentence start without subject)
 ];
 ```
 
@@ -164,16 +165,16 @@ function validateKaPosition(text: string, kaIndex: number): ValidationResult {
   const nextWord = extractNextWord(text, kaIndex);
 
   // High confidence: followed by TMA marker
-  if (isTMAMarker(nextWord)) return { valid: true, confidence: 'high' };
+  if (isTMAMarker(nextWord)) return { valid: true, confidence: "high" };
 
   // High confidence: followed by known verb
-  if (isKnownVerb(nextWord)) return { valid: true, confidence: 'high' };
+  if (isKnownVerb(nextWord)) return { valid: true, confidence: "high" };
 
   // High confidence: followed by known non-verb (noun/adj)
-  if (isKnownNonVerb(nextWord)) return { valid: false, confidence: 'high' };
+  if (isKnownNonVerb(nextWord)) return { valid: false, confidence: "high" };
 
   // Low confidence: unknown word
-  return { valid: null, confidence: 'low' };
+  return { valid: null, confidence: "low" };
 }
 ```
 
@@ -192,16 +193,16 @@ Leverage the existing word list to create verb and non-verb sets:
 export function getVerbs(): Set<string> {
   return new Set(
     wordList.entries
-      .filter(e => e.pos === 'verb')
-      .map(e => e.word.toLowerCase())
+      .filter((e) => e.pos === "verb")
+      .map((e) => e.word.toLowerCase())
   );
 }
 
 export function getNonVerbs(): Set<string> {
   return new Set(
     wordList.entries
-      .filter(e => e.pos && e.pos !== 'verb')
-      .map(e => e.word.toLowerCase())
+      .filter((e) => e.pos && e.pos !== "verb")
+      .map((e) => e.word.toLowerCase())
   );
 }
 ```
@@ -212,10 +213,10 @@ export function getNonVerbs(): Set<string> {
 // packages/text-core/src/alupec/rules/ka-negation.ts
 
 export const KA_NEGATION_RULE: ALUPECRule = {
-  id: 'ALUPEC_NEGATION_KA',
-  name: 'ka Negation Position',
-  category: 'grammar',
-  severity: 'error',
+  id: "ALUPEC_NEGATION_KA",
+  name: "ka Negation Position",
+  category: "grammar",
+  severity: "error",
   message: "The negation marker 'ka' should appear before a verb or TMA marker",
   pattern: /\bka\b/gi,
 
@@ -231,7 +232,7 @@ export const KA_NEGATION_RULE: ALUPECRule = {
     if (isKnownNonVerb(nextWord)) {
       return {
         message: `'ka' should be followed by a verb, not '${nextWord}'`,
-        severity: 'error',
+        severity: "error",
       };
     }
 
@@ -246,26 +247,31 @@ export const KA_NEGATION_RULE: ALUPECRule = {
 ```typescript
 // packages/text-core/src/alupec/rules/NPI-concord.ts
 
-const NPI_WORDS = ['ningen', 'nada', 'nunka', 'ninhun'];
+const NPI_WORDS = ["ningen", "nada", "nunka", "ninhun"];
 
 export const NPI_CONCORD_RULE: ALUPECDocumentRule = {
-  id: 'ALUPEC_NPI_CONCORD',
-  name: 'NPI Negative Concord',
-  category: 'grammar',
-  severity: 'error',
-  scope: 'sentence',
-  message: "NPIs like '{found}' require the negation marker 'ka' in the same clause",
+  id: "ALUPEC_NPI_CONCORD",
+  name: "NPI Negative Concord",
+  category: "grammar",
+  severity: "error",
+  scope: "sentence",
+  message:
+    "NPIs like '{found}' require the negation marker 'ka' in the same clause",
 
   check: (sentence: string) => {
-    const hasNpi = NPI_WORDS.some(nw => sentence.toLowerCase().includes(nw));
+    const hasNpi = NPI_WORDS.some((nw) => sentence.toLowerCase().includes(nw));
     const hasKa = /\bka\b/i.test(sentence);
 
     if (hasNpi && !hasKa) {
-      const npiWord = NPI_WORDS.find(nw => sentence.toLowerCase().includes(nw));
-      return [{
-        found: npiWord,
-        message: `NPI '${npiWord}' requires 'ka' in the same sentence`,
-      }];
+      const npiWord = NPI_WORDS.find((nw) =>
+        sentence.toLowerCase().includes(nw)
+      );
+      return [
+        {
+          found: npiWord,
+          message: `NPI '${npiWord}' requires 'ka' in the same sentence`,
+        },
+      ];
     }
 
     return [];
@@ -287,6 +293,7 @@ jq '.entries | group_by(.pos) | map({pos: .[0].pos, count: length})' alupec-word
 ```
 
 Expected output:
+
 - verb: ~800-1000 entries
 - noun: ~2000 entries
 - adj: ~400 entries
@@ -296,22 +303,22 @@ Expected output:
 
 If verb coverage is low, manually add these high-frequency verbs:
 
-| Verb | Meaning | Frequency |
-|------|---------|-----------|
-| ten | have | Very high |
-| e | be | Very high |
-| ta | be (progressive) | High |
-| sta | be (locative) | High |
-| kume | eat | High |
-| bebe | drink | High |
-| papia | speak | High |
-| ba | go | High |
-| ben | come | High |
-| faze | do/make | High |
-| da | give | High |
-| poi | put | Medium |
-| odja | see | Medium |
-| ofo | hear | Medium |
+| Verb  | Meaning          | Frequency |
+| ----- | ---------------- | --------- |
+| ten   | have             | Very high |
+| e     | be               | Very high |
+| ta    | be (progressive) | High      |
+| sta   | be (locative)    | High      |
+| kume  | eat              | High      |
+| bebe  | drink            | High      |
+| papia | speak            | High      |
+| ba    | go               | High      |
+| ben   | come             | High      |
+| faze  | do/make          | High      |
+| da    | give             | High      |
+| poi   | put              | Medium    |
+| odja  | see              | Medium    |
+| ofo   | hear             | Medium    |
 
 ---
 
@@ -366,11 +373,11 @@ N ka want es.                 # Mixed - defer to user
 
 ## 7. Performance Considerations
 
-| Metric | Target | Notes |
-|--------|--------|-------|
-| Verb lookup | O(1) | Use Set for verb list |
-| Pattern matching | O(n) | Single pass for ka occurrences |
-| False positive rate | <10% | Only flag high-confidence cases |
+| Metric              | Target | Notes                           |
+| ------------------- | ------ | ------------------------------- |
+| Verb lookup         | O(1)   | Use Set for verb list           |
+| Pattern matching    | O(n)   | Single pass for ka occurrences  |
+| False positive rate | <10%   | Only flag high-confidence cases |
 
 ---
 
@@ -378,7 +385,7 @@ N ka want es.                 # Mixed - defer to user
 
 ### Primary Sources
 
-1. **Pratas, F. (2018)**. "Elements of denial in Capeverdean: the negator ka and the properties of NPIs." In Déprez & Henri (eds) *Negation and Negative Dependencies in Creole Languages*. John Benjamins.
+1. **Pratas, F. (2018)**. "Elements of denial in Capeverdean: the negator ka and the properties of NPIs." In Déprez & Henri (eds) _Negation and Negative Dependencies in Creole Languages_. John Benjamins.
    - URL: https://www.clul.ulisboa.pt/files/fernanda_pratas/Pratas_2018_negation_in_Capeverdean.pdf
    - Key insight: Cape Verdean is a strict Negative Concord language
 

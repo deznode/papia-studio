@@ -24,6 +24,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** Replace the current `/` (Skrebe app) with a marketing landing page that introduces Papia Studio as a multi-product hub.
 
 **Acceptance Criteria:**
+
 - [ ] `/` renders a marketing page (Hero + ToolGrid + MarketingHeader + Footer) for signed-out users
 - [ ] No Skrebe-specific chrome (PanuDiTerra, FlagBarFooter, NavLinks) appears on `/`
 - [ ] `<title>` is "Papia Studio — Bu ta papia. Nu ta skrebe." (no Skrebe wording in `<head>`)
@@ -34,6 +35,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** The existing app entry point (currently at `/`) moves to `/skrebe` without functional changes. All other app routes remain at the same paths but render under a new `(app)` route group with full app chrome.
 
 **Acceptance Criteria:**
+
 - [ ] `/skrebe` renders identically to today's `/` (bundle list, PanuDiTerra background, FlagBarFooter when theme active)
 - [ ] `/editor/[id]`, `/papia`, `/dictionary`, `/settings` continue to render with app chrome
 - [ ] All `@/...` imports resolve after route moves
@@ -44,6 +46,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** Signed-in users hitting `/` are redirected to `/skrebe` so they land at the app entry point they expect.
 
 **Acceptance Criteria:**
+
 - [ ] `/` (signed-in): server-component `auth()` check redirects to `/skrebe` with HTTP 307 (Next.js `redirect()` default in Server Components)
 - [ ] `/` (signed-out): renders the marketing landing
 - [ ] Redirect works in local dev with `PAPIA_LOCAL_MODE` enabled (does NOT rely on Clerk middleware)
@@ -54,6 +57,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** The landing surfaces 6 Papia Studio tools in a grid. Each card shows tool name, one-line description, audience badge(s), and a CTA. External targets (npm, marketplace) open in a new tab. Optional install snippets render in a code block.
 
 **Acceptance Criteria:**
+
 - [ ] Grid renders exactly these 6 tools: Skrebe, Papia ASR, Dictionary, papia CLI, vscode-papia, cspell-kea
 - [ ] Each card has: name (h3), description, audience badge(s), CTA button
 - [ ] CTAs link to: `/skrebe`, `/papia`, `/dictionary`, npm `@papia/text-cli`, marketplace `joaquimscosta.vscode-papia`, npm `@papia/cspell-kea`
@@ -67,6 +71,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** Cards render in a slightly scattered initial state (small offsets + slight rotation per card). On hover anywhere over the grid (or keyboard focus into any card), cards snap into a clean grid layout. Pure Tailwind transforms; no JS animation lib. Respects `prefers-reduced-motion`.
 
 **Acceptance Criteria:**
+
 - [ ] Each card has a hand-tuned scattered transform (translate-x, translate-y, rotate) on first paint
 - [ ] Hovering anywhere over the grid container snaps all cards to their final grid cells (`group-hover`)
 - [ ] Keyboard focus into any card also triggers the snap (`group-focus-within`)
@@ -80,6 +85,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** All internal links and `router.push()` calls that previously pointed at `/` are updated to `/skrebe` to match the new app location.
 
 **Acceptance Criteria:**
+
 - [ ] `src/lib/nav-items.ts` `Home` entry uses `href: "/skrebe"`
 - [ ] `src/components/NavLinks.tsx` active matcher no longer special-cases `href === "/"`
 - [ ] `src/app/(app)/editor/[id]/page.tsx` uses `router.push("/skrebe")`
@@ -91,6 +97,7 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 **Description:** Each `(app)` route exports a `metadata` object so the document `<title>` reads correctly via the root layout's `title.template`. Existing Skrebe Open Graph metadata is preserved on `/skrebe`.
 
 **Acceptance Criteria:**
+
 - [ ] Root layout sets `title.template = "%s — Papia Studio"`
 - [ ] `(app)/skrebe/page.tsx` exports `metadata` with `title: "Skrebe"` and preserves existing Skrebe `openGraph`
 - [ ] `(app)/papia/page.tsx`, `dictionary/page.tsx`, `settings/page.tsx` each export `metadata` with appropriate `title`
@@ -103,28 +110,34 @@ Add a Papia Studio marketing landing page at `/`, moving the existing Skrebe app
 ## Constraints
 
 ### Performance
+
 - Marketing route is `force-dynamic` for v1 (acceptable; matches root layout default). One `auth()` call per render.
 - Scattered-snap animation runs on `transform` only — composited, no layout/paint.
 
 ### Security
+
 - `auth()` check happens server-side; no client-side user state exposed before redirect.
 - External CTAs use `rel="noopener noreferrer"` to avoid window opener access and prevent referrer leakage to public destinations.
 - No CSP changes (`next.config.ts` untouched).
 
 ### Compatibility
+
 - Existing `/skrebe` (renamed from `/`) must render byte-identical to current `/` for signed-in users.
 - All existing tests in `packages/skrebe-web/__tests__/` must pass unchanged.
 - Existing Clerk middleware (`src/proxy.ts`) unchanged — already covers all paths.
 
 ### Accessibility
+
 - Animation respects `prefers-reduced-motion: reduce` (no transforms, no transition).
 - Keyboard focus triggers snap via `group-focus-within` so keyboard users see the same end state hover users do.
 - Cards are individually focusable links (CTA is the focusable element; whole card is not made into a link).
 
 ### Dependencies
+
 - **No new dependencies.** Reuse `Card`, `Badge`, `Button` from `src/components/ui/`. Reuse `FlagBar` for marketing footer. Reuse `auth()` from `@clerk/nextjs/server`.
 
 ### Scope (Lean v1)
+
 - Single landing page only — no per-product detail pages
 - No i18n toggle or language switcher (Kriolu hero is hardcoded)
 - No blog, newsletter, contact form, or analytics events specific to marketing

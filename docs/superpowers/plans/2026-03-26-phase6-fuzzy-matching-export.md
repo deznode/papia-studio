@@ -14,33 +14,34 @@
 
 ### New Files (4)
 
-| File | Responsibility |
-|------|---------------|
-| `packages/text-core/src/tm/fuzzy.ts` | `wordEditDistance()` + `tmLookupFuzzy()` — word-level edit distance and fuzzy TM matching |
-| `packages/text-core/src/tm/fuzzy.test.ts` | Tests for fuzzy matching: similarity scores, bands, threshold, sorting, performance |
-| `packages/skrebe-web/src/lib/storage/tmx-export.ts` | `exportTMX()` + `importTMX()` — TMX 1.4b XML serialization and parsing |
-| `packages/skrebe-web/src/components/Settings/TranslationMemorySection.tsx` | TM settings card: entry count, threshold slider, export/import/clear buttons |
+| File                                                                       | Responsibility                                                                            |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `packages/text-core/src/tm/fuzzy.ts`                                       | `wordEditDistance()` + `tmLookupFuzzy()` — word-level edit distance and fuzzy TM matching |
+| `packages/text-core/src/tm/fuzzy.test.ts`                                  | Tests for fuzzy matching: similarity scores, bands, threshold, sorting, performance       |
+| `packages/skrebe-web/src/lib/storage/tmx-export.ts`                        | `exportTMX()` + `importTMX()` — TMX 1.4b XML serialization and parsing                    |
+| `packages/skrebe-web/src/components/Settings/TranslationMemorySection.tsx` | TM settings card: entry count, threshold slider, export/import/clear buttons              |
 
 ### Modified Files (10)
 
-| File | Change |
-|------|--------|
-| `packages/text-core/src/tm/lookup.ts` | Add `tmLookup()` unified function (exact first, then fuzzy fallback) |
-| `packages/text-core/src/tm/index.ts` | Export `tmLookupFuzzy`, `tmLookup` |
-| `packages/text-core/src/index.ts` | Export `tmLookupFuzzy`, `tmLookup` |
-| `packages/text-core/src/bundle/types.ts` | Add optional `translationMemory?: TMEntry[]` field to `DocumentBundle` |
-| `packages/skrebe-web/src/lib/storage/export.ts` | Include TM snapshot on bundle export; merge TM entries on import |
-| `packages/skrebe-web/src/services/translateWithTM.ts` | Replace `tmIndex` exact-only lookup with `tmLookup()` (exact + fuzzy) |
-| `packages/skrebe-web/src/lib/settings/types.ts` | Add `tmFuzzyThreshold` to `AppSettings` and `STORAGE_KEYS` |
-| `packages/skrebe-web/src/lib/settings/defaults.ts` | Add `tmFuzzyThreshold: 75` default |
-| `packages/skrebe-web/src/context/SettingsContext.tsx` | Add `setTMFuzzyThreshold` setter |
-| `packages/skrebe-web/src/components/Settings/SettingsPage.tsx` | Add `<TranslationMemorySection />` |
+| File                                                           | Change                                                                 |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `packages/text-core/src/tm/lookup.ts`                          | Add `tmLookup()` unified function (exact first, then fuzzy fallback)   |
+| `packages/text-core/src/tm/index.ts`                           | Export `tmLookupFuzzy`, `tmLookup`                                     |
+| `packages/text-core/src/index.ts`                              | Export `tmLookupFuzzy`, `tmLookup`                                     |
+| `packages/text-core/src/bundle/types.ts`                       | Add optional `translationMemory?: TMEntry[]` field to `DocumentBundle` |
+| `packages/skrebe-web/src/lib/storage/export.ts`                | Include TM snapshot on bundle export; merge TM entries on import       |
+| `packages/skrebe-web/src/services/translateWithTM.ts`          | Replace `tmIndex` exact-only lookup with `tmLookup()` (exact + fuzzy)  |
+| `packages/skrebe-web/src/lib/settings/types.ts`                | Add `tmFuzzyThreshold` to `AppSettings` and `STORAGE_KEYS`             |
+| `packages/skrebe-web/src/lib/settings/defaults.ts`             | Add `tmFuzzyThreshold: 75` default                                     |
+| `packages/skrebe-web/src/context/SettingsContext.tsx`          | Add `setTMFuzzyThreshold` setter                                       |
+| `packages/skrebe-web/src/components/Settings/SettingsPage.tsx` | Add `<TranslationMemorySection />`                                     |
 
 ---
 
 ## Task 1: Fuzzy Matching — Word-Level Edit Distance (6A)
 
 **Files:**
+
 - Create: `packages/text-core/src/tm/fuzzy.ts`
 - Create: `packages/text-core/src/tm/fuzzy.test.ts`
 
@@ -50,33 +51,37 @@
 
 ```typescript
 // packages/text-core/src/tm/fuzzy.test.ts
-import { describe, it, expect } from 'vitest';
-import { tmLookupFuzzy, wordEditDistance } from './fuzzy';
-import type { TMEntry } from './types';
+import { describe, it, expect } from "vitest";
+import { tmLookupFuzzy, wordEditDistance } from "./fuzzy";
+import type { TMEntry } from "./types";
 
-describe('wordEditDistance', () => {
-  it('returns 0 for identical word arrays', () => {
-    expect(wordEditDistance(['hello', 'world'], ['hello', 'world'])).toBe(0);
+describe("wordEditDistance", () => {
+  it("returns 0 for identical word arrays", () => {
+    expect(wordEditDistance(["hello", "world"], ["hello", "world"])).toBe(0);
   });
 
-  it('returns insertion count for empty vs non-empty', () => {
-    expect(wordEditDistance([], ['hello', 'world'])).toBe(2);
-    expect(wordEditDistance(['hello'], [])).toBe(1);
+  it("returns insertion count for empty vs non-empty", () => {
+    expect(wordEditDistance([], ["hello", "world"])).toBe(2);
+    expect(wordEditDistance(["hello"], [])).toBe(1);
   });
 
-  it('returns 1 for single word substitution', () => {
-    expect(wordEditDistance(['hello', 'world'], ['hello', 'earth'])).toBe(1);
+  it("returns 1 for single word substitution", () => {
+    expect(wordEditDistance(["hello", "world"], ["hello", "earth"])).toBe(1);
   });
 
-  it('returns 1 for single word insertion', () => {
-    expect(wordEditDistance(['hello', 'world'], ['hello', 'big', 'world'])).toBe(1);
+  it("returns 1 for single word insertion", () => {
+    expect(
+      wordEditDistance(["hello", "world"], ["hello", "big", "world"])
+    ).toBe(1);
   });
 
-  it('returns 1 for single word deletion', () => {
-    expect(wordEditDistance(['hello', 'big', 'world'], ['hello', 'world'])).toBe(1);
+  it("returns 1 for single word deletion", () => {
+    expect(
+      wordEditDistance(["hello", "big", "world"], ["hello", "world"])
+    ).toBe(1);
   });
 
-  it('returns 0 for two empty arrays', () => {
+  it("returns 0 for two empty arrays", () => {
     expect(wordEditDistance([], [])).toBe(0);
   });
 });
@@ -93,10 +98,10 @@ Expected: FAIL — `wordEditDistance` not found
 
 ```typescript
 // packages/text-core/src/tm/fuzzy.ts
-import { tokenizeWords } from '../tokenizer/tokenize-words';
-import { normalizeText } from '../tokenizer/normalize';
-import type { TMEntry } from './types';
-import type { TMLookupResult } from './lookup';
+import { tokenizeWords } from "../tokenizer/tokenize-words";
+import { normalizeText } from "../tokenizer/normalize";
+import type { TMEntry } from "./types";
+import type { TMLookupResult } from "./lookup";
 
 /**
  * Compute word-level Levenshtein edit distance between two word arrays.
@@ -140,104 +145,113 @@ Append to `packages/text-core/src/tm/fuzzy.test.ts`:
 ```typescript
 function makeTMEntry(overrides: Partial<TMEntry> = {}): TMEntry {
   return {
-    id: 'tm-1',
-    sourceText: 'The cat sat on the mat',
-    targetText: 'Gatu senta riba esteira',
-    sourceNormalized: 'the cat sat on the mat',
+    id: "tm-1",
+    sourceText: "The cat sat on the mat",
+    targetText: "Gatu senta riba esteira",
+    sourceNormalized: "the cat sat on the mat",
     confidence: 1.0,
     approved: true,
-    bundleId: 'bundle-1',
-    createdAt: '2026-01-01T00:00:00Z',
-    updatedAt: '2026-01-01T00:00:00Z',
-    sourceLanguage: 'en',
-    targetLanguage: 'kea',
+    bundleId: "bundle-1",
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+    sourceLanguage: "en",
+    targetLanguage: "kea",
     ...overrides,
   };
 }
 
-describe('tmLookupFuzzy', () => {
-  it('returns empty array when no entries match above threshold', () => {
+describe("tmLookupFuzzy", () => {
+  it("returns empty array when no entries match above threshold", () => {
     const entries = [makeTMEntry()];
-    const results = tmLookupFuzzy('completely different text here now', entries);
+    const results = tmLookupFuzzy(
+      "completely different text here now",
+      entries
+    );
     expect(results).toEqual([]);
   });
 
-  it('returns fuzzy match for one-word substitution', () => {
+  it("returns fuzzy match for one-word substitution", () => {
     // "the cat sat on the mat" vs "the dog sat on the mat" = 1 edit in 6 words = 83% similarity
     // Default threshold 75%, so this should match
     const entries = [makeTMEntry()];
-    const results = tmLookupFuzzy('the dog sat on the mat', entries);
+    const results = tmLookupFuzzy("the dog sat on the mat", entries);
 
     expect(results).toHaveLength(1);
-    expect(results[0].matchType).toBe('fuzzy');
+    expect(results[0].matchType).toBe("fuzzy");
     expect(results[0].score).toBeCloseTo(1 - 1 / 6, 4); // ~0.8333
-    expect(results[0].band).toBe('75-84%');
+    expect(results[0].band).toBe("75-84%");
   });
 
-  it('assigns correct bands based on score', () => {
+  it("assigns correct bands based on score", () => {
     // "the cat sat on the mat" (6 words)
     // vs "the cat sat on the rug" — 1 sub in 6 words = 83.3% → 75-84%
     const entries = [makeTMEntry()];
-    const results = tmLookupFuzzy('the cat sat on the rug', entries);
-    expect(results[0].band).toBe('75-84%');
+    const results = tmLookupFuzzy("the cat sat on the rug", entries);
+    expect(results[0].band).toBe("75-84%");
   });
 
-  it('returns 95-99% band for punctuation-only difference', () => {
+  it("returns 95-99% band for punctuation-only difference", () => {
     // Same words, one extra word → small distance
     // "the cat sat on the mat quietly" = 7 words, entry has 6 → distance 1, similarity 1-1/7 ≈ 0.857
     // That's 85-94%. Let me pick a better example.
     // "the cat sat on the big mat" vs "the cat sat on the mat" = 1 deletion in 7 words = 85.7% → 85-94%
     const entries = [makeTMEntry()];
-    const results = tmLookupFuzzy('the cat sat on the big mat', entries);
+    const results = tmLookupFuzzy("the cat sat on the big mat", entries);
     expect(results).toHaveLength(1);
-    expect(results[0].band).toBe('85-94%');
+    expect(results[0].band).toBe("85-94%");
   });
 
-  it('respects custom threshold', () => {
+  it("respects custom threshold", () => {
     const entries = [makeTMEntry()];
     // 1 sub in 6 words = 83.3% — below 85% threshold
-    const results = tmLookupFuzzy('the dog sat on the mat', entries, { threshold: 0.85 });
+    const results = tmLookupFuzzy("the dog sat on the mat", entries, {
+      threshold: 0.85,
+    });
     expect(results).toEqual([]);
   });
 
-  it('respects maxResults', () => {
+  it("respects maxResults", () => {
     const entries = [
-      makeTMEntry({ id: 'a', sourceNormalized: 'the cat sat on the mat' }),
-      makeTMEntry({ id: 'b', sourceNormalized: 'the cat sat on a mat' }),
+      makeTMEntry({ id: "a", sourceNormalized: "the cat sat on the mat" }),
+      makeTMEntry({ id: "b", sourceNormalized: "the cat sat on a mat" }),
     ];
-    const results = tmLookupFuzzy('the cat sat on the rug', entries, { maxResults: 1 });
+    const results = tmLookupFuzzy("the cat sat on the rug", entries, {
+      maxResults: 1,
+    });
     expect(results).toHaveLength(1);
   });
 
-  it('sorts results by score descending', () => {
+  it("sorts results by score descending", () => {
     const entries = [
-      makeTMEntry({ id: 'close', sourceNormalized: 'the cat sat on the rug' }), // 1 sub → 83.3%
-      makeTMEntry({ id: 'closer', sourceNormalized: 'the cat sat on the mat' }), // exact-ish via fuzzy? No, query differs
+      makeTMEntry({ id: "close", sourceNormalized: "the cat sat on the rug" }), // 1 sub → 83.3%
+      makeTMEntry({ id: "closer", sourceNormalized: "the cat sat on the mat" }), // exact-ish via fuzzy? No, query differs
     ];
     // Query: "the cat sat on a rug" (6 words)
     // vs "the cat sat on the rug" — 1 sub ("a" vs "the") in 6 = 83.3%
     // vs "the cat sat on the mat" — 2 subs ("a"→"the", "rug"→"mat") in 6 = 66.7% → below 75%
-    const results = tmLookupFuzzy('the cat sat on a rug', entries);
+    const results = tmLookupFuzzy("the cat sat on a rug", entries);
     expect(results).toHaveLength(1);
-    expect(results[0].entry.id).toBe('close');
+    expect(results[0].entry.id).toBe("close");
   });
 
-  it('skips entries where word count ratio rules out a match (pre-filter)', () => {
+  it("skips entries where word count ratio rules out a match (pre-filter)", () => {
     // Entry has 6 words. Query has 1 word. Ratio = 1/6 = 0.167 — way below threshold.
     const entries = [makeTMEntry()];
-    const results = tmLookupFuzzy('hello', entries);
+    const results = tmLookupFuzzy("hello", entries);
     expect(results).toEqual([]);
   });
 
-  it('normalizes query before comparison', () => {
-    const entries = [makeTMEntry({ sourceNormalized: 'the cat sat on the mat' })];
+  it("normalizes query before comparison", () => {
+    const entries = [
+      makeTMEntry({ sourceNormalized: "the cat sat on the mat" }),
+    ];
     // Query with smart quotes and extra spaces — normalizeText should clean it
-    const results = tmLookupFuzzy('the  cat  sat  on  the  mat', entries);
+    const results = tmLookupFuzzy("the  cat  sat  on  the  mat", entries);
     expect(results).toHaveLength(1);
     expect(results[0].score).toBeCloseTo(1.0, 4);
   });
 
-  it('handles 10K entries under 100ms', () => {
+  it("handles 10K entries under 100ms", () => {
     const entries: TMEntry[] = [];
     for (let i = 0; i < 10_000; i++) {
       entries.push(
@@ -248,7 +262,10 @@ describe('tmLookupFuzzy', () => {
       );
     }
     const start = performance.now();
-    const results = tmLookupFuzzy('sentence number 42 with some extra words here', entries);
+    const results = tmLookupFuzzy(
+      "sentence number 42 with some extra words here",
+      entries
+    );
     const elapsed = performance.now() - start;
 
     expect(elapsed).toBeLessThan(100);
@@ -270,17 +287,17 @@ Append to `packages/text-core/src/tm/fuzzy.ts`:
 
 ```typescript
 /** Map a similarity score (0-1) to an industry-standard match band. */
-function scoreToBand(score: number): TMLookupResult['band'] {
-  if (score >= 1.0) return '100%';
-  if (score >= 0.95) return '95-99%';
-  if (score >= 0.85) return '85-94%';
-  return '75-84%';
+function scoreToBand(score: number): TMLookupResult["band"] {
+  if (score >= 1.0) return "100%";
+  if (score >= 0.95) return "95-99%";
+  if (score >= 0.85) return "85-94%";
+  return "75-84%";
 }
 
 /** Extract word texts from tokenizer output (skip punctuation). */
 function extractWords(text: string): string[] {
   return tokenizeWords(text)
-    .filter((t) => t.type === 'word')
+    .filter((t) => t.type === "word")
     .map((t) => t.text.toLowerCase());
 }
 
@@ -332,14 +349,17 @@ export function tmLookupFuzzy(
     if (score >= threshold) {
       results.push({
         entry,
-        matchType: score >= 1.0 ? 'exact' : 'fuzzy',
+        matchType: score >= 1.0 ? "exact" : "fuzzy",
         score,
         band: scoreToBand(score),
       });
     }
   }
 
-  results.sort((a, b) => b.score - a.score || b.entry.updatedAt.localeCompare(a.entry.updatedAt));
+  results.sort(
+    (a, b) =>
+      b.score - a.score || b.entry.updatedAt.localeCompare(a.entry.updatedAt)
+  );
 
   return results.slice(0, maxResults);
 }
@@ -371,6 +391,7 @@ Default threshold 75%, configurable."
 ## Task 2: Unified Lookup (6B)
 
 **Files:**
+
 - Modify: `packages/text-core/src/tm/lookup.ts`
 - Test: `packages/text-core/src/tm/lookup.test.ts`
 
@@ -381,54 +402,56 @@ Default threshold 75%, configurable."
 Append to `packages/text-core/src/tm/lookup.test.ts`:
 
 ```typescript
-import { tmLookup } from './lookup';
+import { tmLookup } from "./lookup";
 
-describe('tmLookup', () => {
-  it('returns exact match when available', () => {
-    const entries = [makeTMEntry({ sourceNormalized: 'hello world' })];
-    const results = tmLookup('hello world', entries);
+describe("tmLookup", () => {
+  it("returns exact match when available", () => {
+    const entries = [makeTMEntry({ sourceNormalized: "hello world" })];
+    const results = tmLookup("hello world", entries);
 
     expect(results).toHaveLength(1);
-    expect(results[0].matchType).toBe('exact');
+    expect(results[0].matchType).toBe("exact");
     expect(results[0].score).toBe(1.0);
   });
 
-  it('falls back to fuzzy when no exact match', () => {
-    const entries = [makeTMEntry({ sourceNormalized: 'hello world today' })];
+  it("falls back to fuzzy when no exact match", () => {
+    const entries = [makeTMEntry({ sourceNormalized: "hello world today" })];
     // "hello world" vs "hello world today" — 2 words vs 3 words → distance 1, score = 1 - 1/3 ≈ 0.667
     // Below 75% threshold, so no match. Let's use a better example:
     // "hello big world today" vs "hello world today" — 3 vs 4 words → distance 1, score 0.75
-    const results = tmLookup('hello big world today', [
-      makeTMEntry({ sourceNormalized: 'hello world today' }),
+    const results = tmLookup("hello big world today", [
+      makeTMEntry({ sourceNormalized: "hello world today" }),
     ]);
     expect(results).toHaveLength(1);
-    expect(results[0].matchType).toBe('fuzzy');
+    expect(results[0].matchType).toBe("fuzzy");
     expect(results[0].score).toBeGreaterThanOrEqual(0.75);
   });
 
-  it('prefers exact over fuzzy when both available', () => {
+  it("prefers exact over fuzzy when both available", () => {
     const entries = [
-      makeTMEntry({ id: 'exact', sourceNormalized: 'hello world' }),
-      makeTMEntry({ id: 'fuzzy', sourceNormalized: 'hello earth' }),
+      makeTMEntry({ id: "exact", sourceNormalized: "hello world" }),
+      makeTMEntry({ id: "fuzzy", sourceNormalized: "hello earth" }),
     ];
-    const results = tmLookup('hello world', entries);
+    const results = tmLookup("hello world", entries);
 
     // Exact matches come first
-    expect(results[0].matchType).toBe('exact');
-    expect(results[0].entry.id).toBe('exact');
+    expect(results[0].matchType).toBe("exact");
+    expect(results[0].entry.id).toBe("exact");
   });
 
-  it('returns empty array when nothing matches', () => {
-    const entries = [makeTMEntry({ sourceNormalized: 'completely different' })];
-    const results = tmLookup('hello world', entries);
+  it("returns empty array when nothing matches", () => {
+    const entries = [makeTMEntry({ sourceNormalized: "completely different" })];
+    const results = tmLookup("hello world", entries);
     expect(results).toEqual([]);
   });
 
-  it('passes fuzzyOptions through to tmLookupFuzzy', () => {
-    const entries = [makeTMEntry({ sourceNormalized: 'hello big world today' })];
+  it("passes fuzzyOptions through to tmLookupFuzzy", () => {
+    const entries = [
+      makeTMEntry({ sourceNormalized: "hello big world today" }),
+    ];
     // "hello world today" vs "hello big world today" → 3 vs 4 → distance 1 → score 0.75
     // With threshold 0.80, this should be filtered out
-    const results = tmLookup('hello world today', entries, { threshold: 0.80 });
+    const results = tmLookup("hello world today", entries, { threshold: 0.8 });
     expect(results).toEqual([]);
   });
 });
@@ -446,7 +469,7 @@ Expected: FAIL — `tmLookup` not found
 Add the following to `packages/text-core/src/tm/lookup.ts` after the existing `tmLookupExact` function:
 
 ```typescript
-import { tmLookupFuzzy } from './fuzzy';
+import { tmLookupFuzzy } from "./fuzzy";
 
 /**
  * Unified TM lookup: tries exact match first, then falls back to fuzzy.
@@ -487,6 +510,7 @@ git commit -m "feat(text-core): add unified tmLookup (exact first, fuzzy fallbac
 ## Task 3: Export Wiring — Barrel Updates
 
 **Files:**
+
 - Modify: `packages/text-core/src/tm/index.ts`
 - Modify: `packages/text-core/src/index.ts`
 
@@ -503,10 +527,10 @@ Replace the contents of `packages/text-core/src/tm/index.ts` with:
  * Types and utilities for translation memory storage and lookup.
  */
 
-export type { TMEntry } from './types';
-export type { TMLookupResult } from './lookup';
-export { tmLookupExact, tmLookup } from './lookup';
-export { tmLookupFuzzy, wordEditDistance } from './fuzzy';
+export type { TMEntry } from "./types";
+export type { TMLookupResult } from "./lookup";
+export { tmLookupExact, tmLookup } from "./lookup";
+export { tmLookupFuzzy, wordEditDistance } from "./fuzzy";
 ```
 
 - [ ] **Step 1b: Add new exports to main `index.ts`**
@@ -515,16 +539,16 @@ In `packages/text-core/src/index.ts`, replace lines 98-100:
 
 ```typescript
 // Translation Memory types and lookup
-export type { TMEntry, TMLookupResult } from './tm';
-export { tmLookupExact } from './tm';
+export type { TMEntry, TMLookupResult } from "./tm";
+export { tmLookupExact } from "./tm";
 ```
 
 with:
 
 ```typescript
 // Translation Memory types and lookup
-export type { TMEntry, TMLookupResult } from './tm';
-export { tmLookupExact, tmLookup, tmLookupFuzzy } from './tm';
+export type { TMEntry, TMLookupResult } from "./tm";
+export { tmLookupExact, tmLookup, tmLookupFuzzy } from "./tm";
 ```
 
 - [ ] **Step 1c: Build text-core to verify exports resolve**
@@ -544,6 +568,7 @@ git commit -m "build(text-core): export tmLookup and tmLookupFuzzy from barrel"
 ## Task 4: Bundle TM Snapshot (6C)
 
 **Files:**
+
 - Modify: `packages/text-core/src/bundle/types.ts`
 - Modify: `packages/skrebe-web/src/lib/storage/export.ts`
 
@@ -554,14 +579,14 @@ git commit -m "build(text-core): export tmLookup and tmLookupFuzzy from barrel"
 In `packages/text-core/src/bundle/types.ts`, add the import and field. After the existing import line:
 
 ```typescript
-import type { Annotation } from '../annotations';
-import type { GlossaryEntry } from '../glossary';
+import type { Annotation } from "../annotations";
+import type { GlossaryEntry } from "../glossary";
 ```
 
 add:
 
 ```typescript
-import type { TMEntry } from '../tm/types';
+import type { TMEntry } from "../tm/types";
 ```
 
 Then in the `DocumentBundle` interface, after the `glossary?: GlossaryEntry[]` field, add:
@@ -590,7 +615,7 @@ git commit -m "feat(text-core): add optional translationMemory field to Document
 In `packages/skrebe-web/src/lib/storage/export.ts`, add the import:
 
 ```typescript
-import { TranslationMemoryService } from './translation-memory';
+import { TranslationMemoryService } from "./translation-memory";
 ```
 
 Replace `exportBundle` with an async version:
@@ -603,21 +628,17 @@ Replace `exportBundle` with an async version:
 export async function exportBundle(bundle: DocumentBundle): Promise<void> {
   const tmEntries = await TranslationMemoryService.getByBundle(bundle.meta.id);
 
-  const exportData: DocumentBundle = tmEntries.length > 0
-    ? { ...bundle, translationMemory: tmEntries }
-    : bundle;
+  const exportData: DocumentBundle =
+    tmEntries.length > 0 ? { ...bundle, translationMemory: tmEntries } : bundle;
 
   const json = JSON.stringify(exportData, null, 2);
-  const blob = new Blob([json], { type: 'application/json' });
+  const blob = new Blob([json], { type: "application/json" });
   const url = URL.createObjectURL(blob);
 
-  const timestamp = new Date()
-    .toISOString()
-    .replace(/[:.]/g, '-')
-    .slice(0, 19);
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
   const filename = `${sanitizeFilename(bundle.meta.title)}-${timestamp}.papia.json`;
 
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
   a.download = filename;
   a.click();
@@ -676,6 +697,7 @@ git commit -m "feat(skrebe-web): include TM snapshot in bundle export, merge on 
 ## Task 5: TMX Export/Import (6D)
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/lib/storage/tmx-export.ts`
 
 ### Step 1: Implement TMX export
@@ -684,17 +706,17 @@ git commit -m "feat(skrebe-web): include TM snapshot in bundle export, merge on 
 
 ```typescript
 // packages/skrebe-web/src/lib/storage/tmx-export.ts
-import { TranslationMemoryService } from './translation-memory';
-import type { TMEntry } from '@papia/text-core';
+import { TranslationMemoryService } from "./translation-memory";
+import type { TMEntry } from "@papia/text-core";
 
 /** Escape XML special characters */
 function escapeXml(str: string): string {
   return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
 
 /** Serialize TM entries to TMX 1.4b XML string */
@@ -712,7 +734,7 @@ function entriesToTMX(entries: TMEntry[]): string {
       </tuv>
     </tu>`
     )
-    .join('\n');
+    .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <tmx version="1.4">
@@ -740,12 +762,12 @@ export async function exportTMX(): Promise<void> {
   if (entries.length === 0) return;
 
   const xml = entriesToTMX(entries);
-  const blob = new Blob([xml], { type: 'application/xml' });
+  const blob = new Blob([xml], { type: "application/xml" });
   const url = URL.createObjectURL(blob);
 
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
-  a.download = 'skrebe-tm-en-kea.tmx';
+  a.download = "skrebe-tm-en-kea.tmx";
   a.click();
 
   URL.revokeObjectURL(url);
@@ -758,31 +780,31 @@ export async function exportTMX(): Promise<void> {
 export async function importTMX(file: File): Promise<number> {
   const text = await file.text();
   const parser = new DOMParser();
-  const doc = parser.parseFromString(text, 'application/xml');
+  const doc = parser.parseFromString(text, "application/xml");
 
-  const parseError = doc.querySelector('parsererror');
+  const parseError = doc.querySelector("parsererror");
   if (parseError) {
-    throw new Error('Invalid TMX file: XML parse error');
+    throw new Error("Invalid TMX file: XML parse error");
   }
 
-  const tus = doc.querySelectorAll('tu');
+  const tus = doc.querySelectorAll("tu");
   const entries: TMEntry[] = [];
 
   tus.forEach((tu) => {
-    const tuvs = tu.querySelectorAll('tuv');
+    const tuvs = tu.querySelectorAll("tuv");
     if (tuvs.length < 2) return;
 
-    let sourceText = '';
-    let targetText = '';
-    let sourceLang = 'en';
-    let targetLang = 'kea';
+    let sourceText = "";
+    let targetText = "";
+    let sourceLang = "en";
+    let targetLang = "kea";
 
     tuvs.forEach((tuv) => {
-      const lang = tuv.getAttribute('xml:lang') ?? '';
-      const seg = tuv.querySelector('seg');
+      const lang = tuv.getAttribute("xml:lang") ?? "";
+      const seg = tuv.querySelector("seg");
       if (!seg?.textContent) return;
 
-      if (lang === 'en') {
+      if (lang === "en") {
         sourceText = seg.textContent;
         sourceLang = lang;
       } else {
@@ -799,10 +821,10 @@ export async function importTMX(file: File): Promise<number> {
       id: crypto.randomUUID(),
       sourceText,
       targetText,
-      sourceNormalized: sourceText.trim().replace(/\s+/g, ' ').normalize('NFC'),
+      sourceNormalized: sourceText.trim().replace(/\s+/g, " ").normalize("NFC"),
       confidence: 1.0,
       approved: true,
-      bundleId: bundleIdProp?.textContent ?? 'tmx-import',
+      bundleId: bundleIdProp?.textContent ?? "tmx-import",
       sourceLanguage: sourceLang,
       targetLanguage: targetLang,
       createdAt: new Date().toISOString(),
@@ -836,6 +858,7 @@ Imports TMX files via DOMParser, extracts source/target pairs."
 ## Task 6: Fuzzy Pre-Translate (6E)
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/services/translateWithTM.ts`
 
 ### Step 1: Extend `translateWithTM` to use unified lookup
@@ -876,7 +899,8 @@ export async function translateWithTM(
   }
 
   // Phase 1: Check TM for each source paragraph via unified lookup (exact + fuzzy)
-  const fuzzyOptions = fuzzyThreshold != null ? { threshold: fuzzyThreshold } : undefined;
+  const fuzzyOptions =
+    fuzzyThreshold != null ? { threshold: fuzzyThreshold } : undefined;
   const results: (string | null)[] = new Array(totalParagraphs).fill(null);
   const unmatchedIndices: number[] = [];
   let tmHits = 0;
@@ -954,6 +978,7 @@ fuzzy fallback). Accepts optional fuzzyThreshold parameter."
 ## Task 7: Settings Plumbing — Fuzzy Threshold
 
 **Files:**
+
 - Modify: `packages/skrebe-web/src/lib/settings/types.ts`
 - Modify: `packages/skrebe-web/src/lib/settings/defaults.ts`
 - Modify: `packages/skrebe-web/src/context/SettingsContext.tsx`
@@ -965,8 +990,8 @@ fuzzy fallback). Accepts optional fuzzyThreshold parameter."
 In `packages/skrebe-web/src/lib/settings/types.ts`, add to the `AppSettings` interface:
 
 ```typescript
-  /** Fuzzy TM match threshold (75-100). Matches below this score are ignored. */
-  tmFuzzyThreshold: number;
+/** Fuzzy TM match threshold (75-100). Matches below this score are ignored. */
+tmFuzzyThreshold: number;
 ```
 
 Add to `STORAGE_KEYS`:
@@ -1000,10 +1025,10 @@ In `packages/skrebe-web/src/context/SettingsContext.tsx`:
 3. Add the callback inside `SettingsProvider`:
 
 ```typescript
-  const setTMFuzzyThreshold = useCallback((threshold: number) => {
-    setSettings((prev) => ({ ...prev, tmFuzzyThreshold: threshold }));
-    saveSetting(STORAGE_KEYS.tmFuzzyThreshold, threshold);
-  }, []);
+const setTMFuzzyThreshold = useCallback((threshold: number) => {
+  setSettings((prev) => ({ ...prev, tmFuzzyThreshold: threshold }));
+  saveSetting(STORAGE_KEYS.tmFuzzyThreshold, threshold);
+}, []);
 ```
 
 4. Add `setTMFuzzyThreshold` to the `useMemo` value and its dependency array.
@@ -1025,6 +1050,7 @@ git commit -m "feat(skrebe-web): add tmFuzzyThreshold to settings (default 75%)"
 ## Task 8: TM Settings UI (6F)
 
 **Files:**
+
 - Create: `packages/skrebe-web/src/components/Settings/TranslationMemorySection.tsx`
 - Modify: `packages/skrebe-web/src/components/Settings/SettingsPage.tsx`
 
@@ -1192,7 +1218,7 @@ export function TranslationMemorySection({
 In `packages/skrebe-web/src/components/Settings/SettingsPage.tsx`, add the import:
 
 ```typescript
-import { TranslationMemorySection } from './TranslationMemorySection';
+import { TranslationMemorySection } from "./TranslationMemorySection";
 ```
 
 Then add `<TranslationMemorySection />` after `<DictionarySection />` in the JSX:

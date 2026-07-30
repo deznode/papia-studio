@@ -34,11 +34,11 @@ The `strictSpec` flag has two surfaces with a defined precedence: `papia.config.
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-07 | Add `alupec.strictSpec` setting to vscode-papia manifest | S | COMPLETED |
-| T-08 | Extend `loader.ts` to surface `strictSpec` | M | COMPLETED |
-| T-09 | Wire `strictSpec` through `extension.ts` to `createLinter` | S | COMPLETED |
+| Task | Title                                                      | Effort | Status    |
+| ---- | ---------------------------------------------------------- | ------ | --------- |
+| T-07 | Add `alupec.strictSpec` setting to vscode-papia manifest   | S      | COMPLETED |
+| T-08 | Extend `loader.ts` to surface `strictSpec`                 | M      | COMPLETED |
+| T-09 | Wire `strictSpec` through `extension.ts` to `createLinter` | S      | COMPLETED |
 
 ### Files Changed
 
@@ -53,14 +53,14 @@ packages/vscode-papia/src/extension.ts                            | +27 / -2  (r
 
 ### Quality Gate Evidence
 
-| Gate | Status | Evidence |
-|---|---|---|
-| 1. Task completion | PASS | T-07/T-08/T-09 marked COMPLETED in TaskList |
-| 2. File evidence | PASS | `git diff --stat HEAD -- packages/vscode-papia/`: 6 files changed, 155 insertions, 6 deletions |
-| 3. Tests green | PASS | `pnpm --filter vscode-papia test` → 201/201 pass (up from 195, +6 new precedence tests) |
-| 4. No placeholders | PASS | `grep TODO\|FIXME\|NotImplementedError` on changed files: 0 matches |
-| 5. Acceptance criteria | PASS | T-07/T-08/T-09 AC verified — see Notes |
-| 6. Confessions recorded | PASS | See "Confessions — Wave 2" below |
+| Gate                    | Status | Evidence                                                                                       |
+| ----------------------- | ------ | ---------------------------------------------------------------------------------------------- |
+| 1. Task completion      | PASS   | T-07/T-08/T-09 marked COMPLETED in TaskList                                                    |
+| 2. File evidence        | PASS   | `git diff --stat HEAD -- packages/vscode-papia/`: 6 files changed, 155 insertions, 6 deletions |
+| 3. Tests green          | PASS   | `pnpm --filter vscode-papia test` → 201/201 pass (up from 195, +6 new precedence tests)        |
+| 4. No placeholders      | PASS   | `grep TODO\|FIXME\|NotImplementedError` on changed files: 0 matches                            |
+| 5. Acceptance criteria  | PASS   | T-07/T-08/T-09 AC verified — see Notes                                                         |
+| 6. Confessions recorded | PASS   | See "Confessions — Wave 2" below                                                               |
 
 Additional verification: `pnpm --filter vscode-papia typecheck` exits 0; `pnpm --filter vscode-papia build` produces `dist/extension.js` (1.0MB — within budget, dominated by wordlist JSON + Zod locales as expected).
 
@@ -87,12 +87,14 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ## Confessions — Wave 2
 
 ### T-07: Add `alupec.strictSpec` setting to vscode-papia manifest
+
 - **Shortcuts**: None
 - **Assumptions**: VS Code Settings UI auto-renders the new boolean property under the "ALUPEC" section without manifest reload. Standard manifest behavior.
 - **Uncertainties**: None
 - **Deviations**: None — direct addition after `alupec.dialect` per AC. Description references the (not-yet-written) ADR-0013 prospectively.
 
 ### T-08: Extend `loader.ts` to surface `strictSpec`
+
 - **Shortcuts**: None
 - **Assumptions**:
   - `papia.config.json` is canonical: the file's `alupec.strictSpec` (when present, either `true` or `false`) wins over the VS Code setting. Verified by 3 precedence tests.
@@ -103,6 +105,7 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
   - Added 6 tests for the precedence matrix (the AC required 3 specific cases; I added 3 more for completeness: settings-default, default-false, empty-alupec-block).
 
 ### T-09: Wire `strictSpec` through `extension.ts` to `createLinter`
+
 - **Shortcuts**:
   - `readStrictSpec(resolved)` reads fresh per lint cycle. Same pattern as `readLintOptions`/`readDetectionMode` for dialect/detection mode. Setting changes take effect on the next lint; config-file changes (the file itself, not the path setting) require re-activation or `alupec.configPath` toggle (pre-existing limitation, unchanged).
 - **Assumptions**:
@@ -122,16 +125,19 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 **Fix cycles**: 0
 
 **Stage 1 Notes:**
+
 - All Wave 2 in-scope AC have file:line evidence.
 - All 4 confessions verified defensible: `lint-workspace.ts` scope extension is a consistency win; `suggest.ts`/`fix-all.ts` correctly untouched (grep confirmed `createLinter` only called in `lint-active.ts:47`); 6 tests vs 3 adds value (covers asymmetric precedence + edge cases); per-lint-fresh-read is equivalent to "re-create on change" since `createLinter` is invoked every lint cycle anyway.
 - No spec violations: schema version unchanged, `alupec` field stays optional + `.strict()`, no `strictSpec` leakage into LLM prompts.
 
 **Stage 2 Strengths Noted:**
+
 1. Precedence logic is clean and consistent across `readStrictSpec`, `loader.ts:127`, and `lint-active.ts:47` — file-canonical rule implemented identically in all three places.
 2. Scope creep to `lint-workspace.ts` is the right call — prevents user-visible inconsistency between live linter and workspace sweep.
 3. Test matrix is well-shaped — 6 precedence tests cover all 4 (file × setting) cells plus the `alupec: {}` edge case. Asymmetric "file=false beats setting=true" explicitly tested.
 
 **Stage 2 Informational Note (not a finding):**
+
 - No new test asserts `strictSpec` flows from `LintTextOptions` into `createLinter`. Acceptable because Wave 1 covered the `createLinter({strictSpec})` end-to-end at the text-core layer; Wave 2 is purely plumbing. A future regression dropping `options.strictSpec` from `lint-active.ts:47` wouldn't be caught at the vscode-papia layer specifically — but Wave 5's end-to-end smoke on `brief.mdx` would.
 
 ---
@@ -140,9 +146,9 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-10 | Rewrite ALUPEC rule card + 2 new few-shot examples | S | Yes (text-only) |
+| Task | Title                                              | Effort | Dependencies Met? |
+| ---- | -------------------------------------------------- | ------ | ----------------- |
+| T-10 | Rewrite ALUPEC rule card + 2 new few-shot examples | S      | Yes (text-only)   |
 
 ### Files to Modify
 

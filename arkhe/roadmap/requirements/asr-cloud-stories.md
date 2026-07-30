@@ -1,4 +1,5 @@
 # User Stories: Priority 3 — Ship ASR Cloud Path
+
 _Author: product-manager agent | Date: 2026-02-22_
 
 ## Overview
@@ -145,10 +146,10 @@ P3-001 is the critical path blocker. P3-002 and P3-003 can be developed in paral
 
 ## Open Questions
 
-| # | Question | Owner | Impact |
-|---|----------|-------|--------|
-| 1 | Is the Modal endpoint public (no auth) or does it require an API key? | Engineering | Affects P3-002 scope (proxy route vs. direct call) |
-| 2 | Should cloud mode be the default on the Fly.io deployment? | Product | Affects P3-002 acceptance criteria |
-| 3 | What is the per-request cost on Modal for a 30-second audio clip? | Engineering | Affects P3-003 health check polling strategy |
-| 4 | Where does the connection status indicator live visually — inside `BackendToggle` or separate? | Design | Affects P3-003 implementation |
-| 5 | Should the `/papia` page show a cold-start warning for cloud mode on first load? | Product | Affects P3-003 UX copy |
+| #   | Question                                                                                       | Owner       | Impact                                             |
+| --- | ---------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------- |
+| 1   | Is the Modal endpoint public (no auth) or does it require an API key?                          | Engineering | Affects P3-002 scope (proxy route vs. direct call) |
+| 2   | Should cloud mode be the default on the Fly.io deployment?                                     | Product     | Affects P3-002 acceptance criteria                 |
+| 3   | What is the per-request cost on Modal for a 30-second audio clip?                              | Engineering | Affects P3-003 health check polling strategy       |
+| 4   | Where does the connection status indicator live visually — inside `BackendToggle` or separate? | Design      | Affects P3-003 implementation                      |
+| 5   | Should the `/papia` page show a cold-start warning for cloud mode on first load?               | Product     | Affects P3-003 UX copy                             |

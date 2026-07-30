@@ -24,7 +24,7 @@ Per `plan.md` (W5–W6 scope):
   - Bridges to `resolveApiKey(config, {getEnv})` for API key (precedence: literal → envVar → keychain (skipped) → provider default).
 - **`src/commands/suggest.ts`** (new) — `suggestCommand(io)` returns a citty `defineCommand` that:
   1. Loads config via `loadConfig({explicit: args.config})`. Errors → stderr + exit 2.
-  2. Validates `apiKey` is resolved; absence → stderr names the env var (provider default or config-named) and exits 2 *before* calling the LLM.
+  2. Validates `apiKey` is resolved; absence → stderr names the env var (provider default or config-named) and exits 2 _before_ calling the LLM.
   3. Loads input via `loadInput(args.file, io.stdin)`.
   4. Lints with `ALUPECLinter` + `ALL_ALUPEC_RULES`.
   5. For each annotation: extracts violating substring (from `data.found` or source slice) and a line-of-context snippet, calls `suggest()` from `@papia/llm-core`, attaches `results[0].text` as `Diagnostic.aiSuggestion`. LLM errors → exit 2.
@@ -35,10 +35,10 @@ Per `plan.md` (W5–W6 scope):
 
 ## Completed Tasks
 
-| ID | Title | Files | Tests |
-|----|-------|-------|-------|
-| T-09 | Config walk-up + `loadConfig` + `resolveApiKey` bridge | `src/config/{walk-up,load}.{ts,test.ts}` | 4 walk-up + 10 load tests pass |
-| T-10 | `papia suggest` command + tests (LLM mocked) | `src/commands/suggest.{ts,test.ts}`, `src/command.ts`, `src/core/diagnostic.ts`, `src/reporters/text.ts` | 6 suggest tests pass |
+| ID   | Title                                                  | Files                                                                                                    | Tests                          |
+| ---- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| T-09 | Config walk-up + `loadConfig` + `resolveApiKey` bridge | `src/config/{walk-up,load}.{ts,test.ts}`                                                                 | 4 walk-up + 10 load tests pass |
+| T-10 | `papia suggest` command + tests (LLM mocked)           | `src/commands/suggest.{ts,test.ts}`, `src/command.ts`, `src/core/diagnostic.ts`, `src/reporters/text.ts` | 6 suggest tests pass           |
 
 **Wave 3 totals:** text-cli now has 10 test files, 68 tests passing (was 48 in Wave 2). 4 new source files (`config/walk-up.ts`, `config/load.ts`, `commands/suggest.ts`, plus colocated tests) + 3 modified (`command.ts`, `core/diagnostic.ts`, `reporters/text.ts`). Production binary verified: `--version`, `lint` (with cedilla violation), and `suggest` (without API key → exit 2 with named env var) all behave per spec.
 
@@ -54,6 +54,7 @@ Per `plan.md` (W5–W6 scope):
 ### Acceptance criteria evidence
 
 #### T-09 (`loadConfig` + walk-up)
+
 - `findConfigUp(start)` returns absolute path or `null`: `walk-up.ts:11-19`. Tests: `walk-up.test.ts: "returns the config path when present in the start directory"`, `"walks up multiple parents to find the config"`, `"returns null when given a path with no config anywhere in its ancestry"`.
 - `loadConfig({explicit, cwd}): Promise<{config, apiKey, source}>`: `load.ts:34-72`. The `cwd` default is `process.cwd()`; the `explicit` override is preferred when set.
 - Missing file at explicit path throws: `load.ts:42-46` (`Failed to read papia.config.json at ${source}`); test: `load.test.ts: "throws when explicit path does not exist"`.
@@ -63,6 +64,7 @@ Per `plan.md` (W5–W6 scope):
 - Tests cover walk-up two dirs up, explicit path, missing path, bad JSON, bad schema, env-var resolution, literal-in-config: 14 total in `walk-up.test.ts` + `load.test.ts`.
 
 #### T-10 (`papia suggest`)
+
 - Loads config + API key via `loadConfig`: `suggest.ts:39`.
 - API key absent → exit 2 + stderr names env var: `suggest.ts:48-60` (uses config-named `envVar` if set, else `DEFAULT_API_KEY_ENV_VAR[provider ?? 'google']`); test: `suggest.test.ts: "exits 2 with a clear stderr message when no API key can be resolved"` (asserts the env var name appears in stderr).
 - Calls `suggest(opts)` from `@papia/llm-core` with API key + model passthrough: `suggest.ts:108-122` (model spread only when defined). Test: `"appends '→ Suggestion:' inline ..."` asserts `apiKey: "test-key-abc"` reached the call.
@@ -107,12 +109,12 @@ exit=2
 - **Shortcuts**: Hard-coded `variant: "general"` in the `SuggestOptions` payload. The CLI doesn't yet expose a `--variant` flag; `general` is the lowest-bias default per ADR-0011 dialect handling. Hard-coded `glossary: []` and omitted `userWords` — the v1 CLI is stateless per spec and has no glossary integration. Both choices are documented as v1 limitations by the spec; tightening (a `--glossary <path>` flag) is a follow-up.
 - **Assumptions**: `suggest()` returns its top-ranked candidate first; we take `results[0].text` and discard `confidence`/`rationale`. The pretty reporter is meant to be human-skimmable; the JSON reporter could surface the full array later if a downstream consumer needs it (would extend `aiSuggestion: string` to `aiSuggestions: SuggestionResult[]` — kept as a string in v1 to match the spec's documented JSON shape).
 - **Uncertainties**: Sequential `await suggest(...)` per diagnostic — for files with N violations this is N round-trips. ALUPEC v1 typically produces single-digit violations on small markdown inputs, so latency is bounded; spec.md "Non-Functional" already flagged "latency dominated by LLM round-trip". No batching in v1.
-- **Deviations**: **Deliberate interpretation of FR-003.** Spec says "For violations not handled by auto-fix, call `@papia/llm-core` `suggest()` ...". Implementation calls `suggest()` for *every* annotation (fixable or not). Rationale: the user explicitly invoked `papia suggest`, so they want LLM suggestions surfaced regardless of whether an auto-fix exists — if the auto-fix were sufficient they would have used `papia fix`. The narrower reading would have left the test fixture (`Esta palavra tem ç.` → cedilla rule, which is fixable) untouchable in the unit suite, since ALUPEC v1's published rules nearly all carry `data.expected`. If a future flag (`--only-unfixable`) is desired, it's a one-line filter on `annotations`. Recorded here so a reviewer can flip the decision without surprise.
+- **Deviations**: **Deliberate interpretation of FR-003.** Spec says "For violations not handled by auto-fix, call `@papia/llm-core` `suggest()` ...". Implementation calls `suggest()` for _every_ annotation (fixable or not). Rationale: the user explicitly invoked `papia suggest`, so they want LLM suggestions surfaced regardless of whether an auto-fix exists — if the auto-fix were sufficient they would have used `papia fix`. The narrower reading would have left the test fixture (`Esta palavra tem ç.` → cedilla rule, which is fixable) untouchable in the unit suite, since ALUPEC v1's published rules nearly all carry `data.expected`. If a future flag (`--only-unfixable`) is desired, it's a one-line filter on `annotations`. Recorded here so a reviewer can flip the decision without surprise.
 
 ### Wave 3 scope notes
 
 - The `notImplemented` helper in `command.ts` was removed (was 7 LOC of dead code once `suggest` became real). This is a strict cleanup, no behavior change.
-- `runtime.test.ts` exercise of `runCli(["suggest"])` still returns exit 2 — but now via the real "API key not resolved" path, not the stub path. Stderr is silenced via `vi.spyOn(process.stderr, "write")` in the existing tests, so the assertion `expect(code).toBe(2)` still holds. No code change needed in `runtime.test.ts`. **Risk note:** if a developer's environment has `GOOGLE_GENERATIVE_AI_API_KEY` set AND a discoverable `papia.config.json` in the walk-up path, those runtime tests *could* drift toward calling the real LLM. They don't today because there's no walk-up-discoverable config in the repo, and `loadConfig` returns `{config: null, apiKey: undefined}` when no config is found (skipping `resolveApiKey` entirely). A defensive follow-up would be to mock `@papia/llm-core` at the top of `runtime.test.ts` as well; deferred since the tests pass deterministically today.
+- `runtime.test.ts` exercise of `runCli(["suggest"])` still returns exit 2 — but now via the real "API key not resolved" path, not the stub path. Stderr is silenced via `vi.spyOn(process.stderr, "write")` in the existing tests, so the assertion `expect(code).toBe(2)` still holds. No code change needed in `runtime.test.ts`. **Risk note:** if a developer's environment has `GOOGLE_GENERATIVE_AI_API_KEY` set AND a discoverable `papia.config.json` in the walk-up path, those runtime tests _could_ drift toward calling the real LLM. They don't today because there's no walk-up-discoverable config in the repo, and `loadConfig` returns `{config: null, apiKey: undefined}` when no config is found (skipping `resolveApiKey` entirely). A defensive follow-up would be to mock `@papia/llm-core` at the top of `runtime.test.ts` as well; deferred since the tests pass deterministically today.
 
 ---
 
@@ -153,12 +155,12 @@ No requirements missed; nothing extraneous added beyond the FR-003 interpretatio
 
 ## Next Wave: Wave 4 — Wiring + Verification
 
-| ID | Title | Effort | Dependencies | Files |
-|----|-------|--------|-------|-------|
-| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | S (0.5h) | — | `lefthook.yml` |
-| T-12 | `README.md` with usage examples + exit-code reference | S (1h) | — | `packages/text-cli/README.md` |
-| T-13 | Subprocess smoke tests (Layer B via `execa`) | S (1h) | T-11 | `packages/text-cli/test/smoke/*.test.ts` (new), vitest config |
-| T-14 | Repo-root verification gate (`pnpm install`, `pnpm lint`, `pnpm test`, `pnpm exec papia --version`) | S (0.5h) | T-13 | runbook in spec |
+| ID   | Title                                                                                               | Effort   | Dependencies | Files                                                         |
+| ---- | --------------------------------------------------------------------------------------------------- | -------- | ------------ | ------------------------------------------------------------- |
+| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob)                                         | S (0.5h) | —            | `lefthook.yml`                                                |
+| T-12 | `README.md` with usage examples + exit-code reference                                               | S (1h)   | —            | `packages/text-cli/README.md`                                 |
+| T-13 | Subprocess smoke tests (Layer B via `execa`)                                                        | S (1h)   | T-11         | `packages/text-cli/test/smoke/*.test.ts` (new), vitest config |
+| T-14 | Repo-root verification gate (`pnpm install`, `pnpm lint`, `pnpm test`, `pnpm exec papia --version`) | S (0.5h) | T-13         | runbook in spec                                               |
 
 Wave 4 closes out spec 034. After T-14 the CLI is shippable as `text-cli-v0.1.0`.
 

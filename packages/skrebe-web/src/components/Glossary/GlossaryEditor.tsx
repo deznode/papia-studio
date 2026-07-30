@@ -361,6 +361,41 @@ export function GlossaryEditor() {
                 ])
               }
             />
+          ) : entries.length === 0 ? (
+            <div className="mx-auto flex max-w-md flex-col items-center justify-center px-8 py-24 text-center">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-background-tertiary">
+                <svg
+                  className="h-6 w-6 text-foreground-faint"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                  <path d="M8 7h6" />
+                  <path d="M8 11h8" />
+                </svg>
+              </div>
+              <h3 className="mb-2 text-lg font-semibold text-foreground">
+                Your glossary is empty
+              </h3>
+              <p className="mb-6 text-[13px] leading-relaxed text-foreground-muted">
+                Glossary policies let you enforce how specific words are
+                translated. You can set rules (like <strong>Must</strong>,{" "}
+                <strong>Avoid</strong>, or <strong>Prefer</strong>) and Skrebe
+                will apply them to your AI Drafts.
+              </p>
+              <button
+                type="button"
+                onClick={handleOpenNewPolicy}
+                className="rounded-md border border-primary bg-primary px-4 py-2 text-[13px] font-medium text-primary-foreground transition-all hover:bg-primary/90"
+              >
+                Create your first policy
+              </button>
+            </div>
           ) : (
             <div className="px-8 py-12 text-center text-[13px] text-foreground-muted">
               Select a glossary policy from the list to edit it.

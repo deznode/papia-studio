@@ -22,14 +22,14 @@ This document outlines the strategy for extracting structured data from the Peac
 
 #### Why Docling
 
-| Capability | Docling | pdf-parse | PyMuPDF | Claude Vision |
-|------------|---------|-----------|---------|---------------|
-| **2-Column Layout** | CV-based detection | Manual splitting | Manual | Good |
-| **Bold/Italic Detection** | Preserved | Lost | Partial | Good |
-| **Schema Extraction** | Pydantic models | Manual regex | Manual regex | Prompt-based |
-| **Processing Speed** | 30x faster than OCR | Fast | Fast | API latency |
-| **Cost** | Free (local) | Free | Free | API costs |
-| **RAG Optimization** | Built-in | None | None | None |
+| Capability                | Docling             | pdf-parse        | PyMuPDF      | Claude Vision |
+| ------------------------- | ------------------- | ---------------- | ------------ | ------------- |
+| **2-Column Layout**       | CV-based detection  | Manual splitting | Manual       | Good          |
+| **Bold/Italic Detection** | Preserved           | Lost             | Partial      | Good          |
+| **Schema Extraction**     | Pydantic models     | Manual regex     | Manual regex | Prompt-based  |
+| **Processing Speed**      | 30x faster than OCR | Fast             | Fast         | API latency   |
+| **Cost**                  | Free (local)        | Free             | Free         | API costs     |
+| **RAG Optimization**      | Built-in            | None             | None         | None          |
 
 #### Alternative Tools Considered
 
@@ -75,27 +75,27 @@ ENGLISH [Sanpajudu] Badiu
 
 #### Components
 
-| Component | Format | Example |
-|-----------|--------|---------|
-| **English Headword** | Bold | **Abandon** |
-| **Sanpajudu** | Italic, in brackets | *[Seitá]* |
-| **Badiu/Kriolu** | Regular text | Bandona |
-| **Part of Speech** | Abbreviation | `n.` `v.` `adj.` |
-| **Multiple Translations** | Semicolon-separated | `Un; Na` |
-| **Context Notes** | Parentheses | `(time)`, `(math)` |
+| Component                 | Format              | Example            |
+| ------------------------- | ------------------- | ------------------ |
+| **English Headword**      | Bold                | **Abandon**        |
+| **Sanpajudu**             | Italic, in brackets | _[Seitá]_          |
+| **Badiu/Kriolu**          | Regular text        | Bandona            |
+| **Part of Speech**        | Abbreviation        | `n.` `v.` `adj.`   |
+| **Multiple Translations** | Semicolon-separated | `Un; Na`           |
+| **Context Notes**         | Parentheses         | `(time)`, `(math)` |
 
 #### POS Abbreviations
 
-| Abbr | Part of Speech |
-|------|----------------|
-| `n.` | Noun |
-| `v.` | Verb |
-| `adj.` | Adjective |
-| `adv.` | Adverb |
-| `pr.` | Preposition |
-| `con.` | Conjunction |
-| `Int.` | Interjection |
-| `ia.` | Indefinite article |
+| Abbr   | Part of Speech     |
+| ------ | ------------------ |
+| `n.`   | Noun               |
+| `v.`   | Verb               |
+| `adj.` | Adjective          |
+| `adv.` | Adverb             |
+| `pr.`  | Preposition        |
+| `con.` | Conjunction        |
+| `Int.` | Interjection       |
+| `ia.`  | Indefinite article |
 
 ### Sample Entries
 
@@ -332,7 +332,18 @@ class DictionaryEntry(BaseModel):
           },
           "pos": {
             "type": "string",
-            "enum": ["noun", "verb", "adj", "adv", "prep", "conj", "pron", "intj", "art", "other"]
+            "enum": [
+              "noun",
+              "verb",
+              "adj",
+              "adv",
+              "prep",
+              "conj",
+              "pron",
+              "intj",
+              "art",
+              "other"
+            ]
           },
           "dialect": {
             "type": "string",
@@ -391,10 +402,18 @@ packages/text-core/src/
 // packages/text-core/src/alupec/wordlist.ts
 
 export type PartOfSpeech =
-  | 'noun' | 'verb' | 'adj' | 'adv'
-  | 'prep' | 'conj' | 'pron' | 'intj' | 'art' | 'other';
+  | "noun"
+  | "verb"
+  | "adj"
+  | "adv"
+  | "prep"
+  | "conj"
+  | "pron"
+  | "intj"
+  | "art"
+  | "other";
 
-export type Dialect = 'badiu' | 'sanpajudu' | 'common';
+export type Dialect = "badiu" | "sanpajudu" | "common";
 
 export interface WordEntry {
   word: string;
@@ -446,14 +465,14 @@ export function searchWords(query: string): WordEntry[];
 
 ```typescript
 // packages/text-core/src/alupec/rules/digraphs-wordlist.ts
-import { getCorrectSpelling, hasWord } from '../wordlist';
-import type { ALUPECRule } from '../types';
+import { getCorrectSpelling, hasWord } from "../wordlist";
+import type { ALUPECRule } from "../types";
 
 export const DIGRAPH_DJ_RULE: ALUPECRule = {
-  id: 'ALUPEC_DIGRAPH_DJ',
-  name: 'j → dj in ALUPEC words',
-  category: 'digraph',
-  severity: 'error',
+  id: "ALUPEC_DIGRAPH_DJ",
+  name: "j → dj in ALUPEC words",
+  category: "digraph",
+  severity: "error",
   message: (match) => {
     const correct = getCorrectSpelling(match);
     return `Use '${correct}' instead of '${match}' in ALUPEC`;
@@ -463,9 +482,9 @@ export const DIGRAPH_DJ_RULE: ALUPECRule = {
     // Find words with 'j' that should be 'dj'
     const words = text.split(/\s+/);
     return words
-      .filter(w => w.includes('j') && !w.includes('dj'))
-      .filter(w => {
-        const djVersion = w.replace(/j/g, 'dj');
+      .filter((w) => w.includes("j") && !w.includes("dj"))
+      .filter((w) => {
+        const djVersion = w.replace(/j/g, "dj");
         return hasWord(djVersion);
       });
   },
@@ -522,11 +541,11 @@ For RAG, the word list can be chunked by:
 
 ### Embedding Recommendations
 
-| Use Case | Embedding Model | Chunk Size |
-|----------|-----------------|------------|
-| Translation lookup | multilingual-e5-large | Single entry |
-| Spell checking | all-MiniLM-L6-v2 | By letter |
-| Context search | text-embedding-3-small | POS groups |
+| Use Case           | Embedding Model        | Chunk Size   |
+| ------------------ | ---------------------- | ------------ |
+| Translation lookup | multilingual-e5-large  | Single entry |
+| Spell checking     | all-MiniLM-L6-v2       | By letter    |
+| Context search     | text-embedding-3-small | POS groups   |
 
 ---
 
@@ -580,14 +599,14 @@ For RAG, the word list can be chunked by:
 
 ## 8. Estimated Timeline
 
-| Phase | Duration | Dependencies |
-|-------|----------|--------------|
-| Setup & Testing | 1 day | PDF file access |
-| Full Extraction | 1 day | Docling installed |
-| Post-Processing | 1 day | Extraction complete |
-| TypeScript Integration | 1 day | JSON generated |
-| Validation & Fixes | 1 day | Integration complete |
-| **Total** | **5 days** | |
+| Phase                  | Duration   | Dependencies         |
+| ---------------------- | ---------- | -------------------- |
+| Setup & Testing        | 1 day      | PDF file access      |
+| Full Extraction        | 1 day      | Docling installed    |
+| Post-Processing        | 1 day      | Extraction complete  |
+| TypeScript Integration | 1 day      | JSON generated       |
+| Validation & Fixes     | 1 day      | Integration complete |
+| **Total**              | **5 days** |                      |
 
 ---
 

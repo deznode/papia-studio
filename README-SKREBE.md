@@ -6,17 +6,20 @@
 It starts with **English → Kriolu draft generation**, then lets you **edit and polish the result in a Markdown editor** with helpful highlights and alternatives.
 
 Skrebe is part of the [Papia Studio](README.md) suite:
+
 - **[Papia ASR](README-PAPIA-ASR.md)** — "Bu ta papia. Nu ta skrebe." — Offline speech recognition
 - **Skrebe** — "Skrebe Kriolu." — Markdown translation editor
 
 ---
 
 ## What Skrebe is (in one sentence)
+
 A **Markdown Translation Editor** for creating clean, consistent **ALUPEC Kriolu** text—drafted by an LLM, finished by you.
 
 ---
 
 ## Product principles
+
 - **You stay in control:** AI drafts, humans decide.
 - **Markdown stays valid:** formatting should never break.
 - **ALUPEC consistency matters:** we lint and suggest fixes.
@@ -25,6 +28,7 @@ A **Markdown Translation Editor** for creating clean, consistent **ALUPEC Kriolu
 ---
 
 ## MVP scope (now)
+
 - Create/open a document
 - Paste English → generate a Kriolu draft
 - Edit the Kriolu output as **Markdown**
@@ -37,18 +41,19 @@ A **Markdown Translation Editor** for creating clean, consistent **ALUPEC Kriolu
 ---
 
 ## The “spine” (future-proof architecture)
+
 Skrebe is built around four permanent primitives:
 
-1) **Document Bundle** (canonical artifact)  
+1. **Document Bundle** (canonical artifact)  
    Stores source, target Markdown, segments, annotations, versions, glossary, review log.
 
-2) **Checks pipeline → annotations**  
+2. **Checks pipeline → annotations**  
    Lint/QA generates structured highlights (ALUPEC, glossary, numbers/links/names).
 
-3) **Suggestions interface (pluggable)**  
+3. **Suggestions interface (pluggable)**  
    One contract for alternatives; engine can be prompt-only now, TM/RAG later.
 
-4) **Review log (learning loop)**  
+4. **Review log (learning loop)**  
    Every accepted/rejected suggestion and edit becomes training/evaluation fuel.
 
 This design lets us add **Translation Memory**, **RAG**, **fine-tuning**, **collaboration**, or **Electron desktop** later without rewriting the editor.
@@ -87,11 +92,11 @@ graph TB
 
 ### Key Points
 
-| Aspect | Detail |
-|--------|--------|
-| **Extraction** | One-time Python script using Docling (IBM Research) |
-| **Storage** | `alupec-wordlist.json` committed to git (745KB, 3,653 entries) |
-| **Integration** | TypeScript imports JSON at build time — no Python at runtime |
+| Aspect            | Detail                                                             |
+| ----------------- | ------------------------------------------------------------------ |
+| **Extraction**    | One-time Python script using Docling (IBM Research)                |
+| **Storage**       | `alupec-wordlist.json` committed to git (745KB, 3,653 entries)     |
+| **Integration**   | TypeScript imports JSON at build time — no Python at runtime       |
 | **Linting rules** | Digraph validation (dj, lh, nh, tx), forbidden characters, calques |
 
 ### Re-extracting the Dictionary
@@ -111,6 +116,7 @@ uv run python -m src.extract_dictionary
 ---
 
 ## Repository map
+
 Skrebe docs live here:
 
 - `docs/skrebe/` — ideation, prompts, roadmap, integration notes
@@ -133,6 +139,7 @@ Related Papia components:
 For installation and running instructions, see [Quick Start](README.md#quick-start) in the root README.
 
 **TL;DR:**
+
 ```bash
 pnpm install
 pnpm dev:web   # Opens at http://localhost:3001
@@ -146,10 +153,10 @@ pnpm dev:web   # Opens at http://localhost:3001
 
 If you're building the MVP, start here (paths relative to repo root):
 
-* `docs/skrebe/roadmap.md` — current state and what's next
-* `docs/skrebe/10-product/backlog.md` — post-MVP backlog (9 themes)
-* `docs/skrebe/10-product/priority-framework.md` — what to build first and why
-* `docs/papia-asr/20-architecture/technical-strategy.md` — shared platform/architecture notes
+- `docs/skrebe/roadmap.md` — current state and what's next
+- `docs/skrebe/10-product/backlog.md` — post-MVP backlog (9 themes)
+- `docs/skrebe/10-product/priority-framework.md` — what to build first and why
+- `docs/papia-asr/20-architecture/technical-strategy.md` — shared platform/architecture notes
 
 ---
 
@@ -157,8 +164,8 @@ If you're building the MVP, start here (paths relative to repo root):
 
 Skrebe can ingest text from multiple sources:
 
-* English documents (translate → edit → export)
-* Papia ASR transcripts (clean up transcript → export/share)
+- English documents (translate → edit → export)
+- Papia ASR transcripts (clean up transcript → export/share)
 
 Long-term: both can converge into a “Studio” experience, but Skrebe is designed to work independently.
 
@@ -166,19 +173,19 @@ Long-term: both can converge into a “Studio” experience, but Skrebe is desig
 
 ## Status
 
-* ✅ Ideation + architecture spine captured in `docs/skrebe/`
-* ✅ ALUPEC linter with 3,653-word dictionary
-* ✅ Split-view Markdown editor with trust guards
-* ⏳ Glossary enforcement and suggestions UI
+- ✅ Ideation + architecture spine captured in `docs/skrebe/`
+- ✅ ALUPEC linter with 3,653-word dictionary
+- ✅ Split-view Markdown editor with trust guards
+- ⏳ Glossary enforcement and suggestions UI
 
 ---
 
 ## Contributing (lightweight)
 
-* Keep docs and code **simple and readable**
-* Prefer **small PRs** that add one capability end-to-end
-* Never break Markdown validity in the editor
-* Treat ALUPEC rules and glossary enforcement as first-class
+- Keep docs and code **simple and readable**
+- Prefer **small PRs** that add one capability end-to-end
+- Never break Markdown validity in the editor
+- Treat ALUPEC rules and glossary enforcement as first-class
 
 ---
 

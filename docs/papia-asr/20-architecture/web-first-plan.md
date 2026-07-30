@@ -65,17 +65,17 @@ Create `packages/skrebe-web/src/app/papia/page.tsx`:
 
 **Hooks:**
 
-| File | Purpose |
-|------|---------|
+| File                            | Purpose                                                                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `src/hooks/useAudioRecorder.ts` | Wraps `MediaRecorder` API. Returns `{ start, stop, audioBlob, isRecording, duration }`. Outputs WebM (Opus) by default. |
-| `src/hooks/useTranscribe.ts` | Sends audio blob to backend. Returns `{ transcript, isLoading, error }`. Accepts backend URL parameter. |
+| `src/hooks/useTranscribe.ts`    | Sends audio blob to backend. Returns `{ transcript, isLoading, error }`. Accepts backend URL parameter.                 |
 
 **Components:**
 
-| File | Purpose |
-|------|---------|
-| `src/components/papia/RecordButton.tsx` | Large circular button with recording state (idle → recording → processing). Visual pulse animation during recording. |
-| `src/components/papia/TranscriptPanel.tsx` | Displays transcript text. Supports copy-to-clipboard. Shows timing metadata. |
+| File                                       | Purpose                                                                                                              |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `src/components/papia/RecordButton.tsx`    | Large circular button with recording state (idle → recording → processing). Visual pulse animation during recording. |
+| `src/components/papia/TranscriptPanel.tsx` | Displays transcript text. Supports copy-to-clipboard. Shows timing metadata.                                         |
 
 ### Dev Script
 
@@ -97,7 +97,7 @@ This starts both the Next.js dev server and the FastAPI backend in one command.
 - [x] `curl -X POST http://localhost:8000/api/transcribe -F "audio=@test.wav"` returns JSON transcript
 - [x] `GET /api/health` returns `{"status": "ok", "model": "..."}`
 - [x] Browser at `localhost:3001/papia` shows recording UI
-- [ ] Click record → speak → stop → transcript appears *(code verified; live integration test not yet performed — see [retrospective](../../90-archive/2026-02-02-papia-asr-ui-retrospective.md))*
+- [ ] Click record → speak → stop → transcript appears _(code verified; live integration test not yet performed — see [retrospective](../../90-archive/2026-02-02-papia-asr-ui-retrospective.md))_
 - [x] CORS headers allow cross-origin requests from Next.js dev server
 
 ---
@@ -177,18 +177,18 @@ Goal: Production-ready deployment and documentation updates.
 
 ## File Summary
 
-| File | Action | Phase |
-|------|--------|-------|
-| `packages/inference/src/http_server.py` | Create | 1 |
-| `packages/inference/src/transcriber.py` | Modify (add `transcribe_bytes`) | 1 |
-| `packages/skrebe-web/src/app/papia/page.tsx` | Create | 1 |
-| `packages/skrebe-web/src/hooks/useAudioRecorder.ts` | Create | 1 |
-| `packages/skrebe-web/src/hooks/useTranscribe.ts` | Create | 1 |
-| `packages/skrebe-web/src/components/papia/RecordButton.tsx` | Create | 1 |
-| `packages/skrebe-web/src/components/papia/TranscriptPanel.tsx` | Create | 1 |
-| `package.json` (root) | Modify (add `dev:asr` script) | 1 |
-| `packages/inference/modal_app.py` | Create | 2 |
-| `packages/skrebe-web/src/components/papia/BackendToggle.tsx` | Create | 2 |
-| `packages/skrebe-web/src/lib/asr-config.ts` | Create | 2 |
-| `docs/papia-asr/**` | Update | 3 |
-| `CLAUDE.md` | Update | 3 |
+| File                                                           | Action                          | Phase |
+| -------------------------------------------------------------- | ------------------------------- | ----- |
+| `packages/inference/src/http_server.py`                        | Create                          | 1     |
+| `packages/inference/src/transcriber.py`                        | Modify (add `transcribe_bytes`) | 1     |
+| `packages/skrebe-web/src/app/papia/page.tsx`                   | Create                          | 1     |
+| `packages/skrebe-web/src/hooks/useAudioRecorder.ts`            | Create                          | 1     |
+| `packages/skrebe-web/src/hooks/useTranscribe.ts`               | Create                          | 1     |
+| `packages/skrebe-web/src/components/papia/RecordButton.tsx`    | Create                          | 1     |
+| `packages/skrebe-web/src/components/papia/TranscriptPanel.tsx` | Create                          | 1     |
+| `package.json` (root)                                          | Modify (add `dev:asr` script)   | 1     |
+| `packages/inference/modal_app.py`                              | Create                          | 2     |
+| `packages/skrebe-web/src/components/papia/BackendToggle.tsx`   | Create                          | 2     |
+| `packages/skrebe-web/src/lib/asr-config.ts`                    | Create                          | 2     |
+| `docs/papia-asr/**`                                            | Update                          | 3     |
+| `CLAUDE.md`                                                    | Update                          | 3     |

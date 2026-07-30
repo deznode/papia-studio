@@ -17,7 +17,7 @@ import {
 } from "@/lib/dictionary/registry";
 import { useCollectionRegistry } from "@/hooks/useCollectionRegistry";
 
-const DEFAULT_PAGE_SIZE = 10;
+const DEFAULT_PAGE_SIZE = 50;
 const PAGE_SIZE_KEY = "dictionary-page-size";
 const QUERY_DEBOUNCE_MS = 120;
 

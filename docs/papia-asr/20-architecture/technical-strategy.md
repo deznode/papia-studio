@@ -5,7 +5,7 @@
 > **Still current:** Linguistic analysis (§2), data bootstrapping strategy (§3), model & framework evaluation (§4), training strategy (§6), risks & ethics (§7).
 > **Outdated:** Desktop architecture references (Electron + Python sidecar, PyInstaller, ZeroMQ) — replaced by FastAPI + web UI.
 >
-> *Original note — Updated December 2025: research-backed best practices including `mlx-whisper`, `uv`, and Optuna-LoRA.*
+> _Original note — Updated December 2025: research-backed best practices including `mlx-whisper`, `uv`, and Optuna-LoRA._
 
 ## Executive Summary and Strategic Alignment
 
@@ -18,6 +18,7 @@ A "Brava-First" strategy is not merely a constraint to reduce scope; it is a tac
 This report evaluates two distinct architectural paths for a **desktop-first** application: the industry-standard **Electron + Python** stack and the emerging **Kotlin Multiplatform (KMP)** ecosystem. While KMP offers superior long-term mobile portability, this research concludes that **Electron + Python** remains the optimal choice for a solo founder focusing on AI-heavy desktop functionality due to the maturity of the Python ML ecosystem.
 
 **Key Technology Decisions (December 2025 Update):**
+
 - **Inference Engine:** `mlx-whisper` for Apple Silicon Macs (significantly faster than alternatives)
 - **Package Manager:** `uv` instead of `pip` (10-100x faster, better dependency resolution)
 - **Training:** Optuna-LoRA for hyperparameter-optimized fine-tuning
@@ -33,25 +34,25 @@ The Cape Verdean archipelago is linguistically divided into the Barlavento (Wind
 
 A critical differentiator for Bravense is its conservative treatment of vowels. In the Santiago dialect, unstressed vowels are frequently elided or reduced to a schwa /ə/ or deleted entirely, creating complex consonant clusters. Brava, by contrast, maintains a clearer nine-vowel oral system, which provides a more robust acoustic signal for training.1
 
-| Vowel Class | Phonemes | ASR Implication |
-| --- | --- | --- |
-| High | /i/, /u/ | Stable anchors for segmentation. |
-| Mid-Close | /e/, /o/ | Must be distinguished from open counterparts to preserve meaning. |
-| Mid-Open | /ɛ/, /ɔ/ | Critical for lexical differentiation (e.g., *avó* vs *avô*). |
-| Low | /a/ | The most frequent vowel, serving as a syllabic peak. |
-| Central | /ɐ/, /ə/ | Variation here is high; the model must learn context to distinguish /a/ from /ɐ/. |
+| Vowel Class | Phonemes | ASR Implication                                                                   |
+| ----------- | -------- | --------------------------------------------------------------------------------- |
+| High        | /i/, /u/ | Stable anchors for segmentation.                                                  |
+| Mid-Close   | /e/, /o/ | Must be distinguished from open counterparts to preserve meaning.                 |
+| Mid-Open    | /ɛ/, /ɔ/ | Critical for lexical differentiation (e.g., _avó_ vs _avô_).                      |
+| Low         | /a/      | The most frequent vowel, serving as a syllabic peak.                              |
+| Central     | /ɐ/, /ə/ | Variation here is high; the model must learn context to distinguish /a/ from /ɐ/. |
 
 #### Consonantal Features and Variation
 
-A major dialectal marker is the realization of the palatal lateral /ʎ/ (written *lh* in Portuguese). In many creole varieties, this shifts to the affricate /dʒ/ (written *dj*). However, in Brava, the influence of 19th-century Portuguese education and ongoing contact often preserves the /ʎ/ in certain sociolects, or creates free variation between *fidju* and *filhu* (son). An ASR system for Brava must be "polymorphic" in its acoustic reception—accepting both realizations—but "monomorphic" in its output if adherence to the ALUPEC standard is desired.3
+A major dialectal marker is the realization of the palatal lateral /ʎ/ (written _lh_ in Portuguese). In many creole varieties, this shifts to the affricate /dʒ/ (written _dj_). However, in Brava, the influence of 19th-century Portuguese education and ongoing contact often preserves the /ʎ/ in certain sociolects, or creates free variation between _fidju_ and _filhu_ (son). An ASR system for Brava must be "polymorphic" in its acoustic reception—accepting both realizations—but "monomorphic" in its output if adherence to the ALUPEC standard is desired.3
 
 ### The Orthographic Gap: ALUPEC vs. Etymological
 
 The single most significant barrier to a high-quality text output is the lack of standardized spelling adoption.
 
-- **ALUPEC:** The official phonetic standard (e.g., *kaza*, *oji*).
-- **Etymological:** Portuguese-based spelling (e.g., *casa*, *hoje*).
-- **Strategic Resolution:** The ASR must be trained to map acoustic signals to **ALUPEC** to ensure internal consistency. The application layer can include a "Style Transfer" post-processor to convert *k* back to *c* for users who prefer traditional spelling.4
+- **ALUPEC:** The official phonetic standard (e.g., _kaza_, _oji_).
+- **Etymological:** Portuguese-based spelling (e.g., _casa_, _hoje_).
+- **Strategic Resolution:** The ASR must be trained to map acoustic signals to **ALUPEC** to ensure internal consistency. The application layer can include a "Style Transfer" post-processor to convert _k_ back to _c_ for users who prefer traditional spelling.4
 
 ## Data Availability and Bootstrapping Strategy
 
@@ -72,12 +73,12 @@ For a solo founder, the "Big Data" approach is impossible. The strategy must rel
 
 ## Model & Framework Evaluation
 
-| Feature | OpenAI Whisper (v3) | Wav2Vec 2.0 (XLS-R) | NVIDIA NeMo |
-| --- | --- | --- | --- |
-| Architecture | Encoder-Decoder Transformer | Encoder-only (CTC) | Modular (Conformer/Transducer) |
-| Strengths | Robust to noise, handles code-switching natively. | Excellent phoneme recognition with little data. | Enterprise-grade optimization. |
-| Weaknesses | Can "hallucinate" translations. | Outputs raw text (no punctuation). | High complexity for solo dev. |
-| Verdict | **Primary Choice (Product)** | **Secondary Choice (Alignment)** | Too complex. |
+| Feature      | OpenAI Whisper (v3)                               | Wav2Vec 2.0 (XLS-R)                             | NVIDIA NeMo                    |
+| ------------ | ------------------------------------------------- | ----------------------------------------------- | ------------------------------ |
+| Architecture | Encoder-Decoder Transformer                       | Encoder-only (CTC)                              | Modular (Conformer/Transducer) |
+| Strengths    | Robust to noise, handles code-switching natively. | Excellent phoneme recognition with little data. | Enterprise-grade optimization. |
+| Weaknesses   | Can "hallucinate" translations.                   | Outputs raw text (no punctuation).              | High complexity for solo dev.  |
+| Verdict      | **Primary Choice (Product)**                      | **Secondary Choice (Alignment)**                | Too complex.                   |
 
 **Why Whisper?** Its multilingual pre-training allows it to handle the frequent Portuguese/English code-switching in Kriolu better than monolingual models [25].
 
@@ -139,6 +140,7 @@ The core challenge is fine-tuning a 1.5B parameter model (Whisper Large) on cons
 1. **Technique:** Optuna-LoRA (Low-Rank Adaptation with hyperparameter optimization). Freezes the main model weights and trains tiny adapter layers. Optuna automatically finds optimal hyperparameters (learning rate, rank, dropout). Reduces VRAM requirement from ~48GB to ~10GB, allowing training on a single RTX 3090/4090 or cloud GPU (RunPod A10G ~$0.50/hr).18
 
    **Optuna-LoRA Configuration:**
+
    ```python
    lora_config:
      r: 32  # Rank (Optuna can tune this: 8-64)
@@ -163,7 +165,7 @@ The core challenge is fine-tuning a 1.5B parameter model (Whisper Large) on cons
 ## Risks, Constraints & Ethical Considerations
 
 - **Dialect Bias:** Starting with Brava may alienate Badiu (Santiago) speakers. **Mitigation:** Explicitly brand the release as "Brava/Sotavento Edition" and include a roadmap for other dialects.21
-- **Data Sovereignty:** Communities are wary of data extraction. **Mitigation:** Release the *model weights* as open-source (Apache 2.0) but keep the *raw audio data* private or under a community data license.22
+- **Data Sovereignty:** Communities are wary of data extraction. **Mitigation:** Release the _model weights_ as open-source (Apache 2.0) but keep the _raw audio data_ private or under a community data license.22
 - **Hallucination:** The model might translate instead of transcribe. **Mitigation:** Use a VAD filter to silence non-speech segments and force specific language tokens during inference.24
 
 ## Actionable Roadmap

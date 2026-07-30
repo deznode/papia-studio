@@ -70,37 +70,41 @@ src/
 
 ### Key Files
 
-| File | Purpose |
-|------|---------|
-| `src/context/SettingsContext.tsx` | Global settings state, localStorage sync, useSettings hook |
-| `src/lib/settings/types.ts` | AppSettings interface, storage keys enum |
-| `src/lib/settings/defaults.ts` | Default values for each setting |
-| `src/app/settings/page.tsx` | Next.js route for settings |
-| `src/components/Settings/SettingsPage.tsx` | Settings UI layout with sections |
-| `src/components/ui/Switch.tsx` | Reusable toggle switch component |
-| `src/components/Sidebar.tsx` | Add settings navigation link |
-| `src/hooks/useAnnotations.ts` | Consume settings for quality checks |
+| File                                       | Purpose                                                    |
+| ------------------------------------------ | ---------------------------------------------------------- |
+| `src/context/SettingsContext.tsx`          | Global settings state, localStorage sync, useSettings hook |
+| `src/lib/settings/types.ts`                | AppSettings interface, storage keys enum                   |
+| `src/lib/settings/defaults.ts`             | Default values for each setting                            |
+| `src/app/settings/page.tsx`                | Next.js route for settings                                 |
+| `src/components/Settings/SettingsPage.tsx` | Settings UI layout with sections                           |
+| `src/components/ui/Switch.tsx`             | Reusable toggle switch component                           |
+| `src/components/Sidebar.tsx`               | Add settings navigation link                               |
+| `src/hooks/useAnnotations.ts`              | Consume settings for quality checks                        |
 
 ---
 
 ## Implementation Phases
 
 ### Phase 1: Foundation (~2 tasks)
+
 - Create settings types and defaults module
 - Create SettingsContext with localStorage persistence
 - Add SettingsProvider to app layout
 
 ### Phase 2: UI Components (~3 tasks)
+
 - Create Switch (toggle) component
 - Create Settings page route
 - Create SettingsPage component with sections (Appearance, Editor, Quality)
 
 ### Phase 3: Integration (~3 tasks)
+
 - Add settings gear icon to Sidebar
 - Update useAnnotations to use settings context
 - Update useAutosave to use settings context
 
 ### Phase 4: Polish (~2 tasks)
+
 - Add "Saved" indicator feedback
 - Test all settings persist and apply correctly
 
@@ -109,18 +113,19 @@ src/
 ## Dependencies & Risks
 
 ### Dependencies
+
 - Existing ThemeContext pattern (reference implementation)
 - Existing UI components (Button, Card)
 - lucide-react for Settings icon
 
 ### Risks
 
-| Risk | Mitigation |
-|------|------------|
-| SSR hydration mismatch | Use `useLayoutEffect` and SSR checks like ThemeContext |
-| Settings not persisting | Follow exact localStorage pattern from sidebar-config.ts |
-| Editor not updating on setting change | Context re-render propagates to useAnnotations |
-| Breaking existing theme toggle | Settings uses theme from context, ThemeToggle unchanged |
+| Risk                                  | Mitigation                                               |
+| ------------------------------------- | -------------------------------------------------------- |
+| SSR hydration mismatch                | Use `useLayoutEffect` and SSR checks like ThemeContext   |
+| Settings not persisting               | Follow exact localStorage pattern from sidebar-config.ts |
+| Editor not updating on setting change | Context re-render propagates to useAnnotations           |
+| Breaking existing theme toggle        | Settings uses theme from context, ThemeToggle unchanged  |
 
 ---
 
@@ -129,10 +134,12 @@ src/
 **Selected Approach:** Settings Context Provider (Option B)
 
 **Alternatives Considered:**
+
 1. **Minimal Settings Module** - Simple localStorage getters/setters without Context. Not chosen because quality check toggles need real-time reactivity to update editor annotations.
 2. **Hybrid Approach** - Context for some settings, localStorage for others. Not chosen to maintain consistency and avoid mixed patterns.
 
 **Key Factors:**
+
 - User selected Option B for full reactivity
 - Quality check toggles (ALUPEC, glossary) benefit from immediate updates
 - Matches existing ThemeContext pattern exactly

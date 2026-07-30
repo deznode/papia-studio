@@ -5,11 +5,11 @@
  */
 
 // Types
-export type { Check, CheckContext, CheckSummary } from './types.js';
+export type { Check, CheckContext, CheckSummary } from "./types.js";
 
 // Pipeline
-export { CheckPipeline, createPipeline } from './pipeline.js';
+export { CheckPipeline, createPipeline } from "./pipeline.js";
 
 // Checks
-export { PreservationCheck, createPreservationCheck } from './preservation.js';
-export { GlossaryCheck, createGlossaryCheck } from './glossary.js';
+export { PreservationCheck, createPreservationCheck } from "./preservation.js";
+export { GlossaryCheck, createGlossaryCheck } from "./glossary.js";

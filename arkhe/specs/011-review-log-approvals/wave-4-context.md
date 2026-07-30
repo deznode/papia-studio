@@ -25,10 +25,10 @@ Hook + Panel + CodeMirror Decoration pattern reuse. 80% reuse of existing patter
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-14 | Wire Review Log into EditorPage | M | COMPLETED |
-| T-15 | Wire Segments into EditorPage | L | COMPLETED |
+| Task | Title                           | Effort | Status    |
+| ---- | ------------------------------- | ------ | --------- |
+| T-14 | Wire Review Log into EditorPage | M      | COMPLETED |
+| T-15 | Wire Segments into EditorPage   | L      | COMPLETED |
 
 ### Files Changed
 
@@ -70,9 +70,9 @@ ab21fb0 feat(skrebe): add editor plumbing for segments and issue dismiss (Wave 3
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-16 | Unit tests for useReviewLog hook | S | Yes (T-03 done) |
+| Task | Title                            | Effort | Dependencies Met? |
+| ---- | -------------------------------- | ------ | ----------------- |
+| T-16 | Unit tests for useReviewLog hook | S      | Yes (T-03 done)   |
 
 ### Files to Modify
 

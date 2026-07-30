@@ -7,16 +7,16 @@
  * Output: arkhe/audit/variant-probe.csv
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const WORDLIST_PATH = resolve(
   process.cwd(),
-  'packages/text-core/src/alupec/alupec-wordlist.json'
+  "packages/text-core/src/alupec/alupec-wordlist.json"
 );
-const OUT_PATH = resolve(process.cwd(), 'arkhe/audit/variant-probe.csv');
+const OUT_PATH = resolve(process.cwd(), "arkhe/audit/variant-probe.csv");
 
-const wordlist = JSON.parse(readFileSync(WORDLIST_PATH, 'utf-8'));
+const wordlist = JSON.parse(readFileSync(WORDLIST_PATH, "utf-8"));
 const wordSet = new Set(wordlist.entries.map((e) => e.word.toLowerCase()));
 
 /**
@@ -25,22 +25,22 @@ const wordSet = new Set(wordlist.entries.map((e) => e.word.toLowerCase()));
  */
 const SIGNAL_RULES = [
   // Substring substitutions anywhere in the word
-  { kind: 'sub', from: 'dj', to: 'lh', label: 'dj<->lh' },
-  { kind: 'sub', from: 'dj', to: 'l', label: 'dj<->l' },
-  { kind: 'sub', from: 'tx', to: 'ch', label: 'tx<->ch' },
-  { kind: 'sub', from: 'pr', to: 'pl', label: 'pr<->pl' },
-  { kind: 'sub', from: 'br', to: 'bl', label: 'br<->bl' },
+  { kind: "sub", from: "dj", to: "lh", label: "dj<->lh" },
+  { kind: "sub", from: "dj", to: "l", label: "dj<->l" },
+  { kind: "sub", from: "tx", to: "ch", label: "tx<->ch" },
+  { kind: "sub", from: "pr", to: "pl", label: "pr<->pl" },
+  { kind: "sub", from: "br", to: "bl", label: "br<->bl" },
   // Final-vowel patterns (Sanpajudu retains, Badiu raises/drops)
-  { kind: 'final-pair', from: 'i', to: 'e', label: 'final:i<->e' },
-  { kind: 'final-pair', from: 'u', to: 'o', label: 'final:u<->o' },
+  { kind: "final-pair", from: "i", to: "e", label: "final:i<->e" },
+  { kind: "final-pair", from: "u", to: "o", label: "final:u<->o" },
   // Final-vowel drop (Sanpajudu often drops final unstressed -u, -i)
-  { kind: 'final-drop', vowel: 'u', label: 'final:drop-u' },
-  { kind: 'final-drop', vowel: 'i', label: 'final:drop-i' },
-  { kind: 'final-drop', vowel: 'a', label: 'final:drop-a' },
+  { kind: "final-drop", vowel: "u", label: "final:drop-u" },
+  { kind: "final-drop", vowel: "i", label: "final:drop-i" },
+  { kind: "final-drop", vowel: "a", label: "final:drop-a" },
 ];
 
 function stripAccents(s) {
-  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 function levenshtein(a, b) {
@@ -73,13 +73,15 @@ function detectRuleHits(a, b) {
   const baseDist = levenshtein(a, b);
   for (const rule of SIGNAL_RULES) {
     const candidates = [];
-    if (rule.kind === 'sub') {
-      if (a.includes(rule.from)) candidates.push(a.replaceAll(rule.from, rule.to));
-      if (a.includes(rule.to)) candidates.push(a.replaceAll(rule.to, rule.from));
-    } else if (rule.kind === 'final-pair') {
+    if (rule.kind === "sub") {
+      if (a.includes(rule.from))
+        candidates.push(a.replaceAll(rule.from, rule.to));
+      if (a.includes(rule.to))
+        candidates.push(a.replaceAll(rule.to, rule.from));
+    } else if (rule.kind === "final-pair") {
       if (a.endsWith(rule.from)) candidates.push(a.slice(0, -1) + rule.to);
       if (a.endsWith(rule.to)) candidates.push(a.slice(0, -1) + rule.from);
-    } else if (rule.kind === 'final-drop') {
+    } else if (rule.kind === "final-drop") {
       if (a.endsWith(rule.vowel)) candidates.push(a.slice(0, -1));
       if (b.endsWith(rule.vowel)) candidates.push(a + rule.vowel);
     }
@@ -100,16 +102,23 @@ function isAccentOnly(a, b) {
   return a !== b && stripAccents(a) === stripAccents(b);
 }
 
-function classify({ inWordSet, raw, lenRatio, ruleHits, accentOnly, sharedFirst }) {
-  if (inWordSet) return 'reject:in-wordset';
-  if (accentOnly) return 'dialect:accent-only';
-  if (lenRatio > 0.4) return 'reject:length-ratio';
-  if (!sharedFirst) return 'reject:diff-first-letter';
+function classify({
+  inWordSet,
+  raw,
+  lenRatio,
+  ruleHits,
+  accentOnly,
+  sharedFirst,
+}) {
+  if (inWordSet) return "reject:in-wordset";
+  if (accentOnly) return "dialect:accent-only";
+  if (lenRatio > 0.4) return "reject:length-ratio";
+  if (!sharedFirst) return "reject:diff-first-letter";
   // Require BOTH a phonological signal AND short distance to claim dialect
-  if (ruleHits.length > 0 && raw <= 2) return 'dialect:rule';
-  if (ruleHits.length > 0 && raw <= 4) return 'unsure:rule-medium';
-  if (raw <= 2) return 'unsure:close-no-rule';
-  return 'reject:far-no-rule';
+  if (ruleHits.length > 0 && raw <= 2) return "dialect:rule";
+  if (ruleHits.length > 0 && raw <= 4) return "unsure:rule-medium";
+  if (raw <= 2) return "unsure:close-no-rule";
+  return "reject:far-no-rule";
 }
 
 const rows = [];
@@ -139,43 +148,43 @@ for (const entry of wordlist.entries) {
       parent: entry.word,
       variant,
       english: entry.english,
-      pos: entry.pos ?? '',
+      pos: entry.pos ?? "",
       parentDialect: entry.dialect,
       inWordSet,
       raw,
       lenRatio: lenRatio.toFixed(2),
       accentOnly,
       sharedFirst,
-      ruleHits: ruleHits.join('|'),
+      ruleHits: ruleHits.join("|"),
       tag,
     });
   }
 }
 
 const HEADER = [
-  'parent',
-  'variant',
-  'english',
-  'pos',
-  'parent_dialect',
-  'in_wordset',
-  'raw_distance',
-  'len_ratio',
-  'accent_only',
-  'shared_first',
-  'rule_hits',
-  'tag',
+  "parent",
+  "variant",
+  "english",
+  "pos",
+  "parent_dialect",
+  "in_wordset",
+  "raw_distance",
+  "len_ratio",
+  "accent_only",
+  "shared_first",
+  "rule_hits",
+  "tag",
 ];
 
 function csvEscape(v) {
   const s = String(v);
-  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+  if (s.includes(",") || s.includes('"') || s.includes("\n")) {
     return `"${s.replaceAll('"', '""')}"`;
   }
   return s;
 }
 
-const lines = [HEADER.join(',')];
+const lines = [HEADER.join(",")];
 for (const r of rows) {
   lines.push(
     [
@@ -193,32 +202,34 @@ for (const r of rows) {
       r.tag,
     ]
       .map(csvEscape)
-      .join(',')
+      .join(",")
   );
 }
 
-writeFileSync(OUT_PATH, lines.join('\n'), 'utf-8');
+writeFileSync(OUT_PATH, lines.join("\n"), "utf-8");
 
 const tagCounts = rows.reduce((acc, r) => {
   acc[r.tag] = (acc[r.tag] ?? 0) + 1;
   return acc;
 }, {});
 
-console.log(`Wrote ${rows.length} variant rows (${variantCount} variants from ${rows.length} parent links) to ${OUT_PATH}`);
-console.log('Tag distribution:');
-for (const [tag, count] of Object.entries(tagCounts).sort((a, b) => b[1] - a[1])) {
+console.log(
+  `Wrote ${rows.length} variant rows (${variantCount} variants from ${rows.length} parent links) to ${OUT_PATH}`
+);
+console.log("Tag distribution:");
+for (const [tag, count] of Object.entries(tagCounts).sort(
+  (a, b) => b[1] - a[1]
+)) {
   const pct = ((count / rows.length) * 100).toFixed(1);
   console.log(`  ${tag.padEnd(28)} ${String(count).padStart(5)}  ${pct}%`);
 }
 
 // Sanity check examples
-console.log('\nKnown noise cases (should be rejected):');
+console.log("\nKnown noise cases (should be rejected):");
 for (const target of [
-  ['abajour', 'konki'],
-  ['abastesi', 'ainda'],
+  ["abajour", "konki"],
+  ["abastesi", "ainda"],
 ]) {
-  const r = rows.find(
-    (r) => r.parent === target[0] && r.variant === target[1]
-  );
-  console.log(`  ${target[0]}/${target[1]}:`, r ? r.tag : 'NOT FOUND');
+  const r = rows.find((r) => r.parent === target[0] && r.variant === target[1]);
+  console.log(`  ${target[0]}/${target[1]}:`, r ? r.tag : "NOT FOUND");
 }

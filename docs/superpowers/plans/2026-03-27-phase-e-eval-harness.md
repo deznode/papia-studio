@@ -14,25 +14,26 @@
 
 ### New Files (3)
 
-| File | Responsibility |
-|------|---------------|
-| `packages/text-core/src/eval/alupec-score.ts` | `scoreALUPECCompliance()` — wraps ALUPECLinter to produce compliance score |
-| `packages/text-core/src/eval/alupec-score.test.ts` | Tests for scoring: clean text, violations, edge cases |
-| `packages/text-core/src/eval/index.ts` | Barrel export for eval module |
+| File                                               | Responsibility                                                             |
+| -------------------------------------------------- | -------------------------------------------------------------------------- |
+| `packages/text-core/src/eval/alupec-score.ts`      | `scoreALUPECCompliance()` — wraps ALUPECLinter to produce compliance score |
+| `packages/text-core/src/eval/alupec-score.test.ts` | Tests for scoring: clean text, violations, edge cases                      |
+| `packages/text-core/src/eval/index.ts`             | Barrel export for eval module                                              |
 
 ### Modified Files (3)
 
-| File | Change |
-|------|--------|
-| `packages/text-core/src/index.ts` | Export eval module types and functions |
-| `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | Expand from 5 to 14 pairs |
-| `packages/skrebe-web/e2e/llm-regression.spec.ts` | Add ALUPEC compliance assertion per pair (threshold >= 0.7) |
+| File                                                       | Change                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------- |
+| `packages/text-core/src/index.ts`                          | Export eval module types and functions                      |
+| `packages/skrebe-web/e2e/llm-regression/golden-pairs.json` | Expand from 5 to 14 pairs                                   |
+| `packages/skrebe-web/e2e/llm-regression.spec.ts`           | Add ALUPEC compliance assertion per pair (threshold >= 0.7) |
 
 ---
 
 ## Task 1: ALUPEC Compliance Score (E2)
 
 **Files:**
+
 - Create: `packages/text-core/src/eval/alupec-score.ts`
 - Create: `packages/text-core/src/eval/alupec-score.test.ts`
 - Create: `packages/text-core/src/eval/index.ts`
@@ -44,54 +45,54 @@
 
 ```typescript
 // packages/text-core/src/eval/alupec-score.test.ts
-import { describe, it, expect } from 'vitest';
-import { scoreALUPECCompliance } from './alupec-score';
+import { describe, it, expect } from "vitest";
+import { scoreALUPECCompliance } from "./alupec-score";
 
-describe('scoreALUPECCompliance', () => {
-  it('returns 1.0 for clean Kriolu text with no violations', () => {
-    const result = scoreALUPECCompliance('Bon dia, kumu bu sta?');
+describe("scoreALUPECCompliance", () => {
+  it("returns 1.0 for clean Kriolu text with no violations", () => {
+    const result = scoreALUPECCompliance("Bon dia, kumu bu sta?");
     expect(result.score).toBe(1.0);
     expect(result.violationCount).toBe(0);
     expect(result.wordCount).toBeGreaterThan(0);
   });
 
-  it('returns score < 1.0 for text with ALUPEC violations', () => {
+  it("returns score < 1.0 for text with ALUPEC violations", () => {
     // "ção" contains forbidden cedilla (ç) — triggers FORBIDDEN_CHAR rule
-    const result = scoreALUPECCompliance('E un situação difisil.');
+    const result = scoreALUPECCompliance("E un situação difisil.");
     expect(result.score).toBeLessThan(1.0);
     expect(result.violationCount).toBeGreaterThan(0);
   });
 
-  it('returns ruleBreakdown with violation counts per rule', () => {
+  it("returns ruleBreakdown with violation counts per rule", () => {
     // "ção" → forbidden-char-cedilla, "não" → calque-nao
-    const result = scoreALUPECCompliance('Não e un situação.');
+    const result = scoreALUPECCompliance("Não e un situação.");
     expect(result.violationCount).toBeGreaterThan(0);
     expect(Object.keys(result.ruleBreakdown).length).toBeGreaterThan(0);
   });
 
-  it('returns score 1.0 for empty string', () => {
-    const result = scoreALUPECCompliance('');
+  it("returns score 1.0 for empty string", () => {
+    const result = scoreALUPECCompliance("");
     expect(result.score).toBe(1.0);
     expect(result.violationCount).toBe(0);
     expect(result.wordCount).toBe(0);
   });
 
-  it('returns score 1.0 for whitespace-only string', () => {
-    const result = scoreALUPECCompliance('   \n  ');
+  it("returns score 1.0 for whitespace-only string", () => {
+    const result = scoreALUPECCompliance("   \n  ");
     expect(result.score).toBe(1.0);
     expect(result.wordCount).toBe(0);
   });
 
-  it('clamps score to 0.0 minimum', () => {
+  it("clamps score to 0.0 minimum", () => {
     // Many violations in a short text — score formula could go negative
     // "ção não ação" = 3 words, multiple violations
-    const result = scoreALUPECCompliance('ção não ação');
+    const result = scoreALUPECCompliance("ção não ação");
     expect(result.score).toBeGreaterThanOrEqual(0.0);
     expect(result.score).toBeLessThanOrEqual(1.0);
   });
 
-  it('accepts optional dialect parameter', () => {
-    const result = scoreALUPECCompliance('Bon dia', { dialect: 'sotavento' });
+  it("accepts optional dialect parameter", () => {
+    const result = scoreALUPECCompliance("Bon dia", { dialect: "sotavento" });
     expect(result.score).toBe(1.0);
   });
 });
@@ -108,8 +109,8 @@ Expected: FAIL — module not found
 
 ```typescript
 // packages/text-core/src/eval/alupec-score.ts
-import { createLinter, ALL_ALUPEC_RULES } from '../alupec';
-import type { DialectPreference } from '../alupec';
+import { createLinter, ALL_ALUPEC_RULES } from "../alupec";
+import type { DialectPreference } from "../alupec";
 
 export interface ALUPECComplianceResult {
   /** Compliance score from 0.0 (all violations) to 1.0 (no violations) */
@@ -162,8 +163,8 @@ export function scoreALUPECCompliance(
 
 ```typescript
 // packages/text-core/src/eval/index.ts
-export type { ALUPECComplianceResult } from './alupec-score';
-export { scoreALUPECCompliance } from './alupec-score';
+export type { ALUPECComplianceResult } from "./alupec-score";
+export { scoreALUPECCompliance } from "./alupec-score";
 ```
 
 - [ ] **Step 2c: Run tests to verify they pass**
@@ -177,8 +178,8 @@ In `packages/text-core/src/index.ts`, add after the TM exports:
 
 ```typescript
 // Eval module
-export type { ALUPECComplianceResult } from './eval';
-export { scoreALUPECCompliance } from './eval';
+export type { ALUPECComplianceResult } from "./eval";
+export { scoreALUPECCompliance } from "./eval";
 ```
 
 - [ ] **Step 2e: Build text-core to verify exports**
@@ -207,6 +208,7 @@ Includes ruleBreakdown for per-rule violation counts."
 ## Task 2: Expand Golden Pairs (E1)
 
 **Files:**
+
 - Modify: `packages/skrebe-web/e2e/llm-regression/golden-pairs.json`
 
 ### Step 1: Add 9 new golden pairs
@@ -333,6 +335,7 @@ possessives, questions, past tense, glossary enforcement, idioms."
 ## Task 3: CI Integration — ALUPEC Compliance Assertion (E3)
 
 **Files:**
+
 - Modify: `packages/skrebe-web/e2e/llm-regression.spec.ts`
 
 ### Step 1: Read current spec to understand structure
@@ -348,18 +351,18 @@ Read: `packages/skrebe-web/e2e/llm-regression.spec.ts`
 At the top of the spec file, add the import:
 
 ```typescript
-import { scoreALUPECCompliance } from '@papia/text-core';
+import { scoreALUPECCompliance } from "@papia/text-core";
 ```
 
 Inside the test loop, after the existing keyword/forbidden assertions, add:
 
 ```typescript
-      // ALUPEC compliance check — translation should score >= 0.7
-      const compliance = scoreALUPECCompliance(translation);
-      expect(
-        compliance.score,
-        `ALUPEC compliance ${(compliance.score * 100).toFixed(0)}% (${compliance.violationCount} violations in ${compliance.wordCount} words) for "${pair.id}"`
-      ).toBeGreaterThanOrEqual(0.7);
+// ALUPEC compliance check — translation should score >= 0.7
+const compliance = scoreALUPECCompliance(translation);
+expect(
+  compliance.score,
+  `ALUPEC compliance ${(compliance.score * 100).toFixed(0)}% (${compliance.violationCount} violations in ${compliance.wordCount} words) for "${pair.id}"`
+).toBeGreaterThanOrEqual(0.7);
 ```
 
 - [ ] **Step 2b: Commit**

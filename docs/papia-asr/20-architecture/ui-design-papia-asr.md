@@ -7,6 +7,7 @@
 ## Design Philosophy
 
 Following the Skrebe "Obsidian Light + Linear" aesthetic:
+
 - Content-first, minimal chrome
 - Clear state communication (action-oriented labels)
 - Accessible by default (keyboard, screen reader, reduced motion)
@@ -107,21 +108,28 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 
 ### RecordButton States
 
-| State | Visual | Label | Color | Animation |
-|-------|--------|-------|-------|-----------|
-| **Initial** | ◯ Mic icon | "Start Recording" | `--primary` | None |
-| **Starting** | ◯ Spinner | "Connecting..." | `--muted` | Spin |
-| **Recording** | ● Solid circle | "Stop Recording" | `--destructive` | Pulse (2s) |
-| **Processing** | ◯ Spinner | "Transcribing..." | `--muted` | Spin |
-| **Complete** | ◯ Mic icon | "Record Again" | `--primary` | None |
-| **Error** | ⚠ Warning icon | "Try Again" | `--warning` | None |
+| State          | Visual         | Label             | Color           | Animation  |
+| -------------- | -------------- | ----------------- | --------------- | ---------- |
+| **Initial**    | ◯ Mic icon     | "Start Recording" | `--primary`     | None       |
+| **Starting**   | ◯ Spinner      | "Connecting..."   | `--muted`       | Spin       |
+| **Recording**  | ● Solid circle | "Stop Recording"  | `--destructive` | Pulse (2s) |
+| **Processing** | ◯ Spinner      | "Transcribing..." | `--muted`       | Spin       |
+| **Complete**   | ◯ Mic icon     | "Record Again"    | `--primary`     | None       |
+| **Error**      | ⚠ Warning icon | "Try Again"       | `--warning`     | None       |
 
 ### Pulse Animation (CSS)
 
 ```css
 @keyframes recording-pulse {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.05); opacity: 0.8; }
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.8;
+  }
 }
 
 .recording-button[data-state="recording"] {
@@ -193,12 +201,12 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 
 ### 1. Keyboard Navigation
 
-| Key | Action |
-|-----|--------|
+| Key               | Action               |
+| ----------------- | -------------------- |
 | `Space` / `Enter` | Start/Stop recording |
-| `Esc` | Cancel recording |
-| `Tab` | Navigate controls |
-| `Cmd/Ctrl + C` | Copy transcript |
+| `Esc`             | Cancel recording     |
+| `Tab`             | Navigate controls    |
+| `Cmd/Ctrl + C`    | Copy transcript      |
 
 ### 2. ARIA Labels
 
@@ -222,9 +230,7 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 </div>
 
 <!-- Transcript region -->
-<div role="region" aria-label="Transcript" aria-live="polite">
-  {transcript}
-</div>
+<div role="region" aria-label="Transcript" aria-live="polite">{transcript}</div>
 ```
 
 ### 3. Screen Reader Announcements
@@ -237,6 +243,7 @@ Following the Skrebe "Obsidian Light + Linear" aesthetic:
 ### 4. Reduced Motion
 
 When `prefers-reduced-motion: reduce`:
+
 - Disable pulse animation
 - Use opacity or box-shadow changes instead
 - Keep visual state indicators
@@ -245,14 +252,14 @@ When `prefers-reduced-motion: reduce`:
 
 ## Color Tokens (from Skrebe Design System)
 
-| Element | Light Mode | Dark Mode |
-|---------|------------|-----------|
-| Record button (initial) | `--primary` (#2563eb) | `--primary` (#3b82f6) |
-| Record button (recording) | `--destructive` (#dc2626) | `--destructive` (#ef4444) |
-| Record button (processing) | `--muted` (#f5f5f5) | `--muted` (#3a3a3a) |
-| Timer text | `--foreground-muted` | `--foreground-muted` |
-| Transcript text | `--foreground` | `--foreground` |
-| Waveform bars | `--primary` | `--primary` |
+| Element                    | Light Mode                | Dark Mode                 |
+| -------------------------- | ------------------------- | ------------------------- |
+| Record button (initial)    | `--primary` (#2563eb)     | `--primary` (#3b82f6)     |
+| Record button (recording)  | `--destructive` (#dc2626) | `--destructive` (#ef4444) |
+| Record button (processing) | `--muted` (#f5f5f5)       | `--muted` (#3a3a3a)       |
+| Timer text                 | `--foreground-muted`      | `--foreground-muted`      |
+| Transcript text            | `--foreground`            | `--foreground`            |
+| Waveform bars              | `--primary`               | `--primary`               |
 
 ---
 

@@ -23,6 +23,7 @@ Two UX improvements to the glossary and terminology workflow in Skrebe:
 **Description:** Add an "Add to Dictionary" action to ALUPEC lint annotations so users can accept flagged words without opening the Word List panel.
 
 **Acceptance Criteria:**
+
 - [x] Hovering an ALUPEC annotation shows "Add to dictionary" button in the tooltip (alongside existing "Apply fix")
 - [x] Button only appears when `annotation.type === 'alupec' && data?.found` (a specific word was flagged)
 - [x] Clicking adds the word via `UserWordService.create()`, annotation disappears automatically (useAnnotations watches `userWords`)
@@ -35,6 +36,7 @@ Two UX improvements to the glossary and terminology workflow in Skrebe:
 **Description:** Add a scope toggle to `GlossaryEntryForm` allowing users to save entries globally (all documents) or per-bundle (this document only). Default to global scope.
 
 **Acceptance Criteria:**
+
 - [x] Form shows segmented control: "All documents" (default) vs "This document only"
 - [x] Save routes to `GlobalGlossaryService` or bundle glossary based on scope
 - [x] Editing an existing entry pre-selects the correct scope based on `_origin`
@@ -54,13 +56,13 @@ Two UX improvements to the glossary and terminology workflow in Skrebe:
 
 ## Files Modified
 
-| File | Change |
-|------|--------|
-| `src/components/AnnotationTooltip.tsx` | Add "Add to dictionary" button in hover tooltip |
-| `src/app/globals.css` | Add `.cm-lint-tooltip-dict-btn` styles |
-| `src/components/IssueRow.tsx` | Add `onAddToWordList` prop and book icon button |
-| `src/components/IssuesPanel.tsx` | Thread `onAddToWordList` to IssueRow for ALUPEC annotations |
-| `src/app/editor/[id]/page.tsx` | Wire dictionary handler + scoped glossary save |
-| `src/components/GlossaryEntryForm.tsx` | Add scope toggle, change `onSave` signature |
+| File                                   | Change                                                      |
+| -------------------------------------- | ----------------------------------------------------------- |
+| `src/components/AnnotationTooltip.tsx` | Add "Add to dictionary" button in hover tooltip             |
+| `src/app/globals.css`                  | Add `.cm-lint-tooltip-dict-btn` styles                      |
+| `src/components/IssueRow.tsx`          | Add `onAddToWordList` prop and book icon button             |
+| `src/components/IssuesPanel.tsx`       | Thread `onAddToWordList` to IssueRow for ALUPEC annotations |
+| `src/app/editor/[id]/page.tsx`         | Wire dictionary handler + scoped glossary save              |
+| `src/components/GlossaryEntryForm.tsx` | Add scope toggle, change `onSave` signature                 |
 
 All paths relative to `packages/skrebe-web/`.

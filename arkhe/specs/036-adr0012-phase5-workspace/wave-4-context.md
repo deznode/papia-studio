@@ -19,15 +19,16 @@ Spec 036 lands ADR-0012 Phase 5 (P2 + P4): turn the filesystem-mode foundation s
 
 Five new modules add the editing-experience layer on top of the Wave 2/3 foundation:
 
-| Layer | Module | Role |
-|-------|--------|------|
-| Per-tab map | `lib/project/session-state.ts` | `Map<filePath, {cursor, scroll}>` with capture / restore / clear helpers — module scope, no persistence |
-| URL routing | `lib/project/active-file.ts` | `?file=` query-param helpers via `history.replaceState` (no history pollution) |
-| Autosave | `hooks/useAutosaveOnSwitch.ts` | 500ms debounce + flush-on-switch + flush-on-visibilitychange + flush-on-unmount; gated by `onBeforeWrite` for conflict detection |
-| Conflict detection | `hooks/useExternalEditDetection.ts` | Snapshot/check/acknowledge per path against `adapter.statFile` mtime; routes results to a non-blocking toast |
-| Adapter contract | `StorageAdapter.statFile(path): Promise<FileStat>` | New method: `mtime` only for now. FS adapter implements via `(await handle.getFile()).lastModified`; IDB throws `NotSupportedError`. |
+| Layer              | Module                                             | Role                                                                                                                                 |
+| ------------------ | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Per-tab map        | `lib/project/session-state.ts`                     | `Map<filePath, {cursor, scroll}>` with capture / restore / clear helpers — module scope, no persistence                              |
+| URL routing        | `lib/project/active-file.ts`                       | `?file=` query-param helpers via `history.replaceState` (no history pollution)                                                       |
+| Autosave           | `hooks/useAutosaveOnSwitch.ts`                     | 500ms debounce + flush-on-switch + flush-on-visibilitychange + flush-on-unmount; gated by `onBeforeWrite` for conflict detection     |
+| Conflict detection | `hooks/useExternalEditDetection.ts`                | Snapshot/check/acknowledge per path against `adapter.statFile` mtime; routes results to a non-blocking toast                         |
+| Adapter contract   | `StorageAdapter.statFile(path): Promise<FileStat>` | New method: `mtime` only for now. FS adapter implements via `(await handle.getFile()).lastModified`; IDB throws `NotSupportedError`. |
 
 The editor page (`app/editor/[id]/page.tsx`) consumes all five and adds:
+
 - An `activeFilePath` state derived from `?file=` (or fallback `<bundleId>.md` for FS root files)
 - A capture-on-cleanup `useEffect` keyed by `bundleId` that snapshots cursor + scroll for the file we're navigating away from
 - A restore-after-load `useEffect` keyed by `[activeFilePath, loading, bundle]` that re-applies cursor + scroll once CodeMirror has painted (gated by `requestAnimationFrame`)
@@ -39,14 +40,14 @@ The editor page (`app/editor/[id]/page.tsx`) consumes all five and adds:
 
 ### Tasks Completed
 
-| Task | Title | Effort (planned) | Effort (actual) | Status |
-|------|-------|------------------|-----------------|--------|
-| T-20 | `lib/project/session-state.ts` (per-tab Map<path, {cursor, scroll}>) | S (1–2h) | ~10min | COMPLETED |
-| T-21 | `useAutosaveOnSwitch` hook with 500ms debounce + visibility flush | M (2h) | ~30min | COMPLETED |
-| T-22 | `lib/project/active-file.ts` URL routing (`?file=`) | S (1h) | ~10min | COMPLETED |
-| T-23 | Wire session-state + autosave + routing + external-edit detection into editor page | S (1h) | ~25min | COMPLETED |
-| T-24 | External-edit conflict toast (`statFile` + `useExternalEditDetection` + `onBeforeWrite` gate) | S (1h) | ~25min | COMPLETED |
-| T-25 | W4 quality gate + confessions + this context file | S (1h) | ~15min | COMPLETED |
+| Task | Title                                                                                         | Effort (planned) | Effort (actual) | Status    |
+| ---- | --------------------------------------------------------------------------------------------- | ---------------- | --------------- | --------- |
+| T-20 | `lib/project/session-state.ts` (per-tab Map<path, {cursor, scroll}>)                          | S (1–2h)         | ~10min          | COMPLETED |
+| T-21 | `useAutosaveOnSwitch` hook with 500ms debounce + visibility flush                             | M (2h)           | ~30min          | COMPLETED |
+| T-22 | `lib/project/active-file.ts` URL routing (`?file=`)                                           | S (1h)           | ~10min          | COMPLETED |
+| T-23 | Wire session-state + autosave + routing + external-edit detection into editor page            | S (1h)           | ~25min          | COMPLETED |
+| T-24 | External-edit conflict toast (`statFile` + `useExternalEditDetection` + `onBeforeWrite` gate) | S (1h)           | ~25min          | COMPLETED |
+| T-25 | W4 quality gate + confessions + this context file                                             | S (1h)           | ~15min          | COMPLETED |
 
 ### Files Changed
 
@@ -155,12 +156,12 @@ added (this wave's context):
 
 - **Shortcuts**:
   - **Toast UX is minimal** — it's a single `toast.warning(...)` from `sonner`. No "Refresh" action button, no diff preview, no merge UI. Spec calls this "best-effort" detection (Risk 2); the toast is appropriate to the limitation.
-  - **`acknowledgeConflict` resyncs the snapshot to current mtime** — this means a *single* external edit that happens between two flushes only fires the toast once. If the external editor is actively typing (mtime keeps advancing), the toast WILL re-fire on every debounce cycle until the user refreshes. Acceptable: that's the signal the user needs to act on.
+  - **`acknowledgeConflict` resyncs the snapshot to current mtime** — this means a _single_ external edit that happens between two flushes only fires the toast once. If the external editor is actively typing (mtime keeps advancing), the toast WILL re-fire on every debounce cycle until the user refreshes. Acceptable: that's the signal the user needs to act on.
 - **Assumptions**:
   - Assumed `File.lastModified` is granular enough to distinguish "we wrote at T" from "external wrote at T+1". On macOS HFS+ this is millisecond-granular; on Linux ext4 it's nanosecond-granular. Won't false-positive on same-millisecond writes (uses strict `>`).
   - Assumed `sonner`'s toast.warning supports `duration` (it does; verified in node_modules).
 - **Uncertainties**:
-  - The "stat after write" inside `onAfterWrite` updates the snapshot to the post-write mtime. Race: if an external write lands between our `writeFile` resolving and our subsequent `statFile`, we'd snapshot the *external* mtime, not our own. Next edit would see no conflict (snapshot is "future") and would silently overwrite. Possible but extraordinarily narrow race — milliseconds wide on platforms where filesystem + JS event loop are both fast.
+  - The "stat after write" inside `onAfterWrite` updates the snapshot to the post-write mtime. Race: if an external write lands between our `writeFile` resolving and our subsequent `statFile`, we'd snapshot the _external_ mtime, not our own. Next edit would see no conflict (snapshot is "future") and would silently overwrite. Possible but extraordinarily narrow race — milliseconds wide on platforms where filesystem + JS event loop are both fast.
   - `statFile` failures in `onBeforeWrite` are swallowed and the write proceeds. Reasoning: if `statFile` fails (file doesn't exist yet, permission revoked), there's no possible conflict to detect — `writeFile` will surface its own error. Documented.
 - **Deviations**: None — the spec's "stat-mtime captured on initial read" maps to `useExternalEditDetection.captureSnapshot()`; "compared on flush" maps to the `onBeforeWrite` gate.
 
@@ -208,15 +209,15 @@ Wave 5 was deferred to a follow-up session per user wave-selection at session st
 
 ### Tasks (T-26..T-32)
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-26 | Extend `ALUPECLinter.lint()` signature with optional `glossary?` + `source?` | S | Yes (T-25 complete) |
-| T-27 | Fold `GlossaryCheck` output + de-dup logic | M | Yes (after T-26) |
-| T-28 | skrebe-web linter wiring (`useEffectiveGlossary` + project-glossary-source) | S | Yes (after T-27) |
-| T-29 | text-cli — extend `loadConfig` to load glossary + thread into `lint`/`fix` commands | M | Yes (after T-27) |
-| T-30 | vscode-papia — `workspace-config.ts` + FileSystemWatcher | M | Yes (after T-27) |
-| T-31 | vscode-papia — pass project glossary into linter | S | Yes (after T-30) |
-| T-32 | W5 quality gate + confessions + two-stage review | M | Yes (after T-28, T-29, T-31) |
+| Task | Title                                                                               | Effort | Dependencies Met?            |
+| ---- | ----------------------------------------------------------------------------------- | ------ | ---------------------------- |
+| T-26 | Extend `ALUPECLinter.lint()` signature with optional `glossary?` + `source?`        | S      | Yes (T-25 complete)          |
+| T-27 | Fold `GlossaryCheck` output + de-dup logic                                          | M      | Yes (after T-26)             |
+| T-28 | skrebe-web linter wiring (`useEffectiveGlossary` + project-glossary-source)         | S      | Yes (after T-27)             |
+| T-29 | text-cli — extend `loadConfig` to load glossary + thread into `lint`/`fix` commands | M      | Yes (after T-27)             |
+| T-30 | vscode-papia — `workspace-config.ts` + FileSystemWatcher                            | M      | Yes (after T-27)             |
+| T-31 | vscode-papia — pass project glossary into linter                                    | S      | Yes (after T-30)             |
+| T-32 | W5 quality gate + confessions + two-stage review                                    | M      | Yes (after T-28, T-29, T-31) |
 
 ### Files to Create / Modify (per spec.md §Architecture)
 

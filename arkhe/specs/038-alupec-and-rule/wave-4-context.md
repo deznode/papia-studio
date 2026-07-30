@@ -34,10 +34,10 @@ Pure documentation + skill changes. No runtime code touched. The deep-dive's §5
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-11 | Rewrite deep-dive §5.5 + glossary entries | M | COMPLETED |
-| T-12 | Fix kriolu-prompt-expert skill (line 48) | S | COMPLETED |
+| Task | Title                                     | Effort | Status    |
+| ---- | ----------------------------------------- | ------ | --------- |
+| T-11 | Rewrite deep-dive §5.5 + glossary entries | M      | COMPLETED |
+| T-12 | Fix kriolu-prompt-expert skill (line 48)  | S      | COMPLETED |
 
 ### Files Changed (Wave 4 only)
 
@@ -51,14 +51,14 @@ The Wave 4 diff also includes `docs/adr/README.md (+1)` — this was authored in
 
 ### Quality Gate Evidence
 
-| Gate | Status | Evidence |
-|---|---|---|
-| 1. Task completion | PASS | T-11, T-12 marked COMPLETED in tasks.md + TaskList |
-| 2. File evidence | PASS | `git diff --stat docs/ .claude/skills/`: 4 files changed, 60 insertions, 38 deletions |
-| 3. Tests green | PASS | No code touched in Wave 4; relied on Wave 3 test pass (`pnpm --filter @papia/llm-core test`: 53/53). No doc lint configured. |
-| 4. No placeholders | PASS | `grep TODO\|FIXME\|NotImplementedError` on the 3 Wave 4 files: 0 matches |
-| 5. Acceptance criteria | PASS | See Notes |
-| 6. Confessions recorded | PASS | See "Confessions — Wave 4" below |
+| Gate                    | Status | Evidence                                                                                                                     |
+| ----------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1. Task completion      | PASS   | T-11, T-12 marked COMPLETED in tasks.md + TaskList                                                                           |
+| 2. File evidence        | PASS   | `git diff --stat docs/ .claude/skills/`: 4 files changed, 60 insertions, 38 deletions                                        |
+| 3. Tests green          | PASS   | No code touched in Wave 4; relied on Wave 3 test pass (`pnpm --filter @papia/llm-core test`: 53/53). No doc lint configured. |
+| 4. No placeholders      | PASS   | `grep TODO\|FIXME\|NotImplementedError` on the 3 Wave 4 files: 0 matches                                                     |
+| 5. Acceptance criteria  | PASS   | See Notes                                                                                                                    |
+| 6. Confessions recorded | PASS   | See "Confessions — Wave 4" below                                                                                             |
 
 ### Commits
 
@@ -67,7 +67,7 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ### Key Decisions
 
 - **§5.5 restructured as parent + 2 sub-sections** (5.5.1 consistency, 5.5.2 spec): preserves the §5.x numbering downstream readers may have linked to, while giving each rule its own block of property table + examples. Single intro paragraph explains why `I_TO_E` was removed and links to ADR-0013.
-- **Updated 2 downstream tables in same file** (lines 729 and 929): the §7 "Real-World Examples" rule count was changed from `ALUPEC_FUNC_I_TO_E | 7 | Warning` to `ALUPEC_FUNC_AND_CONSISTENCY | (n/a) | Warning`. Appendix A's rule registry got two rows (one for each new AND_* rule). Both tables now match the engine.
+- **Updated 2 downstream tables in same file** (lines 729 and 929): the §7 "Real-World Examples" rule count was changed from `ALUPEC_FUNC_I_TO_E | 7 | Warning` to `ALUPEC_FUNC_AND_CONSISTENCY | (n/a) | Warning`. Appendix A's rule registry got two rows (one for each new AND\_\* rule). Both tables now match the engine.
 - **Glossary entries kept short** (one row each per ADR-0013 policy): `ku` → APiCS Brava NP, `y` → ALUPEC spec form for clausal, `i` → community-form for clausal, `e` → copula warning with ADR link. All co-located with existing Kriolu language terms.
 - **Skill line 48 rewrite** (`kriolu-prompt-expert/SKILL.md`): replaced the single `Conjunction: e (and) not i` line with two lines that capture the full four-form policy and reference ADR-0013. Copula line on 47 was also augmented to note the homonymy.
 
@@ -89,6 +89,7 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ## Confessions — Wave 4
 
 ### T-11: Rewrite deep-dive doc §5.5 + glossary entries
+
 - **Shortcuts**:
   - Did not regenerate the §7 "Test Article" Kriolu word counts — kept the existing total (16) and just changed the row label, since the deep-dive's §7 stats are not load-bearing for the linter (they're historical observations from a one-off test article). The `7` count for the old rule was real; the new rule's count on the same article is not computed (marked `(n/a)`).
 - **Assumptions**:
@@ -100,6 +101,7 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
   - Did NOT update the archive file `docs/skrebe/90-archive/phase1b-plan.md` even though it contains `[x] Implement ALUPEC_FUNC_I_TO_E (i → e conjunction)`. Archive content is historical and the spec's AC explicitly scopes the grep to current docs (the `grep -v 'adr/0013'` exclusion would also need to cover archives if we wanted strict cleanliness — the spec doesn't require it).
 
 ### T-12: Fix kriolu-prompt-expert skill
+
 - **Shortcuts**: None
 - **Assumptions**:
   - Line 48's neighbors (lines 47 copula, line 49 preposition) are stable enough that future skill loaders can find the conjunction section by following the existing TMA / Negation / Copula / Conjunction / Preposition list shape. Kept the same five-bullet list pattern, just expanded the conjunction bullet.
@@ -111,6 +113,7 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 ## Wave Review Result
 
 **Self-review (text-only wave, no parallel two-stage):** PASS
+
 - Stage 1 (Spec Compliance): All T-11 + T-12 AC verified — see Notes above. Grep checks all pass. No requirement missed.
 - Stage 2 (Code Quality): Pure documentation edits. No new sections that need style approval; restructure preserves heading hierarchy; cross-references all resolve. Glossary entries follow existing one-line-per-term convention.
 
@@ -123,9 +126,9 @@ None yet — all changes uncommitted on `feat/038-alupec-and-rule` alongside Wav
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-13 | Add golden pairs gp-019/gp-020; run eval; e2e smoke | M | Yes (Waves 1, 2, 3 complete; deps T-06, T-09, T-10) |
+| Task | Title                                               | Effort | Dependencies Met?                                   |
+| ---- | --------------------------------------------------- | ------ | --------------------------------------------------- |
+| T-13 | Add golden pairs gp-019/gp-020; run eval; e2e smoke | M      | Yes (Waves 1, 2, 3 complete; deps T-06, T-09, T-10) |
 
 ### Files to Modify
 

@@ -81,7 +81,7 @@ export function StorageModeBar({
                 Browser storage
               </span>{" "}
               <span className="text-foreground-faint">
-                — bundles live in IndexedDB
+                — saved to this device
               </span>
             </>
           )}

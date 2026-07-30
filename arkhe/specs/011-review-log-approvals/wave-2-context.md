@@ -25,11 +25,11 @@ Hook + Panel + CodeMirror Decoration pattern reuse. 80% reuse of existing patter
 
 ### Tasks Completed
 
-| Task | Title | Effort | Status |
-|------|-------|--------|--------|
-| T-06 | Export segment utilities from text-core | S | COMPLETED |
-| T-07 | Create ReviewLogPanel and ReviewLogPanelToggle | M | COMPLETED |
-| T-08 | Create useSegments hook | L | COMPLETED |
+| Task | Title                                          | Effort | Status    |
+| ---- | ---------------------------------------------- | ------ | --------- |
+| T-06 | Export segment utilities from text-core        | S      | COMPLETED |
+| T-07 | Create ReviewLogPanel and ReviewLogPanelToggle | M      | COMPLETED |
+| T-08 | Create useSegments hook                        | L      | COMPLETED |
 
 ### Files Changed
 
@@ -74,13 +74,13 @@ packages/skrebe-web/src/hooks/useReviewLog.ts        (ENHANCED - exported Review
 
 ### Tasks
 
-| Task | Title | Effort | Dependencies Met? |
-|------|-------|--------|-------------------|
-| T-09 | Add segment extension to editor factory | S | Yes (T-05 done) |
-| T-10 | Wire segment decorations through Editor component | S | Yes (T-05 done, T-09 needed first) |
-| T-11 | Pass segmentData through SplitView and EditorView | S | Yes (T-10 needed first) |
-| T-12 | Add segment CSS to globals.css | S | Yes (no dependencies) |
-| T-13 | Add dismiss button to IssueRow and wire through IssuesPanel | S | Yes (no dependencies) |
+| Task | Title                                                       | Effort | Dependencies Met?                  |
+| ---- | ----------------------------------------------------------- | ------ | ---------------------------------- |
+| T-09 | Add segment extension to editor factory                     | S      | Yes (T-05 done)                    |
+| T-10 | Wire segment decorations through Editor component           | S      | Yes (T-05 done, T-09 needed first) |
+| T-11 | Pass segmentData through SplitView and EditorView           | S      | Yes (T-10 needed first)            |
+| T-12 | Add segment CSS to globals.css                              | S      | Yes (no dependencies)              |
+| T-13 | Add dismiss button to IssueRow and wire through IssuesPanel | S      | Yes (no dependencies)              |
 
 ### Files to Modify
 

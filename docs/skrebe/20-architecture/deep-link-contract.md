@@ -12,13 +12,13 @@ The URL shape Skrebe consumers (papia CLI, pipeline-app, vscode-papia, future LS
 http(s)://<host>/editor/<basename>?file=<relpath>
 ```
 
-| Segment | Required | Meaning |
-|---|---|---|
-| `<host>` | yes | Scheme + host + (optional) port. Defaults to `http://localhost:3001` in dev; deployed builds use the production host (currently `papia.studio`). |
-| `/editor/<basename>` | yes | `<basename>` is the POSIX leaf of the target file with `.md` or `.mdx` stripped. URL-encoded so spaces and non-ASCII characters round-trip. |
-| `?file=<relpath>` | optional* | Workspace-relative POSIX path including extension. URL-encoded as a single segment — slashes encode as `%2F`. |
+| Segment              | Required   | Meaning                                                                                                                                          |
+| -------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<host>`             | yes        | Scheme + host + (optional) port. Defaults to `http://localhost:3001` in dev; deployed builds use the production host (currently `papia.studio`). |
+| `/editor/<basename>` | yes        | `<basename>` is the POSIX leaf of the target file with `.md` or `.mdx` stripped. URL-encoded so spaces and non-ASCII characters round-trip.      |
+| `?file=<relpath>`    | optional\* | Workspace-relative POSIX path including extension. URL-encoded as a single segment — slashes encode as `%2F`.                                    |
 
-*`?file=` is optional in the URL shape but required for nested-file resolution in FS mode. Without it, Skrebe falls back to `adapter.load(basename)` (root-only). See "Resolution behavior" below.
+\*`?file=` is optional in the URL shape but required for nested-file resolution in FS mode. Without it, Skrebe falls back to `adapter.load(basename)` (root-only). See "Resolution behavior" below.
 
 ## Derivation rules
 
@@ -73,13 +73,13 @@ The URL shape is the contract — schema-style migrations are expensive across t
 
 ## Known consumers
 
-| Consumer | Status | Notes |
-|---|---|---|
-| `packages/skrebe-web` | Active | Reads via `parseSkrebeEditorUrl` (Wave A). Writes via `setActiveFile` (hand-rolled — kept simple because it only mutates the existing URL). |
-| `@papia/text-cli` (`papia` CLI) | Active (Wave C) | Emits deep-links from the markdown reporter. Flags: `--editor=skrebe,vscode,finder` (csv), `--editor-url-template=<template>`, `--skrebe-host=<url>`. See [text-cli README](../../../packages/text-cli/README.md#editor-deep-links). |
-| `pipeline-app/lib/cli-jobs/papia-report.ts` | Downstream | Today hand-rolls URLs for root-level files only. After Wave B + C, will switch to either piping CLI markdown output or calling `buildSkrebeEditorUrl` directly. |
-| Future LSP / CI gates | Planned | Same helper, no special-casing. |
-| `vscode-papia` | Out of scope | Does not currently emit Skrebe URLs. Joins this list if/when it grows that feature. |
+| Consumer                                    | Status          | Notes                                                                                                                                                                                                                                |
+| ------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/skrebe-web`                       | Active          | Reads via `parseSkrebeEditorUrl` (Wave A). Writes via `setActiveFile` (hand-rolled — kept simple because it only mutates the existing URL).                                                                                          |
+| `@papia/text-cli` (`papia` CLI)             | Active (Wave C) | Emits deep-links from the markdown reporter. Flags: `--editor=skrebe,vscode,finder` (csv), `--editor-url-template=<template>`, `--skrebe-host=<url>`. See [text-cli README](../../../packages/text-cli/README.md#editor-deep-links). |
+| `pipeline-app/lib/cli-jobs/papia-report.ts` | Downstream      | Today hand-rolls URLs for root-level files only. After Wave B + C, will switch to either piping CLI markdown output or calling `buildSkrebeEditorUrl` directly.                                                                      |
+| Future LSP / CI gates                       | Planned         | Same helper, no special-casing.                                                                                                                                                                                                      |
+| `vscode-papia`                              | Out of scope    | Does not currently emit Skrebe URLs. Joins this list if/when it grows that feature.                                                                                                                                                  |
 
 ## Rollback
 

@@ -27,7 +27,7 @@ export interface GeminiProviderOptions {
 export function createGeminiProvider(
   apiKey: string,
   model: string = DEFAULT_GEMINI_MODEL,
-  options: GeminiProviderOptions = {},
+  options: GeminiProviderOptions = {}
 ): LLMProvider {
   if (!apiKey) {
     throw new Error("createGeminiProvider: apiKey is required");
@@ -57,7 +57,7 @@ export function createGeminiProvider(
         {
           contents: [{ role: "user", parts: [{ text: user }] }],
         },
-        signal ? { signal } : undefined,
+        signal ? { signal } : undefined
       );
 
       return result.response.text();

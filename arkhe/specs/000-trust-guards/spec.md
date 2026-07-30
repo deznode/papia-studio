@@ -12,7 +12,7 @@
 - Q: Should the issues panel be visible, collapsed, or hidden by default? → A: Collapsed by default (user expands when needed)
 - Q: Should annotations persist to the document bundle or be regenerated on load? → A: Ephemeral (regenerate all annotations when document opens)
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - View Inline Quality Highlights (Priority: P1)
 
@@ -104,7 +104,7 @@ As a translator using a project glossary, I need to be alerted when my terminolo
 - How are overlapping glossary entries handled? Longer/more specific matches take precedence
 - What if the user's cursor is inside a highlighted word while they're still typing? Don't show tooltip during active typing
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -128,7 +128,7 @@ As a translator using a project glossary, I need to be alerted when my terminolo
 - **Glossary Entry**: A source term with target translations and enforcement policy (must/should/avoid)
 - **Check Result**: Output from running a check, containing zero or more annotations
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

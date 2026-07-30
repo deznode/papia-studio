@@ -23,12 +23,12 @@ Full architecture detail (file layout, signatures, semantics) lives in [`spec.md
 
 See [`spec.md` §Architecture](./spec.md#architecture) for the canonical design. Key seams:
 
-| Seam | Lives in | Consumers |
-|------|----------|-----------|
-| `StorageAdapter.listFiles/readFile/writeFile` | `packages/skrebe-web/src/lib/storage/adapter.ts` | `<FileTree/>`, autosave |
-| Project-config layer (browser) | `packages/skrebe-web/src/lib/storage/project-config.ts` | `useProjectConfig()` hook |
-| Project-config readers (Node) | `packages/text-core/src/config/load-glossary.ts`, `load-tm.ts` | text-cli, vscode-papia |
-| `ALUPECLinter.lint()` extension | `packages/text-core/src/alupec/linter.ts` | All three surfaces |
+| Seam                                          | Lives in                                                       | Consumers                 |
+| --------------------------------------------- | -------------------------------------------------------------- | ------------------------- |
+| `StorageAdapter.listFiles/readFile/writeFile` | `packages/skrebe-web/src/lib/storage/adapter.ts`               | `<FileTree/>`, autosave   |
+| Project-config layer (browser)                | `packages/skrebe-web/src/lib/storage/project-config.ts`        | `useProjectConfig()` hook |
+| Project-config readers (Node)                 | `packages/text-core/src/config/load-glossary.ts`, `load-tm.ts` | text-cli, vscode-papia    |
+| `ALUPECLinter.lint()` extension               | `packages/text-core/src/alupec/linter.ts`                      | All three surfaces        |
 
 Component tree, section-classifier shape, read-on-load + write-back semantics, and active-file routing are all specified in spec.md.
 
@@ -38,13 +38,13 @@ Component tree, section-classifier shape, read-on-load + write-back semantics, a
 
 Five waves, ~27–35h total, matching spec.md Wave Breakdown.
 
-| Wave | Scope | Effort |
-|---|---|---|
-| 1 | Sidebar shell refactor — extract `Sidebar.tsx` into shell + `<BundleList/>` slot. No behavior change for IDB users. Target: existing `test:web` suite stays green with zero new tests required to pass. | 4–5h |
-| 2 | `StorageAdapter.listFiles/readFile/writeFile` + `<FileTree/>` + `<FileTreeSection/>` + `<FileItem/>` + section-classifier + picomatch dependency | 7–9h |
-| 3 | Project-config layer + Zod schemas (`papia.glossary.json`, `papia.tm.json`) + `useProjectConfig` hook + `<ProjectPanel/>` lazy-create flow | 6–8h |
-| 4 | Session-state map + autosave-on-switch + active-file routing (`?file=` query param) | 4–5h |
-| 5 | Pattern A linter extension + skrebe-web wiring + text-cli wiring + vscode-papia wiring + `FileSystemWatcher` | 6–8h |
+| Wave | Scope                                                                                                                                                                                                   | Effort |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1    | Sidebar shell refactor — extract `Sidebar.tsx` into shell + `<BundleList/>` slot. No behavior change for IDB users. Target: existing `test:web` suite stays green with zero new tests required to pass. | 4–5h   |
+| 2    | `StorageAdapter.listFiles/readFile/writeFile` + `<FileTree/>` + `<FileTreeSection/>` + `<FileItem/>` + section-classifier + picomatch dependency                                                        | 7–9h   |
+| 3    | Project-config layer + Zod schemas (`papia.glossary.json`, `papia.tm.json`) + `useProjectConfig` hook + `<ProjectPanel/>` lazy-create flow                                                              | 6–8h   |
+| 4    | Session-state map + autosave-on-switch + active-file routing (`?file=` query param)                                                                                                                     | 4–5h   |
+| 5    | Pattern A linter extension + skrebe-web wiring + text-cli wiring + vscode-papia wiring + `FileSystemWatcher`                                                                                            | 6–8h   |
 
 Each wave gets its own quality gate (test:core + test:web + lint + build) and confessions doc following the spec 035 pattern.
 
@@ -60,20 +60,20 @@ Each wave gets its own quality gate (test:core + test:web + lint + build) and co
 
 ### Risks (carried from spec.md, unchanged)
 
-| Risk | Mitigation |
-|---|---|
-| picomatch bundle-size in skrebe-web | Wave 2 quality gate measures contribution; fall back to hand-rolled minimal matcher if >10KB gzipped. |
-| External-edit conflict UX is best-effort | Stat-mtime compare on flush; surface non-blocking toast, never auto-overwrite. Document in skrebe-web README. |
-| `papia.glossary.json` schema lock-in | Schema includes literal `version: "1.0"` for forward migration. Same posture as spec 035's `sidecarVersion`. |
-| picomatch glob semantics may surprise users | Document `drafts/**/*.md` vs `drafts/*.md` semantics explicitly in README. |
-| vscode-papia FileSystemWatcher cost on huge monorepos | Scope watcher to `workspaceFolders[0]` root only. |
+| Risk                                                  | Mitigation                                                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| picomatch bundle-size in skrebe-web                   | Wave 2 quality gate measures contribution; fall back to hand-rolled minimal matcher if >10KB gzipped.         |
+| External-edit conflict UX is best-effort              | Stat-mtime compare on flush; surface non-blocking toast, never auto-overwrite. Document in skrebe-web README. |
+| `papia.glossary.json` schema lock-in                  | Schema includes literal `version: "1.0"` for forward migration. Same posture as spec 035's `sidecarVersion`.  |
+| picomatch glob semantics may surprise users           | Document `drafts/**/*.md` vs `drafts/*.md` semantics explicitly in README.                                    |
+| vscode-papia FileSystemWatcher cost on huge monorepos | Scope watcher to `workspaceFolders[0]` root only.                                                             |
 
 ### Verification deltas (discovered 2026-05-06 during plan write-up)
 
 Spec.md's "File layout" claims one path that does not match the post-spec-034 reality. Plan corrects:
 
-| Spec.md says | Reality | Plan correction |
-|---|---|---|
+| Spec.md says                                    | Reality                                                                                                                                                      | Plan correction                                                                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | `packages/text-cli/src/lib/runtime.ts` MODIFIED | No `lib/` subdirectory exists. `loadConfig()` lives in `packages/text-cli/src/config/load.ts`; walk-up logic is in `packages/text-cli/src/config/walk-up.ts` | Wave 5 will modify `packages/text-cli/src/config/load.ts` (and possibly add `load-glossary.ts` adjacent) — NOT `lib/runtime.ts`. |
 
 All other spec claims verified accurate (Sidebar.tsx 480L, StorageAdapter 7-method shape, ALUPECLinter signature, GlossaryCheck at line 28, no `LinterService` class, no existing `workspace-config.ts` in vscode-papia, picomatch not yet a dependency).

@@ -10,6 +10,7 @@
 ## ⏸ Resume Notes (All waves COMPLETE; ready for Phase 5 summary)
 
 **Resume command:**
+
 ```
 /core:develop @arkhe/specs/034-adr0012-papia-text-cli/
 ```
@@ -17,6 +18,7 @@
 **State:** All 14 tasks across 4 waves complete on branch `feat/text-cli-spec-034`. Wave 4 (T-11 lefthook, T-12 README, T-13 subprocess smoke, T-14 repo-root verification) finished 2026-05-05. Production binary verified end-to-end from repo root: `pnpm exec papia --version` → `0.1.0`; `echo 'Esta tem ç.' | pnpm exec papia lint` → exit 1 with `ALUPEC_CHAR_CEDILLA`. Repo-wide gates green: 1103 tests passing, 0 lint errors. Wave 4 confessions + review in `wave-4-context.md`. Pending: Wave 4 commit + Step 4.2 quality gate + Phase 5 summary.
 
 **Cached research:**
+
 - `~/.claude/plugins/research/entries/node-typescript-esm-cli-architecture-2026-framework-choice-cac-vs-commander-vs-clipanion-lessons-from-biome-eslint-oxlint/` (Tier 1, expires 2026-06-04)
 - `~/.claude/plugins/research/entries/typescript-esm-dist-directory-imports-nodenext-vs-bundler-emit-dual-consumer-monorepo-next-js-node-cli-2026-best-practice/` (Tier 1, expires 2026-06-04 — informed the NodeNext migration decision)
 
@@ -90,22 +92,22 @@ graph LR
 
 ## Summary Table
 
-| ID | Title | Wave | Effort | Status |
-|----|-------|------|--------|--------|
-| T-01 | Package scaffolding (`package.json`, `tsconfig.json`, `vitest.config.ts`) | 1 | S (1h) | COMPLETED |
-| T-02 | `bin/papia.js` shim + minimal `cli.ts` entry; `--version` works | 1 | S (1h) | COMPLETED |
-| T-03 | `Diagnostic` types in `src/core/diagnostic.ts` | 1 | S (0.5h) | COMPLETED |
-| T-04 | `loadInput()` helper in `src/core/load-input.ts` (file path or stdin) | 1 | S (0.5h) | COMPLETED |
-| T-05 | `TextReporter` + `JsonReporter` + `createReporter()` factory + snapshot tests | 1 | M (2h) | COMPLETED |
-| T-06 | `exit.ts` + `runtime.ts` skeleton (in-process `runCli(argv, io)`) | 1 | S (1h) | COMPLETED |
-| T-07 | `papia lint` command + tests | 2 | M (1.5h) | COMPLETED |
-| T-08 | `papia fix` command + tests (`--write` rejected on stdin) | 2 | M (1.5h) | COMPLETED |
-| T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge | 3 | M (1.5h) | COMPLETED |
-| T-10 | `papia suggest` command + tests (LLM mocked) | 3 | M (1.5h) | COMPLETED |
-| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | 4 | S (0.5h) | COMPLETED |
-| T-12 | `README.md` with usage examples + exit-code reference | 4 | S (1h) | COMPLETED |
-| T-13 | Subprocess smoke tests (Layer B via `execa`) | 4 | S (1h) | COMPLETED |
-| T-14 | Repo-root verification gate (`pnpm install`, `pnpm lint`, `pnpm test`, `pnpm exec papia --version`) | 4 | S (0.5h) | COMPLETED |
+| ID   | Title                                                                                               | Wave | Effort   | Status    |
+| ---- | --------------------------------------------------------------------------------------------------- | ---- | -------- | --------- |
+| T-01 | Package scaffolding (`package.json`, `tsconfig.json`, `vitest.config.ts`)                           | 1    | S (1h)   | COMPLETED |
+| T-02 | `bin/papia.js` shim + minimal `cli.ts` entry; `--version` works                                     | 1    | S (1h)   | COMPLETED |
+| T-03 | `Diagnostic` types in `src/core/diagnostic.ts`                                                      | 1    | S (0.5h) | COMPLETED |
+| T-04 | `loadInput()` helper in `src/core/load-input.ts` (file path or stdin)                               | 1    | S (0.5h) | COMPLETED |
+| T-05 | `TextReporter` + `JsonReporter` + `createReporter()` factory + snapshot tests                       | 1    | M (2h)   | COMPLETED |
+| T-06 | `exit.ts` + `runtime.ts` skeleton (in-process `runCli(argv, io)`)                                   | 1    | S (1h)   | COMPLETED |
+| T-07 | `papia lint` command + tests                                                                        | 2    | M (1.5h) | COMPLETED |
+| T-08 | `papia fix` command + tests (`--write` rejected on stdin)                                           | 2    | M (1.5h) | COMPLETED |
+| T-09 | Config walk-up + `parsePapiaConfig` + `resolveApiKey` bridge                                        | 3    | M (1.5h) | COMPLETED |
+| T-10 | `papia suggest` command + tests (LLM mocked)                                                        | 3    | M (1.5h) | COMPLETED |
+| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob)                                         | 4    | S (0.5h) | COMPLETED |
+| T-12 | `README.md` with usage examples + exit-code reference                                               | 4    | S (1h)   | COMPLETED |
+| T-13 | Subprocess smoke tests (Layer B via `execa`)                                                        | 4    | S (1h)   | COMPLETED |
+| T-14 | Repo-root verification gate (`pnpm install`, `pnpm lint`, `pnpm test`, `pnpm exec papia --version`) | 4    | S (0.5h) | COMPLETED |
 
 **Wave 1:** 6 tasks, ~6h (foundations parallelizable after T-01)
 **Wave 2:** 2 tasks, ~3h (sequential — T-08 builds on T-07's diagnostic→fix path)
@@ -127,9 +129,11 @@ graph LR
 **Files:** `packages/text-cli/package.json`, `packages/text-cli/tsconfig.json`, `packages/text-cli/vitest.config.ts`
 
 #### Description
+
 Create the package skeleton mirroring `packages/llm-core/`. ESM-only, `tsc`-only build. Workspace deps on `@papia/text-core` and `@papia/llm-core`. New runtime deps: `citty`, `picocolors`. New devDep: `execa`.
 
 #### Acceptance Criteria
+
 - [x] `packages/text-cli/package.json` declares `"name": "@papia/text-cli"`, `"version": "0.1.0"`, `"private": true`, `"type": "module"`, `"main": "./dist/cli.js"`, `"types": "./dist/cli.d.ts"`, `"bin": { "papia": "./bin/papia.js" }`, `"files": ["dist", "bin", "README.md"]`.
 - [x] Scripts block matches `llm-core` (`build`, `dev`, `typecheck`, `lint`, `test`, `test:watch`, `test:coverage`).
 - [x] Dependencies declared: `@papia/text-core@workspace:*`, `@papia/llm-core@workspace:*`, `citty@^0.2.2`, `picocolors@^1`.
@@ -139,9 +143,11 @@ Create the package skeleton mirroring `packages/llm-core/`. ESM-only, `tsc`-only
 - [x] `pnpm install` from repo root succeeds and links the workspace package.
 
 #### Verification
+
 ```bash
 pnpm install && pnpm -C packages/text-cli typecheck
 ```
+
 **Expected:** exit 0, no type errors (empty src is fine at this stage).
 
 ---
@@ -157,9 +163,11 @@ pnpm install && pnpm -C packages/text-cli typecheck
 **Files:** `packages/text-cli/bin/papia.js`, `packages/text-cli/src/cli.ts`
 
 #### Description
+
 Commit the static shebang shim. Wire a minimal `citty` `defineCommand` + `runMain` entry that supports `--version` and `--help`. This validates the build → bin → exec chain end-to-end before any commands land.
 
 #### Acceptance Criteria
+
 - [x] `bin/papia.js` is committed, two-line: `#!/usr/bin/env node` then `import "../dist/cli.js";`.
 - [x] `src/cli.ts` defines a root command via `defineCommand({ meta: { name: "papia", version: pkg.version } })` and calls `runMain(...)`.
 - [x] Subcommands are stubbed (lazy-resolvable) but not yet implemented: `lint`, `fix`, `suggest`. Each prints `"not implemented"` and sets `process.exitCode = 2`.
@@ -168,13 +176,16 @@ Commit the static shebang shim. Wire a minimal `citty` `defineCommand` + `runMai
 - [x] `node packages/text-cli/bin/papia.js --help` prints command list including `lint`, `fix`, `suggest`.
 
 #### Technical Notes
+
 - Use `citty`'s `defineCommand` per the official 2026 README. `runMain` handles unhandled-rejection wiring.
 - Read `package.json` `version` via `import pkg from "../package.json" with { type: "json" }` (ES2022 import attributes; matches `tsconfig.json` `module: NodeNext`).
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli build && node packages/text-cli/bin/papia.js --version
 ```
+
 **Expected:** `0.1.0`, exit 0.
 
 ---
@@ -190,18 +201,22 @@ pnpm -C packages/text-cli build && node packages/text-cli/bin/papia.js --version
 **Files:** `packages/text-cli/src/core/diagnostic.ts`, `packages/text-cli/src/core/diagnostic.test.ts`
 
 #### Description
+
 Define the internal CLI `Diagnostic` type (decoupled from text-core's `RuleMatch` so reporters have a stable shape). Helper to map text-core's lint output to `Diagnostic[]`.
 
 #### Acceptance Criteria
+
 - [x] `Diagnostic` interface exported with fields per `plan.md` (ruleId, severity, message, filePath, line, column, endLine?, endColumn?, fix?, url?).
 - [x] `ReporterSummary` interface exported with `files`, `errors`, `warnings`.
 - [x] `computeSummary(diagnostics, fileCount)` exported and unit-tested.
 - [x] `fromLinterMatch(match, filePath, sourceText): Diagnostic` exported and unit-tested for: error severity, warning severity, fix-present and fix-absent, stdin (filePath null) vs file (filePath set), line/column derivation from byte offset.
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli test src/core/diagnostic.test.ts
 ```
+
 **Expected:** all tests pass.
 
 ---
@@ -217,18 +232,22 @@ pnpm -C packages/text-cli test src/core/diagnostic.test.ts
 **Files:** `packages/text-cli/src/core/load-input.ts`, `packages/text-cli/src/core/load-input.test.ts`
 
 #### Description
+
 Read source text from a file path or from stdin. Returns `{ text, filePath: string | null }`.
 
 #### Acceptance Criteria
+
 - [x] `loadInput(file: string | undefined, stdin: NodeJS.ReadableStream): Promise<{text, filePath}>` exported.
 - [x] When `file` is provided: reads via `fs.promises.readFile(file, "utf8")`. Throws when missing (caller maps to exit 2).
 - [x] When `file` is undefined: drains stdin to string. Returns `filePath: null`.
 - [x] Tests cover: file-present path, file-missing throws, stdin path with mock `Readable`.
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli test src/core/load-input.test.ts
 ```
+
 **Expected:** all tests pass.
 
 ---
@@ -244,9 +263,11 @@ pnpm -C packages/text-cli test src/core/load-input.test.ts
 **Files:** `packages/text-cli/src/reporters/index.ts`, `packages/text-cli/src/reporters/text.ts`, `packages/text-cli/src/reporters/json.ts`, `packages/text-cli/src/reporters/{text,json}.test.ts`
 
 #### Description
+
 Implement the Reporter pattern. `TextReporter` emits eslint-style `path:line:col severity rule message` (with picocolors when `process.stdout.isTTY`). `JsonReporter` emits `{ diagnostics: [], summary: {} }`.
 
 #### Acceptance Criteria
+
 - [x] `Reporter` interface: `format(diagnostics, summary): string`.
 - [x] `createReporter(name: "pretty" | "json"): Reporter` exported.
 - [x] `TextReporter` snapshot tests cover: zero diagnostics, one error, mix of error+warning, stdin (filePath null) shown as `<stdin>`, color disabled when `isTTY === false`.
@@ -254,13 +275,16 @@ Implement the Reporter pattern. `TextReporter` emits eslint-style `path:line:col
 - [x] Both reporters are pure functions (no I/O) — accept all data via parameters, return string.
 
 #### Technical Notes
+
 - Color toggle: `const c = useColor ? picocolors : passthrough`. `passthrough` returns input unchanged for each method.
 - `TextReporter` summary line: `\n✖ N error(s), M warning(s)` (no color when disabled).
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli test src/reporters
 ```
+
 **Expected:** all tests pass; snapshots stable.
 
 ---
@@ -276,21 +300,26 @@ pnpm -C packages/text-cli test src/reporters
 **Files:** `packages/text-cli/src/exit.ts`, `packages/text-cli/src/runtime.ts`, `packages/text-cli/src/runtime.test.ts`
 
 #### Description
+
 Define exit-code constants and the in-process `runCli(argv, io)` entry that command tests call. The runtime delegates to citty internally but exposes a testable surface.
 
 #### Acceptance Criteria
+
 - [x] `exit.ts` exports `EXIT.OK = 0`, `EXIT.VIOLATIONS = 1`, `EXIT.ERROR = 2`, plus `setExit(code: number)` that does `process.exitCode = code` (never `process.exit`).
 - [x] `runtime.ts` exports `runCli(argv: string[], io?: IO): Promise<number>` where `IO = { stdin?: Readable; stdout?: Writable; stderr?: Writable }`. Defaults to process streams.
 - [x] `runCli` returns the exit code (does NOT call `process.exit`); production entry sets `process.exitCode` based on the return value.
 - [x] One round-trip test: `runCli(["--version"])` returns 0 and writes version to stdout buffer.
 
 #### Technical Notes
+
 - citty exports `runCommand` for programmatic invocation. Use it inside `runCli` so tests don't trigger `runMain`'s process-level wiring.
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli test src/runtime.test.ts
 ```
+
 **Expected:** all tests pass.
 
 ---
@@ -308,9 +337,11 @@ pnpm -C packages/text-cli test src/runtime.test.ts
 **Files:** `packages/text-cli/src/commands/lint.ts`, `packages/text-cli/src/commands/lint.test.ts`
 
 #### Description
+
 Implement `papia lint [file] [--reporter pretty|json]`. Pulls source via `loadInput`, runs `ALUPECLinter.lint()` from `@papia/text-core`, maps to `Diagnostic[]`, formats via reporter, sets exit code.
 
 #### Acceptance Criteria
+
 - [x] Reads source from file path or stdin.
 - [x] Default `--reporter` is `pretty`. `--reporter json` selects JsonReporter.
 - [x] Diagnostics written to stdout. Errors (file missing, etc.) written to stderr.
@@ -318,13 +349,16 @@ Implement `papia lint [file] [--reporter pretty|json]`. Pulls source via `loadIn
 - [x] In-process tests via `runCli` cover: clean text → exit 0; text with `ç` → exit 1 with diagnostic mentioning the rule; missing file → exit 2; `--reporter json` produces JSON parseable by `JSON.parse`.
 
 #### Technical Notes
+
 - ALUPECLinter API: `createLinter()` then `linter.lint(text)` returns `RuleMatch[]`. Use `fromLinterMatch` from T-03 to map.
 - Don't invent a new way to derive line/column — use the offset → line/column algorithm in `text-core` if exposed; otherwise implement a simple `for` loop counting `\n` to `offset`.
 
 #### Verification
+
 ```bash
 echo "Esta palavra tem ç." | node packages/text-cli/bin/papia.js lint
 ```
+
 **Expected:** stdout shows diagnostic; exit 1.
 
 ---
@@ -340,9 +374,11 @@ echo "Esta palavra tem ç." | node packages/text-cli/bin/papia.js lint
 **Files:** `packages/text-cli/src/commands/fix.ts`, `packages/text-cli/src/commands/fix.test.ts`
 
 #### Description
+
 Implement `papia fix [file] [--reporter pretty|json] [--write]`. Lint, apply auto-fixable fixes, write corrected text to stdout (default) or back to the file (`--write`). Reject `--write` with stdin.
 
 #### Acceptance Criteria
+
 - [x] Reads source from file or stdin.
 - [x] When violations have `fix`, applies all auto-fixes (right-to-left to preserve offsets) and writes the corrected text.
 - [x] Default output: corrected text to stdout. `--write` requires file argument and rewrites the file in place.
@@ -352,13 +388,16 @@ Implement `papia fix [file] [--reporter pretty|json] [--write]`. Lint, apply aut
 - [x] In-process tests cover: clean → unchanged stdout, exit 0; fixable violation → corrected stdout, exit 0; `--write` with file → file rewritten on disk; `--write` with stdin → exit 2; idempotence.
 
 #### Technical Notes
+
 - Apply fixes by sorting `Diagnostic[]` with `fix` by `range[0]` descending and splicing into source. This preserves indices.
 - After applying fixes, re-lint the new source to compute the "unfixable remaining" count for the exit code decision.
 
 #### Verification
+
 ```bash
 echo "Esta palavra tem ç." | node packages/text-cli/bin/papia.js fix
 ```
+
 **Expected:** stdout shows corrected text; exit 0.
 
 ---
@@ -376,9 +415,11 @@ echo "Esta palavra tem ç." | node packages/text-cli/bin/papia.js fix
 **Files:** `packages/text-cli/src/config/walk-up.ts`, `packages/text-cli/src/config/load.ts`, `packages/text-cli/src/config/{walk-up,load}.test.ts`
 
 #### Description
+
 Walk-up discovery of `papia.config.json` from cwd to filesystem root. Parse via `parsePapiaConfig` (re-exported from `@papia/text-core`). Bridge to `resolveApiKey` with `{getEnv: k => process.env[k]}`.
 
 #### Acceptance Criteria
+
 - [x] `findConfigUp(startDir)` returns absolute config path or `null`. ~8 LOC, no deps.
 - [x] `loadConfig({ explicit, cwd }): Promise<{ config, apiKey, source }>` — `explicit` is `--config <path>` override; `cwd` defaults to `process.cwd()`.
 - [x] Missing file at explicit path → throw with clear message (caller maps to exit 2).
@@ -388,6 +429,7 @@ Walk-up discovery of `papia.config.json` from cwd to filesystem root. Parse via 
 - [x] Tests cover: walk-up finds config two directories up; explicit path; missing path; bad JSON; bad schema; env-var resolution; literal-in-config resolution.
 
 #### Technical Notes
+
 - Walk-up:
   ```ts
   export function findConfigUp(start: string): string | null {
@@ -404,9 +446,11 @@ Walk-up discovery of `papia.config.json` from cwd to filesystem root. Parse via 
 - `resolveApiKey` is async; await it.
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli test src/config
 ```
+
 **Expected:** all tests pass.
 
 ---
@@ -422,9 +466,11 @@ pnpm -C packages/text-cli test src/config
 **Files:** `packages/text-cli/src/commands/suggest.ts`, `packages/text-cli/src/commands/suggest.test.ts`
 
 #### Description
+
 Implement `papia suggest [file] [--reporter pretty|json]`. Run lint to find violations, call `@papia/llm-core` `suggest()` with the resolved API key, surface AI suggestions inline with each diagnostic.
 
 #### Acceptance Criteria
+
 - [x] Loads config + API key via `loadConfig`.
 - [x] If API key cannot be resolved → exit 2 with stderr message naming the env var (`GOOGLE_GENERATIVE_AI_API_KEY` for Gemini default) and pointing to `papia.config.json` example.
 - [x] Calls `suggest(opts)` from `@papia/llm-core` with resolved API key + provider + model defaults.
@@ -434,13 +480,16 @@ Implement `papia suggest [file] [--reporter pretty|json]`. Run lint to find viol
 - [x] Tests do NOT make real network calls (no live LLM in unit suite).
 
 #### Technical Notes
+
 - Mock via `vi.mock("@papia/llm-core", () => ({ suggest: vi.fn().mockResolvedValue([...]) }))`.
 - Match the existing model name (`gemini-2.5-flash`) — don't hardcode a different one.
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli test src/commands/suggest.test.ts
 ```
+
 **Expected:** all tests pass; no real LLM calls in test logs.
 
 ---
@@ -458,17 +507,21 @@ pnpm -C packages/text-cli test src/commands/suggest.test.ts
 **Files:** `lefthook.yml`
 
 #### Description
+
 Add `typecheck-text-cli` to the pre-push group (mirroring `typecheck-llm-core`). Extend the pre-commit `eslint` glob to cover `packages/text-cli/src/**/*.ts`.
 
 #### Acceptance Criteria
+
 - [x] `lefthook.yml` pre-push includes `typecheck-text-cli` with `glob: "packages/text-cli/**/*.ts"` and `run: pnpm -C packages/text-cli typecheck`.
 - [x] Pre-commit `eslint` step's glob covers `packages/text-cli/src/**/*.ts` (extend existing matcher rather than duplicate).
 - [x] `pnpm git add packages/text-cli/src/foo.ts && git status` then commit triggers eslint on the new path (verify locally).
 
 #### Verification
+
 ```bash
 grep -A2 "typecheck-text-cli" lefthook.yml
 ```
+
 **Expected:** non-empty match showing the new hook stanza.
 
 ---
@@ -484,18 +537,22 @@ grep -A2 "typecheck-text-cli" lefthook.yml
 **Files:** `packages/text-cli/README.md`
 
 #### Description
+
 Write the package README with usage examples, exit-code reference, config section, and limitations.
 
 #### Acceptance Criteria
+
 - [x] Sections: Install, Commands (lint/fix/suggest with examples), Configuration (`papia.config.json` shape, env-var precedence), Exit Codes, Limitations (no filesystem sidecar in v0.1.0), Roadmap (link to ADR-0012).
 - [x] At least one example each for: lint with file arg, lint with stdin, lint --reporter json, fix to stdout, fix --write, suggest with env-var key.
 - [x] CLI `--help` output mirrors README command list.
 - [x] Lints clean (markdownlint if present, otherwise pass eslint markdown plugin if configured).
 
 #### Verification
+
 ```bash
 test -f packages/text-cli/README.md && wc -l packages/text-cli/README.md
 ```
+
 **Expected:** file exists, ≥ 80 lines.
 
 ---
@@ -511,9 +568,11 @@ test -f packages/text-cli/README.md && wc -l packages/text-cli/README.md
 **Files:** `packages/text-cli/src/__smoke__/cli.smoke.test.ts`, `packages/text-cli/vitest.config.ts` (coverage exclusion)
 
 #### Description
+
 Two subprocess smoke tests verifying the bin shim and end-to-end execution of the built artifact. Spawn `node bin/papia.js` via `execa`. Excluded from coverage.
 
 #### Acceptance Criteria
+
 - [x] `cli.smoke.test.ts` runs `pnpm build` once (in `beforeAll` if not already built) then spawns subprocess.
 - [x] Test 1: `node bin/papia.js --version` → exit 0, stdout contains `0.1.0`.
 - [x] Test 2: pipe `"Esta palavra tem ç."` to `node bin/papia.js lint` → exit 1, stdout contains `cedilla` or equivalent rule id.
@@ -521,13 +580,16 @@ Two subprocess smoke tests verifying the bin shim and end-to-end execution of th
 - [x] Smoke tests do not run in `test:watch` by default (use a separate include path or `test:smoke` script if vitest config supports it; otherwise tag with describe.skip when env-flag absent).
 
 #### Technical Notes
+
 - Use `execa(node, ['bin/papia.js', '--version'], { cwd: packageRoot })`.
 - For piping stdin, `execa('node', [...], { input: 'Esta palavra tem ç.' })`.
 
 #### Verification
+
 ```bash
 pnpm -C packages/text-cli build && pnpm -C packages/text-cli test src/__smoke__
 ```
+
 **Expected:** both smoke tests pass.
 
 ---
@@ -543,9 +605,11 @@ pnpm -C packages/text-cli build && pnpm -C packages/text-cli test src/__smoke__
 **Files:** none (verification only)
 
 #### Description
+
 Final verification that the new package is integrated cleanly. No code changes — just running gates and recording confessions.
 
 #### Acceptance Criteria
+
 - [x] `pnpm install` from repo root succeeds.
 - [x] `pnpm lint` from repo root passes (covers the new package).
 - [x] `pnpm test` from repo root passes (covers the new package's vitest suite).
@@ -555,9 +619,11 @@ Final verification that the new package is integrated cleanly. No code changes �
 - [x] No new lefthook violations on the new tree.
 
 #### Verification
+
 ```bash
 pnpm install && pnpm lint && pnpm test && pnpm exec papia --version
 ```
+
 **Expected:** all four steps succeed; `--version` prints `0.1.0`.
 
 ---
@@ -570,11 +636,11 @@ Per `plan.md`, every task includes its own colocated `*.test.ts` (in-process Vit
 
 ## Out of Scope (Deferred)
 
-| Item | Reason | Where it lands |
-|---|---|---|
-| Filesystem-backed `.papia.json` sidecar writes | Pure-stateless v1 contract per spec.md FR-001..FR-007 | ADR-0012 P1 + Q6 sidecar schema |
-| OS keychain bridging | `getKeychain` bridge requires `keytar` native binary; not justified for v1 | Future spec when project-level use case demands |
-| Multi-file / folder / watch mode | Single-file scope keeps v1 small | ADR-0012 P2 |
-| Glossary management commands (`papia glossary list/add/remove`) | Project-level glossary is P4 territory | ADR-0012 P4 |
-| LSP, format conversion, project-wide reports | Out of P1.5 scope | ADR-0012 P3 |
-| npm publish + `text-cli-v0.1.0` tag | Release ceremony separate from build | Follow-up, after Phase 5 sign-off |
+| Item                                                            | Reason                                                                     | Where it lands                                  |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------- |
+| Filesystem-backed `.papia.json` sidecar writes                  | Pure-stateless v1 contract per spec.md FR-001..FR-007                      | ADR-0012 P1 + Q6 sidecar schema                 |
+| OS keychain bridging                                            | `getKeychain` bridge requires `keytar` native binary; not justified for v1 | Future spec when project-level use case demands |
+| Multi-file / folder / watch mode                                | Single-file scope keeps v1 small                                           | ADR-0012 P2                                     |
+| Glossary management commands (`papia glossary list/add/remove`) | Project-level glossary is P4 territory                                     | ADR-0012 P4                                     |
+| LSP, format conversion, project-wide reports                    | Out of P1.5 scope                                                          | ADR-0012 P3                                     |
+| npm publish + `text-cli-v0.1.0` tag                             | Release ceremony separate from build                                       | Follow-up, after Phase 5 sign-off               |

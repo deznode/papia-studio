@@ -26,7 +26,7 @@ Per `plan.md` Wave 4 scope:
 - **`packages/text-cli/src/__smoke__/cli.smoke.test.ts`** (new) — two `execa`-driven subprocess tests:
   1. `node bin/papia.js --version` → exit 0, stdout contains `0.1.0`.
   2. `echo 'Esta palavra tem ç.' | node bin/papia.js lint` → exit 1, stdout contains `ALUPEC_CHAR_CEDILLA`.
-  `beforeAll` runs `pnpm build` if `dist/cli.js` is missing.
+     `beforeAll` runs `pnpm build` if `dist/cli.js` is missing.
 - **`packages/text-cli/vitest.smoke.config.ts`** (new) — separate vitest config that includes only `src/__smoke__/**/*.test.ts` with a 60-second test timeout (build can run in `beforeAll`). Smoke tests are gated behind `pnpm test:smoke` so the inner-loop `pnpm test` and `pnpm test:watch` stay fast.
 - **`packages/text-cli/package.json`** — adds `"test:smoke": "vitest run --config vitest.smoke.config.ts"`. Existing `vitest.config.ts` already excluded `src/__smoke__/**` from include + coverage in Wave 1.
 
@@ -34,12 +34,12 @@ No source-code changes outside of the new smoke test and config; the production 
 
 ## Completed Tasks
 
-| ID | Title | Files | Verification |
-|----|-------|-------|--------------|
-| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | `lefthook.yml` | `grep -A3 typecheck-text-cli\|eslint-text-cli lefthook.yml` shows both stanzas present |
-| T-12 | `README.md` with usage examples + exit-code reference | `packages/text-cli/README.md` | 109 lines, all required sections present |
-| T-13 | Subprocess smoke tests (Layer B via `execa`) | `src/__smoke__/cli.smoke.test.ts`, `vitest.smoke.config.ts`, `package.json` | `pnpm test:smoke`: 1 file, 2 tests passing |
-| T-14 | Repo-root verification gate | `package.json` (root devDep) | All 4 commands pass from repo root |
+| ID   | Title                                                       | Files                                                                       | Verification                                                                           |
+| ---- | ----------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| T-11 | `lefthook.yml` updates (`typecheck-text-cli` + eslint glob) | `lefthook.yml`                                                              | `grep -A3 typecheck-text-cli\|eslint-text-cli lefthook.yml` shows both stanzas present |
+| T-12 | `README.md` with usage examples + exit-code reference       | `packages/text-cli/README.md`                                               | 109 lines, all required sections present                                               |
+| T-13 | Subprocess smoke tests (Layer B via `execa`)                | `src/__smoke__/cli.smoke.test.ts`, `vitest.smoke.config.ts`, `package.json` | `pnpm test:smoke`: 1 file, 2 tests passing                                             |
+| T-14 | Repo-root verification gate                                 | `package.json` (root devDep)                                                | All 4 commands pass from repo root                                                     |
 
 **Wave 4 totals:** text-cli now has 11 test files (10 default + 1 smoke), 68 default + 2 smoke = 70 total tests passing. Two new files (`README.md`, `cli.smoke.test.ts`, `vitest.smoke.config.ts`) under `packages/text-cli/`; one root file modified (`package.json`); `lefthook.yml` modified (one new pre-commit stanza + one new pre-push stanza).
 
@@ -48,23 +48,26 @@ No source-code changes outside of the new smoke test and config; the production 
 1. **Task completion** — PASS. tasks.md Status fields updated for T-11/T-12/T-13/T-14 to COMPLETED; summary table reflects same.
 2. **File evidence** — PASS. `git status --short --untracked-files=all` shows: `M arkhe/specs/.../tasks.md`, `M lefthook.yml`, `M package.json`, `M packages/text-cli/package.json`, `M pnpm-lock.yaml`, `?? packages/text-cli/README.md`, `?? packages/text-cli/src/__smoke__/cli.smoke.test.ts`, `?? packages/text-cli/vitest.smoke.config.ts`. All paths match the `Files` metadata in tasks.md for T-11..T-14.
 3. **Tests green** — PASS. `pnpm -C packages/text-cli test`: `Test Files 10 passed (10) | Tests 68 passed (68)`. `pnpm -C packages/text-cli test:smoke`: `Test Files 1 passed (1) | Tests 2 passed (2)`. Repo-wide `pnpm test`: text-core 474, llm-core 53, vscode-papia 188, text-cli 68, skrebe-web 301, inference 19 = **1103 green**.
-4. **No placeholders** — PASS. `grep -rn "TODO\|FIXME\|NotImplementedError\|XXX"` over the four changed paths (README.md, src/__smoke__/, vitest.smoke.config.ts, lefthook.yml) → 0 matches.
+4. **No placeholders** — PASS. `grep -rn "TODO\|FIXME\|NotImplementedError\|XXX"` over the four changed paths (README.md, src/**smoke**/, vitest.smoke.config.ts, lefthook.yml) → 0 matches.
 5. **Acceptance criteria** — PASS (per-task evidence below).
 6. **Confessions recorded** — see this file.
 
 ### Acceptance criteria evidence
 
 #### T-11 (lefthook)
+
 - `typecheck-text-cli` in pre-push: `lefthook.yml:63-66`. Glob `packages/text-cli/**/*.{ts,tsx,json}`, root `packages/text-cli/`, `run: pnpm typecheck` — mirrors `typecheck-llm-core`.
 - `eslint-text-cli` in pre-commit: `lefthook.yml:25-29`. Glob `packages/text-cli/src/**/*.ts`, root `packages/text-cli/`, mirrors `eslint-core`. (See "Deviation" in confessions for why a new stanza vs. extending an existing matcher.)
 
 #### T-12 (README)
+
 - All required sections present: `Install`, `Commands` (`papia lint`, `papia fix`, `papia suggest`), `Configuration`, `Exit Codes`, `Limitations`, `Roadmap`.
 - Examples: `lint <file>`, `cat | lint`, `lint --reporter json`, `fix <file>` (stdout), `fix <file> --write`, `suggest` with `GOOGLE_GENERATIVE_AI_API_KEY` env var, `suggest --config`.
 - `--help` mirror: `--help` lists `lint`, `fix`, `suggest` (verified via `node packages/text-cli/bin/papia.js --help`); README's `Commands` section lists the same three.
 - Length: `wc -l packages/text-cli/README.md` → 109 lines (≥80 required).
 
 #### T-13 (subprocess smoke)
+
 - `cli.smoke.test.ts` runs `pnpm build` in `beforeAll` only when `dist/cli.js` is missing (`fs.existsSync` guard).
 - Test 1 (`--version`): `cli.smoke.test.ts:21-28` — asserts exit 0 and stdout contains `0.1.0`.
 - Test 2 (cedilla via stdin): `cli.smoke.test.ts:30-38` — asserts exit 1 and stdout contains `ALUPEC_CHAR_CEDILLA`.
@@ -72,7 +75,9 @@ No source-code changes outside of the new smoke test and config; the production 
 - Smoke tests not in default `test` / `test:watch`: `vitest.config.ts:8` excludes `src/__smoke__/**` from default include; smoke runs only via `vitest.smoke.config.ts` invoked by `test:smoke`.
 
 #### T-14 (repo-root gate)
+
 Captured 2026-05-05 11:58–11:59:
+
 - `pnpm install` → `Done in 5.7s using pnpm v10.33.0`. Postinstall builds `text-core` + `llm-core`.
 - `pnpm lint` → all five workspace packages report `Done`. Exit code 0. Pre-existing skrebe-web warnings only (18 warnings, 0 errors); no new violations on text-cli.
 - `pnpm test` → 1103 tests passing across 6 suites (text-core, llm-core, vscode-papia, text-cli, skrebe-web, inference).
@@ -88,7 +93,7 @@ Captured 2026-05-05 11:58–11:59:
 ### T-11: `lefthook.yml` updates
 
 - **Shortcuts**: None.
-- **Assumptions**: The existing `eslint-core` / `eslint-web` per-package pattern is the intended idiom — each package gets its own scoped stanza with a different `root:`. The task acceptance criterion said "extend existing matcher rather than duplicate," but the existing matcher is *per-package* (different `root:` per stanza), so extending a single matcher to cover text-cli would require either making `eslint-core` cross-package (different root) or adding a dummy fallback. Adding `eslint-text-cli` as a sibling stanza (mirroring `eslint-core`) is the lower-risk choice.
+- **Assumptions**: The existing `eslint-core` / `eslint-web` per-package pattern is the intended idiom — each package gets its own scoped stanza with a different `root:`. The task acceptance criterion said "extend existing matcher rather than duplicate," but the existing matcher is _per-package_ (different `root:` per stanza), so extending a single matcher to cover text-cli would require either making `eslint-core` cross-package (different root) or adding a dummy fallback. Adding `eslint-text-cli` as a sibling stanza (mirroring `eslint-core`) is the lower-risk choice.
 - **Uncertainties**: Local hook firing was not exercised (would require staging a file then attempting a commit). Hooks are declarative YAML; lefthook's parser would fail loudly on a malformed stanza. Verification was structural (`grep -A3` confirms the stanzas exist with the expected fields).
 - **Deviations**: As noted under Assumptions — added a sibling stanza rather than extending a single matcher. Recorded so a reviewer can flip to "single matcher" if `eslint-core` ever consolidates per-package scopes.
 
@@ -174,7 +179,7 @@ The next code-level milestone outside this spec is the public npm publish ceremo
   - package.json (root): 1 line added (`@papia/text-cli` devDep)
   - packages/text-cli/package.json: 1 line added (`test:smoke` script)
   - packages/text-cli/README.md: 109 lines (new file)
-  - packages/text-cli/src/__smoke__/cli.smoke.test.ts: 38 lines (new file)
+  - packages/text-cli/src/**smoke**/cli.smoke.test.ts: 38 lines (new file)
   - packages/text-cli/vitest.smoke.config.ts: 13 lines (new file)
   - pnpm-lock.yaml: 3 lines added (workspace symlink entry)
   - tasks.md: 16 lines changed (Status updates + summary table for T-11..T-14)

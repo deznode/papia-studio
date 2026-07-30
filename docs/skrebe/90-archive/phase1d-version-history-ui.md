@@ -29,14 +29,14 @@ No changes to `text-core` — `Version` type already has the right shape (types.
 
 Pure functions following the `addReviewEvent` pattern from `bundles.ts:141-156`:
 
-| Function | Purpose |
-|----------|---------|
-| `createVersion(bundle, message?)` | Snapshot current source+target into new Version, return updated bundle |
-| `renameVersion(bundle, versionId, message)` | Set/update message on a version (makes it "named") |
-| `restoreVersion(bundle, versionId)` | Create safety snapshot of current state, then replace source+target from version |
-| `deleteVersion(bundle, versionId)` | Remove a version |
-| `pruneVersions(bundle, maxAgeDays=30)` | Remove unnamed auto-snapshots older than cutoff; named versions kept forever |
-| `hasContentChanged(bundle)` | Compare current text to latest version's snapshot; skip snapshot if identical |
+| Function                                    | Purpose                                                                          |
+| ------------------------------------------- | -------------------------------------------------------------------------------- |
+| `createVersion(bundle, message?)`           | Snapshot current source+target into new Version, return updated bundle           |
+| `renameVersion(bundle, versionId, message)` | Set/update message on a version (makes it "named")                               |
+| `restoreVersion(bundle, versionId)`         | Create safety snapshot of current state, then replace source+target from version |
+| `deleteVersion(bundle, versionId)`          | Remove a version                                                                 |
+| `pruneVersions(bundle, maxAgeDays=30)`      | Remove unnamed auto-snapshots older than cutoff; named versions kept forever     |
+| `hasContentChanged(bundle)`                 | Compare current text to latest version's snapshot; skip snapshot if identical    |
 
 All functions are immutable — they return a new `DocumentBundle`. Uses `nanoid()` for version IDs (same as bundles.ts).
 
@@ -51,6 +51,7 @@ Follows `useAutosave` (state + refs + callbacks) and `useAnnotations` (memoized 
 **State:** `selectedVersionId: string | null`
 
 **Memoized values:**
+
 - `versions` — `bundle.versions` in reverse chronological order
 - `targetDiff` — `fast-diff(selectedVersion.snapshot.target, bundle.target.text)` when a version is selected
 - `sourceDiff` — same for source
@@ -66,16 +67,21 @@ Follows `useAutosave` (state + refs + callbacks) and `useAnnotations` (memoized 
 Four new components, all in `packages/skrebe-web/src/components/`:
 
 ### 4a. `VersionRow.tsx`
+
 Clickable row (follows `IssueRow` pattern): dot indicator + label + timestamp + hover actions (rename, restore, delete). Named versions get a blue dot; auto-saves get a gray dot. Inline rename input on click.
 
 ### 4b. `InlineDiff.tsx`
+
 Renders `DiffSegment[]` using semantic HTML: `<del>` (red bg) for deletions, `<ins>` (green bg) for insertions, `<span>` for equal. Uses design system tokens (`--destructive`, `--success`). Max height 160px with overflow scroll.
 
 ### 4c. `RestoreDialog.tsx`
+
 Lightweight overlay: "Restore Version?" with version label/timestamp, note that current work is saved as snapshot first, Cancel + Restore buttons. No modal library — simple fixed overlay.
 
 ### 4d. `VersionHistoryPanel.tsx` + `VersionHistoryToggle`
+
 Mirrors `IssuesPanel.tsx` structure exactly:
+
 - `<aside>` with `w-80` when expanded, `w-0` when collapsed
 - Header: "History" label + count badge + snapshot button + close button
 - Diff viewer section (when a version is selected): InlineDiff for target + source
@@ -92,47 +98,56 @@ Mirrors `IssuesPanel.tsx` structure exactly:
 **Modify:** `packages/skrebe-web/src/app/editor/[id]/page.tsx`
 
 ### 5a. Mutual panel exclusivity
+
 Replace line 38 (`isIssuesPanelExpanded` boolean) with:
+
 ```typescript
-type RightPanel = 'none' | 'issues' | 'history';
-const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>('none');
+type RightPanel = "none" | "issues" | "history";
+const [activeRightPanel, setActiveRightPanel] = useState<RightPanel>("none");
 ```
+
 Derive `isIssuesPanelExpanded` and `isVersionHistoryExpanded` from it. Update all 4 references to `setIsIssuesPanelExpanded` (line 38 init, line 240 Cmd+Shift+M handler, line 325 IssuesPanel prop, line 362 IssuesPanelToggle prop).
 
 ### 5b. Add useVersionHistory hook
+
 After `useAnnotations` (line 110), wire `useVersionHistory({ bundle, onBundleChange: setBundle })`.
 
 ### 5c. Version creation on explicit save
+
 Wrap `triggerSave` — when user presses Cmd+S / clicks Save, call `createSnapshot()` before `triggerSave()`. The `useAutosave` hook reads `dataRef.current` which updates synchronously from `setBundle`, so the version-augmented bundle is picked up correctly.
 
 ### 5d. Prune on load
+
 In the bundle load effect (line 62), after `setBundle(loaded)`, call `pruneVersions(loaded)` and persist if any versions were removed.
 
 ### 5e. Keyboard shortcut
+
 Add `Cmd/Ctrl+Shift+H` handler in the keyboard effect (line 223) to toggle version history panel.
 
 ### 5f. Layout JSX
+
 Add `<VersionHistoryPanel>` after `<IssuesPanel>` inside the `<div className="flex-1 flex overflow-hidden">` (line 312).
 Add `<VersionHistoryToggle>` after `<IssuesPanelToggle>` outside `<main>` (line 359).
 
 ### 5g. Header (optional)
+
 Add a clock/history icon button to `packages/skrebe-web/src/components/Header.tsx` for discoverability. Accepts `onToggleHistory` prop.
 
 ---
 
 ## File Summary
 
-| Wave | File | Action |
-|------|------|--------|
-| 1 | `packages/skrebe-web/package.json` | Modify — add fast-diff |
-| 2 | `packages/skrebe-web/src/lib/storage/versions.ts` | **New** |
-| 3 | `packages/skrebe-web/src/hooks/useVersionHistory.ts` | **New** |
-| 4a | `packages/skrebe-web/src/components/VersionRow.tsx` | **New** |
-| 4b | `packages/skrebe-web/src/components/InlineDiff.tsx` | **New** |
-| 4c | `packages/skrebe-web/src/components/RestoreDialog.tsx` | **New** |
-| 4d | `packages/skrebe-web/src/components/VersionHistoryPanel.tsx` | **New** |
-| 5 | `packages/skrebe-web/src/app/editor/[id]/page.tsx` | Modify — integration |
-| 5g | `packages/skrebe-web/src/components/Header.tsx` | Modify — optional history button |
+| Wave | File                                                         | Action                           |
+| ---- | ------------------------------------------------------------ | -------------------------------- |
+| 1    | `packages/skrebe-web/package.json`                           | Modify — add fast-diff           |
+| 2    | `packages/skrebe-web/src/lib/storage/versions.ts`            | **New**                          |
+| 3    | `packages/skrebe-web/src/hooks/useVersionHistory.ts`         | **New**                          |
+| 4a   | `packages/skrebe-web/src/components/VersionRow.tsx`          | **New**                          |
+| 4b   | `packages/skrebe-web/src/components/InlineDiff.tsx`          | **New**                          |
+| 4c   | `packages/skrebe-web/src/components/RestoreDialog.tsx`       | **New**                          |
+| 4d   | `packages/skrebe-web/src/components/VersionHistoryPanel.tsx` | **New**                          |
+| 5    | `packages/skrebe-web/src/app/editor/[id]/page.tsx`           | Modify — integration             |
+| 5g   | `packages/skrebe-web/src/components/Header.tsx`              | Modify — optional history button |
 
 ---
 
@@ -165,6 +180,7 @@ Add a clock/history icon button to `packages/skrebe-web/src/components/Header.ts
 ## Research References
 
 Research cached at `~/.claude/plugins/research/entries/version-history-ui-patterns/`:
+
 - Text diffing library comparison (fast-diff, diff-match-patch, jsdiff)
 - Version history UX patterns (Google Docs, Notion, Figma, Obsidian)
 - IndexedDB/Dexie storage strategies for versioning

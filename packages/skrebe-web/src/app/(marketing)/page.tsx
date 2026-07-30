@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { Hero } from "@/components/marketing/Hero";
-import { ToolGrid } from "@/components/marketing/ToolGrid";
+import { VerbStrip } from "@/components/marketing/VerbStrip";
+import { HowItWorks } from "@/components/marketing/HowItWorks";
+import { StudioGrid } from "@/components/marketing/StudioGrid";
+import { DocsBand } from "@/components/marketing/DocsBand";
 import { isLocalMode } from "@/lib/local-mode";
 
 export const metadata: Metadata = {
@@ -35,7 +38,10 @@ export default async function MarketingHome() {
   return (
     <>
       <Hero />
-      <ToolGrid />
+      <VerbStrip />
+      <HowItWorks />
+      <StudioGrid />
+      <DocsBand />
     </>
   );
 }

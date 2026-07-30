@@ -6,7 +6,7 @@ interface KbdProps {
 
 export function Kbd({ children }: KbdProps) {
   return (
-    <kbd className="inline-flex min-w-[1.75rem] items-center justify-center rounded-md border border-border-muted bg-background-tertiary px-1.5 py-0.5 font-mono text-[0.8125rem] leading-none text-foreground-muted shadow-[inset_0_-1px_0_var(--border-muted)]">
+    <kbd className="inline-flex items-center justify-center rounded-[4px] border border-border bg-background-tertiary px-[6px] py-[2px] font-mono text-[12px] leading-none text-foreground">
       {children}
     </kbd>
   );

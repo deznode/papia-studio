@@ -439,30 +439,44 @@
 
 /* Reduced motion: stop all three. The orthography card must still READ — a
    static pane 1 rather than four invisible panes — which is what keeps
-   OrthographyCard a server component (no useReducedMotion hook). */
+   OrthographyCard a server component (no useReducedMotion hook).
+
+   `!important` is load-bearing here, not a shortcut. Both animations set their
+   per-element `animation-delay` through an inline `style` attribute, because
+   Tailwind's JIT cannot scan delay values out of a JS array — and an inline
+   declaration outranks every unflagged rule in a stylesheet. Without the flags
+   this whole block silently lost: measured under emulated reduced motion, all
+   four panes still ran `ps-cyc`, all six bars still ran `ps-wave`, and the
+   strike bar sat frozen mid-wipe at `inset(0 98.06% 0 0)`. This is the one
+   place in the sheet where beating an inline style is the entire point. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
   .ps-pane {
-    animation: none;
+    animation: none !important;
     opacity: 0;
   }
 
   .ps-pane:first-child {
     opacity: 1;
-    transform: none;
+    transform: none !important;
   }
 
   .ps-strike,
   .ps-bar {
-    animation: none;
+    animation: none !important;
   }
 
   /* Show the correction as already made, not mid-wipe. */
   .ps-strike {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(0 0 0 0) !important;
+  }
+
+  /* Bars rest at full height rather than the animation's 0.35 floor. */
+  .ps-bar {
+    transform: none !important;
   }
 }
 

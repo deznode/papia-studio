@@ -14,8 +14,13 @@ async function CodeBlock({ code, lang }: { code: string; lang: string }) {
     defaultColor: false,
   });
   return (
+    // `max-w-full min-w-0` are the containment guard; `overflow-hidden` clips
+    // the highlighted block to the radius and the inner `pre` is what actually
+    // scrolls. Deliberately *not* `whitespace-pre-wrap` — reflowing a
+    // syntax-highlighted block would break its alignment, and unlike the
+    // fallback below this element has a real scroller inside it.
     <div
-      className="my-6 overflow-hidden rounded-lg border border-border text-sm [&_pre]:overflow-x-auto [&_pre]:p-4"
+      className="my-6 max-w-full min-w-0 overflow-hidden rounded-lg border border-border text-sm [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:p-4"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -25,6 +30,31 @@ function langFromClassName(className: string | undefined): string {
   if (!className) return "text";
   const m = /language-([\w-]+)/.exec(className);
   return m ? (m[1] ?? "text") : "text";
+}
+
+/**
+ * Flatten a `<code>`'s children to source text.
+ *
+ * MDX does not always hand back a bare string: some fences arrive as a
+ * single-element array. The old `typeof text !== "string"` check rejected
+ * those, dropping them through to the unstyled fallback `<pre>` — which is how
+ * two ` ```text ` fences ended up driving `scrollWidth` to 1003px inside a
+ * 390px viewport (audit P1-1). Returns null for anything that is not plain
+ * text, so a fence containing real elements still takes the fallback.
+ */
+function flattenText(node: ReactNode): string | null {
+  if (typeof node === "string") return node;
+  if (typeof node === "number") return String(node);
+  if (Array.isArray(node)) {
+    const parts: string[] = [];
+    for (const child of node) {
+      const text = flattenText(child as ReactNode);
+      if (text === null) return null;
+      parts.push(text);
+    }
+    return parts.join("");
+  }
+  return null;
 }
 
 function extractCodeChild(children: ReactNode): {
@@ -37,8 +67,8 @@ function extractCodeChild(children: ReactNode): {
     children?: ReactNode;
   }>;
   if (element.type !== "code") return null;
-  const text = element.props.children;
-  if (typeof text !== "string") return null;
+  const text = flattenText(element.props.children);
+  if (text === null) return null;
   return {
     code: text.replace(/\n$/, ""),
     lang: langFromClassName(element.props.className),
@@ -51,12 +81,15 @@ function HeadingAnchor({
   ...rest
 }: { level: 2 | 3 | 4 } & ComponentPropsWithoutRef<"h2">) {
   const id = headingTextToSlug(children);
+  // `scroll-mt-20` = 80px = the 56px sticky header + 24px breathing room, so an
+  // anchored heading is never hidden underneath it. The ToC rail's
+  // IntersectionObserver rootMargin is derived from the same header height.
   const baseClass =
     level === 2
-      ? "mt-10 mb-3 scroll-mt-24 text-2xl font-semibold tracking-tight"
+      ? "mt-10 mb-3 scroll-mt-20 text-[22px] font-bold tracking-[-0.02em]"
       : level === 3
-        ? "mt-8 mb-2 scroll-mt-24 text-xl font-semibold tracking-tight"
-        : "mt-6 mb-2 scroll-mt-24 text-lg font-semibold tracking-tight";
+        ? "mt-8 mb-2 scroll-mt-20 text-[18px] font-semibold tracking-[-0.015em]"
+        : "mt-6 mb-2 scroll-mt-20 text-[16px] font-semibold tracking-[-0.01em]";
   const Tag = `h${level}` as "h2" | "h3" | "h4";
   return (
     <Tag id={id} className={`${baseClass} group`} {...rest}>
@@ -87,16 +120,22 @@ export const mdxComponents = {
     <HeadingAnchor level={4} {...props} />
   ),
   p: (props: ComponentPropsWithoutRef<"p">) => (
-    <p className="my-4 leading-7" {...props} />
+    <p className="my-4 text-[16px] leading-[1.65] text-foreground" {...props} />
   ),
   ul: (props: ComponentPropsWithoutRef<"ul">) => (
-    <ul className="my-4 ml-6 list-disc space-y-2" {...props} />
+    <ul
+      className="my-4 flex list-disc flex-col gap-2 pl-5 text-[16px]"
+      {...props}
+    />
   ),
   ol: (props: ComponentPropsWithoutRef<"ol">) => (
-    <ol className="my-4 ml-6 list-decimal space-y-2" {...props} />
+    <ol
+      className="my-4 flex list-decimal flex-col gap-2 pl-5 text-[16px]"
+      {...props}
+    />
   ),
   li: (props: ComponentPropsWithoutRef<"li">) => (
-    <li className="leading-7" {...props} />
+    <li className="leading-[1.6]" {...props} />
   ),
   a: ({ href, children, ...rest }: ComponentPropsWithoutRef<"a">) => (
     <a
@@ -130,7 +169,7 @@ export const mdxComponents = {
   hr: () => <hr className="my-8 border-border" />,
   code: ({ className, ...props }: ComponentPropsWithoutRef<"code">) => (
     <code
-      className={`rounded border border-border-muted bg-background-tertiary px-1 py-0.5 font-mono text-[0.85em] text-foreground ${className ?? ""}`}
+      className={`rounded-[4px] bg-background-tertiary px-[5px] py-[2px] font-mono text-[13.5px] text-foreground ${className ?? ""}`}
       {...props}
     />
   ),
@@ -139,7 +178,18 @@ export const mdxComponents = {
     if (extracted) {
       return <CodeBlock code={extracted.code} lang={extracted.lang} />;
     }
-    return <pre>{children}</pre>;
+    // The audit's only page-breaking bug was this element rendering bare.
+    // It carries its own containment on purpose: the fallback has to be safe
+    // *independently* of extractCodeChild, so the next fence shape nobody
+    // anticipated cannot break the page again. `whitespace-pre-wrap` wraps
+    // long lines, `overflow-wrap` breaks unbreakable tokens, `overflow-x-auto`
+    // scrolls whatever still does not fit, and `max-w-full`/`min-w-0` stop the
+    // box widening its container in a flex or grid context.
+    return (
+      <pre className="my-6 max-w-full min-w-0 overflow-x-auto rounded-lg border border-border bg-background-secondary px-4 py-3.5 font-mono text-[13px] leading-[1.6] [overflow-wrap:break-word] whitespace-pre-wrap text-foreground">
+        {children}
+      </pre>
+    );
   },
   Callout,
   Kbd,

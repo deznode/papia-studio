@@ -1,0 +1,84 @@
+import { cn } from "@/lib/utils";
+import type { FeaturedTool } from "./tools";
+import { Chip } from "./primitives/Chip";
+import { CtaLink } from "./primitives/CtaLink";
+import { HoverCard } from "./primitives/HoverCard";
+import { Waveform } from "./Waveform";
+
+/**
+ * One of the two tools that do the work.
+ *
+ * No rotation, no scatter transform — the old ToolGrid's stickers made every
+ * card look like an afterthought and gave no hover affordance (audit P2-3).
+ * The lift comes from `HoverCard`'s border + elevation change instead.
+ */
+export function FeaturedToolCard({
+  tool,
+  className,
+}: {
+  tool: FeaturedTool;
+  className?: string;
+}) {
+  const { Mark } = tool;
+
+  return (
+    <HoverCard
+      shadow
+      data-tool-card={tool.id}
+      className={cn("flex flex-col p-[clamp(22px,3vw,28px)]", className)}
+    >
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Mark className="size-[34px] shrink-0" />
+        <h3 className="text-[19px] font-bold tracking-[-0.015em]">
+          {tool.name}
+        </h3>
+        {tool.flagship ? <Chip variant="flagship">FLAGSHIP</Chip> : null}
+      </div>
+
+      <p className="mt-3.5 max-w-[46ch] text-[15px] leading-[1.55] text-foreground-muted">
+        {tool.description}
+      </p>
+
+      {tool.audiences ? (
+        <div className="mt-3.5 flex flex-wrap gap-2">
+          {tool.audiences.map((audience) => (
+            <Chip key={audience} variant="audience">
+              {audience}
+            </Chip>
+          ))}
+        </div>
+      ) : null}
+
+      {tool.waveform ? (
+        <div className="mt-4">
+          <Waveform />
+        </div>
+      ) : null}
+
+      {/* `mt-auto` is what keeps the two cards' footers on one line when their
+          bodies differ in length. */}
+      <div className="mt-auto flex flex-wrap items-center gap-3.5 pt-5">
+        <CtaLink
+          href={tool.action.href}
+          variant={tool.action.variant}
+          size="md"
+          className={tool.hint ? "self-start" : undefined}
+        >
+          {tool.action.label}
+        </CtaLink>
+
+        {tool.secondaryAction ? (
+          <CtaLink href={tool.secondaryAction.href} variant="text" size="sm">
+            {tool.secondaryAction.label}
+          </CtaLink>
+        ) : null}
+
+        {tool.hint ? (
+          <span className="font-mono text-[12px] text-foreground-faint">
+            {tool.hint}
+          </span>
+        ) : null}
+      </div>
+    </HoverCard>
+  );
+}

@@ -242,7 +242,7 @@ pnpm -C packages/skrebe-web vitest run src/lib/docs/__tests__/headings.test.ts s
 **Type**: feature · **Priority**: P1 · **Effort**: S · **Dependencies**: T-03 · **Wave**: 2
 **Files**: `src/components/marketing/SkipLink.tsx`, `src/app/(marketing)/layout.tsx`
 **Requirement**: FR-002
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -268,9 +268,12 @@ grep -n "SkipLink\|id=\"main\"" "packages/skrebe-web/src/app/(marketing)/layout.
 ## T-06: MarketingHeader
 
 **Type**: refactor · **Priority**: P1 · **Effort**: M · **Dependencies**: T-01, T-03 · **Wave**: 2
-**Files**: `src/components/marketing/MarketingHeader.tsx`, `src/components/marketing/__tests__/MarketingHeader.test.tsx`
+**Files**: `src/components/marketing/MarketingHeader.tsx`, `src/components/marketing/__tests__/MarketingHeader.test.tsx`, `src/components/ThemeToggle.tsx`
 **Requirement**: FR-001, FR-003
-**Status**: SELECTED
+**Status**: COMPLETED
+
+> **As built:** `src/components/ThemeToggle.tsx` was extended (not forked) per this
+> task's Technical Notes — see the Wave 2 confession for T-06.
 
 ### Description
 
@@ -308,7 +311,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/__tests__/Market
 **Type**: refactor · **Priority**: P2 · **Effort**: S · **Dependencies**: T-03 · **Wave**: 2
 **Files**: `src/components/marketing/Footer.tsx`
 **Requirement**: FR-001
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 
@@ -335,7 +338,7 @@ grep -n "FlagBar\|Tools\|GitHub" packages/skrebe-web/src/components/marketing/Fo
 **Type**: refactor · **Priority**: P1 · **Effort**: M · **Dependencies**: T-03, T-05, T-06, T-07 · **Wave**: 3
 **Files**: `src/components/marketing/Hero.tsx`, `src/components/marketing/content.ts`
 **Requirement**: FR-006
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -368,7 +371,7 @@ LCP `priority`) and the centered wordmark layout.
 **Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-02, T-03 · **Wave**: 3
 **Files**: `src/components/marketing/OrthographyCard.tsx`, `src/components/marketing/__tests__/OrthographyCard.test.tsx`
 **Requirement**: FR-007
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -405,7 +408,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/__tests__/Orthog
 **Type**: feature · **Priority**: P2 · **Effort**: S · **Dependencies**: T-03 · **Wave**: 3
 **Files**: `src/components/marketing/VerbStrip.tsx`, `src/components/marketing/content.ts`
 **Requirement**: FR-008
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 
@@ -421,7 +424,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/__tests__/Orthog
 **Type**: feature · **Priority**: P2 · **Effort**: M · **Dependencies**: T-03 · **Wave**: 3
 **Files**: `src/components/marketing/HowItWorks.tsx`, `src/components/marketing/content.ts`
 **Requirement**: FR-009
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 
@@ -439,7 +442,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/__tests__/Orthog
 **Type**: refactor · **Priority**: P1 · **Effort**: L · **Dependencies**: T-02, T-03 · **Wave**: 3
 **Files**: `src/components/marketing/{StudioGrid,FeaturedToolCard,SupportingToolRow,Waveform,tools}.tsx|.ts`, `src/components/marketing/__tests__/StudioGrid.test.tsx`
 **Requirement**: FR-010, FR-011
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -480,7 +483,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/__tests__/Studio
 **Type**: feature · **Priority**: P2 · **Effort**: M · **Dependencies**: T-03 · **Wave**: 3
 **Files**: `src/components/marketing/DocsBand.tsx`, `src/components/marketing/content.ts`
 **Requirement**: FR-012
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 
@@ -496,7 +499,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/__tests__/Studio
 **Type**: refactor · **Priority**: P1 · **Effort**: S · **Dependencies**: T-08, T-09, T-10, T-11, T-12, T-13 · **Wave**: 3
 **Files**: `src/app/(marketing)/page.tsx`, delete `src/components/marketing/{ToolGrid,ToolCard}.tsx` and `src/components/marketing/__tests__/ToolGrid.test.tsx`
 **Requirement**: FR-023
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 
@@ -528,7 +531,7 @@ false by design after P2-3; `StudioGrid.test.tsx` (T-12) replaces it.
 **Type**: refactor · **Priority**: P1 · **Effort**: M · **Dependencies**: T-03 · **Wave**: 4
 **Files**: `src/app/(marketing)/docs/page.tsx`, `src/components/marketing/docs/{QuadrantSection,ArticleCard,NewHereBox}.tsx`, `src/components/marketing/docs/__tests__/DocsHub.test.tsx`
 **Requirement**: FR-013 (title block), FR-014, FR-015
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -563,7 +566,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/docs/__tests__/D
 **Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-15 · **Wave**: 4
 **Files**: `src/components/marketing/docs/DocsSearchShell.tsx`, `src/components/marketing/docs/__tests__/DocsSearchShell.test.tsx`
 **Requirement**: FR-013
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -601,7 +604,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/docs/__tests__/D
 **Type**: feature · **Priority**: P1 · **Effort**: M · **Dependencies**: T-04 · **Wave**: 4
 **Files**: `src/components/marketing/docs/TocRail.tsx`, `src/components/marketing/docs/__tests__/TocRail.test.tsx`
 **Requirement**: FR-019
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -633,7 +636,7 @@ pnpm -C packages/skrebe-web vitest run src/components/marketing/docs/__tests__/T
 **Type**: refactor · **Priority**: P1 · **Effort**: L · **Dependencies**: T-04, T-17, T-19, T-20 · **Wave**: 4
 **Files**: `src/components/marketing/docs/DocsReader.tsx`, `src/components/marketing/docs/NextArticleCard.tsx`, `src/app/(marketing)/docs/[quadrant]/[slug]/page.tsx`
 **Requirement**: FR-016, FR-017, FR-020
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 
@@ -662,7 +665,7 @@ pnpm -C packages/skrebe-web build 2>&1 | tail -3
 **Type**: bug · **Priority**: **P0** · **Effort**: M · **Dependencies**: none · **Wave**: 4
 **Files**: `src/lib/docs/mdx-components.tsx`, `src/lib/docs/__tests__/mdx-components.test.tsx`
 **Requirement**: FR-018
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -700,7 +703,7 @@ pnpm -C packages/skrebe-web vitest run src/lib/docs/__tests__/mdx-components.tes
 **Type**: refactor · **Priority**: P2 · **Effort**: M · **Dependencies**: T-03 · **Wave**: 4
 **Files**: `src/components/marketing/docs/{Callout,Kbd,Steps,QuadrantChip}.tsx`
 **Requirement**: FR-018
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 
@@ -732,7 +735,7 @@ pnpm -C packages/skrebe-web build 2>&1 | tail -3 && grep -rc "type=\"constraint\
 **Type**: test · **Priority**: P1 · **Effort**: M · **Dependencies**: T-14, T-16, T-18 · **Wave**: 5
 **Files**: — (verification pass; findings fixed in place)
 **Requirement**: FR-022, FR-021
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Description
 
@@ -767,7 +770,7 @@ The audit's P1 regression test, plus the focus/heading contract, across all thre
 **Type**: task · **Priority**: P1 · **Effort**: S · **Dependencies**: T-21 · **Wave**: 5
 **Files**: —
 **Requirement**: FR-023
-**Status**: SELECTED
+**Status**: COMPLETED
 
 ### Acceptance Criteria
 

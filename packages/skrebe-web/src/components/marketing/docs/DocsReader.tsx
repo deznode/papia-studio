@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { QuadrantChip } from "@/components/marketing/docs/QuadrantChip";
-import { UpdatedStamp } from "@/components/marketing/docs/UpdatedStamp";
+import { TocRail, type TocHeading } from "@/components/marketing/docs/TocRail";
+import { NextArticleCard } from "@/components/marketing/docs/NextArticleCard";
+import { CONTAINER, GUTTER } from "@/components/marketing/content";
 import {
   QUADRANT_LABELS,
   type DocFrontmatter,
@@ -14,88 +15,103 @@ interface DocsReaderProps {
   quadrant: Quadrant;
   slug: string;
   frontmatter: DocFrontmatter;
-  prev: DocListEntry | null;
   next: DocListEntry | null;
+  headings: TocHeading[];
+  readingTime: number;
+  editUrl: string;
   children: ReactNode;
+}
+
+/** "Jul 29, 2026" — computed on the server, so no hydration mismatch. */
+function formatUpdated(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 export function DocsReader({
   quadrant,
   frontmatter,
-  prev,
   next,
+  headings,
+  readingTime,
+  editUrl,
   children,
 }: DocsReaderProps) {
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 py-12">
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-6 flex items-center gap-1 text-sm text-foreground-muted"
-      >
-        <Link href="/docs" className="hover:text-foreground">
-          Docs
-        </Link>
-        <span aria-hidden="true">›</span>
-        <Link href={`/docs/${quadrant}`} className="hover:text-foreground">
-          {QUADRANT_LABELS[quadrant]}
-        </Link>
-        <span aria-hidden="true">›</span>
-        <span className="line-clamp-1 text-foreground">
-          {frontmatter.title}
-        </span>
-      </nav>
+    // `flex-wrap`, never `wrap-reverse`: when the rail drops below the article
+    // it must stay *after* it, matching the DOM order a screen reader follows.
+    <div
+      className={`${CONTAINER} ${GUTTER} flex flex-wrap items-start gap-[clamp(28px,4vw,56px)] pt-[clamp(28px,4vw,44px)] pb-[clamp(48px,7vw,80px)]`}
+    >
+      <article className="max-w-[720px] min-w-[300px] flex-[1_1_560px]">
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex flex-wrap items-center gap-2 text-[13px]"
+        >
+          <Link
+            href="/docs"
+            className="text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground"
+          >
+            Docs
+          </Link>
+          <span aria-hidden="true" className="text-foreground-faint">
+            ›
+          </span>
+          <Link
+            href={`/docs/${quadrant}`}
+            className="text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground"
+          >
+            {QUADRANT_LABELS[quadrant]}
+          </Link>
+          <span aria-hidden="true" className="text-foreground-faint">
+            ›
+          </span>
+          {/* Not truncated — the trailing crumb is the article you are on, and
+              a `line-clamp-1` here cut long titles mid-word. */}
+          <span className="text-foreground-faint">{frontmatter.title}</span>
+        </nav>
 
-      <header className="mb-8 flex flex-col gap-3">
-        <div className="flex items-center gap-3">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
           <QuadrantChip quadrant={quadrant} />
-          <UpdatedStamp isoDate={frontmatter.updated} />
+          <span className="text-[12.5px] text-foreground-faint">
+            Updated{" "}
+            <time dateTime={frontmatter.updated}>
+              {formatUpdated(frontmatter.updated)}
+            </time>{" "}
+            · {readingTime} min read
+          </span>
         </div>
-        <h1 className="text-4xl font-semibold tracking-tight text-foreground">
+
+        <h1 className="text-[clamp(30px,3.8vw,40px)] leading-[1.08] font-extrabold tracking-[-0.035em] text-pretty">
           {frontmatter.title}
         </h1>
-        <p className="text-lg leading-7 text-foreground-muted">
+        <p className="mt-3 mb-8 text-[clamp(16px,1.5vw,18px)] leading-[1.55] text-foreground-muted">
           {frontmatter.description}
         </p>
-      </header>
 
-      <div className="text-foreground">{children}</div>
+        <div className="text-foreground">{children}</div>
 
-      {(prev || next) && (
-        <footer className="mt-16 grid grid-cols-1 gap-3 border-t border-border pt-6 sm:grid-cols-2">
-          {prev ? (
-            <Link
-              href={`/docs/${prev.quadrant}/${prev.slug}`}
-              className="group flex items-center gap-3 rounded-lg border border-border px-4 py-3 hover:bg-background-secondary"
-            >
-              <ChevronLeft className="size-4 shrink-0 text-foreground-muted" />
-              <div className="min-w-0">
-                <div className="text-xs text-foreground-muted">Previous</div>
-                <div className="truncate text-sm font-medium text-foreground">
-                  {prev.frontmatter.title}
-                </div>
-              </div>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link
-              href={`/docs/${next.quadrant}/${next.slug}`}
-              className="group flex items-center justify-end gap-3 rounded-lg border border-border px-4 py-3 text-right hover:bg-background-secondary"
-            >
-              <div className="min-w-0">
-                <div className="text-xs text-foreground-muted">Next</div>
-                <div className="truncate text-sm font-medium text-foreground">
-                  {next.frontmatter.title}
-                </div>
-              </div>
-              <ChevronRight className="size-4 shrink-0 text-foreground-muted" />
-            </Link>
-          ) : (
-            <span />
-          )}
-        </footer>
-      )}
-    </article>
+        {next ? <NextArticleCard next={next} /> : null}
+      </article>
+
+      {/* Guarded here as well as inside TocRail: an empty `nav` still claims a
+          210px flex basis, so a short article would render narrower for a rail
+          that is not there.
+
+          `top-20` = 80px = the same 56px header + 24px that `scroll-mt-20` on
+          the article's h2s uses. Both derive from the one header height. */}
+      {headings.length > 0 ? (
+        <nav
+          aria-label="On this page"
+          className="sticky top-20 min-w-[190px] flex-[0_1_210px] self-start"
+        >
+          <TocRail headings={headings} editUrl={editUrl} />
+        </nav>
+      ) : null}
+    </div>
   );
 }

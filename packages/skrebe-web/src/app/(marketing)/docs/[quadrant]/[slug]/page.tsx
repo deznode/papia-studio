@@ -6,6 +6,9 @@ import { DocsReader } from "@/components/marketing/docs/DocsReader";
 import { mdxComponents } from "@/lib/docs/mdx-components";
 import { getDocBySlug, getNeighbors, listDocs } from "@/lib/docs";
 import { isQuadrant, type Quadrant } from "@/lib/docs/types";
+import { extractH2Headings } from "@/lib/docs/headings";
+import { estimateReadingTime } from "@/lib/docs/reading-time";
+import { docEditUrl } from "@/lib/docs/links";
 
 interface ArticlePageProps {
   params: Promise<{ quadrant: string; slug: string }>;
@@ -38,7 +41,7 @@ export default async function DocArticlePage({ params }: ArticlePageProps) {
   const doc = await getDocBySlug(quadrant as Quadrant, slug);
   if (!doc) notFound();
   const all = await listDocs();
-  const { prev, next } = getNeighbors(all, {
+  const { next } = getNeighbors(all, {
     quadrant: quadrant as Quadrant,
     slug,
   });
@@ -48,8 +51,10 @@ export default async function DocArticlePage({ params }: ArticlePageProps) {
       quadrant={doc.quadrant}
       slug={doc.slug}
       frontmatter={doc.frontmatter}
-      prev={prev}
       next={next}
+      headings={extractH2Headings(doc.content)}
+      readingTime={estimateReadingTime(doc.content)}
+      editUrl={docEditUrl(doc.quadrant, doc.slug)}
     >
       <MDXRemote
         source={doc.content}

@@ -6,83 +6,123 @@ import { CliIcon } from "@/components/icons/CliIcon";
 import { KTxekaIcon } from "@/components/icons/KTxekaIcon";
 import { MarketplaceIcon } from "@/components/icons/MarketplaceIcon";
 
-export type Audience =
-  | "Translators"
-  | "Diaspora"
-  | "Researchers"
-  | "CV Community"
-  | "Everyone"
-  | "Developers";
+/**
+ * The six tools, split by tier.
+ *
+ * The flat six-card grid this replaces gave the CLI the same visual weight as
+ * the editor most visitors came for. `tier` is the point of the redesign: two
+ * tools do the work, four support them.
+ */
 
-export interface Tool {
+export type Audience = "Translators" | "Diaspora";
+
+interface BaseTool {
   id: string;
   name: string;
   description: string;
-  audiences: Audience[];
-  cta: { label: string; href: string; external?: boolean };
-  install?: string;
   Mark: ComponentType<{ className?: string }>;
 }
 
-export const TOOLS: readonly Tool[] = [
+export interface FeaturedTool extends BaseTool {
+  tier: "featured";
+  /** The mono FLAGSHIP badge. Skrebe only. */
+  flagship?: boolean;
+  audiences?: readonly Audience[];
+  /** Whether the card shows the animated level meter. Papia ASR only. */
+  waveform?: boolean;
+  action: { label: string; href: string; variant: "primary" | "secondary" };
+  /** The text link beside the action. */
+  secondaryAction?: { label: string; href: string };
+  /** Mono keyboard hint, in place of a secondary action. */
+  hint?: string;
+}
+
+export interface SupportingTool extends BaseTool {
+  tier: "supporting";
+  /**
+   * Most rows end in a link; the CLI row ends in an install command, which is
+   * not a link and must not be styled as one.
+   */
+  action:
+    | { kind: "link"; label: string; href: string; external?: boolean }
+    | { kind: "code"; text: string };
+}
+
+export type Tool = FeaturedTool | SupportingTool;
+
+export const FEATURED_TOOLS: readonly FeaturedTool[] = [
   {
+    tier: "featured",
     id: "skrebe",
     name: "Skrebe",
     description:
-      "Markdown editor with English → Kriolu translation, ALUPEC quality checks, and a shared glossary.",
-    audiences: ["Translators", "Diaspora"],
-    cta: { label: "Open Skrebe", href: "/skrebe" },
+      "A markdown editor that drafts Kriolu from your English, then proofreads the ALUPEC with you — inline linting, quick fixes, and a shared word list.",
     Mark: SkrebeIcon,
+    flagship: true,
+    audiences: ["Translators", "Diaspora"],
+    // Deliberately not "Open Skrebe": the header and hero already carry that
+    // label, and the audit flagged three identical CTAs (P3).
+    action: { label: "Start writing", href: "/skrebe", variant: "primary" },
+    secondaryAction: {
+      label: "60-second tour →",
+      href: "/docs/tutorial/try-skrebe-in-60-seconds",
+    },
   },
   {
+    tier: "featured",
     id: "papia-asr",
-    name: "Papia",
-    description: "Offline speech recognition for Cape Verdean Kriolu.",
-    audiences: ["Researchers", "CV Community"],
-    cta: { label: "Try Papia", href: "/papia" },
+    name: "Papia ASR",
+    description:
+      "Speak Kriolu. Papia turns it into text — offline, on your own machine.",
     Mark: SonuMark,
+    waveform: true,
+    action: { label: "Start talking", href: "/papia", variant: "secondary" },
+    hint: "Space or Enter to record · Esc to cancel",
   },
+] as const;
+
+export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
   {
+    tier: "supporting",
     id: "dictionary",
     name: "Dictionary",
-    description:
-      "Browse and search the Kriolu wordlist used across Papia Studio tools.",
-    audiences: ["Everyone"],
-    cta: { label: "Open dictionary", href: "/dictionary" },
+    description: "The Kriolu wordlist every tool reads from.",
     Mark: DictionaryIcon,
+    action: { kind: "link", label: "Browse →", href: "/dictionary" },
   },
   {
-    id: "papia-cli",
-    name: "Papia CLI",
-    description: "Lint and validate ALUPEC orthography from the terminal.",
-    audiences: ["Developers"],
-    cta: {
-      label: "View on npm",
-      href: "https://www.npmjs.com/package/@papia/text-cli",
-      external: true,
-    },
-    install: "npm i -g @papia/text-cli",
-    Mark: CliIcon,
+    tier: "supporting",
+    id: "marketplace",
+    name: "Marketplace",
+    description: "Community glossary packs that merge into your drafts.",
+    Mark: MarketplaceIcon,
+    action: { kind: "link", label: "Browse →", href: "/marketplace" },
   },
   {
+    tier: "supporting",
     id: "vscode-papia",
     name: "VS Code extension",
-    description: "ALUPEC linting and quick-fixes inline in your editor.",
-    audiences: ["Developers"],
-    cta: {
-      label: "Install from marketplace",
+    description: "ALUPEC linting and quick fixes inside your editor.",
+    Mark: KTxekaIcon,
+    action: {
+      kind: "link",
+      label: "Install →",
       href: "https://marketplace.visualstudio.com/items?itemName=joaquimscosta.vscode-papia",
       external: true,
     },
-    Mark: KTxekaIcon,
   },
   {
-    id: "marketplace",
-    name: "Marketplace",
-    description:
-      "Browse and install community Kriolu glossary presets — curated domain packs that merge into your translations.",
-    audiences: ["Translators", "Diaspora", "CV Community"],
-    cta: { label: "Browse marketplace", href: "/marketplace" },
-    Mark: MarketplaceIcon,
+    tier: "supporting",
+    id: "papia-cli",
+    name: "papia CLI",
+    description: "Lint and validate orthography from the terminal.",
+    Mark: CliIcon,
+    action: { kind: "code", text: "npm i -g @papia/text-cli" },
   },
+] as const;
+
+/** Every tool, for anything that needs the full set. */
+export const TOOLS: readonly Tool[] = [
+  ...FEATURED_TOOLS,
+  ...SUPPORTING_TOOLS,
 ] as const;

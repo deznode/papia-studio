@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+import { describe, it, expect, afterEach } from "vitest";
+import { render, screen, cleanup } from "@testing-library/react";
+import { StudioGrid } from "../StudioGrid";
+import { FEATURED_TOOLS, SUPPORTING_TOOLS } from "../tools";
+
+afterEach(cleanup);
+
+describe("StudioGrid", () => {
+  it("renders the two tiers at their designed counts", () => {
+    const { container } = render(<StudioGrid />);
+    expect(container.querySelectorAll("[data-tool-card]")).toHaveLength(2);
+    expect(container.querySelectorAll("[data-tool-row]")).toHaveLength(4);
+    expect(FEATURED_TOOLS).toHaveLength(2);
+    expect(SUPPORTING_TOOLS).toHaveLength(4);
+  });
+
+  it("badges Skrebe as the flagship", () => {
+    render(<StudioGrid />);
+    expect(screen.getByText("FLAGSHIP")).toBeTruthy();
+  });
+
+  it("gives each tool a distinct action label", () => {
+    render(<StudioGrid />);
+    // The audit found three identical "Open Skrebe" CTAs (P3). The header and
+    // hero keep that label; every card here must say something else.
+    expect(screen.getByRole("link", { name: "Start writing" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Start talking" })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "Browse →" })).toHaveLength(2);
+    expect(screen.getByRole("link", { name: "Install →" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Open Skrebe" })).toBeNull();
+  });
+
+  it("renders the CLI install command as a command, not a link", () => {
+    const { container } = render(<StudioGrid />);
+    const code = container.querySelector("code");
+    expect(code?.textContent).toBe("npm i -g @papia/text-cli");
+    expect(code?.closest("a")).toBeNull();
+  });
+
+  it("sends external actions to a new tab with rel protection", () => {
+    render(<StudioGrid />);
+    const install = screen.getByRole("link", { name: "Install →" });
+    expect(install.getAttribute("target")).toBe("_blank");
+    expect(install.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("no longer rotates or scatters any element", () => {
+    const { container } = render(<StudioGrid />);
+    // P2-3: the old ToolGrid gave every card an inline rotate/translate, which
+    // read as decoration rather than affordance. Nothing here may carry one.
+    for (const el of container.querySelectorAll<HTMLElement>("*")) {
+      expect(el.style.transform).toBe("");
+    }
+  });
+
+  it("keeps the ps-bar contract with the reduced-motion CSS", () => {
+    const { container } = render(<StudioGrid />);
+    const bars = container.querySelectorAll(".ps-bar");
+    // globals.css stops the animation on `.ps-bar`; a rename would leave the
+    // meter pulsing for users who asked it not to, with nothing failing.
+    expect(bars).toHaveLength(6);
+    expect(
+      container.querySelectorAll<HTMLElement>(".ps-bar.bg-accent")
+    ).toHaveLength(1);
+  });
+});

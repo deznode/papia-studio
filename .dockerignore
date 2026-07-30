@@ -23,12 +23,19 @@ packages/desktop/
 packages/inference/
 packages/training/
 packages/data-pipeline/
+packages/asr-data-pipeline/
+packages/desktop-shell/
+packages/text-cli/
+packages/vscode-papia/
+packages/cspell-kea/
 
 # Python
 __pycache__/
 *.pyc
 .venv/
 .ruff_cache/
+.mypy_cache/
+.pytest_cache/
 
 # IDE / OS
 .vscode/
@@ -41,3 +48,9 @@ docs/
 arkhe/
 *.md
 !packages/skrebe-web/README.md
+
+# Design assets, plugins, test tooling (not build inputs)
+.claude-design/
+.playwright-cli/
+.playwright-mcp/
+plugins/

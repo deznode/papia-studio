@@ -14,6 +14,10 @@ source: /roadmap next --force
 
 ### Candidates (not in priority order)
 
+- **Glossary Curation & Easy Sharing UX (GLO-002 + Preset Sharing)** — Wire selection-aware "Add to Glossary" shortcut in VS Code & Skrebe, plus build 1-click preset export/import & URL/Gist sharing flow for community glossaries.
+- **Standalone Language Server Daemon (`papia daemon`)** — Scaffold an LSP daemon mode in `@papia/text-cli` for real-time ALUPEC diagnostics and glossary checks in Neovim, Zed, Helix, and Cursor.
+- **Bare-Verb Negation (`nau`) & Dialect Rule Toggles (Badiu / Sampadjudo)** — Extend `ka-negation.ts` to handle bare-verb `nau` cases (`bo nau sabi` → `bo ka sabi`) and enforce Badiu vs Sampadjudo dialect preferences.
+- **100% Offline Local LLM Suggestions (Ollama / LocalAI)** — Add Ollama/LocalAI provider adapter to `@papia/llm-core` for privacy-first, offline AI suggestions.
 - **S12 Step 3 — suggest-to-save feedback loop UI** — Spec 058 shipped S12 Steps 1-2, Spec 059 added `ReviewEvents` event capture. Remaining work: full suggest-to-save UI loop.
 - **Sync the `kriolu-proofread` consumer (skola.dev) for the #150 overcorrection critic** — Validate whether downstream consumer needs a bump.
 - **Gemini 2.5 family sunset watch — hard shutdown 2026-10-16.** Default model is `gemini-3.1-flash-lite`.
@@ -27,7 +31,7 @@ source: /roadmap next --force
 
 ### User-Added
 
-_(no open user-added items)_
+- **Roadmap Verification & Backlog Audit Pass (2026-07-31)** — Reviewed roadmap, verified glossary/preset integration posture, corrected dialect naming (Sampadjudo / Sanpajudu vs Badiu), and documented candidate workstreams for future prioritization.
 
 ### Recently Closed (verified 2026-07-31 — do not re-suggest)
 

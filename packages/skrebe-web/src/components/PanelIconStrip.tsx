@@ -124,6 +124,17 @@ export function PanelIconStrip({
     }
   }
 
+  function getBadgeStyle(panelId: PanelItem["id"]): string {
+    switch (panelId) {
+      case "issues":
+        return "bg-warning text-warning-foreground";
+      case "proofread":
+        return "bg-primary text-primary-foreground";
+      default:
+        return "bg-foreground/15 text-foreground";
+    }
+  }
+
   function renderItem(item: PanelItem) {
     const isActive = activePanel === item.id || secondaryPanel === item.id;
     const badge = getBadge(item.id);
@@ -133,15 +144,25 @@ export function PanelIconStrip({
         onClick={() => onTogglePanel(item.id)}
         aria-label={item.ariaLabel ?? `Toggle ${item.label}`}
         aria-pressed={isActive}
-        className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[9px] transition-colors ${
+        className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-l-none rounded-r-md transition-colors ${
           isActive
-            ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary shadow-[inset_2px_0_0_var(--primary)]"
+            ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary"
             : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
         }`}
       >
+        {isActive && (
+          <span
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 left-0 w-[3px] bg-primary"
+          />
+        )}
         {item.icon}
         {badge && (
-          <span className="absolute -top-0.5 -right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[oklch(from_var(--accent)_l_c_h_/_0.9)] px-1 text-[9px] font-bold text-accent-foreground">
+          <span
+            className={`absolute -top-0.5 -right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold ${getBadgeStyle(
+              item.id
+            )}`}
+          >
             {badge.count > 99 ? "99+" : badge.count}
           </span>
         )}

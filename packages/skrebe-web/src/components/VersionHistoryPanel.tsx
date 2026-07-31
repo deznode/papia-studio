@@ -82,13 +82,13 @@ export function VersionHistoryPanel({
       >
         {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
         {!embedded && (
-          <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+          <div className="flex h-11 shrink-0 items-center justify-between border-b border-border px-4">
+            <div className="flex items-center gap-2.5">
+              <span className="text-[10.5px] font-bold tracking-wider text-foreground-faint uppercase">
                 History
               </span>
               {versions.length > 0 && (
-                <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
+                <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground/15 px-1 text-[10px] font-bold text-foreground">
                   {versions.length}
                 </span>
               )}
@@ -97,7 +97,7 @@ export function VersionHistoryPanel({
               {/* Snapshot button */}
               <button
                 onClick={onCreateSnapshot}
-                className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+                className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
                 title="Create snapshot"
                 aria-label="Create snapshot"
               >
@@ -118,7 +118,7 @@ export function VersionHistoryPanel({
               {/* Close button */}
               <button
                 onClick={onToggleExpanded}
-                className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+                className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
                 title="Collapse panel"
                 aria-label="Collapse panel"
               >
@@ -202,14 +202,14 @@ export function VersionHistoryPanel({
         </div>
 
         {/* Footer */}
-        <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-          <span className="text-[10px] font-medium text-foreground-faint">
+        <div className="flex h-11 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
+          <span className="text-[10.5px] font-medium text-foreground-faint">
             {versions.length} version{versions.length !== 1 ? "s" : ""}
           </span>
           {!embedded && (
-            <span className="text-[10px] font-medium text-foreground-faint">
-              <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
-                &#8984;&#8679;H
+            <span className="text-[10.5px] font-medium text-foreground-faint">
+              <kbd className="rounded border border-border bg-background-tertiary px-1.5 py-0.5 font-mono text-[9px]">
+                ⌘⇧H
               </kbd>{" "}
               toggle
             </span>

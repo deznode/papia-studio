@@ -99,11 +99,30 @@ const PRIMARY_TABS: TabItem[] = [
 
 const OVERFLOW_TABS: TabItem[] = [TM_TAB, HISTORY_TAB, REVIEWLOG_TAB];
 
-function TabBadge({ count }: { count: number }) {
+function getTabBadgeStyle(panelId?: TabItem["id"]): string {
+  switch (panelId) {
+    case "issues":
+      return "bg-warning text-warning-foreground";
+    case "proofread":
+      return "bg-primary text-primary-foreground";
+    default:
+      return "bg-foreground/15 text-foreground";
+  }
+}
+
+function TabBadge({
+  count,
+  panelId,
+}: {
+  count: number;
+  panelId?: TabItem["id"];
+}) {
   if (count === 0) return null;
   return (
     <span
-      className={`absolute -top-1.5 -right-1.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold ${COUNT_PILL}`}
+      className={`absolute -top-1.5 -right-1.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold ${getTabBadgeStyle(
+        panelId
+      )}`}
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -179,7 +198,7 @@ export function MobileTabBar({
             >
               <span className="relative">
                 {tab.icon}
-                <TabBadge count={getBadgeCount(tab.id)} />
+                <TabBadge count={getBadgeCount(tab.id)} panelId={tab.id} />
               </span>
               <span className="text-[10px] leading-tight font-medium">
                 {tab.label}
@@ -229,7 +248,9 @@ export function MobileTabBar({
                     <span className="flex-1 text-left">{tab.label}</span>
                     {count > 0 && (
                       <span
-                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${COUNT_PILL}`}
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${getTabBadgeStyle(
+                          tab.id
+                        )}`}
                       >
                         {count > 99 ? "99+" : count}
                       </span>

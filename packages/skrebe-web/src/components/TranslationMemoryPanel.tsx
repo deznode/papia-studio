@@ -166,13 +166,13 @@ export function TranslationMemoryPanel({
     >
       {/* Header — dropped when embedded (BottomSheet supplies its own chrome) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-border px-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[10.5px] font-bold tracking-wider text-foreground-faint uppercase">
               Translation Memory
             </span>
             {count > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
+              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground/15 px-1 text-[10px] font-bold text-foreground">
                 {count}
               </span>
             )}
@@ -186,7 +186,7 @@ export function TranslationMemoryPanel({
             )}
             <button
               onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               title="Collapse panel"
               aria-label="Collapse Translation Memory panel"
             >
@@ -253,15 +253,15 @@ export function TranslationMemoryPanel({
 
       {/* Footer — hidden in onboarding + embedded */}
       {!embedded && count > 0 && (
-        <div className="flex shrink-0 items-center justify-between border-t border-border px-3.5 py-2.5">
-          <span className="text-[10px] font-medium text-foreground-faint">
+        <div className="flex h-11 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
+          <span className="text-[10.5px] font-medium text-foreground-faint">
             {pluralEntries(count)}
           </span>
           <button
             onClick={() => setConfirmClear(true)}
-            className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-bold text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex items-center gap-1 rounded-md px-2 py-1 text-[10.5px] font-bold text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Trash2 className="h-3 w-3" aria-hidden="true" />
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Clear all
           </button>
         </div>

@@ -112,13 +112,13 @@ export function GlossaryPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-border px-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[10.5px] font-bold tracking-wider text-foreground-faint uppercase">
               Glossary
             </span>
             {glossary.length > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
+              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground/15 px-1 text-[10px] font-bold text-foreground">
                 {glossary.length}
               </span>
             )}
@@ -132,7 +132,7 @@ export function GlossaryPanel({
             )}
             <button
               onClick={onAdd}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
               title="Add glossary entry"
             >
               <svg
@@ -151,8 +151,9 @@ export function GlossaryPanel({
             </button>
             <button
               onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
               title="Collapse panel"
+              aria-label="Collapse panel"
             >
               <svg
                 className="h-4 w-4"
@@ -172,7 +173,7 @@ export function GlossaryPanel({
         </div>
       )}
 
-      {/* Entry List or Empty State */}
+      {/* Entry list or empty state */}
       <div className="flex-1 overflow-y-auto">
         {glossary.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
@@ -195,7 +196,7 @@ export function GlossaryPanel({
               No glossary entries
             </p>
             <p className="mt-1 mb-4 text-[11px] text-foreground-faint">
-              Add terms to enforce consistent translations
+              Add terms to ensure consistent translation
             </p>
             <button
               onClick={onAdd}
@@ -221,15 +222,15 @@ export function GlossaryPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10px] font-medium text-foreground-faint">
+      <div className="flex h-11 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
+        <span className="text-[10.5px] font-medium text-foreground-faint">
           {glossary.length} entr{glossary.length !== 1 ? "ies" : "y"}
         </span>
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
             disabled={isImporting}
-            className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             title="Import glossary"
           >
             {isImporting ? "Importing…" : "Import"}
@@ -237,7 +238,7 @@ export function GlossaryPanel({
           <span className="text-foreground-faint">|</span>
           <button
             onClick={onExport}
-            className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground"
+            className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground"
             title="Export glossary"
           >
             Export

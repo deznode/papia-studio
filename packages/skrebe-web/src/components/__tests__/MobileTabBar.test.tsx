@@ -145,20 +145,20 @@ describe("MobileTabBar — mode-invariant chrome", () => {
     expect(onToggle).toHaveBeenCalledWith("proofread");
   });
 
-  it("shows an issue badge (gold pill) with count", () => {
+  it("shows an issue badge (warning pill) with count", () => {
     const { container } = render(
       <MobileTabBar {...defaultProps} issueCount={5} />
     );
-    const badge = container.querySelector(".text-accent-foreground");
+    const badge = container.querySelector(".text-warning-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("5");
   });
 
-  it("shows a gold-pill proofread badge with proofreadProposalCount", () => {
+  it("shows a primary-pill proofread badge with proofreadProposalCount", () => {
     const { container } = render(
       <MobileTabBar {...defaultProps} proofreadProposalCount={3} />
     );
-    const badge = container.querySelector(".text-accent-foreground");
+    const badge = container.querySelector(".text-primary-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("3");
   });

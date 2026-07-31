@@ -89,31 +89,31 @@ export function IssueRow({
             onClick();
           }
         }}
-        className={`group flex h-10 cursor-pointer items-start gap-3 px-3 transition-colors ${
+        className={`group flex min-h-[52px] cursor-pointer items-start gap-3 px-4 py-2.5 transition-colors ${
           !isActive ? "hover:bg-background-secondary" : ""
         }`}
       >
         {/* Severity shape: circle=error, triangle=warning, square=info */}
         <div
-          className="mt-3 shrink-0"
+          className="mt-0.5 shrink-0 self-start"
           aria-label={`${annotation.severity} severity`}
         >
           <SeverityIcon severity={annotation.severity} />
         </div>
 
         {/* Message and rule name */}
-        <div className="flex h-full min-w-0 flex-1 flex-col justify-center py-1.5">
-          <p className="truncate text-[13px] leading-tight font-medium text-foreground">
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
+          <p className="truncate text-[13px] leading-snug font-medium text-foreground">
             {annotation.message}
           </p>
-          <p className="mt-0.5 truncate text-[10px] text-foreground-faint">
+          <p className="mt-1 truncate text-[11px] font-medium text-foreground-faint">
             {formatRuleId(annotation.rule_id)}
           </p>
         </div>
 
         {/* Candidate count badge */}
         {candidates.length > 0 && (
-          <div className="flex h-full shrink-0 items-center">
+          <div className="flex shrink-0 items-center self-center">
             <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
               {candidates.length}
             </span>
@@ -122,7 +122,7 @@ export function IssueRow({
 
         {/* Line number pill */}
         {lineNumber !== undefined && (
-          <div className="flex h-full shrink-0 items-center">
+          <div className="flex shrink-0 items-center self-center">
             <span className="inline-flex items-center rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted transition-colors group-hover:bg-primary/10 group-hover:text-primary">
               {lineNumber === 0 ? "Doc" : `L${lineNumber}`}
             </span>
@@ -137,7 +137,7 @@ export function IssueRow({
               e.stopPropagation();
               onAddToWordList();
             }}
-            className="hidden h-full shrink-0 items-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-primary"
+            className="hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-primary"
             aria-label="Add to dictionary"
             title="Add to dictionary"
           >
@@ -165,7 +165,7 @@ export function IssueRow({
               e.stopPropagation();
               onProofreadParagraph();
             }}
-            className="hidden h-full shrink-0 items-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-primary"
+            className="hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-primary"
             aria-label="Proofread this paragraph"
             title="Proofread this paragraph"
           >
@@ -183,7 +183,7 @@ export function IssueRow({
               e.stopPropagation();
               onDismiss();
             }}
-            className="hidden h-full shrink-0 items-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-destructive"
+            className="hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-destructive"
             aria-label="Dismiss issue"
           >
             <svg
@@ -210,7 +210,7 @@ export function IssueRow({
               e.stopPropagation();
               setIsExpanded((prev) => !prev);
             }}
-            className="flex h-full shrink-0 items-center p-1 text-foreground-muted transition-colors hover:text-foreground"
+            className="flex shrink-0 items-center self-center p-1 text-foreground-muted transition-colors hover:text-foreground"
             aria-label={
               isExpanded ? "Collapse suggestions" : "Expand suggestions"
             }

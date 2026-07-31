@@ -146,9 +146,9 @@ export function IssuesPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-border px-4">
+          <div className="flex items-center gap-2.5">
+            <span className="text-[10.5px] font-bold tracking-wider text-foreground-faint uppercase">
               Issues
             </span>
             {summary && summary.total > 0 && (
@@ -164,7 +164,7 @@ export function IssuesPanel({
             )}
             <button
               onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
+              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
               title="Collapse panel"
               aria-label="Collapse panel"
             >
@@ -187,12 +187,12 @@ export function IssuesPanel({
       )}
 
       {/* Filter Tabs */}
-      <div className="shrink-0 border-b border-border px-3 py-2">
-        <div className="flex h-8 w-full items-center justify-center rounded-lg bg-background-tertiary p-1">
+      <div className="shrink-0 border-b border-border p-3">
+        <div className="flex h-9 w-full items-center justify-center rounded-lg bg-background-tertiary p-1">
           {filterOptions.map((option) => (
             <label
               key={option.value}
-              className={`flex h-full grow cursor-pointer items-center justify-center rounded-md px-1 text-[11px] font-semibold transition-all ${
+              className={`flex h-full grow cursor-pointer items-center justify-center rounded-md px-2 text-[11.5px] font-semibold transition-all ${
                 filter === option.value
                   ? "bg-background text-primary shadow-sm"
                   : "text-foreground-muted hover:text-foreground"
@@ -264,14 +264,14 @@ export function IssuesPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10px] font-medium text-foreground-faint">
+      <div className="flex h-11 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
+        <span className="text-[10.5px] font-medium text-foreground-faint">
           {filteredAnnotations.length} of {annotations.length} issues
         </span>
         {!embedded && (
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-medium text-foreground-faint">
-              <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
+            <span className="text-[10.5px] font-medium text-foreground-faint">
+              <kbd className="rounded border border-border bg-background-tertiary px-1.5 py-0.5 font-mono text-[9px]">
                 F8
               </kbd>{" "}
               next

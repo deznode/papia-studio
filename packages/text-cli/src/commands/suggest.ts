@@ -81,7 +81,8 @@ export function suggestCommand(io: ResolvedIO) {
         return;
       }
 
-      const linter = createLinter();
+      const strictSpec = configResult.config?.alupec?.strictSpec ?? false;
+      const linter = createLinter({ policy: { strictSpec } });
       linter.registerAll(ALL_ALUPEC_RULES);
       // Project word allowlist (papia.vocabulary.txt — canonical per ADR-0025
       // — plus deprecated papia.dictionary.json for back-compat): suppress

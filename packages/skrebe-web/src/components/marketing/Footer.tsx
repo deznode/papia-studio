@@ -22,7 +22,9 @@ export function Footer() {
           <Link href="/#tools" className={MUTED_LINK}>
             Tools
           </Link>
-          {/* Was an icon-only link; the design makes it text (T-07). */}
+          <Link href="/privacy" className={MUTED_LINK}>
+            Privacy
+          </Link>
           <a
             href={REPO_URL}
             target="_blank"

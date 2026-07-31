@@ -200,6 +200,76 @@ describe("papia lint", () => {
       await rm(projectDir, { recursive: true, force: true });
     }
   });
+
+  it("does not report AND_NP_NUDGE by default on NP coordination text", async () => {
+    const { stdout, stderr, stdoutChunks } = captureIo();
+    const code = await runCli(["lint", "--reporter", "json"], {
+      stdin: Readable.from(["Pandas i NumPy sta kantu.\n"]),
+      stdout,
+      stderr,
+    });
+    expect(code).toBe(0);
+    const payload = JSON.parse(stdoutChunks.join(""));
+    const npNudge = payload.diagnostics.find(
+      (d: { ruleId?: string }) => d.ruleId === "ALUPEC_FUNC_AND_NP_NUDGE"
+    );
+    expect(npNudge).toBeUndefined();
+  });
+
+  it("reports AND_NP_NUDGE when --strict-spec flag is passed", async () => {
+    const { stdout, stderr, stdoutChunks } = captureIo();
+    const code = await runCli(["lint", "--strict-spec", "--reporter", "json"], {
+      stdin: Readable.from(["Pandas i NumPy sta kantu.\n"]),
+      stdout,
+      stderr,
+    });
+    expect(code).toBe(0);
+    const payload = JSON.parse(stdoutChunks.join(""));
+    const npNudge = payload.diagnostics.find(
+      (d: { ruleId?: string }) => d.ruleId === "ALUPEC_FUNC_AND_NP_NUDGE"
+    );
+    expect(npNudge).toBeDefined();
+    expect(npNudge.severity).toBe("info");
+  });
+
+  it("reports AND_NP_NUDGE when papia.config.json has alupec.strictSpec: true", async () => {
+    const projectDir = await mkdtemp(
+      join(tmpdir(), "papia-text-cli-strictspec-")
+    );
+    const draftPath = join(projectDir, "draft.md");
+    try {
+      await writeFile(
+        join(projectDir, "papia.config.json"),
+        JSON.stringify({
+          version: 1,
+          alupec: { strictSpec: true },
+        }),
+        "utf8"
+      );
+      await writeFile(draftPath, "Pandas i NumPy sta kantu.\n", "utf8");
+
+      const { stdout, stderr, stdoutChunks } = captureIo();
+      const previousCwd = process.cwd();
+      process.chdir(projectDir);
+      try {
+        const code = await runCli(["lint", "draft.md", "--reporter", "json"], {
+          stdin: Readable.from([]),
+          stdout,
+          stderr,
+        });
+        expect(code).toBe(0);
+        const payload = JSON.parse(stdoutChunks.join(""));
+        const npNudge = payload.diagnostics.find(
+          (d: { ruleId?: string }) => d.ruleId === "ALUPEC_FUNC_AND_NP_NUDGE"
+        );
+        expect(npNudge).toBeDefined();
+      } finally {
+        process.chdir(previousCwd);
+      }
+    } finally {
+      await rm(projectDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("papia lint --reporter=markdown deep-links", () => {

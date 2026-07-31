@@ -31,6 +31,11 @@ export function fixCommand(io: ResolvedIO) {
         default: false,
         description: "Rewrite the input file in place (requires file path)",
       },
+      "strict-spec": {
+        type: "boolean",
+        description:
+          "Opt-in to spec-strict orthography rules (AND_COPULA and AND_NP_NUDGE)",
+      },
     },
     async run({ args }) {
       let source;
@@ -57,6 +62,7 @@ export function fixCommand(io: ResolvedIO) {
       // source-language text for must/should evaluation).
       let glossaryEntries: GlossaryEntry[] | undefined;
       let userWords: UserWordEntry[] | undefined;
+      let strictSpecFromConfig = false;
       try {
         const cfg = await loadConfig();
         glossaryEntries = cfg.glossary?.entries;
@@ -64,6 +70,7 @@ export function fixCommand(io: ResolvedIO) {
         // ADR-0025 — plus the deprecated papia.dictionary.json): keep listed
         // tokens out of both the fix pass and the residual re-lint count.
         userWords = cfg.userWords ?? undefined;
+        strictSpecFromConfig = cfg.config?.alupec?.strictSpec ?? false;
         for (const hint of cfg.deprecationWarnings) {
           io.stderr.write(`papia fix: ${hint}\n`);
         }
@@ -74,7 +81,10 @@ export function fixCommand(io: ResolvedIO) {
         return;
       }
 
-      const linter = createLinter();
+      const strictSpec = Boolean(
+        args["strict-spec"] || args.strictSpec || strictSpecFromConfig
+      );
+      const linter = createLinter({ policy: { strictSpec } });
       linter.registerAll(ALL_ALUPEC_RULES);
 
       const lintOptions = {

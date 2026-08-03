@@ -1389,12 +1389,22 @@ describe("DIGRAPH rules — skip mask", () => {
     ).toHaveLength(0);
   });
 
-  it("does not fire DIGRAPH_TX inside a JSX/MDX expression", () => {
+  it("does not fire DIGRAPH_TX inside a JSX/MDX expression when mdx is set", () => {
+    const text = "Komponenti: {charset} envolvidu na renderizason.";
+    const annotations = linter.lint(text, { mdx: true });
+    expect(
+      annotations.filter((a) => a.rule_id === "ALUPEC_DIGRAPH_TX")
+    ).toHaveLength(0);
+  });
+
+  it("fires DIGRAPH_TX inside braces in plain Markdown (mdx defaults off)", () => {
+    // Braces are ordinary punctuation in Markdown. Masking them unconditionally
+    // exempted any Kriolu prose containing `{…}` from orthography linting.
     const text = "Komponenti: {charset} envolvidu na renderizason.";
     const annotations = linter.lint(text);
     expect(
       annotations.filter((a) => a.rule_id === "ALUPEC_DIGRAPH_TX")
-    ).toHaveLength(0);
+    ).toHaveLength(1);
   });
 
   it("does not fire DIGRAPH_TX inside YAML frontmatter", () => {

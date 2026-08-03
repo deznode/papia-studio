@@ -74,10 +74,15 @@ describe("lintText (pure pipeline)", () => {
   });
 
   it("respects the MDX flag for JSX expressions", () => {
+    // `ç` inside braces: a JSX expression in MDX (skip it), but ordinary
+    // Kriolu prose in Markdown (lint it). A strict `<` — not `<=` — is what
+    // makes this assertion capable of failing.
     const text = "before {ç} after";
     const mdxDiags = lintText(text, { isMdx: true });
     const mdDiags = lintText(text, { isMdx: false });
-    expect(mdxDiags.length).toBeLessThanOrEqual(mdDiags.length);
+    expect(mdxDiags.length).toBe(0);
+    expect(mdDiags.map((d) => d.code)).toContain("ALUPEC_CHAR_CEDILLA");
+    expect(mdxDiags.length).toBeLessThan(mdDiags.length);
   });
 
   it("threads treatWarningsAsErrors through to severity mapping", () => {

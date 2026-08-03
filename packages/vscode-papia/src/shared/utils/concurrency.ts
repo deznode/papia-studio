@@ -27,9 +27,7 @@ export interface SkippedResult {
 }
 
 export type QueueResult<R> =
-  | FulfilledResult<R>
-  | RejectedResult
-  | SkippedResult;
+  FulfilledResult<R> | RejectedResult | SkippedResult;
 
 export interface RunQueueOptions<T, R> {
   items: readonly T[];

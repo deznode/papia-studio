@@ -104,12 +104,10 @@ export function createSuggestAdapter(
       glossary: toContexts(glossary),
       signal,
     });
-    return raw.map(
-      (r): SuggestionCandidate => ({
-        text: r.text,
-        source: "ai",
-        ...(r.confidence !== undefined && { confidence: r.confidence }),
-      })
-    );
+    return raw.map((r): SuggestionCandidate => ({
+      text: r.text,
+      source: "ai",
+      ...(r.confidence !== undefined && { confidence: r.confidence }),
+    }));
   };
 }

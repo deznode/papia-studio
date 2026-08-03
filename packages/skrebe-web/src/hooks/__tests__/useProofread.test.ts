@@ -568,8 +568,7 @@ describe("useProofread (hook integration)", () => {
     });
 
     let outcome:
-      | ReturnType<typeof result.current._acceptAllStateOnly>
-      | undefined;
+      ReturnType<typeof result.current._acceptAllStateOnly> | undefined;
     act(() => {
       outcome = result.current._acceptAllStateOnly();
     });

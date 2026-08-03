@@ -31,9 +31,7 @@ import {
 export const AUTO_REOPEN_TOAST_ID = "deep-link-auto-reopen";
 
 export type AutoReopenOutcome =
-  | "auto-granted"
-  | "actionable-toast-shown"
-  | "no-saved-handle";
+  "auto-granted" | "actionable-toast-shown" | "no-saved-handle";
 
 interface ActivateFsModeArgs {
   fsAdapter: FilesystemStorageAdapter;

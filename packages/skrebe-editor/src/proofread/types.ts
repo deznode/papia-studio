@@ -17,10 +17,7 @@
 
 /** Categories the proofreader may tag a proposal with (FR-005 / llm-core). */
 export type ProofreadCategory =
-  | "orthography"
-  | "glossary"
-  | "style"
-  | "register";
+  "orthography" | "glossary" | "style" | "register";
 
 /**
  * A single proofread proposal. `before` is the verbatim paragraph text from
@@ -59,10 +56,7 @@ export type ProofreadPhase = "idle" | "fetching" | "review" | "applying";
 
 /** View-state stamped on each proposal in the reducer cache. */
 export type ProofreadProposalStatus =
-  | "pending"
-  | "applied"
-  | "ignored"
-  | "outdated";
+  "pending" | "applied" | "ignored" | "outdated";
 
 /** Error envelope surfaced by the service / route. */
 export type ProofreadError =

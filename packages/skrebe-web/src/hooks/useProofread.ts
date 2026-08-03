@@ -415,8 +415,7 @@ function normalizeError(err: unknown): ProofreadError {
  * unrelated paragraphs are excluded.
  */
 export type ProofreadRunResult =
-  | { ok: true; proposalCount: number }
-  | { ok: false; error: ProofreadError };
+  { ok: true; proposalCount: number } | { ok: false; error: ProofreadError };
 
 // ---------- hook options ----------
 

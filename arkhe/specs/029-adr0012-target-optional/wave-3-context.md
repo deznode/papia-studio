@@ -136,23 +136,23 @@ M  packages/skrebe-web/src/app/editor/[id]/page.tsx        (+1  -1;  createBundl
 
 **Reviewer:** orchestrator (inline)
 
-| FR / criterion                                                               | Evidence                                                                                                       | Verdict                                           |
+| FR / criterion | Evidence | Verdict |
 | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---- |
-| FR-004: `createBundle({ source?, target?, title? })` accepts optional sides  | `bundles.ts:9-16` (interface + signature)                                                                      | PASS                                              |
-| FR-004: zero-arg call returns bilingual empty bundle (back-compat)           | `bundles.ts:21-26` (`isBilingual` branch sets both `hasSource` and `hasTarget` to true)                        | PASS                                              |
-| T-05 ac: `createBundle({ target: '...' })` omits `source` field entirely     | `bundles.ts:38` (conditional spread `...(hasSource && { source: ... })`)                                       | PASS                                              |
-| T-05 ac: `createBundle({ source: '...' })` omits `target` field entirely     | `bundles.ts:39` (conditional spread `...(hasTarget && { target: ... })`)                                       | PASS                                              |
-| T-05 ac: `listBundlesWithPreview` uses optional chaining                     | `bundles.ts:115` (`b.source?.text`)                                                                            | PASS                                              |
-| T-05 ac: bundle stamped with imported `BUNDLE_VERSION`                       | `bundles.ts:30` (`version: BUNDLE_VERSION`) — already correct from Wave 1                                      | PASS                                              |
-| FR-004: `createVersion` null-coalesces both sides                            | `versions.ts:16-17` (`bundle.source?.text ?? ""`, `bundle.target?.text ?? ""`)                                 | PASS                                              |
-| FR-004: `restoreVersion` conditional spread per plan.md                      | `versions.ts:62-67` (`withSafety.source ? { ...withSafety.source, text } : { text }`)                          | PASS                                              |
-| FR-004: `hasContentChanged` null-coalesces both sides                        | `versions.ts:120-121` (`(bundle.source?.text ?? "")`)                                                          | PASS                                              |
-| FR-004: `exportMarkdown` throws on missing target with exact message         | `export.ts:34-36` (string matches FR-004 exactly)                                                              | PASS                                              |
-| FR-005: `useSegments` reads `bundle.target?.text` with `:78` guard intact    | `useSegments.ts:49`, `:96` (`prevTarget` early-return), `:78` guard retained at line 81 (renumbered post-edit) | PASS                                              |
-| FR-005: `useVersionHistory` null-coalesces diff inputs                       | `useVersionHistory.ts:71`, `:80` (`bundle.target?.text ?? ""`, `bundle.source?.text ?? ""`)                    | PASS                                              |
-| FR-005: `useTMIngestion` null-coalesces `deriveSegments()` calls             | `useTMIngestion.ts:40-41` (`deriveSegments(bundle.source?.text ?? "")`)                                        | PASS                                              |
+| FR-004: `createBundle({ source?, target?, title? })` accepts optional sides | `bundles.ts:9-16` (interface + signature) | PASS |
+| FR-004: zero-arg call returns bilingual empty bundle (back-compat) | `bundles.ts:21-26` (`isBilingual` branch sets both `hasSource` and `hasTarget` to true) | PASS |
+| T-05 ac: `createBundle({ target: '...' })` omits `source` field entirely | `bundles.ts:38` (conditional spread `...(hasSource && { source: ... })`) | PASS |
+| T-05 ac: `createBundle({ source: '...' })` omits `target` field entirely | `bundles.ts:39` (conditional spread `...(hasTarget && { target: ... })`) | PASS |
+| T-05 ac: `listBundlesWithPreview` uses optional chaining | `bundles.ts:115` (`b.source?.text`) | PASS |
+| T-05 ac: bundle stamped with imported `BUNDLE_VERSION` | `bundles.ts:30` (`version: BUNDLE_VERSION`) — already correct from Wave 1 | PASS |
+| FR-004: `createVersion` null-coalesces both sides | `versions.ts:16-17` (`bundle.source?.text ?? ""`, `bundle.target?.text ?? ""`) | PASS |
+| FR-004: `restoreVersion` conditional spread per plan.md | `versions.ts:62-67` (`withSafety.source ? { ...withSafety.source, text } : { text }`) | PASS |
+| FR-004: `hasContentChanged` null-coalesces both sides | `versions.ts:120-121` (`(bundle.source?.text ?? "")`) | PASS |
+| FR-004: `exportMarkdown` throws on missing target with exact message | `export.ts:34-36` (string matches FR-004 exactly) | PASS |
+| FR-005: `useSegments` reads `bundle.target?.text` with `:78` guard intact | `useSegments.ts:49`, `:96` (`prevTarget` early-return), `:78` guard retained at line 81 (renumbered post-edit) | PASS |
+| FR-005: `useVersionHistory` null-coalesces diff inputs | `useVersionHistory.ts:71`, `:80` (`bundle.target?.text ?? ""`, `bundle.source?.text ?? ""`) | PASS |
+| FR-005: `useTMIngestion` null-coalesces `deriveSegments()` calls | `useTMIngestion.ts:40-41` (`deriveSegments(bundle.source?.text ?? "")`) | PASS |
 | T-08 ac: no `bundle.{source,target}.text` direct reads remain in three hooks | grep evidence: `Grep("bundle\\.(source\\                                                                       | target)\\.text", path=hooks/) → No matches found` | PASS |
-| FR-005: alignment check still passes for empty input                         | `useTMIngestion.ts:45` (`sourceParas.length === targetParas.length` — `(0,0) === (0,0)` is true)               | PASS                                              |
+| FR-005: alignment check still passes for empty input | `useTMIngestion.ts:45` (`sourceParas.length === targetParas.length` — `(0,0) === (0,0)` is true) | PASS |
 
 **Extra/unneeded work check:** Two call-site updates (`app/page.tsx:37`, `app/editor/[id]/page.tsx:327`) needed to follow `createBundle` signature change. These are mechanical and bounded; they don't change the page-level UI behavior gated for Wave 4. No work outside Wave 3 scope was performed.
 

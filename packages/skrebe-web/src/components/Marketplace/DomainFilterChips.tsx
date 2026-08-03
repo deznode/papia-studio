@@ -61,7 +61,7 @@ function FilterChips({
       className={cn(
         "flex items-center gap-1.5",
         isMobile
-          ? "snap-x snap-mandatory overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          ? "snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto pb-1 [&::-webkit-scrollbar]:hidden"
           : "flex-wrap"
       )}
     >

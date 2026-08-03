@@ -1557,7 +1557,7 @@ export default function EditorPage() {
       };
       input.click();
     },
-    [bundle?.glossary]
+    [bundle]
   );
 
   const handleGlossaryExport = useCallback(async () => {
@@ -1969,20 +1969,18 @@ export default function EditorPage() {
       proofread.dispatch({
         type: "RUN_SUCCEEDED",
         requestedIds: proposals.map((p) => p.paragraphId),
-        proposals: proposals.map(
-          (p): ProofreadProposal => ({
-            paragraphId: p.paragraphId,
-            before: p.before,
-            after: p.after,
-            rationale: p.rationale,
-            // text-core's `ProposalCategory` is a superset of the proofread
-            // category enum (adds "translation"); the reducer stores it
-            // verbatim and `chipsFromProposal` title-cases any uncurated
-            // category, so the wider union is safe here.
-            categories: p.categories as ProofreadProposal["categories"],
-            ruleIds: p.ruleIds,
-          })
-        ),
+        proposals: proposals.map((p): ProofreadProposal => ({
+          paragraphId: p.paragraphId,
+          before: p.before,
+          after: p.after,
+          rationale: p.rationale,
+          // text-core's `ProposalCategory` is a superset of the proofread
+          // category enum (adds "translation"); the reducer stores it
+          // verbatim and `chipsFromProposal` title-cases any uncurated
+          // category, so the wider union is safe here.
+          categories: p.categories as ProofreadProposal["categories"],
+          ruleIds: p.ruleIds,
+        })),
         at: new Date().toISOString(),
       });
       // Whole-doc bilingual draft → surface the docked rail (mirrors the
@@ -2245,10 +2243,23 @@ export default function EditorPage() {
     ]
   );
 
+  // W3 (refactor): popover anchor lives in state but is now pushed by the
+  // CM6 ViewPlugin via `bridge.onAnchorChange`. The page no longer wires
+  // scroll/resize listeners — every editor update (scroll, edit, wrap
+  // reflow) already triggers a `view.update` which the publisher hooks.
+  // Coords are viewport-relative; ProofreadPopover uses `position: fixed`.
+  const [popoverAnchor, setPopoverAnchor] = useState<{
+    top: number;
+    left: number;
+    placement?: "below" | "above";
+    viewportWidth?: number;
+  } | null>(null);
+
   /**
-   * Spec 050 W4 — bridge for the CM6 inline overlay. Stable across renders
-   * via useMemo + ref-chase so the bridge ⇒ CM6 dispatch happens once at
-   * mount; React-state callbacks always read the latest closure.
+   * Ref holding stable handlers for the `ProofreadOverlayBridge`. The bridge
+   * itself must remain a stable object reference for CM6 (otherwise we re-trigger
+   * the setOverlayBridgeEffect continuously), but we want it to call our
+   * latest React state dispatchers.
    */
   const proofreadBridgeHandlersRef = useRef({
     onRunParagraph: (_id: string) => undefined as void,
@@ -2258,6 +2269,7 @@ export default function EditorPage() {
     onRejectAll: (_id: string) => undefined as void,
     onAnchorChange: (_rect: SpanRect | null) => undefined as void,
   });
+
   // Destructure stable useCallback members of `proofread` so the effect
   // below depends on individually-stable refs rather than the fresh-object
   // returned by `useProofread()` every render (which would re-fire the
@@ -2543,18 +2555,6 @@ export default function EditorPage() {
       focusedHunkIndex: -1,
     } satisfies ActiveProposal;
   }, [proofread.state.activeOverlayParagraphId, proofread.state.proposals]);
-
-  // W3 (refactor): popover anchor lives in state but is now pushed by the
-  // CM6 ViewPlugin via `bridge.onAnchorChange`. The page no longer wires
-  // scroll/resize listeners — every editor update (scroll, edit, wrap
-  // reflow) already triggers a `view.update` which the publisher hooks.
-  // Coords are viewport-relative; ProofreadPopover uses `position: fixed`.
-  const [popoverAnchor, setPopoverAnchor] = useState<{
-    top: number;
-    left: number;
-    placement?: "below" | "above";
-    viewportWidth?: number;
-  } | null>(null);
 
   const handlePopoverAcceptAll = useCallback(() => {
     const view = targetEditorRef.current?.getView();

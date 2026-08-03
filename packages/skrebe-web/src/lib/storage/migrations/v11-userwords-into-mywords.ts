@@ -49,8 +49,7 @@ export async function migrateUserWordsIntoMyWords(
   // 1. Find or create the "My words" collection.
   const myWordsId = DEFAULT_COLLECTION_ID;
   let myWords = (await collections.get(myWordsId)) as
-    | (Collection & { metadata?: Record<string, unknown> })
-    | undefined;
+    (Collection & { metadata?: Record<string, unknown> }) | undefined;
 
   if (!myWords) {
     // No default collection (e.g., user deleted it before v11). Seed one

@@ -42,9 +42,7 @@ describe("wireCspellKea", () => {
     const log = vi.fn();
     const showInfoToast = vi.fn(async () => undefined);
     const cspellExt = {
-      activate: vi.fn(async () => ({
-        /* no registerConfig */
-      })),
+      activate: vi.fn(async () => ({/* no registerConfig */})),
     } as never;
     const result = await wireCspellKea(
       makeDeps({
@@ -107,9 +105,7 @@ describe("wireCspellKea", () => {
     const showInfoToast = vi.fn(async () => undefined);
     const workspaceState = makeWorkspaceState();
     const cspellExt = {
-      activate: vi.fn(async () => ({
-        /* no registerConfig */
-      })),
+      activate: vi.fn(async () => ({/* no registerConfig */})),
     } as never;
 
     await wireCspellKea(

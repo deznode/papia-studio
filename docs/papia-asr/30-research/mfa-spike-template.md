@@ -71,10 +71,10 @@ Steps actually executed, in order. Mark deviations from the plan.
 - [ ] `download_grn.py prepare` — \_N WAVs produced, total _\_\_ minutes_
 - [ ] Raw transcripts captured from GRN scripts — \_source: _\_\_ , N files_
 - [ ] `prepare_corpus.py --strict` — _all WAVs paired? deviations?_
-- [ ] MFA installed via conda — \_version: **_ , platform: _** \_
+- [ ] MFA installed via conda — \_version: **\_ , platform: _** \_
 - [ ] `portuguese_mfa` acoustic model + dictionary downloaded
 - [ ] `kriolu_lexicon.dict` validated (`mfa validate`) — \_OOV count: _\_\_ _
-- [ ] `mfa align` ran to completion — \_wall time: **_ , exit code: _** \_
+- [ ] `mfa align` ran to completion — \_wall time: **\_ , exit code: _** \_
 - [ ] `verify_alignment.py --sample-size 30 --granularity phrase` — _N clips written_
 - [ ] Manual scoring — _hh:mm spent listening_
 

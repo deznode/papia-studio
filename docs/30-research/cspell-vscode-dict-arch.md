@@ -242,6 +242,7 @@ and copy `kea.txt` once — but only if the user explicitly invokes the command 
 4. **`configstore` global registration** (mentioned in old issues). This was the pre-2019 approach using a `link.js` script. It is not supported in modern cSpell and VS Code environments. Do not use it.
 
 5. **Registering via `cSpell.import` in VS Code settings pointing at the extension install path.** The extension install path is not stable across VS Code updates, and users should never hardcode it.
+
 <!-- AUTO-GENERATED: End -->
 
 <!-- TEAM-NOTES: Start -->

@@ -50,8 +50,7 @@ export interface ParsePapiaGlossarySuccess {
   value: ProjectGlossary;
 }
 export type ParsePapiaGlossaryResult =
-  | ParsePapiaGlossarySuccess
-  | ParsePapiaGlossaryError;
+  ParsePapiaGlossarySuccess | ParsePapiaGlossaryError;
 
 export function parsePapiaGlossary(input: unknown): ParsePapiaGlossaryResult {
   const result = papiaGlossarySchema.safeParse(input);

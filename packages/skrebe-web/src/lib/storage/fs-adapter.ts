@@ -301,8 +301,7 @@ function reconstructBundle(
   const createdAt =
     reviewLog.find((e) => e.type === "created")?.timestamp ?? updatedAt;
   const annotations = sidecar?.annotations as
-    | DocumentBundle["annotations"]
-    | undefined;
+    DocumentBundle["annotations"] | undefined;
 
   const candidate: DocumentBundle = {
     version: BUNDLE_VERSION,

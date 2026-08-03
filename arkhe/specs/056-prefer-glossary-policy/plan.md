@@ -107,7 +107,7 @@ theme tokens, not literal `oklch()`.
   `saúdi`). `prefer` must use `unicodeWord`. Out of scope to fix the others, but don't replicate.
 - **R2 — span-key shape for Seam B.** Existing dedup keys on `start:end:type:severity`; prefer
   (`glossary`) vs AND*CONSISTENCY (`alupec`) differ in type, so a dedicated `GLOSSARY_PREFER*`-prefix
-pass is required (the generic dedup won't catch it). Tested in `linter.test.ts`.
+  pass is required (the generic dedup won't catch it). Tested in `linter.test.ts`.
 - **R3 — system-prompt cache-bust.** The `prefer` clause in proofread/translate system prompts busts
   the system-prompt cache (acceptable per ADR-0021; user-prompt invariance preserved). Document in PR.
 - **R4 — overlap semantics.** Seam B suppresses on exact/contained span overlap; single-char tokens

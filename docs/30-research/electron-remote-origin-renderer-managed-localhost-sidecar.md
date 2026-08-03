@@ -373,6 +373,7 @@ The ADR has three material gaps and several smaller ones:
 - Blink intent — Treat http://localhost as secure context: https://groups.google.com/a/chromium.org/g/blink-dev/c/RC9dSw-O3fE/m/E3_0XaT0BAAJ
 - hora Calendar blog — Native vs Electron vs PWA (April 2026): https://horacal.app/blog/2026-04-14-native-app-vs-electron-pwa/
 - DeepChat openExternal RCE via XSS in Electron (SecureLayer7, 2026): https://blog.securelayer7.net/deepchat-openexternal-rce-via-xss-in-electron/
+
 <!-- AUTO-GENERATED: End -->
 
 <!-- TEAM-NOTES: Start -->

@@ -48,8 +48,7 @@ function migrateV03toV04(
 
   // Fold bilingual Segment.status → review.units (keyed by segment id).
   const target = data.target as
-    | { segments?: Array<Record<string, unknown>> }
-    | undefined;
+    { segments?: Array<Record<string, unknown>> } | undefined;
   if (target?.segments) {
     for (const seg of target.segments) {
       const id = typeof seg.id === "string" ? seg.id : undefined;

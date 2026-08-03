@@ -171,13 +171,14 @@ No placeholder code detected in any auth-related files:
 **Root Cause:** All 4 failures in `suggest/route.test.ts` are caused by the same issue — the test does NOT mock `@/lib/api-auth` (or `@/lib/supabase/server`). The `checkAuthAndRateLimit` function calls `cookies()` from `next/headers`, which throws `"cookies was called outside a request scope"` in Vitest. This causes every request to 500 before reaching the test's intended code path.
 
 **Missing Test Files (0 coverage):**
-| Module | Type |
-|--------|------|
-| `src/lib/rate-limit.ts` | Unit tests for sliding window, IP extraction, eviction |
-| `src/lib/api-auth.ts` | Unit tests for auth check, rate limit tiers, headers |
-| `src/app/api/translate/route.ts` | Route handler tests with mocked auth |
-| `src/services/translationService.ts` | Service tests for header extraction, error handling |
-| `src/context/AuthContext.tsx` | Component tests for OAuth flow, state management |
+
+| Module                               | Type                                                   |
+| ------------------------------------ | ------------------------------------------------------ |
+| `src/lib/rate-limit.ts`              | Unit tests for sliding window, IP extraction, eviction |
+| `src/lib/api-auth.ts`                | Unit tests for auth check, rate limit tiers, headers   |
+| `src/app/api/translate/route.ts`     | Route handler tests with mocked auth                   |
+| `src/services/translationService.ts` | Service tests for header extraction, error handling    |
+| `src/context/AuthContext.tsx`        | Component tests for OAuth flow, state management       |
 
 ### RULE ZERO Compliance
 

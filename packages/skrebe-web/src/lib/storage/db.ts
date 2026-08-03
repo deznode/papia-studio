@@ -38,10 +38,7 @@ export type BundleRecord = DocumentBundle & { archived?: boolean };
  * Flag categories for dictionary corrections.
  */
 export type CorrectionFlag =
-  | "ocr-artifact"
-  | "non-alupec"
-  | "needs-review"
-  | "migrated-from-userwords";
+  "ocr-artifact" | "non-alupec" | "needs-review" | "migrated-from-userwords";
 
 /**
  * Corrected field values for a dictionary entry.
@@ -396,20 +393,18 @@ export class BundleDatabase extends Dexie {
         if (allUserWords.length === 0) return;
 
         await entries.bulkAdd(
-          allUserWords.map(
-            (u): CollectionEntry => ({
-              id: nanoid(),
-              collectionId: DEFAULT_COLLECTION_ID,
-              word: u.word,
-              english: u.english,
-              pos: u.pos,
-              dialect: u.dialect,
-              example: u.example,
-              notes: u.notes,
-              flags: u.flags,
-              createdAt: toEpochMs(u.createdAt, now),
-            })
-          )
+          allUserWords.map((u): CollectionEntry => ({
+            id: nanoid(),
+            collectionId: DEFAULT_COLLECTION_ID,
+            word: u.word,
+            english: u.english,
+            pos: u.pos,
+            dialect: u.dialect,
+            example: u.example,
+            notes: u.notes,
+            flags: u.flags,
+            createdAt: toEpochMs(u.createdAt, now),
+          }))
         );
       });
 

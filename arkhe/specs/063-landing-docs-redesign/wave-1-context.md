@@ -213,8 +213,8 @@ A  packages/skrebe-web/src/lib/docs/__tests__/reading-time.test.ts
 - **Assumptions**: `ISSUES_URL` is `{REPO_URL}/issues`, following the spec's literal "GitHub
   issues" wording. A button labelled "Suggest a fix" arguably wants `/issues/new`; this is a
   product call I did not make unilaterally. Also, fence detection toggles on any ```or`~~~`line
-and does not require the closing fence to match the opener's character or length — looser than
-CommonMark. No file in`content/docs/` mixes fence styles, so it cannot misfire today.
+  and does not require the closing fence to match the opener's character or length — looser than
+  CommonMark. No file in`content/docs/` mixes fence styles, so it cannot misfire today.
 - **Uncertainties**: The underscore-emphasis stripper uses lookbehind/lookahead to protect
   `snake_case`. The test covers it; no real heading does, so it is untested against production
   content.

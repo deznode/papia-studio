@@ -32,11 +32,9 @@ function makeDeps(
       dialect: "general" as const,
       model: "gemini-2.5-flash",
     })),
-    callSuggest: vi.fn(
-      async (): Promise<SuggestionResult[]> => [
-        { text: "ma", rationale: "preferred Kriolu form" },
-      ]
-    ),
+    callSuggest: vi.fn(async (): Promise<SuggestionResult[]> => [
+      { text: "ma", rationale: "preferred Kriolu form" },
+    ]),
     showQuickPick: vi.fn(
       async <T>(items: T[]): Promise<T | undefined> => items[0]
     ),

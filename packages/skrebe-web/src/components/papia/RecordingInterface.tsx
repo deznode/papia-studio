@@ -90,7 +90,7 @@ export function RecordingInterface(): React.JSX.Element {
       toast.error("Couldn't create bundle. Try again.");
       setIsOpening(false);
     }
-  }, [adapter, router, transcript?.text, isOpening]);
+  }, [adapter, router, transcript, isOpening]);
 
   // Show error panel when error occurs
   React.useEffect(() => {

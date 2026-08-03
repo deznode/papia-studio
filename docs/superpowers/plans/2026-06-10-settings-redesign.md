@@ -1449,10 +1449,7 @@ import { AdvancedSection } from "./AdvancedSection";
 import { PresetPriorityList } from "@/components/Marketplace/PresetPriorityList";
 
 export type SettingsCategoryId =
-  | "appearance"
-  | "editor"
-  | "translation"
-  | "advanced";
+  "appearance" | "editor" | "translation" | "advanced";
 
 interface GroupProps {
   onSettingChange: () => void;
@@ -1460,8 +1457,7 @@ interface GroupProps {
 
 /** A group renderer. Most take `{ onSettingChange }`; some take no props. */
 type GroupComponent =
-  | ComponentType<GroupProps>
-  | ComponentType<Record<string, never>>;
+  ComponentType<GroupProps> | ComponentType<Record<string, never>>;
 
 export interface SettingsCategory {
   id: SettingsCategoryId;

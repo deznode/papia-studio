@@ -31,9 +31,7 @@ export class StaleProposalError extends Error {
   constructor(
     public readonly paragraphId: string,
     public readonly reason:
-      | "out-of-bounds"
-      | "before-mismatch"
-      | "hash-mismatch"
+      "out-of-bounds" | "before-mismatch" | "hash-mismatch"
   ) {
     super(
       `Proofread proposal ${paragraphId} is stale (${reason}); document text no longer matches the request.`

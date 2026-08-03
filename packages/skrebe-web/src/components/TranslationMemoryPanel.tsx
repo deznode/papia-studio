@@ -4,8 +4,8 @@
  * TranslationMemoryPanel — Reference-class right panel (spec 057, G7).
  *
  * Structural sibling of `GlossaryPanel`: same docked `<aside>` / `embedded`
- * `<div>` chrome, h-9 header, count badge, `PanelSplitButton`, footer. Two
- * stacked regions:
+ * `<div>` chrome, shared `PanelHeader` / `PanelFooter`, `PanelSplitButton`.
+ * Two stacked regions:
  *   1. "Matches for this paragraph" — bilingual only, `tmLookup` results for the
  *      source paragraph at the cursor, each insertable (the host owns the CM6
  *      dispatch via `onInsert`).
@@ -30,6 +30,8 @@ import {
 import type { BundleMode, TMEntry, TMLookupResult } from "@papia/text-core";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PanelCloseButton, PanelHeader } from "@/components/ui/PanelHeader";
+import { PanelFooter } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
 import {
   confidenceToBand,
@@ -166,34 +168,18 @@ export function TranslationMemoryPanel({
     >
       {/* Header — dropped when embedded (BottomSheet supplies its own chrome) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              Translation Memory
-            </span>
-            {count > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
-                {count}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {canSplit && onToggleSplit && (
-              <PanelSplitButton
-                isActive={!!isSplitOpen}
-                onClick={onToggleSplit}
-              />
-            )}
-            <button
-              onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              title="Collapse panel"
-              aria-label="Collapse Translation Memory panel"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+        <PanelHeader title="Translation Memory" count={count}>
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <PanelCloseButton
+            onClick={onToggleExpanded}
+            label="Collapse Translation Memory panel"
+          />
+        </PanelHeader>
       )}
 
       {/* Body */}
@@ -253,18 +239,15 @@ export function TranslationMemoryPanel({
 
       {/* Footer — hidden in onboarding + embedded */}
       {!embedded && count > 0 && (
-        <div className="flex shrink-0 items-center justify-between border-t border-border px-3.5 py-2.5">
-          <span className="text-[10px] font-medium text-foreground-faint">
-            {pluralEntries(count)}
-          </span>
+        <PanelFooter label={pluralEntries(count)}>
           <button
             onClick={() => setConfirmClear(true)}
-            className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-bold text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex items-center gap-1 rounded-md px-2 py-1 text-[10.5px] font-bold text-foreground-faint transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            <Trash2 className="h-3 w-3" aria-hidden="true" />
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Clear all
           </button>
-        </div>
+        </PanelFooter>
       )}
 
       {pendingInsert && (

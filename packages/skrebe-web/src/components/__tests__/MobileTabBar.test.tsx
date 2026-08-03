@@ -59,10 +59,21 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
+/** Minimal CheckSummary fixture — only the counts drive badge colour. */
+function summaryOf(errors: number, warnings: number) {
+  return {
+    total: errors + warnings,
+    errors,
+    warnings,
+    info: 0,
+    annotations: [],
+  };
+}
+
 const defaultProps = {
   activePanel: "none" as const,
   onTogglePanel: vi.fn(),
-  issueCount: 0,
+  issuesSummary: null,
   proofreadProposalCount: 0,
   glossaryCount: 0,
   wordListCount: 0,
@@ -145,20 +156,32 @@ describe("MobileTabBar — mode-invariant chrome", () => {
     expect(onToggle).toHaveBeenCalledWith("proofread");
   });
 
-  it("shows an issue badge (gold pill) with count", () => {
+  it("shows a warning-pill issue badge when the document has only warnings", () => {
     const { container } = render(
-      <MobileTabBar {...defaultProps} issueCount={5} />
+      <MobileTabBar {...defaultProps} issuesSummary={summaryOf(0, 5)} />
     );
-    const badge = container.querySelector(".text-accent-foreground");
+    const badge = container.querySelector(".text-warning-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("5");
   });
 
-  it("shows a gold-pill proofread badge with proofreadProposalCount", () => {
+  // Guards the review finding that the tab bar showed a fixed warning pill
+  // while IssuesPanel's header rendered destructive for the same document.
+  it("escalates the issue badge to destructive when errors are present", () => {
+    const { container } = render(
+      <MobileTabBar {...defaultProps} issuesSummary={summaryOf(2, 3)} />
+    );
+    expect(container.querySelector(".text-warning-foreground")).toBeNull();
+    const badge = container.querySelector(".text-destructive-foreground");
+    expect(badge).toBeTruthy();
+    expect(badge!.textContent).toBe("5");
+  });
+
+  it("shows a primary-pill proofread badge with proofreadProposalCount", () => {
     const { container } = render(
       <MobileTabBar {...defaultProps} proofreadProposalCount={3} />
     );
-    const badge = container.querySelector(".text-accent-foreground");
+    const badge = container.querySelector(".text-primary-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("3");
   });
@@ -167,7 +190,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
     const { container } = render(
       <MobileTabBar
         {...defaultProps}
-        issueCount={0}
+        issuesSummary={null}
         proofreadProposalCount={0}
       />
     );

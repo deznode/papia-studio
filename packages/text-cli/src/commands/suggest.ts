@@ -13,6 +13,7 @@ import {
   type Diagnostic,
 } from "../core/diagnostic.js";
 import { loadInput } from "../core/load-input.js";
+import { resolveLintPolicy, STRICT_SPEC_ARG } from "../core/lint-policy.js";
 import { EXIT } from "../exit.js";
 import type { ResolvedIO } from "../io.js";
 import { createReporter, type ReporterName } from "../reporters/index.js";
@@ -39,6 +40,7 @@ export function suggestCommand(io: ResolvedIO) {
         type: "string",
         description: "Path to papia.config.json (overrides walk-up discovery)",
       },
+      ...STRICT_SPEC_ARG,
     },
     async run({ args }) {
       const reporterName: ReporterName =
@@ -81,7 +83,9 @@ export function suggestCommand(io: ResolvedIO) {
         return;
       }
 
-      const linter = createLinter();
+      const linter = createLinter({
+        policy: resolveLintPolicy(args, configResult.config),
+      });
       linter.registerAll(ALL_ALUPEC_RULES);
       // Project word allowlist (papia.vocabulary.txt — canonical per ADR-0025
       // — plus deprecated papia.dictionary.json for back-compat): suppress

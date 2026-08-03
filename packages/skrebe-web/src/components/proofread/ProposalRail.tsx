@@ -18,9 +18,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { PanelCloseButton, PanelHeader } from "@/components/ui/PanelHeader";
 import { PanelSplitButton } from "../PanelSplitButton";
 import { ProofreadRunCta } from "./ProofreadRunCta";
 import { ProposalCard, type ProposalCardProps } from "./ProposalCard";
@@ -205,45 +205,25 @@ export function ProposalRail({
        * something to act on, so the empty / Run-CTA state stays uncluttered.
        */}
       {/*
-       * Header height + spacing mirror VersionHistoryPanel / IssuesPanel /
-       * GlossaryPanel / WordListPanel: `h-9` (36px) row, eyebrow + small
-       * count pill on the left, icon-only close on the right. Bulk actions
-       * live in the secondary toolbar row below — keeping them out of the
-       * header avoids the 320px overflow that wrapped "Accept all" /
-       * "Reject all" to two lines.
+       * Chrome comes from the shared `PanelHeader` so the rail can't drift
+       * from the panels it docks beside — it did once already, and sat 8px
+       * short of them. Bulk actions live in the secondary toolbar row below,
+       * keeping them out of the header avoids the 320px overflow that wrapped
+       * "Accept all" / "Reject all" to two lines.
        */}
-      <header className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-            Proofread
-          </span>
-          {visibleCount > 0 && (
-            <span
-              className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted"
-              aria-label={`${visibleCount} proposal${visibleCount === 1 ? "" : "s"}`}
-            >
-              {visibleCount}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-1">
-          {canSplit && onToggleSplit && (
-            <PanelSplitButton
-              isActive={!!isSplitOpen}
-              onClick={onToggleSplit}
-            />
-          )}
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-            aria-label="Close proofread rail (Esc)"
-            title="Close (Esc)"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+      <PanelHeader
+        title="Proofread"
+        count={visibleCount}
+        countLabel={`${visibleCount} proposal${visibleCount === 1 ? "" : "s"}`}
+      >
+        {canSplit && onToggleSplit && (
+          <PanelSplitButton isActive={!!isSplitOpen} onClick={onToggleSplit} />
+        )}
+        <PanelCloseButton
+          onClick={onClose}
+          label="Close proofread rail (Esc)"
+        />
+      </PanelHeader>
 
       {visibleCount > 0 && (
         <div className="flex items-center gap-2 border-b border-border px-3 py-2">

@@ -3,9 +3,16 @@
 import { useState, useEffect } from "react";
 import type { Version } from "@papia/text-core";
 import type { DiffSegment } from "@papia/skrebe-editor";
+import { Plus } from "lucide-react";
 import { VersionRow } from "./VersionRow";
 import { InlineDiff } from "./InlineDiff";
 import { RestoreDialog } from "./RestoreDialog";
+import {
+  PanelCloseButton,
+  PanelHeader,
+  PanelIconButton,
+} from "@/components/ui/PanelHeader";
+import { PanelFooter, PanelKbdHint } from "@/components/ui/PanelFooter";
 
 interface VersionHistoryPanelProps {
   versions: Version[];
@@ -82,62 +89,12 @@ export function VersionHistoryPanel({
       >
         {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
         {!embedded && (
-          <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-                History
-              </span>
-              {versions.length > 0 && (
-                <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
-                  {versions.length}
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1">
-              {/* Snapshot button */}
-              <button
-                onClick={onCreateSnapshot}
-                className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-                title="Create snapshot"
-                aria-label="Create snapshot"
-              >
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-              </button>
-              {/* Close button */}
-              <button
-                onClick={onToggleExpanded}
-                className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-                title="Collapse panel"
-                aria-label="Collapse panel"
-              >
-                <svg
-                  className="h-4 w-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
+          <PanelHeader title="History" count={versions.length}>
+            <PanelIconButton onClick={onCreateSnapshot} label="Create snapshot">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+            </PanelIconButton>
+            <PanelCloseButton onClick={onToggleExpanded} />
+          </PanelHeader>
         )}
 
         {/* Diff viewer (when version selected) */}
@@ -202,19 +159,11 @@ export function VersionHistoryPanel({
         </div>
 
         {/* Footer */}
-        <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-          <span className="text-[10px] font-medium text-foreground-faint">
-            {versions.length} version{versions.length !== 1 ? "s" : ""}
-          </span>
-          {!embedded && (
-            <span className="text-[10px] font-medium text-foreground-faint">
-              <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
-                &#8984;&#8679;H
-              </kbd>{" "}
-              toggle
-            </span>
-          )}
-        </div>
+        <PanelFooter
+          label={`${versions.length} version${versions.length !== 1 ? "s" : ""}`}
+        >
+          {!embedded && <PanelKbdHint keys="⌘⇧H" action="toggle" />}
+        </PanelFooter>
       </Wrapper>
 
       {/* Restore confirmation dialog */}

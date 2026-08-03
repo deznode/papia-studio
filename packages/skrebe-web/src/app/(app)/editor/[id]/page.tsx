@@ -3498,7 +3498,7 @@ export default function EditorPage() {
           <MobileTabBar
             activePanel={activeRightPanel}
             onTogglePanel={togglePanel}
-            issueCount={checkSummary?.total ?? 0}
+            issuesSummary={checkSummary}
             proofreadProposalCount={proofreadProposalCount}
             glossaryCount={effectiveGlossary.length}
             wordListCount={userWords.length}

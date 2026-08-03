@@ -84,6 +84,7 @@ export function lintText(
     const docAnnotations = linter.lint(text, {
       dialect: options.dialect,
       scope: "document",
+      mdx: options.isMdx,
       ...(options.userWords !== undefined && {
         userWords: options.userWords,
       }),
@@ -110,6 +111,7 @@ export function lintText(
     const annotations = linter.lint(region.text, {
       dialect: options.dialect,
       scope: "region",
+      mdx: options.isMdx,
       ...(options.glossary !== undefined && options.source !== undefined
         ? { glossary: options.glossary, source: options.source }
         : {}),

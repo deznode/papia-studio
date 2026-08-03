@@ -60,7 +60,7 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body className="antialiased">
-        <ClerkProvider>
+        <ClerkProvider telemetry={{ disabled: true }}>
           <ThemeProvider>{children}</ThemeProvider>
         </ClerkProvider>
       </body>

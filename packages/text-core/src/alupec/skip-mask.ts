@@ -1,7 +1,8 @@
 /**
  * Skip mask — character-indexed boolean overlay that marks document regions
  * where ALUPEC rules should NOT fire: fenced code blocks, inline code spans,
- * MDX/JSX expressions, HTML/JSX tags, and YAML frontmatter.
+ * HTML/JSX tags, YAML frontmatter, and — for MDX callers only — JSX
+ * expressions.
  *
  * The linter pipeline builds one mask per document and threads it into every
  * rule via `RuleContext.skipMask`. For pattern-based rules the pipeline filters
@@ -16,13 +17,29 @@
  * attribute values containing `>` terminate the tag regex early.
  */
 
+/** Options controlling which constructs the mask treats as unlintable. */
+export interface SkipMaskOptions {
+  /**
+   * Treat single-level `{…}` as a JSX/MDX expression and skip it.
+   *
+   * Defaults to `false`. In plain Markdown, braces are ordinary punctuation —
+   * masking them unconditionally silently exempted any prose containing `{…}`
+   * from orthography linting entirely. Callers that genuinely hold MDX (the
+   * VS Code extension, when the document language is `mdx`) opt in explicitly.
+   */
+  mdx?: boolean;
+}
+
 /**
  * Build a boolean "skip mask" the same length as the input text, where `1`
- * marks positions inside code fences, inline code, MDX frontmatter, JSX
- * expressions, or HTML/JSX tags, and `0` marks positions that should be
- * linted normally.
+ * marks positions inside code fences, inline code, MDX frontmatter, HTML/JSX
+ * tags, and — when `options.mdx` is set — JSX expressions, and `0` marks
+ * positions that should be linted normally.
  */
-export function buildSkipMask(text: string): Uint8Array {
+export function buildSkipMask(
+  text: string,
+  options?: SkipMaskOptions
+): Uint8Array {
   const mask = new Uint8Array(text.length);
   const markRange = (start: number, end: number) => {
     const stop = Math.min(end, text.length);
@@ -49,10 +66,13 @@ export function buildSkipMask(text: string): Uint8Array {
   }
 
   // JSX/MDX expressions: {...} (single-level only — good enough for nudges).
-  for (const m of text.matchAll(/\{[^{}]*\}/g)) {
-    if (m.index === undefined) continue;
-    if (mask[m.index]) continue;
-    markRange(m.index, m.index + m[0].length);
+  // MDX-only: in Markdown these are ordinary braces around ordinary prose.
+  if (options?.mdx) {
+    for (const m of text.matchAll(/\{[^{}]*\}/g)) {
+      if (m.index === undefined) continue;
+      if (mask[m.index]) continue;
+      markRange(m.index, m.index + m[0].length);
+    }
   }
 
   // HTML / JSX tags (open or close): <foo bar=...>, </foo>.

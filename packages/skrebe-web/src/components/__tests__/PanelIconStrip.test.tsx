@@ -66,7 +66,28 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     expect(sepIdx).toBeLessThan(issuesIdx);
   });
 
-  it("shows an Issues badge (gold pill) when checkSummary.total > 0", () => {
+  it("shows an Issues badge (warning pill) when checkSummary.total > 0", () => {
+    const { container } = render(
+      <PanelIconStrip
+        {...defaultProps}
+        issuesSummary={{
+          total: 7,
+          errors: 0,
+          warnings: 3,
+          info: 4,
+          annotations: [],
+        }}
+      />
+    );
+    const badge = container.querySelector(".text-warning-foreground");
+    expect(badge).toBeTruthy();
+    expect(badge!.textContent).toBe("7");
+  });
+
+  // Guards the review finding that the strip pill was a fixed `bg-warning`
+  // while IssuesPanel's header rendered destructive for the same document.
+  // The old fixture here carried `errors: 1` and still asserted warning.
+  it("escalates the Issues badge to destructive when errors are present", () => {
     const { container } = render(
       <PanelIconStrip
         {...defaultProps}
@@ -79,16 +100,17 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
         }}
       />
     );
-    const badge = container.querySelector(".text-accent-foreground");
+    expect(container.querySelector(".text-warning-foreground")).toBeNull();
+    const badge = container.querySelector(".text-destructive-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("7");
   });
 
-  it("shows a gold-pill Proofread badge with proofreadProposalCount", () => {
+  it("shows a primary-pill Proofread badge with proofreadProposalCount", () => {
     const { container } = render(
       <PanelIconStrip {...defaultProps} proofreadProposalCount={4} />
     );
-    const badge = container.querySelector(".text-accent-foreground");
+    const badge = container.querySelector(".text-primary-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("4");
   });
@@ -117,14 +139,15 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
     expect(onToggle).toHaveBeenCalledWith("issues");
   });
 
-  it("highlights the active panel (inset bar + primary wash + text-primary)", () => {
+  it("highlights the active panel (flat vertical bar + primary wash + text-primary)", () => {
     const { getByLabelText } = render(
       <PanelIconStrip {...defaultProps} activePanel="proofread" />
     );
     const btn = getByLabelText("Toggle Proofread panel");
     expect(btn.getAttribute("aria-pressed")).toBe("true");
     expect(btn.className).toContain("text-primary");
-    expect(btn.className).toContain("shadow-[inset_2px_0_0_var(--primary)]");
+    const indicator = btn.querySelector(".bg-primary");
+    expect(indicator).toBeTruthy();
   });
 
   it("renders lucide stroke-only icons (fill='none') across the strip", () => {

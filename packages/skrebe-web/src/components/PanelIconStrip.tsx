@@ -12,6 +12,10 @@ import {
   Database,
 } from "lucide-react";
 import type { RightPanel } from "@/types";
+import {
+  getBadgeSeverity,
+  panelBadgeStyle,
+} from "@/lib/editor/panel-companions";
 
 interface PanelIconStripProps {
   activePanel: RightPanel;
@@ -133,15 +137,23 @@ export function PanelIconStrip({
         onClick={() => onTogglePanel(item.id)}
         aria-label={item.ariaLabel ?? `Toggle ${item.label}`}
         aria-pressed={isActive}
-        className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-[9px] transition-colors ${
+        className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-r-md transition-colors ${
           isActive
-            ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary shadow-[inset_2px_0_0_var(--primary)]"
+            ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary"
             : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
         }`}
       >
+        {isActive && (
+          <span
+            aria-hidden="true"
+            className="absolute top-0 bottom-0 left-0 w-[3px] bg-primary"
+          />
+        )}
         {item.icon}
         {badge && (
-          <span className="absolute -top-0.5 -right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-[oklch(from_var(--accent)_l_c_h_/_0.9)] px-1 text-[9px] font-bold text-accent-foreground">
+          <span
+            className={`absolute -top-0.5 -right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold ${panelBadgeStyle(item.id, getBadgeSeverity(issuesSummary))}`}
+          >
             {badge.count > 99 ? "99+" : badge.count}
           </span>
         )}
@@ -158,7 +170,7 @@ export function PanelIconStrip({
 
   return (
     <div className="flex w-12 shrink-0 flex-col items-center border-l border-border bg-background-secondary">
-      <div className="h-9 w-full shrink-0 border-b border-border" />
+      <div className="h-11 w-full shrink-0 border-b border-border" />
       <div className="flex w-full flex-col items-center gap-1 py-2">
         {renderItem(PROOFREAD_ITEM)}
         {/* Spec 050 refactor / W5 (revised 2026-06-03) — permanent hairline

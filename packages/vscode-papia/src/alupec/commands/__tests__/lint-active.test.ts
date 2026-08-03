@@ -74,9 +74,14 @@ describe("lintText (pure pipeline)", () => {
   });
 
   it("respects the MDX flag for JSX expressions", () => {
+    // `ç` inside braces: a JSX expression in MDX (skip it), but ordinary
+    // Kriolu prose in Markdown (lint it). A strict `<` — not `<=` — is what
+    // makes this assertion capable of failing.
     const text = "before {ç} after";
     const mdxDiags = lintText(text, { isMdx: true });
     const mdDiags = lintText(text, { isMdx: false });
+    expect(mdxDiags.length).toBe(0);
+    expect(mdDiags.map((d) => d.code)).toContain("ALUPEC_CHAR_CEDILLA");
     expect(mdxDiags.length).toBeLessThan(mdDiags.length);
   });
 
@@ -125,8 +130,8 @@ describe("lintText (pure pipeline)", () => {
     const consistency = diags.filter(
       (d) => d.code === "ALUPEC_FUNC_AND_CONSISTENCY"
     );
-    // i × 5 vs e × 2 → flag both `e` tokens (minority with ≥2 occurrences).
-    expect(consistency.length).toBe(2);
+    // i × 5 vs e × 2 → single document-level diagnostic for AND_CONSISTENCY (FR-009).
+    expect(consistency.length).toBe(1);
 
     // Diagnostics must land on prose lines, not inside the fenced block (lines 2-4).
     for (const d of consistency) {
@@ -151,7 +156,7 @@ describe("lintText (pure pipeline)", () => {
     const consistency = diags.filter(
       (d) => d.code === "ALUPEC_FUNC_AND_CONSISTENCY"
     );
-    expect(consistency.length).toBe(2);
+    expect(consistency.length).toBe(1);
     for (const d of consistency) {
       // Frontmatter spans lines 0-2; matches must land in prose only.
       expect(d.range.start.line).toBeGreaterThanOrEqual(4);

@@ -3,11 +3,14 @@ import { writeFile } from "node:fs/promises";
 import {
   ALL_ALUPEC_RULES,
   createLinter,
+  DEFAULT_LINT_POLICY,
   type Annotation,
   type GlossaryEntry,
+  type LintPolicy,
   type UserWordEntry,
 } from "@papia/text-core";
 import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
+import { resolveLintPolicy, STRICT_SPEC_ARG } from "../core/lint-policy.js";
 import { loadInput } from "../core/load-input.js";
 import { loadConfig } from "../config/load.js";
 import { EXIT } from "../exit.js";
@@ -31,6 +34,7 @@ export function fixCommand(io: ResolvedIO) {
         default: false,
         description: "Rewrite the input file in place (requires file path)",
       },
+      ...STRICT_SPEC_ARG,
     },
     async run({ args }) {
       let source;
@@ -57,6 +61,7 @@ export function fixCommand(io: ResolvedIO) {
       // source-language text for must/should evaluation).
       let glossaryEntries: GlossaryEntry[] | undefined;
       let userWords: UserWordEntry[] | undefined;
+      let policy: LintPolicy = DEFAULT_LINT_POLICY;
       try {
         const cfg = await loadConfig();
         glossaryEntries = cfg.glossary?.entries;
@@ -64,6 +69,7 @@ export function fixCommand(io: ResolvedIO) {
         // ADR-0025 — plus the deprecated papia.dictionary.json): keep listed
         // tokens out of both the fix pass and the residual re-lint count.
         userWords = cfg.userWords ?? undefined;
+        policy = resolveLintPolicy(args, cfg.config);
         for (const hint of cfg.deprecationWarnings) {
           io.stderr.write(`papia fix: ${hint}\n`);
         }
@@ -74,7 +80,7 @@ export function fixCommand(io: ResolvedIO) {
         return;
       }
 
-      const linter = createLinter();
+      const linter = createLinter({ policy });
       linter.registerAll(ALL_ALUPEC_RULES);
 
       const lintOptions = {

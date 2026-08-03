@@ -2,12 +2,15 @@ import { defineCommand } from "citty";
 import {
   ALL_ALUPEC_RULES,
   createLinter,
+  DEFAULT_LINT_POLICY,
   type Annotation,
   type GlossaryEntry,
+  type LintPolicy,
   type UserWordEntry,
 } from "@papia/text-core";
 import pkg from "../../package.json" with { type: "json" };
 import { computeSummary, fromLinterMatch } from "../core/diagnostic.js";
+import { resolveLintPolicy, STRICT_SPEC_ARG } from "../core/lint-policy.js";
 import { loadInput } from "../core/load-input.js";
 import { loadConfig } from "../config/load.js";
 import { EXIT } from "../exit.js";
@@ -50,6 +53,7 @@ export function lintCommand(io: ResolvedIO) {
         description:
           "Override Skrebe host (default http://localhost:3001) for deep-links",
       },
+      ...STRICT_SPEC_ARG,
     },
     async run({ args }) {
       const reporterArg = String(args.reporter ?? "pretty");
@@ -148,6 +152,7 @@ export function lintCommand(io: ResolvedIO) {
       // `avoid` entries.
       let glossaryEntries: GlossaryEntry[] | undefined;
       let userWords: UserWordEntry[] | undefined;
+      let policy: LintPolicy = DEFAULT_LINT_POLICY;
       try {
         const cfg = await loadConfig();
         glossaryEntries = cfg.glossary?.entries;
@@ -156,6 +161,7 @@ export function lintCommand(io: ResolvedIO) {
         // suppresses ALUPEC diagnostics on listed brand/technical tokens.
         // Vocabulary entries win on case-insensitive collision.
         userWords = cfg.userWords ?? undefined;
+        policy = resolveLintPolicy(args, cfg.config);
         for (const hint of cfg.deprecationWarnings) {
           io.stderr.write(`papia lint: ${hint}\n`);
         }
@@ -166,7 +172,7 @@ export function lintCommand(io: ResolvedIO) {
         return;
       }
 
-      const linter = createLinter();
+      const linter = createLinter({ policy });
       linter.registerAll(ALL_ALUPEC_RULES);
       const annotations = linter.lint(source.text, {
         ...(glossaryEntries !== undefined && {

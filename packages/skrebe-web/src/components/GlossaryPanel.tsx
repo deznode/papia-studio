@@ -6,7 +6,14 @@ import type {
   EffectiveGlossaryEntry,
   EntryOrigin,
 } from "@/hooks/useEffectiveGlossary";
+import { Plus } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import {
+  PanelCloseButton,
+  PanelHeader,
+  PanelIconButton,
+} from "@/components/ui/PanelHeader";
+import { PanelFooter } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 interface GlossaryPanelProps {
@@ -112,67 +119,21 @@ export function GlossaryPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              Glossary
-            </span>
-            {glossary.length > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
-                {glossary.length}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {canSplit && onToggleSplit && (
-              <PanelSplitButton
-                isActive={!!isSplitOpen}
-                onClick={onToggleSplit}
-              />
-            )}
-            <button
-              onClick={onAdd}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Add glossary entry"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-            </button>
-            <button
-              onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Collapse panel"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <PanelHeader title="Glossary" count={glossary.length}>
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <PanelIconButton onClick={onAdd} label="Add glossary entry">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </PanelIconButton>
+          <PanelCloseButton onClick={onToggleExpanded} />
+        </PanelHeader>
       )}
 
-      {/* Entry List or Empty State */}
+      {/* Entry list or empty state */}
       <div className="flex-1 overflow-y-auto">
         {glossary.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
@@ -195,7 +156,7 @@ export function GlossaryPanel({
               No glossary entries
             </p>
             <p className="mt-1 mb-4 text-[11px] text-foreground-faint">
-              Add terms to enforce consistent translations
+              Add terms to ensure consistent translation
             </p>
             <button
               onClick={onAdd}
@@ -221,15 +182,14 @@ export function GlossaryPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10px] font-medium text-foreground-faint">
-          {glossary.length} entr{glossary.length !== 1 ? "ies" : "y"}
-        </span>
+      <PanelFooter
+        label={`${glossary.length} entr${glossary.length !== 1 ? "ies" : "y"}`}
+      >
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
             disabled={isImporting}
-            className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
             title="Import glossary"
           >
             {isImporting ? "Importing…" : "Import"}
@@ -237,13 +197,13 @@ export function GlossaryPanel({
           <span className="text-foreground-faint">|</span>
           <button
             onClick={onExport}
-            className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground"
+            className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground"
             title="Export glossary"
           >
             Export
           </button>
         </div>
-      </div>
+      </PanelFooter>
 
       {presetOverridePrompt && (
         <ConfirmDialog

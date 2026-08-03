@@ -8,18 +8,12 @@ import type {
 } from "@papia/text-core";
 import { IssuesBadge } from "./IssuesBadge";
 import { IssueRow } from "./IssueRow";
+import { PanelCloseButton, PanelHeader } from "@/components/ui/PanelHeader";
+import { PanelFooter, PanelKbdHint } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
+import { getBadgeSeverity } from "@/lib/editor/panel-companions";
 
 type SeverityFilter = "all" | "error" | "warning" | "info";
-type BadgeSeverity = "success" | "error" | "warning" | "info";
-
-/** Determine badge severity based on check summary */
-function getBadgeSeverity(summary: CheckSummary | null): BadgeSeverity {
-  if (!summary || summary.total === 0) return "success";
-  if (summary.errors > 0) return "error";
-  if (summary.warnings > 0) return "warning";
-  return "info";
-}
 
 interface IssuesPanelProps {
   /** All annotations from quality checks */
@@ -146,53 +140,31 @@ export function IssuesPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              Issues
-            </span>
-            {summary && summary.total > 0 && (
+        <PanelHeader
+          title="Issues"
+          badge={
+            summary && summary.total > 0 ? (
               <IssuesBadge count={summary.total} severity={badgeSeverity} />
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {canSplit && onToggleSplit && (
-              <PanelSplitButton
-                isActive={!!isSplitOpen}
-                onClick={onToggleSplit}
-              />
-            )}
-            <button
-              onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Collapse panel"
-              aria-label="Collapse panel"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+            ) : undefined
+          }
+        >
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <PanelCloseButton onClick={onToggleExpanded} />
+        </PanelHeader>
       )}
 
       {/* Filter Tabs */}
-      <div className="shrink-0 border-b border-border px-3 py-2">
-        <div className="flex h-8 w-full items-center justify-center rounded-lg bg-background-tertiary p-1">
+      <div className="shrink-0 border-b border-border p-3">
+        <div className="flex h-9 w-full items-center justify-center rounded-lg bg-background-tertiary p-1">
           {filterOptions.map((option) => (
             <label
               key={option.value}
-              className={`flex h-full grow cursor-pointer items-center justify-center rounded-md px-1 text-[11px] font-semibold transition-all ${
+              className={`flex h-full grow cursor-pointer items-center justify-center rounded-md px-2 text-[11.5px] font-semibold transition-all ${
                 filter === option.value
                   ? "bg-background text-primary shadow-sm"
                   : "text-foreground-muted hover:text-foreground"
@@ -264,21 +236,11 @@ export function IssuesPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10px] font-medium text-foreground-faint">
-          {filteredAnnotations.length} of {annotations.length} issues
-        </span>
-        {!embedded && (
-          <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-medium text-foreground-faint">
-              <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
-                F8
-              </kbd>{" "}
-              next
-            </span>
-          </div>
-        )}
-      </div>
+      <PanelFooter
+        label={`${filteredAnnotations.length} of ${annotations.length} issues`}
+      >
+        {!embedded && <PanelKbdHint keys="F8" action="next" />}
+      </PanelFooter>
     </Wrapper>
   );
 }

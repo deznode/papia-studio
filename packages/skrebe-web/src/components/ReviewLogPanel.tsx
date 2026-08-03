@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import type { ReviewEvent } from "@papia/text-core";
 import type { FilterValue, ReviewLogStats } from "@papia/skrebe-editor";
 import { ReviewEventRow } from "./ReviewEventRow";
+import { PanelCloseButton, PanelHeader } from "@/components/ui/PanelHeader";
+import { PanelFooter, PanelKbdHint } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 interface ReviewLogPanelProps {
@@ -74,51 +76,20 @@ export function ReviewLogPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              Review Log
-            </span>
-            {stats.total > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
-                {stats.total}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {canSplit && onToggleSplit && (
-              <PanelSplitButton
-                isActive={!!isSplitOpen}
-                onClick={onToggleSplit}
-              />
-            )}
-            <button
-              onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Collapse panel"
-              aria-label="Collapse panel"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <PanelHeader title="Review Log" count={stats.total}>
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <PanelCloseButton onClick={onToggleExpanded} />
+        </PanelHeader>
       )}
 
       {/* Filter Chips */}
-      <div className="shrink-0 border-b border-border px-3 py-2">
-        <div className="no-scrollbar flex h-8 items-center overflow-x-auto rounded-lg bg-background-tertiary p-1">
+      <div className="shrink-0 border-b border-border p-3">
+        <div className="no-scrollbar flex h-9 items-center overflow-x-auto rounded-lg bg-background-tertiary p-1">
           {filterOptionsWithCounts.map((option) => {
             const isSelected = filter === option.value;
             return (
@@ -126,7 +97,7 @@ export function ReviewLogPanel({
                 key={option.value}
                 type="button"
                 onClick={() => onFilterChange(option.value)}
-                className={`flex h-full shrink-0 cursor-pointer items-center justify-center rounded-md px-2.5 text-[11px] font-semibold transition-all ${
+                className={`flex h-full shrink-0 cursor-pointer items-center justify-center rounded-md px-2.5 text-[11.5px] font-semibold transition-all ${
                   isSelected
                     ? "bg-background text-primary shadow-sm"
                     : "text-foreground-muted hover:text-foreground"
@@ -181,19 +152,11 @@ export function ReviewLogPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10px] font-medium text-foreground-faint">
-          {events.length} event{events.length !== 1 ? "s" : ""}
-        </span>
-        {!embedded && (
-          <span className="text-[10px] font-medium text-foreground-faint">
-            <kbd className="rounded border border-border bg-background-tertiary px-1 py-0.5 text-[9px]">
-              &#8984;&#8679;R
-            </kbd>{" "}
-            toggle
-          </span>
-        )}
-      </div>
+      <PanelFooter
+        label={`${events.length} event${events.length !== 1 ? "s" : ""}`}
+      >
+        {!embedded && <PanelKbdHint keys="⌘⇧R" action="toggle" />}
+      </PanelFooter>
     </Wrapper>
   );
 }

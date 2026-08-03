@@ -132,6 +132,12 @@ export class ALUPECLinter {
        * default to `'region'`. Omit to run every rule regardless of scope.
        */
       scope?: RuleScope;
+      /**
+       * Set when `text` is MDX, so single-level `{…}` is masked as a JSX
+       * expression rather than linted as prose. Defaults to `false` — in plain
+       * Markdown braces are ordinary punctuation.
+       */
+      mdx?: boolean;
     }
   ): Annotation[] {
     const dialect = options?.dialect;
@@ -141,7 +147,7 @@ export class ALUPECLinter {
     // Compute the shared skip mask once per document. Pattern-based rules
     // have their matches filtered through it inside `runRule`; document-scope
     // rules receive it via `RuleContext.skipMask` for inline use.
-    const skipMask = buildSkipMask(text);
+    const skipMask = buildSkipMask(text, { mdx: options?.mdx });
 
     // Build user word set for O(1) lookup - user words suppress violations
     const userWordSet = new Set<string>();

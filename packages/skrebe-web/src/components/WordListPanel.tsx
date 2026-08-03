@@ -5,7 +5,14 @@ import { useRouter } from "next/navigation";
 import type { UserWord, WordCorrection } from "@/lib/storage/db";
 import type { Dialect, DictEntry } from "@papia/text-core";
 import { createDefaultRegistry } from "@papia/text-core";
+import { BookOpen, Plus } from "lucide-react";
 import { POS_LABELS } from "@/lib/dictionary-constants";
+import {
+  PanelCloseButton,
+  PanelHeader,
+  PanelIconButton,
+} from "@/components/ui/PanelHeader";
+import { PanelFooter } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 type PanelTab = "my-words" | "browse";
@@ -108,73 +115,25 @@ export function WordListPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
-              Dictionary
-            </span>
-            {words.length > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground-faint/15 px-1 text-[10px] font-bold text-foreground-muted">
-                {words.length}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {canSplit && onToggleSplit && (
-              <PanelSplitButton
-                isActive={!!isSplitOpen}
-                onClick={onToggleSplit}
-              />
-            )}
-            <button
-              onClick={onAdd}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Add word (Cmd+K)"
-              aria-label="Add word"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-            </button>
-            <button
-              onClick={onToggleExpanded}
-              className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Collapse panel"
-              aria-label="Collapse panel"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <PanelHeader title="Dictionary" count={words.length}>
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <PanelIconButton onClick={onAdd} label="Add word (Cmd+K)">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </PanelIconButton>
+          <PanelCloseButton onClick={onToggleExpanded} />
+        </PanelHeader>
       )}
 
       {/* Tab Toggle */}
       <div className="flex shrink-0 border-b border-border">
         <button
           onClick={() => setActiveTab("my-words")}
-          className={`flex-1 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-colors ${
+          className={`flex-1 py-2 text-[10px] font-bold tracking-wider uppercase transition-colors ${
             activeTab === "my-words"
               ? "border-b-2 border-primary text-foreground"
               : "text-foreground-faint hover:text-foreground-muted"
@@ -184,7 +143,7 @@ export function WordListPanel({
         </button>
         <button
           onClick={() => setActiveTab("browse")}
-          className={`flex-1 py-1.5 text-[10px] font-bold tracking-wider uppercase transition-colors ${
+          className={`flex-1 py-2 text-[10px] font-bold tracking-wider uppercase transition-colors ${
             activeTab === "browse"
               ? "border-b-2 border-primary text-foreground"
               : "text-foreground-faint hover:text-foreground-muted"
@@ -195,15 +154,15 @@ export function WordListPanel({
       </div>
 
       {/* Search */}
-      <div className="border-b border-border px-4 py-2">
+      <div className="border-b border-border px-4 py-2.5">
         <input
           type="text"
           placeholder={
-            activeTab === "my-words" ? "Search words…" : "Search dictionary…"
+            activeTab === "my-words" ? "Search my words…" : "Search dictionary…"
           }
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded border border-border bg-background-secondary px-2 py-1.5 text-[11px] placeholder:text-foreground-faint focus:ring-1 focus:ring-ring focus:outline-none"
+          className="w-full rounded-md border border-border bg-background-tertiary px-3 py-1.5 text-[12px] text-foreground placeholder:text-foreground-faint focus:border-primary focus:outline-none"
         />
       </div>
 
@@ -211,41 +170,31 @@ export function WordListPanel({
       <div className="flex-1 overflow-y-auto">
         {activeTab === "my-words" ? (
           /* My Words Tab */
-          words.length === 0 ? (
+          filteredWords.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-background-tertiary">
-                <svg
+                {/* Same glyph the activity strip uses for this panel. */}
+                <BookOpen
                   className="h-5 w-5 text-foreground-muted"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"
-                  />
-                </svg>
+                  aria-hidden="true"
+                />
               </div>
               <p className="text-sm font-medium text-foreground-muted">
-                No custom words
+                {searchQuery ? "No matching words" : "No custom words yet"}
               </p>
               <p className="mt-1 mb-4 text-[11px] text-foreground-faint">
-                Add words to extend the dictionary
+                {searchQuery
+                  ? "Try a different search term"
+                  : "Add words to bypass spell checker"}
               </p>
-              <button
-                onClick={onAdd}
-                className="rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
-              >
-                Add First Word
-              </button>
-            </div>
-          ) : filteredWords.length === 0 ? (
-            <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-              <p className="text-[11px] text-foreground-muted">
-                No words match &quot;{searchQuery}&quot;
-              </p>
+              {!searchQuery && (
+                <button
+                  onClick={onAdd}
+                  className="rounded-md bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary-hover"
+                >
+                  Add First Word
+                </button>
+              )}
             </div>
           ) : (
             filteredWords.map((word) => (
@@ -259,11 +208,12 @@ export function WordListPanel({
           )
         ) : /* Browse Tab */
         browseEntries.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-            <p className="text-[11px] text-foreground-muted">
-              {searchQuery
-                ? `No entries match "${searchQuery}"`
-                : "No entries available"}
+          <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+            <p className="text-sm font-medium text-foreground-muted">
+              No dictionary entries
+            </p>
+            <p className="mt-1 text-[11px] text-foreground-faint">
+              Type to search the Peace Corps dictionary
             </p>
           </div>
         ) : (
@@ -283,20 +233,21 @@ export function WordListPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10px] font-medium text-foreground-faint">
-          {activeTab === "my-words"
+      <PanelFooter
+        label={
+          activeTab === "my-words"
             ? filteredWords.length !== words.length
               ? `${filteredWords.length} of ${words.length}`
               : `${words.length} word${words.length !== 1 ? "s" : ""}`
-            : `${browseEntries.length} entries`}
-        </span>
+            : `${browseEntries.length} entries`
+        }
+      >
         {activeTab === "my-words" && (
           <div className="flex items-center gap-2">
             <button
               onClick={onImport}
               disabled={isImporting}
-              className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+              className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
               title="Import dictionary"
             >
               {isImporting ? "Importing…" : "Import"}
@@ -304,14 +255,14 @@ export function WordListPanel({
             <span className="text-foreground-faint">|</span>
             <button
               onClick={onExport}
-              className="text-[10px] font-medium text-foreground-faint transition-colors hover:text-foreground"
+              className="text-[10.5px] font-medium text-foreground-faint transition-colors hover:text-foreground"
               title="Export dictionary"
             >
               Export
             </button>
           </div>
         )}
-      </div>
+      </PanelFooter>
     </Wrapper>
   );
 }

@@ -13,21 +13,32 @@ import {
   MoreHorizontal,
   Store,
 } from "lucide-react";
+import type { CheckSummary } from "@papia/text-core";
 import type { RightPanel } from "@/types";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";
+import type { BadgeSeverity } from "@/lib/editor/panel-companions";
+import {
+  getBadgeSeverity,
+  panelBadgeStyle,
+} from "@/lib/editor/panel-companions";
 
-// Single gold count pill, shared with the desktop activity strip
-// (PanelIconStrip.tsx). Counts no longer carry severity colour — desktop and
-// mobile both show one accent pill (spec: "gold count badges").
-const COUNT_PILL =
+// Marketplace is a route, not a panel, so its badge sits outside the shared
+// PANEL_BADGE_STYLES scale — the accent pill marks "there's something new
+// off-app" rather than a count of things in this document.
+const MARKETPLACE_PILL =
   "bg-[oklch(from_var(--accent)_l_c_h_/_0.9)] text-accent-foreground";
 
 interface MobileTabBarProps {
   activePanel: RightPanel;
   onTogglePanel: (panel: Exclude<RightPanel, "none">) => void;
-  issueCount: number;
+  /**
+   * Full summary rather than a bare count, mirroring `PanelIconStrip`. The
+   * badge colour is severity-driven, so handing this surface only a total is
+   * what let the tab bar and the docked panel disagree about one document.
+   */
+  issuesSummary: CheckSummary | null;
   proofreadProposalCount: number;
   glossaryCount: number;
   wordListCount: number;
@@ -99,11 +110,20 @@ const PRIMARY_TABS: TabItem[] = [
 
 const OVERFLOW_TABS: TabItem[] = [TM_TAB, HISTORY_TAB, REVIEWLOG_TAB];
 
-function TabBadge({ count }: { count: number }) {
+function TabBadge({
+  count,
+  panelId,
+  issuesSeverity,
+}: {
+  count: number;
+  panelId: TabItem["id"];
+  /** Only consumed for the `issues` tab; every other pill is a neutral tally. */
+  issuesSeverity: BadgeSeverity;
+}) {
   if (count === 0) return null;
   return (
     <span
-      className={`absolute -top-1.5 -right-1.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold ${COUNT_PILL}`}
+      className={`absolute -top-1.5 -right-1.5 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full px-1 text-[9px] leading-none font-bold ${panelBadgeStyle(panelId, issuesSeverity)}`}
     >
       {count > 99 ? "99+" : count}
     </span>
@@ -113,7 +133,7 @@ function TabBadge({ count }: { count: number }) {
 export function MobileTabBar({
   activePanel,
   onTogglePanel,
-  issueCount,
+  issuesSummary,
   proofreadProposalCount,
   glossaryCount,
   wordListCount,
@@ -134,10 +154,12 @@ export function MobileTabBar({
   const { count: marketplaceUpdateCount } =
     useAvailableUpdates(savedCatalogUrl);
 
+  const issuesSeverity = getBadgeSeverity(issuesSummary);
+
   function getBadgeCount(panelId: TabItem["id"]): number {
     switch (panelId) {
       case "issues":
-        return issueCount;
+        return issuesSummary?.total ?? 0;
       case "proofread":
         return proofreadProposalCount;
       case "glossary":
@@ -179,7 +201,11 @@ export function MobileTabBar({
             >
               <span className="relative">
                 {tab.icon}
-                <TabBadge count={getBadgeCount(tab.id)} />
+                <TabBadge
+                  count={getBadgeCount(tab.id)}
+                  panelId={tab.id}
+                  issuesSeverity={issuesSeverity}
+                />
               </span>
               <span className="text-[10px] leading-tight font-medium">
                 {tab.label}
@@ -229,7 +255,7 @@ export function MobileTabBar({
                     <span className="flex-1 text-left">{tab.label}</span>
                     {count > 0 && (
                       <span
-                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${COUNT_PILL}`}
+                        className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${panelBadgeStyle(tab.id, issuesSeverity)}`}
                       >
                         {count > 99 ? "99+" : count}
                       </span>
@@ -248,7 +274,7 @@ export function MobileTabBar({
                 {marketplaceUpdateCount > 0 && (
                   <span
                     aria-label={`${marketplaceUpdateCount} preset updates available`}
-                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${COUNT_PILL}`}
+                    className={`rounded-full px-1.5 py-0.5 text-[9px] font-bold ${MARKETPLACE_PILL}`}
                   >
                     {marketplaceUpdateCount > 99
                       ? "99+"

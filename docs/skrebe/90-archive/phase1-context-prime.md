@@ -204,11 +204,7 @@ export interface Annotation {
 }
 
 export type AnnotationType =
-  | "comment"
-  | "correction"
-  | "highlight"
-  | "link"
-  | string;
+  "comment" | "correction" | "highlight" | "link" | string;
 ```
 
 ### Required Extension (per roadmap spec)

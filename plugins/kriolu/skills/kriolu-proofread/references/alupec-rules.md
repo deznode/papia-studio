@@ -44,12 +44,13 @@ Portuguese diacritics are not used in ALUPEC.
 **Key principle:** Not all `j`-initial words become `dj`. The word "ja" (already) stays as "ja". Only apply dj/lh/nh corrections when the ALUPEC form is attested.
 
 **Digraph phonetics:**
-| Digraph | IPA | Sound | English equivalent |
-|---------|-----|-------|--------------------|
-| TX | /tʃ/ | "ch" in "church" | church, chair |
-| DJ | /dʒ/ | "j" in "jump" | jump, judge |
-| LH | /ʎ/ | "ll" in million | million, billion |
-| NH | /ɲ/ | "ñ" in mañana | canyon, onion |
+
+| Digraph | IPA  | Sound            | English equivalent |
+| ------- | ---- | ---------------- | ------------------ |
+| TX      | /tʃ/ | "ch" in "church" | church, chair      |
+| DJ      | /dʒ/ | "j" in "jump"    | jump, judge        |
+| LH      | /ʎ/  | "ll" in million  | million, billion   |
+| NH      | /ɲ/  | "ñ" in mañana    | canyon, onion      |
 
 **Examples:**
 

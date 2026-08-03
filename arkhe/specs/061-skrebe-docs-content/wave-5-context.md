@@ -21,18 +21,18 @@ Renderer baseline from W1 still holds. W5 is a pure-content / audit-update / rel
 
 - **Baseline 🔴 count** (recorded immediately before the edits): **90**.
 - 10 matrix Status cells flipped:
-  | Audit cell | Was | Now (with link) |
-  | ---------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
-  | `/` Home — Tutorial | 🔴 missing | ✅ ([Try Skrebe in 60 seconds](/docs/tutorial/try-skrebe-in-60-seconds)) |
-  | `/editor/[id]` Bilingual mode — Tutorial | 🔴 missing | ✅ ([Translate your first document end-to-end](/docs/tutorial/translate-your-first-document)) |
-  | `/editor/[id]` Monolingual proofread — Tutorial | 🔴 missing | ✅ ([Polish a Kriolu draft in 5 minutes](/docs/tutorial/polish-a-draft-in-5-minutes)) |
-  | `/editor/[id]` Monolingual proofread — How-to | 🔴 missing | ✅ ([Run Quick Polish vs whole-document proofread](/docs/how-to/run-quick-polish)) |
+  | Audit cell                                         | Was        | Now (with link)                                                                                   |
+  | -------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------- |
+  | `/` Home — Tutorial                                | 🔴 missing | ✅ ([Try Skrebe in 60 seconds](/docs/tutorial/try-skrebe-in-60-seconds))                          |
+  | `/editor/[id]` Bilingual mode — Tutorial           | 🔴 missing | ✅ ([Translate your first document end-to-end](/docs/tutorial/translate-your-first-document))     |
+  | `/editor/[id]` Monolingual proofread — Tutorial    | 🔴 missing | ✅ ([Polish a Kriolu draft in 5 minutes](/docs/tutorial/polish-a-draft-in-5-minutes))             |
+  | `/editor/[id]` Monolingual proofread — How-to      | 🔴 missing | ✅ ([Run Quick Polish vs whole-document proofread](/docs/how-to/run-quick-polish))                |
   | `/editor/[id]` Monolingual proofread — Explanation | 🟡 partial | ✅ ([Why monolingual is first-class in Skrebe](/docs/explanation/why-monolingual-is-first-class)) |
-  | `/editor/[id]` Proofread queue — How-to | 🔴 missing | ✅ ([Navigate the proofread queue](/docs/how-to/navigate-the-proofread-queue)) |
-  | `/settings` AIProvider — Tutorial | 🔴 missing | ✅ ([Set up your own API key (BYOK)](/docs/tutorial/setup-byok)) |
-  | `/settings` AIProvider — How-to | 🔴 missing | ✅ ([Switch model, rotate, or delete your API key](/docs/how-to/manage-your-api-key)) |
-  | `/settings` AIProvider — Reference | 🔴 missing | ✅ ([Supported BYOK providers and models](/docs/reference/byok-providers-and-models)) |
-  | BYOK + rate limits cross-cutting — Reference | 🟡 partial | ✅ ([Free-tier rate limits and BYOK quotas](/docs/reference/rate-limits-and-quotas)) |
+  | `/editor/[id]` Proofread queue — How-to            | 🔴 missing | ✅ ([Navigate the proofread queue](/docs/how-to/navigate-the-proofread-queue))                    |
+  | `/settings` AIProvider — Tutorial                  | 🔴 missing | ✅ ([Set up your own API key (BYOK)](/docs/tutorial/setup-byok))                                  |
+  | `/settings` AIProvider — How-to                    | 🔴 missing | ✅ ([Switch model, rotate, or delete your API key](/docs/how-to/manage-your-api-key))             |
+  | `/settings` AIProvider — Reference                 | 🔴 missing | ✅ ([Supported BYOK providers and models](/docs/reference/byok-providers-and-models))             |
+  | BYOK + rate limits cross-cutting — Reference       | 🟡 partial | ✅ ([Free-tier rate limits and BYOK quotas](/docs/reference/rate-limits-and-quotas))              |
 - All 10 P0 punch-list lines flipped: `🔴` / `🟡` prefix → `✅` + appended `/docs/...` link. P1/P2 sections untouched (frozen-row invariant per FR-001 / plan.md §"Frozen audit row list").
 - **🔴 count after** (fresh `grep -c "🔴" docs/skrebe/10-product/docs-audit.md`): **74**. Net reduction: −16 (the spec's T-23 verification said "Reduced by 10"; 8 of the 10 flips were of `🔴` cells in the matrix + 8 of the 10 punch-list lines started with `🔴`, so the floor of "≥ 10" is comfortably met; the 2 surplus come from the 4 cells that started 🟡, which the spec acceptance still required to flip to ✅).
 - `grep -cE "✅.*\(/docs/" docs/skrebe/10-product/docs-audit.md` = **20** new entries (10 matrix cells + 10 punch-list lines), consistent with the 10-article corpus.
@@ -41,11 +41,11 @@ Renderer baseline from W1 still holds. W5 is a pure-content / audit-update / rel
 ### T-24: Final quality gates + spec.md → Complete + CHANGELOG + this file
 
 - **Quality gates (fresh evidence):**
-  | Gate | Result | Evidence |
-  | ------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `pnpm lint` | PASS | All packages clean (`text-core`, `llm-core`, `text-cli`, `skrebe-web`, `vscode-papia`); `lint:docs` → "10 file(s) clean". |
-  | `pnpm test` | FAIL (pre-existing, scoped) | 3 vitest failures in `packages/vscode-papia/src/alupec/commands/__tests__/lint-active.test.ts` — see Confessions §1. All other suites pass (`skrebe-web`, `text-cli`, `text-core`). Spec 055 does not touch any linter code (`git diff main` over `packages/vscode-papia/` and `packages/text-core/` is empty), so the failures pre-exist on main. |
-  | `pnpm build:web` | PASS | Next.js 16.2.6 production build exits 0; route table registers `/docs`, `/docs/[quadrant]`, `/docs/[quadrant]/[slug]`. See Confessions §2 on the static-vs-dynamic classification. |
+  | Gate             | Result                      | Evidence                                                                                                                                                                                                                                                                                                                                           |
+  | ---------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `pnpm lint`      | PASS                        | All packages clean (`text-core`, `llm-core`, `text-cli`, `skrebe-web`, `vscode-papia`); `lint:docs` → "10 file(s) clean".                                                                                                                                                                                                                          |
+  | `pnpm test`      | FAIL (pre-existing, scoped) | 3 vitest failures in `packages/vscode-papia/src/alupec/commands/__tests__/lint-active.test.ts` — see Confessions §1. All other suites pass (`skrebe-web`, `text-cli`, `text-core`). Spec 055 does not touch any linter code (`git diff main` over `packages/vscode-papia/` and `packages/text-core/` is empty), so the failures pre-exist on main. |
+  | `pnpm build:web` | PASS                        | Next.js 16.2.6 production build exits 0; route table registers `/docs`, `/docs/[quadrant]`, `/docs/[quadrant]/[slug]`. See Confessions §2 on the static-vs-dynamic classification.                                                                                                                                                                 |
 - **Playwright-style smoke (curl against `http://localhost:3001`, dev server):** 15/15 → 200. Probed URLs:
   - `/docs`, `/docs/tutorial`, `/docs/how-to`, `/docs/reference`, `/docs/explanation` (5 indexes)
   - `/docs/tutorial/{try-skrebe-in-60-seconds, translate-your-first-document, polish-a-draft-in-5-minutes, setup-byok}` (4 tutorials)

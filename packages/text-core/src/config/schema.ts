@@ -63,8 +63,7 @@ export interface ParsePapiaConfigSuccess {
   value: PapiaConfig;
 }
 export type ParsePapiaConfigResult =
-  | ParsePapiaConfigSuccess
-  | ParsePapiaConfigError;
+  ParsePapiaConfigSuccess | ParsePapiaConfigError;
 
 export function parsePapiaConfig(input: unknown): ParsePapiaConfigResult {
   const result = papiaConfigSchema.safeParse(input);

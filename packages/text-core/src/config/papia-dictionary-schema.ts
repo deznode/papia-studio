@@ -63,8 +63,7 @@ export interface ParsePapiaDictionarySuccess {
   value: PapiaDictionary;
 }
 export type ParsePapiaDictionaryResult =
-  | ParsePapiaDictionarySuccess
-  | ParsePapiaDictionaryError;
+  ParsePapiaDictionarySuccess | ParsePapiaDictionaryError;
 
 export function parsePapiaDictionary(
   input: unknown

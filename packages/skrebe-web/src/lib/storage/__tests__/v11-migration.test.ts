@@ -139,8 +139,7 @@ describe("BundleDatabase v10 → v11 migration", () => {
 
     // Sentinel set on the default collection
     const stamped = (await dbV11.collections.get(DEFAULT_COLLECTION_ID)) as
-      | (Collection & { metadata?: Record<string, unknown> })
-      | undefined;
+      (Collection & { metadata?: Record<string, unknown> }) | undefined;
     expect(stamped?.metadata?.migratedFromUserWords).toBe(true);
 
     dbV11.close();
@@ -247,8 +246,7 @@ describe("BundleDatabase v10 → v11 migration", () => {
 
     // Sentinel still stamped on the existing collection
     const stamped = (await dbV11.collections.get(DEFAULT_COLLECTION_ID)) as
-      | (Collection & { metadata?: Record<string, unknown> })
-      | undefined;
+      (Collection & { metadata?: Record<string, unknown> }) | undefined;
     expect(stamped?.metadata?.migratedFromUserWords).toBe(true);
 
     dbV11.close();

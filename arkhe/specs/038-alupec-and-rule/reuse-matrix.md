@@ -40,15 +40,15 @@ Existing implementations analyzed across `packages/text-core`, `packages/llm-cor
 
 ## CREATE — Build new
 
-| Component                                                       | Why new                                                                                                                                                                                                                                                      |
+| Component | Why new |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| `AND_CONSISTENCY_RULE` (new rule object in `function-words.ts`) | Document-level consistency check via `validate` callback; doesn't fit pattern-only rule shape. No precedent in repo for "minority-variant ≥2" logic.                                                                                                         |
-| `AND_SPEC_RULE` (new rule object)                               | Opt-in via `strictSpec`; flags `e`-as-"and" hard, nudges toward `ku` for NP contexts. Pattern-based with contextual suggestion in `message` (no autofix).                                                                                                    |
-| Consistency tokenizer helper                                    | Skip code spans (`` `...` ``), fenced blocks (` ``` `), sentence-initial Capital `I`/`É`, MDX frontmatter. No existing helper does this in text-core; adapter exists in vscode-papia but the linter must be runtime-agnostic.                                |
-| `vscode-papia` `alupec.strictSpec` setting                      | New config surface in `package.json` contributes block.                                                                                                                                                                                                      |
-| `ADR-0013` (next ADR number)                                    | Captures the linguistic rationale + the cross-module decision; sources `papia.config.json` `alupec.strictSpec` as canonical.                                                                                                                                 |
+| `AND_CONSISTENCY_RULE` (new rule object in `function-words.ts`) | Document-level consistency check via `validate` callback; doesn't fit pattern-only rule shape. No precedent in repo for "minority-variant ≥2" logic. |
+| `AND_SPEC_RULE` (new rule object) | Opt-in via `strictSpec`; flags `e`-as-"and" hard, nudges toward `ku` for NP contexts. Pattern-based with contextual suggestion in `message` (no autofix). |
+| Consistency tokenizer helper | Skip code spans (`` `...` ``), fenced blocks (` ``` `), sentence-initial Capital `I`/`É`, MDX frontmatter. No existing helper does this in text-core; adapter exists in vscode-papia but the linter must be runtime-agnostic. |
+| `vscode-papia` `alupec.strictSpec` setting | New config surface in `package.json` contributes block. |
+| `ADR-0013` (next ADR number) | Captures the linguistic rationale + the cross-module decision; sources `papia.config.json` `alupec.strictSpec` as canonical. |
 | Wordlist entries for `ku`, `y`, `i` (3 new `pos: conj` entries) | Discovery confirmed: "and" is **missing** from current 3 conjunction entries (`konformi`, `mas`, `pamódi`). Adding the missing forms enables dictionary-aware suggestions downstream. `e` deliberately NOT added — would legitimize Portuguese interference. |
-| Golden pairs `gp-019` (NP→`ku`) and `gp-020` (clausal→`i`       | `y`)                                                                                                                                                                                                                                                         | New regression tests for LLM prompt policy. |
+| Golden pairs `gp-019` (NP→`ku`) and `gp-020` (clausal→`i` | `y`) | New regression tests for LLM prompt policy. |
 
 ## Out of scope (deferred to follow-up specs)
 

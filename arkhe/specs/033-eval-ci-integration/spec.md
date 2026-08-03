@@ -35,7 +35,7 @@ on:
       - "packages/llm-core/src/providers/gemini.ts"
 ```
 
-**Rationale**: nightly burns CI minutes (~18 hr/yr) and devalues the green tick on quiet days; token cost is irrelevant (~$3/yr nightly vs ~$0.44/yr weekly). Hybrid hits drift detection (weekly) + active-change detection (path-filtered PR) + escape hatch (workflow_dispatch).
+**Rationale**: nightly burns CI minutes (~~18 hr/yr) and devalues the green tick on quiet days; token cost is irrelevant (~~$3/yr nightly vs ~$0.44/yr weekly). Hybrid hits drift detection (weekly) + active-change detection (path-filtered PR) + escape hatch (workflow_dispatch).
 
 > Path filter expanded vs Phase 0 draft: `llm-core/src/prompts/translate-prompt.ts` and `llm-core/src/providers/gemini.ts` are now under regression watch because the standalone runner depends on them directly.
 

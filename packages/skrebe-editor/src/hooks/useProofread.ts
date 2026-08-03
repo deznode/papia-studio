@@ -344,8 +344,7 @@ function normalizeError(err: unknown): ProofreadError {
  * counts only proposals whose `paragraphId` matched the requested set.
  */
 export type ProofreadRunResult =
-  | { ok: true; proposalCount: number }
-  | { ok: false; error: ProofreadError };
+  { ok: true; proposalCount: number } | { ok: false; error: ProofreadError };
 
 // ---------- hook options ----------
 

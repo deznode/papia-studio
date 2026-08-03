@@ -176,19 +176,19 @@ Location: `packages/text-core/src/alupec/parenthetical-gloss.ts` (new file, sibl
 
 ## Integration Points
 
-| Existing Component                        | Integration Type                    | Notes                                                                                                                                                        |
+| Existing Component | Integration Type | Notes |
 | ----------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | ----------------------------------------------------- |
-| `linter.ts::applyFix`                     | Modified at the chokepoint          | Wraps `expected` with `preserveCase` for every rule — no per-rule changes needed for case preservation.                                                      |
-| `linter.ts::lint`                         | Reads new optional `match.severity` | Falls back to `rule.severity` when match-level override absent. Backward-compatible.                                                                         |
-| `linter.ts::lint`                         | Reads new optional `match.data`     | Merges into annotation `data` field alongside `{found, expected}`. Backward-compatible.                                                                      |
-| `types.ts::RuleMatch`                     | Two new optional fields             | `severity?: Severity` (FR-008), `data?: { related_positions?: ... }` (FR-009). Both optional → all existing rules unaffected.                                |
-| `tma-consistency.ts`                      | Internal rewrite                    | `collectTMAMarkers` gains following-token filter; `validateTMAConsistency` drops the `expected` field.                                                       |
-| `digraphs.ts::CH_TO_TX_RULE`              | Two-allowlist consultation          | Calls `isProperNoun(fullWord)                                                                                                                                |     | isParentheticalGloss(text, m.index)` before emitting. |
-| `ka-negation.ts::KA_POSITION_RULE`        | Add carve-out                       | Pre-check on `text[m.index - 1]` and forward scan for `na <digit>`.                                                                                          |
-| `ka-negation.ts::NPI_CONCORD_RULE`        | Per-match severity                  | Sets `match.severity = "warning"` when emphatic uppercase detected.                                                                                          |
-| `ka-negation.ts`                          | Append `NAU_CROSSOVER_RULE`         | Export from `NEGATION_RULES` array; auto-picks up in `createLinter`.                                                                                         |
-| `function-words.ts::AND_CONSISTENCY_RULE` | Emission shape change               | One diagnostic + `data.related_positions`. Existing tests will need updates.                                                                                 |
-| `kriolu-proofread/WORKFLOW.md`            | **Cross-repo edit**                 | Lives in `skola.dev/skola-claude-plugins/skola/skills/kriolu-proofread/`. FR-010 requires a follow-up PR in that repo. Out-of-tree work tracked in tasks.md. |
+| `linter.ts::applyFix` | Modified at the chokepoint | Wraps `expected` with `preserveCase` for every rule — no per-rule changes needed for case preservation. |
+| `linter.ts::lint` | Reads new optional `match.severity` | Falls back to `rule.severity` when match-level override absent. Backward-compatible. |
+| `linter.ts::lint` | Reads new optional `match.data` | Merges into annotation `data` field alongside `{found, expected}`. Backward-compatible. |
+| `types.ts::RuleMatch` | Two new optional fields | `severity?: Severity` (FR-008), `data?: { related_positions?: ... }` (FR-009). Both optional → all existing rules unaffected. |
+| `tma-consistency.ts` | Internal rewrite | `collectTMAMarkers` gains following-token filter; `validateTMAConsistency` drops the `expected` field. |
+| `digraphs.ts::CH_TO_TX_RULE` | Two-allowlist consultation | Calls `isProperNoun(fullWord)                                                                                                                                |     | isParentheticalGloss(text, m.index)` before emitting. |
+| `ka-negation.ts::KA_POSITION_RULE` | Add carve-out | Pre-check on `text[m.index - 1]` and forward scan for `na <digit>`. |
+| `ka-negation.ts::NPI_CONCORD_RULE` | Per-match severity | Sets `match.severity = "warning"` when emphatic uppercase detected. |
+| `ka-negation.ts` | Append `NAU_CROSSOVER_RULE` | Export from `NEGATION_RULES` array; auto-picks up in `createLinter`. |
+| `function-words.ts::AND_CONSISTENCY_RULE` | Emission shape change | One diagnostic + `data.related_positions`. Existing tests will need updates. |
+| `kriolu-proofread/WORKFLOW.md` | **Cross-repo edit** | Lives in `skola.dev/skola-claude-plugins/skola/skills/kriolu-proofread/`. FR-010 requires a follow-up PR in that repo. Out-of-tree work tracked in tasks.md. |
 
 ---
 

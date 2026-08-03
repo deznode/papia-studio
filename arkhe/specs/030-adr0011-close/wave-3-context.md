@@ -33,18 +33,19 @@
 ```
 
 **FR-003 acceptance criteria:**
-| AC | Result |
-|---|---|
-| Every entry has `dialect_variants: { badiu: string[], sanpajudu: string[] }` (always present) | ✓ 3188/3188 |
-| Every entry has `orthographic_variants: string[]` (always present) | ✓ 3188/3188 |
-| Every entry has `synonyms: string[]` (always present) | ✓ 3188/3188 |
-| Top-level `version === "2.0.0"` | ✓ |
-| Top-level `schema_version === 2` | ✓ |
-| `dialect_variants` non-empty count ≥ 45 (Phase 1 baseline) | **42** — DEVIATION (see below) |
-| `orthographic_variants` non-empty count > 0 | ✓ 27 |
-| `synonyms` non-empty count > 0 | ✓ 896 |
-| `probe-gloss-leakage` reports 0 suspect blocks | ✓ |
-| No legacy `variants[]` field on any entry | ✓ 0 entries with `variants` key |
+
+| AC                                                                                            | Result                          |
+| --------------------------------------------------------------------------------------------- | ------------------------------- |
+| Every entry has `dialect_variants: { badiu: string[], sanpajudu: string[] }` (always present) | ✓ 3188/3188                     |
+| Every entry has `orthographic_variants: string[]` (always present)                            | ✓ 3188/3188                     |
+| Every entry has `synonyms: string[]` (always present)                                         | ✓ 3188/3188                     |
+| Top-level `version === "2.0.0"`                                                               | ✓                               |
+| Top-level `schema_version === 2`                                                              | ✓                               |
+| `dialect_variants` non-empty count ≥ 45 (Phase 1 baseline)                                    | **42** — DEVIATION (see below)  |
+| `orthographic_variants` non-empty count > 0                                                   | ✓ 27                            |
+| `synonyms` non-empty count > 0                                                                | ✓ 896                           |
+| `probe-gloss-leakage` reports 0 suspect blocks                                                | ✓                               |
+| No legacy `variants[]` field on any entry                                                     | ✓ 0 entries with `variants` key |
 
 ## Quality Gates (Fresh Evidence)
 

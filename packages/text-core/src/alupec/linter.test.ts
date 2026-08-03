@@ -177,8 +177,7 @@ describe("AND_CONSISTENCY_RULE", () => {
     expect(matches).toHaveLength(1);
     expect(matches[0]!.data?.found?.toLowerCase()).toBe("e");
     const related = matches[0]!.data?.related_positions as
-      | Array<{ start: number; end: number }>
-      | undefined;
+      Array<{ start: number; end: number }> | undefined;
     expect(related).toHaveLength(1);
     expect(matches[0]!.data?.count_summary).toEqual({ i: 4, e: 2, y: 0 });
   });
@@ -195,8 +194,7 @@ describe("AND_CONSISTENCY_RULE", () => {
     expect(matches).toHaveLength(1);
     expect(matches[0]!.data?.found?.toLowerCase()).toBe("e");
     const related = matches[0]!.data?.related_positions as
-      | Array<{ start: number; end: number }>
-      | undefined;
+      Array<{ start: number; end: number }> | undefined;
     expect(related).toHaveLength(4);
     expect(matches[0]!.data?.count_summary).toEqual({ i: 4, e: 3, y: 2 });
   });
@@ -245,8 +243,7 @@ describe("AND_CONSISTENCY_RULE", () => {
     // `e`, second `e` rides along via `related_positions`. `É` not counted.
     expect(matches).toHaveLength(1);
     const related = matches[0]!.data?.related_positions as
-      | Array<{ start: number; end: number }>
-      | undefined;
+      Array<{ start: number; end: number }> | undefined;
     expect(related).toHaveLength(1);
   });
 
@@ -292,8 +289,7 @@ describe("AND_CONSISTENCY_RULE", () => {
       expect(text.slice(m.range.start, m.range.end).toLowerCase()).toBe("e");
       expect(m.range.end - m.range.start).toBe(1);
       const related = m.data?.related_positions as
-        | Array<{ start: number; end: number }>
-        | undefined;
+        Array<{ start: number; end: number }> | undefined;
       // FR-009: every related position is also a single-char `e`.
       for (const r of related ?? []) {
         expect(text.slice(r.start, r.end).toLowerCase()).toBe("e");
@@ -326,8 +322,7 @@ describe("AND_CONSISTENCY_RULE", () => {
     expect(matches[0]!.data?.found?.toLowerCase()).toBe("e");
     expect(matches[0]!.data?.count_summary).toEqual({ i: 4, e: 2, y: 0 });
     const related = matches[0]!.data?.related_positions as
-      | Array<{ start: number; end: number }>
-      | undefined;
+      Array<{ start: number; end: number }> | undefined;
     expect(related).toHaveLength(1);
     expect(text.slice(related![0]!.start, related![0]!.end).toLowerCase()).toBe(
       "e"

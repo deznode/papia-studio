@@ -20,15 +20,10 @@ import { DIALECT_OPTIONS, POS_OPTIONS } from "@/lib/dictionary-constants";
 
 export type WordEntryModalMode = "add" | "edit" | "suggest-fix";
 export type WordEntryModalContext =
-  | "editor"
-  | "workbench"
-  | "mobile-dictionary";
+  "editor" | "workbench" | "mobile-dictionary";
 
 export type WordEntryReason =
-  | "wrong-gloss"
-  | "ocr-error"
-  | "wrong-pos"
-  | "other";
+  "wrong-gloss" | "ocr-error" | "wrong-pos" | "other";
 
 export interface WordEntryCollectionOption {
   id: string;

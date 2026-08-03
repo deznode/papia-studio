@@ -51,9 +51,7 @@ export interface TMServiceLike {
  * - `paragraph-missing`: no source/target paragraph at the segment's index.
  */
 export type TMIngestionSkipReason =
-  | "not-aligned"
-  | "segment-not-found"
-  | "paragraph-missing";
+  "not-aligned" | "segment-not-found" | "paragraph-missing";
 
 export interface TMIngestionSkip {
   segmentId: string;

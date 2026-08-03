@@ -70,10 +70,7 @@ export interface DocumentBundle {
  * downstream dependency, but the fields are kept structurally identical.
  */
 export type PersistedProofreadCategory =
-  | "orthography"
-  | "glossary"
-  | "style"
-  | "register";
+  "orthography" | "glossary" | "style" | "register";
 
 export interface PersistedProofreadProposal {
   paragraphId: string;
@@ -116,11 +113,7 @@ export type ReviewStatus = "draft" | "edited" | "reviewed";
  * translate-sourced proposals.
  */
 export type ProposalCategory =
-  | "orthography"
-  | "glossary"
-  | "style"
-  | "register"
-  | "translation";
+  "orthography" | "glossary" | "style" | "register" | "translation";
 
 /**
  * A single coalesced del+ins accept unit within a proposal, paragraph-relative.
@@ -275,12 +268,7 @@ export interface ReviewEvent {
 
 /** Review event types */
 export type ReviewEventType =
-  | "created"
-  | "generated"
-  | "edited"
-  | "accepted"
-  | "rejected"
-  | "approved";
+  "created" | "generated" | "edited" | "accepted" | "rejected" | "approved";
 
 /**
  * Saved version/snapshot

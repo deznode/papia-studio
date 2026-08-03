@@ -130,12 +130,7 @@ Create TypeScript interfaces for ASR and backend URL configuration.
 ```typescript
 // types.ts
 export type RecordingState =
-  | "initial"
-  | "starting"
-  | "recording"
-  | "processing"
-  | "complete"
-  | "error";
+  "initial" | "starting" | "recording" | "processing" | "complete" | "error";
 
 export interface TranscribeResponse {
   text: string;

@@ -47,27 +47,27 @@ before kicking off step 1, otherwise the spike result will be biased.
       `mfa model inspect acoustic portuguese_mfa`. Full 44-phone inventory:
 
       ```
-      a ɐ ɐ̃ b β c d dʒ ð e ẽ ɛ f ɡ ɣ ɟ i ĩ j j̃ k l ʎ m n ɲ
-      o õ ɔ p ɾ ʁ s ʃ t tʃ u ũ v w w̃ x z ʒ  (plus ɨ — unused in Kriolu)
-      ```
+              a ɐ ɐ̃ b β c d dʒ ð e ẽ ɛ f ɡ ɣ ɟ i ĩ j j̃ k l ʎ m n ɲ
+              o õ ɔ p ɾ ʁ s ʃ t tʃ u ũ v w w̃ x z ʒ  (plus ɨ — unused in Kriolu)
+              ```
 
-      Cross-reference against `kriolu_lexicon.dict` surfaced three lexicon
-      issues, all fixed in this PR:
+              Cross-reference against `kriolu_lexicon.dict` surfaced three lexicon
+              issues, all fixed in this PR:
 
-      1. **Hard error:** `ã` (open front nasal) → `ɐ̃` (open-mid central nasal).
-         8 entries. Model uses Portuguese convention `ɐ̃`, not `ã`.
-      2. **Hard error:** ASCII `g` (U+0067) → IPA `ɡ` (U+0261). 9 entries.
-         Model encodes plosive g as IPA script g.
-      3. **Audit recommendation:** affricate re-encoding. `t ʃ` → `tʃ`
-         (2 entries) and `d ʒ` → `dʒ` (7 entries) as single phones, not splits.
-         portuguese_mfa has both as single tokens; the splits worked syntactically
-         but trained alignment against the wrong acoustic targets — exactly the
-         "choppy boundaries cluster around dj/tx" failure mode anticipated in
-         § 3 below.
+              1. **Hard error:** `ã` (open front nasal) → `ɐ̃` (open-mid central nasal).
+                 8 entries. Model uses Portuguese convention `ɐ̃`, not `ã`.
+              2. **Hard error:** ASCII `g` (U+0067) → IPA `ɡ` (U+0261). 9 entries.
+                 Model encodes plosive g as IPA script g.
+              3. **Audit recommendation:** affricate re-encoding. `t ʃ` → `tʃ`
+                 (2 entries) and `d ʒ` → `dʒ` (7 entries) as single phones, not splits.
+                 portuguese_mfa has both as single tokens; the splits worked syntactically
+                 but trained alignment against the wrong acoustic targets — exactly the
+                 "choppy boundaries cluster around dj/tx" failure mode anticipated in
+                 § 3 below.
 
-      Post-fix audit: 35 unique phones in lexicon, all present in model
-      (verified via `comm -23 lexicon-phones model-phones` → empty). See
-      [`mfa-install.md` § 3](./mfa-install.md) for the inspection workflow.
+              Post-fix audit: 35 unique phones in lexicon, all present in model
+              (verified via `comm -23 lexicon-phones model-phones` → empty). See
+              [`mfa-install.md` § 3](./mfa-install.md) for the inspection workflow.
 
 - [x] **`kriolu_lexicon.dict` parses cleanly through MFA's dictionary
       loader.** Verified empirically 2026-05-22 by running
@@ -78,12 +78,12 @@ before kicking off step 1, otherwise the spike result will be biased.
       MFA reported `Done! Everything took 2.322 seconds`.
 
       Surfaced during this validation: MFA's `DictionaryModel` parser
-      (`montreal_forced_aligner/models.py:1172`) crashes on `#` comment
-      lines and blank lines with `ValueError: not enough values to unpack`.
-      All design notes / phoneset header / caveats that used to live inline
-      in `kriolu_lexicon.dict` were moved to
-      `packages/asr-data-pipeline/src/asr_data_pipeline/lexicons/README.md`.
-      The `.dict` is now 170 lines of pure `word<TAB>phones` entries.
+              (`montreal_forced_aligner/models.py:1172`) crashes on `#` comment
+              lines and blank lines with `ValueError: not enough values to unpack`.
+              All design notes / phoneset header / caveats that used to live inline
+              in `kriolu_lexicon.dict` were moved to
+              `packages/asr-data-pipeline/src/asr_data_pipeline/lexicons/README.md`.
+              The `.dict` is now 170 lines of pure `word<TAB>phones` entries.
 
 ---
 
@@ -109,10 +109,10 @@ Steps actually executed, in order. Mark deviations from the plan.
 - [ ] `download_grn.py prepare` — \_N WAVs produced, total _\_\_ minutes_
 - [ ] Raw transcripts captured from GRN scripts — \_source: _\_\_ , N files_
 - [ ] `prepare_corpus.py --strict` — _all WAVs paired? deviations?_
-- [ ] MFA installed via conda — \_version: **_ , platform: _** \_
+- [ ] MFA installed via conda — \_version: **\_ , platform: _** \_
 - [ ] `portuguese_mfa` acoustic model + dictionary downloaded
 - [ ] `kriolu_lexicon.dict` validated (`mfa validate`) — \_OOV count: _\_\_ _
-- [ ] `mfa align` ran to completion — \_wall time: **_ , exit code: _** \_
+- [ ] `mfa align` ran to completion — \_wall time: **\_ , exit code: _** \_
 - [ ] `verify_alignment.py --sample-size 30 --granularity phrase` — _N clips written_
 - [ ] Manual scoring — _hh:mm spent listening_
 

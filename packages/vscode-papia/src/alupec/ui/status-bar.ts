@@ -100,8 +100,7 @@ export function countAlupecDiagnostics(
 export interface StatusBarDeps {
   item: StatusBarItemLike;
   getActiveEditor: () =>
-    | { document: { languageId: string; uri: vscode.Uri } }
-    | undefined;
+    { document: { languageId: string; uri: vscode.Uri } } | undefined;
   getDiagnostics: (uri: vscode.Uri) => readonly vscode.Diagnostic[];
   /** Live read of the resolved dialect/config source. Re-evaluated on each refresh. */
   getSnapshotState: () => Pick<StatusBarSnapshot, "dialect" | "configSource">;

@@ -13,10 +13,7 @@ import type { TMGutterDecoration } from "@/lib/editor/tm-gutter";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
 export type PaneToggleAction =
-  | "addSource"
-  | "addTarget"
-  | "removeSource"
-  | "removeTarget";
+  "addSource" | "addTarget" | "removeSource" | "removeTarget";
 
 interface SplitViewProps {
   bundle: DocumentBundle;

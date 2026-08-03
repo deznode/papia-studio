@@ -30,10 +30,7 @@ export type ProofreadPhase = "idle" | "fetching" | "review" | "applying";
 
 /** View-state stamped on each proposal in the reducer cache. */
 export type ProofreadProposalStatus =
-  | "pending"
-  | "applied"
-  | "ignored"
-  | "outdated";
+  "pending" | "applied" | "ignored" | "outdated";
 
 /** Error envelope surfaced by the service / route. */
 export type ProofreadError =

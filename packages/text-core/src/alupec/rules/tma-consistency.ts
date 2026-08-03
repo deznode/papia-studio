@@ -25,14 +25,7 @@ import { getVerbSet } from "../wordlist.js";
  * alone cannot disambiguate them, so we demote the whole multi-word marker.
  */
 type TMAMarker =
-  | "sta ta"
-  | "sa ta"
-  | "sata"
-  | "tita"
-  | "sta"
-  | "ata"
-  | "sa"
-  | "ta";
+  "sta ta" | "sa ta" | "sata" | "tita" | "sta" | "ata" | "sa" | "ta";
 
 /**
  * Dialect-specific marker sets, ordered by length (longest first)

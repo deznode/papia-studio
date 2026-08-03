@@ -544,6 +544,7 @@ The tricky case is a **hosted web app** (not `localhost`) that calls the loopbac
 28. Ollama authentication docs: https://docs.ollama.com/api/authentication
 29. claude-local-bridge (per-launch token pattern): https://github.com/suhteevah/claude-local-bridge
 30. OWASP ASVS v5 File Handling — 5.2.1: https://asvs.dev/v5.0.0/V5-File-Handling/
+
 <!-- AUTO-GENERATED: End -->
 
 <!-- TEAM-NOTES: Start -->

@@ -643,6 +643,7 @@ For Papia Studio / Skrebe specifically:
 - [CVE-2025-29927: Next.js Middleware Bypass](https://projectdiscovery.io/blog/nextjs-middleware-authorization-bypass)
 - [CVE-2025-61928: Better Auth API Keys Flaw](https://www.cysecurity.news/2026/02/critical-better-auth-flaw-enables-api.html)
 - [r/nextjs: What's your preferred auth setup in 2026?](https://www.reddit.com/r/nextjs/comments/1r6ak7z/)
+
 <!-- AUTO-GENERATED: End -->
 
 <!-- TEAM-NOTES: Start -->

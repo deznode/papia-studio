@@ -10,12 +10,7 @@ import { cn } from "@/lib/utils";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?:
-    | "default"
-    | "secondary"
-    | "outline"
-    | "destructive"
-    | "success"
-    | "warning";
+    "default" | "secondary" | "outline" | "destructive" | "success" | "warning";
 }
 
 function Badge({ className, variant = "default", ...props }: BadgeProps) {

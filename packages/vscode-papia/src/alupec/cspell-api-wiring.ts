@@ -56,8 +56,7 @@ export async function wireCspellKea(deps: WireCspellKeaDeps): Promise<boolean> {
   let api: CodeSpellCheckerExtensionApi | undefined;
   try {
     api = (await cspellExt.activate()) as
-      | CodeSpellCheckerExtensionApi
-      | undefined;
+      CodeSpellCheckerExtensionApi | undefined;
   } catch (err) {
     deps.log(
       `cspell-api-wiring: failed to activate cSpell extension: ${describeError(err)}`

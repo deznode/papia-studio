@@ -12,6 +12,10 @@ import {
   Database,
 } from "lucide-react";
 import type { RightPanel } from "@/types";
+import {
+  getBadgeSeverity,
+  panelBadgeStyle,
+} from "@/lib/editor/panel-companions";
 
 interface PanelIconStripProps {
   activePanel: RightPanel;
@@ -124,17 +128,6 @@ export function PanelIconStrip({
     }
   }
 
-  function getBadgeStyle(panelId: PanelItem["id"]): string {
-    switch (panelId) {
-      case "issues":
-        return "bg-warning text-warning-foreground";
-      case "proofread":
-        return "bg-primary text-primary-foreground";
-      default:
-        return "bg-foreground/15 text-foreground";
-    }
-  }
-
   function renderItem(item: PanelItem) {
     const isActive = activePanel === item.id || secondaryPanel === item.id;
     const badge = getBadge(item.id);
@@ -144,7 +137,7 @@ export function PanelIconStrip({
         onClick={() => onTogglePanel(item.id)}
         aria-label={item.ariaLabel ?? `Toggle ${item.label}`}
         aria-pressed={isActive}
-        className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-l-none rounded-r-md transition-colors ${
+        className={`group/icon relative flex h-[38px] w-[38px] cursor-pointer items-center justify-center rounded-r-md transition-colors ${
           isActive
             ? "bg-[oklch(from_var(--primary)_l_c_h_/_0.1)] text-primary"
             : "text-foreground-muted hover:bg-background-tertiary hover:text-foreground"
@@ -159,9 +152,7 @@ export function PanelIconStrip({
         {item.icon}
         {badge && (
           <span
-            className={`absolute -top-0.5 -right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold ${getBadgeStyle(
-              item.id
-            )}`}
+            className={`absolute -top-0.5 -right-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold ${panelBadgeStyle(item.id, getBadgeSeverity(issuesSummary))}`}
           >
             {badge.count > 99 ? "99+" : badge.count}
           </span>
@@ -179,7 +170,7 @@ export function PanelIconStrip({
 
   return (
     <div className="flex w-12 shrink-0 flex-col items-center border-l border-border bg-background-secondary">
-      <div className="h-9 w-full shrink-0 border-b border-border" />
+      <div className="h-11 w-full shrink-0 border-b border-border" />
       <div className="flex w-full flex-col items-center gap-1 py-2">
         {renderItem(PROOFREAD_ITEM)}
         {/* Spec 050 refactor / W5 (revised 2026-06-03) — permanent hairline

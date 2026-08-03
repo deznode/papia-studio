@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import {
-  X,
   TriangleAlert,
   Sparkles,
   ListChecks,
@@ -10,6 +9,7 @@ import {
   BookOpen,
   Database,
 } from "lucide-react";
+import { PanelCloseButton, PanelHeader } from "@/components/ui/PanelHeader";
 import {
   companionsOf,
   PANEL_LABELS,
@@ -47,20 +47,9 @@ export function OpenBesideChooser({
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-background">
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border px-4">
-        <span className="text-[10px] font-bold tracking-[0.14em] text-foreground-faint uppercase">
-          OPEN BESIDE
-        </span>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          title="Close"
-          className="rounded p-1 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
+      <PanelHeader title="OPEN BESIDE">
+        <PanelCloseButton onClick={onClose} label="Close" />
+      </PanelHeader>
 
       <div className="flex-1 overflow-y-auto p-3">
         <p className="mb-3 px-1 text-[12.5px] leading-relaxed text-foreground-muted">

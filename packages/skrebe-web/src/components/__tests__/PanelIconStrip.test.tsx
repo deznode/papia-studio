@@ -72,6 +72,27 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
         {...defaultProps}
         issuesSummary={{
           total: 7,
+          errors: 0,
+          warnings: 3,
+          info: 4,
+          annotations: [],
+        }}
+      />
+    );
+    const badge = container.querySelector(".text-warning-foreground");
+    expect(badge).toBeTruthy();
+    expect(badge!.textContent).toBe("7");
+  });
+
+  // Guards the review finding that the strip pill was a fixed `bg-warning`
+  // while IssuesPanel's header rendered destructive for the same document.
+  // The old fixture here carried `errors: 1` and still asserted warning.
+  it("escalates the Issues badge to destructive when errors are present", () => {
+    const { container } = render(
+      <PanelIconStrip
+        {...defaultProps}
+        issuesSummary={{
+          total: 7,
           errors: 1,
           warnings: 2,
           info: 4,
@@ -79,7 +100,8 @@ describe("PanelIconStrip — mode-invariant chrome", () => {
         }}
       />
     );
-    const badge = container.querySelector(".text-warning-foreground");
+    expect(container.querySelector(".text-warning-foreground")).toBeNull();
+    const badge = container.querySelector(".text-destructive-foreground");
     expect(badge).toBeTruthy();
     expect(badge!.textContent).toBe("7");
   });

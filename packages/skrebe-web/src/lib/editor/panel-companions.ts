@@ -1,3 +1,4 @@
+import type { CheckSummary } from "@papia/text-core";
 import type { RightPanel } from "@/types";
 
 /** Every dockable panel (the strip icons), excluding the "none"/closed state. */
@@ -53,6 +54,68 @@ export const PANEL_LABELS: Record<PanelKey, string> = {
   reviewlog: "Review Log",
   tm: "Translation Memory",
 };
+
+/** Severity scale shared by every issue-count surface. */
+export type BadgeSeverity = "error" | "warning" | "info" | "success";
+
+/**
+ * Map a check summary onto a badge severity. This is the single input every
+ * issue-count surface reads — the docked panel header, the desktop activity
+ * strip, and the mobile tab bar — so a document cannot show one colour in the
+ * strip and a different one in the panel it opens.
+ */
+export function getBadgeSeverity(summary: CheckSummary | null): BadgeSeverity {
+  if (!summary || summary.total === 0) return "success";
+  if (summary.errors > 0) return "error";
+  if (summary.warnings > 0) return "warning";
+  return "info";
+}
+
+/**
+ * Solid count-pill colours for the strip and tab bar, keyed by severity. These
+ * are deliberately solid rather than the `/10` tints `IssuesBadge` uses in the
+ * panel header: the strip pill is a ~15px dot that needs full contrast to read
+ * at all. The treatment differs; the severity input does not.
+ */
+const ISSUES_BADGE_STYLES: Record<BadgeSeverity, string> = {
+  error: "bg-destructive text-destructive-foreground",
+  warning: "bg-warning text-warning-foreground",
+  info: "bg-primary text-primary-foreground",
+  // A zero count renders no badge at all, so this is a fallback only.
+  success: "bg-foreground/15 text-foreground",
+};
+
+/**
+ * Count-pill colours for a panel's badge, shared by the desktop activity strip
+ * and the mobile tab bar so the two can't drift. Only the two panels whose
+ * counts carry urgency are tinted — everything else reads as a neutral tally.
+ *
+ * `issues` is severity-driven and must be resolved through `panelBadgeStyle()`;
+ * the value here is the no-summary fallback.
+ */
+export const PANEL_BADGE_STYLES: Record<PanelKey, string> = {
+  issues: ISSUES_BADGE_STYLES.warning,
+  proofread: "bg-primary text-primary-foreground",
+  history: "bg-foreground/15 text-foreground",
+  glossary: "bg-foreground/15 text-foreground",
+  wordlist: "bg-foreground/15 text-foreground",
+  reviewlog: "bg-foreground/15 text-foreground",
+  tm: "bg-foreground/15 text-foreground",
+};
+
+/**
+ * Resolve a panel's badge classes. Only `issues` varies by severity — every
+ * other panel's count is a neutral tally with no urgency to convey.
+ */
+export function panelBadgeStyle(
+  panel: PanelKey,
+  issuesSeverity?: BadgeSeverity
+): string {
+  if (panel === "issues" && issuesSeverity) {
+    return ISSUES_BADGE_STYLES[issuesSeverity];
+  }
+  return PANEL_BADGE_STYLES[panel];
+}
 
 /** One-line "why pair this" reasons shown in the chooser (handoff step 3). */
 export const COMPANION_REASONS: Record<PanelKey, string> = {

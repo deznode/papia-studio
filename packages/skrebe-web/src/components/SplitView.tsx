@@ -311,7 +311,7 @@ export function SplitView({
 
   // Header strip for single-pane target-only ("KRIOLU" + variant chip)
   const targetOnlyHeader = (
-    <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
+    <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
       <div className="flex min-w-0 items-center gap-3 overflow-hidden">
         <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-primary uppercase">
           Kriolu
@@ -339,7 +339,7 @@ export function SplitView({
 
   // Header strip for single-pane source-only ("SOURCE" + EN chip; no READ_ONLY_REF)
   const sourceOnlyHeader = (
-    <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-background-secondary px-4">
+    <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background-secondary px-4">
       <div className="flex min-w-0 items-center gap-2 overflow-hidden">
         <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-foreground-faint uppercase">
           Source
@@ -609,7 +609,7 @@ export function SplitView({
         style={{ width: `${dividerPosition}%` }}
         className="flex min-w-0 flex-col border-r border-border bg-background-secondary"
       >
-        <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-background-secondary px-4">
+        <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background-secondary px-4">
           <div className="flex min-w-0 items-center gap-2 overflow-hidden">
             <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-foreground-faint uppercase">
               Source Content
@@ -648,7 +648,7 @@ export function SplitView({
         style={{ width: `${100 - dividerPosition}%` }}
         className="flex min-w-0 flex-col bg-background"
       >
-        <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
+        <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4">
           <div className="flex min-w-0 items-center gap-3 overflow-hidden">
             <span className="text-[10px] font-bold tracking-[0.2em] whitespace-nowrap text-primary uppercase">
               Kriolu Translation

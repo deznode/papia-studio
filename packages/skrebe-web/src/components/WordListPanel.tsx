@@ -5,7 +5,14 @@ import { useRouter } from "next/navigation";
 import type { UserWord, WordCorrection } from "@/lib/storage/db";
 import type { Dialect, DictEntry } from "@papia/text-core";
 import { createDefaultRegistry } from "@papia/text-core";
+import { BookOpen, Plus } from "lucide-react";
 import { POS_LABELS } from "@/lib/dictionary-constants";
+import {
+  PanelCloseButton,
+  PanelHeader,
+  PanelIconButton,
+} from "@/components/ui/PanelHeader";
+import { PanelFooter } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 type PanelTab = "my-words" | "browse";
@@ -108,66 +115,18 @@ export function WordListPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <div className="flex h-11 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2.5">
-            <span className="text-[10.5px] font-bold tracking-wider text-foreground-faint uppercase">
-              Dictionary
-            </span>
-            {words.length > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground/15 px-1 text-[10px] font-bold text-foreground">
-                {words.length}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {canSplit && onToggleSplit && (
-              <PanelSplitButton
-                isActive={!!isSplitOpen}
-                onClick={onToggleSplit}
-              />
-            )}
-            <button
-              onClick={onAdd}
-              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Add word (Cmd+K)"
-              aria-label="Add word"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-            </button>
-            <button
-              onClick={onToggleExpanded}
-              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Collapse panel"
-              aria-label="Collapse panel"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <PanelHeader title="Dictionary" count={words.length}>
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <PanelIconButton onClick={onAdd} label="Add word (Cmd+K)">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </PanelIconButton>
+          <PanelCloseButton onClick={onToggleExpanded} />
+        </PanelHeader>
       )}
 
       {/* Tab Toggle */}
@@ -214,19 +173,11 @@ export function WordListPanel({
           filteredWords.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 text-center">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-background-tertiary">
-                <svg
+                {/* Same glyph the activity strip uses for this panel. */}
+                <BookOpen
                   className="h-5 w-5 text-foreground-muted"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                  />
-                </svg>
+                  aria-hidden="true"
+                />
               </div>
               <p className="text-sm font-medium text-foreground-muted">
                 {searchQuery ? "No matching words" : "No custom words yet"}
@@ -282,14 +233,15 @@ export function WordListPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-11 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10.5px] font-medium text-foreground-faint">
-          {activeTab === "my-words"
+      <PanelFooter
+        label={
+          activeTab === "my-words"
             ? filteredWords.length !== words.length
               ? `${filteredWords.length} of ${words.length}`
               : `${words.length} word${words.length !== 1 ? "s" : ""}`
-            : `${browseEntries.length} entries`}
-        </span>
+            : `${browseEntries.length} entries`
+        }
+      >
         {activeTab === "my-words" && (
           <div className="flex items-center gap-2">
             <button
@@ -310,7 +262,7 @@ export function WordListPanel({
             </button>
           </div>
         )}
-      </div>
+      </PanelFooter>
     </Wrapper>
   );
 }

@@ -6,7 +6,14 @@ import type {
   EffectiveGlossaryEntry,
   EntryOrigin,
 } from "@/hooks/useEffectiveGlossary";
+import { Plus } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import {
+  PanelCloseButton,
+  PanelHeader,
+  PanelIconButton,
+} from "@/components/ui/PanelHeader";
+import { PanelFooter } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
 
 interface GlossaryPanelProps {
@@ -112,65 +119,18 @@ export function GlossaryPanel({
     >
       {/* Header — hidden when embedded (BottomSheet provides title + actions) */}
       {!embedded && (
-        <div className="flex h-11 shrink-0 items-center justify-between border-b border-border px-4">
-          <div className="flex items-center gap-2.5">
-            <span className="text-[10.5px] font-bold tracking-wider text-foreground-faint uppercase">
-              Glossary
-            </span>
-            {glossary.length > 0 && (
-              <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-foreground/15 px-1 text-[10px] font-bold text-foreground">
-                {glossary.length}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {canSplit && onToggleSplit && (
-              <PanelSplitButton
-                isActive={!!isSplitOpen}
-                onClick={onToggleSplit}
-              />
-            )}
-            <button
-              onClick={onAdd}
-              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Add glossary entry"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-            </button>
-            <button
-              onClick={onToggleExpanded}
-              className="rounded-md p-1.5 text-foreground-muted transition-colors hover:bg-background-secondary hover:text-foreground"
-              title="Collapse panel"
-              aria-label="Collapse panel"
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <PanelHeader title="Glossary" count={glossary.length}>
+          {canSplit && onToggleSplit && (
+            <PanelSplitButton
+              isActive={!!isSplitOpen}
+              onClick={onToggleSplit}
+            />
+          )}
+          <PanelIconButton onClick={onAdd} label="Add glossary entry">
+            <Plus className="h-4 w-4" aria-hidden="true" />
+          </PanelIconButton>
+          <PanelCloseButton onClick={onToggleExpanded} />
+        </PanelHeader>
       )}
 
       {/* Entry list or empty state */}
@@ -222,10 +182,9 @@ export function GlossaryPanel({
       </div>
 
       {/* Footer */}
-      <div className="flex h-11 shrink-0 items-center justify-between border-t border-border bg-background-secondary/50 px-4">
-        <span className="text-[10.5px] font-medium text-foreground-faint">
-          {glossary.length} entr{glossary.length !== 1 ? "ies" : "y"}
-        </span>
+      <PanelFooter
+        label={`${glossary.length} entr${glossary.length !== 1 ? "ies" : "y"}`}
+      >
         <div className="flex items-center gap-2">
           <button
             onClick={onImport}
@@ -244,7 +203,7 @@ export function GlossaryPanel({
             Export
           </button>
         </div>
-      </div>
+      </PanelFooter>
 
       {presetOverridePrompt && (
         <ConfirmDialog

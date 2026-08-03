@@ -37,6 +37,14 @@ interface IssueRowProps {
 }
 
 /**
+ * Trailing row affordances (add-to-dictionary, proofread, dismiss). Hidden
+ * until the row is hovered; `self-center` overrides the row's `items-start`,
+ * which exists for the severity icon alone.
+ */
+const HOVER_ACTION =
+  "hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex";
+
+/**
  * Format rule_id into human-readable form
  * e.g., "ALUPEC_CALQUE_MAS" -> "Calque Mas"
  */
@@ -95,7 +103,7 @@ export function IssueRow({
       >
         {/* Severity shape: circle=error, triangle=warning, square=info */}
         <div
-          className="mt-0.5 shrink-0 self-start"
+          className="mt-0.5 shrink-0"
           aria-label={`${annotation.severity} severity`}
         >
           <SeverityIcon severity={annotation.severity} />
@@ -113,20 +121,16 @@ export function IssueRow({
 
         {/* Candidate count badge */}
         {candidates.length > 0 && (
-          <div className="flex shrink-0 items-center self-center">
-            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
-              {candidates.length}
-            </span>
-          </div>
+          <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center self-center rounded-full bg-primary/10 text-[10px] font-bold text-primary">
+            {candidates.length}
+          </span>
         )}
 
         {/* Line number pill */}
         {lineNumber !== undefined && (
-          <div className="flex shrink-0 items-center self-center">
-            <span className="inline-flex items-center rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-              {lineNumber === 0 ? "Doc" : `L${lineNumber}`}
-            </span>
-          </div>
+          <span className="inline-flex shrink-0 items-center self-center rounded bg-background-tertiary px-1.5 py-0.5 font-mono text-[10px] text-foreground-muted transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+            {lineNumber === 0 ? "Doc" : `L${lineNumber}`}
+          </span>
         )}
 
         {/* Add to dictionary button (visible on hover) */}
@@ -137,7 +141,7 @@ export function IssueRow({
               e.stopPropagation();
               onAddToWordList();
             }}
-            className="hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-primary"
+            className={`${HOVER_ACTION} hover:text-primary`}
             aria-label="Add to dictionary"
             title="Add to dictionary"
           >
@@ -165,7 +169,7 @@ export function IssueRow({
               e.stopPropagation();
               onProofreadParagraph();
             }}
-            className="hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-primary"
+            className={`${HOVER_ACTION} hover:text-primary`}
             aria-label="Proofread this paragraph"
             title="Proofread this paragraph"
           >
@@ -183,7 +187,7 @@ export function IssueRow({
               e.stopPropagation();
               onDismiss();
             }}
-            className="hidden shrink-0 items-center self-center p-1 text-foreground-faint transition-colors group-hover:flex hover:text-destructive"
+            className={`${HOVER_ACTION} hover:text-destructive`}
             aria-label="Dismiss issue"
           >
             <svg

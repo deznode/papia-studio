@@ -27,7 +27,7 @@ export const HERO = {
   eyebrow: "Kabuverdianu · ALUPEC",
   /** Rendered as two lines; the break is deliberate, not a wrap. */
   headingLines: ["Bu ta papia.", "Nu ta skrebe."],
-  lead: "Kriolu written the way it sounds, not the way Portuguese spells it. Papia Studio is a small set of free tools that get the orthography right for you — speech, writing, and a wordlist we all share.",
+  lead: "Kriolu written the way it sounds — in ALUPEC, the orthography made for the language. Papia Studio is a small set of free tools that get it right for you — speech, writing, and a wordlist we all share.",
   primaryCta: { label: "Open Skrebe", href: "/skrebe" },
   secondaryCta: { label: "See how the linter works →", href: "/#how" },
   reassurance: "No account. No API key. Your text stays in your browser.",

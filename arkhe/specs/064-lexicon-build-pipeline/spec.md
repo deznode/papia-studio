@@ -55,6 +55,14 @@ leaving all normalization logic inside the reproducibility gate.
 - [ ] Re-extraction is a separate, explicitly-invoked command that rewrites the artifact
 - [ ] Regenerating the artifact from the current PDF produces content equivalent to what the
       current pipeline's stage 1 produces (no silent corpus change smuggled in by this spec)
+- [ ] **The artifact serializes `WordEntry.variants`.** This field is declared `exclude=True`
+      (`:66`) because it is dropped from the _published_ wordlist per ADR-0011's v2 cutover — but it
+      is live input to three later stages: `clean_entries` mutates it (`:559-601`),
+      `deduplicate_entries` merges it (`:625`), and `blank_leaked_glosses` derives its collision
+      signature from it (`:730`). A naive `model_dump_json()` drops it and the rebuilt corpus
+      silently loses all `[GLOSS LEAKAGE]` tagging and variant dedup, with no error raised. The
+      artifact's serializer must override the exclusion; a test must assert `variants` survives a
+      write/read round-trip and that `blank_leaked_glosses` still tags the expected entries.
 
 ### FR-002: Curator-source merge resolves by declared per-field precedence
 

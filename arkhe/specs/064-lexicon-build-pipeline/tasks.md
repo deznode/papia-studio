@@ -195,12 +195,18 @@ the only _confirmed_ nondeterminism; dict ordering, set serialization, and local
 #### Acceptance Criteria
 
 - [ ] Two consecutive `build` runs produce byte-identical output
-- [ ] **`build` reproduces the current committed `alupec-wordlist.json` byte-for-byte** — this is the
-      Phase 1 exit criterion and the proof the refactor changed nothing
-- [ ] `ku` and `y` are still absent at this point (FR-003 has not run) — expected, and asserted
+- [ ] **The build output is captured as `baseline.json`** and committed to the spec directory. This
+      is the reference every later wave compares against — _not_ the committed wordlist
+- [ ] **`baseline.json` differs from the committed `alupec-wordlist.json` by exactly two entries:
+      the `ku` conjunction and `y` are missing.** Nothing else differs
 - [ ] Any nondeterminism found beyond `generated_at` is fixed and named in the PR description
 
 #### Technical Notes
+
+**The build cannot reproduce the committed wordlist yet, and must not be made to.** `ku` (conj) and
+`y` live only in the generated file, put there by #171 — that is #173, and T-10 fixes it. If the
+diff at this point is exactly those two entries, the refactor is proven behaviour-preserving; if it
+is anything more, something in T-02/T-03/T-04 changed the corpus.
 
 No wall-clock assertions (CLAUDE.md: CI runners are 3–5× slower than dev Apple Silicon).
 
@@ -208,10 +214,18 @@ No wall-clock assertions (CLAUDE.md: CI runners are 3–5× slower than dev Appl
 
 ```bash
 cd packages/data-pipeline && uv run python -m src.extract_dictionary build -o /tmp/a.json && \
-  uv run python -m src.extract_dictionary build -o /tmp/b.json && cmp /tmp/a.json /tmp/b.json
+  uv run python -m src.extract_dictionary build -o /tmp/b.json && cmp /tmp/a.json /tmp/b.json && \
+  python3 -c "
+import json
+a={(e['word'],e['english']) for e in json.load(open('/tmp/a.json'))['entries']}
+b={(e['word'],e['english']) for e in json.load(open('../text-core/src/alupec/alupec-wordlist.json'))['entries']}
+missing, extra = b-a, a-b
+assert not extra, f'build invented entries: {extra}'
+assert missing == {('ku','and / with'),('y','and')}, f'unexpected diff: {missing}'
+print('OK — only the two #171 entries are missing, as expected')"
 ```
 
-**Expected:** `cmp` exits 0 (no output).
+**Expected:** `cmp` exits 0, then prints `OK`.
 
 ---
 
@@ -240,7 +254,7 @@ Add the ordered-source model and move the 36 hardcoded entries out of Python int
       effect at `:625`
 - [ ] All 36 entries live in JSON; the Python constant is deleted
 - [ ] Each entry carries `_source_note` provenance (extraction-loss recovery)
-- [ ] **Wordlist output is byte-identical across this task** — verified against T-05's baseline
+- [ ] **Wordlist output is byte-identical to T-05's `baseline.json`** — zero diff
 - [ ] The collision set from T-01 is reproduced exactly; no entry flips
 - [ ] Adding a new source requires declaring its rank; there is no path that appends a merge call
 
@@ -253,11 +267,11 @@ T-01 collision set (~18 entries) and violate FR-004. Rank matters more than it l
 
 ```bash
 cd packages/data-pipeline && uv run python -m src.extract_dictionary build -o /tmp/after.json && \
-  cmp /tmp/after.json ../text-core/src/alupec/alupec-wordlist.json && \
+  cmp /tmp/after.json ../../arkhe/specs/064-lexicon-build-pipeline/baseline.json && \
   ! grep -q "SUPPLEMENTAL_WORDS: list" src/extract_dictionary.py
 ```
 
-**Expected:** byte-identical output and the Python constant gone.
+**Expected:** byte-identical to the T-05 baseline, and the Python constant gone.
 
 ---
 
@@ -285,8 +299,8 @@ a curator scalar lands on an existing headword. This closes #174.
 - [ ] List fields continue to union, order-preserving
 - [ ] The append path (new headword) is unchanged
 - [ ] Idempotency preserved — running twice yields byte-identical entries
-- [ ] **Exactly one wordlist entry changes: `kaza` gains `alupec_verified: true`.** Any other diff
-      is a bug, not an improvement
+- [ ] **Exactly one entry changes versus T-05's `baseline.json`: `kaza` gains
+      `alupec_verified: true`.** Any other diff is a bug, not an improvement
 
 #### Technical Notes
 
@@ -298,7 +312,8 @@ the raw dict, not a fully-defaulted model.
 
 ```bash
 cd packages/data-pipeline && uv run python -m src.extract_dictionary build -o /tmp/after.json && \
-  diff <(jq -S . /tmp/after.json) <(jq -S . ../text-core/src/alupec/alupec-wordlist.json) | head -20
+  diff <(jq -S . /tmp/after.json) \
+       <(jq -S . ../../arkhe/specs/064-lexicon-build-pipeline/baseline.json)
 ```
 
 **Expected:** the only difference is `kaza`'s `alupec_verified` flipping `false` → `true`.
@@ -564,12 +579,16 @@ graph LR
 
 ## Phase exit criteria
 
-| After | Wordlist must be                                          | Meaning                                        |
-| ----- | --------------------------------------------------------- | ---------------------------------------------- |
-| T-05  | byte-identical to today (`ku`/`y` still absent)           | the refactor changed nothing                   |
-| T-07  | one entry different — `kaza.alupec_verified` false → true | #174 fixed, nothing else moved                 |
-| T-10  | `ku` conj + `y` restored, both `ku` records present       | #173 reconciled, pipeline now reproduces truth |
-| T-12  | unchanged, and provably un-hand-editable                  | #173 closed by construction                    |
+Every comparison after T-05 is against `baseline.json`, **not** against the committed wordlist —
+the committed file contains two entries the build cannot yet produce.
+
+| After | Build output must be                                                                   | Meaning                                          |
+| ----- | -------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| T-05  | committed wordlist **minus** `ku` (conj) and `y`, nothing else → saved as the baseline | refactor changed nothing; #173 shown empirically |
+| T-06  | byte-identical to `baseline.json`                                                      | source migration is behaviour-preserving         |
+| T-07  | baseline + `kaza.alupec_verified` false → true, only                                   | #174 fixed, nothing else moved                   |
+| T-10  | committed wordlist + `kaza` flip; both `ku` records present                            | #173 reconciled; build now reproduces truth      |
+| T-12  | unchanged, and provably un-hand-editable                                               | #173 closed by construction                      |
 
 ---
 

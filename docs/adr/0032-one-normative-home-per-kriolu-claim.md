@@ -77,7 +77,7 @@ The data layer is thinner than its schema suggests:
 | Entries with `orthographic_variants`                        | 31 (1.0%)                                            |
 | — of which mechanical accent-only pairs (`altera`/`alterá`) | 25                                                   |
 | — of which real linguistic variants                         | 6                                                    |
-| Duplicate headwords                                         | 1 (`ku`)                                             |
+| Duplicate headwords                                         | 1 (`ku` — a homograph, see below; not a defect)      |
 | `generated_at`                                              | 2026-05-02 (source: `peace-corps-dictionary` v2.0.0) |
 
 Seven verified entries is the entire trust surface, and the provenance of those seven is itself
@@ -95,9 +95,16 @@ case where a curator is correcting the extraction rather than supplementing it. 
 `alupec_verified: false` with `orthographic_variants: ["kasa"]` — the variant link survived, the
 authority claim did not.
 
-The duplicate-`ku` measurement above is the same defect seen from the other side: two `ku` entries
-exist (`confidence: 0.75, verified: false` and `confidence: 1.0, verified: true`) because the only
-way to set a scalar on an existing headword was to append a second record beside it.
+The duplicate-`ku` measurement above is **not** part of this defect. The two records are
+homographs — `ku` "butt" (noun, from the Peace Corps source) and `ku` "and / with" (conjunction,
+from the #171 patch) — and since `WordEntry` is keyed by `word` alone with no sense-disambiguation
+field, two records is the only encoding the schema offers. The `unique_words: 3,195` versus 3,196
+entries gap is that homograph, and is expected rather than drift.
+
+It does, however, expose a latent hazard for the layers below: `apply_wordlist_additions()` builds
+`by_word = {e.word: e for e in entries}`, which keeps only the last record. Any merge or precedence
+mechanism keyed on the headword alone silently targets one arbitrary sense of a homograph. Spec 2's
+concept layer has to carry sense identity, not just spelling.
 
 The consequence #174 identifies still holds: of the 31 entries with variants, 17 point at an
 `alupec_verified: false` canonical, so the natural gate for the variant-correction rule cannot yet
@@ -393,6 +400,25 @@ equivalence machinery grows.
   `apply_wordlist_additions()`; the same failure mode as the `kea.txt` error below, caught the same
   way. The narrower diagnosis is better news for Spec 1 — the fix is a merge-semantics change to an
   existing function, not a new subsystem.
+- **Corrected on review (third instance)** — the same draft folded the duplicate `ku` into the #174
+  story as "the same defect seen from the other side." It is not. The two records are homographs
+  (noun "butt" / conjunction "and-with"), and with `WordEntry` keyed by `word` alone the schema
+  offers no other encoding. Inferred from the confidence values (0.75 vs 1.0) without reading the
+  `english` and `pos` fields — a third instance of asserting from a metric instead of the content,
+  which is the failure mode this ADR is about. Caught during spec-064 discovery, where the proposed
+  remediation would have deleted a legitimate entry. The real finding underneath is different and
+  more useful: headword-keyed merging is lossy on homographs, which constrains Spec 2.
+- **Discovered during spec-064 discovery, not present above** — `SUPPLEMENTAL_WORDS`
+  (`extract_dictionary.py:512`) is a **sixth** home: 36 hardcoded `WordEntry` objects merged into
+  the corpus at `:1153`. Same defect class as `wordlist-additions.json`, in Python rather than JSON,
+  and predating it. The homes table counts five and should count six. It is also the proximate cause
+  of the `kaza` casualty — `kaza` is in both sources, so the additions merge takes the extension
+  path. Spec 064 folds it into the ordered-source model.
+- **Discovered during spec-064 discovery** — `ku` and `y` exist in **neither** curator source; they
+  live only in the generated file, written there by #171. The shipped wordlist is therefore not
+  reproducible from its inputs _today_, and turning on Corollary 1's gate without first migrating
+  them would delete them. #173 is not merely a hazard for future regenerations — it has already
+  happened, and the repo is currently holding the damage in place by not regenerating.
 - **Uncertainty** — the claim that Spec 1 is prerequisite is about _approvals sticking_, not about
   mining. A miner could emit candidates today; they simply could not be durably approved. If Spec 2
   is wanted first for motivation, that ordering is defensible.

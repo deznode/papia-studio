@@ -290,6 +290,16 @@ no prior art in the repo is the authority model itself — the walk-up resolutio
 `text-cli/src/config/` locates _which file_ to read and does not merge competing claims, so it is
 not the precedent it looks like.
 
+> **Spec 1 delivered the authority model as `SOURCES` / `MergePolicy` / `merge_source()`.** The
+> curator-facing account of the resulting order — ranks, policies, the homograph limitation, and how
+> to add an entry — is
+> [Lexicon Build Sources](../skrebe/20-architecture/lexicon-sources.md), whose table is
+> parity-tested against `SOURCES` so it cannot drift from the code. The measured consequence of the
+> rank choice is in
+> [`collision-set.md`](../../arkhe/specs/064-lexicon-build-pipeline/collision-set.md): 18 of the 36
+> supplemental records are inert, which is why that source ranks _below_ extraction while
+> `wordlist-additions.json` ranks above it.
+
 Mining is a maintainer activity; the _shipped_ benefit is downstream. A trustworthy lexicon makes
 lint, proofread, VS Code, and the CLI better **out of the box**, with no new plumbing and no new
 opt-in flags.

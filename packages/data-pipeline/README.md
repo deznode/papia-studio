@@ -41,6 +41,24 @@ uv run python -m src.extract_dictionary extract
 
 **`alupec-wordlist.json` is generated. Never hand-edit it** — the change will be silently reverted by the next `build`, and CI rejects any file that does not match its inputs. To change the corpus, edit a curator source and rebuild.
 
+### The ordered sources
+
+`build` reads three inputs whose precedence is **declared**, in the `SOURCES` table in `src/extract_dictionary.py`. Rank decides conflicts; the order that merge calls happen to appear in does not.
+
+<!-- sources-table:start -->
+
+| Rank | Source                                | Policy             | What it is for                                                             |
+| ---- | ------------------------------------- | ------------------ | -------------------------------------------------------------------------- |
+| -1   | `data/supplemental-words.json`        | `fill-gaps`        | Restore a headword the PDF has but the parser missed. Loses to extraction. |
+| 0    | `data/extraction-stage1.json`         | `base`             | Nothing by hand — regenerated only by `extract`.                           |
+| 1    | `arkhe/audit/wordlist-additions.json` | `curator-override` | Add or correct a normative entry. Wins over extraction.                    |
+
+<!-- sources-table:end -->
+
+The two curator sources sit on **opposite** sides of extraction on purpose: supplementing an extraction and correcting one are different acts. Under `CURATOR_OVERRIDE`, only fields you actually write are applied — omit a field to leave the existing value alone.
+
+Every record carries a `_source_note` explaining why it exists. `_`-prefixed keys are curator metadata and never reach the published wordlist.
+
 ## Why this exists
 
 Kriolu has very little publicly labeled audio. Without a reproducible data pipeline, the ASR model can't improve beyond the Whisper baseline — see [ADR-0007](../../docs/adr/0007-asr-web-first-hybrid.md) for context.

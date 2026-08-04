@@ -31,6 +31,7 @@
 | [`20-architecture/deep-link-contract.md`](./20-architecture/deep-link-contract.md)     | URL shape for Skrebe editor deep-links (canonical contract) |
 | [`20-architecture/integration-strategy.md`](./20-architecture/integration-strategy.md) | Four Primitives architecture                                |
 | [`20-architecture/quality-checks.md`](./20-architecture/quality-checks.md)             | Linter + glossary architecture                              |
+| [`20-architecture/lexicon-sources.md`](./20-architecture/lexicon-sources.md)           | Wordlist build sources, rank order, how to add an entry     |
 | [`20-architecture/flyio-deployment.md`](./20-architecture/flyio-deployment.md)         | Deploy runbook + cost analysis                              |
 | [`30-research/kriolu-resources.md`](./30-research/kriolu-resources.md)                 | ALUPEC references                                           |
 

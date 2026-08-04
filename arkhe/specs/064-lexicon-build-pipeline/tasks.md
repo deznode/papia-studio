@@ -206,7 +206,7 @@ print('OK — only the three #171 entries are missing, as expected')"
 **Type**: task
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-04]
 **Wave**: 3
 **Files**: `arkhe/specs/064-lexicon-build-pipeline/collision-set.md`
@@ -225,11 +225,11 @@ harder way.
 
 #### Acceptance Criteria
 
-- [ ] Collision set computed against the committed artifact — reproducible by anyone, no PDF needed
-- [ ] For each colliding entry, the winning record's origin (extraction vs. supplemental) is recorded
-- [ ] Result written to `arkhe/specs/064-lexicon-build-pipeline/collision-set.md`
-- [ ] All 36 entries accounted for — none lost to a parse gap
-- [ ] Any entry where the _supplemental_ record wins is flagged, since `FILL_GAPS` must reproduce it
+- [x] Collision set computed against the committed artifact — reproducible by anyone, no PDF needed
+- [x] For each colliding entry, the winning record's origin (extraction vs. supplemental) is recorded — **extraction wins all 18**
+- [x] Result written to `arkhe/specs/064-lexicon-build-pipeline/collision-set.md`
+- [x] All 36 entries accounted for — **18 collide, 18 append**; no internal duplicates
+- [x] Any entry where the _supplemental_ record wins is flagged — **zero collisions are won by supplemental**; the 18 appends are the records `FILL_GAPS` must reproduce, and are listed as such
 
 #### Technical Notes
 
@@ -253,7 +253,7 @@ test -f arkhe/specs/064-lexicon-build-pipeline/collision-set.md && \
 **Type**: refactor
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-01, T-04]
 **Wave**: 3
 **Files**: `packages/data-pipeline/src/extract_dictionary.py`, `packages/data-pipeline/data/supplemental-words.json`
@@ -266,14 +266,15 @@ Add the ordered-source model and move the 36 hardcoded entries out of Python int
 
 #### Acceptance Criteria
 
-- [ ] `SOURCES` is an ordered list; each entry declares name, rank, path, policy, and rationale
-- [ ] `FILL_GAPS` reproduces `extend` + dedup-keep-first, **including** the variant-merge side
-      effect at `:625`
-- [ ] All 36 entries live in JSON; the Python constant is deleted
-- [ ] Each entry carries `_source_note` provenance (extraction-loss recovery)
-- [ ] **Wordlist output is byte-identical to T-05's `baseline.json`** — zero diff
-- [ ] The collision set from T-01 is reproduced exactly; no entry flips
-- [ ] Adding a new source requires declaring its rank; there is no path that appends a merge call
+- [x] `SOURCES` is an ordered list; each entry declares name, rank, path, policy, and rationale — validated at import by `_validate_sources()`
+- [x] `FILL_GAPS` reproduces `extend` + dedup-keep-first, **including** the variant-merge side
+      effect at `:625` (currently vacuous — no supplemental record declares `variants` — but
+      implemented and tested)
+- [x] All 36 entries live in JSON; the Python constant is deleted
+- [x] Each entry carries `_source_note` provenance (extraction-loss recovery)
+- [x] **Wordlist output is byte-identical to T-05's `baseline.json`** — zero diff, `cmp` clean
+- [x] The collision set from T-01 is reproduced exactly; no entry flips — locked by `test_collision_set_matches_t01`
+- [x] Adding a new source requires declaring its rank; there is no path that appends a merge call — `merge_source()` is the only merge entry point and dispatches on the declared policy
 
 #### Technical Notes
 
@@ -297,7 +298,7 @@ cd packages/data-pipeline && uv run python -m src.extract_dictionary build -o /t
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-06]
 **Wave**: 3
 **Files**: `packages/data-pipeline/src/extract_dictionary.py`
@@ -309,15 +310,24 @@ a curator scalar lands on an existing headword. This closes #174.
 
 #### Acceptance Criteria
 
-- [ ] Explicitly-provided scalars override: `english`, `pos`, `dialect`, `alupec_verified`,
+- [x] Explicitly-provided scalars override: `english`, `pos`, `dialect`, `alupec_verified`,
       `confidence`, `sense`, `origin`
-- [ ] **Omitted** fields leave the existing value untouched — via `model_fields_set` /
-      `exclude_unset=True`, never a default-value comparison
-- [ ] List fields continue to union, order-preserving
-- [ ] The append path (new headword) is unchanged
-- [ ] Idempotency preserved — running twice yields byte-identical entries
-- [ ] **Exactly one entry changes versus T-05's `baseline.json`: `kaza` gains
-      `alupec_verified: true`.** Any other diff is a bug, not an improvement
+- [x] **Omitted** fields leave the existing value untouched — via `model_fields_set` /
+      `exclude_unset=True`, never a default-value comparison. Both failure modes have a test
+      **verified to fail when the fix is reverted**: a naive override, and a default-value
+      comparison
+- [x] List fields continue to union, order-preserving
+- [x] The append path (new headword) is unchanged — the 5 appended additions entries are bit-identical
+- [x] Idempotency preserved — running twice yields byte-identical entries (`cmp` clean)
+- [x] **Exactly one entry changes versus T-05's `baseline.json`** — `kaza`, and only `kaza`.
+      **Criterion amended at the Wave 3 checkpoint (2026-08-03, operator-approved):** _two_ of its
+      fields move, not one — `alupec_verified` false→true **and** `dialect` badiu→common. The
+      additions record declares `"dialect": "common"` explicitly and FR-002 lists `dialect` among
+      the scalars an explicit curator value must set, so the second field landing is the spec
+      working, not a bug; suppressing it would mean special-casing a field the curator wrote. The
+      other five additions records already ship as `common` because they take the append path —
+      `kaza` was the only one having its value dropped. Everything else is unchanged: `stats`
+      block identical, headword set identical, 3,193 entries, no third field moved anywhere.
 
 #### Technical Notes
 
@@ -344,7 +354,7 @@ cd packages/data-pipeline && uv run python -m src.extract_dictionary build -o /t
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-06, T-07]
 **Wave**: 4
 **Files**: `packages/data-pipeline/tests/test_extract_dictionary.py`
@@ -355,16 +365,26 @@ Cover the merge semantics that are easy to get subtly wrong and impossible to no
 
 #### Acceptance Criteria
 
-- [ ] **Omitted-field test:** an addition omitting `confidence` against an existing `0.9` entry
-      leaves it at `0.9` — the naive-override regression
-- [ ] **`kaza` regression:** existing headword + `alupec_verified: true` → lands
-- [ ] **Idempotency:** merge twice, byte-identical
-- [ ] **`FILL_GAPS` collision:** a supplemental entry colliding with extraction does not override,
-      but its `variants` still merge
-- [ ] **Round-trip:** `variants` survives artifact write/read, and `blank_leaked_glosses` still tags
-      the entries it tags today
-- [ ] **Homograph:** documents current lossy behaviour on `ku` via an explicit test, so a future
-      change to it is a deliberate choice rather than an accident
+- [x] **Omitted-field test:** an addition omitting `confidence` against an existing `0.9` entry
+      leaves it at `0.9` — `test_omitted_field_does_not_clobber_with_a_schema_default`, **verified
+      to fail** under a naive override. Paired with
+      `test_explicitly_setting_a_field_to_its_default_still_applies`, the only test separating
+      `model_fields_set` from a default-value comparison — also verified to fail under the wrong one
+- [x] **`kaza` regression:** existing headword + `alupec_verified: true` → lands — `test_kaza_regression_alupec_verified_lands_on_an_existing_entry`
+- [x] **Idempotency:** merge twice, byte-identical — `test_is_idempotent` on both policies, plus two consecutive full builds compared with `cmp`
+- [x] **`FILL_GAPS` collision:** a supplemental entry colliding with extraction does not override,
+      but its `variants` still merge — `test_colliding_headword_does_not_override_any_field` +
+      `test_colliding_headword_still_unions_variants` + `test_collision_targets_the_first_occurrence`
+- [x] **Round-trip:** `variants` survives artifact write/read, and `blank_leaked_glosses` still tags
+      the entries it tags today. Wave 1 covered this on a 4-entry fixture, which would pass even if
+      the real artifact had lost every variant; `TestArtifactVariantsSurviveIntoLeakageTagging` is the
+      corpus-level version — **1,401 of 3,957** entries carry variants, and the pipeline tags
+      **755 entries across 87 signatures**. Verified to collapse to **0** when variants are stripped
+- [x] **Homograph:** documents current lossy behaviour on `ku` via an explicit test —
+      `test_homograph_targets_the_last_record`. **The two policies disagree on which record they
+      hit**: `CURATOR_OVERRIDE` targets the last (`by_word`), `FILL_GAPS` the first
+      (`deduplicate_entries` keep-first). Both match what they replaced; both are now pinned. This
+      matters directly to T-10
 
 #### Technical Notes
 
@@ -386,7 +406,7 @@ cd packages/data-pipeline && uv run pytest tests/ -v
 **Type**: task
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-06]
 **Wave**: 4
 **Files**: `docs/skrebe/20-architecture/lexicon-sources.md`, `packages/data-pipeline/tests/`
@@ -398,11 +418,14 @@ ADR about not restating content should not ship a hand-maintained copy of its ow
 
 #### Acceptance Criteria
 
-- [ ] Doc lists every source in rank order with its policy and what it is for
-- [ ] Doc states the homograph limitation (headword-keyed merge targets one arbitrary sense)
-- [ ] Doc explains how to add a curator entry, and when to use which source
-- [ ] A test asserts the documented table matches `SOURCES`; drift fails CI
-- [ ] Linked from `docs/adr/0032-one-normative-home-per-kriolu-claim.md`
+- [x] Doc lists every source in rank order with its policy and what it is for — `docs/skrebe/20-architecture/lexicon-sources.md`
+- [x] Doc states the homograph limitation, **including that the two policies target opposite ends** (first vs. last record)
+- [x] Doc explains how to add a curator entry, and when to use which source — decision table keyed on intent, not on convenience
+- [x] A test asserts the documented table matches `SOURCES`; drift fails CI — `test_sources_doc_parity`,
+      parametrized over **both** copies (the new doc and the `packages/data-pipeline/README.md` table
+      added in Wave 3, which would otherwise have been a second drift source). Verified to fail on a
+      changed rank and on a renamed policy, and verified to survive prettier's table realignment
+- [x] Linked from `docs/adr/0032-one-normative-home-per-kriolu-claim.md`, and registered in `docs/skrebe/README.md`'s Key Documents index
 
 #### Verification
 

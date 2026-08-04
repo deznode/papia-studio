@@ -44,10 +44,11 @@ import re
 import sys
 from collections import Counter
 from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 if TYPE_CHECKING:  # docling is an `extract`-only dependency — see build_converter()
     from docling.document_converter import DocumentConverter
@@ -242,6 +243,206 @@ def load_artifact(artifact_path: Path) -> ExtractionArtifact:
         )
 
     return ExtractionArtifact(**raw)
+
+
+# --- Ordered build sources (spec 064 FR-008) ------------------------------------
+#
+# Precedence is DECLARED here rather than inferred from the order merge calls happen
+# to appear in `build_wordlist()`. Adding an input means adding a row below with an
+# explicit rank and policy — there is no path that appends another merge call.
+#
+# The two curator sources sit on OPPOSITE sides of extraction, which is the whole
+# reason ranking them is necessary: *supplementing* an extraction and *correcting*
+# one are different acts with different authority. Before spec 064 that distinction
+# was encoded accidentally, through list position and dedup order.
+#
+# See `arkhe/specs/064-lexicon-build-pipeline/collision-set.md` for the measured
+# consequences, and `docs/skrebe/20-architecture/lexicon-sources.md` for the
+# curator-facing version.
+
+_PACKAGE_ROOT = Path(__file__).parent.parent
+_REPO_ROOT = _PACKAGE_ROOT.parent.parent
+
+
+class MergePolicy(StrEnum):
+    """How a source's records combine with the entries already in the pipeline."""
+
+    BASE = "base"
+    """Establishes the entry list. Loaded, never merged."""
+
+    FILL_GAPS = "fill-gaps"
+    """New headwords only. An existing headword keeps every field; variants union."""
+
+    CURATOR_OVERRIDE = "curator-override"
+    """Explicitly-set fields win over the existing record; list fields union."""
+
+
+class Source(BaseModel):
+    """One declared build input: what it is, where it sits in the order, and why.
+
+    Deliberately carries no `load()`: a BASE source is a frozen artifact and a curator
+    source is a JSON array of partial records, and they deserialize to different shapes.
+    Callers use `load_artifact()` or `load_curator_source()` explicitly.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    name: str = Field(description="Stable identifier used by `get_source()` and the docs")
+    rank: int = Field(description="Authority relative to extraction, which is rank 0")
+    path: Path = Field(description="Absolute path to the checked-in source file")
+    policy: MergePolicy
+    rationale: str = Field(description="Why this source exists and why it holds this rank")
+
+
+class CuratorRecord(BaseModel):
+    """A record from a curator source: every field optional except `word`.
+
+    Distinct from `WordEntry` on purpose. `WordEntry.english` is required, but a curator
+    extending an existing headword should not have to restate its gloss just to set
+    `alupec_verified` — and if they did, FR-002's "omitted fields are left untouched"
+    contract would have nothing to describe.
+
+    A separate model keeps both halves of what the merge needs:
+
+    * Pydantic still rejects the shape footgun where a bare `"orthographic_variants":
+      "kaza"` is iterated into character-level variants (`["k","a","z","a"]`).
+    * `model_fields_set` still records exactly which fields the curator wrote, which is
+      the only way to tell "explicitly set to the default" from "not mentioned" — the
+      `WordEntry` defaults (`alupec_verified=False`, `confidence=0.8`, `dialect="badiu"`)
+      make those indistinguishable by value.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    word: str
+    english: str | None = None
+    variants: list[str] | None = None
+    pos: str | None = None
+    dialect: str | None = None
+    alupec_verified: bool | None = None
+    confidence: float | None = None
+    sense: str | None = None
+    origin: str | None = None
+    dialect_variants: DialectVariants | None = None
+    orthographic_variants: list[str] | None = None
+    synonyms: list[str] | None = None
+
+    def to_word_entry(self) -> WordEntry:
+        """Materialize a full entry for the append path (headword not already present).
+
+        Only explicitly-set fields are passed through, so `WordEntry`'s own defaults fill
+        the rest — an omitted `confidence` becomes 0.8 because that is the schema default,
+        not because the curator asked for it.
+        """
+        data = self.model_dump(exclude_unset=True)
+        if data.get("english") is None:
+            raise ValueError(
+                f"Curator record for {self.word!r} introduces a new headword but omits "
+                "`english`. Omitting fields is only meaningful when extending an entry "
+                "that already exists."
+            )
+        return WordEntry(**data)
+
+
+def load_curator_source(path: Path) -> list[CuratorRecord]:
+    """Parse a curator source: a JSON array of partial WordEntry-shaped objects.
+
+    `_`-prefixed keys are curator-only metadata (`_source_note` carries provenance per
+    FR-008) and are stripped before validation so they never reach the published wordlist.
+
+    Validation failures are re-raised with the file and array index attached. Pydantic
+    names the model and the field but not the document, which is not much help to a
+    curator holding a hand-edited JSON file.
+    """
+    with open(path, encoding="utf-8") as handle:
+        raw = json.load(handle)
+
+    if not isinstance(raw, list):
+        raise ValueError(f"{path} must contain a JSON array of WordEntry-shaped objects")
+
+    records: list[CuratorRecord] = []
+    for index, item in enumerate(raw):
+        if not isinstance(item, dict):
+            kind = type(item).__name__
+            raise ValueError(f"{path}[{index}] must be a JSON object; got {kind}")
+        sanitized = {k: v for k, v in item.items() if not k.startswith("_")}
+        try:
+            records.append(CuratorRecord(**sanitized))
+        except ValidationError as exc:
+            word = sanitized.get("word", "<no `word`>")
+            raise ValueError(f"{path}[{index}] (word={word!r}) is invalid:\n{exc}") from exc
+
+    return records
+
+
+SOURCES: list[Source] = [
+    Source(
+        name="supplemental-words",
+        rank=-1,
+        path=_PACKAGE_ROOT / "data" / "supplemental-words.json",
+        policy=MergePolicy.FILL_GAPS,
+        rationale=(
+            "Headwords the source PDF contains but Docling's markdown layout places where "
+            "the line parser misses them. Recovers extraction losses, so it must LOSE to "
+            "extraction on a collision: 18 of its 36 records are already superseded by a "
+            "better extraction record, and granting it override authority would rewrite "
+            "their english/pos/dialect/confidence. Measured in collision-set.md."
+        ),
+    ),
+    Source(
+        name="extraction",
+        rank=0,
+        path=_PACKAGE_ROOT / "data" / "extraction-stage1.json",
+        policy=MergePolicy.BASE,
+        rationale=(
+            "Frozen stage-1 output of the Peace Corps dictionary — the corpus itself. "
+            "Regenerated only by an explicit `extract` run, which needs the PDF and docling."
+        ),
+    ),
+    Source(
+        name="wordlist-additions",
+        rank=1,
+        path=_REPO_ROOT / "arkhe" / "audit" / "wordlist-additions.json",
+        policy=MergePolicy.CURATOR_OVERRIDE,
+        rationale=(
+            "Normative curator corrections — ALUPEC rulings and ADR-0011 close-out entries. "
+            "Outranks extraction because a curator asserting `alupec_verified: true` must "
+            "not be silently downgraded to a variant union (#174)."
+        ),
+    ),
+]
+
+
+def get_source(name: str) -> Source:
+    """Look up a declared source by name."""
+    for source in SOURCES:
+        if source.name == name:
+            return source
+    raise KeyError(f"No source named {name!r}; declared: {[s.name for s in SOURCES]}")
+
+
+def _validate_sources(sources: list[Source]) -> None:
+    """Reject a SOURCES table that cannot define a total order.
+
+    Runs at import. A duplicate rank or a second BASE would make conflict resolution
+    depend on declaration order again, which is exactly what FR-008 removes.
+    """
+    names = [s.name for s in sources]
+    if len(set(names)) != len(names):
+        raise ValueError(f"SOURCES names must be unique; got {names}")
+
+    ranks = [s.rank for s in sources]
+    if len(set(ranks)) != len(ranks):
+        raise ValueError(f"SOURCES ranks must be unique; got {ranks}")
+    if ranks != sorted(ranks):
+        raise ValueError(f"SOURCES must be declared in ascending rank order; got {ranks}")
+
+    bases = [s.name for s in sources if s.policy is MergePolicy.BASE]
+    if len(bases) != 1:
+        raise ValueError(f"Exactly one BASE source is required; got {bases}")
+
+
+_validate_sources(SOURCES)
 
 
 # POS abbreviation mapping from dictionary format
@@ -647,52 +848,6 @@ def extract_from_docling(pdf_path: Path) -> list[WordEntry]:
     return all_entries
 
 
-# Manually curated entries for legitimate Kriolu words lost due to Docling
-# layout changes with the current pipeline config. These exist in the PDF but
-# Docling's markdown output places them differently, causing parser misses.
-# confidence=0.9 distinguishes supplemental entries from extracted ones (1.0/0.95).
-SUPPLEMENTAL_WORDS: list[WordEntry] = [
-    # Critical — required by downstream text-core tests
-    WordEntry(word="abandona", english="Abandon", pos="verb", confidence=0.9),
-    WordEntry(word="kaza", english="House", pos="noun", confidence=0.9),
-    WordEntry(word="familha", english="Family", pos="noun", confidence=0.9),
-    # Remaining legitimate losses from old extraction
-    WordEntry(word="abensua", english="Bless", pos="verb", confidence=0.9),
-    WordEntry(word="adijetivu", english="Adjective", pos="noun", confidence=0.9),
-    WordEntry(word="adikiri", english="Acquire", pos="verb", confidence=0.9),
-    WordEntry(word="akordu", english="Agreement", pos="noun", confidence=0.9),
-    WordEntry(word="aparelhu di cd", english="CD player", pos="noun", confidence=0.9),
-    WordEntry(word="axix", english="Hashish", pos="noun", confidence=0.9),
-    WordEntry(word="baradju", english="Card", pos="noun", confidence=0.9),
-    WordEntry(word="demokrasia", english="Democracy", pos="noun", confidence=0.9),
-    WordEntry(word="derete", english="DDT", pos="noun", confidence=0.9),
-    WordEntry(word="dizaseti", english="Seventeen", pos="adj", confidence=0.9),
-    WordEntry(word="dogola", english="Decapitate", pos="verb", confidence=0.9),
-    WordEntry(word="folga", english="Day off", pos="noun", confidence=0.9),
-    WordEntry(word="guarda di siguransa", english="Security guard", pos="noun", confidence=0.9),
-    WordEntry(word="induvidu", english="Individual", pos="noun", confidence=0.9),
-    WordEntry(word="ingis", english="Sustain", pos="verb", confidence=0.9),
-    WordEntry(word="inutil", english="Useless", pos="adj", confidence=0.9),
-    WordEntry(word="kapasidadi", english="Capacity", pos="noun", confidence=0.9),
-    WordEntry(word="kaxa automatiku", english="ATM", pos="noun", confidence=0.9),
-    WordEntry(word="koloka", english="Set", pos="verb", confidence=0.9),
-    WordEntry(word="lakrau", english="Scorpion", pos="noun", confidence=0.9),
-    WordEntry(word="lobu", english="Godchild", pos="noun", confidence=0.9),
-    WordEntry(word="moku", english="All", pos="adv", confidence=0.9),
-    WordEntry(word="nhordés", english="God", pos="noun", confidence=0.9),
-    WordEntry(word="padri", english="Priest", pos="noun", confidence=0.9),
-    WordEntry(word="parida", english="Mirror", pos="noun", confidence=0.9),
-    WordEntry(word="petu kasadu", english="Asthma", pos="noun", confidence=0.9),
-    WordEntry(word="pintxa", english="Interest", pos="verb", confidence=0.9),
-    WordEntry(word="setimu", english="Seventh", pos="adj", confidence=0.9),
-    WordEntry(word="setenta", english="Seventy", pos="adj", confidence=0.9),
-    WordEntry(word="séti", english="Seven", pos="adj", confidence=0.9),
-    WordEntry(word="sonbra", english="Shade", pos="noun", confidence=0.9),
-    WordEntry(word="zebra", english="Zebra", pos="noun", confidence=0.9),
-    WordEntry(word="zéru", english="Zero", pos="adj", confidence=0.9),
-]
-
-
 def clean_entries(entries: list[WordEntry]) -> list[WordEntry]:
     """Post-extraction cleanup: strip POS prefixes, remove garbage, fix variants."""
     cleaned: list[WordEntry] = []
@@ -1052,34 +1207,148 @@ def _extend_unique(target: list[str], additions: list[str]) -> None:
             seen.add(item)
 
 
-def _coerce_addition_str_list(value: Any, *, field: str, word: str) -> list[str]:
-    """Validate that an addition's variant field is a list of strings.
+def merge_source(
+    entries: list[WordEntry],
+    incoming: list[CuratorRecord],
+    policy: MergePolicy,
+) -> list[WordEntry]:
+    """Combine a source's records into the pipeline entry list under a declared policy.
 
-    The existing-entry merge path in `apply_wordlist_additions` bypasses
-    Pydantic, so a curator typo like `"orthographic_variants": "kaza"` would
-    otherwise reach `list(...)` and become character-level variants
-    (`["k","a","z","a"]`), silently corrupting the wordlist. Raise instead.
+    The single merge entry point required by FR-008: what a source can do to the corpus
+    is determined by its declared `MergePolicy`, not by where its call sits in
+    `build_wordlist()`.
     """
-    if value is None:
-        return []
-    if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
-        raise ValueError(
-            f"Addition for {word!r} field {field!r} must be a list of strings; got {value!r}"
-        )
-    return value
+    if policy is MergePolicy.BASE:
+        raise ValueError("BASE establishes the entry list — it is loaded, not merged")
+    if policy is MergePolicy.FILL_GAPS:
+        return _merge_fill_gaps(entries, incoming)
+    return _merge_curator_override(entries, incoming)
+
+
+def _merge_fill_gaps(entries: list[WordEntry], incoming: list[CuratorRecord]) -> list[WordEntry]:
+    """New headwords only; an existing headword keeps every field but unions variants.
+
+    Reproduces exactly what `entries.extend(SUPPLEMENTAL_WORDS)` followed by
+    `deduplicate_entries()` (keep-first) did before spec 064. A colliding record is
+    discarded except for its `variants`, which merge into the record that won — the
+    side effect at `deduplicate_entries` that is easy to miss.
+
+    That variant union currently moves nothing, because no supplemental record declares
+    `variants`. It is implemented anyway: it is part of the policy contract, and a
+    curator adding a variant to a colliding entry would otherwise have it silently
+    dropped with no error.
+
+    `to_word_entry()` builds a fresh object per appended record, so the source's own
+    records never enter the pipeline. That matters because later stages mutate
+    `WordEntry` objects in place and an appended record ends up IN the output list —
+    sharing objects would let one build's mutations leak into the next call within the
+    same process.
+    """
+    first_by_word: dict[str, WordEntry] = {}
+    for entry in entries:
+        first_by_word.setdefault(entry.word, entry)
+
+    for record in incoming:
+        existing = first_by_word.get(record.word)
+        if existing is None:
+            adopted = record.to_word_entry()
+            entries.append(adopted)
+            first_by_word[record.word] = adopted
+            continue
+        _extend_unique(existing.variants, record.variants or [])
+
+    return entries
+
+
+#: Scalars a curator can overwrite on an existing entry (spec 064 FR-002).
+#: `word` is the merge key, not a value. `dialect_variants` and the list fields union
+#: instead — a curator adding a variant is adding to a set, not replacing one.
+_CURATOR_OVERRIDE_SCALARS = (
+    "english",
+    "pos",
+    "dialect",
+    "alupec_verified",
+    "confidence",
+    "sense",
+    "origin",
+)
+
+
+def _merge_curator_override(
+    entries: list[WordEntry], incoming: list[CuratorRecord]
+) -> list[WordEntry]:
+    """Explicitly-set fields win over the existing record; list fields union.
+
+    This is the policy that closes #174. The path it replaces unioned list fields and
+    left every scalar untouched, so a curator asserting `alupec_verified: true` on an
+    existing headword was silently downgraded to a no-op — and whether a headword was
+    "existing" depended on whether a *lower-ranked* source had already appended it.
+
+    **Only fields the curator actually wrote are applied.** `WordEntry`'s defaults
+    (`alupec_verified=False`, `confidence=0.8`, `dialect="badiu"`) make "set to the
+    default" and "not mentioned" indistinguishable by value, so an addition that simply
+    omits `confidence` would otherwise downgrade an existing 0.9 entry to 0.8.
+    `model_fields_set` is the only thing that can tell them apart — never compare
+    against the default.
+
+    `variants` is deliberately NOT unioned here, unlike under `FILL_GAPS`. It is legacy
+    in-memory state excluded from the published wordlist, and every stage that reads it
+    (`clean_entries`, `deduplicate_entries`, `blank_leaked_glosses`) has already run by
+    the time this merge executes. Accepting it would be an empty promise.
+
+    Idempotent: overriding with the same values is a no-op and `_extend_unique` skips
+    duplicates.
+    """
+    # Last record wins on a homograph, preserving pre-064 behaviour. This is the
+    # documented limitation in FR-002: `ku` has two senses and a curator entry keyed on
+    # the bare headword targets whichever one this dict retained. Sense-aware keying is
+    # ADR-0032 Spec 2's concern — the concept layer has to carry sense identity first.
+    by_word = {e.word: e for e in entries}
+    appended = 0
+    extended = 0
+
+    for record in incoming:
+        existing = by_word.get(record.word)
+        if existing is None:
+            adopted = record.to_word_entry()
+            entries.append(adopted)
+            by_word[record.word] = adopted
+            appended += 1
+            continue
+
+        declared = record.model_fields_set
+
+        if "english" in declared and record.english is None:
+            raise ValueError(
+                f"Curator record for {record.word!r} sets `english` to null, but every "
+                "entry needs a gloss. Omit the field to leave the existing one alone."
+            )
+
+        for field in _CURATOR_OVERRIDE_SCALARS:
+            if field in declared:
+                setattr(existing, field, getattr(record, field))
+
+        _extend_unique(existing.orthographic_variants, record.orthographic_variants or [])
+        _extend_unique(existing.synonyms, record.synonyms or [])
+        if record.dialect_variants is not None:
+            _extend_unique(existing.dialect_variants.badiu, record.dialect_variants.badiu)
+            _extend_unique(existing.dialect_variants.sanpajudu, record.dialect_variants.sanpajudu)
+
+        extended += 1
+
+    print(f"Wordlist additions: {appended} new entry(ies), {extended} existing entry(ies) extended")
+    return entries
 
 
 def apply_wordlist_additions(
     entries: list[WordEntry],
     additions_path: Path,
 ) -> list[WordEntry]:
-    """Merge hand-curated entries from a JSON additions file into the wordlist.
+    """Merge the hand-curated additions source at `CURATOR_OVERRIDE` authority.
 
     Companion to `apply_typed_variants_from_csv`: the CSV path injects
-    classifier-derived variants on already-extracted entries; this path injects
-    or extends entries that the source dictionary lacks (e.g., common verbs
-    missing as standalone headwords) or links orthographic variants the
-    classifier couldn't capture (because both forms aren't in the wordSet).
+    classifier-derived variants onto already-extracted entries; this path injects
+    entries the source dictionary lacks, and corrects ones it got wrong.
 
     Schema (`arkhe/audit/wordlist-additions.json` — array of objects):
         {
@@ -1092,96 +1361,22 @@ def apply_wordlist_additions(
           "dialect_variants": {"badiu": [], "sanpajudu": []},
           "orthographic_variants": ["trabaja"],
           "synonyms": [],
-          "_source_note": "ALUPEC: dj is canonical for /dʒ/."
+          "_source_note": "ALUPEC: dj is canonical for /d\u0292/."
         }
 
-    Merge rules:
-        - If `addition.word` already in `entries`: extend `orthographic_variants`,
-          `synonyms`, `dialect_variants.badiu`, `dialect_variants.sanpajudu` via
-          set-union (order-preserving). Other fields on the existing entry are
-          left untouched.
-        - Else: append a new WordEntry validated by Pydantic.
+    Every field except `word` may be omitted; an omitted field leaves the existing value
+    untouched. See `_merge_curator_override` for the merge semantics and why "omitted"
+    cannot be inferred from the value.
 
-    The `_source_note` field is curator-only metadata and is dropped before
-    Pydantic validation so it never reaches the JSON output.
-
-    File-absent / file-empty cases are no-ops (silent). Idempotent: running
-    twice produces byte-identical entries.
+    File-absent is a silent no-op — unlike the supplemental source, which is required.
+    Idempotent: running twice produces byte-identical entries.
     """
     if not additions_path.exists():
         print(f"Skipping wordlist additions (no file at {additions_path})")
         return entries
 
-    with open(additions_path, encoding="utf-8") as f:
-        raw = json.load(f)
-    if not isinstance(raw, list):
-        raise ValueError(f"{additions_path} must contain a JSON array of WordEntry-shaped objects")
-
-    by_word = {e.word: e for e in entries}
-    appended = 0
-    extended = 0
-
-    for raw_entry in raw:
-        if not isinstance(raw_entry, dict):
-            kind = type(raw_entry).__name__
-            raise ValueError(f"Each entry in {additions_path} must be a JSON object; got {kind}")
-        # Strip curator-only metadata before Pydantic parses (model is non-strict
-        # so unknown keys are ignored, but explicit removal makes intent loud).
-        sanitized = {k: v for k, v in raw_entry.items() if not k.startswith("_")}
-        word = sanitized.get("word")
-        if not isinstance(word, str) or not word:
-            raise ValueError(f"Addition entry missing valid `word`: {raw_entry!r}")
-
-        existing = by_word.get(word)
-        if existing is None:
-            # New entry: full Pydantic validation.
-            new_entry = WordEntry(**sanitized)
-            entries.append(new_entry)
-            by_word[word] = new_entry
-            appended += 1
-            continue
-
-        # Existing entry: extend variant lists via set-union. Other scalar
-        # fields are preserved (curator can't silently rewrite the canonical
-        # gloss/pos through this path — that would be a data-quality footgun).
-        # Each list field is shape-validated via `_coerce_addition_str_list`
-        # to avoid the Pydantic-bypass footgun where a bare string would be
-        # silently iterated into character-level variants.
-        addition_dialect = sanitized.get("dialect_variants") or {}
-        if isinstance(addition_dialect, dict):
-            _extend_unique(
-                existing.dialect_variants.badiu,
-                _coerce_addition_str_list(
-                    addition_dialect.get("badiu"),
-                    field="dialect_variants.badiu",
-                    word=word,
-                ),
-            )
-            _extend_unique(
-                existing.dialect_variants.sanpajudu,
-                _coerce_addition_str_list(
-                    addition_dialect.get("sanpajudu"),
-                    field="dialect_variants.sanpajudu",
-                    word=word,
-                ),
-            )
-
-        _extend_unique(
-            existing.orthographic_variants,
-            _coerce_addition_str_list(
-                sanitized.get("orthographic_variants"),
-                field="orthographic_variants",
-                word=word,
-            ),
-        )
-        _extend_unique(
-            existing.synonyms,
-            _coerce_addition_str_list(sanitized.get("synonyms"), field="synonyms", word=word),
-        )
-        extended += 1
-
-    print(f"Wordlist additions: {appended} new entry(ies), {extended} existing entry(ies) extended")
-    return entries
+    source = get_source("wordlist-additions")
+    return merge_source(entries, load_curator_source(additions_path), source.policy)
 
 
 def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
@@ -1207,6 +1402,7 @@ def build_wordlist(
     variant_classification_csv: Path | None = None,
     dialect_curated_csv: Path | None = None,
     orthographic_curated_csv: Path | None = None,
+    supplemental_words: Path | None = None,
     wordlist_additions: Path | None = None,
     verbose: bool = False,
 ) -> WordList:
@@ -1237,17 +1433,27 @@ def build_wordlist(
     # Quality verification — flag issues and adjust confidence scores
     entries = verify_entries(entries)
 
-    # Merge supplemental words (legitimate entries lost due to Docling layout changes).
+    # Merge the supplemental source at FILL_GAPS authority (spec 064 FR-004/FR-008).
+    # It recovers extraction losses, so it LOSES to extraction on a headword collision —
+    # 18 of its 36 records already do. Granting it override authority would rewrite their
+    # english/pos/dialect/confidence and silently change the corpus. See collision-set.md.
     #
-    # Deep-copied deliberately (spec 064 T-04). Later stages mutate entry objects in
-    # place, and a non-colliding supplemental entry ends up IN the output list — so
-    # passing the module-level constants through directly would let one build's mutations
-    # leak into the next call within the same process. Harmless for a one-shot CLI run,
-    # fatal for the T-05 determinism test that builds twice.
-    entries.extend(e.model_copy(deep=True) for e in SUPPLEMENTAL_WORDS)
+    # Unlike `wordlist_additions`, a missing file is an ERROR rather than a no-op: this
+    # source contributes 18 headwords that exist nowhere else, so degrading quietly would
+    # drop them from the shipped wordlist and, post-T-11, break the CI gate with a diff
+    # that points at the output rather than at the missing input.
+    supplemental = get_source("supplemental-words")
+    supplemental_path = supplemental_words if supplemental_words is not None else supplemental.path
+    if not supplemental_path.exists():
+        raise FileNotFoundError(
+            f"Required build source {supplemental.name!r} not found at {supplemental_path}. "
+            "It is a checked-in input, not an optional one."
+        )
+    supplemental_records = load_curator_source(supplemental_path)
+    entries = merge_source(entries, supplemental_records, supplemental.policy)
     log(
-        f"After supplemental merge: {len(entries)} entries "
-        f"(+{len(SUPPLEMENTAL_WORDS)} supplemental)"
+        f"After supplemental merge ({supplemental.policy}): {len(entries)} entries "
+        f"(from {len(supplemental_records)} supplemental records)"
     )
 
     # Deduplicate
@@ -1358,6 +1564,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         variant_classification_csv=args.variant_classification_csv,
         dialect_curated_csv=args.dialect_curated_csv,
         orthographic_curated_csv=args.orthographic_curated_csv,
+        supplemental_words=args.supplemental_words,
         wordlist_additions=args.wordlist_additions,
         verbose=True,
     )
@@ -1377,21 +1584,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Build the ALUPEC wordlist from the Peace Corps Dictionary"
     )
-    repo_root = Path(__file__).parent.parent.parent.parent
-    default_input = repo_root / "docs" / "english-kriolu-dictionary.pdf"
-    default_artifact = Path(__file__).parent.parent / "data" / "extraction-stage1.json"
-    default_output = (
-        Path(__file__).parent.parent.parent
-        / "text-core"
-        / "src"
-        / "alupec"
-        / "alupec-wordlist.json"
-    )
-    audit_dir = repo_root / "arkhe" / "audit"
+    default_input = _REPO_ROOT / "docs" / "english-kriolu-dictionary.pdf"
+    default_output = _PACKAGE_ROOT.parent / "text-core" / "src" / "alupec" / "alupec-wordlist.json"
+    audit_dir = _REPO_ROOT / "arkhe" / "audit"
     default_variant_csv = audit_dir / "variant-classification.csv"
     default_dialect_curated_csv = audit_dir / "dialect-residual-curated.csv"
     default_ortho_curated_csv = audit_dir / "orthographic-residual-curated.csv"
-    default_wordlist_additions = audit_dir / "wordlist-additions.json"
+
+    # Source paths come from the SOURCES declaration, so the CLI cannot drift from it.
+    default_artifact = get_source("extraction").path
+    default_supplemental = get_source("supplemental-words").path
+    default_wordlist_additions = get_source("wordlist-additions").path
 
     subparsers = parser.add_subparsers(dest="command", required=True)
 
@@ -1455,6 +1658,16 @@ def main() -> int:
             "Path to orthographic-bucket curation CSV; rows with decision=drop are "
             "excluded from typed orthographic_variants. Optional — missing file disables "
             "curation gating."
+        ),
+    )
+    build.add_argument(
+        "--supplemental-words",
+        type=Path,
+        default=default_supplemental,
+        help=(
+            "Path to the supplemental-words source (FILL_GAPS, rank -1). Recovers headwords "
+            "lost to Docling layout; loses to extraction on a collision. Required — a missing "
+            "file is an error, not a no-op, because 18 of its records exist nowhere else."
         ),
     )
     build.add_argument(

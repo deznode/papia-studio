@@ -217,9 +217,13 @@ repo-wide CI policy change. T-12 awaits authorization to push.
 
 ## Git State
 
-- **Branch:** `main`
-- **Last commit:** `62df3d8` (Waves 3–4)
-- **Wave 5 is uncommitted.**
+- **Branch:** `feat/064-lexicon-build-pipeline`
+- **Last commit:** `d3e07fa` (Wave 5 — T-10, T-11)
+- **All of spec 064 moved off `main` (2026-08-04).** Waves 1–4 had been committed straight to
+  `main`, but none of it was ever pushed, so all 11 commits — including `43dcc28`, the ADR-0032
+  adoption that opens the program — were moved onto this branch and `main` was reset to
+  `origin/main` (`9502f3f`). No remote history was rewritten; nothing was lost.
+- **Not pushed.** T-12 is what needs the push.
 
 ---
 

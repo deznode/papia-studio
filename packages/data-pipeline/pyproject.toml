@@ -12,11 +12,18 @@ dependencies = [
     "soundfile>=0.12",
     "pydub>=0.25",
     "tqdm>=4.66",
-    "docling>=2.0",
     "pydantic>=2.0",
 ]
 
 [project.optional-dependencies]
+# `extract`-only (spec 064 / ADR-0032). The `build` half of the pipeline — and the CI
+# reproducibility gate — runs from the committed extraction artifact and must not pull
+# docling (or its torch/transformers tail). Re-extracting the artifact from the PDF
+# needs `uv sync --extra extract`.
+extract = [
+    "docling>=2.0",
+]
+
 mfa = [
     "montreal-forced-aligner>=3.0",
 ]
@@ -27,3 +34,14 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src"]
+
+# Mirrors the root config. mypy does NOT walk up to the repo root for configuration, so
+# without this block `mypy src` run from inside the package silently drops to non-strict
+# and cannot resolve the `extract`-only docling import.
+[tool.mypy]
+python_version = "3.11"
+strict = true
+
+[[tool.mypy.overrides]]
+module = "docling.*"
+ignore_missing_imports = true

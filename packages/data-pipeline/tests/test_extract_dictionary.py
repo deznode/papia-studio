@@ -2050,6 +2050,62 @@ class TestMergeSourceCuratorOverride:
         self._merge(entries, record)
         assert [e.model_dump() for e in entries] == once
 
+    def test_new_sense_appends_instead_of_merging(self):
+        """The homograph escape hatch (T-10, FR-003).
+
+        Without it there is no way to add a second sense: the append path fires only when
+        the headword is absent, so a `ku` conjunction record would overwrite the noun.
+        """
+        noun = WordEntry(word="ku", english="Butt", pos="noun", confidence=0.75)
+        entries = [noun]
+        self._merge(
+            entries,
+            CuratorRecord(
+                word="ku", english="and / with", pos="conj", alupec_verified=True, new_sense=True
+            ),
+        )
+
+        assert len(entries) == 2
+        assert (noun.english, noun.pos, noun.confidence) == ("Butt", "noun", 0.75)
+        assert (entries[1].english, entries[1].pos) == ("and / with", "conj")
+        assert entries[1].alupec_verified is True
+
+    def test_without_new_sense_the_same_record_would_destroy_the_noun(self):
+        """States the failure `_new_sense` exists to prevent, so the reason stays visible."""
+        noun = WordEntry(word="ku", english="Butt", pos="noun", confidence=0.75)
+        entries = [noun]
+        self._merge(entries, CuratorRecord(word="ku", english="and / with", pos="conj"))
+
+        assert len(entries) == 1
+        assert noun.english == "and / with"  # the noun sense is gone
+
+    def test_new_sense_still_requires_a_gloss(self):
+        with pytest.raises(ValueError, match="introduces a new headword but omits"):
+            self._merge(
+                [WordEntry(word="ku", english="Butt")],
+                CuratorRecord(word="ku", pos="conj", new_sense=True),
+            )
+
+    def test_new_sense_is_merge_control_and_never_reaches_output(self):
+        entries: list[WordEntry] = []
+        self._merge(entries, CuratorRecord(word="ku", english="and / with", new_sense=True))
+        assert "new_sense" not in entries[0].model_dump()
+
+    def test_new_sense_is_read_from_the_underscore_curator_key(self, tmp_path: Path):
+        path = tmp_path / "s.json"
+        path.write_text(
+            json.dumps(
+                [
+                    {"word": "ku", "english": "and / with", "_new_sense": True},
+                    {"word": "y", "english": "and"},
+                ]
+            ),
+            encoding="utf-8",
+        )
+        records = load_curator_source(path)
+        assert records[0].new_sense is True
+        assert records[1].new_sense is False
+
     def test_homograph_targets_the_last_record(self):
         """Documents today's lossy behaviour so a future change to it is deliberate.
 
@@ -2169,6 +2225,39 @@ class TestSourcesDocParity:
         doc = (self.REPO_ROOT / self.DOCS[0]).read_text(encoding="utf-8")
         missing = [p.value for p in MergePolicy if p.value not in doc]
         assert not missing, f"MergePolicy values absent from lexicon-sources.md: {missing}"
+
+
+class TestHandPatchReconciliation:
+    """#171's hand-patched entries must now come from a curator source (T-10, FR-003).
+
+    The shipped wordlist carried `i`, `ku` (conj) and `y` in a form no build could
+    reproduce — they were written straight into the generated file, which is #173. These
+    assert they are reproducible, and that reproducing them did not cost the `ku` noun.
+    """
+
+    ADDITIONS = get_source("wordlist-additions").path
+
+    def test_all_three_patched_entries_are_in_the_curator_source(self):
+        records = {r.word: r for r in load_curator_source(self.ADDITIONS)}
+        assert {"i", "ku", "y"} <= set(records)
+
+    def test_ku_opts_into_new_sense_and_the_others_do_not(self):
+        records = {r.word: r for r in load_curator_source(self.ADDITIONS)}
+        assert records["ku"].new_sense is True, "without this the `ku` noun is destroyed"
+        assert records["y"].new_sense is False
+        assert records["i"].new_sense is False
+
+    def test_i_stays_attested_but_not_endorsed(self):
+        """FR-003: flipping this asserts a claim the curator explicitly declined to make."""
+        records = {r.word: r for r in load_curator_source(self.ADDITIONS)}
+        assert records["i"].alupec_verified is False
+        assert records["i"].confidence == 1.0
+        assert records["y"].alupec_verified is True
+
+    def test_every_record_carries_source_note_provenance(self):
+        raw = json.loads(self.ADDITIONS.read_text(encoding="utf-8"))
+        missing = [r["word"] for r in raw if not r.get("_source_note", "").strip()]
+        assert not missing, f"records without provenance: {missing}"
 
 
 class TestArtifactVariantsSurviveIntoLeakageTagging:

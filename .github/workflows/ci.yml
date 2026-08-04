@@ -1,18 +1,16 @@
 name: CI
 
+# Markdown is deliberately NOT in paths-ignore any more (spec 064 T-09). Two docs now
+# carry a machine-checked contract — `docs/skrebe/20-architecture/lexicon-sources.md` and
+# `packages/data-pipeline/README.md` hold source tables that `test_sources_doc_parity`
+# asserts against `SOURCES`. With the old `docs/**` / `**/*.md` filters, a PR editing only
+# those tables skipped CI entirely, so the parity test could never fail on the change it
+# exists to catch.
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
-      - "**/README*"
-      - "docs/**"
   pull_request:
     branches: [main]
-    paths-ignore:
-      - "**/*.md"
-      - "**/README*"
-      - "docs/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -73,6 +71,122 @@ jobs:
       - name: Install dependencies
         run: uv sync
 
-      - name: Run pytest
+      - name: Run pytest (inference)
         working-directory: packages/inference
         run: uv run pytest
+
+      # These guard the lexicon merge policies, the doc/`SOURCES` parity check, and the
+      # gloss-leakage counts the wordlist depends on. They were not running in CI at all
+      # before spec 064.
+      - name: Run pytest (data-pipeline)
+        working-directory: packages/data-pipeline
+        run: uv run pytest
+
+  lexicon-repro:
+    name: Lexicon reproducibility
+    runs-on: ubuntu-latest
+    # Both generated artifacts must be exactly what their generators produce from
+    # checked-in inputs. This is what makes "do not hand-edit the wordlist" enforced
+    # rather than merely asserted — see ADR-0032 and spec 064 FR-007.
+    #
+    # Posture note: the diff mechanics are borrowed from schema-drift.yml, but NOT its
+    # failure semantics. That workflow reports without failing because upstream drift is
+    # not the contributor's fault. A hand-edited wordlist is, so this one fails the run.
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Setup Node & pnpm
+        uses: ./.github/actions/setup-node-pnpm
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.11"
+
+      # Deliberately a plain `uv sync`: docling is the `extract`-only extra, so this job
+      # cannot reach the PDF path even by accident. The source PDF is gitignored and is
+      # never present here.
+      - name: Install dependencies (no docling, no PDF)
+        run: uv sync
+
+      - name: Assert docling and the source PDF are absent
+        working-directory: packages/data-pipeline
+        run: |
+          if uv run python -c "import docling" 2>/dev/null; then
+            echo "::error::docling is installed in the reproducibility gate job."
+            echo "The gate must prove the wordlist rebuilds from checked-in inputs alone."
+            exit 1
+          fi
+          if [ -f ../../docs/english-kriolu-dictionary.pdf ]; then
+            echo "::error::the source PDF is present in the gate job; it must not be."
+            exit 1
+          fi
+          echo "OK — neither docling nor the PDF is available to this job."
+
+      - name: "Gate 1 — alupec-wordlist.json == build(artifact, curator sources)"
+        working-directory: packages/data-pipeline
+        run: |
+          uv run python -m src.extract_dictionary build -o /tmp/wordlist-rebuilt.json
+          if ! diff -u ../text-core/src/alupec/alupec-wordlist.json /tmp/wordlist-rebuilt.json \
+               > /tmp/wordlist.diff; then
+            echo "::error file=packages/text-core/src/alupec/alupec-wordlist.json::alupec-wordlist.json does not match its inputs"
+            {
+              echo "### Lexicon reproducibility gate failed (Gate 1)"
+              echo
+              echo '`packages/text-core/src/alupec/alupec-wordlist.json` is a **generated file**.'
+              echo 'It no longer matches what `build` produces from the committed extraction'
+              echo 'artifact plus the curator sources.'
+              echo
+              echo 'Fix it by changing a **source** and rebuilding — never by editing the'
+              echo 'wordlist. See `docs/skrebe/20-architecture/lexicon-sources.md`.'
+              echo
+              echo '```bash'
+              echo 'cd packages/data-pipeline && uv run python -m src.extract_dictionary build'
+              echo '```'
+              echo
+              echo '<details><summary>Diff (committed → rebuilt)</summary>'
+              echo
+              echo '```diff'
+              head -c 60000 /tmp/wordlist.diff
+              echo '```'
+              echo
+              echo '</details>'
+            } >> "$GITHUB_STEP_SUMMARY"
+            head -200 /tmp/wordlist.diff
+            exit 1
+          fi
+          echo "Gate 1 passed — the wordlist is exactly what its inputs produce."
+
+      - name: "Gate 2 — kea.txt == build-cspell-dict.mjs(wordlist)"
+        run: |
+          # Snapshot before regenerating: `build:cspell-dict` writes kea.txt in place, so
+          # comparing afterwards needs a copy of the committed bytes. `git diff` would also
+          # work in CI but silently passes locally on an uncommitted edit — a gate you
+          # cannot rehearse is a gate you do not know works.
+          cp packages/cspell-kea/kea.txt /tmp/kea-committed.txt
+          pnpm -C packages/text-core build:cspell-dict
+          if ! diff -u /tmp/kea-committed.txt packages/cspell-kea/kea.txt > /tmp/kea.diff; then
+            echo "::error file=packages/cspell-kea/kea.txt::kea.txt does not match the wordlist it is generated from"
+            {
+              echo "### Lexicon reproducibility gate failed (Gate 2)"
+              echo
+              echo '`packages/cspell-kea/kea.txt` is generated from `alupec-wordlist.json` by'
+              echo '`packages/text-core/scripts/build-cspell-dict.mjs`. Regenerate it:'
+              echo
+              echo '```bash'
+              echo 'pnpm -C packages/text-core build:cspell-dict'
+              echo '```'
+              echo
+              echo '<details><summary>Diff (committed → regenerated)</summary>'
+              echo
+              echo '```diff'
+              head -c 60000 /tmp/kea.diff
+              echo '```'
+              echo
+              echo '</details>'
+            } >> "$GITHUB_STEP_SUMMARY"
+            head -200 /tmp/kea.diff
+            exit 1
+          fi
+          echo "Gate 2 passed — kea.txt matches the wordlist."

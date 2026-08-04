@@ -36,6 +36,8 @@ uv run python -m src.extract_dictionary build
 
 # Re-extract from the PDF. Deliberate and reviewable — it rewrites the artifact,
 # and the resulting diff should be reviewed before committing.
+# docling is an `extract`-only extra, so it must be installed first:
+uv sync --extra extract
 uv run python -m src.extract_dictionary extract
 ```
 
@@ -87,7 +89,7 @@ Pinned in `pyproject.toml`:
 - **Audio**: `yt-dlp`, `librosa`, `soundfile`
 - **Web**: `requests`, `beautifulsoup4`
 - **Validation**: `pydantic`
-- **PDF**: `docling`
+- **PDF**: `docling` — **optional `[extract]` extra only.** A plain `uv sync` omits it, which is what lets the CI reproducibility gate prove the wordlist rebuilds from checked-in inputs alone.
 - **Optional `[mfa]` extra**: `montreal-forced-aligner`
 
 ## Status

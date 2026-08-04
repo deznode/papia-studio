@@ -102,6 +102,33 @@ deliberate. **If you need to correct one sense of a homograph, check which recor
 before assuming it worked.** Sense-aware keying needs the concept layer and belongs to
 [ADR-0032](../../adr/0032-one-normative-home-per-kriolu-claim.md) Spec 2.
 
+### Adding a new sense: `_new_sense`
+
+To add a **second** record for a headword that already exists, set `"_new_sense": true`. Without it
+your record merges into the existing entry and overwrites it — which for a homograph means
+**silently deleting a real word**.
+
+This is what `ku` needs. `ku` is both a noun ("butt", from the Peace Corps extraction) and the NP
+coordinator ("and / with"). The conjunction record carries `_new_sense` so both survive:
+
+```json
+{
+  "word": "ku",
+  "english": "and / with",
+  "pos": "conj",
+  "alupec_verified": true,
+  "_new_sense": true,
+  "_source_note": "…why this exists, and why it needs _new_sense…"
+}
+```
+
+`_new_sense` is merge control, not entry data — like every `_`-prefixed key it never reaches the
+published wordlist. A record using it must supply `english`, because it creates an entry rather than
+amending one.
+
+**Use it only for a genuinely distinct sense.** If you meant to correct the existing entry, leave it
+out; adding it produces a duplicate headword instead of a correction.
+
 ## How to add or change an entry
 
 **Decide which source first** — the choice is about provenance, not convenience:

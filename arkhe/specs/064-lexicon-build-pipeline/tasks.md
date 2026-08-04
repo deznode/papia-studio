@@ -444,7 +444,7 @@ cd packages/data-pipeline && uv run pytest tests/ -k "sources_doc_parity" -v
 **Type**: bug
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-07]
 **Wave**: 5
 **Files**: `arkhe/audit/wordlist-additions.json`, `packages/text-core/src/alupec/alupec-wordlist.json`
@@ -456,12 +456,20 @@ Until this lands, `build` deletes them — which is #173 in action.
 
 #### Acceptance Criteria
 
-- [ ] `i`, `ku` (conj, "and / with") and `y` (conj, "and") added with `_source_note` provenance citing
+- [x] `i`, `ku` (conj, "and / with") and `y` (conj, "and") added with `_source_note` provenance citing
       the ALUPEC rationale (Decreto-Lei n.º 67/98 for `y`; the NP-coordinator argument for `ku`)
-- [ ] **The `ku` noun record ("butt") survives** — it is a homograph, not a stale duplicate
-- [ ] A full build reproduces all seven `alupec_verified: true` entries and both `ku` records
-- [ ] Entry count 3,196 and `stats.unique_words` 3,195 still differ by exactly one
-- [ ] The wordlist diff is reviewed entry-by-entry and attached to the PR
+- [x] **The `ku` noun record ("butt") survives** — required a new `_new_sense` opt-in, because the
+      append path fires only when the headword is absent, so a plain `CURATOR_OVERRIDE` record would
+      have overwritten the noun. **Verified**: removing `_new_sense` handling drops the build to
+      3,195 entries with the noun gone, and two tests fail
+- [x] A full build reproduces **eight** `alupec_verified: true` entries — the original seven plus
+      `kaza` from T-07 — and both `ku` records
+- [x] Entry count 3,196 and `stats.unique_words` 3,195 still differ by exactly one
+- [x] The wordlist diff is reviewed entry-by-entry: **zero entries added or removed**; the only
+      field changes are `kaza`'s two (accepted in Wave 3); the three #171 records are byte-identical
+      in content and merely move from the unsorted tail into sorted position, leaving the array
+      **fully sorted for the first time**. `generated_at` changes from the #171 patch timestamp to
+      the artifact's `extracted_at` — nothing reads it (type-only in `wordlist.ts`)
 
 #### Technical Notes
 
@@ -494,7 +502,7 @@ records.
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-10]
 **Wave**: 5
 **Files**: `.github/workflows/ci.yml`
@@ -506,12 +514,12 @@ by construction.
 
 #### Acceptance Criteria
 
-- [ ] Gate 1: `alupec-wordlist.json` == `build`(artifact, curator sources), byte-for-byte
-- [ ] Gate 2: `kea.txt` == `build-cspell-dict.mjs`(wordlist), byte-for-byte — currently ungated
-- [ ] Runs on `pull_request`; failure blocks merge
-- [ ] Failure output shows the offending diff, not just a non-zero exit
-- [ ] The job installs neither docling nor the PDF
-- [ ] Passes on a clean checkout of `main` after T-10
+- [x] Gate 1: `alupec-wordlist.json` == `build`(artifact, curator sources), byte-for-byte
+- [x] Gate 2: `kea.txt` == `build-cspell-dict.mjs`(wordlist), byte-for-byte
+- [x] Runs on `pull_request`; failure blocks merge. **`paths-ignore` also had to go** — the old `docs/**` / `**/*.md` filters meant a PR editing only the parity-tested source tables skipped CI entirely, so T-09's "drift fails CI" was not actually true
+- [x] Failure output shows the offending diff — `diff -u` into `$GITHUB_STEP_SUMMARY` with a collapsible block, an `::error file=` annotation on the offending file, and the fix command
+- [x] The job installs neither docling nor the PDF — **docling moved to an `[extract]` optional extra**, so a plain `uv sync` cannot pull it; an explicit step asserts both are absent and fails the job if either appears
+- [x] Passes on a clean checkout after T-10 — both gates rehearsed locally against the real tree
 
 #### Technical Notes
 
@@ -545,10 +553,19 @@ A gate that has never failed is not known to work. Demonstrate both hops rejecti
 
 #### Acceptance Criteria
 
-- [ ] A deliberate one-character edit to `alupec-wordlist.json` fails Gate 1 in CI (run linked)
-- [ ] A deliberate one-line edit to `kea.txt` fails Gate 2 in CI (run linked)
-- [ ] Failure output names the file and shows the diff
-- [ ] Both probe commits reverted; `main` left clean
+- [~] A deliberate one-character edit to `alupec-wordlist.json` fails Gate 1 — **rehearsed locally**
+  (`"english": "Zebra"` → `"Zebrb"`; Gate 1 fails and prints the diff). **CI run not yet linked**:
+  that needs probe commits pushed to a branch, which is an outward-facing action awaiting
+  operator authorization
+- [~] A deliberate one-line edit to `kea.txt` fails Gate 2 — **rehearsed locally** (`zebra` →
+  `zebrb`). **This rehearsal found a real gate bug**: the first implementation used
+  `git diff --exit-code`, and since `build:cspell-dict` rewrites the file in place before the
+  diff runs, an uncommitted edit was silently clobbered and the gate passed. Reimplemented as
+  snapshot-then-`diff -u`, which fails in both cases. **CI run not yet linked**
+- [x] Failure output names the file and shows the diff — verified in the local rehearsal for both
+      gates; in CI it additionally emits an `::error file=` annotation and a collapsible diff in the
+      job summary
+- [ ] Both probe commits reverted; `main` left clean — pending the push
 
 #### Technical Notes
 

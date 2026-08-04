@@ -327,6 +327,15 @@ class CuratorRecord(BaseModel):
     orthographic_variants: list[str] | None = None
     synonyms: list[str] | None = None
 
+    new_sense: bool = Field(
+        default=False,
+        description=(
+            "Append as an ADDITIONAL record for a headword that already exists, instead of "
+            "merging into it. Read from the curator key `_new_sense`; it is merge control, "
+            "not entry data, and never reaches the published wordlist. See FR-003."
+        ),
+    )
+
     def to_word_entry(self) -> WordEntry:
         """Materialize a full entry for the append path (headword not already present).
 
@@ -335,6 +344,7 @@ class CuratorRecord(BaseModel):
         not because the curator asked for it.
         """
         data = self.model_dump(exclude_unset=True)
+        data.pop("new_sense", None)  # merge control, not a WordEntry field
         if data.get("english") is None:
             raise ValueError(
                 f"Curator record for {self.word!r} introduces a new headword but omits "
@@ -366,6 +376,10 @@ def load_curator_source(path: Path) -> list[CuratorRecord]:
             kind = type(item).__name__
             raise ValueError(f"{path}[{index}] must be a JSON object; got {kind}")
         sanitized = {k: v for k, v in item.items() if not k.startswith("_")}
+        # `_new_sense` is the one underscore key that is merge control rather than
+        # documentation, so it is lifted back out before the rest are discarded.
+        if "_new_sense" in item:
+            sanitized["new_sense"] = item["_new_sense"]
         try:
             records.append(CuratorRecord(**sanitized))
         except ValidationError as exc:
@@ -799,12 +813,20 @@ def build_converter() -> DocumentConverter:
     """Build a Docling DocumentConverter with dictionary-appropriate settings.
 
     docling is imported here rather than at module scope so that `build` — and the CI
-    reproducibility gate — can run without it installed (spec 064 FR-001). Only `extract`
-    reaches this function.
+    reproducibility gate — can run without it installed (spec 064 FR-001). It is declared
+    as the `extract` extra, not a default dependency, so a plain `uv sync` does not pull
+    it. Only `extract` reaches this function.
     """
-    from docling.datamodel.base_models import InputFormat
-    from docling.datamodel.pipeline_options import PdfPipelineOptions
-    from docling.document_converter import DocumentConverter, PdfFormatOption
+    try:
+        from docling.datamodel.base_models import InputFormat
+        from docling.datamodel.pipeline_options import PdfPipelineOptions
+        from docling.document_converter import DocumentConverter, PdfFormatOption
+    except ImportError as exc:  # pragma: no cover - depends on the installed extras
+        raise ImportError(
+            "docling is not installed. It is an `extract`-only dependency (spec 064) — "
+            "run `uv sync --extra extract` to re-extract from the PDF. The `build` command "
+            "needs neither docling nor the PDF."
+        ) from exc
 
     pipeline_options = PdfPipelineOptions()
     # Table structure OFF — dictionary is flowing columnar text, not bordered tables
@@ -1309,9 +1331,20 @@ def _merge_curator_override(
 
     for record in incoming:
         existing = by_word.get(record.word)
-        if existing is None:
+
+        # `_new_sense` is the escape hatch for homographs. Without it there is no way to
+        # add a second sense of an existing headword: the append path fires only when the
+        # headword is absent, so a record for `ku` would overwrite the noun ("butt") with
+        # the conjunction rather than joining it — losing a real entry (FR-003 forbids it).
+        #
+        # This is NOT sense-aware keying, which FR-002 defers to ADR-0032 Spec 2. The merge
+        # key is still the bare headword and every record that does not opt in behaves
+        # exactly as before; this only lets a curator say "do not match — I am a new record".
+        if existing is None or record.new_sense:
             adopted = record.to_word_entry()
             entries.append(adopted)
+            # Later records in the same file now target this one, consistent with the
+            # last-wins rule below.
             by_word[record.word] = adopted
             appended += 1
             continue

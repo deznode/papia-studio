@@ -6,7 +6,7 @@
 
 > **Ordering is not negotiable.** Each of the three plan phases ends in a byte-comparison exit
 > criterion. The CI gate lands **last** (Wave 5) because it is red by construction until T-10
-> migrates the #171 hand-patch — enabling it earlier would present "delete `ku` and `y`" as the fix.
+> migrates the #171 hand-patch — enabling it earlier would present "delete `i`, `ku` and `y`" as the fix.
 
 ---
 
@@ -106,7 +106,7 @@ cd packages/data-pipeline && \
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-02]
 **Wave**: 2
 **Files**: `packages/data-pipeline/src/extract_dictionary.py`, `packages/data-pipeline/data/extraction-stage1.json`
@@ -118,12 +118,12 @@ reads the artifact plus curator sources and writes the wordlist. Generate and co
 
 #### Acceptance Criteria
 
-- [ ] `extract` is the only code path importing/invoking docling
-- [ ] `build` runs to completion with the PDF absent and docling uninstalled
-- [ ] Stage order inside `build` is byte-for-byte the same sequence as today (steps 2–9)
-- [ ] `packages/data-pipeline/data/extraction-stage1.json` is committed
-- [ ] Both commands documented in the package README with runnable invocations
-- [ ] Existing tests in `tests/test_extract_dictionary.py` still pass
+- [x] `extract` is the only code path importing/invoking docling
+- [x] `build` runs to completion with the PDF absent and docling uninstalled
+- [x] Stage order inside `build` is byte-for-byte the same sequence as today (steps 2–9)
+- [x] `packages/data-pipeline/data/extraction-stage1.json` is committed
+- [x] Both commands documented in the package README with runnable invocations
+- [x] Existing tests in `tests/test_extract_dictionary.py` still pass
 
 #### Technical Notes
 
@@ -146,7 +146,7 @@ cd packages/data-pipeline && uv run python -m src.extract_dictionary build --hel
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: [T-03, T-04]
 **Wave**: 2
 **Files**: `packages/data-pipeline/tests/test_extract_dictionary.py`
@@ -158,19 +158,25 @@ the only _confirmed_ nondeterminism; dict ordering, set serialization, and local
 
 #### Acceptance Criteria
 
-- [ ] Two consecutive `build` runs produce byte-identical output
-- [ ] **The build output is captured as `baseline.json`** and committed to the spec directory. This
+- [x] Two consecutive `build` runs produce byte-identical output
+- [x] **The build output is captured as `baseline.json`** and committed to the spec directory. This
       is the reference every later wave compares against — _not_ the committed wordlist
-- [ ] **`baseline.json` differs from the committed `alupec-wordlist.json` by exactly two entries:
-      the `ku` conjunction and `y` are missing.** Nothing else differs
-- [ ] Any nondeterminism found beyond `generated_at` is fixed and named in the PR description
+- [x] **`baseline.json` differs from the committed `alupec-wordlist.json` by exactly three entries:
+      `i`, `ku` (conj) and `y` are missing.** Zero invented entries; zero field diffs across the
+      3,193 shared entries
+- [x] Any nondeterminism found beyond `generated_at` is fixed and named in the PR description —
+      **two** found, both in-process aliasing, both now guarded by tests that fail when the fix is
+      reverted: (1) `SUPPLEMENTAL_WORDS` was merged by reference and mutated in place, so a curator
+      source extending `kaza` rewrote the module constant; (2) `entries = list(raw_entries)` was a
+      shallow copy, so `blank_leaked_glosses` and `clean_entries` rewrote the _caller's_ objects —
+      a second build from one `load_artifact()` result tagged **0** leakage signatures instead of 755. Both fixed by deep-copying
 
 #### Technical Notes
 
-**The build cannot reproduce the committed wordlist yet, and must not be made to.** `ku` (conj) and
-`y` live only in the generated file, put there by #171 — that is #173, and T-10 fixes it. If the
-diff at this point is exactly those two entries, the refactor is proven behaviour-preserving; if it
-is anything more, something in T-02/T-03/T-04 changed the corpus.
+**The build cannot reproduce the committed wordlist yet, and must not be made to.** `i`, `ku` (conj)
+and `y` live only in the generated file, put there by #171 — that is #173, and T-10 fixes it. If the
+diff at this point is exactly those three entries, the refactor is proven behaviour-preserving; if
+it is anything more, something in T-02/T-03/T-04 changed the corpus.
 
 No wall-clock assertions (CLAUDE.md: CI runners are 3–5× slower than dev Apple Silicon).
 
@@ -185,8 +191,8 @@ a={(e['word'],e['english']) for e in json.load(open('/tmp/a.json'))['entries']}
 b={(e['word'],e['english']) for e in json.load(open('../text-core/src/alupec/alupec-wordlist.json'))['entries']}
 missing, extra = b-a, a-b
 assert not extra, f'build invented entries: {extra}'
-assert missing == {('ku','and / with'),('y','and')}, f'unexpected diff: {missing}'
-print('OK — only the two #171 entries are missing, as expected')"
+assert missing == {('i','and'),('ku','and / with'),('y','and')}, f'unexpected: {missing}'
+print('OK — only the three #171 entries are missing, as expected')"
 ```
 
 **Expected:** `cmp` exits 0, then prints `OK`.
@@ -410,7 +416,7 @@ cd packages/data-pipeline && uv run pytest tests/ -k "sources_doc_parity" -v
 
 ## Wave 5 (Depends on Wave 4)
 
-### T-10: Reconcile the #171 hand-patch (`ku`, `y`) into curator sources
+### T-10: Reconcile the #171 hand-patch (`i`, `ku`, `y`) into curator sources
 
 **Type**: bug
 **Priority**: P0
@@ -422,12 +428,12 @@ cd packages/data-pipeline && uv run pytest tests/ -k "sources_doc_parity" -v
 
 #### Description
 
-Add the `ku` conjunction and `y` records to the override source so the pipeline reproduces them.
+Add the `i`, `ku` (conj) and `y` records to the override source so the pipeline reproduces them.
 Until this lands, `build` deletes them — which is #173 in action.
 
 #### Acceptance Criteria
 
-- [ ] `ku` (conj, "and / with") and `y` (conj, "and") added with `_source_note` provenance citing
+- [ ] `i`, `ku` (conj, "and / with") and `y` (conj, "and") added with `_source_note` provenance citing
       the ALUPEC rationale (Decreto-Lei n.º 67/98 for `y`; the NP-coordinator argument for `ku`)
 - [ ] **The `ku` noun record ("butt") survives** — it is a homograph, not a stale duplicate
 - [ ] A full build reproduces all seven `alupec_verified: true` entries and both `ku` records
@@ -595,15 +601,15 @@ graph LR
 ## Phase exit criteria
 
 Every comparison after T-05 is against `baseline.json`, **not** against the committed wordlist —
-the committed file contains two entries the build cannot yet produce.
+the committed file contains three entries the build cannot yet produce.
 
-| After | Build output must be                                                                   | Meaning                                          |
-| ----- | -------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| T-05  | committed wordlist **minus** `ku` (conj) and `y`, nothing else → saved as the baseline | refactor changed nothing; #173 shown empirically |
-| T-06  | byte-identical to `baseline.json`                                                      | source migration is behaviour-preserving         |
-| T-07  | baseline + `kaza.alupec_verified` false → true, only                                   | #174 fixed, nothing else moved                   |
-| T-10  | committed wordlist + `kaza` flip; both `ku` records present                            | #173 reconciled; build now reproduces truth      |
-| T-12  | unchanged, and provably un-hand-editable                                               | #173 closed by construction                      |
+| After | Build output must be                                                                    | Meaning                                          |
+| ----- | --------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| T-05  | committed wordlist **minus** `i`, `ku` (conj) and `y`, nothing else → saved as baseline | refactor changed nothing; #173 shown empirically |
+| T-06  | byte-identical to `baseline.json`                                                       | source migration is behaviour-preserving         |
+| T-07  | baseline + `kaza.alupec_verified` false → true, only                                    | #174 fixed, nothing else moved                   |
+| T-10  | committed wordlist + `kaza` flip; both `ku` records present                             | #173 reconciled; build now reproduces truth      |
+| T-12  | unchanged, and provably un-hand-editable                                                | #173 closed by construction                      |
 
 ---
 

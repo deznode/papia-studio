@@ -17,6 +17,30 @@ Today the package contains only the **dictionary extraction** path, which is ind
 
 - `src/extract_dictionary.py` — parses the Peace Corps Kriolu dictionary PDF (via `docling`), applies gloss-leakage filters, merges curated additions, and emits the canonical `alupec-wordlist.json` consumed by `@papia/text-core`.
 
+## The two-command build
+
+Per [ADR-0032](../../docs/adr/0032-one-normative-home-per-kriolu-claim.md), the pipeline is split at its only PDF-dependent stage:
+
+| Command   | Reads                                | Writes                        | Needs the PDF / docling? |
+| --------- | ------------------------------------ | ----------------------------- | ------------------------ |
+| `extract` | `docs/english-kriolu-dictionary.pdf` | `data/extraction-stage1.json` | **yes**                  |
+| `build`   | the artifact + curator sources       | `alupec-wordlist.json`        | no                       |
+
+The source PDF is **not in version control** — it is a third-party dictionary whose redistribution has not been cleared. `data/extraction-stage1.json` is committed instead and is the versioned source-of-record. Everything downstream of it runs from checked-in state, which is what lets CI verify that the wordlist really is a build output rather than a hand-edited file.
+
+```bash
+cd packages/data-pipeline
+
+# Regenerate the wordlist from committed inputs. This is the common case.
+uv run python -m src.extract_dictionary build
+
+# Re-extract from the PDF. Deliberate and reviewable — it rewrites the artifact,
+# and the resulting diff should be reviewed before committing.
+uv run python -m src.extract_dictionary extract
+```
+
+**`alupec-wordlist.json` is generated. Never hand-edit it** — the change will be silently reverted by the next `build`, and CI rejects any file that does not match its inputs. To change the corpus, edit a curator source and rebuild.
+
 ## Why this exists
 
 Kriolu has very little publicly labeled audio. Without a reproducible data pipeline, the ASR model can't improve beyond the Whisper baseline — see [ADR-0007](../../docs/adr/0007-asr-web-first-hybrid.md) for context.
@@ -29,12 +53,14 @@ From the repo root:
 uv sync
 ```
 
-Run the dictionary extractor (regenerates `packages/text-core/src/alupec/alupec-wordlist.json`):
+Regenerate `packages/text-core/src/alupec/alupec-wordlist.json` from committed inputs:
 
 ```bash
 cd packages/data-pipeline
-uv run python -m src.extract_dictionary
+uv run python -m src.extract_dictionary build
 ```
+
+See [The two-command build](#the-two-command-build) for when to run `extract` instead.
 
 ## Dependencies
 

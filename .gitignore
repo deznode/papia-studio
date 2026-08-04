@@ -84,6 +84,12 @@ release/
 data/
 !data/.gitkeep
 
+# Exception: the frozen extraction artifact is a committed source-of-record, not training
+# data (spec 064 / ADR-0032). The source PDF cannot be redistributed, so this artifact is
+# what makes `alupec-wordlist.json` reproducible in CI. It must be tracked.
+!packages/data-pipeline/data/
+!packages/data-pipeline/data/extraction-stage1.json
+
 # Model artifacts
 models/
 !models/.gitkeep

@@ -16,6 +16,7 @@ from src.extract_dictionary import (
     apply_typed_variants_from_csv,
     apply_wordlist_additions,
     blank_leaked_glosses,
+    build_wordlist,
     clean_entries,
     compute_confidence,
     compute_stats,
@@ -1644,3 +1645,83 @@ class TestExtractionArtifact:
         path.write_text(json.dumps([]), encoding="utf-8")
         with pytest.raises(ValueError, match="must contain a JSON object"):
             load_artifact(path)
+
+
+# --- build_wordlist determinism (spec 064 T-05) ---
+
+
+class TestBuildWordlistDeterminism:
+    """In-process purity of build_wordlist().
+
+    These fixtures are deliberately shaped to REACH the in-place mutation paths. Smaller
+    ones pass whether or not the copies are there, which makes them worthless as guards —
+    `blank_leaked_glosses` needs >=3 colliding parents before it rewrites anything, and the
+    supplemental constant is only mutated once a curator source extends one of its
+    headwords.
+    """
+
+    GENERATED_AT = "2026-05-02T00:00:00+00:00"
+
+    def test_caller_entries_are_not_mutated(self):
+        """Objects, not just the list.
+
+        `blank_leaked_glosses` rewrites `english` and `confidence` in place. With a shallow
+        `list(raw_entries)` copy the caller keeps the mutated objects, which made a second
+        build from one `load_artifact()` result tag 0 leakage signatures instead of 755.
+        """
+        raw = [
+            WordEntry(word=w, english="Kitchen", variants=["konki"])
+            for w in ("kaba", "keba", "kiba", "koba")
+        ]
+        before = [e.model_dump() for e in raw]
+        before_variants = [list(e.variants) for e in raw]
+
+        result = build_wordlist(raw, generated_at=self.GENERATED_AT)
+
+        # Precondition: the fixture really did trigger the mutating stage.
+        assert any(e.english.startswith("[GLOSS LEAKAGE]") for e in result.entries)
+        assert [e.model_dump() for e in raw] == before, "caller's entries were mutated"
+        assert [list(e.variants) for e in raw] == before_variants, "caller's variants mutated"
+
+    def test_supplemental_words_constant_is_not_mutated(self, tmp_path: Path):
+        """The module-level constant must survive a build unchanged.
+
+        Reproduces the real `kaza` path: it is in SUPPLEMENTAL_WORDS, so when the curator
+        source extends it, the extension lands on the constant itself unless it was copied.
+        """
+        additions = tmp_path / "additions.json"
+        additions.write_text(
+            json.dumps([{"word": "kaza", "orthographic_variants": ["kasa"]}]), encoding="utf-8"
+        )
+        before = [e.model_dump() for e in SUPPLEMENTAL_WORDS]
+
+        build_wordlist(
+            [WordEntry(word="unrelated", english="Thing")],
+            generated_at=self.GENERATED_AT,
+            wordlist_additions=additions,
+        )
+
+        after = [e.model_dump() for e in SUPPLEMENTAL_WORDS]
+        assert before == after, "build mutated the SUPPLEMENTAL_WORDS constant"
+
+    def test_two_builds_are_identical(self, tmp_path: Path):
+        """Repeated builds over the same inputs must match, sharing input objects."""
+        additions = tmp_path / "additions.json"
+        additions.write_text(
+            json.dumps([{"word": "kaza", "orthographic_variants": ["kasa"]}]), encoding="utf-8"
+        )
+        raw = [
+            WordEntry(word=w, english="Kitchen", variants=["konki"])
+            for w in ("kaba", "keba", "kiba", "koba")
+        ]
+
+        first = build_wordlist(raw, generated_at=self.GENERATED_AT, wordlist_additions=additions)
+        second = build_wordlist(raw, generated_at=self.GENERATED_AT, wordlist_additions=additions)
+
+        assert first.model_dump() == second.model_dump()
+
+    def test_generated_at_is_passed_through_not_regenerated(self):
+        wl = build_wordlist(
+            [WordEntry(word="kaza", english="House")], generated_at=self.GENERATED_AT
+        )
+        assert wl.generated_at == self.GENERATED_AT

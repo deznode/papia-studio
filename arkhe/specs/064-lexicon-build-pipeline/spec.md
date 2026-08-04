@@ -19,13 +19,18 @@ inputs are ordered, checked-in sources with declared authority and provenance, a
 
 Two discoveries from discovery that are not in ADR-0032 and change the work:
 
-**1. The shipped wordlist is not reproducible from its sources today.** `ku` and `y` — two of the
-seven `alupec_verified: true` entries — exist in **neither** `SUPPLEMENTAL_WORDS` nor
-`wordlist-additions.json`. They were written directly into the generated file by the #171 surgical
-patch. Running the pipeline right now would _delete_ them. This is #173 confirmed empirically, and
-it means **the first CI gate run is guaranteed to fail until the hand-patch is migrated into
-curator sources.** Reconciliation is therefore a requirement of this spec, not a follow-up
-(FR-003).
+**1. The shipped wordlist is not reproducible from its sources today.** `i`, `ku` (conj) and `y`
+exist in **neither** `SUPPLEMENTAL_WORDS` nor `wordlist-additions.json`. They were written directly
+into the generated file by the #171 surgical patch. Running the pipeline right now would _delete_
+them. This is #173 confirmed empirically, and it means **the first CI gate run is guaranteed to
+fail until the hand-patch is migrated into curator sources.** Reconciliation is therefore a
+requirement of this spec, not a follow-up (FR-003).
+
+> **Corrected in Wave 2 (T-05).** Phase 0–1 recorded this as _two_ entries, `ku` and `y`. That came
+> from enumerating `alupec_verified: true` records, and `i` is `alupec_verified: false` with
+> `confidence: 1.0` — so it fell outside the filter. Issue #173's own title says "i/y/ku
+> conjunction entries" and was right all along. The real build confirms three: 3,196 committed −
+> 3 = 3,193 built. Counting from a metric instead of the content, again.
 
 **2. `kaza` sits in two sources at once.** Its `_source_note` says "EXTENSION (entry also in
 `SUPPLEMENTAL_WORDS`)". `SUPPLEMENTAL_WORDS` (stage 4) inserts it, so `wordlist-additions.json`
@@ -100,9 +105,9 @@ required by FR-008 so a curator does not author a homograph entry expecting it t
 
 ### FR-003: Reconcile the #171 hand-patch into curator sources
 
-**Description:** Migrate the `ku` and `y` entries — currently existing only in the generated file —
-into a curator source so the pipeline reproduces them. Without this the gate in FR-007 cannot go
-green, and turning the gate on would be equivalent to deleting them.
+**Description:** Migrate the `i`, `ku` (conj) and `y` entries — currently existing only in the
+generated file — into a curator source so the pipeline reproduces them. Without this the gate in
+FR-007 cannot go green, and turning the gate on would be equivalent to deleting them.
 
 **Both `ku` records are preserved.** They are homographs, not a correction pair — `ku` "butt"
 (noun, `confidence: 0.75`, from the Peace Corps source) and `ku` "and / with" (conj,
@@ -112,9 +117,12 @@ field, so two records is the only encoding the schema offers, and the `unique_wo
 
 **Acceptance Criteria:**
 
-- [ ] The `ku` conjunction record and the `y` record are expressed in a curator source with
-      `_source_note` provenance citing the ALUPEC rationale (the i/y/ku conjunction decision — see
-      #176 and the `alupec_and_conjunction_design` rationale)
+- [ ] All three records — `i`, `ku` (conj) and `y` — are expressed in a curator source with
+      `_source_note` provenance citing the ALUPEC rationale (Decreto-Lei n.º 67/98 for `y`; the
+      NP-coordinator argument for `ku`; `i` as widely-used-but-not-spec — see #176 and the
+      `alupec_and_conjunction_design` rationale)
+- [ ] `i` keeps `alupec_verified: false` with `confidence: 1.0` — it is deliberately _attested but
+      not endorsed_, and flipping it would assert a normative claim the curator did not make
 - [ ] The `ku` noun record continues to come from the extraction artifact and is **not** dropped
 - [ ] After migration, a full build reproduces all seven `alupec_verified: true` entries **and**
       both `ku` records

@@ -5,20 +5,32 @@ Uses Docling (IBM Research) for CV-based layout detection and extraction.
 
 Output: JSON word list for ALUPEC linting rules in packages/text-core.
 
-Build ordering (ADR-0011 Phase 1): the typed-variant pass consumes
-arkhe/audit/variant-classification.csv produced by
-scripts/audit/classify-variants.mjs. When the wordset changes, regenerate
-the CSV first, then run this extractor:
+Two commands, split at the pipeline's only PDF-dependent stage (spec 064 / ADR-0032):
 
-    node scripts/audit/classify-variants.mjs       # writes variant-classification.csv
-    cd packages/data-pipeline && uv run python -m src.extract_dictionary
+    extract   PDF -> data/extraction-stage1.json    needs docling + the source PDF
+    build     artifact + curator sources -> wordlist    needs neither
+
+The source PDF is not in version control (third-party redistribution is not cleared), so
+`extract` runs by hand and its output is committed as the versioned source-of-record.
+Everything downstream runs from checked-in state, which is what lets CI verify
+`wordlist == build(artifact, curator sources)` byte-for-byte.
 
 Usage:
     cd packages/data-pipeline
-    uv run python -m src.extract_dictionary
 
-    # Or with custom paths:
-    uv run python -m src.extract_dictionary --input path/to/dict.pdf --output path/to/output.json
+    # Regenerate the wordlist from committed inputs (the common case):
+    uv run python -m src.extract_dictionary build
+
+    # Re-extract from the PDF — deliberate, reviewable, changes the artifact:
+    uv run python -m src.extract_dictionary extract
+
+Build ordering (ADR-0011 Phase 1): the typed-variant pass consumes
+arkhe/audit/variant-classification.csv produced by
+scripts/audit/classify-variants.mjs. When the wordset changes, regenerate
+the CSV first, then rebuild:
+
+    node scripts/audit/classify-variants.mjs       # writes variant-classification.csv
+    cd packages/data-pipeline && uv run python -m src.extract_dictionary build
 """
 
 from __future__ import annotations
@@ -33,12 +45,12 @@ import sys
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from docling.datamodel.base_models import InputFormat
-from docling.datamodel.pipeline_options import PdfPipelineOptions
-from docling.document_converter import DocumentConverter, PdfFormatOption
 from pydantic import BaseModel, ConfigDict, Field
+
+if TYPE_CHECKING:  # docling is an `extract`-only dependency — see build_converter()
+    from docling.document_converter import DocumentConverter
 
 
 class DialectVariants(BaseModel):
@@ -583,7 +595,16 @@ def parse_entry_line(line: str) -> list[WordEntry]:
 
 
 def build_converter() -> DocumentConverter:
-    """Build a Docling DocumentConverter with dictionary-appropriate settings."""
+    """Build a Docling DocumentConverter with dictionary-appropriate settings.
+
+    docling is imported here rather than at module scope so that `build` — and the CI
+    reproducibility gate — can run without it installed (spec 064 FR-001). Only `extract`
+    reaches this function.
+    """
+    from docling.datamodel.base_models import InputFormat
+    from docling.datamodel.pipeline_options import PdfPipelineOptions
+    from docling.document_converter import DocumentConverter, PdfFormatOption
+
     pipeline_options = PdfPipelineOptions()
     # Table structure OFF — dictionary is flowing columnar text, not bordered tables
     pipeline_options.do_table_structure = False
@@ -1179,111 +1200,59 @@ def compute_stats(entries: list[WordEntry]) -> dict[str, Any]:
     }
 
 
-def main() -> int:
-    """Main entry point for dictionary extraction."""
-    parser = argparse.ArgumentParser(description="Extract Peace Corps Dictionary to JSON")
-    default_input = (
-        Path(__file__).parent.parent.parent.parent / "docs" / "english-kriolu-dictionary.pdf"
-    )
-    default_output = (
-        Path(__file__).parent.parent.parent
-        / "text-core"
-        / "src"
-        / "alupec"
-        / "alupec-wordlist.json"
-    )
-    audit_dir = Path(__file__).parent.parent.parent.parent / "arkhe" / "audit"
-    default_variant_csv = audit_dir / "variant-classification.csv"
-    default_dialect_curated_csv = audit_dir / "dialect-residual-curated.csv"
-    default_ortho_curated_csv = audit_dir / "orthographic-residual-curated.csv"
-    default_wordlist_additions = audit_dir / "wordlist-additions.json"
-    parser.add_argument(
-        "--input",
-        "-i",
-        type=Path,
-        default=default_input,
-        help="Path to dictionary PDF",
-    )
-    parser.add_argument(
-        "--output",
-        "-o",
-        type=Path,
-        default=default_output,
-        help="Output JSON path",
-    )
-    parser.add_argument(
-        "--variant-classification-csv",
-        type=Path,
-        default=default_variant_csv,
-        help=(
-            "Path to classifier output CSV (from scripts/audit/classify-variants.mjs); "
-            "consumed to populate typed variant fields per ADR-0011 Phase 2. "
-            "Pass an empty path or non-existent file to skip the typed-variant pass."
-        ),
-    )
-    parser.add_argument(
-        "--dialect-curated-csv",
-        type=Path,
-        default=default_dialect_curated_csv,
-        help=(
-            "Path to dialect-bucket curation CSV; rows with decision=drop are "
-            "excluded from typed dialect_variants. Optional — missing file disables "
-            "curation gating (raw classifier output ships)."
-        ),
-    )
-    parser.add_argument(
-        "--orthographic-curated-csv",
-        type=Path,
-        default=default_ortho_curated_csv,
-        help=(
-            "Path to orthographic-bucket curation CSV; rows with decision=drop are "
-            "excluded from typed orthographic_variants. Optional — missing file disables "
-            "curation gating."
-        ),
-    )
-    parser.add_argument(
-        "--wordlist-additions",
-        type=Path,
-        default=default_wordlist_additions,
-        help=(
-            "Path to JSON file of hand-curated additions/extensions (ADR-0011 close-out). "
-            "Adds entries the source PDF lacks AND extends orthographic_variants/synonyms "
-            "on existing entries via set-union. Optional — missing file is a no-op."
-        ),
-    )
-    args = parser.parse_args()
+def build_wordlist(
+    raw_entries: list[WordEntry],
+    *,
+    generated_at: str,
+    variant_classification_csv: Path | None = None,
+    dialect_curated_csv: Path | None = None,
+    orthographic_curated_csv: Path | None = None,
+    wordlist_additions: Path | None = None,
+    verbose: bool = False,
+) -> WordList:
+    """Run pipeline stages 2-9 over stage-1 output. Pure: no PDF, no docling, no clock.
 
-    if not args.input.exists():
-        print(f"Error: PDF not found at {args.input}", file=sys.stderr)
-        return 1
+    This is the half of the pipeline the CI reproducibility gate re-runs (spec 064 FR-007),
+    so every input is either an argument or a checked-in file. Stage ORDER is load-bearing
+    and must not be rearranged — in particular `apply_wordlist_additions` runs after the
+    typed-variant pass so additions can extend lists that pass has just populated.
+    """
 
-    print(f"Input:  {args.input}")
-    print(f"Output: {args.output}")
+    def log(message: str) -> None:
+        if verbose:
+            print(message)
 
-    # Stamped once, at the moment of extraction, and threaded through to
-    # `WordList.generated_at` (spec 064 T-03).
-    extracted_at = datetime.now(UTC).isoformat()
-
-    # Extract entries
-    entries = extract_from_docling(args.input)
+    # Deep copy, not `list(...)`. Several stages below mutate WordEntry objects in place
+    # (`clean_entries` rewrites `variants`, `blank_leaked_glosses` rewrites `english` and
+    # `confidence`), so a shallow copy would leave the caller holding mutated objects.
+    # Observed concretely: building twice from one `load_artifact()` result made the second
+    # build tag 0 gloss-leakage signatures instead of 755, because the first build had
+    # already rewritten the entries it reads.
+    entries = [e.model_copy(deep=True) for e in raw_entries]
 
     # Post-extraction cleanup
     entries = clean_entries(entries)
-    print(f"After cleanup: {len(entries)} entries")
+    log(f"After cleanup: {len(entries)} entries")
 
     # Quality verification — flag issues and adjust confidence scores
     entries = verify_entries(entries)
 
-    # Merge supplemental words (legitimate entries lost due to Docling layout changes)
-    entries.extend(SUPPLEMENTAL_WORDS)
-    print(
+    # Merge supplemental words (legitimate entries lost due to Docling layout changes).
+    #
+    # Deep-copied deliberately (spec 064 T-04). Later stages mutate entry objects in
+    # place, and a non-colliding supplemental entry ends up IN the output list — so
+    # passing the module-level constants through directly would let one build's mutations
+    # leak into the next call within the same process. Harmless for a one-shot CLI run,
+    # fatal for the T-05 determinism test that builds twice.
+    entries.extend(e.model_copy(deep=True) for e in SUPPLEMENTAL_WORDS)
+    log(
         f"After supplemental merge: {len(entries)} entries "
         f"(+{len(SUPPLEMENTAL_WORDS)} supplemental)"
     )
 
     # Deduplicate
     entries = deduplicate_entries(entries)
-    print(f"After deduplication: {len(entries)} entries")
+    log(f"After deduplication: {len(entries)} entries")
 
     # Tag glosses whose (english, variants) signature leaked across many
     # unrelated parent words (OCR/column-break artifacts) with a
@@ -1293,53 +1262,106 @@ def main() -> int:
 
     # Populate typed variant fields from the classifier CSV (ADR-0011 Phase 2).
     # JS classifier produces the CSV; Python emitter reads it. This introduces
-    # a soft build dependency: classifier must run before extractor when the
+    # a soft build dependency: classifier must run before the build when the
     # wordset changes. See module docstring for invocation order.
     # Both dialect (>=0.95) and orthographic (>=0.60) buckets ship in v2,
     # gated by their respective hand-curation CSVs.
-    if args.variant_classification_csv and args.variant_classification_csv.exists():
+    if variant_classification_csv and variant_classification_csv.exists():
         # Synonyms ship at the full classifier output (min_confidence=0.30).
         # Per ADR-0011 § Decision, synonyms have NO precision gate — they are
         # silently discoverable only via parent entry, so misclassification is
         # not user-facing. FR-003 AC #5 requires `synonyms` non-empty count > 0.
         entries = apply_typed_variants_from_csv(
             entries,
-            args.variant_classification_csv,
+            variant_classification_csv,
             min_confidence=0.30,
             buckets=("dialect_variant", "orthographic_variant", "synonym"),
-            dialect_curated_csv=args.dialect_curated_csv,
-            orthographic_curated_csv=args.orthographic_curated_csv,
+            dialect_curated_csv=dialect_curated_csv,
+            orthographic_curated_csv=orthographic_curated_csv,
         )
     else:
-        print(f"Skipping typed-variant pass (CSV not found at {args.variant_classification_csv})")
+        log(f"Skipping typed-variant pass (CSV not found at {variant_classification_csv})")
 
     # Hand-curated additions / extensions (ADR-0011 close-out, 2026-05-02).
     # Runs AFTER the CSV-driven typed-variant pass so additions can extend
     # variant lists that were just populated. File-absent is a no-op.
-    entries = apply_wordlist_additions(entries, args.wordlist_additions)
+    if wordlist_additions is not None:
+        entries = apply_wordlist_additions(entries, wordlist_additions)
 
     # Sort alphabetically
     entries.sort(key=lambda e: e.word)
 
-    # Build word list.
-    #
-    # spec 064 T-03: `generated_at` is passed explicitly rather than defaulted from
-    # `datetime.now()`. It records when the SOURCE was extracted, not when this build
-    # ran — so once T-04 splits `extract` from `build`, this value comes from the frozen
-    # artifact's provenance and is stable across rebuilds. Until then the two coincide,
-    # because this code path still performs the extraction itself.
-    wordlist = WordList(
+    # `generated_at` records when the SOURCE was extracted, not when this build ran —
+    # it comes from the frozen artifact's provenance, so rebuilds are byte-stable
+    # (spec 064 T-03).
+    return WordList(
         entries=entries,
         stats=compute_stats(entries),
-        generated_at=extracted_at,
+        generated_at=generated_at,
     )
 
-    # Ensure output directory exists
-    args.output.parent.mkdir(parents=True, exist_ok=True)
 
-    # Write JSON
-    with open(args.output, "w", encoding="utf-8") as f:
-        json.dump(wordlist.model_dump(), f, indent=2, ensure_ascii=False)
+def write_wordlist(wordlist: WordList, output: Path) -> None:
+    """Serialize the published wordlist. Byte-for-byte format is gate-critical."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with open(output, "w", encoding="utf-8") as handle:
+        json.dump(wordlist.model_dump(), handle, indent=2, ensure_ascii=False)
+
+
+def cmd_extract(args: argparse.Namespace) -> int:
+    """PDF -> frozen artifact. The only docling consumer, and the only PDF reader."""
+    if not args.input.exists():
+        print(f"Error: PDF not found at {args.input}", file=sys.stderr)
+        return 1
+
+    print(f"Input:    {args.input}")
+    print(f"Artifact: {args.artifact}")
+
+    extracted_at = datetime.now(UTC).isoformat()
+    entries = extract_from_docling(args.input)
+
+    artifact = write_artifact(
+        entries,
+        args.artifact,
+        source_pdf=args.input,
+        extracted_at=extracted_at,
+    )
+
+    print(f"\nArtifact saved to: {args.artifact}")
+    print(f"Entries:        {len(artifact.entries)}")
+    print(f"Source sha256:  {artifact.provenance.source_sha256}")
+    print(f"docling:        {artifact.provenance.docling_version}")
+    print(f"Extracted at:   {artifact.provenance.extracted_at}")
+    print("\nCommit the artifact, then run `build` to regenerate the wordlist.")
+    return 0
+
+
+def cmd_build(args: argparse.Namespace) -> int:
+    """Frozen artifact + curator sources -> wordlist. No PDF, no docling, no clock."""
+    if not args.artifact.exists():
+        print(
+            f"Error: extraction artifact not found at {args.artifact}\n"
+            "Run `extract` first (requires the source PDF and docling).",
+            file=sys.stderr,
+        )
+        return 1
+
+    artifact = load_artifact(args.artifact)
+
+    print(f"Artifact: {args.artifact}")
+    print(f"Output:   {args.output}")
+    print(f"Source:   {artifact.provenance.source_pdf} @ {artifact.provenance.extracted_at}")
+
+    wordlist = build_wordlist(
+        artifact.entries,
+        generated_at=artifact.provenance.extracted_at,
+        variant_classification_csv=args.variant_classification_csv,
+        dialect_curated_csv=args.dialect_curated_csv,
+        orthographic_curated_csv=args.orthographic_curated_csv,
+        wordlist_additions=args.wordlist_additions,
+        verbose=True,
+    )
+    write_wordlist(wordlist, args.output)
 
     print(f"\nWord list saved to: {args.output}")
     print(f"Total entries: {wordlist.stats['total_entries']}")
@@ -1347,8 +1369,109 @@ def main() -> int:
     print(f"With orthographic_variants: {wordlist.stats['with_orthographic_variants']}")
     print(f"With synonyms: {wordlist.stats['with_synonyms']}")
     print(f"By POS: {wordlist.stats['by_pos']}")
-
     return 0
+
+
+def main() -> int:
+    """CLI entry point. Two subcommands, split at the pipeline's only PDF boundary."""
+    parser = argparse.ArgumentParser(
+        description="Build the ALUPEC wordlist from the Peace Corps Dictionary"
+    )
+    repo_root = Path(__file__).parent.parent.parent.parent
+    default_input = repo_root / "docs" / "english-kriolu-dictionary.pdf"
+    default_artifact = Path(__file__).parent.parent / "data" / "extraction-stage1.json"
+    default_output = (
+        Path(__file__).parent.parent.parent
+        / "text-core"
+        / "src"
+        / "alupec"
+        / "alupec-wordlist.json"
+    )
+    audit_dir = repo_root / "arkhe" / "audit"
+    default_variant_csv = audit_dir / "variant-classification.csv"
+    default_dialect_curated_csv = audit_dir / "dialect-residual-curated.csv"
+    default_ortho_curated_csv = audit_dir / "orthographic-residual-curated.csv"
+    default_wordlist_additions = audit_dir / "wordlist-additions.json"
+
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    extract_parser = subparsers.add_parser(
+        "extract",
+        help="PDF -> frozen extraction artifact (requires docling + the source PDF)",
+    )
+    extract_parser.add_argument(
+        "--input", "-i", type=Path, default=default_input, help="Path to dictionary PDF"
+    )
+    extract_parser.add_argument(
+        "--artifact",
+        type=Path,
+        default=default_artifact,
+        help="Output path for the frozen extraction artifact",
+    )
+    extract_parser.set_defaults(func=cmd_extract)
+
+    build = subparsers.add_parser(
+        "build",
+        help="frozen artifact + curator sources -> wordlist (no PDF, no docling)",
+    )
+    build.add_argument(
+        "--artifact",
+        type=Path,
+        default=default_artifact,
+        help="Path to the frozen extraction artifact",
+    )
+    build.add_argument(
+        "--output",
+        "-o",
+        type=Path,
+        default=default_output,
+        help="Output JSON path for the generated wordlist",
+    )
+    build.add_argument(
+        "--variant-classification-csv",
+        type=Path,
+        default=default_variant_csv,
+        help=(
+            "Path to classifier output CSV (from scripts/audit/classify-variants.mjs); "
+            "consumed to populate typed variant fields per ADR-0011 Phase 2. "
+            "Pass an empty path or non-existent file to skip the typed-variant pass."
+        ),
+    )
+    build.add_argument(
+        "--dialect-curated-csv",
+        type=Path,
+        default=default_dialect_curated_csv,
+        help=(
+            "Path to dialect-bucket curation CSV; rows with decision=drop are "
+            "excluded from typed dialect_variants. Optional — missing file disables "
+            "curation gating (raw classifier output ships)."
+        ),
+    )
+    build.add_argument(
+        "--orthographic-curated-csv",
+        type=Path,
+        default=default_ortho_curated_csv,
+        help=(
+            "Path to orthographic-bucket curation CSV; rows with decision=drop are "
+            "excluded from typed orthographic_variants. Optional — missing file disables "
+            "curation gating."
+        ),
+    )
+    build.add_argument(
+        "--wordlist-additions",
+        type=Path,
+        default=default_wordlist_additions,
+        help=(
+            "Path to JSON file of hand-curated additions/extensions (ADR-0011 close-out). "
+            "Adds entries the source PDF lacks AND extends orthographic_variants/synonyms "
+            "on existing entries via set-union. Optional — missing file is a no-op."
+        ),
+    )
+    build.set_defaults(func=cmd_build)
+
+    args = parser.parse_args()
+    result: int = args.func(args)
+    return result
 
 
 if __name__ == "__main__":

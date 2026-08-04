@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 from src.extract_dictionary import (
+    EXTRACTOR_VERSION,
     SUPPLEMENTAL_WORDS,
     DialectVariants,
     WordEntry,
@@ -21,9 +23,11 @@ from src.extract_dictionary import (
     extract_pos,
     is_valid_kriolu_word,
     join_continuation_lines,
+    load_artifact,
     normalize_kriolu,
     parse_entry_line,
     verify_entries,
+    write_artifact,
 )
 
 # --- normalize_kriolu ---
@@ -911,14 +915,28 @@ class TestV2SchemaShape:
     def test_wordlist_default_version_and_schema_version(self):
         from src.extract_dictionary import WordList
 
-        wl = WordList()
+        wl = WordList(generated_at="2026-05-02T00:00:00+00:00")
         assert wl.version == "2.0.0"
         assert wl.schema_version == 2
+
+    def test_wordlist_requires_explicit_generated_at(self):
+        """spec 064 T-03: no implicit datetime.now() default.
+
+        An auto-populated wall-clock timestamp makes every build differ, which defeats the
+        reproducibility gate (FR-007). Callers must state where the value came from.
+        """
+        from src.extract_dictionary import WordList
+
+        with pytest.raises(ValidationError):
+            WordList()
 
     def test_word_list_json_includes_schema_version(self):
         from src.extract_dictionary import WordList
 
-        wl = WordList(entries=[WordEntry(word="kaza", english="House")])
+        wl = WordList(
+            entries=[WordEntry(word="kaza", english="House")],
+            generated_at="2026-05-02T00:00:00+00:00",
+        )
         dumped = wl.model_dump()
         assert dumped["version"] == "2.0.0"
         assert dumped["schema_version"] == 2
@@ -1503,3 +1521,126 @@ class TestApplyWordlistAdditions:
         path.write_text(json.dumps(additions), encoding="utf-8")
         with pytest.raises(ValueError, match="dialect_variants.sanpajudu"):
             apply_wordlist_additions(entries, path)
+
+
+# --- Frozen extraction artifact (spec 064 FR-001 / T-02) ---
+
+
+class TestExtractionArtifact:
+    """Round-trip guarantees for the committed stage-1 artifact.
+
+    The artifact is *pipeline state*, not published output, so it must carry fields the
+    published wordlist deliberately drops. See `_entry_to_artifact_dict`.
+    """
+
+    @staticmethod
+    def _pdf(tmp_path: Path) -> Path:
+        pdf = tmp_path / "english-kriolu-dictionary.pdf"
+        pdf.write_bytes(b"%PDF-1.4 fake fixture bytes")
+        return pdf
+
+    def _write(self, tmp_path: Path, entries: list[WordEntry]) -> Path:
+        path = tmp_path / "extraction-stage1.json"
+        write_artifact(
+            entries,
+            path,
+            source_pdf=self._pdf(tmp_path),
+            extracted_at="2026-05-02T00:00:00+00:00",
+        )
+        return path
+
+    def test_artifact_roundtrip_preserves_entries(self, tmp_path: Path):
+        entries = [
+            WordEntry(word="kaza", english="House", pos="noun", confidence=0.9),
+            WordEntry(word="bai", english="Go", pos="verb", alupec_verified=True),
+        ]
+        loaded = load_artifact(self._write(tmp_path, entries))
+
+        assert [e.word for e in loaded.entries] == ["kaza", "bai"]
+        assert loaded.entries[0].confidence == 0.9
+        assert loaded.entries[1].alupec_verified is True
+
+    def test_variants_survive_roundtrip(self, tmp_path: Path):
+        """The regression this whole artifact design hinges on.
+
+        `WordEntry.variants` is `exclude=True`, so a naive `model_dump()` silently drops
+        it. It is live input to clean_entries / deduplicate_entries / blank_leaked_glosses,
+        and losing it would disable [GLOSS LEAKAGE] tagging with no error raised — the
+        corpus would just quietly change.
+        """
+        entries = [WordEntry(word="kaza", english="House", variants=["kasa", "caza"])]
+        loaded = load_artifact(self._write(tmp_path, entries))
+
+        assert loaded.entries[0].variants == ["kasa", "caza"]
+
+    def test_variants_still_excluded_from_published_dump(self, tmp_path: Path):
+        """Round-tripping must not weaken the ADR-0011 v2 cutover for published output."""
+        entries = [WordEntry(word="kaza", english="House", variants=["kasa"])]
+        loaded = load_artifact(self._write(tmp_path, entries))
+
+        assert "variants" not in loaded.entries[0].model_dump()
+
+    def test_blank_leaked_glosses_still_fires_after_roundtrip(self, tmp_path: Path):
+        """End-to-end proof that the preserved `variants` remain usable downstream."""
+        entries = [WordEntry(word=f"w{i}", english="Kitchen", variants=["konki"]) for i in range(4)]
+        loaded = load_artifact(self._write(tmp_path, entries))
+        tagged = blank_leaked_glosses(loaded.entries, min_parents=3)
+
+        assert all(e.english.startswith("[GLOSS LEAKAGE]") for e in tagged)
+        assert all(e.confidence == 0.0 for e in tagged)
+
+    def test_provenance_is_recorded(self, tmp_path: Path):
+        loaded = load_artifact(self._write(tmp_path, [WordEntry(word="kaza", english="House")]))
+        prov = loaded.provenance
+
+        assert prov.source_pdf == "english-kriolu-dictionary.pdf"
+        assert "/" not in prov.source_pdf  # filename only — never a machine-local path
+        assert len(prov.source_sha256) == 64
+        assert prov.extractor_version == EXTRACTOR_VERSION
+        assert prov.extracted_at == "2026-05-02T00:00:00+00:00"
+
+    def test_source_sha256_matches_file_contents(self, tmp_path: Path):
+        pdf = self._pdf(tmp_path)
+        expected = hashlib.sha256(pdf.read_bytes()).hexdigest()
+        loaded = load_artifact(self._write(tmp_path, [WordEntry(word="kaza", english="House")]))
+
+        assert loaded.provenance.source_sha256 == expected
+
+    def test_write_is_deterministic(self, tmp_path: Path):
+        """Same inputs, same bytes — the precondition for the FR-007 gate."""
+        entries = [WordEntry(word="bai", english="Go"), WordEntry(word="kaza", english="House")]
+        first = (tmp_path / "a.json", tmp_path / "b.json")
+        for path in first:
+            write_artifact(
+                entries,
+                path,
+                source_pdf=self._pdf(tmp_path),
+                extracted_at="2026-05-02T00:00:00+00:00",
+            )
+
+        assert first[0].read_bytes() == first[1].read_bytes()
+
+    def test_artifact_file_ends_with_newline(self, tmp_path: Path):
+        path = self._write(tmp_path, [WordEntry(word="kaza", english="House")])
+        assert path.read_text(encoding="utf-8").endswith("\n")
+
+    def test_unknown_schema_version_is_rejected(self, tmp_path: Path):
+        path = tmp_path / "future.json"
+        path.write_text(
+            json.dumps({"artifact_schema_version": 99, "provenance": {}, "entries": []}),
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError, match="unsupported artifact_schema_version"):
+            load_artifact(path)
+
+    def test_missing_schema_version_is_rejected(self, tmp_path: Path):
+        path = tmp_path / "legacy.json"
+        path.write_text(json.dumps({"provenance": {}, "entries": []}), encoding="utf-8")
+        with pytest.raises(ValueError, match="unsupported artifact_schema_version"):
+            load_artifact(path)
+
+    def test_non_object_payload_is_rejected(self, tmp_path: Path):
+        path = tmp_path / "array.json"
+        path.write_text(json.dumps([]), encoding="utf-8")
+        with pytest.raises(ValueError, match="must contain a JSON object"):
+            load_artifact(path)

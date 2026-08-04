@@ -49,7 +49,9 @@ distinction accidentally, through list position and dedup order, rather than by 
 
 **Verification required before implementation.** The 18-entry figure is a proxy — it infers
 collision from a confidence mismatch and the parse recovered 35 of 36 entries. T-01 must establish
-the true collision set by instrumenting the actual dedup, not by inference. Treat the number as
+the true collision set by intersecting the supplemental headwords against the frozen artifact —
+which is why it is sequenced after T-04 rather than in Wave 1: once the artifact exists this is a
+set operation over checked-in JSON, needing neither the PDF nor docling. Treat the number as
 motivation, not as a baseline.
 
 ---

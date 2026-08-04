@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import importlib.metadata
 import json
 import re
 import sys
@@ -106,9 +108,128 @@ class WordList(BaseModel):
     version: str = Field(default="2.0.0")
     schema_version: int = Field(default=2)
     source: str = Field(default="peace-corps-dictionary")
-    generated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
+    generated_at: str = Field(
+        description=(
+            "ISO-8601 timestamp of the SOURCE EXTRACTION, not of this build (spec 064 / "
+            "ADR-0032). Required — there is deliberately no `datetime.now()` default, because "
+            "an implicit wall-clock value makes every build differ and defeats the "
+            "reproducibility gate. Callers pass the frozen artifact's `extracted_at`."
+        ),
+    )
     stats: dict[str, Any] = Field(default_factory=dict)
     entries: list[WordEntry] = Field(default_factory=list)
+
+
+# --- Frozen extraction artifact (spec 064 FR-001) -------------------------------
+#
+# `extract_from_docling()` is the only stage that touches the PDF. Persisting its
+# output lets every later stage run from checked-in state, so CI can verify
+# `wordlist == build(artifact, curator sources)` without the (unredistributable)
+# source PDF or the docling dependency. See ADR-0032.
+
+ARTIFACT_SCHEMA_VERSION = 1
+EXTRACTOR_VERSION = "2.0.0"
+
+
+class ExtractionProvenance(BaseModel):
+    """Where a frozen artifact came from, so a reviewer can judge a re-extraction."""
+
+    source_pdf: str = Field(description="Source filename only — never a machine-local path")
+    source_sha256: str = Field(description="SHA-256 of the source PDF bytes")
+    docling_version: str = Field(description="docling version that produced this extraction")
+    extractor_version: str = Field(description="extract_dictionary.py version")
+    extracted_at: str = Field(description="ISO-8601 UTC timestamp of the extraction run")
+
+
+class ExtractionArtifact(BaseModel):
+    """Serialized stage-1 output: the committed source-of-record for the build."""
+
+    artifact_schema_version: int = Field(default=ARTIFACT_SCHEMA_VERSION)
+    provenance: ExtractionProvenance
+    entries: list[WordEntry] = Field(default_factory=list)
+
+
+def _entry_to_artifact_dict(entry: WordEntry) -> dict[str, Any]:
+    """Serialize a WordEntry for the artifact, INCLUDING the excluded `variants` field.
+
+    `WordEntry.variants` is declared `exclude=True` because ADR-0011's v2 cutover dropped
+    it from the *published* wordlist. It is nonetheless live input to three later stages —
+    `clean_entries()` mutates it, `deduplicate_entries()` merges it, and
+    `blank_leaked_glosses()` derives its collision signature from it. A plain
+    `model_dump()` would drop it and the rebuilt corpus would silently lose all
+    `[GLOSS LEAKAGE]` tagging and variant deduplication, with no error raised.
+
+    Hence the explicit re-add: the artifact is pipeline state, not published output.
+    """
+    data = entry.model_dump()
+    data["variants"] = list(entry.variants)
+    return data
+
+
+def sha256_file(path: Path) -> str:
+    """Content hash of a file, read in chunks so large PDFs do not load into memory."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def write_artifact(
+    entries: list[WordEntry],
+    artifact_path: Path,
+    *,
+    source_pdf: Path,
+    extracted_at: str,
+) -> ExtractionArtifact:
+    """Persist stage-1 output as the frozen, committed source-of-record."""
+    try:
+        docling_version = importlib.metadata.version("docling")
+    except importlib.metadata.PackageNotFoundError:  # pragma: no cover - dev envs only
+        docling_version = "unknown"
+
+    artifact = ExtractionArtifact(
+        provenance=ExtractionProvenance(
+            source_pdf=source_pdf.name,
+            source_sha256=sha256_file(source_pdf),
+            docling_version=docling_version,
+            extractor_version=EXTRACTOR_VERSION,
+            extracted_at=extracted_at,
+        ),
+        entries=entries,
+    )
+
+    payload = {
+        "artifact_schema_version": artifact.artifact_schema_version,
+        "provenance": artifact.provenance.model_dump(),
+        "entries": [_entry_to_artifact_dict(e) for e in artifact.entries],
+    }
+
+    artifact_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(artifact_path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, ensure_ascii=False, sort_keys=True)
+        handle.write("\n")
+
+    return artifact
+
+
+def load_artifact(artifact_path: Path) -> ExtractionArtifact:
+    """Read a frozen artifact, refusing any schema version this code does not understand."""
+    with open(artifact_path, encoding="utf-8") as handle:
+        raw = json.load(handle)
+
+    if not isinstance(raw, dict):
+        raise ValueError(f"{artifact_path} must contain a JSON object")
+
+    found = raw.get("artifact_schema_version")
+    if found != ARTIFACT_SCHEMA_VERSION:
+        raise ValueError(
+            f"{artifact_path}: unsupported artifact_schema_version {found!r} "
+            f"(this extractor understands {ARTIFACT_SCHEMA_VERSION}). "
+            "Re-run `extract` to regenerate the artifact."
+        )
+
+    return ExtractionArtifact(**raw)
 
 
 # POS abbreviation mapping from dictionary format
@@ -1139,6 +1260,10 @@ def main() -> int:
     print(f"Input:  {args.input}")
     print(f"Output: {args.output}")
 
+    # Stamped once, at the moment of extraction, and threaded through to
+    # `WordList.generated_at` (spec 064 T-03).
+    extracted_at = datetime.now(UTC).isoformat()
+
     # Extract entries
     entries = extract_from_docling(args.input)
 
@@ -1196,10 +1321,17 @@ def main() -> int:
     # Sort alphabetically
     entries.sort(key=lambda e: e.word)
 
-    # Build word list
+    # Build word list.
+    #
+    # spec 064 T-03: `generated_at` is passed explicitly rather than defaulted from
+    # `datetime.now()`. It records when the SOURCE was extracted, not when this build
+    # ran — so once T-04 splits `extract` from `build`, this value comes from the frozen
+    # artifact's provenance and is stable across rebuilds. Until then the two coincide,
+    # because this code path still performs the extraction itself.
     wordlist = WordList(
         entries=entries,
         stats=compute_stats(entries),
+        generated_at=extracted_at,
     )
 
     # Ensure output directory exists

@@ -12,53 +12,12 @@
 
 ## Wave 1 (Parallel - No Dependencies)
 
-### T-01: Establish the true `SUPPLEMENTAL_WORDS` collision set
-
-**Type**: task
-**Priority**: P0
-**Effort**: S
-**Status**: SELECTED
-**Dependencies**: none
-**Wave**: 1
-**Files**: `packages/data-pipeline/src/extract_dictionary.py` (temporary instrumentation)
-
-#### Description
-
-Determine exactly which of the 36 `SUPPLEMENTAL_WORDS` entries collide with an extraction headword
-and are therefore discarded by `deduplicate_entries()` (keep-first). Phase 2's estimate of ~18 was
-inferred from `confidence` mismatches over a regex parse that recovered only 35 of 36 entries — it
-is motivation, not a baseline, and T-06's correctness depends on the real set.
-
-#### Acceptance Criteria
-
-- [ ] The exact collision set is enumerated by instrumenting the real dedup, not by inference
-- [ ] For each colliding entry, the winning record's origin (extraction vs. supplemental) is recorded
-- [ ] Result is written to `arkhe/specs/064-lexicon-build-pipeline/collision-set.md`
-- [ ] All 36 entries are accounted for — none lost to a parse gap
-- [ ] Any entry where the _supplemental_ record wins is flagged, since `FILL_GAPS` must reproduce it
-
-#### Technical Notes
-
-Requires the PDF locally (`docs/english-kriolu-dictionary.pdf`) since it runs stage 1. This is a
-read-only analysis task — revert the instrumentation before committing.
-
-#### Verification
-
-```bash
-test -f arkhe/specs/064-lexicon-build-pipeline/collision-set.md && \
-  grep -c '^| ' arkhe/specs/064-lexicon-build-pipeline/collision-set.md
-```
-
-**Expected:** file exists and enumerates all 36 supplemental headwords with a win/lose verdict.
-
----
-
 ### T-02: Frozen-artifact serializer and loader
 
 **Type**: feature
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/data-pipeline/src/extract_dictionary.py`, `packages/data-pipeline/data/`
@@ -70,11 +29,11 @@ critically — `variants` force-serialized despite `WordEntry.variants` being `e
 
 #### Acceptance Criteria
 
-- [ ] Artifact JSON includes every `WordEntry` field **including `variants`**
-- [ ] Provenance header carries: source PDF filename, PDF sha256, extractor version, docling version
-- [ ] `load_artifact(write_artifact(entries)) == entries`, `variants` included — round-trip test
-- [ ] Artifact is diff-legible: stable key order, one entry per line-block, trailing newline
-- [ ] Loader rejects an artifact whose schema version it does not understand, with a clear error
+- [x] Artifact JSON includes every `WordEntry` field **including `variants`**
+- [x] Provenance header carries: source PDF filename, PDF sha256, extractor version, docling version
+- [x] `load_artifact(write_artifact(entries)) == entries`, `variants` included — round-trip test
+- [x] Artifact is diff-legible: stable key order, one entry per line-block, trailing newline
+- [x] Loader rejects an artifact whose schema version it does not understand, with a clear error
 
 #### Technical Notes
 
@@ -99,39 +58,44 @@ least one entry after reload.
 **Type**: refactor
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 1
 **Files**: `packages/data-pipeline/src/extract_dictionary.py`
 
 #### Description
 
-`WordList.generated_at` defaults to `datetime.now(UTC)` (`:109`), making every build differ. Derive
-it from input content or exclude it from the gated comparison by construction.
+`WordList.generated_at` defaults to `datetime.now(UTC)` (`:109`), so every build differs. Remove the
+implicit default and make the value an explicit decision at the call site, recording **when the
+source was extracted** rather than when the build ran.
+
+**Scope corrected during implementation.** The original criteria demanded that two consecutive
+builds agree — but while `main()` still performs the extraction itself, "now" genuinely _is_ the
+extraction time, so non-determinism there is correct rather than a bug. Determinism only becomes
+achievable once T-04 splits `extract` from `build` and the timestamp comes from the frozen
+artifact. That assertion therefore lives in T-05, not here. What Wave 1 delivers is the removal of
+the hidden default that makes the later fix possible.
 
 #### Acceptance Criteria
 
-- [ ] Two consecutive builds over identical inputs produce identical `generated_at`
-- [ ] The value still conveys something useful (input-derived, not a hardcoded constant)
-- [ ] No diff-filtering hack in the CI gate — determinism is a property of the build, not the check
-- [ ] Existing consumers reading `generated_at` are unaffected (string, ISO-8601)
-
-#### Technical Notes
-
-Prefer deriving from the artifact's PDF sha256 + curator-source hashes so the field still answers
-"which inputs produced this?".
+- [x] `WordList.generated_at` has no `datetime.now()` default — it is a required field
+- [x] A test asserts that constructing `WordList()` without it raises `ValidationError`
+- [x] `main()` stamps the extraction time exactly once and threads it through explicitly
+- [x] `datetime.now(UTC)` appears exactly once in the module, at the extraction site
+- [x] The value stays an ISO-8601 string; consumers are unaffected
+- [x] No diff-filtering hack — determinism will be a property of the build, not of the check
+- [ ] _Deferred to T-05:_ two consecutive builds produce identical `generated_at`
 
 #### Verification
 
 ```bash
-cd packages/data-pipeline && uv run python -c "
-from src.extract_dictionary import build_wordlist
-a=build_wordlist(); b=build_wordlist()
-assert a.generated_at==b.generated_at, 'generated_at not stable'
-print('stable:', a.generated_at)"
+cd packages/data-pipeline && \
+  ! grep -q "default_factory=lambda: datetime.now" src/extract_dictionary.py && \
+  [ "$(grep -c 'datetime.now(UTC)' src/extract_dictionary.py)" = "1" ] && \
+  uv run pytest tests/ -k "requires_explicit_generated_at" -q
 ```
 
-**Expected:** prints a stable value; exits 0.
+**Expected:** the implicit default is gone, exactly one `datetime.now(UTC)` remains, test passes.
 
 ---
 
@@ -230,6 +194,53 @@ print('OK — only the two #171 entries are missing, as expected')"
 ---
 
 ## Wave 3 (Depends on Wave 2)
+
+### T-01: Establish the true `SUPPLEMENTAL_WORDS` collision set
+
+**Type**: task
+**Priority**: P0
+**Effort**: S
+**Status**: SELECTED
+**Dependencies**: [T-04]
+**Wave**: 3
+**Files**: `arkhe/specs/064-lexicon-build-pipeline/collision-set.md`
+
+#### Description
+
+Determine exactly which of the 36 `SUPPLEMENTAL_WORDS` entries collide with an extraction headword
+and are therefore discarded by `deduplicate_entries()` (keep-first). Phase 2's estimate of ~18 was
+inferred from `confidence` mismatches over a regex parse that recovered only 35 of 36 entries — it
+is motivation, not a baseline, and T-06's correctness depends on the real set.
+
+**Sequenced after T-04 deliberately.** Once the frozen artifact exists it _is_ the post-stage-1
+entry list, so the collision set is a set-intersection against a checked-in JSON file — no docling
+run, no PDF, no instrumentation. Running this before T-04 would mean re-deriving the same data the
+harder way.
+
+#### Acceptance Criteria
+
+- [ ] Collision set computed against the committed artifact — reproducible by anyone, no PDF needed
+- [ ] For each colliding entry, the winning record's origin (extraction vs. supplemental) is recorded
+- [ ] Result written to `arkhe/specs/064-lexicon-build-pipeline/collision-set.md`
+- [ ] All 36 entries accounted for — none lost to a parse gap
+- [ ] Any entry where the _supplemental_ record wins is flagged, since `FILL_GAPS` must reproduce it
+
+#### Technical Notes
+
+The intersection must run against entries **after** `clean_entries()` and `verify_entries()`, since
+those mutate headwords and confidence before the supplemental extend at `:1153` — comparing against
+the raw artifact directly would miss normalization-induced collisions.
+
+#### Verification
+
+```bash
+test -f arkhe/specs/064-lexicon-build-pipeline/collision-set.md && \
+  grep -c '^| ' arkhe/specs/064-lexicon-build-pipeline/collision-set.md
+```
+
+**Expected:** file exists and enumerates all 36 supplemental headwords with a win/lose verdict.
+
+---
 
 ### T-06: Introduce `Source` / `MergePolicy` / `merge_source()`; migrate `SUPPLEMENTAL_WORDS`
 
@@ -529,7 +540,6 @@ gh run list --workflow=CI --limit 5
 ```mermaid
 graph LR
     subgraph Wave1[Wave 1 - No Dependencies]
-        T01[T-01: Collision set]
         T02[T-02: Artifact serializer]
         T03[T-03: Pin generated_at]
     end
@@ -540,6 +550,7 @@ graph LR
     end
 
     subgraph Wave3[Wave 3 - Sources]
+        T01[T-01: Collision set]
         T06[T-06: SOURCES + supplemental]
         T07[T-07: CURATOR_OVERRIDE]
     end
@@ -558,6 +569,7 @@ graph LR
     T02 --> T04
     T03 --> T05
     T04 --> T05
+    T04 --> T01
     T01 --> T06
     T04 --> T06
     T06 --> T07
@@ -573,7 +585,10 @@ graph LR
 
 - Tasks in the same subgraph can run in parallel
 - Arrows show blocking dependencies
-- **Critical path:** T-02 → T-04 → T-06 → T-07 → T-10 → T-11 → T-12 (~24h)
+- **Critical path:** T-02 → T-04 → T-01 → T-06 → T-07 → T-10 → T-11 → T-12 (~25h)
+- **Only T-04 needs the PDF.** It performs the one docling run that produces the committed artifact;
+  every task after it reads checked-in state. T-01 was originally in Wave 1 and was moved here for
+  exactly this reason — it would otherwise have required its own extraction run.
 
 ---
 
@@ -596,9 +611,9 @@ the committed file contains two entries the build cannot yet produce.
 
 | Wave      | Tasks            | Effort   | Dependencies |
 | --------- | ---------------- | -------- | ------------ |
-| 1         | T-01, T-02, T-03 | S, M, S  | none         |
+| 1         | T-02, T-03       | M, S     | none         |
 | 2         | T-04, T-05       | M, S     | Wave 1       |
-| 3         | T-06, T-07       | L, M     | Wave 2       |
+| 3         | T-01, T-06, T-07 | S, L, M  | Wave 2       |
 | 4         | T-08, T-09       | M, S     | Wave 3       |
 | 5         | T-10, T-11, T-12 | M, M, S  | Wave 4       |
 | **Total** | **12**           | **~31h** |              |

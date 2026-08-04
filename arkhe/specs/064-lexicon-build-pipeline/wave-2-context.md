@@ -91,6 +91,25 @@ artifact is the entire source-of-record, so the spec would have broken quietly. 
 negation; verified other `data/` directories remain ignored. Same collateral-exclusion pattern as
 the PDF under `*.pdf`.
 
+### 5. Prettier would have made the T-11 gate impossible to pass
+
+The pre-commit hook ran prettier over both new JSON files and reformatted them — prettier collapses
+short arrays (`"synonyms": ["konki"]`) where `json.dump(indent=2)` expands them. The committed
+copies stopped matching generator output immediately.
+
+This is fatal for a byte-comparison gate, and not in an obvious way: prettier rewrites the
+committed file on **every** commit, while the gate compares against **fresh** generator output. The
+gate would have failed permanently, and the natural-looking "fix" would be to weaken the comparison.
+
+The repo already knew this — `.prettierignore` carries a comment on
+`packages/text-core/src/alupec/alupec-wordlist.json` describing the same failure verbatim. The two
+new generated files needed the same entry. Both were then re-serialized through their generators and
+verified byte-exact.
+
+**Generalization for T-11:** any file the gate compares must be in `.prettierignore`, and adding a
+new generated artifact means adding it in three places — `.gitignore` (if a blanket rule catches
+it), `.prettierignore`, and the gate itself.
+
 ---
 
 ## Confessions — Wave 2

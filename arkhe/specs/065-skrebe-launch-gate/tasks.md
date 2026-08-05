@@ -49,7 +49,7 @@ graph LR
 
 ### T-01 · Retune the foreground tokens
 
-**Status:** SELECTED · **File:** `src/app/globals.css`
+**Status:** COMPLETED · **File:** `src/app/globals.css`
 
 - `:24` `:root --foreground-faint` `oklch(0.6 0 0)` → `oklch(0.545 0 0)`
 - `:87` `.dark --foreground-muted` `oklch(0.708 0 0)` → `oklch(0.79 0 0)`
@@ -62,7 +62,7 @@ graph LR
 
 ### T-02 · Contrast test
 
-**Status:** SELECTED · **File:** `src/app/__tests__/contrast-tokens.test.ts` _(new)_
+**Status:** COMPLETED · **File:** `src/app/__tests__/contrast-tokens.test.ts` _(new)_
 **Depends on:** T-01
 
 Parse `globals.css` for `--foreground-{faint,muted}` and `--background{,-secondary,-tertiary}`
@@ -80,7 +80,7 @@ measured in-browser. Without that anchor the test proves only that the code agre
 
 ### T-03 · Extract the visibility predicate
 
-**Status:** SELECTED · **File:** `src/lib/dictionary/visibility.ts` _(new)_
+**Status:** COMPLETED · **File:** `src/lib/dictionary/visibility.ts` _(new)_
 
 ```ts
 isUnverifiedEntry(entry: DictEntry, correction?: WordCorrection): boolean
@@ -97,7 +97,7 @@ absent/non-zero → false.
 
 ### T-04 · Baseline exclusion + facet split
 
-**Status:** SELECTED · **File:** `src/hooks/useDictionaryEntries.ts` · **Depends on:** T-03
+**Status:** COMPLETED · **File:** `src/hooks/useDictionaryEntries.ts` · **Depends on:** T-03
 
 - Insert the exclusion at the head of `filteredEntries` (`:341`), suspended when
   `!bundledIds.has(activeProvider)` or `isAnyFlagOn(flagFilter)`
@@ -110,7 +110,7 @@ absent/non-zero → false.
 
 ### T-05 · Pinned reveal
 
-**Status:** SELECTED · **File:** `src/hooks/useDictionaryEntries.ts` · **Depends on:** T-04
+**Status:** COMPLETED · **File:** `src/hooks/useDictionaryEntries.ts` · **Depends on:** T-04
 
 Add `pinnedUid` state set in the URL-init effect (`:476-522`) from whichever of `?selectedId=`
 or `?word=` resolved — **after** `provider.lookup()` normalizes to `match.uid`, not from the
@@ -121,7 +121,7 @@ a no-op.
 
 ### T-06 · Filter the editor's Dictionary panel
 
-**Status:** SELECTED · **File:** `src/components/WordListPanel.tsx` · **Depends on:** T-03
+**Status:** COMPLETED · **File:** `src/components/WordListPanel.tsx` · **Depends on:** T-03
 
 Apply `isUnverifiedEntry` to both branches of the `browseEntries` memo (`:86-92`) — the
 `registry.search()` path and the `provider.listEntries()` path.
@@ -130,7 +130,7 @@ Apply `isUnverifiedEntry` to both branches of the `browseEntries` memo (`:86-92`
 
 ### T-07 · Hidden-count notice
 
-**Status:** SELECTED · **Files:** `Dictionary/DictionaryList.tsx`, `Dictionary/DictionaryWorkbench.tsx`
+**Status:** COMPLETED · **Files:** `Dictionary/DictionaryList.tsx`, `Dictionary/DictionaryWorkbench.tsx`
 **Depends on:** T-04
 
 Render `{n} need review · hidden  [Show]` in the count row (`:268-290`) only when the hide is
@@ -143,7 +143,7 @@ and on user collections.
 
 ### T-08 · Hook tests
 
-**Status:** SELECTED · **Files:** `src/hooks/__tests__/useDictionaryEntries*.test.tsx`
+**Status:** COMPLETED · **Files:** `src/hooks/__tests__/useDictionaryEntries*.test.tsx`
 **Depends on:** T-05, T-07
 
 Extend the existing scaffolding (provider/livequery/`next-navigation` mocks, `settle()` helper
@@ -165,7 +165,7 @@ modelling Dexie's fresh-array-per-emit semantics). Cover:
 
 ### T-09 · Truthful mode copy + FS hero lock
 
-**Status:** SELECTED · **Files:** `Home.tsx`, `StartChooser.tsx`
+**Status:** COMPLETED · **Files:** `Home.tsx`, `StartChooser.tsx`
 
 - `Home.tsx:230-231` — branch the copy on `storageMode` (already in scope at `:81`). IDB names
   conversion and its cost (bilingual→mono drops `bundle.source`); FS states Kriolu-only per
@@ -180,7 +180,7 @@ modelling Dexie's fresh-array-per-emit semantics). Cover:
 
 ### T-10 · Readable findings
 
-**Status:** SELECTED · **File:** `components/IssueRow.tsx`
+**Status:** COMPLETED · **File:** `components/IssueRow.tsx`
 
 - `title` on the message (`:114`) and rule-id (`:117`) nodes
 - Make expansion unconditional — `hasExpansion` (`:79-80`) currently gates the chevron on
@@ -191,7 +191,7 @@ modelling Dexie's fresh-array-per-emit semantics). Cover:
 
 ### T-11 · Language tagging
 
-**Status:** SELECTED · **Files:** `Editor.tsx`, `SplitView.tsx`, `app/(app)/editor/[id]/page.tsx`,
+**Status:** COMPLETED · **Files:** `Editor.tsx`, `SplitView.tsx`, `app/(app)/editor/[id]/page.tsx`,
 `Dictionary/DictionaryListRow.tsx`, `Dictionary/EntryDetail.tsx`, `Dictionary/mobile/*`,
 `Glossary/GlossaryDetail.tsx`, `Glossary/GlossaryListRow.tsx`
 
@@ -208,7 +208,7 @@ and the document root.
 
 ### T-12 · Full verification
 
-**Status:** SELECTED · **Depends on:** T-02, T-08, T-09, T-10, T-11
+**Status:** COMPLETED · **Depends on:** T-02, T-08, T-09, T-10, T-11
 
 ```bash
 pnpm build:core && pnpm test:web && pnpm lint

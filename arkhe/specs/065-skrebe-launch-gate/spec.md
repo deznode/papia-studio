@@ -1,8 +1,9 @@
 # Skrebe Launch Gate Specification
 
 **Spec ID:** 065-skrebe-launch-gate
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-08-04
+**Completed:** 2026-08-05
 **Stories:** `UX-001` … `UX-005` (Epic A)
 **Sources:** [`skrebe-ux-findings-stories.md`](../../roadmap/requirements/skrebe-ux-findings-stories.md) ·
 [`2026-08-04-priorities.md`](../../roadmap/requirements/2026-08-04-priorities.md) ·
@@ -112,11 +113,16 @@ bug, not a theme bug. Root cause is `--foreground-faint` applied at 9–11px.
 
 **Acceptance Criteria**
 
-- [ ] `--foreground-faint` meets 4.5:1 against every surface it is used on, in both modes
-- [ ] `--foreground-muted` meets 4.5:1 against every surface, in both modes
-- [ ] The three `.dark[data-brand=…]` themes do not end up with faint lighter than muted
-- [ ] Surface hierarchy still reads — this is a retune, not a flattening
-- [ ] A test computes the ratios from the token values actually present in `globals.css`
+- [x] `--foreground-faint` meets 4.5:1 against every surface it is used on, in both modes
+- [x] `--foreground-muted` meets 4.5:1 against every surface, in both modes
+- [x] The three `.dark[data-brand=…]` themes do not end up with faint lighter than muted
+- [x] Surface hierarchy still reads — this is a retune, not a flattening
+- [x] A test computes the ratios from the token values actually present in `globals.css`
+- [ ] **Not met:** zero text nodes fail on `/dictionary` at 1440. Measured 2026-08-05:
+      **89 → 4** in both themes. All four survivors are `--primary` text on the
+      `--primary-muted` selected-row tint (4.30 light / 3.99 dark) — a different token pair
+      whose fix is a brand decision. Filed as `UX-020`. The one survivor that _was_ this
+      spec's token (`--foreground-faint` on the same tint, 4.06:1) was fixed here.
 
 ---
 

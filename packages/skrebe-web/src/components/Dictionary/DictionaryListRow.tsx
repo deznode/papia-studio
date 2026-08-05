@@ -130,7 +130,15 @@ export function DictionaryListRow({
           {entry.headword}
         </span>
         {posLabel ? (
-          <span className="text-[11px] text-foreground-faint italic">
+          // Spec 065 FR-005: `--foreground-faint` clears 4.5:1 on the base
+          // surfaces but not on the selected row's `bg-primary-muted` tint
+          // (measured 4.06:1 in light). Step up to muted when selected — the
+          // same move the definition gloss below already makes.
+          <span
+            className={`text-[11px] italic ${
+              selected ? "text-foreground-muted" : "text-foreground-faint"
+            }`}
+          >
             {posLabel}
           </span>
         ) : null}

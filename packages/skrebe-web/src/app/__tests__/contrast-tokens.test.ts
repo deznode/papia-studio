@@ -48,6 +48,21 @@ const SURFACE_TOKENS = [
 ] as const;
 
 /**
+ * Surfaces that only SOME foregrounds are cleared for, checked on top of the
+ * full `FOREGROUND_TOKENS × SURFACE_TOKENS` grid.
+ *
+ * `--primary-muted` is the selected-row tint in the dictionary and glossary
+ * lists. It is light enough that `--foreground-muted` clears 4.5:1 on it but
+ * `--foreground-faint` does not (measured 4.06:1 in light mode) — so faint is
+ * deliberately absent here, and `DictionaryListRow` steps its POS label up to
+ * muted when the row is selected. Adding faint to this list would be asserting
+ * a rule the design does not follow.
+ */
+const EXTRA_PAIRS = [
+  { fg: "--foreground-muted", bg: "--primary-muted" },
+] as const;
+
+/**
  * Theme blocks in cascade order. Each inherits from its parent, so a block
  * that omits a token resolves to the parent's value — which is exactly how the
  * brand themes are expected to pick up `.dark`'s corrected muted/faint.
@@ -178,11 +193,12 @@ describe("globals.css colour math", () => {
 describe.each(THEMES.map((t) => t.selector))(
   "WCAG 1.4.3 AA — %s",
   (selector) => {
-    it.each(
-      FOREGROUND_TOKENS.flatMap((fg) =>
+    it.each([
+      ...FOREGROUND_TOKENS.flatMap((fg) =>
         SURFACE_TOKENS.map((bg) => [fg, bg] as const)
-      )
-    )("%s on %s meets 4.5:1", (fg, bg) => {
+      ),
+      ...EXTRA_PAIRS.map((p) => [p.fg, p.bg] as const),
+    ])("%s on %s meets 4.5:1", (fg, bg) => {
       const ratio = contrastRatio(resolve(selector, fg), resolve(selector, bg));
       expect(
         ratio,

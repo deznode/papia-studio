@@ -499,6 +499,37 @@ at `:126` doesn't use it. The rule ships with no autofix by design pending wordl
 
 ---
 
+### UX-020 · Selected-row accent fails contrast
+
+**Finding:** `A11Y-3` (residue) · **Effort:** S · **Depends on:** a brand call
+
+> **As a** user scanning a list `[F]`
+> **I want** the highlighted row to stay readable
+> **So that** the row I selected isn't the one I can't read
+
+- **Given** a selected dictionary or glossary row, **When** its `--primary` text is measured against the `--primary-muted` tint, **Then** it meets 4.5:1
+- **Given** the fix, **When** `--primary` is used elsewhere (buttons, links, badges), **Then** those uses still read as the brand blue
+
+**Measured 2026-08-05, after spec 065.** FR-005 took `/dictionary` from 89 failing text nodes
+to 4, in both themes. All four survivors are the same pair — `--primary` text on the
+`--primary-muted` selected-row tint:
+
+| Sample                                 | Light | Dark | Required |
+| -------------------------------------- | ----- | ---- | -------- |
+| Dataset name, count, G badge, headword | 4.30  | 3.99 | 4.5      |
+
+**Why it wasn't fixed in spec 065.** Spec 065 scoped `--foreground-faint` / `--foreground-muted`
+against the four base surfaces. This is a different token pair, and closing it means retuning
+either `--primary` or `--primary-muted` — `--primary` drives every button, link and accent in
+the app, so it's a design-system decision, not a launch-gate fix. The one survivor that _was_
+spec 065's token (`--foreground-faint` on the same tint, 4.06:1) was fixed there: the POS label
+steps up to `--foreground-muted` when its row is selected.
+
+`contrast-tokens.test.ts` encodes the resulting rule — `--foreground-muted` is asserted against
+`--primary-muted`, `--foreground-faint` deliberately is not.
+
+---
+
 ### UX-017 · Raise the type floor
 
 **Finding:** `A11Y-4` · **Effort:** S · **Depends on:** UX-005

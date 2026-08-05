@@ -108,6 +108,8 @@ export function DictionaryWorkbench() {
     nextEntry,
     prevEntry,
     setQuery,
+    hiddenCount,
+    showHidden,
   } = useDictionaryEntries();
 
   // Spec 049 T-08: live cross-ref index for the glossary inlay (EntryDetail)
@@ -970,6 +972,8 @@ export function DictionaryWorkbench() {
               onToggleCheck={toggleChecked}
               crossRefIndex={crossRefIndex}
               onCreateGlossaryPolicy={setComposerEntry}
+              hiddenCount={hiddenCount}
+              onShowHidden={showHidden}
             />
           }
           detail={

@@ -14,8 +14,18 @@ import {
 } from "@/components/ui/PanelHeader";
 import { PanelFooter } from "@/components/ui/PanelFooter";
 import { PanelSplitButton } from "@/components/PanelSplitButton";
+import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 
 type PanelTab = "my-words" | "browse";
+
+/** Rows rendered in the Browse tab. */
+const BROWSE_LIMIT = 50;
+/**
+ * Over-fetch factor for the spec 065 FR-001 hide. ~24% of the Peace Corps
+ * dataset is unverified, so 4× leaves ample headroom to still fill a page
+ * after filtering.
+ */
+const OVERFETCH = 4;
 
 interface WordListPanelProps {
   words: UserWord[];
@@ -82,24 +92,36 @@ export function WordListPanel({
       )
     : words;
 
-  // Browse tab: dictionary entries from registry
+  // Build correction lookup for browse tab
+  const correctionMap = useMemo(() => {
+    const map = new Map<string, WordCorrection>();
+    for (const c of corrections) {
+      map.set(c.originalWord.toLowerCase(), c);
+    }
+    return map;
+  }, [corrections]);
+
+  // Browse tab: dictionary entries from registry.
+  //
+  // Spec 065 FR-001 — the same unverified-entry hide as `/dictionary`. This
+  // panel browses Peace Corps, whose 755 `confidence: 0` rows carry wrong
+  // glosses; leaking them here would undo the gate on the surface a translator
+  // actually works in. Both branches over-fetch and then slice, because
+  // filtering a page of 50 after the fact would return fewer than a page.
   const browseEntries = useMemo(() => {
     if (activeTab !== "browse") return [];
-    if (searchQuery) {
-      return registry.search(searchQuery, { limit: 50 });
-    }
-    const provider = registry.getProvider("peace-corps");
-    return provider ? provider.listEntries(0, 50) : [];
-  }, [activeTab, searchQuery]);
-
-  // Build correction lookup for browse tab
-  const correctionSet = useMemo(() => {
-    const set = new Set<string>();
-    for (const c of corrections) {
-      set.add(c.originalWord.toLowerCase());
-    }
-    return set;
-  }, [corrections]);
+    const raw = searchQuery
+      ? registry.search(searchQuery, { limit: BROWSE_LIMIT * OVERFETCH })
+      : (registry
+          .getProvider("peace-corps")
+          ?.listEntries(0, BROWSE_LIMIT * OVERFETCH) ?? []);
+    return raw
+      .filter(
+        (e) =>
+          !isUnverifiedEntry(e, correctionMap.get(e.headword.toLowerCase()))
+      )
+      .slice(0, BROWSE_LIMIT);
+  }, [activeTab, searchQuery, correctionMap]);
 
   const Wrapper = embedded ? "div" : "aside";
 
@@ -221,7 +243,7 @@ export function WordListPanel({
             <BrowseRow
               key={`${entry.sourceId}-${entry.headword}`}
               entry={entry}
-              hasCorrection={correctionSet.has(entry.headword.toLowerCase())}
+              hasCorrection={correctionMap.has(entry.headword.toLowerCase())}
               onClick={() =>
                 router.push(
                   `/dictionary?word=${encodeURIComponent(entry.headword)}`

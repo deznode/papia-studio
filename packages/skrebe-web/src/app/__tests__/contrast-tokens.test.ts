@@ -54,9 +54,14 @@ const SURFACE_TOKENS = [
  * `--primary-muted` is the selected-row tint in the dictionary and glossary
  * lists. It is light enough that `--foreground-muted` clears 4.5:1 on it but
  * `--foreground-faint` does not (measured 4.06:1 in light mode) — so faint is
- * deliberately absent here, and `DictionaryListRow` steps its POS label up to
- * muted when the row is selected. Adding faint to this list would be asserting
- * a rule the design does not follow.
+ * deliberately absent here, and every faint site on a selectable row steps up
+ * to muted while selected: `DictionaryListRow`'s POS label, and
+ * `GlossaryListRow`'s ×N multi-hit count and em-dash empty state. Adding faint
+ * to this list would be asserting a rule the design does not follow.
+ *
+ * That step-up is a token-*usage* rule this file cannot enforce — it proves
+ * which pairs are legal, not that components pick legal ones. The component
+ * guard lives in `components/__tests__/selected-row-contrast.test.tsx`.
  */
 const EXTRA_PAIRS = [
   { fg: "--foreground-muted", bg: "--primary-muted" },

@@ -120,13 +120,28 @@ export function GlossaryListRow({
           >
             <XRefBadge variant="d" title={tooltipLabel} />
             {multiHitCount > 1 ? (
-              <span className="font-mono text-[10.5px] text-foreground-faint">
+              // Spec 065 FR-005: `--foreground-faint` clears 4.5:1 on the base
+              // surfaces but not on the selected row's `bg-primary-muted` tint
+              // (measured 4.06:1 in light). Step up to muted when selected —
+              // the same move `DictionaryListRow` makes for its POS label.
+              <span
+                className={cn(
+                  "font-mono text-[10.5px]",
+                  selected ? "text-foreground-muted" : "text-foreground-faint"
+                )}
+              >
                 ×{multiHitCount}
               </span>
             ) : null}
           </button>
         ) : (
-          <span aria-hidden className="text-[11px] text-foreground-faint">
+          <span
+            aria-hidden
+            className={cn(
+              "text-[11px]",
+              selected ? "text-foreground-muted" : "text-foreground-faint"
+            )}
+          >
             —
           </span>
         )}

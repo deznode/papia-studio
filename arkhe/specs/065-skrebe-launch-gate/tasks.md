@@ -141,6 +141,12 @@ container. Mobile needs no change — `MobileList.tsx:215-219` already renders a
 **Exit:** notice appears on Peace Corps default browse, disappears once "Needs review" is on
 and on user collections.
 
+**Amended 2026-08-05 (verification pass).** "Inside the existing `aria-live` container" was
+not achievable as written — that row is a `justify-between` flex line, so a third child lays
+out horizontally and breaks it. The notice now has its own always-mounted `aria-live="polite"`
+wrapper instead (`DictionaryList.tsx:315`). Always-mounted matters: a live region inserted at
+the same moment as its content is not reliably announced.
+
 ### T-08 · Hook tests
 
 **Status:** COMPLETED · **Files:** `src/hooks/__tests__/useDictionaryEntries*.test.tsx`

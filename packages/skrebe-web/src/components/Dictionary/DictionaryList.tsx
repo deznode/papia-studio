@@ -303,26 +303,38 @@ export function DictionaryList({
 
         {/* Spec 065 FR-001 — reveal affordance. Only rendered while the hide is
             actually suppressing rows, so it disappears once "Needs review" is on
-            and never appears on a user collection. */}
-        {hiddenCount > 0 && onShowHidden ? (
-          <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-foreground-muted">
-            <span
-              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-warning"
-              aria-hidden
-            />
-            <span>
-              <span className="font-mono">{hiddenCount.toLocaleString()}</span>{" "}
-              need review · hidden
-            </span>
-            <button
-              type="button"
-              onClick={onShowHidden}
-              className="rounded font-semibold text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              Show
-            </button>
-          </div>
-        ) : null}
+            and never appears on a user collection.
+
+            T-07 asked for this inside the count row's `aria-live` region, but
+            that row is a `justify-between` flex line — a third child would lay
+            out horizontally and break it. So the notice gets its own live
+            region, which must stay mounted even when empty: a live region
+            inserted at the same moment as its content is not reliably
+            announced. The wrapper is always rendered; the notice appears
+            inside it. */}
+        <div aria-live="polite">
+          {hiddenCount > 0 && onShowHidden ? (
+            <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-foreground-muted">
+              <span
+                className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-warning"
+                aria-hidden
+              />
+              <span>
+                <span className="font-mono">
+                  {hiddenCount.toLocaleString()}
+                </span>{" "}
+                need review · hidden
+              </span>
+              <button
+                type="button"
+                onClick={onShowHidden}
+                className="rounded font-semibold text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                Show
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {/* FR-001 list-header legend (spec 049 T-09) — visible whenever the

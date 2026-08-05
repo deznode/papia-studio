@@ -124,6 +124,15 @@ bug, not a theme bug. Root cause is `--foreground-faint` applied at 9–11px.
       whose fix is a brand decision. Filed as `UX-020`. The one survivor that _was_ this
       spec's token (`--foreground-faint` on the same tint, 4.06:1) was fixed here.
 
+      **Amended 2026-08-05 (verification pass).** That measurement walked `/dictionary`
+          only, so it undercounted: `GlossaryListRow` carried the same faint-on-selected-tint
+          pair at two sites (the ×N multi-hit count and the em-dash empty state) that the
+          dictionary walkthrough could not reach. Both are now fixed the same way
+          `DictionaryListRow` was. The `--foreground-faint` half of this criterion is therefore
+          met on both list surfaces; the residual failures remain exactly the four `--primary`
+          nodes of `UX-020`. Guarded by `components/__tests__/selected-row-contrast.test.tsx` —
+          the token test proves which pairs are legal, not that components pick legal ones.
+
 ---
 
 ## Constraints

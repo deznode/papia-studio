@@ -7,7 +7,7 @@ import {
   useState,
   type ChangeEvent,
 } from "react";
-import type { GlossaryEntry } from "@papia/text-core";
+import { LANGUAGE, type GlossaryEntry } from "@papia/text-core";
 import { PolicyChip } from "@/components/ui/PolicyChip";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import type { CollectionHit } from "@/lib/dictionary/cross-ref";
@@ -132,7 +132,7 @@ export function GlossaryDetail({
           {entry.targets.map((target) => (
             <span
               key={target}
-              lang="kea"
+              lang={LANGUAGE.KRIOLU}
               className="rounded-[5px] border border-border bg-background-secondary px-2.5 py-0.5 font-mono text-[15px] font-semibold text-foreground"
             >
               {target}

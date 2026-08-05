@@ -12,7 +12,6 @@ import {
   StartChooser,
   StartChooserTrigger,
   startCopyForMode,
-  FS_BILINGUAL_DISABLED_REASON,
 } from "@/components/StartChooser";
 import { useStorageMode } from "@/components/storage/StorageModeProvider";
 
@@ -235,20 +234,21 @@ export function Home({
             {startCopyForMode(storageMode)}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {/* `adapterMode` is what carries the ADR-0023 folder-mode lock:
+                `FsAdapter.create()` rejects bilingual creation, and the card
+                derives its own disabled state from it. The hero used to omit
+                the lock entirely and offer a draft the adapter would refuse. */}
             <ChoiceCard
               mode="monolingual"
               onPick={handleCreateBundle}
               size="hero"
+              adapterMode={storageMode}
             />
-            {/* The FS lock has to be here too: `FsAdapter.create()` rejects
-                bilingual creation, so without this the hero offered a draft the
-                adapter would refuse to make. The modal has always passed it. */}
             <ChoiceCard
               mode="bilingual"
               onPick={handleCreateBundle}
               size="hero"
-              disabled={storageMode === "fs"}
-              disabledReason={FS_BILINGUAL_DISABLED_REASON}
+              adapterMode={storageMode}
             />
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3 text-[12px] text-foreground-muted">

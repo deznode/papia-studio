@@ -13,6 +13,7 @@ import {
   glossaryForEntry,
   type CrossRefIndex,
 } from "@/lib/dictionary/cross-ref";
+import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { DictionaryListRow } from "./DictionaryListRow";
 
@@ -365,9 +366,7 @@ export function DictionaryList({
             const correction = getCorrectionForWord(entry.headword);
             const hasUserFlag = (correction?.flags?.length ?? 0) > 0;
             const hasVirtualFlag =
-              flagOnZeroConfidence &&
-              entry.confidence === 0 &&
-              !correction?.reviewedAt;
+              flagOnZeroConfidence && isUnverifiedEntry(entry, correction);
             // Per-row glossary match (spec 049 T-09 / FR-001).
             // Risk 2: lookup uses correction-overridden English, never raw
             // `entry.definitions[0].gloss` — this expression IS the

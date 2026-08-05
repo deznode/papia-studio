@@ -47,26 +47,38 @@ interface ChoiceCardProps {
   onPick: (mode: BundleMode) => void;
   /** Card layout variant. `modal` = compact pair inside the chooser; `hero` = full-bleed empty-state. */
   size?: "modal" | "hero";
-  /** Render the card as disabled (no click, opacity-dimmed, tooltip shown). */
-  disabled?: boolean;
-  /** Tooltip shown on hover when `disabled` is true. */
-  disabledReason?: string;
+  /**
+   * Active storage adapter kind. The card derives its own availability from
+   * this — see `FS_BILINGUAL_DISABLED_REASON`. Defaults to `"idb"`, which
+   * imposes no constraint.
+   */
+  adapterMode?: StorageMode;
 }
+
+const FS_BILINGUAL_DISABLED_REASON =
+  "Bilingual documents are not supported in folder mode. Switch to browser storage.";
 
 /**
  * One of the two equal "starting points". The two-pane preview is the
  * payload — a plain text menu can't show that bilingual = side-by-side
  * split, and that's the consequence we want curators to see *before*
  * picking. Don't replace the preview blocks with an icon.
+ *
+ * Spec 065 FR-002 — the ADR-0023 folder-mode lock lives *in here*, not at the
+ * call sites. It used to be passed in as `disabled` + `disabledReason`, and
+ * the empty-state hero in `Home.tsx` simply forgot to pass it, offering a
+ * bilingual draft that `FsAdapter.create()` then refused to make. A third
+ * surface now inherits the constraint by construction.
  */
 export function ChoiceCard({
   mode,
   onPick,
   size = "modal",
-  disabled = false,
-  disabledReason,
+  adapterMode = "idb",
 }: ChoiceCardProps) {
   const isMono = mode === "monolingual";
+  const disabled = !isMono && adapterMode === "fs";
+  const disabledReason = disabled ? FS_BILINGUAL_DISABLED_REASON : undefined;
   const Icon = isMono ? Pen : Languages;
   const title = isMono ? "Kriolu draft" : "English → Kriolu translation";
   const description = isMono
@@ -176,9 +188,6 @@ interface StartChooserProps {
   adapterMode?: StorageMode;
 }
 
-export const FS_BILINGUAL_DISABLED_REASON =
-  "Bilingual documents are not supported in folder mode. Switch to browser storage.";
-
 /**
  * The one description of what picking a mode commits you to (spec 065 FR-002 /
  * finding `P0-3`).
@@ -249,12 +258,15 @@ export function StartChooser({
       </p>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-        <ChoiceCard mode="monolingual" onPick={handlePick} />
+        <ChoiceCard
+          mode="monolingual"
+          onPick={handlePick}
+          adapterMode={adapterMode}
+        />
         <ChoiceCard
           mode="bilingual"
           onPick={handlePick}
-          disabled={adapterMode === "fs"}
-          disabledReason={FS_BILINGUAL_DISABLED_REASON}
+          adapterMode={adapterMode}
         />
       </div>
 

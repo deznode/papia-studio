@@ -78,6 +78,7 @@ export function IssueRow({
   onProofreadParagraph,
 }: IssueRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const ruleLabel = formatRuleId(annotation.rule_id);
 
   // Spec 065 FR-003 — expansion is unconditional. It used to be gated on
   // `candidates.length > 0 || (!hasFetchedAI && onRequestAI)`, i.e. on there
@@ -124,9 +125,9 @@ export function IssueRow({
           </p>
           <p
             className="mt-1 truncate text-[11px] font-medium text-foreground-faint"
-            title={formatRuleId(annotation.rule_id)}
+            title={ruleLabel}
           >
-            {formatRuleId(annotation.rule_id)}
+            {ruleLabel}
           </p>
         </div>
 

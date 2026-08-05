@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DictEntry, GlossaryEntry } from "@papia/text-core";
+import { LANGUAGE, type DictEntry, type GlossaryEntry } from "@papia/text-core";
 import { POS_LABELS } from "@/lib/dictionary-constants";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
@@ -122,7 +122,7 @@ export function DictionaryListRow({
         className="flex min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-1 pl-1 text-left"
       >
         <span
-          lang="kea"
+          lang={LANGUAGE.KRIOLU}
           className={`truncate text-[14px] font-semibold tracking-[-0.005em] ${
             selected ? "text-primary" : "text-foreground"
           }`}

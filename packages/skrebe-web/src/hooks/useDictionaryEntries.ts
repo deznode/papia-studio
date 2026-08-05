@@ -430,7 +430,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
         const flags = correction?.flags ?? [];
         if (flagFilter.review) {
           if (flags.includes("needs-review")) return true;
-          if (e.confidence === 0 && !correction?.reviewedAt) return true;
+          if (isUnverifiedEntry(e, correction)) return true;
         }
         if (flagFilter.ocr && flags.includes("ocr-artifact")) return true;
         if (flagFilter.nonalupec && flags.includes("non-alupec")) return true;

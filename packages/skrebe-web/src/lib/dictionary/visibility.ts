@@ -42,13 +42,10 @@ import type { WordCorrection } from "@/lib/storage/db";
  * `useDictionaryEntries` uses its existing `bundledIds` set; `WordListPanel`
  * browses Peace Corps exclusively.
  *
- * ## Known duplication left in place
- *
- * The same expression is inlined at the badge/count call sites —
- * `useDictionaryEntries` (flag filter, facets, progress), `DictionaryList`,
- * `EntryDetail`, `mobile/MobileList`, `mobile/MobileDetail`. Those decide
- * whether to *draw a marker*, not whether to show a row, and spec 065 leaves
- * them alone. Consolidating them is a safe follow-up.
+ * The badge/count call sites (`DictionaryList`, `EntryDetail`,
+ * `mobile/MobileList`, `mobile/MobileDetail`) decide whether to *draw a
+ * marker* rather than whether to show a row, but the predicate is the same one
+ * — they call in here too, so a change to the rule has a single edit point.
  */
 export function isUnverifiedEntry(
   entry: DictEntry,

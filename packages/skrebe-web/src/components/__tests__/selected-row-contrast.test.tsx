@@ -66,14 +66,6 @@ function hit(collectionName: string, entryUid: string): CollectionHit {
   };
 }
 
-/** Every element carrying a faint/muted foreground class, as a class list. */
-function foregroundClasses(root: HTMLElement): string[] {
-  return Array.from(root.querySelectorAll<HTMLElement>("*"))
-    .map((el) => el.className)
-    .filter((c) => typeof c === "string")
-    .filter((c) => c.includes(FAINT) || c.includes(MUTED));
-}
-
 describe("DictionaryListRow — selected-row contrast", () => {
   it("uses faint for the POS label when the row is NOT selected", () => {
     const { container } = render(
@@ -125,8 +117,7 @@ describe("GlossaryListRow — selected-row contrast", () => {
         onOpenHit={() => {}}
       />
     );
-    const counts = foregroundClasses(container as unknown as HTMLElement);
-    expect(counts.some((c) => c.includes(FAINT))).toBe(true);
+    expect(container.querySelector(`.${FAINT}`)).not.toBeNull();
   });
 
   it("steps the multi-hit count up to muted when selected", () => {
@@ -144,7 +135,8 @@ describe("GlossaryListRow — selected-row contrast", () => {
     ).find((el) => el.textContent?.startsWith("×"));
     expect(badge).toBeDefined();
     expect(badge?.className).toContain(MUTED);
-    expect(badge?.className).not.toContain(FAINT);
+    // …and nothing else on the row stayed faint either.
+    expect(container.querySelector(`.${FAINT}`)).toBeNull();
   });
 
   it("steps the em-dash empty state up to muted when selected", () => {
@@ -162,19 +154,6 @@ describe("GlossaryListRow — selected-row contrast", () => {
     ).find((el) => el.textContent === "—");
     expect(dash).toBeDefined();
     expect(dash?.className).toContain(MUTED);
-    expect(dash?.className).not.toContain(FAINT);
-  });
-
-  it("leaves no faint text anywhere on a selected row", () => {
-    const { container } = render(
-      <GlossaryListRow
-        entry={glossEntry()}
-        selected={true}
-        hits={hits}
-        onSelect={() => {}}
-        onOpenHit={() => {}}
-      />
-    );
     expect(container.querySelector(`.${FAINT}`)).toBeNull();
   });
 });

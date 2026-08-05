@@ -117,6 +117,7 @@ export function MobileDetail(props: MobileDetailProps) {
             <span>{datasetLabel}</span>
           </p>
           <h1
+            lang="kea"
             className="mt-2 text-[44px] leading-[1.05] font-bold text-[#1C1C1E]"
             style={{ letterSpacing: "-0.03em" }}
           >

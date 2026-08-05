@@ -267,7 +267,10 @@ export function MobileList(props: MobileListProps) {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-[17px] font-bold text-[#1C1C1E]">
+                            <span
+                              lang="kea"
+                              className="text-[17px] font-bold text-[#1C1C1E]"
+                            >
                               {entry.headword}
                             </span>
                             {entry.pos ? (

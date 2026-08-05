@@ -101,6 +101,7 @@ export function GlossaryListRow({
         {entry.targets.map((target) => (
           <span
             key={target}
+            lang="kea"
             className="rounded-[4px] border border-border bg-background-secondary px-2 py-px font-mono text-[13px] font-semibold text-foreground-muted"
           >
             {target}

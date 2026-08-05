@@ -11,6 +11,8 @@ import {
   ChoiceCard,
   StartChooser,
   StartChooserTrigger,
+  startCopyForMode,
+  FS_BILINGUAL_DISABLED_REASON,
 } from "@/components/StartChooser";
 import { useStorageMode } from "@/components/storage/StorageModeProvider";
 
@@ -226,9 +228,11 @@ export function Home({
           <h3 className="mb-2 text-lg font-semibold text-foreground">
             Start a document
           </h3>
+          {/* Spec 065 FR-002 — shared with the modal so the two surfaces can't
+              drift apart again, and storage-mode aware so folder mode says what
+              it actually enforces (ADR-0023). */}
           <p className="mb-6 max-w-md text-sm text-foreground-muted">
-            Pick how you want to begin. A draft keeps its kind &mdash; you
-            can&rsquo;t switch between the two later.
+            {startCopyForMode(storageMode)}
           </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <ChoiceCard
@@ -236,10 +240,15 @@ export function Home({
               onPick={handleCreateBundle}
               size="hero"
             />
+            {/* The FS lock has to be here too: `FsAdapter.create()` rejects
+                bilingual creation, so without this the hero offered a draft the
+                adapter would refuse to make. The modal has always passed it. */}
             <ChoiceCard
               mode="bilingual"
               onPick={handleCreateBundle}
               size="hero"
+              disabled={storageMode === "fs"}
+              disabledReason={FS_BILINGUAL_DISABLED_REASON}
             />
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-3 text-[12px] text-foreground-muted">

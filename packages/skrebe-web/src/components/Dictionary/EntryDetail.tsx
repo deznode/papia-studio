@@ -229,6 +229,7 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the draft fields when a different entry (or a new correction) is selected; the form is uncontrolled between selections by design
       setWord(baseWord);
       setEnglish(baseEnglish);
       setPos(basePos);
@@ -335,7 +336,9 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
                 ) : null}
               </div>
               <h1 className="mt-2 flex items-baseline gap-3.5 text-[40px] leading-[1.05] font-bold tracking-[-0.025em] text-foreground">
-                <span className="truncate">{entry.headword}</span>
+                <span lang="kea" className="truncate">
+                  {entry.headword}
+                </span>
                 {entry.pos ? (
                   <span className="text-[17px] font-normal text-foreground-faint italic">
                     {entry.pos}

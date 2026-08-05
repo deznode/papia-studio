@@ -122,6 +122,7 @@ export function DictionaryListRow({
         className="flex min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-1 pl-1 text-left"
       >
         <span
+          lang="kea"
           className={`truncate text-[14px] font-semibold tracking-[-0.005em] ${
             selected ? "text-primary" : "text-foreground"
           }`}

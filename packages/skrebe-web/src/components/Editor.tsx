@@ -32,6 +32,14 @@ interface EditorProps {
   onChange?: (value: string) => void;
   readOnly?: boolean;
   className?: string;
+  /**
+   * BCP-47 language of the text being edited (spec 065 FR-004 / WCAG 3.1.2 AA).
+   * `"kea"` — ISO 639-3 Kabuverdianu — for Kriolu panes, `"en"` for an English
+   * source pane. Set on the container, which CodeMirror's contenteditable is a
+   * descendant of, so the announced pronunciation follows without touching the
+   * editor's internals. Omit for chrome that stays in the document language.
+   */
+  lang?: string;
   /** Enable lint decorations */
   linting?: boolean;
   /** Annotations to display (requires linting=true) */
@@ -125,6 +133,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
     onChange,
     readOnly = false,
     className = "",
+    lang,
     linting = false,
     annotations,
     segments = false,
@@ -350,6 +359,10 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   }, [targetText, glossaryEntries, glossaryHighlighting]);
 
   return (
-    <div ref={containerRef} className={`h-full overflow-hidden ${className}`} />
+    <div
+      ref={containerRef}
+      lang={lang}
+      className={`h-full overflow-hidden ${className}`}
+    />
   );
 });

@@ -61,6 +61,7 @@ export function GlossaryDetail({
   // be false; if the live-query value diverges from the local draft the
   // user can use Cancel to take the new value explicitly.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the draft when a different entry is selected; keyed on `entry.id` so it fires once per selection, not per re-emit
     setContext(entry.context ?? "");
     setNotes(entry.notes ?? "");
     setError(null);
@@ -131,6 +132,7 @@ export function GlossaryDetail({
           {entry.targets.map((target) => (
             <span
               key={target}
+              lang="kea"
               className="rounded-[5px] border border-border bg-background-secondary px-2.5 py-0.5 font-mono text-[15px] font-semibold text-foreground"
             >
               {target}

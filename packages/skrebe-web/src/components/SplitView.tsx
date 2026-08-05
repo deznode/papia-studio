@@ -360,6 +360,7 @@ export function SplitView({
     <div className="relative flex-1 overflow-hidden">
       <Editor
         ref={targetEditorRef}
+        lang="kea"
         value={targetText}
         onChange={onTargetChange}
         linting={true}
@@ -399,6 +400,7 @@ export function SplitView({
     <div className="group relative flex-1 overflow-hidden">
       <Editor
         ref={sourceEditorRef}
+        lang="en"
         value={sourceText}
         onChange={onSourceChange}
         readOnly={!onSourceChange}
@@ -489,6 +491,7 @@ export function SplitView({
             <div className="group relative flex-1 overflow-hidden bg-background-secondary">
               <Editor
                 ref={sourceEditorRef}
+                lang="en"
                 value={sourceText}
                 onChange={onSourceChange}
                 readOnly={!onSourceChange}
@@ -527,6 +530,7 @@ export function SplitView({
             <div className="relative flex-1 overflow-hidden">
               <Editor
                 ref={targetEditorRef}
+                lang="kea"
                 value={targetText}
                 onChange={onTargetChange}
                 linting={true}
@@ -666,6 +670,7 @@ export function SplitView({
         <div className="relative flex-1 overflow-hidden">
           <Editor
             ref={targetEditorRef}
+            lang="kea"
             value={targetText}
             onChange={onTargetChange}
             linting={true}

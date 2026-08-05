@@ -79,8 +79,11 @@ export function IssueRow({
 }: IssueRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const hasExpansion =
-    candidates.length > 0 || (!hasFetchedAI && !!onRequestAI);
+  // Spec 065 FR-003 — expansion is unconditional. It used to be gated on
+  // `candidates.length > 0 || (!hasFetchedAI && onRequestAI)`, i.e. on there
+  // being something to *suggest* — so the findings with the most to read (long
+  // message, no candidates, AI already fetched) were exactly the ones with no
+  // chevron. The panel's own affordances stay self-gated below.
 
   return (
     <div
@@ -110,11 +113,19 @@ export function IssueRow({
         </div>
 
         {/* Message and rule name */}
+        {/* Spec 065 FR-003 — `truncate` without a `title` meant advice you
+            could not finish reading. Hover exposes it; the chevron expands it. */}
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <p className="truncate text-[13px] leading-snug font-medium text-foreground">
+          <p
+            className="truncate text-[13px] leading-snug font-medium text-foreground"
+            title={annotation.message}
+          >
             {annotation.message}
           </p>
-          <p className="mt-1 truncate text-[11px] font-medium text-foreground-faint">
+          <p
+            className="mt-1 truncate text-[11px] font-medium text-foreground-faint"
+            title={formatRuleId(annotation.rule_id)}
+          >
             {formatRuleId(annotation.rule_id)}
           </p>
         </div>
@@ -207,38 +218,46 @@ export function IssueRow({
         )}
 
         {/* Expand/collapse chevron */}
-        {hasExpansion && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsExpanded((prev) => !prev);
-            }}
-            className="flex shrink-0 items-center self-center p-1 text-foreground-muted transition-colors hover:text-foreground"
-            aria-label={
-              isExpanded ? "Collapse suggestions" : "Expand suggestions"
-            }
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsExpanded((prev) => !prev);
+          }}
+          aria-expanded={isExpanded}
+          className="flex shrink-0 items-center self-center p-1 text-foreground-muted transition-colors hover:text-foreground"
+          aria-label={isExpanded ? "Collapse finding" : "Expand finding"}
+        >
+          <svg
+            className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
           >
-            <svg
-              className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
-          </button>
-        )}
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </button>
       </div>
 
-      {/* Expanded candidate list */}
+      {/* Expanded detail: full message first, then any candidates */}
       {isExpanded && (
         <div className="bg-background-secondary/30 px-3 pt-1 pb-2">
+          {/* Spec 065 FR-003 — the untruncated message. `title` covers pointer
+              users; this is what makes the finding readable on touch and by
+              keyboard, where there is no hover. */}
+          <p className="px-1 py-1.5 text-[12.5px] leading-relaxed text-foreground">
+            {annotation.message}
+          </p>
+          {candidates.length > 0 ? (
+            <p className="px-1 pt-1 pb-0.5 text-[10px] font-bold tracking-wider text-foreground-faint uppercase">
+              Suggestions
+            </p>
+          ) : null}
           {candidates.map((candidate, i) => (
             <div
               key={`${candidate.source}-${candidate.text}-${i}`}

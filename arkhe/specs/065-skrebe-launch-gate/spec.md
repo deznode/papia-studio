@@ -36,17 +36,17 @@ strip the marker.
 
 **Acceptance Criteria**
 
-- [ ] Default Browse on a bundled provider shows no entry where
+- [x] Default Browse on a bundled provider shows no entry where
       `confidence === 0 && !correction?.reviewedAt`
-- [ ] Checking the "Needs review" flag filter reveals all 755, markers intact
-- [ ] The header progress bar still reports true totals (2,441 clean · 755 need review) —
+- [x] Checking the "Needs review" flag filter reveals all 755, markers intact
+- [x] The header progress bar still reports true totals (2,441 clean · 755 need review) —
       hiding is a view filter, not a data change
-- [ ] The sidebar "Needs review" facet count still reads 755
-- [ ] Pagination counts and the letter-jump rail reflect the filtered set
-- [ ] An entry a curator has marked resolved (`reviewedAt`) reappears in Browse
-- [ ] A deep link (`?selectedId=` or `?word=`) to a hidden entry resolves and shows the review
+- [x] The sidebar "Needs review" facet count still reads 755
+- [x] Pagination counts and the letter-jump rail reflect the filtered set
+- [x] An entry a curator has marked resolved (`reviewedAt`) reappears in Browse
+- [x] A deep link (`?selectedId=` or `?word=`) to a hidden entry resolves and shows the review
       badge rather than falling through to the first visible entry
-- [ ] The editor's Dictionary panel applies the same predicate to browse and search
+- [x] The editor's Dictionary panel applies the same predicate to browse and search
 
 **Invariant — bundled providers only.** `UserCollectionProvider.toEntry` _synthesizes_
 `confidence: 0` from user `needs-review`/`ocr-artifact` flags, and every import path lands rows
@@ -63,13 +63,13 @@ in browser-storage mode; only folder-storage is genuinely one-way (ADR-0023).
 
 **Acceptance Criteria**
 
-- [ ] In browser-storage (IDB) mode the copy says modes are convertible and names the cost —
+- [x] In browser-storage (IDB) mode the copy says modes are convertible and names the cost —
       converting to Kriolu-only drops the English source
-- [ ] In folder-storage (FS) mode the copy says Kriolu-only is the only option here, and why
-- [ ] The copy matches what the editor's mode chip actually offers
-- [ ] The empty-state hero's Bilingual card is disabled in FS mode with its reason, matching
+- [x] In folder-storage (FS) mode the copy says Kriolu-only is the only option here, and why
+- [x] The copy matches what the editor's mode chip actually offers
+- [x] The empty-state hero's Bilingual card is disabled in FS mode with its reason, matching
       the modal — today the hero offers a draft `FsAdapter.create()` rejects
-- [ ] `StartChooser`'s module docstring no longer asserts the stale "effectively irreversible"
+- [x] `StartChooser`'s module docstring no longer asserts the stale "effectively irreversible"
       claim
 
 ### FR-003: Make findings readable
@@ -81,10 +81,10 @@ gives advice you cannot finish reading.
 
 **Acceptance Criteria**
 
-- [ ] A finding whose message overflows exposes the full text via `title` on hover
-- [ ] Clicking the row expands it to show the untruncated message
-- [ ] Expansion is available whether or not the finding has suggestion candidates
-- [ ] Desktop and mobile offer the same affordance
+- [x] A finding whose message overflows exposes the full text via `title` on hover
+- [x] Clicking the row expands it to show the untruncated message
+- [x] Expansion is available whether or not the finding has suggestion candidates
+- [x] Desktop and mobile offer the same affordance
 
 **Correction to the story.** `IssueRow` is a single shared component with one consumer
 (`IssuesPanel`). The chevron is viewport-independent; it is gated on _candidates existing_.
@@ -99,10 +99,10 @@ phonetics — the wrong first impression for a language-preservation product.
 
 **Acceptance Criteria**
 
-- [ ] The Kriolu editor pane carries `lang="kea"` (ISO 639-3 Kabuverdianu)
-- [ ] In a bilingual document the source pane carries `lang="en"` and the target `lang="kea"`
-- [ ] Dictionary headwords and glossary Kriolu targets carry `lang="kea"`
-- [ ] `<html lang="en">` remains — UI chrome is English
+- [x] The Kriolu editor pane carries `lang="kea"` (ISO 639-3 Kabuverdianu)
+- [x] In a bilingual document the source pane carries `lang="en"` and the target `lang="kea"`
+- [x] Dictionary headwords and glossary Kriolu targets carry `lang="kea"`
+- [x] `<html lang="en">` remains — UI chrome is English
 
 ### FR-005: Meet contrast minimums
 

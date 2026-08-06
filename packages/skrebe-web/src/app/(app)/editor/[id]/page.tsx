@@ -56,11 +56,13 @@ import { OpenBesideChooser } from "@/components/OpenBesideChooser";
 import { usePanelWidth } from "@/hooks/usePanelWidth";
 import { useViewportAtLeast } from "@/hooks/useViewportAtLeast";
 import { companionsOf, type PanelKey } from "@/lib/editor/panel-companions";
+import { resolveCheckCompletion } from "@/lib/editor/check-completion";
 import {
   reconcileSecondary,
   promoteOnPrimaryClose,
   toggleSplit,
   isPanelKey,
+  isPanelVisible,
   type SecondaryState,
 } from "@/lib/editor/dual-pane";
 import {
@@ -1660,6 +1662,102 @@ export default function EditorPage() {
     () => togglePanel("issues"),
     [togglePanel]
   );
+
+  /**
+   * UX-007 (`P1-4`) — the user closed Issues, so stop opening it for them.
+   * A ref, not state: nothing renders from it, and a re-render on dismissal
+   * would be pure noise. Per-tab and in-memory by design — a reload is a
+   * fresh start.
+   */
+  const issuesAutoOpenSuppressedRef = useRef(false);
+
+  /**
+   * The panel toggle the *user* drives (rail, mobile tab bar, panel close
+   * buttons). Closing Issues here is a dismissal and disarms the auto-open.
+   *
+   * Deliberately NOT the same handler as `toggleIssuesPanel`: that one is also
+   * called programmatically to get the mobile Issues sheet out of the way
+   * before a proofread CTA fires. Routing that through here would let the app
+   * silently suppress a feature on the user's behalf.
+   */
+  const handleTogglePanel = useCallback(
+    (panel: Exclude<RightPanel, "none">) => {
+      if (panel === "issues" && activeRightPanel === "issues") {
+        issuesAutoOpenSuppressedRef.current = true;
+      }
+      togglePanel(panel);
+    },
+    [activeRightPanel, togglePanel]
+  );
+
+  const dismissIssuesPanel = useCallback(
+    () => handleTogglePanel("issues"),
+    [handleTogglePanel]
+  );
+
+  /**
+   * Bring a panel on screen without disturbing a layout that already shows it.
+   *
+   * Every automatic "open this panel for the user" path must go through here.
+   * Writing `setActiveRightPanel(panel)` directly skips `reconcileSecondary`
+   * and leaves an invalid pair behind — most visibly the same panel rendered
+   * twice, side by side, when it was already docked as the secondary.
+   */
+  const revealPanel = useCallback(
+    (panel: PanelKey) => {
+      if (isPanelVisible(panel, activeRightPanel, secondaryPanel)) return;
+      setSecondaryPanel((sec) => reconcileSecondary(panel, sec));
+      setActiveRightPanel(panel);
+    },
+    [activeRightPanel, secondaryPanel]
+  );
+
+  /**
+   * UX-007 (`P1-4`) — "Check my Kriolu" used to produce a badge on the button,
+   * a badge on an unlabeled rail icon, and a squiggly underline. No panel. The
+   * one feature that makes Skrebe more than a text box was one click away and
+   * invisible.
+   *
+   * Only runs the user asked for may open the panel. `useAnnotations` also
+   * auto-runs `runChecks` on a 300ms debounce over source and target, so
+   * reacting to every completed run would fling the panel open mid-sentence.
+   * `explicitCheckPendingRef` is that gate; `resolveCheckCompletion` holds the
+   * rest of the decision and is unit-tested.
+   */
+  const explicitCheckPendingRef = useRef(false);
+  const wasCheckingRef = useRef(false);
+
+  const handleRunChecks = useCallback(() => {
+    explicitCheckPendingRef.current = true;
+    runChecks();
+  }, [runChecks]);
+
+  useEffect(() => {
+    const wasChecking = wasCheckingRef.current;
+    wasCheckingRef.current = isChecking;
+
+    // Only the checking → done edge, and only for a run the user asked for.
+    if (!wasChecking || isChecking) return;
+    if (!explicitCheckPendingRef.current) return;
+    explicitCheckPendingRef.current = false;
+
+    // `runChecksInternal` sets the summary and clears `isChecking` in one
+    // synchronous block, so React has batched them — the summary read here is
+    // this run's, not the previous one's.
+    const outcome = resolveCheckCompletion({
+      explicit: true,
+      totalFindings: checkSummary?.total ?? null,
+      activePanel: activeRightPanel,
+      secondaryPanel,
+      suppressed: issuesAutoOpenSuppressedRef.current,
+    });
+
+    if (outcome === "open-issues") {
+      revealPanel("issues");
+    } else if (outcome === "confirm-clean") {
+      toast.success("No issues found.");
+    }
+  }, [isChecking, checkSummary, activeRightPanel, secondaryPanel, revealPanel]);
   // Spec 050 refactor / W5 — Proofread takes the Issues activity-bar slot in
   // monolingual mode. The toggle is symmetric (open/close/swap from another
   // panel) like the other factories.
@@ -1943,9 +2041,14 @@ export default function EditorPage() {
     // whole-doc run yields ≥1 proposal. Empty-result runs leave the dock
     // closed; the [Proofread ▾] toolbar entry is the explicit re-entry.
     if (result.ok && result.proposalCount > 0) {
-      setActiveRightPanel("proofread");
+      revealPanel("proofread");
     }
-  }, [buildProofreadParagraphRequests, proofread, proofreadOptions]);
+  }, [
+    buildProofreadParagraphRequests,
+    proofread,
+    proofreadOptions,
+    revealPanel,
+  ]);
 
   /**
    * Spec 058 T-07/T-08 — feed `TranslateSource`-produced proposals (bilingual
@@ -1986,9 +2089,9 @@ export default function EditorPage() {
       // Whole-doc bilingual draft → surface the docked rail (mirrors the
       // proofread whole-doc auto-open). On mobile the ProposalSheet is the
       // surface; opening the panel state drives both.
-      setActiveRightPanel("proofread");
+      revealPanel("proofread");
     },
-    [proofread]
+    [proofread, revealPanel]
   );
 
   const handleProofreadSelection = useCallback(async () => {
@@ -2648,7 +2751,7 @@ export default function EditorPage() {
         e.key.toLowerCase() === "m"
       ) {
         e.preventDefault();
-        toggleIssuesPanel();
+        dismissIssuesPanel();
         return;
       }
 
@@ -2758,7 +2861,7 @@ export default function EditorPage() {
     navigateToPreviousIssue,
     runChecks,
     handleSaveWithSnapshot,
-    toggleIssuesPanel,
+    dismissIssuesPanel,
     toggleHistoryPanel,
     toggleGlossaryPanel,
     toggleWordListPanel,
@@ -2974,7 +3077,7 @@ export default function EditorPage() {
             variant={variant}
             onVariantChange={handleVariantChange}
             saveStatus={saveStatus}
-            onRunChecks={runChecks}
+            onRunChecks={handleRunChecks}
             isChecking={isChecking}
             checkSummary={checkSummary}
             isDirty={isDirty}
@@ -3088,7 +3191,7 @@ export default function EditorPage() {
                     annotations={annotations}
                     summary={checkSummary}
                     isExpanded={isIssuesPanelExpanded}
-                    onToggleExpanded={toggleIssuesPanel}
+                    onToggleExpanded={dismissIssuesPanel}
                     canSplit={canSplit}
                     isSplitOpen={secondaryPanel !== null}
                     onToggleSplit={handleToggleSplit}
@@ -3225,7 +3328,7 @@ export default function EditorPage() {
                   secondaryPanel={
                     isPanelKey(secondaryPanel) ? secondaryPanel : null
                   }
-                  onTogglePanel={togglePanel}
+                  onTogglePanel={handleTogglePanel}
                   issuesSummary={checkSummary}
                   proofreadProposalCount={proofreadProposalCount}
                   versionCount={versions.length}
@@ -3308,14 +3411,14 @@ export default function EditorPage() {
           <>
             <BottomSheet
               open={isIssuesPanelExpanded}
-              onClose={toggleIssuesPanel}
+              onClose={dismissIssuesPanel}
               title="Issues"
             >
               <IssuesPanel
                 annotations={annotations}
                 summary={checkSummary}
                 isExpanded={true}
-                onToggleExpanded={toggleIssuesPanel}
+                onToggleExpanded={dismissIssuesPanel}
                 onNavigateToIssue={handleNavigateToIssue}
                 activeAnnotationId={activeAnnotationId}
                 targetText={bundle.target?.text ?? ""}
@@ -3497,7 +3600,7 @@ export default function EditorPage() {
         {isMobile && (
           <MobileTabBar
             activePanel={activeRightPanel}
-            onTogglePanel={togglePanel}
+            onTogglePanel={handleTogglePanel}
             issuesSummary={checkSummary}
             proofreadProposalCount={proofreadProposalCount}
             glossaryCount={effectiveGlossary.length}

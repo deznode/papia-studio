@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import type { DictEntry, DictMeta } from "@papia/text-core";
+import { LANGUAGE, type DictEntry, type DictMeta } from "@papia/text-core";
 import type { WordCorrection } from "@/lib/storage/db";
+import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 import type {
   DictionaryFacets,
   DictionaryFilters,
@@ -249,7 +250,7 @@ export function MobileList(props: MobileListProps) {
                   const correction = getCorrectionForWord(entry.headword);
                   const isFlagged =
                     (correction?.flags?.length ?? 0) > 0 ||
-                    (entry.confidence === 0 && !correction?.reviewedAt);
+                    isUnverifiedEntry(entry, correction);
                   const english = entry.definitions[0]?.gloss ?? "";
                   return (
                     <li
@@ -267,7 +268,10 @@ export function MobileList(props: MobileListProps) {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-[17px] font-bold text-[#1C1C1E]">
+                            <span
+                              lang={LANGUAGE.KRIOLU}
+                              className="text-[17px] font-bold text-[#1C1C1E]"
+                            >
                               {entry.headword}
                             </span>
                             {entry.pos ? (

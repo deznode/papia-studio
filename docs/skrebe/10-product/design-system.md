@@ -43,8 +43,8 @@ Colors use `oklch()` for perceptual uniformity and better manipulation. Each sem
 
   /* Foregrounds */
   --foreground: oklch(0.145 0 0); /* #1a1a1a - primary text */
-  --foreground-muted: oklch(0.45 0 0); /* #6b7280 - secondary text */
-  --foreground-faint: oklch(0.6 0 0); /* #9ca3af - placeholders */
+  --foreground-muted: oklch(0.45 0 0); /* secondary text */
+  --foreground-faint: oklch(0.545 0 0); /* placeholders — 4.5:1 AA floor */
 
   /* Primary (Blue accent) */
   --primary: oklch(0.546 0.245 264); /* #2563eb - buttons, links */
@@ -96,8 +96,8 @@ Colors use `oklch()` for perceptual uniformity and better manipulation. Each sem
 
   /* Foregrounds */
   --foreground: oklch(0.985 0 0); /* #fafafa */
-  --foreground-muted: oklch(0.708 0 0); /* #a3a3a3 */
-  --foreground-faint: oklch(0.556 0 0); /* #737373 */
+  --foreground-muted: oklch(0.79 0 0);
+  --foreground-faint: oklch(0.68 0 0); /* 4.5:1 AA floor */
 
   /* Primary (Blue - slightly brighter for dark mode) */
   --primary: oklch(0.623 0.214 264); /* #3b82f6 */
@@ -539,7 +539,7 @@ Copy this entire CSS file to your app's main stylesheet (e.g., `globals.css`).
   /* Foregrounds */
   --foreground: oklch(0.145 0 0);
   --foreground-muted: oklch(0.45 0 0);
-  --foreground-faint: oklch(0.6 0 0);
+  --foreground-faint: oklch(0.545 0 0);
 
   /* Primary (Blue) */
   --primary: oklch(0.546 0.245 264);
@@ -588,8 +588,8 @@ Copy this entire CSS file to your app's main stylesheet (e.g., `globals.css`).
   --background-tertiary: oklch(0.269 0 0);
 
   --foreground: oklch(0.985 0 0);
-  --foreground-muted: oklch(0.708 0 0);
-  --foreground-faint: oklch(0.556 0 0);
+  --foreground-muted: oklch(0.79 0 0);
+  --foreground-faint: oklch(0.68 0 0);
 
   --primary: oklch(0.623 0.214 264);
   --primary-hover: oklch(0.696 0.17 264);

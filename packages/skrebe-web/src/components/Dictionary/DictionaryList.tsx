@@ -13,6 +13,7 @@ import {
   glossaryForEntry,
   type CrossRefIndex,
 } from "@/lib/dictionary/cross-ref";
+import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { DictionaryListRow } from "./DictionaryListRow";
 
@@ -47,6 +48,15 @@ interface DictionaryListProps {
   /** Bulk selection set (per-row checked state derived from this). */
   checkedIds: Set<string>;
   onToggleCheck: (id: string) => void;
+  /**
+   * Entries suppressed by the spec 065 FR-001 default hide, `0` when the hide
+   * is inactive. Non-zero renders the reveal affordance below the count row —
+   * without it the list's total silently disagrees with the toolbar's, and the
+   * only way back to the hidden rows is a sidebar checkbox nobody was pointed at.
+   */
+  hiddenCount?: number;
+  /** Reveal them (turns on the `needs-review` facet). Required by `hiddenCount`. */
+  onShowHidden?: () => void;
   /**
    * Live cross-ref index for the FR-001 per-row G badge + list-header legend
    * (spec 049 T-09). `null`/`undefined` while the underlying livequery loads
@@ -196,6 +206,8 @@ export function DictionaryList({
   onToggleCheck,
   crossRefIndex,
   onCreateGlossaryPolicy,
+  hiddenCount = 0,
+  onShowHidden,
 }: DictionaryListProps) {
   // Local input value mirrors what the user is typing (immediate);
   // the hook applies the debounced setQuery to `filters.search`.
@@ -289,6 +301,41 @@ export function DictionaryList({
             </>
           )}
         </div>
+
+        {/* Spec 065 FR-001 — reveal affordance. Only rendered while the hide is
+            actually suppressing rows, so it disappears once "Needs review" is on
+            and never appears on a user collection.
+
+            T-07 asked for this inside the count row's `aria-live` region, but
+            that row is a `justify-between` flex line — a third child would lay
+            out horizontally and break it. So the notice gets its own live
+            region, which must stay mounted even when empty: a live region
+            inserted at the same moment as its content is not reliably
+            announced. The wrapper is always rendered; the notice appears
+            inside it. */}
+        <div aria-live="polite">
+          {hiddenCount > 0 && onShowHidden ? (
+            <div className="mt-1.5 flex items-center gap-1.5 text-[11.5px] text-foreground-muted">
+              <span
+                className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-warning"
+                aria-hidden
+              />
+              <span>
+                <span className="font-mono">
+                  {hiddenCount.toLocaleString()}
+                </span>{" "}
+                need review · hidden
+              </span>
+              <button
+                type="button"
+                onClick={onShowHidden}
+                className="rounded font-semibold text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                Show
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {/* FR-001 list-header legend (spec 049 T-09) — visible whenever the
@@ -319,9 +366,7 @@ export function DictionaryList({
             const correction = getCorrectionForWord(entry.headword);
             const hasUserFlag = (correction?.flags?.length ?? 0) > 0;
             const hasVirtualFlag =
-              flagOnZeroConfidence &&
-              entry.confidence === 0 &&
-              !correction?.reviewedAt;
+              flagOnZeroConfidence && isUnverifiedEntry(entry, correction);
             // Per-row glossary match (spec 049 T-09 / FR-001).
             // Risk 2: lookup uses correction-overridden English, never raw
             // `entry.definitions[0].gloss` — this expression IS the

@@ -15,6 +15,7 @@ import {
   createSkrebeDictionaryRegistry,
   type SkrebeDictionaryRegistry,
 } from "@/lib/dictionary/registry";
+import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 import { useCollectionRegistry } from "@/hooks/useCollectionRegistry";
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -104,6 +105,14 @@ export interface UseDictionaryEntriesResult {
   nextEntry: () => void;
   prevEntry: () => void;
   setQuery: (q: string) => void;
+  /**
+   * Entries suppressed from the active dataset by the spec 065 FR-001 default
+   * hide. `0` whenever the hide is inactive (user collection, or a flag facet
+   * is on). Drives the list's "N need review · hidden" affordance.
+   */
+  hiddenCount: number;
+  /** Reveal the hidden entries by turning on the `needs-review` flag facet. */
+  showHidden: () => void;
 }
 
 const EMPTY_FLAG_FILTER: FlagFilter = {
@@ -182,6 +191,12 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
   });
   const [selectedId, setSelectedIdRaw] = useState<string | null>(null);
   const [checkedIds, setCheckedIdsRaw] = useState<Set<string>>(new Set());
+  // Spec 065 FR-001 — the one entry uid a deep link asked for, exempted from
+  // the default hide so `?selectedId=`/`?word=` resolve to the entry (with its
+  // review badge) instead of silently falling through to the first visible row.
+  // Written by the URL-init effect AFTER `provider.lookup()` normalizes the
+  // param, so a single uid covers all four accepted param shapes.
+  const [pinnedUid, setPinnedUid] = useState<string | null>(null);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didInitFromUrlRef = useRef(false);
@@ -228,6 +243,15 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     setPage(0);
     setSelectedIdRaw(null);
     setCheckedIdsRaw(new Set());
+    // A deep-link pin belongs to the dataset it resolved against; switching
+    // datasets drops it rather than leaving an unreachable uid exempted.
+    setPinnedUid(null);
+  }, []);
+
+  /** Spec 065 FR-001 — reveal the hidden entries via the existing facet. */
+  const showHidden = useCallback(() => {
+    setFlagFilterRaw((prev) => ({ ...prev, review: true }));
+    setPage(0);
   }, []);
 
   const setSelectedId = useCallback(
@@ -338,8 +362,39 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     [provider, collectionEntriesQuery]
   );
 
+  /**
+   * Spec 065 FR-001 — the default hide.
+   *
+   * Bundled datasets ship entries whose extraction produced wrong glosses
+   * (`confidence: 0`); those are suppressed from Browse so a first-time visitor
+   * doesn't read the tool as broken. Three conditions suspend the hide:
+   *
+   * - **user collections** — `UserCollectionProvider` synthesizes `confidence: 0`
+   *   from the curator's own flags, so hiding would empty a fresh import
+   * - **any flag facet on** — the user has explicitly asked to triage; the flag
+   *   union governs from there, and `review` is what reveals these 755
+   * - **the pinned deep-link uid** — see `pinnedUid`
+   *
+   * This is the ONLY place rows are dropped. `progress` and `facets.flagCounts`
+   * below deliberately keep reading `allEntries`, which is what keeps the
+   * toolbar reporting true dataset totals while the list shows fewer rows.
+   */
+  const hideUnverified =
+    bundledIds.has(activeProvider) && !isAnyFlagOn(flagFilter);
+
+  const visibleBase = useMemo(() => {
+    if (!hideUnverified) return allEntries;
+    return allEntries.filter(
+      (e) =>
+        e.uid === pinnedUid ||
+        !isUnverifiedEntry(e, correctionMap.get(e.headword.toLowerCase()))
+    );
+  }, [allEntries, hideUnverified, correctionMap, pinnedUid]);
+
+  const hiddenCount = allEntries.length - visibleBase.length;
+
   const filteredEntries = useMemo(() => {
-    let result = allEntries;
+    let result = visibleBase;
 
     if (filters.search) {
       const q = filters.search.toLowerCase();
@@ -375,7 +430,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
         const flags = correction?.flags ?? [];
         if (flagFilter.review) {
           if (flags.includes("needs-review")) return true;
-          if (e.confidence === 0 && !correction?.reviewedAt) return true;
+          if (isUnverifiedEntry(e, correction)) return true;
         }
         if (flagFilter.ocr && flags.includes("ocr-artifact")) return true;
         if (flagFilter.nonalupec && flags.includes("non-alupec")) return true;
@@ -402,18 +457,22 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     });
 
     return result;
-  }, [allEntries, filters, flagFilter, correctionMap]);
+  }, [visibleBase, filters, flagFilter, correctionMap]);
 
-  // Sidebar facets are derived from the unfiltered active-dataset entries
-  // so checkbox/letter availability reflects the dataset, not the current
-  // filter (otherwise enabling one filter would hide the others).
+  // Sidebar facets are derived from the *unfiltered* active-dataset entries so
+  // checkbox/letter availability reflects the dataset, not the current filter
+  // (otherwise enabling one filter would hide the others).
+  //
+  // Spec 065 FR-001 splits the two halves of "unfiltered":
+  //   - `letters` / `posCounts` read `visibleBase` — the letter-jump rail and
+  //     POS counts have to describe rows the user can actually reach, or the
+  //     rail offers letters that navigate to an empty list.
+  //   - `flagCounts` reads raw `allEntries` — this is the reveal affordance.
+  //     Narrowing it would show "Needs review · 0" and strand the 755.
   const facets = useMemo<DictionaryFacets>(() => {
     const letters = new Set<string>();
     const posCounts: Record<string, number> = {};
-    let needsReview = 0;
-    let ocrArtifact = 0;
-    let nonAlupec = 0;
-    for (const e of allEntries) {
+    for (const e of visibleBase) {
       const correction = correctionMap.get(e.headword.toLowerCase());
       const headword = correction?.corrections.word ?? e.headword;
       const firstLetter = headword[0]?.toLowerCase();
@@ -422,24 +481,34 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       if (pos) {
         posCounts[pos] = (posCounts[pos] ?? 0) + 1;
       }
+    }
+
+    let needsReview = 0;
+    let ocrArtifact = 0;
+    let nonAlupec = 0;
+    for (const e of allEntries) {
+      const correction = correctionMap.get(e.headword.toLowerCase());
       const flags = correction?.flags ?? [];
-      if (
-        flags.includes("needs-review") ||
-        (e.confidence === 0 && !correction?.reviewedAt)
-      )
+      if (flags.includes("needs-review") || isUnverifiedEntry(e, correction))
         needsReview += 1;
       if (flags.includes("ocr-artifact")) ocrArtifact += 1;
       if (flags.includes("non-alupec")) nonAlupec += 1;
     }
+
     return {
       letters,
       posCounts,
       flagCounts: { needsReview, ocrArtifact, nonAlupec },
     };
-  }, [allEntries, correctionMap]);
+  }, [allEntries, visibleBase, correctionMap]);
 
   // Progress is across ALL entries of the active dataset (not the filtered
   // subset) so the toolbar bar reflects dataset health, not filter state.
+  //
+  // Spec 065 FR-001 depends on this staying on `allEntries`: hiding the
+  // unverified rows is a view filter, not a data change, so the toolbar must
+  // keep reporting the true split (2,441 clean · 755 need review) even while
+  // the list below shows 2,441.
   const progress = useMemo<DictionaryProgress>(() => {
     const total = allEntries.length;
     if (total === 0) {
@@ -453,7 +522,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
         needsReview += 1;
         continue;
       }
-      if (e.confidence === 0 && !correction?.reviewedAt) needsReview += 1;
+      if (isUnverifiedEntry(e, correction)) needsReview += 1;
     }
     const clean = total - needsReview;
     return {
@@ -496,6 +565,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     didInitFromUrlRef.current = true;
 
     if (qParam) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot hydration from the URL, guarded by `didInitFromUrlRef`; the search params are the external system this effect syncs from
       setFiltersRaw((prev) => ({ ...prev, search: qParam }));
     }
 
@@ -508,14 +578,24 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
         ? registry.getProvider(sourceParam)
         : provider;
 
+    // Spec 065 FR-001 — pin whatever uid the URL resolved to, exempting it from
+    // the default hide. Both branches below have already normalized through
+    // `lookup() → match.uid`, so pinning here (rather than off the raw param)
+    // covers all four accepted shapes with one value AND avoids racing the
+    // corrections livequery: an entry the curator already marked `reviewedAt`
+    // isn't hidden in the first place, so pinning it is a no-op rather than a
+    // wrong-state write. Pinning an unresolvable uid is likewise a no-op.
     if (selectedParam) {
       const match = targetProvider?.lookup(selectedParam);
-      setSelectedIdRaw(match?.uid ?? selectedParam);
+      const uid = match?.uid ?? selectedParam;
+      setSelectedIdRaw(uid);
+      setPinnedUid(uid);
       urlSelectionPendingRef.current = true;
     } else if (wordParam) {
       const match = targetProvider?.lookup(wordParam);
       if (match) {
         setSelectedIdRaw(match.uid);
+        setPinnedUid(match.uid);
         urlSelectionPendingRef.current = true;
       }
     }
@@ -539,6 +619,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
       if (found) return;
       // Selection filtered out — fall back to first visible entry.
       const first = filteredEntries[0];
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- selection has to be reconciled against the filtered list after it changes; a render-time computation can't see the previous list to know the selection was dropped
       setSelectedIdRaw(first ? first.uid : null);
       return;
     }
@@ -657,5 +738,7 @@ export function useDictionaryEntries(): UseDictionaryEntriesResult {
     nextEntry,
     prevEntry,
     setQuery,
+    hiddenCount,
+    showHidden,
   };
 }

@@ -7,11 +7,12 @@ import {
   useMemo,
   useState,
 } from "react";
-import type {
-  Dialect,
-  DictEntry,
-  GlossaryEntry,
-  PartOfSpeech,
+import {
+  LANGUAGE,
+  type Dialect,
+  type DictEntry,
+  type GlossaryEntry,
+  type PartOfSpeech,
 } from "@papia/text-core";
 import type { CorrectionFlag, WordCorrection } from "@/lib/storage/db";
 import {
@@ -23,6 +24,7 @@ import {
   glossaryForEntry,
   type CrossRefIndex,
 } from "@/lib/dictionary/cross-ref";
+import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { PolicyChip } from "@/components/ui/PolicyChip";
 
@@ -229,6 +231,7 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the draft fields when a different entry (or a new correction) is selected; the form is uncontrolled between selections by design
       setWord(baseWord);
       setEnglish(baseEnglish);
       setPos(basePos);
@@ -271,7 +274,7 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
 
     const hasUserFlags = (correction?.flags?.length ?? 0) > 0;
     const isVirtualNeedsReview =
-      entry.confidence === 0 && !hasUserFlags && !correction?.reviewedAt;
+      !hasUserFlags && isUnverifiedEntry(entry, correction);
     const showFlagCallout = hasUserFlags || isVirtualNeedsReview;
 
     // FR-002 glossary inlay (spec 049 T-08).
@@ -335,7 +338,9 @@ export const EntryDetail = forwardRef<EntryDetailHandle, EntryDetailProps>(
                 ) : null}
               </div>
               <h1 className="mt-2 flex items-baseline gap-3.5 text-[40px] leading-[1.05] font-bold tracking-[-0.025em] text-foreground">
-                <span className="truncate">{entry.headword}</span>
+                <span lang={LANGUAGE.KRIOLU} className="truncate">
+                  {entry.headword}
+                </span>
                 {entry.pos ? (
                   <span className="text-[17px] font-normal text-foreground-faint italic">
                     {entry.pos}

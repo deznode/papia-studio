@@ -21,7 +21,10 @@
   /* Foregrounds */
   --foreground: oklch(0.145 0 0);
   --foreground-muted: oklch(0.45 0 0);
-  --foreground-faint: oklch(0.6 0 0);
+  /* Spec 065 FR-005 (WCAG 1.4.3 AA): was oklch(0.6), which measured 3.95:1 on
+     white at the 9-11px sizes this token is used at. 0.545 clears 4.5:1 against
+     all three surfaces (4.96 / 4.75 / 4.54). See contrast-tokens.test.ts. */
+  --foreground-faint: oklch(0.545 0 0);
 
   /* Primary (Blue) */
   --primary: oklch(0.546 0.245 264);
@@ -84,8 +87,11 @@
   --background-tertiary: oklch(0.269 0 0);
 
   --foreground: oklch(0.985 0 0);
-  --foreground-muted: oklch(0.708 0 0);
-  --foreground-faint: oklch(0.556 0 0);
+  /* Spec 065 FR-005: muted moves with faint. Dark --background-tertiary
+     (oklch 0.269) forces faint >= 0.678 to clear 4.5:1, which would land 0.03
+     from the old muted (0.708) and collapse the hierarchy. 0.79 restores the gap. */
+  --foreground-muted: oklch(0.79 0 0);
+  --foreground-faint: oklch(0.68 0 0);
 
   --primary: oklch(0.623 0.214 264);
   --primary-hover: oklch(0.696 0.17 264);
@@ -150,7 +156,12 @@
   --background-tertiary: oklch(0.23 0.01 260);
 
   --foreground: oklch(0.93 0 0);
-  --foreground-muted: oklch(0.6 0 0);
+  /* Spec 065 FR-005: --foreground-muted/-faint intentionally NOT overridden here.
+     This block used to set muted to oklch(0.6) while inheriting .dark's faint —
+     which failed 4.5:1 (4.28:1 on --background-tertiary) and, once faint rose to
+     0.68, would have left faint LIGHTER than muted. Inheriting .dark gives 8.74:1
+     and 5.86:1 respectively. Don't re-add a muted override without re-running
+     contrast-tokens.test.ts. */
 
   --primary: oklch(0.65 0.15 260);
   --primary-hover: oklch(0.7 0.12 260);
@@ -206,7 +217,7 @@
   --background-tertiary: oklch(0.23 0.01 260);
 
   --foreground: oklch(0.93 0 0);
-  --foreground-muted: oklch(0.6 0 0);
+  /* Spec 065 FR-005 — see the deznode block. Inherits .dark's muted/faint. */
 
   --primary: oklch(0.65 0.15 260);
   --primary-hover: oklch(0.7 0.12 260);
@@ -262,7 +273,7 @@
   --background-tertiary: oklch(0.23 0.01 220);
 
   --foreground: oklch(0.93 0.003 60);
-  --foreground-muted: oklch(0.6 0.005 60);
+  /* Spec 065 FR-005 — see the deznode block. Inherits .dark's muted/faint. */
 
   --primary: oklch(0.65 0.12 220);
   --primary-hover: oklch(0.7 0.1 220);

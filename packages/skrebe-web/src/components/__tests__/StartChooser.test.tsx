@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import { ChoiceCard, StartChooser } from "../StartChooser";
+import { ChoiceCard, StartChooser, startCopyForMode } from "../StartChooser";
 
 /**
  * Tests for the W7 §10b "Start a document" chooser. The behaviors that
@@ -174,5 +174,43 @@ describe("StartChooser", () => {
     );
     const bilingualCard = getByTestId("choice-bilingual") as HTMLButtonElement;
     expect(bilingualCard.disabled).toBe(false);
+  });
+});
+
+/**
+ * Spec 065 FR-002 / finding `P0-3`.
+ *
+ * The empty-state hero in `Home.tsx` used to claim "a draft keeps its kind —
+ * you can't switch between the two later" while this modal said the opposite
+ * ("you can convert between the two later"). Both surfaces now read from
+ * `startCopyForMode`, so they cannot contradict each other again, and the copy
+ * is storage-mode aware.
+ */
+describe("startCopyForMode (spec 065 FR-002)", () => {
+  it("says modes are convertible in browser storage, and names the cost", () => {
+    const copy = startCopyForMode("idb");
+    expect(copy).toMatch(/convert between the two later/i);
+    // The cost is the part users need before they choose: the direction that
+    // drops `bundle.source` is not reversible in practice.
+    expect(copy).toMatch(/drops the English source/i);
+  });
+
+  it("says folder mode is Kriolu-only, and does not promise conversion", () => {
+    const copy = startCopyForMode("fs");
+    expect(copy).toMatch(/Kriolu-only/i);
+    expect(copy).not.toMatch(/convert between the two/i);
+  });
+
+  it("is what the modal actually renders", () => {
+    const { getByText } = render(
+      <StartChooser
+        open
+        onClose={() => {}}
+        onPick={() => {}}
+        onImport={() => {}}
+        adapterMode="fs"
+      />
+    );
+    expect(getByText(startCopyForMode("fs"))).toBeTruthy();
   });
 });

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useRef, useCallback, type RefObject } from "react";
-import type {
-  DocumentBundle,
-  Annotation,
-  GlossaryEntry,
-  BundleMode,
+import {
+  LANGUAGE,
+  type DocumentBundle,
+  type Annotation,
+  type GlossaryEntry,
+  type BundleMode,
 } from "@papia/text-core";
 import { Editor, type EditorHandle } from "./Editor";
 import type { SegmentDecoration } from "@/lib/editor/segment-decorations";
@@ -360,6 +361,7 @@ export function SplitView({
     <div className="relative flex-1 overflow-hidden">
       <Editor
         ref={targetEditorRef}
+        lang={LANGUAGE.KRIOLU}
         value={targetText}
         onChange={onTargetChange}
         linting={true}
@@ -399,6 +401,7 @@ export function SplitView({
     <div className="group relative flex-1 overflow-hidden">
       <Editor
         ref={sourceEditorRef}
+        lang={LANGUAGE.ENGLISH}
         value={sourceText}
         onChange={onSourceChange}
         readOnly={!onSourceChange}
@@ -489,6 +492,7 @@ export function SplitView({
             <div className="group relative flex-1 overflow-hidden bg-background-secondary">
               <Editor
                 ref={sourceEditorRef}
+                lang={LANGUAGE.ENGLISH}
                 value={sourceText}
                 onChange={onSourceChange}
                 readOnly={!onSourceChange}
@@ -527,6 +531,7 @@ export function SplitView({
             <div className="relative flex-1 overflow-hidden">
               <Editor
                 ref={targetEditorRef}
+                lang={LANGUAGE.KRIOLU}
                 value={targetText}
                 onChange={onTargetChange}
                 linting={true}
@@ -666,6 +671,7 @@ export function SplitView({
         <div className="relative flex-1 overflow-hidden">
           <Editor
             ref={targetEditorRef}
+            lang={LANGUAGE.KRIOLU}
             value={targetText}
             onChange={onTargetChange}
             linting={true}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import type { DictEntry, DictMeta } from "@papia/text-core";
+import { LANGUAGE, type DictEntry, type DictMeta } from "@papia/text-core";
 import type { WordCorrection } from "@/lib/storage/db";
+import { isUnverifiedEntry } from "@/lib/dictionary/visibility";
 
 export interface MobileDetailProps {
   entry: DictEntry | null;
@@ -66,8 +67,7 @@ export function MobileDetail(props: MobileDetailProps) {
   const dialect = entry.dialects[0] ?? "common";
   const hasPronunciation = Boolean(entry.pronunciation);
   const flags = correction?.flags ?? [];
-  const isFlagged =
-    flags.length > 0 || (entry.confidence === 0 && !correction?.reviewedAt);
+  const isFlagged = flags.length > 0 || isUnverifiedEntry(entry, correction);
   const examples = entry.definitions[0]?.examples ?? [];
 
   return (
@@ -117,6 +117,7 @@ export function MobileDetail(props: MobileDetailProps) {
             <span>{datasetLabel}</span>
           </p>
           <h1
+            lang={LANGUAGE.KRIOLU}
             className="mt-2 text-[44px] leading-[1.05] font-bold text-[#1C1C1E]"
             style={{ letterSpacing: "-0.03em" }}
           >

@@ -4,10 +4,16 @@
  * Spec 050 refactor / W7 §10b — "Start a document" chooser.
  *
  * Replaces the silent monolingual default in `Home.tsx` / `NewBundleButton`.
- * Mode is consequential and effectively irreversible (the W5 mode-coercion
- * logic forbids a mid-document mono↔bilingual flip — see refactor README
- * §10b), so we make the choice explicit and *equally weighted* at creation
- * time instead of burying one option behind a caret menu.
+ * Mode is consequential — one direction is lossy — so we make the choice
+ * explicit and *equally weighted* at creation time instead of burying one
+ * option behind a caret menu.
+ *
+ * NOTE (spec 065 FR-002): this docstring used to claim the choice was
+ * "effectively irreversible". That stopped being true when the header mode chip
+ * gained `ModeConvertMenu` — in browser storage both directions convert, and
+ * only bilingual→monolingual costs anything (it drops `bundle.source`). Folder
+ * storage is monolingual-only per ADR-0023, which is a different constraint and
+ * the one `startCopyForMode` actually describes.
  *
  * Exports:
  * - `ChoiceCard` — one of the two equal options. Reused full-bleed in the
@@ -41,26 +47,38 @@ interface ChoiceCardProps {
   onPick: (mode: BundleMode) => void;
   /** Card layout variant. `modal` = compact pair inside the chooser; `hero` = full-bleed empty-state. */
   size?: "modal" | "hero";
-  /** Render the card as disabled (no click, opacity-dimmed, tooltip shown). */
-  disabled?: boolean;
-  /** Tooltip shown on hover when `disabled` is true. */
-  disabledReason?: string;
+  /**
+   * Active storage adapter kind. The card derives its own availability from
+   * this — see `FS_BILINGUAL_DISABLED_REASON`. Defaults to `"idb"`, which
+   * imposes no constraint.
+   */
+  adapterMode?: StorageMode;
 }
+
+const FS_BILINGUAL_DISABLED_REASON =
+  "Bilingual documents are not supported in folder mode. Switch to browser storage.";
 
 /**
  * One of the two equal "starting points". The two-pane preview is the
  * payload — a plain text menu can't show that bilingual = side-by-side
  * split, and that's the consequence we want curators to see *before*
  * picking. Don't replace the preview blocks with an icon.
+ *
+ * Spec 065 FR-002 — the ADR-0023 folder-mode lock lives *in here*, not at the
+ * call sites. It used to be passed in as `disabled` + `disabledReason`, and
+ * the empty-state hero in `Home.tsx` simply forgot to pass it, offering a
+ * bilingual draft that `FsAdapter.create()` then refused to make. A third
+ * surface now inherits the constraint by construction.
  */
 export function ChoiceCard({
   mode,
   onPick,
   size = "modal",
-  disabled = false,
-  disabledReason,
+  adapterMode = "idb",
 }: ChoiceCardProps) {
   const isMono = mode === "monolingual";
+  const disabled = !isMono && adapterMode === "fs";
+  const disabledReason = disabled ? FS_BILINGUAL_DISABLED_REASON : undefined;
   const Icon = isMono ? Pen : Languages;
   const title = isMono ? "Kriolu draft" : "English → Kriolu translation";
   const description = isMono
@@ -170,8 +188,21 @@ interface StartChooserProps {
   adapterMode?: StorageMode;
 }
 
-const FS_BILINGUAL_DISABLED_REASON =
-  "Bilingual documents are not supported in folder mode. Switch to browser storage.";
+/**
+ * The one description of what picking a mode commits you to (spec 065 FR-002 /
+ * finding `P0-3`).
+ *
+ * Exported and shared because the modal and the empty-state hero in `Home.tsx`
+ * previously carried hand-written copy that said opposite things — the modal
+ * "you can convert between the two later", the hero "a draft keeps its kind,
+ * you can't switch between the two later". The hero was the wrong one, and
+ * neither was storage-mode aware.
+ */
+export function startCopyForMode(adapterMode: StorageMode): string {
+  return adapterMode === "fs"
+    ? "Pick how you want to begin. In a folder, drafts are Kriolu-only — bilingual documents need browser storage."
+    : "Pick how you want to begin. You can convert between the two later from the document header, though switching to Kriolu-only drops the English source.";
+}
 
 const DEFAULT_FS_UNSUPPORTED_REASON =
   "Folder access isn't supported in this browser. Try Chrome or Edge on desktop.";
@@ -223,17 +254,19 @@ export function StartChooser({
         id={descId}
         className="mt-1.5 text-[12px] leading-relaxed text-foreground-muted"
       >
-        Pick how you want to begin. You can convert between the two later from
-        the document header.
+        {startCopyForMode(adapterMode)}
       </p>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-        <ChoiceCard mode="monolingual" onPick={handlePick} />
+        <ChoiceCard
+          mode="monolingual"
+          onPick={handlePick}
+          adapterMode={adapterMode}
+        />
         <ChoiceCard
           mode="bilingual"
           onPick={handlePick}
-          disabled={adapterMode === "fs"}
-          disabledReason={FS_BILINGUAL_DISABLED_REASON}
+          adapterMode={adapterMode}
         />
       </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { DictEntry, GlossaryEntry } from "@papia/text-core";
+import { LANGUAGE, type DictEntry, type GlossaryEntry } from "@papia/text-core";
 import { POS_LABELS } from "@/lib/dictionary-constants";
 import { XRefBadge } from "@/components/ui/XRefBadge";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
@@ -122,6 +122,7 @@ export function DictionaryListRow({
         className="flex min-w-0 flex-1 items-center gap-2.5 py-[11px] pr-1 pl-1 text-left"
       >
         <span
+          lang={LANGUAGE.KRIOLU}
           className={`truncate text-[14px] font-semibold tracking-[-0.005em] ${
             selected ? "text-primary" : "text-foreground"
           }`}
@@ -129,7 +130,15 @@ export function DictionaryListRow({
           {entry.headword}
         </span>
         {posLabel ? (
-          <span className="text-[11px] text-foreground-faint italic">
+          // Spec 065 FR-005: `--foreground-faint` clears 4.5:1 on the base
+          // surfaces but not on the selected row's `bg-primary-muted` tint
+          // (measured 4.06:1 in light). Step up to muted when selected — the
+          // same move the definition gloss below already makes.
+          <span
+            className={`text-[11px] italic ${
+              selected ? "text-foreground-muted" : "text-foreground-faint"
+            }`}
+          >
             {posLabel}
           </span>
         ) : null}

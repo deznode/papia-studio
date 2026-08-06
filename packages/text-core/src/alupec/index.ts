@@ -45,6 +45,9 @@ export {
   escapeRegExp,
 } from "./regex-utils.js";
 
+// Word-boundary expansion (editor decorations, allowlist checks)
+export { getFullWord, getFullWordRange, type WordRange } from "./word-utils.js";
+
 // Rules
 export {
   FORBIDDEN_CHAR_RULES,

@@ -539,18 +539,34 @@
    For Trust Guards quality annotations
    ============================================ */
 
+/* Two layers per finding: `.cm-lint-word-*` tints the whole word so it is
+   findable at a glance, `.cm-lint-*` underlines the exact characters at fault.
+   The tint used to live on the character mark, which put a 1-character
+   highlight under a diacritic and left the word itself unmarked. */
+
 /* Error: ALUPEC violations, glossary "must" policy violations */
 .cm-lint-error {
   text-decoration: underline wavy var(--destructive);
   text-decoration-skip-ink: none;
-  background: oklch(0.577 0.245 27 / 0.05);
 }
 
 /* Warning: Preferred term suggestions, "should" policy */
 .cm-lint-warning {
   text-decoration: underline wavy var(--warning);
   text-decoration-skip-ink: none;
-  background: oklch(0.679 0.181 68 / 0.05);
+}
+
+/* Word tints. Slightly stronger than the 0.05 the character mark carried —
+   spread over a whole word it reads as a highlight rather than a smudge, and
+   it sits under body text that must stay legible on top of it. */
+.cm-lint-word-error {
+  background: oklch(0.577 0.245 27 / 0.09);
+  border-radius: 2px;
+}
+
+.cm-lint-word-warning {
+  background: oklch(0.679 0.181 68 / 0.09);
+  border-radius: 2px;
 }
 
 /* Info: Missing preserved content (numbers, URLs, emails) */
@@ -558,13 +574,14 @@
   border-bottom: 2px dotted var(--primary);
 }
 
-/* Dark mode adjustments */
-.dark .cm-lint-error {
-  background: oklch(0.577 0.245 27 / 0.1);
+/* Dark mode adjustments — a translucent tint over the dark surface needs more
+   alpha to register at all. */
+.dark .cm-lint-word-error {
+  background: oklch(0.577 0.245 27 / 0.18);
 }
 
-.dark .cm-lint-warning {
-  background: oklch(0.679 0.181 68 / 0.1);
+.dark .cm-lint-word-warning {
+  background: oklch(0.679 0.181 68 / 0.18);
 }
 
 /* ============================================

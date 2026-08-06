@@ -116,7 +116,7 @@ export const VERBS = [
   {
     eyebrow: "PAPIA",
     verb: "Talk",
-    line: "Record Kriolu speech and get text back. The model runs offline.",
+    line: "Record Kriolu speech and get text back. In development.",
   },
   {
     eyebrow: "SKREBE",

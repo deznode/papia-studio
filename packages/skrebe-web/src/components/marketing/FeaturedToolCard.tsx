@@ -58,14 +58,21 @@ export function FeaturedToolCard({
       {/* `mt-auto` is what keeps the two cards' footers on one line when their
           bodies differ in length. */}
       <div className="mt-auto flex flex-wrap items-center gap-3.5 pt-5">
-        <CtaLink
-          href={tool.action.href}
-          variant={tool.action.variant}
-          size="md"
-          className={tool.hint ? "self-start" : undefined}
-        >
-          {tool.action.label}
-        </CtaLink>
+        {tool.action ? (
+          <CtaLink
+            href={tool.action.href}
+            variant={tool.action.variant}
+            size="md"
+            className={tool.hint ? "self-start" : undefined}
+          >
+            {tool.action.label}
+          </CtaLink>
+        ) : (
+          /* An unreleased tool gets a state, not a disabled button: a disabled
+             control still reads as "this should work", and the point is that
+             there is nothing to click yet. */
+          <Chip variant="soon">Coming soon</Chip>
+        )}
 
         {tool.secondaryAction ? (
           <CtaLink href={tool.secondaryAction.href} variant="text" size="sm">

@@ -26,60 +26,52 @@ import { createTooltipDOM } from "../../components/AnnotationTooltip";
  */
 export const setAnnotations = StateEffect.define<Annotation[]>();
 
-/**
- * Decoration marks by severity level
- */
-const errorMark = Decoration.mark({ class: "cm-lint-error" });
-const warningMark = Decoration.mark({ class: "cm-lint-warning" });
-const infoMark = Decoration.mark({ class: "cm-lint-info" });
+/** Every class this module can emit. Keeps `MARKS` lookups total. */
+export type LintClass =
+  | "cm-lint-error"
+  | "cm-lint-warning"
+  | "cm-lint-info"
+  | "cm-lint-word-error"
+  | "cm-lint-word-warning";
 
 /**
- * Word-level tints. These carry the background; the severity marks above carry
- * the underline. Splitting them is what lets a finding read as "this word is
- * wrong, and *here* is why" instead of putting a one-character highlight under
- * a diacritic nobody can see.
+ * Severity → the two layers that render it.
+ *
+ * `underline` marks the exact characters at fault; `tint` marks the whole word
+ * so a finding is findable at a glance. Splitting them is what lets a finding
+ * read as "this word is wrong, and *here* is why" instead of putting a
+ * one-character highlight under a diacritic nobody can see.
+ *
+ * `info` has no tint by design: it flags preserved content — URLs, numbers,
+ * emails — where word expansion stops at `/` and `.` and would tint an
+ * arbitrary fragment of a URL. Info keeps its dotted underline alone.
+ *
+ * One table rather than a pair of severity→class functions plus a lookup map:
+ * `Severity` is a closed union, so adding a severity is a compile error here
+ * instead of a missing case that only shows up as an undefined mark at runtime.
  */
-const errorWordMark = Decoration.mark({ class: "cm-lint-word-error" });
-const warningWordMark = Decoration.mark({ class: "cm-lint-word-warning" });
-
-const MARKS: Record<string, Decoration> = {
-  "cm-lint-error": errorMark,
-  "cm-lint-warning": warningMark,
-  "cm-lint-info": infoMark,
-  "cm-lint-word-error": errorWordMark,
-  "cm-lint-word-warning": warningWordMark,
+const LAYERS: Record<
+  Annotation["severity"],
+  { underline: LintClass; tint?: LintClass }
+> = {
+  error: { underline: "cm-lint-error", tint: "cm-lint-word-error" },
+  warning: { underline: "cm-lint-warning", tint: "cm-lint-word-warning" },
+  info: { underline: "cm-lint-info" },
 };
 
-/** Severity → underline class. Unknown severities fall back to `info`. */
-function underlineClass(severity: Annotation["severity"]): string {
-  switch (severity) {
-    case "error":
-      return "cm-lint-error";
-    case "warning":
-      return "cm-lint-warning";
-    default:
-      return "cm-lint-info";
-  }
-}
-
-/**
- * Severity → word-tint class, or `null` for severities that do not get one.
- *
- * `info` is deliberately excluded. It flags preserved content — URLs, numbers,
- * emails — where word expansion stops at `/` and `.` and would tint an
- * arbitrary fragment of a URL. Info keeps its existing dotted underline.
- */
-function wordTintClass(severity: Annotation["severity"]): string | null {
-  if (severity === "error") return "cm-lint-word-error";
-  if (severity === "warning") return "cm-lint-word-warning";
-  return null;
-}
+const MARKS: Record<LintClass, Decoration> = {
+  "cm-lint-error": Decoration.mark({ class: "cm-lint-error" }),
+  "cm-lint-warning": Decoration.mark({ class: "cm-lint-warning" }),
+  "cm-lint-info": Decoration.mark({ class: "cm-lint-info" }),
+  "cm-lint-word-error": Decoration.mark({ class: "cm-lint-word-error" }),
+  "cm-lint-word-warning": Decoration.mark({ class: "cm-lint-word-warning" }),
+};
 
 /** A class applied over a document range. */
 export interface LintRange {
   from: number;
   to: number;
-  className: string;
+  className: LintClass;
 }
 
 /**
@@ -107,14 +99,14 @@ export function buildLintRanges(
   const tinted = new Map<string, LintRange>();
 
   for (const ann of valid) {
+    const { underline, tint } = LAYERS[ann.severity];
     ranges.push({
       from: ann.range.start,
       to: ann.range.end,
-      className: underlineClass(ann.severity),
+      className: underline,
     });
 
-    const tintClass = wordTintClass(ann.severity);
-    if (!tintClass) continue;
+    if (!tint) continue;
 
     const word = getFullWordRange(docText, ann.range.start, ann.range.end);
     const key = `${word.start}:${word.end}`;
@@ -125,7 +117,7 @@ export function buildLintRanges(
     tinted.set(key, {
       from: word.start,
       to: word.end,
-      className: tintClass,
+      className: tint,
     });
   }
 
@@ -148,6 +140,10 @@ export const lintField = StateField.define<DecorationSet>({
     // Check for setAnnotations effect
     for (const effect of transaction.effects) {
       if (effect.is(setAnnotations)) {
+        // Clearing is the common case on document switch. Skip it before
+        // flattening the rope — word expansion is the only reason we need the
+        // text at all, and there is nothing to expand.
+        if (effect.value.length === 0) return Decoration.none;
         return buildDecorations(
           effect.value,
           transaction.state.doc.sliceString(0)
@@ -317,7 +313,7 @@ function buildDecorations(
   // ranges added in strict order.
   return Decoration.set(
     buildLintRanges(annotations, docText).map((r) =>
-      MARKS[r.className]!.range(r.from, r.to)
+      MARKS[r.className].range(r.from, r.to)
     ),
     true
   );

@@ -1736,16 +1736,20 @@ export default function EditorPage() {
     const wasChecking = wasCheckingRef.current;
     wasCheckingRef.current = isChecking;
 
-    // Only the checking → done edge, and only for a run the user asked for.
+    // Only the checking → done edge.
     if (!wasChecking || isChecking) return;
-    if (!explicitCheckPendingRef.current) return;
+
+    // Consume the "the user asked for this" flag and hand it over rather than
+    // gating on it here: `resolveCheckCompletion` documents that flag as its
+    // reason to exist, and one owner means the two cannot disagree.
+    const explicit = explicitCheckPendingRef.current;
     explicitCheckPendingRef.current = false;
 
     // `runChecksInternal` sets the summary and clears `isChecking` in one
     // synchronous block, so React has batched them — the summary read here is
     // this run's, not the previous one's.
     const outcome = resolveCheckCompletion({
-      explicit: true,
+      explicit,
       totalFindings: checkSummary?.total ?? null,
       activePanel: activeRightPanel,
       secondaryPanel,
@@ -1758,6 +1762,7 @@ export default function EditorPage() {
       toast.success("No issues found.");
     }
   }, [isChecking, checkSummary, activeRightPanel, secondaryPanel, revealPanel]);
+
   // Spec 050 refactor / W5 — Proofread takes the Issues activity-bar slot in
   // monolingual mode. The toggle is symmetric (open/close/swap from another
   // panel) like the other factories.

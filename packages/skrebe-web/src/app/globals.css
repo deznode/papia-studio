@@ -558,14 +558,17 @@
 
 /* Word tints. Slightly stronger than the 0.05 the character mark carried —
    spread over a whole word it reads as a highlight rather than a smudge, and
-   it sits under body text that must stay legible on top of it. */
+   it sits under body text that must stay legible on top of it.
+
+   Derived from the same token the underline uses, so a tint can never drift
+   off its own underline's hue when the palette moves or a theme is added. */
 .cm-lint-word-error {
-  background: oklch(0.577 0.245 27 / 0.09);
+  background: oklch(from var(--destructive) l c h / 0.09);
   border-radius: 2px;
 }
 
 .cm-lint-word-warning {
-  background: oklch(0.679 0.181 68 / 0.09);
+  background: oklch(from var(--warning) l c h / 0.09);
   border-radius: 2px;
 }
 
@@ -575,13 +578,14 @@
 }
 
 /* Dark mode adjustments — a translucent tint over the dark surface needs more
-   alpha to register at all. */
+   alpha to register at all. Alpha only: the hue still comes from the token,
+   which `.dark` has already redefined. */
 .dark .cm-lint-word-error {
-  background: oklch(0.577 0.245 27 / 0.18);
+  background: oklch(from var(--destructive) l c h / 0.18);
 }
 
 .dark .cm-lint-word-warning {
-  background: oklch(0.679 0.181 68 / 0.18);
+  background: oklch(from var(--warning) l c h / 0.18);
 }
 
 /* ============================================

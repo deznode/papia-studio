@@ -58,7 +58,15 @@ export function FeaturedToolCard({
       {/* `mt-auto` is what keeps the two cards' footers on one line when their
           bodies differ in length. */}
       <div className="mt-auto flex flex-wrap items-center gap-3.5 pt-5">
-        {tool.action ? (
+        {/* Branch on `status`, the union's discriminant, not on the absence of
+            `action` — otherwise the state the type models is never read, and
+            "unreleased" silently degrades to "somebody forgot the CTA". */}
+        {tool.status === "coming-soon" ? (
+          /* An unreleased tool gets a state, not a disabled button: a disabled
+             control still reads as "this should work", and the point is that
+             there is nothing to click yet. */
+          <Chip variant="soon">Coming soon</Chip>
+        ) : (
           <CtaLink
             href={tool.action.href}
             variant={tool.action.variant}
@@ -67,11 +75,6 @@ export function FeaturedToolCard({
           >
             {tool.action.label}
           </CtaLink>
-        ) : (
-          /* An unreleased tool gets a state, not a disabled button: a disabled
-             control still reads as "this should work", and the point is that
-             there is nothing to click yet. */
-          <Chip variant="soon">Coming soon</Chip>
         )}
 
         {tool.secondaryAction ? (

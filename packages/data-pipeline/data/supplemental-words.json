@@ -1,0 +1,254 @@
+[
+  {
+    "word": "abandona",
+    "english": "Abandon",
+    "pos": "verb",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Docling's markdown layout places this headword where the line parser misses it. Required by downstream text-core tests."
+  },
+  {
+    "word": "kaza",
+    "english": "House",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Docling's markdown layout places this headword where the line parser misses it. Required by downstream text-core tests."
+  },
+  {
+    "word": "familha",
+    "english": "Family",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Docling's markdown layout places this headword where the line parser misses it. Required by downstream text-core tests."
+  },
+  {
+    "word": "abensua",
+    "english": "Bless",
+    "pos": "verb",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "adijetivu",
+    "english": "Adjective",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "adikiri",
+    "english": "Acquire",
+    "pos": "verb",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "akordu",
+    "english": "Agreement",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "aparelhu di cd",
+    "english": "CD player",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "axix",
+    "english": "Hashish",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "baradju",
+    "english": "Card",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "demokrasia",
+    "english": "Democracy",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "derete",
+    "english": "DDT",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "dizaseti",
+    "english": "Seventeen",
+    "pos": "adj",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "dogola",
+    "english": "Decapitate",
+    "pos": "verb",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "folga",
+    "english": "Day off",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "guarda di siguransa",
+    "english": "Security guard",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "induvidu",
+    "english": "Individual",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "ingis",
+    "english": "Sustain",
+    "pos": "verb",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "inutil",
+    "english": "Useless",
+    "pos": "adj",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "kapasidadi",
+    "english": "Capacity",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "kaxa automatiku",
+    "english": "ATM",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "koloka",
+    "english": "Set",
+    "pos": "verb",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "lakrau",
+    "english": "Scorpion",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "lobu",
+    "english": "Godchild",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "moku",
+    "english": "All",
+    "pos": "adv",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "nhordés",
+    "english": "God",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "padri",
+    "english": "Priest",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "parida",
+    "english": "Mirror",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "petu kasadu",
+    "english": "Asthma",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "pintxa",
+    "english": "Interest",
+    "pos": "verb",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "setimu",
+    "english": "Seventh",
+    "pos": "adj",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "setenta",
+    "english": "Seventy",
+    "pos": "adj",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "séti",
+    "english": "Seven",
+    "pos": "adj",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "sonbra",
+    "english": "Shade",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "zebra",
+    "english": "Zebra",
+    "pos": "noun",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  },
+  {
+    "word": "zéru",
+    "english": "Zero",
+    "pos": "adj",
+    "confidence": 0.9,
+    "_source_note": "Extraction loss recovered by hand (#pre-064). Present in the source PDF, but Docling's markdown layout places this headword where the line parser misses it."
+  }
+]

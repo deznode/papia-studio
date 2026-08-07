@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "schema_version": 2,
   "source": "peace-corps-dictionary",
-  "generated_at": "2026-05-02T17:38:38.774930+00:00",
+  "generated_at": "2026-08-04T03:05:19.232004+00:00",
   "stats": {
     "total_entries": 3196,
     "with_dialect_variants": 42,
@@ -15840,6 +15840,22 @@
       "synonyms": []
     },
     {
+      "word": "i",
+      "english": "and",
+      "pos": "conj",
+      "dialect": "common",
+      "alupec_verified": false,
+      "confidence": 1.0,
+      "sense": "Clausal coordinator (widely used; not the spec form — see ku, y)",
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
       "word": "idadi",
       "english": "Age",
       "pos": "noun",
@@ -19802,8 +19818,8 @@
       "word": "kaza",
       "english": "House",
       "pos": "noun",
-      "dialect": "badiu",
-      "alupec_verified": false,
+      "dialect": "common",
+      "alupec_verified": true,
       "confidence": 0.9,
       "sense": null,
       "origin": null,
@@ -22586,6 +22602,22 @@
       "alupec_verified": false,
       "confidence": 0.75,
       "sense": "ass hole",
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "ku",
+      "english": "and / with",
+      "pos": "conj",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": "Coordinator for noun phrases (preferred per ALUPEC, APiCS Brava survey)",
       "origin": null,
       "dialect_variants": {
         "badiu": [],
@@ -52840,6 +52872,22 @@
       ]
     },
     {
+      "word": "y",
+      "english": "and",
+      "pos": "conj",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": "Clausal coordinator (spec-correct form per Decreto-Lei n.º 67/98)",
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
       "word": "zanga",
       "english": "[GLOSS LEAKAGE] Anger",
       "pos": "verb",
@@ -53183,54 +53231,6 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
-      "origin": null,
-      "dialect_variants": {
-        "badiu": [],
-        "sanpajudu": []
-      },
-      "orthographic_variants": [],
-      "synonyms": []
-    },
-    {
-      "word": "ku",
-      "english": "and / with",
-      "pos": "conj",
-      "dialect": "common",
-      "alupec_verified": true,
-      "confidence": 1.0,
-      "sense": "Coordinator for noun phrases (preferred per ALUPEC, APiCS Brava survey)",
-      "origin": null,
-      "dialect_variants": {
-        "badiu": [],
-        "sanpajudu": []
-      },
-      "orthographic_variants": [],
-      "synonyms": []
-    },
-    {
-      "word": "y",
-      "english": "and",
-      "pos": "conj",
-      "dialect": "common",
-      "alupec_verified": true,
-      "confidence": 1.0,
-      "sense": "Clausal coordinator (spec-correct form per Decreto-Lei n.º 67/98)",
-      "origin": null,
-      "dialect_variants": {
-        "badiu": [],
-        "sanpajudu": []
-      },
-      "orthographic_variants": [],
-      "synonyms": []
-    },
-    {
-      "word": "i",
-      "english": "and",
-      "pos": "conj",
-      "dialect": "common",
-      "alupec_verified": false,
-      "confidence": 1.0,
-      "sense": "Clausal coordinator (widely used; not the spec form — see ku, y)",
       "origin": null,
       "dialect_variants": {
         "badiu": [],

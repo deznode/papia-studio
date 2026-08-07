@@ -2,29 +2,47 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
 from src.extract_dictionary import (
-    SUPPLEMENTAL_WORDS,
+    # Private, but the alternative is hardcoding the literal in a test that exists
+    # precisely to catch the prefix changing.
+    _GLOSS_LEAKAGE_PREFIX as GLOSS_LEAKAGE_PREFIX,
+)
+from src.extract_dictionary import (
+    EXTRACTOR_VERSION,
+    SOURCES,
+    CuratorRecord,
     DialectVariants,
+    MergePolicy,
+    Source,
     WordEntry,
     apply_typed_variants_from_csv,
     apply_wordlist_additions,
     blank_leaked_glosses,
+    build_wordlist,
     clean_entries,
     compute_confidence,
     compute_stats,
     deduplicate_entries,
     extract_pos,
+    get_source,
     is_valid_kriolu_word,
     join_continuation_lines,
+    load_artifact,
+    load_curator_source,
+    merge_source,
     normalize_kriolu,
     parse_entry_line,
     verify_entries,
+    write_artifact,
 )
+
+SUPPLEMENTAL_SOURCE = get_source("supplemental-words")
 
 # --- normalize_kriolu ---
 
@@ -911,14 +929,28 @@ class TestV2SchemaShape:
     def test_wordlist_default_version_and_schema_version(self):
         from src.extract_dictionary import WordList
 
-        wl = WordList()
+        wl = WordList(generated_at="2026-05-02T00:00:00+00:00")
         assert wl.version == "2.0.0"
         assert wl.schema_version == 2
+
+    def test_wordlist_requires_explicit_generated_at(self):
+        """spec 064 T-03: no implicit datetime.now() default.
+
+        An auto-populated wall-clock timestamp makes every build differ, which defeats the
+        reproducibility gate (FR-007). Callers must state where the value came from.
+        """
+        from src.extract_dictionary import WordList
+
+        with pytest.raises(ValidationError):
+            WordList()
 
     def test_word_list_json_includes_schema_version(self):
         from src.extract_dictionary import WordList
 
-        wl = WordList(entries=[WordEntry(word="kaza", english="House")])
+        wl = WordList(
+            entries=[WordEntry(word="kaza", english="House")],
+            generated_at="2026-05-02T00:00:00+00:00",
+        )
         dumped = wl.model_dump()
         assert dumped["version"] == "2.0.0"
         assert dumped["schema_version"] == 2
@@ -1197,7 +1229,9 @@ Fazi konta (math); Djunta (put together)
         for line in joined:
             entries.extend(parse_entry_line(line))
         entries = clean_entries(entries)
-        entries.extend(SUPPLEMENTAL_WORDS)
+        entries = merge_source(
+            entries, load_curator_source(SUPPLEMENTAL_SOURCE.path), MergePolicy.FILL_GAPS
+        )
         entries = deduplicate_entries(entries)
 
         words = {e.word for e in entries}
@@ -1448,7 +1482,7 @@ class TestApplyWordlistAdditions:
     def test_addition_missing_word_raises(self, tmp_path: Path):
         path = tmp_path / "bad.json"
         path.write_text('[{"english": "Work"}]', encoding="utf-8")
-        with pytest.raises(ValueError, match="missing valid `word`"):
+        with pytest.raises(ValueError, match=r"word='<no `word`>'"):
             apply_wordlist_additions([], path)
 
     def test_underscore_metadata_field_is_dropped_at_output(self, tmp_path: Path):
@@ -1503,3 +1537,788 @@ class TestApplyWordlistAdditions:
         path.write_text(json.dumps(additions), encoding="utf-8")
         with pytest.raises(ValueError, match="dialect_variants.sanpajudu"):
             apply_wordlist_additions(entries, path)
+
+
+# --- Frozen extraction artifact (spec 064 FR-001 / T-02) ---
+
+
+class TestExtractionArtifact:
+    """Round-trip guarantees for the committed stage-1 artifact.
+
+    The artifact is *pipeline state*, not published output, so it must carry fields the
+    published wordlist deliberately drops. See `_entry_to_artifact_dict`.
+    """
+
+    @staticmethod
+    def _pdf(tmp_path: Path) -> Path:
+        pdf = tmp_path / "english-kriolu-dictionary.pdf"
+        pdf.write_bytes(b"%PDF-1.4 fake fixture bytes")
+        return pdf
+
+    def _write(self, tmp_path: Path, entries: list[WordEntry]) -> Path:
+        path = tmp_path / "extraction-stage1.json"
+        write_artifact(
+            entries,
+            path,
+            source_pdf=self._pdf(tmp_path),
+            extracted_at="2026-05-02T00:00:00+00:00",
+        )
+        return path
+
+    def test_artifact_roundtrip_preserves_entries(self, tmp_path: Path):
+        entries = [
+            WordEntry(word="kaza", english="House", pos="noun", confidence=0.9),
+            WordEntry(word="bai", english="Go", pos="verb", alupec_verified=True),
+        ]
+        loaded = load_artifact(self._write(tmp_path, entries))
+
+        assert [e.word for e in loaded.entries] == ["kaza", "bai"]
+        assert loaded.entries[0].confidence == 0.9
+        assert loaded.entries[1].alupec_verified is True
+
+    def test_variants_survive_roundtrip(self, tmp_path: Path):
+        """The regression this whole artifact design hinges on.
+
+        `WordEntry.variants` is `exclude=True`, so a naive `model_dump()` silently drops
+        it. It is live input to clean_entries / deduplicate_entries / blank_leaked_glosses,
+        and losing it would disable [GLOSS LEAKAGE] tagging with no error raised — the
+        corpus would just quietly change.
+        """
+        entries = [WordEntry(word="kaza", english="House", variants=["kasa", "caza"])]
+        loaded = load_artifact(self._write(tmp_path, entries))
+
+        assert loaded.entries[0].variants == ["kasa", "caza"]
+
+    def test_variants_still_excluded_from_published_dump(self, tmp_path: Path):
+        """Round-tripping must not weaken the ADR-0011 v2 cutover for published output."""
+        entries = [WordEntry(word="kaza", english="House", variants=["kasa"])]
+        loaded = load_artifact(self._write(tmp_path, entries))
+
+        assert "variants" not in loaded.entries[0].model_dump()
+
+    def test_blank_leaked_glosses_still_fires_after_roundtrip(self, tmp_path: Path):
+        """End-to-end proof that the preserved `variants` remain usable downstream."""
+        entries = [WordEntry(word=f"w{i}", english="Kitchen", variants=["konki"]) for i in range(4)]
+        loaded = load_artifact(self._write(tmp_path, entries))
+        tagged = blank_leaked_glosses(loaded.entries, min_parents=3)
+
+        assert all(e.english.startswith("[GLOSS LEAKAGE]") for e in tagged)
+        assert all(e.confidence == 0.0 for e in tagged)
+
+    def test_provenance_is_recorded(self, tmp_path: Path):
+        loaded = load_artifact(self._write(tmp_path, [WordEntry(word="kaza", english="House")]))
+        prov = loaded.provenance
+
+        assert prov.source_pdf == "english-kriolu-dictionary.pdf"
+        assert "/" not in prov.source_pdf  # filename only — never a machine-local path
+        assert len(prov.source_sha256) == 64
+        assert prov.extractor_version == EXTRACTOR_VERSION
+        assert prov.extracted_at == "2026-05-02T00:00:00+00:00"
+
+    def test_source_sha256_matches_file_contents(self, tmp_path: Path):
+        pdf = self._pdf(tmp_path)
+        expected = hashlib.sha256(pdf.read_bytes()).hexdigest()
+        loaded = load_artifact(self._write(tmp_path, [WordEntry(word="kaza", english="House")]))
+
+        assert loaded.provenance.source_sha256 == expected
+
+    def test_write_is_deterministic(self, tmp_path: Path):
+        """Same inputs, same bytes — the precondition for the FR-007 gate."""
+        entries = [WordEntry(word="bai", english="Go"), WordEntry(word="kaza", english="House")]
+        first = (tmp_path / "a.json", tmp_path / "b.json")
+        for path in first:
+            write_artifact(
+                entries,
+                path,
+                source_pdf=self._pdf(tmp_path),
+                extracted_at="2026-05-02T00:00:00+00:00",
+            )
+
+        assert first[0].read_bytes() == first[1].read_bytes()
+
+    def test_artifact_file_ends_with_newline(self, tmp_path: Path):
+        path = self._write(tmp_path, [WordEntry(word="kaza", english="House")])
+        assert path.read_text(encoding="utf-8").endswith("\n")
+
+    def test_unknown_schema_version_is_rejected(self, tmp_path: Path):
+        path = tmp_path / "future.json"
+        path.write_text(
+            json.dumps({"artifact_schema_version": 99, "provenance": {}, "entries": []}),
+            encoding="utf-8",
+        )
+        with pytest.raises(ValueError, match="unsupported artifact_schema_version"):
+            load_artifact(path)
+
+    def test_missing_schema_version_is_rejected(self, tmp_path: Path):
+        path = tmp_path / "legacy.json"
+        path.write_text(json.dumps({"provenance": {}, "entries": []}), encoding="utf-8")
+        with pytest.raises(ValueError, match="unsupported artifact_schema_version"):
+            load_artifact(path)
+
+    def test_non_object_payload_is_rejected(self, tmp_path: Path):
+        path = tmp_path / "array.json"
+        path.write_text(json.dumps([]), encoding="utf-8")
+        with pytest.raises(ValueError, match="must contain a JSON object"):
+            load_artifact(path)
+
+
+# --- build_wordlist determinism (spec 064 T-05) ---
+
+
+class TestBuildWordlistDeterminism:
+    """In-process purity of build_wordlist().
+
+    These fixtures are deliberately shaped to REACH the in-place mutation paths. Smaller
+    ones pass whether or not the copies are there, which makes them worthless as guards —
+    `blank_leaked_glosses` needs >=3 colliding parents before it rewrites anything, and the
+    supplemental constant is only mutated once a curator source extends one of its
+    headwords.
+    """
+
+    GENERATED_AT = "2026-05-02T00:00:00+00:00"
+
+    def test_caller_entries_are_not_mutated(self):
+        """Objects, not just the list.
+
+        `blank_leaked_glosses` rewrites `english` and `confidence` in place. With a shallow
+        `list(raw_entries)` copy the caller keeps the mutated objects, which made a second
+        build from one `load_artifact()` result tag 0 leakage signatures instead of 755.
+        """
+        raw = [
+            WordEntry(word=w, english="Kitchen", variants=["konki"])
+            for w in ("kaba", "keba", "kiba", "koba")
+        ]
+        before = [e.model_dump() for e in raw]
+        before_variants = [list(e.variants) for e in raw]
+
+        result = build_wordlist(raw, generated_at=self.GENERATED_AT)
+
+        # Precondition: the fixture really did trigger the mutating stage.
+        assert any(e.english.startswith("[GLOSS LEAKAGE]") for e in result.entries)
+        assert [e.model_dump() for e in raw] == before, "caller's entries were mutated"
+        assert [list(e.variants) for e in raw] == before_variants, "caller's variants mutated"
+
+    def test_supplemental_source_file_is_not_rewritten_by_a_build(self, tmp_path: Path):
+        """The checked-in source is an input. A build must not write back to it.
+
+        Reproduces the real `kaza` path: `kaza` exists only in the supplemental source, so
+        when the curator source extends it the extension lands on the supplemental record.
+        Before spec 064 that record was a module-level constant and the extension mutated
+        it in place; now it is a file, and the equivalent failure is a write-back.
+        """
+        supplemental = tmp_path / "supplemental.json"
+        supplemental.write_text(
+            json.dumps([{"word": "kaza", "english": "House", "confidence": 0.9}]),
+            encoding="utf-8",
+        )
+        additions = tmp_path / "additions.json"
+        additions.write_text(
+            json.dumps([{"word": "kaza", "orthographic_variants": ["kasa"]}]), encoding="utf-8"
+        )
+        before = supplemental.read_bytes()
+
+        result = build_wordlist(
+            [WordEntry(word="unrelated", english="Thing")],
+            generated_at=self.GENERATED_AT,
+            supplemental_words=supplemental,
+            wordlist_additions=additions,
+        )
+
+        # Precondition: the fixture really did exercise the extension path.
+        kaza = next(e for e in result.entries if e.word == "kaza")
+        assert kaza.orthographic_variants == ["kasa"]
+        assert supplemental.read_bytes() == before, "build rewrote its own input source"
+
+    def test_two_builds_are_identical(self, tmp_path: Path):
+        """Repeated builds over the same inputs must match, sharing input objects."""
+        additions = tmp_path / "additions.json"
+        additions.write_text(
+            json.dumps([{"word": "kaza", "orthographic_variants": ["kasa"]}]), encoding="utf-8"
+        )
+        raw = [
+            WordEntry(word=w, english="Kitchen", variants=["konki"])
+            for w in ("kaba", "keba", "kiba", "koba")
+        ]
+
+        first = build_wordlist(raw, generated_at=self.GENERATED_AT, wordlist_additions=additions)
+        second = build_wordlist(raw, generated_at=self.GENERATED_AT, wordlist_additions=additions)
+
+        assert first.model_dump() == second.model_dump()
+
+    def test_generated_at_is_passed_through_not_regenerated(self):
+        wl = build_wordlist(
+            [WordEntry(word="kaza", english="House")], generated_at=self.GENERATED_AT
+        )
+        assert wl.generated_at == self.GENERATED_AT
+
+
+# --- Ordered sources and merge policy (spec 064 T-01 / T-06) ---
+
+
+class TestSourcesDeclaration:
+    """FR-008: precedence is declared, and the declaration must define a total order."""
+
+    def test_declared_sources_are_valid(self):
+        from src.extract_dictionary import _validate_sources
+
+        _validate_sources(SOURCES)  # must not raise
+
+    def test_supplemental_ranks_below_extraction_and_additions_above(self):
+        ranks = {s.name: s.rank for s in SOURCES}
+        assert ranks["supplemental-words"] < ranks["extraction"] < ranks["wordlist-additions"]
+
+    def test_policies_match_their_rank(self):
+        by_name = {s.name: s for s in SOURCES}
+        assert by_name["supplemental-words"].policy is MergePolicy.FILL_GAPS
+        assert by_name["extraction"].policy is MergePolicy.BASE
+        assert by_name["wordlist-additions"].policy is MergePolicy.CURATOR_OVERRIDE
+
+    def test_every_source_declares_a_rationale(self):
+        assert all(s.rationale.strip() for s in SOURCES)
+
+    def test_all_declared_source_files_exist(self):
+        missing = [s.name for s in SOURCES if not s.path.exists()]
+        assert not missing, f"declared sources missing from disk: {missing}"
+
+    def test_get_source_rejects_an_unknown_name(self):
+        with pytest.raises(KeyError, match="No source named"):
+            get_source("does-not-exist")
+
+    @pytest.mark.parametrize(
+        ("mutation", "match"),
+        [
+            ("duplicate_rank", "ranks must be unique"),
+            ("unsorted", "ascending rank order"),
+            ("two_bases", "Exactly one BASE"),
+            ("duplicate_name", "names must be unique"),
+        ],
+    )
+    def test_invalid_source_tables_are_rejected(self, mutation: str, match: str):
+        """The guard must actually fire — an unvalidated table is the failure it prevents."""
+        from src.extract_dictionary import _validate_sources
+
+        def make(name: str, rank: int, policy: MergePolicy) -> Source:
+            return Source(name=name, rank=rank, path=Path("x.json"), policy=policy, rationale="w")
+
+        tables = {
+            "duplicate_rank": [
+                make("a", 0, MergePolicy.BASE),
+                make("b", 0, MergePolicy.FILL_GAPS),
+            ],
+            "unsorted": [
+                make("a", 1, MergePolicy.BASE),
+                make("b", -1, MergePolicy.FILL_GAPS),
+            ],
+            "two_bases": [
+                make("a", 0, MergePolicy.BASE),
+                make("b", 1, MergePolicy.BASE),
+            ],
+            "duplicate_name": [
+                make("a", 0, MergePolicy.BASE),
+                make("a", 1, MergePolicy.FILL_GAPS),
+            ],
+        }
+        with pytest.raises(ValueError, match=match):
+            _validate_sources(tables[mutation])
+
+
+class TestLoadCuratorSource:
+    def test_strips_curator_only_underscore_keys(self, tmp_path: Path):
+        path = tmp_path / "s.json"
+        path.write_text(
+            json.dumps([{"word": "kaza", "english": "House", "_source_note": "why"}]),
+            encoding="utf-8",
+        )
+        (record,) = load_curator_source(path)
+        assert record.word == "kaza"
+        assert not hasattr(record, "_source_note")
+
+    def test_preserves_model_fields_set_for_curator_override(self, tmp_path: Path):
+        """The `exclude_unset` machinery T-07 depends on only works if load keeps this."""
+        path = tmp_path / "s.json"
+        path.write_text(json.dumps([{"word": "kaza", "alupec_verified": True}]), encoding="utf-8")
+        (record,) = load_curator_source(path)
+        assert record.model_fields_set == {"word", "alupec_verified"}
+        assert "confidence" not in record.model_fields_set
+
+    def test_rejects_a_bare_string_where_a_list_belongs(self, tmp_path: Path):
+        """Pydantic must catch the footgun that would yield character-level variants."""
+        path = tmp_path / "s.json"
+        path.write_text(
+            json.dumps([{"word": "kaza", "orthographic_variants": "kasa"}]), encoding="utf-8"
+        )
+        with pytest.raises(ValueError, match="orthographic_variants"):
+            load_curator_source(path)
+
+    def test_rejects_a_non_array_document(self, tmp_path: Path):
+        path = tmp_path / "s.json"
+        path.write_text(json.dumps({"word": "kaza"}), encoding="utf-8")
+        with pytest.raises(ValueError, match="must contain a JSON array"):
+            load_curator_source(path)
+
+    def test_rejects_a_non_object_element(self, tmp_path: Path):
+        path = tmp_path / "s.json"
+        path.write_text(json.dumps(["kaza"]), encoding="utf-8")
+        with pytest.raises(ValueError, match=r"\[0\] must be a JSON object"):
+            load_curator_source(path)
+
+
+class TestMergeSourceFillGaps:
+    """FILL_GAPS must reproduce `extend` + `dedup-keep-first` exactly (T-06)."""
+
+    def test_new_headword_is_appended(self):
+        entries = [WordEntry(word="bai", english="Go")]
+        merge_source(entries, [CuratorRecord(word="kaza", english="House")], MergePolicy.FILL_GAPS)
+        assert [e.word for e in entries] == ["bai", "kaza"]
+
+    def test_appended_record_keeps_only_the_fields_it_declared(self):
+        entries: list[WordEntry] = []
+        merge_source(
+            entries,
+            [CuratorRecord(word="kaza", english="House", confidence=0.9)],
+            MergePolicy.FILL_GAPS,
+        )
+        # Undeclared fields fall back to WordEntry's schema defaults, not to None.
+        assert (entries[0].dialect, entries[0].alupec_verified) == ("badiu", False)
+        assert entries[0].confidence == 0.9
+
+    def test_new_headword_without_english_is_rejected(self):
+        """Omitting a field only means "leave it alone"; there is nothing to leave alone here."""
+        with pytest.raises(ValueError, match="introduces a new headword but omits"):
+            merge_source([], [CuratorRecord(word="kaza")], MergePolicy.FILL_GAPS)
+
+    def test_colliding_headword_does_not_override_any_field(self):
+        existing = WordEntry(word="lobu", english="Gecko", pos="noun", confidence=1.0)
+        merge_source(
+            [existing],
+            [CuratorRecord(word="lobu", english="Godchild", pos="verb", confidence=0.9)],
+            MergePolicy.FILL_GAPS,
+        )
+        assert (existing.english, existing.pos, existing.confidence) == ("Gecko", "noun", 1.0)
+
+    def test_colliding_headword_still_unions_variants(self):
+        """The `deduplicate_entries` side effect that is easy to drop by accident."""
+        existing = WordEntry(word="kaza", english="House", variants=["kasa"])
+        merge_source(
+            [existing],
+            [CuratorRecord(word="kaza", english="House", variants=["kasa", "casa"])],
+            MergePolicy.FILL_GAPS,
+        )
+        assert existing.variants == ["kasa", "casa"]
+
+    def test_collision_targets_the_first_occurrence(self):
+        """`deduplicate_entries` keeps the FIRST record; FILL_GAPS must agree with it."""
+        first = WordEntry(word="ku", english="Butt")
+        second = WordEntry(word="ku", english="And / with")
+        merge_source(
+            [first, second], [CuratorRecord(word="ku", variants=["kù"])], MergePolicy.FILL_GAPS
+        )
+        assert first.variants == ["kù"]
+        assert second.variants == []
+
+    def test_does_not_alias_the_source_records(self):
+        """A caller may load a source once and build twice; mutations must not carry over."""
+        records = [CuratorRecord(word="kaza", english="House", orthographic_variants=[])]
+        entries = merge_source([], records, MergePolicy.FILL_GAPS)
+        entries[0].orthographic_variants.append("kasa")
+        assert records[0].orthographic_variants == []
+
+    def test_is_idempotent(self):
+        entries = [WordEntry(word="bai", english="Go")]
+        incoming = [CuratorRecord(word="kaza", english="House", variants=["kasa"])]
+        merge_source(entries, incoming, MergePolicy.FILL_GAPS)
+        once = [e.model_dump() for e in entries]
+        merge_source(entries, incoming, MergePolicy.FILL_GAPS)
+        assert [e.model_dump() for e in entries] == once
+
+    def test_base_cannot_be_merged(self):
+        with pytest.raises(ValueError, match="loaded, not merged"):
+            merge_source([], [], MergePolicy.BASE)
+
+
+class TestMergeSourceCuratorOverride:
+    """Explicitly-set fields win; omitted fields are left alone (T-07, FR-002)."""
+
+    def _merge(self, entries: list[WordEntry], *records: CuratorRecord) -> list[WordEntry]:
+        return merge_source(entries, list(records), MergePolicy.CURATOR_OVERRIDE)
+
+    def test_kaza_regression_alupec_verified_lands_on_an_existing_entry(self):
+        """#174, in one assertion. This is the whole reason the policy exists."""
+        existing = WordEntry(word="kaza", english="House", pos="noun", confidence=0.9)
+        self._merge([existing], CuratorRecord(word="kaza", alupec_verified=True))
+        assert existing.alupec_verified is True
+
+    def test_omitted_field_does_not_clobber_with_a_schema_default(self):
+        """The naive-override regression: an addition silently downgrading 0.9 to 0.8."""
+        existing = WordEntry(word="kaza", english="House", confidence=0.9, dialect="common")
+        self._merge([existing], CuratorRecord(word="kaza", alupec_verified=True))
+        assert existing.confidence == 0.9
+        assert existing.dialect == "common"
+        assert existing.alupec_verified is True
+
+    def test_explicitly_setting_a_field_to_its_default_still_applies(self):
+        """Why `model_fields_set` and not a default-value comparison.
+
+        `confidence=0.8` IS the schema default, so a "does it differ from the default?"
+        check would treat this as "not mentioned" and refuse to apply it. The curator
+        wrote it, so it must land — even though the value is unremarkable.
+        """
+        existing = WordEntry(word="kaza", english="House", confidence=0.9)
+        self._merge([existing], CuratorRecord(word="kaza", confidence=0.8))
+        assert existing.confidence == 0.8
+
+    def test_every_declared_scalar_overrides(self):
+        existing = WordEntry(word="kaza", english="Hut", pos="verb", dialect="badiu")
+        self._merge(
+            [existing],
+            CuratorRecord(
+                word="kaza",
+                english="House",
+                pos="noun",
+                dialect="common",
+                alupec_verified=True,
+                confidence=1.0,
+                sense="dwelling",
+                origin="portuguese",
+            ),
+        )
+        assert (existing.english, existing.pos, existing.dialect) == ("House", "noun", "common")
+        assert (existing.alupec_verified, existing.confidence) == (True, 1.0)
+        assert (existing.sense, existing.origin) == ("dwelling", "portuguese")
+
+    def test_list_fields_union_order_preserving(self):
+        existing = WordEntry(
+            word="kaza", english="House", orthographic_variants=["kazá"], synonyms=["lar"]
+        )
+        self._merge(
+            [existing],
+            CuratorRecord(
+                word="kaza",
+                orthographic_variants=["kazá", "kasa"],
+                synonyms=["moradia", "lar"],
+            ),
+        )
+        assert existing.orthographic_variants == ["kazá", "kasa"]
+        assert existing.synonyms == ["lar", "moradia"]
+
+    def test_dialect_variant_buckets_union(self):
+        existing = WordEntry(word="kaza", english="House")
+        self._merge(
+            [existing],
+            CuratorRecord(
+                word="kaza", dialect_variants=DialectVariants(badiu=["kasa"], sanpajudu=["kaza"])
+            ),
+        )
+        assert existing.dialect_variants.badiu == ["kasa"]
+        assert existing.dialect_variants.sanpajudu == ["kaza"]
+
+    def test_legacy_variants_field_is_not_unioned(self):
+        """Asymmetric with FILL_GAPS on purpose — see `_merge_curator_override`.
+
+        Every stage that reads `variants` has already run by the time this merge executes,
+        and the field is excluded from the published wordlist, so honouring it here would
+        be an empty promise.
+        """
+        existing = WordEntry(word="kaza", english="House", variants=["kasa"])
+        self._merge([existing], CuratorRecord(word="kaza", variants=["casa"]))
+        assert existing.variants == ["kasa"]
+
+    def test_append_path_is_unchanged(self):
+        entries: list[WordEntry] = []
+        self._merge(
+            entries, CuratorRecord(word="trabadja", english="Work", pos="verb", confidence=1.0)
+        )
+        assert (entries[0].word, entries[0].english, entries[0].confidence) == (
+            "trabadja",
+            "Work",
+            1.0,
+        )
+
+    def test_explicit_null_english_is_rejected(self):
+        existing = WordEntry(word="kaza", english="House")
+        with pytest.raises(ValueError, match="sets `english` to null"):
+            self._merge([existing], CuratorRecord(word="kaza", english=None))
+        assert existing.english == "House"
+
+    def test_is_idempotent(self):
+        entries = [WordEntry(word="kaza", english="House", confidence=0.9)]
+        record = CuratorRecord(
+            word="kaza", alupec_verified=True, orthographic_variants=["kasa"], synonyms=["lar"]
+        )
+        self._merge(entries, record)
+        once = [e.model_dump() for e in entries]
+        self._merge(entries, record)
+        assert [e.model_dump() for e in entries] == once
+
+    def test_new_sense_appends_instead_of_merging(self):
+        """The homograph escape hatch (T-10, FR-003).
+
+        Without it there is no way to add a second sense: the append path fires only when
+        the headword is absent, so a `ku` conjunction record would overwrite the noun.
+        """
+        noun = WordEntry(word="ku", english="Butt", pos="noun", confidence=0.75)
+        entries = [noun]
+        self._merge(
+            entries,
+            CuratorRecord(
+                word="ku", english="and / with", pos="conj", alupec_verified=True, new_sense=True
+            ),
+        )
+
+        assert len(entries) == 2
+        assert (noun.english, noun.pos, noun.confidence) == ("Butt", "noun", 0.75)
+        assert (entries[1].english, entries[1].pos) == ("and / with", "conj")
+        assert entries[1].alupec_verified is True
+
+    def test_without_new_sense_the_same_record_would_destroy_the_noun(self):
+        """States the failure `_new_sense` exists to prevent, so the reason stays visible."""
+        noun = WordEntry(word="ku", english="Butt", pos="noun", confidence=0.75)
+        entries = [noun]
+        self._merge(entries, CuratorRecord(word="ku", english="and / with", pos="conj"))
+
+        assert len(entries) == 1
+        assert noun.english == "and / with"  # the noun sense is gone
+
+    def test_new_sense_still_requires_a_gloss(self):
+        with pytest.raises(ValueError, match="introduces a new headword but omits"):
+            self._merge(
+                [WordEntry(word="ku", english="Butt")],
+                CuratorRecord(word="ku", pos="conj", new_sense=True),
+            )
+
+    def test_new_sense_is_merge_control_and_never_reaches_output(self):
+        entries: list[WordEntry] = []
+        self._merge(entries, CuratorRecord(word="ku", english="and / with", new_sense=True))
+        assert "new_sense" not in entries[0].model_dump()
+
+    def test_new_sense_is_read_from_the_underscore_curator_key(self, tmp_path: Path):
+        path = tmp_path / "s.json"
+        path.write_text(
+            json.dumps(
+                [
+                    {"word": "ku", "english": "and / with", "_new_sense": True},
+                    {"word": "y", "english": "and"},
+                ]
+            ),
+            encoding="utf-8",
+        )
+        records = load_curator_source(path)
+        assert records[0].new_sense is True
+        assert records[1].new_sense is False
+
+    def test_homograph_targets_the_last_record(self):
+        """Documents today's lossy behaviour so a future change to it is deliberate.
+
+        `by_word` keeps the LAST record per headword, so a curator entry for `ku` lands on
+        whichever sense happened to be built last. Sense-aware keying needs the concept
+        layer (ADR-0032 Spec 2) and is explicitly out of scope for this spec.
+        """
+        noun = WordEntry(word="ku", english="Butt", pos="noun")
+        conj = WordEntry(word="ku", english="And / with", pos="conj")
+        self._merge([noun, conj], CuratorRecord(word="ku", alupec_verified=True))
+        assert conj.alupec_verified is True
+        assert noun.alupec_verified is False
+
+
+class TestSupplementalSourceMigration:
+    """The 36 entries moved out of Python must be the same 36 (T-06)."""
+
+    def test_source_holds_exactly_thirty_six_distinct_headwords(self):
+        records = load_curator_source(SUPPLEMENTAL_SOURCE.path)
+        assert len(records) == 36
+        assert len({r.word for r in records}) == 36
+
+    def test_every_record_carries_source_note_provenance(self):
+        raw = json.loads(SUPPLEMENTAL_SOURCE.path.read_text(encoding="utf-8"))
+        missing = [r["word"] for r in raw if not r.get("_source_note", "").strip()]
+        assert not missing, f"records without provenance: {missing}"
+
+    def test_records_declare_only_what_the_curator_meant(self):
+        """Defaults stay unset so CURATOR_OVERRIDE semantics remain meaningful downstream."""
+        for record in load_curator_source(SUPPLEMENTAL_SOURCE.path):
+            assert record.model_fields_set == {"word", "english", "pos", "confidence"}
+            assert record.confidence == 0.9
+
+    def test_collision_set_matches_t01(self):
+        """Locks the measured 18/18 split in collision-set.md against silent drift.
+
+        This is the number T-06's `FILL_GAPS` choice rests on: those 18 records are inert
+        today, and giving the source override authority would rewrite all 18.
+        """
+        artifact = load_artifact(get_source("extraction").path)
+        entries = verify_entries(clean_entries([e.model_copy(deep=True) for e in artifact.entries]))
+        extraction_headwords = {e.word for e in entries}
+
+        records = load_curator_source(SUPPLEMENTAL_SOURCE.path)
+        collide = sorted(r.word for r in records if r.word in extraction_headwords)
+        append = sorted(r.word for r in records if r.word not in extraction_headwords)
+
+        assert len(collide) == 18, collide
+        assert len(append) == 18, append
+        # `kaza` being in the APPEND half is the mechanism behind #174: it is present at
+        # stage 8, so the curator entry takes the extension path and its scalar is dropped.
+        assert "kaza" in append
+
+
+class TestSourcesDocParity:
+    """The documented source order must match `SOURCES`, or the docs are fiction (T-09).
+
+    ADR-0032 is an argument against restating the same claim in several places; a
+    hand-maintained copy of the source table is exactly that, so both copies are checked
+    against the code rather than trusted.
+    """
+
+    REPO_ROOT = Path(__file__).resolve().parents[3]
+    DOCS = (
+        "docs/skrebe/20-architecture/lexicon-sources.md",
+        "packages/data-pipeline/README.md",
+    )
+
+    @staticmethod
+    def _parse_table(markdown: str, doc: str) -> list[tuple[int, str, str]]:
+        """Extract (rank, path, policy) from the marked table, skipping the header rows."""
+        try:
+            body = markdown.split("<!-- sources-table:start -->")[1].split(
+                "<!-- sources-table:end -->"
+            )[0]
+        except IndexError:  # pragma: no cover - only fires when a doc loses its markers
+            raise AssertionError(f"{doc} has no <!-- sources-table --> markers") from None
+
+        rows: list[tuple[int, str, str]] = []
+        for line in body.splitlines():
+            line = line.strip()
+            if not line.startswith("|"):
+                continue
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) < 3 or cells[0] in {"Rank", ""} or set(cells[0]) <= {"-", ":"}:
+                continue
+            rows.append((int(cells[0]), cells[1].strip("`"), cells[2].strip("`")))
+        return rows
+
+    @pytest.mark.parametrize("doc", DOCS)
+    def test_sources_doc_parity(self, doc: str):
+        documented = self._parse_table((self.REPO_ROOT / doc).read_text(encoding="utf-8"), doc)
+
+        declared = [
+            (
+                s.rank,
+                # Match however the doc writes it: repo-relative for sources outside the
+                # package, package-relative for those inside it.
+                str(
+                    s.path.relative_to(self.REPO_ROOT / "packages" / "data-pipeline")
+                    if (self.REPO_ROOT / "packages" / "data-pipeline") in s.path.parents
+                    else s.path.relative_to(self.REPO_ROOT)
+                ),
+                str(s.policy),
+            )
+            for s in SOURCES
+        ]
+
+        assert documented == declared, (
+            f"{doc} is out of sync with SOURCES.\n"
+            f"  documented: {documented}\n"
+            f"  declared:   {declared}"
+        )
+
+    def test_every_policy_value_is_documented_somewhere(self):
+        """A new MergePolicy must not ship without a curator-facing explanation."""
+        doc = (self.REPO_ROOT / self.DOCS[0]).read_text(encoding="utf-8")
+        missing = [p.value for p in MergePolicy if p.value not in doc]
+        assert not missing, f"MergePolicy values absent from lexicon-sources.md: {missing}"
+
+
+class TestHandPatchReconciliation:
+    """#171's hand-patched entries must now come from a curator source (T-10, FR-003).
+
+    The shipped wordlist carried `i`, `ku` (conj) and `y` in a form no build could
+    reproduce — they were written straight into the generated file, which is #173. These
+    assert they are reproducible, and that reproducing them did not cost the `ku` noun.
+    """
+
+    ADDITIONS = get_source("wordlist-additions").path
+
+    def test_all_three_patched_entries_are_in_the_curator_source(self):
+        records = {r.word: r for r in load_curator_source(self.ADDITIONS)}
+        assert {"i", "ku", "y"} <= set(records)
+
+    def test_ku_opts_into_new_sense_and_the_others_do_not(self):
+        records = {r.word: r for r in load_curator_source(self.ADDITIONS)}
+        assert records["ku"].new_sense is True, "without this the `ku` noun is destroyed"
+        assert records["y"].new_sense is False
+        assert records["i"].new_sense is False
+
+    def test_i_stays_attested_but_not_endorsed(self):
+        """FR-003: flipping this asserts a claim the curator explicitly declined to make."""
+        records = {r.word: r for r in load_curator_source(self.ADDITIONS)}
+        assert records["i"].alupec_verified is False
+        assert records["i"].confidence == 1.0
+        assert records["y"].alupec_verified is True
+
+    def test_every_record_carries_source_note_provenance(self):
+        raw = json.loads(self.ADDITIONS.read_text(encoding="utf-8"))
+        missing = [r["word"] for r in raw if not r.get("_source_note", "").strip()]
+        assert not missing, f"records without provenance: {missing}"
+
+
+class TestArtifactVariantsSurviveIntoLeakageTagging:
+    """The round-trip claim, asserted against the real corpus rather than a fixture (T-08).
+
+    `TestFrozenArtifact` already proves `variants` survives write/read and that
+    `blank_leaked_glosses` fires afterwards — but on a four-entry synthetic fixture, which
+    would pass just as happily if the real artifact had lost every variant it carries.
+    This is the corpus-level version: it asserts the tagging that ships today.
+
+    These are exact counts on purpose. They change only when the artifact is re-extracted,
+    which is a deliberate, reviewable act — and a re-extraction that silently moved gloss
+    tagging is precisely what nobody has reviewed yet (Wave 2 confession, T-04).
+    """
+
+    def test_artifact_carries_the_variants_the_pipeline_depends_on(self):
+        artifact = load_artifact(get_source("extraction").path)
+        with_variants = sum(1 for e in artifact.entries if e.variants)
+
+        assert len(artifact.entries) == 3957
+        # 35% of the corpus. A `model_dump()` without the explicit re-add drops all of them
+        # and `blank_leaked_glosses` then tags nothing, with no error raised.
+        assert with_variants == 1401, (
+            f"artifact carries variants on {with_variants} entries, expected 1401 — "
+            "either the artifact was re-extracted, or the serializer stopped forcing "
+            "`variants` past its `exclude=True`"
+        )
+
+    def test_gloss_leakage_tagging_is_unchanged_end_to_end(self):
+        """755 entries across 87 signatures — the numbers the shipped wordlist reflects."""
+        artifact = load_artifact(get_source("extraction").path)
+        entries = [e.model_copy(deep=True) for e in artifact.entries]
+        entries = verify_entries(clean_entries(entries))
+        entries = merge_source(
+            entries, load_curator_source(SUPPLEMENTAL_SOURCE.path), MergePolicy.FILL_GAPS
+        )
+        entries = deduplicate_entries(entries)
+
+        # Nothing is pre-tagged: the prefix must come from this run, not from the artifact.
+        assert not any(e.english.startswith(GLOSS_LEAKAGE_PREFIX) for e in entries)
+
+        signatures = {
+            (e.english.lower(), "|".join(sorted(v.lower() for v in e.variants)))
+            for e in entries
+            if e.variants and e.english.strip()
+        }
+        entries = blank_leaked_glosses(entries)
+        tagged = [e for e in entries if e.english.startswith(GLOSS_LEAKAGE_PREFIX)]
+        tagged_signatures = {
+            (
+                e.english[len(GLOSS_LEAKAGE_PREFIX) :].lower(),
+                "|".join(sorted(v.lower() for v in e.variants)),
+            )
+            for e in tagged
+        }
+
+        assert len(tagged) == 755, (
+            f"gloss-leakage tagging moved: {len(tagged)} entries, expected 755. If the "
+            "artifact was re-extracted this is expected — review the wordlist diff and "
+            "update the count. Otherwise something dropped `variants` upstream."
+        )
+        assert len(tagged_signatures) == 87, len(tagged_signatures)
+        assert tagged_signatures <= signatures
+        assert all(e.confidence == 0.0 for e in tagged)

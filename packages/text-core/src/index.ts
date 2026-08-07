@@ -141,6 +141,13 @@ export {
   escapeRegExp,
 } from "./alupec/index.js";
 
+// Word-boundary expansion (editor decorations, allowlist checks)
+export {
+  getFullWord,
+  getFullWordRange,
+  type WordRange,
+} from "./alupec/index.js";
+
 export {
   FORBIDDEN_CHAR_RULES,
   DIGRAPH_RULES,

@@ -6,12 +6,7 @@
  * annotation details.
  */
 
-import {
-  StateField,
-  StateEffect,
-  RangeSetBuilder,
-  Prec,
-} from "@codemirror/state";
+import { StateField, StateEffect, Prec } from "@codemirror/state";
 import {
   Decoration,
   DecorationSet,
@@ -19,7 +14,11 @@ import {
   hoverTooltip,
   keymap,
 } from "@codemirror/view";
-import type { Annotation, SuggestionCandidate } from "@papia/text-core";
+import {
+  getFullWordRange,
+  type Annotation,
+  type SuggestionCandidate,
+} from "@papia/text-core";
 import { createTooltipDOM } from "../../components/AnnotationTooltip";
 
 /**
@@ -27,27 +26,102 @@ import { createTooltipDOM } from "../../components/AnnotationTooltip";
  */
 export const setAnnotations = StateEffect.define<Annotation[]>();
 
-/**
- * Decoration marks by severity level
- */
-const errorMark = Decoration.mark({ class: "cm-lint-error" });
-const warningMark = Decoration.mark({ class: "cm-lint-warning" });
-const infoMark = Decoration.mark({ class: "cm-lint-info" });
+/** Every class this module can emit. Keeps `MARKS` lookups total. */
+export type LintClass =
+  | "cm-lint-error"
+  | "cm-lint-warning"
+  | "cm-lint-info"
+  | "cm-lint-word-error"
+  | "cm-lint-word-warning";
 
 /**
- * Get the appropriate decoration mark for an annotation
+ * Severity → the two layers that render it.
+ *
+ * `underline` marks the exact characters at fault; `tint` marks the whole word
+ * so a finding is findable at a glance. Splitting them is what lets a finding
+ * read as "this word is wrong, and *here* is why" instead of putting a
+ * one-character highlight under a diacritic nobody can see.
+ *
+ * `info` has no tint by design: it flags preserved content — URLs, numbers,
+ * emails — where word expansion stops at `/` and `.` and would tint an
+ * arbitrary fragment of a URL. Info keeps its dotted underline alone.
+ *
+ * One table rather than a pair of severity→class functions plus a lookup map:
+ * `Severity` is a closed union, so adding a severity is a compile error here
+ * instead of a missing case that only shows up as an undefined mark at runtime.
  */
-function getMarkForSeverity(severity: Annotation["severity"]): Decoration {
-  switch (severity) {
-    case "error":
-      return errorMark;
-    case "warning":
-      return warningMark;
-    case "info":
-      return infoMark;
-    default:
-      return infoMark;
+const LAYERS: Record<
+  Annotation["severity"],
+  { underline: LintClass; tint?: LintClass }
+> = {
+  error: { underline: "cm-lint-error", tint: "cm-lint-word-error" },
+  warning: { underline: "cm-lint-warning", tint: "cm-lint-word-warning" },
+  info: { underline: "cm-lint-info" },
+};
+
+const MARKS: Record<LintClass, Decoration> = {
+  "cm-lint-error": Decoration.mark({ class: "cm-lint-error" }),
+  "cm-lint-warning": Decoration.mark({ class: "cm-lint-warning" }),
+  "cm-lint-info": Decoration.mark({ class: "cm-lint-info" }),
+  "cm-lint-word-error": Decoration.mark({ class: "cm-lint-word-error" }),
+  "cm-lint-word-warning": Decoration.mark({ class: "cm-lint-word-warning" }),
+};
+
+/** A class applied over a document range. */
+export interface LintRange {
+  from: number;
+  to: number;
+  className: LintClass;
+}
+
+/**
+ * Resolve annotations into the ranges to decorate, as plain data.
+ *
+ * Pure and exported so the two-layer behaviour is testable without mounting an
+ * EditorView — `buildDecorations` below is the thin CodeMirror adapter.
+ */
+export function buildLintRanges(
+  annotations: Annotation[],
+  docText: string
+): LintRange[] {
+  const docLength = docText.length;
+
+  const valid = annotations.filter((ann) => {
+    if (ann.range.side !== "target") return false;
+    if (ann.range.start < 0 || ann.range.end > docLength) return false;
+    if (ann.range.start >= ann.range.end) return false;
+    return true;
+  });
+
+  const ranges: LintRange[] = [];
+  // Keyed by word span so two findings inside one word do not stack two
+  // translucent backgrounds and render it darker than its neighbours.
+  const tinted = new Map<string, LintRange>();
+
+  for (const ann of valid) {
+    const { underline, tint } = LAYERS[ann.severity];
+    ranges.push({
+      from: ann.range.start,
+      to: ann.range.end,
+      className: underline,
+    });
+
+    if (!tint) continue;
+
+    const word = getFullWordRange(docText, ann.range.start, ann.range.end);
+    const key = `${word.start}:${word.end}`;
+    const existing = tinted.get(key);
+    // An error and a warning in the same word: the error tint wins rather than
+    // both painting.
+    if (existing && existing.className === "cm-lint-word-error") continue;
+    tinted.set(key, {
+      from: word.start,
+      to: word.end,
+      className: tint,
+    });
   }
+
+  return [...ranges, ...tinted.values()].sort((a, b) => a.from - b.from);
 }
 
 /**
@@ -66,7 +140,14 @@ export const lintField = StateField.define<DecorationSet>({
     // Check for setAnnotations effect
     for (const effect of transaction.effects) {
       if (effect.is(setAnnotations)) {
-        return buildDecorations(effect.value, transaction.state.doc.length);
+        // Clearing is the common case on document switch. Skip it before
+        // flattening the rope — word expansion is the only reason we need the
+        // text at all, and there is nothing to expand.
+        if (effect.value.length === 0) return Decoration.none;
+        return buildDecorations(
+          effect.value,
+          transaction.state.doc.sliceString(0)
+        );
       }
     }
 
@@ -225,32 +306,17 @@ export const lintTooltip = hoverTooltip(
  */
 function buildDecorations(
   annotations: Annotation[],
-  docLength: number
+  docText: string
 ): DecorationSet {
-  // Filter to target-side annotations only and validate ranges
-  const validAnnotations = annotations
-    .filter((ann) => {
-      // Only process target-side annotations
-      if (ann.range.side !== "target") return false;
-
-      // Validate range is within document bounds
-      if (ann.range.start < 0 || ann.range.end > docLength) return false;
-      if (ann.range.start >= ann.range.end) return false;
-
-      return true;
-    })
-    // Sort by start position (required for RangeSetBuilder)
-    .sort((a, b) => a.range.start - b.range.start);
-
-  // Build decoration set
-  const builder = new RangeSetBuilder<Decoration>();
-
-  for (const ann of validAnnotations) {
-    const mark = getMarkForSeverity(ann.severity);
-    builder.add(ann.range.start, ann.range.end, mark);
-  }
-
-  return builder.finish();
+  // `Decoration.set(_, true)` rather than `RangeSetBuilder`: the word tint and
+  // the underline overlap by design, and the builder requires non-overlapping
+  // ranges added in strict order.
+  return Decoration.set(
+    buildLintRanges(annotations, docText).map((r) =>
+      MARKS[r.className].range(r.from, r.to)
+    ),
+    true
+  );
 }
 
 /**

@@ -13,6 +13,22 @@ export function isPanelKey(value: SecondaryState): value is PanelKey {
   return value !== null && value !== "__choose";
 }
 
+/**
+ * Is `panel` on screen in either slot?
+ *
+ * The single question every "reveal this panel" path must ask first. Checking
+ * only the primary is what let an auto-open promote a panel that was already
+ * docked as the secondary, rendering it twice side by side — the secondary
+ * still held it because the primary was set without reconciling.
+ */
+export function isPanelVisible(
+  panel: PanelKey,
+  primary: RightPanel,
+  secondary: SecondaryState
+): boolean {
+  return primary === panel || secondary === panel;
+}
+
 /** Split button toggle: open the chooser, or close whatever is beside. */
 export function toggleSplit(secondary: SecondaryState): SecondaryState {
   return secondary === null ? "__choose" : null;

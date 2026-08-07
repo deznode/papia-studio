@@ -25,10 +25,42 @@ describe("StudioGrid", () => {
     // The audit found three identical "Open Skrebe" CTAs (P3). The header and
     // hero keep that label; every card here must say something else.
     expect(screen.getByRole("link", { name: "Start writing" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Start talking" })).toBeTruthy();
     expect(screen.getAllByRole("link", { name: "Browse →" })).toHaveLength(2);
     expect(screen.getByRole("link", { name: "Install →" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Open Skrebe" })).toBeNull();
+  });
+
+  describe("Papia ASR is presented as unreleased", () => {
+    // The launch-readiness audit's P0-2: the cloud endpoint 404s and "offline"
+    // means running a Python server on localhost, but the card carried a
+    // "Start talking" CTA. A visitor arriving from a social link clicked
+    // straight into a dead tool — the same failure UX-001 was raised to
+    // prevent, one surface over.
+    it("offers no way to click into the tool", () => {
+      const { container } = render(<StudioGrid />);
+      expect(screen.queryByRole("link", { name: "Start talking" })).toBeNull();
+      expect(container.querySelector('a[href="/papia"]')).toBeNull();
+    });
+
+    it("marks the card coming soon", () => {
+      render(<StudioGrid />);
+      expect(screen.getByText("Coming soon")).toBeTruthy();
+    });
+
+    it("does not claim the tool works today", () => {
+      render(<StudioGrid />);
+      const card = document.querySelector('[data-tool-card="papia-asr"]');
+      expect(card).toBeTruthy();
+      // "offline, on your own machine" read as a shipped capability.
+      expect(card?.textContent).not.toMatch(/offline/i);
+    });
+
+    it("keeps the card itself, so the studio still reads as a suite", () => {
+      const { container } = render(<StudioGrid />);
+      expect(
+        container.querySelector('[data-tool-card="papia-asr"]')
+      ).toBeTruthy();
+    });
   });
 
   it("renders the CLI install command as a command, not a link", () => {

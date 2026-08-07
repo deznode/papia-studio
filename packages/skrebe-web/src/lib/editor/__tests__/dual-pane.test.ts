@@ -3,6 +3,7 @@ import {
   reconcileSecondary,
   promoteOnPrimaryClose,
   toggleSplit,
+  isPanelVisible,
 } from "@/lib/editor/dual-pane";
 
 describe("dual-pane transitions", () => {
@@ -55,6 +56,34 @@ describe("dual-pane transitions", () => {
         primary: "none",
         secondary: null,
       });
+    });
+  });
+
+  describe("isPanelVisible", () => {
+    // Reading only the primary slot is what shipped the "panel rendered twice,
+    // side by side" defect: a panel docked as the secondary was judged closed,
+    // promoted to primary, and the secondary still held it.
+    it("sees a panel in the primary slot", () => {
+      expect(isPanelVisible("issues", "issues", null)).toBe(true);
+    });
+
+    it("sees a panel docked as the secondary", () => {
+      expect(isPanelVisible("issues", "glossary", "issues")).toBe(true);
+    });
+
+    it("reports a panel that is nowhere on screen", () => {
+      expect(isPanelVisible("issues", "glossary", "proofread")).toBe(false);
+      expect(isPanelVisible("issues", "none", null)).toBe(false);
+    });
+
+    it("does not mistake the chooser placeholder for a panel", () => {
+      expect(isPanelVisible("issues", "glossary", "__choose")).toBe(false);
+    });
+
+    it("answers for proofread the same way", () => {
+      // The bilingual AI Draft and whole-doc proofread paths share this.
+      expect(isPanelVisible("proofread", "glossary", "proofread")).toBe(true);
+      expect(isPanelVisible("proofread", "issues", null)).toBe(false);
     });
   });
 });

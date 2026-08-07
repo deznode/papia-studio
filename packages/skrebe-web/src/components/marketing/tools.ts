@@ -26,19 +26,40 @@ interface BaseTool {
 /** Narrow, so anything keyed by featured id is exhaustive at compile time. */
 export type FeaturedToolId = "skrebe" | "papia-asr";
 
-export interface FeaturedTool extends BaseTool {
+interface FeaturedToolBase extends BaseTool {
   id: FeaturedToolId;
   /** The mono FLAGSHIP badge. Skrebe only. */
   flagship?: boolean;
   audiences?: readonly Audience[];
   /** Whether the card shows the animated level meter. Papia ASR only. */
   waveform?: boolean;
-  action: { label: string; href: string; variant: "primary" | "secondary" };
   /** The text link beside the action. */
   secondaryAction?: { label: string; href: string };
   /** Mono keyboard hint, in place of a secondary action. */
   hint?: string;
 }
+
+/**
+ * A featured card either sends you somewhere or says it isn't ready — never
+ * neither, and never both. Modelled as a union rather than two optional fields
+ * because the failure this encodes was real: the Papia ASR card shipped a
+ * "Start talking" CTA to a route whose cloud endpoint 404s and whose local
+ * mode needs a Python server on the visitor's machine (launch-readiness audit
+ * `P0-2`). Making "unreleased" a state the type understands means the next
+ * unfinished tool cannot quietly keep its button.
+ */
+export type FeaturedTool = FeaturedToolBase &
+  (
+    | {
+        action: {
+          label: string;
+          href: string;
+          variant: "primary" | "secondary";
+        };
+        status?: never;
+      }
+    | { action?: never; status: "coming-soon" }
+  );
 
 export interface SupportingTool extends BaseTool {
   /**
@@ -71,11 +92,10 @@ export const FEATURED_TOOLS: readonly FeaturedTool[] = [
     id: "papia-asr",
     name: "Papia ASR",
     description:
-      "Speak Kriolu. Papia turns it into text — offline, on your own machine.",
+      "Speak Kriolu and get text back. Still in development — not yet something you can open in a browser.",
     Mark: SonuMark,
     waveform: true,
-    action: { label: "Start talking", href: "/papia", variant: "secondary" },
-    hint: "Space or Enter to record · Esc to cancel",
+    status: "coming-soon",
   },
 ] as const;
 

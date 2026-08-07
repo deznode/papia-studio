@@ -20,11 +20,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`--strict-spec` flag on `lint`, `fix`, and `suggest`**: opts into the spec-strict orthography rules (`AND_COPULA`, `AND_NP_NUDGE`), which stay off by default. Previously these were reachable only through the `alupec.strictSpec` key in `papia.config.json` — and `suggest` honoured neither. Both sources now resolve through a single `resolveLintPolicy()` in `core/lint-policy.ts`: the toggle is a pure opt-in, so either the flag or the config file turning it on is enough, and all three commands agree.
 
+### Changed
+
+#### @papia/skrebe-web
+
+- **Unverified dictionary entries are hidden by default** (spec [065-skrebe-launch-gate](arkhe/specs/065-skrebe-launch-gate/), [#186](https://github.com/deznode/papia-studio/pull/186)): 755 of the 3,196 bundled Peace Corps entries carry row-misaligned glosses — `abajour` was defined as a kitchen — and every one of them is already marked `confidence: 0`. Browse now hides them instead of presenting them as vocabulary. Nothing is deleted and no marker is stripped: check the **Needs review** filter and all 755 come back, the header progress bar still reports the true 2,441 clean / 755 needing review, and an entry you mark resolved reappears in Browse. A link straight to a hidden entry still opens it, with its review badge showing. **Only bundled dictionaries are filtered** — your own collections synthesize `confidence: 0` from the `needs-review` flag on import, so filtering them would empty a collection you just imported.
+- **Draft-mode copy now matches what the modes actually do** (spec 065): the Bilingual and Monolingual choices on the start screen and home page described behaviour the editor does not have. Corrected, including the note that folder storage is monolingual-only.
+- **Findings in the Issues panel are readable at a glance** (spec 065): every finding expands, rather than only those the panel guessed had more to show, and truncated text carries a title so the full string is reachable on hover.
+- **Kriolu text is tagged `lang="kea"`** (spec 065): the editor panes, dictionary headwords, and glossary targets now declare their language, so screen readers pronounce Kriolu as Kriolu and browsers hyphenate it correctly. English source panes are tagged `lang="en"`.
+- **Muted and faint text meets contrast minimums** (spec 065): `--foreground-faint` was retuned in both themes and three brand-specific dark-mode overrides that undercut it were removed. A test parses `globals.css` directly, so the ratios cannot silently regress. Four residual failures on the `--primary` / `--primary-muted` pair are tracked as `UX-020` and are **not** fixed here.
+- **"Check my Kriolu" now shows you what it found** (`UX-007` / `P1-4`): clicking it used to produce a small badge on the button, a badge on an unlabelled rail icon, and a squiggly underline — no panel. The feature that makes Skrebe more than a text box was one click away and invisible. The Issues panel now opens when a check you asked for finds something, and a clean document gets a "No issues found." confirmation instead of silence. Two things it deliberately does not do: the editor's own background checks (which re-run as you type) never open the panel, and once you close it, it stays closed until you reload.
+- **Findings highlight the whole word, not just the character at fault**: a violation tinted only the offending character, so `koraçon` showed a one-character smudge under the `ç` and the word itself looked untouched. The word now carries the tint and the wavy underline stays on the exact characters — you can find the problem at a glance and still see precisely what is wrong. Two findings in one word tint it once rather than stacking. Info-level marks (URLs, numbers, preserved content) are unchanged, since word boundaries stop at `/` and `.` and would tint an arbitrary fragment.
+- **Papia ASR is presented as unreleased on the landing page**: the card carried a "Start talking" button to a tool whose cloud endpoint is not deployed and whose local mode needs a speech server running on your own machine. Anyone arriving from a shared link clicked into a dead end. The card now reads "Coming soon" with no link, and the copy no longer claims the model runs offline today. Papia ASR itself is unchanged and still reachable at `/papia`.
+
 ### Fixed
 
 #### @papia/skrebe-web
 
 - **Widen TM storage dedup key with `segmentId`** ([#170](https://github.com/deznode/papia-studio/pull/170)): includes `segmentId` in the translation memory storage dedup key to prevent paragraph collision and unapproval overwrites.
+
+#### @papia/skrebe-web
+
+- **A docked panel no longer renders twice when something opens it for you.** With one panel open beside another (the ≥1440px split view), an automatic open — the new Issues auto-open, whole-document Proofread, or bilingual AI Draft — promoted the panel to the primary slot without reconciling the secondary, so the same panel appeared in both panes. The reconciliation every manual panel switch already performed is now applied on the automatic paths too, and a panel that is already on screen in either slot is left where the user put it.
 
 #### @papia/text-core
 

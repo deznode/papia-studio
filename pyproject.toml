@@ -34,3 +34,10 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
+
+# docling is the `extract`-only extra (spec 064 / ADR-0032) and is deliberately absent from
+# a default `uv sync`, so type checking must not require it. Its only use is behind a
+# function-local import in `extract_dictionary.build_converter()`.
+[[tool.mypy.overrides]]
+module = "docling.*"
+ignore_missing_imports = true

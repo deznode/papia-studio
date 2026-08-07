@@ -15,6 +15,13 @@ uv.lock
 # irreproducible from its generator and turns every regeneration into a
 # ~4k-line whitespace diff.
 packages/text-core/src/alupec/alupec-wordlist.json
+
+# Same generator, same reason (spec 064 / ADR-0032). These two are byte-compared
+# by the CI reproducibility gate, so prettier reformatting the committed copy
+# would make the gate fail permanently — it rewrites on every commit while the
+# gate compares against fresh generator output.
+packages/data-pipeline/data/extraction-stage1.json
+arkhe/specs/064-lexicon-build-pipeline/baseline.json
 *.d.ts
 *.tsbuildinfo
 next-env.d.ts

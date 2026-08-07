@@ -6,7 +6,10 @@
     "dialect": "common",
     "alupec_verified": true,
     "confidence": 1.0,
-    "dialect_variants": { "badiu": [], "sanpajudu": [] },
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
     "orthographic_variants": ["trabaja"],
     "synonyms": [],
     "_source_note": "ADR-0011 close-out. ALUPEC writes /dʒ/ as the digraph 'dj'; 'trabaja' is a non-canonical Portuguese-influenced spelling using bare 'j'. Same pattern as the bundled 'djuntu' (Adjacent) and the 27 existing accent-variant entries. Bare verb form is missing from the source PDF; only compounds 'trabadjadór' (Worker) and 'lugar di trabaja' (Worksite) survived OCR — that compound's surface form is itself the j-only variant, evidence the j/dj alternation is real in the corpus."
@@ -18,10 +21,13 @@
     "dialect": "common",
     "alupec_verified": true,
     "confidence": 0.9,
-    "dialect_variants": { "badiu": [], "sanpajudu": [] },
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
     "orthographic_variants": ["kasa"],
     "synonyms": [],
-    "_source_note": "ADR-0011 close-out, EXTENSION (entry also in SUPPLEMENTAL_WORDS). CORRECTED 2026-07-28: this pair previously shipped inverted, with 'kasa' as canonical and 'kaza' as the variant. ALUPEC is phonemic — 's' spells /s/ and 'z' spells /z/ — and the 'house' lexeme is /ˈkaza/, so 'kaza' is the canonical ALUPEC form and 'kasa' is the Portuguese-influenced spelling inherited from the Peace Corps source. The rest of the bundled wordlist already agrees: 'kazadu' (Married) and 'kazamentu' (Marriage) share the same root and are spelled with 'z'. The original note reached the /z/ conclusion and then recorded the opposite direction; the direction went unchecked because the only *validating* consumer was matchesKeyword() in the eval scorer, which matches bidirectionally — but it was not invisible: bundled-provider.ts::toEntry() maps word→headword and orthographic_variants→variants, so the /dictionary workbench had been displaying 'kasa' as the headword with 'kaza' as a variant chip. It became a correctness problem when the KG Phase 1 variant-correction rule (#158) started emitting it as a directional autofix. Note: 'kaza' is also a homonym for the verb 'to marry' — a separate lexeme. The classification CSV row 'káza,kaza' (Marry) resolves its canonical to 'kaza' and would self-append onto this entry; it is dropped in orthographic-residual-curated.csv and is now also caught structurally by the variant==canonical guard in apply_typed_variants_from_csv()."
+    "_source_note": "ADR-0011 close-out, EXTENSION (entry also in packages/data-pipeline/data/supplemental-words.json). CORRECTED 2026-07-28: this pair previously shipped inverted, with 'kasa' as canonical and 'kaza' as the variant. ALUPEC is phonemic — 's' spells /s/ and 'z' spells /z/ — and the 'house' lexeme is /ˈkaza/, so 'kaza' is the canonical ALUPEC form and 'kasa' is the Portuguese-influenced spelling inherited from the Peace Corps source. The rest of the bundled wordlist already agrees: 'kazadu' (Married) and 'kazamentu' (Marriage) share the same root and are spelled with 'z'. The original note reached the /z/ conclusion and then recorded the opposite direction; the direction went unchecked because the only *validating* consumer was matchesKeyword() in the eval scorer, which matches bidirectionally — but it was not invisible: bundled-provider.ts::toEntry() maps word→headword and orthographic_variants→variants, so the /dictionary workbench had been displaying 'kasa' as the headword with 'kaza' as a variant chip. It became a correctness problem when the KG Phase 1 variant-correction rule (#158) started emitting it as a directional autofix. Note: 'kaza' is also a homonym for the verb 'to marry' — a separate lexeme. The classification CSV row 'káza,kaza' (Marry) resolves its canonical to 'kaza' and would self-append onto this entry; it is dropped in orthographic-residual-curated.csv and is now also caught structurally by the variant==canonical guard in apply_typed_variants_from_csv()."
   },
   {
     "word": "txobe",
@@ -30,7 +36,10 @@
     "dialect": "common",
     "alupec_verified": true,
     "confidence": 1.0,
-    "dialect_variants": { "badiu": [], "sanpajudu": [] },
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
     "orthographic_variants": ["tchobe"],
     "synonyms": [],
     "_source_note": "ADR-0011 close-out. ALUPEC writes /tʃ/ as the digraph 'tx'; 'tchobe' uses the Portuguese-influenced 'tch' trigraph. The bundled wordlist already contains 'txapeu' (Hat) and other tx-initial entries; the rule is uniform. Bare verb 'to rain' is missing from the source PDF (the noun 'txuva' Rain may exist as a derived form). Lemma 'txobe' is canonical per ALUPEC and the alternation is documented in standard Kriolu lexicography."
@@ -42,7 +51,10 @@
     "dialect": "common",
     "alupec_verified": true,
     "confidence": 1.0,
-    "dialect_variants": { "badiu": [], "sanpajudu": [] },
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
     "orthographic_variants": [],
     "synonyms": [],
     "_source_note": "ADR-0011 close-out. Most basic Kriolu motion verb ('to go'). Source PDF only carries compounds ('bai kobon' Defecate, 'bai-bem' Gecko, 'baion' Join) — the bare form was lost in extraction. No orthographic variants needed: 'bai' is uniformly spelled across both dialects."
@@ -54,7 +66,10 @@
     "dialect": "common",
     "alupec_verified": true,
     "confidence": 1.0,
-    "dialect_variants": { "badiu": [], "sanpajudu": [] },
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
     "orthographic_variants": [],
     "synonyms": [],
     "_source_note": "ADR-0011 close-out. Kriolu 'manha' (morning), distinct from Portuguese 'manhã' (which is a forbidden char ã and not a valid orthographic variant under ALUPEC). The variant 'manhan' that appears as a leakage signature in classification CSV is OCR noise (paired with unrelated parents like 'abri', 'andexu'), NOT a valid ortho variant — confirmed by 38 leaked rows all sharing english='[GLOSS LEAKAGE] Unha di pé Together'. Ship 'manha' alone with no variants. Note: the gp-018 keyword 'manha' is for the morning sense (in 'tomorrow morning' context); this entry covers it."
@@ -66,9 +81,61 @@
     "dialect": "common",
     "alupec_verified": true,
     "confidence": 0.9,
-    "dialect_variants": { "badiu": [], "sanpajudu": [] },
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
     "orthographic_variants": ["fram", "flam"],
     "synonyms": [],
     "_source_note": "ADR-0011 close-out. Kriolu clitic-verb form: 'fla' (to say/tell, already in wordlist as common verb) + '-m' (1sg object clitic 'me') = 'fla-m' (tell-me). Conventional ALUPEC orthography uses the hyphen to surface the morpheme boundary. 'fram' (no separator) and 'flam' (silent 'a' + clitic) are common alternative spellings. Adding this as a single entry with two orthographic_variants captures all three surface forms the LLM produces in gp-018. Confidence 0.9 (vs 1.0) flags this as a partially-reduced clitic compound — a future schema iteration may decompose it, but for ortho-matching it's sufficient as a single canonical."
+  },
+  {
+    "word": "ku",
+    "english": "and / with",
+    "pos": "conj",
+    "alupec_verified": true,
+    "sense": "Coordinator for noun phrases (preferred per ALUPEC, APiCS Brava survey)",
+    "_new_sense": true,
+    "_source_note": "Spec 064 T-10 / #173: reconciles the #171 hand-patch, which wrote this record straight into the generated wordlist where no build could reproduce it. `ku` is the NP coordinator — 'pan ku faka', not 'pan y faka' — which is why it is normative rather than a stylistic preference; the clausal coordinator is `y`. REQUIRES `_new_sense`: `ku` is a HOMOGRAPH. The noun `ku` ('butt', confidence 0.75) comes from the Peace Corps extraction and MUST survive — without `_new_sense` this record would merge into the noun and silently delete it, since the merge is keyed on the bare headword. Sense-aware keying is ADR-0032 Spec 2's concern.",
+    "dialect": "common",
+    "confidence": 1.0,
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
+    "orthographic_variants": [],
+    "synonyms": []
+  },
+  {
+    "word": "y",
+    "english": "and",
+    "pos": "conj",
+    "alupec_verified": true,
+    "sense": "Clausal coordinator (spec-correct form per Decreto-Lei n.º 67/98)",
+    "_source_note": "Spec 064 T-10 / #173: reconciles the #171 hand-patch. `y` is the ALUPEC-sanctioned clausal coordinator per Decreto-Lei n.º 67/98, hence alupec_verified: true. Never `e` — `e` is the copula 'is', and treating it as 'and' is Portuguese interference.",
+    "dialect": "common",
+    "confidence": 1.0,
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
+    "orthographic_variants": [],
+    "synonyms": []
+  },
+  {
+    "word": "i",
+    "english": "and",
+    "pos": "conj",
+    "alupec_verified": false,
+    "sense": "Clausal coordinator (widely used; not the spec form — see ku, y)",
+    "_source_note": "Spec 064 T-10 / #173: reconciles the #171 hand-patch. `i` is attested and widely written, but is NOT the Decreto-Lei n.º 67/98 form — see #176. alupec_verified STAYS false, deliberately, while confidence stays 1.0: the pair means 'attested but not endorsed'. Flipping the flag to match `y` would assert a normative claim the curator explicitly declined to make (FR-003).",
+    "dialect": "common",
+    "confidence": 1.0,
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
+    "orthographic_variants": [],
+    "synonyms": []
   }
 ]

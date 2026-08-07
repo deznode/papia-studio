@@ -99,13 +99,19 @@ graph TB
 | **Integration**   | TypeScript imports JSON at build time — no Python at runtime       |
 | **Linting rules** | Digraph validation (dj, lh, nh, tx), forbidden characters, calques |
 
-### Re-extracting the Dictionary
+### Rebuilding the Dictionary
 
-Only needed if the source PDF is updated:
+`alupec-wordlist.json` is a generated build output — never hand-edit it (see [ADR-0032](docs/adr/0032-one-normative-home-per-kriolu-claim.md)). To pick up a change to a curator source:
 
 ```bash
 cd packages/data-pipeline
-uv run python -m src.extract_dictionary
+uv run python -m src.extract_dictionary build
+```
+
+Re-extracting from the source PDF is a separate, deliberate step, needed only when the PDF itself changes. It requires the (gitignored) PDF and rewrites the committed extraction artifact:
+
+```bash
+uv run python -m src.extract_dictionary extract
 ```
 
 ### Related Documentation

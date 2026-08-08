@@ -2,6 +2,7 @@ import { scoreALUPECCompliance } from "@papia/text-core";
 import type { ProofreadCategory } from "@papia/llm-core";
 
 import type {
+  ProofreadFailedGate,
   ProofreadPair,
   ProofreadPairResult,
   ProofreadProposalSummary,
@@ -71,22 +72,27 @@ export function containsForbidden(text: string, patterns: string[]): string[] {
  * spec says "≥75% per-category precision per category present" — we read
  * "present" as the pair's declared categories.
  *
- * When the pair declares a category but the LLM returns ZERO proposals
- * tagged with it, precision for that category is 0 (a miss). This is the
- * stricter reading; the alternative ("undefined → pass") would let an
- * empty response trivially pass.
+ * When the pair declares a category but the LLM returns ZERO proposals tagged
+ * with it, the category is left UNSCORED (absent from the record) rather than
+ * scored 0. Precision over an empty set is undefined, not zero: a category
+ * nobody claimed is not a category someone got wrong.
+ *
+ * The earlier 0-for-unclaimed reading existed to stop an empty response
+ * passing trivially. It also failed three pairs whose `after` was
+ * byte-identical to the expected revision, because a pair like
+ * `["glossary","orthography"]` describes what the single edit `casa` → `kaza`
+ * addresses, not a demand that the model emit one proposal per tag. The
+ * `coverage` gate in `scoreProofreadPair` now guards the empty-response case
+ * directly, which is both stricter and easier to explain.
  */
 export function computePerCategoryPrecision(
   pair: ProofreadPair,
   proposals: ProofreadProposalSummary[]
-): Record<ProofreadCategory, number> {
-  const out = {} as Record<ProofreadCategory, number>;
+): Partial<Record<ProofreadCategory, number>> {
+  const out: Partial<Record<ProofreadCategory, number>> = {};
   for (const cat of pair.categories) {
     const proposalsForCat = proposals.filter((p) => p.categories.includes(cat));
-    if (proposalsForCat.length === 0) {
-      out[cat] = 0;
-      continue;
-    }
+    if (proposalsForCat.length === 0) continue;
     const acceptable = proposalsForCat.filter((p) =>
       matchesAcceptable(p.after, pair.acceptableRevisions)
     );
@@ -100,16 +106,24 @@ export function computePerCategoryPrecision(
  * its paragraph. Returns a `ProofreadPairResult` with per-category precision,
  * forbidden-pattern matches, ALUPEC delta, and an aggregate `pass` verdict.
  *
- * Pass criteria (FR-008):
- *  1. Every category in `pair.categories` has precision ≥ 0.75.
- *  2. No proposal's `after` contains a forbidden pattern (substring).
- *  3. ALUPEC compliance on the post-acceptance text (best applicable
- *     proposal) is no worse than the `before` score.
+ * Pass criteria (FR-008), each reported by name in `failedGates` so a ✗ says
+ * WHY — "the model degraded the text" and "the model was right but tagged it
+ * oddly" are not the same event and must not look the same:
  *
- * When zero proposals are returned and the pair declares categories, the
- * pair fails on (1). When the pair declares zero categories (vacuously
- * clean paragraph) and zero proposals are returned, the pair passes (this
- * isn't currently exercised by the corpus, but is the natural reading).
+ *  - `precision`  — every category the model CLAIMED scores ≥ 0.75.
+ *                   Categories nobody claimed are unscored, not zero.
+ *  - `coverage`   — at least one proposal reaches an acceptable revision.
+ *                   This is what stops an empty or irrelevant response
+ *                   passing now that precision no longer does it.
+ *  - `forbidden`  — no proposal's `after` contains a forbidden substring.
+ *  - `alupec-regression` — ALUPEC compliance on the post-acceptance text is
+ *                   no worse than `before`. This is the worst outcome in the
+ *                   set: the proofreader made the text less compliant than it
+ *                   found it (observed: `amanha` → `amanhã`, injecting a
+ *                   forbidden diacritic, for −11 points).
+ *
+ * A pair declaring zero categories with zero proposals returned passes
+ * vacuously — a clean paragraph correctly left alone.
  */
 export function scoreProofreadPair(
   pair: ProofreadPair,
@@ -141,11 +155,24 @@ export function scoreProofreadPair(
   const afterScore = Math.round(scoreALUPECCompliance(bestAfter).score * 100);
   const alupecDelta = afterScore - beforeScore;
 
-  const precisionPass = pair.categories.every(
-    (cat) => (perCategoryPrecision[cat] ?? 0) >= PROOFREAD_PRECISION_THRESHOLD
-  );
+  // Only categories the model actually claimed are scored. `undefined` means
+  // "no claim made", which is not a failure — `coverage` below is what proves
+  // the fix landed.
+  const precisionPass = pair.categories.every((cat) => {
+    const score = perCategoryPrecision[cat];
+    return score === undefined || score >= PROOFREAD_PRECISION_THRESHOLD;
+  });
+  const coveragePass =
+    pair.acceptableRevisions.length === 0 ||
+    proposals.some((p) => matchesAcceptable(p.after, pair.acceptableRevisions));
   const forbiddenPass = allForbidden.length === 0;
   const alupecPass = alupecDelta >= PROOFREAD_ALUPEC_DELTA_THRESHOLD;
+
+  const failedGates: ProofreadFailedGate[] = [];
+  if (!precisionPass) failedGates.push("precision");
+  if (!coveragePass) failedGates.push("coverage");
+  if (!forbiddenPass) failedGates.push("forbidden");
+  if (!alupecPass) failedGates.push("alupec-regression");
 
   return {
     id: pair.id,
@@ -157,6 +184,7 @@ export function scoreProofreadPair(
     alupecBefore: beforeScore,
     alupecAfter: afterScore,
     alupecDelta,
-    pass: precisionPass && forbiddenPass && alupecPass,
+    failedGates,
+    pass: failedGates.length === 0,
   };
 }

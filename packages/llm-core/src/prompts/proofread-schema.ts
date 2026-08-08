@@ -35,13 +35,28 @@ export const proofreadProposalSchema = z.object({
   before: z.string(),
   after: z.string(),
   /**
-   * One-sentence explanation, capped at 200 chars (api-contract.md). The
-   * popover (W4) truncates defensively, but enforcing here keeps the wire
-   * payload small.
+   * One-sentence explanation, capped at 200 chars (api-contract.md). The cap
+   * is applied by the route's `filterProposals` (truncation) rather than
+   * enforced here, for the same reason as `categories` below: rejecting at
+   * this boundary discards the whole response, and a verbose rationale is a
+   * payload concern, not a correctness one. The popover (W4) still truncates
+   * defensively.
    */
-  rationale: z.string().max(200),
-  /** At least one category is required (api-contract.md "at least one"). */
-  categories: z.array(proofreadCategorySchema).min(1),
+  rationale: z.string(),
+  /**
+   * At least one category is required (api-contract.md "at least one") — but
+   * that rule is enforced in the route's `filterProposals`, which drops
+   * empty-category proposals, NOT here.
+   *
+   * This schema is the wire boundary for `generateObject`, where the only
+   * failure mode is rejecting the *entire* response. A model that expresses
+   * "this paragraph is already clean" as a no-op proposal (`before === after`,
+   * `categories: []`) instead of the documented empty `proposals` array would
+   * take every good proposal down with it and return HTTP 500. Parse the shape
+   * here; enforce the business rule one layer down, where it can drop a single
+   * proposal instead of the batch.
+   */
+  categories: z.array(proofreadCategorySchema),
   /**
    * ALUPEC rule IDs or glossary entry IDs touched by this proposal. May be
    * empty when the change is purely stylistic / register-driven.

@@ -57,19 +57,36 @@ export interface ProofreadProposalSummary {
 }
 
 /**
- * Aggregated scoring outcome for one pair. `pass` is the FR-008 verdict
- * (per-category precision ≥ 0.75, no forbidden hits, ALUPEC delta ≥ 0).
+ * Which scoring gate a pair tripped. Reported per pair so a failure is
+ * nameable: `alupec-regression` (the proofreader made the text worse) and
+ * `precision` (it was right but tagged the fix oddly) are very different
+ * events that previously shared one anonymous ✗.
+ */
+export type ProofreadFailedGate =
+  "precision" | "coverage" | "forbidden" | "alupec-regression";
+
+/**
+ * Aggregated scoring outcome for one pair. `pass` is the FR-008 verdict:
+ * precision ≥ 0.75 on every category the model CLAIMED, at least one proposal
+ * reaching an acceptable revision (`coverage`), no forbidden hits, and ALUPEC
+ * delta ≥ 0. `failedGates` names which of those tripped.
  */
 export interface ProofreadPairResult {
   id: string;
   description: string;
   paragraph: string;
   proposals: ProofreadProposalSummary[];
-  perCategoryPrecision: Record<ProofreadCategory, number>;
+  /**
+   * Only categories the model claimed appear here. An absent category means
+   * "no proposal claimed it" — not "scored zero".
+   */
+  perCategoryPrecision: Partial<Record<ProofreadCategory, number>>;
   forbiddenHits: string[];
   alupecBefore: number;
   alupecAfter: number;
   alupecDelta: number;
+  /** Empty when the pair passed. */
+  failedGates: ProofreadFailedGate[];
   pass: boolean;
   /** Total API calls made for this pair (1 unless --repeat=N). Optional. */
   attempts?: number;

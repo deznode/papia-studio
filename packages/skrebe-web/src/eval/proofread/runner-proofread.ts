@@ -43,7 +43,10 @@ import { paragraphHash, paragraphId } from "@papia/text-core";
 
 import { DEFAULT_GOOGLE_MODEL } from "../../lib/ai-providers";
 import { resolveRepoPath, timestampForFilename } from "../snapshot";
-import { scoreProofreadPair } from "./score-proofread";
+import {
+  PROOFREAD_ALUPEC_DELTA_THRESHOLD,
+  scoreProofreadPair,
+} from "./score-proofread";
 import type {
   ProofreadBaselineDiff,
   ProofreadEvalSummary,
@@ -354,11 +357,26 @@ function aggregateAttempts(
   const alupecAfter = sortedAfter[Math.floor(sortedAfter.length / 2)] ?? 0;
   const alupecDelta = alupecAfter - representative.alupecBefore;
 
+  // `pass` and `alupecDelta` above are aggregate values, but every other field
+  // is inherited from one representative attempt — so the representative's
+  // gates can contradict the aggregate verdict. Reconcile both directions:
+  // a passing aggregate reports no gates, and the ALUPEC gate is re-derived
+  // from the median delta rather than the representative's.
+  const failedGates = pass
+    ? []
+    : [
+        ...representative.failedGates.filter((g) => g !== "alupec-regression"),
+        ...(alupecDelta < PROOFREAD_ALUPEC_DELTA_THRESHOLD
+          ? (["alupec-regression"] as const)
+          : []),
+      ];
+
   return {
     ...representative,
     pass,
     alupecAfter,
     alupecDelta,
+    failedGates,
     attempts: attempts.length,
     passAttempts: passCount,
   };
@@ -475,7 +493,13 @@ async function main(): Promise<void> {
     const idx = String(i + 1).padStart(String(pairs.length).length, " ");
     const tally =
       flags.repeat > 1 ? ` (${result.passAttempts}/${result.attempts})` : "";
-    console.log(`[${idx}/${pairs.length}] ${pair.id} ${mark}${tally}`);
+    // Name the gate(s) that tripped. A bare ✗ made "degraded the text" look
+    // identical to "right answer, unexpected category tag" — the two need
+    // very different responses.
+    const why = result.failedGates.length
+      ? `  ${result.failedGates.join(" + ")}`
+      : "";
+    console.log(`[${idx}/${pairs.length}] ${pair.id} ${mark}${tally}${why}`);
     if (i < pairs.length - 1) await sleep(INTER_CALL_DELAY_MS);
   }
 

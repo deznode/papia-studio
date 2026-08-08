@@ -51,10 +51,14 @@ jobs:
       - name: Setup Node & pnpm
         uses: ./.github/actions/setup-node-pnpm
 
+      # Every workspace package that declares a `test` script, in topological
+      # order. This was `pnpm test:core && pnpm test:web`, which left
+      # llm-core, text-cli, vscode-papia, and skrebe-editor unverified by CI
+      # (#177) — a gap that let a PR changing llm-core go green without ever
+      # running llm-core's suite. Python is covered by the test-python job, so
+      # the root `test` script (which appends `test:inference`) is not used here.
       - name: Run unit tests
-        run: |
-          pnpm test:core
-          pnpm test:web
+        run: pnpm -r test
 
   test-python:
     name: Test (Python)

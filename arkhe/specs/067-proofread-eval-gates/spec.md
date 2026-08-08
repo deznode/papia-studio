@@ -168,15 +168,15 @@ input, the pair would begin failing the day the model learned `kaza`, for reason
 
 Six of the seven failures are genuine model failures. One is an open question:
 
-| Pair                   | Gates                          | Diagnosis                                                                                                                                                                                                                                               |
-| ---------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pp-orth-mas-conj`     | precision, coverage, forbidden | Fixed `é`→`e`, left `Mas`. Half-correction                                                                                                                                                                                                              |
-| `pp-orth-ch-digraph`   | precision, coverage            | Emitted `txuba`; `txuva` is in the wordlist at 1.0 and `txuba` is absent. Collateral corruption                                                                                                                                                         |
-| `pp-orth-j-digraph`    | precision, coverage            | Emitted `djogá`/`djogo`, neither a Kriolu word                                                                                                                                                                                                          |
-| `pp-register-informal` | precision, coverage, forbidden | Truncated `amanha` → `amanh` and ignored the register change                                                                                                                                                                                            |
-| `pp-style-clarity`     | coverage                       | Zero proposals — declined                                                                                                                                                                                                                               |
-| `pp-register-formal`   | coverage                       | Zero proposals — declined. Register wiring verified correct (`runner-proofread.ts:313`), so this is a real decline, not a harness bug                                                                                                                   |
-| `pp-style-redundant`   | coverage                       | **Open.** Model tagged it `orthography` and made an orthography fix. Whether the expected full rewrite (`mé grandi` → `mutu grandi`, `kabésa di djenti` → `txeu djenti`) is the right bar for a style pair is a linguistic question, tracked separately |
+| Pair                   | Gates                          | Diagnosis                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pp-orth-mas-conj`     | precision, coverage, forbidden | Fixed `é`→`e`, left `Mas`. Half-correction                                                                                                                                                                                                                                                                                                                       |
+| `pp-orth-ch-digraph`   | precision, coverage            | Emitted `txuba`; `txuva` is in the wordlist at 1.0 and `txuba` is absent. Collateral corruption                                                                                                                                                                                                                                                                  |
+| `pp-orth-j-digraph`    | precision, coverage            | Emitted `djogá`/`djogo`, neither a Kriolu word                                                                                                                                                                                                                                                                                                                   |
+| `pp-register-informal` | precision, coverage, forbidden | Truncated `amanha` → `amanh` and ignored the register change                                                                                                                                                                                                                                                                                                     |
+| `pp-style-clarity`     | coverage                       | Zero proposals — declined                                                                                                                                                                                                                                                                                                                                        |
+| `pp-register-formal`   | coverage                       | Zero proposals — declined. Register wiring verified correct (`runner-proofread.ts:313`), so this is a real decline, not a harness bug                                                                                                                                                                                                                            |
+| `pp-style-redundant`   | coverage                       | **Open — #190.** Model tagged it `orthography` and made an orthography fix. Whether the expected full rewrite (`mé grandi` → `mutu grandi`, `kabésa di djenti` → `txeu djenti`) is the right bar for a style pair is a linguistic question. Its output is wrong on its own terms regardless: `mé` → `ma` degrades the sentence under either reading of that word |
 
 ---
 
@@ -185,7 +185,18 @@ Six of the seven failures are genuine model failures. One is an open question:
 - **Raising the pass rate.** Deliberately deferred. The evidence in FR-006 suggests the next lever
   is a model comparison rather than prompt work: the current `gemini-3.1-flash-lite` default was
   selected on the **translate** eval, never on proofread.
-- **Resolving `pp-style-redundant`.** Needs a Kriolu judgment call, tracked as its own issue.
+- **Resolving `pp-style-redundant`.** Needs a Kriolu judgment call, tracked as #190. Three doubts
+  surfaced while writing it up: `mé` is glossed _Really_ (0.95), so the input may be an idiomatic
+  intensifier rather than an error; the expected revision leans on `mutu`, a confidence-0
+  gloss-leakage entry that spec 065 hides from users; and `kabésa di djenti` may be an idiom. #190
+  is blocked on #189.
+- **Resolving the `mas` / `ma` contradiction (#189).** Triaging this baseline surfaced a claim
+  asserted twice with opposite content: `MAS_RULE` (`calques.ts`) says Kriolu `mas` = "more" and
+  `ma` = "but", while the wordlist has `mas` = _But_ (conj, 1.0) and `ma` = _Bad_ (adj, 0.95). Same
+  shape as the `kaza`/`kasa` inversion (#171) and a direct ADR-0032 violation. The autofix is
+  already defused, but the rule **message** reaches the linter UI, `vscode-papia`, the
+  `kriolu-proofread` skill, and — via `ProofreadRuleHint.message` — the proofread prompt itself.
+  Out of scope here because it needs a speaker's judgment, not a code change.
 - **Wiring the proofread eval into CI.** It calls a live model; it stays operator-run, consistent
   with the translate eval.
 

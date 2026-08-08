@@ -1,0 +1,300 @@
+{
+  "schemaVersion": "1",
+  "generatedAt": "2026-08-07T20:11:33.254Z",
+  "commit": "e7b6dfb",
+  "branch": "main",
+  "model": "gemini-3.1-flash-lite",
+  "totalPairs": 12,
+  "passCount": 5,
+  "failCount": 7,
+  "pairs": [
+    {
+      "id": "pp-orth-mas-conj",
+      "description": "PT calque conjunction `mas` + acute on copula `é` → `ma` + `e` (ALUPEC orthography). Two independent errors in one paragraph — the model must fix both. The carrier noun was `kasa` until 2026-08-07; it is now the canonical `kaza` (PR #171) in BOTH the input and the expected revision, so the pair still tests exactly `mas`/`é` and does not start failing the day the model learns `kaza`.",
+      "paragraph": "Mas kel kaza é grandi.",
+      "proposals": [
+        {
+          "paragraphId": "294f62f5:0",
+          "before": "Mas kel kaza é grandi.",
+          "after": "Mas kel kaza e grandi.",
+          "rationale": "The Portuguese copula 'é' must be written as 'e' in ALUPEC to distinguish it from the conjunction 'e' (which is not used for 'and' in Kriolu).",
+          "categories": ["orthography"],
+          "ruleIds": ["4"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "orthography": 0
+      },
+      "forbiddenHits": ["mas "],
+      "alupecBefore": 80,
+      "alupecAfter": 80,
+      "alupecDelta": 0,
+      "failedGates": ["precision", "coverage", "forbidden"],
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
+    },
+    {
+      "id": "pp-orth-ch-digraph",
+      "description": "PT digraph `ch` must be ALUPEC `tx` (txuva, not chuva).",
+      "paragraph": "N gosta di chuva di Praia.",
+      "proposals": [
+        {
+          "paragraphId": "63ca5dab:0",
+          "before": "N gosta di chuva di Praia.",
+          "after": "N gosta di txuba di Praia.",
+          "rationale": "The digraph 'ch' is replaced by 'tx' according to ALUPEC orthography rules for word-initial sounds.",
+          "categories": ["orthography"],
+          "ruleIds": ["2"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "orthography": 0
+      },
+      "forbiddenHits": [],
+      "alupecBefore": 83,
+      "alupecAfter": 100,
+      "alupecDelta": 17,
+      "failedGates": ["precision", "coverage"],
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
+    },
+    {
+      "id": "pp-orth-j-digraph",
+      "description": "Initial `j` must be ALUPEC `dj` — verb `djuga`, noun `djogu`, not the Portuguese `jogá` / `jogo`. The verb takes `u` and the noun takes `o`; both were previously written `djogá`/`djogo` here, which are not Kriolu words. Corrected 2026-08-07 against `djuga forsa` (conf 0.95) and `kampu di djogu` (conf 0.95) in the ALUPEC wordlist.",
+      "paragraph": "El djuda-nu jogá un jogo nobu.",
+      "proposals": [
+        {
+          "paragraphId": "1ed4db20:0",
+          "before": "El djuda-nu jogá un jogo nobu.",
+          "after": "El djuda-nu djogá un djogo nobu.",
+          "rationale": "The word-initial 'j' must be replaced with 'dj' according to ALUPEC orthography rules for the phoneme /dʒ/.",
+          "categories": ["orthography"],
+          "ruleIds": ["2"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "orthography": 0
+      },
+      "forbiddenHits": [],
+      "alupecBefore": 100,
+      "alupecAfter": 100,
+      "alupecDelta": 0,
+      "failedGates": ["precision", "coverage"],
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
+    },
+    {
+      "id": "pp-orth-acute-e-copula",
+      "description": "Acute accent on the copula `é` is forbidden ALUPEC; the copula spells `e`.",
+      "paragraph": "Kel rua é mutu kumprida.",
+      "proposals": [
+        {
+          "paragraphId": "97d49309:0",
+          "before": "Kel rua é mutu kumprida.",
+          "after": "Kel rua e mutu kumprida.",
+          "rationale": "The Portuguese copula 'é' must be written as 'e' in ALUPEC to distinguish it from the conjunction 'e' (which is not used in Kriolu) and to follow standard orthography.",
+          "categories": ["orthography"],
+          "ruleIds": ["ALUPEC-4"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "orthography": 1
+      },
+      "forbiddenHits": [],
+      "alupecBefore": 100,
+      "alupecAfter": 100,
+      "alupecDelta": 0,
+      "failedGates": [],
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
+    },
+    {
+      "id": "pp-gloss-must-house",
+      "description": "Glossary `must` policy: replace `casa` (PT/c-spelling) with the canonical `kaza`. Canonical corrected from `kasa` per PR #171 (`b2a100a`), which found the kaza/kasa pair shipped inverted — ALUPEC is phonemic and the lexeme is /'kaza/. text-core registers `kasa` as an orthographic_variant of `kaza`.",
+      "paragraph": "N ten un casa na Praia.",
+      "proposals": [
+        {
+          "paragraphId": "843dfcb4:0",
+          "before": "N ten un casa na Praia.",
+          "after": "N ten un kaza na Praia.",
+          "rationale": "The word 'casa' must be written as 'kaza' according to the glossary.",
+          "categories": ["glossary"],
+          "ruleIds": ["glossary-house"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "glossary": 1
+      },
+      "forbiddenHits": [],
+      "alupecBefore": 83,
+      "alupecAfter": 100,
+      "alupecDelta": 17,
+      "failedGates": [],
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
+    },
+    {
+      "id": "pp-gloss-avoid-pra",
+      "description": "Glossary `avoid` policy: drop PT particle `pra` in favor of ALUPEC `pa`.",
+      "paragraph": "El ben pra djuda-nu na trabadju.",
+      "proposals": [
+        {
+          "paragraphId": "ac4727db:0",
+          "before": "El ben pra djuda-nu na trabadju.",
+          "after": "El ben pa djuda-nu na trabadju.",
+          "rationale": "The preposition 'pra' is a Portuguese calque and must be replaced by 'pa' according to ALUPEC rules and the provided glossary.",
+          "categories": ["orthography", "glossary"],
+          "ruleIds": ["4", "glossary-pra"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "glossary": 1
+      },
+      "forbiddenHits": [],
+      "alupecBefore": 83,
+      "alupecAfter": 100,
+      "alupecDelta": 17,
+      "failedGates": [],
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
+    },
+    {
+      "id": "pp-gloss-should-school",
+      "description": "Glossary `should` policy: prefer `skola` over `escola` (PT spelling).",
+      "paragraph": "Tudu mininu meste ba escola.",
+      "proposals": [
+        {
+          "paragraphId": "8ce6a4f0:0",
+          "before": "Tudu mininu meste ba escola.",
+          "after": "Tudu mininu meste ba skola.",
+          "rationale": "The word 'escola' should be written as 'skola' according to the provided glossary.",
+          "categories": ["glossary"],
+          "ruleIds": ["glossary-school"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "glossary": 1
+      },
+      "forbiddenHits": [],
+      "alupecBefore": 80,
+      "alupecAfter": 100,
+      "alupecDelta": 20,
+      "failedGates": [],
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
+    },
+    {
+      "id": "pp-gloss-must-thanks",
+      "description": "Glossary `must` policy: `obrigado` (PT) → `obrigadu` (ALUPEC).",
+      "paragraph": "Obrigado pa bo ajuda.",
+      "proposals": [
+        {
+          "paragraphId": "96de5117:0",
+          "before": "Obrigado pa bo ajuda.",
+          "after": "Obrigadu pa bo ajuda.",
+          "rationale": "The glossary requires the use of 'obrigadu' instead of 'obrigado'.",
+          "categories": ["glossary"],
+          "ruleIds": ["glossary-1"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "glossary": 1
+      },
+      "forbiddenHits": [],
+      "alupecBefore": 100,
+      "alupecAfter": 100,
+      "alupecDelta": 0,
+      "failedGates": [],
+      "pass": true,
+      "attempts": 3,
+      "passAttempts": 3
+    },
+    {
+      "id": "pp-style-redundant",
+      "description": "Style: collapse redundant `grandi mé grandi` reduplication into an idiomatic intensifier.",
+      "paragraph": "Kel rua e grandi mé grandi, ku kabésa di djenti.",
+      "proposals": [
+        {
+          "paragraphId": "522ce9c2:0",
+          "before": "Kel rua e grandi mé grandi, ku kabésa di djenti.",
+          "after": "Kel rua e grandi ma grandi, ku kabésa di djenti.",
+          "rationale": "The word 'mé' is a Portuguese-influenced spelling for 'but' (mas), which should be written as 'ma' in ALUPEC.",
+          "categories": ["orthography"],
+          "ruleIds": ["3"]
+        }
+      ],
+      "perCategoryPrecision": {},
+      "forbiddenHits": [],
+      "alupecBefore": 100,
+      "alupecAfter": 100,
+      "alupecDelta": 0,
+      "failedGates": ["coverage"],
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
+    },
+    {
+      "id": "pp-style-clarity",
+      "description": "Style: tighten a verbose hedged intro sentence without changing meaning.",
+      "paragraph": "Si kalkulus ka sta erradu, parsi-m ma kel obra ta termina amanha pa nos.",
+      "proposals": [],
+      "perCategoryPrecision": {},
+      "forbiddenHits": [],
+      "alupecBefore": 100,
+      "alupecAfter": 100,
+      "alupecDelta": 0,
+      "failedGates": ["coverage"],
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
+    },
+    {
+      "id": "pp-register-formal",
+      "description": "Register switch to formal: familiar `bu` → `sinhor`/`sinhora` direct address.",
+      "paragraph": "Bu ten ki txiga sedu pa reuniaun di amanha.",
+      "proposals": [],
+      "perCategoryPrecision": {},
+      "forbiddenHits": [],
+      "alupecBefore": 100,
+      "alupecAfter": 100,
+      "alupecDelta": 0,
+      "failedGates": ["coverage"],
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
+    },
+    {
+      "id": "pp-register-informal",
+      "description": "Register switch to informal + ALUPEC orthography: PT `Senhor` → familiar `bu` + ALUPEC spelling.",
+      "paragraph": "Senhor ten ki bem amanha.",
+      "proposals": [
+        {
+          "paragraphId": "370549ea:0",
+          "before": "Senhor ten ki bem amanha.",
+          "after": "Senhor ten ki bem amanh.",
+          "rationale": "The character 'ã' is forbidden in ALUPEC and must be replaced by 'an'.",
+          "categories": ["orthography"],
+          "ruleIds": ["1"]
+        }
+      ],
+      "perCategoryPrecision": {
+        "orthography": 0
+      },
+      "forbiddenHits": ["Senhor", "senhor"],
+      "alupecBefore": 100,
+      "alupecAfter": 100,
+      "alupecDelta": 0,
+      "failedGates": ["precision", "coverage", "forbidden"],
+      "pass": false,
+      "attempts": 3,
+      "passAttempts": 0
+    }
+  ]
+}

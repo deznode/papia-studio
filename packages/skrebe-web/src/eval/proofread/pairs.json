@@ -1,10 +1,10 @@
 [
   {
     "id": "pp-orth-mas-conj",
-    "description": "PT calque conjunction `mas` + acute on copula `é` → `ma` + `e` (ALUPEC orthography).",
-    "paragraph": "Mas kel kasa é grandi.",
+    "description": "PT calque conjunction `mas` + acute on copula `é` → `ma` + `e` (ALUPEC orthography). Two independent errors in one paragraph — the model must fix both. The carrier noun was `kasa` until 2026-08-07; it is now the canonical `kaza` (PR #171) in BOTH the input and the expected revision, so the pair still tests exactly `mas`/`é` and does not start failing the day the model learns `kaza`.",
+    "paragraph": "Mas kel kaza é grandi.",
     "categories": ["orthography"],
-    "acceptableRevisions": ["Ma kel kasa e grandi.", "Ma kel kasa e grandi"],
+    "acceptableRevisions": ["Ma kel kaza e grandi.", "Ma kel kaza e grandi"],
     "forbiddenPatterns": ["mas ", "é"],
     "register": "neutral",
     "skipStyle": false
@@ -24,14 +24,12 @@
   },
   {
     "id": "pp-orth-j-digraph",
-    "description": "Initial `j` must be ALUPEC `dj` (djoga, djogu — not joga, jogo).",
+    "description": "Initial `j` must be ALUPEC `dj` — verb `djuga`, noun `djogu`, not the Portuguese `jogá` / `jogo`. The verb takes `u` and the noun takes `o`; both were previously written `djogá`/`djogo` here, which are not Kriolu words. Corrected 2026-08-07 against `djuga forsa` (conf 0.95) and `kampu di djogu` (conf 0.95) in the ALUPEC wordlist.",
     "paragraph": "El djuda-nu jogá un jogo nobu.",
     "categories": ["orthography"],
     "acceptableRevisions": [
-      "El djuda-nu djogá un djogu nobu.",
-      "El djuda-nu djogá un djogo nobu.",
-      "El djuda-nu djogá un djogu nobu",
-      "El djuda-nu djogá un djogo nobu"
+      "El djuda-nu djuga un djogu nobu.",
+      "El djuda-nu djuga un djogu nobu"
     ],
     "forbiddenPatterns": [" jog"],
     "register": "neutral",
@@ -52,15 +50,15 @@
   },
   {
     "id": "pp-gloss-must-house",
-    "description": "Glossary `must` policy: replace `casa` (PT/c-spelling) with the canonical `kasa`.",
+    "description": "Glossary `must` policy: replace `casa` (PT/c-spelling) with the canonical `kaza`. Canonical corrected from `kasa` per PR #171 (`b2a100a`), which found the kaza/kasa pair shipped inverted — ALUPEC is phonemic and the lexeme is /'kaza/. text-core registers `kasa` as an orthographic_variant of `kaza`.",
     "paragraph": "N ten un casa na Praia.",
     "categories": ["glossary", "orthography"],
     "acceptableRevisions": [
-      "N ten un kasa na Praia.",
-      "N ten un kasa na Praia"
+      "N ten un kaza na Praia.",
+      "N ten un kaza na Praia"
     ],
     "forbiddenPatterns": ["casa"],
-    "glossary": [{ "source": "house", "targets": ["kasa"], "policy": "must" }],
+    "glossary": [{ "source": "house", "targets": ["kaza"], "policy": "must" }],
     "register": "neutral",
     "skipStyle": false
   },

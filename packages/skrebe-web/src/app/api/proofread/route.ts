@@ -43,6 +43,13 @@ const MAX_GLOSSARY = 50;
 const MAX_USER_WORDS = 100;
 const MAX_DICTIONARY_ENTRIES = 200;
 const MAX_RULE_HINTS = 200;
+/**
+ * api-contract.md caps `rationale` at 200 chars. Applied here by truncation
+ * rather than in `proofreadResponseSchema`, because a schema violation
+ * rejects the entire `generateObject` response — one verbose rationale would
+ * cost every proposal in the batch.
+ */
+const MAX_RATIONALE_CHARS = 200;
 
 // --- Request schema ---------------------------------------------------------
 
@@ -195,9 +202,16 @@ function filterProposals(
     if (skipStyle) categories = categories.filter((c) => c !== "style");
     if (register === "neutral")
       categories = categories.filter((c) => c !== "register");
+    // 5. drop no-op / uncategorized proposals. The model sometimes answers
+    // "this paragraph is already clean" with an empty-category proposal
+    // instead of omitting it, which is what the prompt asks for.
     if (categories.length === 0) continue;
 
-    out.push({ ...p, categories });
+    out.push({
+      ...p,
+      categories,
+      rationale: p.rationale.slice(0, MAX_RATIONALE_CHARS),
+    });
   }
   return out;
 }

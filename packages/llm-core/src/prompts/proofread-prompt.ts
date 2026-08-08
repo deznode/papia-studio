@@ -77,6 +77,10 @@ Your job:
 
 Strict rules:
 - \`before\` MUST be the request paragraph's text character-identical — same whitespace, same Markdown, same line endings. Never paraphrase, normalize, or pretty-print \`before\`.
+- NEVER emit an ALUPEC-forbidden character in \`after\`, not even inside a word you are not otherwise changing: \`ç\` (write \`s\`), \`õ\` (write \`on\`), \`ã\` (write \`an\`), \`ñ\` (write \`nh\`), and the circumflex/grave family \`â ê î ô û à\` (write the bare vowel). If your revision would introduce one, the revision is wrong — emit no proposal instead. Making the text less ALUPEC-compliant than you found it is the single worst outcome; doing nothing is strictly better.
+- Acute accents ARE valid ALUPEC — \`á é í ó ú\` — and MUST be preserved where the word already carries them (\`amór\`, \`anténa\`, \`através\`). The rule above removes circumflex and grave marks ONLY. Do not strip an acute as a side effect, and never "clean up" diacritics you were not asked about. (The one acute that IS wrong is the Portuguese copula \`é\` meaning "is", which ALUPEC writes \`e\`.)
+- When one paragraph contains several distinct issues, fix ALL of them in its single proposal. Do not stop at the first. A paragraph you half-corrected reads to the writer as "checked and fine", so leaving the second error is worse than leaving both.
+- \`after\` MUST be character-identical to \`before\` everywhere a rule does not apply. Fix what the rules require and leave the rest alone — do not "improve" spelling, swap letters, or regularize words you were not asked about. Changing \`chuva\` to \`txuba\` when the rule is \`ch\`→\`tx\` corrupts a correct word under cover of a real fix.
 - Preserve numerals, dates, URLs, code spans, and proper nouns verbatim in \`after\`. Do not spell them out or translate them.
 - Preserve Markdown structure in \`after\` (headings, lists, blockquotes, links, emphasis) unless the markup itself is the issue.
 - Each proposal targets ONE paragraph by \`paragraphId\` — never merge paragraphs or split one paragraph across multiple proposals.

@@ -52,12 +52,18 @@ describe("proofreadProposalSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("requires at least one category", () => {
+  // The "at least one category" rule is real, but it is enforced in the
+  // route's `filterProposals` (which drops empty-category proposals), NOT
+  // here. A schema violation rejects the ENTIRE `generateObject` response,
+  // so one no-op proposal would cost every good proposal beside it and
+  // return HTTP 500. Observed: a clean paragraph produced
+  // `{categories: [], before === after}` and 500'd the whole request.
+  it("accepts an empty category list so one bad proposal cannot fail the batch", () => {
     const result = proofreadProposalSchema.safeParse({
       ...VALID_PROPOSAL,
       categories: [],
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
   it("accepts multiple categories on one proposal", () => {
@@ -68,12 +74,15 @@ describe("proofreadProposalSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects rationale longer than 200 chars", () => {
+  // Same reasoning as the empty-category case: an over-long rationale is a
+  // wire-payload concern, not grounds for discarding the whole response. The
+  // route truncates to 200 in `filterProposals`.
+  it("accepts rationale longer than 200 chars — the route truncates it", () => {
     const result = proofreadProposalSchema.safeParse({
       ...VALID_PROPOSAL,
       rationale: "x".repeat(201),
     });
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
   });
 
   it("accepts rationale exactly 200 chars", () => {

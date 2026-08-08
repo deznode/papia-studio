@@ -26,6 +26,48 @@ describe("buildProofreadSystemPrompt", () => {
     expect(prompt).toContain("Digraphs");
   });
 
+  // Eval 2026-08-07: the model turned `amanha` into `amanhã`, injecting an
+  // ALUPEC-forbidden diacritic into text that did not have one — a proofreader
+  // making its input less compliant than it found it. The forbidden set was
+  // already in the prompt, but only under "Category contract", describing what
+  // `orthography` *covers*. Nothing forbade emitting them in `after`.
+  it("forbids emitting any ALUPEC-forbidden character in `after`", () => {
+    const prompt = buildProofreadSystemPrompt("neutral");
+    expect(prompt).toContain("NEVER emit");
+    // The full set from text-core `rules/forbidden-chars.ts`, including the
+    // circumflex/grave family the category contract omitted.
+    for (const ch of ["ç", "õ", "ã", "ñ", "â", "ê", "î", "ô", "û", "à"]) {
+      expect(prompt).toContain(ch);
+    }
+  });
+
+  // Listing the circumflex/grave family as "write the bare vowel" without
+  // this caveat made the model strip acutes too: `djogá` → `djoga`, turning a
+  // passing pair into a failing one. text-core is explicit that acute accents
+  // ARE ALUPEC (`CIRCUMFLEX_GRAVE_RULE` message), so the prompt must say so.
+  it("states that acute accents are valid ALUPEC and must be preserved", () => {
+    const prompt = buildProofreadSystemPrompt("neutral");
+    expect(prompt).toContain("á é í ó ú");
+    expect(prompt).toMatch(/acute accents ARE valid|are valid ALUPEC/i);
+  });
+
+  // `Mas kel kaza é grandi.` carries two independent errors (PT calque `Mas`,
+  // acute copula `é`). Across runs the model fixed exactly one and left the
+  // other, flipping which one on small prompt changes — a half-corrected
+  // paragraph reads as "checked and fine", which is worse than untouched.
+  it("requires every issue in a paragraph to be fixed, not just the first", () => {
+    const prompt = buildProofreadSystemPrompt("neutral");
+    expect(prompt).toMatch(/fix ALL of them|Do not stop at the first/i);
+  });
+
+  // Same eval: `chuva` → `txuba` (correct ch→tx, but also an invented v→b),
+  // `kumprida` → `kunprida`, `bem` → `ben`. Each fixed something real and
+  // corrupted a neighbouring word that was already correct.
+  it("forbids collateral edits beyond what a rule requires", () => {
+    const prompt = buildProofreadSystemPrompt("neutral");
+    expect(prompt).toContain("character-identical to `before`");
+  });
+
   it("includes the category contract for all four categories", () => {
     const prompt = buildProofreadSystemPrompt("neutral");
     expect(prompt).toContain("orthography");

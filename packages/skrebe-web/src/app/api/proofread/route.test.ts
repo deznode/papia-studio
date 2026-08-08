@@ -419,6 +419,83 @@ describe("POST /api/proofread", () => {
     expect(body.proposals).toEqual([]);
   });
 
+  // The schema no longer caps `rationale`, because rejecting there discards
+  // the entire response. The cap moves here, where an over-long rationale
+  // costs only its own tail.
+  it("truncates rationale to 200 chars", async () => {
+    vi.mocked(generateObject).mockResolvedValue({
+      object: {
+        proposals: [
+          {
+            paragraphId: "abc12345:0",
+            before: "Mas kel kasa é grandi.",
+            after: "Ma kel kasa e grandi.",
+            rationale: "x".repeat(250),
+            categories: ["orthography"],
+            ruleIds: [],
+          },
+        ],
+      },
+    } as never);
+    const res = await POST(makeRequest(validBody()));
+    const body = await res.json();
+    expect(body.proposals).toHaveLength(1);
+    expect(body.proposals[0].rationale).toHaveLength(200);
+  });
+
+  // A model that answers "this paragraph is already clean" with a no-op
+  // proposal instead of an empty `proposals` array used to 500 the whole
+  // request via schema rejection. It must degrade to "no proposals".
+  it("drops empty-category proposals instead of failing the response", async () => {
+    vi.mocked(generateObject).mockResolvedValue({
+      object: {
+        proposals: [
+          {
+            paragraphId: "abc12345:0",
+            before: "Mas kel kasa é grandi.",
+            after: "Mas kel kasa é grandi.",
+            rationale: "The paragraph is already compliant.",
+            categories: [],
+            ruleIds: [],
+          },
+        ],
+      },
+    } as never);
+    const res = await POST(makeRequest(validBody()));
+    expect(res.status).toBe(200);
+    expect((await res.json()).proposals).toEqual([]);
+  });
+
+  it("keeps good proposals when a no-op proposal shares the batch", async () => {
+    vi.mocked(generateObject).mockResolvedValue({
+      object: {
+        proposals: [
+          {
+            paragraphId: "abc12345:0",
+            before: "Mas kel kasa é grandi.",
+            after: "Mas kel kasa é grandi.",
+            rationale: "Already compliant.",
+            categories: [],
+            ruleIds: [],
+          },
+          {
+            paragraphId: "abc12345:0",
+            before: "Mas kel kasa é grandi.",
+            after: "Ma kel kasa e grandi.",
+            rationale: "PT calque + acute accent.",
+            categories: ["orthography"],
+            ruleIds: ["ALUPEC_CALQUE_MAS"],
+          },
+        ],
+      },
+    } as never);
+    const res = await POST(makeRequest(validBody()));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.proposals).toHaveLength(1);
+    expect(body.proposals[0].after).toBe("Ma kel kasa e grandi.");
+  });
+
   it("strips style tag from mixed-category proposals when skipStyle: true", async () => {
     vi.mocked(generateObject).mockResolvedValue({
       object: {

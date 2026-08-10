@@ -60,7 +60,7 @@
     "execa": "^9.5.2",
     "tsup": "^8.5.1",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.65.0",
+    "typescript-eslint": "^8.66.0",
     "vitest": "^4.1.10"
   }
 }

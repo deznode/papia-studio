@@ -1,11 +1,20 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, fireEvent } from "@testing-library/react";
-import { Drawer } from "../Drawer";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
+import { Drawer, DRAWER_MS } from "../Drawer";
 import { _resetLockCount } from "@/hooks/useBodyScrollLock";
 
+// The drawer portals to `document.body`, so it lives outside `container` and
+// is only reachable through screen/document queries.
 describe("Drawer", () => {
   beforeEach(() => {
+    cleanup();
     _resetLockCount();
   });
   it("renders nothing when open=false", () => {
@@ -15,6 +24,22 @@ describe("Drawer", () => {
       </Drawer>
     );
     expect(container.innerHTML).toBe("");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("portals to document.body, escaping any backdrop-filter ancestor", () => {
+    // `backdrop-filter` establishes a containing block for fixed-position
+    // descendants, so an in-place drawer inside the marketing header sized
+    // itself to the header instead of the viewport. Rendering under `body` is
+    // what prevents that; assert the parentage, not the CSS.
+    const { container } = render(
+      <Drawer open={true} onClose={() => {}}>
+        <div>Content</div>
+      </Drawer>
+    );
+    const overlay = screen.getByRole("dialog").parentElement!;
+    expect(overlay.parentElement).toBe(document.body);
+    expect(container.contains(overlay)).toBe(false);
   });
 
   it("renders children when open=true", () => {
@@ -27,27 +52,118 @@ describe("Drawer", () => {
   });
 
   it('has role="dialog" and aria-modal="true"', () => {
-    const { container } = render(
+    render(
       <Drawer open={true} onClose={() => {}}>
         <div>Content</div>
       </Drawer>
     );
-    const dialog = container.querySelector('[role="dialog"]');
-    expect(dialog).toBeTruthy();
-    expect(dialog!.getAttribute("aria-modal")).toBe("true");
+    expect(screen.getByRole("dialog").getAttribute("aria-modal")).toBe("true");
+  });
+
+  it("defaults its accessible name to Navigation", () => {
+    render(
+      <Drawer open={true} onClose={() => {}}>
+        <div>Content</div>
+      </Drawer>
+    );
+    // The editor's sidebar drawer relies on the default; changing it would
+    // silently rename that dialog.
+    expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe(
+      "Navigation"
+    );
+  });
+
+  it("takes an ariaLabel so locale-aware callers can translate it", () => {
+    render(
+      <Drawer open={true} onClose={() => {}} ariaLabel="Menu">
+        <div>Content</div>
+      </Drawer>
+    );
+    expect(screen.getByRole("dialog").getAttribute("aria-label")).toBe("Menu");
   });
 
   it("calls onClose when backdrop is clicked", () => {
     const onClose = vi.fn();
-    const { container } = render(
+    render(
       <Drawer open={true} onClose={onClose}>
         <div>Content</div>
       </Drawer>
     );
-    // Backdrop is the first child div with bg-foreground/20
-    const backdrop = container.querySelector(".backdrop-blur-sm");
-    fireEvent.click(backdrop!);
+    // Backdrop is the sibling div carrying the blur.
+    fireEvent.click(document.querySelector(".backdrop-blur-sm")!);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("points the shared keyframes at the side it opens from", () => {
+    const { rerender } = render(
+      <Drawer open={true} onClose={() => {}} side="right">
+        <div>Content</div>
+      </Drawer>
+    );
+    // One pair of keyframes serves both sides; only the sign of the offset
+    // differs, so that inline value is the whole direction contract.
+    expect(
+      screen.getByRole("dialog").style.getPropertyValue("--drawer-offset")
+    ).toBe("100%");
+
+    rerender(
+      <Drawer open={true} onClose={() => {}} side="left">
+        <div>Content</div>
+      </Drawer>
+    );
+    expect(
+      screen.getByRole("dialog").style.getPropertyValue("--drawer-offset")
+    ).toBe("-100%");
+  });
+
+  it("stays mounted while closing, then unmounts", async () => {
+    const { rerender } = render(
+      <Drawer open={true} onClose={() => {}}>
+        <div>Content</div>
+      </Drawer>
+    );
+    expect(screen.getByRole("dialog").getAttribute("data-closing")).toBe(
+      "false"
+    );
+
+    rerender(
+      <Drawer open={false} onClose={() => {}}>
+        <div>Content</div>
+      </Drawer>
+    );
+
+    // Still there, running the reverse keyframes — this is the whole point of
+    // the mount outliving `open`.
+    expect(screen.getByRole("dialog").getAttribute("data-closing")).toBe(
+      "true"
+    );
+    // ...and gone once they have played.
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
+      timeout: 1000,
+    });
+  });
+
+  it("survives a reopen mid-close", async () => {
+    const { rerender } = render(
+      <Drawer open={true} onClose={() => {}}>
+        <div>Content</div>
+      </Drawer>
+    );
+    const drawer = (open: boolean) => (
+      <Drawer open={open} onClose={() => {}}>
+        <div>Content</div>
+      </Drawer>
+    );
+
+    rerender(drawer(false));
+    rerender(drawer(true));
+
+    // The pending unmount timer must have been cleared, or the drawer would
+    // tear itself down a beat after the user reopened it.
+    await new Promise((r) => setTimeout(r, DRAWER_MS + 50));
+    expect(screen.getByRole("dialog").getAttribute("data-closing")).toBe(
+      "false"
+    );
   });
 
   it("calls onClose on Escape key", () => {

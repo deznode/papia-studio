@@ -7,7 +7,8 @@
     "howItWorks": "Modi ki e ta funsiona",
     "docs": "Guia",
     "openMenu": "Abri menu",
-    "closeMenu": "Fitxa menu"
+    "closeMenu": "Fitxa menu",
+    "menuLabel": "Menu"
   },
   "footer": {
     "privacy": "Privasidadi"

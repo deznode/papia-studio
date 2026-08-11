@@ -158,6 +158,23 @@ linter but not your eyes. Same lint result (0 errors); same caveat (register unc
 `footer.privacy` is the one I would look at first: it is a bare noun with no sentence around it
 to disambiguate, and it labels a legal page.
 
+## Added after T-03 — mobile nav drawer
+
+One more key, added when the phone disclosure became a side drawer. A drawer is a dialog and
+needs an accessible name of its own, separate from the `openMenu`/`closeMenu` strings on its
+trigger.
+
+| Key             | English | Kriolu |                                                      |
+| --------------- | ------- | ------ | ---------------------------------------------------- |
+| `nav.menuLabel` | Menu    | Menu   | drawer `aria-label`; announced, never seen on screen |
+
+I chose to **reuse the existing word rather than invent one.** "Navigation" would have wanted
+something like _navegason_, which is an adaptation I have no usage evidence for — and this
+string is a bare noun with no surrounding sentence to disambiguate it, the same trap flagged
+above for `footer.privacy`. `menu` is already carried by `nav.openMenu` / `nav.closeMenu`, so
+this adds no new vocabulary. If _navegason_ (or another form) is right here, it is a one-word
+change in both catalogs.
+
 Also note `localeSwitcher.en` / `localeSwitcher.kea` are **deliberately identical in both
 catalogs** ("English" / "Kriolu") — a language names itself in its own language, so these must
 not be translated.

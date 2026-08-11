@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Languages } from "lucide-react";
+import { Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { LOCALE_COOKIE, routing, type Locale } from "@/i18n/routing";
@@ -100,7 +100,10 @@ export function LocaleSwitcher({
           className
         )}
       >
-        <Languages
+        {/* `Globe`, not `Languages`: that glyph already means "translate this
+            document" in `EditorView` and "bilingual" in `StartChooser`. One
+            icon cannot carry both that and "change the interface language". */}
+        <Globe
           className="h-4 w-4"
           strokeWidth={strokeWidth}
           aria-hidden="true"

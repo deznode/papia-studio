@@ -50,8 +50,6 @@ export function MarketingHeader() {
           </Link>
         ))}
 
-        <MobileNavMenu />
-
         {/* 32×32 bordered squares (FR-003). `p-0` overrides the sidebar's
             `p-1.5` so the 16px icon centres inside the fixed box. The two
             device-level preference controls sit together, as a pair. */}
@@ -67,10 +65,33 @@ export function MarketingHeader() {
         {/* Deliberately the *same* key and href as the hero's primary CTA:
             these are one call to action shown twice, which is why the Skrebe
             card must say something else (audit P3, asserted in StudioGrid's
-            tests). Sharing the key keeps them from drifting apart. */}
-        <CtaLink href={HERO_LINKS.primaryCta} variant="primary" size="sm">
+            tests). Sharing the key keeps them from drifting apart.
+
+            Hidden below `sm`, where it moves inside the disclosure drawer —
+            the same key again, so all three stay one string. */}
+        <CtaLink
+          href={HERO_LINKS.primaryCta}
+          variant="primary"
+          size="sm"
+          className="hidden sm:inline-flex"
+        >
           {t("hero.primaryCta")}
         </CtaLink>
+
+        {/* Last, so the hamburger sits at the edge the drawer opens from and
+            is the first control a right thumb reaches. Rendered here rather
+            than inside the client component so `hero.primaryCta` resolves on
+            the server — see `MobileNavMenu`'s `children` prop. */}
+        <MobileNavMenu>
+          <CtaLink
+            href={HERO_LINKS.primaryCta}
+            variant="primary"
+            size="md"
+            className="w-full"
+          >
+            {t("hero.primaryCta")}
+          </CtaLink>
+        </MobileNavMenu>
       </nav>
     </header>
   );

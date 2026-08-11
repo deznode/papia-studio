@@ -1,23 +1,60 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MarketingHeader } from "../MarketingHeader";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { IntlHarness } from "@/test/intl";
+import { _resetLockCount } from "@/hooks/useBodyScrollLock";
 import type { Locale } from "@/i18n/routing";
 
-// ThemeProvider reads prefers-color-scheme at mount; jsdom has no matchMedia.
-// `matches: false` pins the initial theme to light, which is what the
-// "Switch to dark mode" assertion below depends on.
-beforeEach(() => {
+/**
+ * jsdom has no matchMedia, and two consumers read it here: `ThemeProvider`
+ * asks for `prefers-color-scheme` at mount, and `MobileNavMenu` subscribes to
+ * a `max-width` breakpoint. They need *different* answers, so the stub
+ * inspects the query — `matches: false` for the colour scheme pins the theme
+ * to light, which the "Switch to dark mode" assertion depends on.
+ *
+ * Listeners are recorded rather than discarded so a test can fire a breakpoint
+ * crossing; `crossBreakpoint()` is what stands in for a rotate or a resize.
+ */
+let mediaListeners: Array<() => void> = [];
+
+function stubMatchMedia(viewportIsMobile: boolean) {
+  mediaListeners = [];
   vi.stubGlobal(
     "matchMedia",
-    vi.fn(() => ({
-      matches: false,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
+    vi.fn((query: string) => ({
+      matches: query.includes("max-width") ? viewportIsMobile : false,
+      addEventListener: (_: string, cb: () => void) => {
+        mediaListeners.push(cb);
+      },
+      removeEventListener: (_: string, cb: () => void) => {
+        mediaListeners = mediaListeners.filter((l) => l !== cb);
+      },
     }))
   );
+}
+
+/** Simulate the viewport crossing the `sm` boundary. */
+function crossBreakpoint() {
+  // `act` because this fires outside React's event system; without it the
+  // state update is queued but never flushed before the assertion runs.
+  act(() => {
+    mediaListeners.forEach((cb) => cb());
+  });
+}
+
+beforeEach(() => {
+  _resetLockCount();
+  stubMatchMedia(false);
 });
 
 afterEach(() => {
@@ -139,24 +176,87 @@ describe("MarketingHeader under /kea", () => {
   });
 });
 
+describe("MarketingHeader control order", () => {
+  it("puts the hamburger last, at the edge its drawer opens from", () => {
+    renderHeader();
+    const trigger = screen.getByRole("button", { name: "Open menu" });
+    const nav = trigger.closest("nav")!;
+
+    // Not a class assertion: the point is the *position* in the tab and
+    // reading order, which is what a right thumb and a keyboard both follow.
+    const controls = Array.from(
+      nav.querySelectorAll("a, button")
+    ) as HTMLElement[];
+    expect(controls[controls.length - 1]).toBe(trigger);
+  });
+
+  it("hides the header CTA below sm, where the drawer carries it instead", () => {
+    renderHeader();
+    // Closed drawer, so exactly one "Open Skrebe" exists — the header's.
+    const cta = screen.getByRole("link", { name: "Open Skrebe" });
+    const classes = cta.className.split(/\s+/);
+    expect(classes).toContain("hidden");
+    expect(classes).toContain("sm:inline-flex");
+  });
+});
+
 describe("MarketingHeader mobile disclosure", () => {
+  beforeEach(() => {
+    stubMatchMedia(true); // a phone viewport
+  });
+
   function openMenu() {
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+  }
+
+  function panel() {
+    return screen.getByRole("dialog");
+  }
+
+  /**
+   * The panel outlives `open` so its closing frames can play, so "closed" is
+   * an eventual state. Everything that matters immediately — the scroll lock,
+   * focus restoration — is asserted synchronously alongside this.
+   */
+  async function expectClosed() {
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), {
+      timeout: 1000,
+    });
   }
 
   it("starts closed and exposes its state to assistive tech", () => {
     renderHeader();
     const trigger = screen.getByRole("button", { name: "Open menu" });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
-    expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
-    expect(screen.queryByRole("menu")).toBeNull();
+    // It opens a dialog now, not a menu — `aria-haspopup="menu"` would
+    // promise arrow-key semantics the drawer does not implement.
+    expect(trigger.getAttribute("aria-haspopup")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens a modal drawer, not an inline dropdown", () => {
+    renderHeader();
+    openMenu();
+
+    const dialog = panel();
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    // Named from the catalog, so the drawer is not announced in English to a
+    // Kriolu reader (the `ariaLabel` prop exists for exactly this).
+    expect(dialog.getAttribute("aria-label")).toBe("Menu");
+    // The dropdown it replaces let the page scroll behind itself.
+    expect(document.body.style.overflow).toBe("hidden");
   });
 
   it("offers every nav link, so nothing is unreachable on a phone", () => {
     renderHeader();
     openMenu();
 
-    const items = screen.getAllByRole("menuitem");
+    // Plain links inside the dialog, not `role="menuitem"`: that role hides
+    // the link role from assistive tech.
+    const items = within(panel())
+      .getAllByRole("link")
+      .filter((el) => el.textContent !== "Open Skrebe");
+
     // The whole point of this component: the T-21 header fix hid Tools and
     // How it works below `sm`, and they must still be reachable there.
     expect(items.map((el) => el.textContent)).toEqual([
@@ -171,44 +271,139 @@ describe("MarketingHeader mobile disclosure", () => {
     ]);
   });
 
-  it("flips its label and expanded state when open", () => {
+  it("carries the primary CTA, which the header drops at this width", () => {
     renderHeader();
     openMenu();
-    const trigger = screen.getByRole("button", { name: "Close menu" });
+    const cta = within(panel()).getByRole("link", { name: "Open Skrebe" });
+    // Same href and same catalog key as the header and hero CTAs — one string
+    // rendered on the server and handed down, never a restated copy.
+    expect(cta.getAttribute("href")).toBe("/skrebe");
+  });
+
+  it("flips its label and expanded state when open", () => {
+    renderHeader();
+    const nav = screen
+      .getByRole("button", { name: "Open menu" })
+      .closest("nav")!;
+    openMenu();
+
+    // Scoped to the header: the drawer carries a second "Close menu" control,
+    // because it covers the trigger it was opened from.
+    const trigger = within(nav).getByRole("button", { name: "Close menu" });
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
   });
 
-  it("closes when a link is chosen", () => {
+  it("offers a visible close control, since it covers its own trigger", async () => {
     renderHeader();
     openMenu();
-    fireEvent.click(screen.getAllByRole("menuitem")[0]!);
-    expect(screen.queryByRole("menu")).toBeNull();
+    // Backdrop and Escape both close it, but neither is visible. Without this
+    // the only on-screen way out is a tap on a blurred strip of page.
+    fireEvent.click(
+      within(panel()).getByRole("button", { name: "Close menu" })
+    );
+    await expectClosed();
   });
 
-  it("closes on Escape and returns focus to the trigger", () => {
+  it("closes when a link is chosen", async () => {
+    renderHeader();
+    openMenu();
+    fireEvent.click(within(panel()).getByRole("link", { name: "Tools" }));
+    await expectClosed();
+  });
+
+  it("closes when the CTA is chosen", async () => {
+    renderHeader();
+    openMenu();
+    // The CTA arrives as server-rendered children and cannot take an onClick,
+    // so the close depends on the click bubbling to its wrapper. Assert it.
+    fireEvent.click(within(panel()).getByRole("link", { name: "Open Skrebe" }));
+    await expectClosed();
+  });
+
+  it("closes on Escape and returns focus to the trigger", async () => {
     renderHeader();
     openMenu();
     fireEvent.keyDown(document, { key: "Escape" });
 
-    expect(screen.queryByRole("menu")).toBeNull();
-    // Focus must come back, or the tab order restarts from the top of the
-    // document after dismissing the menu.
+    // Focus comes back immediately, not when the animation ends — a keyboard
+    // user must not be stranded for the length of a transition.
     expect(document.activeElement).toBe(
       screen.getByRole("button", { name: "Open menu" })
     );
+    await expectClosed();
   });
 
-  it("closes on an outside pointer press", () => {
+  it("closes when the backdrop is pressed", async () => {
     renderHeader();
     openMenu();
-    fireEvent.pointerDown(document.body);
-    expect(screen.queryByRole("menu")).toBeNull();
+    fireEvent.click(document.querySelector(".backdrop-blur-sm")!);
+    await expectClosed();
   });
 
   it("stays open when the press lands inside it", () => {
     renderHeader();
     openMenu();
-    fireEvent.pointerDown(screen.getByRole("menu"));
-    expect(screen.getByRole("menu")).toBeTruthy();
+    fireEvent.click(panel());
+    expect(screen.getByRole("dialog")).toBeTruthy();
+  });
+
+  it("releases the scroll lock immediately, not when the animation ends", () => {
+    renderHeader();
+    openMenu();
+    fireEvent.keyDown(document, { key: "Escape" });
+    // Deliberately synchronous. The panel is still on screen sliding out, but
+    // the lock keys off `open`, so the page is scrollable again at once — a
+    // drawer that held it for the length of its own exit would feel stuck.
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("plays its closing frames before unmounting", () => {
+    renderHeader();
+    openMenu();
+    expect(panel().getAttribute("data-closing")).toBe("false");
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    // Still mounted, now running the reverse keyframes. Without this the panel
+    // would vanish on the frame it was dismissed.
+    expect(panel().getAttribute("data-closing")).toBe("true");
+  });
+
+  it("closes and unlocks scroll when the viewport crosses sm", async () => {
+    renderHeader();
+    openMenu();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    // Rotating a phone to landscape past 640px hides the trigger via
+    // `sm:hidden` — CSS, which the scroll lock does not observe. Without this
+    // close the page stays frozen with nothing on screen to unfreeze it.
+    crossBreakpoint();
+
+    expect(document.body.style.overflow).toBe("");
+    await expectClosed();
+  });
+});
+
+describe("MarketingHeader mobile disclosure under /kea", () => {
+  beforeEach(() => {
+    stubMatchMedia(true);
+  });
+
+  it("names the drawer and its links from the Kriolu catalog", () => {
+    renderHeader("kea");
+    fireEvent.click(screen.getByRole("button", { name: "Abri menu" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.getAttribute("aria-label")).toBe("Menu");
+    expect(
+      within(dialog).getByRole("link", { name: "Ferramenta" })
+    ).toBeTruthy();
+    // The CTA reaches the client as server-rendered children; if that hand-off
+    // ever regressed to a client-side lookup it would land here in English.
+    expect(
+      within(dialog)
+        .getByRole("link", { name: "Abri Skrebe" })
+        .getAttribute("href")
+    ).toBe("/kea/skrebe");
   });
 });

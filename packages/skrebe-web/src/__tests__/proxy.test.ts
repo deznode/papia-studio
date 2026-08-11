@@ -146,10 +146,41 @@ describe("proxy — stage 5: Clerk owns the response, i18n rides inside it", () 
 });
 
 describe("proxy — matcher", () => {
-  it("still excludes _next and static assets, and still includes api", () => {
-    expect(config.matcher).toHaveLength(2);
-    expect(config.matcher[0]).toContain("_next");
-    expect(config.matcher[0]).toContain("woff2?");
-    expect(config.matcher[1]).toBe("/(api|trpc)(.*)");
+  /**
+   * Compiled and driven with real paths, rather than substring-matched.
+   *
+   * A substring assertion passes for any regex that still *mentions* `_next`,
+   * including one that no longer excludes it — and fails on a harmless
+   * reformat. What matters is which paths the middleware is handed.
+   */
+  const matches = (pathname: string) =>
+    config.matcher.some((m) => new RegExp(`^${m}$`).test(pathname));
+
+  it.each([
+    // [path, should the middleware run?]
+    ["/", true],
+    ["/skrebe", true],
+    ["/kea/skrebe", true],
+    ["/editor/abc123", true],
+    ["/api/translate", true],
+    ["/trpc/anything", true],
+  ])("runs for %s", (pathname, expected) => {
+    expect(matches(pathname)).toBe(expected);
+  });
+
+  it.each([
+    ["/_next/static/chunk.js"],
+    ["/favicon.ico"],
+    ["/fonts/inter.woff2"],
+    ["/manifest.webmanifest"],
+    ["/icon.svg"],
+    ["/apple-icon.png"],
+    // Extensionless metadata routes: no extension to exclude them, and no
+    // route under `[locale]` to rewrite them to. A locale rewrite here 404s
+    // the OG card on every shared link.
+    ["/opengraph-image"],
+    ["/twitter-image"],
+  ])("skips %s", (pathname) => {
+    expect(matches(pathname)).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { HTML_LANG, OG_LOCALE, isLocale, routing } from "@/i18n/routing";
+import { HTML_LANG, OG_LOCALE, asLocale } from "@/i18n/routing";
 
 /**
  * The active locale, for the two things only the **root** layout can set.
@@ -13,13 +13,12 @@ import { HTML_LANG, OG_LOCALE, isLocale, routing } from "@/i18n/routing";
  * `[locale]` segment — so the locale cannot come from params here. `getLocale()`
  * reads it from the request config that `proxy.ts` negotiated.
  *
- * Falls back rather than throwing: this layout also wraps `/api` error pages
- * and `not-found`, which render outside a locale segment. A wrong `lang` there
- * is cosmetic; a crash is not.
+ * `asLocale` falls back rather than throwing: this layout also wraps `/api`
+ * error pages and `not-found`, which render outside a locale segment. A wrong
+ * `lang` there is cosmetic; a crash is not.
  */
 async function resolveLocale() {
-  const locale = await getLocale();
-  return isLocale(locale) ? locale : routing.defaultLocale;
+  return asLocale(await getLocale());
 }
 
 /* Self-hosted by next/font — no runtime request to fonts.googleapis.com.

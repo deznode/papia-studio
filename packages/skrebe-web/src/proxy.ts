@@ -21,13 +21,24 @@ function isApiPath(pathname: string): boolean {
 }
 
 /**
- * Clerk owns the outgoing response, and returns next-intl's response from
- * inside its handler so the locale rewrite survives into it. Returning
- * `undefined` for API paths lets Clerk proceed with its default behaviour.
+ * Locale negotiation, or nothing for API paths.
+ *
+ * One definition of "run i18n unless this is an API route", used by both the
+ * local-mode branch and the Clerk handler. The two used to state the rule
+ * separately, which is how a fifth stage would get it right in one branch and
+ * wrong in the other. `undefined` is the shared "not my business" answer —
+ * Clerk reads it as "proceed with your default", and the local-mode branch
+ * turns it into `NextResponse.next()`.
  */
-const clerk = clerkMiddleware((_auth, request) =>
-  isApiPath(request.nextUrl.pathname) ? undefined : handleI18n(request)
-);
+function handleLocale(request: NextRequest) {
+  return isApiPath(request.nextUrl.pathname) ? undefined : handleI18n(request);
+}
+
+/**
+ * Clerk owns the outgoing response, and returns next-intl's response from
+ * inside its handler so the locale rewrite survives into it.
+ */
+const clerk = clerkMiddleware((_auth, request) => handleLocale(request));
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
   // Use Host header — nextUrl.hostname is always "localhost" on self-hosted (Fly.io)
@@ -44,14 +55,12 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
     return NextResponse.redirect(url, 301);
   }
 
-  const isApi = isApiPath(request.nextUrl.pathname);
-
   // ADR-0012 Principle 2: skip auth on a developer's machine.
   // Stage 2 (locale) runs *before* this bypass — `isLocalMode()` returns early,
   // so negotiating locale afterwards would leave /kea dead in local dev and make
   // the whole feature impossible to test without deploying.
   if (isLocalMode()) {
-    return isApi ? NextResponse.next() : handleI18n(request);
+    return handleLocale(request) ?? NextResponse.next();
   }
 
   // All other requests go through Clerk auth, which folds in locale routing.
@@ -60,8 +69,17 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
 
 export const config = {
   matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    // Skip Next.js internals, the extensionless metadata routes, and all static
+    // files, unless found in search params.
+    //
+    // `opengraph-image`/`twitter-image` are the exception that has to be named:
+    // every other metadata file lands on a path with an extension
+    // (`/icon.svg`, `/apple-icon.png`, `/manifest.webmanifest`) and is caught
+    // by the extension group below. These two do not, so before this exclusion
+    // next-intl rewrote `/opengraph-image` to `/en/opengraph-image` — a path
+    // with no route under `[locale]` — and the card image 404'd for every
+    // shared link, which is the one asset a forwarded WhatsApp link renders.
+    "/((?!_next|opengraph-image|twitter-image|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
     // Always run for API routes
     "/(api|trpc)(.*)",
   ],

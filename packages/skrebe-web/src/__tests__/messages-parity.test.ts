@@ -21,32 +21,25 @@ function loadCatalog(locale: string): Record<string, unknown> {
   return JSON.parse(readFileSync(join(MESSAGES_DIR, `${locale}.json`), "utf8"));
 }
 
-/** Full dotted paths. Arrays are leaves — their contents are copy, not structure. */
-function keyPaths(value: unknown, prefix = ""): string[] {
+/**
+ * Dotted path → leaf value, for every leaf. Arrays are leaves — their contents
+ * are copy, not structure.
+ *
+ * Returns pairs rather than paths alone so the array-length check can read the
+ * value it already walked past, instead of re-descending from the root.
+ */
+function leaves(value: unknown, prefix = ""): [string, unknown][] {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return [prefix];
+    return [[prefix, value]];
   }
   return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) =>
-    keyPaths(v, prefix ? `${prefix}.${k}` : k)
+    leaves(v, prefix ? `${prefix}.${k}` : k)
   );
 }
 
-/** Dotted path → value, for the array-length comparison. */
-function at(catalog: Record<string, unknown>, path: string): unknown {
-  return path
-    .split(".")
-    .reduce<unknown>(
-      (acc, k) =>
-        acc && typeof acc === "object"
-          ? (acc as Record<string, unknown>)[k]
-          : undefined,
-      catalog
-    );
-}
-
 const { defaultLocale, locales } = routing;
-const reference = loadCatalog(defaultLocale);
-const referencePaths = keyPaths(reference);
+const reference = new Map(leaves(loadCatalog(defaultLocale)));
+const referencePaths = [...reference.keys()];
 
 describe("message catalog parity", () => {
   it("has a reference catalog with keys", () => {
@@ -56,31 +49,31 @@ describe("message catalog parity", () => {
   const others = locales.filter((l) => l !== defaultLocale);
 
   describe.each(others)("%s", (locale) => {
-    const catalog = loadCatalog(locale);
-    const paths = keyPaths(catalog);
+    const catalog = new Map(leaves(loadCatalog(locale)));
 
     it(`defines every key in ${defaultLocale}.json`, () => {
       // Report the names, not a count — a count is useless for actually fixing it.
-      const missing = referencePaths.filter((p) => !paths.includes(p));
+      const missing = referencePaths.filter((p) => !catalog.has(p));
       expect(missing).toEqual([]);
     });
 
     it(`defines no key absent from ${defaultLocale}.json`, () => {
       // Catches orphans left behind by a rename on the reference side.
-      const orphaned = paths.filter((p) => !referencePaths.includes(p));
+      const orphaned = [...catalog.keys()].filter((p) => !reference.has(p));
       expect(orphaned).toEqual([]);
     });
 
     it("matches array lengths for array-valued keys", () => {
-      const mismatched = referencePaths
-        .filter((p) => Array.isArray(at(reference, p)))
-        .map((p) => ({
-          path: p,
-          expected: (at(reference, p) as unknown[]).length,
-          actual: Array.isArray(at(catalog, p))
-            ? (at(catalog, p) as unknown[]).length
-            : null,
-        }))
+      const mismatched = [...reference]
+        .filter(([, v]) => Array.isArray(v))
+        .map(([path, v]) => {
+          const actual = catalog.get(path);
+          return {
+            path,
+            expected: (v as unknown[]).length,
+            actual: Array.isArray(actual) ? actual.length : null,
+          };
+        })
         .filter((r) => r.expected !== r.actual);
 
       // `hero.headingLines` renders as two deliberate lines; a locale that

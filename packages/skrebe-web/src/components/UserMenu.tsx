@@ -20,9 +20,11 @@ import {
   User,
   X,
 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+// Both from `@/i18n/navigation`: next-intl's `usePathname` strips the locale
+// prefix, which is what keeps `navLinkClass`'s unprefixed comparisons matching
+// under `/kea`.
+import { Link, usePathname } from "@/i18n/navigation";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { hasAnyApiKey, removeAllApiKeys } from "@/lib/api-key-store";
 import { useQuota } from "@/lib/quota-store";

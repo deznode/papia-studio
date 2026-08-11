@@ -85,7 +85,7 @@
         "action": "Kumesa skrebe",
         "secondaryAction": "Volta di 60 sugundu →"
       },
-      "papiaAsr": {
+      "papia-asr": {
         "name": "Papia ASR",
         "description": "Papia na Kriolu i risibi testu. Inda ta dizenvolvidu — inda ka e algu ki bu pode abri na navigador.",
         "comingSoon": "Ta ben logu"
@@ -107,12 +107,12 @@
         "description": "Paketi di glosariu di komunidadi ki ta djunta na bu raskunhu.",
         "action": "Djobe →"
       },
-      "vscodePapia": {
+      "vscode-papia": {
         "name": "VS Code",
         "description": "Linter ALUPEC ku konsertu rapidu dentu di bu editor VS Code.",
         "action": "Instala →"
       },
-      "papiaCli": {
+      "papia-cli": {
         "name": "papia CLI",
         "description": "Faze linter i valida ortografia di terminal."
       }

@@ -10,10 +10,32 @@ import { defineRouting } from "next-intl/routing";
  * byte-for-byte. Only Kriolu gets a visible `/kea` segment — which is the point,
  * since a Kriolu link has to survive being forwarded into a WhatsApp group.
  */
+/**
+ * The locale cookie's attributes, in one place.
+ *
+ * Both sides write this cookie: `LocaleSwitcher` on a soft switch (next-intl's
+ * own `syncLocaleCookie` early-returns unless `sec-fetch-dest` is `document`,
+ * so a `router.replace` never syncs), and next-intl itself on a document load.
+ * A shared const is what keeps them agreeing — they previously disagreed on
+ * `maxAge`, because next-intl defaults to a *session* cookie while the switcher
+ * wrote a year. The whole point (ADR-0033 §3) is that a bare `papia.studio`
+ * link opened next week still lands in Kriolu.
+ *
+ * `name` and `sameSite` restate next-intl's own defaults deliberately:
+ * `defineRouting` is a pass-through, so anything omitted here would read back
+ * as `undefined` even though the middleware fills it in internally.
+ */
+export const LOCALE_COOKIE = {
+  name: "NEXT_LOCALE",
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: "lax",
+} as const;
+
 export const routing = defineRouting({
   locales: ["en", "kea"],
   defaultLocale: "en",
   localePrefix: "as-needed",
+  localeCookie: LOCALE_COOKIE,
 });
 
 export type Locale = (typeof routing.locales)[number];
@@ -21,6 +43,17 @@ export type Locale = (typeof routing.locales)[number];
 /** Narrowing guard — `request.ts` and the layouts both need it. */
 export function isLocale(value: string): value is Locale {
   return (routing.locales as readonly string[]).includes(value);
+}
+
+/**
+ * Narrow or fall back to the default.
+ *
+ * The layouts and the marketing page all need "a `Locale`, whatever the
+ * request said" — they were each writing the same ternary. Distinct from
+ * `isLocale`, which callers that must **404** on an unknown segment still use.
+ */
+export function asLocale(value: string): Locale {
+  return isLocale(value) ? value : routing.defaultLocale;
 }
 
 /**

@@ -85,7 +85,7 @@
         "action": "Start writing",
         "secondaryAction": "60-second tour →"
       },
-      "papiaAsr": {
+      "papia-asr": {
         "name": "Papia ASR",
         "description": "Speak Kriolu and get text back. Still in development — not yet something you can open in a browser.",
         "comingSoon": "Coming soon"
@@ -107,12 +107,12 @@
         "description": "Community glossary packs that merge into your drafts.",
         "action": "Browse →"
       },
-      "vscodePapia": {
+      "vscode-papia": {
         "name": "VS Code extension",
         "description": "ALUPEC linting and quick fixes inside your editor.",
         "action": "Install →"
       },
-      "papiaCli": {
+      "papia-cli": {
         "name": "papia CLI",
         "description": "Lint and validate orthography from the terminal."
       }

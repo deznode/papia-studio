@@ -7,9 +7,10 @@ const ACTION_CLASS =
 
 /** One of the four tools that support the two that do the work. */
 export function SupportingToolRow({ tool }: { tool: SupportingTool }) {
-  const t = useTranslations("tools");
-  const { Mark, action, messageKey } = tool;
-  const key = (leaf: string) => `supporting.${messageKey}.${leaf}`;
+  // Scoped to this row's own slice of the catalog, so the leaves below are
+  // bare names rather than a hand-built prefix. `id` is the catalog key.
+  const t = useTranslations(`tools.supporting.${tool.id}`);
+  const { Mark, action } = tool;
 
   return (
     <div
@@ -17,11 +18,9 @@ export function SupportingToolRow({ tool }: { tool: SupportingTool }) {
       className="flex flex-wrap items-center gap-3.5 bg-background px-5 py-4 transition-colors duration-150 ease-out hover:bg-background-tertiary"
     >
       <Mark className="size-6 shrink-0" />
-      <h3 className="min-w-[150px] text-[15px] font-semibold">
-        {t(key("name"))}
-      </h3>
+      <h3 className="min-w-[150px] text-[15px] font-semibold">{t("name")}</h3>
       <p className="flex-[1_1_220px] text-[14px] text-foreground-muted">
-        {t(key("description"))}
+        {t("description")}
       </p>
 
       {action.kind === "code" ? (
@@ -41,11 +40,11 @@ export function SupportingToolRow({ tool }: { tool: SupportingTool }) {
           rel="noopener noreferrer"
           className={ACTION_CLASS}
         >
-          {t(key("action"))}
+          {t("action")}
         </a>
       ) : (
         <Link href={action.href} className={ACTION_CLASS}>
-          {t(key("action"))}
+          {t("action")}
         </Link>
       )}
     </div>

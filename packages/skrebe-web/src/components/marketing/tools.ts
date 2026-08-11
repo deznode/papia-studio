@@ -17,18 +17,18 @@ import { MarketplaceIcon } from "@/components/icons/MarketplaceIcon";
  * `tools.featured.*` / `tools.supporting.*` (spec 068). What stays here is what
  * a translation must not change: which icon, which route, which tier, and
  * whether the tool is releasable at all.
+ *
+ * `id` **is** the catalog key — the catalogs are keyed by it verbatim, hyphens
+ * and all (next-intl only treats `.` as a separator). A separate `messageKey`
+ * field used to carry a camelCased copy of the same string, justified as making
+ * a rename "a type error"; typed `string`, it never was one, so it was six
+ * chances to disagree with `id` and no safety in return.
  */
 
 export type Audience = "Translators" | "Diaspora";
 
 interface BaseTool {
   id: string;
-  /**
-   * Key under the tool's catalog tier. Declared rather than derived from `id`:
-   * a string transform would put the failure at runtime, in a locale nobody
-   * ran, instead of here where a rename is a type error.
-   */
-  messageKey: string;
   Mark: ComponentType<{ className?: string }>;
 }
 
@@ -83,7 +83,6 @@ export interface SupportingTool extends BaseTool {
 export const FEATURED_TOOLS: readonly FeaturedTool[] = [
   {
     id: "skrebe",
-    messageKey: "skrebe",
     Mark: SkrebeIcon,
     flagship: true,
     audiences: ["Translators", "Diaspora"],
@@ -94,7 +93,6 @@ export const FEATURED_TOOLS: readonly FeaturedTool[] = [
   },
   {
     id: "papia-asr",
-    messageKey: "papiaAsr",
     Mark: SonuMark,
     waveform: true,
     status: "coming-soon",
@@ -104,19 +102,16 @@ export const FEATURED_TOOLS: readonly FeaturedTool[] = [
 export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
   {
     id: "dictionary",
-    messageKey: "dictionary",
     Mark: DictionaryIcon,
     action: { kind: "link", href: "/dictionary" },
   },
   {
     id: "marketplace",
-    messageKey: "marketplace",
     Mark: MarketplaceIcon,
     action: { kind: "link", href: "/marketplace" },
   },
   {
     id: "vscode-papia",
-    messageKey: "vscodePapia",
     Mark: KTxekaIcon,
     action: {
       kind: "link",
@@ -126,7 +121,6 @@ export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
   },
   {
     id: "papia-cli",
-    messageKey: "papiaCli",
     Mark: CliIcon,
     action: { kind: "code", text: "npm i -g @papia/text-cli" },
   },

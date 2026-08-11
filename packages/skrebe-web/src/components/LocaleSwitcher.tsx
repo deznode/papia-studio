@@ -1,27 +1,35 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { routing, type Locale } from "@/i18n/routing";
+import { LOCALE_COOKIE, routing, type Locale } from "@/i18n/routing";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { useEscapeToClose } from "@/hooks/useEscapeToClose";
 import { cn } from "@/lib/utils";
 
 /**
- * next-intl's own cookie. Written here rather than left to the middleware so
- * the choice survives the *next* unprefixed visit: a reader who switches to
- * Kriolu and later opens a bare `papia.studio` link should still get Kriolu.
+ * next-intl's own cookie, written by hand.
+ *
+ * Still necessary despite next-intl shipping `syncLocaleCookie`: that helper
+ * early-returns unless `sec-fetch-dest` is `document`, so a soft
+ * `router.replace` — which is exactly what `choose()` performs — never syncs.
+ * Writing it here is what makes the choice survive the *next* unprefixed
+ * visit: a reader who switches to Kriolu and later opens a bare
+ * `papia.studio` link should still get Kriolu.
+ *
+ * The attributes come from `routing.localeCookie` rather than being restated,
+ * so this write and next-intl's own agree on name, `maxAge` and `sameSite`.
+ * They previously disagreed: next-intl defaults to a *session* cookie.
  *
  * Not `localStorage` (where theme lives) and not `db.userPreferences` —
  * `proxy.ts` runs before either is readable, and it is the middleware that has
  * to act on the preference. See ADR-0033.
  */
-const COOKIE_NAME = "NEXT_LOCALE";
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-
-export function persistLocale(locale: Locale) {
-  document.cookie = `${COOKIE_NAME}=${locale};path=/;max-age=${COOKIE_MAX_AGE};samesite=lax`;
+function persistLocale(locale: Locale) {
+  const { name, maxAge, sameSite } = LOCALE_COOKIE;
+  document.cookie = `${name}=${locale};path=/;max-age=${maxAge};samesite=${sameSite}`;
 }
 
 interface LocaleSwitcherProps {
@@ -60,18 +68,7 @@ export function LocaleSwitcher({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // Escape closes and returns focus to the trigger — otherwise focus is left
-  // on an element that no longer exists and the tab order restarts.
-  useEffect(() => {
-    if (!open) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscapeToClose(open, () => setOpen(false), buttonRef);
 
   useOnClickOutside(wrapperRef, () => setOpen(false), open, "pointerdown");
 

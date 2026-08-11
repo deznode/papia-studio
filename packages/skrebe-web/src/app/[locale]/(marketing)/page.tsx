@@ -7,7 +7,7 @@ import { HowItWorks } from "@/components/marketing/HowItWorks";
 import { StudioGrid } from "@/components/marketing/StudioGrid";
 import { DocsBand } from "@/components/marketing/DocsBand";
 import { isLocalMode } from "@/lib/local-mode";
-import { OG_LOCALE, isLocale, routing } from "@/i18n/routing";
+import { OG_LOCALE, asLocale } from "@/i18n/routing";
 
 /**
  * Page-level metadata **overrides** the root layout's, so the locale fix has to
@@ -35,7 +35,7 @@ export async function generateMetadata({
       description,
       siteName: "Papia Studio",
       type: "website",
-      locale: OG_LOCALE[isLocale(locale) ? locale : routing.defaultLocale],
+      locale: OG_LOCALE[asLocale(locale)],
       images: ["/opengraph-image"],
     },
     twitter: {

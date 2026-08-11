@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
+import { useEscapeToClose } from "@/hooks/useEscapeToClose";
 import { NAV_LINKS } from "./nav-links";
 
 /**
@@ -27,18 +28,7 @@ export function MobileNavMenu() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // Escape closes and returns focus to the trigger — otherwise focus is left
-  // on an element that no longer exists and the tab order restarts.
-  useEffect(() => {
-    if (!open) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  useEscapeToClose(open, () => setOpen(false), buttonRef);
 
   // `pointerdown`, not the hook's default `mousedown`: this menu only exists
   // below `sm`, so touch is the primary input.

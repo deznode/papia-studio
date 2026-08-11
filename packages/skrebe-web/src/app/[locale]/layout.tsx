@@ -1,8 +1,26 @@
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import { isLocale, routing } from "@/i18n/routing";
 import { HtmlLangSync } from "@/components/HtmlLangSync";
+
+/**
+ * The namespaces that reach a **client** component, and therefore the only
+ * ones worth serializing across the RSC boundary.
+ *
+ * Left to itself, `NextIntlClientProvider` calls `getMessages()` and ships the
+ * whole ~4KB catalog to the browser on every route — while every other
+ * consumer (`Hero`, `StudioGrid`, `MarketingHeader`, …) is a server component
+ * that already rendered its strings to HTML. With `force-dynamic` in the root
+ * layout that payload is re-sent uncached on every request.
+ *
+ * Keep this in sync when a *client* component starts calling `useTranslations`:
+ * a missing namespace throws on render, so the failure is loud and immediate.
+ */
+const CLIENT_NAMESPACES = [
+  "localeSwitcher", // components/LocaleSwitcher.tsx
+  "nav", // components/marketing/MobileNavMenu.tsx
+] as const;
 
 /**
  * The locale segment.
@@ -32,8 +50,13 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
 
+  const messages = await getMessages();
+  const clientMessages = Object.fromEntries(
+    CLIENT_NAMESPACES.map((ns) => [ns, messages[ns]])
+  );
+
   return (
-    <NextIntlClientProvider>
+    <NextIntlClientProvider messages={clientMessages}>
       {/* The root layout gets `<html lang>` right on every server render, but
           it lives above this segment — so a client-side locale change cannot
           update it. This closes that gap. */}

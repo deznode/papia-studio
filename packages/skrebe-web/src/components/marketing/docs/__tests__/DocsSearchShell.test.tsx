@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { screen, cleanup, fireEvent } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { DocsSearchShell, type SearchEntry } from "../DocsSearchShell";
 
 afterEach(cleanup);
@@ -27,7 +28,7 @@ const ENTRIES: SearchEntry[] = [
 ];
 
 function renderShell() {
-  return render(
+  return renderIntl(
     <DocsSearchShell entries={ENTRIES} header={<h1>Skrebe Docs</h1>}>
       <div data-testid="quadrant-grid">the quadrants</div>
     </DocsSearchShell>

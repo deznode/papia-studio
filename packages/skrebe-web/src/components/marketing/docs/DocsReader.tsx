@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ReactNode } from "react";
 import { QuadrantChip } from "@/components/marketing/docs/QuadrantChip";
 import { TocRail, type TocHeading } from "@/components/marketing/docs/TocRail";

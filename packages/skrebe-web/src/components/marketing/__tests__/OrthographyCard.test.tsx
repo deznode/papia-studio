@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { screen, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { OrthographyCard } from "../OrthographyCard";
 import { ORTHOGRAPHY_PAIRS } from "../content";
 
@@ -11,7 +12,7 @@ const EXPECTED_DELAYS = ["0s", "3.5s", "7s", "10.5s"];
 
 describe("OrthographyCard", () => {
   it("renders one pane per orthography pair", () => {
-    const { container } = render(<OrthographyCard />);
+    const { container } = renderIntl(<OrthographyCard />);
     expect(container.querySelectorAll("[data-pane]")).toHaveLength(
       ORTHOGRAPHY_PAIRS.length
     );
@@ -19,7 +20,7 @@ describe("OrthographyCard", () => {
   });
 
   it("renders both spellings of all four pairs", () => {
-    render(<OrthographyCard />);
+    renderIntl(<OrthographyCard />);
     for (const pair of ORTHOGRAPHY_PAIRS) {
       expect(screen.getByText(pair.printed)).toBeTruthy();
       expect(screen.getByText(pair.spoken)).toBeTruthy();
@@ -27,7 +28,7 @@ describe("OrthographyCard", () => {
   });
 
   it("renders each rule with its letters intact across the mono/em runs", () => {
-    const { container } = render(<OrthographyCard />);
+    const { container } = renderIntl(<OrthographyCard />);
     const panes = container.querySelectorAll("[data-pane]");
 
     // The rule is assembled from several elements so the letters under
@@ -46,7 +47,7 @@ describe("OrthographyCard", () => {
   });
 
   it("staggers the panes across the shared cycle", () => {
-    const { container } = render(<OrthographyCard />);
+    const { container } = renderIntl(<OrthographyCard />);
     const panes = container.querySelectorAll<HTMLDivElement>("[data-pane]");
     panes.forEach((pane, i) => {
       expect(pane.style.animationDelay).toBe(EXPECTED_DELAYS[i]);
@@ -54,7 +55,7 @@ describe("OrthographyCard", () => {
   });
 
   it("keeps the ps-pane / ps-strike contract with the reduced-motion CSS", () => {
-    const { container } = render(<OrthographyCard />);
+    const { container } = renderIntl(<OrthographyCard />);
     const panes = container.querySelectorAll("[data-pane]");
 
     // globals.css disables the animation on `.ps-pane` and pins
@@ -73,7 +74,7 @@ describe("OrthographyCard", () => {
   });
 
   it("links to the ALUPEC rules in the dictionary", () => {
-    render(<OrthographyCard />);
+    renderIntl(<OrthographyCard />);
     expect(
       screen
         .getByRole("link", { name: "The ALUPEC rules →" })

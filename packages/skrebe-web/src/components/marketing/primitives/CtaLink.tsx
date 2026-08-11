@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 export interface CtaLinkProps extends Omit<
@@ -46,10 +46,12 @@ function isExternal(href: string): boolean {
 /**
  * Every call-to-action on the marketing surface.
  *
- * Internal hrefs render `next/link` so navigation stays client-side; external
- * ones render a plain anchor carrying `target="_blank"` and — mandatorily —
- * `rel="noopener noreferrer"`. Routing that choice through one component is
- * what keeps a future external link from shipping without the `rel`.
+ * Internal hrefs render next-intl's `Link` so navigation stays client-side
+ * **and keeps the active locale prefix** — a reader on `/kea` who clicks a CTA
+ * must not be dropped into English. External ones render a plain anchor
+ * carrying `target="_blank"` and — mandatorily — `rel="noopener noreferrer"`.
+ * Routing that choice through one component is what keeps a future external
+ * link from shipping without the `rel`, and a future CTA from losing `/kea`.
  *
  * Focus is never signalled by colour alone (FR-021): every variant, including
  * the bare `text` one, shows the app's standard 2px ring.

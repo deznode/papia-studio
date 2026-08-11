@@ -1,5 +1,10 @@
-import Link from "next/link";
-import { ORTHOGRAPHY_CARD, ORTHOGRAPHY_PAIRS } from "./content";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import {
+  ORTHOGRAPHY_CARD_LINK,
+  ORTHOGRAPHY_PAIRS,
+  resolveRuns,
+} from "./content";
 import { Runs } from "./primitives/Runs";
 
 /** Each pane owns a 3.5s window of the shared 14s `ps-cyc` cycle. */
@@ -19,13 +24,18 @@ const PANE_DELAYS = ["0s", "3.5s", "7s", "10.5s"] as const;
  * carry the whole animation, and only the per-pane delay is set here. If they
  * drift, reduced-motion users get four invisible panes and nothing throws;
  * `__tests__/OrthographyCard.test.tsx` is what holds the contract.
+ *
+ * The spellings themselves are never translated — they are the subject of the
+ * card, not its language. Only the explanatory prose comes from the catalog.
  */
 export function OrthographyCard() {
+  const t = useTranslations("orthography");
+
   return (
     <div className="min-w-[300px] flex-[1_1_400px] overflow-hidden rounded-xl border border-border bg-background-secondary p-[clamp(20px,3vw,30px)]">
       <div className="mb-5 flex items-center justify-between font-mono text-[11px] text-foreground-faint">
-        <span>{ORTHOGRAPHY_CARD.headerLeft}</span>
-        <span>{ORTHOGRAPHY_CARD.headerRight}</span>
+        <span>{t("headerLeft")}</span>
+        <span>{t("headerRight")}</span>
       </div>
 
       {/* The panes must be the stage's only children, and pane 1 must be
@@ -52,7 +62,11 @@ export function OrthographyCard() {
               {pair.spoken}
             </div>
             <p className="mt-2.5 text-[13px] text-foreground-muted">
-              <Runs runs={pair.rule} />
+              <Runs
+                runs={resolveRuns(pair.rule, (key) =>
+                  t(`rules.${pair.id}.${key}`)
+                )}
+              />
             </p>
           </div>
         ))}
@@ -60,13 +74,13 @@ export function OrthographyCard() {
 
       <div className="mt-[22px] flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
         <span className="text-[12px] text-foreground-faint">
-          {ORTHOGRAPHY_CARD.footerNote}
+          {t("footerNote")}
         </span>
         <Link
-          href={ORTHOGRAPHY_CARD.footerLink.href}
+          href={ORTHOGRAPHY_CARD_LINK}
           className="text-[12px] font-semibold text-primary transition-colors duration-150 ease-out hover:text-primary-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
         >
-          {ORTHOGRAPHY_CARD.footerLink.label}
+          {t("footerLink")}
         </Link>
       </div>
     </div>

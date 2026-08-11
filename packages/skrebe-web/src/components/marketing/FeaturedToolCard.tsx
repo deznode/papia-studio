@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { FeaturedTool } from "./tools";
 import { Chip } from "./primitives/Chip";
@@ -19,7 +20,10 @@ export function FeaturedToolCard({
   tool: FeaturedTool;
   className?: string;
 }) {
-  const { Mark } = tool;
+  const t = useTranslations("tools");
+  const { Mark, messageKey } = tool;
+  /** This card's own slice of the catalog. */
+  const key = (leaf: string) => `featured.${messageKey}.${leaf}`;
 
   return (
     <HoverCard
@@ -30,20 +34,20 @@ export function FeaturedToolCard({
       <div className="flex flex-wrap items-center gap-2.5">
         <Mark className="size-[34px] shrink-0" />
         <h3 className="text-[19px] font-bold tracking-[-0.015em]">
-          {tool.name}
+          {t(key("name"))}
         </h3>
-        {tool.flagship ? <Chip variant="flagship">FLAGSHIP</Chip> : null}
+        {tool.flagship ? <Chip variant="flagship">{t("flagship")}</Chip> : null}
       </div>
 
       <p className="mt-3.5 max-w-[46ch] text-[15px] leading-[1.55] text-foreground-muted">
-        {tool.description}
+        {t(key("description"))}
       </p>
 
       {tool.audiences ? (
         <div className="mt-3.5 flex flex-wrap gap-2">
           {tool.audiences.map((audience) => (
             <Chip key={audience} variant="audience">
-              {audience}
+              {t(`audiences.${audience}`)}
             </Chip>
           ))}
         </div>
@@ -65,7 +69,7 @@ export function FeaturedToolCard({
           /* An unreleased tool gets a state, not a disabled button: a disabled
              control still reads as "this should work", and the point is that
              there is nothing to click yet. */
-          <Chip variant="soon">Coming soon</Chip>
+          <Chip variant="soon">{t(key("comingSoon"))}</Chip>
         ) : (
           <CtaLink
             href={tool.action.href}
@@ -73,13 +77,13 @@ export function FeaturedToolCard({
             size="md"
             className={tool.hint ? "self-start" : undefined}
           >
-            {tool.action.label}
+            {t(key("action"))}
           </CtaLink>
         )}
 
-        {tool.secondaryAction ? (
-          <CtaLink href={tool.secondaryAction.href} variant="text" size="sm">
-            {tool.secondaryAction.label}
+        {tool.secondaryActionHref ? (
+          <CtaLink href={tool.secondaryActionHref} variant="text" size="sm">
+            {t(key("secondaryAction"))}
           </CtaLink>
         ) : null}
 

@@ -1,0 +1,147 @@
+{
+  "a11y": {
+    "skipToContent": "Salta pa konteudu prinsipal"
+  },
+  "nav": {
+    "tools": "Ferramenta",
+    "howItWorks": "Modi ki e ta funsiona",
+    "docs": "Guia",
+    "openMenu": "Abri menu",
+    "closeMenu": "Fitxa menu"
+  },
+  "footer": {
+    "privacy": "Privasidadi"
+  },
+  "hero": {
+    "eyebrow": "Kabuverdianu · ALUPEC",
+    "headingLines": ["Bu ta papia.", "Nu ta skrebe."],
+    "lead": "Kriolu skrebedu di manera ki el ta soa — na ALUPEC, ortografia ki fazedu pa nos lingua. Papia Studio e un grupu pikinoti di ferramenta di grasa ki ta djuda-u skrebe dretu — voz, skrita, ku un lista di palavra ki tudu nos ta partilha.",
+    "primaryCta": "Abri Skrebe",
+    "secondaryCta": "Odja modi ki linter ta trabadja →",
+    "reassurance": "Sen konta. Sen txavi API. Bu testu ta fika na bu navigador."
+  },
+  "orthography": {
+    "headerLeft": "modi ki ta skrebedu  →  modi ki ta papiadu",
+    "headerRight": "4 regra",
+    "footerNote": "Skrebe ta marka tudu kuatru enkuantu bu ta skrebe.",
+    "footerLink": "Regra di ALUPEC →",
+    "rules": {
+      "chuva": { "gloss": "txuba — ", "tail": " nunka ta entra na ALUPEC" },
+      "coracao": { "gloss": "korason — ka ten ", "middle": ", ka ten " },
+      "peixe": {
+        "gloss": "pexi — letra ",
+        "middle": " ta da son ",
+        "tail": " na Kriolu"
+      },
+      "obrigado": { "gloss": "obrigadu — na fin ", "middle": ", i ka " }
+    }
+  },
+  "verbs": {
+    "papia": {
+      "eyebrow": "PAPIA",
+      "verb": "Papia",
+      "line": "Grava bu voz na Kriolu i risibi testu. Inda ka sta prontu."
+    },
+    "skrebe": {
+      "eyebrow": "SKREBE",
+      "verb": "Skrebe",
+      "line": "Faze un raskunhu di ingles, dipos limpa Kriolu ku un linter na bu ladu."
+    },
+    "dictionary": {
+      "eyebrow": "DISIONARIU",
+      "verb": "Djobe",
+      "line": "Un so lista di palavra tras di tudu ferramenta na studiu."
+    }
+  },
+  "howItWorks": {
+    "heading": "Tres pasu, un paragrafu di kada bes",
+    "sub": "IA ta faze raskunhu, bu ta aprova. Nada ka ta publikadu, nada ka ta gardadu na servidor, nada ka ta koridjidu tras di bu kosta.",
+    "steps": {
+      "paste": {
+        "title": "Kola bu ingles",
+        "body": "O kumesa na Kriolu — dokumentu na un lingua so e normal, ka e un modu limitadu."
+      },
+      "draft": {
+        "title": "Faze un raskunhu",
+        "body": "Un tekla so. Kriolu ta entra na painel di direita na ALUPEC, kuazi senpri na menus di sinku sugundu."
+      },
+      "check": {
+        "title": "Verifika Kriolu",
+        "body": "Letra proibidu, skrita ku influensia purtuges i konflitu di glosariu, grupadu pa gravidadi.",
+        "glossaryPrefers": " · glosariu ta prifiri ",
+        "noForbiddenChars": "Ka ten letra proibidu"
+      }
+    }
+  },
+  "studio": {
+    "heading": "Studiu",
+    "sub": "Seis ferramenta. Dos ta faze trabadju, kuatru ta djuda."
+  },
+  "tools": {
+    "featured": {
+      "skrebe": {
+        "name": "Skrebe",
+        "description": "Un editor markdown ki ta faze raskunhu na Kriolu di bu ingles, dipos ta riviza ALUPEC djuntu ku bo — linter na linha, konsertu rapidu, ku un lista di palavra partilhadu.",
+        "action": "Kumesa skrebe",
+        "secondaryAction": "Volta di 60 sugundu →"
+      },
+      "papiaAsr": {
+        "name": "Papia ASR",
+        "description": "Papia na Kriolu i risibi testu. Inda ta dizenvolvidu — inda ka e algu ki bu pode abri na navigador.",
+        "comingSoon": "Ta ben logu"
+      }
+    },
+    "audiences": {
+      "Translators": "Tradutor",
+      "Diaspora": "Diaspora"
+    },
+    "flagship": "PRINSIPAL",
+    "supporting": {
+      "dictionary": {
+        "name": "Disionariu",
+        "description": "Lista di palavra Kriolu ki tudu ferramenta ta le.",
+        "action": "Djobe →"
+      },
+      "marketplace": {
+        "name": "Merkadu",
+        "description": "Paketi di glosariu di komunidadi ki ta djunta na bu raskunhu.",
+        "action": "Djobe →"
+      },
+      "vscodePapia": {
+        "name": "VS Code",
+        "description": "Linter ALUPEC ku konsertu rapidu dentu di bu editor VS Code.",
+        "action": "Instala →"
+      },
+      "papiaCli": {
+        "name": "papia CLI",
+        "description": "Faze linter i valida ortografia di terminal."
+      }
+    }
+  },
+  "docsBand": {
+    "heading": "Aprende ta faze",
+    "lead": "Guia e kurtu i pratiku: un tutorial pa sigi, reseita pa djobe, ku razon di kada skolha.",
+    "articles": {
+      "trySkrebe": "Prova Skrebe na 60 sugundu",
+      "translateFirst": "Traduzi un dokumentu kompletu",
+      "setupByok": "Konfigura bu propi txavi API (BYOK)"
+    },
+    "contribute": {
+      "eyebrow": "DJUDA-NU MEDJORA",
+      "heading": "Kriolu é nos. Nu skrebe.",
+      "body": "Kada konsertu aseitadu ta volta pa lista di palavra partilhadu. Sudjiri un skrita, djunta un palavra, o manda-nu un gravason — palavra pa palavra.",
+      "primaryCta": "Sudjiri un konsertu",
+      "secondaryCta": "GitHub →"
+    }
+  },
+  "localeSwitcher": {
+    "label": "Lingua",
+    "en": "English",
+    "kea": "Kriolu"
+  },
+  "docsFallback": {
+    "title": "Inda ka sta na Kriolu",
+    "body": "Es artigu inda ka traduzidu. El ta mostradu na ingles.",
+    "link": "Le-l na ingles"
+  }
+}

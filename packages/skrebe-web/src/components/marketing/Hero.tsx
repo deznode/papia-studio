@@ -1,5 +1,6 @@
+import { useTranslations } from "next-intl";
 import { FlagBar } from "@/components/FlagBar";
-import { CONTAINER, GUTTER, HERO } from "./content";
+import { CONTAINER, GUTTER, HERO_LINKS } from "./content";
 import { CtaLink } from "./primitives/CtaLink";
 import { Eyebrow } from "./primitives/Eyebrow";
 import { OrthographyCard } from "./OrthographyCard";
@@ -11,6 +12,11 @@ import { OrthographyCard } from "./OrthographyCard";
  * is no raster image on this page any more.
  */
 export function Hero() {
+  const t = useTranslations("hero");
+  // The break is content, not a wrap. `t.raw` because this key is an array;
+  // the catalog-parity test pins its length per locale for the same reason.
+  const headingLines = t.raw("headingLines") as string[];
+
   return (
     <section
       className={`${CONTAINER} ${GUTTER} flex flex-wrap items-center gap-[clamp(32px,5vw,56px)] pt-[clamp(48px,8vw,88px)] pb-[clamp(40px,6vw,72px)]`}
@@ -19,13 +25,12 @@ export function Hero() {
         <div className="mb-[22px] flex items-center gap-3">
           {/* 72×3px flag bar. Flag colours are reserved to FlagBar. */}
           <FlagBar className="h-[3px] w-[72px] overflow-hidden rounded-[1px]" />
-          <Eyebrow>{HERO.eyebrow}</Eyebrow>
+          <Eyebrow>{t("eyebrow")}</Eyebrow>
         </div>
 
-        {/* The line break is content, not a wrap — each line is its own block
-            so it survives any viewport. */}
+        {/* Each line is its own block so it survives any viewport. */}
         <h1 className="mb-[18px] text-[clamp(38px,5.4vw,60px)] leading-none font-extrabold tracking-[-0.045em] text-balance">
-          {HERO.headingLines.map((line) => (
+          {headingLines.map((line) => (
             <span key={line} className="block">
               {line}
             </span>
@@ -33,19 +38,19 @@ export function Hero() {
         </h1>
 
         <p className="mb-[30px] max-w-[46ch] text-[clamp(16px,1.5vw,18px)] leading-[1.55] text-pretty text-foreground-muted">
-          {HERO.lead}
+          {t("lead")}
         </p>
 
         <div className="mb-[22px] flex flex-wrap items-center gap-[14px]">
-          <CtaLink href={HERO.primaryCta.href} variant="primary" size="lg">
-            {HERO.primaryCta.label}
+          <CtaLink href={HERO_LINKS.primaryCta} variant="primary" size="lg">
+            {t("primaryCta")}
           </CtaLink>
-          <CtaLink href={HERO.secondaryCta.href} variant="text" size="md">
-            {HERO.secondaryCta.label}
+          <CtaLink href={HERO_LINKS.secondaryCta} variant="text" size="md">
+            {t("secondaryCta")}
           </CtaLink>
         </div>
 
-        <p className="text-[13px] text-foreground-faint">{HERO.reassurance}</p>
+        <p className="text-[13px] text-foreground-faint">{t("reassurance")}</p>
       </div>
 
       <OrthographyCard />

@@ -6,7 +6,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 
 const availableUpdatesMock = vi.fn();
 vi.mock("@/hooks/useAvailableUpdates", () => ({
@@ -66,7 +67,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 function renderSidebar(opts: { collapsed?: boolean } = {}) {
-  return render(
+  return renderIntl(
     <Sidebar
       activeBundleId={null}
       onNewBundle={vi.fn()}

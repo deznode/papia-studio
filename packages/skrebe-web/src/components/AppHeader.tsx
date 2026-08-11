@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BrandChip } from "@/components/BrandChip";
 import { NavLinks } from "@/components/NavLinks";
 import { UserMenu } from "@/components/UserMenu";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 
 interface AppHeaderProps {
   actions?: ReactNode;
@@ -22,6 +23,10 @@ export function AppHeader({ actions, onImport }: AppHeaderProps): ReactNode {
 
         <div className="col-start-3 flex items-center gap-1.5 justify-self-end sm:gap-3">
           {actions}
+          {/* `Sidebar` only exists on `/editor`, so without this the other
+              eight app routes would offer a Kriolu reader no way back — FR-006
+              asks for the app header, not just the editor's. */}
+          <LocaleSwitcher className="p-1.5" />
           <UserMenu isCollapsed={true} onImport={onImport} />
         </div>
       </div>

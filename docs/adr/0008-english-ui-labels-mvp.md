@@ -2,7 +2,13 @@
 
 ## Status
 
-Accepted
+**Superseded** by [ADR-0033](0033-kriolu-ui-locale-strategy.md) (2026-08-11).
+
+This ADR deferred localization "post-MVP when user feedback indicates localization priority".
+That condition arrived with the Skrebe launch plan, whose audience is Kriolu-speaking diaspora
+groups. ADR-0033 introduces the i18n infrastructure this one deliberately avoided, and translates
+the marketing surface first; the app chrome ADR-0008 describes is still English pending Waves 2–3,
+so its reasoning remains live for those surfaces until then.
 
 ## Context
 

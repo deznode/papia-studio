@@ -1,0 +1,52 @@
+import type { ReactElement, ReactNode } from "react";
+import { render } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../messages/en.json";
+import kea from "../../messages/kea.json";
+import { routing, type Locale } from "@/i18n/routing";
+
+/**
+ * Renders a marketing component with a real message catalog behind it.
+ *
+ * The components under test are **server** components in production, where
+ * `useTranslations` resolves from the request config. Under vitest they run as
+ * plain client components, so they need the provider — and next-intl's `Link`
+ * needs the locale from it to decide whether to add a `/kea` prefix.
+ *
+ * The real catalogs are used rather than fixtures on purpose: a test that
+ * asserts "Tools" should fail when someone edits `en.json`, because that edit
+ * changes what a visitor reads.
+ */
+
+const CATALOGS = { en, kea } as const satisfies Record<
+  Locale,
+  Record<string, unknown>
+>;
+
+export function IntlHarness({
+  children,
+  locale = routing.defaultLocale,
+}: {
+  children: ReactNode;
+  locale?: Locale;
+}) {
+  return (
+    <NextIntlClientProvider locale={locale} messages={CATALOGS[locale]}>
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+/**
+ * Passed as RTL's `wrapper` rather than wrapped inline, so the returned
+ * `rerender` keeps the provider. Inline wrapping would drop it — `rerender`
+ * replaces the whole tree — and the next render would throw for missing intl
+ * context, a long way from the line that caused it.
+ */
+export function renderIntl(ui: ReactElement, locale: Locale = "en") {
+  return render(ui, {
+    wrapper: ({ children }) => (
+      <IntlHarness locale={locale}>{children}</IntlHarness>
+    ),
+  });
+}

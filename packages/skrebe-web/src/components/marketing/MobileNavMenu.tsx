@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { NAV_LINKS } from "./nav-links";
 
@@ -21,6 +22,7 @@ import { NAV_LINKS } from "./nav-links";
  * codebase rather than two.
  */
 export function MobileNavMenu() {
+  const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -50,8 +52,10 @@ export function MobileNavMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={open ? "Close menu" : "Open menu"}
-        title={open ? "Close menu" : "Open menu"}
+        // One string for both, so a screen reader and a pointer user can never
+        // be told different things about the same control.
+        aria-label={open ? t("closeMenu") : t("openMenu")}
+        title={open ? t("closeMenu") : t("openMenu")}
         // Matches the theme toggle's 32×32 bordered square so the two read as
         // a pair rather than two unrelated controls.
         className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-foreground-muted transition-colors duration-150 ease-out hover:bg-background-tertiary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -68,7 +72,7 @@ export function MobileNavMenu() {
           role="menu"
           className="absolute top-full right-0 z-50 mt-2 flex w-48 flex-col gap-0.5 rounded-lg border border-border bg-background p-1 shadow-xl"
         >
-          {NAV_LINKS.map(({ href, label }) => (
+          {NAV_LINKS.map(({ href, messageKey }) => (
             <Link
               key={href}
               href={href}
@@ -76,7 +80,7 @@ export function MobileNavMenu() {
               onClick={() => setOpen(false)}
               className="rounded-md px-2 py-2 text-[14px] text-foreground transition-colors duration-150 ease-out hover:bg-background-tertiary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
-              {label}
+              {t(messageKey)}
             </Link>
           ))}
         </div>

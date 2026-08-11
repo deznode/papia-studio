@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { screen, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { REPO_URL } from "@/lib/docs/links";
 import PrivacyPage from "./page";
 
@@ -8,20 +9,20 @@ afterEach(cleanup);
 
 describe("PrivacyPage", () => {
   it("renders privacy policy headings and security posture", () => {
-    render(<PrivacyPage />);
+    renderIntl(<PrivacyPage />);
     expect(screen.getByText("Privacy & Security Posture")).toBeTruthy();
     expect(screen.getByText("Security & Governance")).toBeTruthy();
   });
 
   it("highlights core principles: Local-First, BYOK, No Content Analytics", () => {
-    render(<PrivacyPage />);
+    renderIntl(<PrivacyPage />);
     expect(screen.getByText("Local-First Storage")).toBeTruthy();
     expect(screen.getByText("BYOK (Bring Your Own Key)")).toBeTruthy();
     expect(screen.getByText("No Content Analytics")).toBeTruthy();
   });
 
   it("includes all detailed policy sections", () => {
-    render(<PrivacyPage />);
+    renderIntl(<PrivacyPage />);
     expect(screen.getByText("1. Local Storage Architecture")).toBeTruthy();
     expect(screen.getByText("2. AI Model Provider Connections")).toBeTruthy();
     expect(screen.getByText("3. API Key Storage")).toBeTruthy();
@@ -34,7 +35,7 @@ describe("PrivacyPage", () => {
   // claimed AI requests bypassed our servers and that keys were "encrypted".
   // Both were false. These assertions fail if that copy ever comes back.
   it("does not make unbacked claims about request routing or key encryption", () => {
-    const { container } = render(<PrivacyPage />);
+    const { container } = renderIntl(<PrivacyPage />);
     const prose = container.textContent ?? "";
     // Only the affirmative claim is forbidden — "not encrypted at rest" is the
     // accurate disclosure and must keep passing.
@@ -49,7 +50,7 @@ describe("PrivacyPage", () => {
   });
 
   it("links back to main studio and open source repository", () => {
-    render(<PrivacyPage />);
+    renderIntl(<PrivacyPage />);
     const backLink = screen.getByRole("link", {
       name: /← Back to Papia Studio/i,
     });

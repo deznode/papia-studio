@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { MarketingHeader } from "../MarketingHeader";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { IntlHarness } from "@/test/intl";
+import type { Locale } from "@/i18n/routing";
 
 // ThemeProvider reads prefers-color-scheme at mount; jsdom has no matchMedia.
 // `matches: false` pins the initial theme to light, which is what the
@@ -23,11 +25,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderHeader() {
+function renderHeader(locale: Locale = "en") {
   return render(
-    <ThemeProvider>
-      <MarketingHeader />
-    </ThemeProvider>
+    <IntlHarness locale={locale}>
+      <ThemeProvider>
+        <MarketingHeader />
+      </ThemeProvider>
+    </IntlHarness>
   );
 }
 
@@ -93,6 +97,45 @@ describe("MarketingHeader", () => {
     renderHeader();
     // The design moves GitHub to the footer as a text link (T-07).
     expect(screen.queryByRole("link", { name: /github/i })).toBeNull();
+  });
+});
+
+describe("MarketingHeader under /kea", () => {
+  it("reads its labels from the Kriolu catalog", () => {
+    renderHeader("kea");
+    // Not a snapshot of the whole header: these four are the strings a Kriolu
+    // visitor must not find in English (spec 068 FR-004/T-06).
+    expect(screen.getByRole("link", { name: "Ferramenta" })).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Modi ki e ta funsiona" })
+    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Guia" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Abri Skrebe" })).toBeTruthy();
+  });
+
+  it("keeps the /kea prefix on every internal link", () => {
+    renderHeader("kea");
+    // The whole reason internal navigation moved off `next/link`: a reader who
+    // clicks through from /kea must not land in English.
+    expect(
+      screen.getByRole("link", { name: "Ferramenta" }).getAttribute("href")
+      // `/#tools` normalises to `/kea#tools`, not `/kea/#tools` — the landing
+      // page under the prefix, then the fragment.
+    ).toBe("/kea#tools");
+    expect(
+      screen.getByRole("link", { name: "Guia" }).getAttribute("href")
+    ).toBe("/kea/docs");
+    expect(
+      screen.getByRole("link", { name: "Abri Skrebe" }).getAttribute("href")
+    ).toBe("/kea/skrebe");
+    expect(
+      screen.getByRole("link", { name: "Papia Studio" }).getAttribute("href")
+    ).toBe("/kea");
+  });
+
+  it("leaves the product name untranslated", () => {
+    renderHeader("kea");
+    expect(screen.getByRole("link", { name: "Papia Studio" })).toBeTruthy();
   });
 });
 

@@ -62,12 +62,22 @@ async function walkPageRoutes(dir) {
   return out;
 }
 
+/**
+ * The i18n segment is dropped, not wildcarded (ADR-0033).
+ *
+ * `localePrefix: "as-needed"` means the default locale is served with **no**
+ * prefix, so the canonical URL of a page — which is what a doc's
+ * `frontmatter.route` names — has no locale in it. Treating `[locale]` as an
+ * ordinary dynamic segment yields `/*​/editor/*` and fails every route.
+ */
+const LOCALE_SEGMENT = "[locale]";
+
 function pageFileToRoute(filePath) {
   const rel = path.relative(APP_ROOT, filePath);
   const noPage = rel.replace(/\/page\.tsx$/, "").replace(/\\/g, "/");
   const segments = noPage
     .split("/")
-    .filter((s) => s.length > 0 && !/^\(.+\)$/.test(s));
+    .filter((s) => s.length > 0 && !/^\(.+\)$/.test(s) && s !== LOCALE_SEGMENT);
   const normalized = segments.map((s) => (/^\[.+\]$/.test(s) ? "*" : s));
   const route = "/" + normalized.join("/");
   return route === "/" ? "/" : route.replace(/\/+$/, "");

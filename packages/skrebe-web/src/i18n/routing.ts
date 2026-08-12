@@ -1,4 +1,26 @@
+import { hasLocale } from "next-intl";
 import { defineRouting } from "next-intl/routing";
+
+/**
+ * The locale cookie's attributes, in one place.
+ *
+ * next-intl is the only writer — both on a document load (middleware) and on a
+ * soft switch, where `createNavigation`'s `push`/`replace` call its own
+ * `syncLocaleCookie` before navigating. This object is what both paths read, so
+ * there is nothing left to keep in agreement.
+ *
+ * `maxAge` is the reason the object exists at all: next-intl defaults to a
+ * *session* cookie, and ADR-0033 §3 wants a bare `papia.studio` link opened
+ * next week to still land in Kriolu. `name` and `sameSite` restate next-intl's
+ * own defaults deliberately — `defineRouting` is a pass-through, so anything
+ * omitted here reads back as `undefined` even though the middleware fills it in
+ * internally.
+ */
+export const LOCALE_COOKIE = {
+  name: "NEXT_LOCALE",
+  maxAge: 60 * 60 * 24 * 365,
+  sameSite: "lax",
+} as const;
 
 /**
  * The UI locales. `kea` is the ISO 639-3 code for Kabuverdianu — the same code
@@ -10,27 +32,6 @@ import { defineRouting } from "next-intl/routing";
  * byte-for-byte. Only Kriolu gets a visible `/kea` segment — which is the point,
  * since a Kriolu link has to survive being forwarded into a WhatsApp group.
  */
-/**
- * The locale cookie's attributes, in one place.
- *
- * Both sides write this cookie: `LocaleSwitcher` on a soft switch (next-intl's
- * own `syncLocaleCookie` early-returns unless `sec-fetch-dest` is `document`,
- * so a `router.replace` never syncs), and next-intl itself on a document load.
- * A shared const is what keeps them agreeing — they previously disagreed on
- * `maxAge`, because next-intl defaults to a *session* cookie while the switcher
- * wrote a year. The whole point (ADR-0033 §3) is that a bare `papia.studio`
- * link opened next week still lands in Kriolu.
- *
- * `name` and `sameSite` restate next-intl's own defaults deliberately:
- * `defineRouting` is a pass-through, so anything omitted here would read back
- * as `undefined` even though the middleware fills it in internally.
- */
-export const LOCALE_COOKIE = {
-  name: "NEXT_LOCALE",
-  maxAge: 60 * 60 * 24 * 365,
-  sameSite: "lax",
-} as const;
-
 export const routing = defineRouting({
   locales: ["en", "kea"],
   defaultLocale: "en",
@@ -40,9 +41,15 @@ export const routing = defineRouting({
 
 export type Locale = (typeof routing.locales)[number];
 
-/** Narrowing guard — `request.ts` and the layouts both need it. */
-export function isLocale(value: string): value is Locale {
-  return (routing.locales as readonly string[]).includes(value);
+/**
+ * Narrowing guard — used by callers that must **404** on an unknown segment.
+ *
+ * Delegates to next-intl's own `hasLocale`, which takes `unknown`: that is what
+ * lets `request.ts` narrow `string | undefined` in a single expression instead
+ * of testing for `undefined` separately and then re-applying the fallback.
+ */
+export function isLocale(value: unknown): value is Locale {
+  return hasLocale(routing.locales, value);
 }
 
 /**
@@ -50,9 +57,9 @@ export function isLocale(value: string): value is Locale {
  *
  * The layouts and the marketing page all need "a `Locale`, whatever the
  * request said" — they were each writing the same ternary. Distinct from
- * `isLocale`, which callers that must **404** on an unknown segment still use.
+ * `isLocale`, which the 404-ing callers still use directly.
  */
-export function asLocale(value: string): Locale {
+export function asLocale(value: unknown): Locale {
   return isLocale(value) ? value : routing.defaultLocale;
 }
 

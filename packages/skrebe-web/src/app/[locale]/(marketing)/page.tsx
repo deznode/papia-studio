@@ -6,6 +6,7 @@ import { VerbStrip } from "@/components/marketing/VerbStrip";
 import { HowItWorks } from "@/components/marketing/HowItWorks";
 import { StudioGrid } from "@/components/marketing/StudioGrid";
 import { DocsBand } from "@/components/marketing/DocsBand";
+import { getLocale } from "next-intl/server";
 import { isLocalMode } from "@/lib/local-mode";
 import { OG_LOCALE, asLocale } from "@/i18n/routing";
 
@@ -14,15 +15,16 @@ import { OG_LOCALE, asLocale } from "@/i18n/routing";
  * be repeated here — setting it only in the root would have left the landing
  * page, the single most-shared URL, still claiming `en_US` under `/kea`.
  *
+ * Reads `getLocale()` rather than taking `params`, matching the root layout:
+ * the value is the same one next-intl already negotiated, and threading the
+ * segment through only to widen it to `string` and narrow it back was a
+ * round-trip that bought nothing.
+ *
  * The title is a Kriolu tagline in both locales by design; it is the product's
  * name for itself, not a translated string.
  */
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
   const title = "Papia Studio — Bu ta papia. Nu ta skrebe.";
   const description =
     "Tools for Cape Verdean Kriolu — speech, writing, and code.";

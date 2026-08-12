@@ -18,7 +18,13 @@ import { routing, type Locale } from "@/i18n/routing";
  * changes what a visitor reads.
  */
 
-const CATALOGS = { en, kea } as const satisfies Record<
+/**
+ * The real catalogs, keyed by locale. Exported because suites that mock
+ * `next-intl/server` (async server components cannot use the provider) need the
+ * same map — `satisfies Record<Locale, …>` here means adding a third locale is
+ * a type error in one place rather than a silent two-locale-only test there.
+ */
+export const CATALOGS = { en, kea } as const satisfies Record<
   Locale,
   Record<string, unknown>
 >;

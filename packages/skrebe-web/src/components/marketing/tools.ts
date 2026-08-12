@@ -25,7 +25,13 @@ import { MarketplaceIcon } from "@/components/icons/MarketplaceIcon";
  * chances to disagree with `id` and no safety in return.
  */
 
-export type Audience = "Translators" | "Diaspora";
+/**
+ * Catalog keys, not display strings — lowercase slugs like every other id in
+ * this module. They were the English labels, which put an English copy edit
+ * ("Translators" → "For translators") in the position of also having to re-key
+ * both catalogs and change a TypeScript union.
+ */
+export type Audience = "translators" | "diaspora";
 
 interface BaseTool {
   id: string;
@@ -85,7 +91,7 @@ export const FEATURED_TOOLS: readonly FeaturedTool[] = [
     id: "skrebe",
     Mark: SkrebeIcon,
     flagship: true,
-    audiences: ["Translators", "Diaspora"],
+    audiences: ["translators", "diaspora"],
     // The label is deliberately not "Open Skrebe": the header and hero already
     // carry that, and the audit flagged three identical CTAs (P3).
     action: { href: "/skrebe", variant: "primary" },

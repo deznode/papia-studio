@@ -12,13 +12,14 @@ import { isLocale, routing } from "./routing";
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
 
-  if (requested !== undefined && !isLocale(requested)) {
+  // `isLocale` takes `unknown`, so this narrows `string | undefined` in one go.
+  const locale = requested === undefined ? routing.defaultLocale : requested;
+
+  if (!isLocale(locale)) {
     throw new Error(
-      `Unsupported locale "${requested}". Known locales: ${routing.locales.join(", ")}.`
+      `Unsupported locale "${locale}". Known locales: ${routing.locales.join(", ")}.`
     );
   }
-
-  const locale = requested ?? routing.defaultLocale;
 
   return {
     locale,

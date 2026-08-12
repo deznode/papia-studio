@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Drawer } from "@/components/ui/Drawer";
-import { useEscapeToClose } from "@/hooks/useEscapeToClose";
+import { ICON_BUTTON } from "./content";
 import { NAV_LINKS } from "./nav-links";
 
 /** The `sm` breakpoint, restated so the JS gate and the CSS gate agree. */
@@ -46,10 +46,9 @@ export function MobileNavMenu({ children }: MobileNavMenuProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  // `Drawer` closes on Escape too, but does not return focus to the control
-  // that opened it. This does, and `setOpen(false)` is idempotent, so the two
-  // firing together is harmless.
-  useEscapeToClose(open, () => setOpen(false), buttonRef);
+  // Stable identity: `Drawer` lists `onClose` in its Escape effect's deps, so
+  // an inline arrow would re-subscribe the listener on every render.
+  const close = useCallback(() => setOpen(false), []);
 
   // The trigger is hidden by `sm:hidden`, but `useBodyScrollLock` is an effect
   // and does not care about CSS: opening the drawer on a phone and then
@@ -83,7 +82,7 @@ export function MobileNavMenu({ children }: MobileNavMenuProps) {
         title={label}
         // Matches the theme toggle's 32×32 bordered square so the two read as
         // a pair rather than two unrelated controls.
-        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-foreground-muted transition-colors duration-150 ease-out hover:bg-background-tertiary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+        className={ICON_BUTTON}
       >
         {open ? (
           <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
@@ -94,9 +93,10 @@ export function MobileNavMenu({ children }: MobileNavMenuProps) {
 
       <Drawer
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={close}
         side="right"
         ariaLabel={t("menuLabel")}
+        triggerRef={buttonRef}
       >
         {/* The drawer covers the header, and with it the trigger — so the
             panel needs a close control of its own. Backdrop and Escape both
@@ -105,10 +105,10 @@ export function MobileNavMenu({ children }: MobileNavMenuProps) {
         <div className="flex h-[var(--header-h)] shrink-0 items-center justify-end px-3">
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={close}
             aria-label={t("closeMenu")}
             title={t("closeMenu")}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-foreground-muted transition-colors duration-150 ease-out hover:bg-background-tertiary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            className={ICON_BUTTON}
           >
             <X className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
           </button>
@@ -126,7 +126,7 @@ export function MobileNavMenu({ children }: MobileNavMenuProps) {
             <Link
               key={href}
               href={href}
-              onClick={() => setOpen(false)}
+              onClick={close}
               className="rounded-md px-3 py-2.5 text-[15px] text-foreground transition-colors duration-150 ease-out hover:bg-background-tertiary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               {t(messageKey)}
@@ -138,7 +138,7 @@ export function MobileNavMenu({ children }: MobileNavMenuProps) {
             // given an `onClick` directly — the handler sits on the wrapper
             // and catches the click as it bubbles.
             <div
-              onClick={() => setOpen(false)}
+              onClick={close}
               className="mt-3 flex flex-col border-t border-border pt-3"
             >
               {children}

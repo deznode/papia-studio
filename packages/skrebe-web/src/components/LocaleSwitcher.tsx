@@ -1,36 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { LOCALE_COOKIE, routing, type Locale } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { useEscapeToClose } from "@/hooks/useEscapeToClose";
 import { cn } from "@/lib/utils";
-
-/**
- * next-intl's own cookie, written by hand.
- *
- * Still necessary despite next-intl shipping `syncLocaleCookie`: that helper
- * early-returns unless `sec-fetch-dest` is `document`, so a soft
- * `router.replace` — which is exactly what `choose()` performs — never syncs.
- * Writing it here is what makes the choice survive the *next* unprefixed
- * visit: a reader who switches to Kriolu and later opens a bare
- * `papia.studio` link should still get Kriolu.
- *
- * The attributes come from `routing.localeCookie` rather than being restated,
- * so this write and next-intl's own agree on name, `maxAge` and `sameSite`.
- * They previously disagreed: next-intl defaults to a *session* cookie.
- *
- * Not `localStorage` (where theme lives) and not `db.userPreferences` —
- * `proxy.ts` runs before either is readable, and it is the middleware that has
- * to act on the preference. See ADR-0033.
- */
-function persistLocale(locale: Locale) {
-  const { name, maxAge, sameSite } = LOCALE_COOKIE;
-  document.cookie = `${name}=${locale};path=/;max-age=${maxAge};samesite=${sameSite}`;
-}
 
 interface LocaleSwitcherProps {
   className?: string;
@@ -58,7 +35,7 @@ export function LocaleSwitcher({
   strokeWidth,
 }: LocaleSwitcherProps) {
   const t = useTranslations("localeSwitcher");
-  const active = useLocale() as Locale;
+  const active = useLocale();
   const router = useRouter();
   // next-intl's `usePathname` returns the path **without** the locale prefix,
   // which is what makes `/kea/dictionary` ↔ `/dictionary` a one-liner.
@@ -68,15 +45,27 @@ export function LocaleSwitcher({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEscapeToClose(open, () => setOpen(false), buttonRef);
+  // One stable identity for both dismissal hooks. `useOnClickOutside` lists its
+  // handler in its deps, so an inline arrow would tear down and re-add a
+  // `document` listener on every render of the host — and this component now
+  // sits in the editor sidebar, which re-renders on every keystroke.
+  const close = useCallback(() => setOpen(false), []);
 
-  useOnClickOutside(wrapperRef, () => setOpen(false), open, "pointerdown");
+  useEscapeToClose(open, close, buttonRef);
+
+  useOnClickOutside(wrapperRef, close, open, "pointerdown");
 
   function choose(locale: Locale) {
     setOpen(false);
-    persistLocale(locale);
     // Same path, other locale. `replace` rather than `push` so the language
     // switch does not put a duplicate of the current page in the back stack.
+    //
+    // This also persists the choice: `createNavigation`'s handlers call
+    // next-intl's `syncLocaleCookie` with `routing.localeCookie` before
+    // navigating, which is what makes a later bare `papia.studio` visit still
+    // land in Kriolu (ADR-0033 §3). Not `localStorage` (where theme lives) and
+    // not `db.userPreferences` — `proxy.ts` runs before either is readable, and
+    // it is the middleware that has to act on the preference.
     router.replace(pathname, { locale });
   }
 

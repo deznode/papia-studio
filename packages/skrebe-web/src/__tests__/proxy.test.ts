@@ -157,29 +157,28 @@ describe("proxy — matcher", () => {
     config.matcher.some((m) => new RegExp(`^${m}$`).test(pathname));
 
   it.each([
-    // [path, should the middleware run?]
-    ["/", true],
-    ["/skrebe", true],
-    ["/kea/skrebe", true],
-    ["/editor/abc123", true],
-    ["/api/translate", true],
-    ["/trpc/anything", true],
-  ])("runs for %s", (pathname, expected) => {
-    expect(matches(pathname)).toBe(expected);
+    "/",
+    "/skrebe",
+    "/kea/skrebe",
+    "/editor/abc123",
+    "/api/translate",
+    "/trpc/anything",
+  ])("runs for %s", (pathname) => {
+    expect(matches(pathname)).toBe(true);
   });
 
   it.each([
-    ["/_next/static/chunk.js"],
-    ["/favicon.ico"],
-    ["/fonts/inter.woff2"],
-    ["/manifest.webmanifest"],
-    ["/icon.svg"],
-    ["/apple-icon.png"],
+    "/_next/static/chunk.js",
+    "/favicon.ico",
+    "/fonts/inter.woff2",
+    "/manifest.webmanifest",
+    "/icon.svg",
+    "/apple-icon.png",
     // Extensionless metadata routes: no extension to exclude them, and no
     // route under `[locale]` to rewrite them to. A locale rewrite here 404s
     // the OG card on every shared link.
-    ["/opengraph-image"],
-    ["/twitter-image"],
+    "/opengraph-image",
+    "/twitter-image",
   ])("skips %s", (pathname) => {
     expect(matches(pathname)).toBe(false);
   });

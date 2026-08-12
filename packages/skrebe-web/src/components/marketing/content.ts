@@ -25,6 +25,23 @@ export const GUTTER = "px-[clamp(20px,4vw,40px)]";
 export const MUTED_LINK =
   "text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
 
+/**
+ * The header's 32×32 bordered icon square (FR-003) — hamburger, drawer close,
+ * and (via `className`) the locale and theme controls. One string so the four
+ * read as one family, and so a token change is one edit rather than a hunt.
+ */
+export const ICON_BUTTON =
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-foreground-muted transition-colors duration-150 ease-out hover:bg-background-tertiary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
+
+/**
+ * What the locale and theme controls need on top of their own base styles to
+ * match `ICON_BUTTON`'s box: both already ship a padded, transparent-bordered
+ * button, so only the fixed size, the visible border and the muted colour are
+ * overridden. `p-0` beats the sidebar's `p-1.5` so the 16px icon centres.
+ */
+export const ICON_BUTTON_OVERRIDE =
+  "h-8 w-8 shrink-0 border-border p-0 text-foreground-muted";
+
 // ------------------------------------------------------------ marked text
 
 /**

@@ -6,7 +6,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { CtaLink } from "./primitives/CtaLink";
 import { MobileNavMenu } from "./MobileNavMenu";
 import { NAV_LINKS } from "./nav-links";
-import { MUTED_LINK, HERO_LINKS } from "./content";
+import { MUTED_LINK, HERO_LINKS, ICON_BUTTON_OVERRIDE } from "./content";
 
 /**
  * Still a **server** component (the `nav-links.ts` contract): `useTranslations`
@@ -50,17 +50,10 @@ export function MarketingHeader() {
           </Link>
         ))}
 
-        {/* 32×32 bordered squares (FR-003). `p-0` overrides the sidebar's
-            `p-1.5` so the 16px icon centres inside the fixed box. The two
-            device-level preference controls sit together, as a pair. */}
-        <LocaleSwitcher
-          className="h-8 w-8 shrink-0 border-border p-0 text-foreground-muted"
-          strokeWidth={1.8}
-        />
-        <ThemeToggle
-          className="h-8 w-8 shrink-0 border-border p-0 text-foreground-muted"
-          strokeWidth={1.8}
-        />
+        {/* 32×32 bordered squares (FR-003), matching the hamburger's box. The
+            two device-level preference controls sit together, as a pair. */}
+        <LocaleSwitcher className={ICON_BUTTON_OVERRIDE} strokeWidth={1.8} />
+        <ThemeToggle className={ICON_BUTTON_OVERRIDE} strokeWidth={1.8} />
 
         {/* Deliberately the *same* key and href as the hero's primary CTA:
             these are one call to action shown twice, which is why the Skrebe

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi, beforeEach } from "vitest";
 import { screen, cleanup, fireEvent } from "@testing-library/react";
-import { renderIntl } from "@/test/intl";
+import { renderIntl, CATALOGS } from "@/test/intl";
+import { routing, type Locale } from "@/i18n/routing";
 import { LocaleSwitcher } from "../LocaleSwitcher";
 
 /**
@@ -29,12 +30,17 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-/** The trigger's name is chrome, so it differs per locale. */
-const TRIGGER_NAME = { en: "Language", kea: "Lingua" } as const;
+/**
+ * The trigger's name is chrome, so it differs per locale — read from the
+ * catalog under test rather than restated, which would be a third copy of a
+ * string `en.json`/`kea.json` already own.
+ */
+const triggerName = (locale: Locale) =>
+  CATALOGS[locale].localeSwitcher.label as string;
 
-function open(locale: "en" | "kea" = "en") {
+function open(locale: Locale = routing.defaultLocale) {
   renderIntl(<LocaleSwitcher />, locale);
-  fireEvent.click(screen.getByRole("button", { name: TRIGGER_NAME[locale] }));
+  fireEvent.click(screen.getByRole("button", { name: triggerName(locale) }));
 }
 
 describe("LocaleSwitcher", () => {
@@ -78,11 +84,18 @@ describe("LocaleSwitcher", () => {
     expect(replace).toHaveBeenCalledWith("/dictionary", { locale: "kea" });
   });
 
-  it("writes the NEXT_LOCALE cookie so a later unprefixed visit honours it", () => {
-    open("en");
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Kriolu" }));
+  it("persists the choice for long enough to matter on a later visit", () => {
+    // The cookie itself is written by next-intl: `createNavigation`'s `replace`
+    // calls `syncLocaleCookie(routing.localeCookie, …)` before navigating, and
+    // the delegation is asserted above. What is ours to get wrong is the
+    // *config* — next-intl defaults to a **session** cookie, which would make a
+    // bare `papia.studio` link opened next week fall back to English and defeat
+    // ADR-0033 §3.
+    expect(routing.localeCookie).toMatchObject({
+      name: "NEXT_LOCALE",
+      maxAge: 60 * 60 * 24 * 365,
+    });
     // Cookie, not localStorage — `proxy.ts` runs before localStorage exists.
-    expect(document.cookie).toContain("NEXT_LOCALE=kea");
   });
 
   it("closes the menu once a language is chosen", () => {

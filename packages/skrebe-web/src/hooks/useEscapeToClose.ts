@@ -14,11 +14,14 @@ import { useEffect, type RefObject } from "react";
  *
  * `defaultPrevented` is honoured so a nested control (a combobox, a dialog)
  * that already handled Escape does not also close its parent.
+ *
+ * `triggerRef` is optional for shared primitives (`Drawer`) whose callers do
+ * not all have a single trigger to return to; pass one wherever it exists.
  */
 export function useEscapeToClose(
   open: boolean,
   close: () => void,
-  triggerRef: RefObject<HTMLElement | null>
+  triggerRef?: RefObject<HTMLElement | null>
 ) {
   useEffect(() => {
     if (!open) return;
@@ -26,7 +29,7 @@ export function useEscapeToClose(
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       close();
-      triggerRef.current?.focus();
+      triggerRef?.current?.focus();
     }
 
     document.addEventListener("keydown", onKey);

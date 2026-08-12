@@ -93,8 +93,8 @@
       }
     },
     "audiences": {
-      "Translators": "Tradutor",
-      "Diaspora": "Diaspora"
+      "translators": "Tradutor",
+      "diaspora": "Diaspora"
     },
     "flagship": "PRINSIPAL",
     "supporting": {

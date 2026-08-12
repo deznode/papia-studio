@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useLocale } from "next-intl";
-import { HTML_LANG, isLocale } from "@/i18n/routing";
+import { HTML_LANG } from "@/i18n/routing";
 
 /**
  * Keeps `<html lang>` truthful across **client-side** locale changes.
@@ -23,8 +23,14 @@ export function HtmlLangSync() {
   const locale = useLocale();
 
   useEffect(() => {
-    if (!isLocale(locale)) return;
-    document.documentElement.lang = HTML_LANG[locale];
+    const next = HTML_LANG[locale];
+    // The server render already set this correctly, so the mount-time pass is
+    // always a no-op; only a client-side locale change has work to do. This
+    // component sits in the layout wrapping every route, so skipping the
+    // write rather than repeating it is worth the line.
+    if (document.documentElement.lang !== next) {
+      document.documentElement.lang = next;
+    }
   }, [locale]);
 
   return null;

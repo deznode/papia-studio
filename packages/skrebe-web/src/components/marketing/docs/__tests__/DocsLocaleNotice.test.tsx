@@ -1,40 +1,36 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup, screen } from "@testing-library/react";
+import { createTranslator } from "next-intl";
 import { DocsLocaleNotice } from "../DocsLocaleNotice";
-import en from "../../../../../messages/en.json";
-import kea from "../../../../../messages/kea.json";
+import { CATALOGS } from "@/test/intl";
+import type { Locale } from "@/i18n/routing";
 
 /**
  * The notice is an async server component, so it is invoked directly and its
  * returned element rendered — `render(<DocsLocaleNotice />)` would hand React a
  * promise.
  */
-const locale = vi.hoisted(() => ({ current: "kea" as "en" | "kea" }));
+const locale = vi.hoisted(() => ({ current: "kea" as Locale }));
 
-/**
- * Values are `unknown` rather than `string`: the catalogs are not uniformly
- * flat — `hero.headingLines` is an array.
- */
-const CATALOGS: Record<
-  "en" | "kea",
-  Record<string, Record<string, unknown>>
-> = {
-  en,
-  kea,
-};
-
+// `createTranslator` rather than a hand-rolled `catalog[ns][key]` lookup: the
+// real resolver handles nesting and ICU, so this mock cannot pass on a message
+// shape the app would fail on.
 vi.mock("next-intl/server", () => ({
   getLocale: async () => locale.current,
-  getTranslations: async (namespace: string) => {
-    const catalog = CATALOGS[locale.current];
-    return (key: string) => String(catalog[namespace]![key]);
-  },
+  getTranslations: async (namespace: string) =>
+    createTranslator({
+      locale: locale.current,
+      messages: CATALOGS[locale.current],
+      // The mock's signature is `string` (that is what the component passes);
+      // `createTranslator` narrows to the catalog's own namespace union.
+      namespace: namespace as "docsFallback",
+    }),
 }));
 
 afterEach(cleanup);
 
-async function renderNotice(activeLocale: "en" | "kea") {
+async function renderNotice(activeLocale: Locale) {
   locale.current = activeLocale;
   const el = await DocsLocaleNotice({
     quadrant: "tutorial",

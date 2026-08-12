@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useBodyScrollLock } from "@/hooks/useBodyScrollLock";
+import { useEscapeToClose } from "@/hooks/useEscapeToClose";
 
 /**
  * How long the panel stays mounted after `open` goes false, so the closing
@@ -24,6 +25,14 @@ interface DrawerProps {
    * "Navigation" is simply wrong under `/kea`.
    */
   ariaLabel?: string;
+  /**
+   * The control that opened the drawer. Escape returns focus to it.
+   *
+   * Optional only for callers that have no single trigger; pass it whenever
+   * one exists. Without it, dismissing with the keyboard unmounts the focused
+   * node and the tab order restarts at the top of the document.
+   */
+  triggerRef?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -43,6 +52,7 @@ export function Drawer({
   side = "left",
   width = "280px",
   ariaLabel = "Navigation",
+  triggerRef,
 }: DrawerProps) {
   const [mounted, setMounted] = useState(open);
   const [prevOpen, setPrevOpen] = useState(open);
@@ -58,17 +68,11 @@ export function Drawer({
 
   useBodyScrollLock(open);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+  // The shared dismissal hook rather than a private keydown effect: every
+  // drawer then returns focus to its trigger, which this component used not to
+  // do — and consumers stopped needing to stack a second Escape listener of
+  // their own on top (the marketing nav did exactly that).
+  useEscapeToClose(open, onClose, triggerRef);
 
   // Unmount once the closing frames have played. Reopening mid-close clears
   // the pending timer through this effect's cleanup, so a fast toggle lands

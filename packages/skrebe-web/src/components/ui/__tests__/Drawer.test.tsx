@@ -173,8 +173,49 @@ describe("Drawer", () => {
         <div>Content</div>
       </Drawer>
     );
-    fireEvent.keyDown(window, { key: "Escape" });
+    // Dispatched at `document`, which is where a real keypress passes on its
+    // way up from the focused element. (It used to be fired at `window` —
+    // above `document`, so it never reached a document-level listener.)
+    fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns focus to the trigger it was given", () => {
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    const triggerRef = { current: trigger };
+
+    render(
+      <Drawer open={true} onClose={() => {}} triggerRef={triggerRef}>
+        <div>Content</div>
+      </Drawer>
+    );
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    // Without this, dismissing with the keyboard unmounts the focused node and
+    // the tab order restarts at the top of the document.
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
+
+  it("ignores an Escape a nested control already handled", () => {
+    const onClose = vi.fn();
+    render(
+      <Drawer open={true} onClose={onClose}>
+        <div>Content</div>
+      </Drawer>
+    );
+
+    // `defaultPrevented` is read-only — it has to be produced by a real
+    // `preventDefault()`. A capture-phase listener stands in for the nested
+    // control (a combobox, a confirm dialog) that consumed the key first; the
+    // event then reaches the drawer's own document listener already handled.
+    const consume = (e: KeyboardEvent) => e.preventDefault();
+    document.addEventListener("keydown", consume, true);
+    fireEvent.keyDown(document.body, { key: "Escape", cancelable: true });
+    document.removeEventListener("keydown", consume, true);
+
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("locks body scroll when open", () => {

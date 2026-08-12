@@ -8,6 +8,9 @@ import { routing } from "./routing";
  * `/kea` keeps their prefix when they click through. These work in **server**
  * components, which is what lets `MarketingHeader` stay a server component
  * (see the contract documented in `components/marketing/nav-links.ts`).
+ *
+ * `createNavigation` also returns `redirect` and `getPathname`; they are left
+ * undestructured until something needs them, so the barrel names only what the
+ * app actually imports.
  */
-export const { Link, redirect, usePathname, useRouter, getPathname } =
-  createNavigation(routing);
+export const { Link, usePathname, useRouter } = createNavigation(routing);

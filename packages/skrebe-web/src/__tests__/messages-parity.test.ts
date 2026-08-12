@@ -2,6 +2,15 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { routing } from "@/i18n/routing";
+import { FEATURED_TOOLS, SUPPORTING_TOOLS } from "@/components/marketing/tools";
+import { NAV_LINKS } from "@/components/marketing/nav-links";
+import {
+  DOCS_BAND_ARTICLES,
+  HOW_IT_WORKS_STEPS,
+  ORTHOGRAPHY_PAIRS,
+  VERB_IDS,
+  type RunSlot,
+} from "@/components/marketing/content";
 
 /**
  * Every locale catalog must expose exactly the same key set.
@@ -80,5 +89,95 @@ describe("message catalog parity", () => {
       // collapses it to one silently changes the layout.
       expect(mismatched).toEqual([]);
     });
+  });
+});
+
+/**
+ * The **other** half of the contract: data ids that double as catalog keys.
+ *
+ * `tools.ts` dropped its `messageKey` field on the grounds that, typed
+ * `string`, it was never the type error it claimed to be — leaving `id` **is**
+ * the catalog key as a convention with nothing behind it. Neither the compiler
+ * nor the parity block above can catch it: `t()` is called through template
+ * literals (`` t(`steps.${step.id}.title`) ``), and both catalogs staying
+ * perfectly in sync with each other says nothing about whether either one
+ * still matches the data. Rename `docsBand.articles.setupByok`, add a seventh
+ * tool, or typo an `OrthographyPair.id`, and the page renders the literal
+ * dotted path where a sentence belongs.
+ *
+ * Checked against the reference catalog only — `kea.json` is held to it by the
+ * parity block, so one is enough.
+ */
+const runSlotKeys = (slots: readonly RunSlot[]) =>
+  slots.flatMap((slot) => ("from" in slot ? [slot.from] : []));
+
+/**
+ * Mirrors what each component actually asks for, conditionals included — a
+ * `coming-soon` tool is read for `comingSoon` and never `action`, so asserting
+ * both would demand dead copy and asserting neither would miss the live key.
+ */
+const DERIVED_KEYS: string[] = [
+  ...NAV_LINKS.map((l) => `nav.${l.messageKey}`),
+
+  // VerbStrip
+  ...VERB_IDS.flatMap((id) => [
+    `verbs.${id}.eyebrow`,
+    `verbs.${id}.verb`,
+    `verbs.${id}.line`,
+  ]),
+
+  // FeaturedToolCard
+  ...FEATURED_TOOLS.flatMap((tool) => [
+    `tools.featured.${tool.id}.name`,
+    `tools.featured.${tool.id}.description`,
+    ...(tool.action ? [`tools.featured.${tool.id}.action`] : []),
+    ...(tool.status === "coming-soon"
+      ? [`tools.featured.${tool.id}.comingSoon`]
+      : []),
+    ...(tool.secondaryActionHref
+      ? [`tools.featured.${tool.id}.secondaryAction`]
+      : []),
+    ...(tool.audiences ?? []).map((a) => `tools.audiences.${a}`),
+  ]),
+
+  // SupportingToolRow — the `code` action renders literal data, not a label.
+  ...SUPPORTING_TOOLS.flatMap((tool) => [
+    `tools.supporting.${tool.id}.name`,
+    `tools.supporting.${tool.id}.description`,
+    ...(tool.action.kind === "link"
+      ? [`tools.supporting.${tool.id}.action`]
+      : []),
+  ]),
+
+  // DocsBand — the article title is the leaf itself.
+  ...DOCS_BAND_ARTICLES.map((a) => `docsBand.articles.${a.id}`),
+
+  // HowItWorks
+  ...HOW_IT_WORKS_STEPS.flatMap((step) => [
+    `howItWorks.steps.${step.id}.title`,
+    `howItWorks.steps.${step.id}.body`,
+    ...(step.evidence.kind === "severity"
+      ? step.evidence.rows.flatMap((row) =>
+          runSlotKeys(row.runs).map((k) => `howItWorks.steps.${step.id}.${k}`)
+        )
+      : []),
+  ]),
+
+  // OrthographyCard
+  ...ORTHOGRAPHY_PAIRS.flatMap((pair) =>
+    runSlotKeys(pair.rule).map((k) => `orthography.rules.${pair.id}.${k}`)
+  ),
+];
+
+describe("data ids resolve to catalog keys", () => {
+  it("derives keys from every id-bearing module", () => {
+    // Guards the guard: an import that silently became empty would make the
+    // assertion below vacuously true.
+    expect(DERIVED_KEYS.length).toBeGreaterThan(30);
+  });
+
+  it(`every derived key exists in ${defaultLocale}.json`, () => {
+    const missing = DERIVED_KEYS.filter((path) => !reference.has(path));
+    expect(missing).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { screen, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { QUADRANTS, type Quadrant } from "@/lib/docs/types";
 import type { DocListEntry } from "@/lib/docs/types";
 import { QuadrantSection } from "../QuadrantSection";
@@ -50,7 +51,7 @@ const FIXTURE: Record<Quadrant, DocListEntry[]> = {
 };
 
 function renderHub() {
-  return render(
+  return renderIntl(
     <>
       <h1>Skrebe Docs</h1>
       {QUADRANTS.map((quadrant) => (
@@ -100,7 +101,7 @@ describe("Docs hub", () => {
     expect(screen.getByText("NEW HERE")).toBeTruthy();
 
     cleanup();
-    render(
+    renderIntl(
       <QuadrantSection
         quadrant="explanation"
         description="grown up"

@@ -1,4 +1,5 @@
-import { CONTAINER, GUTTER, STUDIO } from "./content";
+import { useTranslations } from "next-intl";
+import { CONTAINER, GUTTER } from "./content";
 import { FEATURED_TOOLS, SUPPORTING_TOOLS, type FeaturedToolId } from "./tools";
 import { FeaturedToolCard } from "./FeaturedToolCard";
 import { SupportingToolRow } from "./SupportingToolRow";
@@ -19,6 +20,8 @@ const FEATURED_FLEX: Record<FeaturedToolId, string> = {
 
 /** The tiered tool grid. Replaces the flat, scattered six-card ToolGrid. */
 export function StudioGrid() {
+  const t = useTranslations("studio");
+
   return (
     <section
       id="tools"
@@ -26,9 +29,9 @@ export function StudioGrid() {
     >
       <div className="mb-[clamp(24px,3vw,34px)] flex flex-wrap items-baseline justify-between gap-3">
         <h2 className="text-[clamp(24px,3vw,30px)] font-bold tracking-[-0.025em]">
-          {STUDIO.heading}
+          {t("heading")}
         </h2>
-        <span className="text-[13px] text-foreground-faint">{STUDIO.sub}</span>
+        <span className="text-[13px] text-foreground-faint">{t("sub")}</span>
       </div>
 
       <div className="flex flex-wrap gap-[clamp(16px,2.5vw,20px)]">

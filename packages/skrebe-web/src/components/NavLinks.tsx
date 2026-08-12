@@ -1,8 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+// `usePathname` from the same module as `Link`, deliberately: next-intl's
+// returns the path **without** the locale prefix, so the unprefixed hrefs in
+// `NAV_ITEMS` still match under `/kea`. Next's own returns `/kea/skrebe`, and
+// every `startsWith` below would go false — no nav item ever marked active.
+import { Link, usePathname } from "@/i18n/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
 import { useSavedCatalogUrl } from "@/hooks/useSavedCatalogUrl";

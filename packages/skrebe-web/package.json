@@ -48,6 +48,7 @@
     "lucide-react": "^1.28.0",
     "nanoid": "^5.1.16",
     "next": "^16.2.12",
+    "next-intl": "^4.13.6",
     "next-mdx-remote": "^6.0.0",
     "picomatch": "^4.0.5",
     "react": "^19.2.8",

@@ -1,4 +1,5 @@
-import { CONTAINER, GUTTER, HOW_IT_WORKS } from "./content";
+import { useTranslations } from "next-intl";
+import { CONTAINER, GUTTER, HOW_IT_WORKS_STEPS, resolveRuns } from "./content";
 import { EvidenceBlock } from "./primitives/EvidenceBlock";
 import { Runs } from "./primitives/Runs";
 
@@ -14,6 +15,8 @@ const dotColor = {
  * about it.
  */
 export function HowItWorks() {
+  const t = useTranslations("howItWorks");
+
   return (
     <section
       id="how"
@@ -21,14 +24,14 @@ export function HowItWorks() {
     >
       <div className={`${CONTAINER} ${GUTTER}`}>
         <h2 className="text-[clamp(24px,3vw,30px)] font-bold tracking-[-0.025em]">
-          {HOW_IT_WORKS.heading}
+          {t("heading")}
         </h2>
         <p className="mt-3 max-w-[56ch] text-[16px] leading-[1.55] text-foreground-muted">
-          {HOW_IT_WORKS.sub}
+          {t("sub")}
         </p>
 
         <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-[clamp(16px,2.5vw,24px)]">
-          {HOW_IT_WORKS.steps.map((step) => (
+          {HOW_IT_WORKS_STEPS.map((step) => (
             <div
               key={step.number}
               className="flex flex-col gap-3 rounded-xl border border-border bg-card p-[26px]"
@@ -36,9 +39,11 @@ export function HowItWorks() {
               <span className="font-mono text-[12px] text-foreground-faint">
                 {step.number}
               </span>
-              <h3 className="text-[17px] font-semibold">{step.title}</h3>
+              <h3 className="text-[17px] font-semibold">
+                {t(`steps.${step.id}.title`)}
+              </h3>
               <p className="text-[14px] leading-[1.55] text-foreground-muted">
-                {step.body}
+                {t(`steps.${step.id}.body`)}
               </p>
 
               {step.evidence.kind === "text" ? (
@@ -54,7 +59,12 @@ export function HowItWorks() {
                         className={`size-1.5 flex-none rounded-full ${dotColor[row.severity]}`}
                       />
                       <span className="text-[12.5px] leading-[1.45] text-foreground-muted">
-                        <Runs runs={row.runs} markClassName="text-foreground" />
+                        <Runs
+                          runs={resolveRuns(row.runs, (key) =>
+                            t(`steps.${step.id}.${key}`)
+                          )}
+                          markClassName="text-foreground"
+                        />
                       </span>
                     </div>
                   ))}

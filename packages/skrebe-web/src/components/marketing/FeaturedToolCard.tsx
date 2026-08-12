@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { FeaturedTool } from "./tools";
 import { Chip } from "./primitives/Chip";
@@ -19,6 +20,10 @@ export function FeaturedToolCard({
   tool: FeaturedTool;
   className?: string;
 }) {
+  // Two scopes: this card's own slice, and the shared `flagship`/`audiences`
+  // labels that every featured card draws from. `id` is the catalog key.
+  const t = useTranslations(`tools.featured.${tool.id}`);
+  const tShared = useTranslations("tools");
   const { Mark } = tool;
 
   return (
@@ -30,20 +35,22 @@ export function FeaturedToolCard({
       <div className="flex flex-wrap items-center gap-2.5">
         <Mark className="size-[34px] shrink-0" />
         <h3 className="text-[19px] font-bold tracking-[-0.015em]">
-          {tool.name}
+          {t("name")}
         </h3>
-        {tool.flagship ? <Chip variant="flagship">FLAGSHIP</Chip> : null}
+        {tool.flagship ? (
+          <Chip variant="flagship">{tShared("flagship")}</Chip>
+        ) : null}
       </div>
 
       <p className="mt-3.5 max-w-[46ch] text-[15px] leading-[1.55] text-foreground-muted">
-        {tool.description}
+        {t("description")}
       </p>
 
       {tool.audiences ? (
         <div className="mt-3.5 flex flex-wrap gap-2">
           {tool.audiences.map((audience) => (
             <Chip key={audience} variant="audience">
-              {audience}
+              {tShared(`audiences.${audience}`)}
             </Chip>
           ))}
         </div>
@@ -65,7 +72,7 @@ export function FeaturedToolCard({
           /* An unreleased tool gets a state, not a disabled button: a disabled
              control still reads as "this should work", and the point is that
              there is nothing to click yet. */
-          <Chip variant="soon">Coming soon</Chip>
+          <Chip variant="soon">{t("comingSoon")}</Chip>
         ) : (
           <CtaLink
             href={tool.action.href}
@@ -73,13 +80,13 @@ export function FeaturedToolCard({
             size="md"
             className={tool.hint ? "self-start" : undefined}
           >
-            {tool.action.label}
+            {t("action")}
           </CtaLink>
         )}
 
-        {tool.secondaryAction ? (
-          <CtaLink href={tool.secondaryAction.href} variant="text" size="sm">
-            {tool.secondaryAction.label}
+        {tool.secondaryActionHref ? (
+          <CtaLink href={tool.secondaryActionHref} variant="text" size="sm">
+            {t("secondaryAction")}
           </CtaLink>
         ) : null}
 

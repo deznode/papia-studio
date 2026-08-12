@@ -1,8 +1,10 @@
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { DocsReader } from "@/components/marketing/docs/DocsReader";
+import { DocsLocaleNotice } from "@/components/marketing/docs/DocsLocaleNotice";
 import { mdxComponents } from "@/lib/docs/mdx-components";
 import { getDocBySlug, getNextInQuadrant, listDocs } from "@/lib/docs";
 import { isQuadrant, type Quadrant } from "@/lib/docs/types";
@@ -16,10 +18,14 @@ interface ArticlePageProps {
 
 export async function generateStaticParams() {
   const entries = await listDocs();
-  return entries.map((entry) => ({
-    quadrant: entry.quadrant,
-    slug: entry.slug,
-  }));
+  // Locale × quadrant × slug — the `[locale]` segment above adds a dimension.
+  return routing.locales.flatMap((locale) =>
+    entries.map((entry) => ({
+      locale,
+      quadrant: entry.quadrant,
+      slug: entry.slug,
+    }))
+  );
 }
 
 export async function generateMetadata({
@@ -58,6 +64,10 @@ export default async function DocArticlePage({ params }: ArticlePageProps) {
       readingTime={estimateReadingTime(doc.content)}
       editUrl={docEditUrl(doc.quadrant, doc.slug)}
     >
+      {/* Before the article, not after it: a reader must know what they are
+          looking at before they read 800 words of it. `editUrl` above still
+          points at the English GitHub source — that *is* the source. */}
+      <DocsLocaleNotice quadrant={doc.quadrant} slug={doc.slug} />
       <MDXRemote
         source={doc.content}
         components={mdxComponents}

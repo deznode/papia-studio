@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import path from "path";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -64,4 +65,9 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/* Wraps, never rewrites: the CSP array above is load-bearing (Clerk origins and
+   the `127.0.0.1:8000` sidecar origin from ADR-0027 §3), so the plugin is applied
+   to the finished config rather than the config being restructured around it. */
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withNextIntl(nextConfig);

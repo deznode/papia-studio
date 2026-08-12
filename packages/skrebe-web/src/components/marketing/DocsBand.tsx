@@ -1,11 +1,17 @@
-import Link from "next/link";
-import { CONTAINER, DOCS_BAND, GUTTER } from "./content";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import {
+  CONTAINER,
+  CONTRIBUTE_LINKS,
+  DOCS_BAND_ARTICLES,
+  GUTTER,
+} from "./content";
 import { CtaLink } from "./primitives/CtaLink";
 import { Eyebrow } from "./primitives/Eyebrow";
 
 /** The closing band: what to read first, and how to give something back. */
 export function DocsBand() {
-  const { contribute } = DOCS_BAND;
+  const t = useTranslations("docsBand");
 
   return (
     <section
@@ -17,14 +23,14 @@ export function DocsBand() {
       >
         <div className="flex-[1_1_340px]">
           <h2 className="text-[clamp(22px,2.6vw,28px)] font-bold tracking-[-0.025em]">
-            {DOCS_BAND.heading}
+            {t("heading")}
           </h2>
           <p className="mt-3 max-w-[46ch] text-[16px] leading-[1.55] text-foreground-muted">
-            {DOCS_BAND.lead}
+            {t("lead")}
           </p>
 
           <div className="mt-6 flex flex-col gap-0.5">
-            {DOCS_BAND.articles.map((article) => (
+            {DOCS_BAND_ARTICLES.map((article) => (
               <Link
                 key={article.href}
                 href={article.href}
@@ -34,7 +40,7 @@ export function DocsBand() {
                   {article.index}
                 </span>
                 <span className="text-[14px] font-semibold text-foreground">
-                  {article.title}
+                  {t(`articles.${article.id}`)}
                 </span>
               </Link>
             ))}
@@ -42,27 +48,27 @@ export function DocsBand() {
         </div>
 
         <div className="flex-[1_1_320px] rounded-xl border border-border bg-card p-[clamp(22px,3vw,28px)]">
-          <Eyebrow>{contribute.eyebrow}</Eyebrow>
+          <Eyebrow>{t("contribute.eyebrow")}</Eyebrow>
           <h3 className="mt-3 text-[18px] font-bold tracking-[-0.015em]">
-            {contribute.heading}
+            {t("contribute.heading")}
           </h3>
           <p className="mt-3 text-[15px] leading-[1.55] text-foreground-muted">
-            {contribute.body}
+            {t("contribute.body")}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3.5">
             <CtaLink
-              href={contribute.primaryCta.href}
+              href={CONTRIBUTE_LINKS.primaryCta}
               variant="secondary"
               size="md"
             >
-              {contribute.primaryCta.label}
+              {t("contribute.primaryCta")}
             </CtaLink>
             <CtaLink
-              href={contribute.secondaryCta.href}
+              href={CONTRIBUTE_LINKS.secondaryCta}
               variant="text"
               size="sm"
             >
-              {contribute.secondaryCta.label}
+              {t("contribute.secondaryCta")}
             </CtaLink>
           </div>
         </div>

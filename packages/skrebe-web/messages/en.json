@@ -1,0 +1,148 @@
+{
+  "a11y": {
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "tools": "Tools",
+    "howItWorks": "How it works",
+    "docs": "Docs",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menuLabel": "Menu"
+  },
+  "footer": {
+    "privacy": "Privacy"
+  },
+  "hero": {
+    "eyebrow": "Kabuverdianu · ALUPEC",
+    "headingLines": ["Bu ta papia.", "Nu ta skrebe."],
+    "lead": "Kriolu written the way it sounds — in ALUPEC, the orthography made for the language. Papia Studio is a small set of free tools that get it right for you — speech, writing, and a wordlist we all share.",
+    "primaryCta": "Open Skrebe",
+    "secondaryCta": "See how the linter works →",
+    "reassurance": "No account. No API key. Your text stays in your browser."
+  },
+  "orthography": {
+    "headerLeft": "as printed  →  as spoken",
+    "headerRight": "4 rules",
+    "footerNote": "Skrebe underlines all four as you type.",
+    "footerLink": "The ALUPEC rules →",
+    "rules": {
+      "chuva": { "gloss": "rain — ", "tail": " is never ALUPEC" },
+      "coracao": { "gloss": "heart — no ", "middle": ", no " },
+      "peixe": {
+        "gloss": "fish — ",
+        "middle": " carries the ",
+        "tail": " sound"
+      },
+      "obrigado": { "gloss": "thank you — final ", "middle": ", not " }
+    }
+  },
+  "verbs": {
+    "papia": {
+      "eyebrow": "PAPIA",
+      "verb": "Talk",
+      "line": "Record Kriolu speech and get text back. In development."
+    },
+    "skrebe": {
+      "eyebrow": "SKREBE",
+      "verb": "Write",
+      "line": "Draft from English, then polish the Kriolu with a linter at your side."
+    },
+    "dictionary": {
+      "eyebrow": "DICTIONARY",
+      "verb": "Look up",
+      "line": "One shared wordlist behind every tool in the studio."
+    }
+  },
+  "howItWorks": {
+    "heading": "Three steps, one paragraph at a time",
+    "sub": "AI drafts, you approve. Nothing is published, saved to a server, or corrected behind your back.",
+    "steps": {
+      "paste": {
+        "title": "Paste your English",
+        "body": "Or start in Kriolu — monolingual documents are first-class, not a stripped-down mode."
+      },
+      "draft": {
+        "title": "Make a draft",
+        "body": "One keystroke. The Kriolu streams into the right pane in ALUPEC, usually in under five seconds."
+      },
+      "check": {
+        "title": "Check my Kriolu",
+        "body": "Forbidden characters, Portuguese-interfered spellings and glossary conflicts, grouped by severity.",
+        "glossaryPrefers": " · glossary prefers ",
+        "noForbiddenChars": "No forbidden characters"
+      }
+    }
+  },
+  "studio": {
+    "heading": "The studio",
+    "sub": "Six tools. Two do the work, four support them."
+  },
+  "tools": {
+    "featured": {
+      "skrebe": {
+        "name": "Skrebe",
+        "description": "A markdown editor that drafts Kriolu from your English, then proofreads the ALUPEC with you — inline linting, quick fixes, and a shared word list.",
+        "action": "Start writing",
+        "secondaryAction": "60-second tour →"
+      },
+      "papia-asr": {
+        "name": "Papia ASR",
+        "description": "Speak Kriolu and get text back. Still in development — not yet something you can open in a browser.",
+        "comingSoon": "Coming soon"
+      }
+    },
+    "audiences": {
+      "translators": "Translators",
+      "diaspora": "Diaspora"
+    },
+    "flagship": "FLAGSHIP",
+    "supporting": {
+      "dictionary": {
+        "name": "Dictionary",
+        "description": "The Kriolu wordlist every tool reads from.",
+        "action": "Browse →"
+      },
+      "marketplace": {
+        "name": "Marketplace",
+        "description": "Community glossary packs that merge into your drafts.",
+        "action": "Browse →"
+      },
+      "vscode-papia": {
+        "name": "VS Code extension",
+        "description": "ALUPEC linting and quick fixes inside your editor.",
+        "action": "Install →"
+      },
+      "papia-cli": {
+        "name": "papia CLI",
+        "description": "Lint and validate orthography from the terminal."
+      }
+    }
+  },
+  "docsBand": {
+    "heading": "Learn it by doing",
+    "lead": "The docs are short and task-shaped: a tutorial to follow, recipes to look up, and the reasoning behind the choices.",
+    "articles": {
+      "trySkrebe": "Try Skrebe in 60 seconds",
+      "translateFirst": "Translate your first document end-to-end",
+      "setupByok": "Set up your own API key (BYOK)"
+    },
+    "contribute": {
+      "eyebrow": "HELP US IMPROVE",
+      "heading": "Kriolu e nos. Nu skrebe.",
+      "body": "Every accepted fix goes back into the shared wordlist. Suggest a spelling, add a word, or send us a recording — word by word.",
+      "primaryCta": "Suggest a fix",
+      "secondaryCta": "GitHub →"
+    }
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "kea": "Kriolu"
+  },
+  "docsFallback": {
+    "title": "Not in Kriolu yet",
+    "body": "This article has not been translated yet. It is shown in English.",
+    "link": "Read it in English"
+  }
+}

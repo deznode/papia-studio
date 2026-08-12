@@ -1,9 +1,12 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { FlagBar } from "@/components/FlagBar";
 import { REPO_URL } from "@/lib/docs/links";
 import { CONTAINER, GUTTER, MUTED_LINK } from "./content";
 
 export function Footer() {
+  const t = useTranslations();
+
   return (
     <footer className="mt-auto">
       {/* Full-bleed and flush — no radius, no gutter. This is the one place
@@ -16,15 +19,19 @@ export function Footer() {
           © {new Date().getFullYear()} Papia Studio
         </span>
         <div className="flex flex-wrap items-center gap-[18px] text-[13px]">
+          {/* The first two reuse the header's labels rather than declaring
+              their own — they are the same two destinations, and a second
+              catalog entry is a second place for them to drift. */}
           <Link href="/docs" className={MUTED_LINK}>
-            Docs
+            {t("nav.docs")}
           </Link>
           <Link href="/#tools" className={MUTED_LINK}>
-            Tools
+            {t("nav.tools")}
           </Link>
           <Link href="/privacy" className={MUTED_LINK}>
-            Privacy
+            {t("footer.privacy")}
           </Link>
+          {/* A proper noun — not translated, so not in the catalog. */}
           <a
             href={REPO_URL}
             target="_blank"

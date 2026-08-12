@@ -1,5 +1,6 @@
+import { routing } from "@/i18n/routing";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import {
   QUADRANTS,
@@ -14,7 +15,11 @@ interface QuadrantPageProps {
 }
 
 export async function generateStaticParams() {
-  return QUADRANTS.map((quadrant) => ({ quadrant }));
+  // The `[locale]` segment sits above this one, so the params are the product
+  // of both — returning `quadrant` alone would under-declare the route.
+  return routing.locales.flatMap((locale) =>
+    QUADRANTS.map((quadrant) => ({ locale, quadrant }))
+  );
 }
 
 export async function generateMetadata({

@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { UserMenu } from "@/components/UserMenu";
 import { SkrebeIcon } from "@/components/icons/SkrebeIcon";
 import { useAvailableUpdates } from "@/hooks/useAvailableUpdates";
@@ -277,6 +278,7 @@ function SidebarFooter({
         <>
           <UserMenu isCollapsed={false} />
           <div className="flex items-center gap-1">
+            <LocaleSwitcher className="p-1.5" />
             <ThemeToggle className="p-1.5" />
             <Link
               href="/settings"

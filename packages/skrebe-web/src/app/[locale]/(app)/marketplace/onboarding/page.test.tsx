@@ -6,7 +6,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, screen, waitFor } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import userEvent from "@testing-library/user-event";
 import type {
   CatalogIndex,
@@ -17,7 +18,11 @@ import type {
 // Router mock — capture replace/push so we can assert navigation intent.
 const replaceMock = vi.fn();
 const pushMock = vi.fn();
-vi.mock("next/navigation", () => ({
+// Spreads the real module: next-intl's `Link` imports `redirect` from here,
+// so a mock that defines only the three hooks this test drives now breaks any
+// component rendering a locale-aware link.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
   useRouter: () => ({ replace: replaceMock, push: pushMock }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/marketplace/onboarding",
@@ -147,7 +152,7 @@ describe("MarketplaceOnboardingPage", () => {
       error: null,
       refetch: vi.fn(),
     });
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
     expect(screen.getByText(/Loading catalog/i)).toBeTruthy();
   });
 
@@ -162,7 +167,7 @@ describe("MarketplaceOnboardingPage", () => {
       error: null,
       refetch: vi.fn(),
     });
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
     expect(screen.getByRole("checkbox", { name: /health/i })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: /education/i })).toBeTruthy();
     expect(screen.getByRole("checkbox", { name: /tech/i })).toBeTruthy();
@@ -177,7 +182,7 @@ describe("MarketplaceOnboardingPage", () => {
       error: null,
       refetch: vi.fn(),
     });
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
 
     await user.click(screen.getByRole("button", { name: /^skip$/i }));
 
@@ -222,7 +227,7 @@ describe("MarketplaceOnboardingPage", () => {
       makeInstalled(entry.name)
     );
 
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
 
     await user.click(screen.getByRole("checkbox", { name: /health/i }));
     await user.click(screen.getByRole("checkbox", { name: /tech/i }));
@@ -272,7 +277,7 @@ describe("MarketplaceOnboardingPage", () => {
     });
     installPresetMock.mockResolvedValue(makeInstalled("Health Basics"));
 
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
     await user.click(screen.getByRole("checkbox", { name: /health/i }));
     await user.click(screen.getByRole("button", { name: /^continue$/i }));
 
@@ -298,7 +303,7 @@ describe("MarketplaceOnboardingPage", () => {
       refetch: vi.fn(),
     });
 
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
     await user.click(screen.getByRole("checkbox", { name: /tech/i }));
     await user.click(screen.getByRole("button", { name: /^continue$/i }));
 
@@ -323,7 +328,7 @@ describe("MarketplaceOnboardingPage", () => {
       refetch: vi.fn(),
     });
 
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
 
     // First render uses the `??` fallback because the async getCatalogUrl
     // hasn't resolved yet; once it resolves, useCatalog is re-invoked with
@@ -343,7 +348,7 @@ describe("MarketplaceOnboardingPage", () => {
       error: null,
       refetch: vi.fn(),
     });
-    render(<MarketplaceOnboardingPage />);
+    renderIntl(<MarketplaceOnboardingPage />);
 
     await user.click(screen.getByRole("button", { name: /^continue$/i }));
 

@@ -512,6 +512,84 @@
 }
 
 /* ============================================
+   DRAWER ENTER / EXIT
+   Not one of the three marketing motion primitives above — this belongs to
+   the `ui/Drawer` primitive, and keyframes have to be global.
+
+   The direction comes from `--drawer-offset`, set inline by the component, so
+   one pair of keyframes serves both sides. `both` holds the start frame
+   before the first tick and the end frame after the last, which is what stops
+   a right-hand drawer flashing at rest position on the frame it mounts.
+
+   `DRAWER_MS` in `Drawer.tsx` mirrors these durations: the component keeps the
+   panel mounted for exactly that long so the closing frames can play. Change
+   the two together.
+   ============================================ */
+@keyframes drawer-slide-in {
+  from {
+    transform: translateX(var(--drawer-offset));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawer-slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--drawer-offset));
+  }
+}
+
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawer-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The iOS-style decelerate curve: fast off the mark, long settle. A
+   symmetrical ease reads as sluggish at this distance. */
+.drawer-panel {
+  animation: drawer-slide-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.drawer-panel[data-closing="true"] {
+  animation-name: drawer-slide-out;
+}
+
+.drawer-backdrop {
+  animation: drawer-fade-in 220ms ease-out both;
+}
+
+.drawer-backdrop[data-closing="true"] {
+  animation-name: drawer-fade-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Not `animation: none` — the panel would then sit at its `from` frame,
+     i.e. off-screen, and never appear. Collapsing the duration keeps the end
+     state and removes the travel. */
+  .drawer-panel,
+  .drawer-backdrop {
+    animation-duration: 1ms;
+  }
+}
+
+/* ============================================
    UTILITY: hidden scrollbar
    Usage: overflow-x-auto no-scrollbar
    ============================================ */

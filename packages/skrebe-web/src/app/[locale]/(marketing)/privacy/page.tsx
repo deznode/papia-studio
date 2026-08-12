@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { CONTAINER, GUTTER, MUTED_LINK } from "@/components/marketing/content";
 import { CtaLink } from "@/components/marketing/primitives/CtaLink";
 import { Eyebrow } from "@/components/marketing/primitives/Eyebrow";

@@ -12,14 +12,29 @@ import { MarketplaceIcon } from "@/components/icons/MarketplaceIcon";
  * The flat six-card grid this replaces gave the CLI the same visual weight as
  * the editor most visitors came for. The split into two lists is the point of
  * the redesign: two tools do the work, four support them.
+ *
+ * Names, descriptions and action labels live in `messages/{locale}.json` under
+ * `tools.featured.*` / `tools.supporting.*` (spec 068). What stays here is what
+ * a translation must not change: which icon, which route, which tier, and
+ * whether the tool is releasable at all.
+ *
+ * `id` **is** the catalog key — the catalogs are keyed by it verbatim, hyphens
+ * and all (next-intl only treats `.` as a separator). A separate `messageKey`
+ * field used to carry a camelCased copy of the same string, justified as making
+ * a rename "a type error"; typed `string`, it never was one, so it was six
+ * chances to disagree with `id` and no safety in return.
  */
 
-export type Audience = "Translators" | "Diaspora";
+/**
+ * Catalog keys, not display strings — lowercase slugs like every other id in
+ * this module. They were the English labels, which put an English copy edit
+ * ("Translators" → "For translators") in the position of also having to re-key
+ * both catalogs and change a TypeScript union.
+ */
+export type Audience = "translators" | "diaspora";
 
 interface BaseTool {
   id: string;
-  name: string;
-  description: string;
   Mark: ComponentType<{ className?: string }>;
 }
 
@@ -33,8 +48,8 @@ interface FeaturedToolBase extends BaseTool {
   audiences?: readonly Audience[];
   /** Whether the card shows the animated level meter. Papia ASR only. */
   waveform?: boolean;
-  /** The text link beside the action. */
-  secondaryAction?: { label: string; href: string };
+  /** Where the text link beside the action goes; its label is `secondaryAction`. */
+  secondaryActionHref?: string;
   /** Mono keyboard hint, in place of a secondary action. */
   hint?: string;
 }
@@ -52,7 +67,6 @@ export type FeaturedTool = FeaturedToolBase &
   (
     | {
         action: {
-          label: string;
           href: string;
           variant: "primary" | "secondary";
         };
@@ -64,35 +78,27 @@ export type FeaturedTool = FeaturedToolBase &
 export interface SupportingTool extends BaseTool {
   /**
    * Most rows end in a link; the CLI row ends in an install command, which is
-   * not a link and must not be styled as one.
+   * not a link and must not be styled as one — nor translated, which is why
+   * its text stays here while the link labels moved to the catalog.
    */
   action:
-    | { kind: "link"; label: string; href: string; external?: boolean }
+    | { kind: "link"; href: string; external?: boolean }
     | { kind: "code"; text: string };
 }
 
 export const FEATURED_TOOLS: readonly FeaturedTool[] = [
   {
     id: "skrebe",
-    name: "Skrebe",
-    description:
-      "A markdown editor that drafts Kriolu from your English, then proofreads the ALUPEC with you — inline linting, quick fixes, and a shared word list.",
     Mark: SkrebeIcon,
     flagship: true,
-    audiences: ["Translators", "Diaspora"],
-    // Deliberately not "Open Skrebe": the header and hero already carry that
-    // label, and the audit flagged three identical CTAs (P3).
-    action: { label: "Start writing", href: "/skrebe", variant: "primary" },
-    secondaryAction: {
-      label: "60-second tour →",
-      href: "/docs/tutorial/try-skrebe-in-60-seconds",
-    },
+    audiences: ["translators", "diaspora"],
+    // The label is deliberately not "Open Skrebe": the header and hero already
+    // carry that, and the audit flagged three identical CTAs (P3).
+    action: { href: "/skrebe", variant: "primary" },
+    secondaryActionHref: "/docs/tutorial/try-skrebe-in-60-seconds",
   },
   {
     id: "papia-asr",
-    name: "Papia ASR",
-    description:
-      "Speak Kriolu and get text back. Still in development — not yet something you can open in a browser.",
     Mark: SonuMark,
     waveform: true,
     status: "coming-soon",
@@ -102,34 +108,25 @@ export const FEATURED_TOOLS: readonly FeaturedTool[] = [
 export const SUPPORTING_TOOLS: readonly SupportingTool[] = [
   {
     id: "dictionary",
-    name: "Dictionary",
-    description: "The Kriolu wordlist every tool reads from.",
     Mark: DictionaryIcon,
-    action: { kind: "link", label: "Browse →", href: "/dictionary" },
+    action: { kind: "link", href: "/dictionary" },
   },
   {
     id: "marketplace",
-    name: "Marketplace",
-    description: "Community glossary packs that merge into your drafts.",
     Mark: MarketplaceIcon,
-    action: { kind: "link", label: "Browse →", href: "/marketplace" },
+    action: { kind: "link", href: "/marketplace" },
   },
   {
     id: "vscode-papia",
-    name: "VS Code extension",
-    description: "ALUPEC linting and quick fixes inside your editor.",
     Mark: KTxekaIcon,
     action: {
       kind: "link",
-      label: "Install →",
       href: "https://marketplace.visualstudio.com/items?itemName=joaquimscosta.vscode-papia",
       external: true,
     },
   },
   {
     id: "papia-cli",
-    name: "papia CLI",
-    description: "Lint and validate orthography from the terminal.",
     Mark: CliIcon,
     action: { kind: "code", text: "npm i -g @papia/text-cli" },
   },

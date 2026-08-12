@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { BookOpen, ChevronRight } from "lucide-react";
 
 import { SettingsCard, SettingsRow } from "./SettingsCard";

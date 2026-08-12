@@ -14,7 +14,8 @@
  * swap.
  */
 import { beforeEach, describe, it, expect, vi, afterEach } from "vitest";
-import { render, fireEvent, cleanup } from "@testing-library/react";
+import { fireEvent, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 
 // MobileTabBar pulls `useAvailableUpdates` to drive the Marketplace overflow
 // badge (spec-043 T-21). Mock it so the test stays isolated from the Dexie
@@ -84,7 +85,7 @@ const defaultProps = {
 
 describe("MobileTabBar — mode-invariant chrome", () => {
   it("renders 5 tabs in fixed order: Proofread, Issues, Glossary, Dictionary, More", () => {
-    const { getAllByRole } = render(<MobileTabBar {...defaultProps} />);
+    const { getAllByRole } = renderIntl(<MobileTabBar {...defaultProps} />);
     const tabs = getAllByRole("tab");
     const labels = tabs.map((t) => t.getAttribute("aria-label"));
     expect(labels).toEqual([
@@ -97,13 +98,13 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it('has role="tablist" on container', () => {
-    const { container } = render(<MobileTabBar {...defaultProps} />);
+    const { container } = renderIntl(<MobileTabBar {...defaultProps} />);
     const tablist = container.querySelector('[role="tablist"]');
     expect(tablist).toBeTruthy();
   });
 
   it("shows correct tab labels including Proofread", () => {
-    const { container } = render(<MobileTabBar {...defaultProps} />);
+    const { container } = renderIntl(<MobileTabBar {...defaultProps} />);
     const text = container.textContent;
     expect(text).toContain("Proofread");
     expect(text).toContain("Issues");
@@ -115,7 +116,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it("marks active panel tab as selected", () => {
-    const { getAllByRole } = render(
+    const { getAllByRole } = renderIntl(
       <MobileTabBar {...defaultProps} activePanel="glossary" />
     );
     const tabs = getAllByRole("tab");
@@ -132,7 +133,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
 
   it("calls onTogglePanel when a tab is clicked", () => {
     const onToggle = vi.fn();
-    const { getAllByRole } = render(
+    const { getAllByRole } = renderIntl(
       <MobileTabBar {...defaultProps} onTogglePanel={onToggle} />
     );
     const tabs = getAllByRole("tab");
@@ -145,7 +146,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
 
   it("calls onTogglePanel('proofread') when the Proofread tab is clicked", () => {
     const onToggle = vi.fn();
-    const { getAllByRole } = render(
+    const { getAllByRole } = renderIntl(
       <MobileTabBar {...defaultProps} onTogglePanel={onToggle} />
     );
     const tabs = getAllByRole("tab");
@@ -157,7 +158,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it("shows a warning-pill issue badge when the document has only warnings", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <MobileTabBar {...defaultProps} issuesSummary={summaryOf(0, 5)} />
     );
     const badge = container.querySelector(".text-warning-foreground");
@@ -168,7 +169,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   // Guards the review finding that the tab bar showed a fixed warning pill
   // while IssuesPanel's header rendered destructive for the same document.
   it("escalates the issue badge to destructive when errors are present", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <MobileTabBar {...defaultProps} issuesSummary={summaryOf(2, 3)} />
     );
     expect(container.querySelector(".text-warning-foreground")).toBeNull();
@@ -178,7 +179,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it("shows a primary-pill proofread badge with proofreadProposalCount", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <MobileTabBar {...defaultProps} proofreadProposalCount={3} />
     );
     const badge = container.querySelector(".text-primary-foreground");
@@ -187,7 +188,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it("hides badges when counts are 0", () => {
-    const { container } = render(
+    const { container } = renderIntl(
       <MobileTabBar
         {...defaultProps}
         issuesSummary={null}
@@ -199,7 +200,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it("opens More popover and shows History + Review Log when More is clicked", () => {
-    const { getAllByRole, getByText } = render(
+    const { getAllByRole, getByText } = renderIntl(
       <MobileTabBar {...defaultProps} versionCount={7} reviewLogCount={12} />
     );
     const tabs = getAllByRole("tab");
@@ -213,7 +214,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
 
   it("calls onTogglePanel for History from popover", () => {
     const onToggle = vi.fn();
-    const { getAllByRole, getByText } = render(
+    const { getAllByRole, getByText } = renderIntl(
       <MobileTabBar
         {...defaultProps}
         onTogglePanel={onToggle}
@@ -231,7 +232,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
 
   it("calls onTogglePanel for Review Log from popover", () => {
     const onToggle = vi.fn();
-    const { getAllByRole, getByText } = render(
+    const { getAllByRole, getByText } = renderIntl(
       <MobileTabBar
         {...defaultProps}
         onTogglePanel={onToggle}
@@ -248,7 +249,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it("marks More tab as selected when an overflow panel (History or Review Log) is active", () => {
-    const { getAllByRole, rerender } = render(
+    const { getAllByRole, rerender } = renderIntl(
       <MobileTabBar {...defaultProps} activePanel="history" />
     );
     let tabs = getAllByRole("tab");
@@ -265,7 +266,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
 
   // ── spec-043 T-21 ────────────────────────────────────────────────
   it("exposes Marketplace as a link under the More popover", () => {
-    const { getAllByRole, getByLabelText } = render(
+    const { getAllByRole, getByLabelText } = renderIntl(
       <MobileTabBar {...defaultProps} />
     );
     const tabs = getAllByRole("tab");
@@ -284,7 +285,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
       count: 4,
       isLoading: false,
     });
-    const { getAllByRole, getByLabelText } = render(
+    const { getAllByRole, getByLabelText } = renderIntl(
       <MobileTabBar {...defaultProps} />
     );
     const tabs = getAllByRole("tab");
@@ -297,7 +298,7 @@ describe("MobileTabBar — mode-invariant chrome", () => {
   });
 
   it("does not show a badge on Marketplace when count is 0", () => {
-    const { getAllByRole, getByLabelText } = render(
+    const { getAllByRole, getByLabelText } = renderIntl(
       <MobileTabBar {...defaultProps} />
     );
     const tabs = getAllByRole("tab");

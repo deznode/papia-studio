@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { screen, cleanup } from "@testing-library/react";
+import { renderIntl } from "@/test/intl";
 import { StudioGrid } from "../StudioGrid";
 import { FEATURED_TOOLS, SUPPORTING_TOOLS } from "../tools";
 
@@ -8,7 +9,7 @@ afterEach(cleanup);
 
 describe("StudioGrid", () => {
   it("renders the two tiers at their designed counts", () => {
-    const { container } = render(<StudioGrid />);
+    const { container } = renderIntl(<StudioGrid />);
     expect(container.querySelectorAll("[data-tool-card]")).toHaveLength(2);
     expect(container.querySelectorAll("[data-tool-row]")).toHaveLength(4);
     expect(FEATURED_TOOLS).toHaveLength(2);
@@ -16,12 +17,12 @@ describe("StudioGrid", () => {
   });
 
   it("badges Skrebe as the flagship", () => {
-    render(<StudioGrid />);
+    renderIntl(<StudioGrid />);
     expect(screen.getByText("FLAGSHIP")).toBeTruthy();
   });
 
   it("gives each tool a distinct action label", () => {
-    render(<StudioGrid />);
+    renderIntl(<StudioGrid />);
     // The audit found three identical "Open Skrebe" CTAs (P3). The header and
     // hero keep that label; every card here must say something else.
     expect(screen.getByRole("link", { name: "Start writing" })).toBeTruthy();
@@ -37,18 +38,18 @@ describe("StudioGrid", () => {
     // straight into a dead tool — the same failure UX-001 was raised to
     // prevent, one surface over.
     it("offers no way to click into the tool", () => {
-      const { container } = render(<StudioGrid />);
+      const { container } = renderIntl(<StudioGrid />);
       expect(screen.queryByRole("link", { name: "Start talking" })).toBeNull();
       expect(container.querySelector('a[href="/papia"]')).toBeNull();
     });
 
     it("marks the card coming soon", () => {
-      render(<StudioGrid />);
+      renderIntl(<StudioGrid />);
       expect(screen.getByText("Coming soon")).toBeTruthy();
     });
 
     it("does not claim the tool works today", () => {
-      render(<StudioGrid />);
+      renderIntl(<StudioGrid />);
       const card = document.querySelector('[data-tool-card="papia-asr"]');
       expect(card).toBeTruthy();
       // "offline, on your own machine" read as a shipped capability.
@@ -56,7 +57,7 @@ describe("StudioGrid", () => {
     });
 
     it("keeps the card itself, so the studio still reads as a suite", () => {
-      const { container } = render(<StudioGrid />);
+      const { container } = renderIntl(<StudioGrid />);
       expect(
         container.querySelector('[data-tool-card="papia-asr"]')
       ).toBeTruthy();
@@ -64,21 +65,21 @@ describe("StudioGrid", () => {
   });
 
   it("renders the CLI install command as a command, not a link", () => {
-    const { container } = render(<StudioGrid />);
+    const { container } = renderIntl(<StudioGrid />);
     const code = container.querySelector("code");
     expect(code?.textContent).toBe("npm i -g @papia/text-cli");
     expect(code?.closest("a")).toBeNull();
   });
 
   it("sends external actions to a new tab with rel protection", () => {
-    render(<StudioGrid />);
+    renderIntl(<StudioGrid />);
     const install = screen.getByRole("link", { name: "Install →" });
     expect(install.getAttribute("target")).toBe("_blank");
     expect(install.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
   it("no longer rotates or scatters any element", () => {
-    const { container } = render(<StudioGrid />);
+    const { container } = renderIntl(<StudioGrid />);
     // P2-3: the old ToolGrid gave every card an inline rotate/translate, which
     // read as decoration rather than affordance. Nothing here may carry one.
     for (const el of container.querySelectorAll<HTMLElement>("*")) {
@@ -87,7 +88,7 @@ describe("StudioGrid", () => {
   });
 
   it("keeps the ps-bar contract with the reduced-motion CSS", () => {
-    const { container } = render(<StudioGrid />);
+    const { container } = renderIntl(<StudioGrid />);
     const bars = container.querySelectorAll(".ps-bar");
     // globals.css stops the animation on `.ps-bar`; a rename would leave the
     // meter pulsing for users who asked it not to, with nothing failing.

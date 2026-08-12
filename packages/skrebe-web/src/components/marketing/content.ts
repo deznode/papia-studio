@@ -1,13 +1,17 @@
-import { ISSUES_URL, REPO_URL } from "@/lib/docs/links";
-
 /**
- * Every string the landing page renders.
+ * Everything about the landing page that is *not* copy.
  *
- * The copy in the design handoff was reviewed for Kriolu correctness — the
- * orthography pairs especially — so it lives in one reviewable module rather
- * than scattered through JSX. Changing a word here is a content edit; changing
- * a component is a layout edit. Keeping those separate is the point.
+ * The strings themselves moved to `messages/{locale}.json` (spec 068 T-02/T-06)
+ * — this module keeps what a translation must never touch: layout idioms, the
+ * routes each control points at, the orthography data the page argues about,
+ * and the demo sentences the "how it works" cards display.
+ *
+ * The split is the same one this module always drew, just enforced by the file
+ * boundary now: changing a word is a catalog edit, changing a component is a
+ * layout edit, and changing a route is an edit here.
  */
+
+import { ISSUES_URL, REPO_URL } from "@/lib/docs/links";
 
 /** Shared layout idioms. The content column and its gutter, everywhere. */
 export const CONTAINER = "mx-auto w-full max-w-[1180px]";
@@ -21,19 +25,24 @@ export const GUTTER = "px-[clamp(20px,4vw,40px)]";
 export const MUTED_LINK =
   "text-foreground-muted transition-colors duration-150 ease-out hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
 
-// ---------------------------------------------------------------- hero
+/**
+ * The header's 32×32 bordered icon square (FR-003) — hamburger, drawer close,
+ * and (via `className`) the locale and theme controls. One string so the four
+ * read as one family, and so a token change is one edit rather than a hunt.
+ */
+export const ICON_BUTTON =
+  "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border text-foreground-muted transition-colors duration-150 ease-out hover:bg-background-tertiary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none";
 
-export const HERO = {
-  eyebrow: "Kabuverdianu · ALUPEC",
-  /** Rendered as two lines; the break is deliberate, not a wrap. */
-  headingLines: ["Bu ta papia.", "Nu ta skrebe."],
-  lead: "Kriolu written the way it sounds — in ALUPEC, the orthography made for the language. Papia Studio is a small set of free tools that get it right for you — speech, writing, and a wordlist we all share.",
-  primaryCta: { label: "Open Skrebe", href: "/skrebe" },
-  secondaryCta: { label: "See how the linter works →", href: "/#how" },
-  reassurance: "No account. No API key. Your text stays in your browser.",
-} as const;
+/**
+ * What the locale and theme controls need on top of their own base styles to
+ * match `ICON_BUTTON`'s box: both already ship a padded, transparent-bordered
+ * button, so only the fixed size, the visible border and the muted colour are
+ * overridden. `p-0` beats the sidebar's `p-1.5` so the 16px icon centres.
+ */
+export const ICON_BUTTON_OVERRIDE =
+  "h-8 w-8 shrink-0 border-border p-0 text-foreground-muted";
 
-// -------------------------------------------------- orthography card
+// ------------------------------------------------------------ marked text
 
 /**
  * A run of text. `mark` selects the typographic treatment the handoff gives
@@ -48,12 +57,50 @@ export interface TextRun {
   mark?: "mono" | "em";
 }
 
+/**
+ * One fragment of a mixed sentence: either a **translated** span, named by the
+ * catalog key that supplies it, or a **literal** marked token.
+ *
+ * The literals are letters and Kriolu word-forms — `ch`, `ç`, `x`, `dispos`. They
+ * are the subject of the sentence, not its language, so they stay here rather
+ * than being copied into every catalog where a translator could "fix" them.
+ */
+export type RunSlot = { from: string } | TextRun;
+
+/**
+ * Resolve slots into runs, given a lookup for the translated fragments.
+ *
+ * `resolve` is the caller's `useTranslations()` scoped to its own namespace, so
+ * this stays independent of where in the catalog a component's keys live.
+ */
+export function resolveRuns(
+  slots: readonly RunSlot[],
+  resolve: (key: string) => string
+): TextRun[] {
+  return slots.map((slot) =>
+    "from" in slot ? { text: resolve(slot.from) } : slot
+  );
+}
+
+// ---------------------------------------------------------------- hero
+
+/** Where the hero's two calls to action go. Their labels are in the catalog. */
+export const HERO_LINKS = {
+  primaryCta: "/skrebe",
+  secondaryCta: "/#how",
+} as const;
+
+// -------------------------------------------------- orthography card
+
 export interface OrthographyPair {
+  /** Key under `orthography.rules.*`. */
+  id: string;
   /** The Portuguese-shaped spelling, struck through. */
   printed: string;
   /** The ALUPEC form. */
   spoken: string;
-  rule: readonly TextRun[];
+  /** Translated fragments interleaved with the letters under discussion. */
+  rule: readonly RunSlot[];
 }
 
 /**
@@ -62,73 +109,54 @@ export interface OrthographyPair {
  */
 export const ORTHOGRAPHY_PAIRS: readonly OrthographyPair[] = [
   {
+    id: "chuva",
     printed: "chuva",
     spoken: "txuba",
-    rule: [
-      { text: "rain — " },
-      { text: "ch", mark: "mono" },
-      { text: " is never ALUPEC" },
-    ],
+    rule: [{ from: "gloss" }, { text: "ch", mark: "mono" }, { from: "tail" }],
   },
   {
+    id: "coracao",
     printed: "coração",
     spoken: "korason",
     rule: [
-      { text: "heart — no " },
+      { from: "gloss" },
       { text: "ç", mark: "mono" },
-      { text: ", no " },
+      { from: "middle" },
       { text: "ã", mark: "mono" },
     ],
   },
   {
+    id: "peixe",
     printed: "peixe",
     spoken: "pexi",
     rule: [
-      { text: "fish — " },
+      { from: "gloss" },
       { text: "x", mark: "mono" },
-      { text: " carries the " },
+      { from: "middle" },
       { text: "sh", mark: "em" },
-      { text: " sound" },
+      { from: "tail" },
     ],
   },
   {
+    id: "obrigado",
     printed: "obrigado",
     spoken: "obrigadu",
     rule: [
-      { text: "thank you — final " },
+      { from: "gloss" },
       { text: "u", mark: "mono" },
-      { text: ", not " },
+      { from: "middle" },
       { text: "o", mark: "mono" },
     ],
   },
 ] as const;
 
-export const ORTHOGRAPHY_CARD = {
-  headerLeft: "as printed  →  as spoken",
-  headerRight: "4 rules",
-  footerNote: "Skrebe underlines all four as you type.",
-  footerLink: { label: "The ALUPEC rules →", href: "/dictionary" },
-} as const;
+/** The card's one link. Its label is in the catalog. */
+export const ORTHOGRAPHY_CARD_LINK = "/dictionary";
 
 // ----------------------------------------------------------- verb strip
 
-export const VERBS = [
-  {
-    eyebrow: "PAPIA",
-    verb: "Talk",
-    line: "Record Kriolu speech and get text back. In development.",
-  },
-  {
-    eyebrow: "SKREBE",
-    verb: "Write",
-    line: "Draft from English, then polish the Kriolu with a linter at your side.",
-  },
-  {
-    eyebrow: "DICTIONARY",
-    verb: "Look up",
-    line: "One shared wordlist behind every tool in the studio.",
-  },
-] as const;
+/** The three verbs the studio is named for; keys under `verbs.*`. */
+export const VERB_IDS = ["papia", "skrebe", "dictionary"] as const;
 
 // -------------------------------------------------------- how it works
 
@@ -139,97 +167,105 @@ export const VERBS = [
  * Discriminated on `kind` rather than selected by a null check, so the
  * severity rows sit *inside* the step that owns them — reordering or adding a
  * step cannot misroute them, and no step carries a field it does not use.
+ *
+ * The evidence is **not** translated: the source sentence is the English a
+ * visitor pastes, the output is the Kriolu the tool produces, and `dispos`/`dipos`
+ * are the two forms the linter is arguing about. Translating any of them
+ * would demonstrate something the product does not do.
+ *
+ * The pair must be a real one. This demo previously claimed the glossary preferred
+ * `sais` over `seis` for "six" — a rule that does not exist, and which the page then
+ * broke two sections later by writing "Seis ferramenta". `dispos`/`dipos` is a genuine
+ * Kriolu→Kriolu preference, and `dipos` is the form the rest of the catalog uses.
  */
-export const HOW_IT_WORKS = {
-  heading: "Three steps, one paragraph at a time",
-  sub: "AI drafts, you approve. Nothing is published, saved to a server, or corrected behind your back.",
-  steps: [
-    {
-      number: "01",
-      title: "Paste your English",
-      body: "Or start in Kriolu — monolingual documents are first-class, not a stripped-down mode.",
-      evidence: {
-        kind: "text",
-        tone: "source",
-        text: "The boat leaves the port of Mindelo at six.",
-      },
-    },
-    {
-      number: "02",
-      title: "Make a draft",
-      body: "One keystroke. The Kriolu streams into the right pane in ALUPEC, usually in under five seconds.",
-      evidence: {
-        kind: "text",
-        tone: "output",
-        text: "Barku ta sai di portu di Mindelu as seis.",
-      },
-    },
-    {
-      number: "03",
-      title: "Check my Kriolu",
-      body: "Forbidden characters, Portuguese-interfered spellings and glossary conflicts, grouped by severity.",
-      evidence: {
-        kind: "severity",
-        rows: [
-          {
-            severity: "warning",
-            /** Split so the two Kriolu tokens can be set in mono. */
-            runs: [
-              { text: "seis", mark: "mono" },
-              { text: " · glossary prefers " },
-              { text: "sais", mark: "mono" },
-            ],
-          },
-          {
-            severity: "success",
-            runs: [{ text: "No forbidden characters" }],
-          },
-        ],
-      },
-    },
-  ],
-} as const;
+export type StepEvidence =
+  | { kind: "text"; tone: "source" | "output"; text: string }
+  | {
+      kind: "severity";
+      rows: readonly {
+        severity: "warning" | "success";
+        runs: readonly RunSlot[];
+      }[];
+    };
 
-// -------------------------------------------------------------- studio
+export interface HowItWorksStep {
+  /** Key under `howItWorks.steps.*`. */
+  id: string;
+  number: string;
+  evidence: StepEvidence;
+}
 
-export const STUDIO = {
-  heading: "The studio",
-  sub: "Six tools. Two do the work, four support them.",
-} as const;
+export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
+  {
+    id: "paste",
+    number: "01",
+    evidence: {
+      kind: "text",
+      tone: "source",
+      text: "We eat cachupa after work.",
+    },
+  },
+  {
+    id: "draft",
+    number: "02",
+    evidence: {
+      kind: "text",
+      tone: "output",
+      text: "Nu ta kume katxupa dispos di trabadju.",
+    },
+  },
+  {
+    id: "check",
+    number: "03",
+    evidence: {
+      kind: "severity",
+      rows: [
+        {
+          severity: "warning",
+          /** Split so the two Kriolu tokens can be set in mono. */
+          runs: [
+            { text: "dispos", mark: "mono" },
+            { from: "glossaryPrefers" },
+            { text: "dipos", mark: "mono" },
+          ],
+        },
+        {
+          severity: "success",
+          runs: [{ from: "noForbiddenChars" }],
+        },
+      ],
+    },
+  },
+] as const;
 
 // ----------------------------------------------------------- docs band
 
-export const DOCS_BAND = {
-  heading: "Learn it by doing",
-  lead: "The docs are short and task-shaped: a tutorial to follow, recipes to look up, and the reasoning behind the choices.",
-  /**
-   * Real article routes. Nothing verifies them — renaming an MDX file under
-   * `content/docs/` 404s these links silently, so check the slug when you edit
-   * one. (`NewHereBox` and the Skrebe card's secondary CTA hardcode the
-   * tutorial slug for the same reason.)
-   */
-  articles: [
-    {
-      index: "01",
-      title: "Try Skrebe in 60 seconds",
-      href: "/docs/tutorial/try-skrebe-in-60-seconds",
-    },
-    {
-      index: "02",
-      title: "Translate your first document end-to-end",
-      href: "/docs/tutorial/translate-your-first-document",
-    },
-    {
-      index: "03",
-      title: "Set up your own API key (BYOK)",
-      href: "/docs/tutorial/setup-byok",
-    },
-  ],
-  contribute: {
-    eyebrow: "HELP US IMPROVE",
-    heading: "Kriolu é nos. Nu skrebe.",
-    body: "Every accepted fix goes back into the shared wordlist. Suggest a spelling, add a word, or send us a recording — word by word.",
-    primaryCta: { label: "Suggest a fix", href: ISSUES_URL },
-    secondaryCta: { label: "GitHub →", href: REPO_URL },
+/**
+ * Real article routes. Nothing verifies them — renaming an MDX file under
+ * `content/docs/` 404s these links silently, so check the slug when you edit
+ * one. (`NewHereBox` and the Skrebe card's secondary CTA hardcode the
+ * tutorial slug for the same reason.)
+ */
+export const DOCS_BAND_ARTICLES = [
+  {
+    /** Key under `docsBand.articles.*`. */
+    id: "trySkrebe",
+    index: "01",
+    href: "/docs/tutorial/try-skrebe-in-60-seconds",
   },
+  {
+    id: "translateFirst",
+    index: "02",
+    href: "/docs/tutorial/translate-your-first-document",
+  },
+  {
+    id: "setupByok",
+    index: "03",
+    href: "/docs/tutorial/setup-byok",
+  },
+] as const;
+
+export const CONTRIBUTE_LINKS = {
+  primaryCta: ISSUES_URL,
+  secondaryCta: REPO_URL,
 } as const;

@@ -16,7 +16,7 @@
   "hero": {
     "eyebrow": "Kabuverdianu · ALUPEC",
     "headingLines": ["Bu ta papia.", "Nu ta skrebe."],
-    "lead": "Kriolu skrebedu di modi ki el ta soa — na ALUPEC, ortografia fazedu pa nos lingua. Papia Studio e un grupu pikinoti di feramenta di grasa ki ta djudabu skrebe dretu — papia, skrebe, ku un lista di palavra ki tudu nu ta partilha.",
+    "lead": "Kriolu skrebedu di modi ki nu ta papia — na ALUPEC, ortografia ki nu faze pa nos lingua. Papia Studio e un grupu di feramenta di grasa ki ta djudabu skrebe dretu — papia, skrebe, ku un lista di palavra ki nos tudu ta partilha.",
     "primaryCta": "Abri Skrebe",
     "secondaryCta": "Odja modi ki linter ta trabadja →",
     "reassurance": "Sen konta. Sen txabi di API. Bu testu ta fika na bu navegador."
@@ -68,7 +68,7 @@
       },
       "check": {
         "title": "Verifika bu Kriolu",
-        "body": "Letra proibidu, skrebedu ku influensia purtuges, konflitu di glosariu — tudu grupadu pa gravidadi.",
+        "body": "Letra proibidu, ortografia ku influensia purtuges, konflitu di glosariu — tudu grupadu pa gravidadi.",
         "glossaryPrefers": " · glosariu ta prifiri ",
         "noForbiddenChars": "Ka ten letra proibidu"
       }

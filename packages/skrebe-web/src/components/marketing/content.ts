@@ -44,7 +44,7 @@ export interface TextRun {
  * One fragment of a mixed sentence: either a **translated** span, named by the
  * catalog key that supplies it, or a **literal** marked token.
  *
- * The literals are letters and Kriolu word-forms — `ch`, `ç`, `x`, `seis`. They
+ * The literals are letters and Kriolu word-forms — `ch`, `ç`, `x`, `dispos`. They
  * are the subject of the sentence, not its language, so they stay here rather
  * than being copied into every catalog where a translator could "fix" them.
  */
@@ -152,9 +152,14 @@ export const VERB_IDS = ["papia", "skrebe", "dictionary"] as const;
  * step cannot misroute them, and no step carries a field it does not use.
  *
  * The evidence is **not** translated: the source sentence is the English a
- * visitor pastes, the output is the Kriolu the tool produces, and `seis`/`sais`
- * are the two spellings the linter is arguing about. Translating any of them
+ * visitor pastes, the output is the Kriolu the tool produces, and `dispos`/`dipos`
+ * are the two forms the linter is arguing about. Translating any of them
  * would demonstrate something the product does not do.
+ *
+ * The pair must be a real one. This demo previously claimed the glossary preferred
+ * `sais` over `seis` for "six" — a rule that does not exist, and which the page then
+ * broke two sections later by writing "Seis ferramenta". `dispos`/`dipos` is a genuine
+ * Kriolu→Kriolu preference, and `dipos` is the form the rest of the catalog uses.
  */
 export type StepEvidence =
   | { kind: "text"; tone: "source" | "output"; text: string }
@@ -180,7 +185,7 @@ export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
     evidence: {
       kind: "text",
       tone: "source",
-      text: "The boat leaves the port of Mindelo at six.",
+      text: "We eat cachupa after work.",
     },
   },
   {
@@ -189,7 +194,7 @@ export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
     evidence: {
       kind: "text",
       tone: "output",
-      text: "Barku ta sai di portu di Mindelu as seis.",
+      text: "Nu ta kume katxupa dispos di trabadju.",
     },
   },
   {
@@ -202,9 +207,9 @@ export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
           severity: "warning",
           /** Split so the two Kriolu tokens can be set in mono. */
           runs: [
-            { text: "seis", mark: "mono" },
+            { text: "dispos", mark: "mono" },
             { from: "glossaryPrefers" },
-            { text: "sais", mark: "mono" },
+            { text: "dipos", mark: "mono" },
           ],
         },
         {

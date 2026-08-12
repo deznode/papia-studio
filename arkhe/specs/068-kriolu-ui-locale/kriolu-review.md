@@ -1,5 +1,12 @@
 # Kriolu Copy Review Sheet (T-03)
 
+> ## ✅ Reviewed 2026-08-11 — merge gate closed
+>
+> Joaquim (native speaker) reviewed the full catalog over two passes. **31 strings changed.**
+> The tables below are the **pre-review draft** and no longer match what ships — read
+> [Review outcome](#review-outcome-2026-08-11) at the end of this sheet for the
+> corrections and the reasoning. Do not cite the draft tables as current copy.
+
 **Catalog:** `packages/skrebe-web/messages/kea.json`
 **Lint:** 0 errors, 10 warnings across 85 strings (81 at T-03, +4 added in Waves C–D — see the end of this sheet) — every warning is the hard-`c` rule firing
 on a proper noun (`ALUPEC`, `VS Code`, `CLI`). Control run on `en.json`: 53 findings incl. 4 errors.
@@ -186,3 +193,125 @@ not be translated.
 - **`tras di bu kosta`** for "behind your back" — a literal calque; may not carry the idiom.
 - **Verb aspect.** I used bare `ta` habituals throughout; whether some of these want a different
   marker is a judgment I can't make from the wordlist alone.
+
+---
+
+# Review outcome (2026-08-11)
+
+Reviewed end to end with Joaquim over two passes. Every ⚠️ above was resolved, plus grammar
+defects the draft did not flag. **31 strings changed** across `kea.json`, `en.json`, and
+`content.ts`.
+
+## Pass 1 — rulings, general rules rather than one-off edits
+
+| Ruling                                                                                    | Applied to                                                      |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Object clitics take **no hyphen**; the 2sg object is **`bu`**, not `u`                    | `djuda-u`→`djudabu`, `djuda-nu`→`djudanu`, `manda-nu`→`mandanu` |
+| `Le-l na ingles` → **`Le na ingles`** — clitic dropped, not merged                        | `docsFallback.link`                                             |
+| **`midjora`**, not `medjora`                                                              | `docsBand.contribute.eyebrow`                                   |
+| **`koriji`** — plain `j`. The `j`→`dj` rule was over-applied                              | `koridjidu`→`korijidu`, and `sudjiri`→**`sujiri`**              |
+| **`konsertu` is not the word for "fix."** Use **`koreson`**                               | 3 sites                                                         |
+| **`ta` + past participle is not a Kriolu passive.** Rewrite as active                     | 6 sites                                                         |
+| **`seis` is correct for "six."** The linter demo was asserting a rule that does not exist | `content.ts` demo pair                                          |
+
+`djuda`, `djobe`, `djunta`, `djuntu`, `trabadju`, `fidju` keep `dj` — real Kriolu forms,
+not the `j`→`dj` rule firing.
+
+## Answers to the draft's open questions
+
+| Draft asked                          | Answer                                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `djobe` vs `buska` for "look up"     | **`djobe`** stands                                                                                      |
+| `menus di` for "under/less than"     | stands                                                                                                  |
+| `IA` vs leaving `AI`                 | **`IA`** stands                                                                                         |
+| `di grasa` for "free"                | stands                                                                                                  |
+| `konsertu` "also means concert"      | worse than flagged — it is simply not the word. → `koreson`                                             |
+| `tras di bu kosta` calque            | replaced with **`sen bu sabe`**                                                                         |
+| `é` in `docsBand.contribute.heading` | **confirmed wrong.** → `e`                                                                              |
+| `nha` dropped from "Check my Kriolu" | possessive restored as **`bu`** — `Verifika bu Kriolu`, matching the second person used everywhere else |
+
+## Changes not covered by a ruling above
+
+Found reading the catalog; each is a grammar or consistency defect, not a preference.
+
+| Key                                            | Fix                                                                       | Why                                                                                                                                     |
+| ---------------------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `nav.howItWorks`                               | `Modi ki e ta funsiona` → `Modi ki **el** ta funsiona`                    | `e` is the copula; the 3sg subject pronoun is `el`. The catalog already wrote `ki el ta soa` correctly — this was the odd one out       |
+| `hero.lead`                                    | `ortografia **ki** fazedu` → `ortografia fazedu`                          | `ki` opened a relative clause with no verb in it                                                                                        |
+| `hero.lead`                                    | `di **manera** ki` → `di **modi** ki`                                     | `modi` is used in `nav` and the orthography header; `manera` was the outlier                                                            |
+| `hero.lead`                                    | `tudu **nos** ta partilha` → `tudu **nu** ta partilha`                    | subject position takes the clitic `nu`, not tonic `nos`                                                                                 |
+| `hero.reassurance`, `tools.featured.papia-asr` | `navigador` → `navegador`                                                 | from `navega`; `navigador` was an English-shaped spelling                                                                               |
+| `howItWorks.steps.check.body`                  | `purtuges **i** konflitu…` → `purtuges, konflitu… — **tudu** grupadu`     | a three-NP list took clause-level `i`. Dropped the conjunction rather than stack a second `ku` beside the one already inside the phrase |
+| `tools.featured.skrebe.action`                 | `Kumesa skrebe` → `Kumesa **ta** skrebe`                                  | `kumesa` takes `ta` before its complement verb                                                                                          |
+| `tools.featured.skrebe.secondaryAction`        | `Volta di 60 sugundu` → `**Un** volta di 60 sugundu`                      | bare `Volta` read as "return of 60 seconds"                                                                                             |
+| `tools.supporting.papia-cli`                   | `**Faze** linter … **di** terminal` → `**Pasa** linter … **na** terminal` | "do linter" is not idiomatic                                                                                                            |
+| `docsBand.articles.setupByok`                  | `bu **propi** txavi` → `bu txavi`                                         | `propi` was redundant with `bu`                                                                                                         |
+| `orthography.rules.coracao`                    | `ka ten ç, ka ten ã` → `ka ten ç **nen** ã`                               |                                                                                                                                         |
+| `orthography.rules.peixe`                      | `letra x **ta da son** sh` → `letra x **ten son di** sh`                  | resolves the draft's ⚠️                                                                                                                 |
+| `orthography.rules.obrigado`                   | `na fin u, **i ka** o` → `na fin u, **nunka** o`                          | parallels the `chuva` rule's `nunka`; `i ka o` read awkwardly                                                                           |
+
+## Two defects that predate this spec
+
+Both were in shipped English-page copy since spec 063 and became visible only because
+the copy is now Kriolu:
+
+1. **`Kriolu é nos. Nu skrebe.`** ships in **`en.json` too**, and in
+   `docs/skrebe/10-product/branding.md`. All three fixed. The ALUPEC linter has **no rule
+   for an acute accent on the copula `e`**, which is why it survived T-03's lint run —
+   worth a `kriolu-code-auditor` follow-up.
+2. **The linter demo asserted a rule that does not exist.** It claimed the glossary prefers
+   `sais` over `seis` for "six". `seis` is correct — and the page then broke its own claimed
+   rule two sections later by writing "Seis ferramenta" in `studio.sub`. Replaced with a
+   genuine Kriolu→Kriolu pair, `dispos` → `dipos`, over a new sentence
+   ("Nu ta kume katxupa dispos di trabadju."). `dipos` is the form the rest of the catalog
+   already uses, so the page now obeys its own demo.
+
+## Pass 2 — vocabulary
+
+A second read of the rendered page. These are word choices, not grammar; each was wrong in a
+way the linter passes silently.
+
+| From         | To                                                        | Sites |
+| ------------ | --------------------------------------------------------- | ----- |
+| `ferramenta` | **`feramenta`** — single `r`                              | 5     |
+| `risibi`     | **`resebe`**                                              | 2     |
+| `riviza`     | **`reviza`**                                              | 1     |
+| `txavi`      | **`txabi`**, and "API key" takes `di`: **`txabi di API`** | 2     |
+| `skolha`     | **`eskolha`**                                             | 1     |
+| `skrita`     | **`skrebedu`**                                            | 1     |
+| `o` ("or")   | **`ou`**                                                  | 1     |
+
+**`txabi` is the only v→b flip.** Asked explicitly about `voz`, `prova`, `grava`/`gravason`,
+and `volta`: **none of them change.** `reviza` keeps its `v` in the same breath as `txavi`
+losing one, so this is lexical — never apply v→b as a rule.
+
+Rewrites from the same pass:
+
+| Key                           | From                         | To                                 | Why                                                                                        |
+| ----------------------------- | ---------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| `howItWorks.steps.paste.body` | `O kumesa na Kriolu`         | `Bu pode tanbe kumesa na Kriolu`   | the bare imperative opening did not sound right; naming the subject makes it an invitation |
+| `orthography.footerNote`      | `tudu kuatru`                | `tudu kuatru **regra**`            | see below                                                                                  |
+| `hero.lead`                   | `— voz, skrita, ku un lista` | `— **papia, skrebe**, ku un lista` | the noun list wanted the two acts, which are also the studio's own verb names              |
+| `docsBand.contribute.body`    | `Sujiri un skrita`           | `Sujiri un **koreson**`            | `skrita`→`palavra` would have collided with the very next clause, `djunta un palavra`      |
+
+`raskunhu` was questioned and **kept** — attested at confidence 1.0 and already consistent
+across all four sites.
+
+### `kuatru` had no visible antecedent
+
+"Skrebe ta marka tudu kuatru enkuantu bu ta skrebe." raised the question _which four?_
+
+`OrthographyCard.tsx:44-54` renders the four pairs as absolutely-positioned panes at
+`opacity-0` with staggered `animationDelay` — **only one pair is on screen at a time.** The
+sole thing naming a count is the 11px mono `4 regra` in the card's top-right corner. The
+English ("underlines all four as you type") has the identical weakness, so this is inherited,
+not introduced by translation. Fixed by naming the noun: `tudu kuatru regra`.
+
+## Follow-ups, not done here
+
+- `src/eval/proofread/pairs.json` uses `djuda-nu` / `djuda-m`. Correcting them shifts the
+  spec-067 proofread baseline, which is deliberately red at 5/12. Needs its own issue.
+- `docs/skrebe/article.md:31` uses hyphenated `djuda-bu`. Pre-existing, outside this branch.
+- Left alone, low stakes: `tools.audiences.Translators` = `Tradutor` (singular for a plural
+  English chip); `nav.howItWorks` says `funsiona` where `hero.secondaryCta` says `trabadja`
+  for the same idea.

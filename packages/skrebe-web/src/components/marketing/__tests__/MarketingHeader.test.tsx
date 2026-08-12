@@ -142,9 +142,9 @@ describe("MarketingHeader under /kea", () => {
     renderHeader("kea");
     // Not a snapshot of the whole header: these four are the strings a Kriolu
     // visitor must not find in English (spec 068 FR-004/T-06).
-    expect(screen.getByRole("link", { name: "Ferramenta" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Feramenta" })).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Modi ki e ta funsiona" })
+      screen.getByRole("link", { name: "Modi ki el ta funsiona" })
     ).toBeTruthy();
     expect(screen.getByRole("link", { name: "Guia" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Abri Skrebe" })).toBeTruthy();
@@ -155,7 +155,7 @@ describe("MarketingHeader under /kea", () => {
     // The whole reason internal navigation moved off `next/link`: a reader who
     // clicks through from /kea must not land in English.
     expect(
-      screen.getByRole("link", { name: "Ferramenta" }).getAttribute("href")
+      screen.getByRole("link", { name: "Feramenta" }).getAttribute("href")
       // `/#tools` normalises to `/kea#tools`, not `/kea/#tools` — the landing
       // page under the prefix, then the fragment.
     ).toBe("/kea#tools");
@@ -396,7 +396,7 @@ describe("MarketingHeader mobile disclosure under /kea", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog.getAttribute("aria-label")).toBe("Menu");
     expect(
-      within(dialog).getByRole("link", { name: "Ferramenta" })
+      within(dialog).getByRole("link", { name: "Feramenta" })
     ).toBeTruthy();
     // The CTA reaches the client as server-rendered children; if that hand-off
     // ever regressed to a client-side lookup it would land here in English.

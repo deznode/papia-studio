@@ -80,7 +80,7 @@ Here are community-forward naming + microcopy options for **Papia** and **Skrebe
 
 ### Community + ownership
 
-- **Skrebe — Kriolu é nos. Nu skrebe.**
+- **Skrebe — Kriolu e nos. Nu skrebe.**
 - **Papia — Bu ta papia. Nu ta skrebe.**
 - **Skrebe — Help us make it better, word by word.**
 

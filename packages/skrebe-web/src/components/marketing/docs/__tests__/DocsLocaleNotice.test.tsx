@@ -57,7 +57,7 @@ describe("DocsLocaleNotice", () => {
 
   it("links to the unprefixed English URL, not a redirect to it", async () => {
     await renderNotice("kea");
-    const link = screen.getByRole("link", { name: "Le-l na ingles" });
+    const link = screen.getByRole("link", { name: "Le na ingles" });
 
     // The regression this exists to catch: next-intl's `Link` with
     // `locale="en"` emits `/en/docs/...`, which under `localePrefix:

@@ -50,18 +50,23 @@ That warning still applies to the module, and now also to the `orthography.rules
 
 ### 3. The demo sentences in `HOW_IT_WORKS`
 
-- Step 01 evidence: `"The boat leaves the port of Mindelo at six."`
-- Step 02 evidence: `"Barku ta sai di portu di Mindelu as seis."`
+- Step 01 evidence: `"We eat cachupa after work."`
+- Step 02 evidence: `"Nu ta kume katxupa dispos di trabadju."`
 
 This pair demonstrates **English → Kriolu translation**. The source must stay English even on
 `/kea`, because that is what a Skrebe user pastes in. Translating it would make the demo show
 Kriolu → Kriolu, which is not what the tool does on this path.
 
-### 4. The linter tokens `seis` / `sais`
+### 4. The linter tokens `dispos` / `dipos`
 
 Inside step 03's severity row. They are Kriolu tokens the linter is commenting _on_. Only the
 connective prose was extracted (`howItWorks.steps.check.glossaryPrefers`,
 `.noForbiddenChars`), so T-06 composes the row from module tokens + catalog prose.
+
+These tokens must name a **real** preference. The sentence and pair here replaced an earlier
+`seis` / `sais` demo, which asserted a glossary rule that does not exist — and which the page
+then contradicted two sections later by writing "Seis ferramenta" in `studio.sub`. Fixed in
+the native-speaker review; see `kriolu-review.md`.
 
 ### 5. All `href` values
 

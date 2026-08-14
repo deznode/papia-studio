@@ -7,409 +7,392 @@
 
 import type {
   DocumentBundle,
-  ReviewEvent,
   Segment,
-  Version,
   GlossaryEntry,
   TMEntry,
 } from "@papia/text-core";
-import type { UserWord, WordCorrection } from "@/lib/storage/db";
+import type { CollectionEntry, WordCorrection } from "@/lib/storage/db";
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
 export const DEMO_BUNDLE_ID_1 = "demo-001-welcome-guide";
-export const DEMO_BUNDLE_ID_2 = "demo-002-mismatched-doc";
-export const DEMO_BUNDLE_ID_3 = "demo-003-empty-draft";
-export const DEMO_BUNDLE_ID_4 = "demo-004-greenfield-kriolu";
+export const DEMO_BUNDLE_ID_2 = "demo-002-flawed-draft";
+export const DEMO_BUNDLE_ID_3 = "demo-003-glossary-synergy";
+export const DEMO_BUNDLE_ID_4 = "demo-004-dialect-comparison";
 export const DEMO_SENTINEL_ID = DEMO_BUNDLE_ID_1;
 
 const T0 = "2026-03-01T10:00:00.000Z";
 const T1 = "2026-03-01T10:05:00.000Z";
 const T2 = "2026-03-01T10:10:00.000Z";
-const T3 = "2026-03-01T10:15:00.000Z";
-const T4 = "2026-03-01T10:20:00.000Z";
-const T5 = "2026-03-01T10:25:00.000Z";
-const T6 = "2026-03-01T10:30:00.000Z";
-const T7 = "2026-03-01T10:35:00.000Z";
-const T8 = "2026-03-01T10:40:00.000Z";
 
 // ---------------------------------------------------------------------------
-// Source paragraphs (shared between Bundle 1 & 3)
+// Bundle 1: Rich Markdown Support (Comprehensive)
 // ---------------------------------------------------------------------------
 
-const SOURCE_P1 =
-  "Welcome to Cape Verde! This island nation in the Atlantic Ocean has a rich cultural heritage and a unique language called Kriolu.";
-const SOURCE_P2 =
-  "The Cape Verdean language, also known as Kabuverdianu, is spoken by over 1,000,000 people worldwide. Learn more at https://alupec.cv.";
-const SOURCE_P3 =
-  "Language preservation is essential for maintaining cultural connections across generations. Many communities are working to document and teach Kriolu since 2010-01-15.";
-const SOURCE_P4 =
-  "Music and storytelling have always been important traditions in Cape Verde. Artists like Cesaria Evora brought the morna genre to international audiences.";
-const SOURCE_P5 =
-  "Thank you for your interest in Cape Verdean culture. Together we can ensure that Kriolu thrives for future generations.";
+const BUNDLE_1_SOURCE = `
+# Comprehensive Guide to Markdown in Skrebe
 
-// ---------------------------------------------------------------------------
-// Target paragraphs — designed to trigger ALUPEC linter issues
-// ---------------------------------------------------------------------------
+Welcome to the **Skrebe Markdown Guide**. This document demonstrates how perfectly the AI Translator and the Proofreader preserve your document's structure, layout, and formatting.
 
-// P1-P3: use "sta ta" (dominant TMA marker — 3 occurrences)
-const TARGET_P1 =
-  "Benvidu pa Kabu Verdi! Es nason di ilha na Osean Atlantiku ten un eransia kultural riku i un lingua unika xomadu Kriolu.";
-const TARGET_P2 =
-  "Lingua kabuverdianu, konxedu tanbê komu Kriolu, sta ta ser faladu pa mas di un minhon di pesoa na mundu interu. El e korasaon di identidadi kabuverdianu.";
-const TARGET_P3 =
-  "Prizervason di lingua e inportanti pa mantê ligason kultural entri jerason. Muitu komunidadi kabuverdianu sta ta trabadja pa dokumenta i insina Kriolu.";
-// P4: uses "sa ta" (non-dominant — triggers TMA_INCONSISTENT)
-// Also uses "mas" (Portuguese calque — triggers ALUPEC_CALQUE_MAS)
-const TARGET_P4 =
-  "Muzika i kontason di storia sempri sa ta ser tradison inportanti na Kabu Verdi, mas artista sima Cesaria Evora sta ta leva jeneru morna pa audiensia internasional.";
-// P5: draft paragraph — uses correct form
-const TARGET_P5 =
-  "Obrigadu pa bo interesi na kultura kabuverdianu. Djuntu nu podi garantí ki Kriolu ta prosperâ pa jerason futuru.";
+## 1. Text Formatting
 
-const BUNDLE_1_SOURCE = [
-  SOURCE_P1,
-  SOURCE_P2,
-  SOURCE_P3,
-  SOURCE_P4,
-  SOURCE_P5,
-].join("\n\n");
-const BUNDLE_1_TARGET = [
-  TARGET_P1,
-  TARGET_P2,
-  TARGET_P3,
-  TARGET_P4,
-  TARGET_P5,
-].join("\n\n");
+You can easily use *italic text* for emphasis, **bold text** for strong importance, and ***bold italic*** for both. If you need to strike something out, you can use ~~strikethrough~~.
 
-// ---------------------------------------------------------------------------
-// Bundle 1: "Welcome Guide" — exercises most features
-// ---------------------------------------------------------------------------
+### 1.1 Lists
+
+Skrebe handles both ordered and unordered lists seamlessly:
+
+*   First item in an unordered list.
+*   Second item.
+    *   A nested item.
+    *   Another nested item.
+*   Third item.
+
+1.  First item in an ordered list.
+2.  Second item.
+3.  Third item with a [link to ALUPEC](https://alupec.cv).
+
+## 2. Tables and Code
+
+Our AI understands Markdown tables and ensures they never break during translation.
+
+| Feature | Description | Support Level |
+| :--- | :--- | :---: |
+| **Proofreader** | ALUPEC Orthographic Linter | 100% |
+| **Dictionary** | Bi-directional Definitions | 100% |
+| **Translation** | English ↔ Kriolu | 100% |
+
+If you are writing technical documents, you can include \`inline code\` or block code:
+
+\`\`\`javascript
+function greet(name) {
+  console.log("Hello, " + name);
+}
+\`\`\`
+
+> "A language is not just words. It's a culture, a tradition, a unification of a community."
+> — *A Cape Verdean Proverb*
+`.trim();
+
+const BUNDLE_1_TARGET = `
+# Gia Konpreensivu di Markdown na Skrebe
+
+Benvindu na **Gia di Markdown di Skrebe**. Es dokumentu ta demonstra kantu perfetu ki Tradutor IA i Korretor ta prizerva strutura, layout i formatason di bu dokumentu.
+
+## 1. Formatason di Testu
+
+Bu podi uza fasilmenti *testu italiku* pa enfazi, **testu negritu** pa inportansia forti, i ***negritu italiku*** pa tudu dos. Si bu meste riska algun kusa, bu podi uza ~~riskadu~~.
+
+### 1.1 Listas
+
+Skrebe ta lida ku listas ordenadu i inordenadu sen prublema:
+
+*   Primeru item na un lista inordenadu.
+*   Sigundu item.
+    *   Un item aninhadu.
+    *   Otu item aninhadu.
+*   Terseru item.
+
+1.  Primeru item na un lista ordenadu.
+2.  Sigundu item.
+3.  Terseru item ku un [link pa ALUPEC](https://alupec.cv).
+
+## 2. Tabelas i Kodigu
+
+Nos IA ta intende tabelas di Markdown i el ta garanti ma es ka ta kebra nunka duranti traduson.
+
+| Funsonalidadi | Diskrisaon | Nivel di Suporti |
+| :--- | :--- | :---: |
+| **Korretor** | Linter Ortografiku di ALUPEC | 100% |
+| **Disionariu** | Definisois Bi-diresional | 100% |
+| **Traduson** | Ingles ↔ Kriolu | 100% |
+
+Si bu sta skrebe dokumentos tekniku, bu podi inklui \`kodigu in-linha\` o kodigu em bloku:
+
+\`\`\`javascript
+function greet(name) {
+  console.log("Ola, " + name);
+}
+\`\`\`
+
+> "Un lingua ka e so palavras. E un kultura, un tradison, un unifikason di un komunidadi."
+> — *Un Proverbiu Kabuverdianu*
+`.trim();
 
 const bundle1Segments: Segment[] = [
-  { id: "demo-seg-001", text: TARGET_P1, status: "approved" },
-  { id: "demo-seg-002", text: TARGET_P2, status: "approved" },
-  { id: "demo-seg-003", text: TARGET_P3, status: "approved" },
-  { id: "demo-seg-004", text: TARGET_P4, status: "edited" },
-  { id: "demo-seg-005", text: TARGET_P5, status: "draft" },
-];
-
-const bundle1ReviewLog: ReviewEvent[] = [
-  { id: "demo-rev-001", type: "created", timestamp: T0 },
-  {
-    id: "demo-rev-002",
-    type: "generated",
-    timestamp: T1,
-    data: { model: "gemini-2.0-flash", provider: "google", variant: "badiu" },
-  },
-  {
-    id: "demo-rev-003",
-    type: "approved",
-    timestamp: T2,
-    segmentId: "demo-seg-001",
-  },
-  {
-    id: "demo-rev-004",
-    type: "approved",
-    timestamp: T3,
-    segmentId: "demo-seg-002",
-  },
-  {
-    id: "demo-rev-005",
-    type: "approved",
-    timestamp: T4,
-    segmentId: "demo-seg-003",
-  },
-  {
-    id: "demo-rev-006",
-    type: "edited",
-    timestamp: T5,
-    segmentId: "demo-seg-004",
-    data: { before: "Muzika i kontason...", after: TARGET_P4 },
-  },
-  {
-    id: "demo-rev-007",
-    type: "accepted",
-    timestamp: T6,
-    data: {
-      ruleId: "ALUPEC_CALQUE_PORQUE",
-      original: "purke",
-      replacement: "pamodi",
-      source: "alupec",
-    },
-  },
-  {
-    id: "demo-rev-008",
-    type: "rejected",
-    timestamp: T7,
-    data: {
-      ruleId: "ALUPEC_TMA_INCONSISTENT",
-      message: "Dismissed TMA warning",
-    },
-  },
-];
-
-const bundle1Versions: Version[] = [
-  {
-    id: "demo-ver-001",
-    timestamp: T1,
-    snapshot: { source: BUNDLE_1_SOURCE, target: BUNDLE_1_TARGET },
-    message: "Initial translation",
-  },
-  {
-    id: "demo-ver-002",
-    timestamp: T6,
-    snapshot: { source: BUNDLE_1_SOURCE, target: BUNDLE_1_TARGET },
-    message: "After review",
-  },
-];
-
-const bundle1Glossary: GlossaryEntry[] = [
-  {
-    id: "demo-bg-001",
-    source: "Welcome",
-    targets: ["Benvidu"],
-    policy: "must",
-  },
-  {
-    id: "demo-bg-002",
-    source: "Language",
-    targets: ["Lingua"],
-    policy: "must",
-  },
-  {
-    id: "demo-bg-003",
-    source: "Cape Verde",
-    targets: ["Kabu Verdi"],
-    policy: "should",
-  },
-  {
-    id: "demo-bg-004",
-    source: "Culture",
-    targets: ["Kultura"],
-    policy: "should",
-  },
+  { id: "demo-seg-1-001", text: BUNDLE_1_TARGET, status: "approved" },
 ];
 
 export const DEMO_BUNDLE_1: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_1,
-    title: "Welcome Guide",
+    title: "Rich Markdown Guide",
     createdAt: T0,
-    updatedAt: T8,
+    updatedAt: T1,
     sourceLanguage: "en",
     targetLanguage: "kea",
     dialect_preference: "sotavento",
   },
   source: { text: BUNDLE_1_SOURCE },
   target: { text: BUNDLE_1_TARGET, segments: bundle1Segments },
-  reviewLog: bundle1ReviewLog,
-  versions: bundle1Versions,
-  glossary: bundle1Glossary,
+  reviewLog: [
+    { id: "demo-rev-b1-001", type: "created", timestamp: T0 },
+    {
+      id: "demo-rev-b1-002",
+      type: "approved",
+      timestamp: T1,
+      segmentId: "demo-seg-1-001",
+    },
+  ],
+  versions: [],
+  glossary: [],
 };
 
 // ---------------------------------------------------------------------------
-// Bundle 2: "Mismatched Document" — paragraph count mismatch → "TM paused"
+// Bundle 2: Proofreader Experience (Comprehensive)
 // ---------------------------------------------------------------------------
 
-const BUNDLE_2_SOURCE = [
-  "Cape Verde consists of ten volcanic islands in the central Atlantic Ocean.",
-  "The islands are divided into two groups: the Barlavento (windward) islands and the Sotavento (leeward) islands.",
-  "Each island has its own character and dialect variations of Kriolu.",
-  "Tourism is an important part of the Cape Verdean economy.",
-].join("\n\n");
+const BUNDLE_2_SOURCE = `
+This morning, the baker brought warm bread with sugar. We sat on the floor, drank tea, and talked about the future.
+The dog was barking outside, but it didn't bother us. My grandmother showed me an old piece of gold.
+It is important to remember that these moments are special. We always have to be grateful for what we have.
+`.trim();
 
-const BUNDLE_2_TARGET = [
-  "Kabu Verdi e formadu pa dex ilha vulkaniku na meiu di Osean Atlantiku.",
-  "Ilhas e divididu na dos grupu: ilhas di Barlaventu i ilhas di Sotaventu.",
-  "Kada ilha ten si propriu karakter i variason di dialetu di Kriolu.",
-].join("\n\n");
+// Flawed draft designed to heavily trigger ALUPEC linter
+// Forbidden characters: ç (açúcar/maçã), õ (chão/coração), ã (pão/manhã)
+// Portuguese digraphs: ch (cachorro/chá)
+// Loanwords/Calques: ouro, porque, mas
+// Inconsistent TMA markers: sa ta vs sta ta
+const BUNDLE_2_TARGET = `
+Kel manhã di oji, padero traze pão kenti ku açúcar. Nu xinta na chão, nu bebe chá, i nu papia sobri futuru.
+Kachorro sa ta ladra la fora, mas ka inkomoda-nu. Nha avó mostra-m un pedasu bedju di ouro.
+El e inportanti lembra ma es momentus e spesial, purke nu sa ta ten ki ser senpri gratu pa kel ki nu ten.
+`.trim();
+
+const bundle2Segments: Segment[] = [
+  { id: "demo-seg-2-001", text: BUNDLE_2_TARGET, status: "draft" },
+];
 
 export const DEMO_BUNDLE_2: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_2,
-    title: "Mismatched Document",
+    title: "Needs Proofreading",
     createdAt: T0,
-    updatedAt: T2,
+    updatedAt: T1,
     sourceLanguage: "en",
     targetLanguage: "kea",
     dialect_preference: "sotavento",
   },
   source: { text: BUNDLE_2_SOURCE },
-  target: { text: BUNDLE_2_TARGET },
+  target: { text: BUNDLE_2_TARGET, segments: bundle2Segments },
   reviewLog: [{ id: "demo-rev-b2-001", type: "created", timestamp: T0 }],
   versions: [],
+  glossary: [],
 };
 
 // ---------------------------------------------------------------------------
-// Bundle 3: "Empty Draft" — source only, for TM pre-translate demo
+// Bundle 3: Glossary & Dictionary Synergy (Comprehensive)
 // ---------------------------------------------------------------------------
 
-const BUNDLE_3_SOURCE = [SOURCE_P1, SOURCE_P2, SOURCE_P3].join("\n\n");
+const BUNDLE_3_SOURCE = `
+Hello, everyone. Thank you for welcoming me to your beautiful country.
+Cape Verde is deeply known for its incredible hospitality and warmth towards visitors.
+Whenever I walk down the street, my greeting is simple, but it carries a lot of meaning.
+After a long day, I like to sit by the ocean and drink sugar cane liquor with the local fishermen.
+Even when the rain comes down hard, the spirit of the islands remains unbroken. Goodbye, and see you soon!
+`.trim();
+
+const BUNDLE_3_TARGET = `
+Ola, pesual. Obrigadu pa resebe-m na nhos pais bunitu.
+Kabu Verdi e mutu konxedu pa si morabeza inkrivel i kalor umanu pa vizitantis.
+Senpri ki N ta kaminha na rua, nha mantenha e sinplis, mas el ta karga txeu signifikadu.
+Dipos di un dia longu, N gosta di xinta pertu di mar i bebi grogue ku piskadoris lokal.
+Mesmu kantu txuba ta txobe forti, spiritu di ilhas ta kontinua intatu. Tchau, i te logu!
+`.trim();
+
+const bundle3Segments: Segment[] = [
+  { id: "demo-seg-3-001", text: BUNDLE_3_TARGET, status: "approved" },
+];
 
 export const DEMO_BUNDLE_3: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_3,
-    title: "Empty Draft (TM Demo)",
+    title: "Glossary Synergy",
     createdAt: T0,
-    updatedAt: T0,
+    updatedAt: T2,
     sourceLanguage: "en",
     targetLanguage: "kea",
     dialect_preference: "sotavento",
   },
   source: { text: BUNDLE_3_SOURCE },
-  target: { text: "" },
-  reviewLog: [{ id: "demo-rev-b3-001", type: "created", timestamp: T0 }],
+  target: { text: BUNDLE_3_TARGET, segments: bundle3Segments },
+  reviewLog: [
+    { id: "demo-rev-b3-001", type: "created", timestamp: T0 },
+    {
+      id: "demo-rev-b3-002",
+      type: "approved",
+      timestamp: T2,
+      segmentId: "demo-seg-3-001",
+    },
+  ],
   versions: [],
+  glossary: [],
 };
 
 // ---------------------------------------------------------------------------
-// Bundle 4: "Kel manhã na Brava" — greenfield Kriolu, target-only (no source)
+// Bundle 4: Dialect Comparison (Comprehensive)
 // ---------------------------------------------------------------------------
 
-const BUNDLE_4_TARGET = [
-  "Kel manhã na Brava staba friu, vento sa ta supra fórti pa la di mar.",
-  "Mininus sta ta brinka na rua, ta korê pa la di igreja sima ta ten un fésta.",
-  "Bisáu staba sintadu na bankinhu di pedra, ta konta storia di tenpu antigu pa nha netu.",
-  "Sol komesa ta bai poku-poku, i nha vizinhu Tcheka ta sai ku si lata di leti pa kasa.",
-  "Brava sa ta bira midjor kada dia ki pasa, mas mariza di mar ta sigi sénpri igual.",
-].join("\n\n");
+const BUNDLE_4_SOURCE = `
+The child knows that the path is straight and true. He walks down to the harbor every morning.
+When he arrives, the fishermen are already preparing their nets for the long day ahead.
+He looks at the vast ocean and smiles, knowing that the islands will always be his home.
+`.trim();
+
+const SOTAVENTO_TARGET = `
+Fidju sabi ma kaminhu e dretu i verdaderu. El ta kaminha pa portu tudu palmanhã.
+Kantu el txiga, piskadoris dja sta preparaba ses redi pa dia longu ki sta na ses frenti.
+El ta djobi pa osean imensu i el ta sorri, sabendu ma ilhas ta ser senpri si kaza.
+`.trim();
+
+const BARLAVENTO_TARGET = `
+Fidje sab' ma kaminh' e dret' i verdader'. El ta kaminha pa port' tud' palmanhã.
+Kand' el txiga, piskadoris dja staba prepará ses red' pa dia long' q' sta na ses frent'.
+El ta djobi pa osean imens' i el ta sorri, sabend' ma ilhas ta ser senpr' si kaza.
+`.trim();
+
+const bundle4Segments: Segment[] = [
+  { id: "demo-seg-4-001", text: SOTAVENTO_TARGET, status: "approved" }, // Sotavento
+  { id: "demo-seg-4-002", text: BARLAVENTO_TARGET, status: "approved" }, // Barlavento
+];
 
 export const DEMO_BUNDLE_4: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_4,
-    title: "Kel manhã na Brava",
+    title: "Sotavento vs Barlavento",
     createdAt: T0,
-    updatedAt: T0,
+    updatedAt: T1,
+    sourceLanguage: "en",
     targetLanguage: "kea",
     dialect_preference: "sotavento",
   },
-  target: { text: BUNDLE_4_TARGET },
+  source: { text: BUNDLE_4_SOURCE + "\n\n" + BUNDLE_4_SOURCE }, // Repeat source to match the two target segments
+  target: {
+    text: SOTAVENTO_TARGET + "\n\n" + BARLAVENTO_TARGET,
+    segments: bundle4Segments,
+  },
   reviewLog: [{ id: "demo-rev-b4-001", type: "created", timestamp: T0 }],
   versions: [],
+  glossary: [],
 };
 
 // ---------------------------------------------------------------------------
-// Translation Memory — from Bundle 1's 3 approved segments
-// sourceNormalized computed by applying normalizeText() rules manually:
-//   - straight quotes, collapse spaces, trim, NFC
+// Translation Memory
 // ---------------------------------------------------------------------------
 
 export const DEMO_TM_ENTRIES: TMEntry[] = [
   {
     id: "demo-tm-001",
-    sourceText: SOURCE_P1,
-    targetText: TARGET_P1,
-    sourceNormalized: SOURCE_P1.normalize("NFC"),
+    sourceText: BUNDLE_1_SOURCE,
+    targetText: BUNDLE_1_TARGET,
+    sourceNormalized: BUNDLE_1_SOURCE.normalize("NFC"),
     confidence: 1.0,
     approved: true,
     bundleId: DEMO_BUNDLE_ID_1,
-    segmentId: "demo-seg-001",
+    segmentId: "demo-seg-1-001",
+    sourceLanguage: "en",
+    targetLanguage: "kea",
+    createdAt: T1,
+    updatedAt: T1,
+  },
+  {
+    id: "demo-tm-003",
+    sourceText: BUNDLE_3_SOURCE,
+    targetText: BUNDLE_3_TARGET,
+    sourceNormalized: BUNDLE_3_SOURCE.normalize("NFC"),
+    confidence: 1.0,
+    approved: true,
+    bundleId: DEMO_BUNDLE_ID_3,
+    segmentId: "demo-seg-3-001",
     sourceLanguage: "en",
     targetLanguage: "kea",
     createdAt: T2,
     updatedAt: T2,
   },
-  {
-    id: "demo-tm-002",
-    sourceText: SOURCE_P2,
-    targetText: TARGET_P2,
-    sourceNormalized: SOURCE_P2.normalize("NFC"),
-    confidence: 1.0,
-    approved: true,
-    bundleId: DEMO_BUNDLE_ID_1,
-    segmentId: "demo-seg-002",
-    sourceLanguage: "en",
-    targetLanguage: "kea",
-    createdAt: T3,
-    updatedAt: T3,
-  },
-  {
-    id: "demo-tm-003",
-    sourceText: SOURCE_P3,
-    targetText: TARGET_P3,
-    sourceNormalized: SOURCE_P3.normalize("NFC"),
-    confidence: 1.0,
-    approved: true,
-    bundleId: DEMO_BUNDLE_ID_1,
-    segmentId: "demo-seg-003",
-    sourceLanguage: "en",
-    targetLanguage: "kea",
-    createdAt: T4,
-    updatedAt: T4,
-  },
 ];
 
 // ---------------------------------------------------------------------------
-// User Words — 6 entries covering different POS and dialects
+// Collection Entries (replaces legacy User Words)
 // ---------------------------------------------------------------------------
 
-export const DEMO_USER_WORDS: UserWord[] = [
+export const DEMO_COLLECTION_ENTRIES: CollectionEntry[] = [
   {
-    id: "demo-uw-001",
+    id: "demo-ce-001",
+    collectionId: "default-user-collection",
     word: "morabeza",
     english: "hospitality, warmth",
     pos: "noun",
     dialect: "common",
-    source: "user",
-    createdAt: T0,
+    createdAt: Date.parse(T0),
+    notes: "A defining trait of Cape Verdean culture.",
   },
   {
-    id: "demo-uw-002",
+    id: "demo-ce-002",
+    collectionId: "default-user-collection",
     word: "sabi",
     english: "to know",
     pos: "verb",
     dialect: "badiu",
-    source: "user",
-    createdAt: T0,
+    createdAt: Date.parse(T0),
   },
   {
-    id: "demo-uw-003",
-    word: "dret",
+    id: "demo-ce-003",
+    collectionId: "default-user-collection",
+    word: "dretu",
     english: "straight, correct",
     pos: "adj",
     dialect: "badiu",
-    source: "user",
-    createdAt: T0,
+    createdAt: Date.parse(T0),
   },
   {
-    id: "demo-uw-004",
+    id: "demo-ce-004",
+    collectionId: "default-user-collection",
     word: "mantenha",
-    english: "greeting",
+    english: "greeting, regards",
     pos: "noun",
     dialect: "sanpajudu",
-    source: "user",
-    createdAt: T0,
+    createdAt: Date.parse(T0),
+    notes: 'Often used in "manda mantenha" (send regards).',
   },
   {
-    id: "demo-uw-005",
+    id: "demo-ce-005",
+    collectionId: "default-user-collection",
     word: "grogue",
     english: "sugar cane liquor",
     pos: "noun",
     dialect: "common",
-    source: "user",
-    createdAt: T0,
+    createdAt: Date.parse(T0),
   },
   {
-    id: "demo-uw-006",
+    id: "demo-ce-006",
+    collectionId: "default-user-collection",
     word: "txuba",
     english: "rain",
     pos: "noun",
     dialect: "common",
-    source: "user",
-    createdAt: T0,
-    notes: 'Also used figuratively: "txuba di grasa" (rain of grace/blessing)',
+    createdAt: Date.parse(T0),
+    notes: 'Also used figuratively: "txuba di grasa" (rain of grace/blessing).',
   },
 ];
 
 // ---------------------------------------------------------------------------
-// Global Glossary — 4 entries covering all 3 policy levels
+// Global Glossary
 // ---------------------------------------------------------------------------
 
 export const DEMO_GLOBAL_GLOSSARY: GlossaryEntry[] = [
@@ -441,7 +424,7 @@ export const DEMO_GLOBAL_GLOSSARY: GlossaryEntry[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Word Corrections — 2 entries demonstrating dictionary correction feature
+// Word Corrections
 // ---------------------------------------------------------------------------
 
 export const DEMO_WORD_CORRECTIONS: WordCorrection[] = [

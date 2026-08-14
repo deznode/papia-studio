@@ -26,6 +26,15 @@ export async function seedDemo(): Promise<SeedResult> {
   // Dynamic import keeps fixture data out of main bundle
   const fixtures = await import("./demo-fixtures");
 
+  // Ensure default collection exists
+  const now = Date.now();
+  await db.collections.put({
+    id: "default-user-collection",
+    name: "My words",
+    createdAt: now,
+    updatedAt: now,
+  });
+
   // Write all data types
   await db.bundles.bulkPut([
     fixtures.DEMO_BUNDLE_1,
@@ -34,7 +43,7 @@ export async function seedDemo(): Promise<SeedResult> {
     fixtures.DEMO_BUNDLE_4,
   ]);
   await TranslationMemoryService.bulkImport(fixtures.DEMO_TM_ENTRIES);
-  await db.userWords.bulkPut(fixtures.DEMO_USER_WORDS);
+  await db.collectionEntries.bulkPut(fixtures.DEMO_COLLECTION_ENTRIES);
   await GlobalGlossaryService.bulkCreate(fixtures.DEMO_GLOBAL_GLOSSARY);
   await db.wordCorrections.bulkPut(fixtures.DEMO_WORD_CORRECTIONS);
 

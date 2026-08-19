@@ -50,7 +50,7 @@ export interface UpdateUserWordInput {
  * run the v10/v11 upgrade callbacks (Dexie creates the latest schema
  * directly), so this lazy seed keeps the editor's write path resilient.
  */
-async function ensureDefaultCollection(): Promise<void> {
+export async function ensureDefaultCollection(): Promise<void> {
   const existing = await db.collections.get(DEFAULT_COLLECTION_ID);
   if (existing) return;
   const now = Date.now();

@@ -1,31 +1,37 @@
 /**
  * Demo fixture data for ?seed=demo profile.
  *
- * Pure data — no side effects, no storage imports.
+ * Pure data — no side effects. The only storage coupling is the shared
+ * `DEFAULT_COLLECTION_ID` constant (db.ts is already in the parent chunk
+ * via seed-demo.ts, so this adds no load cost).
  * Dynamically imported by seed-demo.ts to keep main bundle clean.
  */
 
-import type {
-  DocumentBundle,
-  Segment,
-  GlossaryEntry,
-  TMEntry,
+import {
+  normalizeTMKey,
+  type DocumentBundle,
+  type GlossaryEntry,
+  type TMEntry,
 } from "@papia/text-core";
-import type { CollectionEntry, WordCorrection } from "@/lib/storage/db";
+import {
+  DEFAULT_COLLECTION_ID,
+  type CollectionEntry,
+  type WordCorrection,
+} from "@/lib/storage/db";
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
-export const DEMO_BUNDLE_ID_1 = "demo-001-welcome-guide";
-export const DEMO_BUNDLE_ID_2 = "demo-002-flawed-draft";
-export const DEMO_BUNDLE_ID_3 = "demo-003-glossary-synergy";
-export const DEMO_BUNDLE_ID_4 = "demo-004-dialect-comparison";
-export const DEMO_SENTINEL_ID = DEMO_BUNDLE_ID_1;
+const DEMO_BUNDLE_ID_1 = "demo-001-welcome-guide";
+const DEMO_BUNDLE_ID_2 = "demo-002-flawed-draft";
+const DEMO_BUNDLE_ID_3 = "demo-003-glossary-synergy";
+const DEMO_BUNDLE_ID_4 = "demo-004-dialect-comparison";
 
 const T0 = "2026-03-01T10:00:00.000Z";
 const T1 = "2026-03-01T10:05:00.000Z";
 const T2 = "2026-03-01T10:10:00.000Z";
+const T0_MS = Date.parse(T0);
 
 // ---------------------------------------------------------------------------
 // Bundle 1: Rich Markdown Support (Comprehensive)
@@ -121,11 +127,7 @@ function greet(name) {
 > — *Un Proverbiu Kabuverdianu*
 `.trim();
 
-const bundle1Segments: Segment[] = [
-  { id: "demo-seg-1-001", text: BUNDLE_1_TARGET, status: "approved" },
-];
-
-export const DEMO_BUNDLE_1: DocumentBundle = {
+const DEMO_BUNDLE_1: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_1,
@@ -137,7 +139,12 @@ export const DEMO_BUNDLE_1: DocumentBundle = {
     dialect_preference: "sotavento",
   },
   source: { text: BUNDLE_1_SOURCE },
-  target: { text: BUNDLE_1_TARGET, segments: bundle1Segments },
+  target: {
+    text: BUNDLE_1_TARGET,
+    segments: [
+      { id: "demo-seg-1-001", text: BUNDLE_1_TARGET, status: "approved" },
+    ],
+  },
   reviewLog: [
     { id: "demo-rev-b1-001", type: "created", timestamp: T0 },
     {
@@ -172,11 +179,7 @@ Kachorro sa ta ladra la fora, mas ka inkomoda-nu. Nha avó mostra-m un pedasu be
 El e inportanti lembra ma es momentus e spesial, purke nu sa ta ten ki ser senpri gratu pa kel ki nu ten.
 `.trim();
 
-const bundle2Segments: Segment[] = [
-  { id: "demo-seg-2-001", text: BUNDLE_2_TARGET, status: "draft" },
-];
-
-export const DEMO_BUNDLE_2: DocumentBundle = {
+const DEMO_BUNDLE_2: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_2,
@@ -188,7 +191,12 @@ export const DEMO_BUNDLE_2: DocumentBundle = {
     dialect_preference: "sotavento",
   },
   source: { text: BUNDLE_2_SOURCE },
-  target: { text: BUNDLE_2_TARGET, segments: bundle2Segments },
+  target: {
+    text: BUNDLE_2_TARGET,
+    segments: [
+      { id: "demo-seg-2-001", text: BUNDLE_2_TARGET, status: "draft" },
+    ],
+  },
   reviewLog: [{ id: "demo-rev-b2-001", type: "created", timestamp: T0 }],
   versions: [],
   glossary: [],
@@ -214,11 +222,7 @@ Dipos di un dia longu, N gosta di xinta pertu di mar i bebi grogue ku piskadoris
 Mesmu kantu txuba ta txobe forti, spiritu di ilhas ta kontinua intatu. Tchau, i te logu!
 `.trim();
 
-const bundle3Segments: Segment[] = [
-  { id: "demo-seg-3-001", text: BUNDLE_3_TARGET, status: "approved" },
-];
-
-export const DEMO_BUNDLE_3: DocumentBundle = {
+const DEMO_BUNDLE_3: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_3,
@@ -230,7 +234,12 @@ export const DEMO_BUNDLE_3: DocumentBundle = {
     dialect_preference: "sotavento",
   },
   source: { text: BUNDLE_3_SOURCE },
-  target: { text: BUNDLE_3_TARGET, segments: bundle3Segments },
+  target: {
+    text: BUNDLE_3_TARGET,
+    segments: [
+      { id: "demo-seg-3-001", text: BUNDLE_3_TARGET, status: "approved" },
+    ],
+  },
   reviewLog: [
     { id: "demo-rev-b3-001", type: "created", timestamp: T0 },
     {
@@ -266,12 +275,7 @@ Kand' el txiga, piskadoris dja staba prepará ses red' pa dia long' q' sta na se
 El ta djobi pa osean imens' i el ta sorri, sabend' ma ilhas ta ser senpr' si kaza.
 `.trim();
 
-const bundle4Segments: Segment[] = [
-  { id: "demo-seg-4-001", text: SOTAVENTO_TARGET, status: "approved" }, // Sotavento
-  { id: "demo-seg-4-002", text: BARLAVENTO_TARGET, status: "approved" }, // Barlavento
-];
-
-export const DEMO_BUNDLE_4: DocumentBundle = {
+const DEMO_BUNDLE_4: DocumentBundle = {
   version: "0.3",
   meta: {
     id: DEMO_BUNDLE_ID_4,
@@ -282,15 +286,27 @@ export const DEMO_BUNDLE_4: DocumentBundle = {
     targetLanguage: "kea",
     dialect_preference: "sotavento",
   },
-  source: { text: BUNDLE_4_SOURCE + "\n\n" + BUNDLE_4_SOURCE }, // Repeat source to match the two target segments
+  // Source is repeated so each dialect rendering of it faces its own copy.
+  source: { text: [BUNDLE_4_SOURCE, BUNDLE_4_SOURCE].join("\n\n") },
   target: {
-    text: SOTAVENTO_TARGET + "\n\n" + BARLAVENTO_TARGET,
-    segments: bundle4Segments,
+    text: [SOTAVENTO_TARGET, BARLAVENTO_TARGET].join("\n\n"),
+    segments: [
+      { id: "demo-seg-4-001", text: SOTAVENTO_TARGET, status: "approved" },
+      { id: "demo-seg-4-002", text: BARLAVENTO_TARGET, status: "approved" },
+    ],
   },
   reviewLog: [{ id: "demo-rev-b4-001", type: "created", timestamp: T0 }],
   versions: [],
   glossary: [],
 };
+
+/** Every demo bundle, in sidebar order. Seeded as one `bulkPut`. */
+export const DEMO_BUNDLES: DocumentBundle[] = [
+  DEMO_BUNDLE_1,
+  DEMO_BUNDLE_2,
+  DEMO_BUNDLE_3,
+  DEMO_BUNDLE_4,
+];
 
 // ---------------------------------------------------------------------------
 // Translation Memory
@@ -301,7 +317,7 @@ export const DEMO_TM_ENTRIES: TMEntry[] = [
     id: "demo-tm-001",
     sourceText: BUNDLE_1_SOURCE,
     targetText: BUNDLE_1_TARGET,
-    sourceNormalized: BUNDLE_1_SOURCE.normalize("NFC"),
+    sourceNormalized: normalizeTMKey(BUNDLE_1_SOURCE),
     confidence: 1.0,
     approved: true,
     bundleId: DEMO_BUNDLE_ID_1,
@@ -312,10 +328,10 @@ export const DEMO_TM_ENTRIES: TMEntry[] = [
     updatedAt: T1,
   },
   {
-    id: "demo-tm-003",
+    id: "demo-tm-002",
     sourceText: BUNDLE_3_SOURCE,
     targetText: BUNDLE_3_TARGET,
-    sourceNormalized: BUNDLE_3_SOURCE.normalize("NFC"),
+    sourceNormalized: normalizeTMKey(BUNDLE_3_SOURCE),
     confidence: 1.0,
     approved: true,
     bundleId: DEMO_BUNDLE_ID_3,
@@ -334,59 +350,59 @@ export const DEMO_TM_ENTRIES: TMEntry[] = [
 export const DEMO_COLLECTION_ENTRIES: CollectionEntry[] = [
   {
     id: "demo-ce-001",
-    collectionId: "default-user-collection",
+    collectionId: DEFAULT_COLLECTION_ID,
     word: "morabeza",
     english: "hospitality, warmth",
     pos: "noun",
     dialect: "common",
-    createdAt: Date.parse(T0),
+    createdAt: T0_MS,
     notes: "A defining trait of Cape Verdean culture.",
   },
   {
     id: "demo-ce-002",
-    collectionId: "default-user-collection",
+    collectionId: DEFAULT_COLLECTION_ID,
     word: "sabi",
     english: "to know",
     pos: "verb",
     dialect: "badiu",
-    createdAt: Date.parse(T0),
+    createdAt: T0_MS,
   },
   {
     id: "demo-ce-003",
-    collectionId: "default-user-collection",
+    collectionId: DEFAULT_COLLECTION_ID,
     word: "dretu",
     english: "straight, correct",
     pos: "adj",
     dialect: "badiu",
-    createdAt: Date.parse(T0),
+    createdAt: T0_MS,
   },
   {
     id: "demo-ce-004",
-    collectionId: "default-user-collection",
+    collectionId: DEFAULT_COLLECTION_ID,
     word: "mantenha",
     english: "greeting, regards",
     pos: "noun",
     dialect: "sanpajudu",
-    createdAt: Date.parse(T0),
+    createdAt: T0_MS,
     notes: 'Often used in "manda mantenha" (send regards).',
   },
   {
     id: "demo-ce-005",
-    collectionId: "default-user-collection",
+    collectionId: DEFAULT_COLLECTION_ID,
     word: "grogue",
     english: "sugar cane liquor",
     pos: "noun",
     dialect: "common",
-    createdAt: Date.parse(T0),
+    createdAt: T0_MS,
   },
   {
     id: "demo-ce-006",
-    collectionId: "default-user-collection",
+    collectionId: DEFAULT_COLLECTION_ID,
     word: "txuba",
     english: "rain",
     pos: "noun",
     dialect: "common",
-    createdAt: Date.parse(T0),
+    createdAt: T0_MS,
     notes: 'Also used figuratively: "txuba di grasa" (rain of grace/blessing).',
   },
 ];

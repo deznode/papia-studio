@@ -11,6 +11,8 @@ import {
   normalizeTMKey,
   type DocumentBundle,
   type GlossaryEntry,
+  type ReviewEvent,
+  type Segment,
   type TMEntry,
 } from "@papia/text-core";
 import {
@@ -18,12 +20,15 @@ import {
   type CollectionEntry,
   type WordCorrection,
 } from "@/lib/storage/db";
+import { DEMO_SENTINEL_ID } from "./sentinel";
 
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
 
-const DEMO_BUNDLE_ID_1 = "demo-001-welcome-guide";
+// Bundle 1 is the sentinel seedDemo() probes for idempotency, so its ID is
+// shared from ./sentinel rather than restated here.
+const DEMO_BUNDLE_ID_1 = DEMO_SENTINEL_ID;
 const DEMO_BUNDLE_ID_2 = "demo-002-flawed-draft";
 const DEMO_BUNDLE_ID_3 = "demo-003-glossary-synergy";
 const DEMO_BUNDLE_ID_4 = "demo-004-dialect-comparison";
@@ -32,6 +37,39 @@ const T0 = "2026-03-01T10:00:00.000Z";
 const T1 = "2026-03-01T10:05:00.000Z";
 const T2 = "2026-03-01T10:10:00.000Z";
 const T0_MS = Date.parse(T0);
+
+/**
+ * Every demo bundle shares the same envelope — v0.3, en→kea, sotavento, no
+ * saved versions, no per-document glossary. Only the fields below vary, so
+ * the shared shape lives here once instead of being repeated four times.
+ */
+function demoBundle(fields: {
+  id: string;
+  title: string;
+  updatedAt: string;
+  source: string;
+  target: string;
+  segments: Segment[];
+  reviewLog: ReviewEvent[];
+}): DocumentBundle {
+  return {
+    version: "0.3",
+    meta: {
+      id: fields.id,
+      title: fields.title,
+      createdAt: T0,
+      updatedAt: fields.updatedAt,
+      sourceLanguage: "en",
+      targetLanguage: "kea",
+      dialect_preference: "sotavento",
+    },
+    source: { text: fields.source },
+    target: { text: fields.target, segments: fields.segments },
+    reviewLog: fields.reviewLog,
+    versions: [],
+    glossary: [],
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Bundle 1: Rich Markdown Support (Comprehensive)
@@ -127,24 +165,15 @@ function greet(name) {
 > — *Un Proverbiu Kabuverdianu*
 `.trim();
 
-const DEMO_BUNDLE_1: DocumentBundle = {
-  version: "0.3",
-  meta: {
-    id: DEMO_BUNDLE_ID_1,
-    title: "Rich Markdown Guide",
-    createdAt: T0,
-    updatedAt: T1,
-    sourceLanguage: "en",
-    targetLanguage: "kea",
-    dialect_preference: "sotavento",
-  },
-  source: { text: BUNDLE_1_SOURCE },
-  target: {
-    text: BUNDLE_1_TARGET,
-    segments: [
-      { id: "demo-seg-1-001", text: BUNDLE_1_TARGET, status: "approved" },
-    ],
-  },
+const DEMO_BUNDLE_1 = demoBundle({
+  id: DEMO_BUNDLE_ID_1,
+  title: "Rich Markdown Guide",
+  updatedAt: T1,
+  source: BUNDLE_1_SOURCE,
+  target: BUNDLE_1_TARGET,
+  segments: [
+    { id: "demo-seg-1-001", text: BUNDLE_1_TARGET, status: "approved" },
+  ],
   reviewLog: [
     { id: "demo-rev-b1-001", type: "created", timestamp: T0 },
     {
@@ -154,9 +183,7 @@ const DEMO_BUNDLE_1: DocumentBundle = {
       segmentId: "demo-seg-1-001",
     },
   ],
-  versions: [],
-  glossary: [],
-};
+});
 
 // ---------------------------------------------------------------------------
 // Bundle 2: Proofreader Experience (Comprehensive)
@@ -179,28 +206,15 @@ Kachorro sa ta ladra la fora, mas ka inkomoda-nu. Nha avó mostra-m un pedasu be
 El e inportanti lembra ma es momentus e spesial, purke nu sa ta ten ki ser senpri gratu pa kel ki nu ten.
 `.trim();
 
-const DEMO_BUNDLE_2: DocumentBundle = {
-  version: "0.3",
-  meta: {
-    id: DEMO_BUNDLE_ID_2,
-    title: "Needs Proofreading",
-    createdAt: T0,
-    updatedAt: T1,
-    sourceLanguage: "en",
-    targetLanguage: "kea",
-    dialect_preference: "sotavento",
-  },
-  source: { text: BUNDLE_2_SOURCE },
-  target: {
-    text: BUNDLE_2_TARGET,
-    segments: [
-      { id: "demo-seg-2-001", text: BUNDLE_2_TARGET, status: "draft" },
-    ],
-  },
+const DEMO_BUNDLE_2 = demoBundle({
+  id: DEMO_BUNDLE_ID_2,
+  title: "Needs Proofreading",
+  updatedAt: T1,
+  source: BUNDLE_2_SOURCE,
+  target: BUNDLE_2_TARGET,
+  segments: [{ id: "demo-seg-2-001", text: BUNDLE_2_TARGET, status: "draft" }],
   reviewLog: [{ id: "demo-rev-b2-001", type: "created", timestamp: T0 }],
-  versions: [],
-  glossary: [],
-};
+});
 
 // ---------------------------------------------------------------------------
 // Bundle 3: Glossary & Dictionary Synergy (Comprehensive)
@@ -222,24 +236,15 @@ Dipos di un dia longu, N gosta di xinta pertu di mar i bebi grogue ku piskadoris
 Mesmu kantu txuba ta txobe forti, spiritu di ilhas ta kontinua intatu. Tchau, i te logu!
 `.trim();
 
-const DEMO_BUNDLE_3: DocumentBundle = {
-  version: "0.3",
-  meta: {
-    id: DEMO_BUNDLE_ID_3,
-    title: "Glossary Synergy",
-    createdAt: T0,
-    updatedAt: T2,
-    sourceLanguage: "en",
-    targetLanguage: "kea",
-    dialect_preference: "sotavento",
-  },
-  source: { text: BUNDLE_3_SOURCE },
-  target: {
-    text: BUNDLE_3_TARGET,
-    segments: [
-      { id: "demo-seg-3-001", text: BUNDLE_3_TARGET, status: "approved" },
-    ],
-  },
+const DEMO_BUNDLE_3 = demoBundle({
+  id: DEMO_BUNDLE_ID_3,
+  title: "Glossary Synergy",
+  updatedAt: T2,
+  source: BUNDLE_3_SOURCE,
+  target: BUNDLE_3_TARGET,
+  segments: [
+    { id: "demo-seg-3-001", text: BUNDLE_3_TARGET, status: "approved" },
+  ],
   reviewLog: [
     { id: "demo-rev-b3-001", type: "created", timestamp: T0 },
     {
@@ -249,9 +254,7 @@ const DEMO_BUNDLE_3: DocumentBundle = {
       segmentId: "demo-seg-3-001",
     },
   ],
-  versions: [],
-  glossary: [],
-};
+});
 
 // ---------------------------------------------------------------------------
 // Bundle 4: Dialect Comparison (Comprehensive)
@@ -275,30 +278,19 @@ Kand' el txiga, piskadoris dja staba prepará ses red' pa dia long' q' sta na se
 El ta djobi pa osean imens' i el ta sorri, sabend' ma ilhas ta ser senpr' si kaza.
 `.trim();
 
-const DEMO_BUNDLE_4: DocumentBundle = {
-  version: "0.3",
-  meta: {
-    id: DEMO_BUNDLE_ID_4,
-    title: "Sotavento vs Barlavento",
-    createdAt: T0,
-    updatedAt: T1,
-    sourceLanguage: "en",
-    targetLanguage: "kea",
-    dialect_preference: "sotavento",
-  },
+const DEMO_BUNDLE_4 = demoBundle({
+  id: DEMO_BUNDLE_ID_4,
+  title: "Sotavento vs Barlavento",
+  updatedAt: T1,
   // Source is repeated so each dialect rendering of it faces its own copy.
-  source: { text: [BUNDLE_4_SOURCE, BUNDLE_4_SOURCE].join("\n\n") },
-  target: {
-    text: [SOTAVENTO_TARGET, BARLAVENTO_TARGET].join("\n\n"),
-    segments: [
-      { id: "demo-seg-4-001", text: SOTAVENTO_TARGET, status: "approved" },
-      { id: "demo-seg-4-002", text: BARLAVENTO_TARGET, status: "approved" },
-    ],
-  },
+  source: [BUNDLE_4_SOURCE, BUNDLE_4_SOURCE].join("\n\n"),
+  target: [SOTAVENTO_TARGET, BARLAVENTO_TARGET].join("\n\n"),
+  segments: [
+    { id: "demo-seg-4-001", text: SOTAVENTO_TARGET, status: "approved" },
+    { id: "demo-seg-4-002", text: BARLAVENTO_TARGET, status: "approved" },
+  ],
   reviewLog: [{ id: "demo-rev-b4-001", type: "created", timestamp: T0 }],
-  versions: [],
-  glossary: [],
-};
+});
 
 /** Every demo bundle, in sidebar order. Seeded as one `bulkPut`. */
 export const DEMO_BUNDLES: DocumentBundle[] = [

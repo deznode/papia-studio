@@ -4,7 +4,7 @@
   "source": "peace-corps-dictionary",
   "generated_at": "2026-08-04T03:05:19.232004+00:00",
   "stats": {
-    "total_entries": 3196,
+    "total_entries": 3198,
     "with_dialect_variants": 42,
     "with_orthographic_variants": 31,
     "with_synonyms": 896,
@@ -14,11 +14,11 @@
       "verb": 910,
       "adj": 500,
       "intj": 6,
-      "adv": 51,
+      "adv": 52,
       "prep": 13,
       "other": 3,
       "unknown": 3,
-      "conj": 6,
+      "conj": 7,
       "art": 2
     },
     "unique_words": 3195
@@ -26117,6 +26117,22 @@
       "synonyms": []
     },
     {
+      "word": "ma",
+      "english": "But",
+      "pos": "conj",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": "Conjunction 'but' (N gosta di azul, ma N ka tene kamiza azul)",
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
       "word": "madera",
       "english": "[GLOSS LEAKAGE] White",
       "pos": "adj",
@@ -27347,6 +27363,22 @@
       "alupec_verified": false,
       "confidence": 1.0,
       "sense": null,
+      "origin": null,
+      "dialect_variants": {
+        "badiu": [],
+        "sanpajudu": []
+      },
+      "orthographic_variants": [],
+      "synonyms": []
+    },
+    {
+      "word": "mas",
+      "english": "More",
+      "pos": "adv",
+      "dialect": "common",
+      "alupec_verified": true,
+      "confidence": 1.0,
+      "sense": "Comparative 'more' (mas grandi = bigger); PT cognate is 'mais', not 'mas'",
       "origin": null,
       "dialect_variants": {
         "badiu": [],

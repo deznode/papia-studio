@@ -14,14 +14,24 @@ import { unicodeWord } from "../regex-utils.js";
 /**
  * Rule: mas → ma (detect-only)
  *
- * Portuguese "mas" (but) should be Kriolu "ma".
+ * Kriolu prefers `ma` for the conjunction "but"; `mas` in that sense is
+ * Portuguese interference.
+ *
+ * BOTH WORDS ARE HOMOGRAPHS (#189, resolved 2026-08-19 by native-speaker
+ * ruling) — `mas` is also the correct comparative "more", and `ma` is also an
+ * unrelated adjective "bad". Per ADR-0032 the four senses are the wordlist's to
+ * state, not this comment's: see the `mas`/`ma` entries in `alupec-wordlist.json`
+ * for the authoritative pos/gloss/`alupec_verified` per record (generated from
+ * `arkhe/audit/wordlist-additions.json` with `_new_sense: true`, because the
+ * merge is keyed on the bare headword — same mechanism as `ku`).
  *
  * INTENTIONAL no-autofix: there is deliberately NO `computeExpected` case for
  * this rule, so `applyFix` is a no-op. This is a decision, NOT an oversight —
- * `mas` is a PT/Kr false friend (Kriolu `mas` = "more", `ma` = "but"), and this
- * bare word-boundary pattern has no context check, so it also fires on correct
- * comparatives ("mas grandi" = bigger), which are the common case. Autofixing
- * would rewrite meaning under the guise of a typo fix.
+ * the bare word-boundary pattern has no context check, so it also fires on the
+ * correct comparative, which is the common case. Autofixing would rewrite meaning
+ * under the guise of a typo fix. The homograph finding makes the context-aware
+ * rule (#172) more urgent, not less: it is the only way to stop flagging correct
+ * comparatives while still discouraging the calqued conjunction.
  *
  * Defuse-first per spec 042, matching `C_HARD_RULE` (c-elimination.ts) and
  * `TILDE_A_RULE` (forbidden-chars.ts). A context-aware rule needs clause-boundary

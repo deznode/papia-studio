@@ -137,5 +137,39 @@
     },
     "orthographic_variants": [],
     "synonyms": []
+  },
+  {
+    "word": "mas",
+    "english": "More",
+    "pos": "adv",
+    "alupec_verified": true,
+    "sense": "Comparative 'more' (mas grandi = bigger); PT cognate is 'mais', not 'mas'",
+    "_new_sense": true,
+    "_source_note": "Issue #189, resolved 2026-08-19 by a native-speaker ruling (Joaquim). REQUIRES `_new_sense`: `mas` is a HOMOGRAPH. The Peace Corps extraction record (`mas` = 'But', conj, confidence 1.0) is a REAL sense and MUST survive — the speaker confirmed both senses are genuine, so this is not the `kaza`/`kasa` shape where one side was simply wrong. Without `_new_sense` this record would merge into the conjunction and silently delete it, since the merge is keyed on the bare headword (same trap as `ku` above; sense-aware keying is ADR-0032 Spec 2's concern). This record adds the COMPARATIVE sense: 'mas grandi' = 'bigger'. The comparative is the sense `ALUPEC_CALQUE_MAS` explicitly does NOT want rewritten — its `computeExpected` is deliberately absent for exactly this reason (spec 042 defuse-first, see text-core/src/alupec/rules/calques.ts). Portuguese cognate is `mais`, not `mas`, which is why the PT/Kr false-friend framing exists; but the framing was previously written as an EXCLUSIVE mapping (`mas`='more', `ma`='but') in both the rule's doc comment and llm-core/src/prompts/alupec-rules.ts, and that exclusivity is what #189 disproved. `más` with an acute accent remains Portuguese interference and is not a variant of either sense.",
+    "dialect": "common",
+    "confidence": 1.0,
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
+    "orthographic_variants": [],
+    "synonyms": []
+  },
+  {
+    "word": "ma",
+    "english": "But",
+    "pos": "conj",
+    "alupec_verified": true,
+    "sense": "Conjunction 'but' (N gosta di azul, ma N ka tene kamiza azul)",
+    "_new_sense": true,
+    "_source_note": "Issue #189, resolved 2026-08-19 by a native-speaker ruling (Joaquim). REQUIRES `_new_sense`: `ma` is a HOMOGRAPH. The Peace Corps extraction record (`ma` = 'Bad', adj, confidence 0.95) is a REAL sense and MUST survive; this record adds the CONJUNCTION sense 'but', which `ALUPEC_CALQUE_MAS` has always prescribed but which no wordlist entry backed — the contradiction #189 was filed about. Example: 'N gosta di azul, ma N ka tene kamiza azul'. Unlike `ku`/`y`/`i`, the two senses here differ in part of speech (conj vs adj), so a sense-aware key would separate them cleanly; until ADR-0032 Spec 2 lands, `_new_sense` is the only way to express it.",
+    "dialect": "common",
+    "confidence": 1.0,
+    "dialect_variants": {
+      "badiu": [],
+      "sanpajudu": []
+    },
+    "orthographic_variants": [],
+    "synonyms": []
   }
 ]

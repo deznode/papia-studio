@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+#### @papia/skrebe-web
+
+- **A better first look at Skrebe** (spec [069-curated-demo-seed](arkhe/specs/069-curated-demo-seed/)): the sample documents loaded by `?seed=demo` have been rewritten so that opening Skrebe for the first time actually shows what it does. Four documents now cover rich Markdown that survives translation intact, a deliberately messy Kriolu draft that lights up the ALUPEC checker and the proofreader, a document that leans on the glossary and dictionary together, and a Barlavento/Sotavento pair for comparing dialects.
+- **Loading the demo can no longer leave a half-filled workspace**: sample data is written in a single transaction, so if anything fails partway the whole thing rolls back and the demo can simply be loaded again.
+
+### Fixed
+
+#### @papia/text-core
+
+- **`mas` and `ma` are now recorded as the homographs they are** ([#189](https://github.com/deznode/papia-studio/issues/189)): the bundled Kriolu wordlist and the `ALUPEC_CALQUE_MAS` linter rule had drifted into stating opposite meanings for the same two words — the wordlist glossed `mas` as "but" and `ma` as "bad", while the rule said `mas` meant "more" and `ma` meant "but". Confirmed with a native speaker: **both words carry both senses**, so neither source was right.
+  - `mas` is the comparative "more" (_mas grandi_ = bigger) and is correct Kriolu — the linter has never rewritten it and still won't. `mas` for "but" is attested but is Portuguese interference, which is what the rule discourages in favour of `ma`.
+  - `ma` is the conjunction "but", and separately an adjective meaning "bad".
+  - All four senses are now distinct wordlist entries, so a dictionary lookup shows the sense you meant instead of a single misleading gloss.
+
 ## [0.16.0] - 2026-08-07
 
 ### Added

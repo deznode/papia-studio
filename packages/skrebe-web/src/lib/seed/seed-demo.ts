@@ -9,24 +9,18 @@ import { db } from "@/lib/storage/db";
 import { TranslationMemoryService } from "@/lib/storage/translation-memory";
 import { GlobalGlossaryService } from "@/lib/storage/global-glossary";
 import { ensureDefaultCollection } from "@/lib/storage/user-words";
+import { DEMO_SENTINEL_ID } from "./sentinel";
 
 export interface SeedResult {
   seeded: boolean;
   firstBundleId: string;
 }
 
-/**
- * Must match `DEMO_BUNDLE_ID_1` in demo-fixtures.ts. Kept as a literal rather
- * than imported so the idempotency check below can short-circuit *before* the
- * dynamic import pulls in the fixture chunk.
- */
-const SENTINEL_ID = "demo-001-welcome-guide";
-
 export async function seedDemo(): Promise<SeedResult> {
   // Idempotency: skip if demo data already exists
-  const existing = await db.bundles.get(SENTINEL_ID);
+  const existing = await db.bundles.get(DEMO_SENTINEL_ID);
   if (existing) {
-    return { seeded: false, firstBundleId: SENTINEL_ID };
+    return { seeded: false, firstBundleId: DEMO_SENTINEL_ID };
   }
 
   // Dynamic import keeps fixture data out of main bundle. Must resolve before
@@ -55,5 +49,5 @@ export async function seedDemo(): Promise<SeedResult> {
     }
   );
 
-  return { seeded: true, firstBundleId: SENTINEL_ID };
+  return { seeded: true, firstBundleId: DEMO_SENTINEL_ID };
 }

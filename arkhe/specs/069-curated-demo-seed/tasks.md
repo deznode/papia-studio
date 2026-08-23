@@ -1,7 +1,7 @@
 # Curated Demo Seed Content Tasks
 
 **Spec:** 069-curated-demo-seed
-**Status:** In Progress
+**Status:** Complete
 **Created:** 2026-08-13
 
 ## Dependency Graph

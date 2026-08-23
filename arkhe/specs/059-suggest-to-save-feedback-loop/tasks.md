@@ -24,11 +24,11 @@ New pure function `toTokenSwap(hunk, paragraphText)` that takes a char-level `Pr
 
 #### Acceptance Criteria
 
-- [ ] `mas`/`más` and `e`/`é` normalize to **distinct** keys (diacritics never collapse)
-- [ ] A hunk whose snapped span covers >2 tokens returns `null`
-- [ ] A whitespace-only or no-op change (`normBefore === normAfter`, or either empty) returns `null`
-- [ ] Boundary snapping uses `UNICODE_WORD_CHAR`, not ASCII `\b` (known project gotcha — `/\bsa\b/.test("saúdi")` is `true` with ASCII `\b`)
-- [ ] `ProofreadHunk` type confirmed exported from `proofread-overlay.ts` before import (add export there if it's currently local-only)
+- [x] `mas`/`más` and `e`/`é` normalize to **distinct** keys (diacritics never collapse)
+- [x] A hunk whose snapped span covers >2 tokens returns `null`
+- [x] A whitespace-only or no-op change (`normBefore === normAfter`, or either empty) returns `null`
+- [x] Boundary snapping uses `UNICODE_WORD_CHAR`, not ASCII `\b` (known project gotcha — `/\bsa\b/.test("saúdi")` is `true` with ASCII `\b`)
+- [x] `ProofreadHunk` type confirmed exported from `proofread-overlay.ts` before import (add export there if it's currently local-only)
 
 #### Technical Notes
 
@@ -60,10 +60,10 @@ In `handleProofreadAccept` (~line 2085) and `handleProofreadAcceptAll`'s per-ite
 
 #### Acceptance Criteria
 
-- [ ] Accepting a single proofread card appends a `type: "approved"` event with `data.kind === "review-correction"` to `bundle.reviewLog`
-- [ ] Using "Accept All" appends one such event **per accepted item**, not just one for the batch
-- [ ] No change to existing accept behavior/UX — this is additive logging only
-- [ ] Confirm exact current line numbers before editing (architecture estimates ~2040/~2085 — verify against current `page.tsx`, which may have shifted)
+- [x] Accepting a single proofread card appends a `type: "approved"` event with `data.kind === "review-correction"` to `bundle.reviewLog`
+- [x] Using "Accept All" appends one such event **per accepted item**, not just one for the batch
+- [x] No change to existing accept behavior/UX — this is additive logging only
+- [x] Confirm exact current line numbers before editing (architecture estimates ~2040/~2085 — verify against current `page.tsx`, which may have shifted)
 
 #### Technical Notes
 
@@ -95,10 +95,10 @@ Add a `handleProofreadIgnore` wrapper function that emits `handleReviewEvent({ t
 
 #### Acceptance Criteria
 
-- [ ] Rejecting/ignoring a proofread card via any of the 4 entry points (2 UI card variants, keyboard shortcut, and any bulk-reject path if one exists) appends a `type: "rejected"` event with `data.kind === "review-correction"` to `bundle.reviewLog`
-- [ ] All 4 call sites are updated — grep for `proofread.ignoreCard` should show zero remaining direct references outside the new wrapper's own body
-- [ ] No change to existing ignore/reject UX — additive logging only
-- [ ] Confirm exact current line numbers before editing (architecture estimates 2528/2790/2976/3036 — verify against current `page.tsx`)
+- [x] Rejecting/ignoring a proofread card via any of the 4 entry points (2 UI card variants, keyboard shortcut, and any bulk-reject path if one exists) appends a `type: "rejected"` event with `data.kind === "review-correction"` to `bundle.reviewLog`
+- [x] All 4 call sites are updated — grep for `proofread.ignoreCard` should show zero remaining direct references outside the new wrapper's own body
+- [x] No change to existing ignore/reject UX — additive logging only
+- [x] Confirm exact current line numbers before editing (architecture estimates 2528/2790/2976/3036 — verify against current `page.tsx`)
 
 #### Technical Notes
 
@@ -132,11 +132,11 @@ Pure reducer `computeCorrectionStats(reviewLog: ReviewEvent[], opts?: { threshol
 
 #### Acceptance Criteria
 
-- [ ] A key with ≥3 accepted occurrences across ≥2 distinct paragraphs is included in the output as "ready"
-- [ ] A key with any rejected occurrence is excluded regardless of accept count (permanent suppression)
-- [ ] Repeatedly editing and re-accepting the _same_ paragraph does not inflate `count` past what distinct-paragraph gating would allow (paragraphId-instability test)
-- [ ] `CorrectionStat` includes `suppressedAt?`/`savedAsRuleAt?` as always-`undefined` optional fields in Phase 1 (no persistence wired yet — reserved for Phase 2)
-- [ ] Function is pure — no IDB/fs access, callable with a plain in-memory `ReviewEvent[]`
+- [x] A key with ≥3 accepted occurrences across ≥2 distinct paragraphs is included in the output as "ready"
+- [x] A key with any rejected occurrence is excluded regardless of accept count (permanent suppression)
+- [x] Repeatedly editing and re-accepting the _same_ paragraph does not inflate `count` past what distinct-paragraph gating would allow (paragraphId-instability test)
+- [x] `CorrectionStat` includes `suppressedAt?`/`savedAsRuleAt?` as always-`undefined` optional fields in Phase 1 (no persistence wired yet — reserved for Phase 2)
+- [x] Function is pure — no IDB/fs access, callable with a plain in-memory `ReviewEvent[]`
 
 #### Technical Notes
 
@@ -168,9 +168,9 @@ Add a `useEffect` near where `reviewLogEvents` is already destructured (~line 78
 
 #### Acceptance Criteria
 
-- [ ] Effect only runs when `NODE_ENV !== "production"`
-- [ ] `console.table` fires only when `computeCorrectionStats` returns a non-empty array
-- [ ] No new UI component, no change to any user-visible surface
+- [x] Effect only runs when `NODE_ENV !== "production"`
+- [x] `console.table` fires only when `computeCorrectionStats` returns a non-empty array
+- [x] No new UI component, no change to any user-visible surface
 
 #### Verification
 
@@ -200,9 +200,9 @@ Run the dev server and exercise a real monolingual-proofread editing session: ac
 
 #### Acceptance Criteria
 
-- [ ] `pnpm dev:web` session confirms `bundle.reviewLog` grows on both accept and reject actions
-- [ ] `console.table` output observed at least once with real (non-synthetic) data
-- [ ] A go/no-go judgment recorded (even informally) on whether the observed hit rate justifies scoping Phase 2
+- [x] `pnpm dev:web` session confirms `bundle.reviewLog` grows on both accept and reject actions
+- [x] `console.table` output observed at least once with real (non-synthetic) data
+- [x] A go/no-go judgment recorded (even informally) on whether the observed hit rate justifies scoping Phase 2
 
 #### Technical Notes
 

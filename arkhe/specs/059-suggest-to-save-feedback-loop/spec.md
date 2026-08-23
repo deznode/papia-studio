@@ -6,6 +6,34 @@
 
 ---
 
+## Status Note (reconciled 2026-08-23)
+
+`Status: In Progress` is **correct and deliberate** — this is not stale bookkeeping.
+
+Phase 1 (FR-001…FR-004 per FR-010) shipped in `71c936f` (#166); its acceptance
+criteria are ticked above against verified code, with 8 suites / 80 tests green
+under `packages/skrebe-web/src/lib/proofread/`. Phases 2 and 3 (FR-005…FR-009)
+were never started — FR-010 gates them on Phase 1 showing a useful hit rate, and
+that data has not been read yet.
+
+Three Phase 1 criteria are deliberately left unchecked because they are genuinely
+unmet, not merely unrecorded:
+
+- **FR-003, "overridable via `papia.config.json`"** — the threshold is overridable
+  only through a `selectReadyCandidates(stats, { threshold })` parameter. No
+  `suggestToSave.threshold` field exists in the text-core config schema.
+- **FR-004, "`suppressedAt`/`savedAsRuleAt` are durable (persisted)"** — both
+  fields exist on `CorrectionStat` but `correction-stats.ts` documents them as
+  "Phase 2+ only — always `undefined` in Phase 1 (no persistence wired yet)".
+- **FR-010, Phase 1** — the clause requires the reducer be "surfaced via a
+  dev/debug readout". `selectReadyCandidates` still has no caller outside its
+  own tests, so nothing surfaces it.
+
+Do not tick these to make an audit quiet. Closing the first two is small work;
+the third is the open decision tracked as item 5 in `arkhe/roadmap/next-actions.md`.
+
+---
+
 ## Summary
 
 S12 Step 3 of the editor-review-unification backlog (ADR-0029 / spec 058): turn accepted/rejected proofread corrections already logged in `bundle.reviewLog` into recurrence-gated, human-confirmed `prefer` glossary rules, never silently auto-writing by default, with an opt-in auto-write escape hatch gated at both the user-preference and project-config level.
@@ -19,18 +47,18 @@ S12 Step 3 of the editor-review-unification backlog (ADR-0029 / spec 058): turn 
 **Description:** Add a `type: "rejected"` `ReviewEvent` emission (mirroring the existing `MonolingualSink.onReviewed` accept-path emission at `sink.ts:113-133`) whenever a monolingual proofread proposal is discarded/rejected, carrying `data: { kind: "review-correction", paragraphId, before, after }`.
 **Acceptance Criteria:**
 
-- [ ] Rejecting a proofread hunk appends a `ReviewEvent` with `type: "rejected"` to `bundle.reviewLog`
-- [ ] Payload shape matches the existing accept-path `ReviewCorrectionPayload` exactly (same fields, same `kind`)
-- [ ] No behavior change to the accept path (`type: "approved"`, not "accepted" — corrects the earlier design's naming assumption)
+- [x] Rejecting a proofread hunk appends a `ReviewEvent` with `type: "rejected"` to `bundle.reviewLog`
+- [x] Payload shape matches the existing accept-path `ReviewCorrectionPayload` exactly (same fields, same `kind`)
+- [x] No behavior change to the accept path (`type: "approved"`, not "accepted" — corrects the earlier design's naming assumption)
 
 ### FR-002: Token-swap reduction (matching logic)
 
 **Description:** Reduce each `before`/`after` paragraph-correction pair to atomic token-level substitution candidates using the existing char-level `buildHunks` (`proofread-overlay.ts:184-214`), wrapped with word-boundary snapping.
 **Acceptance Criteria:**
 
-- [ ] A new `toTokenSwap(hunk, paragraphText)` helper snaps hunk boundaries to whole-word edges
-- [ ] Multi-word spans (>2 tokens) are excluded from rule candidacy (structural rephrasing, not a spelling variant)
-- [ ] Matching key `(normBefore, normAfter)` is NFC-normalized + casefolded but **diacritic-sensitive** (ALUPEC accents are semantic — e.g. `mas`/`más`, `e`/`é` must not collapse)
+- [x] A new `toTokenSwap(hunk, paragraphText)` helper snaps hunk boundaries to whole-word edges
+- [x] Multi-word spans (>2 tokens) are excluded from rule candidacy (structural rephrasing, not a spelling variant)
+- [x] Matching key `(normBefore, normAfter)` is NFC-normalized + casefolded but **diacritic-sensitive** (ALUPEC accents are semantic — e.g. `mas`/`más`, `e`/`é` must not collapse)
 
 ### FR-003: Recurrence threshold + negative-signal suppression
 
@@ -38,16 +66,16 @@ S12 Step 3 of the editor-review-unification backlog (ADR-0029 / spec 058): turn 
 **Acceptance Criteria:**
 
 - [ ] Default N=3, overridable via `papia.config.json` (new optional field, e.g. `suggestToSave.threshold`)
-- [ ] A candidate with ≥1 rejected occurrence of the same key is never surfaced, regardless of accept count
-- [ ] Distinct-paragraph counting uses the token-swap key identity, not `paragraphId`, so re-editing one paragraph repeatedly doesn't inflate the count
+- [x] A candidate with ≥1 rejected occurrence of the same key is never surfaced, regardless of accept count
+- [x] Distinct-paragraph counting uses the token-swap key identity, not `paragraphId`, so re-editing one paragraph repeatedly doesn't inflate the count
 
 ### FR-004: `CorrectionStat` aggregation
 
 **Description:** A pure reducer `computeCorrectionStats(reviewLog: ReviewEvent[]): CorrectionStat[]` computed over the existing `reviewLog`, not a new persisted mining pipeline.
 **Acceptance Criteria:**
 
-- [ ] `CorrectionStat` shape: `{ normBefore, normAfter, count, paragraphIds, docIds, firstSeen, lastSeen, rejectedCount, suppressedAt?, savedAsRuleAt? }`
-- [ ] Computed on demand in v1 (no new IDB table); cross-document counting works within a single project's accumulated `reviewLog`(s)
+- [x] `CorrectionStat` shape: `{ normBefore, normAfter, count, paragraphIds, docIds, firstSeen, lastSeen, rejectedCount, suppressedAt?, savedAsRuleAt? }`
+- [x] Computed on demand in v1 (no new IDB table); cross-document counting works within a single project's accumulated `reviewLog`(s)
 - [ ] `suppressedAt`/`savedAsRuleAt` are durable (persisted) so dismissals and saves are never re-offered
 
 ### FR-005: Save-to-rule queue UI

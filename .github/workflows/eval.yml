@@ -82,7 +82,7 @@ jobs:
 
       - name: Upload eval artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eval-results-${{ github.event_name }}-${{ github.run_id }}
           path: |
@@ -96,7 +96,7 @@ jobs:
           github.event_name == 'pull_request' &&
           steps.diff.outputs.regressed == 'true' &&
           steps.diff.outputs.diff != ''
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           header: eval-regression
           path: ${{ steps.diff.outputs.diff }}
@@ -109,7 +109,7 @@ jobs:
           github.event_name == 'pull_request' &&
           steps.diff.outputs.regressed == 'false' &&
           steps.eval.outcome == 'success'
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           header: eval-regression
           delete: true

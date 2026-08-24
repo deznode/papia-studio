@@ -25,12 +25,20 @@ unmet, not merely unrecorded:
 - **FR-004, "`suppressedAt`/`savedAsRuleAt` are durable (persisted)"** — both
   fields exist on `CorrectionStat` but `correction-stats.ts` documents them as
   "Phase 2+ only — always `undefined` in Phase 1 (no persistence wired yet)".
-- **FR-010, Phase 1** — the clause requires the reducer be "surfaced via a
-  dev/debug readout". `selectReadyCandidates` still has no caller outside its
-  own tests, so nothing surfaces it.
+- **FR-010, Phase 1** — it requires FR-001 through FR-004, and the two gaps above
+  leave FR-003/FR-004 incomplete. Its "surfaced via a dev/debug readout" clause
+  _is_ met: `editor/[id]/page.tsx:808-816` runs a `NODE_ENV !== "production"`
+  effect that `console.table`s `computeCorrectionStats` — the `CorrectionStat`
+  reducer FR-004 names.
 
-Do not tick these to make an audit quiet. Closing the first two is small work;
-the third is the open decision tracked as item 5 in `arkhe/roadmap/next-actions.md`.
+Do not tick these to make an audit quiet. Closing the first two is small work,
+and FR-010 Phase 1 follows from them.
+
+Note the readout prints _raw_ aggregates: it never applies
+`selectReadyCandidates`' readiness gate (which has no caller outside its own
+tests), so it does not yet answer the hit-rate question Phase 2 is gated on.
+Reading that data against the gate is the open decision tracked as item 5 in
+`arkhe/roadmap/next-actions.md`.
 
 ---
 

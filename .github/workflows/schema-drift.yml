@@ -32,7 +32,7 @@ jobs:
       UPSTREAM_BASE: https://raw.githubusercontent.com/deznode/papia-presets/main/schema
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Ensure drift label exists
         run: |

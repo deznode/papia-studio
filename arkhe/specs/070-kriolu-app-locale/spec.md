@@ -164,12 +164,13 @@ user-facing text through `getByText`, `getByRole({ name })`, `getByLabelText`, a
 
 ### FR-007: Catalog gates in CI
 
-**Description:** Spec 068 deferred these to its Wave 4. At 85 strings a manual check was
-defensible; at 649 it is not. This closes 068's Wave 4.
+**Description:** Spec 068 deferred these to its Wave 4 — but only half of them actually
+deferred. `src/__tests__/messages-parity.test.ts` **already exists and passes** (6 tests),
+and is stronger than this spec first assumed. The remaining gap is the linter gate.
 
 **Acceptance Criteria:**
 
-- [ ] A test asserts **key parity** between `messages/en.json` and `messages/kea.json` — every key present in both, no extras in either. Failure names the missing keys
+- [x] **Already satisfied** — `src/__tests__/messages-parity.test.ts` asserts key parity across `routing.locales`, names the missing keys rather than counting them, catches orphans from renames, and asserts array lengths. It additionally checks the data-id↔catalog-key contract for template-literal keys. No new test required; later waves must keep it green
 - [ ] The ALUPEC linter runs over `messages/kea.json` **in CI**, failing on `error`-severity findings, so orthography cannot regress through a later copy edit
 - [ ] A missing key is a **build or test failure, not a silent English fallback** — an untranslated string that quietly renders in English is indistinguishable at a glance from a translated one, which is precisely how a half-Kriolu surface survives review
 - [ ] The gates run against all locales by iterating `routing.locales`, so adding a third locale does not require editing the gate

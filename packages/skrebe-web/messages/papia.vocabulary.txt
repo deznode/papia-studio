@@ -1,0 +1,17 @@
+# Descriptive vocabulary for Skrebe's own interface text.
+#
+# Per ADR-0025 this file records *words this project uses* — it is not a
+# normative policy (that is papia.glossary.json) and not settings (that is
+# papia.config.json). Its one job here is to stop `scripts/lint-message-
+# catalogs.mjs` flagging proper nouns as ALUPEC orthography errors.
+#
+# Every entry below is a name, not a Kriolu word. The linter is right that
+# ALUPEC has no hard 'c'; it is wrong that "ALUPEC" should therefore be
+# spelled "ALUPEK". Suppressing them here keeps the gate's output at zero
+# noise, which is the only condition under which anyone reads it.
+#
+# Sorted, one per line, `#` comments — cSpell-native format.
+
+ALUPEC
+CLI
+Code

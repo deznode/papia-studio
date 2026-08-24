@@ -1,7 +1,7 @@
 # Kriolu App Surface Locale Tasks
 
 **Spec:** 070-kriolu-app-locale
-**Total Tasks:** 20
+**Total Tasks:** 20 (T-02 pre-existing → 19 to build)
 **Estimated Effort:** ~60h
 **Branch:** `feat/070-kriolu-app-locale`
 
@@ -22,7 +22,7 @@ landed get authored to pass whatever state the catalog is in.
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 0
 **Files**: `src/i18n/client-namespaces.ts`, `src/app/[locale]/layout.tsx`, `src/app/[locale]/(app)/layout.tsx`, `src/app/[locale]/(marketing)/layout.tsx`
@@ -56,29 +56,40 @@ pnpm -C packages/skrebe-web test:web && pnpm build:web
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED (pre-existing — no work required)
 **Dependencies**: none
 **Wave**: 0
-**Files**: `src/__tests__/catalog-parity.test.ts`
+**Files**: `src/__tests__/messages-parity.test.ts`
 
 #### Description
 
-Assert every locale catalog carries exactly the same key set. Closes half of spec 068's
-deferred Wave 4.
+**This task was already done before spec 070 was written.** The audit that scoped this spec
+missed it, and both `spec.md` FR-007 and `reuse-matrix.md` initially claimed no such test
+existed. Corrected 2026-08-23.
+
+The existing test is stronger than what this task specified: it names the missing keys rather
+than counting them, iterates `routing.locales`, compares full dotted leaf paths, catches
+orphans left behind by a rename on the reference side, and asserts array lengths so
+`hero.headingLines` cannot silently collapse to one line. A second half checks the
+data-id↔catalog-key contract for keys addressed through template literals — a class of
+breakage neither the compiler nor a pure parity check can reach.
 
 #### Acceptance Criteria
 
-- [ ] Fails when a key exists in `en.json` but not `kea.json`, and vice versa
-- [ ] Failure message **names the missing keys**, not just a count
-- [ ] Iterates `routing.locales` — adding a third locale requires no gate edit
-- [ ] Compares full dotted key paths, so a namespace present but hollow still fails
-- [ ] Passes against the current catalogs before any extraction begins
+- [x] Fails when a key exists in `en.json` but not `kea.json`, and vice versa
+- [x] Failure message names the missing keys, not just a count
+- [x] Iterates `routing.locales` — adding a third locale requires no gate edit
+- [x] Compares full dotted key paths
+- [x] Passes against the current catalogs — verified, 6/6 green
 
 #### Verification
 
 ```bash
-pnpm -C packages/skrebe-web vitest run src/__tests__/catalog-parity.test.ts
+pnpm -C packages/skrebe-web exec vitest run src/__tests__/messages-parity.test.ts
+# 6 passed (6) — confirmed 2026-08-23
 ```
+
+**Downstream:** every copy wave must keep this green; T-11/T-16/T-18 already require it.
 
 ---
 
@@ -87,7 +98,7 @@ pnpm -C packages/skrebe-web vitest run src/__tests__/catalog-parity.test.ts
 **Type**: ci
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 0
 **Files**: `.github/workflows/*`, `scripts/`
@@ -118,7 +129,7 @@ pnpm -C packages/skrebe-web lint:catalog   # or the script name chosen in T-03
 **Type**: test
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: none
 **Wave**: 0
 **Files**: `src/test/intl.tsx`
@@ -149,7 +160,7 @@ pnpm -C packages/skrebe-web test:web
 **Type**: docs
 **Priority**: P0
 **Effort**: S
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: none
 **Wave**: 0
 **Files**: `arkhe/specs/070-kriolu-app-locale/term-glossary.md`
@@ -175,7 +186,7 @@ reviews and no single diff reveals the inconsistency.
 **Type**: chore
 **Priority**: P1
 **Effort**: S
-**Status**: SELECTED
+**Status**: COMPLETED
 **Dependencies**: T-01
 **Wave**: 0
 **Files**: —
@@ -202,7 +213,7 @@ forward as the yardstick when 649 strings land.
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-01, T-02
 **Wave**: 2a
 **Files**: `Header.tsx`, `AppHeader.tsx`, `NavLinks.tsx`, `Sidebar.tsx`, `MobileTabBar.tsx`, `UserMenu.tsx`, `Home.tsx`, `StartChooser.tsx`, `(app)/skrebe/*`
@@ -221,7 +232,7 @@ forward as the yardstick when 649 strings land.
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-01
 **Wave**: 2a
 **Files**: `panel-companions.ts`, `PanelDock.tsx`, `SecondaryPanelDock.tsx`, `PanelIconStrip.tsx`, `PanelSplitButton.tsx`, `OpenBesideChooser.tsx`, `IssuesPanel.tsx`, `IssueRow.tsx`, `IssuesBadge.tsx`
@@ -245,7 +256,7 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-01
 **Wave**: 2a
 **Files**: `(app)/editor/[id]/page.tsx`, `SplitView.tsx`, `Editor.tsx`, `EditorView.tsx`, `TranslationMemoryPanel.tsx`, `ReviewLogPanel.tsx`, `ReviewEventRow.tsx`, `VersionHistoryPanel.tsx`, `VersionRow.tsx`, `SaveIndicator.tsx`, `ModeConvertMenu.tsx`, `ExportButton.tsx`
@@ -264,7 +275,7 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-07, T-08, T-09
 **Wave**: 2a
 **Files**: `TranslationMemoryPanel.tsx`, `UserMenu.tsx`, `(app)/editor/[id]/page.tsx`
@@ -283,7 +294,7 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: content
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-05, T-07, T-08, T-09, T-10
 **Wave**: 2a
 **Files**: `messages/kea.json`
@@ -306,7 +317,7 @@ leaving `PANEL_LABELS` English ships a half-translated panel strip.
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-04, T-07, T-08, T-09
 **Wave**: 2a
 **Files**: 2a test files among the 40 text-asserting suites
@@ -331,7 +342,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: review
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-11
 **Wave**: 2a
 
@@ -354,7 +365,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: refactor
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-01
 **Wave**: 2b
 **Files**: `proofread-overlay.ts`, `rule-labels.ts`, `dictionary-constants.ts`
@@ -375,7 +386,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: feature
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-14
 **Wave**: 2b
 **Files**: `proofread/*`, `proofread/mobile/*`, `Dictionary/WordEntryModal.tsx`, `Dictionary/GlossaryEntryModal.tsx`, `GlossaryPanel.tsx`, `WordListPanel.tsx`, `AlternativesPopover.tsx`, `AnnotationTooltip.tsx`, `InlineDiff.tsx`
@@ -395,7 +406,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P0
 **Effort**: L
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-05, T-15
 **Wave**: 2b
 **Files**: `messages/kea.json`, 2b test files
@@ -417,7 +428,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: feature
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-01
 **Wave**: 2c
 **Files**: `storage/*`, `sidebar/*`, `ImportScopeDialog.tsx`, `RestoreDialog.tsx`, `fs-adapter.ts`, `db.ts`, `settings/types.ts`
@@ -437,7 +448,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: content
 **Priority**: P1
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-05, T-17
 **Wave**: 2c
 **Files**: `messages/kea.json`, 2c test files
@@ -458,7 +469,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-13, T-16, T-18
 **Wave**: V
 **Files**: —
@@ -477,7 +488,7 @@ pnpm -C packages/skrebe-web test:web && pnpm -r test
 **Type**: test
 **Priority**: P0
 **Effort**: M
-**Status**: SELECTED
+**Status**: DEFERRED
 **Dependencies**: T-19
 **Wave**: V
 **Files**: —

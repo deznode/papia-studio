@@ -9,9 +9,9 @@
 
 | Decision | Count | Components                                                                                                                                           |
 | -------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| REUSE    | 6     | `src/i18n/{routing,request,navigation}.ts`, `HtmlLangSync`, `LocaleSwitcher`, `src/test/intl.tsx`                                                    |
+| REUSE    | 7     | `src/i18n/{routing,request,navigation}.ts`, `HtmlLangSync`, `LocaleSwitcher`, `src/test/intl.tsx`, `__tests__/messages-parity.test.ts`               |
 | ENHANCE  | 7     | `[locale]/layout.tsx`, `messages/{en,kea}.json`, `panel-companions.ts`, `rule-labels.ts`, `dictionary-constants.ts`, `proofread-overlay.ts`, `db.ts` |
-| CREATE   | 3     | catalog parity test, CI ALUPEC gate over `kea.json`, term glossary                                                                                   |
+| CREATE   | 2     | CI ALUPEC gate over `kea.json`, term glossary                                                                                                        |
 
 **Headline — the inverse of spec 068's.** 068 found no i18n machinery but well-centralized
 copy, turning extraction into mechanical transcription. 070 finds the machinery complete and
@@ -85,6 +85,17 @@ under app-route navigation rather than modifying it.
 
 Present in both headers already. No change.
 
+### `src/__tests__/messages-parity.test.ts`
+
+**Already built, and stronger than spec 070 originally assumed.** 6 passing tests: names the
+missing keys rather than counting them, iterates `routing.locales`, compares full dotted leaf
+paths, catches orphans left by a rename, and asserts array lengths so `hero.headingLines`
+cannot silently collapse to one line. A second half checks the data-id↔catalog-key contract
+for keys addressed through template literals (``t(`steps.${step.id}.title`)``) — breakage
+neither the compiler nor a pure parity check can reach. Its comment already scopes it to
+"Spec Waves 2–4 ... without editing this file". FR-007's parity requirement is satisfied on
+arrival; no new test is needed.
+
 ### `src/test/intl.tsx`
 
 Exports `CATALOGS` (`satisfies Record<Locale, …>`) and `IntlHarness`. The shape is exactly
@@ -136,11 +147,6 @@ The 20 Dexie index specifications in the same file do not move (FR-002).
 ---
 
 ## CREATE — Build New
-
-### Catalog parity test (FR-007)
-
-No such test exists today; 068 deferred it to its Wave 4. Iterates `routing.locales` so a
-third locale needs no gate edit.
 
 ### CI ALUPEC gate over `messages/kea.json` (FR-007)
 

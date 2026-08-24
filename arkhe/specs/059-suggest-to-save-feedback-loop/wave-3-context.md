@@ -100,7 +100,7 @@ This is the exact scenario the unit tests already prove `selectReadyCandidates` 
 ## Git State
 
 - **Branch:** `main`
-- **Last commit:** (no new commit yet — changes are uncommitted working-tree edits)
+- **Last commit:** `71c936f` — feat(proofread): capture review events for correction mining (spec 059) (#166). _(Corrected 2026-08-23: this line previously read "no new commit yet — changes are uncommitted working-tree edits", which was already false when written; the work had landed.)_
 - **Diff stat:** unchanged from Wave 1-2 (T-06 produced no code changes)
 
 ---
